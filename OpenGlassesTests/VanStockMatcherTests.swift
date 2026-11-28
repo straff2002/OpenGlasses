@@ -150,6 +150,98 @@ final class VanStockMatcherTests: XCTestCase {
         XCTAssertEqual(matcher.match(description: "kwarts coupling 6 x 250"), .one(lookalike))
     }
 
+    // MARK: A tester's report of 2026-11-28 — cable under its supplier's description, answered "none"
+
+    private func cable(_ id: String, number: String?, _ description: String, bin: String? = nil) -> VanStockItem {
+        VanStockItem(id: id, number: number, description: description, unit: .m, bin: bin, createdBatch: "b0")
+    }
+
+    private lazy var twoCore = cable("14-2", number: "NMD90-14-2", "NMD90 14/2C", bin: "Stand 2")
+    private lazy var threeCore = cable("14-3", number: "NMD90-14-3", "NMD90 14/3C", bin: "Stand 3")
+    private lazy var cables = VanStockMatcher(items: [twoCore, threeCore, igniter])
+
+    func testACableIsFoundByItsSupplierDescriptionHoweverItIsSaid() {
+        for said in ["NMD90 14/2", "Nmd90 14/2C", "NMD 90 14/2", "NMD 90 14/2 wire", "NMD90-14-2 cable",
+                     "metres of NMD90 14/2", "NMD 90 14 2", "NMD90 14/2 wire stock"] {
+            XCTAssertEqual(cables.match(description: said), .one(twoCore), said)
+        }
+        XCTAssertEqual(cables.match(description: "NMD 90 14/3 wire"), .one(threeCore))
+    }
+
+    func testANameSplitOverBothFieldsIsOneName() {
+        for (number, description) in [("NMD90", "14/2"), ("NMD90", "14/2 wire"), ("NMD90 14/2", "wire"),
+                                      ("NMD90-14/2", "NMD90 14/2 wire"), ("14/2", "NMD90"),
+                                      ("NMD90-14/2C", "cable")] {
+            XCTAssertEqual(cables.match(number: number, description: description), .one(twoCore),
+                           "\(number) + \(description)")
+        }
+    }
+
+    func testACableWithNoPartNumberIsFoundTheSameWay() {
+        let plain = cable("plain", number: nil, "NMD90 14/2C")
+        let matcher = VanStockMatcher(items: [plain, cable("plain-3", number: nil, "NMD90 14/3C")])
+        XCTAssertEqual(matcher.match(description: "NMD 90 14/2 wire"), .one(plain))
+        XCTAssertEqual(matcher.match(number: "NMD90-14-2"), .one(plain))
+    }
+
+    func testSeveralVariantsAreAllHandedBack() {
+        XCTAssertEqual(cables.match(description: "NMD 90"), .several([twoCore, threeCore]))
+        XCTAssertEqual(cables.match(description: "NMD 90 14"), .several([twoCore, threeCore]))
+        XCTAssertEqual(cables.match(description: "NMD90 wire"), .none)
+        XCTAssertEqual(cables.suggestions(description: "NMD90 wire"), [twoCore, threeCore])
+    }
+
+    func testAnotherSizeIsNeverMatchedOrSuggested() {
+        for said in ["NMD90 12/2", "NMD 90 14/4 wire", "NMD90 12 wire"] {
+            XCTAssertEqual(cables.match(description: said), .none, said)
+            XCTAssertEqual(cables.suggestions(description: said), [], said)
+        }
+        XCTAssertEqual(cables.match(number: "NMD90-12-2", description: "NMD90 wire"), .none)
+        XCTAssertEqual(cables.suggestions(number: "NMD90-12-2", description: "NMD90 wire"), [])
+    }
+
+    func testTheBinsNumberIsNotTheSize() {
+        let moved = cable("14-3", number: "NMD90-14-3", "NMD90 14/3C", bin: "Stand 2")
+        let matcher = VanStockMatcher(items: [moved])
+        XCTAssertEqual(matcher.match(description: "NMD90 14/2"), .none, "the 2 of the stand is not the 2 of 14/2")
+        XCTAssertEqual(matcher.suggestions(description: "NMD90 14/2"), [])
+        XCTAssertEqual(matcher.match(description: "the NMD90 stand"), .one(moved))
+    }
+
+    func testAGapHeardInTheWrongPlaceIsSuggestedNeverMatched() {
+        XCTAssertEqual(cables.match(description: "NMD 9014 2"), .none)
+        XCTAssertEqual(cables.suggestions(description: "NMD 9014 2"), [twoCore])
+        XCTAssertEqual(cables.suggestions(description: "NMD 9014"), [twoCore, threeCore])
+        XCTAssertEqual(cables.suggestions(description: "NMD90 14 x 2"), [twoCore])
+    }
+
+    func testAnUnrelatedNumberInTheDescriptionIsOnlySuggested() {
+        let supplied = cable("supplied", number: "55012342", "NMD90 14/2C")
+        let matcher = VanStockMatcher(items: [supplied])
+        XCTAssertEqual(matcher.match(number: "NMD90-14-2", description: "NMD90 14/2 wire"), .none)
+        XCTAssertEqual(matcher.suggestions(number: "NMD90-14-2", description: "NMD90 14/2 wire"), [supplied])
+        let bracket = item("bracket", number: "77X10", "Bracket for 22B22 igniter")
+        XCTAssertEqual(VanStockMatcher(items: [bracket]).match(number: "22B22", description: "igniter"), .none)
+    }
+
+    func testAWordForCableOnlyGoesSpareOnALineCountedByLength() {
+        XCTAssertEqual(cables.match(description: "22B22 wire"), .none, "a wire for the igniter is not the igniter")
+        XCTAssertEqual(cables.match(description: "NMD90 14/2 connector"), .none)
+        XCTAssertEqual(VanStockMatcher(items: [cable("pipe", number: nil, "Copper pipe 15 mm")])
+            .match(description: "copper 15 wire"), .none)
+    }
+
+    func testANumberSpacedOrPunctuatedAnotherWayIsTheSameNumber() {
+        let valve = item("valve", number: "72W34", "Gas valve")
+        let matcher = VanStockMatcher(items: [valve, sensor])
+        XCTAssertEqual(matcher.match(number: "72 W 34"), .one(valve))
+        XCTAssertEqual(matcher.match(number: "72-W-34", description: "valve"), .one(valve))
+        XCTAssertEqual(matcher.match(number: "62 23543 01", description: "sensor"), .one(sensor))
+        XCTAssertEqual(matcher.match(number: "7-2W34"), .none, "the groups of digits must be the same")
+        XCTAssertEqual(VanStockMatcher(items: [item("c", number: "62-2C", "Clip")]).match(number: "62-2"), .none,
+                       "the C goes unsaid only in a size like 14/2C")
+    }
+
     func testSoundsAlike() {
         XCTAssertEqual(VanStockMatcher.soundKey("quartz"), VanStockMatcher.soundKey("kwartz"))
         XCTAssertEqual(VanStockMatcher.soundKey("phlint"), VanStockMatcher.soundKey("flint"))

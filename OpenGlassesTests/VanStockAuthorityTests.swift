@@ -184,6 +184,27 @@ final class VanStockToolAuthorityTests: XCTestCase {
         XCTAssertTrue(description.contains("A sale is never recorded here"), description)
     }
 
+    // MARK: - Finding the line
+
+    func testANumberPunctuatedAnotherWayIsTheSystemsLine() async throws {
+        try h.connect()
+        let spaced = try await h.run(["action": "check", "part": "ZX455"])
+        XCTAssertTrue(spaced.contains("Run capacitor 45/5"), spaced)
+        XCTAssertFalse(spaced.contains("doesn't carry"), spaced)
+        let split = try await h.run(["action": "check", "part": "ZX 455", "description": "capacitor"])
+        XCTAssertTrue(split.contains("Run capacitor 45/5"), split)
+        let other = try await h.run(["action": "check", "part": "ZX-456"])
+        XCTAssertTrue(other.hasPrefix("Square doesn't carry that number"), other)
+    }
+
+    func testTheClosestSystemLineIsAskedAboutNotUsed() async throws {
+        h.job = .init(sessionID: "S1", reference: "1027")
+        try h.connect()
+        let answer = try await h.run(["action": "use", "description": "spare fuse 10A"])
+        XCTAssertTrue(answer.hasPrefix("Nothing in Square matches that word for word; the closest is Fuse 10A"), answer)
+        XCTAssertTrue(h.staged.isEmpty)
+    }
+
     // MARK: - Use
 
     func testAUseIsStagedOnTheOpenJobAndSaysSo() async throws {

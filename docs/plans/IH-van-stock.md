@@ -19,6 +19,19 @@ when nothing matches word for word, returns `.near` for lines that match every s
 at least two of them, the odd one sounding like an unsaid word of the line (a small phonetic key or
 one to two letters' edit; never a number). `check` gives the near line's figure to be confirmed;
 every write changes nothing and asks, and `load`/`count` start a new line only with `new_line`.
+**Note (2026-11-29, a tester's report):** cables entered under their supplier's description ("NMD90
+14/2C", NMD90-14-2, 50 m) were answered "none in stock". The list was right and the transcript of
+the last request was right: the model's lookup was "NMD 90 14/2 wire", or the name split over
+`part` and `description`, and `VanStockMatcher` took a space between letters and digits, one extra
+word, or a partial part number as a different part. It now reads a number or name the same however
+it is spaced or punctuated (the groups of letters and digits must match, in order); reads "14/2C"
+as "14/2"; puts a name split over both fields back together; and lets a word such as "wire" go
+spare when a line counted by length was named in full. A bare number in a bin label ("Stand 2") no
+longer counts as a size. Before saying there is none, `check` asks about near names
+(`suggestions`), with each figure; `use`, `remove`, `set_standard` and a top-up's exceptions ask and change
+nothing. A size no line has still matches and suggests nothing. The same matching covers a
+business's own system. `load` and `count` use the stronger matching, but a name that is only a
+suggestion still starts a new line, read back as one.
 **Note (2026-11-26, owner's ask):** a line can be deleted from its page ("Delete this line", with a
 confirmation). An import of corrections still never deletes; only a takeover replaces the list.
 `VanStockLog.deleteItem` takes the line and its lots off the list as its own batch, noted as an

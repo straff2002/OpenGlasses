@@ -262,7 +262,11 @@ final class VanStockService {
         case .several(let items): return composer.candidates(items, levels: log.levels)
         // Not "none on the van": the line that sounds like it is read out, to be asked about.
         case .near(let items): return composer.closest(items, to: line.reference, levels: log.levels)
-        case .none: return composer.notCarried(line.reference)
+        case .none:
+            // Nor is a line named another way: "none" is said only when nothing is like it.
+            let close = suggestions(line, in: log)
+            return close.isEmpty ? composer.notCarried(line.reference)
+                                 : composer.closest(close, to: line.reference, levels: log.levels)
         }
     }
 
@@ -717,7 +721,13 @@ final class VanStockService {
         // An exception that only sounds like a line is asked about before anything is loaded:
         // leaving the wrong line short is as much a change as loading it.
         for line in exceptions {
-            if case .near(let items) = match(line, in: store.log) {
+            let items: [VanStockItem]
+            switch match(line, in: store.log) {
+            case .near(let near): items = near
+            case .none: items = suggestions(line, in: store.log)
+            case .one, .several: items = []
+            }
+            if !items.isEmpty {
                 return composer.misheard(items, reference: line.reference, levels: store.log.levels, mayCreate: false)
                     + " Once they say, record the top-up again, naming the part as \(w.list) has it."
             }
@@ -771,7 +781,11 @@ final class VanStockService {
             case .several(let items): answer = self.composer.candidates(items, levels: log.levels)
             case .near(let items):
                 answer = self.composer.misheard(items, reference: line.reference, levels: log.levels, mayCreate: false)
-            case .none: break
+            case .none:
+                let close = self.suggestions(line, in: log)
+                if !close.isEmpty {
+                    answer = self.composer.misheard(close, reference: line.reference, levels: log.levels, mayCreate: false)
+                }
             case .one(let item) where quantity != .zero && !quantity.fits(item.unit):
                 answer = Self.standardRefusal(item.name, unit: item.unit, wording: w) + " Nothing was changed."
             case .one(let item):
@@ -1005,6 +1019,13 @@ final class VanStockService {
         return matcher.match(number: line.part, description: line.description, code: line.code)
     }
 
+    /// The lines to ask about when a line matched none. A code names its line exactly, so words
+    /// said with one that is not on the list still suggest theirs.
+    private func suggestions(_ line: Line, in log: VanStockLog) -> [VanStockItem] {
+        VanStockMatcher(items: log.items, partsIndex: partsIndex())
+            .suggestions(number: line.part, description: line.description)
+    }
+
     /// The line a write is about. Only a load or a count may make a new one; anything else that
     /// matches nothing changes nothing. A line that only sounds like what was said is never
     /// written to: the technician is asked which they meant, and a load or a count starts a new
@@ -1057,7 +1078,12 @@ final class VanStockService {
             attach(line, to: item, in: &log, batch: batch, at: at, source: source)
             return .success(Found(item: log.item(id: item.id) ?? item, created: false))
         case .none:
-            guard mayCreate else { return .failure(composer.notOnVan(line.reference)) }
+            guard mayCreate else {
+                let close = suggestions(line, in: log)
+                return .failure(close.isEmpty
+                    ? composer.notOnVan(line.reference)
+                    : composer.misheard(close, reference: line.reference, levels: log.levels, mayCreate: false))
+            }
             return create(line, in: &log, batch: batch)
         }
     }

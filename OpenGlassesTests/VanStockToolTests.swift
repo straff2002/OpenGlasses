@@ -350,6 +350,50 @@ final class VanStockToolTests: XCTestCase {
         XCTAssertEqual(store.log, before)
     }
 
+    // MARK: A tester's report of 2026-11-28 — cable under its supplier's description
+
+    private func loadCables() async throws {
+        _ = try await run(["action": "load", "items": [
+            entry(["part": "NMD90-14-2", "description": "NMD90 14/2C", "quantity": 50, "unit": "m"]),
+            entry(["part": "NMD90-14-3", "description": "NMD90 14/3C", "quantity": 25, "unit": "m"]),
+        ]])
+        XCTAssertEqual(store.log.items.count, 2)
+        clock.addTimeInterval(60)
+    }
+
+    func testACableAskedForInItsSuppliersWordsGivesItsFigure() async throws {
+        try await loadCables()
+        for args in [["description": "NMD 90 14/2 wire"], ["part": "NMD90", "description": "14/2"],
+                     ["part": "NMD90 14/2"]] {
+            let answer = try await run(args.merging(["action": "check"]) { first, _ in first })
+            XCTAssertTrue(answer.hasPrefix("50 metres of NMD90 14/2C (NMD90-14-2) on the van — "), answer)
+        }
+    }
+
+    func testARequestThatFitsSeveralCablesListsThemAndNeverSaysNone() async throws {
+        try await loadCables()
+        for said in ["NMD 90 14", "NMD90 wire"] {
+            let answer = try await run(["action": "check", "description": said])
+            XCTAssertTrue(answer.contains("NMD90 14/2C") && answer.contains("NMD90 14/3C"), answer)
+            XCTAssertTrue(answer.contains("50 metres") && answer.contains("25 metres"), answer)
+            XCTAssertFalse(answer.contains("there is none on the van."), answer)
+        }
+        let missing = try await run(["action": "check", "description": "NMD90 12/2"])
+        XCTAssertTrue(missing.hasPrefix("Nothing on the van list matches NMD90 12/2"), missing)
+    }
+
+    func testACableLoadedOrUsedInOtherWordsIsTheSameLine() async throws {
+        try await loadCables()
+        _ = try await run(["action": "load", "description": "NMD 90 14/2 wire", "quantity": 10, "unit": "m"])
+        XCTAssertEqual(store.log.items.count, 2, "no second line for the same cable")
+        XCTAssertEqual(onHand("NMD90 14/2C"), StockQuantity(whole: 60))
+        clock.addTimeInterval(60)
+        let before = store.log
+        let used = try await run(["action": "use", "description": "NMD 9014 2", "quantity": 5, "unit": "m"])
+        XCTAssertTrue(used.contains("Did they mean NMD90 14/2C (NMD90-14-2)"), used)
+        XCTAssertEqual(store.log, before, "a suggestion is asked about, never written to")
+    }
+
     func testALoadOrCountThatOnlySoundsLikeALineAsksBeforeStartingAnother() async throws {
         try await loadCouplings()
         let before = store.log

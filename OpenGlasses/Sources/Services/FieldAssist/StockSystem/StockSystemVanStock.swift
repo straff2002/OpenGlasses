@@ -59,21 +59,38 @@ struct StockSystemVanStock {
 
     /// A part number is joined across the book and the system (supersession both ways). Words
     /// are matched against the system's descriptions the way the phone's own list is matched
-    /// (`VanStockMatcher`), and the line found is then joined by its own number.
+    /// (`VanStockMatcher`), and the line found is then joined by its own number. A number neither
+    /// the book nor the system knows is tried with other separators before the line is said not
+    /// to be carried, and lines that are nearly what was said are asked about.
     func resolve(_ line: VanStockService.Line, in snapshot: StockSystemSnapshot) -> Resolution {
         let join = StockSystemJoin(snapshot: snapshot, parts: book?.parts)
-        if let number = Self.number(in: line) ?? line.code.flatMap(Self.numberText) {
-            let outcome = join.join(number: number)
-            if let found = outcome.line { return .one(found, outcome) }
-            if Self.number(in: line) != nil { return .none(outcome) }
-        }
         let items = snapshot.lines.map { snapshotLine in
             VanStockItem(id: snapshotLine.itemID, number: snapshotLine.part.map(VaultPartsIndex.normalise),
                          description: snapshotLine.description, unit: snapshotLine.unit ?? .each, createdBatch: "")
         }
         let matcher = VanStockMatcher(items: items, partsIndex: book?.parts ?? VaultPartsIndex(files: []))
         let byID = Dictionary(snapshot.lines.map { ($0.itemID, $0) }, uniquingKeysWith: { first, _ in first })
-        switch matcher.match(description: line.description ?? line.part) {
+        func suggested(otherwise outcome: StockSystemJoin.Outcome) -> Resolution {
+            let close = matcher.suggestions(number: line.part, description: line.description).compactMap { byID[$0.id] }
+            return close.isEmpty ? .none(outcome) : .several(close)
+        }
+        if let number = Self.number(in: line) ?? line.code.flatMap(Self.numberText) {
+            let outcome = join.join(number: number)
+            if let found = outcome.line { return .one(found, outcome) }
+            if let part = line.part, Self.number(in: line) != nil {
+                guard case .neither = outcome else { return .none(outcome) }
+                let respelled = matcher.respelled(part).compactMap { byID[$0.id] }
+                if respelled.count > 1 { return .several(respelled) }
+                if let found = respelled.first {
+                    let joined = join.join(number: found.part ?? "")
+                    return .one(found, joined.line?.itemID == found.itemID ? joined
+                                                                           : .systemOnly(found, bookSearched: false))
+                }
+                return suggested(otherwise: outcome)
+            }
+        }
+        // Words, whichever field they arrived in: a name split over both is put back together.
+        switch matcher.match(number: line.part, description: line.description) {
         case .one(let item):
             guard let found = byID[item.id] else { return .none(.neither) }
             if let part = found.part {
@@ -84,7 +101,7 @@ struct StockSystemVanStock {
         case .several(let items), .near(let items):
             return .several(items.compactMap { byID[$0.id] })
         case .none:
-            return .none(.neither)
+            return suggested(otherwise: .neither)
         }
     }
 
