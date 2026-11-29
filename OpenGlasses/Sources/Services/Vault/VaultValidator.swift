@@ -27,8 +27,7 @@ enum VaultValidator {
     /// Minimum grounding rules every vault must keep, regardless of what the uploaded manifest says.
     static let requiredRuleThemes = VaultPackRules.requiredRuleThemes
 
-    /// Core-tier size above which the validator warns. The core is loaded whole into every turn's
-    /// system prompt; content past this point belongs in the reference tier (`documents`).
+    /// Advisory import size. Each request separately budgets its core reference text in bytes.
     static let coreBudgetCharacters = 32_768
 
     /// Validate a directory laid out like a bundled vault.
@@ -57,7 +56,7 @@ enum VaultValidator {
             coreCharacters += contents?.count ?? 0
         }
         if coreCharacters > coreBudgetCharacters {
-            warnings.append("core files total \(coreCharacters) characters (budget \(coreBudgetCharacters)); the core is loaded into every turn — move manuals and long references to 'documents' so they are retrieved instead")
+            warnings.append("core files total \(coreCharacters) characters (budget \(coreBudgetCharacters)); long references may be shown in part — put manuals in 'documents' so relevant passages are retrieved as needed")
         }
 
         // Reference documents: present, supported, and extractable.

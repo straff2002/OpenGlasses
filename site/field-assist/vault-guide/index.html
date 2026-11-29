@@ -10,7 +10,7 @@
 <meta name="description" content="How to build a Field Assist vault from your own manuals, import it on the iPhone, test it and share it.">
 <!-- Converted from docs/field-assist-vault-guide.md by Scripts/build-vault-guide-page.py. That file
      is the source: change the guide there and run the script again, rather than editing this page.
-     source-sha256: 829c16d6f789e0607670b91c7d6ae891c538b31afa5a29be8f83325331ef4956 -->
+     source-sha256: 1ee285a2e14aefeeea980517c171f16d8e017997b940439fcbdccd02930ffe66 -->
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
 </head>
@@ -61,7 +61,7 @@
   <li><a href="#checklist-before-you-send-a-vault-to-a-customer">Checklist before you send a vault to a customer</a></li>
 </ol>
 </nav>
-<p>A vault is a folder. It holds a manifest that names things, a few short markdown files the assistant always has in front of it, and the OEM manuals it searches when a technician asks. You build the folder on a computer, move it to the phones that will use it, and import it once on each.</p>
+<p>A vault is a folder. It holds a manifest that names things, a few short Markdown files for quick reference, and the OEM manuals the assistant searches when a technician asks. You build the folder on a computer, move it to the phones that will use it, and import it once on each.</p>
 <p>For an example with selectable procedures, see the <a href="https://github.com/straff2002/OpenGlasses/blob/main/examples/vaults/aviation-operations/README.md">aviation operations workflow discovery vault</a>. It contains seven proposed draft workflows for organisational adaptation, not operator-approved aviation procedures or a live integration.</p>
 <h2 id="what-you-are-building">What you are building</h2>
 <p>Every vault has the same shape. The names in <code>manifest.json</code> have to match the files exactly, but the file names themselves are yours to choose.</p>
@@ -92,13 +92,13 @@
 <tbody>
 <tr>
 <td><strong>When read</strong></td>
-<td>Into the assistant's context on every single question</td>
+<td>Included in the assistant's context as the request budget allows</td>
 <td>Only the passages relevant to a question, retrieved at that moment</td>
 </tr>
 <tr>
 <td><strong>Size</strong></td>
-<td>Keep the total under about 32 KB; the importer warns above that</td>
-<td>No practical limit; a 300-page manual is fine</td>
+<td>The importer warns above 32,768 characters across <code>manifest.files</code></td>
+<td>Uses separate file size limits. See the portal limits below.</td>
 </tr>
 <tr>
 <td><strong>Right for</strong></td>
@@ -118,6 +118,9 @@
 </tbody>
 </table>
 </div>
+<p><strong>The core budget.</strong> Core references can be included on every request, so keeping them short leaves room for the question and retrieved passages. The 32,768-character warning allows the import to finish and keeps the files intact. The standard request budget is 32,768 UTF-8 bytes. It rises to 65,536 bytes on supported OpenAI and ChatGPT models with a verified context window of at least 200,000 tokens. ChatGPT's conservative route uses 24,000 bytes. When the full core exceeds the request budget, safety files stay intact and the app prioritises complete sections relevant to the question. The original files remain available through equipment lookup.</p>
+<p><strong>Large manuals.</strong> For a company vault, use <strong>Add a manual</strong> on the vault's row in the portal. The upload limits are 128 MiB per PDF, 100 MiB per Word (<code>.docx</code>) file, and 20 MiB per Markdown (<code>.md</code>) file. The company's default storage quota is 1 GiB. For a folder import, put OEM manuals under <code>documents/</code> and list them in <code>manifest.documents</code>.</p>
+<p><strong>Company repair cases.</strong> On Team and Enterprise, put the cases in the vault's <strong>Crew experience</strong> sheet, one case per row. Review and publish the sheet in the portal. Field Assist retrieves matching cases alongside the manuals and cites them as company experience. The rows sit outside the core budget. <a href="https://github.com/straff2002/OpenGlasses/blob/main/docs/field-assist/crew-experience.md">Crew Experience guide</a></p>
 <h2 id="before-you-start">Before you start</h2>
 <ol>
 <li>Install the TestFlight build on the iPhone, and pair the glasses if you use them.</li>
@@ -210,7 +213,7 @@ Owner: D04. No service manual loaded.
 <li><strong>Naming a document assigns it.</strong> When a model's section names a document, that document is assigned to the model. With the model on the job, passages from its assigned documents come first, every other document ranks down (it can still be found, so the assistant can say a figure belongs to another model), and the assistant is told which documents apply. Two things count as naming a document: its ID, which is the first word of its <code>title</code> when that word holds a digit (<code>D01</code>), and a word of its title that looks like a document number, at least six characters of which five are digits (<code>SM-50021</code>, not <code>SM-5002</code>). Nothing else does, so a refrigerant, a voltage or a size in a section's prose assigns nothing. List every document a model has: a section that names one document by accident ranks all the others down. A section that names none changes nothing.</li>
 <li><strong>Write for one supported check.</strong> On a symptom, the assistant gives one check the passages support, says what to observe, and uses the answer to pick the next. It does not call a check the manufacturer's first step unless a page says so, and with nothing supported it names the gap. A manual with no symptom section can only support a check, not an order of checks, so say so in your rules rather than asking for one. Do not write "state the gap and escalate": a gap is said to the technician, and an expert is offered, not called.</li>
 <li><strong>Keep rules proportionate.</strong> A rule demanding the serial range before every question slows down a filter-light question for no gain. Ask for the details only where a manual makes the answer depend on them.</li>
-<li><strong>Mind the budget.</strong> One short section per model is about 40 bytes; three hundred models is roughly 12 KB of the 32 KB core.</li>
+<li><strong>Mind the budget.</strong> At about 40 UTF-8 bytes per short model section, three hundred models use roughly 12 KB of space in the request.</li>
 <li><strong>Sibling brands.</strong> One service manual often covers several of a manufacturer's brands. Decide deliberately whether those models belong in the vault: a model with no section is refused as out of scope, even when a loaded manual covers it.</li>
 </ul>
 <h3 id="symptoms-in-the-manuals-words">Symptoms, in the manual's words</h3>
@@ -235,7 +238,7 @@ Reviewed: 12 November, against D01 Rev B.
 <li><strong>Ordered checks, each with a document and a page.</strong> Give the PDF page, and the printed page when it differs. A check with no page is not a check: leave it out. Use the document IDs from your model map.</li>
 <li><strong>A person must check it against the pages.</strong> Open every page cited and read it. The order is yours, not the manufacturer's, unless a page says otherwise: a wrong first check costs a call-out, and an unchecked one looks just as sure as a checked one. Record who reviewed it and against which revision, and review it again when a manual is replaced.</li>
 <li><strong>Add a rule that says what the file is</strong>, for example: <em>"For a symptom in symptoms.md that applies to the unit, give its checks one at a time, in that order, each with its document and page. Say the order is this vault's, not the manufacturer's. Read the cited page before relying on it."</em></li>
-<li><strong>Mind the budget.</strong> A core file goes to the model on every turn, so a section should stay short. Start with the five symptoms your crew hears most.</li>
+<li><strong>Mind the budget.</strong> Keep sections short so the file fits in the request budget. Start with the five symptoms your crew hears most.</li>
 </ul>
 <p>A symptom the file does not list changes nothing: the assistant searches the manuals as before.</p>
 <h3 id="parts-so-a-number-the-assistant-says-can-be-checked">Parts, so a number the assistant says can be checked</h3>
@@ -255,8 +258,8 @@ the one to order:</p>
 </code></pre>
 <p>Only <code>parts.md</code> is read as parts throughout; in any other core file, only the tables under a
 <code>## Parts</code> heading count — so a specifications table that happens to have a "Part" column cannot
-leak in. Put the file in <code>files</code> in the manifest like any other core file, and keep the core inside
-its 32 KB budget: a full price book belongs in <code>documents</code>, not here.</p>
+leak in. Put the file in <code>files</code> in the manifest like any other core file, and keep the core short.
+A full price book belongs in <code>documents</code>.</p>
 <p>A number that is not in the table is still checked against the manuals as a whole word, and the page
 it is found on is what the record cites. A vault with no parts table is not broken — every number is
 simply verified against the manuals alone, and a vault with neither records them unverified, which
@@ -993,7 +996,7 @@ Read from: band from Example Book, page 6, §QR-12; factor from Example Book, pa
 <p>Three things are worth being precise about, because they are three different kinds of memory:</p>
 <ul>
 <li><strong>Manual retrieval</strong> — the passages the assistant searches to answer a question. This is what the removal takes away, permanently and on this device: after it finishes nothing can retrieve that manual, including after a restart and after tapping <strong>Re-index manuals</strong>.</li>
-<li><strong>Core reference files</strong> — your markdown (<code>error_codes.md</code>, <code>models.md</code>, safety rules). These are loaded whole into every prompt and are <strong>untouched</strong>. If a fact was copied out of the manual into a core file, it is still there; edit the core file if you want it gone.</li>
+<li><strong>Core reference files</strong> — your Markdown (<code>error_codes.md</code>, <code>models.md</code>, safety rules). Removing a manual leaves these files intact. If a fact was copied into a core file, edit that file to remove it.</li>
 <li><strong>Conversation history</strong> — the questions and answers already on screen, and the session records already written. These are <strong>not rewritten</strong>, and neither is what was already sent to an AI model. An older answer can still quote the manual you removed, and tapping its citation now says <em>Manual removed from this vault</em> instead of opening the page.</li>
 </ul>
 <p>So <strong>start a fresh conversation for a clean test.</strong> Ask the same question again in a new conversation: the assistant should answer from the manuals that are left, or say the loaded manuals do not cover it. Do not treat an old answer still quoting the removed manual as a failure — that answer was given while the manual was loaded.</p>
@@ -1049,7 +1052,7 @@ Read from: band from Example Book, page 6, §QR-12; factor from Example Book, pa
 </tr>
 <tr>
 <td><code>core files total … characters (budget 32768)</code></td>
-<td>Warning only. Move the long material into a document.</td>
+<td>The vault imports with its files intact. When space is tight, the app prioritises relevant sections. Move long reference material into <code>documents</code> and company repair cases into Crew Experience.</td>
 </tr>
 <tr>
 <td><code>chains.md line N: … unknown step '…'</code> (or another message after a line number)</td>
@@ -1235,7 +1238,7 @@ product.</p>
 <li>[ ] For a vault spanning several families, <code>models.md</code> lists the documents that apply to each model, confirmed from the manual or the manufacturer's catalogue.</li>
 <li>[ ] Every check in a <code>symptoms.md</code> has a document and page, and a person has read each page against it.</li>
 <li>[ ] <code>safety.md</code> says what you want spoken, in your words.</li>
-<li>[ ] Core files total well under 32 KB.</li>
+<li>[ ] Core files total well under 32,768 characters and fit the request budget on the model your crew will use.</li>
 <li>[ ] Any site document has no contact details, passwords or links, and its serials are the customer's.</li>
 <li>[ ] If the vault is sealed with <code>vault_only</code>, its minimum build is stated, and a test job's support report says <code>Vault-only: on</code>.</li>
 <li>[ ] Import shows a section count for every manual.</li>
