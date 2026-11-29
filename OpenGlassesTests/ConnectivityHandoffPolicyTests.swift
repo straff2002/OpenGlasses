@@ -141,6 +141,20 @@ final class ConnectivityHandoffPolicyTests: XCTestCase {
         XCTAssertEqual(policy.appliedRoute, .phone)
     }
 
+    func testAReturnIsLikelyUntilAProbeFails() {
+        var policy = ConnectivityHandoffPolicy(now: at(0))
+        XCTAssertFalse(policy.isReturnLikely)
+        policy.handle(.pathUnsatisfied, now: at(0))
+        XCTAssertFalse(policy.isReturnLikely, "the path is down")
+        policy.handle(.pathSatisfied, now: at(10))
+        XCTAssertTrue(policy.isReturnLikely)
+        policy.handle(.probeFailed, now: at(30))
+        XCTAssertFalse(policy.isReturnLikely, "up, but nothing answers")
+        policy.handle(.pathUnsatisfied, now: at(40))
+        policy.handle(.pathSatisfied, now: at(50))
+        XCTAssertTrue(policy.isReturnLikely, "a real drop starts again")
+    }
+
     func testTheDefaultsArePinned() {
         let tuning = ConnectivityHandoffPolicy.Tuning.standard
         XCTAssertEqual(tuning.failuresToEnterPhone, 2)

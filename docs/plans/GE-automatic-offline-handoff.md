@@ -15,13 +15,17 @@ look something up that it never keeps) is held for the cloud the same way, with 
 than ending in "please ask me again" and being reported as answered on the phone; and an offline
 on-device turn never attempts the uncertainty web re-ask, which could only fail (2026-11-20). P3: a live session that exhausts its retries because the signal is gone hands the
 conversation to Direct mode's phone path and is restarted on return, seeded through
-`LiveContextHandover` (`LiveModeHandoffPlanner`). **Not built:** BU P2's camera-grounded
+`LiveContextHandover` (`LiveModeHandoffPlanner`). **2026-11-29: network announcements are spoken only when
+someone is likely to be listening** (`HandoffAudience`; see "Who hears it" below). Before this, a locked,
+idle phone spoke about every outage too. **Not built:** BU P2's camera-grounded
 `OfflineLiveSessionService` (the live modes use Direct mode's phone path instead — see P3 below), and the
 llama.cpp CPU-only background rung (held off by `OfflineBrainSelector.cpuTierVerifiedOnDevice`; enabling
 it needs a CPU-only load path through the coordinator's background guard). The photo turn keeps its own
 cascade. **Device-owed:** airplane-mode toggles mid-sentence, lift/tunnel flapping, captive portal,
 phone locked in a pocket (Apple on-device in background, llama.cpp CPU heat and budget kills, 10-minute
-run), live-session resume against real providers, battery. Decisions taken: 20 s stable + one probe;
+run), live-session resume against real providers, battery; and, for "Who hears it": a locked idle phone through
+airplane mode on and off with an item queued, a pocket conversation through the same, opening the app while
+still offline and just as the signal returns, and worn and taken-off glasses. Decisions taken: 20 s stable + one probe;
 CPU tier off; held questions answered automatically within 30 min (older dropped with one line); the
 cloud model is told in one line which answers came from the phone; setting in the AI section.
 **Continues:** Plan [BU](BU-offline-live-session.md) (offline live session). BU's pure core shipped
@@ -109,6 +113,52 @@ offline line — the Plan T sync line is spoken only when the offline queue actu
 HUD gets a short status chip through `GlassesDisplayService`; glasses are optional, the phone
 speaker/earbuds path is the same.
 
+### Who hears it (2026-11-29)
+
+Every announcement the network causes asks one pure rule, `HandoffAudience.isSomeoneListening(at:)`,
+before it is spoken: the signal lost, back online, a return line that was owed, the sync line, a
+live session handed to the phone, and a held question found expired on return. Any one of these is
+enough:
+
+- the app is in front (`.active`; an inactive app is on its way to the lock screen);
+- a conversation is open, or ended less than **2 minutes** ago. A conversation with the phone locked
+  in a pocket is announced as before;
+- a live session is running: Gemini Live, OpenAI Realtime, Assistive Mode, live hints or
+  talk-through. One that has just been lost to the signal still counts for its own line;
+- connected glasses are known to be worn. An unknown reading is not "worn".
+
+The wake word listening is not evidence, and neither is a launch, a wake word nobody follows with
+words, or a turn whose answer is not spoken (a Shortcut may be an automation). `RecentConversation`
+counts the wearer's own spoken turns, typed turns that are answered aloud, and live sessions. Its
+2 minutes run from the end of the conversation.
+
+**Only the speech waits.** The route change, queue syncing, held questions and their answers, the
+status chips, the on-screen sync message and the notification for an expired question all happen
+anyway. A held question found expired on return is spoken to someone who is there; otherwise it
+posts that same notification.
+
+**A line that is not said is not recorded as said.** It starts no 2-minute window and changes
+nothing about what the wearer is taken to know. From that:
+
+- **Lost unheard, and still offline when someone is there:** they are told once, as things stand
+  now ("I've lost signal…", with the saved-work sentence only if something is queued now). It is
+  said at the end of their next turn, or after the app has seen someone there on two 5-second
+  checks, and never while the microphone is open. It waits while the path is up and no probe has
+  failed, because the conversation is probably about to move back. The two checks are there because
+  an app waking from suspension still holds the old network reading. A held question's reply
+  already says there is no signal, so it stands in for this line.
+- **Lost unheard, and back before anyone was there:** nothing is said, then or later.
+- **Lost and heard, but back with nobody there:** "Back online." stays owed for **5 minutes**, then
+  is forgotten. The next outage is announced as a new one. At most one line is ever owed, so there
+  is never a backlog.
+- **The sync line** opens with "Back online", so it is a return announcement. It is said only to
+  someone who is there *and* heard about the outage. One item that stays queued through a flapping
+  connection therefore no longer announces every reconnection.
+
+`ConnectivityHandoffController.connectionEdge(online:)` is the app's only way in for a path edge. It
+settles the sync line before it returns, because the flush that follows the same edge empties the
+queue. `HandoffAudienceTests` fails if a network line is named outside `Services/Offline/Handoff/`.
+
 ### The backgrounded case (phone locked in a pocket)
 
 MLX uses Metal and cannot run backgrounded. The conversation keeps going with this ladder, first
@@ -155,7 +205,8 @@ thinking changes.
 20 s + probe to return; failed probe restarts; backoff cap; no switch mid-turn; flapping),
 `OfflineToolPolicyTests` (every registered tool classified; MCP/gateway never offline),
 `HandoffTranscriptBridgeTests` (window fit, oldest-first drop, `answeredOnDevice` marking),
-`HandoffAnnouncerTests` (once per episode, 2-minute suppression, sync line only with queued items),
+`HandoffAnnouncerTests` (once per episode, 2-minute suppression, sync line only with queued items;
+since 2026-11-29, skipped lines not counted as said), `HandoffAudienceTests` (2026-11-29),
 `OfflineBrainSelectorTests` (foreground MLX; background never MLX; unverified tiers off).
 
 **P1 — Direct-mode wiring.** `ConnectivityHandoffController` (`@MainActor`) owns the policy,

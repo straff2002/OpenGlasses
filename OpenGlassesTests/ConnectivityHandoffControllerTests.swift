@@ -10,14 +10,18 @@ final class ConnectivityHandoffControllerTests: XCTestCase {
         var now = Date(timeIntervalSince1970: 5_000_000)
         var enabled = true
         var appActive = true
+        /// The app in front, unless a test says otherwise.
+        var audience = HandoffAudience(appInForeground: true)
         var available = OfflineBrainSelector.Available(localModelConfigId: "local")
         var probeOutcome: ConnectivityProbe.Outcome = .reachable
         var probes = 0
         var busy = false
+        var micOpen = false
         var liveActive = false
         var queued = 0
         var spoken: [String] = []
         var statuses: [String] = []
+        var syncing: [Int] = []
         var notifications: [String] = []
         var conversation = "thread-1"
         var returns: [ConnectivityHandoffController.ReturnContext] = []
@@ -33,13 +37,16 @@ final class ConnectivityHandoffControllerTests: XCTestCase {
             now: { world.now },
             isEnabled: { world.enabled },
             isAppActive: { world.appActive },
+            audience: { world.audience },
             availableBrains: { world.available },
             probe: { world.probes += 1; return world.probeOutcome },
             queuedItems: { world.queued },
             isBusy: { world.busy },
+            isMicOpen: { world.micOpen },
             liveSessionActive: { world.liveActive },
             speak: { world.spoken.append($0) },
             showStatus: { world.statuses.append($0) },
+            showSyncing: { world.syncing.append($0) },
             notify: { _, body in world.notifications.append(body) },
             conversationId: { world.conversation },
             onReturnToCloud: { world.returns.append($0) },
@@ -263,13 +270,322 @@ final class ConnectivityHandoffControllerTests: XCTestCase {
     }
 
     func testTheSyncLineStandsInForTheReturnLine() async {
+        world.queued = 1
         await controller.pathChanged(online: false)
         advance(300)
-        controller.noteSyncLineSpoken()
-        await controller.pathChanged(online: true)
+        controller.connectionEdge(online: true)
+        await settle()
+        let spoken = [HandoffAnnouncer.lostSignalLine + " " + HandoffAnnouncer.workSavedSentence,
+                      "Back online. Syncing 1 item."]
+        XCTAssertEqual(world.spoken, spoken)
+        XCTAssertEqual(world.syncing, [1])
         advance(20)
         await controller.tick()
         XCTAssertEqual(controller.route, .cloud)
+        XCTAssertEqual(world.spoken, spoken)
+    }
+
+    // MARK: - Nobody listening
+
+    /// The phone is locked and idle: no conversation, no session, no glasses on.
+    private func leavePhoneAlone() {
+        world.appActive = false
+        world.audience = HandoffAudience()
+    }
+
+    /// Take the path back up and through the stable window, the probe and the return.
+    private func comeBackOnline() async {
+        controller.connectionEdge(online: true)
+        await settle()
+        advance(20)
+        await controller.tick()
+    }
+
+    func testABackgroundedIdlePhoneSaysNothingAllNight() async {
+        world.queued = 1
+        leavePhoneAlone()
+        for _ in 0..<3 {
+            controller.connectionEdge(online: false)
+            await settle()
+            XCTAssertEqual(controller.route, .phone, "the route moves without a listener")
+            advance(3_600)
+            await controller.tick()
+            await comeBackOnline()
+            XCTAssertEqual(controller.route, .cloud)
+            advance(600)
+            await controller.tick()
+        }
+        XCTAssertEqual(world.spoken, [])
+        XCTAssertNil(controller.announcer.lastSpokenAt)
+        XCTAssertFalse(controller.announcer.wearerBelievesOffline)
+        // Everything but the speech carries on.
+        XCTAssertEqual(world.statuses.first, HandoffAnnouncer.phoneStatusChip)
+        XCTAssertEqual(world.statuses.filter { $0 == HandoffAnnouncer.backOnlineLine }.count, 3)
+        XCTAssertEqual(world.syncing, [1, 1, 1])
+        XCTAssertEqual(world.returns.count, 3)
+        // Opening the app in the morning plays none of it back.
+        world.audience = HandoffAudience(appInForeground: true)
+        for _ in 0..<5 {
+            advance(5)
+            await controller.tick()
+        }
+        XCTAssertEqual(world.spoken, [])
+    }
+
+    func testAnOwedReturnStaysSilentWithNobodyThereAndIsThenForgotten() async {
+        await controller.pathChanged(online: false)        // heard
+        await comeBackOnline()                             // back at t+20: too soon to say
+        XCTAssertEqual(controller.route, .cloud)
+        leavePhoneAlone()
+        advance(100)
+        await controller.tick()                            // due, but nobody is there
         XCTAssertEqual(world.spoken, [HandoffAnnouncer.lostSignalLine])
+        XCTAssertTrue(controller.announcer.wearerBelievesOffline, "not said, so still owed")
+        advance(300)
+        await controller.tick()
+        XCTAssertFalse(controller.announcer.wearerBelievesOffline, "too old now")
+        world.audience = HandoffAudience(appInForeground: true)
+        advance(5)
+        await controller.tick()
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.lostSignalLine])
+    }
+
+    func testAReturnIsSaidToSomeoneWhoComesBackSoon() async {
+        await controller.pathChanged(online: false)
+        leavePhoneAlone()
+        advance(600)
+        await comeBackOnline()
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.lostSignalLine])
+        advance(60)
+        // They start a conversation: the line waits for them to finish speaking.
+        world.audience = HandoffAudience(inConversation: true)
+        world.micOpen = true
+        await controller.tick()
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.lostSignalLine])
+        world.micOpen = false
+        await controller.turnEnded()
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.lostSignalLine, HandoffAnnouncer.backOnlineLine])
+    }
+
+    func testASkippedSyncLineDoesNotStandInForTheReturn() async {
+        world.queued = 1
+        await controller.pathChanged(online: false)
+        let loss = HandoffAnnouncer.lostSignalLine + " " + HandoffAnnouncer.workSavedSentence
+        advance(300)
+        leavePhoneAlone()
+        controller.connectionEdge(online: true)
+        await settle()
+        XCTAssertEqual(world.spoken, [loss])
+        XCTAssertEqual(world.syncing, [1], "the screen still says so")
+        world.audience = HandoffAudience(appInForeground: true)
+        advance(20)
+        await controller.tick()
+        XCTAssertEqual(world.spoken, [loss, HandoffAnnouncer.backOnlineLine])
+    }
+
+    func testQueuedWorkStillSyncsWhenNothingIsSaid() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("handoff-sync-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let queue = OfflineQueue(path: directory.appendingPathComponent("queue.sqlite"))
+        let op = QueuedOp(kind: .logEntry, sessionId: "s")
+        queue.enqueue(op)
+        let sink = LocalSyncSink()
+        let engine = SyncEngine(queue: queue, sink: sink)
+        controller.seams.queuedItems = { queue.pendingCount }
+        leavePhoneAlone()
+
+        // Wired as the app wires it: the handoff's edge first, then the flush chained after it.
+        let reachability = Reachability(startMonitoring: false, initiallyOnline: true)
+        reachability.onChange = { [handoff = controller!] online in handoff.connectionEdge(online: online) }
+        engine.bind(to: reachability)
+        reachability.setOnline(false)
+        await settle()
+        reachability.setOnline(true)
+        for _ in 0..<50 where queue.pendingCount > 0 || engine.isFlushing { await Task.yield() }
+
+        XCTAssertEqual(sink.delivered, [op.id])
+        XCTAssertEqual(queue.pendingCount, 0)
+        XCTAssertEqual(world.syncing, [1], "counted before the flush empties the queue")
+        XCTAssertEqual(world.spoken, [])
+    }
+
+    func testTheLossIsSaidInAConversationWithThePhoneInAPocket() async {
+        world.appActive = false
+        world.audience = HandoffAudience(inConversation: true)
+        await controller.pathChanged(online: false)
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.lostSignalLine])
+        // The conversation ended a minute before the signal came back.
+        advance(600)
+        world.audience = HandoffAudience(lastConversationAt: world.now.addingTimeInterval(-60))
+        await comeBackOnline()
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.lostSignalLine, HandoffAnnouncer.backOnlineLine])
+    }
+
+    func testOnlyWornGlassesAreAListener() async {
+        world.appActive = false
+        for worn in [false, nil] as [Bool?] {
+            world.audience = HandoffAudience(glassesConnected: true, glassesWorn: worn)
+            await controller.pathChanged(online: false)
+            await comeBackOnline()
+            XCTAssertEqual(controller.route, .cloud)
+        }
+        XCTAssertEqual(world.spoken, [])
+        world.audience = HandoffAudience(glassesConnected: true, glassesWorn: true)
+        await controller.pathChanged(online: false)
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.lostSignalLine])
+    }
+
+    func testALiveSessionLostWithThePhoneInAPocketIsStillSaid() async {
+        world.appActive = false
+        world.audience = HandoffAudience()   // the session has already ended by now
+        await controller.liveSessionHandedToPhone(resume: .geminiLive)
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.liveHandoffLine])
+    }
+
+    // MARK: - Opened while still offline
+
+    func testOpeningTheAppWhileStillOfflineSaysSoOnce() async {
+        leavePhoneAlone()
+        await controller.pathChanged(online: false)
+        advance(20_000)
+        world.queued = 2                                   // queued since the signal went
+        world.audience = HandoffAudience(appInForeground: true)
+        await controller.tick()
+        XCTAssertEqual(world.spoken, [], "a new network reading may be on its way")
+        advance(5)
+        await controller.tick()
+        let line = HandoffAnnouncer.lostSignalLine + " " + HandoffAnnouncer.workSavedSentence
+        XCTAssertEqual(world.spoken, [line], "as things stand now")
+        advance(600)
+        await controller.tick()
+        XCTAssertEqual(world.spoken, [line])
+        world.queued = 0
+        await comeBackOnline()
+        XCTAssertEqual(world.spoken, [line, HandoffAnnouncer.backOnlineLine], "they know about this one")
+    }
+
+    func testOpeningTheAppForAMomentSaysNothing() async {
+        leavePhoneAlone()
+        await controller.pathChanged(online: false)
+        for _ in 0..<3 {
+            world.audience = HandoffAudience(appInForeground: true)
+            await controller.tick()
+            advance(5)
+            leavePhoneAlone()
+            await controller.tick()
+            advance(5)
+        }
+        XCTAssertEqual(world.spoken, [])
+        XCTAssertTrue(controller.announcer.lossUnheard)
+    }
+
+    func testAnAppSuspendedRightAfterItWasOpenedStartsTheWaitAgain() async {
+        leavePhoneAlone()
+        await controller.pathChanged(online: false)
+        world.audience = HandoffAudience(appInForeground: true)
+        await controller.tick()
+        // Suspended before another tick could see them leave. Hours later the app is opened again,
+        // and its first tick still holds the old network reading.
+        advance(20_000)
+        await controller.tick()
+        XCTAssertEqual(world.spoken, [])
+        advance(5)
+        await controller.tick()
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.lostSignalLine])
+    }
+
+    func testOpeningTheAppAsTheSignalComesBackSaysNothing() async {
+        world.queued = 1
+        leavePhoneAlone()
+        await controller.pathChanged(online: false)
+        advance(20_000)
+        world.audience = HandoffAudience(appInForeground: true)
+        controller.connectionEdge(online: true)
+        await settle()
+        for _ in 0..<4 {
+            await controller.tick()
+            advance(5)
+        }
+        await controller.tick()
+        XCTAssertEqual(controller.route, .cloud)
+        XCTAssertEqual(world.spoken, [], "they never heard of the outage, so there is no return to announce")
+        XCTAssertEqual(world.syncing, [1])
+    }
+
+    func testAnOutageBehindADeadConnectionIsSaidOnceAProbeHasFailed() async {
+        world.probeOutcome = .unreachable
+        leavePhoneAlone()
+        await controller.pathChanged(online: false)
+        await comeBackOnline()                             // the path is up, but the probe fails
+        XCTAssertEqual(controller.route, .phone)
+        world.audience = HandoffAudience(appInForeground: true)
+        await controller.tick()
+        advance(5)
+        await controller.tick()
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.lostSignalLine])
+    }
+
+    func testAPocketConversationStartedOfflineIsToldAfterItsFirstTurn() async {
+        leavePhoneAlone()
+        await controller.pathChanged(online: false)
+        advance(600)
+        // The wake word, then the question: nothing talks over it, however long it takes.
+        world.audience = HandoffAudience(inConversation: true)
+        world.micOpen = true
+        for _ in 0..<3 {
+            await controller.tick()
+            advance(5)
+        }
+        XCTAssertEqual(world.spoken, [])
+        world.micOpen = false
+        await controller.turnEnded()
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.lostSignalLine])
+        await controller.turnEnded()
+        XCTAssertEqual(world.spoken.count, 1)
+    }
+
+    func testAHeldQuestionsReplyNeedsNoLossLineAfterIt() async {
+        leavePhoneAlone()
+        await controller.pathChanged(online: false)
+        world.audience = HandoffAudience(inConversation: true)
+        XCTAssertEqual(controller.hold("when does the ferry leave"), HandoffAnnouncer.heldFirstLine)
+        await controller.turnEnded()
+        XCTAssertEqual(world.spoken, [])
+        XCTAssertTrue(controller.announcer.wearerBelievesOffline, "the reply told them")
+    }
+
+    // MARK: - Held questions with nobody there
+
+    func testAHeldQuestionIsStillHandedBackWhenNothingIsSaid() async {
+        world.audience = HandoffAudience(inConversation: true)
+        await controller.pathChanged(online: false)
+        _ = controller.hold("when does the ferry leave")
+        leavePhoneAlone()
+        advance(600)
+        await comeBackOnline()
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.lostSignalLine])
+        XCTAssertEqual(world.returns.first?.heldQuestion, .fresh("when does the ferry leave"))
+    }
+
+    func testAnExpiredHeldQuestionStillNotifiesWithNobodyThere() async {
+        leavePhoneAlone()
+        await controller.pathChanged(online: false)
+        _ = controller.hold("q")
+        advance(31 * 60)
+        await controller.tick()
+        XCTAssertEqual(world.notifications, [HandoffAnnouncer.heldExpiredNotificationBody])
+        XCTAssertEqual(world.spoken, [])
+    }
+
+    func testAQuestionFoundExpiredOnReturnIsSaidOrNotifiedNeverBoth() async {
+        await controller.heldQuestionExpiredOnReturn()
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.heldExpiredLine])
+        XCTAssertEqual(world.notifications, [])
+        leavePhoneAlone()
+        await controller.heldQuestionExpiredOnReturn()
+        XCTAssertEqual(world.spoken, [HandoffAnnouncer.heldExpiredLine])
+        XCTAssertEqual(world.notifications, [HandoffAnnouncer.heldExpiredNotificationBody])
     }
 }
