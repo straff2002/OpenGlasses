@@ -9289,7 +9289,7 @@ class AppState: ObservableObject, AppStateProtocol {
         guard spokenTurnGate.ownsRouting(admissionID) else { return }
         startStopListener()
         TurnRecorder.handOffToSpeech()
-        await speechService.speakReporting(reply, source: .phoneAnswer, onDeviceOnly: useLocalVoice)
+        await speechService.speak(reply, source: .phoneAnswer, onDeviceOnly: useLocalVoice)
         guard spokenTurnGate.ownsRouting(admissionID) else { return }
         stopStopListener()
         isProcessing = false
@@ -10205,7 +10205,7 @@ class AppState: ObservableObject, AppStateProtocol {
         if recordUserTurn, imageData == nil, let request = AppHelp.request(query) {
             let reply = AppHelpEnvironment.current().answer(request)
             let (threadID, _) = recordVoiceQuestion(query)
-            if let threadID {
+            if persistsConversation, let threadID {
                 conversationStore.appendMessage(role: "assistant", content: reply, answeredOnDevice: true,
                                                 toThread: threadID)
             } else {
@@ -10215,7 +10215,7 @@ class AppState: ObservableObject, AppStateProtocol {
             if speakResponse {
                 isProcessing = true
                 defer { isProcessing = false }
-                await speechService.speakReporting(reply, source: .phoneAnswer, onDeviceOnly: true)
+                await speechService.speak(reply, source: .phoneAnswer, onDeviceOnly: true)
             }
             return
         }
