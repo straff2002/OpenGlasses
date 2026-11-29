@@ -141,11 +141,12 @@ struct MemoryView: View {
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                 if fact.capabilities.contains(.forget) {
-                    Button(role: .destructive) {
+                    Button {
                         model.requestForget(fact)
                     } label: {
                         Label("Forget", systemImage: "trash")
                     }
+                    .tint(.red)
                 }
             }
         }

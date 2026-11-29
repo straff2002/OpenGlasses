@@ -279,9 +279,11 @@ struct ConversationSwitcherSheet: View {
             }
             .buttonStyle(.plain)
             .swipeActions(edge: .trailing) {
-                Button("Delete", role: .destructive) {
+                // The swipe opens confirmation. A destructive role can hide the row before deletion.
+                Button("Delete") {
                     pendingDeletion = ConversationContinuity.deletionScope(forThread: thread)
                 }
+                .tint(.red)
             }
             .accessibilityElement(children: .combine)
             .accessibilityLabel(ConversationContinuity.spokenLabel(

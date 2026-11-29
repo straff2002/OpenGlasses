@@ -87,7 +87,8 @@ struct MyManualsView: View {
                             }.buttonStyle(.borderless)
                         }.accessibilityElement(children: .contain)
                             .swipeActions {
-                                Button("Delete", role: .destructive) { deleting = manual }
+                                Button("Delete") { deleting = manual }
+                                    .tint(.red)
                             }
                     }
                     ForEach(library.unfinishedCaptures, id: \.metadata.key) { draft in
