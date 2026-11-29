@@ -3123,7 +3123,16 @@ class AppState: ObservableObject, AppStateProtocol {
         Task { @MainActor in await self.runSpokenTurn(held.text) }
     }
 
-    var inConversation: Bool = false
+    var inConversation: Bool = false {
+        didSet {
+            guard inConversation != oldValue else { return }
+            if inConversation { recentConversation.began() } else { recentConversation.ended(at: Date()) }
+        }
+    }
+
+    /// When the wearer last took part in a conversation (Plan GE). Not `lastInteractionAt`, which
+    /// starts at launch and moves on a wake word heard by mistake.
+    private(set) var recentConversation = RecentConversation()
 
     func addDebugEvent(_ message: String) {
         let formatter = DateFormatter()
@@ -3671,22 +3680,11 @@ class AppState: ObservableObject, AppStateProtocol {
         // offline/reconnect state hands-free, and flush on the rising edge of connectivity.
         FieldSessionService.shared.offlineQueue = offlineQueue
         _ = connectivityHandoff   // built before the first path edge, so it starts from the real state
-        // Plan GE: the offline announcement now belongs to the handoff, which says it once per
-        // episode (not on every flap) and mentions saved work only when the queue holds some. The
-        // rising-edge sync line stays here, and stays conditional on queued items.
+        // Plan GE: every announcement the network causes belongs to the handoff, the sync line
+        // included. It speaks only when someone is likely to hear it (`HandoffAudience`). The flush
+        // chained below runs either way.
         reachability.onChange = { [weak self] online in
-            guard let self else { return }
-            if online {
-                let n = self.offlineQueue.pendingCount
-                if let line = HandoffAnnouncer.syncLine(queuedItems: n) {
-                    self.glassesDisplay.flash(n == 1
-                        ? String(localized: "Back online — syncing 1 item")
-                        : String(localized: "Back online — syncing \(n) items"))
-                    self.connectivityHandoff.noteSyncLineSpoken()
-                    Task { await self.speechService.speak(line, source: .statusNotice) }
-                }
-            }
-            Task { await self.connectivityHandoff.pathChanged(online: online) }
+            self?.connectivityHandoff.connectionEdge(online: online)
         }
         llmService.onCloudAttempt = { [weak self] error in
             self?.connectivityHandoff.noteCloudAttempt(error: error)
@@ -7846,6 +7844,16 @@ class AppState: ObservableObject, AppStateProtocol {
                 SceneNarrationService.shared.noteInterruption(.realtimeSession, active: active)
             }
         cancellables.append(realtimeNarrationToken)
+        // Plan GE: a live session that has just ended is a conversation that has just ended. The
+        // first value is the state at launch, not an ending.
+        let realtimeEndedToken = Publishers.CombineLatest(
+            geminiLiveSession.$isActive, openAIRealtimeSession.$isActive)
+            .map { $0 || $1 }
+            .removeDuplicates()
+            .dropFirst()
+            .filter { !$0 }
+            .sink { [weak self] _ in self?.recentConversation.liveSessionEnded(at: Date()) }
+        cancellables.append(realtimeEndedToken)
         // …and the same omission again: `.cameraUnavailable` shipped with halt copy, a Settings
         // line and tests, and nothing raised it either. Narration reads `cameraService.latestFrame`
         // and never starts the camera, so with no stream the loop ticked against a nil or frozen
@@ -9484,6 +9492,10 @@ class AppState: ObservableObject, AppStateProtocol {
     }
 
     func handleTranscription(_ transcript: String) async {
+        // Plan GE: the wearer is here, and hears what the network does next.
+        if !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            recentConversation.wearerSpoke(at: Date())
+        }
         // The electrical trade's spoken sizes, written as printed (Plan KD P0), before anything
         // reads the words — the job question, the commands and the model alike.
         let heard = Config.fieldAssistEnabled
@@ -10160,6 +10172,9 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan W: a typed turn is the person being here, as a spoken one is. A held question
         // replayed on return is not a fresh interaction.
         if recordUserTurn { noteUserInteraction() }
+        // Plan GE: an answer that isn't spoken (a Shortcut, possibly an automation) is no sign
+        // that anyone is listening.
+        if recordUserTurn, speakResponse { recentConversation.wearerSpoke(at: Date()) }
 
         currentTranscription = query
         previousTurnUtterance = turnUtterance

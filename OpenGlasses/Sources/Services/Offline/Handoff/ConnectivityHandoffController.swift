@@ -5,7 +5,9 @@ import Foundation
 /// Owns the pure ``ConnectivityHandoffPolicy``, feeds it path edges from `Reachability` and the
 /// outcome of every cloud attempt from `LLMService`, runs the return probe on a backoff, and applies
 /// the route changes the policy makes: the announcement (``HandoffAnnouncer``), the HUD status chip,
-/// and — on the way back — the note to the cloud model and the held question.
+/// and — on the way back — the note to the cloud model and the held question. Every announcement
+/// the network causes is spoken from here, and only when ``HandoffAudience`` says someone is
+/// likely to hear it.
 ///
 /// It decides *how a turn is served* (``planTurn(_:)``); `AppState` carries the plan out, because
 /// that is where the turn pipeline lives. Every side effect goes through ``Seams``, so the whole
@@ -42,6 +44,9 @@ final class ConnectivityHandoffController: ObservableObject {
         /// The setting is on, an on-device model is installed, and medical local-only is off.
         var isEnabled: () -> Bool
         var isAppActive: () -> Bool
+        /// Who is likely to hear a network announcement right now. No default: an announcement
+        /// must never be wired up without it.
+        var audience: () -> HandoffAudience
         var availableBrains: () -> OfflineBrainSelector.Available
         /// Probe the cloud model's host.
         var probe: () async -> ConnectivityProbe.Outcome
@@ -49,12 +54,17 @@ final class ConnectivityHandoffController: ObservableObject {
         var queuedItems: () -> Int
         /// A turn is being inferred or spoken; route changes wait for it.
         var isBusy: () -> Bool
+        /// The wearer's next turn is being recorded. A line that waited for a listener waits for
+        /// this too, rather than talk over them.
+        var isMicOpen: () -> Bool
         /// A live session is up. Its own recovery cues speak for the connection while it retries,
         /// so the handoff does not announce on top of them (Plan GE P3).
         var liveSessionActive: () -> Bool
         var speak: (String) async -> Void
         /// Show a short HUD status line.
         var showStatus: (String) -> Void
+        /// Show that this many queued items are syncing.
+        var showSyncing: (Int) -> Void
         /// Post a local notification (title, body).
         var notify: (String, String) -> Void
         /// The conversation a held question belongs to.
@@ -66,13 +76,16 @@ final class ConnectivityHandoffController: ObservableObject {
         init(now: @escaping () -> Date = Date.init,
              isEnabled: @escaping () -> Bool,
              isAppActive: @escaping () -> Bool,
+             audience: @escaping () -> HandoffAudience,
              availableBrains: @escaping () -> OfflineBrainSelector.Available,
              probe: @escaping () async -> ConnectivityProbe.Outcome,
              queuedItems: @escaping () -> Int = { 0 },
              isBusy: @escaping () -> Bool = { false },
+             isMicOpen: @escaping () -> Bool = { false },
              liveSessionActive: @escaping () -> Bool = { false },
              speak: @escaping (String) async -> Void,
              showStatus: @escaping (String) -> Void = { _ in },
+             showSyncing: @escaping (Int) -> Void = { _ in },
              notify: @escaping (String, String) -> Void = { _, _ in },
              conversationId: @escaping () -> String = { "default" },
              onReturnToCloud: @escaping (ReturnContext) async -> Void = { _ in },
@@ -82,13 +95,16 @@ final class ConnectivityHandoffController: ObservableObject {
             self.now = now
             self.isEnabled = isEnabled
             self.isAppActive = isAppActive
+            self.audience = audience
             self.availableBrains = availableBrains
             self.probe = probe
             self.queuedItems = queuedItems
             self.isBusy = isBusy
+            self.isMicOpen = isMicOpen
             self.liveSessionActive = liveSessionActive
             self.speak = speak
             self.showStatus = showStatus
+            self.showSyncing = showSyncing
             self.notify = notify
             self.conversationId = conversationId
             self.onReturnToCloud = onReturnToCloud
@@ -113,8 +129,17 @@ final class ConnectivityHandoffController: ObservableObject {
     var autoSchedulesTicks = true
     /// How often the background loop re-evaluates while on the phone.
     var tickInterval: TimeInterval = 5
+    /// How long ago a tick must have first found someone there before they are told of an outage
+    /// that began unheard. An app waking from suspension still holds the old network reading, and
+    /// this lets the new one arrive. The lower bound is under ``tickInterval``, so the second tick
+    /// says it. Past the upper bound the app was suspended in between, and the wait starts again.
+    static let unheardLossSettle: ClosedRange<TimeInterval> = 3...15
 
     private var heldLineSaidThisEpisode = false
+    /// The offline chip was shown for this outage, so its return is shown too.
+    private var offlineStatusShown = false
+    /// When a tick first found someone there to hear of an outage that began unheard.
+    private var listenerSince: Date?
     private var isProbing = false
     private var loopTask: Task<Void, Never>?
 
@@ -137,7 +162,14 @@ final class ConnectivityHandoffController: ObservableObject {
 
     // MARK: - Inputs
 
-    /// A `Reachability` edge.
+    /// A `Reachability` edge, as the app delivers it. The sync line is settled before this
+    /// returns, because the flush that follows the same edge empties the queue.
+    func connectionEdge(online: Bool) {
+        if online { announceQueuedWork() }
+        Task { await self.pathChanged(online: online) }
+    }
+
+    /// The route's half of a `Reachability` edge.
     func pathChanged(online: Bool) async {
         await handle(online ? .pathSatisfied : .pathUnsatisfied)
         ensureLoop()
@@ -156,20 +188,19 @@ final class ConnectivityHandoffController: ObservableObject {
         Task { await self.handle(event) }
     }
 
-    /// A turn finished: a route change that waited for it applies now.
+    /// A turn finished: a route change that waited for it applies now, and so does a line that
+    /// waited for someone to be there.
     func turnEnded() async {
         await applyIfIdle()
+        await sayOwedLine(afterTurn: true)
         ensureLoop()
     }
 
     /// Time-based work: expire held questions, probe when due, apply what waited, release an owed
-    /// return line. The background loop calls this every ``tickInterval`` while it matters.
+    /// line. The background loop calls this every ``tickInterval`` while it matters.
     func tick() async {
         let now = seams.now()
-        if heldQuestions.expire(now: now) > 0 {
-            seams.notify(HandoffAnnouncer.heldExpiredNotificationTitle,
-                         HandoffAnnouncer.heldExpiredNotificationBody)
-        }
+        if heldQuestions.expire(now: now) > 0 { notifyHeldExpired() }
         // Never mid-turn: a phone turn has the on-device model active, and the probe aims at the
         // cloud model the conversation would return to.
         if !isProbing, !seams.isBusy(), policy.isProbeDue(now: now) {
@@ -182,9 +213,7 @@ final class ConnectivityHandoffController: ObservableObject {
             }
         }
         await applyIfIdle()
-        if !seams.isBusy(), let line = announcer.owedLine(now: seams.now(), onCloud: route == .cloud) {
-            await seams.speak(line)
-        }
+        await sayOwedLine(afterTurn: false)
     }
 
     // MARK: - Turns
@@ -223,6 +252,7 @@ final class ConnectivityHandoffController: ObservableObject {
     func hold(_ question: String, reason: HoldReason = .nothingCanThink) -> String {
         heldQuestions.hold(question, conversationId: seams.conversationId(), now: seams.now())
         defer { heldLineSaidThisEpisode = true }
+        announcer.noteHeldReply()
         ensureLoop()
         if heldLineSaidThisEpisode { return HandoffAnnouncer.heldReplacedLine }
         switch reason {
@@ -247,16 +277,79 @@ final class ConnectivityHandoffController: ObservableObject {
     /// "lost signal" announcement.
     func liveSessionHandedToPhone(resume mode: AppMode) async {
         pendingLiveResume = mode
-        if let line = announcer.lineForLiveHandoff(now: seams.now()) {
+        // The session has only just ended under the wearer, so it still counts as running here.
+        var audience = seams.audience()
+        audience.liveSessionActive = true
+        let now = seams.now()
+        if let line = announcer.lineForLiveHandoff(now: now,
+                                                   someoneListening: audience.isSomeoneListening(at: now)) {
             await seams.speak(line)
         }
         ensureLoop()
     }
 
-    /// The offline-queue sync line was spoken on a rising edge; it already told the wearer the
-    /// connection is back.
-    func noteSyncLineSpoken() {
-        announcer.noteSpokenReturn(now: seams.now())
+    /// A held question was already too old when the connection came back. Said in one line to
+    /// someone who is there; otherwise the same notification an expiry while offline posts, so it
+    /// is not dropped without a word.
+    func heldQuestionExpiredOnReturn() async {
+        if isSomeoneListening() {
+            await seams.speak(HandoffAnnouncer.heldExpiredLine)
+        } else {
+            notifyHeldExpired()
+        }
+    }
+
+    // MARK: - Announcing
+
+    private func isSomeoneListening() -> Bool {
+        seams.audience().isSomeoneListening(at: seams.now())
+    }
+
+    private func notifyHeldExpired() {
+        seams.notify(HandoffAnnouncer.heldExpiredNotificationTitle,
+                     HandoffAnnouncer.heldExpiredNotificationBody)
+    }
+
+    /// The connection is up with work waiting. The screen always says so; speech asks the
+    /// announcer. The sync itself is `SyncEngine`'s and waits for neither.
+    private func announceQueuedWork() {
+        let queued = seams.queuedItems()
+        guard queued > 0 else { return }
+        seams.showSyncing(queued)
+        guard let line = announcer.lineForSync(now: seams.now(), queuedItems: queued,
+                                               someoneListening: isSomeoneListening()) else { return }
+        Task { await self.seams.speak(line) }
+    }
+
+    /// Say a line that waited, at a quiet moment: a return still worth saying, or an outage that
+    /// began unheard and is still on. `afterTurn` is the end of a turn. Whoever took it has been
+    /// there a while and the microphone has not reopened, so the outage needs no settling time.
+    private func sayOwedLine(afterTurn: Bool) async {
+        guard !seams.isBusy(), !seams.isMicOpen() else { return }
+        let now = seams.now()
+        let listening = isSomeoneListening()
+        if let line = announcer.owedLine(now: now, onCloud: route == .cloud, someoneListening: listening) {
+            await seams.speak(line)
+            return
+        }
+        guard route == .phone, announcer.lossUnheard, listening,
+              !policy.isReturnLikely, !seams.liveSessionActive() else {
+            listenerSince = nil
+            return
+        }
+        if !afterTurn {
+            let waited = listenerSince.map { now.timeIntervalSince($0) }
+            guard let waited, waited >= 0, waited <= Self.unheardLossSettle.upperBound else {
+                listenerSince = now
+                return
+            }
+            guard waited >= Self.unheardLossSettle.lowerBound else { return }
+        }
+        listenerSince = nil
+        if let line = announcer.owedLossLine(now: now, canThinkOnPhone: isEnabled,
+                                             queuedItems: seams.queuedItems(), someoneListening: listening) {
+            await seams.speak(line)
+        }
     }
 
     // MARK: - Applying
@@ -279,20 +372,26 @@ final class ConnectivityHandoffController: ObservableObject {
         switch newRoute {
         case .phone:
             heldLineSaidThisEpisode = false
+            listenerSince = nil
             let enabled = isEnabled
-            if !seams.liveSessionActive() {
+            offlineStatusShown = !seams.liveSessionActive()
+            if offlineStatusShown {
                 seams.showStatus(enabled ? HandoffAnnouncer.phoneStatusChip : HandoffAnnouncer.offlineStatusChip)
                 if let line = announcer.lineForEnteringPhone(now: now, canThinkOnPhone: enabled,
-                                                             queuedItems: seams.queuedItems()) {
+                                                             queuedItems: seams.queuedItems(),
+                                                             someoneListening: isSomeoneListening()) {
                     await seams.speak(line)
                 }
             }
             PrivacyLog.model(.offlineHandoff, detail: PrivacyToken(enabled ? "phone" : "phoneInert"))
         case .cloud:
-            if let line = announcer.lineForReturn(now: now) {
-                seams.showStatus(line)
-                await seams.speak(line)
-            }
+            // The screen's return answers its offline chip whether or not anyone is there to hear
+            // the spoken one. Only the flapping window holds it back.
+            let showsReturn = offlineStatusShown && !announcer.isSuppressed(now: now)
+            offlineStatusShown = false
+            let line = announcer.lineForReturn(now: now, someoneListening: isSomeoneListening())
+            if showsReturn || line != nil { seams.showStatus(HandoffAnnouncer.backOnlineLine) }
+            if let line { await seams.speak(line) }
             // Only this conversation's phone answers are named: a reset in between started a new
             // conversation whose model has never seen the old ones.
             let conversationId = seams.conversationId()
