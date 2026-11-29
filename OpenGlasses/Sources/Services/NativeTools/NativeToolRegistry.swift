@@ -62,6 +62,7 @@ final class NativeToolRegistry {
         // privacy question that is only reachable on a screen is not reachable at all for
         // the wearer this exists for.
         register(ProcessingSummaryTool())
+        register(AppHelpTool())
         // Scan Assist (Plan FB): deterministic start/pause/resume/stop and side control for
         // the accessibility reminder session. Registered unconditionally — the feature is off
         // by default and the tool reports that honestly rather than being invisible.

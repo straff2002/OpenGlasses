@@ -47,6 +47,7 @@ class ToolCallRouter {
 
     func handleToolCall(
         _ call: GeminiFunctionCall,
+        appHelpTurn: Bool = false,
         sendResponse: @escaping ([String: Any]) -> Void
     ) {
         let callId = call.id
@@ -55,6 +56,13 @@ class ToolCallRouter {
         // Metadata only: which tool, correlated by a fingerprint of the call id. The arguments are
         // the actual message being sent / note being saved / address being navigated to.
         PrivacyLog.toolCallReceived(name: callName, invocation: callId)
+
+        if appHelpTurn, callName != AppHelpTool.toolName {
+            PrivacyLog.toolCallRefused(name: callName, invocation: callId)
+            sendResponse(buildToolResponse(callId: callId, name: callName, result: .failure(
+                "This is a question about using Avenkin. Use app_help to explain the steps without taking action.")))
+            return
+        }
 
         if callName == LiveVoiceEndPolicy.toolName, let onEndLiveSession {
             onEndLiveSession()

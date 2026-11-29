@@ -9275,7 +9275,8 @@ class AppState: ObservableObject, AppStateProtocol {
 
     /// Plan GE: close a phone turn that needed no model — a deterministic tool answer or the hold
     /// line — in the tier-0 shape: record it (marked as answered on the phone), speak, resume.
-    private func finishPhoneTurnWithoutModel(_ reply: String, threadId: String?, admissionID: UUID) async {
+    private func finishPhoneTurnWithoutModel(_ reply: String, threadId: String?,
+                                             admissionID: UUID, useLocalVoice: Bool = false) async {
         lastResponse = reply
         if persistsConversation {
             conversationStore.appendMessage(role: "assistant", content: reply, answeredOnDevice: true,
@@ -9288,7 +9289,7 @@ class AppState: ObservableObject, AppStateProtocol {
         guard spokenTurnGate.ownsRouting(admissionID) else { return }
         startStopListener()
         TurnRecorder.handOffToSpeech()
-        await speechService.speak(reply, source: .phoneAnswer)
+        await speechService.speakReporting(reply, source: .phoneAnswer, onDeviceOnly: useLocalVoice)
         guard spokenTurnGate.ownsRouting(admissionID) else { return }
         stopStopListener()
         isProcessing = false
@@ -9553,6 +9554,20 @@ class AppState: ObservableObject, AppStateProtocol {
         // Whether this turn is saved, decided once, now: a private conversation that ends while the
         // turn is still running (a disconnect) never lets its reply into the stored conversation.
         let turnPersists = persistsConversation
+
+        // Help questions get a phone answer before the job and action handlers see them.
+        if let request = AppHelp.request(text) {
+            pendingAgentTurn = false
+            let reply = AppHelpEnvironment.current().answer(request)
+            guidedJobFlow.prepareThreadForTurn(manuallyTriggered ? .tapToTalk : .wakeWord)
+            let (threadID, _) = recordVoiceQuestion(text)
+            isProcessing = true
+            TurnRecorder.beginTurn()
+            hudAnswerCard.beginTurn(question: text)
+            await finishPhoneTurnWithoutModel(reply, threadId: threadID, admissionID: admissionID,
+                                               useLocalVoice: true)
+            return
+        }
 
         // Pre-LLM voice-command chain (Plan BG P2): teleprompter, HUD task card, HUD launcher
         // selection/open, and the intent-ignore filter each get first crack at the transcript. The
@@ -10186,6 +10201,24 @@ class AppState: ObservableObject, AppStateProtocol {
 
         // A typed turn belongs to the job's conversation exactly as a spoken one does (Plan FO P1).
         guidedJobFlow.prepareThreadForTurn(.typed)
+
+        if recordUserTurn, imageData == nil, let request = AppHelp.request(query) {
+            let reply = AppHelpEnvironment.current().answer(request)
+            let (threadID, _) = recordVoiceQuestion(query)
+            if let threadID {
+                conversationStore.appendMessage(role: "assistant", content: reply, answeredOnDevice: true,
+                                                toThread: threadID)
+            } else {
+                notePrivateTurn(role: "assistant", content: reply)
+            }
+            lastResponse = reply
+            if speakResponse {
+                isProcessing = true
+                defer { isProcessing = false }
+                await speechService.speakReporting(reply, source: .phoneAnswer, onDeviceOnly: true)
+            }
+            return
+        }
 
         // The app's job-number question, answered by typing (Plan KD P0). A spoken answer reaches
         // the flow through `preLLMHandlers`, which a typed turn never runs; without this, "job

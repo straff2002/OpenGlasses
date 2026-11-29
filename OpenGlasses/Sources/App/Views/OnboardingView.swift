@@ -37,6 +37,7 @@ struct OnboardingView: View {
 
     @State private var page: OnboardingFlow.Page = .welcome
     @State private var selectedProvider: LLMProvider?
+    @State private var showingHelp = false
     @State private var apiKey = ""
     @State private var modelName = ""
     @State private var isValidating = false
@@ -534,11 +535,16 @@ struct OnboardingView: View {
 
     @ViewBuilder
     private var providerPage: some View {
-        if let choices = offeredChoices {
-            companyChoicesPage(choices)
-        } else {
-            fullProviderPage
+        VStack(spacing: 0) {
+            if let choices = offeredChoices {
+                companyChoicesPage(choices)
+            } else {
+                fullProviderPage
+            }
+            Button("Help choosing an AI") { showingHelp = true }
+                .padding(.vertical, 8)
         }
+        .sheet(isPresented: $showingHelp) { AppHelpSheet(startingTopic: AppHelp.topic("models")) }
     }
 
     /// Plan ND P2: the assistants the company offers, and nothing else. Only on a managed phone
