@@ -168,7 +168,7 @@ struct FieldAssistSettingsView: View {
                         Text("Your office connects to Workiz for you.")
                     } else {
                         NavigationLink("Workiz") {
-                            WorkizSettingsView(controller: appState.workiz, connection: appState.workizConnection)
+                            WorkizSettingsView(controller: appState.workiz, connection: appState.workizConnection, removal: appState.workizRemoval)
                         }.accessibilityIdentifier("workiz.settings")
                     }
                 }

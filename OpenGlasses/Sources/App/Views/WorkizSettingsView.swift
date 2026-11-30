@@ -4,6 +4,7 @@ struct WorkizSettingsView: View {
     @EnvironmentObject private var appState: AppState
     @ObservedObject var controller: WorkizController
     @ObservedObject var connection: WorkizConnection
+    @ObservedObject var removal: WorkizRemoval
     @ObservedObject private var gate = AdminGate.shared
     @ObservedObject private var profile = OrgProfileManager.shared
     @ObservedObject private var sealed = OrgCredentialSync.shared
@@ -12,12 +13,49 @@ struct WorkizSettingsView: View {
     @State private var confirming: WorkizUser?
     @State private var problem: String?
     @State private var unlocking = false
+    /// Reports queued when Remove was tapped. The choices show while it is set.
+    @State private var unsentAtRemoval: Int?
     @AppStorage("workizEnabled") private var enabled = true
     @AppStorage("workizReportFieldName") private var fieldName = WorkizWriteBack.defaultFieldName
     @AppStorage("workizClientNotes") private var notes = false
     @AppStorage("workizAccountTimeZone") private var timeZone = TimeZone.current.identifier
     private var canEditKey: Bool { !PolicyEnvelope.isManaged || gate.isSessionLive || gate.isAdministratorPhone }
     private var administrator: Bool { gate.isSessionLive || gate.isAdministratorPhone }
+    /// Remove the key. With reports queued, the person chooses what happens to them first. While
+    /// they are being sent, Remove stays available: a key that may have leaked can't wait.
+    @ViewBuilder private var removeSection: some View {
+        Section {
+            if removal.isSending {
+                HStack(spacing: 12) {
+                    ProgressView()
+                    Text("Sending reports to Workiz…").fixedSize(horizontal: false, vertical: true)
+                }.accessibilityElement(children: .combine)
+            }
+            Button(role: .destructive) {
+                let queued = removal.queuedReports
+                if queued > 0 { unsentAtRemoval = queued } else { removal.removeWithoutSending() }
+            } label: {
+                Text("Remove Workiz key").fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+            .buttonStyle(.plain).foregroundStyle(OGTheme.errorLabel).disabled(!canEditKey)
+            .accessibilityIdentifier("workiz.remove")
+            if let note = removal.note {
+                Text(note).fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("workiz.remove.note")
+            }
+        }
+    }
+    private func removalMessage(_ count: Int) -> String {
+        let waiting = count == 1
+            ? String(localized: "1 report hasn't been sent to Workiz.", comment: "Shown before the Workiz key is removed.")
+            : String(localized: "\(count) reports haven't been sent to Workiz.", comment: "Shown before the Workiz key is removed.")
+        let choice = removal.canSend
+            ? String(localized: "Send them first, and the key is removed only if they all go. Without sending, they stay on this phone and go to Workiz only if you connect it again and send them from their jobs.",
+                     comment: "The choices before the Workiz key is removed.")
+            : String(localized: "If you remove the key now, they stay on this phone and go to Workiz only if you connect it again and send them from their jobs.",
+                     comment: "Before the Workiz key is removed, when sending first can't be offered.")
+        return waiting + " " + choice
+    }
     var body: some View {
         Form {
             if connection.officeRoute {
@@ -118,11 +156,27 @@ struct WorkizSettingsView: View {
                 // The sites this phone remembers for Workiz clients (Plan MD §4).
                 ClientSiteLinksSection(store: ClientSiteLinkStore.shared)
                 if connection.credential != nil && !connection.isManagedKey {
-                    Section { Button(role: .destructive) { controller.remove() } label: { Text("Remove Workiz key").fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading) }.buttonStyle(.plain).foregroundStyle(OGTheme.errorLabel).disabled(!canEditKey).accessibilityIdentifier("workiz.remove") }
+                    removeSection
                 }
             }
         }
         .ogFormStyle().navigationTitle("Workiz")
+        .confirmationDialog("Remove the Workiz key?", isPresented: Binding(get: { unsentAtRemoval != nil }, set: { if !$0 { unsentAtRemoval = nil } }),
+                            titleVisibility: .visible, presenting: unsentAtRemoval) { _ in
+            if removal.canSend {
+                Button("Send reports, then remove") {
+                    guard canEditKey else { return }
+                    Task { await removal.sendThenRemove() }
+                }.accessibilityIdentifier("workiz.remove.send")
+            }
+            Button("Remove without sending", role: .destructive) {
+                guard canEditKey else { return }
+                removal.removeWithoutSending()
+            }.accessibilityIdentifier("workiz.remove.end")
+            Button("Cancel", role: .cancel) {}
+        } message: { count in
+            Text(removalMessage(count))
+        }
         .confirmationDialog("Which one are you?", isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
                             titleVisibility: .visible, presenting: confirming) { user in
             Button("I'm \(user.name)") {
@@ -224,13 +278,28 @@ struct WorkizJobsStatus: View {
 struct WorkizDeliveryStatus: View {
     @ObservedObject var appState: AppState
     @ObservedObject private var sink: WorkizSyncSink
+    @ObservedObject private var connection: WorkizConnection
     let sessionID: String
     init(appState: AppState, sessionID: String) {
-        self.appState = appState; self.sessionID = sessionID; sink = appState.workizSink
+        self.appState = appState; self.sessionID = sessionID
+        sink = appState.workizSink; connection = appState.workizConnection
     }
     var body: some View {
-        if let status = appState.workizSink.status(sessionID: sessionID) {
-            Section("Workiz") { Text(status).accessibilityIdentifier("workiz.delivery") }
+        if let status = sink.status(sessionID: sessionID) {
+            Section("Workiz") {
+                Text(status).accessibilityIdentifier("workiz.delivery")
+                if sink.endedByRemoval.contains(sessionID), !connection.officeRoute {
+                    if connection.isRunning {
+                        Button("Send to Workiz again") { appState.sendWorkizReportAgain(sessionID: sessionID) }
+                            .accessibilityIdentifier("workiz.sendAgain")
+                        Text("This sends the report to Workiz only. Nothing is emailed again.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    } else {
+                        Text("To send it, connect Workiz again in Settings, then come back to this job.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
+                }
+            }
         }
     }
 }
