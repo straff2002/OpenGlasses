@@ -305,6 +305,60 @@ final class MyManualsLibraryTests: XCTestCase {
         XCTAssertTrue(missing.contains("No other books were searched"), missing)
     }
 
+    /// My Manuals has no job to read the turn's kind from, so the words alone decide.
+    func testManualFigureOpensNoPageOnAReadingUnlessItAnswersWhichManual() async throws {
+        var ids: [String] = []
+        for title in ["Garage handbook 2021", "Garage handbook 2024"] {
+            let (folder, _) = try fixture(title: title)
+            let manifest = try install(folder)
+            _ = try await VaultImporter.syncDocuments(manifest: manifest, into: store, pictureReader: nil)
+            ids.append(manifest.id)
+        }
+        let library = PersonalManualLibrary.shared
+        let chosen = library.manuals.filter { ids.contains($0.manifest.id) }
+        let thread = conversations.startThread(mode: "direct")
+        XCTAssertTrue(conversations.setManualIDs(chosen.map(\.id), for: thread.id))
+        library.selectionDidChange()
+
+        var said: String? = nil
+        var turn: Int? = nil
+        let tool = ManualFigureTool(documentStore: store, currentUtterance: { said }, currentTurn: { turn })
+        let pick: [String: Any] = ["page": 1, "document": "handbook 2021"]
+        func opens(_ words: String?, in number: Int?, _ args: [String: Any]) async throws -> Bool {
+            ShowSourceCenter.shared.clearForAccessLoss()
+            _ = library.takeStagedFigure()
+            (said, turn) = (words, number)
+            let reply = try await tool.execute(args: args)
+            let opened = ShowSourceCenter.shared.lensRequest != nil
+            XCTAssertEqual(library.takeStagedFigure() != nil, opened, "the model gets what the phone gets")
+            if words == "it's 47 Nm" { XCTAssertEqual(reply, ManualFigureTool.notOpenedReply) }
+            return opened
+        }
+
+        for words in [nil, "what's on page 1", "page 1 of the 2021 handbook", "yes"] {
+            let opened = try await opens(words, in: 1, pick)
+            XCTAssertTrue(opened, words ?? "no words")
+        }
+        for (words, args) in [("it's 47 Nm", pick), ("it's 47 Nm", ["again": true]), ("the 2021 one", pick),
+                              ("I replaced the sump plug", pick)] as [(String, [String: Any])] {
+            let opened = try await opens(words, in: 2, args)
+            XCTAssertFalse(opened, words)
+        }
+
+        let asked = try await opens("what's on page 1", in: 3, ["page": 1])
+        XCTAssertFalse(asked, "two books have a page 1: it asks which")
+        let reading = try await opens("it's 47 Nm", in: 4, pick)
+        XCTAssertFalse(reading)
+        let answered = try await opens("the 2021 one", in: 4, pick)
+        XCTAssertTrue(answered)
+
+        _ = try await opens("what's on page 1", in: 5, ["page": 1])
+        XCTAssertTrue(conversations.setManualIDs([chosen[0].id], for: thread.id))
+        library.selectionDidChange()
+        let otherBooks = try await opens("the 2021 one", in: 6, pick)
+        XCTAssertFalse(otherBooks, "asked about other books")
+    }
+
     func testSelectionsFollowThreadsAndRoundTripWithoutChangingLegacyThreads() throws {
         let first = conversations.startThread(mode: "direct")
         conversations.noteActiveThreadActivity(at: Date().addingTimeInterval(-3_600))
