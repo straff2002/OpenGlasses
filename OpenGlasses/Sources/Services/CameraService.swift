@@ -419,13 +419,17 @@ class CameraService: ObservableObject, FilteredStillProviding {
             }
             lastCaptureSource = .phone
         }
-        // Plan LU decision 3: a photo taken to answer a question in a private conversation is not
-        // filed in Photos; one the wearer asked to take is.
+        fileCaptureToLibrary(data)
+        return data
+    }
+
+    /// Apply the Photos policy to an immediate or deferred capture. A deferred save carries
+    /// the privacy decision from its turn because that conversation may have ended by now.
+    func fileCaptureToLibrary(_ data: Data, fromPrivateTurn: Bool = false) {
         if Self.filesCaptureToLibrary(explicitPhoto: CaptureLibraryScope.explicitPhoto,
-                                      skipsPhotoTurn: PrivateConversationGate.skips(.photoTurnToLibrary)) {
+                                      skipsPhotoTurn: fromPrivateTurn || PrivateConversationGate.skips(.photoTurnToLibrary)) {
             captureLibrarySink(data)
         }
-        return data
     }
 
     /// Whether a capture goes to the Photos album. Pure (Plan LU decision 3): always, except a photo
@@ -435,7 +439,7 @@ class CameraService: ObservableObject, FilteredStillProviding {
         explicitPhoto || !skipsPhotoTurn
     }
 
-    /// Where `capturePhoto()` files each capture: the Photos album. Replaceable for tests only — a
+    /// Where `fileCaptureToLibrary` files captures: the Photos album. Replaceable for tests only — a
     /// decodable image reaching the album asks the simulator for library access nobody can grant.
     lazy var captureLibrarySink: (Data) -> Void = { [weak self] data in
         self?.saveToPhotoLibrary(data)

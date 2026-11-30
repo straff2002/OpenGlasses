@@ -292,6 +292,11 @@ struct MainView: View {
             VaultFileCitationSheet(vaultId: request.vaultId, filename: request.filename,
                                    section: request.section)
         }
+        .sheet(item: $appState.closedJobReportReview, onDismiss: appState.presentApprovedClosedJobReport) { review in
+            ReportSendSheet(plan: review.plan,
+                            onContinue: { appState.approveClosedJobReport(review, choice: $0) },
+                            onCancel: { appState.closedJobReportReview = nil })
+        }
         // The job report, filled in and waiting for the operator's thumb (Plan EM P2). Presented
         // from here because "send the job report" can be said on any tab, and a report nobody can
         // see is a report nobody can send.
@@ -359,6 +364,7 @@ struct MainView: View {
         let sheetUp = appState.showManualPicker || appState.phoneCameraRequest != nil
             || appState.toolPhotoRequest != nil || appState.pendingSiriContent != nil || manualSheetUp
             || appState.vaultFileRequest != nil || appState.deliveryComposerRequest != nil
+            || appState.closedJobReportReview != nil
             || appState.deliveryShareItem != nil || appState.supportReportRequest != nil
             || appState.jobSends.handoverDraft != nil
             || appState.draftComposerRequest != nil || appState.myDayPageRequested

@@ -17,8 +17,12 @@ final class TaskTool: NativeTool {
     technician is working on, with 'completion_note' for what they said they did ("replaced the \
     ignitor, 47 ohms before") — only once they have said the work is done: a reading or a finding \
     is not a repair, and 'done' is refused until they say so; 'abandon' gives one up; 'add' with \
-    'title' records work the technician did that nobody recommended ("add a task: cleaned the \
-    condensate trap") and starts it immediately — work already on the job is not added twice. Omit 'task_id' and the verb applies to the task in progress, or to the latest \
+    'title' records work the technician did or started ("add a task: cleaned the condensate trap"). \
+    Use 'plan' with 'title' to put work the technician intends to do on the Work list ("I'm going to \
+    replace the ignitor"). Call it also when they confirm their plan after you clarified what they \
+    meant ("Correct" to "You're going to replace the ignitor?"). A plan is queued without starting \
+    it or marking it done. Use the tool before replying about the planned work. Work already on \
+    the job is not added twice. Omit 'task_id' and the verb applies to the task in progress, or to the latest \
     recommendation when none is running. Pass 'read_back' to hear the whole job so far. Repeat the \
     confirmation this returns to the technician. Requires an active session.
     """
@@ -27,7 +31,7 @@ final class TaskTool: NativeTool {
         "properties": [
             "verb": [
                 "type": "string",
-                "enum": ["accept", "decline", "defer", "start", "done", "abandon", "add"],
+                "enum": ["accept", "decline", "defer", "start", "done", "abandon", "add", "plan"],
                 "description": "What the technician decided."
             ],
             "task_id": [
@@ -36,7 +40,7 @@ final class TaskTool: NativeTool {
             ],
             "title": [
                 "type": "string",
-                "description": "For 'add': what the technician did or is doing."
+                "description": "For 'add': what the technician did or is doing. For 'plan': what they intend to do."
             ],
             "why": [
                 "type": "string",
@@ -86,8 +90,8 @@ final class TaskTool: NativeTool {
 
         let verb = (args["verb"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         switch verb {
-        case "add":
-            return add(args: args)
+        case "add", "plan":
+            return add(args: args, planned: verb == "plan")
         case "accept", "decline", "defer":
             return decide(verb: verb!, args: args)
         case "start":
@@ -95,15 +99,15 @@ final class TaskTool: NativeTool {
         case "done", "abandon":
             return close(verb: verb!, args: args)
         case nil, "":
-            return "Say what to do with the task: accept, decline, defer, start, done, abandon, or add."
+            return "Say what to do with the task: accept, decline, defer, start, done, abandon, add, or plan."
         default:
-            return "'\(verb!)' is not a task verb. Use accept, decline, defer, start, done, abandon, or add."
+            return "'\(verb!)' is not a task verb. Use accept, decline, defer, start, done, abandon, add, or plan."
         }
     }
 
     // MARK: - Verbs
 
-    private func add(args: [String: Any]) -> String {
+    private func add(args: [String: Any], planned: Bool) -> String {
         let title = (args["title"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !title.isEmpty else {
             return "Say what the task is — \"add a task: cleaned the condensate trap\"."
@@ -114,12 +118,23 @@ final class TaskTool: NativeTool {
             $0.status != .declined && $0.status != .abandoned && job.belongsToCurrentEquipment($0)
                 && TaskTitleMatch.isSameWork($0.title, title)
         }) {
-            return sameWork(existing)
+            if !planned { return sameWork(existing) }
+            guard existing.status == .recommended else {
+                return "'\(existing.title)' is already on this job (\(existing.status.rawValue))."
+            }
+            do {
+                _ = try session.decideTask(id: existing.id, decision: .accept, startImmediately: false)
+                return "Queued \(existing.title) in Work. Say 'start' when you get to it."
+            } catch {
+                return error.localizedDescription
+            }
         }
         do {
             let task = try session.addOperatorTask(
                 title: title,
-                why: (args["why"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines))
+                why: (args["why"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+                startImmediately: !planned)
+            if planned { return "Added \(task.title) to Work as planned. Say 'start' when you get to it." }
             return "Added \(task.title) to the job and started it. Nobody recommended this one — "
                 + "it is recorded as the technician's own. Say 'done' when it is finished."
         } catch {
@@ -273,7 +288,12 @@ final class TaskTool: NativeTool {
             return owed
         }
         if preferringActive {
-            return session.activeTask ?? session.latestRecommendation
+            if let task = session.activeTask { return task }
+            if let said = currentUtterance(), let planned = session.activeSession?.nextStartable,
+               planned.status == .accepted, TaskCompletionStatement.states(said, completing: planned.title) {
+                return planned
+            }
+            return session.latestRecommendation
         }
         return session.latestRecommendation ?? session.activeTask
     }

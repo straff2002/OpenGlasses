@@ -168,6 +168,21 @@ final class VanStockMatcherTests: XCTestCase {
         XCTAssertEqual(cables.match(description: "NMD 90 14/3 wire"), .one(threeCore))
     }
 
+    func testASpokenCableSizeFindsTheRightNumberOfConductors() {
+        for said in ["NMD 90 14 x 2", "NMD-90 14 × 2 wire", "NMD90 14x2C"] {
+            XCTAssertEqual(cables.match(description: said), .one(twoCore), said)
+            XCTAssertEqual(cables.match(number: said), .one(twoCore), said)
+        }
+        XCTAssertEqual(cables.match(number: "NMD90", description: "14 x 2"), .one(twoCore))
+        XCTAssertEqual(cables.match(description: "NMD 90 14 x 3"), .one(threeCore))
+        XCTAssertEqual(cables.match(description: "NMD 90 14 x 4"), .none)
+        XCTAssertEqual(cables.match(description: "NMD 90 4"), .none)
+
+        let plain = cable("plain", number: nil, "NMD90 14/2C")
+        XCTAssertEqual(VanStockMatcher(items: [plain, threeCore])
+            .match(number: "NMD 90 14 x 2", description: "wire"), .one(plain))
+    }
+
     func testANameSplitOverBothFieldsIsOneName() {
         for (number, description) in [("NMD90", "14/2"), ("NMD90", "14/2 wire"), ("NMD90 14/2", "wire"),
                                       ("NMD90-14/2", "NMD90 14/2 wire"), ("14/2", "NMD90"),
@@ -212,7 +227,6 @@ final class VanStockMatcherTests: XCTestCase {
         XCTAssertEqual(cables.match(description: "NMD 9014 2"), .none)
         XCTAssertEqual(cables.suggestions(description: "NMD 9014 2"), [twoCore])
         XCTAssertEqual(cables.suggestions(description: "NMD 9014"), [twoCore, threeCore])
-        XCTAssertEqual(cables.suggestions(description: "NMD90 14 x 2"), [twoCore])
     }
 
     func testAnUnrelatedNumberInTheDescriptionIsOnlySuggested() {

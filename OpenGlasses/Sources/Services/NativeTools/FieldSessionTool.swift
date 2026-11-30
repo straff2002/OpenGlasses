@@ -444,14 +444,24 @@ final class FieldSessionTool: NativeTool {
     private func endSession(args: [String: Any], service: FieldSessionService) async -> String {
         let outcomeRaw = (args["outcome"] as? String) ?? "resolved"
         let outcome = FieldSession.Outcome(rawValue: outcomeRaw) ?? .resolved
-        // Before anything is recorded: a refused end writes no passed check either.
-        if let refusal = Self.endRefusal(outcome: outcome, said: currentUtterance(), previousReply: previousReply()) {
-            return refusal
+        let said = currentUtterance()
+        let prior = previousReply()
+        if let said, TechnicianRequest.asksToKeepJobOpen(said) {
+            flow?.cancelPendingVoiceClose()
+            return "The job stays open as requested."
         }
-        if outcome == .resolved, let passed = Self.passedTest(stated: args["test_result"] as? String,
-                                                              said: currentUtterance()) {
+        let refusal = Self.endRefusal(outcome: outcome, said: said, previousReply: prior)
+        // Before anything is recorded: a refused end writes no passed check either.
+        if refusal == nil, outcome == .resolved,
+           let passed = Self.passedTest(stated: args["test_result"] as? String, said: said) {
             service.recordPassedFinalCheck(note: passed)
         }
+        if flow?.hasPendingVoiceClose == true, refusal != nil || outcome == .resolved {
+            return "The close is already pending. Record the technician's evidence choice and any other "
+                + "changes they asked for. The app resumes the close after this turn's tools finish."
+        }
+        if let refusal { return refusal }
+        if outcome != .resolved { flow?.cancelPendingVoiceClose() }
         do {
             // Through the flow when there is one: finishing the job is one of the two things that
             // really do end its conversation (Plan FO P1), and the flow's close sequence is the one
@@ -462,9 +472,13 @@ final class FieldSessionTool: NativeTool {
             let billing = WorkRecord.billingSummary(
                 seconds: session.billableSeconds, basis: session.billingBasis,
                 minutesPerUnit: session.minutesPerBillingUnit)
-            return Self.endedResult(outcome: outcome, billing: billing, said: currentUtterance(),
-                                    previousReply: previousReply())
+            return Self.endedResult(outcome: outcome, billing: billing, said: said, previousReply: prior)
         } catch FieldSessionError.jobCloseHeld(let question) {
+            if let said {
+                let prepareReport = TechnicianRequest.asksForReport(said)
+                    || TechnicianRequest.confirmsReport(said, previousReply: prior)
+                flow?.holdCloseForEvidence(outcome: outcome, prepareReport: prepareReport, question: question)
+            }
             return question
         } catch {
             return "Could not end session: \(error.localizedDescription)"

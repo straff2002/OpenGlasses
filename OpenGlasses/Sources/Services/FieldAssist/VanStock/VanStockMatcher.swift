@@ -112,7 +112,7 @@ struct VanStockMatcher {
 
     /// Lines whose number is the one given but for how it is punctuated or spaced.
     func respelled(_ number: String) -> [VanStockItem] {
-        let atoms = Self.runs(number).flatMap { Self.atoms($0.run) }
+        let atoms = Self.runs(Self.spokenCableSize(number)).flatMap { Self.atoms($0.run) }
         guard atoms.count > 1 else { return [] }
         return items.filter { item in
             item.number.map { Self.runs($0).flatMap { run in Self.atoms(run.run) } } == atoms
@@ -195,6 +195,15 @@ struct VanStockMatcher {
             else { return entry }
             return (String(entry.run.dropLast()), entry.gap)
         }
+    }
+
+    /// Speech can render the slash in an NMD90 cable size as “x”. Keep other uses of “x” as
+    /// dimensions, including the boundaries between spoken numbers.
+    private static func spokenCableSize(_ text: String) -> String {
+        guard text.range(of: "nmd", options: .caseInsensitive) != nil else { return text }
+        return text.replacingOccurrences(
+            of: #"\b(nmd[\s-]*90[\s-]*[0-9]{1,2})\s*[x×]\s*([0-9]{1,2})(?=c?\b)"#,
+            with: "$1/$2", options: [.regularExpression, .caseInsensitive])
     }
 
     /// Words for what is sold by length. They say nothing about which part is meant on a line
@@ -335,7 +344,7 @@ struct VanStockMatcher {
     private static func readings(_ text: String) -> [[String]] {
         // Pieces of the phrase: a word on its own, or digit runs with only spaces between them.
         var pieces: [[String]] = []
-        for (run, gap) in sized(runs(text)) {
+        for (run, gap) in sized(runs(spokenCableSize(text))) {
             let digits = run.allSatisfy(\.isNumber)
             if digits, !gap.isEmpty, gap.allSatisfy(\.isWhitespace),
                let previous = pieces.last?.last, previous.allSatisfy(\.isNumber) {

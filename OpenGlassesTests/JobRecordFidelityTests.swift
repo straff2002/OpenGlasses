@@ -145,6 +145,58 @@ final class JobRecordFidelityTests: XCTestCase {
         XCTAssertEqual(export.photos.filter { $0.included == true }.count, 1, "the JSON says which went")
     }
 
+    func testFinishAndPrepareReportResumesAfterEvidenceAndStockInTheSameTurn() async throws {
+        let service = try jobWithTwoPhotos()
+        let id = try XCTUnwrap(service.activeSession?.id)
+        var prepared: [String] = []
+        let flow = GuidedJobFlow(sessions: service,
+                                 store: ConversationStore(directory: tempRoot.appendingPathComponent("chat")),
+                                 seams: .init(prepareReport: { sessionID in
+                                     prepared.append(sessionID)
+                                     return "The report is ready to review."
+                                 }))
+        var utterance = "Igniter replaced, so finish the job and prepare the report"
+        let close = FieldSessionTool(service: service, flow: flow, currentUtterance: { utterance })
+        let held = try await close.execute(args: ["action": "end"])
+        XCTAssertTrue(held.contains("leave any out"), held)
+        XCTAssertNil(flow.finishPendingVoiceClose(after: utterance))
+        XCTAssertTrue(prepared.isEmpty)
+
+        utterance = "No pictures needed for the report and deduct the igniter from my stock"
+        _ = try await EvidenceTool(sessionService: service).execute(args: ["action": "exclude_all"])
+        // A model may try to close or stage a report before it has processed the stock clause.
+        _ = try await close.execute(args: ["action": "end"])
+        _ = try await DeliverReportTool(sessionService: service, flow: flow).execute(args: [:])
+        XCTAssertEqual(service.activeSession?.id, id)
+        XCTAssertNil(service.stagedDelivery)
+        XCTAssertEqual(flow.finishPendingVoiceClose(after: utterance),
+                       "The job is still open while that stock deduction is unresolved.")
+        XCTAssertNil(flow.finishPendingVoiceClose(after: "What time is it?"))
+        service.recordVanStockUse(.init(id: "movement-1", number: "70W16", description: "Hot-surface ignitor",
+                                        quantity: .whole(1), unit: .each, verified: true, at: Date()))
+
+        XCTAssertEqual(flow.finishPendingVoiceClose(after: utterance),
+                       "The job is closed. The report is ready to review.")
+        XCTAssertNil(service.activeSession)
+        let report = try XCTUnwrap(service.workRecord(sessionId: id))
+        XCTAssertTrue(report.evidencePlan.groups.isEmpty)
+        XCTAssertEqual(report.vanStock?.map(\.number), ["70W16"])
+        XCTAssertNil(flow.finishPendingVoiceClose(after: utterance))
+        XCTAssertEqual(prepared, [id])
+    }
+
+    func testKeepingTheJobOpenCancelsItsPendingClose() async throws {
+        let service = try jobWithTwoPhotos()
+        let flow = GuidedJobFlow(sessions: service,
+                                 store: ConversationStore(directory: tempRoot.appendingPathComponent("chat")))
+        let close = FieldSessionTool(service: service, flow: flow, currentUtterance: { "Finish the job" })
+        _ = try await close.execute(args: ["action": "end"])
+        _ = try await EvidenceTool(sessionService: service).execute(args: ["action": "exclude_all"])
+        XCTAssertNil(flow.finishPendingVoiceClose(after: "Leave the photos out and keep the job open"))
+        XCTAssertFalse(flow.hasPendingVoiceClose)
+        XCTAssertNotNil(service.activeSession)
+    }
+
     // MARK: - Verification
 
     private func retestProcedure() -> Procedure {

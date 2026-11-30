@@ -47,6 +47,7 @@ final class DeliverReportTool: NativeTool {
 
     /// Session to stage on; nil means the shared service. Injectable for tests.
     private let injectedSession: FieldSessionService?
+    private let flow: GuidedJobFlow?
     /// The delivery rules in force. Injectable so a test does not depend on this device's settings.
     private let settings: () -> DeliverySettings
     /// Contact-name → phone number resolution. Injected so a headless test never touches Contacts.
@@ -58,7 +59,7 @@ final class DeliverReportTool: NativeTool {
     private let thread: () -> ReportTargetResolver.Thread
     private let now: () -> Date
 
-    init(sessionService: FieldSessionService? = nil,
+    init(sessionService: FieldSessionService? = nil, flow: GuidedJobFlow? = nil,
          thread: @escaping () -> ReportTargetResolver.Thread = { .none },
          now: @escaping () -> Date = Date.init,
          settings: @escaping () -> DeliverySettings = { DeliverySettings.load() },
@@ -69,6 +70,7 @@ final class DeliverReportTool: NativeTool {
              ContactLookupHelper.resolveEmails(name: name)
          }) {
         self.injectedSession = sessionService
+        self.flow = flow
         self.thread = thread
         self.now = now
         self.settings = settings
@@ -81,6 +83,9 @@ final class DeliverReportTool: NativeTool {
     func execute(args: [String: Any]) async throws -> String {
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
+        }
+        if flow?.hasPendingVoiceClose == true {
+            return "The job is waiting to close. Finish the technician's requested changes before preparing its report."
         }
         // The open job, or the one just closed in this conversation (Plan GB P0). A finished job's
         // report is built from the finished session through the same path its page uses.

@@ -32,6 +32,21 @@ enum TechnicianRequest {
         return asksToEndJob(previousReply)
     }
 
+    static func asksToKeepJobOpen(_ said: String) -> Bool {
+        containsPhrase(words(said), among: [
+            ["keep", "the", "job", "open"], ["leave", "the", "job", "open"],
+            ["keep", "it", "open"], ["leave", "it", "open"],
+            ["dont", "close"], ["do", "not", "close"],
+            ["dont", "finish", "the", "job"], ["do", "not", "finish", "the", "job"],
+        ])
+    }
+
+    static func asksToDeductStock(_ said: String) -> Bool {
+        let words = self.words(said)
+        return words.contains("deduct") && words.contains("stock")
+            && !containsPhrase(words, among: [["dont", "deduct"], ["do", "not", "deduct"]])
+    }
+
     /// Whether the words ask for the job's report too (Plan KR P5): "report" or "summary", or a
     /// sending word ("close it and send it to the office"). Errs towards a request: wrongly passing
     /// leaves the close's turn open for `deliver_report`, as before; wrongly refusing would end the

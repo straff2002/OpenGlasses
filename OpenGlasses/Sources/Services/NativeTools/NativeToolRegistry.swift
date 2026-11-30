@@ -280,7 +280,7 @@ final class NativeToolRegistry {
             register(TeamLearningTool())
             // deliver_report stages the finished record for the composer; iOS makes the technician
             // tap Send, which is the human-in-the-loop step rather than an obstacle.
-            register(DeliverReportTool(thread: { [weak conversationStore] in
+            register(DeliverReportTool(flow: guidedJobFlow, thread: { [weak conversationStore] in
                 // The conversation the request came in, so a report asked for just after a close
                 // goes to that job and not to one from another chat (Plan GB P0).
                 guard let store = conversationStore, let id = store.activeThreadId else { return .none }

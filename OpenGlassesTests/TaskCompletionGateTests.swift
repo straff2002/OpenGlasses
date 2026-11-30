@@ -88,6 +88,20 @@ final class TaskCompletionGateTests: XCTestCase {
 
     // MARK: - The task tool
 
+    func testAConfirmedPlanIsQueuedOnceWithoutStartingWork() async throws {
+        let service = try liveSession()
+        let tool = TaskTool(sessionService: service, currentUtterance: { "Correct" })
+        let reply = try await tool.execute(args: ["verb": "plan", "title": "Replace the igniter"])
+        XCTAssertTrue(reply.contains("as planned"), reply)
+        _ = try await tool.execute(args: ["verb": "plan", "title": "Replace hot-surface ignitor"])
+        XCTAssertEqual(service.activeSession?.tasks.map(\.status), [.accepted])
+        XCTAssertNil(service.activeTask)
+        XCTAssertNil(service.activeSession?.tasks.first?.completedAt)
+
+        _ = try await tool.execute(args: ["verb": "start"])
+        XCTAssertEqual(service.activeTask?.status, .inProgress)
+    }
+
     func testAReadingDoesNotCloseTheRepairButTheRepairDoes() async throws {
         let service = try liveSession()
         var said = "Measured the igniter and it shows me an open circuit"

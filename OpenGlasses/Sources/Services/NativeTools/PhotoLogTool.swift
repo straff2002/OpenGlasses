@@ -15,6 +15,10 @@ final class PhotoLogTool: NativeTool {
     with a caption (e.g. 'suction gauge 118 PSIG', 'nameplate', 'leak site'). Returns the image for \
     analysis too. Use to document readings and evidence during a session. Requires an active session.
     """
+
+    /// An explicit device-camera turn already filed its photo, which the model can see in that
+    /// turn. Further calls to photo_log in the turn must not open the camera a second time.
+    @TaskLocal static var existingVoicePhoto: String?
     /// Typed as the privacy chokepoint (W04.1): the still is archived in the session log *and*
     /// sent to the model, so both copies must be the filtered one.
     let cameraService: any FilteredStillProviding
@@ -47,6 +51,7 @@ final class PhotoLogTool: NativeTool {
         guard jobEvidence.isOpenForEvidence else {
             return "No active Field Assist session. Start a session before logging photos."
         }
+        if let existing = Self.existingVoicePhoto { return existing }
         let caption = (args["caption"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
 
         guard let imageData = await cameraService

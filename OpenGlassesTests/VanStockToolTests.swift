@@ -297,7 +297,7 @@ final class VanStockToolTests: XCTestCase {
         _ = try await run(["action": "load", "description": "Igniter", "quantity": 1])
         let answer = try await run(["action": "check", "description": "thermostat"])
         XCTAssertTrue(answer.hasPrefix("Nothing on the van list matches thermostat, by part number or by name"), answer)
-        XCTAssertTrue(answer.contains("do not look it up again"), answer)
+        XCTAssertTrue(answer.lowercased().contains("do not look it up again"), answer)
         XCTAssertTrue(answer.hasSuffix("Nothing was changed."), answer)
     }
 
@@ -364,6 +364,7 @@ final class VanStockToolTests: XCTestCase {
     func testACableAskedForInItsSuppliersWordsGivesItsFigure() async throws {
         try await loadCables()
         for args in [["description": "NMD 90 14/2 wire"], ["part": "NMD90", "description": "14/2"],
+                     ["description": "NMD 90 14 x 2"], ["part": "NMD90", "description": "14 x 2"],
                      ["part": "NMD90 14/2"]] {
             let answer = try await run(args.merging(["action": "check"]) { first, _ in first })
             XCTAssertTrue(answer.hasPrefix("50 metres of NMD90 14/2C (NMD90-14-2) on the van — "), answer)
@@ -415,11 +416,11 @@ final class VanStockToolTests: XCTestCase {
         XCTAssertEqual(onHand("Kwartz Coupling 6 x 250 mm"), .whole(22))
     }
 
-    func testWhatMatchesNothingAtAllIsStillNoneOnTheVan() async throws {
+    func testAnUnmatchedCheckHasNoQuantity() async throws {
         try await loadCouplings()
         let check = try await run(["action": "check", "description": "thermostat cable 30 m"])
         XCTAssertTrue(check.hasPrefix("Nothing on the van list matches thermostat cable 30 m, by part number or by name"), check)
-        XCTAssertTrue(check.contains("do not look it up again"), check)
+        XCTAssertTrue(check.contains("No quantity was checked"), check)
         let used = try await run(["action": "use", "description": "kwartz coupling 8 x 250"])
         XCTAssertEqual(used, "Nothing on the van list matches kwartz coupling 8 x 250. Nothing was changed.",
                        "a different number is a different part, not a near miss")
