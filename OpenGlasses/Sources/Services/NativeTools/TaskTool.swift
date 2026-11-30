@@ -23,7 +23,8 @@ final class TaskTool: NativeTool {
     meant ("Correct" to "You're going to replace the ignitor?"). A plan is queued without starting \
     it or marking it done. Use the tool before replying about the planned work. Work already on \
     the job is not added twice. Omit 'task_id' and the verb applies to the task in progress, or to the latest \
-    recommendation when none is running. Pass 'read_back' to hear the whole job so far. Repeat the \
+    recommendation when none is running. 'done' and 'abandon' change nothing when it isn't clear which \
+    task is meant: ask, then pass its title. Pass 'read_back' to hear the whole job so far. Repeat the \
     confirmation this returns to the technician. Requires an active session.
     """
     let parametersSchema: [String: Any] = [
@@ -80,6 +81,19 @@ final class TaskTool: NativeTool {
         let statuses: [String: FieldSession.Task.Status]
     }
     private var lastClose: LastClose?
+
+    /// The last `done` that closed nothing because it wasn't clear which task was meant. A bare
+    /// answer in the very next turn ("the trap") settles it; the work was already said to be done.
+    private struct OpenQuestion {
+        let turn: Int
+        let taskIds: Set<String>
+        let said: String
+    }
+    private var openQuestion: OpenQuestion?
+
+    /// The task this tool last said it started. `activeTask` is the newest task on the job, which
+    /// an older one started after it is not.
+    private var lastStartedId: String?
 
     init(sessionService: FieldSessionService? = nil,
          currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() },
@@ -149,6 +163,7 @@ final class TaskTool: NativeTool {
                 title: title,
                 why: (args["why"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
                 startImmediately: !planned)
+            if !planned { lastStartedId = task.id }
             if planned { return "Added \(task.title) to Work as planned. Say 'start' when you get to it." }
             return "Added \(task.title) to the job and started it. Nobody recommended this one — "
                 + "it is recorded as the technician's own. Say 'done' when it is finished."
@@ -158,13 +173,14 @@ final class TaskTool: NativeTool {
     }
 
     private func decide(verb: String, args: [String: Any]) -> String {
-        guard let task = resolveTask(args: args, preferringActive: false) else {
+        guard let task = resolveTask(args: args) else {
             return "There is no recommendation waiting on this job. Name the task, or ask me to look something up first."
         }
         let decision: FieldSessionService.TaskDecision = verb == "accept" ? .accept
             : (verb == "decline" ? .decline : .defer_)
         do {
             let result = try session.decideTask(id: task.id, decision: decision)
+            if result.task.status == .inProgress { lastStartedId = result.task.id }
             switch decision {
             case .decline:
                 return "Declined \(result.task.title). It stays on the record as recommended and not done."
@@ -195,13 +211,14 @@ final class TaskTool: NativeTool {
     private func start(args: [String: Any]) -> String {
         let named = (args["task_id"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
         let resolved = (named?.isEmpty == false)
-            ? resolveTask(args: args, preferringActive: false)
+            ? resolveTask(args: args)
             : (session.activeSession?.nextStartable ?? session.latestRecommendation)
         guard let task = resolved else {
             return "There is nothing waiting to start on this job."
         }
         do {
             let started = try session.startTask(id: task.id)
+            lastStartedId = started.id
             return "Started \(started.title). Readings, photos and pages go on it from here."
         } catch {
             return error.localizedDescription
@@ -209,11 +226,11 @@ final class TaskTool: NativeTool {
     }
 
     private func close(verb: String, args: [String: Any]) -> String {
-        let resolved = resolveTask(args: args, preferringActive: true)
-        if let reply = repeatedClose(verb: verb, args: args, resolved: resolved) { return reply }
-        guard let task = resolved else {
-            return "Nothing is in progress on this job, so there is nothing to close. "
-                + "Say \"add a task: …\" to record what you did."
+        let target = closeTarget(verb: verb, args: args)
+        if let reply = repeatedClose(verb: verb, args: args, candidates: target.candidates) { return reply }
+        guard case .task(let task) = target else {
+            if verb == "done", !target.candidates.isEmpty { ask(about: target.candidates) }
+            return reply(to: target, verb: verb)
         }
         let note = (args["completion_note"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
         let verified = (args["verified"] as? Bool) ?? false
@@ -226,6 +243,7 @@ final class TaskTool: NativeTool {
             let closed = verb == "done"
                 ? try session.completeTask(id: task.id, note: note, confirmed: verified)
                 : try session.abandonTask(id: task.id, note: note)
+            openQuestion = nil
             if let job = session.activeSession {
                 lastClose = LastClose(turn: currentTurn(), taskId: closed.id, verb: verb,
                                       statuses: Dictionary(job.tasks.map { ($0.id, $0.status) },
@@ -260,24 +278,26 @@ final class TaskTool: NativeTool {
     ///
     /// A live session has no turn to compare. The same untouched task still has to be named there,
     /// but nothing says the call was a repeat, because it may be a later turn's.
-    private func repeatedClose(verb: String, args: [String: Any], resolved: FieldSession.Task?) -> String? {
+    private func repeatedClose(verb: String, args: [String: Any],
+                               candidates: [FieldSession.Task]) -> String? {
         let turn = currentTurn()
         guard let last = lastClose, last.verb == verb, last.turn == turn, let job = session.activeSession,
               let closed = session.task(id: last.taskId), closed.status == last.statuses[closed.id]
         else { return nil }
         let named = (args["task_id"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let verified = (args["verified"] as? Bool) ?? false
-        let other = resolved.flatMap { $0.id == closed.id ? nil : $0 }
-        if let other {
-            let sameTitle = other.title.lowercased() == closed.title.lowercased()
-            if named == other.id || (!named.isEmpty && !sameTitle) { return nil }
-            if last.statuses[other.id] != other.status { return nil }
-            if verified, other.isVerificationTask, other.verification == closed.verification { return nil }
-        } else if resolved == nil, !named.isEmpty, !TaskTitleMatch.isSameWork(named, closed.title) {
-            return nil
+        let others = candidates.filter { $0.id != closed.id }
+        if others.isEmpty {
+            if candidates.isEmpty, !named.isEmpty, !TaskTitleMatch.isSameWork(named, closed.title) { return nil }
+        } else {
+            let sameTitle = named.lowercased() == closed.title.lowercased()
+            if !named.isEmpty, !sameTitle { return nil }
+            if others.contains(where: { last.statuses[$0.id] != $0.status }) { return nil }
+            if verified, others.count == 1, others[0].isVerificationTask,
+               others[0].verification == closed.verification { return nil }
         }
         guard turn != nil else {
-            guard let other, named.isEmpty else { return nil }
+            guard others.count == 1, let other = others.first, named.isEmpty else { return nil }
             return "Nothing changed: no task was named, and '\(other.title)' was already on this job "
                 + "(\(Self.words(other.status))) when '\(closed.title)' was closed. If the technician means "
                 + "'\(other.title)', call '\(verb)' with its title as task_id."
@@ -308,21 +328,78 @@ final class TaskTool: NativeTool {
     /// Why `done` may not close `task` on what the technician said this turn, or nil when it may.
     ///
     /// A check closes on the technician saying it passed; any other task on them saying the work
-    /// is done. The note the model writes is not evidence — it wrote "Replaced hot-surface
-    /// ignitor" for a technician who had only measured one.
+    /// is done, in words that don't name a different task's part instead. The note the model
+    /// writes is not evidence — it wrote "Replaced hot-surface ignitor" for a technician who had
+    /// only measured one. Nor is the task it names.
     private func completionRefusal(task: FieldSession.Task, verified: Bool) -> String? {
-        guard let said = currentUtterance()?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !said.isEmpty else { return nil }
-        if task.isVerificationTask || verified {
+        guard let said = technicianWords, !answersTheQuestion(said, task) else { return nil }
+        if task.isVerificationTask || (verified && task.verification != nil) {
             guard !TaskCompletionStatement.statesPassedCheck(said) else { return nil }
             return "Not closed: the technician has not said '\(task.title)' passed. Ask how the "
                 + "check went, and close it with verified true when they say it passed. "
                 + VerificationRequirement.notYetVerified
         }
-        guard !TaskCompletionStatement.states(said, completing: task.title) else { return nil }
-        return "Not closed: the technician has not said '\(task.title)' is done — what they said "
-            + "is not a finished repair. It stays \(task.status.rawValue). Close it when they tell "
-            + "you the work is finished, in their words."
+        guard TaskCompletionStatement.states(said, completing: task.title) else {
+            return "Not closed: the technician has not said '\(task.title)' is done — what they said "
+                + "is not a finished repair. It stays \(task.status.rawValue). Close it when they tell "
+                + "you the work is finished, in their words."
+        }
+        return otherWorkRefusal(task: task, said: said)
+    }
+
+    /// Why words that do say something is finished don't say `task` is: they name another task's
+    /// part, or a part that isn't in the title of a task nobody has started.
+    ///
+    /// A part that fits no task still closes the one in progress, which is what a technician at
+    /// work is most likely to mean by another name.
+    private func otherWorkRefusal(task: FieldSession.Task, said: String) -> String? {
+        guard let job = session.activeSession else { return nil }
+        let rest = job.tasks.filter { $0.id != task.id && job.belongsToCurrentEquipment($0) }
+        let open = rest.filter(\.status.isOpen)
+        let reading = StatedWork.read(said, titles: [task.title] + open.map(\.title))
+        if reading.named.contains(0) { return nil }
+        let running = task.status == .inProgress
+        var others = reading.named.sorted().map { open[$0 - 1] }
+        if !others.isEmpty {
+            if running, reading.mayGoByAnotherName.contains(0) { return nil }
+        } else if running {
+            // "I replaced the igniter", once the igniter is closed, is not about this one.
+            let done = rest.filter { $0.status == .done }
+            let earlier = StatedWork.read(said, titles: [task.title] + done.map(\.title))
+            others = earlier.named.sorted().map { done[$0 - 1] }
+        }
+        if !others.isEmpty {
+            ask(about: [task] + others.filter(\.status.isOpen))
+            return "Not closed: what the technician said names " + list(others, in: job)
+                + ", not '\(task.title)'. It stays \(Self.words(task.status)). Close the task they named. "
+                + "If it isn't clear, ask which one is finished."
+        }
+        guard !running, reading.namesOther.contains(0) else { return nil }
+        ask(about: [task])
+        return reply(to: .otherWork([task]), verb: "done")
+    }
+
+    private var technicianWords: String? {
+        guard let said = currentUtterance()?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !said.isEmpty else { return nil }
+        return said
+    }
+
+    private func ask(about tasks: [FieldSession.Task]) {
+        guard let turn = currentTurn(), let said = technicianWords else { return }
+        openQuestion = OpenQuestion(turn: turn, taskIds: Set(tasks.map(\.id)), said: said)
+    }
+
+    /// Whether `said` is this turn's answer to last turn's "which one?", naming `task` when the
+    /// words that raised the question already said its kind of work was finished.
+    private func answersTheQuestion(_ said: String, _ task: FieldSession.Task) -> Bool {
+        guard let question = openQuestion, currentTurn() == question.turn + 1,
+              question.taskIds.contains(task.id) else { return false }
+        let finished = task.isVerificationTask
+            ? TaskCompletionStatement.statesPassedCheck(question.said)
+            : TaskCompletionStatement.states(question.said, completing: task.title)
+        let others = question.taskIds.subtracting([task.id]).compactMap { session.task(id: $0)?.title }
+        return finished && StatedWork.answers(said, title: task.title, others: others)
     }
 
     /// What `add` says when the work is already on the job — and, when that task is still open,
@@ -338,6 +415,7 @@ final class TaskTool: NativeTool {
         default:
             do {
                 let started = try session.startTask(id: existing.id)
+                lastStartedId = started.id
                 return "'\(started.title)' was already on this job, so it was started rather than "
                     + "added again. Say 'done' on it when the technician says it is finished."
             } catch {
@@ -355,9 +433,8 @@ final class TaskTool: NativeTool {
 
     // MARK: - Resolution
 
-    /// "The latest recommendation" when the technician names nothing: the task in progress for a
-    /// closing verb, the newest undecided recommendation for a deciding one.
-    private func resolveTask(args: [String: Any], preferringActive: Bool) -> FieldSession.Task? {
+    /// The task a deciding verb or `start` names, or the latest recommendation when none is named.
+    private func resolveTask(args: [String: Any]) -> FieldSession.Task? {
         if let id = (args["task_id"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
            !id.isEmpty {
             return session.task(id: id) ?? session.activeSession?.tasks.first {
@@ -368,14 +445,154 @@ final class TaskTool: NativeTool {
         if (args["verified"] as? Bool) == true, let owed = session.activeSession?.openVerifications.last {
             return owed
         }
-        if preferringActive {
-            if let task = session.activeTask { return task }
-            if let said = currentUtterance(), let planned = session.activeSession?.nextStartable,
-               planned.status == .accepted, TaskCompletionStatement.states(said, completing: planned.title) {
-                return planned
-            }
-            return session.latestRecommendation
-        }
         return session.latestRecommendation ?? session.activeTask
+    }
+
+    /// What a closing verb is about. Only `.task` may close anything.
+    private enum CloseTarget {
+        case task(FieldSession.Task)
+        /// It could be any of these.
+        case unclear([FieldSession.Task])
+        /// The words name work that none of these is.
+        case otherWork([FieldSession.Task])
+        /// Only another unit has it.
+        case onAnotherUnit([FieldSession.Task])
+        /// No task has the title given.
+        case unknownTitle(String)
+        case nothing
+
+        var candidates: [FieldSession.Task] {
+            switch self {
+            case .task(let task): return [task]
+            case .unclear(let tasks), .otherWork(let tasks), .onAnotherUnit(let tasks): return tasks
+            case .unknownTitle, .nothing: return []
+            }
+        }
+    }
+
+    /// Closing writes work down as finished, so this never picks between tasks on a guess. A title
+    /// means the task on this unit; another unit's needs its id. With nothing named, it is the one
+    /// task the technician's words name, then the task in progress, then the only one waiting.
+    private func closeTarget(verb: String, args: [String: Any]) -> CloseTarget {
+        guard let job = session.activeSession else { return .nothing }
+        let named = (args["task_id"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !named.isEmpty { return namedTarget(named, in: job) }
+
+        let open = job.tasks.filter { $0.status.isOpen && job.belongsToCurrentEquipment($0) }
+        if (args["verified"] as? Bool) == true,
+           let check = owedCheck(in: job, openHere: open) { return check }
+
+        let said = verb == "done" ? technicianWords : nil
+        let reading = said.map { StatedWork.read($0, titles: open.map(\.title)) } ?? StatedWork.Reading()
+        if let said {
+            let answered = open.filter { answersTheQuestion(said, $0) }
+            if answered.count == 1 { return .task(answered[0]) }
+            let stated = reading.stated.sorted().map { open[$0] }
+            if let task = stated.last(where: { $0.status == .inProgress }) ?? stated.last { return .task(task) }
+        }
+        let contested = reading.contested.sorted().map { open[$0] }
+        if let active = session.activeTask {
+            if !contested.isEmpty, !contested.contains(active) { return .unclear(contested) }
+            if let started = open.first(where: { $0.id == lastStartedId }), started.status == .inProgress,
+               started.id != active.id { return .unclear([started, active]) }
+            return .task(active)
+        }
+        if !contested.isEmpty { return .unclear(contested) }
+
+        guard let said else {
+            if open.count > 1 { return .unclear(open) }
+            return session.latestRecommendation.map { .task($0) } ?? .nothing
+        }
+        let finished = open.indices.filter { TaskCompletionStatement.states(said, completing: open[$0].title) }
+        guard !finished.isEmpty else { return session.latestRecommendation.map { .task($0) } ?? .nothing }
+        let possible = finished.filter { !reading.namesOther.contains($0) }
+        if possible.isEmpty { return .otherWork(finished.map { open[$0] }) }
+        return possible.count == 1 ? .task(open[possible[0]]) : .unclear(possible.map { open[$0] })
+    }
+
+    private func namedTarget(_ named: String, in job: FieldSession) -> CloseTarget {
+        if let task = session.task(id: named) { return .task(task) }
+        let titled = job.tasks.filter { $0.title.lowercased() == named.lowercased() }
+        guard !titled.isEmpty else { return .unknownTitle(named) }
+        let here = titled.filter(job.belongsToCurrentEquipment)
+        let open = here.filter(\.status.isOpen)
+        if open.count > 1 { return .unclear(open) }
+        if let task = open.first { return .task(task) }
+        guard let closed = here.last else { return .onAnotherUnit(titled) }
+        // Finished here and still open elsewhere: the title alone can't say which is meant.
+        let elsewhere = titled.filter { $0.status.isOpen }
+        return elsewhere.isEmpty ? .task(closed) : .unclear([closed] + elsewhere)
+    }
+
+    /// The check "it passed" is about, when no task is named: this unit's, and the last fix's when
+    /// there is more than one. Nil when none is owed here and the words finish other work that is
+    /// open here.
+    private func owedCheck(in job: FieldSession, openHere: [FieldSession.Task]) -> CloseTarget? {
+        let owed = job.openVerifications
+        let here = owed.filter(job.belongsToCurrentEquipment)
+        guard here.count > 1 else {
+            if let check = here.first { return .task(check) }
+            let finishesWorkHere = technicianWords.map { said in
+                openHere.contains { TaskCompletionStatement.states(said, completing: $0.title) }
+            } ?? false
+            return owed.isEmpty || finishesWorkHere ? nil : .onAnotherUnit(owed)
+        }
+        if let said = technicianWords {
+            let answered = here.filter { answersTheQuestion(said, $0) }
+            if answered.count == 1 { return .task(answered[0]) }
+        }
+        if let last = lastClose, last.turn == currentTurn(), let closed = session.task(id: last.taskId) {
+            let left = here.filter { $0.isVerificationTask && $0.verification == closed.verification }
+            if left.count == 1 { return .task(left[0]) }
+        }
+        return .unclear(here)
+    }
+
+    private func reply(to target: CloseTarget, verb: String) -> String {
+        guard let job = session.activeSession else { return "No active Field Assist session." }
+        let nothing = "Nothing is in progress on this job, so there is nothing to close. "
+            + "Say \"add a task: …\" to record what you did."
+        let tasks = target.candidates
+        let byId = tasks.contains { needsId($0, among: tasks, in: job) }
+        let how = "call '\(verb)' with its \(byId ? "id" : "title") as task_id"
+            + (tasks.contains(where: \.isVerificationTask) ? " (and verified true for a check that passed)" : "")
+        let addIt = verb == "done" ? " If it is other work, call 'add' with its title, then 'done'." : ""
+        switch target {
+        case .task, .nothing:
+            return nothing
+        case .unclear:
+            return "Nothing changed: it isn't clear which task this is. It could be " + list(tasks, in: job)
+                + ". Ask the technician which one they mean, then \(how)."
+        case .otherWork:
+            return "Nothing changed: what the technician said doesn't name " + list(tasks, in: job) + "."
+                + addIt + " If they may mean \(tasks.count == 1 ? "this task" : "one of these"), ask, and "
+                + "\(how) once they say so."
+        case .onAnotherUnit:
+            return "Nothing changed: this unit has no such task. On another unit: " + list(tasks, in: job)
+                + ". If the technician means that one, \(how)." + addIt
+        case .unknownTitle(let title):
+            let open = job.tasks.filter { $0.status.isOpen && job.belongsToCurrentEquipment($0) }
+            guard !open.isEmpty else {
+                return "Nothing changed: there is no task called '\(title)' on this job, and nothing is open "
+                    + "on this unit." + addIt
+            }
+            return "Nothing changed: there is no task called '\(title)' on this job. Open on this unit: "
+                + list(open, in: job) + ". If the technician means one of these, call '\(verb)' with its "
+                + "title as task_id." + addIt
+        }
+    }
+
+    private func list(_ tasks: [FieldSession.Task], in job: FieldSession) -> String {
+        tasks.map { task in
+            var line = "'\(task.title)' (\(Self.words(task.status))"
+            if !job.belongsToCurrentEquipment(task) { line += ", another unit" }
+            if needsId(task, among: tasks, in: job) { line += ", id \(task.id)" }
+            return line + ")"
+        }.joined(separator: ", ")
+    }
+
+    private func needsId(_ task: FieldSession.Task, among tasks: [FieldSession.Task], in job: FieldSession) -> Bool {
+        !job.belongsToCurrentEquipment(task)
+            || tasks.contains { $0.id != task.id && $0.title.lowercased() == task.title.lowercased() }
     }
 }
