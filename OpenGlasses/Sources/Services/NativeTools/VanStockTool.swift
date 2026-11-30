@@ -362,7 +362,7 @@ final class VanStockTool: NativeTool {
                 guard handover.stageLow(amount), let staged = handover.staged else {
                     return "There is no readable \(w.listNoun) to send.\(stagedEarlier)"
                 }
-                return "The low list is staged on the phone for \(w.person) to look at and send, in place of anything "
+                return Self.stagedOpening(.low) + "\(w.person) to look at and send, in place of anything "
                     + "staged before. Nothing has been sent or ordered. Say only the lines and amounts it gives. "
                     + "What it says: " + staged.message
             case .success(.topUp):
@@ -370,7 +370,7 @@ final class VanStockTool: NativeTool {
                 guard handover.stage(), let staged = handover.staged else {
                     return "There is no readable \(w.listNoun) to send."
                 }
-                return "Staged on the phone for \(w.person) to look at and send. Nothing has been sent. "
+                return Self.stagedOpening(.topUp) + "\(w.person) to look at and send. Nothing has been sent. "
                     + "What it says: " + staged.message
             }
         case "unrecorded":
@@ -433,6 +433,37 @@ final class VanStockTool: NativeTool {
     private var stagedEarlier: String {
         handover.staged == nil ? "" : " What was staged earlier is still on the phone, unchanged. It is not this request."
     }
+
+    // MARK: - The Activity trail
+
+    /// How the reply opens when `send_to_base` staged a sheet, and no other reply does: the
+    /// Activity trail tells a staged sheet from a refusal or a question by it.
+    nonisolated static func stagedOpening(_ list: VanStockHandover.SendList) -> String {
+        switch list {
+        case .topUp: return "Staged on the phone for "
+        case .low: return "The low list is staged on the phone for "
+        }
+    }
+
+    /// The Activity trail's title for a `van_stock` call. `send_to_base` only stages a sheet, and
+    /// the person sends it later, so it is never recorded as sent. It is recorded as prepared only
+    /// when its reply says a sheet was staged; a refusal or a question is recorded as not prepared.
+    /// With no reply (it failed, or nothing says how it ended) it keeps the template's title, which
+    /// claims neither. Every other call keeps `title`. The reply is the only thing about this call
+    /// that reaches the trail. Only its opening is read, so nothing dictated can match. The titles
+    /// name no place: the list may be a vehicle's, a shop's or a clinic's. Pure, and nonisolated so
+    /// the recorder can call it from anywhere.
+    nonisolated static func trailTitle(_ title: String, tool: String, actionKey: String?,
+                                       outcome: ToolExecutionOutcome) -> String {
+        guard tool == "van_stock",
+              actionKey?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "send_to_base",
+              case .completed(let output) = outcome else { return title }
+        let staged = VanStockHandover.SendList.allCases.contains { output.hasPrefix(stagedOpening($0)) }
+        return staged ? preparedTitle : notPreparedTitle
+    }
+
+    nonisolated static let preparedTitle = "Prepared your stock list for review"
+    nonisolated static let notPreparedTitle = "Didn't prepare your stock list for review"
 
     /// The actions that write a quantity, and how a refusal of each opens: "Nothing loaded for
     /// Wire nuts". A standard is refused in its own words (`VanStockService.standardRefusal`).

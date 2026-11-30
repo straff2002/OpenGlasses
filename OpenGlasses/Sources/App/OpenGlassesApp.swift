@@ -1755,6 +1755,14 @@ class AppState: ObservableObject, AppStateProtocol {
     }()
     lazy var workizSink = WorkizSyncSink(queue: offlineQueue, connection: workizConnection,
         client: workiz.client, fallback: makeSyncSink(), retry: { [weak self] date in self?.scheduleWorkizRetry(at: date) })
+    /// A person removing the Workiz key: what is queued is sent first, or ended (Plan JR).
+    lazy var workizRemoval = WorkizRemoval(
+        connection: workizConnection, sink: workizSink,
+        seams: WorkizRemoval.Seams(
+            removeKey: { [weak self] in self?.workiz.remove() },
+            isOnline: { [weak self] in self?.reachability.isOnline ?? false },
+            isFlushing: { [weak self] in self?.syncEngine.isFlushing ?? true },
+            flush: { [weak self] in _ = await self?.syncEngine.flush() }))
     private var workizRetryTask: Task<Void, Never>?
     private var workizRetryDate: Date?
     private func scheduleWorkizRetry(at date: Date) {
@@ -1858,6 +1866,11 @@ class AppState: ObservableObject, AppStateProtocol {
             workizRetryTask?.cancel(); workizRetryTask = nil; workizRetryDate = nil
             workizSink.endForOffice()
         }
+    }
+    /// A report that removing Workiz ended, sent again to Workiz and nowhere else.
+    func sendWorkizReportAgain(sessionID: String) {
+        guard workizSink.sendAgain(sessionID: sessionID) else { return }
+        Task { await syncEngine.flush() }
     }
     func queueWorkizReport(_ request: DeliveryRequest) {
         guard case .workRecord(let record, _) = request.payload else { return }

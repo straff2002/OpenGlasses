@@ -50,8 +50,8 @@ is partially eaten.
 the same durable queue.
 
 **Work that can't be sent is no longer shown as syncing (2026-11-30):** see "Sendable or waiting" below.
-One decision is open (a report queued when Workiz is removed), and one defect was found and left alone (a
-stuck item holds back job recordings). **Phone checks owed:** listed in that section.
+One defect was found and left alone (a stuck item holds back job recordings). **Removing Workiz (2026-12-01):**
+the person sends the queued reports first or ends them, and can send an ended one again; see "Decided" below. **Phone checks owed:** listed in that section.
 
 **Still deferred — re-scoped 2026-07-10:** a real **networked sink, now with a concrete v1 target:
 Plan BL's A2A peer** — build `PeerSyncSink: SyncSink` delivering queued ops as A2A `tasks.send`
@@ -170,7 +170,7 @@ every reconnection showed "Back online — syncing 1 item" for work that couldn'
 |---|---|---|
 | Photographed manual | Hold. **Always waits today:** nothing in the app sets `CapturedManualOutbox.compatiblePeer`, so no office counts as able to take one | No |
 | Work owed by a departed or locked managed session, or an access-closure record | Hold, unless an endpoint or office takes that kind | A departed session's work is erased at its erase-by date; otherwise no |
-| Workiz report: removed, off or unlicensed, or a refused key | Hold | No (decision below) |
+| Workiz report: off or unlicensed, a refused key, or a key a profile took away | Hold. A person removing the key sends the reports first or ends them (below) | No |
 | Stock system: off, unlicensed, a refused key, or medical mode | Hold. Removing the connection ends the batch | No |
 | Workiz or stock system backing off | Hold, until its time | Yes |
 | Stock system out of reach | Last wait | No |
@@ -200,26 +200,42 @@ payload or the text of a server's reply. A refused team learning gives the reaso
 code. The list shows the newest 100 ops, then every pending op that leaves out. Delivered photos keep their
 rows, so they could push an old stuck item off the list. The new strings need a catalog sync.
 
-### Decision needed: a report queued when Workiz is removed
+### Decided: a report queued when Workiz is removed (2026-12-01)
 
-Removing the stock system ends what is queued for it (`endAll`). Removing Workiz does not, and **this change
-leaves it that way**, because ending it would change what happens to a person's report:
+Before this, a report waited when Workiz was removed, and was sent if a key was ever added again, even months
+later or for another account. **Decided:** the person removing the key chooses what happens to the reports. If
+none are queued, the key is removed as before.
 
-- **Today:** the report waits. If a key is added again it is sent, even if that takes months, and even if the
-  key is for another account. The job is looked up by its id before anything is written, so on another account that should fail
-  as "no longer in Workiz" (not checked against the live service).
-- **If removal ended it:** the report would never go by itself, and adding a key again wouldn't bring it
-  back. A person may remove a key before pasting its replacement (one paste replaces it, so there's no need
-  to), and an organisation's profile can remove one too. A report that was only waiting for its new key
-  would never reach Workiz. The job's own record would be unaffected.
+- **Send reports, then remove.** Each queued report gets a fresh try with no back-off, and the key is removed
+  only once every one is known to have gone. Otherwise the key stays, nothing is ended, and the screen says
+  why. It waits up to a minute for a sync that is already running, because a second one can't start. Offline,
+  it tries nothing. A report queued meanwhile keeps the key, and a key that changed meanwhile isn't removed.
+- **Remove without sending.** The reports end and the key goes at once, even during a send: a key that may
+  have leaked can't wait. A new key doesn't send them.
+- **Send to Workiz again**, on the past job, once Workiz is connected. It sends that job's latest report to
+  Workiz only. Sending the job's report again would also have emailed it again, because a Workiz report is
+  queued only after the job's report is sent. What has already reached Workiz is kept, so nothing is written
+  or posted twice.
 
-Options:
+The status says only what is known. A report that may have arrived, or that arrived without its client note,
+is never called "not sent". `fieldAttempted` is saved before the write, and a refusal undoes only its own
+attempt. The new fields are optional, so reports queued by earlier builds still decode.
 
-1. **Keep it waiting (recommended).** It no longer says it is syncing, and Field Sync shows why it waits.
-2. **Let the person end it:** add "Stop trying to send" for a waiting report. Nothing ends unless someone
-   chooses to end it. This can be added to option 1 later.
-3. **End it on removal**, as the stock system does. This needs its own "not sent" wording and a way to send
-   the report again. It should apply only to the person's own Remove, not to a key the profile takes away.
+**Only the person's own Remove does this** (`WorkizRemoval`; a test checks nothing else ends reports this
+way). If a profile takes its key away or the phone leaves its organisation, reports keep waiting as before.
+The office route still ends them with its own line.
+
+**The sync engine had two gaps, now closed for every kind of item.** A sync reads up to 500 items, then tries
+them one at a time:
+
+- It sent each item from that first copy, so an item ended or deleted meanwhile could still go. Each item is
+  now read again just before it is tried, and skipped unless it is still pending.
+- When the sync ended, every item to be retried went back to pending, even one ended since. Now only items
+  the sync still has in flight do.
+
+**Still to check on a phone:** remove the key with a report queued, online and in airplane mode, choosing each
+option; remove it without sending, add a key, and send the report again from its job (nothing is emailed);
+check the choices with VoiceOver and at the largest text size.
 
 ### Found, not changed: a stuck item holds back every job recording
 
@@ -232,8 +248,8 @@ let recordings leave phones that are holding them now, so it needs a decision an
 
 ### Still to check on a phone
 
-- A report queued, then Workiz removed, through airplane mode on and off several times: no sync message.
-  Field Sync shows the report waiting, and why. Add the key again, and it goes.
+- A report queued, then "Connect to Workiz" switched off, through airplane mode on and off several times: no
+  sync message. Field Sync shows the report waiting, and why. Switch it on again, and it goes.
 - An office phone away from its office with a job record queued: at most one sync message before the office
   has been tried, then none. Back in reach, the record goes.
 - A waiting item and a new one together: the message counts only the new one.

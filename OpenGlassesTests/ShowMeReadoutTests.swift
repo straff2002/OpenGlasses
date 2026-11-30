@@ -224,4 +224,203 @@ final class ShowMeReadoutTests: XCTestCase {
             XCTAssertTrue(JobSearchContext.describesTheJob(turn), turn)
         }
     }
+
+    // MARK: - A request after a reading
+
+    /// The turns reported with build 802, and the request in each. The last has no reading: all of
+    /// it is the request.
+    private static let reported: [(turn: String, request: String?, photo: Bool)] = [
+        ("The meter show me 125 volts show me the wiring diagram", "show me the wiring diagram", true),
+        ("The meter show me 125 V pull up the wiring diagram", "pull up the wiring diagram", false),
+        ("the meter reads 125 show me 47", "show me 47", true),
+        ("I need the resistance table show me 47", nil, true),
+    ]
+
+    func testTheReportedRequestsAreNotReadouts() {
+        for (turn, request, _) in Self.reported {
+            XCTAssertFalse(ShowMeReadout.isReadout(turn), turn)
+            XCTAssertEqual(ShowMeReadout.requestAfterReading(in: turn), request, turn)
+        }
+    }
+
+    func testTheReportedRequestsOpenAPage() {
+        for (turn, _, _) in Self.reported {
+            let kind = ManualTurnClassifier.classify(turn)
+            XCTAssertEqual(kind, .showMe, turn)
+            XCTAssertEqual(FigureAutoOpenPolicy.decide(turnKind: kind, passageKind: .diagram, tokenHits: []),
+                           .present(reason: .askedForPage), turn)
+        }
+    }
+
+    @MainActor
+    func testShowSourceMayOpenForTheReportedRequests() {
+        for (turn, _, _) in Self.reported {
+            XCTAssertTrue(ShowSourceTool.mayOpen(said: turn), turn)
+        }
+        XCTAssertFalse(ShowSourceTool.mayOpen(said: "the meter show me 125 volts"))
+    }
+
+    /// "Pull up the wiring diagram" takes no photo on its own, so it takes none after a reading.
+    func testTheReportedRequestsTakeAPhotoOnlyWhereTheyWouldAlone() {
+        for (turn, request, photo) in Self.reported {
+            XCTAssertEqual(VisionIntentDetector.classify(turn), photo ? .vision : .textOnly, turn)
+            XCTAssertEqual(VisionIntentDetector.classify(request ?? "show me 47"), photo ? .vision : .textOnly, turn)
+        }
+    }
+
+    private static let requestsAfterAReading = [
+        "show me the wiring diagram", "show me page 47", "show me the resistance table for the igniter",
+        "show me the wiring", "show me the wiring diagram and tell me what R is", "show me the manual",
+        "show me where the limit switch is", "show me how to test the igniter", "show the wiring diagram",
+        "pull up the wiring diagram", "bring up table 8", "put up the schematic", "let me see the chart",
+        "can I see the venting table", "open the manual", "display the figure", "go to page 47", "turn to page 47",
+        "see table 8",
+    ]
+
+    /// Every way the classifier hears a request, after each kind of reading. The photo, with and
+    /// without pages to show, is the request's own, and so are the words the page is found by.
+    func testARequestAfterAReadingIsTakenAsItWouldBeAlone() {
+        let readings = [
+            "the meter show me 125 volts", "The meter shows me 125V,", "it showed me 0.28 inches of water column.",
+            "the clamp show me about 3.2 amps on L1 and", "the voltage show me 125 volts AC, so can you",
+            "the meter show me 125 on L1 and show me 120 on L2",
+        ]
+        let contexts = [SmartCameraPolicy.Context(),
+                        SmartCameraPolicy.Context(citedManualPagesOpen: true, manualPageOnScreen: true, manualsToSearch: true),
+                        SmartCameraPolicy.Context(manualsToSearch: true)]
+        for reading in readings {
+            for request in Self.requestsAfterAReading {
+                let turn = "\(reading) \(request)"
+                XCTAssertFalse(ShowMeReadout.isReadout(turn), turn)
+                XCTAssertEqual(ShowMeReadout.requestAfterReading(in: turn), request, turn)
+                XCTAssertEqual(ManualTurnClassifier.classify(turn), .showMe, turn)
+                XCTAssertTrue(TechnicianRequest.asksToSee(turn), turn)
+                XCTAssertEqual(VisionIntentDetector.classify(turn), VisionIntentDetector.classify(request), turn)
+                for context in contexts {
+                    XCTAssertEqual(SmartCameraPolicy.intent(for: turn, context: context),
+                                   SmartCameraPolicy.intent(for: request, context: context), turn)
+                }
+            }
+        }
+    }
+
+    func testARequestMayBeASentenceOfItsOwnOrAskedOutright() {
+        let turns = [
+            ("The meter show me 125 volts. So the igniter is good. Pull up the wiring diagram.", "Pull up the wiring diagram."),
+            ("the meter show me 125 volts and I don't know what's next show me the wiring diagram", "show me the wiring diagram"),
+            ("the meter show me 125 volts can you show me the igniter", "show me the igniter"),
+            ("the meter show me 125 volts please show me 47", "show me 47"),
+        ]
+        for (turn, request) in turns {
+            XCTAssertEqual(ShowMeReadout.requestAfterReading(in: turn), request, turn)
+            XCTAssertEqual(ManualTurnClassifier.classify(turn), .showMe, turn)
+        }
+    }
+
+    func testANumberAskedForIsARequest() {
+        let afterAReading = [
+            "The meter reads 125. Show me 47.", "the meter reads 125 volts show me 47", "my multimeter says 125v show me 47",
+            "the voltage at the igniter is about 125 show me 47 please", "the meter reads 140 degrees show me 47",
+            "the meter reads 125 can you show me 47",
+        ]
+        for turn in afterAReading {
+            XCTAssertFalse(ShowMeReadout.isReadout(turn), turn)
+            XCTAssertEqual(ShowMeReadout.requestAfterReading(in: turn)?.lowercased().hasPrefix("show me 47"), true, turn)
+            XCTAssertEqual(ManualTurnClassifier.classify(turn), .showMe, turn)
+        }
+        let wholeTurn = [
+            "show me 47", "can you show me 47", "OK so I need the resistance table and show me 47 please",
+            "I want the chart, show me 47", "pull up the resistance table show me 47",
+            "open the resistance table and show me 47",
+        ]
+        for turn in wholeTurn {
+            XCTAssertFalse(ShowMeReadout.isReadout(turn), turn)
+            XCTAssertNil(ShowMeReadout.requestAfterReading(in: turn), turn)
+            XCTAssertEqual(ManualTurnClassifier.classify(turn), .showMe, turn)
+        }
+    }
+
+    /// Each of these was a reading before and still is: no photo, no page, nothing for `show_source`.
+    @MainActor
+    func testReadingsAndUnclearTurnsStayReadings() {
+        let turns = [
+            "the meter show me 125 volts",
+            // Corrections, and more than one reading.
+            "no, it show me 135",
+            "the meter reads 125 no it show me 135",
+            "show me 125 on L1 and show me 120 on L2",
+            "the meter show me 125 on L1 and show me 120 on L2",
+            "the meter show me 125 volts show me 47",
+            "the meter show me 125 volts and L2 show me the same",
+            "the meter show me 125 volts and the igniter show me an open circuit",
+            "the meter show me 125 volts and L2 show me no voltage on the wiring",
+            "the meter show me 125 volts and L2 show me less than the chart",
+            "the meter show me 125 volts and L2 show me zero the manual wants 120",
+            "the meter show me 125 volts and L2 show me the wiring is open",
+            "the meter show me 125 volts and L2 show me a figure of 120",
+            "the meter show me 125 volts and the board show me step 3",
+            "the meter show me 125 volts show me forty seven",
+            // A request's words, not asking for anything.
+            "the meter show me 125 volts let me see",
+            "the meter show me 125 volts let me see if the wiring is open",
+            "the meter show me 125 volts, let me see, the chart says 120",
+            "the meter show me 125 volts go figure",
+            "the meter show me 125 volts when I pull up the diagram cover",
+            "the meter show me 125 volts with the door open the manual says 24",
+            "it show me 125 volts and I can see the wiring",
+            // "Show me" and a number, with something that may show it, or more than a page number.
+            "the meter reads 125 and show me 120",
+            "the meter reads 125 now show me 120",
+            "the meter reads 125 show me 120 volts",
+            "the meter reads 125 show me 120v",
+            "the meter reads 125 show me 3.2",
+            "the meter reads 125 show me about 120",
+            "the meter reads 125 on L1 show me 120",
+            "the nameplate says 120 show me 125",
+            "the meter on terminal 3 show me 125",
+            "I need a new igniter the voltage show me 125 V",
+            "I need the voltage the table show me 125",
+            "I need to know why the table show me 125",
+            "I need the resistance table show me 47 ohms",
+            "I need the part show me 47",
+            "I can see the chart show me 125",
+            "let me see the chart show me 125",
+            // The reading comes last, so nothing says where the request before it ends.
+            "pull up the wiring diagram the meter show me 125 volts",
+            "I need the wiring diagram the meter show me 125 volts",
+            "the meter show me 125 volts show me the wiring diagram and now it show me 130",
+            // Unclear, or cut off.
+            "the meter show me 125 volts show me",
+            "the meter show me 125 volts show me that",
+            "the meter show me 125 volts show me the igniter",
+            "the meter show me 125 volts pull up the part",
+        ]
+        let pagesOpen = SmartCameraPolicy.Context(citedManualPagesOpen: true, manualPageOnScreen: true, manualsToSearch: true)
+        for turn in turns {
+            XCTAssertTrue(ShowMeReadout.isReadout(turn), turn)
+            XCTAssertNil(ShowMeReadout.requestAfterReading(in: turn), turn)
+            XCTAssertEqual(ManualTurnClassifier.classify(turn), .reading, turn)
+            XCTAssertEqual(VisionIntentDetector.classify(turn), .textOnly, turn)
+            XCTAssertEqual(SmartCameraPolicy.intent(for: turn, context: pagesOpen), .textOnly, turn)
+            XCTAssertFalse(ShowSourceTool.mayOpen(said: turn), turn)
+        }
+    }
+
+    /// A correction opens no page, so the request in one takes no photo either.
+    func testACorrectionStaysACorrection() {
+        for turn in ["sorry, the meter show me 125 volts show me the wiring diagram",
+                     "sorry, the meter reads 125 show me 135"] {
+            XCTAssertNil(ShowMeReadout.requestAfterReading(in: turn), turn)
+            XCTAssertEqual(ManualTurnClassifier.classify(turn), .correction, turn)
+            XCTAssertEqual(VisionIntentDetector.classify(turn), .textOnly, turn)
+        }
+    }
+
+    /// Asking to look still looks when a request for a page comes later in the turn.
+    func testACameraPhraseBesideTheRequestStillLooks() {
+        let turn = "what is this, the meter show me 125 volts, pull up the wiring diagram"
+        XCTAssertEqual(VisionIntentDetector.classify(turn), .vision)
+        XCTAssertEqual(SmartCameraPolicy.intent(for: "look at the board, the meter show me 125 volts, show me the manual",
+                                                context: SmartCameraPolicy.Context(manualsToSearch: true)), .vision)
+    }
 }

@@ -126,6 +126,13 @@ final class CapturedManualIntegrationTests: XCTestCase {
         let figure = try XCTUnwrap(sessions.stagedFigure)
         XCTAssertEqual(figure.page,2);XCTAssertNotNil(sessions.sourcePDFURL(for:figure))
     }
+    func testAReadingOpensNoPhotographedPage() async throws {
+        _ = try await capture()
+        let reply = try await ManualFigureTool(documentStore:documents,sessionService:sessions,
+                                               currentUtterance:{ "it's 47 ohms" }).execute(args:["page":2])
+        XCTAssertEqual(reply,ManualFigureTool.notOpenedReply)
+        XCTAssertNil(sessions.stagedFigure)
+    }
     func testComposerRechecksCapturePolicyAndCustomerAudienceBeforePresentingFiles() async throws {
         let m = try await capture()
         let record = try XCTUnwrap(sessions.workRecord())
