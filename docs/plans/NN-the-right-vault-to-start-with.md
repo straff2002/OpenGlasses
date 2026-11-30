@@ -4,7 +4,7 @@
 The refrigeration vault's brand fault codes were removed 2026-11-30, ahead of their review (see
 [as built](#brand-fault-codes-removed-first-greig-2026-11-30)). P0 is built in
 [#1298](https://github.com/straff2002/OpenGlasses/pull/1298) (see
-[P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1 is written but hasn't been merged (see
+[P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1 is built but hasn't been merged (see
 [P1 as built](#p1-as-built-2026-12-01)), and it can't ship until decision 6's review is done. P2–P3
 aren't built.
 **Track:** Field Assist, vaults and company setup.
@@ -460,7 +460,14 @@ updated purchase text. Do decision 6's review before this ships. Include procedu
   instruction to the model and not a check on its reply. A row the technician wrote can still be given.
 - **Starters:** they use the existing HVAC-R and General templates, with no procedures (decision 7).
 - **Text:** the in-app purchase text and the importer's message now say starter and reference vaults.
-- **Tests:** `SoloVaultSetupTests`, more cases in `JobVaultPolicyTests`, and `VaultSetupUITests`.
+- **Largest text sizes:** the vault's name grows to show all of it, and Return adds nothing to it. On
+  the setup and *Add this model* screens, each photo button has its own row. At the accessibility
+  sizes, these buttons and *Add manual* put the icon above the text (`WrappingRowLabel`).
+  Screenshots showed two cut-off labels that the audit had missed, so check both.
+- **Tests:** `SoloVaultSetupTests`, more cases in `JobVaultPolicyTests`, and `VaultSetupUITests`. The
+  UI tests audit each setup step, the no-vault rows and Reference vaults at the largest text size.
+  They excuse only the navigation bar's own buttons: from text size, and from contrast while disabled.
+  VoiceOver has been audited, but not used by hand.
   Tests about jobs in a built-in vault now say the phone has added it
   (`EntitlementTestScope.showReferenceVaults`).
 
