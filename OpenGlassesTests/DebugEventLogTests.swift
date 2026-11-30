@@ -30,106 +30,121 @@ final class DebugEventLogTests: XCTestCase {
     private func text() -> String? { try? String(contentsOf: url, encoding: .utf8) }
 
     /// Each one is a launch of the app.
-    private func launch(_ lines: [String], seams: DebugEventLog.Seams = .init()) {
+    private func launch(_ lines: [String], seams: DebugEventLog.Seams = .init()) async {
         let log = DebugEventLog(url: url, defaults: defaults, seams: seams)
         for line in lines { log.append(line) }
-        log.waitForPendingWrites()
+        await log.pendingWrites()
     }
 
     private func plantOldFile() throws {
         try Data("[09:00:00] Parts order sent to Moana Example: PN-7741-X\n".utf8).write(to: url)
     }
 
-    func testTheOldFileIsRemovedOnceBeforeTheFirstNewLine() throws {
+    func testTheOldFileIsRemovedOnceBeforeTheFirstNewLine() async throws {
         try plantOldFile()
-        launch(["one", "two"])
+        await launch(["one", "two"])
         XCTAssertEqual(text(), "one\ntwo\n")
         XCTAssertTrue(isDone)
-        launch(["three"])
+        await launch(["three"])
         XCTAssertEqual(text(), "one\ntwo\nthree\n", "later launches keep the new lines")
     }
 
-    func testAFileThatWasNeverThereIsDone() {
-        launch(["one"])
+    func testAFileThatWasNeverThereIsDone() async {
+        await launch(["one"])
         XCTAssertEqual(text(), "one\n")
         XCTAssertTrue(isDone)
     }
 
-    func testNothingIsRemovedUntilSomethingIsWritten() throws {
+    func testNothingIsRemovedUntilSomethingIsWritten() async throws {
         try plantOldFile()
-        launch([])
+        await launch([])
         XCTAssertFalse(isDone)
         XCTAssertNotNil(text())
     }
 
     /// Not done, nothing added to the old file, and tried again at the next launch — only then.
-    func testAFailedRemovalAddsNothingAndIsTriedAtTheNextLaunch() throws {
+    func testAFailedRemovalAddsNothingAndIsTriedAtTheNextLaunch() async throws {
         try plantOldFile()
         let old = text()
         struct Refused: Error {}
         let tries = Counter()
-        launch(["one", "two"], seams: .init(remove: { _ in tries.add(); throw Refused() }))
+        await launch(["one", "two"], seams: .init(remove: { _ in tries.add(); throw Refused() }))
         XCTAssertEqual(text(), old)
         XCTAssertFalse(isDone)
         XCTAssertEqual(tries.count, 1, "once per launch")
 
-        launch(["three"])
+        await launch(["three"])
         XCTAssertEqual(text(), "three\n")
         XCTAssertTrue(isDone)
     }
 
     /// A removal that says it worked and didn't isn't done either.
-    func testItIsOnlyDoneOnceTheFileHasGone() throws {
+    func testItIsOnlyDoneOnceTheFileHasGone() async throws {
         try plantOldFile()
         let old = text()
-        launch(["one"], seams: .init(remove: { _ in }))
+        await launch(["one"], seams: .init(remove: { _ in }))
         XCTAssertEqual(text(), old)
         XCTAssertFalse(isDone)
     }
 
     /// On a locked phone the file is there but can't be opened.
-    func testALockedPhoneIsLeftForTheNextLaunch() throws {
+    func testALockedPhoneIsLeftForTheNextLaunch() async throws {
         try plantOldFile()
         let old = text()
         let removals = Counter()
-        launch(["one"], seams: .init(canOpen: { _ in false }, remove: { _ in removals.add() }))
+        await launch(["one"], seams: .init(canOpen: { _ in false }, remove: { _ in removals.add() }))
         XCTAssertEqual(removals.count, 0)
         XCTAssertEqual(text(), old)
         XCTAssertFalse(isDone)
 
-        launch(["two"])
+        await launch(["two"])
         XCTAssertEqual(text(), "two\n")
         XCTAssertTrue(isDone)
     }
 
     /// Stopped after the file went and before the mark was saved: the next launch repeats it safely.
-    func testStoppingPartWayIsSafeToRepeat() throws {
+    func testStoppingPartWayIsSafeToRepeat() async throws {
         try plantOldFile()
         try FileManager.default.removeItem(at: url)
-        launch(["one"])
+        await launch(["one"])
         XCTAssertEqual(text(), "one\n")
         XCTAssertTrue(isDone)
     }
 
-    func testLinesKeepTheirOrder() throws {
+    /// Saving the mark waits for main-queue observers, as the app has. Waiting for the log from the
+    /// main thread has to leave it free to run them.
+    @MainActor
+    func testWaitingOnTheMainThreadLetsTheMarkBeSaved() async throws {
+        try plantOldFile()
+        let heard = Counter()
+        let observer = NotificationCenter.default.addObserver(
+            forName: UserDefaults.didChangeNotification, object: defaults, queue: .main) { _ in heard.add() }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        await launch(["one"])
+        XCTAssertGreaterThan(heard.count, 0, "the mark was saved without telling a main-queue observer")
+        XCTAssertEqual(text(), "one\n")
+        XCTAssertTrue(isDone)
+    }
+
+    func testLinesKeepTheirOrder() async throws {
         try plantOldFile()
         let lines = (1...300).map { "line \($0)" }
-        launch(lines)
+        await launch(lines)
         XCTAssertEqual(text(), lines.joined(separator: "\n") + "\n")
     }
 
-    func testTheFileStaysBounded() throws {
+    func testTheFileStaysBounded() async throws {
         let line = String(repeating: "x", count: 999)
-        launch(Array(repeating: line, count: 450) + ["the newest line"])
+        await launch(Array(repeating: line, count: 450) + ["the newest line"])
         let size = try XCTUnwrap(FileManager.default.attributesOfItem(atPath: url.path)[.size] as? UInt64)
         XCTAssertLessThanOrEqual(size, DebugEventLog.maxBytes + 1_000)
         XCTAssertTrue(try XCTUnwrap(text()).hasSuffix("the newest line\n"))
     }
 
-    func testNoFolderMeansNoLog() {
+    func testNoFolderMeansNoLog() async {
         let log = DebugEventLog(url: nil, defaults: defaults)
         log.append("one")
-        log.waitForPendingWrites()
+        await log.pendingWrites()
         XCTAssertFalse(isDone)
     }
 
@@ -144,6 +159,7 @@ final class DebugEventLogTests: XCTestCase {
         let log = try String(contentsOf: root.appendingPathComponent(
             "OpenGlasses/Sources/Services/Diagnostics/DebugEventLog.swift"), encoding: .utf8)
         XCTAssertFalse(log.contains("attributes: .concurrent") || log.contains("DispatchQueue.global"))
+        XCTAssertFalse(log.contains("queue.sync"), "waiting for the log must not block a thread")
 
         let record = SensitiveStore.debugEventLog.record
         XCTAssertTrue(record.ownerPaths.contains("OpenGlasses/Sources/Services/Diagnostics/DebugEventLog.swift"))

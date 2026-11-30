@@ -56,7 +56,13 @@ final class DebugEventLog: @unchecked Sendable {
     }
 
     /// Returns once every line appended so far has been dealt with. Tests read the file after it.
-    func waitForPendingWrites() { queue.sync {} }
+    ///
+    /// It never blocks a thread. Saving the mark posts `UserDefaults.didChangeNotification`, which
+    /// waits for the app's main-queue observers: a main thread blocked on this queue would never
+    /// let them run, and both would wait for good.
+    func pendingWrites() async {
+        await withCheckedContinuation { done in queue.async { done.resume() } }
+    }
 
     private func clearOldFileOnce(_ url: URL) -> Bool {
         if defaults.bool(forKey: Self.clearedKey) { return true }
