@@ -92,7 +92,13 @@ struct VaultSetupView: View {
 
     private var nameStep: some View {
         Section {
-            TextField("Vault name", text: $model.name)
+            // Grows with the name, so it can be read whole at the largest text sizes. A name is one
+            // line, so Return adds nothing to it.
+            TextField("Vault name", text: $model.name, axis: .vertical)
+                .onChange(of: model.name) { _, name in
+                    guard name.contains(where: \.isNewline) else { return }
+                    model.name = name.split(whereSeparator: \.isNewline).joined(separator: " ")
+                }
                 .accessibilityIdentifier("vaultSetup.name")
         }
     }

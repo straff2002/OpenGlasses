@@ -164,6 +164,7 @@ extension View {
                         .toolbar {
                             ToolbarItem(placement: .confirmationAction) {
                                 Button("Done") { sheet.wrappedValue = nil }
+                                    .accessibilityIdentifier("referenceVaults.done")
                             }
                         }
                 }

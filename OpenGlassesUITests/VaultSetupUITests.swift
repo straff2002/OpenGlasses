@@ -5,10 +5,11 @@ import XCTest
 final class VaultSetupUITests: AccessibilityAuditCase {
 
     /// The setup's own buttons in the system navigation bar. iOS doesn't grow a bar button with the
-    /// text size, and draws a disabled one faint. Only these four, and contrast only while one is
+    /// text size, and draws a disabled one faint. Only these, and contrast only while one is
     /// disabled: everything in the form is still held to both checks.
     private static let barButtons: Set<String> = ["vaultSetup.cancel", "vaultSetup.back", "vaultSetup.next",
-                                                  "vaultSetup.create"]
+                                                  "vaultSetup.create", "vaultSetup.finish",
+                                                  "referenceVaults.done"]
 
     private static let barButtonTextSize = AuditDeferral(
         types: .dynamicType,
@@ -44,6 +45,16 @@ final class VaultSetupUITests: AccessibilityAuditCase {
         element.tap()
     }
 
+    /// The one name the fixture cleans up after, typed with a Return that mustn't become part of it.
+    private func typeFixtureName(in app: XCUIApplication) {
+        let name = app.descendants(matching: .any)["vaultSetup.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10))
+        name.tap()
+        let typed = (name.value as? String) ?? ""
+        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed.count) + "Fixture Setup Vault\n")
+        XCTAssertEqual(name.value as? String, "Fixture Setup Vault")
+    }
+
     func testSetUpAVaultAndKeepItWithNoManual() {
         let app = openSetup()
         let next = app.buttons["vaultSetup.next"]
@@ -52,11 +63,7 @@ final class VaultSetupUITests: AccessibilityAuditCase {
 
         tap(app.buttons["vaultSetup.trade.hvac_r"], in: app, "HVAC-R")
         next.tap()
-        let name = app.textFields["vaultSetup.name"]
-        XCTAssertTrue(name.waitForExistence(timeout: 10))
-        name.tap()
-        let typed = (name.value as? String) ?? ""
-        name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed.count) + "Fixture Setup Vault")
+        typeFixtureName(in: app)
         next.tap()
         tap(app.buttons["vaultSetup.create"], in: app, "Create")
 
@@ -90,10 +97,25 @@ final class VaultSetupUITests: AccessibilityAuditCase {
         auditStep(app, "trade")
         tap(app.buttons["vaultSetup.trade.general"], in: app, "General")
         app.buttons["vaultSetup.next"].tap()
-        XCTAssertTrue(app.textFields["vaultSetup.name"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any)["vaultSetup.name"].waitForExistence(timeout: 10))
         auditStep(app, "name")
+        typeFixtureName(in: app)
         app.buttons["vaultSetup.next"].tap()
         XCTAssertTrue(app.buttons["vaultSetup.create"].waitForExistence(timeout: 10))
         auditStep(app, "equipment")
+        app.buttons["vaultSetup.create"].tap()
+        XCTAssertTrue(app.buttons["vaultSetup.finish"].waitForExistence(timeout: 15))
+        auditStep(app, "manual")
+    }
+
+    func testReferenceVaultsPassTheAuditAtTheLargestTextSize() {
+        continueAfterFailure = true
+        let app = launch([.configured, .vaultSetup], contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL")
+        let open = app.buttons["jobVault.reference"]
+        awaitScreen(open, named: "Reference vaults")
+        auditStep(app, "no-vault")
+        tap(open, in: app, "Reference vaults")
+        XCTAssertTrue(app.switches["referenceVaults.refrigeration"].waitForExistence(timeout: 10))
+        auditStep(app, "reference")
     }
 }

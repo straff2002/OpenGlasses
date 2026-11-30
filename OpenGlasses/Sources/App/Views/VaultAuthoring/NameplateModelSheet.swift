@@ -106,28 +106,23 @@ struct NameplateScanSections: View {
 
     var body: some View {
         Section {
-            // One row holds the presentation: these sections come and go with what was read.
-            VStack(alignment: .leading, spacing: 12) {
-                if VNDocumentCameraViewController.isSupported {
-                    Button { photographing = true } label: { Label("Photograph the nameplate", systemImage: "camera") }
-                        .buttonStyle(.borderless)
-                        .frame(minHeight: OGMetrics.minTouchTarget)
+            // A row each, so a label has the row's full width at the largest text sizes. Both rows
+            // stay while what was read comes and goes, so each can hold what it presents.
+            if VNDocumentCameraViewController.isSupported {
+                Button { photographing = true } label: {
+                    rowLabel("Photograph the nameplate", systemImage: "camera")
                 }
-                PhotosPicker(selection: $pickerItem, matching: .images) {
-                    Label("Choose a photo", systemImage: "photo")
+                .fullScreenCover(isPresented: $photographing) {
+                    ManualDocumentCamera(onSave: { scan in
+                        photographing = false
+                        guard scan.pageCount > 0 else { return }
+                        read(scan.imageOfPage(at: 0))
+                    }, onCancel: { _ in photographing = false })
+                    .ignoresSafeArea()
                 }
-                .buttonStyle(.borderless)
-                .frame(minHeight: OGMetrics.minTouchTarget)
-                if reading { ProgressView("Reading the nameplate…") }
-                if let errorMessage { OGStatusLabel(errorMessage, kind: .error) }
             }
-            .fullScreenCover(isPresented: $photographing) {
-                ManualDocumentCamera(onSave: { scan in
-                    photographing = false
-                    guard scan.pageCount > 0 else { return }
-                    read(scan.imageOfPage(at: 0))
-                }, onCancel: { _ in photographing = false })
-                .ignoresSafeArea()
+            PhotosPicker(selection: $pickerItem, matching: .images) {
+                rowLabel("Choose a photo", systemImage: "photo")
             }
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
@@ -139,6 +134,8 @@ struct NameplateScanSections: View {
                     }
                 }
             }
+            if reading { ProgressView("Reading the nameplate…") }
+            if let errorMessage { OGStatusLabel(errorMessage, kind: .error) }
         } footer: {
             Text("The photo is read on this phone and not kept.")
         }
@@ -163,6 +160,17 @@ struct NameplateScanSections: View {
                 }
             }
         }
+    }
+
+    private func rowLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
+        Label {
+            Text(title)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: systemImage)
+        }
+        .frame(maxWidth: .infinity, minHeight: OGMetrics.minTouchTarget, alignment: .leading)
     }
 
     private func read(_ image: UIImage) {
