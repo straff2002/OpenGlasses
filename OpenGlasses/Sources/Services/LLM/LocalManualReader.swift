@@ -4,7 +4,8 @@ import Foundation
 /// it reads, how that is fitted to its window, and whether its answer may be said. Pure.
 ///
 /// The model gets no tools, no history and no say in what it reads. Its answer is said only when
-/// [[ManualReadingCheck]] and the checks here all pass. Anything else is declined, with the nearest
+/// [[ManualReadingCheck]] and the checks here all pass. They leave it little but to pick out the
+/// manual's own words. Anything else is declined, with the nearest
 /// place in the manual. Nothing it writes is heard before that.
 enum LocalManualReader {
 
@@ -219,10 +220,11 @@ enum LocalManualReader {
 
     private static let maximumAnswer = 400
 
-    /// Whether the answer gives no number, unit or limit but the quote's, and leaves out none of the
-    /// limits round it. The quote has to be the source's own words in one run. The whole sentence
-    /// it is from counts for limits, as does what introduces a list: "Do not adjust the regulator"
-    /// must not be quoted as "adjust the regulator".
+    /// Whether the answer gives no number, unit or limit but the quote's, says nothing in words its
+    /// sentences don't have, and leaves out none of the limits round it. The quote has to be the
+    /// source's own words in one run. The whole sentence it is from counts for limits, as does what
+    /// introduces a list: "Do not adjust the regulator" must not be quoted as "adjust the
+    /// regulator".
     static func says(_ answer: String, only quote: String, of source: Source) -> Bool {
         let said = ManualReadingCheck.normalised(answer), quoted = ManualReadingCheck.normalised(quote)
         guard !quoted.isEmpty, let round = context(of: quoted, in: source) else { return false }
@@ -234,6 +236,12 @@ enum LocalManualReader {
         guard wordList(said).allSatisfy({ !LocalToolLoop.numberWords.contains($0) || quotedWords.contains($0) }) else {
             return false
         }
+        // So an answer can't be about something its quote isn't. "Yes" and "safe" have to be printed.
+        let printed = Set(FactText.turnWords(round + " " + source.heading).map(\.key)).union(joiningWords)
+        guard FactText.turnWords(answer).allSatisfy({ word in
+            // A plain number was checked above. A code or a part is a word like any other.
+            printed.contains(word.key) || word.raw.allSatisfy { $0.isNumber || ".,".contains($0) }
+        }) else { return false }
         // "Never do these" over a list is as much a part of it as a line above it.
         let heading = limits(in: ManualReadingCheck.normalised(source.heading)).intersection(["no"])
         return limits(in: said) == limits(in: round).union(heading)
@@ -250,44 +258,52 @@ enum LocalManualReader {
         let blocks = source.body
             .replacingOccurrences(of: #"\n\s*(?="# + listMark + ")", with: "\u{1F}", options: .regularExpression)
             .components(separatedBy: "\u{1F}")
+        func isItem(_ block: String) -> Bool {
+            block.range(of: #"^\s*"# + listMark, options: .regularExpression) != nil
+        }
         for (index, block) in blocks.enumerated() {
-            let text = ManualReadingCheck.normalised(block)
-            guard let found = sentences(holding: quoted, in: text) else { continue }
-            let isItem = block.range(of: #"^\s*"# + listMark, options: .regularExpression) != nil
+            guard let found = sentences(holding: quoted, in: block) else { continue }
             if case .passage = source {
                 // A passage starts and ends wherever the chunker cut the page.
                 let isCutBefore = index == 0 && found.isFirst && block.first { $0.isLetter }?.isUppercase != true
-                guard !isCutBefore, !isItem || index > 0, ".!?".contains(found.text.last ?? " ") else { return nil }
+                guard !isCutBefore, !isItem(block) || index > 0, ".!?".contains(found.text.last ?? " ") else { return nil }
             }
             // What comes before the first item, and anything later that introduces more.
             let intros = blocks[..<index].enumerated().filter { number, earlier in
-                number == 0 || ManualFactBook.introducesList(earlier)
+                (number == 0 && !isItem(earlier)) || ManualFactBook.introducesList(earlier)
             }
             return (intros.map { ManualReadingCheck.normalised($0.element) } + [found.text]).joined(separator: " ")
         }
         return nil
     }
 
-    /// The sentences of `text` that hold `quoted`, and whether they are its first. Nil when none do,
-    /// or when the quote begins or ends inside a word or a number.
-    private static func sentences(holding quoted: String, in text: String) -> (text: String, isFirst: Bool)? {
+    /// The sentences of `block` that hold `quoted`, normalised as it is, and whether they are its
+    /// first. Nil when none do, or when the quote begins or ends inside a word or a number.
+    ///
+    /// Sentences end where [[ManualPassageFitter]] would cut one. Anything doubtful isn't an end
+    /// there, and a missed end only takes in more limits.
+    private static func sentences(holding quoted: String, in block: String) -> (text: String, isFirst: Bool)? {
+        let ends = [block.startIndex] + ManualPassageFitter.sentenceEnds(in: block) + [block.endIndex]
+        let pieces = zip(ends, ends.dropFirst()).map { ManualReadingCheck.normalised(String(block[$0..<$1])) }
+            .filter { !$0.isEmpty }
+        let text = pieces.joined(separator: " ")
         guard let found = text.range(of: quoted) else { return nil }
         func isWord(_ character: Character?) -> Bool { character.map { $0.isLetter || $0.isNumber } == true }
         let before = found.lowerBound > text.startIndex ? text[text.index(before: found.lowerBound)] : nil
         let after = found.upperBound < text.endIndex ? text[found.upperBound] : nil
         guard !(isWord(before) && isWord(quoted.first)), !(isWord(after) && isWord(quoted.last)),
               before != ".", !(after == "." && isDigit(text, after: found.upperBound)) else { return nil }
-        let breaks = sentenceBreak.matches(in: text, range: NSRange(text.startIndex..., in: text))
-            .compactMap { Range($0.range, in: text) }
-        let start = breaks.last { $0.upperBound <= found.lowerBound }?.upperBound
-        let end = breaks.first { $0.lowerBound >= found.upperBound }?.lowerBound ?? text.endIndex
-        return (text[(start ?? text.startIndex)..<end].trimmingCharacters(in: .whitespaces), start == nil)
-    }
 
-    /// The space after a full stop, question or exclamation mark. One that doesn't end a sentence
-    /// ("in. w.c. maximum") could cut a limit off, so it counts only between words of three letters
-    /// or more. A break that's missed only takes in more limits.
-    private static let sentenceBreak = try! NSRegularExpression(pattern: #"(?<=[a-z0-9]{3}[.!?]) (?=[a-z]{3})"#)
+        var holding: [Int] = []
+        var start = text.startIndex
+        for (index, piece) in pieces.enumerated() {
+            let end = text.index(start, offsetBy: piece.count)
+            if start < found.upperBound, found.lowerBound < end { holding.append(index) }
+            start = end < text.endIndex ? text.index(after: end) : end
+        }
+        guard let first = holding.first, let last = holding.last else { return nil }
+        return (pieces[first...last].joined(separator: " "), first == 0)
+    }
 
     private static func isDigit(_ text: String, after index: String.Index) -> Bool {
         let next = text.index(after: index)
@@ -295,8 +311,15 @@ enum LocalManualReader {
     }
 
     private static func wordList(_ text: String) -> [String] {
-        text.replacingOccurrences(of: "'", with: "").split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        text.replacingOccurrences(of: "'", with: "").split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+            .map(String.init)
     }
+
+    /// The only words an answer may add: none of them says anything by itself.
+    private static let joiningWords: Set<String> = Set([
+        "a", "an", "the", "it", "its", "this", "that", "these", "those", "is", "are", "was", "be", "of", "on", "in", "at",
+        "to", "for", "by", "from", "and", "as", "you", "your",
+    ].map(FactText.phraseKey))
 
     /// The words that turn a sentence round or limit it. Every way of saying no is one.
     private static func limits(in text: String) -> Set<String> {
