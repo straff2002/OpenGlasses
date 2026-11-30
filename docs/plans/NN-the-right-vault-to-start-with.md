@@ -1,7 +1,8 @@
 # Plan NN — The Right Vault to Start With (company phones use only their own vaults; a Solo user starts from their trade and their own manuals)
 
-**Status:** 📝 Drafted 2026-11-30. Nothing built. Greig agreed the direction that day; decisions 1–8
-are open.
+**Status:** 📝 Drafted 2026-11-30. Nothing built. Greig took decisions 1–8 as recommended the same day.
+**One question is still open:** whether to remove the refrigeration vault's brand fault codes before
+their review (see [Still open](#still-open)).
 **Track:** Field Assist, vaults and company setup.
 **Builds on:** Plan [LW](LW-vault-authoring.md) (`VaultStarter`, `TradeTemplate`, New Vault), Plan
 [LR](LR-company-vaults-from-the-portal.md) and [LV](LV-published-vaults.md) (company vaults), Plan
@@ -267,36 +268,45 @@ Update the purchase and paywall text with this change, and translate it, so it d
 the user's own manuals and the reference vaults. It must still be true for people with the one-time
 unlock. Any text used in App Store Connect must be updated too.
 
-## Decisions for Greig
+## Decisions (taken by Greig 2026-11-30, all as recommended)
 
 1. **A phone with a signed licence but no enrolment.** It could be a customer's test phone or a sole
-   trader's, and the claims in codes from the issuer in this repo don't say which. *Recommended:*
-   hide the built-in vaults there too, and offer both **Add a vault** and **Make a vault**. The test
-   phone starts empty, and the sole trader can still make a starter. Neither choice changes what the
-   licence unlocks. If we ever need to tell them apart, add a signed claim to new codes in a separate
-   plan. *Not recommended:* guess from the seat count or the licensee's name, or use the Solo rules
-   there, which would show the built-in vaults on a licence-only test phone.
-2. **A company phone with exactly one vault.** *Recommended:* use it, without storing it, and show its
-   name before the job. *Not recommended:* ask every time.
-3. **A company phone with several vaults and no default.** *Recommended:* ask for each job, with a
-   separate *Make this the default*. *Not recommended:* pick the first or newest.
-4. **A built-in vault already chosen on a company phone.** *Recommended:* keep it, and mark it as
-   chosen on this phone. Test phones can be switched by hand. *Not recommended:* clear it; we can't
-   tell a deliberate choice from an accidental one.
-5. **Reference vaults on Solo phones.** *Recommended:* keep all three available to everyone with
-   `bundledVaults`, but select none for new users. *Not recommended:* remove them from subscribers, or
-   offer them only to people with the one-time unlock.
-6. **The refrigeration vault's brand fault codes.** *Recommended:* before P1, have someone in the
-   trade check each row against a manual. Add the manual and page where the row is right, and
-   otherwise remove it. Give technicians' own edits priority, and don't rewrite them. *Not
-   recommended:* put these rows in a starter. Whether to pull them from the reference vault before
-   that review is a separate call for Greig.
-7. **General procedures.** *Recommended:* P1 includes only those reviewed by someone in the trade. If
-   none are ready, ship the HVAC-R starter without procedures. *Not recommended:* copy the built-in
-   ones without review.
-8. **A chosen vault that's locked or missing.** This covers company and Solo phones. *Recommended:*
-   explain why and don't switch on the user's behalf. They can choose another, unless the company has
-   locked the choice. *Not recommended:* use the only other vault.
+   trader's, and the claims in codes from the issuer in this repo don't say which. ✅ *Taken as
+   recommended, 2026-11-30:* hide the built-in vaults there too, and offer both **Add a vault** and
+   **Make a vault**. The test phone starts empty, and the sole trader can still make a starter. Neither
+   choice changes what the licence unlocks. If we ever need to tell them apart, add a signed claim to
+   new codes in a separate plan. *Not recommended:* guess from the seat count or the licensee's name,
+   or use the Solo rules there, which would show the built-in vaults on a licence-only test phone.
+2. **A company phone with exactly one vault.** ✅ *Taken as recommended, 2026-11-30:* use it, without
+   storing it, and show its name before the job. *Not recommended:* ask every time.
+3. **A company phone with several vaults and no default.** ✅ *Taken as recommended, 2026-11-30:* ask
+   for each job, with a separate *Make this the default*. *Not recommended:* pick the first or newest.
+4. **A built-in vault already chosen on a company phone.** ✅ *Taken as recommended, 2026-11-30:* keep
+   it, and mark it as chosen on this phone. Test phones can be switched by hand. *Not recommended:*
+   clear it; we can't tell a deliberate choice from an accidental one.
+5. **Reference vaults on Solo phones.** ✅ *Taken as recommended, 2026-11-30:* keep all three available
+   to everyone with `bundledVaults`, but select none for new users. *Not recommended:* remove them from
+   subscribers, or offer them only to people with the one-time unlock.
+6. **The refrigeration vault's brand fault codes.** ✅ *Taken as recommended, 2026-11-30:* before P1,
+   have someone in the trade check each row against a manual. Add the manual and page where the row is
+   right, and otherwise remove it. Give technicians' own edits priority, and don't rewrite them. *Not
+   recommended:* put these rows in a starter.
+7. **General procedures.** ✅ *Taken as recommended, 2026-11-30:* P1 includes only those reviewed by
+   someone in the trade. If none are ready, ship the HVAC-R starter without procedures. *Not
+   recommended:* copy the built-in ones without review.
+8. **A chosen vault that's locked or missing.** This covers company and Solo phones. ✅ *Taken as
+   recommended, 2026-11-30:* explain why and don't switch on the user's behalf. They can choose
+   another, unless the company has locked the choice. *Not recommended:* use the only other vault.
+
+### Still open
+
+**Should the refrigeration vault's brand fault codes be removed before their review?** Decision 6 only
+covers reviewing them before P1. They're in the app now, with no page references, and this plan hasn't
+checked whether they're right. *Recommended:* remove the brand rows now, and put a row back only once someone
+in the trade has found it in a manual and added the page. Say in the file that brand codes must come
+from the unit's manual. Update any built-in procedure step that relies on a removed row. A technician's
+edited copy stays as it is. *Not recommended:* keep them until P1, because a technician could rely on
+them with no manual page to check. This can ship before P0, and P0 doesn't depend on it.
 
 ## Phases
 
