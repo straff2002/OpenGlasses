@@ -119,6 +119,11 @@ enum TechnicianRequest {
         }
     }
 
+    /// Whether the text offers to do something ("I can add it", "let me know if you want it").
+    static func makesOffer(_ text: String) -> Bool {
+        containsPhrase(words(text), among: offeringPhrases)
+    }
+
     /// How an offer sounds without a question mark ("I can get an expert if you want"), in spoken
     /// replies. Apostrophes are dropped, so "I can't" is not "I can".
     private static let offeringPhrases: [[String]] = [
@@ -129,7 +134,7 @@ enum TechnicianRequest {
     /// A reply's sentences, each with whether it ended in a question mark. A full stop ends a
     /// sentence only before a space or the end of the text, so "0.28" stays in one piece, and a line
     /// break always ends one.
-    private static func sentences(_ text: String) -> [(text: String, asks: Bool)] {
+    static func sentences(_ text: String) -> [(text: String, asks: Bool)] {
         var sentences: [(text: String, asks: Bool)] = []
         var current = ""
         func closeSentence(asks: Bool) {

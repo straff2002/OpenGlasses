@@ -472,8 +472,9 @@ final class TaskCompletionGateTests: XCTestCase {
                     let reply = try await tool.execute(args: args)
                     XCTAssertEqual(reply, "Nothing changed: what the technician said doesn't name 'Replace the flame "
                                    + "sensor' (\(planned ? "accepted" : "recommended")). If it is other work, call "
-                                   + "'add' with its title, then 'done'. If they may mean this task, ask, and call "
-                                   + "'done' with its title as task_id once they say so.", "\(said), named \(named)")
+                                   + "'add' with its title, then 'done'. If they may mean this task, ask only "
+                                   + "whether they finished it, using its title, and call 'done' with its title as "
+                                   + "task_id once they say so.", "\(said), named \(named)")
                     let after = try snapshot(service)
                     XCTAssertEqual(after.tasks, before.tasks, said)
                     XCTAssertEqual(after.log, before.log, said)
@@ -511,9 +512,6 @@ final class TaskCompletionGateTests: XCTestCase {
              "that's done", "Replace the igniter"),
             ([(.running, "Clean the trap"), (.running, "Replace the igniter")],
              "that's done", "Replace the igniter"),
-            // By another name for its part, when no other task has that name.
-            ([(.recommended, "Replace the flame sensor"), (.running, "Replace the igniter")],
-             "swapped the glow bar", "Replace the igniter"),
         ]
         for (work, said, expected) in cases {
             let service = try liveSession()
@@ -652,6 +650,261 @@ final class TaskCompletionGateTests: XCTestCase {
         _ = try await tool.execute(args: ["verb": "decline", "task_id": "Clean the trap"])
         let closed = try await tool.execute(args: ["verb": "done"])
         XCTAssertEqual(closed, "Closed Replace the flame sensor as done.")
+    }
+
+    /// The task in progress closed on its own verb, whatever part it was said of, when no task
+    /// had that part. A part the app doesn't know may be another name, so it asks.
+    func testWordsAboutAnotherPartDoNotCloseTheRunningTask() async throws {
+        for said in ["I replaced the flame sensor", "swapped the glow bar", "flame sensor replaced",
+                     "I replaced the flame sensor, that's done", "put a new flame sensor in",
+                     "installed the flame sensor and the furnace is fixed"] {
+            for other in [false, true] {
+                let service = try liveSession()
+                let tool = TaskTool(sessionService: service, currentUtterance: { said }, currentTurn: { 1 })
+                if other { try await propose("Clean the trap", on: service) }
+                _ = try await tool.execute(args: ["verb": "add", "title": "Replace the igniter"])
+                let id = try XCTUnwrap(service.activeTask?.id)
+                let before = try snapshot(service)
+                for name in ["", "Replace the igniter", id] {
+                    let reply = try await tool.execute(args: ["verb": "done", "task_id": name,
+                                                              "completion_note": "Replaced"])
+                    XCTAssertEqual(reply, "Nothing changed: what the technician said doesn't name 'Replace the "
+                                   + "igniter' (in progress). If it is other work, call 'add' with its title, then "
+                                   + "'done'. If they may mean this task, ask only whether they finished it, using "
+                                   + "its title, and call 'done' with its title as task_id once they say so.",
+                                   "\(said), \(name)")
+                }
+                let after = try snapshot(service)
+                XCTAssertEqual(after.tasks, before.tasks, said)
+                XCTAssertEqual(after.log, before.log, said)
+            }
+        }
+    }
+
+    func testTheRunningTaskStillClosesOnGeneralWords() async throws {
+        let cases = [
+            (replace, ["that's done", "the furnace is fixed", "fixed the leak", "the leak's fixed",
+                       "swapped it", "put a new one in", "it's fixed and the flame sensor looks fine",
+                       "replaced the igniter and the wiring", "perfect, replaced", "ok perfect replaced",
+                       "replaced about ten minutes ago", "replaced 10 minutes ago", "ignitor changed"]),
+            ("Check the pressure switch tubing", ["checked it, all good", "checked the furnace",
+                                                  "checked the tubing", "checked the pressure switch"]),
+        ]
+        for (title, sayings) in cases {
+            for said in sayings {
+                for named in [false, true] {
+                    let service = try liveSession()
+                    let tool = TaskTool(sessionService: service, currentUtterance: { said }, currentTurn: { 1 })
+                    _ = try await tool.execute(args: ["verb": "add", "title": title])
+                    let args: [String: Any] = named ? ["verb": "done", "task_id": title] : ["verb": "done"]
+                    let closed = try await tool.execute(args: args)
+                    XCTAssertEqual(closed, "Closed \(title) as done.", "\(said), named \(named)")
+                }
+            }
+        }
+    }
+
+    // MARK: - A plain yes or no
+
+    private final class Talk {
+        var said = "I replaced the flame sensor"
+        var turn = 1
+        var reply: String?
+    }
+
+    /// A job whose `done` was just held: the words were about a sensor, the task is the igniter.
+    private func heldJob(running: Bool = true, said: String = "I replaced the flame sensor",
+                         title: String = "Replace the igniter")
+        async throws -> (service: FieldSessionService, tool: TaskTool, talk: Talk) {
+        let service = try liveSession()
+        let talk = Talk()
+        talk.said = said
+        let tool = TaskTool(sessionService: service, currentUtterance: { talk.said }, currentTurn: { talk.turn },
+                            previousReply: { talk.reply })
+        if running {
+            _ = try await tool.execute(args: ["verb": "add", "title": title])
+        } else {
+            try await propose(title, on: service)
+        }
+        let held = try await tool.execute(args: ["verb": "done"])
+        XCTAssertTrue(held.hasPrefix("Nothing changed"), held)
+        talk.turn = 2
+        return (service, tool, talk)
+    }
+
+    func testAPlainYesClosesTheOneTaskAsked() async throws {
+        let questions = ["Did you mean the igniter?", "Is 'Replace the igniter' done?",
+                         "I haven't closed anything yet. Is the igniter what you replaced?",
+                         "When you said glow bar, did you mean the igniter?",
+                         "Have you finished replacing the igniter?"]
+        let answers = ["yes", "Yeah, that's the one.", "yep", "yes it is", "correct", "that's the one, yes"]
+        for running in [false, true] {
+            for question in questions {
+                for (index, answer) in answers.enumerated() {
+                    let job = try await heldJob(running: running, said: "I swapped the glow bar")
+                    job.talk.said = answer
+                    job.talk.reply = question
+                    let args: [String: Any] = index.isMultiple(of: 2)
+                        ? ["verb": "done"] : ["verb": "done", "task_id": "Replace the igniter"]
+                    let reply = try await job.tool.execute(args: args)
+                    // It has to open with the yes.
+                    if answer.hasPrefix("that's") {
+                        XCTAssertTrue(reply.hasPrefix("Not closed"), reply)
+                    } else {
+                        XCTAssertEqual(reply, "Closed Replace the igniter as done.", "\(question) \(answer)")
+                    }
+                }
+            }
+        }
+        // The title in full may hold a word ("open") the question can't otherwise use.
+        let job = try await heldJob(running: false, said: "I swapped the glow bar", title: replace)
+        job.talk.said = "yes"
+        job.talk.reply = "Is the hot-surface ignitor open?"
+        let refused = try await job.tool.execute(args: ["verb": "done", "task_id": replace])
+        XCTAssertTrue(refused.hasPrefix("Not closed"), refused)
+        job.talk.reply = "Is \u{201C}\(replace)\u{201D} finished?"
+        let closed = try await job.tool.execute(args: ["verb": "done", "task_id": replace])
+        XCTAssertEqual(closed, "Closed \(replace) as done.")
+    }
+
+    func testAnythingShortOfAPlainYesToThatQuestionClosesNothing() async throws {
+        let asked = "Did you mean the igniter?"
+        let cases: [(answer: String, reply: String?, turn: Int)] = [
+            ("no", asked, 2), ("yes but not the sensor", asked, 2), ("yes, but the igniter is next", asked, 2),
+            ("ok", asked, 2), ("okay I will check it", asked, 2), ("do it", asked, 2), ("go", asked, 2),
+            ("yes please", asked, 2), ("yes?", asked, 2), ("not yet", asked, 2),
+            ("yes", asked, 1), ("yes", asked, 3), ("yes", nil, 2), ("yes", "", 2),
+            ("yes", "Shall I add the flame sensor as a new task?", 2),
+            ("yes", "Shall I add the igniter as a new task?", 2),
+            ("yes", "I can add the flame sensor. Did you mean the igniter?", 2),
+            ("yes", "Should I record the flame sensor instead of the igniter?", 2),
+            ("yes", "Did you mean the igniter or the flame sensor?", 2),
+            ("yes", "Did you mean the igniter? Shall I add the flame sensor?", 2),
+            ("yes", "Shall I add the flame sensor? Did you mean the igniter?", 2),
+            ("yes", "Did you replace the flame sensor, not the igniter?", 2),
+            ("yes", "Did you mean the igniter flame sensor?", 2),
+            ("yes", "Did you replace the flame sensor?", 2),
+            ("yes", "Is the igniter to be replaced?", 2), ("yes", "Is the igniter still open?", 2),
+            ("yes", "Is the igniter next?", 2), ("yes", "Do you want to see the igniter page?", 2),
+            ("yes", "Was the igniter replaced?", 2), ("yes", "Did you check the igniter?", 2),
+            ("yes", "You mean the igniter.", 2), ("yes", "Did you mean the igniter? I'll wait.", 2),
+        ]
+        for running in [false, true] {
+            for (answer, reply, turn) in cases {
+                for named in [false, true] {
+                    let job = try await heldJob(running: running)
+                    job.talk.said = answer
+                    job.talk.reply = reply
+                    job.talk.turn = turn
+                    let before = try snapshot(job.service)
+                    let args: [String: Any] = named ? ["verb": "done", "task_id": "Replace the igniter"]
+                        : ["verb": "done"]
+                    let result = try await job.tool.execute(args: args)
+                    XCTAssertFalse(result.hasPrefix("Closed"), "\(answer), \(reply ?? "none"), \(turn): \(result)")
+                    let after = try snapshot(job.service)
+                    XCTAssertEqual(after.tasks, before.tasks, "\(answer), \(reply ?? "none")")
+                    XCTAssertEqual(after.log, before.log, "\(answer), \(reply ?? "none")")
+                }
+            }
+        }
+    }
+
+    func testAPlainYesToSeveralTasksClosesNone() async throws {
+        let service = try liveSession()
+        let talk = Talk()
+        let tool = TaskTool(sessionService: service, currentUtterance: { talk.said }, currentTurn: { talk.turn },
+                            previousReply: { talk.reply })
+        try await propose("Clean the trap", on: service)
+        try await propose("Replace the igniter", on: service)
+        // Asked about together, or one at a time in the same turn.
+        for said in ["that's done", "I replaced the flame sensor and cleaned the coil"] {
+            talk.said = said
+            talk.turn += 1
+            for title in ["Clean the trap", "Replace the igniter"] where said != "that's done" {
+                _ = try await tool.execute(args: ["verb": "done", "task_id": title])
+            }
+            if said == "that's done" { _ = try await tool.execute(args: ["verb": "done"]) }
+            talk.turn += 1
+            talk.said = "yes"
+            talk.reply = "Did you mean the igniter?"
+            for name in ["", "Clean the trap", "Replace the igniter"] {
+                let reply = try await tool.execute(args: ["verb": "done", "task_id": name])
+                XCTAssertFalse(reply.hasPrefix("Closed"), "\(said), \(name): \(reply)")
+            }
+        }
+        XCTAssertEqual(service.activeSession?.tasks.map(\.status), [.recommended, .recommended])
+    }
+
+    /// Another unit's task can't be told apart by its part, so a yes about the part isn't enough.
+    func testAPlainYesDoesNotCloseAnotherUnitsTask() async throws {
+        let service = try liveSession()
+        let talk = Talk()
+        talk.said = "that's done"
+        let tool = TaskTool(sessionService: service, currentUtterance: { talk.said }, currentTurn: { talk.turn },
+                            previousReply: { talk.reply })
+        _ = try await tool.execute(args: ["verb": "add", "title": "Replace the igniter"])
+        let id = try XCTUnwrap(service.activeTask?.id)
+        service.startNextUnit(nil)
+        _ = try await tool.execute(args: ["verb": "done", "task_id": "Replace the igniter"])
+        talk.turn = 2
+        talk.said = "yes"
+        talk.reply = "Is the igniter done?"
+        let reply = try await tool.execute(args: ["verb": "done", "task_id": id])
+        XCTAssertTrue(reply.hasPrefix("Not closed"), reply)
+        XCTAssertEqual(service.task(id: id)?.status, .inProgress)
+    }
+
+    /// "No" leaves the task alone, and the work first said to be done can be added and closed
+    /// without saying so again.
+    func testANoRecordsTheWorkFirstSaidAndLeavesTheRunningTaskOpen() async throws {
+        for answer in ["no", "No, it wasn't that.", "no, the flame sensor", "the flame sensor"] {
+            for running in [false, true] {
+                let job = try await heldJob(running: running)
+                job.talk.said = answer
+                job.talk.reply = "Did you mean the igniter?"
+                let refused = try await job.tool.execute(args: ["verb": "done", "task_id": "Replace the igniter"])
+                XCTAssertTrue(refused.hasPrefix("Not closed"), "\(answer): \(refused)")
+                _ = try await job.tool.execute(args: ["verb": "add", "title": "Replace the flame sensor"])
+                let closed = try await job.tool.execute(args: ["verb": "done"])
+                XCTAssertEqual(closed, "Closed Replace the flame sensor as done.", answer)
+                XCTAssertEqual(job.service.activeSession?.tasks.map(\.status),
+                               [running ? .inProgress : .recommended, .done], answer)
+            }
+        }
+        // A no to some other question, or other work, says nothing of the kind.
+        let others = [("no", "Did you replace the flame sensor?", "Replace the flame sensor"),
+                      ("no", "Shall I add the flame sensor?", "Replace the flame sensor"),
+                      ("not the flame sensor", "Did you mean the igniter?", "Replace the flame sensor"),
+                      ("no", "Did you mean the igniter?", "Clean the trap")]
+        for (answer, reply, title) in others {
+            let job = try await heldJob()
+            job.talk.said = answer
+            job.talk.reply = reply
+            _ = try await job.tool.execute(args: ["verb": "add", "title": title])
+            let refused = try await job.tool.execute(args: ["verb": "done"])
+            XCTAssertTrue(refused.hasPrefix("Not closed"), "\(answer), \(reply): \(refused)")
+        }
+    }
+
+    /// Two open tasks with one title can't be told apart by naming the part.
+    func testAnAnswerThatFitsTwoTasksEquallyClosesNeither() {
+        XCTAssertFalse(StatedWork.answers("the filter", title: "Replace the filter", others: ["Replace the filter"]))
+        XCTAssertTrue(StatedWork.answers("the fan", title: "Replace the fan", others: ["Replace the fan motor"]))
+    }
+
+    func testSameTurnAddRecordsTheOtherPartAndLeavesTheRunningTask() async throws {
+        let job = try await heldJob()
+        job.talk.turn = 1
+        _ = try await job.tool.execute(args: ["verb": "add", "title": "Replace the flame sensor"])
+        let closed = try await job.tool.execute(args: ["verb": "done"])
+        XCTAssertEqual(closed, "Closed Replace the flame sensor as done.")
+        // The question is settled, so a later yes is about something else.
+        job.talk.turn = 2
+        job.talk.said = "yes"
+        job.talk.reply = "Did you mean the igniter?"
+        let late = try await job.tool.execute(args: ["verb": "done"])
+        XCTAssertTrue(late.hasPrefix("Not closed"), late)
+        XCTAssertEqual(job.service.activeSession?.tasks.map(\.status), [.inProgress, .done])
     }
 
     // MARK: - Closing by title
