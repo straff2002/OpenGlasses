@@ -4,6 +4,31 @@ import XCTest
 /// vault for new jobs. The rows, the steps and the vault are the shipping ones (`UITestVaultSetup`).
 final class VaultSetupUITests: AccessibilityAuditCase {
 
+    /// The setup's own buttons in the system navigation bar. iOS doesn't grow a bar button with the
+    /// text size, and draws a disabled one faint. Only these four, and contrast only while one is
+    /// disabled: everything in the form is still held to both checks.
+    private static let barButtons: Set<String> = ["vaultSetup.cancel", "vaultSetup.back", "vaultSetup.next",
+                                                  "vaultSetup.create"]
+
+    private static let barButtonTextSize = AuditDeferral(
+        types: .dynamicType,
+        reason: "The system navigation bar doesn't scale its buttons with the text size.",
+        matches: { issue in issue.element.map { barButtons.contains($0.identifier) } ?? false })
+
+    private static let disabledBarButtonContrast = AuditDeferral(
+        types: .contrast,
+        reason: "The system draws a disabled bar button faint. Disabled controls are exempt from the contrast rules.",
+        matches: { issue in issue.element.map { barButtons.contains($0.identifier) && !$0.isEnabled } ?? false })
+
+    private func auditStep(_ app: XCUIApplication, _ step: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "nn-p1-setup-\(step)-ax5"
+        shot.lifetime = .keepAlways
+        add(shot)
+        audit(app, screen: "Vault setup, \(step), AX5",
+              deferring: [Self.barButtonTextSize, Self.disabledBarButtonContrast])
+    }
+
     private func openSetup(size: String? = nil) -> XCUIApplication {
         let app = launch([.configured, .vaultSetup], contentSizeCategory: size)
         let start = app.buttons["jobVault.setUp"]
@@ -58,15 +83,17 @@ final class VaultSetupUITests: AccessibilityAuditCase {
     }
 
     func testSetupPassesTheAuditAtTheLargestTextSize() {
+        // One run reports every step's findings.
+        continueAfterFailure = true
         let app = openSetup(size: "UICTContentSizeCategoryAccessibilityXXXL")
         XCTAssertTrue(app.buttons["vaultSetup.next"].waitForExistence(timeout: 10))
-        audit(app, screen: "Vault setup, trade, AX5")
+        auditStep(app, "trade")
         tap(app.buttons["vaultSetup.trade.general"], in: app, "General")
         app.buttons["vaultSetup.next"].tap()
         XCTAssertTrue(app.textFields["vaultSetup.name"].waitForExistence(timeout: 10))
-        audit(app, screen: "Vault setup, name, AX5")
+        auditStep(app, "name")
         app.buttons["vaultSetup.next"].tap()
         XCTAssertTrue(app.buttons["vaultSetup.create"].waitForExistence(timeout: 10))
-        audit(app, screen: "Vault setup, equipment, AX5")
+        auditStep(app, "equipment")
     }
 }
