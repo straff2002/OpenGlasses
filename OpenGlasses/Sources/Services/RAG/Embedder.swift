@@ -97,6 +97,20 @@ struct Embedder {
         }
     }
 
+    /// The model that made `version`'s vectors, when it isn't the one Field Assist indexes with now:
+    /// the contextual model when its asset is here, or the search-trained model while it is loaded.
+    /// For the index that still answers while a re-index onto the wearer's new choice runs.
+    static func latin(producing version: EmbeddingVersion, language: NLLanguage = .english) -> Embedder? {
+        if version.modelId.hasPrefix("nl-contextual"),
+           let contextual = NLContextualBackend.ready(for: language, modelId: version.modelId) {
+            return Embedder(language: language, backend: contextual)
+        }
+        if let model = SearchModelRuntime.ready, model.modelId == version.modelId {
+            return Embedder(language: language, backend: model)
+        }
+        return nil
+    }
+
     /// Whether the contextual model's asset is on the device.
     static var contextualModelAvailable: Bool { NLContextualBackend.ready(for: .english) != nil }
 

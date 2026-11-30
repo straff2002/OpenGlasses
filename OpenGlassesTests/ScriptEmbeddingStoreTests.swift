@@ -169,20 +169,19 @@ final class ScriptEmbeddingStoreTests: XCTestCase {
     // MARK: - Self-heal when the model arrives
 
     func testAVaultManualIsReindexedWhenItsScriptsModelArrives() async throws {
-        let saved = VaultEmbeddingUpgrade.target
-        VaultEmbeddingUpgrade.target = { [latin] in Embedder(backend: latin) }
-        defer { VaultEmbeddingUpgrade.target = saved }
+        let upgrade = VaultEmbeddingUpgrade()
+        upgrade.seams.target = { [latin] in Embedder(backend: latin) }
         let store = makeStore()
         let englishId = await ingest(store, "Invented Manual A", english)
         let chineseId = await ingest(store, "手册", chinese)
-        let latinOutcomes = await VaultEmbeddingUpgrade.run(store: store, manifests: [manifest], monitor: monitor())
+        let latinOutcomes = await upgrade.run(store: store, manifests: [manifest], monitor: monitor())
         XCTAssertEqual(latinOutcomes[vaultId], .current)
         XCTAssertNil(latinOutcomes[VaultEmbeddingUpgrade.outcomeKey(vaultId: vaultId, script: .cjk)],
                      "no model on the phone: nothing to re-index onto")
 
         // The CJK asset lands.
         install(.cjk, cjk)
-        let outcomes = await VaultEmbeddingUpgrade.run(store: store, manifests: [manifest], monitor: monitor())
+        let outcomes = await upgrade.run(store: store, manifests: [manifest], monitor: monitor())
         XCTAssertEqual(outcomes[vaultId], .current, "the Latin index is left as it is")
         guard case .completed = outcomes[VaultEmbeddingUpgrade.outcomeKey(vaultId: vaultId, script: .cjk)] else {
             return XCTFail("\(outcomes)")
@@ -197,7 +196,7 @@ final class ScriptEmbeddingStoreTests: XCTestCase {
         XCTAssertEqual(store.languageDiagnostic(documentId: englishId)?.chunksWithVectors,
                        store.languageDiagnostic(documentId: englishId)?.chunks)
 
-        let again = await VaultEmbeddingUpgrade.run(store: store, manifests: [manifest], monitor: monitor())
+        let again = await upgrade.run(store: store, manifests: [manifest], monitor: monitor())
         XCTAssertEqual(again[VaultEmbeddingUpgrade.outcomeKey(vaultId: vaultId, script: .cjk)], .current)
     }
 
@@ -290,9 +289,8 @@ final class ScriptEmbeddingStoreTests: XCTestCase {
     // MARK: - Latin, unchanged
 
     func testALatinLibraryNeverConsultsAScriptModel() async {
-        let saved = VaultEmbeddingUpgrade.target
-        VaultEmbeddingUpgrade.target = { [latin] in Embedder(backend: latin) }
-        defer { VaultEmbeddingUpgrade.target = saved }
+        let upgrade = VaultEmbeddingUpgrade()
+        upgrade.seams.target = { [latin] in Embedder(backend: latin) }
         let store = makeStore()
         let id = await ingest(store, "Invented Manual A", english)
         _ = await ingest(store, "Invented Manual B", "Wipe the filter rack with a dry cloth and never use water on the rack.",
@@ -300,7 +298,7 @@ final class ScriptEmbeddingStoreTests: XCTestCase {
         _ = store.query("air filter months", namespace: vault)
         _ = store.passages(sharingTermsWith: "compressor discharge temperature", namespace: vault)
         _ = store.query("filter rack cloth", namespace: "global")
-        _ = await VaultEmbeddingUpgrade.run(store: store, manifests: [manifest], monitor: monitor())
+        _ = await upgrade.run(store: store, manifests: [manifest], monitor: monitor())
         XCTAssertEqual(providerCalls, 0, "a Latin document never asks for a script model")
         XCTAssertEqual(store.servingVersionTag(namespace: vault), tag(latin))
         XCTAssertEqual(store.servingModelId(namespace: vault), latin.modelId)

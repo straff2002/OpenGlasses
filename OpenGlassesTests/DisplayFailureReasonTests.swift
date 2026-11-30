@@ -1,3 +1,4 @@
+import MWDATDisplay
 import XCTest
 @testable import OpenGlasses
 
@@ -28,6 +29,55 @@ final class DisplayFailureReasonTests: XCTestCase {
         XCTAssertEqual(DisplayRefusalReason(sdkMessage: "DisplayChannel: DWA error: code=abc").token, "glassesAppError")
         XCTAssertEqual(DisplayRefusalReason(sdkMessage: "DisplayChannel: DWA error: code=12345678").token,
                        "glassesAppError", "a number longer than a code is not kept")
+    }
+
+    /// Build 802: a whole-page picture was refused with a message the report could only size.
+    func testTheGlassesAppsOwnAnswerKeepsItsCode() {
+        let reason = DisplayRefusalReason(sdkMessage: "DWA error: invalidRequest")
+        XCTAssertEqual(reason, DisplayRefusalReason(kind: .glassesAppError, code: "invalidRequest"))
+        XCTAssertEqual(reason.token, "glassesAppError.invalidRequest")
+        for code in DisplayRefusalReason.glassesAppCodes {
+            let token = DisplayRefusalReason(sdkMessage: "DWA error: \(code)\n").token
+            XCTAssertEqual(token, "glassesAppError.\(code)")
+            XCTAssertEqual(PrivacyToken(token).description, token, "the log would drop \(token)")
+        }
+    }
+
+    func testNothingButAWholeKnownCodeIsKeptFromTheGlassesAppsAnswer() {
+        let tails = ["invalidRequestFoo", "notinvalidRequest", "invalidRequest_2", "invalidRequest-2", "invalidRequesté",
+                     "InvalidRequest", "UNRECOGNIZED(17)", "Jane's furnace", "Jane invalidRequest",
+                     "somethingNew DISPLAY_ERROR_CODE_RENDER_FAILED", "somethingNew code=42", " invalidRequest"]
+        for tail in tails {
+            let reason = DisplayRefusalReason(sdkMessage: "DWA error: " + tail)
+            XCTAssertEqual(reason, DisplayRefusalReason(kind: .glassesAppError), tail)
+            XCTAssertEqual(reason.token, "glassesAppError", tail)
+        }
+        for tail in [" for Jane's furnace", ": code=42", ", DISPLAY_ERROR_CODE_UNKNOWN", "(private)", ". Private"] {
+            XCTAssertEqual(DisplayRefusalReason(sdkMessage: "DWA error: invalidRequest" + tail).token,
+                           "glassesAppError.invalidRequest", tail)
+        }
+    }
+
+    /// The prefix counts only at the very start, and its codes only straight after it: every message
+    /// read before is read as it was.
+    func testTheNewCodesChangeNoOtherMessage() {
+        let cases: [(String, String)] = [
+            ("DisplayChannel: DWA error: invalidRequest", "glassesAppError"),
+            ("DisplayChannel: DWA error: code=invalidRequest", "glassesAppError"),
+            ("DisplayChannel: DWA error: code=7", "glassesAppError.7"),
+            ("Display request rejected: invalidRequest", "requestRejected"),
+            ("Display request rejected: DWA error: invalidRequest", "requestRejected"),
+            ("Display request rejected: rendering_failed", "requestRejected.rendering_failed"),
+            ("Display request rejected: DISPLAY_ERROR_CODE_UNKNOWN", "requestRejected.UNKNOWN"),
+            ("invalidRequest", "unrecognised.len14"),
+            ("The DWA error: invalidRequest", "unrecognised.len29"),
+            ("DWA errors: invalidRequest", "unrecognised.len26"),
+            ("DWA error invalidRequest", "unrecognised.len24"),
+            ("dwa error: invalidRequest", "unrecognised.len25"),
+        ]
+        for (message, token) in cases {
+            XCTAssertEqual(DisplayRefusalReason(sdkMessage: message).token, token, message)
+        }
     }
 
     func testEachKnownPrefix() {
@@ -63,6 +113,24 @@ final class DisplayFailureReasonTests: XCTestCase {
             let token = DisplayRefusalReason(sdkMessage: message).token
             XCTAssertEqual(PrivacyToken(token).description, token, "the log would drop \(token)")
         }
+    }
+
+    /// The debug log is saved to a file and goes out in a full support report.
+    @MainActor
+    func testTheDebugLogGetsTheReasonAndNoneOfTheErrorsOwnText() {
+        struct Failure: Error, CustomStringConvertible { let description = "Synthetic private text" }
+        let service = GlassesDisplayService()
+        var events: [String] = []
+        service.onDebugEvent = { events.append($0) }
+
+        service.handleRenderError(DisplayError.displayError("DWA error: invalidRequest Synthetic private text"))
+        XCTAssertEqual(events, ["HUD error: " + service.failureReason(
+            for: DisplayError.displayError("DWA error: invalidRequest Synthetic private text"))])
+        XCTAssertEqual(events.first?.hasSuffix("glassesAppError.invalidRequest"), Config.displayBackend == .metaRayBan)
+
+        service.handleRenderError(Failure())
+        XCTAssertEqual(events.count, 2)
+        for event in events { XCTAssertFalse(event.contains("private"), event) }
     }
 
     // MARK: - The history of failed sends

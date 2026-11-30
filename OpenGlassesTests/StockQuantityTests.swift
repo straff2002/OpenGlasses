@@ -154,6 +154,18 @@ final class StockQuantityTests: XCTestCase {
         XCTAssertFalse(level.isInRange)
     }
 
+    func testDoublingIsExactAndStopsAtTheLimit() {
+        XCTAssertEqual(StockQuantity(whole: 7).doubled, StockQuantity(whole: 14))
+        XCTAssertEqual(StockQuantity(scaled: 1).doubled, StockQuantity(scaled: 2))
+        XCTAssertEqual(StockQuantity(scaled: 12_125).doubled, StockQuantity(scaled: 24_250))
+        XCTAssertEqual(StockQuantity.zero.doubled, .zero)
+        XCTAssertEqual(StockQuantity(whole: 500_000).doubled, StockQuantity(whole: 1_000_000))
+        XCTAssertNil(StockQuantity(scaled: 500_000_001).doubled)
+        XCTAssertNil(StockQuantity(scaled: .max).doubled, "no overflow")
+        XCTAssertNil(StockQuantity(scaled: .min).doubled)
+        XCTAssertNil(StockQuantity(scaled: -1).doubled)
+    }
+
     func testComparison() {
         XCTAssertLessThan(q(4250), q(4251))
         XCTAssertGreaterThan(StockQuantity(whole: 5), q(4999))

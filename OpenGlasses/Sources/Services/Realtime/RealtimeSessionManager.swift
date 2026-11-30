@@ -1502,6 +1502,14 @@ extension RealtimeSessionManager: LiveSessionInjecting {
     /// Gemini reports assistant activity; JSON adapters also expose input speech activity.
     var isBusyForInjection: Bool { (providerSession?.isModelSpeaking ?? false) || (providerSession?.isUserSpeaking ?? false) }
 
+    /// Whether the session is in the middle of something now (someone speaking, a tool running),
+    /// as opposed to merely open. Gemini reports no speech of the wearer's, so there it starts
+    /// with the reply. Audio already handed to the player plays off the main thread and isn't
+    /// asked about: that answer waits on the audio queue, and this is read between passages.
+    var isExchangeUnderWay: Bool {
+        isActive && (isBusyForInjection || toolCallRouter?.hasInFlightCalls == true)
+    }
+
     func injectSharpImage(jpegData: Data) {
         guard supportsVision else { errorMessage = String(localized: "This realtime model does not support images."); return }
         providerSession?.sendHighResImage(jpegData: jpegData)

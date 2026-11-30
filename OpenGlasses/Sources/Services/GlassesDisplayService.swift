@@ -1341,7 +1341,8 @@ final class GlassesDisplayService: ObservableObject {
         #endif
     }
 
-    private func handleRenderError(_ error: Error) {
+    // Internal (not private) so a test can read what the debug log is given.
+    func handleRenderError(_ error: Error) {
         // Don't spam logs for the expected "no display" no-op path.
         // Read before anything returns early, so the send's record carries this failure's reason.
         lastFailureReason = failureReason(for: error)
@@ -1359,9 +1360,9 @@ final class GlassesDisplayService: ObservableObject {
                           reason: activeBackend.refusalReason(for: error).map { PrivacyToken($0.token) },
                           error: SafeErrorSummary(error))
         sendPacer.reset()
-        // The on-screen diagnostics panel is a different sink with a different audience — the
-        // wearer chose to open it — so it keeps the readable text the device log does not.
-        onDebugEvent?("HUD error: \(String(describing: error))")
+        // The same closed reason, never the error as written: the debug log is saved to a file and
+        // goes out in a full support report, and the SDK's message is its own text.
+        onDebugEvent?("HUD error: \(failureReason(for: error))")
         // A slow send is not a dead session. Meta's own sample keeps one session and one display
         // across frames; tearing ours down on every timeout sent each next frame to a display
         // that was only starting (build 705). The frame is redrawn on the next change; the

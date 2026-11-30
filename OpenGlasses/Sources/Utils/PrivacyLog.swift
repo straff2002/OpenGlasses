@@ -2158,8 +2158,15 @@ enum PrivacyLog {
         /// many chunks, which model family, how long. Never a title or a question.
         case indexed, queryEmbedded
         /// A script's embedding model asked for from Apple, and whether it landed (Plan JY P1):
-        /// which script, how long. Never a document or a question.
+        /// which script, how long. Also the chosen manual-search model found missing, and why, and
+        /// back, and after how long (Plan IV P4): its family and an `EmbeddingUnavailability`.
+        /// Never a document or a question.
         case modelRequested, modelArrived, modelUnavailable
+        /// A vault re-index (Plan IV P4): held on the better index while the chosen model is
+        /// missing, that hold ended, or given up for the next model down (how many vaults, which
+        /// family); and paused for a live turn, then carried on (how far it had got). Never a
+        /// vault, a title or a question.
+        case reindexHeld, reindexReleased, reindexFellBack, reindexPaused, reindexResumed
         /// A manual lookup over manuals in more than one language, searched once per language
         /// (Plan JY P2): how many languages, how many rewrites, whether it answered. Never a
         /// question or a passage.

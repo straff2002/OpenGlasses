@@ -169,6 +169,8 @@ final class VanStockToolAuthorityTests: XCTestCase {
         h.kind = .store
         let shop = try await h.run(["action": "send_to_base", "answered": true])
         XCTAssertEqual(shop, "Stock is kept in Square, so there is no need to send the stock list: Square already has it.")
+        let low = try await h.run(["action": "send_to_base", "send_list": "low", "order_amount": "twice_minimum"])
+        XCTAssertEqual(low, shop, "nor the low list, at any amount")
     }
 
     func testNoSaleAtATill() async throws {
