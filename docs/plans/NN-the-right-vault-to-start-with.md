@@ -4,7 +4,8 @@
 The refrigeration vault's brand fault codes were removed 2026-11-30, ahead of their review (see
 [as built](#brand-fault-codes-removed-first-greig-2026-11-30)). P0 is built in
 [#1298](https://github.com/straff2002/OpenGlasses/pull/1298) (see
-[P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1 is built but hasn't been merged (see
+[P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1 is built in
+[#1306](https://github.com/straff2002/OpenGlasses/pull/1306) and isn't merged yet (see
 [P1 as built](#p1-as-built-2026-12-01)), and it can't ship until decision 6's review is done. P2–P3
 aren't built.
 **Track:** Field Assist, vaults and company setup.
