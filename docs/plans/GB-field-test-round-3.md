@@ -376,9 +376,29 @@ OpenAI model on the API, confirming no 400 and a non-empty completion.
   phrase leaves it a request. With only "show me", the subject also needs its "the" or "my".
   "Igniter resistance show me open circuits" could be a topic and then a request, so it stays a
   request. A turn heard correctly as "shows me" was never a request; it stays a statement so the
-  finding still counts in the job's later searches (Plan KE P1). **Not covered:** the number rule
-  takes the whole turn as a reading even when a separate request follows ("the meter show me 125
-  volts show me the wiring diagram"). It did this before, and this change doesn't affect it.
+  finding still counts in the job's later searches (Plan KE P1). **2026-12-01: a request after a
+  reading.** The number rule took the whole turn as a reading, so "the meter show me 125 volts show me
+  the wiring diagram", "… 125 V pull up the wiring diagram", "the meter reads 125 show me 47" and "I
+  need the resistance table show me 47" opened no page, and `show_source` refused them. What follows
+  the last reading is now a request when it opens with one of this classifier's show phrases or page
+  verbs, and one of these is true. It names a page, table or drawing first; any opening but "show me"
+  must also start a clause, so "when I pull up the diagram cover" is not a request. Or it is "show me
+  where", "how", "what" or "which", starting a clause. Or a show phrase is asked outright ("can you",
+  "please"), whatever it names. A number after "show me" is a request when asked outright. Otherwise it
+  must be whole, with no hedge or unit, and end the turn (bar "please"), and all that comes before must
+  be a finished reading ("the meter reads 125") or a request for a page. The camera decides by the
+  request's own words, with and without pages to show: "show me the wiring diagram" takes a photo only
+  where it would alone, and "pull up the wiring diagram" takes none. Any other camera phrase in the
+  turn still counts. The page that opens by itself comes from a second search, of the request alone,
+  so the reading's words and number never choose it. The model's passages still come from the whole
+  turn and may not include that page. **Still a reading:** anything less clear ("… show me the
+  igniter", "… pull up the specs", "… show me the terminals on the wiring diagram", "it reads 125 show
+  me 47", "the meter reads 125 and show me 120"), and any turn whose last reading comes after the
+  request, because nothing says where the request ends. Corrections and job bookkeeping still open no
+  page. **Can be misread:** "… but the app show me the wrong diagram" counts as a request. **Not
+  covered:** a value written in words ("the meter show me one hundred twenty five volts") is still a
+  request, as before. **Owed:** the build and its tests, and a phone check with the glasses on: say
+  each of the four turns, then "the meter shows me 125 volts", and check the photo and the page.
 
 Invariants: EJ/FQ ranking unchanged (the calibration harness must report identical `recall@4`, MRR
 and nDCG@4 before and after, except for the decimal-token change, whose effect is recorded); EK P2
