@@ -21,8 +21,12 @@ struct VisionIntentDetector {
         let lower = transcript.lowercased()
 
         // A meter's reading said aloud ("the voltage show me 125 V", build 799) asks for no look:
-        // its "show me" is not a trigger, though any other phrase in it still is.
-        let readout = ShowMeReadout.isReadout(transcript)
+        // its "show me" is not a trigger, though any other phrase in it still is. A request after
+        // the reading looks only if it would on its own: "show me the diagram" does, "pull up the
+        // diagram" doesn't.
+        let request = ShowMeReadout.requestAfterReading(in: transcript)
+        if let request, classify(request) == .vision { return .vision }
+        let readout = request != nil || ShowMeReadout.isReadout(transcript)
 
         // Direct vision trigger phrases
         for phrase in visionPhrases {

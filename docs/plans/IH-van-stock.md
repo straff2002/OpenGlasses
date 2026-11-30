@@ -64,6 +64,20 @@ where the By day sheet a clinic shares hides small ones (Plan
 [NJ](NJ-canada-inventory-only-clinic-stock.md)). A business's own system still refuses
 `send_to_base`. No screen text changed. Phone checks are listed in
 [Consolidated Partials](consolidated-partials.md) §B.
+**Note (2026-11-30): the trail no longer says the stock was sent.** The Activity trail recorded
+every `send_to_base` call as "Sent your van stock to the office", although the action only stages a
+sheet and a refusal or a question stages nothing. A staged sheet is now "Prepared your stock list
+for review". A refusal or a question is "Didn't prepare your stock list for review". A call that
+failed, or whose end is unknown, is "Tried to prepare your stock list for review", which claims
+neither. `VanStockTool.trailTitle` reads only how the reply opens, against the openings
+(`stagedOpening`) the tool builds its staged replies from, so nothing dictated can match. The titles
+name no place, so they fit every kind of list. The person's own send is still not recorded. Rows
+already on a phone keep the old words until the trail drops them, within 14 days. Trail titles are
+not translated, so the catalog is unchanged. *Owed (phone):* with a part on the open job that has no
+stock entry, ask by voice to send the stock: the question's row in Activity says "Didn't prepare…".
+Answer it: the review sheet opens, and the new row says "Prepared…". Close the sheet without
+sending: that row still says "Prepared…". Ask what it has done today: it does not say the stock
+was sent. Repeat with a list kept at a store.
 **Note (2026-11-30): sizes in inches.** "178", for a line that says 1-7/8, matched nothing; a size
 written "1⅞" matched nothing; a size given as the part number could be taken as the number of a
 line that had none; and "1-1/8" or "7/8" could be taken as 1-7/8, because only the separate numbers
@@ -628,6 +642,9 @@ top-up, one extra returned and one extra kept.
   not the top-up list; the message is pinned with and without amounts; amounts are exact and never
   invented; every refusal stages nothing and leaves an earlier sheet; staging writes nothing;
   clinics and stock systems are not offered the arguments.
+- `VanStockTrailTests` — the Activity trail's row for real `send_to_base` replies, in every place,
+  on a clinic's list and under a business's own system: prepared only when that call staged a
+  sheet, never sent; a call with no reply claims neither; other actions keep their titles.
 - `SpokenPartNumberTests` — digits, letters, dashes and slashes.
 - `VanStockStoreTests` — atomic write, protection class, survival of a relaunch, a torn file
   refused rather than half-read.
