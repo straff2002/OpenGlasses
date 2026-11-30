@@ -9944,6 +9944,7 @@ class AppState: ObservableObject, AppStateProtocol {
             agentModeEnabled: Config.agentModeEnabled,
             agentModelDownloaded: Config.agentModelDownloaded,
             cloudAgentId: cloudAgentId,
+            activeIsOnDevice: Config.activeModel.map { LLMService.isOnDeviceProvider($0.llmProvider) } ?? false,
             localAgentEnabled: Config.localAgentEnabled,
             isPhoto: hasImage,
             autoRoutingEnabled: Config.autoModelRoutingEnabled,

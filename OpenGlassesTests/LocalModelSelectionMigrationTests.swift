@@ -148,11 +148,11 @@ final class LocalModelSelectionMigrationTests: XCTestCase {
                         .runtime, .mlx)
     }
 
-    func testClearingForgetsTheRecordAndOnlyTheMatchingLegacyValue() {
+    func testForgettingClearsTheRecordAndOnlyTheMatchingLegacyValue() {
         runtimes["mlx-community/thing-4bit"] = .mlx
         let store = makeStore()
         store.select(LocalModelID("mlx-community/thing-4bit"))
-        store.clearSelection()
+        store.forget(LocalModelID("mlx-community/thing-4bit"))
         XCTAssertNil(store.record())
         XCTAssertEqual(legacyField, "", "the legacy field named the model being forgotten")
 
@@ -160,8 +160,60 @@ final class LocalModelSelectionMigrationTests: XCTestCase {
         runtimes["owner/repo#m.gguf"] = .llamaCpp
         legacyField = "mlx-community/other-4bit"
         store.select(LocalModelID("owner/repo#m.gguf"))
-        store.clearSelection()
+        store.forget(LocalModelID("owner/repo#m.gguf"))
+        XCTAssertNil(store.record())
         XCTAssertEqual(legacyField, "mlx-community/other-4bit")
+    }
+
+    func testForgettingAModelWithNoRecordClearsTheLegacyField() {
+        legacyField = "mlx-community/thing-4bit"
+        makeStore().forget(LocalModelID("mlx-community/thing-4bit"))
+        XCTAssertNil(makeStore().selectedID())
+    }
+
+    func testForgettingOneModelKeepsAnotherChosen() {
+        runtimes["owner/repo#m.gguf"] = .llamaCpp
+        legacyField = "mlx-community/thing-4bit"
+        let store = makeStore()
+        store.select(LocalModelID("owner/repo#m.gguf"))
+        store.forget(LocalModelID("mlx-community/thing-4bit"))
+        XCTAssertEqual(store.selectedID(), LocalModelID("owner/repo#m.gguf"))
+        XCTAssertEqual(legacyField, "")
+    }
+
+    // MARK: - The model a turn uses
+
+    private let mlxA = LocalModelID("mlx-community/a-4bit")
+    private let mlxB = LocalModelID("mlx-community/b-4bit")
+    private let gguf = LocalModelID("owner/repo#m.gguf")
+
+    private func turnModel(_ configured: LocalModelID, selected: LocalModelID?, mlx: Set<LocalModelID> = [],
+                           gguf: Set<LocalModelID> = []) -> LocalModelID? {
+        LocalModelSelection.modelForTurn(configured: configured, selected: selected,
+                                         onPhone: .init(mlx: mlx, gguf: gguf))
+    }
+
+    /// Build 808: the MLX model was deleted and still chosen, and the one model on the phone was
+    /// GGUF. Turns tried to download the deleted one.
+    func testADeletedModelNeverTakesATurnFromTheOneOnThePhone() {
+        XCTAssertEqual(turnModel(mlxA, selected: mlxA, gguf: [gguf]), gguf)
+        XCTAssertEqual(turnModel(mlxA, selected: nil, gguf: [gguf]), gguf)
+        XCTAssertEqual(turnModel(LocalModelID(""), selected: nil, gguf: [gguf]), gguf)
+    }
+
+    func testAChosenGGUFModelIsUsedWhateverTheConfigurationNames() {
+        XCTAssertEqual(turnModel(mlxA, selected: gguf, mlx: [mlxA], gguf: [gguf]), gguf)
+    }
+
+    func testAnMLXConfigurationKeepsItsOwnModel() {
+        XCTAssertEqual(turnModel(mlxA, selected: mlxA, mlx: [mlxA], gguf: [gguf]), mlxA)
+        XCTAssertEqual(turnModel(mlxA, selected: mlxB, mlx: [mlxA, mlxB]), mlxA, "two local configurations")
+        XCTAssertEqual(turnModel(mlxA, selected: mlxB, mlx: [mlxB], gguf: [gguf]), mlxB)
+    }
+
+    func testNothingIsGuessedAndNothingMissingIsUsed() {
+        XCTAssertNil(turnModel(mlxA, selected: mlxA, mlx: [mlxB], gguf: [gguf]), "two to choose from")
+        XCTAssertNil(turnModel(mlxA, selected: gguf), "nothing on the phone")
     }
 
     // MARK: - Runtime resolved from the descriptor

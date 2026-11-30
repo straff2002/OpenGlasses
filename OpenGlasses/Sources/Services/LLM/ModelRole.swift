@@ -106,6 +106,9 @@ struct ModelRoleInputs: Equatable {
     /// Cloud recognisers whose key is saved.
     var dictationCredentials: Set<CloudDictationProvider> = []
     var restrictions: ModelRoleRestrictions = .none
+    /// The downloaded model each local configuration runs, by its id. A configuration can't name a
+    /// GGUF model itself.
+    var localModelNames: [String: String] = [:]
     /// The day the decisions are made on, so a model past its shutdown day can't be chosen and one
     /// close to it says so (Plan KA P2). Injected by tests.
     var today: Date = Date()
@@ -330,12 +333,16 @@ enum ModelRoleCatalog {
         }
     }
 
+    private static func subtitle(of config: ModelConfig, inputs: ModelRoleInputs) -> String {
+        "\(config.providerDisplayName) · \(inputs.localModelNames[config.id] ?? config.model)"
+    }
+
     private static func unrestrictedOptions(for role: ModelRole, inputs: ModelRoleInputs) -> [ModelRoleOption] {
         switch role {
         case .assistant:
             return inputs.savedModels.map { config in
                 ModelRoleOption(choice: .model(configId: config.id), title: config.name,
-                                subtitle: "\(config.providerDisplayName) · \(config.model)",
+                                subtitle: subtitle(of: config, inputs: inputs),
                                 leavesPhone: !isOnDevice(config.llmProvider))
                     .applying(savedModelStatus(config, role: .assistant, today: inputs.today))
             }
@@ -696,9 +703,13 @@ extension ModelRoleInputs {
             orgPinned: [],
             orgCloudOff: PolicyEnvelope.isLocked(.cloudDictationEnabled) ? [.dictation] : [],
             organizationName: PolicyEnvelope.organizationName)
+        let localNames = saved.filter { $0.llmProvider == .local }.compactMap { config -> (String, String)? in
+            LocalModelSelection.modelForTurn(configured: config.model).map { (config.id, LocalModelUse.name(of: $0)) }
+        }
         return ModelRoleInputs(savedModels: saved, realtimeModels: Config.savedRealtimeModels,
                                voiceCredentials: voices, dictationCredentials: recognisers,
-                               restrictions: restrictions)
+                               restrictions: restrictions,
+                               localModelNames: Dictionary(localNames, uniquingKeysWith: { first, _ in first }))
     }
 }
 

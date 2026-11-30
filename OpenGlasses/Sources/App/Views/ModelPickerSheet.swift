@@ -40,6 +40,7 @@ struct ModelPickerSheet: View {
         }
         .presentationDetents([.medium, .large])
         .onAppear {
+            refreshLocalModels()
             Config.migrateRealtimeModelsIfNeeded()
             Config.postPendingRealtimeModelNotice()
             realtimeModels = Config.savedRealtimeModels
@@ -50,6 +51,10 @@ struct ModelPickerSheet: View {
     @State private var selectedMode: AppMode = Config.appMode.isRealtime ? .openaiCompatibleRealtime : .direct
     @State private var realtimeModels = Config.savedRealtimeModels
     @State private var modeSelectionError: String?
+    /// The downloaded models, and the one answering now.
+    @State private var localModels: [LocalModelID] = []
+    @State private var localModelInUse: LocalModelID?
+    @State private var localModelNotice: String?
 
     /// Which modes are selectable, and why not when they aren't. Read at display time so adding a
     /// key in Settings and coming back here shows the mode unlocked.
@@ -126,11 +131,28 @@ struct ModelPickerSheet: View {
                             Text("Add a text model in Settings to use Direct Mode.")
                                 .foregroundStyle(.secondary)
                         } else {
-                            modelRows(savedModels)
+                            // A Local entry can't say which model it is, so each one on the phone
+                            // is listed by name below instead.
+                            modelRows(savedModels.filter { $0.llmProvider != .local || localModels.isEmpty })
                         }
                     } header: {
                         Text("Model")
                     }
+
+                    Section {
+                        ForEach(localModels, id: \.self) { id in
+                            localModelRow(id)
+                        }
+                        NavigationLink {
+                            LocalModelManagerView().environmentObject(appState)
+                        } label: {
+                            Label("Download & Manage Models", systemImage: "arrow.down.circle")
+                        }
+                        if let localModelNotice { OGStatusLabel(localModelNotice, kind: .warn) }
+                    } header: {
+                        Text("On this phone")
+                    }
+                    .onAppear { refreshLocalModels() }
                 }
             }
             .listStyle(.insetGrouped)
@@ -178,29 +200,34 @@ struct ModelPickerSheet: View {
         }
     }
 
+    private func refreshLocalModels() {
+        localModels = LocalModelSelection.onPhone().all
+        localModelInUse = LocalModelUse.inUse()
+    }
+
+    private func localModelRow(_ id: LocalModelID) -> some View {
+        let name = LocalModelUse.name(of: id)
+        let kind = LocalModelPresentation.runtimeBadge(LocalModelSelection.runtime(for: id))
+        let isActive = localModelInUse == id
+        return OGSelectionRow(title: name, subtitle: kind.text, isSelected: isActive,
+                              accessibilityText: ([name, kind.spokenLabel]
+                                  + (isActive ? [String(localized: "active")] : [])).joined(separator: ", ")) {
+            if case .chosenOnly(let organization) = appState.useLocalModel(id) {
+                localModelNotice = LocalModelPresentation.chosenOnly(organization: organization)
+                refreshLocalModels()
+            } else {
+                dismiss()
+            }
+        }
+    }
+
     private func selectModel(_ model: ModelConfig) {
         Config.setActiveModelId(model.id)
         CloudSharingReview.shared.run(pickedModelId: model.id)
         appState.llmService.clearHistory()
         appState.llmService.refreshActiveModel()
 
-        // Picking a text model must not replace the independently configured live server.
-        if appState.currentMode == .openaiCompatibleRealtime {
-            dismiss()
-            return
-        }
-
-        let isRealtimeModel = model.llmProvider == .openai
-            && model.model.lowercased().contains("realtime")
-
-        if isRealtimeModel && appState.currentMode != .openaiRealtime {
-            appState.switchMode(to: .openaiRealtime)
-        } else if appState.currentMode == .geminiLive && model.llmProvider != .gemini {
-            appState.switchMode(to: .direct)
-        } else if appState.currentMode == .openaiRealtime && !isRealtimeModel {
-            appState.switchMode(to: .direct)
-        }
-
+        appState.moveToMode(for: model)
         dismiss()
     }
 }

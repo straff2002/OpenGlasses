@@ -1,6 +1,6 @@
 # Plan MQ — Local Model Tool Harness and Device Qualification
 
-**Status:** 🚧 P0 built 2026-11-21 (headless core) · P1 built 2026-11-22 behind `Config.localNativeToolCallsEnabled`, off by default, Gemma 4 E2B only (see [P1 as built](#p1-as-built-2026-11-22)) · P3 part 1 built 2026-11-22: per-model sampling, the kill-limit memory budget, the run gate, the grader additions and the device qualification app (see [P3 part 1 as built](#p3-part-1-as-built-2026-11-22)); first phone run 2026-11-22 found every tool turn overflowing (`promptTooLong`, 4,317–4,326 of 3,456): the runtime now fits the definitions (compact, then drop, then none) before trimming history, the native selection's estimate is calibrated on the phone, and a native turn on Gemma 4 E2B gets 6,144 tokens on phones with 8 GB and the memory (see [Found on the phone](#found-on-the-phone-2026-11-22)); phone runs 2026-11-22 to 23 (see [Phone runs](#phone-runs-2026-11-22-to-2026-11-23)): the tool cases went from 6 of 94 to 303 of 326 through the fixes below and `LocalTurnRouter`, which runs error-code, model-number and procedure-step calls before the model; two-step 7–9 of 12, restraint and clean output 100%; P3 part 2 (2026-11-24): the full corpus on main 582/618 with every hard floor clear, and job commands, evidence choices, reading follow-ups and a reading logged in one breath routed too: tool cases 323/326 · **P2 built 2026-11-24** behind the same flag (and `Config.ggufModelsEnabled`): GGUF models call tools through llama.cpp's own `common/chat` at the kept v0.3.0 pin (Gemma 4 and Qwen 3.x handlers, lazy call grammars), feeding the same `LocalToolLoop`; the KV cache keeps its shared prefix and GGUF history is trimmed in batches; Gemma 4 E2B, Gemma 4 E4B and Qwen 3.5 4B added as GGUF catalog entries (text only, no badge) and allowlisted; device app `--gguf`; nothing run on a phone (see [P2 as built](#p2-as-built-2026-11-24)) · 2026-11-25: llama.cpp v1.0.0, Qwen 3.5 4B's card sampling, a prefix state snapshot for hybrid caches and a screen for model calls the turn did not ask for; phone tool cases 326/326 on Qwen 3.5 4B GGUF, Gemma 4 E2B GGUF and Gemma 4 E2B MLX (see [Calls the turn did not ask for](#calls-the-turn-did-not-ask-for-and-the-phone-runs-2026-11-25)); a **GGUF models** switch in Developer › Downloaded Models (2026-11-25): `Config.ggufModelsEnabled` had no switch anywhere, so the GGUF catalog, these three included, never showed in Local Models on a normal install · the rest of P3 not built · P4 device pass owed · all 8 decisions taken 2026-11-21; owner 2026-11-22: phone results first, the Mac screener is a compile check · mlx-swift-lm moved to `4c21c84` (mlx-swift 0.33.0) in P1
+**Status:** 🚧 P0 built 2026-11-21 (headless core) · P1 built 2026-11-22 behind `Config.localNativeToolCallsEnabled`, off by default, Gemma 4 E2B only (see [P1 as built](#p1-as-built-2026-11-22)) · P3 part 1 built 2026-11-22: per-model sampling, the kill-limit memory budget, the run gate, the grader additions and the device qualification app (see [P3 part 1 as built](#p3-part-1-as-built-2026-11-22)); first phone run 2026-11-22 found every tool turn overflowing (`promptTooLong`, 4,317–4,326 of 3,456): the runtime now fits the definitions (compact, then drop, then none) before trimming history, the native selection's estimate is calibrated on the phone, and a native turn on Gemma 4 E2B gets 6,144 tokens on phones with 8 GB and the memory (see [Found on the phone](#found-on-the-phone-2026-11-22)); phone runs 2026-11-22 to 23 (see [Phone runs](#phone-runs-2026-11-22-to-2026-11-23)): the tool cases went from 6 of 94 to 303 of 326 through the fixes below and `LocalTurnRouter`, which runs error-code, model-number and procedure-step calls before the model; two-step 7–9 of 12, restraint and clean output 100%; P3 part 2 (2026-11-24): the full corpus on main 582/618 with every hard floor clear, and job commands, evidence choices, reading follow-ups and a reading logged in one breath routed too: tool cases 323/326 · **P2 built 2026-11-24** behind the same flag (and `Config.ggufModelsEnabled`): GGUF models call tools through llama.cpp's own `common/chat` at the kept v0.3.0 pin (Gemma 4 and Qwen 3.x handlers, lazy call grammars), feeding the same `LocalToolLoop`; the KV cache keeps its shared prefix and GGUF history is trimmed in batches; Gemma 4 E2B, Gemma 4 E4B and Qwen 3.5 4B added as GGUF catalog entries (text only, no badge) and allowlisted; device app `--gguf`; nothing run on a phone (see [P2 as built](#p2-as-built-2026-11-24)) · 2026-11-25: llama.cpp v1.0.0, Qwen 3.5 4B's card sampling, a prefix state snapshot for hybrid caches and a screen for model calls the turn did not ask for; phone tool cases 326/326 on Qwen 3.5 4B GGUF, Gemma 4 E2B GGUF and Gemma 4 E2B MLX (see [Calls the turn did not ask for](#calls-the-turn-did-not-ask-for-and-the-phone-runs-2026-11-25)); a **GGUF models** switch in Developer › Downloaded Models (2026-11-25): `Config.ggufModelsEnabled` had no switch anywhere, so the GGUF catalog, these three included, never showed in Local Models on a normal install · 2026-12-01: GGUF models are on by default with no switch; **Native tool calls** moved from the Developer panel to Local Models and is on by default for the models that passed every tool case on a phone (owner) · 2026-12-01: fixes from two field reports, not yet checked on a phone (see [Field reports](#field-reports-2026-12-01)) · the rest of P3 not built · P4 device pass owed · all 8 decisions taken 2026-11-21; owner 2026-11-22: phone results first, the Mac screener is a compile check · mlx-swift-lm moved to `4c21c84` (mlx-swift 0.33.0) in P1
 
 Offline Field Assist depends on the downloaded models (MLX and GGUF) when Apple Intelligence is
 missing or can't hold the turn. The research of 2026-11-20
@@ -161,7 +161,7 @@ not changed in P0.)
 
 ## P1 as built (2026-11-22)
 
-Everything new runs only with `Config.localNativeToolCallsEnabled` on (Developer panel, "Native
+Everything new runs only with `Config.localNativeToolCallsEnabled` on (Local Models since 2026-12-01, first the Developer panel, "Native
 tool calls", default off) and only for models on `LocalNativeToolPolicy.allowlist`, which holds
 Gemma 4 E2B alone (decision 1). With the flag off, a local turn is the single shot it was, except
 for the compact job tier and the shorter prompt head below, which every local turn gets. Routing is
@@ -800,6 +800,74 @@ snapshot taken one minute is not reused the next once the app carries the date (
 runs carry none); the snapshot's host memory (163.5 MB here) is not counted by `LocalMemoryBudget`;
 v1's prompt parts for tokenizing user text apart from the template are not used yet; Gemma 4 E4B is
 not run.
+
+## Field reports (2026-12-01)
+
+Three support reports: jobs on Gemma 4 E2B MLX with native tool calls (builds 802 and 808), and one
+(build 808) meant to try a GGUF model.
+The fixes have unit tests and haven't been run on a phone.
+
+- **A cloud agent took the short turns.** With Local selected and a cloud model as the Agentic
+  Features model, every spoken turn classed `fast` went to the cloud with nothing said.
+  `ModelRoutingPolicy` now takes `activeIsOnDevice`, and a cloud agent never takes a turn from an
+  on-device model. Auto Model Routing still can: it is its own switch and names the model.
+- **Turns the router missed.** "Error e207" and "E207" had no cue word, so the model searched a
+  phrase the vault does not hold, or searched nothing. `errorCodeAlone` and `unitAlone` route a code
+  or a unit's model number said with nothing else, and never while a procedure runs, when it is the
+  step's answer. `namedJobReference` records a job number made of words, in quotes or written as a
+  name that ends in a number.
+- **"I have set the job reference", with no call.** The claim check knew only logging and
+  calculating. `claimsJobNumber` covers it, and only a `field_session` call that carried a number
+  and was not refused backs it.
+- **The false claim was spoken anyway.** Reply speech is made from the first pass's stream, before
+  the loop can check the reply. `LocalClaimStreamGate` releases that stream a sentence at a time and
+  stops it at a false claim. The text on screen for these turns now appears by the sentence.
+- **The correction was answered aloud** ("I did not call a tool on that last turn").
+  `withoutCorrectionTalk` takes those sentences out and keeps one that says the work was not done.
+
+- **Nobody could tell what had to be on.** The switch a local Field Assist job needs was in the
+  Developer panel. **Native tool calls** is now in Local Models, under Field Assist, and **on by
+  default** (owner) for the three models that passed 326 of 326 on a phone: Gemma 4 E2B (MLX and
+  GGUF) and Qwen 3.5 4B (GGUF). An "off" chosen earlier is kept. Gemma 4 E4B (GGUF) has had no phone
+  run, so it keeps the single shot whatever the switch says (`LocalNativeToolPolicy.isPhoneTested`).
+  The cases were scripted, with their passages supplied, so they don't prove a real job works. **GGUF models are on by default and have no switch**
+  (owner). The flag has a new key, so an "off" left by the old switch is ignored.
+
+- **A GGUF model was downloaded and loaded, and no turn used it.** The job had no signal. Its turns
+  went to Apple's model, or tried to download an MLX model that had been deleted. Five causes:
+  - Deleting a model cleared the choice only while Local was the assistant's main model.
+  - Load didn't choose the model it loaded.
+  - The model's settings listed MLX models only.
+  - Without signal, the app looked for the deleted model and offered Apple's instead.
+  - A turn downloaded a model that wasn't on the phone.
+
+  `LocalModelSelection.modelForTurn` now picks the model in one place, and only one that is on the
+  phone. The turn, its prompt and trace, the no-signal check, Local Models and the model's settings
+  all use it. With several models and none chosen, the technician is asked to choose. Load now
+  chooses, deleting always forgets, and the settings list both kinds.
+- **Choosing a model took three steps in three places** (choose it, load it, make Local the
+  assistant's model). The owner asked for it to be easier. **Use**, on each model in Local Models, now
+  does all three (`LocalModelUse`): it loads the model first, so one that can't run changes nothing.
+  It then chooses the model, makes or reuses the Local entry, makes that the assistant's model and
+  starts the conversation again. The model then says **In use**. The model picker lists every
+  downloaded model by name, under *On this phone*, and a tap does the same except for the load, which
+  waits for the first question. Roles names the model that will answer. Touching and holding a model
+  in Local Models offers *Use only without signal* (when a cloud model is the assistant's) and
+  *Unload*.
+- **A GGUF turn could be traced as the MLX model.** The support report's model name came from the
+  configuration, which can't name a GGUF model. It now names the one that answers.
+
+**Seen in the same report and not fixed (Apple's on-device model):** it said "I recorded that the
+supply air temperature is 140 degrees" when nobody had said so and nothing was recorded. The
+`reading` call was refused, and 140 is the example in that tool's description. It also repeated
+requests back as answers, and failed on "Error e207". That path has no check for false claims.
+Medical local-only doesn't count a GGUF model as usable on the phone either.
+
+**Not fixed:** a local job turn still gets no manual passages of its own, only the job summary and
+the tools. The corpus cases come with their passages, so their scores don't measure this. It is
+Plans [MP](MP-apple-intelligence-manual-answers.md) and
+[MV](MV-manuals-a-small-model-can-use.md). A claim to have looked something up with no call
+("I looked up the error code E207") isn't checked either; only the turn that caused it is routed now.
 
 ## What the local path does today (read from the code, 2026-11-20)
 

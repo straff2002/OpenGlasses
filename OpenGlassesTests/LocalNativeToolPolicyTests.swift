@@ -21,6 +21,28 @@ final class LocalNativeToolPolicyTests: XCTestCase {
         XCTAssertEqual(LocalNativeToolPolicy.allowlist.count, 1)
     }
 
+    /// On unless someone turned it off, and that choice is kept. Every other test sets the flag.
+    func testNativeToolCallsAreOnByDefaultAndAnOffIsKept() {
+        let key = "localNativeToolCallsEnabled"
+        let stored = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(stored, forKey: key) }
+        UserDefaults.standard.removeObject(forKey: key)
+        XCTAssertTrue(Config.localNativeToolCallsEnabled)
+        UserDefaults.standard.set(false, forKey: key)
+        XCTAssertFalse(Config.localNativeToolCallsEnabled)
+    }
+
+    func testEveryPhoneTestedModelIsAllowlisted() {
+        for id in LocalNativeToolPolicy.allowlist {
+            XCTAssertTrue(LocalNativeToolPolicy.isPhoneTested(id, runtime: .mlx), id)
+            XCTAssertFalse(LocalNativeToolPolicy.isPhoneTested(id, runtime: .llamaCpp), id)
+        }
+        XCTAssertEqual(LocalNativeToolPolicy.ggufAllowlist.filter {
+            LocalNativeToolPolicy.isPhoneTested($0, runtime: .llamaCpp)
+        }.count, 2)
+        XCTAssertFalse(LocalNativeToolPolicy.isPhoneTested("x/y", runtime: .llamaCpp))
+    }
+
     func testFieldAssistToolsGoToAQualifiedModelOrOneUnderQualification() {
         let gemma = "mlx-community/gemma-4-e2b-it-4bit"
         XCTAssertTrue(LocalNativeToolPolicy.offersFieldAssistTools(modelID: gemma, runtime: .mlx, flagOn: true, qualified: false))

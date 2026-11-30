@@ -68,4 +68,11 @@ final class ModelFormValidationTests: XCTestCase {
         XCTAssertFalse(ModelFormValidation.canSave(provider: .custom, model: "m", baseURL: "mac.local:11434"))
         XCTAssertTrue(ModelFormValidation.canSave(provider: .custom, model: "m", baseURL: "https://inference.example/v1"))
     }
+
+    /// Only a local configuration may have no model id: that field can't name a GGUF model.
+    func testOnlyALocalModelMayBeBlank() {
+        XCTAssertTrue(ModelFormValidation.canSave(provider: .local, model: "", baseURL: ""))
+        XCTAssertFalse(ModelFormValidation.canSave(provider: .groq, model: " ", baseURL: ""))
+        XCTAssertFalse(ModelFormValidation.canSave(provider: .appleOnDevice, model: "", baseURL: ""))
+    }
 }
