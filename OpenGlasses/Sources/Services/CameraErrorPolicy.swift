@@ -46,6 +46,25 @@ enum CameraErrorPolicy {
             return error.errorDescription ?? String(localized: "The glasses camera hit an error.")
         }
     }
+
+    /// The error's case for the debug log, which never carries the SDK's own words.
+    static func token(for error: StreamError) -> String {
+        switch error {
+        case .hingesClosed: return "hingesClosed"
+        case .thermalHot: return "thermalHot"
+        case .batteryLow: return "batteryLow"
+        case .peakPowerLimit: return "peakPowerLimit"
+        case .permissionDenied: return "permissionDenied"
+        case .deviceNotConnected: return "deviceNotConnected"
+        case .deviceNotFound: return "deviceNotFound"
+        case .timeout: return "timeout"
+        case .videoStreamingError: return "videoStreamingError"
+        case .audioStreamingError: return "audioStreamingError"
+        case .internalError: return "internalError"
+        case .photoCaptureFailed: return "photoCaptureFailed"
+        @unknown default: return "unknown"
+        }
+    }
     #endif
 
     /// Whether a pending photo capture should be abandoned (fall back to the latest frame / fail)

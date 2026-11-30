@@ -90,8 +90,8 @@ final class HermesBridgeService: ObservableObject {
         lastFailure = nil
         self.socket = socketFactory(url)
         socketURL = url
-        // The token rides in the query string; the debug line must not carry it.
-        onDebugEvent?("Hermes bridge: connecting to \(HermesBridgeProtocol.redactedForLog(url))")
+        // Never the address: it's the person's own server, and its token rides in the query.
+        onDebugEvent?("Hermes bridge: connecting")
         startReceiveLoop()
     }
 
@@ -225,7 +225,7 @@ final class HermesBridgeService: ObservableObject {
             try await socket.send(HermesBridgeProtocol.encodeNewSession())
             return true
         } catch {
-            onDebugEvent?("Hermes bridge: session reset failed — \(error.localizedDescription)")
+            onDebugEvent?("Hermes bridge: session reset failed (\(SafeErrorSummary(error)))")
             return false
         }
     }
@@ -243,7 +243,7 @@ final class HermesBridgeService: ObservableObject {
                     if !Task.isCancelled {
                         await MainActor.run {
                             self.lastFailure = Self.failure(of: error, on: socket)
-                            self.onDebugEvent?("Hermes bridge: receive failed — \(error.localizedDescription)")
+                            self.onDebugEvent?("Hermes bridge: receive failed (\(SafeErrorSummary(error)))")
                             self.disconnect()
                         }
                     }
@@ -288,8 +288,8 @@ final class HermesBridgeService: ObservableObject {
             pongCount += 1
         case .sessionReset, .audioStart, .audioEnd:
             break
-        case .unknown(let type):
-            onDebugEvent?("Hermes bridge: unknown message type '\(type)'")
+        case .unknown:
+            onDebugEvent?("Hermes bridge: unknown message type ignored")
         }
     }
 
@@ -305,7 +305,7 @@ final class HermesBridgeService: ObservableObject {
             onDebugEvent?("Hermes bridge: served photo (\(jpeg.count / 1024) KB)")
         } catch {
             try? await socket.send(HermesBridgeProtocol.encodePhotoError(error.localizedDescription))
-            onDebugEvent?("Hermes bridge: photo request failed — \(error.localizedDescription)")
+            onDebugEvent?("Hermes bridge: photo request failed (\(SafeErrorSummary(error)))")
         }
     }
 

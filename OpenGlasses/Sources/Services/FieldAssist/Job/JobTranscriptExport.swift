@@ -137,16 +137,16 @@ enum JobTranscriptExport {
         var app: String?
         /// The app's event log (`DiagnosticRing`) within the scope's window.
         var appEvents: [AppEvent] = []
-        /// The newest lines of the in-app debug log.
+        /// The newest lines of the in-app debug log. Only a day's or a job's report prints them.
         var debugLog: [String] = []
         /// Crash notes dated inside the scope's window (Plan MB), the earlier runs they are
         /// matched against, and those runs' last screens.
         var crashNotes: [CrashNote] = []
         var crashRuns: [CrashRunMatcher.Run] = []
         var lastScreens: [LastScreens] = []
-        /// The crash report an organisation phone sends the developer (`CrashReportRoute`): the
-        /// crash, the phone and the app's events only — no job, conversation, activity, debug log
-        /// or name.
+        /// Technical details only (`CrashReportRoute`): the crash, the phone and the app's events —
+        /// no job, conversation, activity, debug log or name. Custom names in the events print as
+        /// `custom` (`TechnicalEventLine`).
         var technicalOnly = false
     }
 
@@ -284,7 +284,7 @@ enum JobTranscriptExport {
         let conversation: Conversation?
         /// The thread's AI turns, whenever they happened.
         let traces: [TurnTrace]
-        /// The half-open period the app's events and debug log are limited to.
+        /// The half-open period the app's events are limited to.
         let window: (start: Date, end: Date)
     }
 
@@ -366,36 +366,6 @@ enum JobTranscriptExport {
             answeredBy: ReportedReplyScope.answeredBy(turns, reply: turn.reply),
             window: window(around: said.map(\.timestamp) + turns.map(\.at), now: now,
                            margin: ReportedReplyScope.windowMargin))
-    }
-
-    /// The debug log's lines that fall inside a period.
-    ///
-    /// A debug line is stamped with the time of day only (`[14:32:07] …`), so it is placed on the
-    /// period's first day and on its last, and kept when either lands inside. A line with no stamp
-    /// cannot be placed and is left out: this is the scope that promises nothing from outside the
-    /// conversation. A period of a day or longer holds every time of day, so every stamped line.
-    static func debugLines(_ lines: [String], within window: (start: Date, end: Date),
-                           calendar: Calendar) -> [String] {
-        lines.filter { line in
-            guard let time = debugStamp(of: line) else { return false }
-            if window.end.timeIntervalSince(window.start) >= 86_400 { return true }
-            return [window.start, window.end].contains { day in
-                guard let at = calendar.date(bySettingHour: time.hour, minute: time.minute,
-                                             second: time.second, of: day) else { return false }
-                return at >= window.start && at < window.end
-            }
-        }
-    }
-
-    /// The `[HH:mm:ss]` a debug line starts with.
-    private static func debugStamp(of line: String) -> (hour: Int, minute: Int, second: Int)? {
-        guard line.hasPrefix("["), let close = line.firstIndex(of: "]") else { return nil }
-        let parts = line[line.index(after: line.startIndex)..<close].split(separator: ":")
-        guard parts.count == 3, parts.allSatisfy({ $0.count == 2 }),
-              let hour = Int(parts[0]), let minute = Int(parts[1]), let second = Int(parts[2]),
-              (0..<24).contains(hour), (0..<60).contains(minute), (0..<60).contains(second)
-        else { return nil }
-        return (hour, minute, second)
     }
 
     // MARK: - Lines
@@ -519,19 +489,21 @@ enum JobTranscriptExport {
     static let troubleshootingPreamble = """
         Troubleshooting details are included: for each AI turn, which model answered, what went \
         with the words (the parts of the instructions by size, manual pages, photos, tools), how \
-        long it took and how it ended; each job's own log; \(GlassesSupportPolicy.reportDevices); and the \
-        app's event log. The words sent to the AI are the transcript lines themselves. Keys and \
-        tokens are masked. Recorded web searches include their queries and returned text, \
-        including source URLs when returned. \(fieldToolsSentence) Long contents are marked as \
-        truncated.
+        long it took and how it ended; each job's own log; \(GlassesSupportPolicy.reportDevices); the \
+        app's event log; and the newest lines of its debug log. The words sent to the AI are the \
+        transcript lines themselves. Keys and tokens are masked. Recorded web searches include \
+        their queries and returned text, including source URLs when returned. \(fieldToolsSentence) \
+        Long contents are marked as truncated.
         """
 
-    /// The opening of the crash report an organisation phone sends the developer.
+    /// The opening of a crash report with technical details only.
     static let technicalPreamble = """
-        This is a crash report with the technical record only: the crash the phone recorded and \
-        where in the app it happened, the screens last opened, the app's event log, the build and \
-        this phone's state. It contains no conversations, jobs, transcripts, documents or names. \
-        Keys and tokens are masked.
+        This is a crash report with technical details only: the crash the phone recorded and where \
+        in the app it happened, the screens last opened, the app's event log, the build and this \
+        phone's state. It contains no conversations, jobs, transcripts, documents or names: tools \
+        and models somebody named themselves are shown as "custom". It includes the phone's \
+        language and region, App Store country and time zone, but not its location. Keys and \
+        tokens are masked.
         """
 
     static let jobLogOnlyNote = """
@@ -554,10 +526,10 @@ enum JobTranscriptExport {
         Troubleshooting details are included: for each AI turn in this conversation, which model \
         answered, what went with the words (the parts of the instructions by size, manual pages, \
         photos, tools), how long it took and how it ended; \(GlassesSupportPolicy.reportDevices); and the \
-        app's event log and debug log from five minutes before the conversation to five minutes \
-        after it. The words sent to the AI are the transcript lines themselves. Keys and tokens \
-        are masked. Recorded web searches include their queries and returned text, including \
-        source URLs when returned. \(fieldToolsSentence) Long contents are marked as truncated.
+        app's event log from five minutes before the conversation to five minutes after it. The \
+        words sent to the AI are the transcript lines themselves. Keys and tokens are masked. \
+        Recorded web searches include their queries and returned text, including source URLs when \
+        returned. \(fieldToolsSentence) Long contents are marked as truncated.
         """
 
     /// The top of a file that holds one reported reply (Plan MH P1). Like the conversation's, it
@@ -572,11 +544,11 @@ enum JobTranscriptExport {
     static let replyTroubleshootingPreamble = """
         Troubleshooting details are included: for this turn, which model answered, what went with \
         the words (the parts of the instructions by size, manual pages, photos, tools), how long it \
-        took and how it ended; \(GlassesSupportPolicy.reportDevices); and the app's event log and \
-        debug log from a minute before the turn to a minute after it. The words sent to the AI are \
-        the transcript lines themselves. Keys and tokens are masked. Recorded web searches include \
-        their queries and returned text, including source URLs when returned. \(fieldToolsSentence) \
-        Long contents are marked as truncated.
+        took and how it ended; \(GlassesSupportPolicy.reportDevices); and the app's event log from a \
+        minute before the turn to a minute after it. The words sent to the AI are the transcript \
+        lines themselves. Keys and tokens are masked. Recorded web searches include their queries \
+        and returned text, including source URLs when returned. \(fieldToolsSentence) Long contents \
+        are marked as truncated.
         """
 
     static let jobConversationNote = """
@@ -774,7 +746,8 @@ enum JobTranscriptExport {
                 out.append("None in this period — the app keeps its own events for up to \(DiagnosticRing.retentionDays) days; the \(DiagnosticRing.defaultCapacity)-event capacity may be reached sooner.")
             }
             for event in details.appEvents {
-                out.append("\(format.time(event.at, seconds: true))  \(event.line)")
+                let line = technicalOnly ? TechnicalEventLine.filtered(event.line) : event.line
+                out.append("\(format.time(event.at, seconds: true))  \(line)")
             }
 
             if !details.activity.isEmpty && !technicalOnly {
@@ -783,11 +756,10 @@ enum JobTranscriptExport {
                     out.append("\(format.time(entry.at, seconds: true))  \(entry.title)" + (entry.detail.map { " — " + $0 } ?? ""))
                 }
             }
-            if !details.debugLog.isEmpty && !technicalOnly {
-                let which = aboutOneConversation
-                    ? "\(details.debugLog.count) from this period"
-                    : "newest \(details.debugLog.count)"
-                out += ["", rule("="), "Debug log (\(which))", rule("-")]
+            // Its lines don't say which conversation they belong to, so a report that promises
+            // nothing from outside one conversation or reply can't carry them.
+            if !details.debugLog.isEmpty && !technicalOnly && !aboutOneConversation {
+                out += ["", rule("="), "Debug log (newest \(details.debugLog.count))", rule("-")]
                 out += details.debugLog
             }
         }
@@ -1131,8 +1103,8 @@ enum JobTranscriptExporter {
         var troubleshooting = false
         /// On a day, also include conversations held outside any job.
         var otherConversations = false
-        /// The crash report to the developer from an organisation phone (`CrashReportRoute`):
-        /// the technical layer and nothing else. Implies the troubleshooting layer.
+        /// Technical details and nothing else (`CrashReportRoute`). Implies the troubleshooting
+        /// layer.
         var technicalOnly = false
     }
 
@@ -1265,16 +1237,10 @@ enum JobTranscriptExporter {
             case .conversation, .reply:
                 scoped = conversationTraces
             }
-            // One conversation's report, and one reply's, promise nothing from outside it, so its
-            // debug log is cut to the period too. A job's and a day's keep the newest lines, as
-            // they always have.
             let debugLog: [String]
             switch scope {
-            case .conversation, .reply:
-                debugLog = JobTranscriptExport.debugLines(environment.debugLog, within: window,
-                                                          calendar: calendar)
-            case .job, .day:
-                debugLog = environment.debugLog
+            case .conversation, .reply: debugLog = []
+            case .job, .day: debugLog = environment.debugLog
             }
             var events: [String: [SessionLogger.Event]] = [:]
             for session in chosen {
@@ -1312,9 +1278,9 @@ enum JobTranscriptExporter {
             answeredBy: answeredBy))
     }
 
-    /// The crash report an organisation phone sends the developer: the day of the crash with the
-    /// technical layer only. No store is read — no job, conversation or turn can reach it — and the
-    /// environment it is given has already left the names out (`AppState.supportEnvironment`).
+    /// The crash report with technical details only, for the day of the crash. No store is read —
+    /// no job, conversation or turn can reach it — and the environment it is given has already left
+    /// the names out (`SupportPhoneLine.technical`).
     static func technicalDocument(_ scope: JobTranscriptExport.Scope, environment: Environment,
                                   now: Date, calendar: Calendar) -> JobTranscriptExport.Document {
         let day: Date

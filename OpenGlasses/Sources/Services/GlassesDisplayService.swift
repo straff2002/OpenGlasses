@@ -983,7 +983,7 @@ final class GlassesDisplayService: ObservableObject {
             underApproval = HeldUnderApproval(screen: screen, handler: onSelect, showsAnswerCard: false,
                                               showsTurnState: false, heldPage: nil, answerUnderPage: nil,
                                               pageTakesAnswerUnder: false)
-            onDebugEvent?("HUD task card under the approval card: \(screen.title ?? "menu")")
+            onDebugEvent?("HUD task card under the approval card")
             return
         }
         screenSelectionHandler = onSelect
@@ -993,7 +993,7 @@ final class GlassesDisplayService: ObservableObject {
         showsTurnState = false
         flashingOverInteractive = false
         releasePageView()
-        onDebugEvent?("HUD task card: \(screen.title ?? "menu")")
+        onDebugEvent?("HUD task card")
         enqueue(.screen(screen))
     }
 

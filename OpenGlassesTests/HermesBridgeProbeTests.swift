@@ -189,18 +189,9 @@ final class HermesBridgeProbeTests: XCTestCase {
         XCTAssertFalse(dialled)
     }
 
-    // MARK: - Token redaction (fold-in)
+    // MARK: - The debug line
 
-    func testTheConnectingDebugLineNeverCarriesTheToken() {
-        let url = HermesBridgeProtocol.endpointURL(host: "192.168.1.9", port: 8765, token: "s3cret-token")!
-        let shown = HermesBridgeProtocol.redactedForLog(url)
-        XCTAssertFalse(shown.contains("s3cret-token"))
-        XCTAssertEqual(shown, "ws://192.168.1.9:8765/?token=<redacted>")
-        let plain = HermesBridgeProtocol.endpointURL(host: "192.168.1.9", port: 8765, token: nil)!
-        XCTAssertEqual(HermesBridgeProtocol.redactedForLog(plain), "ws://192.168.1.9:8765/")
-    }
-
-    func testConnectLogsTheRedactedAddress() {
+    func testConnectLogsNeitherTheAddressNorTheToken() {
         let savedToken = Config.hermesBridgeToken
         Config.setHermesBridgeToken("s3cret-token")
         defer { Config.setHermesBridgeToken(savedToken) }
@@ -209,7 +200,8 @@ final class HermesBridgeProbeTests: XCTestCase {
         bridge.onDebugEvent = { events.append($0) }
         bridge.connect()
         bridge.disconnect()
-        XCTAssertTrue(events.contains { $0.contains("connecting to") })
-        XCTAssertFalse(events.contains { $0.contains("s3cret-token") })
+        XCTAssertTrue(events.contains("Hermes bridge: connecting"), "\(events)")
+        XCTAssertFalse(events.contains { $0.contains("s3cret-token") || $0.contains("://") })
+        XCTAssertFalse(events.contains { $0.contains(Config.hermesBridgeHost) })
     }
 }

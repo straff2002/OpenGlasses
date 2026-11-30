@@ -2,18 +2,18 @@ import Foundation
 
 /// Where the report after a crash goes, and what it carries. Pure, so each rule is a test.
 ///
-/// Every other support report follows `SupportReportRecipient`: on an organisation's phone it
-/// never reaches the developer. The crash report — the one the banner after a crash opens — has
-/// the owner's own rule (2026-11-26):
+/// Every other support report follows `SupportReportRecipient`: on a company phone, or in Medical
+/// Compliance, it is never addressed to the developer. The crash report — the one the banner after
+/// a crash opens — has the owner's own rule (2026-11-26):
 ///
-/// 1. **An organisational support email is set → it goes there**, with the report's normal
-///    contents under the usual rules. A personal phone with an address set is the same.
+/// 1. **A support email is set → it goes there**, with the report's normal contents under the
+///    usual rules. One that is the developer's own counts as not set on a company phone and in
+///    Medical Compliance.
 /// 2. **Otherwise → the developer, on every phone.** Never the office that receives job reports,
 ///    and never "no address": a crash is the developer's to fix, and the office cannot.
-/// 3. **An organisation phone's report to the developer carries the technical layer only**: the
-///    crash and its frames, the last screens, the app's event log, the build and the phone's
-///    state. No conversation, job, transcript, document title or name — nothing the
-///    organisation's own report rules keep in-house.
+/// 3. **From a company phone, or in Medical Compliance, the report to the developer carries the
+///    technical layer only**: the crash and its frames, the last screens, the app's event log, the
+///    build and the phone's state. No conversation, job, transcript, document title or name.
 ///
 /// This does not reopen the flood the general rule closed: a crash is rare, and the banner offers
 /// each one once.
@@ -36,13 +36,16 @@ enum CrashReportRoute: Equatable {
         switch self { case .send(_, let contents): return contents }
     }
 
-    static func resolve(configured: String, organisationPhone: Bool) -> CrashReportRoute {
+    static func resolve(configured: String, organisationPhone: Bool,
+                        medicalCompliance: Bool = false) -> CrashReportRoute {
         let trimmed = configured.trimmingCharacters(in: .whitespacesAndNewlines)
-        if SupportReportRecipient.isPlausible(trimmed) {
+        let keepsFromDeveloper = organisationPhone || medicalCompliance
+        if SupportReportRecipient.isPlausible(trimmed),
+           !(keepsFromDeveloper && DeveloperContact.isDeveloper(trimmed)) {
             return .send(to: trimmed, contents: .normal)
         }
         return .send(to: DiagnosticsReportBuilder.supportEmail,
-                     contents: organisationPhone ? .technicalOnly : .normal)
+                     contents: keepsFromDeveloper ? .technicalOnly : .normal)
     }
 }
 
