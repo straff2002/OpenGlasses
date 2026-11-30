@@ -12,6 +12,10 @@ for `record_clip`'s stream claim. **Deferred:** the automatic unit split on firs
 [GD](GD-field-test-round-3-closeout.md) (ask, not guess), shipped 2026-09-30; a "shown automatically" section in
 the PDF (JSON only); a field-mode tool profile; per-job cost on the Job tab (the usage store now
 carries the job id) → Plan [GD](GD-field-test-round-3-closeout.md), shipped 2026-09-30; OpenAI API reasoning with tools via `/v1/responses`.
+**Follow-up 2026-11-30** (build 802, branch `fix/b802-small-gaps`): a spoken result with no number
+takes no photo and opens no page (P1), and a repeated task close no longer closes a different task
+(P3). Built headless. Both need a voice check on a phone, listed in
+[Consolidated Partials §B](consolidated-partials.md).
 **Trigger:** The field tester ran build 2026.9 (421) with the Lennox SLP99 vault on two test jobs,
 1010 and 1011, using OpenAI models over the OpenAI API (job 1010's record names `gpt-5.6-sol`, job
 1011's names `gpt-5.5`). He sent both jobs' JSON and PDF, a diagnostics export covering both, 14
@@ -357,6 +361,21 @@ OpenAI model on the API, confirming no 400 and a non-empty completion.
   which turn put which page on screen.
 - Decision 1's rule lives here: `procedure_runner start` opens (or attaches to) a task scoped to the
   current unit.
+- **A result read out with "show me" in it** (`ShowMeReadout`). Speech recognition writes "shows me"
+  as "show me", which both this classifier and smart camera take as a request. Build 799 made one
+  followed by a number a reading. **2026-11-30, build 802:** "the measurement of the igniter
+  resistance show me shows me the open circuits" has no number, so it still took a photo and opened a
+  page. A turn with no number is now a reading only when all of it is, in order: a measurement, meter
+  or test as the subject, optionally with what was measured; the phrase, with any immediate repeat;
+  and one of a closed list of results (open, open circuit, open line, OL, short, shorted, short to
+  ground, continuity, no continuity, no voltage, infinite resistance). Any other word before or after
+  that ("… diagram", "… in the manual", "… so what next"), a question mark, or punctuation before the
+  phrase leaves it a request. With only "show me", the subject also needs its "the" or "my".
+  "Igniter resistance show me open circuits" could be a topic and then a request, so it stays a
+  request. A turn heard correctly as "shows me" was never a request; it stays a statement so the
+  finding still counts in the job's later searches (Plan KE P1). **Not covered:** the number rule
+  takes the whole turn as a reading even when a separate request follows ("the meter show me 125
+  volts show me the wiring diagram"). It did this before, and this change doesn't affect it.
 
 Invariants: EJ/FQ ranking unchanged (the calibration harness must report identical `recall@4`, MRR
 and nDCG@4 before and after, except for the decimal-token change, whose effect is recorded); EK P2
@@ -419,6 +438,25 @@ single-unit legacy record is byte-identical; a legacy identity decodes; the dige
     Closing a fix that needs a retest leaves an open "Verify: …" task.
   - Tool results say "Not yet verified. Do not say resolved."
   - The job's outcome cannot be `resolved` while a verification task is open.
+- **A repeated close** (2026-11-30, build 802). The report's turn called `task` four times, then
+  asked whether the work was finished. It doesn't record the calls' arguments, so the exact sequence
+  isn't known. Two faults were found while testing repeats:
+  - After `done` closed the task in progress, a second `done` in the same turn with no `task_id` moved
+    on to the next open task, and the completion gate read the same words for it. "I replaced the
+    igniter" also closed a recommended or planned "Replace the flame sensor", and "that's done" closed
+    any recommendation, plan or other running task. Only words that didn't fit the next task's title
+    stopped it. `abandon` had no gate.
+  - With nothing else open, the reply invited a question about work just closed ("nothing is in
+    progress … say add a task"). Naming a closed task could even answer "It stays done. Close it when
+    they tell you the work is finished".
+
+  A repeat now changes nothing, writes nothing, and says the task is already closed. For `done`, it
+  also says not to ask whether it was finished. It still lists checks owed and work still open.
+  Another task closes only if it is named, or was added or started after the first close. The check a
+  fix leaves owed can still be closed as `verified` without a name; an older check must be named. Two
+  tasks added and then closed with two unnamed calls now need one more call that names the first. The
+  turn is `TechnicianWords.currentTurn()`, never the clock. A live session has none, so an older task
+  must be named there too, but nothing calls the close a repeat, because it may be from a later turn.
 - **Spoken readings.** Pure `SpokenReading { id, quantity, value, unit, unitScope, taskId, at, supersedes? }`
   with `record_reading` / `correct_reading` actions. Readings attach per Decision 1. A correction
   supersedes; it never adds a second finished task. The report prints "Supply air 140 °F (corrected

@@ -4159,12 +4159,15 @@ class AppState: ObservableObject, AppStateProtocol {
             VaultEmbeddingUpgrade.start(store: documentStore)
         }
         ScriptModelAssets.shared.prepareForManualsIfInUse()
+        // A re-index stops for a live turn and carries on after it.
+        VaultEmbeddingUpgrade.shared.seams.isTurnLive = { [weak self] in self?.isTurnLiveForIndexing ?? false }
         Task { [documentStore] in
             // The search-trained model (Plan KQ P2) loads before the first re-index pass, so a
             // vault already on it isn't started towards the fallback during the ~3.5 s load.
             if Config.fieldAssistManualSearchModel == .searchTrained, await SearchModelRuntime.load() {
                 documentStore.fieldAssistEmbedder = Embedder.fieldAssist()
             }
+            await VaultEmbeddingUpgrade.shared.requestMissingModel()
             await PassageLocationMigration.run(store: documentStore)
             VaultEmbeddingUpgrade.start(store: documentStore)
         }

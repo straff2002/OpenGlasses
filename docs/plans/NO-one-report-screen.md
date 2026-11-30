@@ -1,0 +1,523 @@
+# Plan NO — One Report Screen (choose what to send, see who gets it, read it all, then send it)
+
+**Status:** 📝 Drafted 2026-11-30. The owner took all ten decisions as recommended the same day.
+Nothing is built yet; P0 is next.
+**Track:** Diagnostics and support, every build and every channel (store, TestFlight, phone-only).
+**Builds on:**
+- Plan [FV](FV-support-reports.md): the support report, its review sheet and who receives it.
+- Plan [DC](DC-diagnostics-and-bug-reporting.md): the self-test, Report a Problem and the masking.
+- Plan [DM](DM-privacy-safe-production-logging.md): the event log and Export Diagnostics.
+- Plan [MB](MB-crash-aware-support-reports.md): crash notes, `CrashReportRoute` and `technicalOnly`.
+- Plan [JQ](JQ-pilot-identity-and-daily-reports.md): pilot reports and any day's activity.
+- Plan [MH](MH-app-store-compliance-gaps.md) P1 (Report this reply) and Plan
+  [NI](NI-field-assist-tool-calls-in-the-support-report.md) (tool calls, without the books' text).
+
+**Why a new plan and not more of FV:** it replaces parts of DC, FV, DM and MB. Those plans stay as
+the record of why each report exists. The PR that replaces a part updates its plan.
+
+---
+
+## Trigger
+
+The owner, 2026-11-30: can we clean up the different types of report, and have them all in one?
+
+Settings › Advanced & Support has five ways to make a report. Three builders make them, and they use
+three formats, three preview screens, and different rules for who receives them. Checking them for
+this plan also found that some reports contain things the app says they don't. Those come first, in
+P0.
+
+## Outcome
+
+- **One Send a Report screen.** It asks what to send, shows who will receive it and shows the whole
+  report. Email, share, save and copy are buttons on that screen.
+- **Every other way in opens the same screen**, with its choices filled in.
+- **Technical details only** replaces Report a Problem, Copy Report and Export Diagnostics. It's
+  built from a fixed list of allowed facts, so a new line can't join it unnoticed.
+- **From a company phone, the app never addresses anything but technical details to the
+  developer**, whatever is changed on the screen. The one exception is pilot contacts (decision
+  3).
+- **What the app says about a report is true**, and tests check it.
+
+## What exists (checked 2026-11-30 on `origin/main` 5bdae664d)
+
+Open PR 1299 isn't on `main`. Of what's described here, it changes only where the "HUD error" debug
+line comes from (a fixed reason replaces the SDK's own text). It doesn't change any report builder.
+Nothing here waits for it, but P0 will need to merge with it in `GlassesDisplayService`.
+
+### The reports
+
+| | Report | Opens from | Contains | Goes to | How it's sent |
+|---|---|---|---|---|---|
+| 1 | **Support report:** reply, conversation, day or job (`JobTranscriptExport`, `SupportReportSheet`) | *Send Last Conversation*, *Send Today's Activity*, *Send a Day's Activity…*; the failed-turn banner; *Report this reply* in the Chat tab, the Voice tab's conversation and a finished job; the Job tab (today, or a past day), an open job (today), a past job | What was said; each AI turn's details, web searches and tool calls; the job log (day or job); the activity trail (day); who sent it (name, company, licence, enrolment); about 30 kinds of phone and glasses lines; crash notes and app events for the period; up to 60 debug log lines (a reply or conversation is limited to its own period) | `SupportReportRecipient`: the support email; on a company phone with none, the first office address that receives job reports; with neither, no address. A personal phone with none: the developer | Email with a `.txt` attached; Share |
+| 2 | **Crash report** (same sheet) | The banner after a crash, once per crash | The day of the crash, as in row 1. On a company phone sending to the developer, `technicalOnly`: phone lines, crash notes, last screens and that day's app events, with no way to add more | `CrashReportRoute`: the support email, else the developer. Never the office | As row 1 |
+| 3 | **Pilot report** (same sheet) | The offer after a day with activity | That day, as in row 1. Turning conversations outside jobs off is allowed | One to three saved addresses | As row 1. Counts as sent only when Mail reports it sent or sharing completes |
+| 4 | **Report a Problem** (`DiagnosticsReportBuilder`, `DiagnosticsReportSheet`) | Advanced & Support | App, system, phone, region, glasses (including their name), the model's name and id, self-test results, the last 60 debug log lines | The developer, always, even from a company phone | The text in an email body; Copy; Share |
+| 5 | **Copy Report** (same builder) | A row in Settings, and the sheet in row 4 | As row 4 | Whoever it's pasted to. **The Settings row copies without a preview** | Copy |
+| 6 | **Export Diagnostics** (`DiagnosticExportBuilder`, `DiagnosticExportView`) | Advanced & Support, and Settings search | App, system and phone model; every kept app event (up to 7 days and earlier runs, up to 28,000 events); crash notes; last screens | Nobody is suggested | Share: a protected file, removed after any outcome |
+
+**Not support reports, and left alone:**
+
+- *Transcript* in the Job tab's export menus. It uses `JobTranscriptExport` without the
+  troubleshooting details and goes straight to the share sheet.
+- The Developer panel's *Copy Log*. It copies the raw debug log (see P0) and stays a developer tool.
+- Customer job reports, work orders, parts orders, stock reports, safety assessments, office sync
+  and clinical exports.
+
+### What the app says, and what's true
+
+Paths are under `OpenGlasses/Sources/` unless they start with the repo root. All of this is from
+reading the code; none of it was seen on a phone.
+
+| | The app says | What the code does |
+|---|---|---|
+| A | Report a Problem has *"No conversations or private data"* (`App/Views/DiagnosticsSupportView.swift:145`, also in its footer, sheet and guide). The report says contacts are *"never included"* (`Services/Diagnostics/DiagnosticsReportBuilder.swift:230`) | **Not true.** Its debug log lines can hold an expert's name (`App/OpenGlassesApp.swift:6625`), part numbers and amounts (`:6643`), the messaging tool's reply, which can name a recipient (`:6488`), the title of whatever is on the lens, such as a task step or a prepared card (`Services/GlassesDisplayService.swift:986,996`), the address of the person's own Hermes server (`Services/HermesBridge/HermesBridgeService.swift:94`), and error text from servers and the system (for example `:10077`). Masking finds keys and tokens, not names or part numbers. The log does leave out what was said (`:9650` keeps only its length). **This report goes to the developer from company phones too** |
+| B | The same claim | The **self-test results** can hold the start of an AI reply, the wake phrase, the glasses' name, and raw error text (`Services/Diagnostics/SubsystemProbes.swift:20,56,89`). They also go into the debug log. The report prints the model's name and id, and a person can name their own model |
+| C | The crash report's technical layer has *"No conversations, jobs or names"* (`App/Views/SupportReportViews.swift:223`) | **Not always true.** When a clinic's workbook is connected, its **name** is included (`App/SupportReporting.swift:362`, `Services/FieldAssist/ClinicWorkbook/ClinicWorkbookService.swift:66`). The layer starts from the full list and leaves some lines out, so every new line joins it automatically |
+| D | Export Diagnostics has events *"from this session only"* (`DiagnosticsSupportView.swift:162`) | **Not true.** It includes earlier runs, up to 7 days old. The file's explanation says so, but its header counts only this run as *"from this session"* (`DiagnosticExportBuilder.swift:72`) |
+| E | The same file has *"no names"* (`:50`) | Not fully true. Tool events carry the tool's name (`Services/NativeTools/NativeToolRouter.swift:1030`), and people name their own custom tools. Model events carry model ids, which can also be custom names. `PrivacyToken` checks a value's shape, not what it means. The technical layer prints the same events |
+| F | *"You see every line of it before you share it"* (`DiagnosticsSupportView.swift:37`) | **Not true in two places.** Copy Report in Settings has no preview. The support sheet shows only the first 12,000 characters, and says so (`SupportReportViews.swift:85`) |
+| G | With no Mail account, the sheet says where to send the file | **It can give the wrong address.** It uses the normal support address, not the one this report opened with (`SupportReportViews.swift:401`), so a pilot or crash report can be sent to the wrong place |
+| H | The sheet shows the report for what's selected | **It might not, after quick changes.** A cancelled build can still finish and replace the newer one, because nothing checks before `document = built` (`:301`). The sheet could say *This reply* above a whole conversation. Found by reading the code, not reproduced |
+| I | `privacy.html:228` offers *"a pre-filled public GitHub issue"* | **Out of date.** That link is gone; the app opens the support page instead, with no report attached. The old link builder is still there but unused |
+| J | Support reports from a company phone never go to the developer | **Not in every case.** `isOrganisationPhone` (`SupportReporting.swift:246`) is true only with a profile that loaded or a licence still in date. A phone with an **expired** code (after a relaunch), or a stored **profile that no longer verifies**, counts as personal. Its jobs then go to the developer unless a support email is set. Plan NN's `JobVaultPhone` already handles both |
+| K | The same rule | Nothing stops a company phone's **support email, office address or pilot contacts** from being the developer's address. The published address is `g@skunkworks.kiwi`, and Plan FZ will change it to `support@avenkin.com`. A check against only today's address would miss the other |
+| L | Technical details have no location | They include the language and region, the App Store country and the time zone. These aren't a location, but they're close enough that the app must say so |
+
+**In Medical Compliance**, support reports work the same as anywhere else. The conversation lock
+applies, but a personal phone's reports with conversations can still go to the developer, and none
+is recorded in the audit log. That's decision 10.
+
+## Design
+
+### 1 · The screen
+
+```
+Send a Report                                         Done
+[why it opened: the failed turn, the reply or the crash]
+
+WHAT TO SEND   Technical details only / This reply /
+               A conversation / A day / A job
+               (what that includes, in a sentence or two)
+               (the time, day or job, when there's a choice)
+               (a day: Include conversations outside jobs)
+
+SEND TO        The people this report can be sent to.
+               A choice only when there's more than one.
+               (why, on a company phone)
+
+WHAT'S IN IT   1 job · 42 lines · 8 AI turns (1 failed)
+               Masked before you saw it: …
+
+[ Email Report ]
+Share… · Save to Files… · Copy (technical details only)
+
+THE REPORT     The whole file, one row per line.
+```
+
+- **Nothing is made until something is chosen.** From Settings, the screen opens on *Technical
+  details only*, which reads no conversations.
+- **The preview is the file.** One row per line in a lazy list, as Export Diagnostics already does,
+  with no 12,000-character cut. Email, share, save and copy all use the same saved bytes.
+- **What was built is what's sent.** A finished report keeps the choices it was built from, who it
+  goes to and its bytes. Changing any choice discards it. A build that finishes late is ignored if
+  its choices aren't the current ones (H). When a button is tapped, the app checks the rules again.
+  If the phone or the address has changed since, it rebuilds the report and shows it again instead
+  of sending it.
+- **One plain-text file.** Email opens Mail with it attached, the address, the subject and a short
+  message (decision 5). A person presses Send. Mail and the share sheet are presented from a value,
+  never from a flag, so neither can open empty.
+- **No Mail account:** the share sheet opens instead, with this report's own address shown (G).
+- **Locked conversations:** choosing anything with conversations asks for Face ID. If that's
+  cancelled, the choice goes back and nothing is made. Technical details never asks.
+- **Private conversations:** still never in any report. *Report this reply* isn't offered in one.
+- **Files:** sharing and saving use one protected, short-lived file. It's removed after sending,
+  cancelling, failing, closing the screen, going to the background, or leaving the organisation;
+  a file left by a crash is removed at a later launch. Email and copy write no file. A copy saved
+  to Files is the person's, and the screen says so.
+
+### 2 · Where it opens from
+
+| From | Opens on | Can change to |
+|---|---|---|
+| Settings › Advanced & Support › **Send a Report** | Technical details only | The most recent conversation, a day (14 days), a job |
+| Failed-turn banner | That turn's conversation, or its day if it had none | That day, technical details |
+| *Report this reply* (Chat, Voice, a finished job) | **Only that reply** | Its conversation, technical details. Never the day |
+| Job tab or an open job: today; Job tab: a past day | That day, with conversations outside jobs on | Conversations outside jobs off, technical details |
+| Past job › *Support report* | That job | Technical details |
+| Crash banner | `CrashReportRoute`'s recipient, with that day's full report. On a company phone with no support email: technical details only, to the developer | With a full report: technical details. **Otherwise nothing**, as now |
+| Pilot report | That day, with the pilot contacts | Conversations outside jobs off. Nothing else: the day, the contents and the contacts are fixed |
+
+In Settings, *Send a Report* is one row. It replaces Send Last Conversation, Send Today's Activity,
+Send a Day's Activity…, Report a Problem, Copy Report and Export Diagnostics. Support email, pilot
+settings, the self-test and *Delete AI Turn Records* stay. Deleting those records also clears a
+built report that contains them, so the preview rebuilds without them. Job tab wording stays, and
+*Transcript* is unchanged.
+
+### 3 · Who receives it
+
+One pure policy, `ReportPolicy`, decides from the kind of phone, the saved addresses, what's being
+sent and how the screen was opened. The screen can't address a report in any other way: the only way
+to make a report that can be sent is through the policy, and it refuses any pair not in this table.
+`SupportReportRecipient` and `CrashReportRoute` become part of it, and their tests stay.
+
+"Support email" means one shaped like an address that isn't the developer's (decision 2). The
+developer's addresses are a fixed list, plus anything at `avenkin.com` or `skunkworks.kiwi`. The
+check ignores capitals and anything after a `+`.
+
+| Phone | Technical details | Reply, conversation, day or job | Crash | Pilot |
+|---|---|---|---|---|
+| **Personal** | The support email if set, else the developer. The developer can always be chosen | The support email if set, else the developer | As today: the support email, else the developer, with the full day | The saved contacts, the full day |
+| **Company, with a support email** | The support email. The developer can be chosen (decision 1) | The support email. **Never the developer** | As today: the support email, with the full day. If the developer is chosen: technical details only | The saved contacts, the full day (decision 3) |
+| **Company, with only an office address** | The developer. Never the office | The first office address that isn't the developer's | The developer, technical details only | As above |
+| **Company, with neither** | The developer | No address: share or save only. **Never the developer** | The developer, technical details only | As above |
+| **Medical Compliance, personal** (decision 10) | As personal | The support email. With none: share or save only. **Never the developer** | The support email with the full day, else the developer with technical details only | The saved contacts, except the developer |
+| **Medical Compliance, company** | As the same company phone above | As above | As above | The saved contacts, except the developer |
+
+- **What's sent decides who it can go to**, never the other way round. The choice of recipient only
+  appears when that report has more than one. Choosing a recipient never adds anything.
+- **On a company phone, only technical details list the developer.** Choosing a reply, conversation,
+  day or job discards the report and the developer's address together. Nothing is added to a report
+  already addressed to the developer. The new report goes to the company, or has no address, and the
+  screen says so: *"This report can't go to the developer, so it now goes to address."* or *"…so it
+  can't be emailed."*
+- **Going back to technical details never brings the developer back** if there's a support email.
+- **Report a Problem on a company phone** becomes this: *Technical details only*, sent to the
+  developer when the person chooses it, without the debug log it has today.
+- **What's a company phone** (decision 4): any phone with a stored enrolment (current, lapsed, or
+  one that no longer verifies), a signed organisation code (in date or expired), or an unfinished
+  departure from an organisation.
+- **What the app can't control:** in Mail, the person can change the address or add to the message.
+  They can also share, save or copy a report to anyone, and a company's own address might forward
+  its mail. The app's rule is that it never fills in, offers or suggests the developer for anything
+  the table doesn't allow.
+
+### 4 · What technical details can contain
+
+Built by `TechnicalReport` from **allowed facts, each with its own type**. There's no way to pass it
+free text, a conversation, a job, a document, the debug log, the activity trail or the sender's
+name. The full report uses the same technical section, then adds what only it may carry. Today's
+approach of starting from the full report and leaving lines out (C) goes away.
+
+| Included | Not included |
+|---|---|
+| App version, build, source commit, install channel, build type | Conversations, transcripts, AI turn details, tool arguments and results, web searches |
+| System version, phone model, language and region, phone languages, App Store country, time zone (L) | The person's or company's name, technician ID, licence, enrolment, or the open job's number |
+| Mode, the AI provider, the recogniser setting | Names of models, custom tools, glasses, workbooks, documents, vaults or cards |
+| Glasses (glasses builds): whether they're connected, battery, display, link and the existing count-only lines | Photos, audio, what was on the lens, GPS or addresses |
+| Counts only: documents, goals, cards, reply checks, scenarios | The two clinic lines. They say what kind of business it is, and the workbook line can hold its name |
+| **Self-test results:** each test's name, pass or fail, how long it took and a fixed reason. Never its message (B). *"Not run"* if it wasn't | The debug log, the activity trail, the job log |
+| **Crash notes** as Plan MB keeps them, with each crashed run's last screens | Anything in a crash note beyond MB's fixed fields |
+| **App events** for the period (decision 8), with each run and any gaps marked | Custom tool and model names in those events. They print as `custom` unless the app itself defines them (E) |
+
+The whole file still goes through both maskers, `DiagnosticsRedactor` with the saved secrets and
+`LogRedaction`. They're the last check, not the reason it's safe.
+
+### 5 · One format
+
+Every report is one text file, in this order:
+
+1. The title, when it was made, the app version, what it covers and what it leaves out.
+2. For a full report: what was asked for (the reply, conversation, day or job) with its AI turns,
+   exactly as `JobTranscriptExport` prints them today. Plan NI's rules about book text don't change.
+3. Technical details (§4), in the same order in every report. A full report then adds its extra
+   phone lines, such as the sender, the glasses' name and the model's name.
+4. For a day: the activity trail. For a day or a job: the debug log (decision 9).
+
+Titles are *Technical report*, *Reported reply*, *Conversation report*, *Report* (a day, or a job
+with its number) and *Crash report*. A title never includes a thread's name, a person or a customer.
+`Scripts/symbolicate-crash-report.sh` still reads the crash lines.
+
+### 6 · The words on the screen
+
+Nothing here says "private data", "personal identifiers" or "nothing else" unless a test proves it.
+*(Glasses)* marks words only the glasses build shows. *The app's events* means its own log
+of what happened, not what was said.
+
+**What to send**
+
+| Choice | Under it |
+|---|---|
+| **Technical details only** | The app version, this phone, *(Glasses: your glasses' connection and battery,)* the app's events, self-test results and crash notes. No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location. |
+| **This reply** | Your question and this reply, how the AI answered, and the app's events from a minute before to a minute after. For web searches, Field Assist lookups and rule chains, what was asked and what came back. |
+| **This conversation** (from Settings: **Last conversation**) | Everything said in it, how the AI answered, and the app's events from five minutes before to five minutes after. For web searches, Field Assist lookups and rule chains, what was asked and what came back. |
+| **A day** | That day's conversations, jobs and job logs, how the AI answered, the activity trail, the app's events and recent debug messages. |
+| **A job** | Everything said on the job, its job log, how the AI answered, the app's events from five minutes before it started to five minutes after it ended, and recent debug messages. |
+| *(all but technical details, as a second line)* | It also includes details about this phone *(Glasses: and your glasses)*, and crash notes from that time. Your company, name, technician ID, licence and enrolment are included if they're set. It can contain customers' names, addresses and anything else that was said. Text from your manuals' tables and pages is left out of lookup results, but answers and rule chains can still quote it. |
+| *(custom names, under technical details)* | Tools and models you named yourself are shown as "custom". |
+| **Include conversations outside jobs** (a day) | Turn off to leave out conversations that weren't part of a job. |
+| **When** (technical details) | **Last 24 hours** · **Up to 7 days**. Includes earlier times the app was open. |
+
+**Send to**
+
+| Recipient | Under it |
+|---|---|
+| The developer, technical details, company phone | Avenkin's developer, at *address*. On a company phone, you can't choose the developer for reports with conversations or jobs. |
+| The developer, technical details, any other phone | Avenkin's developer, at *address*. |
+| The developer, anything else (personal phones only) | Avenkin's developer, at *address*. This report includes what was said. |
+| Support email, company phone | Your company's support address, *address*. |
+| Support email, personal phone | Your support address, *address*. Change it in Settings › Advanced & Support. |
+| The office (never technical details) | The office that receives your job reports, at *address*. |
+| Pilot contacts | Your pilot contacts: *addresses*. Change them in Settings › Advanced & Support. |
+| Pilot contacts that include the developer, company phone (decision 3) | *As above, then:* This includes Avenkin's developer, who will receive that day's conversations and jobs. |
+| No address, company phone | Your company hasn't added a support address. Ask your manager for it, or share the file with someone at your company. |
+| No address, Medical Compliance on a personal phone | Add a support address in Settings › Advanced & Support, or share the file. While Medical Compliance is on, reports with conversations can't be emailed to the developer from here. |
+
+**Buttons and messages**
+
+- **Email Report:** *"Opens an email to address with the report attached. Nothing is sent until you
+  tap Send, and you can add to the email first."*
+- **Share…:** *"Only share it with people who should see it."*
+- **Save to Files…:** *"The copy you save stays in Files until you delete it."*
+- **Copy** (technical details only): *"Copied. It can be pasted on this phone for 10 minutes."*
+- Above the preview: *"This is the whole file. Email, share and save all use this file."* For
+  technical details, the second sentence also says copy.
+- **Masking:** *"Masked before you saw it: …"* or *"Nothing in this report looked like a key or
+  token."*
+- **After Mail:** *"Mail accepted the report. Thank you."*, *"Saved to your Mail drafts. It hasn't
+  been sent yet."*, *"Not sent."* or *"Mail couldn't send the report. Share or save it instead."*
+- **No Mail account:** *"This phone has no Mail account, so the share sheet opened. Send the file to
+  address."* With no address: *"Share it with someone at your company."* on a company phone, or
+  *"Share it with someone who should see it."* on a personal one.
+- **Changed since the preview:** *"Your report settings changed, so the report was made again. Check
+  it, then send it."*
+- **The banners' button:** *Send a Report* (today: *Send to support*).
+
+## Privacy checks
+
+Every rule has a test that fails when the rule is broken. The main one is a table, so a missing
+combination fails too.
+
+1. **Every combination** (`ReportPolicyMatrixTests`): every kind of phone (personal; enrolled;
+   lapsed; stored profile that won't verify; licence in date; expired code, with and without a
+   personal purchase; leaving an organisation) × Medical Compliance on or off × the support email
+   (none, mistyped, the company's, each of the developer's addresses, one with capitals and one with
+   `+`) × the office address (none, the company's, the developer's) × every choice of contents, plus
+   crash and pilot. It compares each result with a separately written table of the expected
+   recipients and contents, and asserts directly that a company phone never addresses anything else
+   to the developer (decision 3's pilot contacts are the one listed exception). A new case in any of
+   these enums fails the test until it's added.
+2. **Every change of choice:** for each phone, each entry point and each pair of choices, change the
+   contents then the recipient, and the recipient then the contents. Every result must be allowed
+   by the table.
+3. **Planted content:** names, customers, addresses, part numbers, a job number, spoken text, tool
+   arguments and results, a document title, a workbook name, custom tool and model names, a glasses
+   name, a wake phrase, an AI reply in a self-test and raw error text, put into every source.
+   Technical details must contain none of them. Each planted value must also show up in a full
+   report that's meant to carry it; a planted value no full report carries is checked at its source
+   instead. Without this, the technical check could pass because nothing was planted.
+4. **Allowed facts:** `TechnicalReport` takes only its list of facts. A source test fails if
+   `supportEnvironment`, `debugEvents`, the activity trail or a content store is passed to it, or if
+   another file can create a sendable report.
+5. **The same bytes:** the preview rows, the email attachment, the shared file, the saved file and
+   the copied text are identical, including reports over 12,000 characters.
+6. **Late builds:** a slow older build can't replace a newer one. Changing the phone, the address or
+   *Delete AI Turn Records* after the preview means a rebuild, not a send.
+7. **No automatic sending:** a source test lists the only places that open Mail, the share sheet,
+   the file picker or the clipboard for a report. Each needs a tap, and none is a network call.
+8. **Files:** removed after sending, cancelling, failing, closing, backgrounding and leaving the
+   organisation. Leftover files are removed at a later launch, including ones in the old
+   `Caches/DiagnosticExports`. File protection and backup exclusion are unchanged, and the
+   `DataStoreRegistry` rows are updated.
+9. **Kept behaviour:** the lock (asked for, cancelled, and never for technical details); private
+   conversations; organisation policy restrictions and withheld records; pilot contacts, one day per
+   report, marked sent only when Mail or sharing says it was sent, with saving and copying not
+   offered; a reply starts as one reply; a failed turn starts as its conversation; crash offers once
+   per crash; masking, saved secrets included; Plan NI's book text; *Delete AI Turn Records*.
+10. **Wording:** a test pairs each sentence that says something isn't included with the planted
+    content check that proves it, so adding a promise without a check fails. It also refuses *"this
+    session only"* and *"no conversations or private data"* in app text.
+11. **Both builds:** the matrix and planted content tests run in the glasses and phone-only builds.
+    In the phone-only one, no text mentions glasses. Settings search, Ask Avenkin and every old entry
+    point open the new screen.
+
+Also in every PR: `Scripts/check-privacy-logging.sh`, gitleaks, the contract scripts,
+`PrivacyCanaryTests`, `DataStoreRegistryTests` and the `security-regression` classes. Reports are
+never added to logs.
+
+## Decisions (all ten taken as recommended, 2026-11-30)
+
+**1. Can a company phone send technical details to the developer?** ✅ *Taken: yes.* Someone has
+to choose the developer on the screen, unless the company has no support email, when it's already
+selected. The screen shows the choice before Send. This replaces Report a Problem, which already
+goes to the developer but includes the debug log. With a support email, technical details go there
+by default, as crash reports do. That also changes the default on a personal phone with one set:
+Report a Problem goes to the developer today. *Alternative:* only the crash banner can send to the
+developer. Then a problem that isn't a crash can't reach us from a company phone unless someone
+forwards it.
+
+**2. What if a company phone's support email or office address is the developer's?**
+✅ *Taken: never use it for anything with conversations or jobs.* Treat it as not set, and say
+why under the field in Settings. Technical details can still go to the developer. **This changes
+any company phone already set up that way:** its full reports will go to the company's office
+instead, or have no address. *Alternative:* treat it as the company's choice. That breaks the rule
+that a company's normal reports never go to the developer.
+
+**3. What if a company phone's pilot contacts include the developer?** ✅ *Taken: keep them, as
+the one exception, and say so on the screen every time.* Pilot reports are off unless the company or
+the technician turns them on, their contacts are saved in Settings, and a person reads and sends each
+one. Nothing on the report screen can add the developer. Medical Compliance removes them (decision
+10). *Alternative:* remove the developer here too, so the rule has no exceptions. The daily reports
+we get from testers on company phones would stop unless the company forwards them.
+
+**4. What counts as a company phone?** ✅ *Taken: any phone with a stored enrolment (even lapsed
+or one that no longer verifies), any signed organisation code (even expired), or an unfinished
+departure.* This fixes J. It's stricter than Plan NN's vault rule. There, an expired code stops
+counting once the owner has bought Field Assist. Here it counts until it's removed in Settings,
+because the company's jobs could still be on the phone. Today that owner has **no button to remove
+it** (Settings shows one only while Field Assist is locked or the code is in date), so P0 adds one.
+*Alternative:* use Plan NN's rule as it is.
+Old company jobs on a phone whose owner bought Field Assist could then go to the developer.
+
+**5. One file, or an email with an attachment?** ✅ *Taken: one plain-text file, always.* Email
+attaches it to a short message. Share and save use the same file. Report a Problem puts everything in
+the email body today, and that stops: a long report doesn't suit a body, and the body can be changed.
+The message says why the report was made, when there's a reason, then has a space for what happened.
+*Alternative:* put technical details in the email body as well. They'd be easier to read in the
+inbox, but there'd be two copies that could differ.
+
+**6. Does Copy stay?** ✅ *Taken: yes, for technical details only, and only from the preview.*
+The copy stays on this phone (Universal Clipboard is off) and expires after 10 minutes. Nothing with
+conversations or jobs gets a Copy button; preview text can still be selected. *Alternatives:* Copy
+for every report, which puts customers' details on the clipboard, or no Copy, which removes the
+quickest way to paste technical details into a chat with us.
+
+**7. What happens to Discord and the support page?** ✅ *Taken: keep both out of Send a Report,
+in a Get Help section below it.* The support page comes first, because it needs no account. Discord
+is second, with *"Discord is public. Don't post reports there."* Neither gets a report attached.
+Discord also stays in About, as now. *Alternative:* take Discord out of Advanced & Support and keep
+it only in About.
+
+**8. Does technical details include earlier runs of the app?** ✅ *Taken: yes, the last 24 hours
+by default, with up to 7 days as a choice.* Someone often restarts the app before reporting a
+problem, so the problem is in an earlier run. A day is usually enough, and 7 days can be several
+megabytes. The file marks each run and any missing events. A crash report still covers the day of
+the crash, and a full report still covers its own period. Crash notes follow the same period.
+*Alternatives:* always 7 days (as Export Diagnostics does), or this run only (misses most restarts).
+
+**9. Which reports keep the debug log?** ✅ *Taken: only days and jobs.* P0 cleans it up, but it
+can still contain free text, and its lines don't say which conversation they belong to. A reply or
+conversation report says nothing else is in it, so it can't include those lines. Technical details
+never has it. The sentence for days and jobs names it. *Alternatives:* keep it as it is, in every
+report but technical details, or remove it from all of them. Removing it loses some detail for
+diagnosing problems, because not every line is also in the app's events.
+
+**10. What changes in Medical Compliance?** ✅ *Taken: while it's on, only technical details can
+be addressed to the developer, on any phone, pilot reports included.* If the pilot contacts include
+the developer, the report goes to the others; if there's nobody else, it can't be emailed. Emailing,
+sharing or saving a report with conversations is recorded in the audit log, with no contents.
+*Alternative:* leave it as it is today, where the lock applies but a personal phone can still email
+patient conversations to the developer, with nothing in the audit log.
+
+**Also as written:** from Settings, the screen opens on *Technical
+details only*; the office address never receives technical details; the app doesn't offer to add the
+debug log; the screen has no free-text box, so notes are added in Mail; and the `.txt` file keeps its
+English headings, as today.
+
+## Phases
+
+Each phase is one PR, with focused tests and a Release build first. Each updates this plan, its
+README row and the plans it changes.
+
+### P0 — stop what's wrong today (before the new screen)
+
+- **Report a Problem and Copy Report:** no debug log. Self-test results have only the name, pass or
+  fail, time and a fixed reason. The glasses' name and the model's name and id come out, and the
+  provider stays. Copy Report in Settings opens the preview first. The wording is corrected (A, B, F).
+- **`technicalOnly`:** the two clinic lines come out, and custom tool and model names print as
+  `custom` (C, E). The same for Export Diagnostics.
+- **Company phones:** decision 4's rule and decision 2's address check, used by
+  `SupportReportRecipient` and `CrashReportRoute` (J, K). Decisions 3 and 10 for pilot reports, and
+  decision 10's rule for other reports. *Remove Licence* also appears for an expired code when
+  Field Assist is unlocked another way, and asks first (see Risks).
+- **Today's sheet:** the right address with no Mail account (G), late builds ignored (H), and the
+  whole file in the preview (F). Reply and conversation reports lose the debug log (decision 9).
+- **The debug log itself:** the lines in A and B that can hold names, parts, titles, replies, server
+  addresses or error text keep only fixed words, counts and safe error types. The log is also saved
+  in `Documents/debug-events.log`, which is included in backups, and the Developer panel shows it.
+  Old lines in that file are cleared once, after the update. A source test lists every
+  `addDebugEvent` and `onDebugEvent` message built from a value, with the reason it's safe.
+- **Wording everywhere:** Settings, Ask Avenkin, `privacy.html`, `support.html`,
+  `docs/support-reports-guide.md`, and *"this session"* in the diagnostics file (D, I, L).
+
+### P1 — the policy and one format (headless)
+
+- `ReportPhone`, `ReportPolicy`, `TechnicalReport`, the sendable report type and one file builder.
+  `JobTranscriptExport` still prints conversations and jobs, and the builder adds its output to the
+  shared technical section.
+- The new file format isn't used yet. Tests 1–6 and 10, and the parts of 9 that need no screen. The
+  old file and the new one are compared for full reports: nothing that should be there is missing.
+
+### P2 — the screen, and every way in
+
+- The Send a Report screen, its short-lived file, email, share, save and copy, and the audit record
+  if decision 10 is taken. All entry points move in this PR, so there's never a mix of old and new
+  rules. Settings gets one row, and Settings search and Ask Avenkin open it.
+- Tests 7, 8, 11 and the rest of 9. UI tests for the screen on small phones, at the largest text
+  size, and in VoiceOver order.
+
+### P3 — remove the old reports
+
+- Remove `DiagnosticsReportBuilder` and its link code, the old sheet and email draft types,
+  `DiagnosticExportBuilder`, its view and its coordinator, and the old support sheet, each once
+  nothing uses it. `DiagnosticsRedactor`, the crash section, the mail outcome type and any other
+  shared piece move to their own files first. Keep clearing the old export folder at launch.
+- The support guide, `support.html`, `privacy.html` and the App Store review notes describe the one
+  screen. Plans DC, FV, DM, MB, MH and JQ link here. A source test stops a second report builder or
+  a second sender being added.
+
+### P4 — translations (its own PR)
+
+- The new text in every complete language, and the old text removed. Text telling people what's
+  included or who receives it gets a second check.
+
+### P5 — checks on a phone (owed)
+
+Use made-up conversations and jobs, and test addresses. Don't send to a real customer's address.
+
+1. **Personal phone:** technical details to the developer, then to a support email. Check that the
+   attachment matches the preview, and that the last 24 hours and 7 days include earlier runs.
+2. **Company phone** (with a support email; with only an office address; with neither): each choice
+   shows the right address. Try every order of changing what's sent and who gets it. The developer
+   can only be chosen for technical details. If decision 2 is taken, try the developer's address as
+   the support email and the office address. Then relaunch with an expired code.
+3. **Each way in:** a failed turn, a reply (Chat, Voice and a finished job), today from the Job tab
+   and an open job, a past day, a past job, a pilot day and a simulated crash. Crash reports on
+   personal and company phones.
+4. **Each way out:** Mail (sent, saved as a draft, cancelled), no Mail account, and share, save and
+   copy, finished and cancelled. Pilot: only a sent email or a finished share marks the day sent.
+   Copy: can't be pasted on another device, and is gone after 10 minutes.
+5. **Locked and medical:** locked conversations (unlocked and cancelled), a private conversation,
+   Medical Compliance and its audit log.
+6. **Reading and size:** the biggest 7-day report scrolls smoothly and attaches to an email. Check
+   VoiceOver, the largest text size, a small iPhone, an iPad, a phone-only build and a right-to-left
+   language.
+
+## Risks
+
+- **A technical report may be less useful without the debug log.** Events already cover most of it.
+  If something important is only in the debug log, it becomes an event with fixed words, through
+  `PrivacyLog`, not free text in the report.
+- **A company may stop getting reports where it expects them** (decisions 2 and 4). Settings shows
+  the address reports go to now, and why. The PR and release notes say what changed.
+- **Removing a code doesn't remove its jobs.** With no enrolment, removing the code makes the phone
+  personal, but its earlier jobs stay. Reports with those jobs could then be addressed to the
+  developer. This is already the case today. *Remove Licence* will say so and ask first, and the
+  screen says who each report goes to and that it includes what was said. Stopping it completely
+  means recording which jobs belong to a company, which is a separate change.
+- **Pilot reports are the one way the app can address a company's jobs to the developer** (decision
+  3) while it treats the phone as a company's. It's one named case in the policy and its test. A
+  second exception fails the test.
+- **The developer's address can't always be recognised.** A personal address or one that forwards
+  mail won't match. The list covers the published ones and both domains.
+- **Moving every entry point at once makes P2 the biggest PR.** Moving them one at a time would leave
+  two sets of rules working side by side, which is worse. P1 does the hard part without a screen.
+- **Large files.** Up to 28,000 events can be kept. The preview draws lines only as they're scrolled
+  to, the file is built off the main thread, and P5 tests the largest size on a phone.
+
+## Out of scope
+
+- Customer job reports, work orders, parts orders, stock reports, safety assessments, office sync,
+  clinical exports and *Transcript* exports. They aren't merged or renamed.
+- Sending anything automatically, a server, or a crash-reporting or analytics SDK.
+- Changing what Plan NI leaves out, how long anything is kept, or which crash details are kept.
+- Screenshots, audio or video in a report.

@@ -126,10 +126,7 @@ enum VanStockHandover {
                         kind: StockPlace.Kind? = nil) -> String {
         let w = StockPlaceWording(kind ?? VanStockSheet.kind(for: van))
         let levels = log.levels
-        // A list given a place before a name has an identity with no name yet (Plan MK §2), and
-        // is headed by its place's title: "Van stock", "Store stock".
-        let heading = van.flatMap { $0.name.isEmpty ? nil : "\($0.name) stock" } ?? w.title
-        var lines = ["\(heading), \(stamp(now, calendar))."]
+        var lines = ["\(heading(van, w)), \(stamp(now, calendar))."]
 
         let shortfalls = topUp(log)
         if shortfalls.isEmpty {
@@ -163,10 +160,91 @@ enum VanStockHandover {
         return lines.joined(separator: "\n")
     }
 
+    /// A list given a place before a name has an identity with no name yet (Plan MK §2), and is
+    /// headed by its place's title: "Van stock", "Store stock".
+    private static func heading(_ van: VanIdentity?, _ w: StockPlaceWording) -> String {
+        van.flatMap { $0.name.isEmpty ? nil : "\($0.name) stock" } ?? w.title
+    }
+
     private static func stamp(_ date: Date, _ calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         return String(format: "%04d-%02d-%02d %02d:%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0,
                       parts.hour ?? 0, parts.minute ?? 0)
+    }
+
+    // MARK: - The low list
+
+    /// Which list `send_to_base` stages: the handover, or what the `low` action returns. The raw
+    /// values are the tool's `send_list` values.
+    enum SendList: String, CaseIterable, Sendable {
+        case topUp = "top_up"
+        case low
+    }
+
+    /// What the low list says to order of each line. A closed choice, never a multiplier. The raw
+    /// values are the tool's `order_amount` values.
+    enum OrderAmount: String, CaseIterable, Sendable {
+        /// The lines alone.
+        case unstated = "none"
+        /// Twice the line's minimum: the amount to order, whatever is on hand or already asked for.
+        case twiceMinimum = "twice_minimum"
+    }
+
+    /// What to order of one low line at twice its minimum, or why no amount was worked out.
+    enum TwiceMinimum: Equatable, Sendable {
+        case order(StockQuantity)
+        case noMinimum
+        case minimumIsZero
+        /// Twice the minimum is more than a figure may hold.
+        case tooLarge
+
+        init(_ item: VanStockItem) {
+            guard let minimum = item.minimum else { self = .noMinimum; return }
+            guard minimum > .zero else { self = .minimumIsZero; return }
+            self = minimum.doubled.map(Self.order) ?? .tooLarge
+        }
+    }
+
+    /// The text that goes with the workbook when the low list is sent: `log.lowItems`, as the `low`
+    /// action lists them, and nothing from the rest of the handover, so no other line can be read
+    /// as one to order. Nil when nothing is low.
+    static func lowMessage(_ log: VanStockLog, amount: OrderAmount, van: VanIdentity?, now: Date,
+                           calendar: Calendar, kind: StockPlace.Kind? = nil) -> String? {
+        let low = log.lowItems
+        guard !low.isEmpty else { return nil }
+        let w = StockPlaceWording(kind ?? VanStockSheet.kind(for: van))
+        let levels = log.levels
+        var lines = ["\(heading(van, w)), low list, \(stamp(now, calendar))."]
+        switch amount {
+        case .unstated:
+            lines.append("Low stock: run out, or at or below minimum (\(low.count)):")
+        case .twiceMinimum:
+            lines.append("Low stock to order, at twice each line's minimum (\(low.count)):")
+        }
+        lines.append(contentsOf: low.map { item in
+            let level = levels[item.id] ?? VanStockLevel(itemID: item.id)
+            var name = item.name
+            // A line nothing was recorded against has no figure: an unknown is never a number.
+            var notes = level.isRecorded ? ["\(item.figure(level.onHand)) \(w.aboard)"] : []
+            if level.unreliable || !level.isRecorded { notes.append("needs counting") }
+            if let minimum = item.minimum { notes.append("minimum \(item.figure(minimum))") }
+            if level.onOrder > .zero {
+                notes.append("\(item.figure(level.onOrder)) already asked for and not yet \(w.putVerb)")
+            }
+            if amount == .twiceMinimum {
+                switch TwiceMinimum(item) {
+                case .order(let quantity): name = item.phrase(quantity)
+                case .noMinimum: notes.append("no minimum set, so no amount was worked out")
+                case .minimumIsZero: notes.append("no amount was worked out from a minimum of 0")
+                case .tooLarge: notes.append("no amount was worked out: twice the minimum is more than a million")
+                }
+            }
+            return "  \(name) — \(notes.joined(separator: ", "))"
+        })
+        // The workbook works out its own top-up figures, which are not these.
+        lines.append("That is the whole low list. The attached spreadsheet is the full stock list, and its "
+            + "\(VanStockSheet.Column.toTopUp.rawValue) column is a different list.")
+        return lines.joined(separator: "\n")
     }
 
     // MARK: - Taking a van over

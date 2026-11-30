@@ -12,7 +12,9 @@ and shelved (P6); fusion, a rule-starts preference, a deeper pool and token max-
 and rejected (P7). After the rounds (2026-11-06), the sentence model's gate gained a full-match floor: a passage
 that prints every word of a question of two or more content terms clears 0.10 rather than 0.30
 (hit@4 147 → 169 of 331 over the Lennox and Plan KN keys, in-scope refusals 67 → 46, out-of-scope
-refusals 74 → 72 of 107; see "After the rounds"). Phone runs owed for P4–P7 (listed in each); the table is under "Where the
+refusals 74 → 72 of 107; see "After the rounds"). Since 2026-11-30 a vault keeps a better index while
+the chosen model is only missing for the moment, and a re-index gives way to a live turn and to the
+screen (under P4). Phone runs owed for P4–P7 (listed in each); the table is under "Where the
 rounds ended".
 **Track:** Field Assist (B2B): every vault with manuals, and the regulations vertical in particular.
 **Related:** Plans [ED](ED-vault-manual-retrieval.md) / [EJ](EJ-manual-retrieval-fidelity.md)
@@ -524,6 +526,105 @@ the possible model download.
   - the input split.
 
   `VaultManualRetrievalTests` covers the calibrated default.
+
+#### Keeping the better index, and giving way to a turn (2026-11-30)
+
+**What happened on build 802.** A tester's vaults were on the contextual model. At two launches
+twenty minutes apart it wasn't ready, and every vault was re-indexed to the standard model. At the
+next launch it was ready, and all of them, about 20,000 passages, were re-indexed back in about ten
+and a half minutes. Four replies stalled while this ran. Re-indexing with Apple's models runs on the main
+thread, so it is the strong suspect, but that hasn't been reproduced on a phone.
+
+**Why the model wasn't ready is not known.** iOS may have removed the asset, or loading it may have
+failed. Build 802 logged neither; the log now says which. The code explains the rest: a single missing or failed load at
+launch moved every vault, and the asset was asked for only after that whole pass. A launch cut short
+never asked. **None of this has been proven on a phone.**
+
+- **A better index is held.** `ManualModelHold` (pure) orders the families standard < contextual <
+  search-trained. It holds a Latin vault when the model it would move to is worse than the one
+  serving it, and the serving one is no better than the choice.
+  - These still happen at once: an upgrade, a lower choice (the wearer's or an organisation's pin)
+    and the first index of a vault that has none. If a pinned lower model isn't here either, the
+    vault moves to the next model down, because nobody chose the index it has.
+  - Search-trained counts as Smarter until its download is here and after it is removed, so nothing
+    waits for a model that won't come back.
+  - Other scripts are as before.
+- **The model is asked for first, and nothing waits for the answer.** At launch the request comes
+  before the location migration. In a run, it comes before the first passage is embedded. There is
+  one request at a time, shared by every run, and one that gets no answer is made again after 10
+  minutes. Vaults that aren't held are brought up to date meanwhile. The model is looked for again
+  when the request ends, then after 65 s, 130 s and so on up to every 10 minutes. The first wait is
+  past the 60 s a failed load is held for. After a fallback the looking carries on, so a model that
+  arrives later is still used in the same launch.
+- **A held vault falls back after 30 minutes missing. That is a judgement, not a measurement.** It
+  is wall time from when the model was first found missing. That time is kept in two preferences,
+  so short launches add up. It is cleared when the model is ready, and starts again if the choice
+  changes or the clock is set back. If the 30 minutes have already passed at launch, the run still
+  asks, waits 65 s and looks again before it falls back.
+- **A fallback stops if the model comes back.** A pass onto a lower model looks for a better one at
+  most every 30 s, between passages and never during a turn. A fallback that hasn't swapped leaves
+  the old index answering, and nothing is embedded again. A vault that had already swapped is
+  re-indexed onto the model that came back.
+- **A newer run replaces the old one at once.** It cancels the old run's wait, and they share the
+  request, so retries don't stack.
+- **Manuals stay searchable, and like is compared only with like.** A question is compared only with
+  passages from its own model's version.
+  - A Latin vault passage whose vector came from a model that isn't here now is marked
+    `vectorPending`. The gate then judges it by its words, under the stricter count Plan JY uses for
+    other scripts. Before, its similarity was 0, and almost every match on its words was refused.
+    The stricter count also applies to a passage found only by a model number. Under the contextual
+    rule, a three-term question then needs all three terms, not two.
+  - Passages with no vector, and every other namespace, are unchanged. The app-wide re-index counts
+    leave vaults alone, as before. My Manuals' "until the language model downloads" line still
+    appears only for other scripts. The support report's language lines now count a vault's vectors
+    only while their model is here.
+  - While a new choice replaces an index, the old index is answered by its own model if that model
+    is loaded or its asset is here (`Embedder.latin(producing:)`). A miss is remembered for a minute,
+    so a search doesn't look again for every passage.
+- **A live turn comes first.** When a turn starts, re-indexing stops at the next passage and keeps
+  what it built. It gives up the vault's lock and the background time, and **waits for the turn to
+  end without them**, because the turn may call a tool that needs that lock. If the turn starts while
+  the re-index is queued for the lock, it passes the lock straight on.
+  - A turn is live while `AppState` is routing, answering or replacing one, while `LLMService` is
+    working (that outlives a cancelled turn and covers scheduled runs), while words are being
+    recorded, while a reply is spoken, and in a live session while someone speaks or a tool runs.
+  - The wake-word listener, an open conversation, an open live session and `AppState.isListening`
+    don't count. The first three can last for hours, and `isListening` stays on if the recorder
+    fails to start.
+  - Two gaps remain. Gemini Live doesn't report the wearer's speech, so a turn there starts with the
+    reply. Between the end of a recording and its transcript there is no signal, so a few passages
+    can be embedded then.
+- **Between passages it rests, but only on screen and only for a model that embeds on the main
+  thread.** The rest is as long as the last passage took, from one frame to a quarter of a second,
+  in parts of at most 50 ms that stop for a turn or a newer run. **The cost: re-indexing on screen
+  takes about twice as long.** In the background it doesn't rest, because iOS allows little time
+  there. Core ML embeds off the main thread and doesn't need to, but it still stops for a turn.
+  Apple's models stay on the main thread.
+- **Resuming doesn't read the vault again.** The list of passages stays in memory across a pause,
+  and each passage's text is read by its key just before it is embedded. On a Mac that was also
+  running another build, with a made-up 14,212-chunk vault half re-indexed, the old read (with text)
+  took about 120 ms, the ids alone about 50 ms, and one passage's text about 0.02 ms. A pass still
+  reads the ids at its start and before it swaps, and the swap is one transaction. All of that is on
+  the main thread, and none of it was timed on a phone. Progress carries on from where it was.
+- **In the support report:**
+  - `modelUnavailable` with the model and a closed reason: `asset_missing`, `load_failed`,
+    `retry_held`, `not_loaded` or `unsupported`;
+  - `modelArrived` with how long it was missing;
+  - `reindexHeld`, `reindexReleased` and `reindexFellBack` with a vault count;
+  - `reindexPaused` and `reindexResumed` with how far the re-index had got.
+
+  Each is logged once per change, with no title, id or error text.
+- **Not changed:** imports, and the location migration when it re-chunks a manual, still hold a
+  vault's lock throughout and don't give way to a turn.
+- **Tests:** `ManualModelPolicyTests` (12), `VaultReindexSchedulingTests` (33) and
+  `VaultMissingModelSearchTests` (11). They use invented models and a clock that moves only when
+  something sleeps. `VaultEmbeddingUpgradeTests` and `ScriptEmbeddingStoreTests` now each use their
+  own instance, with the same assertions.
+- **Owed on a phone** (also in [Consolidated Partials](consolidated-partials.md)):
+  - while manuals re-index, ask a Field Assist question with web search on and get the answer;
+  - cancel another reply part-way through;
+  - see the re-index pause and resume in the support report;
+  - relaunch and see no needless re-index. If the model is missing, the report says why.
 
 ### P5 — Helping the model search the book's way (estimates, measured last)
 

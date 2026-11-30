@@ -66,8 +66,9 @@ final class DocumentStore: ObservableObject {
         var termRule: TermRule = .english
         /// The passage has no vector its question can be compared with because its document's
         /// script model is not on the phone yet, or has not re-indexed it (Plan JY P1). The gate
-        /// judges it by its words alone, under a stricter rule (`RetrievalEvidencePolicy`). Never
-        /// set for a Latin document's passage.
+        /// judges it by its words alone, under a stricter rule (`RetrievalEvidencePolicy`). For a
+        /// Latin document, set only on a vault chunk whose vector was made by a model that isn't
+        /// available now (Plan IV P4).
         var vectorPending = false
         /// The pages the chunk is packed across (Plan KE P2); empty for a chunk on one page.
         var pageBreaks: [DocumentChunker.PageBreak] = []
@@ -345,7 +346,7 @@ final class DocumentStore: ObservableObject {
                 var similarity: Float = 0
                 if Self.isVaultNamespace(row.namespace) || row.embeddingScript != .latin {
                     // Compared only with a question vector from the chunk's own script's model
-                    // (Plan JY P1); a chunk awaiting that model scores 0 and is `vectorPending`.
+                    // (Plan JY P1); a chunk whose model isn't here scores 0 and is `vectorPending`.
                     if !row.vectorPending, let vector = row.embedding,
                        let q = vaultQuery.vector(forVersionTag: row.embeddingVersion, script: row.embeddingScript) {
                         similarity = Embedder.cosineSimilarity(q, vector)
@@ -1102,6 +1103,23 @@ final class DocumentStore: ObservableObject {
 
     private lazy var standardEmbedder = Embedder(preference: .standard)
 
+    /// A Latin model that isn't one of the above, for the vectors it made: what answers for an
+    /// index being replaced by the wearer's new choice (Plan IV P4). A seam, like the one below.
+    var otherLatinEmbedderProvider: (EmbeddingVersion) -> Embedder? = { Embedder.latin(producing: $0) }
+    /// How long a miss is remembered, so one search, or ten, asks once for a model that isn't here.
+    var otherLatinRetryInterval: TimeInterval = NLContextualBackend.loadRetryInterval
+    private var otherLatinMisses: [String: Date] = [:]
+
+    private func otherLatinEmbedder(producing tag: String) -> Embedder? {
+        if let missed = otherLatinMisses[tag], abs(missed.timeIntervalSinceNow) < otherLatinRetryInterval { return nil }
+        guard let version = EmbeddingVersion(tag: tag), let model = otherLatinEmbedderProvider(version),
+              model.isAvailable, model.script == .latin, model.version.tag == tag else {
+            otherLatinMisses[tag] = Date()
+            return nil
+        }
+        return model
+    }
+
     // MARK: Models by script (Plan JY P1)
 
     /// A script's contextual model when its asset is on the phone. A seam: the tests stand in a
@@ -1141,7 +1159,9 @@ final class DocumentStore: ObservableObject {
     /// which reads as having no vector until its own model re-indexes it.
     func embedderProducing(versionTag tag: String?, script: EmbeddingScript) -> Embedder? {
         guard let tag else { return nil }
-        guard script != .latin else { return knownEmbedders.first { $0.isAvailable && $0.version.tag == tag } }
+        guard script != .latin else {
+            return knownEmbedders.first { $0.isAvailable && $0.version.tag == tag } ?? otherLatinEmbedder(producing: tag)
+        }
         guard let model = scriptEmbedder(for: script), model.version.tag == tag else { return nil }
         return model
     }
@@ -1212,7 +1232,12 @@ final class DocumentStore: ObservableObject {
         let total = counts.reduce(0) { $0 + $1.chunks }
         let usable: [(tag: String?, chunks: Int, vectors: Int)]
         if script == .latin {
-            usable = counts.filter { $0.vectors > 0 }
+            // A vault's vectors count while the model that made them is here, as its search reads them.
+            let isVault = Self.isVaultNamespace(namespace)
+            usable = counts.filter { count in
+                count.vectors > 0
+                    && (!isVault || count.tag == nil || embedderProducing(versionTag: count.tag, script: .latin) != nil)
+            }
         } else {
             let tag = scriptEmbedder(for: script)?.version.tag
             usable = counts.filter { tag != nil && $0.tag == tag && $0.vectors > 0 }
@@ -1375,6 +1400,27 @@ final class DocumentStore: ObservableObject {
         /// Stopped part-way (the app went to the background, the setting changed); the vectors
         /// built so far are kept, and the next run carries on from them.
         case interrupted(done: Int, total: Int)
+        /// Left on the better index it has while the chosen model isn't available
+        /// (`ManualModelHold`). Only `VaultEmbeddingUpgrade` says this.
+        case held
+    }
+
+    /// What one re-index still has to embed. The caller keeps it across a pause, so resuming reads
+    /// the next passage and not the vault: on a 14,000-chunk vault the list took about 120 ms to
+    /// read on a Mac with every passage's text in it, and 50 ms without.
+    final class UpgradeQueue {
+        fileprivate var passages: [(id: String, title: String)] = []
+        fileprivate var next = 0
+        fileprivate var isLoaded = false
+        fileprivate var embedded = 0
+        fileprivate var seconds: TimeInterval = 0
+        /// Chunks that were to change model, and of those, the ones with a new vector.
+        fileprivate(set) var total = 0
+        var done: Int { total - (passages.count - next) }
+
+        fileprivate func load(_ work: (total: Int, missing: [(id: String, title: String)])) {
+            (passages, total, next, isLoaded) = (work.missing, work.total, 0, true)
+        }
     }
 
     /// Re-index a vault's manuals with `target`, resumably, without disturbing search.
@@ -1387,56 +1433,81 @@ final class DocumentStore: ObservableObject {
     /// Per script (Plan JY P1): only the manuals `script`'s model embeds are re-indexed, and only
     /// theirs swap, so a library's English and Chinese manuals each keep the index that answers
     /// for them until their own new one is complete. `target` must read `script`'s text.
+    ///
+    /// `queue` carries the work across a stop the caller means to resume from; `rest` is awaited
+    /// after each passage with the seconds that passage took.
     func upgradeVaultEmbeddings(namespace: String, script: EmbeddingScript = .latin, to target: Embedder,
+                                queue: UpgradeQueue = UpgradeQueue(),
                                 progress: ((String, Int, Int) -> Void)? = nil,
+                                rest: ((TimeInterval) async -> Void)? = nil,
                                 shouldContinue: () -> Bool = { true }) async -> UpgradeOutcome {
         guard Self.isVaultNamespace(namespace), target.isAvailable, target.script == script else { return .current }
         let tag = target.version.tag
         let started = Date()
-        var embedded = 0
+        defer { queue.seconds += Date().timeIntervalSince(started) }
         for _ in 0..<3 {
-            let todo = pendingWork(namespace: namespace, script: script, targetTag: tag)
-            if todo.total == 0 {
+            if !queue.isLoaded {
+                queue.load(pendingWork(namespace: namespace, script: script, targetTag: tag))
+            }
+            if queue.total == 0 {
                 let ids = documentIds(namespace: namespace, script: script)
                 if !ids.isEmpty {
                     exec("UPDATE doc_chunks SET pending_embedding = NULL, pending_version = NULL WHERE "
                          + documentIdClause(ids).replacingOccurrences(of: "c.document_id", with: "document_id"))
                 }
-                return embedded > 0 ? .completed(chunks: embedded) : .current
+                return queue.embedded > 0 ? .completed(chunks: queue.embedded) : .current
             }
-            var done = todo.total - todo.missing.count
-            for row in todo.missing {
-                guard shouldContinue(), !Task.isCancelled else { return .interrupted(done: done, total: todo.total) }
-                writePending(chunkId: row.id, vector: await target.embedPassage(row.text), versionTag: tag)
-                done += 1
-                embedded += 1
-                progress?(row.title, done, todo.total)
+            // A resumed run shows where it had got to before its next passage is done.
+            if queue.done > 0, queue.next < queue.passages.count {
+                progress?(queue.passages[queue.next].title, queue.done, queue.total)
+            }
+            while queue.next < queue.passages.count {
+                guard shouldContinue(), !Task.isCancelled else {
+                    return .interrupted(done: queue.done, total: queue.total)
+                }
+                let passage = queue.passages[queue.next]
+                let began = ProcessInfo.processInfo.systemUptime
+                // Read when it is embedded: during a pause it may have been removed or replaced.
+                if let text = textAwaiting(chunkId: passage.id, targetTag: tag) {
+                    writePending(chunkId: passage.id, vector: await target.embedPassage(text), versionTag: tag)
+                    queue.next += 1
+                    queue.embedded += 1
+                    progress?(passage.title, queue.done, queue.total)
+                    await rest?(ProcessInfo.processInfo.systemUptime - began)
+                } else {
+                    queue.next += 1
+                }
                 await Task.yield()
             }
-            guard shouldContinue(), !Task.isCancelled else { return .interrupted(done: done, total: todo.total) }
+            guard shouldContinue(), !Task.isCancelled else {
+                return .interrupted(done: queue.done, total: queue.total)
+            }
             // Swap only if nothing joined the vault meanwhile; otherwise go round and embed it too.
-            if pendingWork(namespace: namespace, script: script, targetTag: tag).missing.isEmpty {
+            let left = pendingWork(namespace: namespace, script: script, targetTag: tag)
+            queue.load(left)
+            if left.missing.isEmpty, left.total > 0 {
                 guard swapPending(namespace: namespace, script: script, targetTag: tag) else {
-                    return .interrupted(done: done, total: todo.total)
+                    return .interrupted(done: queue.done, total: queue.total)
                 }
                 refresh()
-                PrivacyLog.store(.ragDocuments, .reembedded, count: embedded, total: todo.total,
+                let seconds = queue.seconds + Date().timeIntervalSince(started)
+                PrivacyLog.store(.ragDocuments, .reembedded, count: queue.embedded, total: queue.total,
                                  detail: PrivacyToken(Self.indexDetail(modelId: target.modelId, script: script)),
-                                 durationMs: Int(Date().timeIntervalSince(started) * 1000))
-                return .completed(chunks: embedded)
+                                 durationMs: Int(seconds * 1000))
+                return .completed(chunks: queue.embedded)
             }
         }
-        return .interrupted(done: embedded, total: embedded)
+        return .interrupted(done: queue.done, total: queue.total)
     }
 
     /// The vault's chunks under `script` not yet on `targetTag`, and of those, the ones with no
-    /// pending vector.
+    /// pending vector. Their ids only: `textAwaiting` reads each passage as it is embedded.
     private func pendingWork(namespace: String, script: EmbeddingScript,
-                             targetTag: String) -> (total: Int, missing: [(id: String, title: String, text: String)]) {
+                             targetTag: String) -> (total: Int, missing: [(id: String, title: String)]) {
         let ids = documentIds(namespace: namespace, script: script)
         guard !ids.isEmpty else { return (0, []) }
         let sql = """
-        SELECT c.id, d.name, c.text, c.pending_version FROM doc_chunks c JOIN documents d ON c.document_id = d.id
+        SELECT c.id, d.name, c.pending_version FROM doc_chunks c JOIN documents d ON c.document_id = d.id
         WHERE d.namespace = ? AND (c.embedding_version IS NULL OR c.embedding_version != ?) AND \(documentIdClause(ids))
         ORDER BY d.name, c.chunk_index
         """
@@ -1446,15 +1517,31 @@ final class DocumentStore: ObservableObject {
         sqlite3_bind_text(stmt, 1, namespace, -1, SQLITE_TRANSIENT)
         sqlite3_bind_text(stmt, 2, targetTag, -1, SQLITE_TRANSIENT)
         var total = 0
-        var missing: [(id: String, title: String, text: String)] = []
+        var missing: [(id: String, title: String)] = []
         while sqlite3_step(stmt) == SQLITE_ROW {
             total += 1
-            let pending = sqlite3_column_type(stmt, 3) == SQLITE_NULL ? nil : String(cString: sqlite3_column_text(stmt, 3))
+            let pending = sqlite3_column_type(stmt, 2) == SQLITE_NULL ? nil : String(cString: sqlite3_column_text(stmt, 2))
             guard pending != targetTag else { continue }
-            missing.append((String(cString: sqlite3_column_text(stmt, 0)), String(cString: sqlite3_column_text(stmt, 1)),
-                            String(cString: sqlite3_column_text(stmt, 2))))
+            missing.append((String(cString: sqlite3_column_text(stmt, 0)), String(cString: sqlite3_column_text(stmt, 1))))
         }
         return (total, missing)
+    }
+
+    /// The text of a chunk still to be embedded for `targetTag`, by its primary key; nil when the
+    /// chunk is gone or already has that model's vector.
+    private func textAwaiting(chunkId: String, targetTag: String) -> String? {
+        let sql = """
+        SELECT text FROM doc_chunks WHERE id = ? AND (embedding_version IS NULL OR embedding_version != ?)
+            AND (pending_version IS NULL OR pending_version != ?)
+        """
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return nil }
+        defer { sqlite3_finalize(stmt) }
+        sqlite3_bind_text(stmt, 1, chunkId, -1, SQLITE_TRANSIENT)
+        sqlite3_bind_text(stmt, 2, targetTag, -1, SQLITE_TRANSIENT)
+        sqlite3_bind_text(stmt, 3, targetTag, -1, SQLITE_TRANSIENT)
+        guard sqlite3_step(stmt) == SQLITE_ROW else { return nil }
+        return sqlite3_column_text(stmt, 0).map { String(cString: $0) }
     }
 
     private func writePending(chunkId: String, vector: [Float]?, versionTag: String) {
@@ -2250,7 +2337,8 @@ final class DocumentStore: ObservableObject {
         /// The model family that embeds the document (Plan JY P1), set once the rows are read.
         var embeddingScript: EmbeddingScript = .latin
         /// A chunk of a document in another script with no vector from that script's model —
-        /// the model is not on the phone, or has not re-indexed it yet. Never set for Latin.
+        /// the model is not on the phone, or has not re-indexed it yet. Latin: a vault chunk whose
+        /// vector was made by a model that isn't available now.
         var vectorPending = false
         /// The pages the chunk is packed across (Plan KE P2).
         var pageBreaks: [DocumentChunker.PageBreak] = []
@@ -2302,6 +2390,7 @@ final class DocumentStore: ObservableObject {
         }
         var profiles: [String: DocumentLanguageProfile] = [:]
         var scriptTags: [EmbeddingScript: String?] = [:]
+        var latinTagsHere: [String: Bool] = [:]
         for index in rows.indices {
             let documentId = rows[index].documentId
             let profile = profiles[documentId] ?? languageProfile(documentId: documentId)
@@ -2309,7 +2398,17 @@ final class DocumentStore: ObservableObject {
             rows[index].termRule = profile.termRule
             let script = EmbeddingScript(profile: profile)
             rows[index].embeddingScript = script
-            guard script != .latin else { continue }
+            guard script != .latin else {
+                // A vault chunk no question can be compared with until its model is back (Plan IV
+                // P4) is judged by its words, like another script's. Only such a chunk: one with
+                // no vector, and every other namespace, is as before.
+                guard Self.isVaultNamespace(rows[index].namespace), rows[index].embedding != nil,
+                      let tag = rows[index].embeddingVersion else { continue }
+                let here = latinTagsHere[tag] ?? (embedderProducing(versionTag: tag, script: .latin) != nil)
+                latinTagsHere[tag] = here
+                rows[index].vectorPending = !here
+                continue
+            }
             // Whether the chunk has a vector its own script's model made, the model being here.
             let tag: String?
             if let known = scriptTags[script] { tag = known } else {

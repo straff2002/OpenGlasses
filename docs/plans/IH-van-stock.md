@@ -43,6 +43,38 @@ a business's own system holds the count; on a clinic's list, a line with a dose 
 is not deleted, so the stock report keeps it (owner confirmed 2026-11-27). Not by voice:
 `van_stock` has no delete. Built in PR 1243; its six screen strings were translated into the 13
 complete languages on 2026-11-27.
+**Note (2026-11-30): the low list can be sent.** `low` lists what is at or below its minimum, or has
+run out with no minimum. `send_to_base` staged only the handover, whose top-up list looks at
+standard loads alone once any line has one, so "send what's low" staged other lines.
+`send_to_base` now takes `send_list` (`top_up`, the default and unchanged, or `low`). `low` stages
+exactly the lines the `low` action gives (`VanStockLog.lowItems`), in the same order, whatever
+standard loads are set. Its message is headed as the low list and has none of the handover's other
+sections, so nothing else reads as a line to order. What is already asked for, and that a line
+needs counting, is said beside that line. The workbook is still the full list; the message says so,
+and that its To top up column is a different list. `order_amount` (`none`, or `twice_minimum` when
+asked for; owner, 2026-11-30) adds an amount to order to each line: exactly twice its minimum,
+whatever is on hand or already asked for. A line with no minimum, a minimum of 0, or an amount over
+a million stays, and says no amount was worked out. `twice_minimum` is refused with any other list,
+and there is no other multiplier. Before staging, the low list asks about the open job's
+unrecorded parts, which change what is low, but not about the day's extras; the question says which
+arguments to repeat. When nothing is low, nothing is staged and a sheet staged earlier stays.
+Staging writes no movement and sends nothing. A clinic's list is not offered the new arguments and
+refuses them: its tool description does not offer sending, and the low list gives exact figures
+where the By day sheet a clinic shares hides small ones (Plan
+[NJ](NJ-canada-inventory-only-clinic-stock.md)). A business's own system still refuses
+`send_to_base`. No screen text changed. Phone checks are listed in
+[Consolidated Partials](consolidated-partials.md) §B.
+**Note (2026-11-30): sizes in inches.** "178", for a line that says 1-7/8, matched nothing; a size
+written "1⅞" matched nothing; a size given as the part number could be taken as the number of a
+line that had none; and "1-1/8" or "7/8" could be taken as 1-7/8, because only the separate numbers
+were compared. `VanStockMatcher` now reads a fraction (halves to sixty-fourths, in lowest terms, so
+not a cable's 14/2) as one size: a size only fits a line that gives it, or gives no fraction, and
+is the same size however it is written and in either field. "178" may mean 1-7/8 only when the line
+says 1-7/8 and the other words fit (a word for inches may be left over), and only when 178 is not a
+part number on the list or in the vault and no line that shares a word with the request has 178 as
+it was said. It is asked about, never acted on, and so is "7/8" for 1-7/8. A check gives the figure
+to confirm; a write changes nothing until the technician says which. `load` and `count` ask too,
+rather than start a second line.
 **Track:** Field Assist (B2B).
 **Depends on:** Plan [EM](EM-work-record-and-parts.md) P1 (shipped: `PartsVerifier`,
 `VaultPartsIndex`, `parts_request`, the work record). Nothing here waits on the office connection.
@@ -249,7 +281,7 @@ It does not require an active session. Its description names both "van" and "tru
 | `remove` | The same shape, with a reason |
 | `count` | Sets one or more levels: a stocktake. The read-back compares the count with the figure the log expected ("2 short", "1 over", "matches"), except for a line's first figure or one the log could not trust (added 2026-11-17) |
 | `undo` | Reverses the most recent batch, once |
-| `send_to_base` | Stages the end-of-shift handover (§8). It sends nothing by itself |
+| `send_to_base` | Stages the end-of-shift handover (§8), or with `send_list` `low` the low list, at twice each line's minimum when asked (added 2026-11-30). It sends nothing by itself |
 
 Rules, each a test:
 
@@ -592,6 +624,10 @@ top-up, one extra returned and one extra kept.
   several candidates are returned, never chosen; only load and count create.
 - `VanStockAnswerComposerTests` — the age is always present; unreliable is said before a figure;
   an unknown is never a number; on-order wording; minimum and zero wording.
+- `VanStockLowListTests` — with standard loads on some lines, a low request stages the low list and
+  not the top-up list; the message is pinned with and without amounts; amounts are exact and never
+  invented; every refusal stages nothing and leaves an earlier sheet; staging writes nothing;
+  clinics and stock systems are not offered the arguments.
 - `SpokenPartNumberTests` — digits, letters, dashes and slashes.
 - `VanStockStoreTests` — atomic write, protection class, survival of a relaunch, a torn file
   refused rather than half-read.

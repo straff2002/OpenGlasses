@@ -20,6 +20,14 @@ enum ManualSearchModel: String, CaseIterable, Sendable {
         return legacySmarter ? .smarter : .standard
     }
 
+    /// The family that made a vault's vectors, from their model id; nil for one no choice uses.
+    init?(modelId: String) {
+        let family = modelId.hasPrefix("nl-word") ? .standard
+            : Self.allCases.first { modelId.hasPrefix($0.modelIdPrefix) }
+        guard let family else { return nil }
+        self = family
+    }
+
     /// The model-id prefix this choice's own model produces, for "is the vault on it yet?".
     var modelIdPrefix: String {
         switch self {
@@ -82,6 +90,7 @@ enum SearchModelRuntime {
     private static let lock = NSLock()
     private static var loaded: CoreMLEmbeddingBackend?
     private static var loading: Task<Bool, Never>?
+    private static var lastLoadFailed = false
 
     /// A seam for tests: stand in a backend (or nil) without Core ML.
     nonisolated(unsafe) static var readyOverride: (() -> EmbeddingBackend?)?
@@ -92,6 +101,15 @@ enum SearchModelRuntime {
         lock.lock()
         defer { lock.unlock() }
         return loaded
+    }
+
+    /// Why `ready` is nil, or nil when it isn't.
+    static var unavailability: EmbeddingUnavailability? {
+        guard ready == nil else { return nil }
+        guard isInstalled else { return .assetMissing }
+        lock.lock()
+        defer { lock.unlock() }
+        return lastLoadFailed ? .loadFailed : .notLoaded
     }
 
     /// Whether the model's files are on the phone.
@@ -114,6 +132,7 @@ enum SearchModelRuntime {
         let ok = await task.value
         lock.lock()
         loading = nil
+        lastLoadFailed = !ok
         lock.unlock()
         return ok
     }

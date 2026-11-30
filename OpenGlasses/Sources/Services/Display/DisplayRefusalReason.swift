@@ -7,7 +7,8 @@ import Foundation
 /// resent as text, and nothing said why). The message is the SDK's own text with a variable tail,
 /// so it is never logged as written: its known prefix picks the `kind`, and only a code from Meta's
 /// fixed set (`DISPLAY_ERROR_CODE_*`, or a plain number after `code=`) is kept beside it. Anything
-/// else is `unrecognised`, with the message's length, so two different messages still differ.
+/// else is `unrecognised`, with the message's length, so two different messages still differ. The
+/// glasses' own answer, "DWA error: " and a code, is read exactly (`glassesAppAnswer(in:)`).
 /// Pure and SDK-free; `MetaDisplayBackend` reads the SDK error into it.
 struct DisplayRefusalReason: Equatable {
     enum Kind: String, CaseIterable {
@@ -17,7 +18,7 @@ struct DisplayRefusalReason: Equatable {
         case errorEvent
         /// "DisplayChannel: Channel error: …"
         case channelError
-        /// "DisplayChannel: DWA error: code=…" — the glasses-side app.
+        /// "DisplayChannel: DWA error: code=…", or "DWA error: …" — the glasses-side app.
         case glassesAppError
         /// The request never left the phone ("Transport send failed…", "Failed to send DWA request…").
         case sendFailed
@@ -64,6 +65,20 @@ struct DisplayRefusalReason: Equatable {
         "serialization_failed": "serialization_failed",
     ]
 
+    /// How the SDK's message starts when the glasses-side app refuses a request. The code follows.
+    private static let glassesAppPrefix = "DWA error: "
+
+    /// The codes that may follow `glassesAppPrefix`, and nowhere else. Build 802's report supports
+    /// `invalidRequest`; every one is a case name of the glasses-side app's error enum in the SDK
+    /// 1.1.0 binary, whose Display code writes that enum after the prefix. The enum's remaining case
+    /// carries a number this build has no name for, and is not kept.
+    static let glassesAppCodes: Set<String> = [
+        "unknown", "capabilityUnsupported", "versionMismatch", "invalidRequest", "internalError",
+        "capabilityNotActive", "capabilityAlreadyActive", "capabilityUnavailable", "permissionDenied",
+        "peakPowerBlocked", "thermalTooHot", "batteryTooLow", "imuSensorUnavailable", "imuAlreadyActive",
+        "inputSourceUnavailable",
+    ]
+
     /// Ordered: the first prefix (or fragment) that matches wins.
     private static let prefixes: [(String, Kind)] = [
         ("Display request rejected", .requestRejected),
@@ -83,6 +98,10 @@ struct DisplayRefusalReason: Equatable {
     /// Read the SDK's message without keeping it.
     init(sdkMessage raw: String) {
         let message = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let answer = Self.glassesAppAnswer(in: message) {
+            self = answer
+            return
+        }
         let kind: Kind
         if let match = Self.prefixes.first(where: { message.hasPrefix($0.0) }) {
             kind = match.1
@@ -93,6 +112,15 @@ struct DisplayRefusalReason: Equatable {
         }
         self.init(kind: kind, code: Self.code(in: message),
                   length: kind == .unrecognised ? message.count : nil)
+    }
+
+    /// "DWA error: invalidRequest": the prefix at the very start, then one whole word that is a known
+    /// code. Any other word, and everything after the first, is dropped. Nil for any other message.
+    private static func glassesAppAnswer(in message: String) -> DisplayRefusalReason? {
+        guard message.hasPrefix(glassesAppPrefix) else { return nil }
+        let word = String(message.dropFirst(glassesAppPrefix.count)
+            .prefix { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" })
+        return DisplayRefusalReason(kind: .glassesAppError, code: glassesAppCodes.contains(word) ? word : nil)
     }
 
     /// A known code named anywhere in the message, else the digits after `code=` (six at most).

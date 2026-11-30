@@ -47,6 +47,9 @@ struct VanStockHandoverSheet: View {
                     Button("Done") { service.discard() }
                 }
             }
+            // A share sheet opened for one message must not outlast it: by voice, another can be
+            // staged in its place, and the first one's workbook is gone.
+            .onChange(of: service.staged?.id) { _, _ in sharing = nil }
             .sheet(item: $sharing) { item in
                 ShareSheet(items: item.items, onComplete: item.onComplete)
             }
