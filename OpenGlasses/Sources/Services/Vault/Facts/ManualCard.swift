@@ -21,7 +21,7 @@ struct ManualCard: Equatable {
     static let maximumTokens = 200
     static let maximumSafetyTokens = 150
 
-    /// Cards a reader turn takes beside its safety card: two on a 4K window, three on 8K.
+    /// Cards a reader turn takes beside its safety cards: two on a 4K window, three on 8K.
     static func count(contextWindow: Int) -> Int { contextWindow >= 8192 ? 3 : 2 }
 }
 
@@ -159,12 +159,15 @@ enum CardBuilder {
     }
 }
 
-/// The safety card that goes with a card or a fact (Plan MV P0): the hazards its words touch, and
-/// the safety section whose heading names one of them. Pure.
+/// The safety cards that go with a card or a fact (Plan MV P0): the hazards its words touch, and
+/// the safety sections whose headings name one of them. Pure.
 ///
-/// A hazard's section is often longer than one card, and a 4K window has room for one, so the card
-/// that shares the most words with the text is picked, the earlier on a tie. It is one card of the
-/// section, not the section. The manifest's safety rules stay in every prompt, as they do today.
+/// **Gas brings every card** (owner, 2026-12-01; `hazardsBringingEveryCard`): each card of each
+/// section whose heading names it, in the file's order, however little it shares with the text. The
+/// caller makes room for them and never drops one. Any other hazard's section is often longer than
+/// one card, so its one card is the one that shares the most words with the text, the earlier on a
+/// tie. Where the hazard named most isn't gas, its card comes as well as the gas ones. The
+/// manifest's safety rules stay in every prompt, as they do today.
 enum SafetyCards {
 
     /// The cards of the vault's safety files: those the prompt builder never leaves out, with
@@ -175,14 +178,28 @@ enum SafetyCards {
                           models: models, maximumTokens: ManualCard.maximumSafetyTokens)
     }
 
-    /// The card for `text`, or nil when it touches no hazard or no section's heading names one it
-    /// touches.
-    static func card(for text: String, in cards: [ManualCard], vocabulary: FactVocabulary) -> ManualCard? {
+    /// The cards for `text`: none when it touches no hazard, or when no section's heading names one
+    /// it touches.
+    static func cards(for text: String, in cards: [ManualCard], vocabulary: FactVocabulary) -> [ManualCard] {
+        let whole = vocabulary.hazards(in: text).filter(vocabulary.hazardsBringingEveryCard.contains)
+        var chosen = cards.filter { card in whole.contains { names($0, card, vocabulary) } }
+        if let closest = closestCard(for: text, in: cards, vocabulary: vocabulary), !chosen.contains(closest) {
+            chosen.append(closest)
+        }
+        return chosen
+    }
+
+    /// Whether the heading of the card's section names `hazard`.
+    private static func names(_ hazard: String, _ card: ManualCard, _ vocabulary: FactVocabulary) -> Bool {
+        card.path.last.map { vocabulary.hazards(in: $0).contains(hazard) } == true
+    }
+
+    /// The closest card of the hazard `text` names most that has a section.
+    private static func closestCard(for text: String, in cards: [ManualCard],
+                                    vocabulary: FactVocabulary) -> ManualCard? {
         let words = significant(text)
         for hazard in vocabulary.hazards(in: text) {
-            let named = cards.filter { card in
-                card.path.last.map { vocabulary.hazards(in: $0).contains(hazard) } == true
-            }
+            let named = cards.filter { names(hazard, $0, vocabulary) }
             let scored = named.map { card in (card, significant(card.body).intersection(words).count) }
             guard let best = scored.map(\.1).max() else { continue }
             return scored.first { $0.1 == best }?.0
@@ -195,11 +212,11 @@ enum SafetyCards {
         Set(FactText.turnWords(text).map(\.key).filter { $0.count > 3 })
     }
 
-    /// The card for a fact: for what it is of, what that depends on, its unit and its headings.
-    static func card(for fact: ManualFact, in cards: [ManualCard], vocabulary: FactVocabulary) -> ManualCard? {
+    /// The cards for a fact: for what it is of, what that depends on, its unit and its headings.
+    static func cards(for fact: ManualFact, in cards: [ManualCard], vocabulary: FactVocabulary) -> [ManualCard] {
         var words = [fact.quantity] + fact.conditions.map(\.value) + fact.row + fact.column + [fact.citation.heading]
         if let unit = fact.unit { words.append(vocabulary.spokenUnit(unit, after: "")) }
         if case .entries(let entries) = fact.value { words += entries.map(\.text) }
-        return card(for: words.joined(separator: ". "), in: cards, vocabulary: vocabulary)
+        return self.cards(for: words.joined(separator: ". "), in: cards, vocabulary: vocabulary)
     }
 }

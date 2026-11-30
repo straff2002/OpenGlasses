@@ -72,6 +72,9 @@ struct FactVocabulary: Equatable {
     private(set) var conditions: [Condition] = []
     private(set) var terms: [Named] = []
     private(set) var hazards: [Named] = []
+    /// Names of the hazards that bring every card of their safety sections. The trade's to say: a
+    /// vault or a company adds words to a hazard and can't make it bring fewer cards.
+    private(set) var hazardsBringingEveryCard: Set<String> = []
     let units: [TradeTemplate.FactWords.Unit]
     /// Heading keys.
     let modelHeadings: Set<String>
@@ -115,6 +118,7 @@ struct FactVocabulary: Equatable {
         }
         terms = words.terms.map { Named(name: $0.name, phrases: Set(([$0.name] + $0.phrases).map(FactText.phraseKey))) }
         hazards = words.hazards.map { Named(name: $0.name, phrases: Set($0.phrases.map(FactText.phraseKey))) }
+        hazardsBringingEveryCard = Set(words.hazards.filter(\.bringsEveryCard).map(\.name))
 
         if let vault { add(vault, layer: .vault) }
         if let company { add(company, layer: .company) }

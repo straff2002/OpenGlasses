@@ -13,5 +13,8 @@
         { "name": "high fire", "words": ["high heat"] }
       ]
     }
+  ],
+  "hazards": [
+    { "name": "gas", "words": ["emergency"] }
   ]
 }

@@ -263,6 +263,14 @@ extension TradeTemplate {
         public struct Hazard: Equatable, Sendable {
             public let name: String
             public let phrases: [String]
+            /// Every card of its safety sections goes with what touches it, not only the closest.
+            public let bringsEveryCard: Bool
+
+            init(name: String, phrases: [String], bringsEveryCard: Bool = false) {
+                self.name = name
+                self.phrases = phrases
+                self.bringsEveryCard = bringsEveryCard
+            }
         }
 
         public let quantities: [Quantity]
@@ -356,7 +364,7 @@ extension TradeTemplate.FactWords {
 
     private static let gasHazard = Words.Hazard(
         name: "gas", phrases: ["gas", "manifold", "burner", "propane", "lp", "combustion", "flame", "ignition",
-                               "ignitor", "igniter"])
+                               "ignitor", "igniter"], bringsEveryCard: true)
     private static let electricalHazard = Words.Hazard(
         name: "electrical", phrases: ["electrical", "electric", "power", "voltage", "volt", "volt AC", "volt DC", "vac",
                                       "vdc", "panel", "disconnect", "capacitor", "wiring", "control board"])
@@ -371,7 +379,7 @@ extension TradeTemplate.FactWords {
     private static let generalHazards: [Words.Hazard] = [
         Words.Hazard(name: "electrical", phrases: ["electrical", "electric", "power", "voltage", "volt", "panel",
                                                    "disconnect", "wiring"]),
-        Words.Hazard(name: "gas", phrases: ["gas", "burner", "propane"]),
+        Words.Hazard(name: "gas", phrases: ["gas", "burner", "propane"], bringsEveryCard: true),
         Words.Hazard(name: "pressure", phrases: ["pressure", "hydraulic", "spring", "stored energy"])
     ]
 

@@ -136,7 +136,7 @@ final class ManualCardTests: XCTestCase {
 
     private func safetyHeading(_ text: String) -> String? {
         let safety = SafetyCards.cards(in: files, vocabulary: lennox.vocabulary, models: lennox.models)
-        return SafetyCards.card(for: text, in: safety, vocabulary: lennox.vocabulary)?.path.last
+        return SafetyCards.cards(for: text, in: safety, vocabulary: lennox.vocabulary).first?.path.last
     }
 
     func testTheSafetyCardIsTheHazards() {
@@ -147,7 +147,7 @@ final class ManualCardTests: XCTestCase {
                        "Before opening any panel \u{2014} electrical")
         XCTAssertEqual(safetyHeading("What's the suction pressure?"), "R-454B (A2L) refrigerant detection")
         XCTAssertNil(safetyHeading("How often is the filter changed?"))
-        XCTAssertNil(SafetyCards.card(for: "gas", in: [], vocabulary: lennox.vocabulary))
+        XCTAssertEqual(SafetyCards.cards(for: "gas", in: [], vocabulary: lennox.vocabulary), [])
     }
 
     func testSafetyCardsAreShorterAndOnlyFromTheSafetyFile() {
@@ -156,12 +156,41 @@ final class ManualCardTests: XCTestCase {
         XCTAssertTrue(safety.allSatisfy { $0.file == "safety.md" && $0.tokens <= ManualCard.maximumSafetyTokens })
     }
 
-    func testEveryGasPressureBringsAGasCard() {
+    /// The sections that are about gas, named here rather than by the word list that picks them.
+    private let gasSections: Set<String> = [
+        "Before opening the gas train or burner box \u{2014} gas", "Emergency and shutdown", "Flame rollout and lockouts",
+    ]
+
+    func testEveryGasPressureBringsEveryGasCard() {
         let safety = SafetyCards.cards(in: files, vocabulary: lennox.vocabulary, models: lennox.models)
-        for fact in lennox.facts where ["manifold pressure", "line pressure"].contains(fact.quantity) {
-            let card = SafetyCards.card(for: fact, in: safety, vocabulary: lennox.vocabulary)
-            XCTAssertEqual(card?.path.last.map { lennox.vocabulary.hazards(in: $0).contains("gas") }, true, fact.printed)
+        let gas = safety.filter { card in card.path.last.map(gasSections.contains) == true }
+        XCTAssertEqual(Set(gas.compactMap { $0.path.last }), gasSections)
+        XCTAssertGreaterThan(gas.filter { $0.path.last?.hasSuffix("gas") == true }.count, 1, "more than one card long")
+        // One line from the start and the end of the gas section, and one from each of the others.
+        let text = gas.map(\.body).joined(separator: "\n")
+        for line in ["Never use an open flame", "Do not attempt to adjust the gas valve", "smell all around the furnace",
+                     "If the gas supply fails to shut off", "close the manual and main gas valves",
+                     "rollout switches are manual reset"] {
+            XCTAssertTrue(text.contains(line), line)
         }
+        let facts = lennox.facts.filter { ["manifold pressure", "line pressure"].contains($0.quantity) }
+        XCTAssertFalse(facts.isEmpty)
+        for fact in facts {
+            XCTAssertEqual(SafetyCards.cards(for: fact, in: safety, vocabulary: lennox.vocabulary), gas, fact.printed)
+        }
+        XCTAssertEqual(SafetyCards.cards(for: "Is there gas here?", in: safety, vocabulary: lennox.vocabulary), gas)
+    }
+
+    func testGasCardsComeWithTheCardOfTheHazardNamedMost() {
+        let safety = SafetyCards.cards(in: files, vocabulary: lennox.vocabulary, models: lennox.models)
+        let gas = safety.filter { card in card.path.last.map(gasSections.contains) == true }
+        let both = SafetyCards.cards(for: "Power and voltage at the panel, then the gas", in: safety,
+                                     vocabulary: lennox.vocabulary)
+        XCTAssertEqual(Array(both.prefix(gas.count)), gas)
+        XCTAssertEqual(both.dropFirst(gas.count).compactMap { $0.path.last }, ["Before opening any panel \u{2014} electrical"])
+        // Any other hazard still brings one card.
+        XCTAssertEqual(SafetyCards.cards(for: "What's the line voltage at the control board?", in: safety,
+                                         vocabulary: lennox.vocabulary).count, 1)
     }
 
     // MARK: - What a 4K window holds
@@ -188,14 +217,19 @@ final class ManualCardTests: XCTestCase {
         let withJob = LocalJobContext.estimatedTokens(prompts.job)
         let withLongJob = LocalJobContext.estimatedTokens(prompts.longJob)
 
-        let reading = ManualCard.count(contextWindow: 4096) * ManualCard.maximumTokens + ManualCard.maximumSafetyTokens
-        XCTAssertEqual(reading, 550)
+        // The most safety any of the vault's facts brings: every gas card, and another hazard's.
+        let safety = SafetyCards.cards(in: files, vocabulary: lennox.vocabulary, models: lennox.models)
+        let safetyTokens = lennox.facts.map { fact in
+            SafetyCards.cards(for: fact, in: safety, vocabulary: lennox.vocabulary).map(\.tokens).reduce(0, +)
+        }.max() ?? 0
+        XCTAssertGreaterThan(safetyTokens, ManualCard.maximumSafetyTokens, "more than one safety card")
+        let reading = ManualCard.count(contextWindow: 4096) * ManualCard.maximumTokens + safetyTokens
         // Three exchanges and the turn, which `FieldAssistContextAuditTests` keeps free on every model.
         let floor = 400
         for (name, prompt) in [("job", withJob), ("long job", withLongJob),
                                ("job tier at its limit", persona + LocalModelBudget.jobContextBudget(for: id))] {
             let left = budget - prompt - reading
-            print("reader turn, \(name): prompt \(prompt), cards \(reading), left \(left) of \(budget)")
+            print("reader turn, \(name): prompt \(prompt), cards \(reading) (safety \(safetyTokens)), left \(left) of \(budget)")
             XCTAssertGreaterThanOrEqual(left, floor, name)
         }
     }

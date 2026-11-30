@@ -191,7 +191,8 @@ number with a unit are in the cited card.
 
 **Safety cards ride along.** `safety.md`'s sections are already by hazard (electrical, gas,
 refrigerant). A card or fact that touches gas, power or pressure (the trade template's hazard words
-plus the vault's) brings the matching safety card. The manifest's `prompt_rules` stay in every
+plus the vault's) brings the matching safety card, and **gas brings every gas card** (decision 6,
+changed 2026-12-01). The manifest's `prompt_rules` stay in every
 prompt.
 
 What a 4K window holds on a reader turn (budget 3,456; the tokens are the local path's own estimate):
@@ -202,7 +203,7 @@ What a 4K window holds on a reader turn (budget 3,456; the tokens are the local 
 | Job tier (MQ P1) | ≤ 400 |
 | Tool definitions | 0 on a reader turn (≤ 864 on an action turn) |
 | Two cards | ≤ 400 |
-| One safety card | ≤ 150 |
+| Safety cards | ≤ 150 for one; every gas card when gas is touched |
 | History and the turn | the rest, about 1,500 |
 
 ### 6 · Procedures stay as they are
@@ -377,14 +378,23 @@ there is no flag, no screen, no new text in the catalog and no change to a promp
 8. **The job tier isn't capped at 400 tokens.** `LocalModelBudget.jobContextBudget` allows 864 on a
    4K window. From the committed qualification prompts for Gemma 4 E2B, by the local estimate:
    1,026 with no job, 1,455 with a job open (the vault's rules are in the job tier, not the
-   persona) and 1,676 with a long one. Two cards and a safety card are 550, which leaves 1,451 and
-   1,230 of 3,456, and 1,016 with the job tier at its limit. The test prints these and checks that
-   at least 400 is left, the floor the context audit uses.
+   persona) and 1,676 with a long one. With one safety card, two cards and it
+   were 550, which left 1,451 and 1,230 of 3,456, and 1,016 with the job tier at its limit. Every
+   gas card takes more (item 10), and that isn't measured until the test runs. It uses the most
+   safety text any of the vault's facts brings, prints what is left and checks that at least 400 is,
+   the floor the context audit uses.
 9. **A card keeps a list item or a paragraph whole when it fits.** Cutting every item between its
    sentences would put "They are factory set" on a different card from "Do not attempt to adjust".
-10. **A hazard's section doesn't fit one safety card.** The gas section makes several. The pick takes
-    the one that shares the most words with the fact, so one safety card is not the whole section.
-    P1 has to settle what a gas fact says when it has only one.
+10. **A hazard's section doesn't fit one safety card.** The gas section makes several, so the owner
+    decided on 2026-12-01 that **every gas card that applies is included**. `SafetyCards` gives each
+    card of each safety section whose heading names gas, and the closest card of the hazard named
+    most when that isn't gas. Any other hazard still brings one card. Gas is marked in
+    `TradeTemplate` (`bringsEveryCard`), so a vault or a company can add to its words but can't make
+    it bring fewer. The example vault's `facts.json` counts "emergency" as gas, because its emergency
+    section says to close the gas valves and no other word in that heading says so. A safety section
+    whose heading names no gas word isn't included, so P2's authoring checks should look for one.
+    **P1 must never drop a gas card to fit.** History gives way first, then the manual cards. If the
+    gas cards still don't fit, the turn doesn't go to the local reader.
 
 **The manifest's `facts` key is not added.** The decoder takes the file's bytes, and no P0 code opens
 a vault, so nothing here needs it. Adding it now would be half a feature: the importer, the company
@@ -459,7 +469,8 @@ All ten taken as recommended by the owner on 2026-11-21.
      new processor of licensed text, needing its own disclosure and organisation key (as MP's
      `apple_cloud`).
 6. **Card size.** **Decided 2026-11-21: at most 200 tokens (800 characters), two cards plus one safety card a
-   turn on a 4K window, three on 8K.** P0 measures how many of today's chunks already fit before any
+   turn on a 4K window, three on 8K.** **Changed by the owner 2026-12-01: when gas is touched, every gas
+   card that applies goes with it.** Other hazards still bring one. P0 measures how many of today's chunks already fit before any
    re-chunking. The chunker's 700/900 targets are left alone unless P2's retrieval eval says
    otherwise.
 7. **Who owns the vocabulary.** **Decided 2026-11-21:**
