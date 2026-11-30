@@ -1,0 +1,400 @@
+# Plan NN — The Right Vault to Start With (company phones use only their own vaults; a Solo user starts from their trade and their own manuals)
+
+**Status:** 📝 Drafted 2026-11-30. Nothing built. Greig agreed the direction that day; decisions 1–8
+are open.
+**Track:** Field Assist, vaults and company setup.
+**Builds on:** Plan [LW](LW-vault-authoring.md) (`VaultStarter`, `TradeTemplate`, New Vault), Plan
+[LR](LR-company-vaults-from-the-portal.md) and [LV](LV-published-vaults.md) (company vaults), Plan
+[CT](CT-org-configuration-profiles.md) (starting values, held until the pack lands), Plan
+[ND](ND-company-settings-from-the-portal.md) (`StartingValueFollow`), Plan
+[FS](FS-subscriber-vaults-and-vault-links.md) (`ownVaults`), Plan
+[JJ](JJ-table-lookup-and-rule-chains.md) (the electrical starter).
+
+---
+
+## Trigger
+
+A partner sets up customer tests. They asked for the built-in vaults to be replaced by the one vault
+each customer is testing, or for the phone to start empty so they can add it first. Either way, the
+customer tests the intended vault. Greig then asked what a Solo user should start from instead.
+
+No report so far shows a job run in the wrong vault. The jobs in the support report of 2026-11-29 used
+the vault under test. This plan removes the chance of a mix-up; it is not a fix for one that was seen.
+
+## Outcome
+
+- **A company phone starts with no vault.** It offers only vaults put on that phone: the company's, a
+  pack, or one imported on the phone. Its first vault is ready to use without opening Settings.
+- **A Solo user chooses a trade** and gets a vault they can edit, then adds their first manual.
+- **No job starts in a vault nobody chose,** except when the phone has exactly one to offer. The
+  vault's name is always shown before the job starts.
+- **Nobody loses anything.** Everyone keeps the vaults they chose, the ones their purchase covers,
+  and the ones their jobs used.
+
+## What exists (checked 2026-11-30 on `origin/main` 24ef2b0c7)
+
+**The vaults**
+
+- `VaultRegistry.builtInManifests` compiles in five: `refrigeration`, `it_network`, `electrical`,
+  `health` and `notes`. They ship with the app, so they can't be uninstalled.
+- `allManifests` is the built-in vaults plus the installed ones, without My Manuals.
+  - **Field Assist settings:** *Default Vault* lists all of them, locked ones included.
+  - **The Field Assist tab:** lists the unlocked ones, which include `notes`.
+  - **The model:** `FieldSessionTool.vaultSummary()` gives it the whole list, with locked vaults
+    marked, and `VaultSelection` accepts any of their IDs or names.
+- `FieldSessionService.startSession` checks that the vault exists and is unlocked. It doesn't check
+  that the vault is meant for jobs.
+
+**The default**
+
+- `Config.fieldAssistDefaultVaultId` falls back to `refrigeration`. `FieldAssistModeTab` and
+  `FieldAssistSettingsView` repeat that fallback in `@AppStorage`. The fallback is never stored, so
+  there is no stored value to clear.
+- These use the default:
+  - **Starting a job:** the Job tab, the Field Assist tile, a procedure started on the lens,
+    Field Assist settings, upcoming jobs and the voice tool.
+  - **Other uses:** job briefs, dictation vocabulary, trade tiles, and the Experience Recorder and
+    its coverage.
+- `VaultSelection.resolve` fails when the default isn't installed. It can't represent "no default
+  yet" or "the technician must choose".
+
+**A company's default**
+
+- A profile can set `fieldAssistDefaultVaultId` as a starting value. If no installed vault has that
+  ID, it is dropped, unless the profile also names a `vaultPack`. In that case it's held, and
+  `completePendingPack()` writes it once the pack lands.
+- Company vaults (LR) don't use that hold. `completeEnrolment()` installs them after the profile's
+  values have been written. *Check for Updates* also renews the profile before it installs vaults.
+  So a default that names a company vault waits for a later renewal.
+- A later renewal writes it if the phone has nothing stored, because `readDefaults` returns nil for
+  the fallback. If anything is stored, `StartingValueFollow` takes it as the person's choice and
+  keeps it. **So a default the app picks must never be stored.** Otherwise the company's default
+  could never replace it. The same is true of a choice made before enrolment, when the company's
+  default wasn't there to replace it.
+
+**Who has what**
+
+| Evidence | Capabilities relevant here |
+|---|---|
+| Field Assist subscription | `fieldWork`, `bundledVaults`, `ownVaults` |
+| Retired one-time unlock | `fieldWork`, `bundledVaults` |
+| Signed licence code | at least Team, which includes `bundledVaults` and `ownVaults` |
+
+- `LicenseService`'s payload has `tier`, `plan`, `seats`, `organizationID` and `profileID`, and
+  `resolvedTier` raises every signed code to at least Team. The issuance policy in this repo
+  (`Tools/LicenceIssuance`, `Policy.swift`) accepts only the `team` tier, on a `team` or `pilot` plan.
+  So those codes don't say that one is for a sole trader. One seat doesn't either: a company's test
+  can have one seat. Codes made any other way haven't been checked (decision 1).
+- The purchase text promises "the bundled vaults", and the app says nothing that was sold has been
+  taken away. Only an organisation licence grants `orgConfiguration`.
+
+**What a new Solo user could start from**
+
+- **New Vault (LW P1):** makes an editable vault from a `TradeTemplate`: a `safety.md`, and files for
+  models, fault codes and symptoms to fill in. It works from the first manual. It offers HVAC-R and
+  General, needs `ownVaults`, and is in the vault manager, not in setup.
+- **The built-in electrical vault:** already close to a starter. It has safety rules, empty fault-code
+  and parts files, and an invented example chain.
+- **The built-in refrigeration vault: not a safe base as it stands.** `error_codes.md` lists fault
+  codes for named brands with no page references. This draft hasn't checked whether they are right.
+  The vault also has EPA 608 material, which is US regulation. Its procedures' citations are to the
+  vault's own files, never to a manual and page, and some cite `error_codes.md` or `epa_608.md`.
+- **The built-in IT vault:** generic runbooks, an inventory form, and procedures that also cite only
+  the vault's own files. Not reviewed.
+- **My Manuals (JK):** a separate service, off while Field Assist is active. Moving it into a vault
+  (LW §8) already works.
+
+## Design
+
+### 1 · One policy decides (`JobVaultPolicy`, pure)
+
+Every picker and every way to start a job asks the same pure function. It never stores anything.
+
+**Inputs:** each manifest's ID, its source (built-in, company, pack or imported) and whether it's
+unlocked; the kind of phone (§2); the stored choice; a held company default (§4); and the bundled
+vaults the user has kept or added (§6).
+
+**Outputs:** the vaults a job may use, and one selection:
+
+| Selection | When | What the user sees |
+|---|---|---|
+| `.use(id)` | A choice is in force, or exactly one vault can be used | The vault's name, before the job starts |
+| `.choose(ids)` | Several can be used and none is chosen | "Choose a vault for this job" |
+| `.waiting(id)` | The company's default hasn't landed, and it takes priority (§4) | "Your company's vault isn't on this phone yet", and *Check for Updates* |
+| `.unavailable(id)` | The chosen vault is locked or missing, or every vault is locked | Why, what would fix it, and *Choose another* where that's allowed |
+| `.none` | There are no vaults to offer | "Add a vault to start a job" |
+
+Rules, in order:
+
+1. **`health` and `notes` are never job vaults.** Their data, tools and editors stay as they are.
+2. **`.waiting` comes first** when §4 says the held default takes priority. The only other vault on
+   the phone never stands in for it.
+3. **A stored choice wins** if it can be used.
+4. **If the stored choice is locked or missing, the answer is `.unavailable`,** even when only one
+   other vault is left. The app never switches for the user (decision 8). They can choose another,
+   unless the company has locked the choice. Until then, the old choice stays stored.
+5. **With no stored choice, one vault that can be used becomes the default.** It's worked out each time
+   and never stored, so a second vault changes the answer to `.choose`.
+6. **Otherwise:** `.choose` if several can be used, `.unavailable` if there are only locked ones, or
+   `.none`.
+
+A stored or company-named built-in trade vault is always offered, even where the others are hidden.
+Locks, entitlement checks and the organisation's lock on the choice are unchanged.
+
+### 2 · Which phones use the company rules
+
+A phone uses the company rules when either is true:
+
+- it's enrolled (`OrgProfileManager` holds an enrolment that hasn't ended, including one that has
+  lapsed or can't be read just now); or
+- a verified organisation licence code is stored on the phone, even with no enrolment. **An expired
+  code still counts**, until it's removed. The exception is a phone with no enrolment, an expired
+  code, and a personal Field Assist subscription or one-time unlock in force: that uses the Solo
+  rules, so an old test code can't hide what its owner has bought.
+
+A phone with a signed licence but no enrolment is a **licence-only** phone. It could be a customer's
+test phone or a sole trader's, and the code doesn't say which. Its empty state offers both **Add a
+vault** and **Make a vault** (§5), so it works for either without guessing (decision 1). An enrolled
+phone's empty state offers only **Add a vault** and *Check for Updates*; New Vault stays in the vault
+manager wherever it's allowed today.
+
+Every other phone uses the Solo rules. Apart from that exception, the company rules win when a phone
+also has a personal subscription. **They hide only the built-in vaults.** Vaults added by file, link or
+QR code still show, so a partner can set up a test phone without Avenkin Office. A lapse alone never
+brings the built-in vaults back, and nothing here unlocks a vault.
+
+### 3 · Every way to start a job uses the policy
+
+`allManifests` stays complete. Past jobs, manuals, learning review, exports and resuming a job need to
+find any vault by ID. A new `jobVaults` list comes from the policy. The pickers, `vaultSummary()` and
+`VaultSelection` use it, so the model can't start a job in a hidden vault by name or ID.
+
+- **On the phone** (Job tab, Field Assist tile, settings, upcoming jobs): `.choose` opens a picker and
+  carries on with the job. Picking a vault there is for that job; *Make this the default* is a
+  separate switch.
+- **By voice:** the tool asks which vault, and never guesses. For `.none`, `.waiting` and
+  `.unavailable`, it says why and starts nothing.
+- **On the lens:** starting a procedure when a vault must be chosen says "Choose a vault on your
+  phone". It starts nothing.
+- **In the service:** a *new* session in a vault the policy doesn't offer is refused, whichever screen
+  asked. Resuming or reading an existing job never uses this check. The existing access and unlock
+  checks still apply.
+
+Without a vault, job briefs, dictation vocabulary, trade tiles and the recorder use none. They don't
+fall back to Refrigeration. A chosen or company-set trade still applies. Upcoming jobs can still be
+added without a vault, because they need one only when they start.
+
+### 4 · A company's default waits for its vault
+
+Use CT's hold for company vaults too, not only for packs.
+
+- **Hold:** when a profile sets a default vault that isn't installed, keep that value on the enrolment
+  record, with whatever was stored when the hold began (or that nothing was). This covers first setup
+  and a renewal that names a new vault.
+- **Write:** check the hold after each company vault sync and pack install, and at launch. When the
+  vault lands, write the default once through the same starting-value path, so `priors`, `wrote` and
+  `lastWritten` stay right and later renewals still follow the company.
+- **First setup:** the company's default replaces a choice made before enrolment, just as it does now
+  when its vault is already installed. Until it lands, the answer is `.waiting`, unless the person
+  has chosen a vault since.
+- **Renewal:** use `StartingValueFollow`. A default the person never changed follows the company. A
+  choice of their own stays, so it's never `.waiting`.
+- **A choice made while waiting** is the person's. The hold doesn't overwrite it, and the managed
+  page offers the company's default, as it does now.
+- **Clear:** drop the hold when the profile stops naming that vault, names another, or the phone
+  leaves the company. A vault that the company no longer lists mustn't leave the phone waiting: say
+  that the vault isn't available, and allow another choice.
+
+When the company changes or removes a vault, an open job still keeps its own.
+
+### 5 · Solo: trade first, then a manual
+
+When Field Assist has no vault, a Solo subscriber sees **Set up your first vault**. On a licence-only
+phone, **Make a vault** opens the same steps:
+
+1. **Choose a trade.** Nothing is selected for them. General is there for trades not listed. This
+   step doesn't change an explicit trade-tile choice.
+2. **Name the vault.** The app suggests a name they can edit.
+3. **Add equipment (optional).** They type a model or scan a nameplate, using LW's existing check
+   before anything is saved. The scan never adds a model by itself.
+4. **Add a manual.** They pick a file or take photos, as they can today. *Not now* keeps the vault and
+   shows **Add your first manual** on the Field Assist tab.
+
+It reuses `VaultAuthoring.createVault` and the existing manual screens. It doesn't add a second way
+to build a vault. The vault is theirs, so a later app update never rewrites it. The new vault is the
+only one, so it's used without being stored as the default. The vault manager still has New Vault.
+
+**What a starter holds:**
+
+| In the starter | Not in the starter |
+|---|---|
+| Safety guidance, reviewed by someone in the trade and edited by the user for their site | Another site's rules, or a claim that it meets a standard |
+| Empty files for models, fault codes and symptoms | Brand fault codes, or any figure that comes from a manual |
+| A few general procedures, reviewed and labelled as general | Limits, settings or tests for a particular model |
+| Rules that answers use the vault and manuals, and say so when they can't | Regional rules with no region set, such as EPA 608 |
+
+Calculators are app tools, so they stay available with no vault content. Until there's a manual for
+the equipment, a model-specific question gets a short reply: the vault has no manual for it, add one.
+Today's source checks and refusals still apply. General safety and general procedures still work, and
+are always called general.
+
+**Starting trades:** HVAC-R and General come first, because their templates exist. Electrical and IT
+follow in P2. Electrical uses its starter content, not its `gating.iap`. IT's generic runbooks need
+review first. Automotive stays in LW P2. A new trade needs someone who works in it, and a test on real
+manuals (LW's rule), before it's offered.
+
+### 6 · Keeping what people have
+
+- **Stored choices stay.** On a company phone, that vault is marked as chosen on this phone, and the
+  technician can change it unless the company has locked the choice.
+- **Solo phones using the Refrigeration fallback keep it.** The first launch with this version
+  records that once, separately from the default setting, for a phone that already had Field Assist
+  on, isn't a company phone and has nothing stored. It's recorded before anything new is shown. It
+  means "this phone already used Refrigeration", so it can't be mistaken for a person's choice if the
+  phone joins a company. A new install, or a phone that never turned Field Assist on, doesn't get
+  it. Choosing another vault ends it.
+- **Company phones with nothing stored stop using the fallback.** There is nothing to delete.
+- **`bundledVaults` still covers all three trade vaults on Solo phones.** A new **Reference vaults**
+  list lets the user add or hide each one. Hiding never deletes the user's edits. Anyone whose purchase
+  doesn't include `ownVaults` goes there from setup, because they can't make a starter.
+- **Open, paused and past jobs keep their vault,** whether or not new jobs can use it. Exports and
+  audit records don't change.
+- **Edits stay with their vault.** Files edited in a built-in vault aren't copied into a starter.
+- **Notes and Health stay in Settings.** Each already has its own entry there (Personal Notes and
+  Health Vault), so Field Assist's lists can leave them out. Their locks and data don't change.
+
+Update the purchase and paywall text with this change, and translate it, so it describes starters,
+the user's own manuals and the reference vaults. It must still be true for people with the one-time
+unlock. Any text used in App Store Connect must be updated too.
+
+## Decisions for Greig
+
+1. **A phone with a signed licence but no enrolment.** It could be a customer's test phone or a sole
+   trader's, and the claims in codes from the issuer in this repo don't say which. *Recommended:*
+   hide the built-in vaults there too, and offer both **Add a vault** and **Make a vault**. The test
+   phone starts empty, and the sole trader can still make a starter. Neither choice changes what the
+   licence unlocks. If we ever need to tell them apart, add a signed claim to new codes in a separate
+   plan. *Not recommended:* guess from the seat count or the licensee's name, or use the Solo rules
+   there, which would show the built-in vaults on a licence-only test phone.
+2. **A company phone with exactly one vault.** *Recommended:* use it, without storing it, and show its
+   name before the job. *Not recommended:* ask every time.
+3. **A company phone with several vaults and no default.** *Recommended:* ask for each job, with a
+   separate *Make this the default*. *Not recommended:* pick the first or newest.
+4. **A built-in vault already chosen on a company phone.** *Recommended:* keep it, and mark it as
+   chosen on this phone. Test phones can be switched by hand. *Not recommended:* clear it; we can't
+   tell a deliberate choice from an accidental one.
+5. **Reference vaults on Solo phones.** *Recommended:* keep all three available to everyone with
+   `bundledVaults`, but select none for new users. *Not recommended:* remove them from subscribers, or
+   offer them only to people with the one-time unlock.
+6. **The refrigeration vault's brand fault codes.** *Recommended:* before P1, have someone in the
+   trade check each row against a manual. Add the manual and page where the row is right, and
+   otherwise remove it. Give technicians' own edits priority, and don't rewrite them. *Not
+   recommended:* put these rows in a starter. Whether to pull them from the reference vault before
+   that review is a separate call for Greig.
+7. **General procedures.** *Recommended:* P1 includes only those reviewed by someone in the trade. If
+   none are ready, ship the HVAC-R starter without procedures. *Not recommended:* copy the built-in
+   ones without review.
+8. **A chosen vault that's locked or missing.** This covers company and Solo phones. *Recommended:*
+   explain why and don't switch on the user's behalf. They can choose another, unless the company has
+   locked the choice. *Not recommended:* use the only other vault.
+
+## Phases
+
+One PR per phase. P0 goes first because it's what the customer tests need.
+
+### P0 — company phones and one policy (headless)
+
+`JobVaultPolicy`, the kinds of phone (§2), every way to start a job, the service check, no
+default in the other users of it, the company default hold, and keeping the fallback on Solo phones.
+Also the picker and the `.none`, `.waiting` and `.unavailable` states.
+
+In P0, **Make a vault** on a licence-only phone opens today's New Vault. The full setup arrives in P1.
+
+In P0, Solo phones keep offering the trade vaults their purchase covers. A new Solo phone has no
+default and can choose one or use New Vault. **P0 doesn't hide them**, because the starter and the
+reference list that replace them arrive in P1.
+
+**Exit:** tests show that:
+
+- an empty company phone can't start a job by tap, voice, tile, upcoming job or the lens;
+- importing one vault, without Avenkin Office, makes it the default without storing it as the choice;
+- a licence-only phone hides the built-in vaults and offers both **Add a vault** and **Make a vault**;
+- a second vault means a choice, and the model can't use a hidden vault by name or ID;
+- a company default set at first setup is in force **as soon as its vault lands**, with no second
+  renewal. Also tested: a pre-enrolment choice, a choice made while waiting, a renewal that names a
+  new vault, removal, leaving, re-enrolling, and restarting the app while waiting;
+- a default the app works out never becomes a person's choice in `StartingValueFollow`;
+- the one-time fallback record is made only on the right phones, survives a restart, and never
+  overrides the company rules or counts as the person's choice;
+- current, paused and past jobs in every built-in vault still open, resume and export, subject to the
+  existing access checks;
+- a chosen vault that's locked or missing never switches to the only other vault;
+- `health` and `notes` never start a job, and both can still be edited.
+
+Add a guard test that lists each place that reads the stored default or uses `allManifests` for a
+picker. A new one must use the policy or say why it doesn't need to. Keep the phone-only build, the
+locked-choice tests and the pack tests green.
+
+### P1 — Solo setup (headless, plus a UI test)
+
+Set up your first vault, with HVAC-R and General; Add your first manual; Reference vaults; and the
+updated purchase text. Do decision 6's review before this ships. Include procedures only if decision
+7's review is done.
+
+**Exit:**
+
+- a new subscriber can go from no vault to a question answered from an invented test manual;
+- *Not now* leaves a usable vault, and cancelling or a failed import leaves no half-made one;
+- a model-specific question with no manual gets no made-up figure or fault code;
+- someone with the one-time unlock can add and use each reference vault, and is never sent to a
+  starter they can't make;
+- hiding and re-adding a reference vault keeps the user's edits;
+- VoiceOver and the largest text sizes work in setup. New text is translated in a separate catalog PR.
+
+### P2 — Electrical and IT starters
+
+New `TradeTemplate`s, after the trade review, with starter tests and questions for LW's vault check.
+Each trade can ship on its own. Tests on real manuals happen outside the repo, and no licensed text
+goes into the repo or a PR.
+
+### P3 — device pass (owed)
+
+On phones, with invented company data:
+
+- enrol a clean phone while its default vault is still downloading, and confirm the default without
+  a second *Check for Updates*;
+- set up a licence-only test phone by adding a vault on the phone, then make a vault on another;
+- start by tap, voice and lens with no vault, one vault and several;
+- update a Solo phone that used the fallback, and one with the one-time unlock;
+- set up Solo from a nameplate and a manual, and answer a question from that manual;
+- restart offline while the company's vault is still waiting.
+
+Record which build and kind of phone each check used. Checks on display glasses stay owed until
+they're done.
+
+## Risks
+
+- **The wrong kind of phone.** A company phone could show the built-in vaults, or a sole trader could
+  miss the starter. The rules use only an enrolment, a verified licence code and a personal
+  purchase, and licence-only phones offer both ways to start. Tests cover each kind, a lapse, an
+  expired code with and without a personal purchase, and a company phone with a subscription.
+- **A company default that never applies.** Storing the app's own pick would count as the person's
+  choice. The policy can't write, and §4 uses the existing starting-value path.
+- **Waiting forever.** A failed download, a changed vault ID or a removed vault could block work.
+  `.waiting` always gives a reason. It clears when the company changes its default or the vault is no
+  longer available, and the technician can choose another unless the company has locked it.
+- **Losing something people paid for.** P0 leaves Solo vault lists alone, and P1's reference list
+  comes with the starter. The one-time unlock has its own tests.
+- **A starter that sounds like a manual.** Starters contain no model-specific facts or brand codes,
+  and general guidance is labelled. Tests include questions the starter can't answer.
+- **Missing a way to start a job.** The service check and the guard test cover new ones.
+
+## Out of scope
+
+- Changing what any licence or purchase unlocks, or lowering a signed code's tier.
+- Sending vaults in a different way, or changing what the portal can assign.
+- Deleting built-in vaults, technicians' edits or job records.
+- Filling a starter with text from a manufacturer, a standard or a code book.
+- Having a model write a starter's technical facts.
+- A demo vault used as a default. Plan [FR](FR-fictional-example-vault.md) remains the public example.
+- Automotive (LW P2) and the My Manuals subscription.
