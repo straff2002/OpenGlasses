@@ -388,11 +388,11 @@ enum LocalManualReader {
 
     /// An accepted answer as it is said: the answer, where it is from, then every safety card that
     /// goes with the question, the answer and its source.
-    static func reply(_ answer: Answer, to question: String, book: ManualFactBook) -> String {
+    static func reply(_ answer: Answer, to question: String, book: ManualFactBook) -> ManualReply {
         let touched = [question, answer.text, answer.source.text].joined(separator: ". ")
         let safety = SafetyCards.cards(for: touched, in: book.safetyCards, vocabulary: book.vocabulary)
-        return [answer.text, FactText.sentence(answer.source.place(book.vocabulary)), ManualFactBook.spokenSafety(safety)]
-            .compactMap { $0 }.joined(separator: " ")
+        return .joined([ManualReply(answer.text), ManualReply(FactText.sentence(answer.source.place(book.vocabulary))),
+                        book.notes(safety)], separator: " ")
     }
 
     /// What is said when there's no answer, with the nearest place to one.

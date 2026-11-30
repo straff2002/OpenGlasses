@@ -24,6 +24,8 @@ extension FieldSessionService {
         manualFactCache.removeAll()
         factConversation.forget()
         unopenedFact = nil
+        lastSafetyNotes = nil
+        forgetSafetyReadings()
     }
 
     /// What a lookup came to, and the words for it.
@@ -32,7 +34,8 @@ extension FieldSessionService {
         /// The whole reply for the technician: the value with its limits and safety cards, the
         /// question back, or why there's nothing. Its last line is a `Source:` line when the page
         /// can be opened.
-        let text: String
+        let reply: ManualReply
+        var text: String { reply.text }
 
         /// The one fact, when there is one.
         var fact: ManualFact? {
@@ -57,13 +60,14 @@ extension FieldSessionService {
         switch outcome {
         case .fact(let fact, let answer):
             let source = noteSource(fact.citation, book: book, turn: turn, sessionID: session.id)
-            return FactLookup(outcome: outcome, text: [book.reply(for: fact, answer), source]
-                .compactMap { $0 }.joined(separator: "\n\n"))
+            let reply = ManualReply.joined([book.reply(for: fact, answer), source.map { ManualReply($0) }],
+                                           separator: "\n\n")
+            return FactLookup(outcome: outcome, reply: reply.at(safetyPlace(for: [fact], said: said)))
         case .question(let question):
-            return FactLookup(outcome: outcome, text: question.spoken)
+            return FactLookup(outcome: outcome, reply: ManualReply(question.spoken))
         case .nothing(let reason):
-            return FactLookup(outcome: outcome,
-                              text: book.miss(reason, quantity: book.quantitiesWithValues(in: said).first))
+            return FactLookup(outcome: outcome, reply: ManualReply(
+                book.miss(reason, quantity: book.quantitiesWithValues(in: said).first)))
         }
     }
 
@@ -131,29 +135,32 @@ extension FieldSessionService {
     /// anything less certain. The unit has to be one the vault lists for certain, the fact's
     /// headings all read, and every one of its conditions said. Nothing here keeps or answers a
     /// question, so a turn without signal is whole by itself.
-    func factReplyWithoutModel(_ said: String, turn: Int?) -> String? {
+    func factReplyWithoutModel(_ said: String, turn: Int?) -> ManualReply? {
+        if let asked = safetyNotesReply(to: said) { return asked }
         guard mayAnswerManualTurns, activeProcedurePresentation == nil, activeChain == nil,
               let entry = manualFacts, let equipment = activeEquipment,
               LocalManualTurn.kind(of: said, routing: manualTurnRouting()) != .other,
               case .fact(let fact, let answer) = entry.book.facts.resolver.resolve(.init(turn: said, equipment: equipment)),
               entry.book.isCertain(fact, said: said, equipment: equipment) else { return nil }
         let source = noteSource(fact.citation, book: entry.book, turn: turn, sessionID: activeSession?.id ?? "")
-        return [entry.book.reply(for: fact, answer), source].compactMap { $0 }.joined(separator: "\n\n")
+        return ManualReply.joined([entry.book.reply(for: fact, answer), source.map { ManualReply($0) }],
+                                  separator: "\n\n")
+            .at(safetyPlace(for: [fact], said: said))
     }
 
     /// Where a recorded reading falls against the one range printed for it, or nil when that isn't
     /// certain ([[ReadingComparison]]). Changes nothing.
-    func readingComparison(said: String, quantity: String, value: String, unit: String?) -> String? {
+    func readingComparison(said: String, quantity: String, value: String, unit: String?) -> ManualReply? {
         guard mayAnswerManualTurns, let book = manualFacts?.book, let equipment = activeEquipment else { return nil }
         return ReadingComparison.comparison(said: said, quantity: quantity, value: value, unit: unit,
-                                            equipment: equipment, book: book)
+                                            equipment: equipment, book: book)?.at(safetyPlace(for: [], said: said))
     }
 
     // MARK: - A local turn
 
     /// Whether the open job's turns may be answered from its manuals: a job, and not a paused one,
     /// whose turns may be about something else.
-    private var mayAnswerManualTurns: Bool {
+    var mayAnswerManualTurns: Bool {
         guard let session = activeSession else { return false }
         return session.isActive && session.pausedAt == nil
     }
@@ -166,7 +173,7 @@ extension FieldSessionService {
 
     /// What tells a manual question from a job action, whatever tools the turn offers. A running
     /// rule chain takes short answers as a procedure's step does.
-    private func manualTurnRouting() -> LocalTurnRouter.Context {
+    func manualTurnRouting() -> LocalTurnRouter.Context {
         var routing = LLMService.localTurnRouting(offered: Set(FieldAssistLocalToolSet.priority), service: self)
         if activeChain != nil { routing.procedureActive = true }
         return routing
@@ -193,7 +200,10 @@ extension FieldSessionService {
             },
             noteSource: { [weak self] source, turn in
                 self?.noteReaderSource(source, book: entry.book, turn: turn, sessionID: session.id)
-            })
+            },
+            place: { [weak self] said in self?.safetyPlace(for: [], said: said) },
+            safetyNotes: { [weak self] said in self?.safetyNotesReply(to: said) },
+            gave: { [weak self] reply in self?.noteGiven(reply) })
     }
 
     /// Make where an accepted answer came from what "show me" opens, and return its `Source:` line.
@@ -246,4 +256,10 @@ struct LocalManualTurnSource {
     let isStillOpen: () -> Bool
     /// Notes where an accepted answer came from, and returns its `Source:` line.
     let noteSource: (_ source: LocalManualReader.Source, _ turn: Int?) -> String?
+    /// What a reply to this turn is for, when its safety notes are read out.
+    let place: (_ said: String) -> ManualSafetyNotes.Place?
+    /// The last safety notes, when the turn asks for them.
+    let safetyNotes: (_ said: String) -> ManualReply?
+    /// The reply the turn ends with.
+    let gave: (_ reply: ManualReply) -> Void
 }

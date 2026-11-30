@@ -160,7 +160,7 @@ final class TableLookupTool: NativeTool {
         guard let found = session.lookUpFact(what: text("what"), condition: text("condition"), said: said,
                                              turn: currentTurn()) else { return nil }
         if case .nothing = found.outcome, namesTable { return nil }
-        return give(found.text)
+        return give(found.reply)
     }
 
     /// The vault's own tables, when none of its manuals' is the one asked for: what a manual's table
@@ -176,7 +176,7 @@ final class TableLookupTool: NativeTool {
         guard let reading = session.readCoreTable(request, said: said, turn: currentTurn()) else { return nil }
         if let found = session.lookUpFact(said: said, turn: currentTurn()) {
             switch found.outcome {
-            case .fact, .question: return give(found.text)
+            case .fact, .question: return give(found.reply)
             case .nothing: break
             }
         }
@@ -184,15 +184,15 @@ final class TableLookupTool: NativeTool {
             ToolReportText.record(.sizeOnly)
             return reading.text
         }
-        return give(reading.text)
+        return give(reading.reply)
     }
 
     /// The reply, which a local model's turn ends with and a support report shows the size of: it
     /// has the manual's own words in it.
-    private func give(_ text: String) -> String {
-        ExactToolReply.record(text, isRequired: true)
+    private func give(_ reply: ManualReply) -> String {
+        ExactToolReply.record(reply, isRequired: true)
         ToolReportText.record(.sizeOnly)
-        return text
+        return reply.text
     }
 
     /// What a support report may show of this lookup's result (Plan NI): the cell's version with

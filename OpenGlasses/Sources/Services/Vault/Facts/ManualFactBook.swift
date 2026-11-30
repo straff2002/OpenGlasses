@@ -63,12 +63,12 @@ struct ManualFactBook {
     /// What is said for one fact: the answer, then what the prose round its table says that could
     /// limit it, then every safety card that goes with it. A code's or a part's row is whole by
     /// itself, so only a value has limits.
-    func reply(for fact: ManualFact, _ answer: FactAnswer) -> String {
+    func reply(for fact: ManualFact, _ answer: FactAnswer) -> ManualReply {
         reply(for: [(fact: fact, answer: answer)])
     }
 
     /// The same for several, with each limit and each safety card said once.
-    func reply(for facts: [(fact: ManualFact, answer: FactAnswer)]) -> String {
+    func reply(for facts: [(fact: ManualFact, answer: FactAnswer)]) -> ManualReply {
         var said = facts.map(\.answer.spoken)
         var safety: [ManualCard] = []
         for (fact, _) in facts {
@@ -77,8 +77,19 @@ struct ManualFactBook {
                 safety.append(card)
             }
         }
-        if let notes = Self.spokenSafety(safety) { said.append(notes) }
-        return said.joined(separator: " ")
+        return .joined([ManualReply(said.joined(separator: " ")), notes(safety)], separator: " ")
+    }
+
+    /// Safety cards as a reply has them, or nil when there are none. Their hazards are the ones
+    /// their headings name, and none when a heading names nothing.
+    func notes(_ cards: [ManualCard]) -> ManualReply? {
+        guard !cards.isEmpty else { return nil }
+        let named = cards.map { vocabulary.hazards(in: $0.path.last ?? "") }
+        var hazards: [String] = []
+        if !named.contains(where: \.isEmpty) {
+            for hazard in named.joined() where !hazards.contains(hazard) { hazards.append(hazard) }
+        }
+        return ManualReply(notes: .init(cards: cards, hazards: hazards))
     }
 
     func limits(for fact: ManualFact) -> FactLimits {

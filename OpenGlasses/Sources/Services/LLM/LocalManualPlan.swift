@@ -6,7 +6,7 @@ enum LocalManualPlan: Equatable {
     /// Today's path.
     case today
     /// Say this, with no model.
-    case say(String)
+    case say(ManualReply)
     /// One turn over these ([[LocalManualReader]]), then its answer or a decline.
     case read(LocalManualRead)
 
@@ -21,7 +21,7 @@ enum LocalManualPlan: Equatable {
     static func make(for said: String, turn: Int?, source: LocalManualTurnSource, contextWindow: Int) -> LocalManualPlan {
         let kind = LocalManualTurn.kind(of: said, routing: source.routing)
         guard kind != .other, let found = source.lookUp(said, turn) else { return .today }
-        guard case .nothing = found.outcome else { return .say(found.text) }
+        guard case .nothing = found.outcome else { return .say(found.reply) }
         guard kind == .question else { return .today }
 
         let book = source.book
@@ -32,19 +32,19 @@ enum LocalManualPlan: Equatable {
         let passages = heard.quantities.isEmpty ? source.search(said) : []
         guard LocalManualTurn.isAboutManuals(said, book: book, cards: cards, found: !passages.isEmpty) else { return .today }
 
-        if let refusal = source.refusal(said) { return .say(refusal) }
-        if !book.quantitiesWithValues(in: said).isEmpty { return .say(found.text) }
-        guard heard.models.count <= 1 else { return .say(book.miss(.severalModels)) }
+        if let refusal = source.refusal(said) { return .say(.init(refusal)) }
+        if !book.quantitiesWithValues(in: said).isEmpty { return .say(found.reply) }
+        guard heard.models.count <= 1 else { return .say(.init(book.miss(.severalModels))) }
         if heard.models.isEmpty, let equipment = source.equipment, book.models.isUncovered(equipment) {
-            return .say(book.miss(.unitNotCovered))
+            return .say(.init(book.miss(.unitNotCovered)))
         }
         let unit = heard.models.first ?? source.equipment.flatMap(book.models.model(of:))
         switch LocalManualReader.candidates(cards: cards, passages: passages, unit: unit, models: book.models) {
         case .needsModel:
-            return .say("That depends on the model. Tell me which unit you're working on, then ask me again.")
+            return .say(.init("That depends on the model. Tell me which unit you're working on, then ask me again."))
         case .sources(let sources):
             guard !sources.isEmpty else {
-                return .say(LocalManualReader.declined(nearest: nil, vocabulary: book.vocabulary))
+                return .say(.init(LocalManualReader.declined(nearest: nil, vocabulary: book.vocabulary)))
             }
             return .read(LocalManualRead(question: said, unit: unit,
                                          sources: Array(sources.prefix(ManualCard.count(contextWindow: contextWindow)))))

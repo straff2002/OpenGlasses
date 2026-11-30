@@ -13,20 +13,29 @@ enum ExactToolReply {
     /// The tools whose replies can be said as they are.
     static let tools: Set<String> = ["table_lookup", "reading", "show_source"]
 
+    /// A reply, with its safety notes still apart from its words. The loop is handed its text.
+    struct Reply: Equatable {
+        let reply: ManualReply
+        let isRequired: Bool
+
+        var text: String { reply.text }
+        var exact: LocalToolLoop.ExactReply { .init(text: text, isRequired: isRequired) }
+    }
+
     final class Slot {
-        fileprivate(set) var reply: LocalToolLoop.ExactReply?
+        fileprivate(set) var reply: Reply?
     }
 
     @TaskLocal static var slot: Slot?
 
     /// A tool gives the reply for the call it is running. Nothing happens outside `collect`.
-    static func record(_ text: String, isRequired: Bool) {
-        slot?.reply = .init(text: text, isRequired: isRequired)
+    static func record(_ reply: ManualReply, isRequired: Bool) {
+        slot?.reply = .init(reply: reply, isRequired: isRequired)
     }
 
     /// The local path's half: run one call of `tool` and read the reply it gave, if any.
     static func collect<T>(for tool: String, _ work: () async throws -> T) async rethrows
-        -> (T, LocalToolLoop.ExactReply?) {
+        -> (T, Reply?) {
         let collector = Slot()
         let value = try await $slot.withValue(collector) { try await work() }
         return (value, tools.contains(tool) ? collector.reply : nil)

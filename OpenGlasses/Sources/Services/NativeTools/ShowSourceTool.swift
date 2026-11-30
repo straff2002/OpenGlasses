@@ -84,7 +84,7 @@ final class ShowSourceTool: NativeTool {
         // earlier answer cited. Asked for by a number or a book, it may be another page.
         if document?.isEmpty != false, which?.contains(where: \.isNumber) != true,
            let place = session.unopenedFactReply(turn: currentTurn()) {
-            ExactToolReply.record(place, isRequired: true)
+            ExactToolReply.record(.init(place), isRequired: true)
             ToolReportText.record(.sizeOnly)
             return place
         }

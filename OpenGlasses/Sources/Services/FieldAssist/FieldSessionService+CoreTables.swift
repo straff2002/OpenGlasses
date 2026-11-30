@@ -7,7 +7,8 @@ import Foundation
 extension FieldSessionService {
 
     struct CoreTableReading: Equatable {
-        let text: String
+        let reply: ManualReply
+        var text: String { reply.text }
         /// Written for the technician. Otherwise it is for the model, and gives no value.
         let isForTechnician: Bool
     }
@@ -21,29 +22,34 @@ extension FieldSessionService {
         let outcome = TableLookup.resolve(request, in: book.tables)
         switch outcome {
         case .noTables, .notFound(.table, _, _), .notFound(.document, _, _), .ambiguous(.document, _, _): return nil
-        case .ambiguous, .notFound: return CoreTableReading(text: TableLookup.render(outcome), isForTechnician: false)
-        case .notExtracted, .unclear: return CoreTableReading(text: book.miss(.unclear), isForTechnician: true)
+        case .ambiguous, .notFound:
+            return CoreTableReading(reply: .init(TableLookup.render(outcome)), isForTechnician: false)
+        case .notExtracted, .unclear: return CoreTableReading(reply: .init(book.miss(.unclear)), isForTechnician: true)
         case .found(let found):
-            func answered(_ text: String) -> CoreTableReading { .init(text: text, isForTechnician: true) }
+            func answered(_ text: String) -> CoreTableReading { .init(reply: .init(text), isForTechnician: true) }
             let saidWords = Set(FactText.turnWords(said).map(\.key))
             let chosen = [request.table, request.row, request.column].compactMap { $0 }.joined(separator: " ")
             guard FactText.turnWords(chosen).allSatisfy({ saidWords.contains($0.key) }) else {
                 return answered("Say which table and row you want, as the manual has them, or the value and its conditions.")
             }
-            if let mismatch = TableLookup.mismatchLine(found) { return .init(text: mismatch, isForTechnician: false) }
+            if let mismatch = TableLookup.mismatchLine(found) {
+                return .init(reply: .init(mismatch), isForTechnician: false)
+            }
             switch Self.coreFacts(found, said: said, equipment: activeEquipment, book: book) {
             case .nothing(let reason): return answered(book.miss(reason))
             case .needsModel: return answered("Which model is it?")
             case .facts(let facts):
                 guard let first = facts.first else { return answered(book.miss(.notInManual)) }
-                var parts: [String] = []
-                if found.between != nil {
-                    parts.append("\(request.row) is between two rows, so the manual prints no value for it. "
-                                 + "These are the two.")
+                let between = found.between.map { _ in
+                    ManualReply("\(request.row) is between two rows, so the manual prints no value for it. "
+                                + "These are the two.")
                 }
-                parts.append(book.reply(for: facts))
                 let source = noteSource(first.fact.citation, book: book, turn: turn, sessionID: session.id)
-                return answered([parts.joined(separator: " "), source].compactMap { $0 }.joined(separator: "\n\n"))
+                let values = ManualReply.joined([between, book.reply(for: facts)], separator: " ")
+                return CoreTableReading(
+                    reply: ManualReply.joined([values, source.map { ManualReply($0) }], separator: "\n\n")
+                        .at(safetyPlace(for: facts.map(\.fact), said: said)),
+                    isForTechnician: true)
             }
         }
     }

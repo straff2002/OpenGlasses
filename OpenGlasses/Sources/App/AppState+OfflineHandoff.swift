@@ -166,9 +166,11 @@ extension AppState {
             connectivityHandoff.recordOnDeviceAnswer(question: query, answer: result)
             PrivacyLog.model(.offlineTurn, detail: PrivacyToken("deterministic"))
             return result
-        case .manualFact(let reply):
+        case .manualFact(let manual):
+            let reply = manual.text
             llmService.recordExternalExchange(user: query, assistant: reply)
             connectivityHandoff.recordOnDeviceAnswer(question: query, answer: reply)
+            FieldSessionService.shared.noteGiven(manual)
             PrivacyLog.model(.offlineTurn, detail: PrivacyToken("manualFact"))
             return reply
         case .hold:

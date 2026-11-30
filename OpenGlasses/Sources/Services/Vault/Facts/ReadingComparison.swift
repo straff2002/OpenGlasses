@@ -12,7 +12,7 @@ enum ReadingComparison {
     /// `said` is the turn the reading was given in. `quantity`, `value` and `unit` are the model's
     /// arguments, which have to agree with it.
     static func comparison(said: String, quantity: String, value: String, unit: String?,
-                           equipment: EquipmentIdentity, book: ManualFactBook) -> String? {
+                           equipment: EquipmentIdentity, book: ManualFactBook) -> ManualReply? {
         let vocabulary = book.vocabulary
         // One number, and the one that was recorded.
         let stated = LocalTurnRouter.statedValues(in: said)
@@ -41,7 +41,8 @@ enum ReadingComparison {
               recorded.models.allSatisfy({ $0 == book.models.model(of: equipment) }) else { return nil }
 
         let place = read < low ? "below" : (read > high ? "above" : "inside")
-        return "That's \(place) the manual's printed range. " + book.reply(for: fact, answer)
+        return .joined([ManualReply("That's \(place) the manual's printed range."), book.reply(for: fact, answer)],
+                       separator: " ")
     }
 
     /// Words that say a value was read or is to be written down, and nothing about what it is.

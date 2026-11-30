@@ -37,7 +37,7 @@ final class ConnectivityHandoffController: ObservableObject {
         case deterministic(OfflineKeywordRouter.Route)
         /// On the phone, by this reply: a value the open job's vault prints, found with no model
         /// (Plan MV P1).
-        case manualFact(String)
+        case manualFact(ManualReply)
         /// Nothing on the phone can think it through: hold it for the cloud.
         case hold
 
@@ -47,6 +47,12 @@ final class ConnectivityHandoffController: ObservableObject {
             case .deterministic, .manualFact: return true
             case .cloud, .phoneModel, .hold: return false
             }
+        }
+
+        /// The reply in pieces, for whoever says it.
+        var manualReply: ManualReply? {
+            if case .manualFact(let reply) = self { return reply }
+            return nil
         }
     }
 
@@ -73,7 +79,7 @@ final class ConnectivityHandoffController: ObservableObject {
         var liveSessionActive: () -> Bool
         /// The reply to a turn that is certainly one printed value, or nil. Asked only on the phone
         /// route, and it answers nothing with the facts switch off (Plan MV P1).
-        var manualFact: (String) -> String?
+        var manualFact: (String) -> ManualReply?
         var speak: (String) async -> Void
         /// Show a short HUD status line.
         var showStatus: (String) -> Void
@@ -97,7 +103,7 @@ final class ConnectivityHandoffController: ObservableObject {
              isBusy: @escaping () -> Bool = { false },
              isMicOpen: @escaping () -> Bool = { false },
              liveSessionActive: @escaping () -> Bool = { false },
-             manualFact: @escaping (String) -> String? = { _ in nil },
+             manualFact: @escaping (String) -> ManualReply? = { _ in nil },
              speak: @escaping (String) async -> Void,
              showStatus: @escaping (String) -> Void = { _ in },
              showSyncing: @escaping (Int) -> Void = { _ in },

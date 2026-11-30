@@ -729,9 +729,23 @@ enum LocalToolLoop {
     /// all is told to the technician rather than left out. With only replies that needn't be said,
     /// one such call leaves the turn to the model.
     static func exactReply(for executed: [Executed]) -> String? {
+        exactPieces(for: executed)?.map(\.text).joined(separator: exactSeparator)
+    }
+
+    /// One thing an exact reply says.
+    struct ExactPiece: Equatable {
+        let text: String
+        /// The call whose own reply it is. Nil for a short result and the app's own line.
+        let callID: String?
+    }
+
+    static let exactSeparator = "\n\n"
+
+    /// What `exactReply(for:)` is made of, in order.
+    static func exactPieces(for executed: [Executed]) -> [ExactPiece]? {
         let exact = executed.compactMap { $0.result.isError ? nil : $0.result.exact }
         guard !exact.isEmpty else { return nil }
-        var said: [String] = []
+        var said: [ExactPiece] = []
         var isWhole = true
         for call in executed {
             let reply = call.result.isError ? nil : call.result.exact?.text
@@ -739,10 +753,12 @@ enum LocalToolLoop {
                 isWhole = false
                 continue
             }
-            if !said.contains(text) { said.append(text) }
+            if !said.contains(where: { $0.text == text }) {
+                said.append(ExactPiece(text: text, callID: reply == nil ? nil : call.call.id))
+            }
         }
         guard isWhole || exact.contains(where: \.isRequired) else { return nil }
-        return (said + (isWhole ? [] : [restNotSaid])).joined(separator: "\n\n")
+        return said + (isWhole ? [] : [ExactPiece(text: restNotSaid, callID: nil)])
     }
 
     /// Said after an exact reply when another of the turn's calls has nothing that can be said.

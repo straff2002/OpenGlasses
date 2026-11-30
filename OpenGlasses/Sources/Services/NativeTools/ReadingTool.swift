@@ -71,7 +71,7 @@ final class ReadingTool: NativeTool {
             // model gets to judge the reading. The record and this result are the same either way.
             if let said = currentUtterance(),
                let compared = session.readingComparison(said: said, quantity: quantity, value: value, unit: unit) {
-                ExactToolReply.record(recorded + " " + compared, isRequired: false)
+                ExactToolReply.record(.joined([ManualReply(recorded), compared], separator: " "), isRequired: false)
             }
             return recorded
         case "correct_reading":

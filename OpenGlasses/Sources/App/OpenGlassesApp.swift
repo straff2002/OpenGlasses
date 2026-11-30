@@ -9041,7 +9041,7 @@ class AppState: ObservableObject, AppStateProtocol {
         let context = smartCameraContext
         // Plan JW P0: "show me the table" with cited pages to show is `show_source`'s turn, and a
         // fault code to look up in the manuals is the manuals' turn.
-        if SmartCameraPolicy.isManualTurn(query, context: context) { return false }
+        if SmartCameraPolicy.isManualTurn(query, context: context) || readsSafetyNotes(for: query) { return false }
         if cameraService.readinessNow.hasFreshVisualEvidence { return true }
         let behavior = Config.activePresetCameraBehavior
         if behavior == "always" { return true }
@@ -9087,7 +9087,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // live one, not a capture, not the cooldown's follow-up. Nor does a fault code to look up
         // in the manuals there are to search.
         let context = smartCameraContext
-        if SmartCameraPolicy.isManualTurn(query, context: context) { return nil }
+        if SmartCameraPolicy.isManualTurn(query, context: context) || readsSafetyNotes(for: query) { return nil }
 
         // Already have a live frame? Use it (cheapest path).
         if let existing = currentVisionFrameDataIfAvailable(scope: scope,
@@ -9410,11 +9410,13 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Plan GE: close a phone turn that needed no model — a deterministic tool answer or the hold
     /// line — in the tier-0 shape: record it (marked as answered on the phone), speak, resume.
     private func finishPhoneTurnWithoutModel(_ reply: String, threadId: String?,
-                                             admissionID: UUID, useLocalVoice: Bool = false) async {
+                                             admissionID: UUID, useLocalVoice: Bool = false,
+                                             manual: ManualReply? = nil) async {
         lastResponse = reply
+        var messageID: String?
         if persistsConversation {
-            conversationStore.appendMessage(role: "assistant", content: reply, answeredOnDevice: true,
-                                            toThread: threadId)
+            messageID = conversationStore.appendMessage(role: "assistant", content: reply, answeredOnDevice: true,
+                                                        toThread: threadId)
         } else {
             notePrivateTurn(role: "assistant", content: reply)
         }
@@ -9423,7 +9425,7 @@ class AppState: ObservableObject, AppStateProtocol {
         guard spokenTurnGate.ownsRouting(admissionID) else { return }
         startStopListener()
         TurnRecorder.handOffToSpeech()
-        await speechService.speak(reply, source: .phoneAnswer, onDeviceOnly: useLocalVoice)
+        await sayReply(reply, manual: manual, messageID: messageID, source: .phoneAnswer, onDeviceOnly: useLocalVoice)
         guard spokenTurnGate.ownsRouting(admissionID) else { return }
         stopStopListener()
         isProcessing = false
@@ -9896,7 +9898,8 @@ class AppState: ObservableObject, AppStateProtocol {
             if let reply = await phoneReplyWithoutModel(handoffPlan, query: query) {
                 guard spokenTurnGate.ownsRouting(admissionID) else { return }
                 let reply = appendingPendingJobClose(to: reply, after: query, generation: generation)
-                await finishPhoneTurnWithoutModel(reply, threadId: turnThreadId, admissionID: admissionID)
+                await finishPhoneTurnWithoutModel(reply, threadId: turnThreadId, admissionID: admissionID,
+                                                  manual: handoffPlan.manualReply)
                 return
             }
             guard spokenTurnGate.ownsRouting(admissionID) else { return }
@@ -10005,6 +10008,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan LA: the quiet-ending verdict, decided once in `accept` (so the saved reply carries
         // its mark) and acted on in `speak`. Stays nil with the setting off.
         let quietEnding = QuietEndingBox()
+        // Plan MV P1: a reply the app wrote with safety notes in it, in pieces, for saying it.
+        let manualReply = ManualReplyScope.Box()
         let ledgerGenerationAtStart = llmService.turnToolLedger.generation
 
         // Run the turn inside a tracked, cancellable task (Plan BG P2). Barge-in / stop / cancel
@@ -10137,8 +10142,11 @@ class AppState: ObservableObject, AppStateProtocol {
                     nowPlayingAtStart = nil  // consumed for this turn
                     return settlePhoneModelReply(rawResponse, query: query, answeredOnPhone: answeredOnPhone)
                 },
-                postProcess: { [self] rawResponse in
-                    let rawResponse = appendingPendingJobClose(to: rawResponse, after: query, generation: turnGeneration)
+                postProcess: { [self] sent in
+                    let rawResponse = appendingPendingJobClose(to: sent, after: query, generation: turnGeneration)
+                    // Plan MV P1: the app wrote it, so there is nothing in it to run or to check,
+                    // and its safety notes are kept word for word.
+                    if manualReply.holds(sent) { return rawResponse }
                     // Parse and execute memory commands from the response
                     guard Config.userMemoryEnabled else {
                         return screenDirectReply(rawResponse, question: query)   // Plan NA §4
@@ -10179,7 +10187,8 @@ class AppState: ObservableObject, AppStateProtocol {
                     // A brain that keeps no ledger (the Hermes agent runs its own tools) left the
                     // ledger as an earlier turn's: nothing is concluded from it, and the reply speaks.
                     let ledgerIsThisTurns = llmService.turnToolLedger.generation != ledgerGenerationAtStart
-                    quietEnding.verdict = !ledgerIsThisTurns ? nil : judgeQuietEnding(
+                    // A reply with safety notes is never ended with a tone (Plan MV P1).
+                    quietEnding.verdict = !ledgerIsThisTurns || manualReply.hasNotes ? nil : judgeQuietEnding(
                         utterance: query, reply: response,
                         hasFollowUps: !llmService.replyFollowUps.isEmpty || quietEnding.sawFollowUps)
 
@@ -10191,14 +10200,15 @@ class AppState: ObservableObject, AppStateProtocol {
                     } else {
                         // Plan KZ: the reply's web sources and Google's Search Suggestions go with it.
                         let attachments = llmService.takeReplyWebAttachments()
-                        conversationStore.appendMessage(role: "assistant", content: response,
-                                                        answeredOnDevice: answeredOnPhone,
-                                                        toolNames: usedToolNames,
-                                                        webSources: attachments.sources,
-                                                        searchSuggestions: attachments.suggestions,
-                                                        endedQuietly: quietEnding.verdict?.isQuiet == true,
-                                                        heldActions: heldActions,
-                                                        toThread: turnThreadId)
+                        manualReply.messageID = conversationStore.appendMessage(
+                            role: "assistant", content: response,
+                            answeredOnDevice: answeredOnPhone,
+                            toolNames: usedToolNames,
+                            webSources: attachments.sources,
+                            searchSuggestions: attachments.suggestions,
+                            endedQuietly: quietEnding.verdict?.isQuiet == true,
+                            heldActions: heldActions,
+                            toThread: turnThreadId)
                     }
 
                     // Memory loop (Phase 3), on the spoken path as on the typed one: a stated fact
@@ -10239,7 +10249,8 @@ class AppState: ObservableObject, AppStateProtocol {
                     }
                     // Start wake word listener during TTS so user can say "stop"
                     startStopListener()
-                    let outcome = await speechService.speakReporting(response, source: .reply)
+                    let outcome = await sayReply(response, manual: manualReply.reply, messageID: manualReply.messageID,
+                                                 source: .reply)
                     stopStopListener()
                     noteReplySpoken(.reported(outcome))
                 },
@@ -10284,7 +10295,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 onFollowUps: { [self] questions in
                     quietEnding.sawFollowUps = true
                     hudAnswerCard.offerFollowUps(questions)
-                }
+                },
+                manualReply: manualReply
             ))
         }
     }
@@ -10413,13 +10425,16 @@ class AppState: ObservableObject, AppStateProtocol {
                 guard conversationReset.isCurrent(generation) else { return }
                 let reply = appendingPendingJobClose(to: reply, after: query, generation: generation)
                 lastResponse = reply
+                var messageID: String?
                 if turnPersists {
-                    conversationStore.appendMessage(role: "assistant", content: reply, answeredOnDevice: true,
-                                                    toThread: turnThreadId)
+                    messageID = conversationStore.appendMessage(role: "assistant", content: reply,
+                                                                answeredOnDevice: true, toThread: turnThreadId)
                 } else {
                     notePrivateTurn(role: "assistant", content: reply)
                 }
-                if speakResponse { await speechService.speak(reply, source: .phoneAnswer) }
+                if speakResponse {
+                    await sayReply(reply, manual: handoffPlan.manualReply, messageID: messageID, source: .phoneAnswer)
+                }
                 return
             }
             handoffPlan = connectivityHandoff.modelPlan()
@@ -10469,6 +10484,7 @@ class AppState: ObservableObject, AppStateProtocol {
         beginDirectReplyCheck(question: query, stream: replyStream)
         // Plan KP P1: a spoken reply collects into one answer card, as on the voice path.
         if speakResponse { hudAnswerCard.beginTurn(question: turnUtterance) }
+        let manualReply = ManualReplyScope.Box()   // Plan MV P1: as on the voice path
 
         // Typed turns run the same skeleton as voice turns, tracked in `currentLLMTask` so
         // barge-in / cancel stops a typed turn too (Plan BG P2: every turn is cancellable).
@@ -10518,8 +10534,9 @@ class AppState: ObservableObject, AppStateProtocol {
                     }
                     return settlePhoneModelReply(reply, query: query, answeredOnPhone: answeredOnPhone)
                 },
-                postProcess: { [self] rawResponse in
-                    let rawResponse = appendingPendingJobClose(to: rawResponse, after: query, generation: turnGeneration)
+                postProcess: { [self] sent in
+                    let rawResponse = appendingPendingJobClose(to: sent, after: query, generation: turnGeneration)
+                    if manualReply.holds(sent) { return rawResponse }   // Plan MV P1: as on the voice path
                     let response = Config.userMemoryEnabled ? userMemory.parseAndExecuteCommands(in: rawResponse, userUtterance: query, threadID: conversationStore.activeThreadId, readUntrustedOutput: llmService.turnToolLedger.readUntrustedOutput) : rawResponse
                     return screenDirectReply(response, question: query)   // Plan NA §4
                 },
@@ -10545,13 +10562,14 @@ class AppState: ObservableObject, AppStateProtocol {
                     } else {
                         // Plan KZ: the reply's web sources and Google's Search Suggestions go with it.
                         let attachments = llmService.takeReplyWebAttachments()
-                        conversationStore.appendMessage(role: "assistant", content: response,
-                                                        answeredOnDevice: answeredOnPhone,
-                                                        toolNames: usedToolNames,
-                                                        webSources: attachments.sources,
-                                                        searchSuggestions: attachments.suggestions,
-                                                        heldActions: heldActions,
-                                                        toThread: turnThreadId)
+                        manualReply.messageID = conversationStore.appendMessage(
+                            role: "assistant", content: response,
+                            answeredOnDevice: answeredOnPhone,
+                            toolNames: usedToolNames,
+                            webSources: attachments.sources,
+                            searchSuggestions: attachments.suggestions,
+                            heldActions: heldActions,
+                            toThread: turnThreadId)
                     }
 
                     // Memory loop (Phase 3): spot a durable fact or a repeated multi-step request and
@@ -10587,7 +10605,7 @@ class AppState: ObservableObject, AppStateProtocol {
                         return
                     }
                     startStopListener()
-                    await speechService.speak(response, source: .reply)
+                    await sayReply(response, manual: manualReply.reply, messageID: manualReply.messageID, source: .reply)
                     stopStopListener()
                 },
                 onCancelled: { [self] in
@@ -10631,7 +10649,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 utterance: query,
                 onFollowUps: { [self] questions in
                     if speakResponse { hudAnswerCard.offerFollowUps(questions) }
-                }
+                },
+                manualReply: manualReply
             ))
         }
         currentLLMTask = turn

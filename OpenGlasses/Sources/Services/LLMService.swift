@@ -1234,6 +1234,8 @@ class LLMService: ObservableObject {
     }
 
     func sendMessage(_ text: String, locationContext: String? = nil, imageData: Data? = nil, memoryContext: String? = nil, agentContext: String? = nil, playbookContext: String? = nil, nowPlayingContext: String? = nil, shortcutsContext: String? = nil, promptSections: ConversationClassifier.PromptSections? = nil, onToken: ((String) -> Void)? = nil, onStreamReset: (() -> Void)? = nil) async throws -> String {
+        // An earlier attempt's reply is never this one's (Plan MV P1).
+        ManualReplyScope.set(nil)
         // A scheduled run going on its own timer stops for this turn (`sendOffConversation`).
         await yieldOffConversationRun()
         // Plan NH: the daily allowance, before anything reads the model or sends a byte. An
@@ -1626,7 +1628,12 @@ class LLMService: ObservableObject {
         // Plan KP P2: and its follow-up tail is taken off here, before the job's log, the
         // transcript, memory, speech or the HUD sees it, and out of the history the model is sent
         // on later turns.
-        let rawResponse = takingFollowUpTail(collapsingRepeatedReply(providerResponse))
+        // Plan MV P1: but not from a reply with safety notes that the app wrote, which is kept word
+        // for word.
+        let isKeptWhole = ManualReplyScope.current?.holds(providerResponse) == true
+        if isKeptWhole { replyFollowUps = [] }
+        let rawResponse = isKeptWhole ? providerResponse
+            : takingFollowUpTail(collapsingRepeatedReply(providerResponse))
 
         // Local reasoning models (LFM2.5) are stripped at the generate layer —
         // LocalLLMService owns the template-opened <think> handling and every local
@@ -6215,19 +6222,22 @@ class LLMService: ObservableObject {
 
         // Plan MV P1: what the open job's vault can answer by itself, before any model is loaded.
         // Nil with the facts switch off, and this turn is then as it always was.
-        let manual = includeTools && imageData == nil ? localManualTurn(for: text) : nil
+        if includeTools { ManualReplyScope.set(nil) }
+        let open = includeTools ? localManualTurn(for: text) : nil
+        // Asked for by name, so a picture sent with the words ("read the…") is beside the point.
+        let asked = open?.words.flatMap { open?.source.safetyNotes($0.said) }
+        let manual = imageData == nil || asked != nil ? open : nil
         let manualPlan = manual.map { turn -> LocalManualPlan in
+            if let asked { return .say(asked) }
             guard let words = turn.words else { return .today }
             return LocalManualPlan.make(for: words.said, turn: words.turn, source: turn.source,
                                         contextWindow: LocalModelBudget.contextWindow(for: selectedID.rawValue))
         } ?? .today
-        if case .say(let reply) = manualPlan {
+        if case .say(let reply) = manualPlan, let manual {
             PrivacyLog.localModel(.toolLoop, model: PrivacyToken(modelName: selectedID.rawValue), count: 0, total: 0,
                                   detail: PrivacyToken("manualNoModel"))
             conversationHistory.append(["role": "user", "content": text])
-            conversationHistory.append(["role": "assistant", "content": reply])
-            trimHistory()
-            return reply
+            return endManualTurn(reply, manual)
         }
 
         // A GGUF model has no direct route: `LocalLLMService` is the MLX runtime. The coordinator
@@ -6454,7 +6464,7 @@ class LLMService: ObservableObject {
                 text, history: history, toolNames: toolNames, toolSpecs: toolSpecs,
                 compactToolSpecs: compactToolSpecs, contextWindow: toolTurnWindow?.tokens, toolRoots: toolRoots,
                 grounding: Self.localGroundingText(systemPrompt: prompt),
-                router: router, selectedID: selectedID, preview: containedPreview,
+                router: router, selectedID: selectedID, manual: open, preview: containedPreview,
                 flushPreview: { if let onToken { let tail = previewFilter.flush(); if !tail.isEmpty { onToken(tail) } } },
                 generateTurn: { message, turnHistory, preview, toolTurn in
                     try await generateTurn(message, turnHistory, nil, preview, nil, toolTurn)
@@ -6569,9 +6579,7 @@ class LLMService: ObservableObject {
             // is. Nothing is generated after it, and what the model wrote beside the call is dropped.
             if case .completed = outcome, let exact {
                 try Task.checkCancellation()
-                conversationHistory.append(["role": "assistant", "content": exact.text])
-                trimHistory()
-                return exact.text
+                return endManualTurn(exact.reply, open)
             }
 
             // An unresolved outcome is not an error, and must not be handed to the model prefixed
@@ -6741,6 +6749,7 @@ class LLMService: ObservableObject {
                                  grounding: [String] = [],
                                  router: NativeToolRouter,
                                  selectedID: LocalModelID,
+                                 manual: LocalManual?,
                                  preview: ((String) -> Void)?,
                                  flushPreview: () -> Void,
                                  generateTurn: (_ message: String,
@@ -6764,6 +6773,8 @@ class LLMService: ObservableObject {
         // that claims work no call did is held back from it (`LocalClaimStreamGate`).
         var firstPass = true
         var executed: [LocalToolLoop.Executed] = []
+        // Each call's own reply, for putting the turn's back together in pieces (Plan MV P1).
+        var replies: [String: ManualReply] = [:]
         let assistantName = configuration.assistantName
         let outcome: LocalToolLoop.Outcome
         do {
@@ -6803,7 +6814,9 @@ class LLMService: ObservableObject {
                 }
                 return generation
             }, execute: { call in
-                let result = await self.executeLocalToolCall(call, offered: offered, roots: toolRoots, router: router)
+                let (result, reply) = await self.executeLocalToolCall(call, offered: offered, roots: toolRoots,
+                                                                      router: router)
+                replies[call.id] = reply
                 executed.append(LocalToolLoop.Executed(call: call, result: result))
                 return result
             })
@@ -6838,16 +6851,19 @@ class LLMService: ObservableObject {
             PrivacyLog.localModel(.toolLoop, model: PrivacyToken(modelName: selectedID.rawValue), count: outcome.multiCallGenerations,
                                   detail: PrivacyToken("multiCall"))
         }
+        // An exact reply is the app's own words, and is kept as they are (Plan MV P1).
+        if outcome.endReason == .exactAnswer {
+            return endManualTurn(ManualReply.joining(outcome, replies: replies), manual)
+        }
         var answer = outcome.text
         if [.protocolOnly, .unbackedClaim, .unbackedPromise].contains(outcome.endReason) {
             lastLocalTurnMissed = true
-        } else if ![.routedResult, .exactAnswer].contains(outcome.endReason), Self.announcesToolIntent(answer) {
+        } else if outcome.endReason != .routedResult, Self.announcesToolIntent(answer) {
             // Never speak a promise: the loop already had its rounds to keep it.
             answer = Self.localMissMessage
             lastLocalTurnMissed = true
         }
-        // An exact reply is the app's own words, and is kept as they are (Plan MV P1).
-        let validated = outcome.endReason == .exactAnswer ? answer : try Self.cleanedNonEmptyLocalAnswer(answer)
+        let validated = try Self.cleanedNonEmptyLocalAnswer(answer)
         conversationHistory.append(["role": "assistant", "content": validated])
         trimHistory()
         return validated
@@ -6877,6 +6893,17 @@ class LLMService: ObservableObject {
         return LocalManual(source: source, words: (said: turn, turn: spoken.turn))
     }
 
+    /// Plan MV P1: the turn ends with this reply, which is kept and returned whole. Its pieces go to
+    /// whoever says it (`ManualReplyScope`).
+    private func endManualTurn(_ reply: ManualReply, _ manual: LocalManual?) -> String {
+        let text = reply.text
+        conversationHistory.append(["role": "assistant", "content": text])
+        trimHistory()
+        ManualReplyScope.set(reply)
+        manual?.source.gave(reply)
+        return text
+    }
+
     /// Plan MV P1: a manual question answered by one generation over a few pieces of the manual,
     /// with no tools, no history and nothing streamed. Only an answer that passes every check in
     /// `LocalManualReader` is said; otherwise it says it can't find it, and the nearest place.
@@ -6889,11 +6916,7 @@ class LLMService: ObservableObject {
                                   count: prompt?.sources.count ?? 0, total: prompt?.tokens ?? 0,
                                   detail: PrivacyToken("manualReader-\(result)"))
         }
-        func ended(_ reply: String) -> String {
-            conversationHistory.append(["role": "assistant", "content": reply])
-            trimHistory()
-            return reply
-        }
+        func ended(_ reply: String) -> String { endManualTurn(ManualReply(reply), manual) }
         guard let prompt = LocalManualReader.prompt(
             question: read.question, sources: read.sources, book: book, rules: source.rules,
             unit: source.equipment?.stated, budgetTokens: LocalModelBudget.promptBudget(for: selectedID.rawValue)) else {
@@ -6929,8 +6952,10 @@ class LLMService: ObservableObject {
                                                     vocabulary: book.vocabulary))
         }
         log("accepted", prompt)
-        return ended([LocalManualReader.reply(answer, to: read.question, book: book),
-                      source.noteSource(answer.source, manual.words?.turn)].compactMap { $0 }.joined(separator: "\n\n"))
+        let place = source.place(read.question)
+        let cited = source.noteSource(answer.source, manual.words?.turn).map { ManualReply($0) }
+        return endManualTurn(ManualReply.joined([LocalManualReader.reply(answer, to: read.question, book: book), cited],
+                                                separator: "\n\n").at(place), manual)
     }
 
     /// What `LocalTurnRouter` reads on a native local turn: the offer, the Field Assist procedure
@@ -6957,14 +6982,16 @@ class LLMService: ObservableObject {
     }
 
     /// One call from the native loop. A tool the turn did not offer, or arguments that cannot be
-    /// read as the declared types, come back to the model as an error result and run nothing.
+    /// read as the declared types, come back to the model as an error result and run nothing. With
+    /// the result is the reply its tool wrote, when it wrote one, in pieces (Plan MV P1).
     private func executeLocalToolCall(_ call: LocalToolLoop.Call, offered: Set<String>,
                                       roots: [String: OnDeviceToolSchema.Node],
-                                      router: NativeToolRouter) async -> LocalToolLoop.ExecutionResult {
+                                      router: NativeToolRouter) async
+        -> (result: LocalToolLoop.ExecutionResult, reply: ManualReply?) {
         guard offered.contains(call.name) else {
             // The name is the model's text, not a registered tool, so it is not logged.
             PrivacyLog.localModel(.malformedOutput, detail: PrivacyToken("unofferedTool"))
-            return .init(text: LocalToolLoop.unofferedToolMessage(name: call.name, offered: offered), isError: true)
+            return (.init(text: LocalToolLoop.unofferedToolMessage(name: call.name, offered: offered), isError: true), nil)
         }
         var arguments = call.arguments
         if let root = roots[call.name] {
@@ -6972,7 +6999,8 @@ class LLMService: ObservableObject {
             guard coerced.isDispatchable else {
                 PrivacyLog.localModel(.malformedOutput, count: coerced.problems.count,
                                       tool: PrivacyToken(call.name), detail: PrivacyToken("argumentsRefused"))
-                return .init(text: coerced.refusalMessage ?? "Error: the arguments could not be read.", isError: true)
+                return (.init(text: coerced.refusalMessage ?? "Error: the arguments could not be read.", isError: true),
+                        nil)
             }
             arguments = coerced.arguments
         }
@@ -6992,11 +7020,12 @@ class LLMService: ObservableObject {
         switch outcome {
         case .completed(let text):
             // Only a call that completed carries its tool's own reply (Plan MV P1).
-            return .init(text: wrapToolResultForModel(toolName: call.name, content: text), exact: exact)
+            return (.init(text: wrapToolResultForModel(toolName: call.name, content: text), exact: exact?.exact),
+                    exact?.reply)
         case .outcomeUnknown(_, let message):
-            return .init(text: wrapToolResultForModel(toolName: call.name, content: message))
+            return (.init(text: wrapToolResultForModel(toolName: call.name, content: message)), nil)
         case .rejected(let reason), .failedBeforeExecution(let reason):
-            return .init(text: "Error: \(reason)", isError: true)
+            return (.init(text: "Error: \(reason)", isError: true), nil)
         }
     }
 
