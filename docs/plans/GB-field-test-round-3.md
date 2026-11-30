@@ -16,6 +16,9 @@ carries the job id) → Plan [GD](GD-field-test-round-3-closeout.md), shipped 20
 takes no photo and opens no page (P1), and a repeated task close no longer closes a different task
 (P3). Built headless. Both need a voice check on a phone, listed in
 [Consolidated Partials §B](consolidated-partials.md).
+**Follow-up 2026-12-01** (branch `fix/task-done-right-task`): a single `done` or `abandon` no longer
+picks a task on a guess (P3, "The right task"). Checked with the real tool and a stand-in session
+service; phone checks owed, listed there.
 **Trigger:** The field tester ran build 2026.9 (421) with the Lennox SLP99 vault on two test jobs,
 1010 and 1011, using OpenAI models over the OpenAI API (job 1010's record names `gpt-5.6-sol`, job
 1011's names `gpt-5.5`). He sent both jobs' JSON and PDF, a diagnostics export covering both, 14
@@ -457,6 +460,50 @@ single-unit legacy record is byte-identical; a legacy identity decodes; the dige
   tasks added and then closed with two unnamed calls now need one more call that names the first. The
   turn is `TechnicianWords.currentTurn()`, never the clock. A live session has none, so an older task
   must be named there too, but nothing calls the close a repeat, because it may be from a later turn.
+- **The right task** (2026-12-01, found while fixing the repeated close). One `done` could still
+  close the wrong task, and every case below was reproduced first:
+  - With nothing in progress, "I replaced the igniter" closed a recommended or planned "Replace the
+    flame sensor", because the gate compared verbs and not parts. "That's done", or no captured
+    words, took one of several waiting tasks. `abandon` did the same.
+  - With work in progress, "I replaced the flame sensor" closed the running igniter task while a
+    flame sensor task was open. A task passed as `task_id` had the same gap. After `start` picked up
+    an older task, `done` closed the newer one.
+  - A title took the first exact match on the job, including another unit's task, or a closed one in
+    front of an open one. An unknown title said nothing was in progress while work was running.
+  - An unnamed `verified` close could pass another unit's check, or one of several. On a task with
+    no check, "it works" counted as saying the work was done.
+
+  `StatedWork` (pure) reads what each completion word is said of. For `done`, in this order:
+  - **The words name one open task:** it closes. If they name several separately ("replaced the
+    igniter and cleaned the trap"), the running one closes first, otherwise the newest.
+  - **Otherwise, the task in progress.** With several running, that is still the newest (Plan EM),
+    unless the tool last started an older one; then it asks. The words mustn't name another open
+    task, or one already done. A part that fits no task may be another name for this one's, so it
+    still closes.
+  - **Otherwise, the only waiting task that fits,** unless the words name a different part, even if
+    the task is passed as `task_id`.
+
+  If more than one could be meant, nothing changes and the reply lists them. A bare answer in the
+  next turn ("the trap") then closes that task, because the work was already said to be finished.
+  The gate used to refuse that answer. With no words, or for `abandon`, it's the task in progress,
+  or the only waiting one if that is a recommendation. A title means this unit's task; another
+  unit's needs its id. "It passed" means this unit's check, and with several owed, the last fix's or
+  the one named. One task still closes on "that's done", "put a new one in" or a spelling variant.
+
+  Known limits: it knows spelling variants, not other names ("glow bar" for an igniter). On a task
+  nobody has started, another name means a question first. On the task in progress, work on a part
+  no task mentions can still close it. Subset names pass ("the sensor" for "flame sensor"). English
+  only, like the gate. Starting an older task on the Job tab isn't seen, and readings and photos
+  still go on the newest running task.
+
+  **Phone checks owed:**
+  - With only "Replace the flame sensor" recommended, say "I replaced the igniter": the flame sensor
+    stays open, and the igniter is added or you are asked.
+  - With two tasks waiting, say "that's done", then answer with just the part's name: only that task
+    closes.
+  - With one task, "that's done" and "put a new one in" each close it with no question.
+  - Put the same task on two units: closing it by name closes only the current unit's.
+  - In a live voice mode with two tasks waiting, "done" asks which one.
 - **Spoken readings.** Pure `SpokenReading { id, quantity, value, unit, unitScope, taskId, at, supersedes? }`
   with `record_reading` / `correct_reading` actions. Readings attach per Decision 1. A correction
   supersedes; it never adds a second finished task. The report prints "Supply air 140 °F (corrected
