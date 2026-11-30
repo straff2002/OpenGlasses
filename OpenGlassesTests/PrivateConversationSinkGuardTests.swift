@@ -153,7 +153,7 @@ final class PrivateConversationSinkGuardTests: XCTestCase {
         ("SkillEvolutionService.swift", "func noteUserTurn(message:", "PrivateConversationGate.skips(.skillEvolutionNoteUserTurn)"),
         ("TurnTrace.swift", "func append(_ trace: TurnTrace)", "PrivateConversationGate.skips(.turnTraceText)"),
         ("ActivityStore.swift", "func append(_ entry: ActivityEntry)", "PrivateConversationGate.keepsTitleOnly(.activityTrail)"),
-        ("CameraService.swift", "func capturePhoto(allowPhoneFallback", "PrivateConversationGate.skips(.photoTurnToLibrary)"),
+        ("CameraService.swift", "func fileCaptureToLibrary(", "PrivateConversationGate.skips(.photoTurnToLibrary)"),
         ("LiveActivityManager.swift", "func update(", "PrivateConversationGate.placeholder(for: .liveActivitySnippet)"),
         ("WatchConnectivityManager.swift", "private func statusContext(", "PrivateConversationGate.placeholder(for: .watchLastResponse)"),
         ("HermesAgentAPIClient.swift", "func ask(", "PrivateConversationGate.skips(.hermesResponseStore)"),
@@ -199,10 +199,12 @@ final class PrivateConversationSinkGuardTests: XCTestCase {
         XCTAssertEqual(missing, [], missing.joined(separator: "\n"))
     }
 
-    /// The Photos sink has one caller, the capture that consults the gate.
+    /// The Photos sink has one caller, the shared method that consults the gate.
     func testThePhotosSinkIsCalledOnlyBehindTheGate() throws {
         let callers = try hits(of: "captureLibrarySink(")
         XCTAssertEqual(callers.map(\.file), ["CameraService.swift"], callers.map(\.description).joined(separator: "\n"))
+        let writer = try XCTUnwrap(body(of: "func fileCaptureToLibrary(", in: try file("CameraService.swift")))
+        XCTAssertTrue(writer.contains { $0.contains("captureLibrarySink(") && !Self.isComment($0) })
     }
 
     /// The gateway hears the private conversation under its own key: every request that names a

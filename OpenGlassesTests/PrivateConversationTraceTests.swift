@@ -76,6 +76,26 @@ final class PrivateConversationTraceTests: XCTestCase {
         return text
     }
 
+    func testDeferredPhotoSaveUsesPrivacyAtCaptureAndAtSave() {
+        let camera = CameraService(backend: MockCameraBackend(isReady: false), phoneCamera: MockPhoneCamera())
+        let saved = Spy()
+        camera.captureLibrarySink = { _ in saved.count += 1 }
+        let photo = Data([0xAB])
+
+        PrivateConversationGate.setActive(true)
+        let fromPrivateTurn = PrivateConversationGate.skips(.photoTurnToLibrary)
+        PrivateConversationGate.setActive(false)
+        camera.fileCaptureToLibrary(photo, fromPrivateTurn: fromPrivateTurn)
+        XCTAssertEqual(saved.count, 0)
+
+        camera.fileCaptureToLibrary(photo)
+        XCTAssertEqual(saved.count, 1)
+
+        PrivateConversationGate.setActive(true)
+        camera.fileCaptureToLibrary(photo)
+        XCTAssertEqual(saved.count, 1)
+    }
+
     func testAPrivateDirectConversationLeavesNothingOfItsWordsBehind() async throws {
         // The conversation open before: stored, active, and in the model's context.
         let store = ConversationStore(directory: folder("conversations"))

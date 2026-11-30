@@ -8749,6 +8749,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 var photoCaptured = false
                 var devicePhoto: Data?
                 var photoFilingLine: String?
+                let photoTurnWasPrivate = PrivateConversationGate.skips(.photoTurnToLibrary)
                 self.didNarrateModelSwitchThisTurn = false
 
                 self.turnBackgroundTime.turnBegan(appInBackground: UIApplication.shared.applicationState == .background)
@@ -8863,7 +8864,7 @@ class AppState: ObservableObject, AppStateProtocol {
                             await self.resumeListeningOrReturnToWakeWord(ensureEngine: true)
                             // Ask for Photos access after this turn's camera and model have finished.
                             if let devicePhoto {
-                                self.cameraService.captureLibrarySink(devicePhoto)
+                                self.cameraService.fileCaptureToLibrary(devicePhoto, fromPrivateTurn: photoTurnWasPrivate)
                             }
                         },
                         waitForAnnouncement: { await self.turnAnnouncement.waitUntilSpoken() },
