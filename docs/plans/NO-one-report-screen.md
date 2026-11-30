@@ -1,6 +1,7 @@
 # Plan NO — One Report Screen (choose what to send, see who gets it, read it all, then send it)
 
-**Status:** 📝 Drafted 2026-11-30. Nothing built. Ten decisions are with the owner.
+**Status:** 📝 Drafted 2026-11-30. The owner took all ten decisions as recommended the same day.
+Nothing is built yet; P0 is next.
 **Track:** Diagnostics and support, every build and every channel (store, TestFlight, phone-only).
 **Builds on:**
 - Plan [FV](FV-support-reports.md): the support report, its review sheet and who receives it.
@@ -33,8 +34,8 @@ P0.
 - **Technical details only** replaces Report a Problem, Copy Report and Export Diagnostics. It's
   built from a fixed list of allowed facts, so a new line can't join it unnoticed.
 - **From a company phone, the app never addresses anything but technical details to the
-  developer**, whatever is changed on the screen. Decision 3 asks about one exception: pilot
-  contacts.
+  developer**, whatever is changed on the screen. The one exception is pilot contacts (decision
+  3).
 - **What the app says about a report is true**, and tests check it.
 
 ## What exists (checked 2026-11-30 on `origin/main` 5bdae664d)
@@ -333,9 +334,9 @@ Also in every PR: `Scripts/check-privacy-logging.sh`, gitleaks, the contract scr
 `PrivacyCanaryTests`, `DataStoreRegistryTests` and the `security-regression` classes. Reports are
 never added to logs.
 
-## Decisions for the owner
+## Decisions (all ten taken as recommended, 2026-11-30)
 
-**1. Can a company phone send technical details to the developer?** *Recommended: yes.* Someone has
+**1. Can a company phone send technical details to the developer?** ✅ *Taken: yes.* Someone has
 to choose the developer on the screen, unless the company has no support email, when it's already
 selected. The screen shows the choice before Send. This replaces Report a Problem, which already
 goes to the developer but includes the debug log. With a support email, technical details go there
@@ -345,20 +346,20 @@ developer. Then a problem that isn't a crash can't reach us from a company phone
 forwards it.
 
 **2. What if a company phone's support email or office address is the developer's?**
-*Recommended: never use it for anything with conversations or jobs.* Treat it as not set, and say
+✅ *Taken: never use it for anything with conversations or jobs.* Treat it as not set, and say
 why under the field in Settings. Technical details can still go to the developer. **This changes
 any company phone already set up that way:** its full reports will go to the company's office
 instead, or have no address. *Alternative:* treat it as the company's choice. That breaks the rule
 that a company's normal reports never go to the developer.
 
-**3. What if a company phone's pilot contacts include the developer?** *Recommended: keep them, as
+**3. What if a company phone's pilot contacts include the developer?** ✅ *Taken: keep them, as
 the one exception, and say so on the screen every time.* Pilot reports are off unless the company or
 the technician turns them on, their contacts are saved in Settings, and a person reads and sends each
 one. Nothing on the report screen can add the developer. Medical Compliance removes them (decision
 10). *Alternative:* remove the developer here too, so the rule has no exceptions. The daily reports
 we get from testers on company phones would stop unless the company forwards them.
 
-**4. What counts as a company phone?** *Recommended: any phone with a stored enrolment (even lapsed
+**4. What counts as a company phone?** ✅ *Taken: any phone with a stored enrolment (even lapsed
 or one that no longer verifies), any signed organisation code (even expired), or an unfinished
 departure.* This fixes J. It's stricter than Plan NN's vault rule. There, an expired code stops
 counting once the owner has bought Field Assist. Here it counts until it's removed in Settings,
@@ -367,47 +368,47 @@ it** (Settings shows one only while Field Assist is locked or the code is in dat
 *Alternative:* use Plan NN's rule as it is.
 Old company jobs on a phone whose owner bought Field Assist could then go to the developer.
 
-**5. One file, or an email with an attachment?** *Recommended: one plain-text file, always.* Email
+**5. One file, or an email with an attachment?** ✅ *Taken: one plain-text file, always.* Email
 attaches it to a short message. Share and save use the same file. Report a Problem puts everything in
 the email body today, and that stops: a long report doesn't suit a body, and the body can be changed.
 The message says why the report was made, when there's a reason, then has a space for what happened.
 *Alternative:* put technical details in the email body as well. They'd be easier to read in the
 inbox, but there'd be two copies that could differ.
 
-**6. Does Copy stay?** *Recommended: yes, for technical details only, and only from the preview.*
+**6. Does Copy stay?** ✅ *Taken: yes, for technical details only, and only from the preview.*
 The copy stays on this phone (Universal Clipboard is off) and expires after 10 minutes. Nothing with
 conversations or jobs gets a Copy button; preview text can still be selected. *Alternatives:* Copy
 for every report, which puts customers' details on the clipboard, or no Copy, which removes the
 quickest way to paste technical details into a chat with us.
 
-**7. What happens to Discord and the support page?** *Recommended: keep both out of Send a Report,
+**7. What happens to Discord and the support page?** ✅ *Taken: keep both out of Send a Report,
 in a Get Help section below it.* The support page comes first, because it needs no account. Discord
 is second, with *"Discord is public. Don't post reports there."* Neither gets a report attached.
 Discord also stays in About, as now. *Alternative:* take Discord out of Advanced & Support and keep
 it only in About.
 
-**8. Does technical details include earlier runs of the app?** *Recommended: yes, the last 24 hours
+**8. Does technical details include earlier runs of the app?** ✅ *Taken: yes, the last 24 hours
 by default, with up to 7 days as a choice.* Someone often restarts the app before reporting a
 problem, so the problem is in an earlier run. A day is usually enough, and 7 days can be several
 megabytes. The file marks each run and any missing events. A crash report still covers the day of
 the crash, and a full report still covers its own period. Crash notes follow the same period.
 *Alternatives:* always 7 days (as Export Diagnostics does), or this run only (misses most restarts).
 
-**9. Which reports keep the debug log?** *Recommended: only days and jobs.* P0 cleans it up, but it
+**9. Which reports keep the debug log?** ✅ *Taken: only days and jobs.* P0 cleans it up, but it
 can still contain free text, and its lines don't say which conversation they belong to. A reply or
 conversation report says nothing else is in it, so it can't include those lines. Technical details
 never has it. The sentence for days and jobs names it. *Alternatives:* keep it as it is, in every
 report but technical details, or remove it from all of them. Removing it loses some detail for
 diagnosing problems, because not every line is also in the app's events.
 
-**10. What changes in Medical Compliance?** *Recommended: while it's on, only technical details can
+**10. What changes in Medical Compliance?** ✅ *Taken: while it's on, only technical details can
 be addressed to the developer, on any phone, pilot reports included.* If the pilot contacts include
 the developer, the report goes to the others; if there's nobody else, it can't be emailed. Emailing,
 sharing or saving a report with conversations is recorded in the audit log, with no contents.
 *Alternative:* leave it as it is today, where the lock applies but a personal phone can still email
 patient conversations to the developer, with nothing in the audit log.
 
-**Taken as written unless the owner says otherwise:** from Settings, the screen opens on *Technical
+**Also as written:** from Settings, the screen opens on *Technical
 details only*; the office address never receives technical details; the app doesn't offer to add the
 debug log; the screen has no free-text box, so notes are added in Mail; and the `.txt` file keeps its
 English headings, as today.
@@ -415,7 +416,7 @@ English headings, as today.
 ## Phases
 
 Each phase is one PR, with focused tests and a Release build first. Each updates this plan, its
-README row and the plans it changes. Nothing starts until the decisions are made.
+README row and the plans it changes.
 
 ### P0 — stop what's wrong today (before the new screen)
 
