@@ -77,6 +77,8 @@ withholds elsewhere), and never spoken.
    prefix must start the message, and one whole known code must follow it. Nothing else is kept, and
    other messages are read as before. "DWA error: invalidRequest" is 25 characters, which fits the
    report but doesn't prove its text, and the code doesn't say why the glasses refused the picture.
+   The debug log, which is saved to a file and goes out in a full support report, got the error as
+   written until this change. It now gets the same reason.
 5. **The mic stays on the iPhone while the lens is on.** `LensMicPolicy`: with the Meta Display on
    (HUD switch on, a display reported) and the conversation route **Glasses Mic**, capture uses the
    iPhone mic (**Headset** is unaffected: its hands-free link doesn't touch the lens). The stored
