@@ -9,7 +9,7 @@ struct ManualFactBook {
     let facts: ManualFactSet
     /// The core's tables, in the order [[ManualFact]]'s `TableID` numbers them.
     let tables: [TableLookup.Source]
-    /// Cards of everything but the safety files.
+    /// Cards of everything but the safety files, each whole by itself (`isWhole`).
     let cards: [ManualCard]
     let safetyCards: [ManualCard]
     private let limits: [ManualFact.TableID: FactLimits]
@@ -37,9 +37,25 @@ struct ManualFactBook {
         }
         self.tables = tables
         self.limits = limits
-        cards = CardBuilder.cards(in: core.filter { !$0.filename.lowercased().contains("safety") },
-                                  vocabulary: vocabulary, models: models)
+        let cut = CardBuilder.cards(in: core.filter { !$0.filename.lowercased().contains("safety") },
+                                    vocabulary: vocabulary, models: models)
+        cards = cut.enumerated().filter { Self.isWhole($0.element, after: cut[..<$0.offset]) }.map(\.element)
         safetyCards = SafetyCards.cards(in: core, vocabulary: vocabulary, models: models)
+    }
+
+    /// Whether a card means the same read by itself. Not one that is part of a sentence, nor one
+    /// after a line in its own section that introduces a list: the list can run on into it, and
+    /// "Never do these:" would be on the card before.
+    static func isWhole(_ card: ManualCard, after earlier: ArraySlice<ManualCard>) -> Bool {
+        guard !card.body.contains("\u{2026}") else { return false }
+        return !earlier.contains { other in
+            other.file == card.file && other.path == card.path && introducesList(other.body)
+        }
+    }
+
+    /// Whether a line of `text` ends by introducing what comes next.
+    static func introducesList(_ text: String) -> Bool {
+        text.split(separator: "\n").contains { $0.trimmingCharacters(in: .whitespaces).hasSuffix(":") }
     }
 
     // MARK: - Saying a fact
@@ -48,9 +64,21 @@ struct ManualFactBook {
     /// limit it, then every safety card that goes with it. A code's or a part's row is whole by
     /// itself, so only a value has limits.
     func reply(for fact: ManualFact, _ answer: FactAnswer) -> String {
-        let limit = limits(for: fact).spoken
-        let safety = Self.spokenSafety(SafetyCards.cards(for: fact, in: safetyCards, vocabulary: vocabulary))
-        return [answer.spoken, limit, safety].compactMap { $0 }.joined(separator: " ")
+        reply(for: [(fact: fact, answer: answer)])
+    }
+
+    /// The same for several, with each limit and each safety card said once.
+    func reply(for facts: [(fact: ManualFact, answer: FactAnswer)]) -> String {
+        var said = facts.map(\.answer.spoken)
+        var safety: [ManualCard] = []
+        for (fact, _) in facts {
+            if let limit = limits(for: fact).spoken, !said.contains(limit) { said.append(limit) }
+            for card in SafetyCards.cards(for: fact, in: safetyCards, vocabulary: vocabulary) where !safety.contains(card) {
+                safety.append(card)
+            }
+        }
+        if let notes = Self.spokenSafety(safety) { said.append(notes) }
+        return said.joined(separator: " ")
     }
 
     func limits(for fact: ManualFact) -> FactLimits {
@@ -79,6 +107,17 @@ struct ManualFactBook {
         return "Safety notes. " + said.joined(separator: " ")
     }
 
+    /// Whether `fact` is certainly what `said` asks of this unit: printed for it, read in full, and
+    /// with every condition it depends on in the technician's own words.
+    func isCertain(_ fact: ManualFact, said: String, equipment: EquipmentIdentity) -> Bool {
+        guard let unit = models.model(of: equipment), fact.isRead, fact.quantityBasis == .known,
+              fact.scope.applies(to: equipment) == .applies else { return false }
+        let heard = FactGrounding.hear(said, vocabulary: vocabulary, models: models)
+        // A model named in the turn has to be the unit's own.
+        guard heard.models.allSatisfy({ $0 == unit }) else { return false }
+        return fact.conditions.allSatisfy { heard.values[$0.name] == [$0.value] }
+    }
+
     /// Why a fact can't be given, in words for the technician, with where the manual prints what
     /// was asked for when it prints it.
     func miss(_ reason: FactResolver.Reason, quantity: String? = nil) -> String {
@@ -95,7 +134,9 @@ struct ManualFactBook {
         case .contradiction: return "I can't tell which conditions you mean. Say the value and its conditions again."
         case .noQuantity: return "I can't tell which value you want. Say its name, as the manual has it."
         case .notInManual: return "I can't find that value in the tables I can read."
-        case .unknownWords, .conflicting: return "I can't match that to one printed value." + pointer
+        case .unknownWords:
+            return "I can't match all of that to one printed value. Ask for one thing at a time, by its name." + pointer
+        case .conflicting: return "I can't match that to one printed value." + pointer
         }
     }
 

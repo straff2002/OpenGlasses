@@ -283,6 +283,9 @@ class LLMService: ObservableObject {
         /// Stands in for the web search the uncertainty re-ask runs, so a fixture never reaches the
         /// network.
         var webSearch: ((String) async throws -> String?)?
+        /// Stands in for the open job and the technician's words (Plan MV P1).
+        var manualTurn: (() -> LocalManualTurnSource?)?
+        var technicianWords: (() -> (said: String, turn: Int?)?)?
     }
     var localTurnOverridesForTesting: LocalTurnOverrides?
 
@@ -6210,6 +6213,23 @@ class LLMService: ObservableObject {
         let installation = overrides?.installation ?? LocalModelSelection.installation(for: selectedID)
         let isGGUF = installation.runtime == .llamaCpp
 
+        // Plan MV P1: what the open job's vault can answer by itself, before any model is loaded.
+        // Nil with the facts switch off, and this turn is then as it always was.
+        let manual = includeTools && imageData == nil ? localManualTurn(for: text) : nil
+        let manualPlan = manual.map { turn -> LocalManualPlan in
+            guard let words = turn.words else { return .today }
+            return LocalManualPlan.make(for: words.said, turn: words.turn, source: turn.source,
+                                        contextWindow: LocalModelBudget.contextWindow(for: selectedID.rawValue))
+        } ?? .today
+        if case .say(let reply) = manualPlan {
+            PrivacyLog.localModel(.toolLoop, model: PrivacyToken(modelName: selectedID.rawValue), count: 0, total: 0,
+                                  detail: PrivacyToken("manualNoModel"))
+            conversationHistory.append(["role": "user", "content": text])
+            conversationHistory.append(["role": "assistant", "content": reply])
+            trimHistory()
+            return reply
+        }
+
         // A GGUF model has no direct route: `LocalLLMService` is the MLX runtime. The coordinator
         // is therefore required for it, whatever the seam flag says — that flag is about which
         // route *MLX* takes, not about whether a second runtime exists.
@@ -6412,10 +6432,18 @@ class LLMService: ObservableObject {
         // ambiguous (a few characters that could still become a tag, or a line-initial `{` that
         // could be a bare call object) and releases ordinary prose as it arrives.
         let previewFilter = LocalProtocolStreamFilter()
-        let containedPreview: ((String) -> Void)? = onToken.map { sink in
+        // With a job's facts in use, nothing a local model writes is heard before the turn ends (Plan
+        // MV P1): a lookup's own reply may replace all of it.
+        let containedPreview: ((String) -> Void)? = (manual == nil ? onToken : nil).map { sink in
             { chunk in
                 let visible = previewFilter.ingest(chunk)
                 if !visible.isEmpty { sink(visible) }
+            }
+        }
+
+        if case .read(let read) = manualPlan, let manual {
+            return try await readLocalManual(read, manual: manual, selectedID: selectedID) { message, system in
+                try await generateTurn(message, [], nil, nil, system, nil).text
             }
         }
 
@@ -6528,12 +6556,23 @@ class LLMService: ObservableObject {
             // above `sendLocal`), so its single tool round trip needs its own bracket. The
             // generation passes either side of it report themselves through `addGeneration`.
             let toolStartedAt = Date()
-            let (outcome, completion) = await ActionCompletionReport.collect {
-                await router.executeRoot(name: toolName, args: toolArgs)
+            let ((outcome, completion), exact) = await ExactToolReply.collect(for: toolName) {
+                await ActionCompletionReport.collect {
+                    await router.executeRoot(name: toolName, args: toolArgs)
+                }
             }
             TurnRecorder.addToolTime(since: toolStartedAt)
             toolCallStatus = .idle
             turnToolLedger.finished(ledgerID, outcome: outcome, completion: completion)
+
+            // Plan MV P1: the tool wrote this call's reply for the technician, so it is said as it
+            // is. Nothing is generated after it, and what the model wrote beside the call is dropped.
+            if case .completed = outcome, let exact {
+                try Task.checkCancellation()
+                conversationHistory.append(["role": "assistant", "content": exact.text])
+                trimHistory()
+                return exact.text
+            }
 
             // An unresolved outcome is not an error, and must not be handed to the model prefixed
             // as one — its own copy already says what is and isn't known.
@@ -6802,24 +6841,105 @@ class LLMService: ObservableObject {
         var answer = outcome.text
         if [.protocolOnly, .unbackedClaim, .unbackedPromise].contains(outcome.endReason) {
             lastLocalTurnMissed = true
-        } else if outcome.endReason != .routedResult, Self.announcesToolIntent(answer) {
+        } else if ![.routedResult, .exactAnswer].contains(outcome.endReason), Self.announcesToolIntent(answer) {
             // Never speak a promise: the loop already had its rounds to keep it.
             answer = Self.localMissMessage
             lastLocalTurnMissed = true
         }
-        let validated = try Self.cleanedNonEmptyLocalAnswer(answer)
+        // An exact reply is the app's own words, and is kept as they are (Plan MV P1).
+        let validated = outcome.endReason == .exactAnswer ? answer : try Self.cleanedNonEmptyLocalAnswer(answer)
         conversationHistory.append(["role": "assistant", "content": validated])
         trimHistory()
         return validated
+    }
+
+    /// The open job's manuals for this turn, and the technician's own words when the turn is them
+    /// (Plan MV P1).
+    private struct LocalManual {
+        let source: LocalManualTurnSource
+        let words: (said: String, turn: Int?)?
+    }
+
+    /// Nil with the facts switch off, or no job to answer from. `text` is the technician's when it
+    /// is what they said, or the end of it: a persona's name is taken off the front of a turn. A
+    /// prompt of the app's own, a scheduled one included, is neither, and has no words.
+    private func localManualTurn(for text: String) -> LocalManual? {
+        guard Config.manualFactsEnabled else { return nil }
+        let overrides = localTurnOverridesForTesting
+        let found = overrides?.manualTurn.map { $0() } ?? FieldSessionService.shared.localManualTurn()
+        guard let source = found else { return nil }
+        let spoken = overrides?.technicianWords.map { $0() }
+            ?? TechnicianWords.current().map { (said: $0, turn: TechnicianWords.currentTurn()) }
+        let turn = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let spoken, !turn.isEmpty, spoken.said.hasSuffix(turn) else {
+            return LocalManual(source: source, words: nil)
+        }
+        return LocalManual(source: source, words: (said: turn, turn: spoken.turn))
+    }
+
+    /// Plan MV P1: a manual question answered by one generation over a few pieces of the manual,
+    /// with no tools, no history and nothing streamed. Only an answer that passes every check in
+    /// `LocalManualReader` is said; otherwise it says it can't find it, and the nearest place.
+    private func readLocalManual(_ read: LocalManualRead, manual: LocalManual, selectedID: LocalModelID,
+                                 generate: (_ message: String, _ system: String) async throws -> String) async throws -> String {
+        let source = manual.source, book = source.book
+        func log(_ result: String, _ prompt: LocalManualReader.Prompt?) {
+            // Counts only: the question, the manual and the answer are never logged.
+            PrivacyLog.localModel(.toolLoop, model: PrivacyToken(modelName: selectedID.rawValue),
+                                  count: prompt?.sources.count ?? 0, total: prompt?.tokens ?? 0,
+                                  detail: PrivacyToken("manualReader-\(result)"))
+        }
+        func ended(_ reply: String) -> String {
+            conversationHistory.append(["role": "assistant", "content": reply])
+            trimHistory()
+            return reply
+        }
+        guard let prompt = LocalManualReader.prompt(
+            question: read.question, sources: read.sources, book: book, rules: source.rules,
+            unit: source.equipment?.stated, budgetTokens: LocalModelBudget.promptBudget(for: selectedID.rawValue)) else {
+            log("noRoom", nil)
+            return ended(LocalManualReader.doesNotFit)
+        }
+        let raw: String
+        do {
+            try Task.checkCancellation()
+            raw = try await generate(prompt.message, prompt.system)
+            try Task.checkCancellation()
+        } catch is CancellationError {
+            throw CancellationError()   // BK P4: a barge-in cancels the turn, unwrapped
+        } catch LocalLLMError.promptTooLong, LlamaBackendError.promptTooLong {
+            // The estimate came out low. The runtime refused the prompt whole, so nothing was read.
+            log("tooLong", prompt)
+            return ended(LocalManualReader.doesNotFit)
+        } catch let error as LocalLLMError {
+            PrivacyLog.localModel(.generationFailed, error: SafeErrorSummary(error))
+            throw error
+        } catch {
+            PrivacyLog.localModel(.generationFailed, error: SafeErrorSummary(error))
+            throw LLMError.invalidResponse(String(localized: "Local model error: \(error.localizedDescription)"))
+        }
+        guard source.isStillOpen() else {
+            log("jobChanged", prompt)
+            return ended("The job changed while I was looking that up. Ask me again.")
+        }
+        guard let answer = LocalManualReader.answer(in: raw, to: read.question, prompt: prompt, book: book,
+                                                    unit: read.unit) else {
+            log("declined", prompt)
+            return ended(LocalManualReader.declined(nearest: prompt.order.first.flatMap { prompt.sources[$0] },
+                                                    vocabulary: book.vocabulary))
+        }
+        log("accepted", prompt)
+        return ended([LocalManualReader.reply(answer, to: read.question, book: book),
+                      source.noteSource(answer.source, manual.words?.turn)].compactMap { $0 }.joined(separator: "\n\n"))
     }
 
     /// What `LocalTurnRouter` reads on a native local turn: the offer, the Field Assist procedure
     /// running now, if any, and the procedures the session's vault lets `procedure_runner` start (its
     /// library, as `availableProcedureDefinitions()` lists it), and what the running step takes as
     /// its answer. A step waiting on a read-back or a corrective note is left to the model.
-    static func localTurnRouting(offered: Set<String>) -> LocalTurnRouter.Context {
+    static func localTurnRouting(offered: Set<String>, service: FieldSessionService? = nil) -> LocalTurnRouter.Context {
         let fieldAssist = Config.fieldAssistActive
-        let service = FieldSessionService.shared
+        let service = service ?? FieldSessionService.shared
         let presentation = fieldAssist ? service.activeProcedurePresentation : nil
         let procedures = fieldAssist && offered.contains("procedure_runner")
             ? service.availableProcedureDefinitions().map { LocalTurnRouter.CatalogueEntry(id: $0.id, title: $0.title) }
@@ -6861,15 +6981,18 @@ class LLMService: ObservableObject {
         let ledgerID = ledgerDispatched(call.name, args: arguments)
         toolCallStatus = .executing(call.name)
         let toolStartedAt = Date()
-        let (outcome, completion) = await ActionCompletionReport.collect {
-            await router.executeRoot(name: call.name, args: arguments)
+        let ((outcome, completion), exact) = await ExactToolReply.collect(for: call.name) {
+            await ActionCompletionReport.collect {
+                await router.executeRoot(name: call.name, args: arguments)
+            }
         }
         TurnRecorder.addToolTime(since: toolStartedAt)
         toolCallStatus = .idle
         turnToolLedger.finished(ledgerID, outcome: outcome, completion: completion)
         switch outcome {
         case .completed(let text):
-            return .init(text: wrapToolResultForModel(toolName: call.name, content: text))
+            // Only a call that completed carries its tool's own reply (Plan MV P1).
+            return .init(text: wrapToolResultForModel(toolName: call.name, content: text), exact: exact)
         case .outcomeUnknown(_, let message):
             return .init(text: wrapToolResultForModel(toolName: call.name, content: message))
         case .rejected(let reason), .failedBeforeExecution(let reason):

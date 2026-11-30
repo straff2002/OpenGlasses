@@ -14,6 +14,7 @@ enum FactGrounding {
         /// Quantity names, in the order said.
         var quantities: [String] = []
         var values: [String: Set<String>] = [:]
+        var units: Set<String> = []
         var models: [FactModelList.Model] = []
         /// Words after "on" or "at" that mean a value only under its heading ("on low").
         var keyed: [String: Set<String>] = [:]
@@ -39,7 +40,7 @@ enum FactGrounding {
                 switch meaning {
                 case .quantity(let name): if !heard.quantities.contains(name) { heard.quantities.append(name) }
                 case .value(let condition, let value): heard.values[condition, default: []].insert(value)
-                case .unit: break
+                case .unit(let unit): heard.units.insert(unit)
                 case .held: heard.rest += words[index..<(index + length)].map(\.key)
                 }
                 index += length
