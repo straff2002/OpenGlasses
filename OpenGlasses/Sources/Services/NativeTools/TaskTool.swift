@@ -70,6 +70,8 @@ final class TaskTool: NativeTool {
     private let currentUtterance: @MainActor () -> String?
     /// Which turn those words opened. Nil exactly when they are, as in a live session.
     private let currentTurn: @MainActor () -> Int?
+    /// What the assistant said last, which a plain "yes" or "no" answers.
+    private let previousReply: @MainActor () -> String?
 
     /// The last close this tool made, for telling a repeat of it from a close of other work.
     private struct LastClose {
@@ -82,8 +84,9 @@ final class TaskTool: NativeTool {
     }
     private var lastClose: LastClose?
 
-    /// The last `done` that closed nothing because it wasn't clear which task was meant. A bare
-    /// answer in the very next turn ("the trap") settles it; the work was already said to be done.
+    /// The tasks a turn's `done` asked about instead of closing. An answer in the very next turn
+    /// settles it ("the trap", or a plain yes or no when there was only one), because the work was
+    /// already said to be done.
     private struct OpenQuestion {
         let turn: Int
         let taskIds: Set<String>
@@ -97,10 +100,12 @@ final class TaskTool: NativeTool {
 
     init(sessionService: FieldSessionService? = nil,
          currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() },
-         currentTurn: @escaping @MainActor () -> Int? = { TechnicianWords.currentTurn() }) {
+         currentTurn: @escaping @MainActor () -> Int? = { TechnicianWords.currentTurn() },
+         previousReply: @escaping @MainActor () -> String? = { TechnicianWords.previousReply() }) {
         self.injectedSession = sessionService
         self.currentUtterance = currentUtterance
         self.currentTurn = currentTurn
+        self.previousReply = previousReply
     }
 
     private var session: FieldSessionService { injectedSession ?? .shared }
@@ -332,7 +337,8 @@ final class TaskTool: NativeTool {
     /// writes is not evidence — it wrote "Replaced hot-surface ignitor" for a technician who had
     /// only measured one. Nor is the task it names.
     private func completionRefusal(task: FieldSession.Task, verified: Bool) -> String? {
-        guard let said = technicianWords, !answersTheQuestion(said, task) else { return nil }
+        guard let said = technicianWords, !answersTheQuestion(said, task),
+              !isTheWorkFirstSaid(said, task) else { return nil }
         if task.isVerificationTask || (verified && task.verification != nil) {
             guard !TaskCompletionStatement.statesPassedCheck(said) else { return nil }
             return "Not closed: the technician has not said '\(task.title)' passed. Ask how the "
@@ -348,10 +354,8 @@ final class TaskTool: NativeTool {
     }
 
     /// Why words that do say something is finished don't say `task` is: they name another task's
-    /// part, or a part that isn't in the title of a task nobody has started.
-    ///
-    /// A part that fits no task still closes the one in progress, which is what a technician at
-    /// work is most likely to mean by another name.
+    /// part, or a part that isn't in the title. For the task in progress, only its own verb said of
+    /// a different part counts: "that's done" and "fixed the leak" are about the work in hand.
     private func otherWorkRefusal(task: FieldSession.Task, said: String) -> String? {
         guard let job = session.activeSession else { return nil }
         let rest = job.tasks.filter { $0.id != task.id && job.belongsToCurrentEquipment($0) }
@@ -360,9 +364,7 @@ final class TaskTool: NativeTool {
         if reading.named.contains(0) { return nil }
         let running = task.status == .inProgress
         var others = reading.named.sorted().map { open[$0 - 1] }
-        if !others.isEmpty {
-            if running, reading.mayGoByAnotherName.contains(0) { return nil }
-        } else if running {
+        if others.isEmpty, running {
             // "I replaced the igniter", once the igniter is closed, is not about this one.
             let done = rest.filter { $0.status == .done }
             let earlier = StatedWork.read(said, titles: [task.title] + done.map(\.title))
@@ -374,7 +376,7 @@ final class TaskTool: NativeTool {
                 + ", not '\(task.title)'. It stays \(Self.words(task.status)). Close the task they named. "
                 + "If it isn't clear, ask which one is finished."
         }
-        guard !running, reading.namesOther.contains(0) else { return nil }
+        guard (running ? reading.ownVerbOfOther : reading.namesOther).contains(0) else { return nil }
         ask(about: [task])
         return reply(to: .otherWork([task]), verb: "done")
     }
@@ -387,19 +389,50 @@ final class TaskTool: NativeTool {
 
     private func ask(about tasks: [FieldSession.Task]) {
         guard let turn = currentTurn(), let said = technicianWords else { return }
-        openQuestion = OpenQuestion(turn: turn, taskIds: Set(tasks.map(\.id)), said: said)
+        let earlier = openQuestion?.turn == turn ? openQuestion?.taskIds ?? [] : []
+        openQuestion = OpenQuestion(turn: turn, taskIds: earlier.union(tasks.map(\.id)), said: said)
     }
 
-    /// Whether `said` is this turn's answer to last turn's "which one?", naming `task` when the
+    /// Last turn's question. A turn the app counts twice, or answers itself, misses it, and the
+    /// technician is asked again.
+    private var lastTurnsQuestion: OpenQuestion? {
+        guard let question = openQuestion, currentTurn() == question.turn + 1 else { return nil }
+        return question
+    }
+
+    /// Whether `said` is this turn's answer to last turn's question and means `task`, when the
     /// words that raised the question already said its kind of work was finished.
     private func answersTheQuestion(_ said: String, _ task: FieldSession.Task) -> Bool {
-        guard let question = openQuestion, currentTurn() == question.turn + 1,
-              question.taskIds.contains(task.id) else { return false }
+        guard let question = lastTurnsQuestion, question.taskIds.contains(task.id) else { return false }
         let finished = task.isVerificationTask
             ? TaskCompletionStatement.statesPassedCheck(question.said)
             : TaskCompletionStatement.states(question.said, completing: task.title)
+        guard finished else { return false }
         let others = question.taskIds.subtracting([task.id]).compactMap { session.task(id: $0)?.title }
-        return finished && StatedWork.answers(said, title: task.title, others: others)
+        return StatedWork.answers(said, title: task.title, others: others)
+            || (StatedWork.isPlainYes(said) && onlyTaskAsked(in: question)?.id == task.id)
+    }
+
+    /// Whether last turn's words said `task` was finished, and this turn's answer says the task
+    /// asked about wasn't what they meant: "I replaced the flame sensor", "did you mean the
+    /// igniter?", "no". The sensor, once added, is then the work they said was done.
+    private func isTheWorkFirstSaid(_ said: String, _ task: FieldSession.Task) -> Bool {
+        guard let question = lastTurnsQuestion, !question.taskIds.contains(task.id),
+              !task.isVerificationTask else { return false }
+        let asked = question.taskIds.compactMap { session.task(id: $0)?.title }
+        guard StatedWork.read(question.said, titles: [task.title] + asked).stated == [0] else { return false }
+        return StatedWork.answers(StatedWork.withoutOpeningNo(said), title: task.title, others: asked)
+            || (StatedWork.isPlainNo(said) && onlyTaskAsked(in: question) != nil)
+    }
+
+    /// The one task a plain yes or no is about: the only one the tool asked about, on this unit, in
+    /// a reply that ended by asking whether it was finished.
+    private func onlyTaskAsked(in question: OpenQuestion) -> FieldSession.Task? {
+        guard question.taskIds.count == 1, let id = question.taskIds.first, let task = session.task(id: id),
+              !task.isVerificationTask, session.activeSession?.belongsToCurrentEquipment(task) == true,
+              let reply = previousReply(),
+              StatedWork.asksIfFinished(reply, title: task.title, said: question.said) else { return nil }
+        return task
     }
 
     /// What `add` says when the work is already on the job — and, when that task is still open,
@@ -565,8 +598,8 @@ final class TaskTool: NativeTool {
                 + ". Ask the technician which one they mean, then \(how)."
         case .otherWork:
             return "Nothing changed: what the technician said doesn't name " + list(tasks, in: job) + "."
-                + addIt + " If they may mean \(tasks.count == 1 ? "this task" : "one of these"), ask, and "
-                + "\(how) once they say so."
+                + addIt + " If they may mean \(tasks.count == 1 ? "this task" : "one of these"), ask only "
+                + "whether they finished it, using its title, and \(how) once they say so."
         case .onAnotherUnit:
             return "Nothing changed: this unit has no such task. On another unit: " + list(tasks, in: job)
                 + ". If the technician means that one, \(how)." + addIt

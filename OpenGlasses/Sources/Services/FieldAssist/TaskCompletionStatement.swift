@@ -206,19 +206,16 @@ enum StatedWork {
         var contested: Set<Int> = []
         /// Not named, and the words name something else in its place.
         var namesOther: Set<Int> = []
-        /// A part that fits none of the titles was said with a word that finishes this one, so it
-        /// may be another name for this one's part.
-        var mayGoByAnotherName: Set<Int> = []
+        /// Not named, and the title's own verb is said of a different part: "I replaced the flame
+        /// sensor" for "Replace the igniter". "Fixed the leak" says nothing of the kind.
+        var ownVerbOfOther: Set<Int> = []
 
         var named: Set<Int> { stated.union(contested) }
     }
 
     static func read(_ utterance: String, titles: [String]) -> Reading {
         let tasks = titles.map(Title.init)
-        let known = tasks.reduce(into: otherWork) { $0.formUnion($1.verbs) }
-            .union(TaskCompletionStatement.genericCompletion)
-            .union(TaskCompletionStatement.replacementPast)
-        let points = clauses(utterance).flatMap { completions(in: $0, known: known) }
+        let points = points(in: utterance, for: tasks)
 
         var reading = Reading()
         for point in points {
@@ -231,24 +228,19 @@ enum StatedWork {
                 let exact = fits.filter { $0.1 == .exact }
                 let best = Set((exact.isEmpty ? fits : exact).map(\.0))
                 if best.count == 1 { reading.stated.formUnion(best) } else { reading.contested.formUnion(best) }
-                // A part after "and" may be the start of another sentence, so it can name a task
-                // but not rule one out.
-                if fits.isEmpty, !object.joined {
-                    for index in tasks.indices
-                    where point.finishes(tasks[index]) && object.fit(tasks[index]) == .none {
-                        reading.mayGoByAnotherName.insert(index)
-                    }
-                }
             }
         }
         reading.contested.subtract(reading.stated)
 
+        // A part after "and" may be the start of another sentence, so it can name a task but not
+        // rule one out.
         let parts = points.flatMap(\.objects).filter { !$0.joined }
         for (index, task) in tasks.enumerated() where !reading.named.contains(index) {
             let own = points.filter { $0.isSpecific(to: task) }
             let others = (own.isEmpty ? parts : own.flatMap(\.objects).filter { !$0.joined })
                 .filter { $0.fit(task) != .verbOnly }
             if !others.isEmpty { reading.namesOther.insert(index) }
+            if !own.isEmpty, others.contains(where: { !$0.isWholeMachine }) { reading.ownVerbOfOther.insert(index) }
         }
         return reading
     }
@@ -264,7 +256,93 @@ enum StatedWork {
             !said.isDisjoint(with: other.parts) && said.isSubset(of: Set(other.parts + [other.verb]))
         }
         guard fits(task) else { return false }
-        return said == Set(task.parts) || !others.contains { fits(Title($0)) }
+        let exact = said == Set(task.parts)
+        return !others.map(Title.init).contains { fits($0) && (!exact || said == Set($0.parts)) }
+    }
+
+    /// A yes and nothing else. `isShortAffirmative` alone also takes "yes but not the sensor", and
+    /// go-aheads ("do it") that say nothing is finished.
+    static func isPlainYes(_ reply: String) -> Bool {
+        guard TechnicianRequest.isShortAffirmative(reply) else { return false }
+        let words = clauses(reply).flatMap { $0 }
+        func isYes(_ word: String) -> Bool {
+            !notQuiteYes.contains(word) && TechnicianRequest.isShortAffirmative(word)
+        }
+        return words.first.map(isYes) == true
+            && words.allSatisfy { !notQuiteYes.contains($0) && (answerWords.contains($0) || isYes($0)) }
+    }
+
+    /// A no and nothing else ("no", "no, it wasn't that").
+    static func isPlainNo(_ reply: String) -> Bool {
+        let words = clauses(reply).flatMap { $0 }
+        guard let first = words.first, noWords.contains(first), !reply.contains("?") else { return false }
+        return words.dropFirst().allSatisfy {
+            answerWords.contains($0) && !notQuiteYes.contains($0) || noWords.contains($0)
+                || ["not", "isn't", "wasn't", "didn't"].contains($0)
+        }
+    }
+
+    /// `reply` with the no that opens it taken off: "no, the flame sensor".
+    static func withoutOpeningNo(_ reply: String) -> String {
+        let words = clauses(reply).flatMap { $0 }
+        return words.drop(while: noWords.contains).joined(separator: " ")
+    }
+
+    /// Whether `reply` ends by asking only whether the work `title` names is finished, so that a
+    /// plain yes or no answers it.
+    ///
+    /// The question may hold nothing but the task, words for finishing it and the words around
+    /// them. Any other word may change what a yes means: an offer ("shall I add it?"), a plan ("to
+    /// be replaced"), a choice ("or the sensor?"). The part `said` named may come up only to ask
+    /// what it meant ("by glow bar, did you mean the igniter?").
+    static func asksIfFinished(_ reply: String, title: String, said: String) -> Bool {
+        let sentences = TechnicianRequest.sentences(reply).filter { $0.text.contains(where: \.isLetter) }
+        guard let question = sentences.last, question.asks, sentences.filter(\.asks).count == 1,
+              !sentences.contains(where: { TechnicianRequest.makesOffer($0.text) }) else { return false }
+        let task = Title(title)
+        guard !task.parts.isEmpty else { return false }
+
+        // The title in full may hold words that mean something else on their own ("open").
+        let full = clauses(title).flatMap { $0 }
+        var words = clauses(question.text).flatMap { $0 }
+        var quoted = false
+        if let start = words.indices.first(where: { Array(words[$0...].prefix(full.count)) == full }) {
+            words.replaceSubrange(start..<(start + full.count), with: task.parts)
+            quoted = true
+        }
+
+        let finishing = TaskCompletionStatement.genericCompletion.union(task.verbs)
+        let saidParts = Set(points(in: said, for: [task]).flatMap(\.objects).flatMap(\.parts))
+            .subtracting(task.parts)
+        let means = words.contains("mean") || words.contains("meant")
+        var named: Set<String> = []
+        var asksToFinish = means
+        var previous: String?
+        for word in words {
+            let stem = task.parts.contains(word) ? word : TaskTitleMatch.stem(word)
+            let last = previous
+            previous = nil
+            if task.parts.contains(stem) {
+                // "The igniter flame sensor" is one part, not two.
+                if let last, saidParts.contains(last) { return false }
+                named.insert(stem)
+                previous = stem
+            } else if saidParts.contains(stem) {
+                if let last, task.parts.contains(last) { return false }
+                guard means else { return false }
+                previous = stem
+            } else if finishing.contains(word) {
+                asksToFinish = true
+            } else if stem == task.verb || word == "finish" {
+                if words.contains("did") { asksToFinish = true }
+            } else if !questionWords.contains(word) {
+                return false
+            }
+        }
+        // "Was it replaced?" may ask about its history; "did you" and "is it finished" ask about now.
+        let aboutNow = quoted || words.contains("you") || words.contains("you've")
+            || words.contains("done") || words.contains("finished")
+        return named == Set(task.parts) && asksToFinish && aboutNow
     }
 
     // MARK: - Vocabulary
@@ -292,7 +370,8 @@ enum StatedWork {
         "been", "has", "have", "had", "got", "get", "isn't", "wasn't", "looks", "looked", "seems",
         "works", "working", "worked", "runs", "running", "needs", "need", "reads", "reading",
         "shows", "measured", "measures", "fired", "fires", "came", "comes", "went", "goes",
-        "started", "starts", "passed", "still", "next", "not", "never", "no", "yet"
+        "started", "starts", "passed", "still", "next", "not", "never", "no", "yet", "about",
+        "around", "ago", "as", "half"
     ]
     /// Passed over on the way back from a completion word: "the igniter has been replaced".
     private static let auxiliaries: Set<String> = [
@@ -304,12 +383,13 @@ enum StatedWork {
         "thanks", "please", "mate", "buddy", "just", "now", "already", "finally", "all", "too",
         "also", "again", "today", "yesterday", "tonight", "morning", "afternoon", "earlier",
         "here", "good", "fine", "nicely", "properly", "successfully", "myself", "ourselves",
-        "completely", "fully", "really", "actually", "done", "job", "work", "repair", "replacement",
+        "completely", "fully", "really", "actually", "perfect", "perfectly", "awesome", "sweet", "done", "job", "work", "repair", "replacement",
         "installation", "task", "part", "parts", "thing", "stuff", "number"
     ]
     /// Parts of nearly everything on a job, so they tell two tasks apart only when they are all
     /// there is.
     private static let machineWords: Set<String> = ["furnace", "unit", "system", "machine", "equipment"]
+    private static let machineStems = Set(machineWords.map(TaskTitleMatch.stem))
     private static let units: Set<String> = [
         "ohm", "ohms", "volt", "volts", "v", "amp", "amps", "milliamps", "microamps", "microfarads",
         "degrees", "psi", "percent", "minutes", "minute", "hours", "hour", "inches", "inch"
@@ -317,6 +397,15 @@ enum StatedWork {
     private static let answerWords: Set<String> = [
         "the", "a", "it", "it's", "its", "that", "that's", "was", "is", "one", "i", "mean", "meant",
         "yes", "yeah", "yep", "ok", "okay", "just", "only", "um", "uh", "please", "sorry", "task"
+    ]
+    /// Acknowledgements and go-aheads, which agree to something without saying it's finished.
+    private static let notQuiteYes: Set<String> = ["ok", "okay", "please", "go"]
+    private static let noWords: Set<String> = ["no", "nope", "nah"]
+    /// Words a question about finished work may have around the task and the finishing word.
+    private static let questionWords: Set<String> = [
+        "is", "are", "was", "were", "did", "do", "have", "you", "you've", "your", "the", "a", "that",
+        "that's", "it", "this", "what", "one", "when", "by", "said", "say", "just", "so", "now",
+        "already", "actually", "task", "work", "job", "part", "mean", "meant"
     ]
     private static let replacementStems = Set(
         ["replace", "replacing", "swap", "swapping", "change", "changing", "install", "installing",
@@ -346,6 +435,9 @@ enum StatedWork {
         var gerund: String?
         /// Said after "and", as a second part.
         var joined = false
+
+        /// "Checked the furnace" is about the machine the part is in, not another part.
+        var isWholeMachine: Bool { parts.allSatisfy(StatedWork.machineStems.contains) }
 
         func fit(_ title: Title) -> Fit {
             if let gerund, gerund != title.verb,
@@ -389,7 +481,8 @@ enum StatedWork {
         }
     }
 
-    private static let figures = ["two": "2", "three": "3", "four": "4", "five": "5", "six": "6"]
+    private static let figures = ["two": "2", "three": "3", "four": "4", "five": "5", "six": "6",
+                                  "seven": "7", "eight": "8", "nine": "9", "ten": "10"]
 
     private static func figure(_ word: String, after previous: String?) -> String? {
         if word == "one", let previous, ["zone", "number", "stage", "unit", "circuit"].contains(previous) {
@@ -404,6 +497,13 @@ enum StatedWork {
             .filter { !TaskTitleMatch.ignored.contains($0) && !fillers.contains($0) }
         let specific = content.filter { !machineWords.contains($0) }
         return (specific.isEmpty ? content : specific).map(TaskTitleMatch.stem)
+    }
+
+    private static func points(in utterance: String, for tasks: [Title]) -> [Completion] {
+        let known = tasks.reduce(into: otherWork) { $0.formUnion($1.verbs) }
+            .union(TaskCompletionStatement.genericCompletion)
+            .union(TaskCompletionStatement.replacementPast)
+        return clauses(utterance).flatMap { completions(in: $0, known: known) }
     }
 
     /// Every completion in a clause, with the parts it is said of.
