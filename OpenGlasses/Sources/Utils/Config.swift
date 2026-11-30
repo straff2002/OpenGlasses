@@ -2418,6 +2418,15 @@ struct Config {
     @UserDefaultsBacked("localNativeToolCallsEnabled", default: false)
     static var localNativeToolCallsEnabled: Bool
 
+    /// Plan MV P1: Field Assist answers from a vault's printed values (`ManualFactBook`).
+    /// `table_lookup` also reads the vault's own tables and takes `what` and `condition`. On a
+    /// downloaded model the app says a value itself, answers a manual question from checked
+    /// passages, and compares a reading with its printed range; without signal it says a value with
+    /// no model at all. Off by default (Developer panel) until its values have been checked in a
+    /// TestFlight build: with it off, every prompt, tool, result and route is as it was.
+    @UserDefaultsBacked("manualFactsEnabled", default: false)
+    static var manualFactsEnabled: Bool
+
     /// Offer, install and load GGUF models. Off leaves MLX untouched and leaves any installed GGUF
     /// files on disk for re-enabling or explicit removal.
     @UserDefaultsBacked("ggufModelsEnabled", default: false) static var ggufModelsEnabled: Bool

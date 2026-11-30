@@ -101,7 +101,9 @@ enum VaultLayerMerge {
 
     /// The vault's manifest with the company layer laid over it: the publisher's manifest in every
     /// field but `files`, `prompt_rules` and `equipment_types`, which are merged (add-only, like the
-    /// files: a company names the equipment it services beside the publisher's). Refuses a layer
+    /// files: a company names the equipment it services beside the publisher's). `facts` stays the
+    /// publisher's: a company's fact words are its own layer's file (`VaultStore.factWords`), which
+    /// `FactVocabulary` adds to the publisher's and never puts in their place. Refuses a layer
     /// that would replace a publisher file or that carries documents or site documents.
     static func manifest(publisher: VaultManifest, company: VaultManifest?) -> Result<VaultManifest, Refusal> {
         if let company {
@@ -119,7 +121,8 @@ enum VaultLayerMerge {
                           sourceAttributionRequired: publisher.sourceAttributionRequired, trades: publisher.trades,
                           sites: publisher.sites, vaultOnly: publisher.vaultOnly,
                           equipmentTypes: mergedEquipmentTypes(publisher: publisher.equipmentTypes,
-                                                               company: company?.equipmentTypes))
+                                                               company: company?.equipmentTypes),
+                         facts: publisher.facts)
         }
     }
 }

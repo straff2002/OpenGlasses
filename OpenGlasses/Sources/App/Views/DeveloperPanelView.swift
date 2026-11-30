@@ -31,6 +31,8 @@ struct DeveloperPanelView: View {
     @AppStorage(Config.geminiLiveStartSensitivityKey) private var geminiStartSensitivity = GeminiLiveStartSensitivity.high.rawValue
     /// Plan MQ P1 — `Config.localNativeToolCallsEnabled`, the same key and default (off).
     @AppStorage("localNativeToolCallsEnabled") private var localNativeToolCallsEnabled = false
+    /// Plan MV P1 — `Config.manualFactsEnabled`, the same key and default (off).
+    @AppStorage("manualFactsEnabled") private var manualFactsEnabled = false
     /// Plan DZ / MQ P2 — `Config.ggufModelsEnabled`, the same key and default (off). The only place
     /// the GGUF runtime can be switched on: off hides the GGUF section of Local Models and refuses
     /// every GGUF load, and leaves installed GGUF files on disk.
@@ -97,10 +99,11 @@ struct DeveloperPanelView: View {
 
             OGSection(
                 header: "Downloaded Models",
-                footer: "GGUF models adds the GGUF downloads to Local Models, including Gemma 4 E2B and Qwen 3.5 4B, and lets them load. Turning it off keeps any you downloaded. Native tool calls lets Gemma 4 E2B (both kinds), Gemma 4 E4B (GGUF) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the Field Assist job tools while they are being tested. Other downloaded models are unchanged. Applies from the next question."
+                footer: "GGUF models adds the GGUF downloads to Local Models, including Gemma 4 E2B and Qwen 3.5 4B, and lets them load. Turning it off keeps any you downloaded. Native tool calls lets Gemma 4 E2B (both kinds), Gemma 4 E4B (GGUF) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the Field Assist job tools while they are being tested. Other downloaded models are unchanged. Values from the manual is for testing Field Assist: a downloaded model's job has the app read out a vault's printed values itself, with any limits and safety notes printed with them, and answers other manual questions only from text it can check. Looking up a table also reads the vault's own tables, on every model. Check each value against the manual. Applies from the next question."
             ) {
                 OGRow("GGUF models", isOn: $ggufModelsEnabled, icon: "shippingbox")
                 OGRow("Native tool calls", isOn: $localNativeToolCallsEnabled, icon: "cpu")
+                OGRow("Values from the manual", isOn: $manualFactsEnabled, icon: "text.book.closed")
             }
 
             OGSection(

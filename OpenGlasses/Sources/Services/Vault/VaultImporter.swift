@@ -251,6 +251,15 @@ enum VaultImporter {
                 try fm.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
                 try fm.copyItem(at: sourceDir.appendingPathComponent(path), to: dest)
             }
+            // The fact words (Plan MV P1), when the folder has them: bounded, and copied as they are.
+            // The validator has already said when they can't be used, and the reader won't use them.
+            if let facts = manifest.factsFile {
+                let dest = staging.appendingPathComponent(facts)
+                if !fm.fileExists(atPath: dest.path),
+                   VaultFactWords.isReadableFile(sourceDir.appendingPathComponent(facts)) {
+                    try fm.copyItem(at: sourceDir.appendingPathComponent(facts), to: dest)
+                }
+            }
             // The checks of the vault's pictured tables (Plan JN P3), at the folder's root whether or
             // not `files` lists them: bounded, and copied as they are — the validator has already
             // said what in them does not read, and the reader skips it again.
