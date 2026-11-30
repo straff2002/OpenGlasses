@@ -313,6 +313,14 @@ loaded: `HUDNowPlayingBuilder` draws the title (`HUDIcon.music`) and artist with
 from code is the private-API pattern App Review rejects — so the buttons would do nothing; volume
 stays on the glasses' touchpad and the phone's buttons, and four buttons stay inside focus reach.
 Another app's playback (Spotify, Podcasts) cannot be read or driven by a third-party app.
+**Changed 2026-11-30:** the Menu always offers Now Playing, whether or not the Music app has something
+loaded; the card says when nothing is. A build-802 support report showed why: opening the menu asked
+the Music app's player what was loaded, and was still waiting when the system ended the app
+(`0x8BADF00D`).
+Apple allows a music player on the main thread only, so the question cannot move to another thread.
+Now only the card asks, when it is opened or redrawn after a press. Why the player did not answer is
+unknown, so the card, its buttons and `music_control` can still wait on it. `LensRefinementsTests`
+fails if opening Today or the Menu asks the player.
 
 **Built 2026-11-11 (P5d, Home Assistant favourites).** Today › Menu › **Home** lists the wearer's
 Home Assistant quick actions (`HUDHomeFavouritesBuilder`, the ones naming a service, while Home
