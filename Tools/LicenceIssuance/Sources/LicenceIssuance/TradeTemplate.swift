@@ -287,7 +287,8 @@ extension TradeTemplate.FactWords {
 
     private typealias Words = TradeTemplate.FactWords
 
-    private static let commonModelHeadings: [String] = ["model", "model number", "unit", "unit model", "fits"]
+    private static let commonModelHeadings: [String] = ["model", "model number", "unit", "unit model", "fits",
+                                                        "fits models"]
     private static let commonCodeHeadings: [String] = ["code", "fault code", "error code", "diagnostic code",
                                                        "alarm code", "display"]
     private static let commonPlainHeadings: [String] = ["value", "code", "setting", "result"]
@@ -360,8 +361,8 @@ extension TradeTemplate.FactWords {
         name: "electrical", phrases: ["electrical", "electric", "power", "voltage", "volt", "volt AC", "volt DC", "vac",
                                       "vdc", "panel", "disconnect", "capacitor", "wiring", "control board"])
     private static let refrigerantHazard = Words.Hazard(
-        name: "refrigerant and pressure", phrases: ["refrigerant", "pressure", "suction", "superheat", "subcooling",
-                                                    "charge"])
+        name: "refrigerant", phrases: ["refrigerant", "suction", "discharge pressure", "head pressure", "superheat",
+                                       "subcooling"])
 
     private static let hvacHazards: [Words.Hazard] = [gasHazard, electricalHazard, refrigerantHazard]
 

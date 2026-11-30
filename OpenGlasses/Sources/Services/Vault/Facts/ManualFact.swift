@@ -51,13 +51,13 @@ struct ManualFact: Equatable {
     /// A code's or a part's own number, as printed.
     let key: String?
 
-    /// The headings as printed, for the read-back: the table's, outermost first, the row's and the
-    /// column's. The row's hold any cell that says which row it is, such as a "Models" column.
-    let title: [String]
+    /// The row's and the column's headings as printed, for the read-back. The row's hold any cell
+    /// that says which row it is, such as one in a "Models" column.
     let row: [String]
     let column: [String]
-    /// Which of them couldn't be read in full. Those are said as printed.
-    let unreadTitle: Bool
+    /// What couldn't be read in full, and so is said as printed: the headings over the table, and
+    /// whether the row's and the column's are among them.
+    let unreadTitles: [String]
     let unreadRow: Bool
     let unreadColumn: Bool
 
@@ -80,7 +80,7 @@ struct ManualFact: Equatable {
     }
 
     /// Every heading was read in full.
-    var isRead: Bool { !unreadTitle && !unreadRow && !unreadColumn && !hasUnclearHeadings && !scope.isUnread }
+    var isRead: Bool { unreadTitles.isEmpty && !unreadRow && !unreadColumn && !hasUnclearHeadings && !scope.isUnread }
 
     func value(of condition: String) -> String? { conditions.first { $0.name == condition }?.value }
 }
@@ -185,12 +185,16 @@ extension FactValue {
         case .range(let low, let high): return withUnit(Self.signed(low) + " to " + Self.signed(high), after: "")
         case .words(let text): return withUnit(text, after: "")
         case .entries(let entries):
-            return entries.enumerated().map { index, entry in
-                FactText.sentence(index == 0 || entry.label.isEmpty ? entry.text : "\(entry.label): \(entry.text)")
+            return entries.map { entry -> String in
+                // What a code means and what a part is need no label. What to do about one does.
+                let isPlain = entry.label.isEmpty || Self.unsaidLabels.contains(FactText.phraseKey(entry.label))
+                return FactText.sentence(isPlain ? entry.text : "\(entry.label): \(entry.text)")
             }.joined(separator: " ")
         case .unclear: return nil
         }
     }
+
+    private static let unsaidLabels: Set<String> = Set(["meaning", "description"].map(FactText.phraseKey))
 
     private static func signed(_ written: String) -> String {
         switch written.first {

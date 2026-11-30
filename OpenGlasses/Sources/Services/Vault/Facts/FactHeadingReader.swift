@@ -4,8 +4,8 @@ import Foundation
 /// the unit and the models. Deterministic, and it never guesses.
 ///
 /// **All or nothing.** Every word has to be one the vocabulary has, one the vault's model list has,
-/// or one of the few that join them. One word that isn't, a footnote marker, two values of one
-/// condition ("natural and LP"), or a condition that could belong to only some of the models named
+/// or one of the few that join them. One word that isn't, a footnote marker, two quantities, two
+/// values of one condition ("natural and LP"), or a condition that could belong to only some of the models named
 /// makes the whole heading unread. It then limits nothing, and is said as it is printed. A row
 /// named "Low, all other models" must never be taken for all models, nor one named "Low, 090XV60C
 /// with the kit" for the 090XV60C.
@@ -20,6 +20,8 @@ struct FactHeadingReader {
         var scope: FactScope.Part = .unstated
         /// The unit printed in the heading, when it prints exactly one.
         var unit: String?
+        /// It prints a unit, or several.
+        var printsUnit = false
         /// Every word was read.
         var isRead = true
         /// Nothing in the heading but its unit and a word that names nothing ("Value").
@@ -57,6 +59,7 @@ struct FactHeadingReader {
         if case .column(let columnUnit) = place {
             let taken = vocabulary.takingUnits(from: text, columnUnit: columnUnit)
             text = taken.text
+            result.printsUnit = !taken.units.isEmpty
             if taken.units.count == 1 { result.unit = taken.units[0] }
             if taken.units.count > 1 { isWhole = false }
             if vocabulary.plainHeadings.contains(FactText.phraseKey(text)) || FactText.words(text).isEmpty {
@@ -114,7 +117,7 @@ struct FactHeadingReader {
             index += 1
         }
 
-        if values.values.contains(where: { $0.count > 1 }) { isWhole = false }
+        if values.values.contains(where: { $0.count > 1 }) || result.quantities.count > 1 { isWhole = false }
         if hasModelWord, !items.contains(where: \.isModels) { isWhole = false }
         let scope = isWhole ? scopePart(items) : nil
         result.isRead = scope != nil
