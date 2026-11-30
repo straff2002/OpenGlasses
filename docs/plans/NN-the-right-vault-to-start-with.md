@@ -4,7 +4,9 @@
 The refrigeration vault's brand fault codes were removed 2026-11-30, ahead of their review (see
 [as built](#brand-fault-codes-removed-first-greig-2026-11-30)). P0 is built in
 [#1298](https://github.com/straff2002/OpenGlasses/pull/1298) (see
-[P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1–P3 aren't built.
+[P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1 is written but hasn't been merged (see
+[P1 as built](#p1-as-built-2026-12-01)), and it can't ship until decision 6's review is done. P2–P3
+aren't built.
 **Track:** Field Assist, vaults and company setup.
 **Builds on:** Plan [LW](LW-vault-authoring.md) (`VaultStarter`, `TradeTemplate`, New Vault), Plan
 [LR](LR-company-vaults-from-the-portal.md) and [LV](LV-published-vaults.md) (company vaults), Plan
@@ -434,6 +436,37 @@ updated purchase text. Do decision 6's review before this ships. Include procedu
   starter they can't make;
 - hiding and re-adding a reference vault keeps the user's edits;
 - VoiceOver and the largest text sizes work in setup. New text is translated in a separate catalog PR.
+
+#### P1 as built (2026-12-01)
+
+- **Reference vaults:** `ReferenceVaults` records which built-in vaults a Solo phone shows.
+  `JobVaultPolicy` uses it only on a Solo phone. Details this plan left open:
+  - A new Solo phone shows none. A phone that had Field Assist on before this version keeps all
+    three. This is recorded once, at the first launch, so hiding them all isn't undone later.
+  - A stored choice, or the kept fallback, is shown whatever the list says. The vault new jobs use
+    can't be hidden until another is chosen, because the app never switches it (decision 8).
+  - A vault the purchase doesn't cover can't be added. The locked preview still lists all three.
+- **Setup:** `VaultSetupModel` runs the steps and `VaultSetupView` shows them. The vault is made with
+  `VaultAuthoring.createVault` after the equipment step, so leaving before then leaves nothing.
+  From then on the vault is complete, and a manual that fails to import doesn't change it. The
+  nameplate reader is the one *Add this model* uses. Only what the user taps is added.
+- **Who sees what:** a Solo phone with no vault offers **Set up your first vault**, **Add a vault**
+  and **Reference vaults**. Without `ownVaults` it offers only **Reference vaults**. **Make a vault**
+  on a licence-only phone opens the same setup, and is hidden where the licence has no `ownVaults`.
+  The organisation's lock on the vault manager also covers setup and adding the first manual.
+- **No manual yet:** `NoManualYet` covers only a vault made on the phone, while it has no manual,
+  photographed manual or published learning. A manual search returns the short reply. The cloud and
+  on-phone models are both told to give it, with no figure or code from memory. This is an
+  instruction to the model and not a check on its reply. A row the technician wrote can still be given.
+- **Starters:** they use the existing HVAC-R and General templates, with no procedures (decision 7).
+- **Text:** the in-app purchase text and the importer's message now say starter and reference vaults.
+- **Tests:** `SoloVaultSetupTests`, more cases in `JobVaultPolicyTests`, and `VaultSetupUITests`.
+  Tests about jobs in a built-in vault now say the phone has added it
+  (`EntitlementTestScope.showReferenceVaults`).
+
+**Owed before it ships:** decision 6's review, and a review of the HVAC-R and General safety text by
+someone in the trade. The website, the vault guide and any App Store Connect text still say "bundled
+vaults", and change with the release. **Also owed:** the catalog PR for P1's text, and P3's checks.
 
 ### P2 — Electrical and IT starters
 
