@@ -2334,11 +2334,19 @@ final class FieldSessionService: ObservableObject {
             // search's guess — or nothing, and the model asks what to show.
             openNote = reopenForObjectlessShowMe()
         } else if decidesFigure {
-            let candidate = Self.bestFigure(in: ownOutcome.passages)
+            // A request after a reading ("the meter show me 125 volts show me the wiring diagram")
+            // opens what its own words find, never a page the reading's words or number found.
+            let request = ShowMeReadout.requestAfterReading(in: searchTurn)
+            let figureTurn = request ?? searchTurn
+            let figurePassages = request.map {
+                retrieveByLanguage(.init(turn: $0, procedureStep: runner?.currentStep?.title),
+                                   with: retriever, store: store, editionRequest: editionRequest).outcome.passages
+            } ?? ownOutcome.passages
+            let candidate = Self.bestFigure(in: figurePassages)
             // A page the turn's evidence holds a chart passage for is the chart's (Plan LX), however
             // it was found — its drawing's own chunk included — and whether it is critical is read
             // off that passage's words.
-            let chart = candidate.flatMap { Self.chartPassage(onPageOf: $0, in: ownOutcome.passages) }
+            let chart = candidate.flatMap { Self.chartPassage(onPageOf: $0, in: figurePassages) }
             let passageKind = candidate.map {
                 FigureAutoOpenPolicy.PassageKind(chart == nil ? $0.kind : .chart,
                                                  criticalChart: chart.map(Self.isCriticalChart) ?? false)
@@ -2347,7 +2355,7 @@ final class FieldSessionService: ObservableObject {
                 turnKind: kind,
                 passageKind: passageKind,
                 tokenHits: candidate?.matchedTokens ?? [],
-                namedPages: PageReference.pages(in: searchTurn),
+                namedPages: PageReference.pages(in: figureTurn),
                 passagePage: candidate?.page)
             // A table goes to the model as the turn's picture only under the label the technician
             // named or table_lookup read, and no page under another label opens (Plan KD P3). The
@@ -2355,7 +2363,7 @@ final class FieldSessionService: ObservableObject {
             if decision.stagesFigure {
                 decision = RetrievedFigureLabelGate.apply(
                     decision, passageKind: passageKind, passageLabel: candidate?.figure,
-                    namedLabels: RetrievedFigureLabelGate.namedLabels(in: searchTurn,
+                    namedLabels: RetrievedFigureLabelGate.namedLabels(in: figureTurn,
                                                                       catalogue: retriever.tableCatalogue?() ?? []),
                     lookedUpLabels: lookedUpTableLabel.map { [$0] } ?? [],
                     lookedUpThisTurn: lookedUpThisTurn)

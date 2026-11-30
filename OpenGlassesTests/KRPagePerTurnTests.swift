@@ -269,6 +269,27 @@ final class KRPagePerTurnSessionTests: XCTestCase {
         XCTAssertNotEqual(service.stagedFigure?.presentOnPhone, true, "only the table read this turn may open")
     }
 
+    /// A request after a meter's reading (build 802) opens what its own words find. The reading's
+    /// number, a cell in Book B's table, opens nothing, on its own or with the request.
+    func testARequestAfterAReadingOpensOnlyItsOwnPage() async throws {
+        let (service, _) = try await startSession()
+        let reading = "the meter show me 145 volts"
+        service.turnSourceID = "turn-0"
+        _ = service.promptContext(turn: reading)
+        XCTAssertNil(service.stagedFigure)
+
+        let request = "show me the table for QXRT three conductors"
+        service.turnSourceID = "turn-1"
+        _ = service.promptContext(turn: request)
+        let alone = service.stagedFigure
+        XCTAssertEqual(alone?.presentOnPhone, true)
+
+        service.stageFigure(nil)
+        service.turnSourceID = "turn-2"
+        _ = service.promptContext(turn: "\(reading) \(request)")
+        XCTAssertEqual(service.stagedFigure, alone)
+    }
+
     /// Finding 3: "show me the", cut off, after a lookup. The lookup's table opens, its row marked —
     /// the search's guess never does — and with nothing to reopen nothing opens.
     func testACutOffShowMeReopensTheLookupsTable() async throws {
