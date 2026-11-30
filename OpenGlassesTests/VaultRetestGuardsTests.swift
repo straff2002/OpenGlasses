@@ -279,16 +279,16 @@ final class VaultNameMatchingTests: XCTestCase {
 
     func testATrailingVaultAndALeadingTheAreLeftOut() throws {
         for asked in ["2030\u{2013}29 Invented code vault", "the 2030-29 Invented code vault", "The 2030-29 INVENTED Code"] {
-            XCTAssertEqual(try VaultSelection.resolve(asked, defaultId: other.id, manifests: [code, other]),
+            XCTAssertEqual(try VaultSelection.resolve(asked, selection: .use(other.id), manifests: [code, other]),
                            code.id, asked)
         }
     }
 
     func testAVaultNamedVaultStillMatchesAndAWordAloneStillDoesNot() throws {
         let named = VaultManifest(id: "named", name: "Field Vault", version: "1", files: [])
-        XCTAssertEqual(try VaultSelection.resolve("Field Vault", defaultId: other.id, manifests: [named, other]), named.id)
-        XCTAssertThrowsError(try VaultSelection.resolve("vault", defaultId: other.id, manifests: [named, other]))
-        XCTAssertThrowsError(try VaultSelection.resolve("Invented", defaultId: other.id, manifests: [code, other]))
+        XCTAssertEqual(try VaultSelection.resolve("Field Vault", selection: .use(other.id), manifests: [named, other]), named.id)
+        XCTAssertThrowsError(try VaultSelection.resolve("vault", selection: .use(other.id), manifests: [named, other]))
+        XCTAssertThrowsError(try VaultSelection.resolve("Invented", selection: .use(other.id), manifests: [code, other]))
     }
 }
 

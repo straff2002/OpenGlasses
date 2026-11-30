@@ -12,6 +12,8 @@ final class FieldSessionTool: NativeTool {
     /// identically however the job was started — tool call, quick action, or (P2) the Job tab.
     /// Nil in headless contexts, where the service call alone is the whole behaviour.
     private let flow: GuidedJobFlow?
+    /// Which vaults a new job may use (Plan NN): the list the model gets, and what it may start in.
+    private let jobVaults: JobVaults
     /// The technician's words this turn, read when a job ends: a passed test said in the same
     /// breath as "close the job" goes on the record even when the model leaves `test_result` out,
     /// and a job ends only when those words ask for it (Plan KD P0).
@@ -19,11 +21,12 @@ final class FieldSessionTool: NativeTool {
     /// What the assistant said last, so "yes" to "shall I close the job?" ends it.
     private let previousReply: @MainActor () -> String?
 
-    init(service: FieldSessionService? = nil, flow: GuidedJobFlow? = nil,
+    init(service: FieldSessionService? = nil, flow: GuidedJobFlow? = nil, jobVaults: JobVaults? = nil,
          currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() },
          previousReply: @escaping @MainActor () -> String? = { TechnicianWords.previousReply() }) {
         sessionService = service
         self.flow = flow
+        self.jobVaults = jobVaults ?? .shared
         self.currentUtterance = currentUtterance
         self.previousReply = previousReply
     }
@@ -210,17 +213,20 @@ final class FieldSessionTool: NativeTool {
         if let value = args["vault"], !(value is String), !(value is NSNull) {
             return "Could not start session: vault must be an installed ID, name, or 'default'. No session was changed."
         }
-        let vaultId: String
-        do {
-            vaultId = try VaultSelection.resolve(args["vault"] as? String,
-                                                 defaultId: Config.fieldAssistDefaultVaultId,
-                                                 manifests: VaultRegistry.shared.allManifests)
-        } catch {
-            return "Could not start session: \(error.localizedDescription) No session was changed. \(vaultSummary()) Do not substitute another vault; ask the user to choose."
+        let resolved = Result {
+            try VaultSelection.resolve(args["vault"] as? String, selection: jobVaults.decision().selection,
+                                       manifests: jobVaults.listedManifests())
         }
         if let active = service.activeSession {
             let name = VaultRegistry.shared.manifest(id: active.vaultId)?.name ?? active.vaultId
-            return "No new session was started. The active job uses \(name) [\(active.vaultId)]. The requested vault is [\(vaultId)]. Changing the default does not change an active job. Ask the user whether to finish the current job before starting another; do not end it automatically."
+            let requested = (try? resolved.get()).map { " The requested vault is [\($0)]." } ?? ""
+            return "No new session was started. The active job uses \(name) [\(active.vaultId)].\(requested) Changing the default does not change an active job. Ask the user whether to finish the current job before starting another; do not end it automatically."
+        }
+        let vaultId: String
+        do {
+            vaultId = try resolved.get()
+        } catch {
+            return "Could not start session: \(error.localizedDescription) No session was changed. \(vaultSummary()) Do not substitute another vault; ask the user to choose."
         }
         let assetId = args["asset_id"] as? String
         let modeRaw = (args["mode"] as? String) ?? Config.fieldAssistDefaultMode
@@ -232,6 +238,7 @@ final class FieldSessionTool: NativeTool {
 
         do {
             let session: FieldSession
+            jobVaults.showVault(vaultId)
             if let flow {
                 session = try flow.startJob(vaultId: vaultId, assetId: assetId, mode: mode,
                                             jobReference: jobReference)
@@ -303,15 +310,7 @@ final class FieldSessionTool: NativeTool {
         return "The app has just read that part of the brief aloud. Do not repeat it."
     }
 
-    private func vaultSummary() -> String {
-        let registry = VaultRegistry.shared
-        let defaultId = Config.fieldAssistDefaultVaultId
-        let defaultName = registry.manifest(id: defaultId)?.name ?? "Unavailable"
-        let choices = registry.allManifests.map { manifest in
-            "• \(manifest.name) [\(manifest.id)]" + (registry.isUnlocked(manifest) ? "" : " (locked)")
-        }
-        return "Configured default for new jobs: \(defaultName) [\(defaultId)]. Installed vaults:\n" + choices.joined(separator: "\n")
-    }
+    private func vaultSummary() -> String { jobVaults.toolSummary() }
 
     private func setJobReference(args: [String: Any], service: FieldSessionService) -> String {
         guard service.activeSession != nil else {

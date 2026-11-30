@@ -122,6 +122,10 @@ final class FieldSessionService: ObservableObject {
     /// at a tracker over a temporary store and states the figures.
     var usageTracker: UsageTracker
 
+    /// Whether a **new** job may start in a vault (Plan NN §3), whichever screen or tool asked.
+    /// Never asked of a job that exists: resuming, restoring and reading one don't pass through it.
+    var offersVaultForNewJob: @MainActor (_ vaultId: String) -> Bool = { JobVaults.shared.decision().allows($0) }
+
     init(sessionsRoot: URL? = nil) {
         usageTracker = UsageTracker.shared
         let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
@@ -159,6 +163,9 @@ final class FieldSessionService: ObservableObject {
         }
         guard hasCurrentWorkAccess, VaultRegistry.shared.isUnlocked(manifest) else {
             throw FieldSessionError.vaultLocked(vaultId)
+        }
+        guard offersVaultForNewJob(vaultId) else {
+            throw FieldSessionError.vaultNotOffered(manifest.name)
         }
 
         let store = VaultRegistry.shared.store(for: manifest)
@@ -5248,6 +5255,8 @@ enum FieldSessionError: LocalizedError {
     case noActiveSession
     case unknownVault(String)
     case vaultLocked(String)
+    /// This phone doesn't offer the vault, named here, for new jobs (Plan NN).
+    case vaultNotOffered(String)
     case procedureAlreadyRunning
     case noProcedureRunning
     case unknownProcedure(String)
@@ -5273,6 +5282,7 @@ enum FieldSessionError: LocalizedError {
         case .noActiveSession: return "No active Field Assist session."
         case .unknownVault(let id): return "Unknown vault: \(id)"
         case .vaultLocked(let id): return "The '\(id)' vault is locked. Unlock the corresponding pack to use it."
+        case .vaultNotOffered(let name): return String(localized: "New jobs on this phone can't use \(name).")
         case .procedureAlreadyRunning: return "A procedure is already running. Complete it before starting another."
         case .noProcedureRunning: return "No procedure is currently running. Start one first."
         case .unknownProcedure(let id): return "Unknown procedure: \(id)"

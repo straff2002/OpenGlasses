@@ -26,10 +26,16 @@ struct VanStockPlaceSheet: View {
         let name: String
     }
 
-    /// Every installed vault the registry unlocks, in the registry's order.
+    /// The unlocked vaults this phone lists for jobs (Plan NN), in the registry's order, and the one
+    /// the list already names while it is on this phone: hidden isn't gone.
     @MainActor
-    static func installedBooks(_ registry: VaultRegistry = .shared) -> [Book] {
-        registry.allManifests.filter { registry.isUnlocked($0) }.map { Book(id: $0.id, name: $0.name) }
+    static func installedBooks(saved: String?) -> [Book] {
+        let registry = VaultRegistry.shared
+        var vaults = JobVaults.shared.listedManifests()
+        if let saved, !vaults.contains(where: { $0.id == saved }), let kept = registry.manifest(id: saved) {
+            vaults.append(kept)
+        }
+        return vaults.filter { registry.isUnlocked($0) }.map { Book(id: $0.id, name: $0.name) }
     }
 
     private var resolved: StockPlaceSetting.Resolved { store.resolvedPlace }

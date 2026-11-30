@@ -690,6 +690,23 @@ final class ExperienceRecorderTests: XCTestCase {
     private var fileOutcome: ExperienceJobFiling.Outcome = .filed(count: 1, jobReference: "1005")
     private var clock = Date(timeIntervalSince1970: 1_800_000_000)
     private var tickers = 0
+    private var vaultInForce: String? = "refrigeration"
+
+    /// Plan NN: with no vault settled, the case is kept with none, never Refrigeration, and reads
+    /// back, in this build and one that needs the field to be there.
+    func testACaseIsKeptWithNoVaultWhenNoneIsSettled() async throws {
+        vaultInForce = nil
+        let recorder = makeRecorder()
+        await recorder.start(from: .phone)
+        await recorder.heard("An Acme RX-200 throws E7 after rain.")
+        clock = clock.addingTimeInterval(95)
+        await recorder.heard("Dried the outdoor board and sealed the cover. That's all.")
+        let kept = try XCTUnwrap(store.recordings.first)
+        XCTAssertEqual(kept.vaultId, "")
+        let data = try JSONEncoder().encode(kept)
+        XCTAssertTrue(String(decoding: data, as: UTF8.self).contains(#""vault_id":"""#))
+        XCTAssertEqual(try JSONDecoder().decode(ExperienceRecording.self, from: data).vaultId, "")
+    }
 
     override func setUp() {
         super.setUp()
@@ -720,7 +737,7 @@ final class ExperienceRecorderTests: XCTestCase {
                 self.filed.append(transcript)
                 return self.fileOutcome
             },
-            vaultInForce: { "refrigeration" },
+            vaultInForce: { [unowned self] in self.vaultInForce },
             now: { [unowned self] in self.clock },
             startTicker: { [unowned self] _ in
                 self.tickers += 1

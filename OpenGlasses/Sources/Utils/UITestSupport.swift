@@ -304,8 +304,12 @@ enum UITestSupport {
     /// showed the four personal tabs. Clear individual preferences above and reassert this
     /// after migrations have finished.
     /// `seedRuntime` asserts it a second time, once `AppState` exists.
+    private static let seededVaultId = "refrigeration"
+
     private static func applyFieldAssistSwitch() {
         Config.setFieldAssistEnabled(true)
+        // Nothing is the default until somebody chooses it (Plan NN), so a seeded technician has.
+        Config.setFieldAssistDefaultVaultId(seededVaultId)
         // The name the customer-facing sign-off sheet is headed with (Plan FO P2c). A real device
         // has none until an organisation profile sets one, and the sheet then omits the line — but
         // a screenshot of the line is the point of seeding it.
@@ -656,7 +660,7 @@ enum UITestSupport {
     @MainActor
     private static func seedFieldJobs(_ appState: AppState) {
         let sessions = FieldSessionService.shared
-        let vaultId = Config.fieldAssistDefaultVaultId
+        let vaultId = seededVaultId
         guard VaultRegistry.shared.isUnlocked(vaultId) else { return }
         guard sessions.activeSession == nil else { return }
 

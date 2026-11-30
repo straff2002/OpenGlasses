@@ -14,10 +14,10 @@ final class VaultRegistry {
 
     /// Manifests bundled with the app. Edit this list to add new vault packs.
     ///
-    /// Only the electrical starter declares `trades`: the refrigeration vault is every Field Assist
-    /// install's default, so declaring a trade there would put that trade's tiles on nearly every
-    /// technician's grid. The technician, the organisation or an authored vault turns a trade on;
-    /// the electrical starter is chosen as a default only by an electrician, and says so.
+    /// Only the electrical starter declares `trades`: many phones use the refrigeration vault, so
+    /// declaring a trade there would put that trade's tiles on all of their grids. The technician,
+    /// the organisation or an authored vault turns a trade on; the electrical starter is chosen as
+    /// a default only by an electrician, and says so.
     nonisolated private static let builtInManifests: [VaultManifest] = [
         VaultManifest(
             id: "refrigeration",
@@ -155,12 +155,17 @@ final class VaultRegistry {
     private var userManifests: [VaultManifest] = VaultImporter.installedManifests().map(VaultCompanyLayer.layered)
 
     /// All manifests known to the registry, regardless of unlock state (built-in + user-installed).
+    ///
+    /// Complete on purpose: past jobs, reviews, manuals and exports find any vault by id. It is not
+    /// what a new job may use — a picker, or anything that starts a job, asks `JobVaults` (Plan NN),
+    /// and `JobVaultGuardTests` lists every reader of this.
     var allManifests: [VaultManifest] { Self.builtInManifests + userManifests.filter { !$0.isPersonalLibrary } }
 
     /// Re-read user-installed manifests after an import or uninstall.
     func reloadUserManifests() {
         userManifests = VaultImporter.installedManifests().map(VaultCompanyLayer.layered)
         storeCache.removeAll()
+        JobVaults.shared.vaultsDidChange()
     }
 
     private var storeCache: [String: VaultStore] = [:]
@@ -253,30 +258,43 @@ final class VaultRegistry {
 }
 
 /// Resolve conversational selections without guessing a different technical knowledge source.
-/// Defaults remain exact persisted IDs; a removed default must not match an unrelated display name.
+/// The default is `JobVaultPolicy`'s selection, so "no default" and "the technician must choose"
+/// are answers too, and a name is matched only among the vaults this phone lists for jobs.
 enum VaultSelection {
     enum Failure: LocalizedError {
         case missingDefault(String)
+        /// Several vaults can be used and none is the default: only the technician picks.
+        case mustChoose
+        /// Nothing can start, whichever vault is named: `JobVaults.message(for:)` says why.
+        case cannotStart
         case unknown(String)
         case ambiguous(String)
 
         var errorDescription: String? {
             switch self {
             case .missingDefault(let id): return "The configured default vault [\(id)] is not installed."
+            case .mustChoose: return "No default vault is set, so the technician must choose one for this job."
+            case .cannotStart: return "No vault can be used for a new job."
             case .unknown(let value): return "No installed vault matches '\(value)'."
             case .ambiguous(let value): return "More than one installed vault matches '\(value)'; use its exact ID."
             }
         }
     }
 
-    static func resolve(_ requested: String?, defaultId: String, manifests: [VaultManifest]) throws -> String {
+    static func resolve(_ requested: String?, selection: JobVaultPolicy.Selection,
+                        manifests: [VaultManifest]) throws -> String {
+        // Nothing starts while the right vault is missing or awaited, even in one that was named:
+        // a name can be the model's own substitute for it.
+        switch selection {
+        case .unavailable(let id, .missing): throw Failure.missingDefault(id)
+        case .waiting, .unavailable, .none: throw Failure.cannotStart
+        case .use, .choose: break
+        }
         let value = requested?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let key = normalized(value)
         if value.isEmpty || ["default", "defaultvault", "configureddefault", "configureddefaultvault"].contains(key) {
-            guard manifests.contains(where: { $0.id == defaultId }) else {
-                throw Failure.missingDefault(defaultId)
-            }
-            return defaultId
+            guard let id = selection.vaultId else { throw Failure.mustChoose }
+            return id
         }
         // Exact IDs are authoritative, even if another vault has the same display name.
         if let exact = manifests.first(where: { $0.id == value }) { return exact.id }

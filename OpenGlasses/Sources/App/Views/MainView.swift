@@ -254,6 +254,10 @@ struct MainView: View {
         .sheet(isPresented: $appState.showManualPicker) {
             ManualPickerView(store: appState.conversationStore, threadID: appState.manualPickerThreadID)
         }
+        // Plan NN: the Field Assist tile with no vault settled, whichever tab is showing.
+        .jobVaultPicker(isPresented: $appState.jobVaultPickerPresented) { id in
+            Task { await appState.continueQuickAction(jobVaultId: id) }
+        }
         // Plan NH: the Standard subscription, from a refusal at zero, the Home line or the
         // allowance notification, whichever tab is showing.
         .sheet(isPresented: $appState.subscriptionSheetPresented) {
@@ -361,7 +365,8 @@ struct MainView: View {
     /// is every sheet this view presents from the root.
     private var sendReviewFacts: SendReviewTabPolicy.Facts {
         let manualSheetUp = appState.manualFigureRequest.map { !presentsManualInline($0) } ?? false
-        let sheetUp = appState.showManualPicker || appState.phoneCameraRequest != nil
+        let sheetUp = appState.showManualPicker || appState.jobVaultPickerPresented
+            || appState.phoneCameraRequest != nil
             || appState.toolPhotoRequest != nil || appState.pendingSiriContent != nil || manualSheetUp
             || appState.vaultFileRequest != nil || appState.deliveryComposerRequest != nil
             || appState.closedJobReportReview != nil

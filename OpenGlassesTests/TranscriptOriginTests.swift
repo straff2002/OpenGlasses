@@ -37,6 +37,9 @@ final class TranscriptOriginTests: XCTestCase {
         XCTAssertEqual(TranscriptOriginClassifier.origin(
             of: "Start a Field Assist session on my default vault. Briefly confirm you're ready and what you can help me troubleshoot."),
                        .appInstruction, "the pre-FO wording is still recognised in old records")
+        XCTAssertEqual(TranscriptOriginClassifier.origin(
+            of: "A Field Assist session has just been started on my default vault — do not call field_session start. Briefly confirm you're ready and what you can help me troubleshoot."),
+                       .appInstruction, "and so is the wording before Plan NN")
         // Anything else is the technician, however instruction-like.
         XCTAssertEqual(TranscriptOriginClassifier.origin(of: "Start a Field Assist session"), .technician)
         XCTAssertEqual(TranscriptOriginClassifier.origin(of: kickoff.lowercased()), .technician)

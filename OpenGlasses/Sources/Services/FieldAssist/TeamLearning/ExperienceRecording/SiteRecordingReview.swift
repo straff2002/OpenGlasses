@@ -169,9 +169,17 @@ final class SiteDraftReviewModel: ObservableObject {
         String(localized: "The vault this site was recorded in isn't on this phone, so a site document can't be checked against it.")
     }
 
+    static var noVault: String {
+        String(localized: "No vault was chosen when this site was recorded, so a site document can't be checked against one.")
+    }
+
     func draft(_ recording: ExperienceRecording) async {
         guard state != .drafting else { return }
         shareURL = nil
+        guard !recording.vaultId.isEmpty else {
+            state = .refused(message: Self.noVault, reasons: [])
+            return
+        }
         guard let index = index(recording.vaultId) else {
             state = .refused(message: Self.vaultMissing, reasons: [])
             return

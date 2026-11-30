@@ -143,6 +143,9 @@ struct QuickActionTool: NativeTool {
             return "App state not available — cannot execute quick action."
         }
 
+        // The tile starts a job, which needs a vault nobody may guess (Plan NN).
+        if let refusal = await MainActor.run(body: { JobVaults.shared.tileRefusal(for: action) }) { return refusal }
+
         await appState.executeQuickAction(action)
         return "Executed quick action '\(action.label)' [\(action.type.toolLabel)]."
     }

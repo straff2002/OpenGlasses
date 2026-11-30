@@ -160,6 +160,21 @@ final class CompanyVaultService: ObservableObject {
         seams.manager().record?.companyVaults?.failures[CompanyVaultState.catalogFailureKey]
     }
 
+    /// Plan NN: whether the company's list names `vaultId` as a vault of its own, for a default
+    /// waiting for it. A list the profile says is out of date can't rule a vault out.
+    func listing(of vaultId: String) -> CompanyVaultListing {
+        let manager = seams.manager()
+        guard let profile = manager.profile, let pointer = profile.companyVaults else { return .notListed }
+        guard let state = manager.record?.companyVaults, (state.highWater ?? 0) >= (pointer.generation ?? 0),
+              let catalog = verifiedCatalog(state, profile: profile) else { return .unknown(problem: listProblem()) }
+        // A row the phone refused is still the company's vault: its row says what is wrong.
+        guard catalog.problems[vaultId] != nil || catalog.vault(vaultId).map({ !$0.isCompanyLayer }) == true else {
+            return .notListed
+        }
+        let row = CompanyVaultRow.rows(state: state, catalog: catalog).first { $0.vaultId == vaultId }
+        return .listed(name: row?.name ?? vaultId, status: row?.status)
+    }
+
     /// *Download now* on a vault whose manuals wait for Wi-Fi: cellular, this once.
     func downloadNow(_ vaultId: String) async {
         cellularOnce.insert(vaultId)

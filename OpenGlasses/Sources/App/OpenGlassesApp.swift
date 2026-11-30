@@ -335,6 +335,11 @@ struct OpenGlassesApp: App {
         LicenseService.shared.loadStored()
         // Restore verified purchases at launch, before a settings screen first needs the gate.
         _ = StoreKitService.shared
+        // Plan NN §6: record once whether this phone was using the old Refrigeration fallback,
+        // before anything is shown. After the enrolment and the licence above, which it reads.
+        MainActor.assumeIsolated {
+            JobVaults.shared.recordKeptFallback(purchasesRead: StoreKitService.shared.hasCheckedEntitlements)
+        }
     }
 
     var body: some Scene {
@@ -2406,7 +2411,11 @@ class AppState: ObservableObject, AppStateProtocol {
         let entitlementToken = StoreKitService.shared.$hasCheckedEntitlements
             .receive(on: RunLoop.main)
             .sink { checked in
-                if checked { FieldSessionService.shared.reconcileAccess() }
+                if checked {
+                    FieldSessionService.shared.reconcileAccess()
+                    // A phone with only an expired code is Solo if its owner bought Field Assist.
+                    JobVaults.shared.recordKeptFallback(purchasesRead: true)
+                }
             }
         cancellables.append(entitlementToken)
         let organisationLockToken = OrgProfileManager.shared.$contentLocked
@@ -4648,9 +4657,9 @@ class AppState: ObservableObject, AppStateProtocol {
             if !Config.organizationForbidsVanStock {
                 input.vanStock = VanStockStore.shared.log.items
             }
-            // The open job's vault, else the vault Field Assist opens on.
+            // The open job's vault, else the one new jobs start on, else none (Plan NN).
             if let vault = field.activeVault?.manifest
-                ?? VaultRegistry.shared.manifest(id: Config.fieldAssistDefaultVaultId) {
+                ?? JobVaults.shared.settledVaultId.flatMap({ VaultRegistry.shared.manifest(id: $0) }) {
                 input.vaults = [vault]
             }
             input.trades = FieldTradeSetting.current.trades
@@ -5463,10 +5472,9 @@ class AppState: ObservableObject, AppStateProtocol {
         hudLauncher.startProcedure = { [weak self] id in
             guard let self else { return }
             do {
-                if FieldSessionService.shared.activeSession == nil {
-                    try FieldSessionService.shared.startSession(vaultId: Config.fieldAssistDefaultVaultId, assetId: nil)
-                }
-                _ = try FieldSessionService.shared.startProcedure(id: id)
+                try JobVaults.shared.startProcedureFromLens(id, sessions: .shared, showVault: { name in
+                    self.glassesDisplay.flash(name)
+                })
                 self.hudRouter.startTask(self.procedureHUDSource)
             } catch {
                 self.glassesDisplay.flash("⚠️ \(error.localizedDescription)")
@@ -6256,6 +6264,10 @@ class AppState: ObservableObject, AppStateProtocol {
     /// The picker edits this conversation even if the live thread changes while it is open.
     var manualPickerThreadID: String?
     @Published var showManualPicker = false
+    /// The Field Assist tile needs a vault for its job (Plan NN): the picker, and the tile to carry
+    /// on with once one is chosen.
+    @Published var jobVaultPickerPresented = false
+    private var quickActionAwaitingVault: QuickAction?
     /// Plan NH: the Standard subscription sheet, opened by a refusal at zero, by the Home line and
     /// by the allowance notification. Presented from the root, like the manual picker.
     @Published var subscriptionSheetPresented = false
@@ -7221,6 +7233,19 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Capture a photo and send it to the LLM for analysis (manual camera button).
     /// Execute a QuickAction by type — used by widget deep links and overlay.
     func executeQuickAction(_ action: QuickAction) async {
+        await executeQuickAction(action, jobVaultId: nil)
+    }
+
+    /// The vault was picked on the phone for the tile that asked: carry on with it.
+    func continueQuickAction(jobVaultId: String) async {
+        guard let action = quickActionAwaitingVault else { return }
+        quickActionAwaitingVault = nil
+        errorMessage = nil
+        await executeQuickAction(action, jobVaultId: jobVaultId)
+    }
+
+    /// `jobVaultId` is the vault picked for the job this action starts; nil uses the settled one.
+    private func executeQuickAction(_ action: QuickAction, jobVaultId: String?) async {
         if action.id == QuickAction.myManuals.id {
             guard PersonalManualLibrary.canManage else { return }
             manualPickerThreadID = conversationStore.activeThreadId
@@ -7231,8 +7256,19 @@ class AppState: ObservableObject, AppStateProtocol {
         // on. The prompt that follows is only the introduction.
         if action.id == QuickAction.fieldAssist.id, Config.fieldAssistActive,
            FieldSessionService.shared.activeSession == nil {
+            let selection = JobVaults.shared.decision().selection
+            guard let vaultId = jobVaultId ?? selection.vaultId else {
+                // Plan NN: the phone asks, or says why not. The watch, a temple tap and the lens run
+                // this tile too, so it is also said where they show it.
+                errorMessage = JobVaults.shared.message(for: selection)
+                glassesDisplay.flash(JobVaults.shared.lensMessage(for: selection))
+                quickActionAwaitingVault = action
+                jobVaultPickerPresented = true
+                return
+            }
             do {
-                try guidedJobFlow.startJob(vaultId: Config.fieldAssistDefaultVaultId)
+                JobVaults.shared.showVault(vaultId)
+                try guidedJobFlow.startJob(vaultId: vaultId)
             } catch {
                 errorMessage = error.localizedDescription
                 return

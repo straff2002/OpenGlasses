@@ -5183,11 +5183,15 @@ struct Config {
         return PolicyEnvelope.string(.capturedManualsPolicy, stored: fallback)
     }
 
-    /// Preferred vault for new Field Assist sessions (defaults to refrigeration).
-    static var fieldAssistDefaultVaultId: String {
-        UserDefaults.standard.string(forKey: "fieldAssistDefaultVaultId") ?? "refrigeration"
+    /// The **stored** default vault: the person's choice, or the company's once it was written. Nil
+    /// when nothing is stored, with no fallback. The vault new jobs use is `JobVaults`' to say
+    /// (Plan NN), and nothing else reads this (`JobVaultGuardTests`).
+    static var fieldAssistDefaultVaultId: String? {
+        let stored = UserDefaults.standard.string(forKey: "fieldAssistDefaultVaultId")
+        return stored?.isEmpty == false ? stored : nil
     }
 
+    /// `JobVaults.choose` is the only caller: it also ends the kept fallback and a held default.
     static func setFieldAssistDefaultVaultId(_ id: String) {
         UserDefaults.standard.set(id, forKey: "fieldAssistDefaultVaultId")
     }
