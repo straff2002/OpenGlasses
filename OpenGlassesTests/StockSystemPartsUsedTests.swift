@@ -47,7 +47,7 @@ final class StockSystemPartsUsedTests: XCTestCase {
         try service.connection.setSendingBack(sendingBack)
         try service.connection.setReason(reason)
         let sink = StockSystemSyncSink(queue: queue, fallback: none, seams: .init(
-            connection: { _ in .removed }, officeRoute: { false }, medicalBlocks: { _ in false },
+            connection: { _ in .removed }, connectionState: { _ in .removed }, officeRoute: { false }, medicalBlocks: { _ in false },
             now: { [unowned self] in self.h.clock }))
         return StockSystemPartsUsed(service: service, sink: sink, seams: .init(
             recordOnJob: { [unowned self] id, uses in self.recorded[id] = uses },

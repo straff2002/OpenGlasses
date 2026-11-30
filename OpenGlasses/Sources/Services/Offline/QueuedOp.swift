@@ -57,6 +57,9 @@ struct QueuedOp: Identifiable, Codable, Equatable {
     let createdAt: Date      // device clock — drives strict FIFO ordering + conflict detection
     var attempts: Int
     var state: OpState
+    /// Why the last attempt left this op waiting, when only an attempt could show it
+    /// (`QueuedWork`). The queue's own note: enqueueing never writes it.
+    var lastWait: String?
 
     init(id: String = UUID().uuidString,
          kind: OpKind,
@@ -64,7 +67,8 @@ struct QueuedOp: Identifiable, Codable, Equatable {
          payload: Data = Data(),
          createdAt: Date = Date(),
          attempts: Int = 0,
-         state: OpState = .pending) {
+         state: OpState = .pending,
+         lastWait: String? = nil) {
         self.id = id
         self.kind = kind
         self.sessionId = sessionId
@@ -72,6 +76,7 @@ struct QueuedOp: Identifiable, Codable, Equatable {
         self.createdAt = createdAt
         self.attempts = attempts
         self.state = state
+        self.lastWait = lastWait
     }
 
     /// Convenience: build an op whose payload is a JSON dictionary.

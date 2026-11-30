@@ -339,6 +339,47 @@ final class WorkizSyncSinkTests: XCTestCase {
             queue.deleteAll()
         }
     }
+    func testAHeldReportSaysWhyAndNothingIsSentOrEnded() async throws {
+        let (queue, connection, spy, sink, op) = try harness()
+        XCTAssertNil(sink.holdReason(for: op))
+        let engine = SyncEngine(queue: queue, sink: sink)
+
+        // A refused key holds it until there is a new one.
+        spy.replies = [(Data(), 401)]
+        await engine.flush()
+        let blocked = try XCTUnwrap(queue.op(id: op.id))
+        XCTAssertEqual(engine.standing(of: blocked), .waiting(reason: "Needs attention — " + WorkizFailure.badKey.localizedDescription))
+        XCTAssertNil(blocked.lastWait, "the sink keeps this one itself")
+        XCTAssertEqual(blocked.attempts, 0)
+        try connection.pasteKey("rotated-key", administrator: true)
+        XCTAssertEqual(engine.sendableCount, 1, "a new key is seen at once")
+
+        // Removing Workiz holds the report. It neither ends it nor sends it.
+        try connection.remove()
+        XCTAssertEqual(sink.holdReason(for: blocked), WorkizFailure.disabled.localizedDescription)
+        for _ in 0..<(engine.maxAttempts * 2) { await engine.flush() }
+        XCTAssertEqual(spy.requests.count, 1)
+        XCTAssertEqual(queue.op(id: op.id)?.state, .pending)
+        XCTAssertEqual(queue.op(id: op.id)?.attempts, 0)
+        XCTAssertEqual(engine.sendableCount, 0)
+
+        // Back again: counted, and sent.
+        try connection.pasteKey("returned-key", administrator: true)
+        XCTAssertEqual(engine.sendableCount, 1)
+        spy.replies = [(try WorkizFixtures.data("customfields"), 200), (try WorkizFixtures.data("job"), 200), (Data(), 200)]
+        let delivered = await engine.flush()
+        XCTAssertEqual(delivered, 1)
+    }
+    func testABackOffHoldsTheReportOnlyUntilItsTime() async throws {
+        let (queue, connection, spy, sink, op) = try harness()
+        spy.replies = [(Data(), 503)]
+        _ = await sink.deliver(op)
+        let kept = try XCTUnwrap(queue.op(id: op.id))
+        XCTAssertNotNil(sink.holdReason(for: kept))
+        let later = WorkizSyncSink(queue: queue, connection: connection, client: WorkizAPIClient(connection: connection, transport: { spy }),
+                                   fallback: LocalSyncSink(), now: { WorkizFixtures.now.addingTimeInterval(3601) })
+        XCTAssertNil(later.holdReason(for: kept))
+    }
     func testRateLimitBackoffPersistsAndDoesNotSpin() async throws {
         for code in [429, 503] {
             let (queue, _, spy, sink, op) = try harness()

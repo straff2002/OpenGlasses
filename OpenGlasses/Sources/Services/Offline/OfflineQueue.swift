@@ -30,9 +30,13 @@ final class OfflineQueue: ConflictBaselineStore {
             created_at REAL NOT NULL,
             attempts INTEGER NOT NULL DEFAULT 0,
             state TEXT NOT NULL DEFAULT 'pending',
-            seq INTEGER
+            seq INTEGER,
+            last_wait TEXT
         )
         """)
+        // A queue made before `last_wait`: its rows keep everything they had. An older build names
+        // its columns, so it can still open a queue that has this one.
+        if !hasColumn("last_wait") { exec("ALTER TABLE ops ADD COLUMN last_wait TEXT") }
         exec("CREATE INDEX IF NOT EXISTS idx_ops_state ON ops(state)")
         exec("""
         CREATE TABLE IF NOT EXISTS conflict_baselines (
@@ -120,6 +124,17 @@ final class OfflineQueue: ConflictBaselineStore {
         bindText(stmt, 2, id)
         return sqlite3_step(stmt) == SQLITE_DONE && sqlite3_changes(db) == 1
     }
+
+    /// Keep why an op was left waiting, or forget it (`QueuedWork`). State and attempts don't change.
+    func setLastWait(_ reason: String?, id: String) {
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "UPDATE ops SET last_wait = ? WHERE id = ?", -1, &stmt, nil) == SQLITE_OK else { return }
+        defer { sqlite3_finalize(stmt) }
+        if let reason { bindText(stmt, 1, reason) } else { sqlite3_bind_null(stmt, 1) }
+        bindText(stmt, 2, id)
+        _ = sqlite3_step(stmt)
+    }
+
     /// Delete a single op by id.
     func delete(id: String) {
         var stmt: OpaquePointer?
@@ -162,16 +177,25 @@ final class OfflineQueue: ConflictBaselineStore {
 
     /// Pending ops in strict FIFO order (by `created_at`, then insert order).
     func pending(limit: Int = 500) -> [QueuedOp] {
-        query("SELECT id, kind, session_id, payload, created_at, attempts, state FROM ops " +
+        query("SELECT id, kind, session_id, payload, created_at, attempts, state, last_wait FROM ops " +
               "WHERE state = 'pending' ORDER BY created_at ASC, seq ASC LIMIT \(limit)")
     }
 
     /// Every op, newest first — for the status UI.
     func all(limit: Int = 500) -> [QueuedOp] {
-        query("SELECT id, kind, session_id, payload, created_at, attempts, state FROM ops " +
+        query("SELECT id, kind, session_id, payload, created_at, attempts, state, last_wait FROM ops " +
               "ORDER BY created_at DESC, seq DESC LIMIT \(limit)")
     }
 
+    /// One op as it stands now.
+    func op(id: String) -> QueuedOp? {
+        query("SELECT id, kind, session_id, payload, created_at, attempts, state, last_wait FROM ops " +
+              "WHERE id = ?", binding: id).first
+    }
+
+    /// Every pending op, the ones waiting for something included. This is what there is to try:
+    /// use it to decide whether to flush. For what a connection would send, use
+    /// `SyncEngine.sendableCount`.
     var pendingCount: Int { count(where: "state = 'pending'") }
 
     /// Includes accepted tombstones: retrying departure must not resubmit an accepted report.
@@ -214,10 +238,20 @@ final class OfflineQueue: ConflictBaselineStore {
 
     private static let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)  // SQLITE_TRANSIENT
 
-    private func query(_ sql: String) -> [QueuedOp] {
+    private func hasColumn(_ name: String) -> Bool {
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, "SELECT 1 FROM pragma_table_info('ops') WHERE name = ?",
+                                 -1, &stmt, nil) == SQLITE_OK else { return false }
+        defer { sqlite3_finalize(stmt) }
+        bindText(stmt, 1, name)
+        return sqlite3_step(stmt) == SQLITE_ROW
+    }
+
+    private func query(_ sql: String, binding: String? = nil) -> [QueuedOp] {
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return [] }
         defer { sqlite3_finalize(stmt) }
+        if let binding { bindText(stmt, 1, binding) }
         var ops: [QueuedOp] = []
         while sqlite3_step(stmt) == SQLITE_ROW {
             let id = String(cString: sqlite3_column_text(stmt, 0))
@@ -230,8 +264,10 @@ final class OfflineQueue: ConflictBaselineStore {
             let createdAt = Date(timeIntervalSince1970: sqlite3_column_double(stmt, 4))
             let attempts = Int(sqlite3_column_int(stmt, 5))
             let state = OpState(rawValue: String(cString: sqlite3_column_text(stmt, 6))) ?? .pending
+            let lastWait = sqlite3_column_text(stmt, 7).map { String(cString: $0) }
             ops.append(QueuedOp(id: id, kind: kind, sessionId: sessionId, payload: payload,
-                                createdAt: createdAt, attempts: attempts, state: state))
+                                createdAt: createdAt, attempts: attempts, state: state,
+                                lastWait: lastWait))
         }
         return ops
     }
