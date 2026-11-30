@@ -1,6 +1,6 @@
 # Plan MV — Manuals a Small Model Can Use
 
-**Status:** 📝 Drafted 2026-11-21 · nothing built · all 10 decisions taken as recommended by the owner, 2026-11-21
+**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 written 2026-12-01, not yet compiled or run**: the headless core and its tests (see [P0 as built](#p0-as-built-2026-12-01)). Nothing in the app calls it. Still owed before P0 is done: a build, the tests, the facts fixture and the regenerated corpus · P1–P3 not built
 
 The owner wants Field Assist to run on a downloaded model (Gemma 4 E2B, a Qwen-class 1.5–4B, 4K–8K
 windows) so that cloud AI costs fall: "i want local, how can we break down manuals to be easier to
@@ -304,6 +304,134 @@ reader change that alters a fact fails the corpus hash check in CI. New categori
   - the same value with the phone locked (keyword route), and a held question.
 
   Record, through MQ P3's runner, the Field Assist group with facts on and off.
+
+## P0 as built (2026-12-01)
+
+**Written and not yet compiled or run.** The Mac was in use by other builds, so every claim here
+about what the code does comes from reading it, not from a test. Nothing in the app calls any of it:
+there is no flag, no screen, no new text in the catalog and no change to a prompt.
+
+**Where it is.** `Services/Vault/Facts/` (new), plus the trade words in `TradeTemplate.FactWords`.
+
+| Type | What it does |
+|---|---|
+| `CoreMarkdown`, `CoreTableReader` | A core file's sections, and its pipe tables as in-memory `ManualTable`s |
+| `CoreCitation`, `FactCitation` | The tables, books and pages a heading cites, and how a place is said and shown |
+| `VaultFactWords`, `FactVocabulary` | `facts.json`; the trade's, the vault's and the company's words, add-only |
+| `FactHeadingReader` | What one heading says, read in full or not at all |
+| `FactModelList`, `FactScope` | Every spelling of every model, and `applies(to:)`: applies, excluded or unread |
+| `ManualFact`, `FactCondition`, `FactValue` | One printed value with its conditions, scope, unit, notes and place |
+| `FactReader` | Any `ManualTable` to facts |
+| `FactAnswer` | The spoken form, the shown form and the citation, by template |
+| `FactResolver` | One fact, a question back, or nothing |
+| `ManualCard`, `CardBuilder`, `SafetyCards` | Prose cards, and the safety card for a card or a fact |
+| `ManualFactSet` | The above over a vault's core files |
+
+**How it stays safe.**
+
+- **A heading is read whole or not at all.** One word, sign or footnote marker it can't place leaves
+  the scope unread and drops any condition read beside it. "All other models", "090XV36C –
+  090XV60C", a model the vault doesn't list, and a condition after "except" are all unread.
+- **An exclusion needs a heading read in full.** A title, a row and a column are read apart. One that
+  can't be read hides nothing, and doesn't undo what another one plainly says.
+- **The unit has to be certain.** A fact for certain models applies or is excluded only when the unit
+  is an exact listed spelling of one model, or is part of one model's spelling and no other's. A near
+  match (`…60DK` for `…60CK`) is recorded by `EquipmentRecognition` against the nearest model, and
+  here it is neither. A machine the vault doesn't cover gets nothing.
+- **Every word of a question has to be understood.** "Nameplate", "at 8,000 feet", "not" and "the low
+  side" each stop the answer, in the technician's own turn as well as in the model's arguments. A
+  model that fills in "low" for "the pressure is low" gets nothing.
+- **A condition that is said must be printed.** "Manifold pressure on propane" gets no value from a
+  table that says nothing of fuel. The one exception is a table that splits the same quantity by that
+  condition in other rows or columns.
+- **What isn't clear can't be said.** An uncertain cell's fact holds no text. One uncertain row name,
+  column heading or "Models" cell, a missing piece of a table, or a core row that doesn't line up
+  with its header makes every value in that table unclear. The resolver then gives nothing for it.
+- **Digits are kept as printed.** Nothing is rounded, filled in, interpolated or converted. `10-32`
+  is left alone: a plain hyphen between whole numbers may not be a range.
+
+**Where the code and the plan differ.**
+
+1. **The manifold table prints no unit.** The plan's rows say `in. w.c.`, but neither the table nor
+   its headings do. Taking it from nearby prose would be a guess, since a section can mention another
+   pressure in another unit. The vault's words say it instead: a quantity in `facts.json` may give
+   the `unit` this vault's manuals print it in, used only when nothing in the table names one. A
+   company can't set it for a base quantity. `examples/vaults/lennox-slp99/facts.json` is new, for
+   this, "delta p", "size code", and "low heat" and "high heat". Without it, the value is said with
+   no unit.
+2. **The nameplate line is not a fact.** §1 has it as a separate one, but it is prose, and facts come
+   only from tables. It stays on a card, and the resolver refuses "nameplate" rather than answer
+   with the table's value.
+3. **The same goes for prose timings and the per-model figures**, which §1 lists as facts. In this
+   vault they are sentences and bullets, so they are on cards.
+4. **A part's "070 (B width)" is unread.** The model list can't say what a B width is. The "Fits"
+   text is said as printed and hides nothing.
+5. **`low fire manifold` with no unit asks two things.** Model and fuel both tell its four facts
+   apart: "Which model is it? Natural gas or LP?" With the fuel said, it asks only for the model.
+6. **An unread row is given with its label only when that's safe.** If the question named a condition
+   the row doesn't print, or the column may be something narrower than the quantity asked for, the
+   resolver asks with the printed headings instead.
+7. **"High side" and "second stage" mean nothing until a vault says so.** They are held phrases in
+   the trade's words, with "low side". Only a vault may give one a meaning. The example vault
+   doesn't: its manual doesn't say that second stage is high fire.
+8. **The job tier isn't capped at 400 tokens.** `LocalModelBudget.jobContextBudget` allows 864 on a
+   4K window. From the committed qualification prompts for Gemma 4 E2B, by the local estimate:
+   1,026 with no job, 1,455 with a job open (the vault's rules are in the job tier, not the
+   persona) and 1,676 with a long one. Two cards and a safety card are 550, which leaves 1,451 and
+   1,230 of 3,456, and 1,016 with the job tier at its limit. The test prints these and checks that
+   at least 400 is left, the floor the context audit uses.
+9. **A card keeps a list item or a paragraph whole when it fits.** Cutting every item between its
+   sentences would put "They are factory set" on a different card from "Do not attempt to adjust".
+10. **A hazard's section doesn't fit one safety card.** The gas section makes several. The pick takes
+    the one that shares the most words with the fact, so one safety card is not the whole section.
+    P1 has to settle what a gas fact says when it has only one.
+
+**The manifest's `facts` key is not added.** The decoder takes the file's bytes, and no P0 code opens
+a vault, so nothing here needs it. Adding it now would be half a feature: the importer, the company
+layer, export and the validator all have to carry the file too. That is P1's. A manifest that names
+the file already decodes, because unknown keys are ignored, and the file isn't in `files`, so it
+stays out of the prompt. A test covers both.
+
+**Facts aren't stored or cached yet.** `FactReader.version` is there for the cache key. P1 caches when
+it has a caller. `ManualTable.Source.vaultCore` can't be encoded, so a core table can't be stored by
+mistake. It has no page (`Page.unpaged`), so P1 must cite it by `FactCitation` and not by
+`TableLookup.render`, which would say page 0.
+
+**The corpus.** `generate-corpus.py` now takes the service values, codes, parts and size codes from
+`Scripts/local-tool-eval/facts/lennox-slp99-facts.v1.json`, and has no table reader of its own. It
+still reads prose from the markdown. `ManualFactFixtureTests` compares that file with what the reader
+gives, and writes it with `TEST_RUNNER_UPDATE_MANUAL_FACTS=1`. **The file isn't written yet, and the
+corpus isn't regenerated**, so until they are, the generator stops with a message, and that test and
+`testTheCorpusMatchesItsGeneratorInputs` fail. The script was run on a throwaway stand-in for the
+file, built outside the repository: all 719 cases came out byte for byte as committed, with the same
+ids. If the Swift reader agrees, only the header's `inputs-sha256` changes. The past phone results
+and the qualification fixture, which are keyed to the cases, then still hold. §8's new case
+categories are P1's, since what they grade isn't built.
+
+**Known limits, for P1 to weigh.**
+
+- A limit that is only in a section's prose isn't in its facts. The manifold section says "Valid
+  0–7,500 ft", and its spoken values don't.
+- A fact with no unit is said without one.
+- A condition that only the model's argument names is trusted, as §4 has it. The answer always says
+  its conditions, and P1 should also check the arguments against the turn (`LocalArgumentGrounding`).
+  P1 must pass the turn: the check for words the model dropped needs it.
+- A unit read off a nameplate is trusted as recorded. `VaultModelIndex.match` can match a longer,
+  unlisted model that holds a listed spelling.
+- Strict matching declines often. "For the 090" and "on the boiler" get nothing. Loosen it only on
+  measured turns.
+- Two rows where one is the other plus a condition ("High", "High, LP") are always asked about, and
+  naming one in reply asks again. The resolver has no memory of the question it asked.
+- The words are English.
+- Decision 6's count of today's chunks that already fit a card is printed by
+  `testHowManyOfTodaysChunksAlreadyFitACard`, and hasn't been run. It covers the example vault's own
+  text, because the manuals aren't committed.
+
+**Tests** (`OpenGlassesTests/ManualFacts/`, written, not run): `CoreTableReaderTests`,
+`FactVocabularyTests`, `FactScopeTests`, `FactReaderTests`, `FactResolverTests`, `ManualCardTests` and
+`ManualFactFixtureTests`, and one in the licence core's `VaultAuthoringTests`. Between them they cover
+every test P0 lists. `TableExtractor.parseCell` had its marker rule moved out as `withoutMarkers`, for
+both to use, so its own tests need running too.
 
 ## Decisions
 
