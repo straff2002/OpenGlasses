@@ -233,12 +233,9 @@ struct FactVocabulary: Equatable {
                 return false
             }
         }
-        // A word that means one value under its heading may not be another thing everywhere else.
-        if conditions.contains(where: { condition in
-            condition.values.contains {
-                $0.keyedWords.contains(key) && Meaning.value(condition: condition.name, value: $0.name) != meaning
-            }
-        }) {
+        // A word that means a value only under its heading may not mean anything in a sentence, not
+        // even that value: "the pressure is low" would be low fire.
+        if conditions.contains(where: { $0.values.contains { $0.keyedWords.contains(key) } }) {
             issues.append(.alreadyMeans(layer, phrase: phrase))
             return false
         }

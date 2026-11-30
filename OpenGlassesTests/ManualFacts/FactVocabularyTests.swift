@@ -136,6 +136,18 @@ final class FactVocabularyTests: XCTestCase {
         ])
     }
 
+    /// "Low" can't be made low fire in a sentence by any layer, even though that's what it means
+    /// under its heading.
+    func testAWordFromUnderAHeadingNeverMeansItInASentence() throws {
+        let words = try ManualFactSupport.words("""
+        {"schema_version": "1.0", "conditions": [{"name": "firing rate", "values": [{"name": "low fire", "words": ["low"]}]}]}
+        """)
+        for vocabulary in [FactVocabulary(template: .hvacR, vault: words), FactVocabulary(template: .hvacR, company: words)] {
+            XCTAssertNil(meaning("low", in: vocabulary))
+            XCTAssertEqual(vocabulary.issues.count, 1)
+        }
+    }
+
     /// A company may not say what a base quantity is printed in, even when the vault doesn't.
     func testACompanyCannotSetABaseQuantitysUnit() throws {
         let company = try ManualFactSupport.words("""
