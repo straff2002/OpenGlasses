@@ -810,8 +810,10 @@ final class VanStockService {
     /// What `send_to_base` says before anything is staged: parts with no stock entry, and the
     /// day's extras still on board. Nil when there is nothing left to ask. Premises are asked
     /// about the open job's parts, as a vehicle is, and never about extras: their stock does not
-    /// travel (Plan MK §5).
-    func handoverQuestions() -> String? {
+    /// travel (Plan MK §5). The low list (`low`) is an order, not the end of a shift, so it asks
+    /// only about the job's parts, which change what is low; its second call has to name the list
+    /// and the amount again, so the question says which.
+    func handoverQuestions(low: VanStockHandover.OrderAmount? = nil) -> String? {
         let w = wording
         var lines: [String] = []
         let parts = jobUses.unrecorded()
@@ -819,15 +821,36 @@ final class VanStockService {
             lines.append("Before the stock is sent: there is no \(w.stockName) entry on the open job for "
                 + VanStockReconciler.named(parts) + ". Ask whether each \(w.cameFrom).")
         }
-        if w.family == .vehicle {
+        if low == nil, w.family == .vehicle {
             let extras = VanStockHandover.surplus(store.log, since: VanStockHandover.shiftStart(store.log, now: now(), calendar: calendar))
             if !extras.isEmpty, let question = w.extrasQuestion(extras.map { $0.item.phrase($0.extra) }.joined(separator: "; ")) {
                 lines.append(question)
             }
         }
         guard !lines.isEmpty else { return nil }
-        lines.append("Then call send_to_base again with 'answered' true.")
+        if let low {
+            lines.append("The low list is not staged yet. Once that is answered, call send_to_base again with "
+                + "all of 'send_list' 'low', 'order_amount' '\(low.rawValue)' and 'answered' true.")
+        } else {
+            lines.append("Then call send_to_base again with 'answered' true.")
+        }
         return lines.joined(separator: " ")
+    }
+
+    /// What `send_to_base` says instead of staging the low list: there is no readable list, the
+    /// question to answer first, or nothing is low. Nil when it can be staged. The question comes
+    /// before "nothing is low", because recording a part may make its line low.
+    func lowListHeldBack(_ amount: VanStockHandover.OrderAmount, answered: Bool) -> String? {
+        guard !store.isUnreadable else { return "There is no readable \(wording.listNoun) to send." }
+        if !answered, !store.log.isEmpty, let questions = handoverQuestions(low: amount) { return questions }
+        return store.log.lowItems.isEmpty ? low() + " Nothing was staged." : nil
+    }
+
+    /// The low list as it is sent: the lines `low()` gives, in its order. Nil when none is low.
+    func lowMessage(_ amount: VanStockHandover.OrderAmount) -> String? {
+        guard !store.isUnreadable else { return nil }
+        return VanStockHandover.lowMessage(store.log, amount: amount, van: store.van, now: now(),
+                                           calendar: calendar, kind: place)
     }
 
     /// The text that goes to base with the workbook.

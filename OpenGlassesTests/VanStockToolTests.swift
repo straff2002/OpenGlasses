@@ -435,6 +435,50 @@ final class VanStockToolTests: XCTestCase {
         XCTAssertEqual(low, "1 line is low: Igniter — none left.")
     }
 
+    // MARK: A size in inches, said or heard another way
+
+    /// Invented stock: a junction box sold by its depth, and a plain one with no part number.
+    private func stockBoxes() async throws {
+        _ = try await run(["action": "load", "items": [
+            entry(["part": "QX-5510", "description": "Handy junction box 1-7/8 in", "quantity": 9]),
+            entry(["description": "Junction box", "quantity": 4, "new_line": true]),
+        ]])
+        clock.addTimeInterval(60)
+    }
+
+    func testAJunctionBoxAskedForByItsSizeGivesItsFigure() async throws {
+        try await stockBoxes()
+        for args in [["description": "1-7/8 junction box"], ["description": "junction box 1⅞"],
+                     ["part": "1 7/8", "description": "junction box"]] as [[String: Any]] {
+            let answer = try await run(["action": "check"].merging(args) { $1 })
+            XCTAssertTrue(answer.hasPrefix("9 × Handy junction box 1-7/8 in (QX-5510) on the van"), "\(args): \(answer)")
+        }
+        for args in [["description": "junction boxes 178"], ["part": "178 junction boxes"], ["part": 178, "description": "junction boxes"]]
+            as [[String: Any]] {
+            let answer = try await run(["action": "check"].merging(args) { $1 })
+            XCTAssertTrue(answer.contains("The closest on the van: 9 × Handy junction box 1-7/8 in (QX-5510)"), "\(args): \(answer)")
+        }
+        let another = try await run(["action": "check", "description": "1-1/8 junction box"])
+        XCTAssertFalse(another.contains("9 ×"), "another size's figure is never given: \(another)")
+    }
+
+    func testAWriteAsksBeforeTakingANumberForASize() async throws {
+        try await stockBoxes()
+        let before = store.log
+        for action in ["use", "remove", "load", "count"] {
+            for args in [["description": "178 junction boxes"], ["part": "178", "description": "junction box"],
+                         ["part": 178, "description": "junction boxes"]] as [[String: Any]] {
+                let answer = try await run(["action": action, "quantity": 2].merging(args) { $1 })
+                XCTAssertTrue(answer.contains("Did they mean"), "\(action) \(args): \(answer)")
+                XCTAssertTrue(answer.contains("Handy junction box 1-7/8 in"), "\(action) \(args): \(answer)")
+            }
+        }
+        XCTAssertEqual(store.log, before, "nothing is recorded, and 178 is nobody's part number")
+        let used = try await run(["action": "use", "description": "1-1/8 junction box"])
+        XCTAssertTrue(used.hasSuffix("Nothing was changed."), used)
+        XCTAssertEqual(store.log, before)
+    }
+
     // MARK: Scanned codes
 
     func testAnUnknownCodeAsksWhatItIsThenIsRemembered() async throws {

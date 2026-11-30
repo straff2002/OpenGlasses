@@ -166,7 +166,9 @@ final class VanStockTool: NativeTool {
             + "customer's, so it did not \(w.comeFrom); pass 'part'), 'top_up' (what it takes to bring "
             + "\(w.placeNoun) back to its \(w.usualFigure)), 'set_standard' (how many of a part \(w.setByList) "
             + "should carry; pass 'quantity', 0 for none), or 'send_to_base' (\(w.handoverGloss); it sends "
-            + "nothing itself). The job actions work only while a job is open. To record a top-up, call 'load' "
+            + "nothing itself). To send or order what is low, call 'send_to_base' with 'send_list' 'low': it stages "
+            + "exactly the lines 'low' gives, and works out twice each line's minimum only when \(w.person) asks for "
+            + "that ('order_amount'). The job actions work only while a job is open. To record a top-up, call 'load' "
             + "with 'to_standard' true, and 'items' naming any parts that could not be filled. For one part "
             + "pass 'part' (the number exactly as printed), 'description', 'quantity' and optionally 'unit'; for "
             + "several parts in one sentence pass 'items', each with the same fields. A scanned barcode goes in "
@@ -237,6 +239,19 @@ final class VanStockTool: NativeTool {
             "type": "boolean",
             "description": "For 'send_to_base': true once \(w.person) has answered what the first call asked about."
         ]
+        // A clinic's list is not sent this way (`sending(_:clinical:wording:)`), so it is not offered.
+        if !clinical {
+            properties["send_list"] = [
+                "type": "string",
+                "enum": VanStockHandover.SendList.allCases.map(\.rawValue),
+                "description": "For 'send_to_base': 'low' to send or order what is low, exactly the lines 'low' gives. 'top_up' (the default) is the usual list."
+            ]
+            properties["order_amount"] = [
+                "type": "string",
+                "enum": VanStockHandover.OrderAmount.allCases.map(\.rawValue),
+                "description": "With 'send_list' 'low': 'twice_minimum', only if \(w.person) asks to order twice the minimum. Otherwise 'none'."
+            ]
+        }
         properties["reason"] = [
             "type": "string",
             "enum": VanStockMovement.RemovalReason.allCases.map(\.rawValue),
@@ -338,10 +353,26 @@ final class VanStockTool: NativeTool {
                 return "\(w.handoverNotSent) while Medical Compliance mode is on. "
                     + "\(StockPlaceWording.capitalised(w.person)) can export it themselves from \(w.screen)."
             }
-            if (args["answered"] as? Bool) != true, let questions = service.handoverQuestions() { return questions }
-            guard handover.stage() else { return "There is no readable \(w.listNoun) to send." }
-            return "Staged on the phone for \(w.person) to look at and send. Nothing has been sent. "
-                + "What it says: " + service.handoverMessage()
+            let answered = (args["answered"] as? Bool) == true
+            switch Self.sending(args, clinical: service.isClinical, wording: w) {
+            case .failure(let refusal):
+                return "Nothing was staged: \(refusal.sentence)\(stagedEarlier)"
+            case .success(.low(let amount)):
+                if let heldBack = service.lowListHeldBack(amount, answered: answered) { return heldBack + stagedEarlier }
+                guard handover.stageLow(amount), let staged = handover.staged else {
+                    return "There is no readable \(w.listNoun) to send.\(stagedEarlier)"
+                }
+                return "The low list is staged on the phone for \(w.person) to look at and send, in place of anything "
+                    + "staged before. Nothing has been sent or ordered. Say only the lines and amounts it gives. "
+                    + "What it says: " + staged.message
+            case .success(.topUp):
+                if !answered, let questions = service.handoverQuestions() { return questions }
+                guard handover.stage(), let staged = handover.staged else {
+                    return "There is no readable \(w.listNoun) to send."
+                }
+                return "Staged on the phone for \(w.person) to look at and send. Nothing has been sent. "
+                    + "What it says: " + staged.message
+            }
         case "unrecorded":
             return service.unrecorded()
         case "not_from_van":
@@ -351,6 +382,56 @@ final class VanStockTool: NativeTool {
             return "Pass 'action': check, list, low, load, use, remove, count, undo, unrecorded, not_from_van, "
                 + "top_up, set_standard or send_to_base."
         }
+    }
+
+    /// What `send_to_base` was asked to stage.
+    private enum Sending {
+        case topUp
+        case low(VanStockHandover.OrderAmount)
+    }
+
+    /// A list or an amount `send_to_base` does not take.
+    private struct SendingRefusal: Error {
+        let sentence: String
+    }
+
+    /// Reads `send_list` and `order_amount`. With neither, it is the handover as it has always been.
+    /// A clinic's list takes neither: its tool description does not offer sending, what a clinic
+    /// shares is limited by its own rules (Plan NJ §2), and the low list gives exact figures.
+    private static func sending(_ args: [String: Any], clinical: Bool,
+                                wording w: StockPlaceWording) -> Result<Sending, SendingRefusal> {
+        func said(_ key: String) -> String? {
+            guard let raw = args[key], !(raw is NSNull) else { return nil }
+            let text = (raw as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            return text?.isEmpty == true ? nil : text ?? "unknown"
+        }
+        let list = said("send_list")
+        let amount = said("order_amount")
+        if clinical, list != nil || amount != nil {
+            return .failure(.init(sentence: "a clinic's list takes no 'send_list' or 'order_amount'. "
+                + "To hear what has run out or is at its minimum, use 'low'."))
+        }
+        guard let wanted = VanStockHandover.SendList(rawValue: list ?? VanStockHandover.SendList.topUp.rawValue) else {
+            return .failure(.init(sentence: "'send_list' is "
+                + VanStockHandover.SendList.allCases.map { "'\($0.rawValue)'" }.joined(separator: " or ") + "."))
+        }
+        guard let order = VanStockHandover.OrderAmount(rawValue: amount ?? VanStockHandover.OrderAmount.unstated.rawValue) else {
+            return .failure(.init(sentence: "'order_amount' is "
+                + VanStockHandover.OrderAmount.allCases.map { "'\($0.rawValue)'" }.joined(separator: " or ")
+                + "; no other amount can be worked out."))
+        }
+        switch (wanted, order) {
+        case (.low, _): return .success(.low(order))
+        case (.topUp, .unstated): return .success(.topUp)
+        case (.topUp, .twiceMinimum):
+            return .failure(.init(sentence: "'order_amount' 'twice_minimum' is only for 'send_list' 'low'. Ask \(w.person) "
+                + "which they want: what is low at twice its minimum, or the top-up list."))
+        }
+    }
+
+    /// Said when nothing new was staged and a sheet from before is still on the phone.
+    private var stagedEarlier: String {
+        handover.staged == nil ? "" : " What was staged earlier is still on the phone, unchanged. It is not this request."
     }
 
     /// The actions that write a quantity, and how a refusal of each opens: "Nothing loaded for

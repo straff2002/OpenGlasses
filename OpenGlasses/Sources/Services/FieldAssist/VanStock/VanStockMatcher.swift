@@ -19,7 +19,12 @@ import Foundation
 /// 5. failing that, a near miss: every word said but one is the line's, at least two of them are,
 ///    and the one left over sounds like a word of the line the technician did not say — the
 ///    recogniser heard a brand as the common word it sounds like. Never a number: a different
-///    number is a different part.
+///    number is a different part;
+/// 6. failing that, a size written as a fraction and heard another way: "178" or "7/8" for a line
+///    that says 1-7/8, when every other word said is the line's or sounds like it.
+///
+/// A fraction said ("1-1/8") only fits a line that gives that size, or gives no fraction at all:
+/// the 1 and the 8 of a 1-7/8 line are not 1-1/8. A fraction given as the part number is a size.
 ///
 /// Several candidates are handed back to be asked about, and near misses always are, however
 /// many there are. It never picks one. `suggestions` looks wider, for an answer that would
@@ -60,11 +65,14 @@ struct VanStockMatcher {
 
         // The words. With no description, what was given as a number is tried as words, because
         // "45/5 capacitor" arrives in whichever argument the model chose.
-        let said = description?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let given = number?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        var said = description?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        var given = number?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !said.isEmpty, let size = Self.onlySize(given) { (said, given) = ("\(size) \(said)", "") }
         let heard = Self.readings(said.isEmpty ? given : said)
         guard !heard.isEmpty else { return .none }
-        let lines = items.map(LineWords.init)
+        let sizes = Self.sizes(given).union(Self.sizes(said))
+        let all = items.map(LineWords.init)
+        let lines = all.filter { $0.gives(sizes) }
 
         // Both fields given, and the number is part of some lines' names: one name in two fields.
         var whole = heard
@@ -81,12 +89,24 @@ struct VanStockMatcher {
         // A different number is a different part, however alike the descriptions are.
         let eligible = said.isEmpty ? lines : lines.filter { !Self.conflicts(given, with: $0) }
         let described = eligible.filter { line in heard.contains(where: line.holds) }.map(\.item)
+        // These fit only one of the two fields, so a size that fits both is asked about with them.
+        if !said.isEmpty, !given.isEmpty, !described.isEmpty {
+            let joined = Set((described + sizeSaidAsOneNumber("\(given) \(said)", in: all)).map(\.id))
+            if joined.count > described.count { return .near(items.filter { joined.contains($0.id) }) }
+        }
         if let found = Self.result(described) { return found }
 
         let byLength = eligible.filter { line in whole.contains(where: line.isNamedByLength) }.map(\.item)
         if let found = Self.result(byLength) { return found }
 
-        let near = eligible.filter { line in heard.contains { Self.isNearMiss($0, of: line) } }.map(\.item)
+        var near = eligible.filter { line in heard.contains { Self.isNearMiss($0, of: line) } }.map(\.item)
+        if near.isEmpty { near = sizeSaidAsOneNumber("\(given) \(said)", in: all) }
+        if near.isEmpty {
+            near = all.filter { line in
+                !line.gives(sizes) && line.gives(sizes, wholeUnsaid: true)
+                    && heard.contains(where: line.isNamed) && !Self.conflicts(given, with: line)
+            }.map(\.item)
+        }
         return near.isEmpty ? .none : .near(near)
     }
 
@@ -105,9 +125,27 @@ struct VanStockMatcher {
         let said = description?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let readings = Self.readings("\(given) \(said)")
         let joined = readings.map { $0.joined() }
-        return items.map(LineWords.init).filter { line in
-            readings.contains(where: line.isAlmostNamed) || joined.contains(where: line.runsTogether)
+        let sizes = Self.sizes(given).union(Self.sizes(said))
+        let all = items.map(LineWords.init)
+        let found = all.filter { line in
+            line.gives(sizes, wholeUnsaid: true)
+                && (readings.contains(where: line.isAlmostNamed) || joined.contains(where: line.runsTogether))
         }.map(\.item)
+        return found.isEmpty ? sizeSaidAsOneNumber("\(given) \(said)", in: all) : found
+    }
+
+    /// Lines whose size was said as one number: "178 junction boxes" for a line that says 1-7/8 and
+    /// junction box. Only asked about, and only when the number is nobody's: not a part number on
+    /// the list or in the vault, and not the number of a line that shares a word with what was said.
+    private func sizeSaidAsOneNumber(_ text: String, in lines: [LineWords]) -> [VanStockItem] {
+        guard let heard = Self.readings(text).first,
+              !heard.contains(where: { word in
+                  word.allSatisfy(\.isNumber)
+                      && (items.contains { $0.number == word } || partsIndex.part(number: word) != nil)
+              }),
+              !lines.contains(where: { $0.isAlmostNamed(heard) }) else { return [] }
+        let sizes = Self.sizes(text)
+        return lines.filter { $0.gives(sizes) && $0.isNamedWithSizeAsOneNumber(heard) }.map(\.item)
     }
 
     /// Lines whose number is the one given but for how it is punctuated or spaced.
@@ -212,6 +250,33 @@ struct VanStockMatcher {
         "wire", "cable", "metre", "meter", "m", "foot", "feet", "ft", "length", "stock",
     ]
 
+    /// Words for the unit a size is in, as `words(_:)` leaves them.
+    private static let inchWords: Set<String> = ["in", "inch", "inche"]
+
+    /// The sizes in a text written as fractions, each as its numbers: "1-7/8", "1 7/8" and "1 and
+    /// 7/8" are `1 7 8`; "3/4" is `3 4`. Halves to sixty-fourths in lowest terms only, so a cable's
+    /// 14/2, a capacitor's 45/5 and a 1/0 gauge are not sizes.
+    private static func sizes(_ text: String) -> Set<[String]> {
+        let runs = runs(text).filter { $0.run != "and" }
+        var found: Set<[String]> = []
+        for index in runs.indices.dropFirst() where runs[index].gap == "/" && runs[index - 1].gap != "/" {
+            let fraction = [runs[index - 1].run, runs[index].run]
+            guard let top = Int(fraction[0]), let bottom = Int(fraction[1]),
+                  [2, 4, 8, 16, 32, 64].contains(bottom), top < bottom, top % 2 == 1 else { continue }
+            let hasWhole = index > 1 && Int(runs[index - 2].run) != nil && runs[index - 2].gap != "/"
+                && ["", "-"].contains(runs[index - 1].gap.trimmingCharacters(in: .whitespaces))
+            found.insert(hasWhole ? [runs[index - 2].run] + fraction : fraction)
+        }
+        return found
+    }
+
+    /// The size a text is when it is nothing else ("1 7/8 in" is "1-7/8"), or nil.
+    private static func onlySize(_ text: String) -> String? {
+        let said = words(runs(text).map(\.run)).filter { !inchWords.contains($0) }
+        guard sizes(text).contains(said) else { return nil }
+        return said.dropLast(2).map { "\($0)-" }.joined() + said.suffix(2).joined(separator: "/")
+    }
+
     /// One line's words, and the ways they can be spelled.
     private struct LineWords {
         let item: VanStockItem
@@ -222,6 +287,8 @@ struct VanStockMatcher {
         /// The letters and digits of up to four neighbouring words of one name, so "nmd90" and
         /// "nmd 90" are the same thing said.
         private let spellings: Set<[String]>
+        /// The sizes it gives as fractions.
+        private let sizes: Set<[String]>
 
         private static let longestSpelling = 4
 
@@ -231,6 +298,7 @@ struct VanStockMatcher {
 
         init(text: [String], item: VanStockItem, bin: String = "") {
             self.item = item
+            sizes = text.reduce(into: []) { $0.formUnion(VanStockMatcher.sizes($1)) }
             names = text.map { VanStockMatcher.words(VanStockMatcher.sized(VanStockMatcher.runs($0)).map(\.run)) }
                 .filter { !$0.isEmpty }
             // Where a line is kept is not its size: a bare number in a bin ("Stand 2") is never
@@ -264,6 +332,30 @@ struct VanStockMatcher {
 
         /// Every word said is the line's.
         func holds(_ said: [String]) -> Bool { !said.isEmpty && covered(said).allSatisfy { $0 } }
+
+        /// Every size said is one the line gives, or the line gives none as a fraction. "1 3/4"
+        /// may also be the 1 and the 3/4 of "1 x 3/4". With `wholeUnsaid`, "7/8" may be 1-7/8.
+        func gives(_ said: Set<[String]>, wholeUnsaid: Bool = false) -> Bool {
+            sizes.isEmpty || said.allSatisfy { size in
+                sizes.contains(size)
+                    || (size.count == 3 && words.contains(size[0]) && sizes.contains(Array(size.dropFirst())))
+                    || (wholeUnsaid && size.count == 2 && sizes.contains { Array($0.suffix(2)) == size })
+            }
+        }
+
+        /// Every word said is the line's, or all but one that sounds like one of them; a word for
+        /// inches may go unmatched, and something besides numbers was said.
+        func isNamed(_ said: [String]) -> Bool {
+            let said = said.filter { !VanStockMatcher.inchWords.contains($0) }
+            return said.contains { $0.contains(where: \.isLetter) }
+                && (holds(said) || VanStockMatcher.isNearMiss(said, of: self))
+        }
+
+        /// The same, with at least one of the line's sizes said as one number: "178" for 1-7/8.
+        func isNamedWithSizeAsOneNumber(_ said: [String]) -> Bool {
+            let split = said.flatMap { word in sizes.first { $0.count == 3 && $0.joined() == word } ?? [word] }
+            return split != said && isNamed(split)
+        }
 
         /// The line is counted by length, and its whole description or number was said, in order,
         /// with nothing else but words for what is sold that way.
@@ -309,12 +401,26 @@ struct VanStockMatcher {
         }
     }
 
+    private static let fractionCharacters: [Character: String] = [
+        "½": "1/2", "¼": "1/4", "¾": "3/4", "⅛": "1/8", "⅜": "3/8", "⅝": "5/8", "⅞": "7/8", "⁄": "/",
+    ]
+
+    /// "1⅞" as "1-7/8", so it is cut into the same numbers.
+    private static func spellingOutFractions(_ text: String) -> String {
+        guard text.contains(where: { fractionCharacters[$0] != nil }) else { return text }
+        return text.reduce(into: "") { spelled, character in
+            guard let fraction = fractionCharacters[character] else { return spelled.append(character) }
+            if fraction != "/", spelled.last?.isNumber == true { spelled.append("-") }
+            spelled += fraction
+        }
+    }
+
     /// Each letter-and-digit run, with what separated it from the run before.
     private static func runs(_ text: String) -> [(run: String, gap: String)] {
         var found: [(run: String, gap: String)] = []
         var current = ""
         var gap = ""
-        for character in text.lowercased() {
+        for character in spellingOutFractions(text).lowercased() {
             if character.isLetter || character.isNumber {
                 current.append(character)
             } else {
