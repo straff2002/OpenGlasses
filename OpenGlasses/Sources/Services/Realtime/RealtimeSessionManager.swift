@@ -676,17 +676,22 @@ class RealtimeSessionManager: ObservableObject {
             providerSession.onToolCall = { [weak self] toolCall in
                 guard let self, self.isActive, self.sessionIdentity == identity else { return }
                 Task { @MainActor in
-                guard self.isActive, self.sessionIdentity == identity else { return }
+                    guard self.isActive, self.sessionIdentity == identity else { return }
                     // A tool call after a turn boundary belongs to a new turn.
                     self.noteNewTurnBegan(identity: identity)
                     // Plan HY P1: a tool call is the session doing the wearer's work, and so is its
                     // result coming back below.
                     self.idleClock.noteActivity()
+                    // Input transcription can lag tool calls. A lookup in this batch also
+                    // identifies the turn as help, including on providers sending calls together.
+                    let appHelpTurn = self.interpreterRouter == nil
+                        && (AppHelp.request(self.userTranscript) != nil
+                            || toolCall.functionCalls.contains { $0.name == AppHelpTool.toolName })
                     for call in toolCall.functionCalls {
                         // `self` is already strongly held by the enclosing handler (guard let self
                         // above) for the duration of this response, so a redundant inner [weak self]
                         // only tripped the ownership-mismatch warning.
-                        self.toolCallRouter?.handleToolCall(call) { response in
+                        self.toolCallRouter?.handleToolCall(call, appHelpTurn: appHelpTurn) { response in
                             guard self.isActive, self.sessionIdentity == identity else { return }
                             self.idleClock.noteActivity()
                             self.providerSession.sendToolResponse(response)

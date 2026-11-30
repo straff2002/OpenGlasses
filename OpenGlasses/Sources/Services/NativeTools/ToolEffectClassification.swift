@@ -68,6 +68,7 @@ extension DiscoverCapabilitiesTool { var executionSemantics: ToolExecutionSemant
 /// Reads the app's own tool definitions (Plan IU); touches nothing.
 extension ToolLookupTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension ProcessingSummaryTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
+extension AppHelpTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension YieldToHumanTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 /// Reads an already-published frame rather than triggering the shutter, so no hardware moves.
 extension BarcodeScannerTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }

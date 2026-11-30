@@ -48,7 +48,7 @@ enum VaultOnlyPolicy {
     /// `lookup_tools` stays: it answers only from what may be declared (`ToolLookupTool.declarable`),
     /// and without it an on-demand turn could not reach the job's own tools.
     nonisolated static let keptTools: Set<String> = keptJobTools.union(keptPhoneTools)
-        .union([ToolLookupTool.toolName])
+        .union([ToolLookupTool.toolName, "app_help"])
 
     /// The tools the job would otherwise be offered that bring outside knowledge in or lead back to
     /// a sealed tool. Documentation for the guard test: being absent from `keptTools` is what seals.

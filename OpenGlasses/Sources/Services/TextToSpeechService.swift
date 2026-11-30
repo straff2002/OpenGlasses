@@ -484,10 +484,11 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// with the answer.
     ///
     /// `source` says what kind of line this is (Plan KL P4) and is logged beside its length. It has
-    /// no default, so every caller names one.
+    /// no default, so every caller names one. Set `onDeviceOnly` to use a local voice.
     func speak(_ text: String, source: SpeechSource, urgency: SpeechUrgency = .low,
-               mirrorToHUD: Bool = true) async {
-        _ = await speakReporting(text, source: source, urgency: urgency, mirrorToHUD: mirrorToHUD)
+               mirrorToHUD: Bool = true, onDeviceOnly: Bool = false) async {
+        _ = await speakReporting(text, source: source, urgency: urgency, mirrorToHUD: mirrorToHUD,
+                                 onDeviceOnly: onDeviceOnly)
     }
 
     /// Speak `text` and report **how playback actually ended** (Plan FE P4).

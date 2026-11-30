@@ -38,6 +38,7 @@ enum OfflineToolPolicy {
         "define_word": .local,
         "device_info": .local,
         "discover_capabilities": .local,
+        "app_help": .local,
         "document_knowledge": .local,
         "domain_calc": .local,
         "edit_agent_docs": .local,

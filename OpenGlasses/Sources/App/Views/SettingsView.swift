@@ -57,6 +57,7 @@ struct SettingsView: View {
 
     // Plan NE P1: what is typed in the search field, the pins, and the result or pin opened.
     @State private var searchQuery = ""
+    @State private var showingHelp = false
     @State private var pins = SettingsPinStore().load()
     @State private var openedEntry: SettingsIndexEntry?
 
@@ -100,6 +101,7 @@ struct SettingsView: View {
         }
         .onChange(of: settingsLocked) { _, _ in openRequestedCategory() }
         .onChange(of: pins) { _, newValue in SettingsPinStore().save(newValue) }
+        .sheet(isPresented: $showingHelp) { AppHelpSheet() }
     }
 
     /// The hub is an OGDesign page (Plan CL): hero device card, then one grouped card of category
@@ -154,6 +156,15 @@ struct SettingsView: View {
                     if index > 0 { OGDivider() }
                     hubRow(row)
                 }
+            }
+
+            OGSection {
+                NavigationLink {
+                    AppHelpView()
+                } label: {
+                    OGRow("Help", icon: "questionmark.circle", subtitle: "Browse help or ask by voice or text")
+                }
+                .buttonStyle(.plain)
             }
 
             // Plan NH: Settings › Subscription — the plan, today's minutes and the plans above.
@@ -364,6 +375,7 @@ struct SettingsView: View {
                     Label("Unlock", systemImage: "faceid")
                 }
                 .buttonStyle(.borderedProminent)
+                Button("Help") { showingHelp = true }
             }
         }
     }
