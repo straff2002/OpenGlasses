@@ -413,7 +413,11 @@ locked-choice tests and the pack tests green.
   `ExperienceRecordingTests`. Each reader of the stored default or the full vault list must be on
   the guard's list, and so must each place that starts a job.
 
-**Owed:** the phone checks in P3, and a catalog PR for the new text.
+**Text:** the 26 new strings are translated into all 14 complete languages. They are machine
+translations, and no native speaker has reviewed them. Job briefs are in English, so P0's new lines
+in them aren't in the catalog.
+
+**Owed:** the phone checks in P3.
 
 ### P1 — Solo setup (headless, plus a UI test)
 
