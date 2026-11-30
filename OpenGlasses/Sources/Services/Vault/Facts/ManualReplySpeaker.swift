@@ -62,15 +62,19 @@ final class UnbrokenPlaybackWatch: PlaybackWatching {
         })
     }
 
-    deinit { observers.forEach(center.removeObserver) }
+    deinit { stopObserving() }
 
     func end() -> Bool {
-        observers.forEach(center.removeObserver)
-        observers = []
+        stopObserving()
         if volume() <= 0 { markBroken() }
         lock.lock()
         defer { lock.unlock() }
         return !isBroken
+    }
+
+    private func stopObserving() {
+        for observer in observers { center.removeObserver(observer) }
+        observers = []
     }
 
     private func markBroken() {

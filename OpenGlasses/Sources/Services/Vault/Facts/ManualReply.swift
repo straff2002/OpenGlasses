@@ -46,10 +46,10 @@ struct ManualReply: Equatable {
     init(_ words: String = "") { pieces = words.isEmpty ? [] : [.words(words)] }
     init(notes: ManualSafetyNotes) { pieces = [.notes(notes)] }
 
-    var text: String { text { $0.text } }
+    var text: String { rendered { $0.text } }
 
     /// The reply with each piece of notes said as `notes` says it.
-    func text(notes: (ManualSafetyNotes) -> String) -> String {
+    func rendered(notes: (ManualSafetyNotes) -> String) -> String {
         pieces.map { piece in
             switch piece {
             case .words(let words): return words
@@ -113,7 +113,7 @@ struct ManualSafetyReadings: Equatable {
 
     /// Whether every one of `cards`, word for word, has been read to the end there.
     func hasHeard(_ cards: [ManualCard], at place: ManualSafetyNotes.Place) -> Bool {
-        place == self.place && place.unit != nil && !cards.isEmpty && cards.allSatisfy(self.cards.contains)
+        place == self.place && place.unit != nil && !cards.isEmpty && cards.allSatisfy { self.cards.contains($0) }
     }
 
     mutating func finished(_ cards: [ManualCard], at place: ManualSafetyNotes.Place) {
@@ -161,7 +161,7 @@ struct ManualReplySpeech: Equatable {
         if isShown, !notes.contains(where: \.isAskedFor), readings.hasHeard(cards, at: current),
            let reminder = reminder(for: notes) {
             var isSaid = false
-            let text = reply.text { _ in
+            let text = reply.rendered { _ -> String in
                 defer { isSaid = true }
                 return isSaid ? "" : reminder
             }
