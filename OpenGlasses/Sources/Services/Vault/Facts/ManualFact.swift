@@ -71,9 +71,13 @@ struct ManualFact: Equatable {
     /// nothing says which row or column this is. It is never dropped and never an answer.
     let hasUnclearHeadings: Bool
     let citation: FactCitation
-    /// The table it is from: its document, and its place among that document's tables.
+    /// The table it is from.
     let table: TableID
+    /// Its row and its value column there. A code's or a part's is the whole row.
+    let rowNumber: Int
+    let columnNumber: Int?
 
+    /// A document, and which of its tables, in the order they were given.
     struct TableID: Equatable, Hashable {
         let document: String
         let number: Int

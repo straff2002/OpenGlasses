@@ -90,19 +90,23 @@ enum CoreCitation {
     static func references(in text: String) -> [FactCitation.Reference] {
         let read = text.split(separator: ",").map { reference(in: $0.trimmingCharacters(in: .whitespaces)) }
         var out: [FactCitation.Reference] = []
+        // Whether the part just before was a place this one may be more of.
+        var mayJoin = false
         for (index, reference) in read.enumerated() {
-            guard let reference else { continue }
-            // Joined only to the part just before it, and a table only when the part after it isn't
-            // a page it could be on instead.
-            let before = index > 0 ? read[index - 1] : nil
+            guard let reference else {
+                mayJoin = false
+                continue
+            }
+            // A table between two pages could be on either, so it is joined to neither.
             let after = index + 1 < read.count ? read[index + 1] : nil
-            let couldGoEitherWay = reference.book == nil && reference.page == nil && before?.table == nil
-                && after != nil && after?.table == nil
-            if before != nil, !couldGoEitherWay, let last = out.last, let joined = last.joined(with: reference) {
+            let isBetweenPages = reference.book == nil && reference.page == nil && mayJoin
+                && out.last?.table == nil && after != nil && after?.table == nil
+            if mayJoin, !isBetweenPages, let joined = out.last?.joined(with: reference) {
                 out[out.count - 1] = joined
             } else {
                 out.append(reference)
             }
+            mayJoin = !isBetweenPages
         }
         return out
     }

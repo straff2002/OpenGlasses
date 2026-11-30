@@ -27,8 +27,9 @@ struct ManualCard: Equatable {
 
 /// Cuts a core file's prose into [[ManualCard]]s (Plan MV P0). Pure.
 ///
-/// A card never crosses a heading and no two overlap. It is cut between sentences or list items. A
-/// sentence too long for a card is cut at a semicolon, then a comma, then a space, with an ellipsis
+/// A card never crosses a heading and no two overlap. It is cut between list items and paragraphs,
+/// and inside one only when it is longer than a card by itself, between its sentences: "They are
+/// factory set" must not be read without "Do not adjust" before it. A sentence too long for a card is cut at a semicolon, then a comma, then a space, with an ellipsis
 /// either side of the cut so neither piece reads as the whole. Tables aren't in cards: their values
 /// are facts ([[FactReader]]). A table that couldn't be read as one is prose, so nothing is lost.
 enum CardBuilder {
@@ -72,7 +73,7 @@ enum CardBuilder {
                                     heading: section.headings.last.map { CoreCitation.read($0).title } ?? "")
         var bodies: [String] = []
         var body = ""
-        for piece in pieces(section.prose, vocabulary: vocabulary).flatMap({ fitted($0, to: room) }) {
+        for piece in pieces(section.prose, room: room, vocabulary: vocabulary) {
             let joined = body.isEmpty ? piece.text : body + (piece.startsLine ? "\n" : " ") + piece.text
             if joined.count <= room {
                 body = joined
@@ -99,9 +100,9 @@ enum CardBuilder {
 
     private static let listItem = try! NSRegularExpression(pattern: #"^(?:[-*+]\s+|\d{1,2}[.)]\s+)\S"#)
 
-    /// The prose as list items and sentences, written out. A line that continues an item or a
-    /// paragraph is part of it.
-    private static func pieces(_ lines: [String], vocabulary: FactVocabulary) -> [Piece] {
+    /// The prose as list items and paragraphs, written out: each whole when it fits a card, else
+    /// its sentences. A line that continues one is part of it.
+    private static func pieces(_ lines: [String], room: Int, vocabulary: FactVocabulary) -> [Piece] {
         var blocks: [String] = []
         var isOpen = false
         for line in lines {
@@ -115,8 +116,12 @@ enum CardBuilder {
                 isOpen = true
             }
         }
-        return blocks.flatMap { block in
-            sentences(vocabulary.spelledOut(block)).enumerated().map { Piece(text: $0.element, startsLine: $0.offset == 0) }
+        return blocks.flatMap { block -> [Piece] in
+            let text = vocabulary.spelledOut(block)
+            if text.count <= room { return [Piece(text: text, startsLine: true)] }
+            return sentences(text).enumerated().flatMap { offset, sentence in
+                fitted(Piece(text: sentence, startsLine: offset == 0), to: room)
+            }
         }
     }
 

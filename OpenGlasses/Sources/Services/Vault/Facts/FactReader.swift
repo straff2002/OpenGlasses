@@ -88,17 +88,18 @@ struct FactReader {
 
         let isCodeTable = table.rowHeaders.first.map { vocabulary.codeHeadings.contains(FactText.phraseKey($0)) } == true
         let columns = table.columns.map { read($0) }
-        return table.rows.flatMap { row -> [ManualFact] in
+        return table.rows.enumerated().flatMap { rowNumber, row -> [ManualFact] in
             let number = key(of: row, in: table)
             if let number, context.partNumbers.contains(number) {
-                return keyedFact(.part, key: number, row: row, in: context).map { [$0] } ?? []
+                return keyedFact(.part, key: number, row: row, number: rowNumber, in: context).map { [$0] } ?? []
             }
             if isCodeTable, let number {
-                return keyedFact(.code, key: number, row: row, in: context).map { [$0] } ?? []
+                return keyedFact(.code, key: number, row: row, number: rowNumber, in: context).map { [$0] } ?? []
             }
             let reading = read(row, in: context)
             return table.columns.indices.filter { !context.sideColumns.contains($0) }.compactMap { index in
-                valueFact(row: row, reading: reading, column: index, columnReading: columns[index], in: context)
+                valueFact(row: row, number: rowNumber, reading: reading, column: index,
+                          columnReading: columns[index], in: context)
             }
         }
     }
@@ -191,7 +192,7 @@ struct FactReader {
 
     // MARK: - Facts
 
-    private func valueFact(row: ManualTable.Row, reading: RowReading, column index: Int,
+    private func valueFact(row: ManualTable.Row, number rowNumber: Int, reading: RowReading, column index: Int,
                            columnReading: FactHeadingReader.Result, in context: Context) -> ManualFact? {
         guard index < row.cells.count else { return nil }
         let table = context.table, cell = row.cells[index], column = table.columns[index]
@@ -226,11 +227,12 @@ struct FactReader {
             notes: notes(row, columns: [index], in: context),
             hasMissingNote: hasMissingNote(row, columns: [index], in: context),
             pictureNote: pictureNote(row, in: context), hasUnclearHeadings: context.isUnclear,
-            citation: citation(row, in: context), table: context.id)
+            citation: citation(row, in: context), table: context.id, rowNumber: rowNumber, columnNumber: index)
     }
 
     /// A code's or a part's row, as one fact.
-    private func keyedFact(_ kind: ManualFact.Kind, key: String, row: ManualTable.Row, in context: Context) -> ManualFact? {
+    private func keyedFact(_ kind: ManualFact.Kind, key: String, row: ManualTable.Row, number rowNumber: Int,
+                           in context: Context) -> ManualFact? {
         let table = context.table
         let start = headerStart(of: row, in: table)
         var entries: [FactValue.Entry] = []
@@ -264,7 +266,7 @@ struct FactReader {
             notes: notes(row, columns: columns, in: context),
             hasMissingNote: hasMissingNote(row, columns: columns, in: context),
             pictureNote: pictureNote(row, in: context), hasUnclearHeadings: false,
-            citation: citation(row, in: context), table: context.id)
+            citation: citation(row, in: context), table: context.id, rowNumber: rowNumber, columnNumber: nil)
     }
 
     // MARK: - What a value is of
