@@ -2,7 +2,7 @@
 
 *Field Assist, powered by Avenkin · applies to builds with the manual tier (September 2026 or later) · a Field Assist subscription or an organisation licence · formats: PDF (text layer or scanned), EPUB, Markdown, plain text*
 
-A vault is a folder. It holds a manifest that names things, a few short markdown files the assistant always has in front of it, and the OEM manuals it searches when a technician asks. You build the folder on a computer, move it to the phones that will use it, and import it once on each.
+A vault is a folder. It holds a manifest that names things, a few short Markdown files for quick reference, and the OEM manuals the assistant searches when a technician asks. You build the folder on a computer, move it to the phones that will use it, and import it once on each.
 
 For an example with selectable procedures, see the [aviation operations workflow discovery vault](../examples/vaults/aviation-operations/README.md). It contains seven proposed draft workflows for organisational adaptation, not operator-approved aviation procedures or a live integration.
 
@@ -30,11 +30,17 @@ The two kinds of content behave differently, and getting the split right is most
 
 | | Core files | Documents |
 |---|---|---|
-| **When read** | Into the assistant's context on every single question | Only the passages relevant to a question, retrieved at that moment |
-| **Size** | Keep the total under about 32 KB; the importer warns above that | No practical limit; a 300-page manual is fine |
+| **When read** | Included in the assistant's context as the request budget allows | Only the passages relevant to a question, retrieved at that moment |
+| **Size** | The importer warns above 32,768 characters across `manifest.files` | Uses separate file size limits. See the portal limits below. |
 | **Right for** | Safety rules, fault-code tables, model and refrigerant quick references | Full service manuals, wiring guides, installation and commissioning documents |
 | **Citations** | Source file name | Manual title and page number |
 | **Editable on the phone** | Yes; edits are kept separately from your originals | No; re-import to change |
+
+**The core budget.** Core references can be included on every request, so keeping them short leaves room for the question and retrieved passages. The 32,768-character warning allows the import to finish and keeps the files intact. The standard request budget is 32,768 UTF-8 bytes. It rises to 65,536 bytes on supported OpenAI and ChatGPT models with a verified context window of at least 200,000 tokens. ChatGPT's conservative route uses 24,000 bytes. When the full core exceeds the request budget, safety files stay intact and the app prioritises complete sections relevant to the question. The original files remain available through equipment lookup.
+
+**Large manuals.** For a company vault, use **Add a manual** on the vault's row in the portal. The upload limits are 128 MiB per PDF, 100 MiB per Word (`.docx`) file, and 20 MiB per Markdown (`.md`) file. The company's default storage quota is 1 GiB. For a folder import, put OEM manuals under `documents/` and list them in `manifest.documents`.
+
+**Company repair cases.** On Team and Enterprise, put the cases in the vault's **Crew experience** sheet, one case per row. Review and publish the sheet in the portal. Field Assist retrieves matching cases alongside the manuals and cites them as company experience. The rows sit outside the core budget. [Crew Experience guide](https://github.com/straff2002/OpenGlasses/blob/main/docs/field-assist/crew-experience.md)
 
 ## Before you start
 
@@ -160,7 +166,7 @@ Owner: D04. No service manual loaded.
 - **Naming a document assigns it.** When a model's section names a document, that document is assigned to the model. With the model on the job, passages from its assigned documents come first, every other document ranks down (it can still be found, so the assistant can say a figure belongs to another model), and the assistant is told which documents apply. Two things count as naming a document: its ID, which is the first word of its `title` when that word holds a digit (`D01`), and a word of its title that looks like a document number, at least six characters of which five are digits (`SM-50021`, not `SM-5002`). Nothing else does, so a refrigerant, a voltage or a size in a section's prose assigns nothing. List every document a model has: a section that names one document by accident ranks all the others down. A section that names none changes nothing.
 - **Write for one supported check.** On a symptom, the assistant gives one check the passages support, says what to observe, and uses the answer to pick the next. It does not call a check the manufacturer's first step unless a page says so, and with nothing supported it names the gap. A manual with no symptom section can only support a check, not an order of checks, so say so in your rules rather than asking for one. Do not write "state the gap and escalate": a gap is said to the technician, and an expert is offered, not called.
 - **Keep rules proportionate.** A rule demanding the serial range before every question slows down a filter-light question for no gain. Ask for the details only where a manual makes the answer depend on them.
-- **Mind the budget.** One short section per model is about 40 bytes; three hundred models is roughly 12 KB of the 32 KB core.
+- **Mind the budget.** At about 40 UTF-8 bytes per short model section, three hundred models use roughly 12 KB of space in the request.
 - **Sibling brands.** One service manual often covers several of a manufacturer's brands. Decide deliberately whether those models belong in the vault: a model with no section is refused as out of scope, even when a loaded manual covers it.
 
 ### Symptoms, in the manual's words
@@ -189,7 +195,7 @@ Reviewed: 12 November, against D01 Rev B.
 - **Ordered checks, each with a document and a page.** Give the PDF page, and the printed page when it differs. A check with no page is not a check: leave it out. Use the document IDs from your model map.
 - **A person must check it against the pages.** Open every page cited and read it. The order is yours, not the manufacturer's, unless a page says otherwise: a wrong first check costs a call-out, and an unchecked one looks just as sure as a checked one. Record who reviewed it and against which revision, and review it again when a manual is replaced.
 - **Add a rule that says what the file is**, for example: *"For a symptom in symptoms.md that applies to the unit, give its checks one at a time, in that order, each with its document and page. Say the order is this vault's, not the manufacturer's. Read the cited page before relying on it."*
-- **Mind the budget.** A core file goes to the model on every turn, so a section should stay short. Start with the five symptoms your crew hears most.
+- **Mind the budget.** Keep sections short so the file fits in the request budget. Start with the five symptoms your crew hears most.
 
 A symptom the file does not list changes nothing: the assistant searches the manuals as before.
 
@@ -215,8 +221,8 @@ the one to order:
 
 Only `parts.md` is read as parts throughout; in any other core file, only the tables under a
 `## Parts` heading count — so a specifications table that happens to have a "Part" column cannot
-leak in. Put the file in `files` in the manifest like any other core file, and keep the core inside
-its 32 KB budget: a full price book belongs in `documents`, not here.
+leak in. Put the file in `files` in the manifest like any other core file, and keep the core short.
+A full price book belongs in `documents`.
 
 A number that is not in the table is still checked against the manuals as a whole word, and the page
 it is found on is what the record cites. A vault with no parts table is not broken — every number is
@@ -850,7 +856,7 @@ The confirmation names the manual and the vault and says what it does: *Remove t
 Three things are worth being precise about, because they are three different kinds of memory:
 
 - **Manual retrieval** — the passages the assistant searches to answer a question. This is what the removal takes away, permanently and on this device: after it finishes nothing can retrieve that manual, including after a restart and after tapping **Re-index manuals**.
-- **Core reference files** — your markdown (`error_codes.md`, `models.md`, safety rules). These are loaded whole into every prompt and are **untouched**. If a fact was copied out of the manual into a core file, it is still there; edit the core file if you want it gone.
+- **Core reference files** — your Markdown (`error_codes.md`, `models.md`, safety rules). Removing a manual leaves these files intact. If a fact was copied into a core file, edit that file to remove it.
 - **Conversation history** — the questions and answers already on screen, and the session records already written. These are **not rewritten**, and neither is what was already sent to an AI model. An older answer can still quote the manual you removed, and tapping its citation now says *Manual removed from this vault* instead of opening the page.
 
 So **start a fresh conversation for a clean test.** Ask the same question again in a new conversation: the assistant should answer from the manuals that are left, or say the loaded manuals do not cover it. Do not treat an old answer still quoting the removed manual as a failure — that answer was given while the manual was loaded.
@@ -876,7 +882,7 @@ Removing a manual is only offered for vaults you imported yourself. A signed pac
 | `document has no title` | Every entry in `documents` needs a non-empty `title`. |
 | `… → unknown step` | A procedure branch points at a step id that does not exist. |
 | `no terminal step is reachable` | Give the procedure at least one step with `"terminal": true` that the entry step can reach. |
-| `core files total … characters (budget 32768)` | Warning only. Move the long material into a document. |
+| `core files total … characters (budget 32768)` | The vault imports with its files intact. When space is tight, the app prioritises relevant sections. Move long reference material into `documents` and company repair cases into Crew Experience. |
 | `chains.md line N: … unknown step '…'` (or another message after a line number) | A rule chain step does not read. Fix that line; the message says what the step should look like. |
 | `chains.md: the chain '…' needs Table N, which no manual in this vault prints as a table the app could find` | Warning only. The chain is kept and stops at that step. Check the table's number as the book prints it, or load the book that prints it. |
 | `table-checks.json entry N: …; skipped` | Warning only. That check does not read and is left out; the message says why. The rest of the file is kept. |
@@ -1056,7 +1062,7 @@ Updating a published pack is the same folder with a higher `version`. Technician
 - [ ] For a vault spanning several families, `models.md` lists the documents that apply to each model, confirmed from the manual or the manufacturer's catalogue.
 - [ ] Every check in a `symptoms.md` has a document and page, and a person has read each page against it.
 - [ ] `safety.md` says what you want spoken, in your words.
-- [ ] Core files total well under 32 KB.
+- [ ] Core files total well under 32,768 characters and fit the request budget on the model your crew will use.
 - [ ] Any site document has no contact details, passwords or links, and its serials are the customer's.
 - [ ] If the vault is sealed with `vault_only`, its minimum build is stated, and a test job's support report says `Vault-only: on`.
 - [ ] Import shows a section count for every manual.

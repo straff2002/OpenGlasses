@@ -2156,17 +2156,6 @@ final class FieldSessionService: ObservableObject {
     /// Hooked into `LLMService.buildSystemPrompt`. When the vault declares a reference tier and
     /// `turn` is given, the passages retrieved for that turn ride along — or an explicit statement
     /// that nothing did, so the model cannot fall back to general knowledge silently.
-    /// The request context FM resolves for the active ChatGPT model, or nil off that route. The
-    /// same resolution the send path uses, so the vault bound and the request budget agree.
-    static func chatGPTRequestContext(for model: ModelConfig?) -> Int? {
-        guard let model, model.llmProvider == .chatgpt else { return nil }
-        let endpoint = model.baseURL.isEmpty ? ChatGPTOAuth.backendResponsesURL : model.baseURL
-        return RequestContextBudget.resolve(
-            model: model.model, endpoint: endpoint,
-            catalogContext: ChatGPTContextCatalog.context(model: model.model,
-                                                          accountID: ChatGPTOAuthService.shared.accountID)).context
-    }
-
     /// `stagesFigure` is false for the rebuild after a tool round (`LLMService.refreshedFieldInstructions`):
     /// the turn's automatic page is decided once, on its first build, and a rebuild keeps the
     /// passages and stages nothing (Plan KR P1).
@@ -2178,13 +2167,16 @@ final class FieldSessionService: ObservableObject {
         lastTurnKind = turn.map(ManualTurnClassifier.classify)
         // Everything below reads the unit, so the turn that first names it is already scoped to it.
         recordModelSaid()
-        // Plan GB P5: the vault core is bounded on every provider, not just ChatGPT — an
-        // unbounded core rode along on every API request and every tool round-trip. The bound is
-        // the validator's budget wherever the request context allows it (Decision 6).
         let model = Config.activeModel
+        let catalogContext = model.flatMap { config in
+            config.llmProvider == .chatgpt
+                ? ChatGPTContextCatalog.context(model: config.model, accountID: ChatGPTOAuthService.shared.accountID)
+                : nil
+        }
         var context = VaultPromptBuilder.promptContext(for: store,
             referenceByteLimit: VaultPromptBuilder.referenceByteLimit(
-                for: model?.llmProvider, requestContext: Self.chatGPTRequestContext(for: model)),
+                for: model?.llmProvider, model: model?.model ?? "", baseURL: model?.baseURL ?? "",
+                catalogContext: catalogContext),
             turn: turn,
             teamLearningsPublished: retrievableCorpus(store: store, documentStore: documentStore).learnings,
             manualLanguages: manualLanguagesPromptLine(store: store))
