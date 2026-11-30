@@ -1359,24 +1359,26 @@ final class FieldSessionService: ObservableObject {
         return task
     }
 
-    /// "Add a task: cleaned the condensate trap." Work the technician did without anybody
-    /// suggesting it — already in progress, because they are telling you while doing it.
+    /// Work the technician added. A declared plan waits in the accepted list until they start it.
     @discardableResult
-    func addOperatorTask(title: String, why: String? = nil) throws -> FieldSession.Task {
+    func addOperatorTask(title: String, why: String? = nil,
+                         startImmediately: Bool = true) throws -> FieldSession.Task {
         guard activeSession != nil else { throw FieldSessionError.noActiveSession }
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { throw FieldSessionError.taskNeedsTitle }
         let now = Date()
         let task = FieldSession.Task(title: title, why: why, origin: .operatorAdded,
-                                     status: .inProgress, createdAt: now, acceptedAt: now)
+                                     status: startImmediately ? .inProgress : .accepted,
+                                     createdAt: now, acceptedAt: now)
         mutateSession {
             $0.tasks.append(task)
             $0.taskEquipmentScopes[task.id] = $0.continuityScope
         }
-        logger?.append(.init(timestamp: now, kind: .taskStarted, text: title,
+        logger?.append(.init(timestamp: now, kind: startImmediately ? .taskStarted : .taskDecision, text: title,
                              payload: ["task_id": AnyCodable(task.id),
-                                       "origin": AnyCodable(task.origin.rawValue)]))
-        raiseTaskCue(task, phase: .started)
+                                       "origin": AnyCodable(task.origin.rawValue),
+                                       "status": AnyCodable(task.status.rawValue)]))
+        if startImmediately { raiseTaskCue(task, phase: .started) }
         return task
     }
 
@@ -1401,7 +1403,8 @@ final class FieldSessionService: ObservableObject {
     /// so readings, photos and verified pages attach to it — unless something else is already
     /// running, in which case it rests at `accepted` and `start` picks it up later.
     @discardableResult
-    func decideTask(id: String, decision: TaskDecision) throws -> TaskDecisionResult {
+    func decideTask(id: String, decision: TaskDecision,
+                    startImmediately: Bool = true) throws -> TaskDecisionResult {
         guard activeSession != nil else { throw FieldSessionError.noActiveSession }
         guard let existing = task(id: id) else { throw FieldSessionError.unknownTask(id) }
         guard existing.status.isOpen else {
@@ -1419,18 +1422,18 @@ final class FieldSessionService: ObservableObject {
                 session.tasks[idx].status = (decision == .decline) ? .declined : .deferred
             }
         case .accept:
-            if let procedureId = existing.procedureId {
+            if startImmediately, let procedureId = existing.procedureId {
                 do {
                     step = try startProcedure(id: procedureId)
                 } catch {
                     problem = error.localizedDescription
                 }
             }
-            let busy = (step == nil) && (activeTask != nil)
+            let queued = !startImmediately || (step == nil && activeTask != nil)
             mutateSession { session in
                 guard let idx = session.tasks.firstIndex(where: { $0.id == id }) else { return }
                 session.tasks[idx].acceptedAt = session.tasks[idx].acceptedAt ?? now
-                session.tasks[idx].status = busy ? .accepted : .inProgress
+                session.tasks[idx].status = queued ? .accepted : .inProgress
             }
         }
 

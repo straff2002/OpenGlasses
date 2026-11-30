@@ -394,21 +394,7 @@ struct PastJobView: View {
     private func continueSend() {
         guard let chosen = chosenSend, let job else { return }
         chosenSend = nil
-        // One call builds the files *and* the clip partition, so the PDF's lines, the body's
-        // note and the attachments cannot disagree about which clips travelled.
-        let delivery = FieldSessionService.shared.reportDelivery(
-            for: chosen.plan.channel,
-            canSendAttachments: chosen.plan.canSendAttachments,
-            sessionId: job.sessionId,
-            recipients: chosen.plan.recipients,
-            transcriptChoice: chosen.choice)
-        let request = DeliveryRequest.make(record: job.record, channel: chosen.plan.channel,
-                                           recipients: chosen.plan.recipients,
-                                           attachments: delivery.attachments,
-                                           clipPlan: delivery.clipPlan,
-                                           clipItems: delivery.clipItems,
-                                           transcript: delivery.transcript)
-        appState.presentDelivery(request)
+        appState.presentJobReport(job.record, sessionID: job.sessionId, plan: chosen.plan, choice: chosen.choice)
     }
 
 }

@@ -59,6 +59,14 @@ enum JobCloseSequence {
         + "answer for the technician and do not call any tool for them. Say only that the job closes once they have "
         + "answered."
 
+    static func evidenceQuestion(count: Int) -> String {
+        let items = count == 1 ? "1 photo or clip is" : "\(count) photos or clips are"
+        return "Not closed yet: \(items) on this job and nobody has said which go with the "
+            + "report. Ask the technician: include them as they are, or leave any out? When they answer, "
+            + "call the evidence tool (use exclude_all if they want no photos or clips), complete any other actions they "
+            + "asked for, then finish the original close request."
+    }
+
     static func decide(_ inputs: Inputs) -> Decision {
         var outcome = inputs.requestedOutcome
         // A job with a check still owed is not resolved (Plan GB P3).
@@ -75,10 +83,7 @@ enum JobCloseSequence {
             }
         }
         if inputs.route == .voice, inputs.evidenceCount > 0, !inputs.evidenceDecided {
-            let items = inputs.evidenceCount == 1 ? "1 photo or clip is" : "\(inputs.evidenceCount) photos or clips are"
-            return .ask("Not closed yet: \(items) on this job and nobody has said which go with the "
-                        + "report. Ask the technician: send them as they are, or leave any out? Then "
-                        + "call the evidence tool (keep, include or exclude) and close the job again.")
+            return .ask(evidenceQuestion(count: inputs.evidenceCount))
         }
         // A part used and never recorded is what leaves the van short at the next job. By voice it
         // is asked about once per part; the screen's close does not hold a job for it.

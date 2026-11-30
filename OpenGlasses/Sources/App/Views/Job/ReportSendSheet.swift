@@ -26,6 +26,13 @@ struct ReportSendPlan: Identifiable, Equatable {
     }
 }
 
+struct ClosedJobReportReview: Identifiable {
+    let sessionID: String
+    let plan: ReportSendPlan
+
+    var id: UUID { plan.id }
+}
+
 /// The short sheet between "Send report…" and the composer (Plan HD): where the report goes, who
 /// that is, and whether the conversation goes with it.
 ///

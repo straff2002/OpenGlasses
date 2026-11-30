@@ -2451,7 +2451,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 let number = FieldSessionService.shared.activeSession?.jobReference
                 return self.stockParts.confirm(.job(id), by: confirmation, jobNumber: number).sentence
             },
-            settlePartsAtClose: { [weak self] id in self?.stockParts.settleAtClose(sessionID: id) }))
+            settlePartsAtClose: { [weak self] id in self?.stockParts.settleAtClose(sessionID: id) },
+            prepareReport: { [weak self] id in self?.prepareClosedJobReport(id) ?? "" }))
         // Plan FO P3b — Direct mode's system prompt carries the debrief block while one runs.
         LLMService.debriefContext = { [weak self] in self?.guidedJobFlow.debriefBlock() }
         // Plan FY F3 — the device the identity line names. `isConnected` is the glasses link this
@@ -2530,6 +2531,8 @@ class AppState: ObservableObject, AppStateProtocol {
         manualFigureRequest = nil
         vaultFileRequest = nil
         deliveryComposerRequest = nil
+        closedJobReportReview = nil
+        approvedClosedJobReport = nil
         streamingTurn = nil
         pendingTranscript = nil
         transcriptionService.stopRecording()
@@ -6277,6 +6280,53 @@ class AppState: ObservableObject, AppStateProtocol {
 
     /// Non-nil while the Mail or Messages composer should be presented.
     @Published var deliveryComposerRequest: DeliveryComposerRequest?
+    @Published var closedJobReportReview: ClosedJobReportReview?
+    private var approvedClosedJobReport: (ClosedJobReportReview, ReportTranscriptPolicy.Choice)?
+
+    private func prepareClosedJobReport(_ sessionID: String) -> String {
+        let policy = DeliveryPolicy(settings: Config.deliverySettings)
+        guard let channel = policy.defaultChannel else {
+            return String(localized: "No channel is allowed for job reports. Set one up under Settings → Field Assist → Job Reports.")
+        }
+        switch policy.decide(channel: channel) {
+        case .refused(let reason): return reason
+        case .allowed(let recipients):
+            closedJobReportReview = ClosedJobReportReview(
+                sessionID: sessionID, plan: .make(channel: channel, recipients: recipients))
+            return String(localized: "The report is ready to review on this device.")
+        }
+    }
+
+    private func appendingPendingJobClose(to reply: String, after utterance: String,
+                                          generation: UInt64) -> String {
+        guard conversationReset.isCurrent(generation),
+              let line = guidedJobFlow.finishPendingVoiceClose(after: utterance) else { return reply }
+        return [reply, line].filter { !$0.isEmpty }.joined(separator: "\n\n")
+    }
+
+    func approveClosedJobReport(_ review: ClosedJobReportReview, choice: ReportTranscriptPolicy.Choice) {
+        guard closedJobReportReview?.id == review.id else { return }
+        approvedClosedJobReport = (review, choice)
+        closedJobReportReview = nil
+    }
+
+    func presentApprovedClosedJobReport() {
+        guard let (review, choice) = approvedClosedJobReport else { return }
+        approvedClosedJobReport = nil
+        guard let record = FieldSessionService.shared.workRecord(sessionId: review.sessionID) else { return }
+        presentJobReport(record, sessionID: review.sessionID, plan: review.plan, choice: choice)
+    }
+
+    func presentJobReport(_ record: WorkRecord, sessionID: String, plan: ReportSendPlan,
+                          choice: ReportTranscriptPolicy.Choice) {
+        let delivery = FieldSessionService.shared.reportDelivery(
+            for: plan.channel, canSendAttachments: plan.canSendAttachments, sessionId: sessionID,
+            recipients: plan.recipients, transcriptChoice: choice)
+        presentDelivery(DeliveryRequest.make(
+            record: record, channel: plan.channel, recipients: plan.recipients,
+            attachments: delivery.attachments, clipPlan: delivery.clipPlan,
+            clipItems: delivery.clipItems, transcript: delivery.transcript))
+    }
     /// A My Day card's draft in the platform composer (Plan KT §7.1), presented from the root.
     @Published var draftComposerRequest: DraftComposerRequest?
     /// The My Day page, asked for by a card's notification (Plan KT §5.3).
@@ -8697,15 +8747,34 @@ class AppState: ObservableObject, AppStateProtocol {
                 let turnGeneration = self.conversationReset.currentGeneration
                 // Which half failed decides what is spoken (see `capturePhotoAndSend`).
                 var photoCaptured = false
+                var devicePhoto: Data?
+                var photoFilingLine: String?
                 self.didNarrateModelSwitchThisTurn = false
 
                 self.turnBackgroundTime.turnBegan(appInBackground: UIApplication.shared.applicationState == .background)
                 self.currentLLMTask = Task { [self] in
                     await ConversationTurnRunner.run(.init(
                         send: {
-                            // Capture and send to LLM concurrently — no extra round-trip speech
                             let grabStartedAt = Date()
-                            let photoData = try await self.cameraService.capturePhoto()
+                            let photoData: Data
+                            if self.isConnected {
+                                photoData = try await self.cameraService.capturePhoto()
+                            } else {
+                                let sessions = FieldSessionService.shared
+                                let jobID = sessions.activeSession?.id
+                                let outcome = await self.phonePhotos.preCapture(hint: PhoneCapturePolicy.framingHint(
+                                    forTool: jobID == nil ? nil : "photo_log"))
+                                try Task.checkCancellation()
+                                if outcome == .cancelled { throw CancellationError() }
+                                guard let captured = outcome.photo else { throw PhonePhotoError(outcome: outcome) }
+                                devicePhoto = captured
+                                photoData = captured
+                                PrivacyLog.camera(.phone, .photoCaptured, bytes: captured.count)
+                                if let jobID, sessions.activeSession?.id == jobID {
+                                    let result = self.jobPhotoEvidence.attach(imageData: captured, origin: .photoLog)
+                                    photoFilingLine = result.problem ?? String(localized: "The photo is on the job.")
+                                }
+                            }
                             TurnRecorder.addFrameGrabTime(since: grabStartedAt)
                             try Task.checkCancellation()
                             // Restore audio for wake word after camera capture (camera reconfigures for Bluetooth)
@@ -8713,20 +8782,25 @@ class AppState: ObservableObject, AppStateProtocol {
                             photoCaptured = true
                             self.stageAnswerPicture(photoData)   // Plan LC §5
 
-                            return try await self.llmService.sendMessageCascading(
-                                query,
-                                locationContext: self.locationService.locationContext,
-                                imageData: photoData,
-                                memoryContext: self.memoryContextForPrompt(query: query),
-                                onModelSwitch: { [weak self] from, to, failure, error in
-                                    await self?.narrateModelSwitch(from: from, to: to, failure: failure, error: error)
-                                }
-                            )
+                            return try await PhotoLogTool.$existingVoicePhoto.withValue(photoFilingLine) {
+                                try await self.llmService.sendMessageCascading(
+                                    query,
+                                    locationContext: self.locationService.locationContext,
+                                    imageData: photoData,
+                                    memoryContext: self.memoryContextForPrompt(query: query),
+                                    onModelSwitch: { [weak self] from, to, failure, error in
+                                        await self?.narrateModelSwitch(from: from, to: to, failure: failure, error: error)
+                                    }
+                                )
+                            }
                         },
                         postProcess: { rawResponse in
                             var response = Config.userMemoryEnabled ? self.userMemory.parseAndExecuteCommands(in: rawResponse, userUtterance: query, threadID: self.conversationStore.activeThreadId, readUntrustedOutput: self.llmService.turnToolLedger.readUntrustedOutput) : rawResponse
                             // Phone-camera captures must announce themselves (see captureAndAnalyzePhoto).
-                            if GlassesSupportPolicy.isSupported, self.cameraService.lastCaptureSource == .phone {
+                            if devicePhoto != nil {
+                                let notice = String(localized: "Photo taken with this device's camera.")
+                                response = [notice, photoFilingLine, response].compactMap { $0 }.joined(separator: " ")
+                            } else if GlassesSupportPolicy.isSupported, self.cameraService.lastCaptureSource == .phone {
                                 response = "From the phone camera — the glasses weren't available. " + response
                             }
                             // Plan NA §4: a photo answer is a Direct reply too.
@@ -8767,7 +8841,7 @@ class AppState: ObservableObject, AppStateProtocol {
                             // Speak a human sentence; raw error internals (DecodingError
                             // paths, model module trees) go to the log only — live-traced:
                             // TTS once read out "keyNotFound(path: [language_model…".
-                            let line = SpokenErrorPolicy.photoFailureLine(
+                            let line = (error as? PhonePhotoError)?.outcome.userNotice ?? SpokenErrorPolicy.photoFailureLine(
                                 for: error, photoCaptured: photoCaptured,
                                 narrateModelFailures: Config.narrateModelSwitchesEnabled,
                                 gap: self.llmService.credentialGap(behind: error),
@@ -8775,7 +8849,8 @@ class AppState: ObservableObject, AppStateProtocol {
                             if photoCaptured {
                                 self.lastResponse = String(localized: "Photo analysis failed: \(error.localizedDescription)")
                             } else {
-                                PrivacyLog.camera(.glasses, .captureRejected, error: SafeErrorSummary(error))
+                                PrivacyLog.camera(error is PhonePhotoError ? .phone : .glasses,
+                                                  .captureRejected, error: SafeErrorSummary(error))
                                 self.lastResponse = String(localized: "Photo failed: \(error.localizedDescription)")
                             }
                             if let line { await self.speechService.speak(line, source: .errorLine) }
@@ -8786,6 +8861,10 @@ class AppState: ObservableObject, AppStateProtocol {
                             self.speechService.stopThinkingSound()
                             self.turnBackgroundTime.turnEnded()
                             await self.resumeListeningOrReturnToWakeWord(ensureEngine: true)
+                            // Ask for Photos access after this turn's camera and model have finished.
+                            if let devicePhoto {
+                                self.cameraService.captureLibrarySink(devicePhoto)
+                            }
                         },
                         waitForAnnouncement: { await self.turnAnnouncement.waitUntilSpoken() },
                         utterance: query
@@ -9758,8 +9837,10 @@ class AppState: ObservableObject, AppStateProtocol {
         if case .deterministic = handoffPlan {
             isProcessing = true
             TurnRecorder.beginTurn()
+            let generation = conversationReset.currentGeneration
             if let reply = await phoneReplyWithoutModel(handoffPlan, query: query) {
                 guard spokenTurnGate.ownsRouting(admissionID) else { return }
+                let reply = appendingPendingJobClose(to: reply, after: query, generation: generation)
                 await finishPhoneTurnWithoutModel(reply, threadId: turnThreadId, admissionID: admissionID)
                 return
             }
@@ -10001,6 +10082,7 @@ class AppState: ObservableObject, AppStateProtocol {
                     return settlePhoneModelReply(rawResponse, query: query, answeredOnPhone: answeredOnPhone)
                 },
                 postProcess: { [self] rawResponse in
+                    let rawResponse = appendingPendingJobClose(to: rawResponse, after: query, generation: turnGeneration)
                     // Parse and execute memory commands from the response
                     guard Config.userMemoryEnabled else {
                         return screenDirectReply(rawResponse, question: query)   // Plan NA §4
@@ -10270,7 +10352,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan GE: a typed turn without signal is served on the phone exactly as a spoken one is.
         var handoffPlan = connectivityHandoff.planTurn(query)
         if case .deterministic = handoffPlan {
+            let generation = conversationReset.currentGeneration
             if let reply = await phoneReplyWithoutModel(handoffPlan, query: query) {
+                guard conversationReset.isCurrent(generation) else { return }
+                let reply = appendingPendingJobClose(to: reply, after: query, generation: generation)
                 lastResponse = reply
                 if turnPersists {
                     conversationStore.appendMessage(role: "assistant", content: reply, answeredOnDevice: true,
@@ -10378,6 +10463,7 @@ class AppState: ObservableObject, AppStateProtocol {
                     return settlePhoneModelReply(reply, query: query, answeredOnPhone: answeredOnPhone)
                 },
                 postProcess: { [self] rawResponse in
+                    let rawResponse = appendingPendingJobClose(to: rawResponse, after: query, generation: turnGeneration)
                     let response = Config.userMemoryEnabled ? userMemory.parseAndExecuteCommands(in: rawResponse, userUtterance: query, threadID: conversationStore.activeThreadId, readUntrustedOutput: llmService.turnToolLedger.readUntrustedOutput) : rawResponse
                     return screenDirectReply(response, question: query)   // Plan NA §4
                 },

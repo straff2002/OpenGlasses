@@ -63,6 +63,8 @@ final class GuidedJobFlow: ObservableObject {
         var answerParts: (_ sessionID: String, StockUseConfirmation?) -> String = { _, _ in "" }
         /// The job is about to close: lines that cannot be sent go on its record as not sent.
         var settlePartsAtClose: (_ sessionID: String) -> Void = { _ in }
+        /// Show the report review for the exact job that just closed.
+        var prepareReport: (_ sessionID: String) -> String = { _ in "" }
     }
 
     /// The parts question the voice close is held for (Plan MM P4): put by the app at the end of
@@ -108,6 +110,32 @@ final class GuidedJobFlow: ObservableObject {
     @Published private(set) var pendingPartsSend: PendingPartsSend?
     /// Jobs whose parts question was answered (or put and not answered) on this close.
     private var partsAnswered: Set<String> = []
+
+    private struct PendingVoiceClose {
+        let sessionID: String
+        let outcome: FieldSession.Outcome
+        let prepareReport: Bool
+        let stockUseIDs: Set<String>
+        var awaitsStockUse = false
+        var lastQuestion: String
+    }
+
+    private var pendingVoiceClose: PendingVoiceClose?
+
+    var hasPendingVoiceClose: Bool {
+        guard let pendingVoiceClose else { return false }
+        return pendingVoiceClose.sessionID == sessions.activeSession?.id
+    }
+
+    func cancelPendingVoiceClose() { pendingVoiceClose = nil }
+
+    func holdCloseForEvidence(outcome: FieldSession.Outcome, prepareReport: Bool, question: String) {
+        guard let job = sessions.activeSession, !hasPendingVoiceClose,
+              question == JobCloseSequence.evidenceQuestion(count: job.media.count) else { return }
+        pendingVoiceClose = PendingVoiceClose(sessionID: job.id, outcome: outcome,
+                                              prepareReport: prepareReport, stockUseIDs: Self.stockUseIDs(job),
+                                              lastQuestion: question)
+    }
 
     /// The jobs ahead (Plan FO P3c), once the app has connected its store. Internal so the
     /// job-ahead half of the flow (`GuidedJobFlow+Upcoming.swift`) can reach it; nil headless
@@ -213,8 +241,53 @@ final class GuidedJobFlow: ObservableObject {
         apply(resolution)
         pendingUnitQuestion = nil
         pendingPartsSend = nil
+        pendingVoiceClose = nil
         partsAnswered.remove(ended.id)
         return ended
+    }
+
+    /// The model may record an evidence choice and a stock movement in the same turn. Resume
+    /// here, after its tools have finished, so the closed record includes both changes.
+    func finishPendingVoiceClose(after utterance: String) -> String? {
+        guard var pending = pendingVoiceClose, let job = sessions.activeSession,
+              pending.sessionID == job.id else { return nil }
+        if TechnicianRequest.asksToKeepJobOpen(utterance) {
+            cancelPendingVoiceClose()
+            return nil
+        }
+        guard job.media.isEmpty || EvidenceSelectionPolicy.isDecided(job.evidenceSelection),
+              pendingPartsSend?.sessionID != job.id else { return nil }
+        let askedToDeductStock = TechnicianRequest.asksToDeductStock(utterance)
+        if askedToDeductStock {
+            pending.awaitsStockUse = true
+        } else if TechnicianRequest.asksToEndJob(utterance) {
+            pending.awaitsStockUse = false
+        }
+        pendingVoiceClose = pending
+        if pending.awaitsStockUse, Self.stockUseIDs(job).isSubset(of: pending.stockUseIDs) {
+            return askedToDeductStock ? "The job is still open while that stock deduction is unresolved." : nil
+        }
+        do {
+            let ended = try closeJob(outcome: pending.outcome, route: .voice)
+            return continuedCloseLine(ended, prepareReport: pending.prepareReport)
+        } catch FieldSessionError.jobCloseHeld(let question) {
+            guard question != pending.lastQuestion else { return nil }
+            pendingVoiceClose?.lastQuestion = question
+            return question == JobCloseSequence.partsHeld ? nil : question
+        } catch {
+            cancelPendingVoiceClose()
+            return error.localizedDescription
+        }
+    }
+
+    private static func stockUseIDs(_ job: FieldSession) -> Set<String> {
+        Set((job.vanStockUses ?? []).map(\.id) + (job.stockSystemUses?.lines ?? []).map(\.id))
+    }
+
+    private func continuedCloseLine(_ ended: FieldSession, prepareReport: Bool) -> String {
+        let line = "The job is closed."
+        guard prepareReport, ended.outcome != .cancelled else { return line }
+        return [line, seams.prepareReport(ended.id)].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     /// Access withdrawal has already closed the record, without pretending the required
@@ -229,6 +302,8 @@ final class GuidedJobFlow: ObservableObject {
         }
         seams.clearHistory()
         pendingUnitQuestion = nil
+        pendingVoiceClose = nil
+        pendingPartsSend = nil
         endEvidenceReview()
         debrief = nil
     }
@@ -341,8 +416,11 @@ final class GuidedJobFlow: ObservableObject {
                                 detail: ["kind": AnyCodable("parts_send")])
         var line = seams.answerParts(pending.sessionID, yes ? .person(.voice) : nil)
         do {
-            _ = try closeJob(outcome: pending.outcome, route: .voice)
-            line += (line.isEmpty ? "" : " ") + "The job is closed."
+            let prepareReport = pendingVoiceClose?.sessionID == pending.sessionID
+                && pendingVoiceClose?.prepareReport == true
+            let ended = try closeJob(outcome: pending.outcome, route: .voice)
+            line = [line, continuedCloseLine(ended, prepareReport: prepareReport)]
+                .filter { !$0.isEmpty }.joined(separator: " ")
         } catch {
             line += (line.isEmpty ? "" : " ") + "The job is still open."
         }
