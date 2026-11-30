@@ -3735,13 +3735,18 @@ final class FieldSessionService: ObservableObject {
         }
     }
 
-    /// The kind of the turn retrieval last ran for (Plan GB P1). `manual_figure` reads it: a page
-    /// the model opens during a turn that asked for one is the technician's request; one it opens
-    /// on its own initiative is the app's.
-    private(set) var lastTurnKind: ManualTurnKind?
+    /// The kind of the turn a prompt was last built for (Plan GB P1). A turn that builds none (a
+    /// Tier-0 route, a live session's later turns) leaves the kind before it, so `manual_figure`
+    /// reads the turn's own words and comes here only when there are none.
+    private(set) var lastTurnKind: ManualTurnKind? {
+        didSet { lastKindTurnID = turnSourceID }
+    }
 
-    /// Whether the turn in progress asked for a page.
-    var turnAskedForPage: Bool { lastTurnKind == .showMe }
+    /// The turn `lastTurnKind` was read in, so an earlier turn's kind is never taken for this one's.
+    private var lastKindTurnID: String?
+
+    /// Whether the turn in progress asked for a page, going by the kind its prompt was built for.
+    var turnAskedForPage: Bool { lastTurnKind == .showMe && lastKindTurnID == turnSourceID }
 
     /// The manual page on the technician's screen, while there is one (Plan GB P1). What a spoken
     /// "checked" is about.

@@ -294,7 +294,7 @@ final class MyManualsLibraryTests: XCTestCase {
         XCTAssertFalse(answer.contains("999 Nm"), answer)
         let outside = library.lookup(["query": "sump plug torque", "document": "Washing Machine"], documentStore: store)
         XCTAssertTrue(outside.contains("Choose the manual"), outside)
-        let page = library.figure(["page": 1], documentStore: store)
+        let page = library.figure(["page": 1], documentStore: store, origin: .automatic)
         XCTAssertTrue(page.contains("Choose the manual"), page)
         let narrowed = library.lookup(["query": "sump plug torque", "document": chosen[0].label], documentStore: store)
         XCTAssertTrue(narrowed.contains(chosen[0].label), narrowed)
@@ -357,6 +357,29 @@ final class MyManualsLibraryTests: XCTestCase {
         library.selectionDidChange()
         let otherBooks = try await opens("the 2021 one", in: 6, pick)
         XCTAssertFalse(otherBooks, "asked about other books")
+    }
+
+    /// The lens opens a requested page and only cues an automatic one, in My Manuals too.
+    func testManualFigureOpensAPageAsWhoAskedForIt() async throws {
+        let (folder, _) = try fixture()
+        let manifest = try install(folder)
+        _ = try await VaultImporter.syncDocuments(manifest: manifest, into: store, pictureReader: nil)
+        let library = PersonalManualLibrary.shared
+        let manual = try XCTUnwrap(library.manuals.first { $0.manifest.id == manifest.id })
+        let thread = conversations.startThread(mode: "direct")
+        XCTAssertTrue(conversations.setManualIDs([manual.id], for: thread.id))
+        library.selectionDidChange()
+
+        for (said, origin) in [("show me page 1", .requested), ("what's on page 1", .automatic), (nil, .automatic)]
+            as [(String?, PageOrigin)] {
+            let tool = ManualFigureTool(documentStore: store, currentUtterance: { said })
+            for args in [["page": 1], ["again": true]] as [[String: Any]] {
+                ShowSourceCenter.shared.clearForAccessLoss()
+                _ = try await tool.execute(args: args)
+                XCTAssertEqual(ShowSourceCenter.shared.lensRequest?.pages.map(\.origin), [origin],
+                               "\(said ?? "no words") \(args)")
+            }
+        }
     }
 
     func testSelectionsFollowThreadsAndRoundTripWithoutChangingLegacyThreads() throws {

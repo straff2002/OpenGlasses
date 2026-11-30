@@ -538,6 +538,17 @@ final class PrintedPageTests: XCTestCase {
         }
     }
 
+    func testOnlyAskingToSeeMakesThePageTheTechnicians() {
+        for said in ["show me the wiring diagram", "pull up table 8", "open it", "sorry, show me the wiring diagram",
+                     "open the wiring diagram for this job"] {
+            XCTAssertTrue(UnaskedPagePolicy.asksToSee(said), said)
+        }
+        for said in ["what's on page 44", "Figure 58", "yes", "what feeds terminal W2?", "it hums at night",
+                     "let's see, it hums at night", "it's 47 ohms", "the meter show me 125 volts", "I replaced the igniter"] {
+            XCTAssertFalse(UnaskedPagePolicy.asksToSee(said), said)
+        }
+    }
+
     func testATableIsNamedByItsTitle() {
         let said = "it's 135 in the conductor ratings table"
         XCTAssertFalse(mayOpen(said))

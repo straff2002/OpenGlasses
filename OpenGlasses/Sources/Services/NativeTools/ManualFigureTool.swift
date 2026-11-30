@@ -94,7 +94,7 @@ final class ManualFigureTool: NativeTool {
         if let question, question.asked == .number || question.request == Self.request(args) { self.question = nil }
         if !Config.fieldAssistActive {
             return PersonalManualLibrary.shared.figure(args, documentStore: documentStore,
-                                                       asking: { self.note($0, args: args) })
+                                                       origin: origin(nil), asking: { self.note($0, args: args) })
         }
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
@@ -110,8 +110,7 @@ final class ManualFigureTool: NativeTool {
         // right after a lookup.
         if let reply = openLookedUpTable(args, session: session) { return reply }
         if (args["again"] as? Bool) == true {
-            guard let staged = session.restageLastFigure(
-                origin: session.turnAskedForPage ? .requested : .automatic) else {
+            guard let staged = session.restageLastFigure(origin: origin(session)) else {
                 return ask(.number, args, "No figure has been shown yet in this session. Name a figure or a page number.")
             }
             return show(staged, session: session, opening: "Back to")
@@ -142,7 +141,7 @@ final class ManualFigureTool: NativeTool {
                 }
                 var staged = FieldSessionService.StagedFigure(documentId:m.documentID,
                     documentTitle:CapturedManualCatalog.citationName(m),page:page,sourceFile:"pages.pdf")
-                staged.origin = session.turnAskedForPage ? .requested : .automatic
+                staged.origin = origin(session)
                 session.stageTurnPage(staged)
                 return show(staged,session:session,opening:"Photographed manual:")
             }
@@ -233,10 +232,7 @@ final class ManualFigureTool: NativeTool {
         guard var staged = session.makeStagedFigure(for: passage, vaultId: store.manifest.id) else {
             return "That passage has no page number, so there is no page to show."
         }
-        // A voice-originated open cannot tell the technician's request from the model's own
-        // initiative, so the turn decides: a turn that asked for a page makes it the technician's;
-        // anything else is the app putting a page up (Plan GB P1).
-        staged.origin = session.turnAskedForPage ? .requested : .automatic
+        staged.origin = origin(session)
         session.stageTurnPage(staged)
         // A page asked for by number says which page opened, both ways (Plan KD P0): the retest's
         // reply never said, so the model claimed the printed page it had asked for.
@@ -247,6 +243,15 @@ final class ManualFigureTool: NativeTool {
                                   documentTitle: staged.documentTitle)
             : nil
         return show(staged, session: session, opening: "Showing", openedLine: opened)
+    }
+
+    /// Who opens a page (Plan GB P1). The call cannot tell the technician's request from the
+    /// model's own initiative, so the turn decides: one that asked to see something makes it the
+    /// technician's; anything else is the app putting a page up. Read from this turn's words, as a
+    /// tool can run with no new prompt; with none, from the kind this turn's prompt was built for.
+    private func origin(_ session: FieldSessionService?) -> PageOrigin {
+        let asked = currentUtterance().map(UnaskedPagePolicy.asksToSee) ?? session?.turnAskedForPage ?? false
+        return asked ? .requested : .automatic
     }
 
     // MARK: - The question a turn may answer
@@ -341,7 +346,7 @@ final class ManualFigureTool: NativeTool {
         guard asks else { return nil }
         let document = (args["document"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         let opened = ShowSourceTool(documentStore: documentStore, sessionService: session, currentUtterance: { nil })
-            .open(which: looked, document: document, session: session)
+            .open(which: looked, document: document, session: session, origin: origin(session))
         guard let first = opened.pages.first else { return nil }
         session.stageForModelOnly(first)
         var lines = [opened.reply]
