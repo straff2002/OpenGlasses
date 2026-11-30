@@ -75,6 +75,14 @@ final class SoloVaultSetupTests: XCTestCase {
         return vault
     }
 
+    /// A document store in a folder of its own. SQLite doesn't make the folder, and a store that
+    /// couldn't open indexes nothing.
+    private func documentStore(_ name: String) throws -> DocumentStore {
+        let folder = temp.appendingPathComponent(name, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return DocumentStore(directory: folder)
+    }
+
     private func service(documents: DocumentStore, vaults: JobVaults) -> FieldSessionService {
         let service = FieldSessionService(sessionsRoot: temp.appendingPathComponent("sessions-\(UUID().uuidString)"))
         service.documentStore = documents
@@ -170,7 +178,7 @@ final class SoloVaultSetupTests: XCTestCase {
 
         // Not now: the vault stands by itself, and a job can start in it.
         let vault = try setUpVault()
-        let documents = DocumentStore(directory: temp.appendingPathComponent("documents", isDirectory: true))
+        let documents = try documentStore("documents")
         let sessions = service(documents: documents, vaults: vaults)
         _ = try sessions.startSession(vaultId: try vaults.vaultToStartOn(), assetId: nil)
         let lookup = ManualLookupTool(documentStore: documents, sessionService: sessions)
@@ -235,7 +243,7 @@ final class SoloVaultSetupTests: XCTestCase {
         for id in ["refrigeration", "it_network", "electrical"] {
             reference = []
             XCTAssertTrue(vaults.setReferenceVault(id, shown: true))
-            let sessions = service(documents: DocumentStore(directory: temp.appendingPathComponent(id)), vaults: vaults)
+            let sessions = service(documents: try documentStore(id), vaults: vaults)
             XCTAssertEqual(try sessions.startSession(vaultId: try vaults.vaultToStartOn(), assetId: nil).vaultId, id)
         }
         XCTAssertFalse(vaults.setReferenceVault("health", shown: true))
@@ -269,7 +277,7 @@ final class SoloVaultSetupTests: XCTestCase {
         let original = try XCTUnwrap(store.read(file))
         let edited = original + "\nAn invented site note.\n"
         try store.write(file, contents: edited)
-        defer { try? store.write(file, contents: original) }
+        defer { _ = try? store.write(file, contents: original) }
 
         let vaults = jobVaults()
         XCTAssertTrue(vaults.setReferenceVault("electrical", shown: true))
