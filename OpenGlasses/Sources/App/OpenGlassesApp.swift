@@ -9889,7 +9889,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // can serve with no model is answered here; one nothing on the phone can think through is
         // held for the cloud; anything else goes to the on-device model through the route below.
         var handoffPlan = connectivityHandoff.planTurn(query)
-        if case .deterministic = handoffPlan {
+        if handoffPlan.answersWithoutModel {
             isProcessing = true
             TurnRecorder.beginTurn()
             let generation = conversationReset.currentGeneration
@@ -10407,7 +10407,7 @@ class AppState: ObservableObject, AppStateProtocol {
 
         // Plan GE: a typed turn without signal is served on the phone exactly as a spoken one is.
         var handoffPlan = connectivityHandoff.planTurn(query)
-        if case .deterministic = handoffPlan {
+        if handoffPlan.answersWithoutModel {
             let generation = conversationReset.currentGeneration
             if let reply = await phoneReplyWithoutModel(handoffPlan, query: query) {
                 guard conversationReset.isCurrent(generation) else { return }
