@@ -106,7 +106,7 @@ enum ModelFallbackChain {
                 // so the candidate is finished — but the turn is not: another model may answer.
                 return .terminalForCandidate
             case .slowResponse:
-                // Nothing came back in time. Thrown only with a candidate left to hop to.
+                // The provider did not finish within its deadline.
                 return .retryOtherModel
             case .outputTruncated:
                 // The allowance went on thinking. A model that thinks less, or not at all, may

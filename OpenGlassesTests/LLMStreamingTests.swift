@@ -274,6 +274,7 @@ final class ResponsesStreamingTests: XCTestCase {
     override func setUp() {
         super.setUp()
         SSEQueueProtocol.queue = []
+        SSEQueueProtocol.keepsStreamOpen = false
     }
 
     private func service() -> LLMService {
@@ -313,6 +314,38 @@ final class ResponsesStreamingTests: XCTestCase {
         let json = try await service().streamResponsesTurn(request: request) { tokens += $0 }
         XCTAssertEqual(tokens, "It is sunny.")
         XCTAssertEqual(json["id"] as? String, "resp_1")
+    }
+
+    func testCompletionReturnsWhileCRLFStreamIsStillOpen() async throws {
+        SSEQueueProtocol.keepsStreamOpen = true
+        defer { SSEQueueProtocol.keepsStreamOpen = false }
+        let body = (completedTurn + "\n\n").replacingOccurrences(of: "\n", with: "\r\n")
+        SSEQueueProtocol.queue = [(200, body)]
+        var request = request
+        request.timeoutInterval = 1
+        var tokens = ""
+
+        let json = try await service().streamResponsesTurn(request: request) { tokens += $0 }
+
+        XCTAssertEqual(tokens, "It is sunny.")
+        XCTAssertEqual(json["id"] as? String, "resp_1")
+    }
+
+    func testIncompleteStreamHitsDeadlineEvenWithSuccessHeaders() async {
+        SSEQueueProtocol.keepsStreamOpen = true
+        defer { SSEQueueProtocol.keepsStreamOpen = false }
+        SSEQueueProtocol.queue = [(200, ": keep alive\n\n")]
+        var request = request
+        request.timeoutInterval = 0.25
+
+        do {
+            _ = try await service().streamResponsesTurn(request: request, onToken: nil)
+            XCTFail("expected the stream deadline to stop the request")
+        } catch LLMError.slowResponse(let provider) {
+            XCTAssertEqual(provider, "ChatGPT")
+        } catch {
+            XCTFail("expected a slow response, got \(error)")
+        }
     }
 
     /// The ChatGPT backend's slim stream: a commentary note, then the answer, as separate items.
@@ -383,6 +416,7 @@ final class ResponsesStreamingTests: XCTestCase {
 
 final class SSEQueueProtocol: URLProtocol {
     nonisolated(unsafe) static var queue: [(status: Int, body: String)] = []
+    nonisolated(unsafe) static var keepsStreamOpen = false
 
     static func session() -> URLSession {
         let config = URLSessionConfiguration.ephemeral
@@ -400,7 +434,7 @@ final class SSEQueueProtocol: URLProtocol {
             httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "text/event-stream"])!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(next.body.utf8))
-        client?.urlProtocolDidFinishLoading(self)
+        if !Self.keepsStreamOpen { client?.urlProtocolDidFinishLoading(self) }
     }
 
     override func stopLoading() {}
