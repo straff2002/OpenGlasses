@@ -302,7 +302,9 @@ reader change that alters a fact fails the corpus hash check in CI. New categori
   - a condition asked back;
   - a reading compared;
   - a card answer and a decline;
-  - the same value with the phone locked (keyword route), and a held question.
+  - the same value with the phone locked (keyword route), and a held question;
+  - **before `manualFactsEnabled` is on by default:** in a TestFlight build with it switched on, the
+    unit said for manifold pressure and Delta P, against the service manual's Table 39.
 
   Record, through MQ P3's runner, the Field Assist group with facts on and off.
 
@@ -359,7 +361,10 @@ there is no flag, no screen, no new text in the catalog and no change to a promp
    the `unit` this vault's manuals print it in, used only when nothing in the table names one. A
    company can't set it for a base quantity. `examples/vaults/lennox-slp99/facts.json` is new, for
    this, "delta p", "size code", and "low heat" and "high heat". Without it, the value is said with
-   no unit.
+   no unit. **Not checked against the printed manual:** the `in. w.c.` given for manifold pressure and
+   Delta P. The same file's nameplate line says `in. w.g.`. The owner decided on 2026-12-01 that it
+   is checked against the manual in a TestFlight build. That can't happen before P1, since nothing
+   says a fact until then, so P1's flag stays off by default until it has been (P3).
 2. **The nameplate line is not a fact.** §1 has it as a separate one, but it is prose, and facts come
    only from tables. It stays on a card, and the resolver refuses "nameplate" rather than answer
    with the table's value.
