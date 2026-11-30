@@ -1,6 +1,6 @@
 # Plan MV — Manuals a Small Model Can Use
 
-**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 written 2026-12-01, not yet compiled or run**: the headless core and its tests (see [P0 as built](#p0-as-built-2026-12-01)). Still owed before P0 is done: a build, the tests, the facts fixture and the regenerated corpus · **P1 written 2026-12-01, not yet compiled or run**, behind `Config.manualFactsEnabled`, off by default (see [P1 as built](#p1-as-built-2026-12-01)). It has nine questions for the owner · P2 and P3 not built
+**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 written 2026-12-01, not yet compiled or run**: the headless core and its tests (see [P0 as built](#p0-as-built-2026-12-01)). Still owed before P0 is done: a build, the tests, the facts fixture and the regenerated corpus · **P1 written 2026-12-01, not yet compiled or run**, behind `Config.manualFactsEnabled`, off by default (see [P1 as built](#p1-as-built-2026-12-01)). It has eight questions for the owner · P2 and P3 not built
 
 The owner wants Field Assist to run on a downloaded model (Gemma 4 E2B, a Qwen-class 1.5–4B, 4K–8K
 windows) so that cloud AI costs fall: "i want local, how can we break down manuals to be easier to
@@ -509,7 +509,8 @@ A live session has no captured words, so a lookup by name declines there.
   The cell is said as a fact, for the unit, and never as page 0.
 - **Limits:** every sentence round the table with a number or a limiting word is said with the value,
   word for word, and anything else there is mentioned. Nothing decides whether a limit applies.
-- **Safety cards:** every card goes with a spoken fact or answer, whole, after it. In a reader turn
+- **Safety cards:** every card that applies is in every fact's or answer's reply, whole, after the
+  value. What is read aloud is below. In a reader turn
   they are chosen for the question and everything offered, and none is ever dropped. History is never
   there to give up, so the last cards and passages go first. If they and one whole source don't fit,
   no model is run and the technician is told.
@@ -540,14 +541,65 @@ A live session has no captured words, so a lookup by name declines there.
 - **Reports and logs:** `what` and `condition` aren't reported, a fact's result shows only its size,
   and the local path logs counts and a fixed word for what happened.
 
+**Safety notes are read in full once a job** (owner, 2026-12-01). Every card that applies is read
+aloud with a job's first value. After that they are still in the chat each time, and what is said is:
+"Gas safety notes still apply. They're in the chat, or say "read the safety notes" to hear them." It
+names the hazards the cards' headings name. The rule is the same for every hazard: another value's
+electrical or refrigerant card is a different card, and one card not heard means all of them are read.
+
+- **How it's kept apart.** `ManualReply` is a reply in pieces, and `ManualSafetyNotes` is the piece
+  with the cards, their hazards and the place. Nothing looks for the cards in the text. The pieces go
+  from the tool's slot, the plan, the reader or the no-signal route to the turn's own
+  `ManualReplyScope.Box`, which `ConversationTurnRunner` opens round `send`. `ManualReplySpeech.plan`
+  uses them only when their text is exactly the reply that was saved. If anything was added, taken out
+  or lost, the whole reply is said and nothing counts. A reply with notes in it isn't collapsed, cut at
+  a follow-up tail, read for memory commands or put through the reply check, and never ends with the
+  done tone. The glasses' card shows the whole reply when a reminder is said.
+- **What counts as heard.** `speakReporting` has to return `.completed`. For a long reply in parts,
+  every part has to have played. `UnbrokenPlaybackWatch` also has to see no call or alarm, no
+  audio reset, no output that went away, and a volume above nothing at the start and the end. The turn
+  can't have been cancelled, and speech can't leave a word of the reply out. Anything else is not
+  heard, and they are read in full next time.
+- **What it's for.** `ManualSafetyNotes.Place` is the job, the job's own id for the unit, the unit
+  when it is certain, the book and a round. The round goes up when the job changes, pauses or resumes,
+  when the unit changes, and when the vault is loaded again. The place is taken when the reply is made and
+  checked when it is said and again when playback ends, so a late result counts for nothing. It is all
+  in memory.
+- **The reminder is said only when** every card was heard there, each has a hazard name, and the whole
+  reply is saved in the conversation that is open. A private turn, or one that isn't saved, is read
+  in full.
+- **Always in full, and never counted:** no certain unit, or a value for another model than the
+  job's; a reply that changed on the way (a job closed in the same turn, a team-learning lead-in or a
+  model-change notice in front); a reply whose turn had already begun to stream, which reports no
+  outcome; cards with a web address, which speech leaves out; and Siri, a Shortcut, the watch or a
+  read-aloud button saying it. A photo answer has no pieces. Its turn opens no box.
+- **"Read the safety notes"** as a whole turn, in a few plain forms, reads every card of the job's
+  last reply that had any, with no model (`ManualSafetyRequest`). It works on a downloaded model's
+  turns and without signal, takes no picture, and reads nothing once the vault's text changes. "Read
+  them" and "read the notes" go where they did. With a cloud model selected the words go to it, as
+  before.
+- **Cloud turns are unchanged.** The tool result has every card every time, and the model is asked to
+  give it word for word. The app can't tell what it read out, so it counts nothing and shortens
+  nothing. The technician may hear them each time, or less than all of them.
+
 **Where it stops.** `onDeviceDescription` doesn't exist, so `what` and `condition` are described
 first in the tool's ordinary description. Apple's reader and Private Cloud Compute are Plan MP's.
 P2's facts from imported PDFs, stored facts and authoring aren't started.
 
 **Known limits.**
 
-- The spoken reply is long. A gas value carries its section's limits and every gas card, which in the
-  example vault is several minutes of speech. See the questions below.
+- A job's first spoken gas value is long: its section's limits and every gas card, several minutes
+  in the example vault. After that it is the value, its limits and the reminder.
+- "Heard" means it played to its end. Nobody can tell whether the technician was listening, had the
+  glasses on or could hear it over the plant. A voice service that returns shortened audio as if it
+  were whole would count, since the player finishes it.
+- On glasses, a reply that moves from the call link to the music link mustn't look like a lost output.
+  The two are matched by the headset's address, which hasn't been checked on real glasses. If that's
+  wrong the notes are read in full every time.
+- The reminder stands for the notes in the chat that is open on the phone. A technician with only the
+  glasses on sees them there too when the answer card can show, and otherwise has to ask.
+- A card that isn't heard is read again with the whole set, so a unit with several hazards can hear a
+  long reading more than once.
 - Outside the vault, or past the words above, a question still goes to today's model, which can
   answer from memory. "How do I…" turns whose words share too little with a card are among them.
 - The reader's checks compare words, not meaning. Words from one sentence put in a new order can pass,
@@ -568,27 +620,28 @@ P2's facts from imported PDFs, stored facts and authoring aren't started.
 
 **Questions for the owner.** Each has the cautious answer built.
 
-1. How do safety cards reach the technician with a spoken value? Built: all of them, in full, after
-   it, so spoken and shown. The other ways are safety first, spoken short and shown in full, or shown
-   only.
-2. How much of a section's prose should be said? Built: every sentence with a number or a limiting
+1. How much of a section's prose should be said? Built: every sentence with a number or a limiting
    word. That includes the nameplate's reference values, named as that.
-3. Should a "how" or "why" question that names a printed quantity get only its place? Built: yes.
-4. Should a question with nothing to find in the vault go to today's model during a job? Built: yes.
-5. Should an accepted answer be said, or the manual's own sentence? Built: the answer, in almost the
+2. Should a "how" or "why" question that names a printed quantity get only its place? Built: yes.
+3. Should a question with nothing to find in the vault go to today's model during a job? Built: yes.
+4. Should an accepted answer be said, or the manual's own sentence? Built: the answer, in almost the
    sentence's own words.
-6. May a reading be compared when its section has limits? Built: yes, with the limits after it.
-7. A vault that names no trade is read with the General words. Should the technician's own trade be
+5. May a reading be compared when its section has limits? Built: yes, with the limits after it.
+6. A vault that names no trade is read with the General words. Should the technician's own trade be
    used instead? Built: no.
-8. Should lookups by name work in live sessions, which have no captured words? Built: no.
-9. The example vault now names its trade. Anything that filters by trade reads it.
+7. Should lookups by name work in live sessions, which have no captured words? Built: no.
+8. The example vault now names its trade. Anything that filters by trade reads it.
 
 **Tests** (`OpenGlassesTests/ManualFacts/`, written, not run): `ManualFactBookTests`,
 `ManualFactCacheTests`, `FactConversationTests`, `LocalManualTurnTests`, `LocalManualReaderTests`,
 `LocalManualWiringTests` (the real `sendLocal` on both runtimes), `LocalToolLoopExactReplyTests`,
 `ManualFactSessionTests` (the installed example vault and the real tools), `ReadingComparisonTests`
-and `VaultFactsFileTests`, with a case each in `PublishedVaultServiceTests` (a sealed pack and its
-layer) and `ConnectivityHandoffControllerTests`. No test opens a fact's page in a loaded manual: the
+and `VaultFactsFileTests`; for what is read aloud, `ManualReplySpeechTests` and
+`ManualSafetyReadingTests` (a real job and a player that ends as the test says). There is a case each
+in `PublishedVaultServiceTests` (a sealed pack and its layer), `ConnectivityHandoffControllerTests`,
+`ConversationTurnRunnerTests` and `HUDAnswerQuestionTests`. No test plays real speech, or runs
+`AppState`'s own wiring: which message is saved, whether its conversation is open, the streamed turn
+that says it whole, and the turn that takes no picture. No test opens a fact's page in a loaded manual: the
 manuals aren't committed, and it needs a PDF with page labels.
 
 **The corpus.** §8's new categories are graded by those tests, against the app's own path, and
@@ -624,7 +677,10 @@ All ten taken as recommended by the owner on 2026-11-21.
      `apple_cloud`).
 6. **Card size.** **Decided 2026-11-21: at most 200 tokens (800 characters), two cards plus one safety card a
    turn on a 4K window, three on 8K.** **Changed by the owner 2026-12-01: when gas is touched, every gas
-   card that applies goes with it.** Other hazards still bring one. P0 measures how many of today's chunks already fit before any
+   card that applies goes with it.** Other hazards still bring one. **Also decided 2026-12-01:** read
+   aloud in full with a job's first value, then shown in the chat each time with a short spoken
+   reminder. They are read in full again if the unit or the cards change, if the first reading was
+   interrupted, or if the technician asks. P0 measures how many of today's chunks already fit before any
    re-chunking. The chunker's 700/900 targets are left alone unless P2's retrieval eval says
    otherwise.
 7. **Who owns the vocabulary.** **Decided 2026-11-21:**
