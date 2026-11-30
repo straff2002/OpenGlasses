@@ -252,6 +252,7 @@ final class ShowMeReadoutTests: XCTestCase {
         }
     }
 
+    @MainActor
     func testShowSourceMayOpenForTheReportedRequests() {
         for (turn, _, _) in Self.reported {
             XCTAssertTrue(ShowSourceTool.mayOpen(said: turn), turn)
@@ -340,6 +341,7 @@ final class ShowMeReadoutTests: XCTestCase {
     }
 
     /// Each of these was a reading before and still is: no photo, no page, nothing for `show_source`.
+    @MainActor
     func testReadingsAndUnclearTurnsStayReadings() {
         let turns = [
             "the meter show me 125 volts",
