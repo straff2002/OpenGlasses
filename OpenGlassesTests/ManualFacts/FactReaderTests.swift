@@ -389,6 +389,17 @@ final class FactReaderTests: XCTestCase {
         XCTAssertTrue(facts([table(), missing]).allSatisfy { $0.value == .unclear })
     }
 
+    /// A misread cell in a "Models" column would put its row's value on another model.
+    func testAnUncertainModelsCellMakesTheWholeTableUnclear() {
+        let found = facts([table {
+            $0.columns.append(.init(path: ["Models"]))
+            $0.rows[0].cells.append(.init(text: "090XV60C", uncertain: true))
+            $0.rows[1].cells.append(.init(text: "All models"))
+        }])
+        XCTAssertEqual(found.count, 4)
+        XCTAssertTrue(found.allSatisfy { $0.value == .unclear && $0.hasUnclearHeadings })
+    }
+
     func testATableWaitingForItsCheckGivesNothing() {
         XCTAssertEqual(facts([table { $0.uncheckedWithheld = true }]), [])
         XCTAssertEqual(facts([table { $0.failure = .mergedCells }]), [])

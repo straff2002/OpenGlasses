@@ -93,6 +93,25 @@ final class CoreTableReaderTests: XCTestCase {
         XCTAssertEqual(table.rows.map(\.path), [["Natural", "Low"], ["Natural", "High"]])
     }
 
+    func testANameAloneHeadsTheRowsUnderIt() throws {
+        let markdown = """
+        ## Values
+        | Firing rate | Manifold pressure, psi |
+        |---|---|
+        | High | 0.1 |
+        | **LP** | |
+        | High | 0.2 |
+        | With the kit | |
+        | High | 0.3 |
+        """
+        let table = try XCTUnwrap(CoreTableReader.tables(in: markdown, file: "a.md").first)
+        XCTAssertEqual(table.rows.map(\.path), [["High"], ["LP"], ["LP", "High"], ["With the kit"], ["With the kit", "High"]])
+        let facts = try ManualFactSupport.invented(markdown).facts
+        XCTAssertEqual(facts.map(\.printed), ["0.1", "0.2", "0.3"])
+        XCTAssertEqual(facts.map(\.conditionText), ["firing rate=high fire", "firing rate=high fire fuel=LP", ""])
+        XCTAssertEqual(facts.map(\.unreadRow), [false, false, true])
+    }
+
     func testSeveralTablesInASectionHaveTheirOwnLabels() {
         let one = "| a | b |\n|---|---|\n| x | 1 |\n"
         let tables = CoreTableReader.tables(in: "## Values \u{2014} TABLE 9 SM p.3\n" + one + "\n" + one, file: "a.md")

@@ -114,6 +114,7 @@ enum CoreMarkdown {
 ///
 /// - The first column names the rows, and any after it that never hold a value, by the rule
 ///   extracted tables use (`TableExtractor.stubCount`).
+/// - A row with a name and nothing else heads the rows under it, up to the next one.
 /// - A row with more or fewer cells than the header could have its values under the wrong heading,
 ///   so the row and its cells are marked uncertain: no value is given from it, nor from its table.
 /// - The page, and the book's own number for the table, are in the heading ([[CoreCitation]]). The
@@ -146,15 +147,25 @@ enum CoreTableReader {
         let columns = table.header[stubs...].map { heading in
             ManualTable.Column(path: heading.isEmpty ? [] : [heading], unit: TableExtractor.unit(in: [heading]))
         }
+        var group: String?
         let rows = table.rows.map { cells -> ManualTable.Row in
             let isWhole = cells.count == count
+            // Nothing but a name heads the rows under it, as a heading printed alone does in a
+            // table read off a page. When it was only a row with no values, the rows under it are
+            // read less, never more.
+            if isWhole, !cells[0].isEmpty, cells.dropFirst().allSatisfy(\.isEmpty) {
+                group = cells[0]
+                let blanks = columns.map { _ in ManualTable.Cell(text: "") }
+                return ManualTable.Row(path: [cells[0]], cells: blanks, page: .unpaged)
+            }
             let padded = cells + Array(repeating: "", count: max(0, count - cells.count))
             let values = zip(padded[stubs..<count], columns).map { text, column -> ManualTable.Cell in
                 var cell = TableExtractor.parseCell(text, markers: [], columnUnit: column.unit)
                 cell.uncertain = !isWhole
                 return cell
             }
-            return ManualTable.Row(path: Array(padded[..<stubs]), cells: values, page: .unpaged, keyUncertain: !isWhole)
+            return ManualTable.Row(path: (group.map { [$0] } ?? []) + padded[..<stubs], cells: values,
+                                   page: .unpaged, keyUncertain: !isWhole)
         }
 
         let heading = CoreCitation.read(section.headings.last ?? "")

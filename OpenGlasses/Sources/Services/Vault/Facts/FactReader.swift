@@ -10,8 +10,8 @@ import Foundation
 ///
 /// **What makes none, or one nobody can hear.** A table whose grid couldn't be read, or that the
 /// organisation wants checked first, makes no facts. A cell marked uncertain makes a fact whose
-/// value is `.unclear`. One uncertain row name or column heading, or a missing piece of the table,
-/// makes every value in it unclear: the one that couldn't be read may be the one that was asked for.
+/// value is `.unclear`. One uncertain row name, column heading or cell that says which row it is, or
+/// a missing piece of the table, makes every value in it unclear: the one that couldn't be read may be the one that was asked for.
 struct FactReader {
 
     /// Part of what facts are cached by, with the vault's id, version and text: change it when the
@@ -80,11 +80,15 @@ struct FactReader {
             citation = FactCitation(references: cited ?? [], source: file, heading: own?.title ?? "")
             partNumbers = Set(parts.filter { $0.file == file && $0.heading == sections.last }.map(\.number))
         }
+        let sideColumns = self.sideColumns(of: table)
+        // A cell that says which row it is counts as part of the row's name.
         let isUnclear = hasMissingPiece || table.continues || table.columns.contains(where: \.uncertain)
-            || table.rows.contains(where: \.keyUncertain)
+            || table.rows.contains { row in
+                row.keyUncertain || sideColumns.contains { $0 < row.cells.count && row.cells[$0].uncertain }
+            }
         let context = Context(source: source, id: id, isUnclear: isUnclear,
                               titles: printedTitles.map { ($0, headings.readTitle($0)) }, citation: citation,
-                              sideColumns: sideColumns(of: table), partNumbers: partNumbers)
+                              sideColumns: sideColumns, partNumbers: partNumbers)
 
         let isCodeTable = table.rowHeaders.first.map { vocabulary.codeHeadings.contains(FactText.phraseKey($0)) } == true
         let columns = table.columns.map { read($0) }
