@@ -200,7 +200,7 @@ struct LocalModelManagerView: View {
         } header: {
             Text("On this iPhone")
         } footer: {
-            Text("Tap a model to select it. Load brings it into memory now, so the first reply is instant; Unload frees that memory. Swipe left to remove it.")
+            Text("Tap a model to select it. Load also selects it and brings it into memory now, so the first reply is instant; Unload frees that memory. Swipe left to remove it.")
         }
     }
 
@@ -689,10 +689,13 @@ struct LocalModelManagerView: View {
         }
         await acquisition.restore()
         await refreshResident()
-        if let activeModel = Config.activeModel, activeModel.llmProvider == .local {
-            selectedModelId = LocalModelSelection.store(repository: acquisition.repository)
-                .selectedID()?.rawValue ?? activeModel.model
-        }
+        refreshSelection()
+    }
+
+    /// Show the model local turns use, whatever the assistant's main model is now.
+    private func refreshSelection() {
+        selectedModelId = LocalModelSelection.modelForTurn(configured: LocalModelSelection.legacyModelString())?
+            .rawValue ?? ""
     }
 
     private func refreshResident() async {
@@ -757,12 +760,11 @@ struct LocalModelManagerView: View {
         }
         if residentModelId == id { residentModelId = nil }
         incompatibilities[id] = nil
-        if selectedModelId == id.rawValue {
-            LocalModelSelection.store(repository: acquisition.repository).clearSelection()
-            selectedModelId = ""
-        }
+        // By what is stored, not by what this screen shows as chosen.
+        LocalModelSelection.store(repository: acquisition.repository).forget(id)
         legacyDownloadedIds = localService?.downloadedModelIds() ?? []
         await acquisition.refresh()
+        refreshSelection()
         await refreshResident()
     }
 
@@ -839,6 +841,9 @@ struct LocalModelManagerView: View {
                     try await localService?.loadModel(id.rawValue)
                 }
                 incompatibilities[id] = nil
+                // A model loaded here is the one to use. Loaded and not chosen, it sat in memory
+                // while turns went to another.
+                select(id)
                 LocalModelAcquisition.post(String(localized: "\(installation.descriptor.displayName) loaded."))
             } catch {
                 // A typed refusal about the *model* is recorded as an incompatibility, which

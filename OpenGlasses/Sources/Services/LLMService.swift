@@ -1376,6 +1376,9 @@ class LLMService: ObservableObject {
         // afterwards. `sendMessageCascading` restores the pre-turn active model in a `defer` before
         // it returns, so anything that asks once the turn is over names the model that didn't
         // answer. Tags are last-wins, so a cascade's final attempt is the one that sticks.
+        // A local turn's prompt, budget and trace are for the model that will answer, which the
+        // configuration can't name when it is GGUF.
+        if provider == .local { modelConfig.model = try localModelID(for: modelConfig).rawValue }
         TurnRecorder.noteBackend(.direct(provider), model: modelConfig.model)
         if imageData != nil { TurnRecorder.noteImageSent() }
 
@@ -6180,6 +6183,16 @@ class LLMService: ObservableObject {
         LocalModelSelection.compatibilityInstallation(for: LocalModelID(modelID))
     }
 
+    /// The downloaded model a turn on `config` uses (`LocalModelSelection.modelForTurn`). Throws
+    /// when none on the phone can be told to be it, rather than download one in the middle of a turn.
+    private func localModelID(for config: ModelConfig) throws -> LocalModelID {
+        if let overridden = localTurnOverridesForTesting?.selectedID { return overridden }
+        guard let id = LocalModelSelection.modelForTurn(configured: config.model) else {
+            throw LLMError.invalidConfiguration(String(localized: "The local model you chose isn't on this phone. Choose or download one in Local Models."))
+        }
+        return id
+    }
+
     // Unlike the cloud providers, the on-device path is deliberately NOT on the shared `runToolLoop`
     // driver (Plan BG P3). On-device models don't expose a structured tool-use API — they emit
     // `<tool_call>` markup — so this path is single-shot with a reduced tool set and one optional
@@ -6204,9 +6217,8 @@ class LLMService: ObservableObject {
         // legacy `config.model` string is the fallback for a device whose selection migration has
         // not run. For every MLX model the two are the same string by construction, so this path is
         // unchanged for everyone who has one selected.
-        let selection = LocalModelSelection.store()
         let overrides = localTurnOverridesForTesting
-        let selectedID = overrides?.selectedID ?? selection.selectedID() ?? LocalModelID(config.model)
+        let selectedID = try localModelID(for: config)
         let installation = overrides?.installation ?? LocalModelSelection.installation(for: selectedID)
         let isGGUF = installation.runtime == .llamaCpp
 
@@ -6221,8 +6233,8 @@ class LLMService: ObservableObject {
                     contextLength: installation.descriptor.contextLength > 0
                         ? installation.descriptor.contextLength
                         : LocalModelBudget.contextWindow(for: selectedID.rawValue)))
-        } else if !localService.isModelLoaded || localService.loadedModelId != config.model {
-            try await localService.loadModel(config.model)
+        } else if !localService.isModelLoaded || localService.loadedModelId != selectedID.rawValue {
+            try await localService.loadModel(selectedID.rawValue)
         }
 
         // Plan MQ P1: native tool calls and the bounded loop, for an allowlisted MLX model with the

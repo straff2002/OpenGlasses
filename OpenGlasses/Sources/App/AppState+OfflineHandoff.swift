@@ -180,13 +180,10 @@ enum OfflineHandoffAvailability {
         var localId: String?
         var isGGUF = false
         if let local = saved.first(where: { $0.llmProvider == .local }) {
-            let repository = LocalModelRepository()
-            let selected = LocalModelSelection.store(repository: repository).selectedID()
-                ?? LocalModelID(local.model)
-            if repository.isInstalled(selected)
-                || LocalLLMService.downloadedModelIdsOnDisk().contains(selected.rawValue) {
+            // The model the turn itself will use, so what is offered without signal can run.
+            if let model = LocalModelSelection.modelForTurn(configured: local.model) {
                 localId = local.id
-                isGGUF = LocalModelSelection.runtime(for: selected, repository: repository) == .llamaCpp
+                isGGUF = LocalModelSelection.runtime(for: model) == .llamaCpp
             }
         }
         let apple = FirstRunDefaults.appleIntelligenceAvailable
