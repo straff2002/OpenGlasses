@@ -538,6 +538,9 @@ P0 fixes problems A–L, except for the audit record in decision 10, which comes
 - **`DebugEventLog`** removes the old `Documents/debug-events.log` once, before its first new line. If
   it can't, for example because the phone is locked, nothing is added to the file until the next
   launch, when it tries again. Backups made before the update can still hold the old file.
+- **Nothing may block a thread while it waits for that log.** Saving its done mark waits for the app's
+  main-queue observers, so a test that blocked the main thread there deadlocked. `pendingWrites()`,
+  which only tests use, is async. The app only adds lines and never waits, so it wasn't affected.
 
 **The sheet** shows the whole file, one row per line. A late build can't replace a newer one
 (`CurrentReportBuild`). Mail opens from a value, and without a Mail account the sheet shows this
