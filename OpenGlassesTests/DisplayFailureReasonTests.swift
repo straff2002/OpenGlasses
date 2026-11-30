@@ -1,3 +1,4 @@
+import MWDATDisplay
 import XCTest
 @testable import OpenGlasses
 
@@ -112,6 +113,24 @@ final class DisplayFailureReasonTests: XCTestCase {
             let token = DisplayRefusalReason(sdkMessage: message).token
             XCTAssertEqual(PrivacyToken(token).description, token, "the log would drop \(token)")
         }
+    }
+
+    /// The debug log is saved to a file and goes out in a full support report.
+    @MainActor
+    func testTheDebugLogGetsTheReasonAndNoneOfTheErrorsOwnText() {
+        struct Failure: Error, CustomStringConvertible { let description = "Synthetic private text" }
+        let service = GlassesDisplayService()
+        var events: [String] = []
+        service.onDebugEvent = { events.append($0) }
+
+        service.handleRenderError(DisplayError.displayError("DWA error: invalidRequest Synthetic private text"))
+        XCTAssertEqual(events, ["HUD error: " + service.failureReason(
+            for: DisplayError.displayError("DWA error: invalidRequest Synthetic private text"))])
+        XCTAssertEqual(events.first?.hasSuffix("glassesAppError.invalidRequest"), Config.displayBackend == .metaRayBan)
+
+        service.handleRenderError(Failure())
+        XCTAssertEqual(events.count, 2)
+        for event in events { XCTAssertFalse(event.contains("private"), event) }
     }
 
     // MARK: - The history of failed sends
