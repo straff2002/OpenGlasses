@@ -68,8 +68,6 @@ struct FactVocabulary: Equatable {
     ].map(FactText.phraseKey))
 
     private(set) var meanings: [String: Meaning] = [:]
-    /// Quantity names, by key.
-    private(set) var quantities: [String: String] = [:]
     /// In the order a fact's conditions are said.
     private(set) var conditions: [Condition] = []
     private(set) var terms: [Named] = []
@@ -98,13 +96,14 @@ struct FactVocabulary: Equatable {
         // but which meaning a repeated phrase would keep.
         for phrase in words.heldPhrases { meanings[FactText.phraseKey(phrase)] = .held }
         for quantity in words.quantities {
-            quantities[FactText.phraseKey(quantity.name)] = quantity.name
             for phrase in [quantity.name] + quantity.phrases { addTradePhrase(phrase, .quantity(quantity.name)) }
         }
         for condition in words.conditions {
             conditions.append(Condition(
                 name: condition.name, headings: Set(condition.headings.map(FactText.phraseKey)),
-                values: condition.values.map { Value(name: $0.name, keyedWords: Set($0.keyedWords.map(FactText.phraseKey))) }))
+                values: condition.values.map {
+                    Value(name: $0.name, keyedWords: Set($0.keyedWords.map(FactText.phraseKey)))
+                }))
             for value in condition.values {
                 for phrase in [value.name] + value.phrases {
                     addTradePhrase(phrase, .value(condition: condition.name, value: value.name))
@@ -165,7 +164,6 @@ struct FactVocabulary: Equatable {
     private mutating func quantityName(adding name: String, key: String, layer: Layer) -> String? {
         if case .quantity(let known)? = meanings[key] { return known }
         guard addPhrase(name, .quantity(name), layer: layer) else { return nil }
-        quantities[key] = name
         if layer == .company { companyQuantities.insert(key) }
         return name
     }

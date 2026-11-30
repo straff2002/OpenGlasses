@@ -43,7 +43,8 @@ struct FactAnswer: Equatable {
 
         let shown = Self.shownValue(of: fact)
         if let key = fact.key {
-            display = ([key] + Self.shownScope(fact.scope) + printedHeadings).joined(separator: " \u{00B7} ") + ": " + shown
+            let about = [key] + Self.shownScope(fact.scope) + printedHeadings
+            display = about.joined(separator: " \u{00B7} ") + ": " + shown
         } else {
             let about = fact.conditions.map(\.value) + Self.shownScope(fact.scope) + printedHeadings
             let said = [name, shown].compactMap { $0 }.joined(separator: " ")

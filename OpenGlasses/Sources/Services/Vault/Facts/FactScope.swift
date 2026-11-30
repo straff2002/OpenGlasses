@@ -91,7 +91,7 @@ struct FactModelList: Equatable {
             let found = groups ? group(first) : []
             return found.isEmpty ? nil : (found, [first])
         }
-        guard let model = model(spelled: first) else { return nil }
+        guard let model = self.model(spelled: first) else { return nil }
         parts.removeFirst()
         var found = [model], names = [first]
         for part in parts {

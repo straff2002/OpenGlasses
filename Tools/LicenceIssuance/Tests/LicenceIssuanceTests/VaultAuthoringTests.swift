@@ -22,6 +22,28 @@ final class VaultAuthoringTests: XCTestCase {
         }
     }
 
+    /// Plan MV: a phrase means one thing, and nothing the fact words say is a value or a model.
+    func testNoFactWordMeansTwoThings() {
+        for template in TradeTemplate.all {
+            let words = template.factWords
+            var phrases: [String] = words.heldPhrases
+            for quantity in words.quantities { phrases += [quantity.name] + quantity.phrases }
+            for condition in words.conditions {
+                for value in condition.values { phrases += [value.name] + value.phrases }
+            }
+            for unit in words.units { phrases += unit.said }
+            let folded = phrases.map { $0.lowercased() }
+            let repeated = Dictionary(grouping: folded, by: { $0 }).filter { $0.value.count > 1 }.keys.sorted()
+            XCTAssertEqual(repeated, [], template.name)
+            XCTAssertFalse(folded.contains { template.isIdentity($0) }, template.name)
+            for condition in words.conditions {
+                let keyed = condition.values.flatMap(\.keyedWords)
+                XCTAssertEqual(Set(keyed).count, keyed.count, condition.name)
+                XCTAssertTrue(Set(keyed).isDisjoint(with: folded), "a keyed word means nothing in a sentence")
+            }
+        }
+    }
+
     func testAStarterWithNoModelsStillPasses() throws {
         let out = try VaultStarter.make(name: "Shop kit", template: .general)
         let manifest = try XCTUnwrap(VaultPackRules.Manifest(json: out.manifestJSON))

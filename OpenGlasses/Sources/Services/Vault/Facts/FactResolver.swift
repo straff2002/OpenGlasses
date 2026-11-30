@@ -138,8 +138,10 @@ struct FactResolver {
         let found: [ManualFact]
         switch (asked.quantities.count, asked.keys.count) {
         case (0, 0): return .nothing(.noQuantity)
-        case (1, 0): found = facts.filter { $0.kind == .value && asked.quantities.contains(FactText.phraseKey($0.quantity)) }
-        case (0, 1): found = facts.filter { $0.key.map { asked.keys.contains(EquipmentRecognition.normalised($0)) } == true }
+        case (1, 0):
+            found = facts.filter { $0.kind == .value && asked.quantities.contains(FactText.phraseKey($0.quantity)) }
+        case (0, 1):
+            found = facts.filter { $0.key.map { asked.keys.contains(EquipmentRecognition.normalised($0)) } == true }
         default: return .nothing(.severalThings)
         }
         guard !found.isEmpty else { return .nothing(.notInManual) }
@@ -185,10 +187,10 @@ struct FactResolver {
         }
         left = withoutRepeats(left)
 
-        guard left.count == 1, let fact = left.first else { return question(between: left, asked: asked, unit: unit) }
+        guard left.count == 1, let fact = left.first else { return question(between: left, unit: unit) }
         guard fact.value != .unclear else { return .nothing(.unclear) }
         // A code or a part is asked for by its own number, and its answer says what it is for.
-        if fact.kind == .value, !unit.isKnown, fact.scope.isLimited, !fact.scope.isUnread {
+        if fact.kind == .value, !unit.isKnown, fact.scope.isLimited {
             return .question(Question(parts: [.model(models: modelNames([fact]))]))
         }
         guard isCertain(fact, asked: asked, unit: unit) || isNamed(fact, asked: asked) else {
@@ -256,7 +258,7 @@ struct FactResolver {
 
     /// The fewest of the model and the conditions that tell every pair of facts apart. When they
     /// can't, the headings as printed, and when those are the same too, nothing.
-    private func question(between facts: [ManualFact], asked: Understood, unit: Unit) -> Outcome {
+    private func question(between facts: [ManualFact], unit: Unit) -> Outcome {
         func separates(_ separator: Separator, _ one: ManualFact, _ other: ManualFact) -> Bool {
             switch separator {
             case .condition(let name):
@@ -315,9 +317,9 @@ struct FactResolver {
             .filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
+    /// The models any of the facts could be for.
     private func modelNames(_ facts: [ManualFact]) -> [String] {
-        let covered = Set(facts.flatMap { $0.scope.coveredModels ?? [] })
-        return models.models.filter(covered.contains).map(\.name)
+        models.models.filter { model in facts.contains { $0.scope.verdict(for: model) != .excluded } }.map(\.name)
     }
 
     // MARK: - Understanding the words
@@ -365,11 +367,12 @@ struct FactResolver {
         let printed = Set(facts.flatMap(headingKeys))
         if printed.contains(FactText.phraseKey(text)) {
             said.headings = [FactText.phraseKey(text)]
-            if let quantity = quantity(headed: FactText.phraseKey(text)) { said.quantities = [quantity] }
+            if let quantity = self.quantity(headed: FactText.phraseKey(text)) { said.quantities = [quantity] }
             return said
         }
         let longestHeading = printed.map { $0.split(separator: " ").count }.max() ?? 0
-        let keys = Set(facts.compactMap(\.key).map(EquipmentRecognition.normalised).filter { $0.contains(where: \.isNumber) })
+        let keys = Set(facts.compactMap(\.key).map(EquipmentRecognition.normalised))
+            .filter { $0.contains(where: \.isNumber) }
 
         var index = 0
         while index < words.count {
@@ -388,7 +391,7 @@ struct FactResolver {
             if let (heading, length) = findHeading(in: words, at: index, among: printed, longest: longestHeading),
                length > (meaning?.length ?? 0) {
                 said.headings.insert(heading)
-                if let quantity = quantity(headed: heading) { said.quantities.insert(quantity) }
+                if let quantity = self.quantity(headed: heading) { said.quantities.insert(quantity) }
                 index += length
                 continue
             }

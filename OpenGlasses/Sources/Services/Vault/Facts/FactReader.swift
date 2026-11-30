@@ -113,7 +113,8 @@ struct FactReader {
             guard vocabulary.condition(headedBy: heading) != nil else { return false }
             return !table.rows.contains { row in
                 guard index < row.cells.count else { return false }
-                switch FactValue.read(TableExtractor.withoutMarkers(row.cells[index].text).body, vocabulary: vocabulary).value {
+                let body = TableExtractor.withoutMarkers(row.cells[index].text).body
+                switch FactValue.read(body, vocabulary: vocabulary).value {
                 case .number, .range: return true
                 case .words, .entries, .unclear: return false
                 }

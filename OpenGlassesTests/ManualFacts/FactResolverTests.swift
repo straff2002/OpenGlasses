@@ -108,9 +108,14 @@ final class FactResolverTests: XCTestCase {
             + "or Indoor blower energised?")
     }
 
-    /// One fact, for certain models, with no unit: it isn't known to be for this one.
+    /// One fact, for certain models, with no unit: it isn't known to be for this one. That holds
+    /// when another of its headings can't be read, too.
     func testAFactForSomeModelsIsNotGivenWithNoUnit() throws {
         XCTAssertEqual(spoken(try ask("low fire CO2 on LP")), "Which model is it?")
+        let values = "## Values\n| Model | Draft at the flue, psi |\n|---|---|\n| QX4100A | 0.1 |\n"
+        XCTAssertEqual(try ask("draft at the flue, psi", of: values), .question(.init(parts: [.model(models: ["QX4100A"])])))
+        XCTAssertEqual(try ask("draft at the flue, psi", of: values, on: "ZT5200B"), .nothing(.notForThisUnit))
+        XCTAssertEqual(printed(try ask("draft at the flue, psi", of: values, on: "QX4100A")), "0.1")
     }
 
     /// A look-alike of the 090XV60C, or a member of the series no size claims, isn't certainly any
