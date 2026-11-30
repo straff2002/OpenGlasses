@@ -842,6 +842,15 @@ The fixes have unit tests and haven't been run on a phone.
   phone. The turn, its prompt and trace, the no-signal check, Local Models and the model's settings
   all use it. With several models and none chosen, the technician is asked to choose. Load now
   chooses, deleting always forgets, and the settings list both kinds.
+- **Choosing a model took three steps in three places** (choose it, load it, make Local the
+  assistant's model). The owner asked for it to be easier. **Use**, on each model in Local Models, now
+  does all three (`LocalModelUse`): it loads the model first, so one that can't run changes nothing.
+  It then chooses the model, makes or reuses the Local entry, makes that the assistant's model and
+  starts the conversation again. The model then says **In use**. The model picker lists every
+  downloaded model by name, under *On this phone*, and a tap does the same except for the load, which
+  waits for the first question. Roles names the model that will answer. Touching and holding a model
+  in Local Models offers *Use only without signal* (when a cloud model is the assistant's) and
+  *Unload*.
 - **A GGUF turn could be traced as the MLX model.** The support report's model name came from the
   configuration, which can't name a GGUF model. It now names the one that answers.
 

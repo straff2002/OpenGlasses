@@ -41,6 +41,18 @@ enum LocalModelPresentation {
 
     /// Which engine runs this model. Drawn as the name people see in model repositories, spoken as
     /// a sentence, because "MLX" read aloud is three letters with no context.
+    static var notOnThisPhone: String {
+        String(localized: "This model's files aren't on this phone any more. Remove it, then download it again.")
+    }
+
+    /// A model was chosen and couldn't be made the assistant's.
+    static func chosenOnly(organization: String?) -> String {
+        if let organization {
+            return String(localized: "\(organization) sets the assistant's model, so this one isn't in use.")
+        }
+        return String(localized: "This model couldn't be made the assistant's model. Try again.")
+    }
+
     static func runtimeBadge(_ runtime: LocalModelRuntime) -> LocalModelBadge {
         switch runtime {
         case .mlx:
