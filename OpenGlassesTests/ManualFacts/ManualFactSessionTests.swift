@@ -91,7 +91,8 @@ final class ManualFactSessionTests: XCTestCase {
                         _ store: DocumentStore) async throws -> (result: String, exact: LocalToolLoop.ExactReply?) {
         let tool = TableLookupTool(documentStore: store, sessionService: service, currentUtterance: { said },
                                    currentTurn: { turn })
-        return try await ExactToolReply.collect(for: "table_lookup") { try await tool.execute(args: args) }
+        let (result, reply) = try await ExactToolReply.collect(for: "table_lookup") { try await tool.execute(args: args) }
+        return (result, reply?.exact)
     }
 
     // MARK: - table_lookup
@@ -238,7 +239,7 @@ final class ManualFactSessionTests: XCTestCase {
         guard case .say(let said) = LocalManualPlan.make(for: turn, turn: 1, source: source, contextWindow: 4096) else {
             return XCTFail("not said")
         }
-        XCTAssertTrue(said.contains("0.30 to 0.85"), said)
+        XCTAssertTrue(said.text.contains("0.30 to 0.85"), said.text)
     }
 
     // MARK: - The vault's words
@@ -304,7 +305,8 @@ final class ManualFactSessionTests: XCTestCase {
         -> (result: String, exact: LocalToolLoop.ExactReply?) {
         let tool = ShowSourceTool(documentStore: store, sessionService: service, currentUtterance: { said },
                                   currentTurn: { turn })
-        return try await ExactToolReply.collect(for: "show_source") { try await tool.execute(args: args) }
+        let (result, reply) = try await ExactToolReply.collect(for: "show_source") { try await tool.execute(args: args) }
+        return (result, reply?.exact)
     }
 
     func testAPageThatIsNotOnThePhoneIsReadOutThatTurnAndTheNext() async throws {
@@ -341,7 +343,8 @@ final class ManualFactSessionTests: XCTestCase {
         let said = "log manifold pressure 0.6 inches of water column on low fire, natural gas"
         func record(_ said: String?) async throws -> (result: String, exact: LocalToolLoop.ExactReply?) {
             let tool = ReadingTool(sessionService: service, currentUtterance: { said })
-            return try await ExactToolReply.collect(for: "reading") { try await tool.execute(args: args) }
+            let (result, reply) = try await ExactToolReply.collect(for: "reading") { try await tool.execute(args: args) }
+            return (result, reply?.exact)
         }
         let plain = try await record("log the manifold at 0.6")
         XCTAssertNil(plain.exact)
@@ -365,7 +368,7 @@ final class ManualFactSessionTests: XCTestCase {
 
     func testOnlyOneCertainFactIsSaidWithNoModel() throws {
         let (service, _) = try job()
-        let said = try XCTUnwrap(service.factReplyWithoutModel(turn, turn: 1))
+        let said = try XCTUnwrap(service.factReplyWithoutModel(turn, turn: 1)).text
         XCTAssertTrue(said.hasPrefix("Low fire, natural gas, on the 090XV60C: manifold pressure 0.30 to 0.85"), said)
         XCTAssertTrue(said.contains("Safety notes."))
         XCTAssertTrue(said.contains("Valid 0\u{2013}7,500"))

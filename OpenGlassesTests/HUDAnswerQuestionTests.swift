@@ -82,6 +82,20 @@ final class HUDAnswerQuestionTests: XCTestCase {
         XCTAssertTrue(questionLines(card.screenOnLens).isEmpty, "not on the Actions screen")
     }
 
+    /// Plan MV P1: a reply said in fewer words is on the card whole, with a turn open or none.
+    func testAReplySaidInFewerWordsIsOnTheCardWhole() {
+        let (_, card) = makeCard()
+        XCTAssertTrue(card.showWhole(fourLineAnswer, question: question), "it opened a turn")
+        XCTAssertTrue(card.absorb("The notes are in the chat.", streamed: false))
+        XCTAssertEqual(card.answer, fourLineAnswer)
+        card.endTurn()
+        card.beginTurn(question: question)
+        XCTAssertFalse(card.showWhole(longAnswer, question: nil), "the turn's own")
+        XCTAssertTrue(card.absorb("The notes are in the chat.", streamed: true))
+        XCTAssertEqual(card.answer, longAnswer)
+        card.endTurn()
+    }
+
     func testASinglePageAnswerHasTheQuestionAboveIt() throws {
         let (_, card) = makeCard()
         card.beginTurn(question: "where is the filter")

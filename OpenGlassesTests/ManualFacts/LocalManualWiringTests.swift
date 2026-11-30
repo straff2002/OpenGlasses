@@ -85,11 +85,13 @@ final class LocalManualWiringTests: XCTestCase {
         let parametersSchema: [String: Any] = ["type": "object", "properties": [String: Any]()]
         var executionSemantics: ToolExecutionSemantics { .read() }
         var exact: String?
+        /// The same with safety notes in it.
+        var manual: ManualReply?
         private(set) var runs = 0
 
         func execute(args: [String: Any]) async throws -> String {
             runs += 1
-            if let exact { ExactToolReply.record(exact, isRequired: true) }
+            if let reply = manual ?? exact.map({ ManualReply($0) }) { ExactToolReply.record(reply, isRequired: true) }
             return "the model's copy"
         }
     }
@@ -368,6 +370,78 @@ final class LocalManualWiringTests: XCTestCase {
         XCTAssertEqual(answer, "Natural gas or LP?")
         XCTAssertEqual(harness.backend.requests.count, 1)
         XCTAssertEqual(heard.text, "")
+    }
+
+    // MARK: - Safety notes, in pieces (owner, 2026-12-01)
+
+    private let place = ManualSafetyNotes.Place(job: "job", scope: "unit", unit: "unit", book: "book", round: 1)
+
+    /// One turn inside its own box, as the app runs one.
+    private func askInABox(_ harness: Harness, _ text: String) async throws -> (answer: String, box: ManualReplyScope.Box) {
+        let box = ManualReplyScope.Box()
+        let answer = try await ManualReplyScope.$current.withValue(box) { try await ask(harness, text) }
+        return (answer, box)
+    }
+
+    func testEveryPathHandsOverItsPiecesAndTheyAreTheTextItSaved() async throws {
+        let said = try makeHarness([])
+        said.state.place = place
+        let value = try await askInABox(said, turn)
+        XCTAssertEqual(value.box.reply?.text, value.answer)
+        XCTAssertEqual(value.box.reply?.notes.first?.place, place)
+        XCTAssertEqual(said.state.given.count, 1)
+
+        let card = ManualCard(file: "safety.md", path: ["Gas"], body: "Never use a flame.",
+                              citation: FactCitation(references: [], source: "safety.md", heading: "Gas"))
+        let manual = ManualReply.joined([ManualReply("The value."),
+                                         ManualReply(notes: .init(cards: [card], hazards: ["gas"], place: place))],
+                                        separator: " ")
+        for runtime in [LocalModelRuntime.mlx, .llamaCpp] {
+            let single = try makeHarness([Pass(text: "", calls: [lookupCall])], runtime: runtime)
+            single.lookup.manual = manual
+            let found = try await askInABox(single, modelTurn)
+            XCTAssertEqual(found.answer, manual.text)
+            XCTAssertEqual(found.box.reply, manual)
+            XCTAssertEqual(single.state.given, [manual])
+            XCTAssertEqual(single.service.conversationHistorySnapshotForTesting().last?.content, manual.text)
+        }
+
+        Config.localNativeToolCallsEnabled = true
+        UserDefaults.standard.set(true, forKey: "fieldAssistEnabled")
+        let entitlement = EntitlementTestScope.grant()
+        defer { EntitlementTestScope.restore(entitlement) }
+        let native = try makeHarness([Pass(text: "", calls: [lookupCall])])
+        native.lookup.manual = manual
+        let found = try await askInABox(native, modelTurn)
+        XCTAssertEqual(found.answer, manual.text)
+        XCTAssertEqual(found.box.reply, manual)
+    }
+
+    /// The model's own reply, and one after a value, has none.
+    func testATurnThatEndsInTheModelsWordsHasNoPieces() async throws {
+        let harness = try makeHarness([Pass(text: "You're welcome.")])
+        _ = try await askInABox(harness, turn)
+        let next = try await askInABox(harness, "thanks")
+        XCTAssertEqual(next.answer, "You're welcome.")
+        XCTAssertNil(next.box.reply)
+    }
+
+    /// "Read the…" can bring a picture with it, and no model is asked either way.
+    func testAskingForTheNotesRunsNoModelEvenWithAPicture() async throws {
+        for image in [nil, Data([1, 2, 3])] as [Data?] {
+            let harness = try makeHarness([Pass(text: "It says stop.")])
+            harness.state.asked = "read the safety notes"
+            harness.state.notes = ManualReply("Safety notes. Never use a flame.")
+            harness.words.said = "read the safety notes"
+            let answer = try await harness.service.sendLocalForTesting("read the safety notes", config: harness.config,
+                                                                       imageData: image)
+            XCTAssertEqual(answer, "Safety notes. Never use a flame.")
+            XCTAssertEqual(harness.backend.requests.count, 0)
+        }
+        // With nothing to read it's the model's turn.
+        let harness = try makeHarness([Pass(text: "Which notes?")])
+        let answer = try await ask(harness, "read the safety notes")
+        XCTAssertEqual(answer, "Which notes?")
     }
 
     // MARK: - The switch off

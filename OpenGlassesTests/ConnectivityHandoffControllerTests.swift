@@ -26,7 +26,7 @@ final class ConnectivityHandoffControllerTests: XCTestCase {
         var conversation = "thread-1"
         var returns: [ConnectivityHandoffController.ReturnContext] = []
         /// What a printed value's reply would be (Plan MV P1), and the turns it was asked for.
-        var fact: String?
+        var fact: ManualReply?
         var factsAsked: [String] = []
     }
 
@@ -139,13 +139,15 @@ final class ConnectivityHandoffControllerTests: XCTestCase {
     /// Plan MV P1: one certain printed value is said with no model, locked or not. Anything else
     /// goes where it did, and a request the keyword router knows is still its own.
     func testACertainPrintedValueNeedsNoModel() async {
-        world.fact = "Manifold pressure 0.30 to 0.85."
+        world.fact = ManualReply("Manifold pressure 0.30 to 0.85.")
         XCTAssertEqual(controller.planTurn("low fire manifold"), .cloud)
         XCTAssertTrue(world.factsAsked.isEmpty, "never asked on the cloud route")
         await controller.pathChanged(online: false)
         world.appActive = false
         let plan = controller.planTurn("low fire manifold")
-        XCTAssertEqual(plan, .manualFact("Manifold pressure 0.30 to 0.85."))
+        XCTAssertEqual(plan, .manualFact(ManualReply("Manifold pressure 0.30 to 0.85.")))
+        XCTAssertEqual(plan.manualReply, world.fact)
+        XCTAssertNil(ConnectivityHandoffController.TurnPlan.hold.manualReply)
         XCTAssertTrue(plan.answersWithoutModel)
         XCTAssertEqual(controller.planTurn("set a timer for 5 minutes"),
                        .deterministic(.init(toolName: "set_timer", seconds: 300)))

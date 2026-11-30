@@ -10,7 +10,7 @@ final class ManualFactBookTests: XCTestCase {
             XCTFail("no fact: \(turn)")
             return ""
         }
-        return book.reply(for: fact, answer)
+        return book.reply(for: fact, answer).text
     }
 
     // MARK: - Limits
@@ -77,7 +77,7 @@ final class ManualFactBookTests: XCTestCase {
         let facts: [(fact: ManualFact, answer: FactAnswer)] = book.facts.facts.filter { $0.quantity == "manifold pressure" }
             .compactMap { fact in FactAnswer(fact, vocabulary: book.vocabulary).map { (fact: fact, answer: $0) } }
         XCTAssertGreaterThan(facts.count, 2)
-        let said = book.reply(for: facts)
+        let said = book.reply(for: facts).text
         XCTAssertEqual(said.components(separatedBy: "Safety notes.").count, 2)
         XCTAssertEqual(said.components(separatedBy: "The manual also says:").count, 2)
         for (_, answer) in facts { XCTAssertTrue(said.contains(answer.spoken)) }

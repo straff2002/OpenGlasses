@@ -121,17 +121,21 @@ extension ManualFactSupport {
                 let outcome = state.conversation.resolve(said: said, turn: turn, place: place, equipment: equipment,
                                                          in: book.facts)
                 switch outcome {
-                case .fact(let fact, let answer): return .init(outcome: outcome, text: book.reply(for: fact, answer))
-                case .question(let question): return .init(outcome: outcome, text: question.spoken)
+                case .fact(let fact, let answer):
+                    return .init(outcome: outcome, reply: book.reply(for: fact, answer).at(state.place))
+                case .question(let question): return .init(outcome: outcome, reply: .init(question.spoken))
                 case .nothing(let reason):
-                    return .init(outcome: outcome, text: book.miss(reason, quantity: book.quantitiesWithValues(in: said).first))
+                    return .init(outcome: outcome, reply: .init(
+                        book.miss(reason, quantity: book.quantitiesWithValues(in: said).first)))
                 }
             },
             refusal: { _ in state.refusal }, search: { _ in passages }, isStillOpen: { state.isOpen },
             noteSource: { source, _ in
                 state.noted = source
                 return nil
-            })
+            },
+            place: { _ in state.place }, safetyNotes: { state.asked == $0 ? state.notes : nil },
+            gave: { state.given.append($0) })
     }
 
     /// What a test changes between turns.
@@ -142,6 +146,11 @@ extension ManualFactSupport {
         var refusal: String?
         var isOpen = true
         var noted: LocalManualReader.Source?
+        var place: ManualSafetyNotes.Place?
+        /// The turn that asks for the safety notes, and what they are.
+        var asked: String?
+        var notes: ManualReply?
+        var given: [ManualReply] = []
     }
 
     /// A reader's reply.

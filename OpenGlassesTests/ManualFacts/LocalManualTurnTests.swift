@@ -68,7 +68,7 @@ final class LocalManualTurnTests: XCTestCase {
     }
 
     private func said(_ plan: LocalManualPlan) -> String? {
-        if case .say(let text) = plan { return text }
+        if case .say(let reply) = plan { return reply.text }
         return nil
     }
 
@@ -147,7 +147,7 @@ final class LocalManualTurnTests: XCTestCase {
         let book = try ManualFactSupport.lennoxBook()
         let source = ManualFactSupport.source(book, equipment: unit, state: ManualFactSupport.TurnState())
         XCTAssertEqual(LocalManualPlan.make(for: "how do I remove the flame sensor from the burner?", turn: 1, source: source,
-                                            contextWindow: 4096), .say(book.miss(.unitNotCovered)))
+                                            contextWindow: 4096), .say(.init(book.miss(.unitNotCovered))))
     }
 
     /// A vault with no tables has no values to give, and its text can still be read.

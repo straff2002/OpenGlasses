@@ -8,7 +8,7 @@ final class ReadingComparisonTests: XCTestCase {
                          unit: String? = "in. w.c.", on model: String = "090XV60C") throws -> String? {
         ReadingComparison.comparison(said: said, quantity: quantity, value: value, unit: unit,
                                      equipment: try ManualFactSupport.lennoxUnit(model),
-                                     book: try ManualFactSupport.lennoxBook())
+                                     book: try ManualFactSupport.lennoxBook())?.text
     }
 
     private func turn(_ value: String) -> String {

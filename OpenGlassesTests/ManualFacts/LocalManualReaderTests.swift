@@ -261,13 +261,14 @@ final class LocalManualReaderTests: XCTestCase {
     func testAnAcceptedAnswerSaysWhereItIsAndEveryCardThatGoesWithIt() throws {
         let (book, gas) = try gasQuestion()
         let answer = LocalManualReader.Answer(text: "Check the hose.", source: card("Check the gas hose."))
-        let said = LocalManualReader.reply(answer, to: "what do I check?", book: book)
+        let said = LocalManualReader.reply(answer, to: "what do I check?", book: book).text
         XCTAssertTrue(said.hasPrefix("Check the hose. Table 9, service manual page 12. Safety notes."), said)
         for line in gas.flatMap({ $0.body.split(separator: "\n") }) where line.hasPrefix("- ") {
             XCTAssertTrue(said.contains(line.dropFirst(2)), String(line))
         }
         let plain = LocalManualReader.Answer(text: "Left.", source: passage("It opens to the left."))
-        XCTAssertEqual(LocalManualReader.reply(plain, to: "which way?", book: book), "Left. Service Manual, PDF page 14.")
+        XCTAssertEqual(LocalManualReader.reply(plain, to: "which way?", book: book).text,
+                       "Left. Service Manual, PDF page 14.")
         XCTAssertEqual(LocalManualReader.declined(nearest: passage("It opens to the left."), vocabulary: book.vocabulary),
                        "I can't find that in this job's manuals. The nearest place is Service Manual, PDF page 14.")
         XCTAssertEqual(LocalManualReader.declined(nearest: nil, vocabulary: book.vocabulary),

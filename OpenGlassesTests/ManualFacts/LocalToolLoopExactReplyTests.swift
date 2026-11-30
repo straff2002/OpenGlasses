@@ -122,13 +122,13 @@ final class LocalToolLoopExactReplyTests: XCTestCase {
     // MARK: - The slot
 
     func testAReplyIsReadOnlyByItsOwnCall() async {
-        ExactToolReply.record("outside", isRequired: true)
+        ExactToolReply.record(.init("outside"), isRequired: true)
         let (first, reply) = await ExactToolReply.collect(for: "table_lookup") { () async -> Int in
-            ExactToolReply.record("inside", isRequired: true)
+            ExactToolReply.record(.init("inside"), isRequired: true)
             return 1
         }
         XCTAssertEqual(first, 1)
-        XCTAssertEqual(reply, .init(text: "inside", isRequired: true))
+        XCTAssertEqual(reply?.exact, .init(text: "inside", isRequired: true))
         let (_, next) = await ExactToolReply.collect(for: "table_lookup") { () async -> Int in 2 }
         XCTAssertNil(next, "nothing is left for the next call")
         XCTAssertNil(ExactToolReply.slot)
@@ -137,7 +137,7 @@ final class LocalToolLoopExactReplyTests: XCTestCase {
     func testOnlyTheNamedToolsCanGiveOne() async {
         for tool in ["web_search", "manual_lookup", "a_custom_tool"] {
             let (_, reply) = await ExactToolReply.collect(for: tool) { () async -> Int in
-                ExactToolReply.record("text", isRequired: true)
+                ExactToolReply.record(.init("text"), isRequired: true)
                 return 1
             }
             XCTAssertNil(reply, tool)
@@ -150,7 +150,7 @@ final class LocalToolLoopExactReplyTests: XCTestCase {
         let (task, reply) = await ExactToolReply.collect(for: "table_lookup") { () async -> Task<Void, Never> in
             Task {
                 for await _ in late.stream { break }
-                ExactToolReply.record("late", isRequired: true)
+                ExactToolReply.record(.init("late"), isRequired: true)
             }
         }
         XCTAssertNil(reply)
