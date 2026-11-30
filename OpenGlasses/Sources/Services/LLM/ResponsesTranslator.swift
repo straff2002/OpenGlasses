@@ -259,6 +259,9 @@ enum ResponsesTranslator {
         private(set) var completedResponse: [String: Any]?
         private(set) var failureMessage: String?
         private(set) var failureCode: String?
+        private var endedIncomplete = false
+
+        var isTerminal: Bool { completedResponse != nil || failureMessage != nil || endedIncomplete }
         /// Output items collected from `response.output_item.done` as they stream. The backend's
         /// `response.completed` envelope has slimmed to metadata/usage — the upstream client never
         /// reads `output` from it, and neither can we: the items arrive one event each, done-side.
@@ -319,8 +322,11 @@ enum ResponsesTranslator {
             case "response.completed":
                 completedResponse = json["response"] as? [String: Any] ?? [:]
                 return nil
-            case "response.incomplete" where acceptIncomplete:
-                completedResponse = json["response"] as? [String: Any] ?? ["status": "incomplete"]
+            case "response.incomplete":
+                endedIncomplete = true
+                if acceptIncomplete {
+                    completedResponse = json["response"] as? [String: Any] ?? ["status": "incomplete"]
+                }
                 return nil
             case "response.failed", "error":
                 let error = (json["response"] as? [String: Any])?["error"] as? [String: Any]

@@ -4583,6 +4583,7 @@ class LLMService: ObservableObject {
         let baseOutputCap = smallContext ? (imageData != nil ? Self.smallContextVisionMaxTokens : Config.maxTokens) : (includeTools ? 1024 : Config.maxTokens)
         let limit = RequestContextBudget.resolve(model: config.model, endpoint: endpoint)
         let label = provider.displayName
+        let timeout: TimeInterval = provider == .openai && selection.reasoning.effective == .level(.none) ? 60 : 120
 
         // Raised for the wrap-up request only, which then offers the model no tool to call.
         let withholding = ToolWithholding()
@@ -4625,6 +4626,9 @@ class LLMService: ObservableObject {
                 let system = self.requestSystemParts(
                     stable: promptForRound, volatileTail: tailForRound,
                     recallOffered: !withholding.active && APIHistoryBudget.declaresRecall(tools))
+                let fieldContext = FieldSessionService.shared.promptContext(turn: text, stagesFigure: false)
+                let refreshed = Self.replacingFieldInstructions(
+                    stable: system.stable, volatile: system.volatile, fresh: fieldContext)
                 // The current user message's index within the copy: every message since it is
                 // this turn's own and is protected from the capacity guard.
                 let turnTail = max(0, self.conversationHistory.count - self.turnHistoryStart)
@@ -4635,10 +4639,10 @@ class LLMService: ObservableObject {
                     includeEncryptedReasoning: openAIExtras,
                     maxOutputTokens: selection.reasoning.outputCap(base: baseOutputCap),
                     promptCacheKey: toolsAttached && openAIExtras
-                        ? PromptPrefixDigest.cacheKey(model: config.model, stable: system.stable, tools: toolsData)
+                        ? PromptPrefixDigest.cacheKey(model: config.model, stable: refreshed.stable, tools: toolsData)
                         : nil,
                     reasoning: selection.reasoning,
-                    trailingDeveloperMessage: system.volatile.flatMap { $0.isEmpty ? nil : $0 },
+                    trailingDeveloperMessage: refreshed.volatile.flatMap { $0.isEmpty ? nil : $0 },
                     hostedTools: attachedSearch.map { [$0.toolFragment] } ?? [],
                     extraInclude: attachedSearch?.responsesInclude ?? [])
                 Self.noteReasoning(selection.reasoning, provider: provider, model: config.model)
@@ -4646,9 +4650,9 @@ class LLMService: ObservableObject {
                 let responseJSON = try await self.budgetedResponsesTurn(
                     request: request, model: config.model, history: historySlice,
                     tools: tools, protectedStart: protectedStart, limit: limit, recovery: recovery,
-                    instructions: { self.refreshedFieldInstructions(system.stable, turn: text) },
+                    instructions: { refreshed.stable },
                     options: options, providerToken: provider.rawValue, providerLabel: label,
-                    acceptIncomplete: true, withholdTools: withholding.active,
+                    acceptIncomplete: true, withholdTools: withholding.active, timeout: timeout,
                     timeline: smallContext ? .off : .readingOnly,
                     onToken: onToken, onStreamReset: onStreamReset)
 
@@ -4883,15 +4887,21 @@ class LLMService: ObservableObject {
     static func replacingFieldInstructions(_ original: String, fresh: String?) -> String {
         let opening = "<field_assist_context>"
         let closing = "</field_assist_context>"
-        var result = original
-        if let start = result.range(of: opening),
-           let end = result.range(of: closing, range: start.upperBound..<result.endIndex) {
-            result.removeSubrange(start.lowerBound..<end.upperBound)
+        let replacement = fresh.map { "\(opening)\n\($0)\n\(closing)" }
+        if let start = original.range(of: opening),
+           let end = original.range(of: closing, range: start.upperBound..<original.endIndex) {
+            return original.replacingCharacters(in: start.lowerBound..<end.upperBound, with: replacement ?? "")
         }
-        if let fresh {
-            result += "\n\n\(opening)\n\(fresh)\n\(closing)"
+        return replacement.map { original + "\n\n" + $0 } ?? original
+    }
+
+    /// A split prompt already carries the field context in its volatile tail.
+    static func replacingFieldInstructions(stable: String, volatile: String?, fresh: String?)
+        -> (stable: String, volatile: String?) {
+        if let volatile {
+            return (stable, replacingFieldInstructions(volatile, fresh: fresh))
         }
-        return result
+        return (replacingFieldInstructions(stable, fresh: fresh), nil)
     }
 
     /// Plan KK P3: what a Responses turn does about the conversation timeline.
@@ -4917,6 +4927,7 @@ class LLMService: ObservableObject {
                                providerToken: String = "chatgpt", providerLabel: String = "ChatGPT",
                                acceptIncomplete: Bool = false,
                                withholdTools: Bool = false,
+                               timeout: TimeInterval = 120,
                                timeline: ResponsesTimeline = .readingOnly,
                                onToken: ((String) -> Void)?, onStreamReset: (() -> Void)?) async throws -> [String: Any] {
         let recallOffered = !withholdTools && APIHistoryBudget.declaresRecall(tools)
@@ -4985,7 +4996,7 @@ class LLMService: ObservableObject {
             // calls, and the model may not call one.
             if withholdTools, body["tools"] != nil { body["tool_choice"] = "none" }
             request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
-            request.timeoutInterval = 120
+            request.timeoutInterval = timeout
             onStreamReset?()
             do {
                 let response = try await streamResponsesTurn(request: request, onToken: onToken,
@@ -5014,11 +5025,10 @@ class LLMService: ObservableObject {
 
     /// One streamed Responses turn: SSE events → `onToken` text deltas (nil when the caller
     /// only wants the final payload); returns the authoritative `response.completed` payload
-    /// (a shed delta is cosmetic, never corrupting). Events are fed to the parser only at
-    /// blank-line boundaries so a network chunk can't shear a multi-byte character or a JSON
-    /// payload.
+    /// (a shed delta is cosmetic, never corrupting). The stream is read off the main actor
+    /// (`ResponsesStreamReader`); `onToken` is still called on it, once per delta and in order.
     // Internal (not private) so the streaming fixture tests can drive it through a stubbed
-    // `streamingSession`.
+    // `streamingSession` and a hand-fired deadline.
     //
     // `providerLabel`/`providerToken` name the backend in errors and the log (Plan GC: the OpenAI
     // API route shares this). `acceptIncomplete` takes a `response.incomplete` envelope as the
@@ -5026,15 +5036,78 @@ class LLMService: ObservableObject {
     // keeps today's behaviour (no completion → error).
     func streamResponsesTurn(request: URLRequest, onToken: ((String) -> Void)?,
                              providerLabel: String = "ChatGPT", providerToken: String = "chatgpt",
-                             acceptIncomplete: Bool = false) async throws -> [String: Any] {
-        let (bytes, response) = try await streamingSession.consentedBytes(for: request, scope: .conversation, consent: self.processingConsent)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status == 200 else {
-            var errorBody = Data()
-            for try await byte in bytes {
-                errorBody.append(byte)
-                if errorBody.count > 2048 { break }
+                             acceptIncomplete: Bool = false,
+                             deadlineSleep: @escaping @Sendable (TimeInterval) async throws -> Void = {
+                                 try await Task.sleep(for: .seconds($0))
+                             }) async throws -> [String: Any] {
+        let mailbox = ResponsesTurnMailbox(deliver: onToken.map { onToken in
+            { @MainActor delta in
+                TurnRecorder.markFirstToken()
+                onToken(delta)
             }
+        })
+        let (authorized, authorization) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let transfer = Task {
+            defer {
+                mailbox.endReading()
+                authorization.finish()
+            }
+            return try await readResponsesStream(request: request, mailbox: mailbox,
+                                                 providerLabel: providerLabel, providerToken: providerToken,
+                                                 acceptIncomplete: acceptIncomplete,
+                                                 onAuthorized: { authorization.yield(()) })
+        }
+        // URLSession's request timeout measures inactivity. Bound the whole authorized
+        // transfer so SSE keep-alives can't keep the turn waiting for completion. Detached: on the
+        // main actor it would run late for the same reason the reply is late.
+        let allowed = request.timeoutInterval
+        let deadline = Task.detached(priority: .userInitiated) {
+            var approval = authorized.makeAsyncIterator()
+            guard await approval.next() != nil else { return }
+            try await deadlineSleep(allowed)
+            if mailbox.expire() { transfer.cancel() }
+        }
+        defer { deadline.cancel() }
+        return try await withTaskCancellationHandler {
+            let result = await transfer.result
+            // Before a failure is thrown, its deltas: a caller that retries clears them first.
+            mailbox.finish()
+            try Task.checkCancellation()
+            if mailbox.hasExpired {
+                PrivacyLog.model(.streamError, provider: PrivacyToken(providerToken), detail: PrivacyToken("responsesDeadline"))
+                throw LLMError.slowResponse(provider: providerLabel)
+            }
+            return try result.get()
+        } onCancel: {
+            mailbox.close()
+            transfer.cancel()
+        }
+    }
+
+    private func readResponsesStream(request: URLRequest, mailbox: ResponsesTurnMailbox,
+                                     providerLabel: String, providerToken: String,
+                                     acceptIncomplete: Bool, onAuthorized: () -> Void) async throws -> [String: Any] {
+        PrivacyLog.model(.requestSent, provider: PrivacyToken(providerToken), bytes: request.httpBody?.count,
+                         detail: PrivacyToken("responses"))
+        let (bytes, response) = try await streamingSession.consentedBytes(
+            for: request, scope: .conversation, consent: processingConsent, onAuthorized: onAuthorized)
+        let task = bytes.task
+        defer { task.cancel() }
+        return try await withTaskCancellationHandler {
+            try await readResponsesBody(bytes, response: response, mailbox: mailbox,
+                                        providerLabel: providerLabel, providerToken: providerToken,
+                                        acceptIncomplete: acceptIncomplete)
+        } onCancel: { task.cancel() }
+    }
+
+    private func readResponsesBody(_ bytes: URLSession.AsyncBytes, response: URLResponse,
+                                   mailbox: ResponsesTurnMailbox, providerLabel: String,
+                                   providerToken: String, acceptIncomplete: Bool) async throws -> [String: Any] {
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        PrivacyLog.model(.responseHeaders, provider: PrivacyToken(providerToken), status: status,
+                         detail: PrivacyToken("responses"))
+        guard status == 200 else {
+            let errorBody = try await ResponsesStreamReader.readErrorBody(bytes, onEnd: { mailbox.endReading() })
             let text = String(data: errorBody, encoding: .utf8) ?? ""
             let rejection = ProviderRejection(response: response, body: errorBody,
                                               provider: LLMProvider(rawValue: providerToken) ?? .openai)
@@ -5059,43 +5132,23 @@ class LLMService: ObservableObject {
                                     rejection: rejection)
         }
 
-        var parser = SSEEventParser()
-        var accumulator = ResponsesTranslator.StreamAccumulator(acceptIncomplete: acceptIncomplete)
-        var buffer = Data()
-
-        func feed(_ chunk: String, flush: Bool = false) {
-            var events = parser.consume(chunk)
-            if flush { events += parser.flush() }
-            for event in events {
-                if let delta = accumulator.consume(event), let onToken {
-                    TurnRecorder.markFirstToken()
-                    onToken(delta)
-                }
-            }
-        }
-
-        for try await byte in bytes {
-            buffer.append(byte)
-            if byte == 0x0A, buffer.count >= 2, buffer[buffer.count - 2] == 0x0A {
-                feed(String(decoding: buffer, as: UTF8.self))
-                buffer.removeAll(keepingCapacity: true)
-            }
-        }
-        feed(String(decoding: buffer, as: UTF8.self), flush: true)
-
-        if let failure = accumulator.failureMessage {
-            let error: [String: Any] = ["code": accumulator.failureCode ?? "", "message": failure]
+        let ending = try await ResponsesStreamReader.read(
+            bytes, acceptIncomplete: acceptIncomplete,
+            onDelta: { mailbox.post($0) }, onEnd: { mailbox.endReading() })
+        switch ending {
+        case .completed(let completed):
+            return completed
+        case .failed(let code, let failure):
+            let error: [String: Any] = ["code": code ?? "", "message": failure]
             let encoded = try JSONSerialization.data(withJSONObject: error)
             throw LLMError.apiError(provider: providerLabel, statusCode: 200,
                                     message: String(decoding: encoded, as: UTF8.self),
                                     rejection: ProviderRejection(
                                         response: response, body: encoded,
                                         provider: LLMProvider(rawValue: providerToken) ?? .openai))
-        }
-        guard let completed = accumulator.effectiveResponse else {
+        case .withoutCompletion:
             throw LLMError.invalidResponse("\(providerLabel) (stream ended without completion)")
         }
-        return completed
     }
 
     /// One stateless Responses-backend request (BW P4): no conversation-history mutation.
@@ -5227,8 +5280,7 @@ class LLMService: ObservableObject {
         let (bytes, response) = try await streamingSession.consentedBytes(for: request, scope: .conversation, consent: self.processingConsent)
         guard let http = response as? HTTPURLResponse else { throw LLMError.invalidResponse(provider.displayName) }
         guard http.statusCode == 200 else {
-            var data = Data()
-            for try await b in bytes { data.append(b) }
+            let data = try await ResponsesStreamReader.readErrorBody(bytes, limit: .max)
             let msg = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])
                 .flatMap { ($0["error"] as? [String: Any])?["message"] as? String }
             let rejection = ProviderRejection(response: http, body: data, provider: provider)
@@ -5325,8 +5377,7 @@ class LLMService: ObservableObject {
         let (bytes, response) = try await streamingSession.consentedBytes(for: request, scope: .conversation, consent: self.processingConsent)
         guard let http = response as? HTTPURLResponse else { throw LLMError.invalidResponse("Anthropic") }
         guard http.statusCode == 200 else {
-            var data = Data()
-            for try await b in bytes { data.append(b) }
+            let data = try await ResponsesStreamReader.readErrorBody(bytes, limit: .max)
             let msg = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])
                 .flatMap { ($0["error"] as? [String: Any])?["message"] as? String }
             let rejection = Self.noteAnthropicRejection(response: http, body: data, request: request)
@@ -7365,8 +7416,8 @@ enum LLMError: LocalizedError {
     /// max-tokens stop: the answer never had room to start. `toolsRan` says whether a tool had
     /// already run, which decides whether another model may take the turn from the start.
     case contextOverflow(provider: String, toolsRan: Bool)
-    /// Nothing came back within `FirstReplyPolicy`'s limit. Not a network failure: the offline
-    /// handoff must not count it (`isSlowResponse`).
+    /// A provider reply exceeded its deadline. The offline handoff does not count this as a
+    /// network failure (`isSlowResponse`).
     case slowResponse(provider: String)
 
     static func isSlowResponse(_ error: Error) -> Bool {

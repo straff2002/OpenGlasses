@@ -177,6 +177,38 @@ final class LLMStreamingTests: XCTestCase {
         }
     }
 
+    // MARK: - Refusals while the main actor is busy
+
+    /// The refusal decides whether the turn hops to another model, so it can't wait for a
+    /// main-actor turn on every byte.
+    func testARefusalIsReadWhileTheMainActorIsBusy() async {
+        let message = "Synthetic refusal. " + String(repeating: "x", count: 20_000)
+        let body = #"{"error":{"type":"invalid_request_error","message":"\#(message)"}}"#
+        let sends: [(String, (LLMService) async throws -> Void)] = [
+            ("OpenAI", { _ = try await $0.streamOpenAIMessage(request: self.request, provider: .openai,
+                                                              model: "m") { _ in } }),
+            ("Anthropic", { _ = try await $0.streamAnthropicContent(request: self.request, model: "m") { _ in } }),
+        ]
+        for (name, send) in sends {
+            SSEQueueProtocol.queue = [(400, body)]
+            let service = service()
+            var finished = false
+            let turn = Task {
+                defer { finished = true }
+                try await send(service)
+            }
+            let ended = await holdMainActor(limit: 400, until: { finished })
+            XCTAssertTrue(ended, "\(name): reading the refusal needed the main actor")
+            turn.cancel()
+            guard case .failure(LLMError.apiError(_, let status, let text, _)) = await turn.result else {
+                XCTFail("\(name): expected the refusal")
+                continue
+            }
+            XCTAssertEqual(status, 400, name)
+            XCTAssertEqual(text, message, name)
+        }
+    }
+
     // MARK: - Transient retry policy
 
     func testTransientClassification() {
@@ -274,6 +306,14 @@ final class ResponsesStreamingTests: XCTestCase {
     override func setUp() {
         super.setUp()
         SSEQueueProtocol.queue = []
+        SSEQueueProtocol.keepsStreamOpen = false
+        SSEQueueProtocol.withholdsResponse = false
+    }
+
+    override func tearDown() {
+        SSEQueueProtocol.keepsStreamOpen = false
+        SSEQueueProtocol.withholdsResponse = false
+        super.tearDown()
     }
 
     private func service() -> LLMService {
@@ -313,6 +353,38 @@ final class ResponsesStreamingTests: XCTestCase {
         let json = try await service().streamResponsesTurn(request: request) { tokens += $0 }
         XCTAssertEqual(tokens, "It is sunny.")
         XCTAssertEqual(json["id"] as? String, "resp_1")
+    }
+
+    func testCompletionReturnsWhileCRLFStreamIsStillOpen() async throws {
+        SSEQueueProtocol.keepsStreamOpen = true
+        defer { SSEQueueProtocol.keepsStreamOpen = false }
+        let body = (completedTurn + "\n\n").replacingOccurrences(of: "\n", with: "\r\n")
+        SSEQueueProtocol.queue = [(200, body)]
+        var request = request
+        request.timeoutInterval = 1
+        var tokens = ""
+
+        let json = try await service().streamResponsesTurn(request: request) { tokens += $0 }
+
+        XCTAssertEqual(tokens, "It is sunny.")
+        XCTAssertEqual(json["id"] as? String, "resp_1")
+    }
+
+    func testIncompleteStreamHitsDeadlineEvenWithSuccessHeaders() async {
+        SSEQueueProtocol.keepsStreamOpen = true
+        defer { SSEQueueProtocol.keepsStreamOpen = false }
+        SSEQueueProtocol.queue = [(200, ": keep alive\n\n")]
+        var request = request
+        request.timeoutInterval = 0.25
+
+        do {
+            _ = try await service().streamResponsesTurn(request: request, onToken: nil)
+            XCTFail("expected the stream deadline to stop the request")
+        } catch LLMError.slowResponse(let provider) {
+            XCTAssertEqual(provider, "ChatGPT")
+        } catch {
+            XCTFail("expected a slow response, got \(error)")
+        }
     }
 
     /// The ChatGPT backend's slim stream: a commentary note, then the answer, as separate items.
@@ -377,12 +449,237 @@ final class ResponsesStreamingTests: XCTestCase {
             XCTAssertTrue("\(error)".contains("stream ended without completion"), "\(error)")
         }
     }
+
+    // MARK: While the main actor is busy
+
+    private static func delta(_ text: String) -> String {
+        "event: response.output_text.delta\n"
+            + #"data: {"type":"response.output_text.delta","delta":"\#(text)"}"# + "\n\n"
+    }
+
+    /// The backend repeats the whole request in its first and last events, so most of a reply's
+    /// bytes carry no text.
+    func testALargeReplyIsReadWhileTheMainActorIsBusy() async throws {
+        let echo = String(repeating: "Synthetic instructions. ", count: 2_200)
+        let expected = (0..<400).map { "word\($0) " }
+        func envelope(_ type: String) -> String {
+            "event: \(type)\n"
+                + #"data: {"type":"\#(type)","response":{"id":"resp_big","instructions":"\#(echo)"}}"# + "\n\n"
+        }
+        let body = envelope("response.created") + envelope("response.in_progress")
+            + expected.map(Self.delta).joined() + envelope("response.completed")
+        XCTAssertGreaterThan(body.utf8.count, 180_000)
+        SSEQueueProtocol.queue = [(200, body)]
+
+        let service = service()
+        var deltas: [String] = []
+        var finished = false
+        let turn = Task {
+            defer { finished = true }
+            let json = try await service.streamResponsesTurn(request: request) { deltas.append($0) }
+            return json["id"] as? String
+        }
+        guard await holdMainActor(limit: 1_200, until: { finished }) else {
+            turn.cancel()
+            return XCTFail("the read needed the main actor: \(deltas.count) deltas delivered")
+        }
+        let id = try await turn.value
+        XCTAssertEqual(id, "resp_big")
+        XCTAssertEqual(deltas, expected)
+    }
+
+    /// Cancel lands with a long line still to read, so there's no line end to notice it at. By
+    /// then an off-main read may have "last" waiting to be delivered: it must not be.
+    func testCancellingMidReplyEndsTheTurnWhileTheMainActorIsBusy() async {
+        SSEQueueProtocol.queue = [(200, Self.delta("first")
+                                   + "data: " + String(repeating: "x", count: 180_000) + "\n\n"
+                                   + Self.delta("last") + completedTurn)]
+        let service = service()
+        var deltas: [String] = []
+        var finished = false
+        var turn: Task<Void, Error>?
+        turn = Task {
+            defer { finished = true }
+            _ = try await service.streamResponsesTurn(request: request) {
+                deltas.append($0)
+                turn?.cancel()
+            }
+        }
+        let started = await holdMainActor(limit: 1_200, until: { !deltas.isEmpty })
+        XCTAssertTrue(started, "no delta arrived")
+        let ended = await holdMainActor(limit: 400, until: { finished })
+        XCTAssertTrue(ended, "the turn went on reading after it was cancelled")
+        turn?.cancel()
+        let result = await turn?.result
+        guard case .failure(let error)? = result else { return XCTFail("expected a cancellation") }
+        XCTAssertTrue(error is CancellationError, "\(error)")
+        XCTAssertEqual(deltas, ["first"], "nothing is delivered after the cancel")
+    }
+
+    /// The deadline is fired by hand once the reply has started. The stream never completes, so
+    /// only the deadline can end the turn.
+    func testTheDeadlineEndsAReplyWhileTheMainActorIsBusy() async {
+        SSEQueueProtocol.keepsStreamOpen = true
+        SSEQueueProtocol.queue = [(200, Self.delta("first")
+                                   + "data: " + String(repeating: "x", count: 180_000))]
+        let (due, fire) = AsyncStream<Void>.makeStream()
+        let service = service()
+        var deltas: [String] = []
+        var finished = false
+        let turn = Task {
+            defer { finished = true }
+            _ = try await service.streamResponsesTurn(request: request, onToken: {
+                deltas.append($0)
+                fire.finish()
+            }, deadlineSleep: { _ in
+                for await _ in due {}
+                try Task.checkCancellation()
+            })
+        }
+        let started = await holdMainActor(limit: 1_200, until: { !deltas.isEmpty })
+        XCTAssertTrue(started, "no delta arrived")
+        let ended = await holdMainActor(limit: 400, until: { finished })
+        XCTAssertTrue(ended, "the turn went on reading past its deadline")
+        turn.cancel()
+        switch await turn.result {
+        case .failure(LLMError.slowResponse(let provider)): XCTAssertEqual(provider, "ChatGPT")
+        case let other: XCTFail("expected a slow response, got \(other)")
+        }
+        XCTAssertEqual(deltas, ["first"])
+    }
+
+    // MARK: The deadline, permission and failures
+
+    func testTheDeadlineCoversTheWaitForHeaders() async {
+        SSEQueueProtocol.withholdsResponse = true
+        do {
+            _ = try await service().streamResponsesTurn(request: request, onToken: nil,
+                                                        deadlineSleep: { _ in })
+            XCTFail("expected the deadline to stop the request")
+        } catch LLMError.slowResponse(let provider) {
+            XCTAssertEqual(provider, "ChatGPT")
+        } catch {
+            XCTFail("expected a slow response, got \(error)")
+        }
+    }
+
+    func testTheDeadlineDoesNotStartWhilePermissionIsBeingAsked() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let suite = "ResponsesStreamingTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defaults.removePersistentDomain(forName: suite)
+        defer {
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: directory)
+        }
+        let consent = CloudProcessingConsent(store: ConsentStore(directory: directory), defaults: defaults,
+                                             foreground: { true })
+        consent.presenterAvailable = true
+        let service = service()
+        service.processingConsent = consent
+        // No answer comes, so only the deadline can end the turn once it has started.
+        SSEQueueProtocol.withholdsResponse = true
+
+        var answered = false
+        var startedBeforeTheAnswer: Bool?
+        let turn = Task {
+            _ = try await service.streamResponsesTurn(request: request, onToken: nil, deadlineSleep: { _ in
+                await MainActor.run { startedBeforeTheAnswer = !answered }
+            })
+        }
+        for _ in 0..<200 where consent.pending == nil { await Task.yield() }
+        XCTAssertNotNil(consent.pending)
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertNil(startedBeforeTheAnswer)
+        answered = true
+        consent.respond(allow: true)
+        guard case .failure(LLMError.slowResponse) = await turn.result else {
+            return XCTFail("expected the deadline to end the turn")
+        }
+        XCTAssertEqual(startedBeforeTheAnswer, false)
+    }
+
+    /// Withdrawing permission stops the transfer itself, so the turn ends with the transfer's own
+    /// cancellation. The cascade doesn't hop on that.
+    func testWithdrawingPermissionMidReplyEndsTheTurn() async throws {
+        SSEQueueProtocol.keepsStreamOpen = true
+        SSEQueueProtocol.queue = [(200, Self.delta("first"))]
+        let service = service()
+        let consent = CloudConsentFixture.conversation(origins: ["https://api.test"])
+        service.processingConsent = consent
+        let approval = try XCTUnwrap(consent.approvals.first)
+        var deltas: [String] = []
+        do {
+            _ = try await service.streamResponsesTurn(request: request) {
+                deltas.append($0)
+                consent.withdraw(approval)
+            }
+            XCTFail("a withdrawn reply must stop")
+        } catch {
+            XCTAssertEqual((error as? URLError)?.code, .cancelled, "\(error)")
+            XCTAssertEqual(ModelFallbackChain.classify(error), .terminalForTurn)
+        }
+        XCTAssertEqual(deltas, ["first"])
+    }
+
+    func testTextBeforeAFailureIsDeliveredBeforeTheFailure() async {
+        SSEQueueProtocol.queue = [(200, Self.delta("half ") + Self.delta("an answer") + """
+        event: response.failed
+        data: {"type":"response.failed","response":{"error":{"code":"server_error","message":"Try again"}}}
+
+
+        """)]
+        var deltas: [String] = []
+        do {
+            _ = try await service().streamResponsesTurn(request: request) { deltas.append($0) }
+            XCTFail("expected the failure")
+        } catch let LLMError.apiError(_, statusCode, message, _) {
+            XCTAssertEqual(deltas, ["half ", "an answer"], "a retry clears these, so none may come later")
+            XCTAssertEqual(statusCode, 200)
+            XCTAssertEqual(message?.contains("Try again"), true)
+        } catch {
+            XCTFail("unexpected error: \(error)")
+        }
+        for _ in 0..<10 { await Task.yield() }
+        XCTAssertEqual(deltas, ["half ", "an answer"])
+    }
+
+    /// `TurnRecorder` tells background work from a turn by a task-local, and a first token from
+    /// background work must not be marked on the wearer's turn.
+    func testDeltasAreDeliveredOnTheMainThreadWithTheTurnsTaskLocals() async throws {
+        SSEQueueProtocol.queue = [(200, completedTurn)]
+        var offTurn: [Bool] = []
+        _ = try await TurnRecorder.offTurn {
+            try await service().streamResponsesTurn(request: request) { _ in
+                XCTAssertTrue(Thread.isMainThread)
+                offTurn.append(TurnRecorder.isOffTurnWork)
+            }
+        }
+        XCTAssertEqual(offTurn, [true, true])
+    }
+}
+
+/// Holds the main actor the way re-indexing does: about 25 ms, then one turn for anyone
+/// waiting. It gives up after `limit` turns, so a reader that needs a turn for every byte fails
+/// the test rather than hanging it. The limits are far below one turn per byte of the bodies
+/// here and far above what an off-main read needs, so a slow machine doesn't decide the result.
+@MainActor
+private func holdMainActor(limit: Int, until done: () -> Bool) async -> Bool {
+    for _ in 0..<limit {
+        if done() { return true }
+        usleep(25_000)
+        await Task.yield()
+    }
+    return done()
 }
 
 // MARK: - SSE stub (queue of canned responses, popped per request)
 
 final class SSEQueueProtocol: URLProtocol {
     nonisolated(unsafe) static var queue: [(status: Int, body: String)] = []
+    nonisolated(unsafe) static var keepsStreamOpen = false
+    /// No headers, so the request waits for its answer to start.
+    nonisolated(unsafe) static var withholdsResponse = false
 
     static func session() -> URLSession {
         let config = URLSessionConfiguration.ephemeral
@@ -394,13 +691,14 @@ final class SSEQueueProtocol: URLProtocol {
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
+        if Self.withholdsResponse { return }
         let next = Self.queue.isEmpty ? (status: 200, body: "") : Self.queue.removeFirst()
         let response = HTTPURLResponse(
             url: request.url!, statusCode: next.status,
             httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "text/event-stream"])!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(next.body.utf8))
-        client?.urlProtocolDidFinishLoading(self)
+        if !Self.keepsStreamOpen { client?.urlProtocolDidFinishLoading(self) }
     }
 
     override func stopLoading() {}

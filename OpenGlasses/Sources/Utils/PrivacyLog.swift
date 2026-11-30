@@ -1687,7 +1687,7 @@ enum PrivacyLog {
     // and the useful diagnostics are its shape, not its substance.
 
     enum ModelEvent: String {
-        case turnStarted, turnCompleted, requestSent, contextBudget, contextRecovery
+        case turnStarted, turnCompleted, requestSent, responseHeaders, contextBudget, contextRecovery
         case historyLoaded, historyCleared, compressionFailed
         // A scheduled task's run was stopped for the wearer's own turn or another write to the
         // conversation (`LLMService.sendOffConversation`); no fields.
