@@ -93,7 +93,7 @@ final class CoreTableReaderTests: XCTestCase {
         XCTAssertEqual(table.rows.map(\.path), [["Natural", "Low"], ["Natural", "High"]])
     }
 
-    func testANameAloneHeadsTheRowsUnderIt() throws {
+    func testANameAloneIsSaidOverTheRowsUnderItAndNotRead() throws {
         let markdown = """
         ## Values
         | Firing rate | Manifold pressure, psi |
@@ -108,8 +108,9 @@ final class CoreTableReaderTests: XCTestCase {
         XCTAssertEqual(table.rows.map(\.path), [["High"], ["LP"], ["LP", "High"], ["With the kit"], ["With the kit", "High"]])
         let facts = try ManualFactSupport.invented(markdown).facts
         XCTAssertEqual(facts.map(\.printed), ["0.1", "0.2", "0.3"])
-        XCTAssertEqual(facts.map(\.conditionText), ["firing rate=high fire", "firing rate=high fire fuel=LP", ""])
-        XCTAssertEqual(facts.map(\.unreadRow), [false, false, true])
+        XCTAssertEqual(facts.map(\.conditionText), ["firing rate=high fire", "", ""])
+        XCTAssertEqual(facts.map(\.unreadRow), [false, true, true])
+        XCTAssertEqual(facts.map(\.row), [["High"], ["LP", "High"], ["With the kit", "High"]])
     }
 
     func testSeveralTablesInASectionHaveTheirOwnLabels() {

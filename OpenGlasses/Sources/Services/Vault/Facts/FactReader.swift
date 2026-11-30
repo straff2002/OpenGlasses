@@ -185,6 +185,12 @@ struct FactReader {
                 reading.conditions.append(condition)
             }
         }
+        // In a core file, a name alone over some rows may be their heading, or a row with nothing
+        // printed. It is said, and never read as either.
+        if case .vaultCore = table.source, start > 0 {
+            reading.isRead = false
+            reading.scope = reading.scope.map { _ in .unread }
+        }
         let names = reading.conditions.map(\.name)
         if row.path.isEmpty || Set(names).count != names.count || reading.quantities.count > 1 {
             reading.isRead = false

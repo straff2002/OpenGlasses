@@ -114,7 +114,8 @@ enum CoreMarkdown {
 ///
 /// - The first column names the rows, and any after it that never hold a value, by the rule
 ///   extracted tables use (`TableExtractor.stubCount`).
-/// - A row with a name and nothing else heads the rows under it, up to the next one.
+/// - A row with a name and nothing else goes over the rows under it, up to the next one. It may be
+///   their heading or a row with nothing printed, so no row under it is read.
 /// - A row with more or fewer cells than the header could have its values under the wrong heading,
 ///   so the row and its cells are marked uncertain: no value is given from it, nor from its table.
 /// - The page, and the book's own number for the table, are in the heading ([[CoreCitation]]). The
@@ -150,9 +151,9 @@ enum CoreTableReader {
         var group: String?
         let rows = table.rows.map { cells -> ManualTable.Row in
             let isWhole = cells.count == count
-            // Nothing but a name heads the rows under it, as a heading printed alone does in a
-            // table read off a page. When it was only a row with no values, the rows under it are
-            // read less, never more.
+            // Nothing but a name goes over the rows under it, as a heading printed alone does in a
+            // table read off a page. It could be only a row with no values, so [[FactReader]]
+            // reads no row under one.
             if isWhole, !cells[0].isEmpty, cells.dropFirst().allSatisfy(\.isEmpty) {
                 group = cells[0]
                 let blanks = columns.map { _ in ManualTable.Cell(text: "") }
