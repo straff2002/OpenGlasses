@@ -803,7 +803,8 @@ not run.
 
 ## Field reports (2026-12-01)
 
-Two support reports (builds 802 and 808) from jobs run on Gemma 4 E2B MLX with native tool calls.
+Three support reports: jobs on Gemma 4 E2B MLX with native tool calls (builds 802 and 808), and one
+(build 808) meant to try a GGUF model.
 The fixes have unit tests and haven't been run on a phone.
 
 - **A cloud agent took the short turns.** With Local selected and a cloud model as the Agentic
@@ -828,6 +829,27 @@ The fixes have unit tests and haven't been run on a phone.
   Developer panel. **Native tool calls** is now in Local Models, under Field Assist, and its text says
   when to turn it on. It is still off by default. **GGUF models are on by default and have no switch**
   (owner). The flag has a new key, so an "off" left by the old switch is ignored.
+
+- **A GGUF model was downloaded and loaded, and no turn used it.** The job had no signal. Its turns
+  went to Apple's model, or tried to download an MLX model that had been deleted. Five causes:
+  - Deleting a model cleared the choice only while Local was the assistant's main model.
+  - Load didn't choose the model it loaded.
+  - The model's settings listed MLX models only.
+  - Without signal, the app looked for the deleted model and offered Apple's instead.
+  - A turn downloaded a model that wasn't on the phone.
+
+  `LocalModelSelection.modelForTurn` now picks the model in one place, and only one that is on the
+  phone. The turn, its prompt and trace, the no-signal check, Local Models and the model's settings
+  all use it. With several models and none chosen, the technician is asked to choose. Load now
+  chooses, deleting always forgets, and the settings list both kinds.
+- **A GGUF turn could be traced as the MLX model.** The support report's model name came from the
+  configuration, which can't name a GGUF model. It now names the one that answers.
+
+**Seen in the same report and not fixed (Apple's on-device model):** it said "I recorded that the
+supply air temperature is 140 degrees" when nobody had said so and nothing was recorded. The
+`reading` call was refused, and 140 is the example in that tool's description. It also repeated
+requests back as answers, and failed on "Error e207". That path has no check for false claims.
+Medical local-only doesn't count a GGUF model as usable on the phone either.
 
 **Not fixed:** a local job turn still gets no manual passages of its own, only the job summary and
 the tools. The corpus cases come with their passages, so their scores don't measure this. It is
