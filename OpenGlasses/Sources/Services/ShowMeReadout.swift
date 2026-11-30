@@ -13,6 +13,11 @@ import Foundation
 /// asking ("can you show me 47", "show me 47") stays a request, as does one followed by a word
 /// ("show me page 47", "show me the table").
 ///
+/// A request can follow the reading: "the meter show me 125 volts show me the wiring diagram"
+/// (build 802). It counts only where its words could not be more of the reading
+/// (`requestAfterReading`), and so does a bare "show me 47" (`asksForNumber`). Anything less clear
+/// stays a reading.
+///
 /// A result can also have no number: "the measurement of the igniter resistance show me shows me
 /// the open circuits" (build 802). Nothing after the phrase then tells it from a request, so the
 /// whole turn has to be the result and nothing else (`isResultReadout`).
@@ -33,24 +38,159 @@ enum ShowMeReadout {
         "over", "under", "maybe", "exactly", "a", "minus", "negative",
     ]
 
-    /// Whether `text` says a reading with "show me" in it.
+    /// Whether `text` says a reading with "show me" in it, and asks for nothing after it.
     static func isReadout(_ text: String) -> Bool {
         let words = ManualTurnClassifier.words(text)
-        return isNumberReadout(words: words) || isResultReadout(text, words: words)
+        if numberReadoutEnd(text, words: words) != nil { return requestAfterReading(in: text) == nil }
+        return isResultReadout(text, words: words)
     }
 
-    /// A number straight after the phrase, on `ManualTurnClassifier.words`.
-    private static func isNumberReadout(words: [String]) -> Bool {
+    /// Just past the turn's last reading, a number straight after the phrase, on
+    /// `ManualTurnClassifier.words`. Nil with none.
+    private static func numberReadoutEnd(_ text: String, words: [String]) -> Int? {
+        var end: Int?
         for start in words.indices {
-            guard let phrase = phrases.first(where: { matches($0, in: words, at: start) }) else { continue }
+            guard let phrase = phrase(in: words, at: start) else { continue }
             let before = words[..<start]
             guard before.contains(where: { !askingWords.contains($0) }) else { continue }
             var next = start + phrase.count
             if next < words.count, hedges.contains(words[next]) { next += 1 }
-            if next < words.count, isNumberWithUnit(words[next]) { return true }
+            if next < words.count, isNumberWithUnit(words[next]),
+               !asksForNumber(text, words: words, phraseAt: start) { end = next + 1 }
         }
-        return false
+        return end
     }
+
+    // MARK: - A request in the same turn
+
+    /// The request that follows a turn's last reading, as it was said, or nil. The camera and the
+    /// page go by these words alone, never the reading's.
+    ///
+    /// It opens the way the classifier's own requests do ("show me", "pull up", "open"), and:
+    /// - names a page, table or drawing as the thing to show (`namesPage`). "Show me" may then come
+    ///   anywhere, since no meter shows a page. "Pull up" and "open" can be part of the work ("when
+    ///   I pull up the…"), so they have to start a clause (`startsClause`); or
+    /// - is "show me where", "how", "what" or "which", starting a clause; or
+    /// - is asked outright ("can you", "please"), whatever it names.
+    ///
+    /// Only words after the last reading count. A request said before one has no clear end: "show
+    /// me the wiring diagram the meter show me 125".
+    static func requestAfterReading(in text: String) -> String? {
+        let words = ManualTurnClassifier.words(text)
+        guard !ManualTurnClassifier.isBookkeepingOrCorrection(text, words: words) else { return nil }
+        let end = numberReadoutEnd(text, words: words)
+        var clause = end ?? 0
+        var start = 0
+        for piece in text.split(whereSeparator: \.isWhitespace) {
+            let count = ManualTurnClassifier.words(String(piece)).count
+            if let end, start >= end, count > 0,
+               opensRequest(words[start...], after: words[end..<start], clause: words[clause..<start]) {
+                return String(text[piece.startIndex...])
+            }
+            if asksForNumber(text, words: words, phraseAt: start), isFinishedReading(words[..<start]) {
+                return String(text[piece.startIndex...])
+            }
+            start += count
+            if let end, start >= end, endsInPause(piece) { clause = start }
+        }
+        return nil
+    }
+
+    private static func opensRequest(_ words: ArraySlice<String>, after said: ArraySlice<String>,
+                                     clause: ArraySlice<String>) -> Bool {
+        guard let opening = ManualTurnClassifier.requestOpening(words),
+              ManualTurnClassifier.isShowMe(Array(words)) else { return false }
+        let object = words.dropFirst(opening.words)
+        if opening.isPhrase, isAskedOutright(said), !object.isEmpty { return true }
+        let isShowMe = words.starts(with: ["show", "me"])
+        if namesPage(object) { return isShowMe || startsClause(clause) }
+        return isShowMe && startsClause(clause) && object.first.map(askedAfterShowMe.contains) == true
+    }
+
+    /// Whether a "show me 47" asks for page or item 47. It does when it is asked outright ("can you
+    /// show me 47"). Otherwise the number is whole, with no hedge or unit, and ends the turn, and all
+    /// that comes before is a reading already given ("the meter reads 125") or a page asked for ("I
+    /// need the resistance table"), neither of which can be what shows it.
+    private static func asksForNumber(_ text: String, words: [String], phraseAt start: Int) -> Bool {
+        guard matches(["show", "me"], in: words, at: start), start + 2 < words.count,
+              !ManualTurnClassifier.isBookkeepingOrCorrection(text, words: words) else { return false }
+        let before = words[..<start], number = words[start + 2]
+        guard isNumberWithUnit(number) else { return false }
+        if isAskedOutright(before) { return true }
+        guard CodeTokenizer.isNumber(number), !CodeTokenizer.isDecimal(number),
+              words[(start + 3)...].allSatisfy({ $0 == "please" }) else { return false }
+        // "Reads 125 and show me 120" may be a second reading, so nothing may join the two.
+        let joined = before.last.map(askingWords.contains) == true
+        return !joined && isFinishedReading(before) || isRequestForPage(before)
+    }
+
+    /// Whether `words` end by asking the assistant for what comes next: "can you", "please".
+    private static func isAskedOutright(_ words: ArraySlice<String>) -> Bool {
+        let asking = Array(words.reversed().prefix(while: askingWords.contains).reversed())
+        return asking.contains("please")
+            || zip(asking, asking.dropFirst()).contains { ["can", "could", "would", "will"].contains($0) && $1 == "you" }
+    }
+
+    /// Whether nothing before a request makes it part of something else ("when I", "with the door"):
+    /// only the reading's unit, where it was taken and the asking.
+    private static func startsClause(_ before: ArraySlice<String>) -> Bool {
+        !before.contains { notInSubject.contains($0) && !askingWords.contains($0) }
+    }
+
+    /// Whether what `object` names first is a page, a table or a drawing: "the resistance table", not
+    /// "the same as the table", "no voltage on the wiring", "the chart says 120" or "a figure of
+    /// 120". Bare "wiring" is also a thing that is measured, so it has to be the last word of the name.
+    private static func namesPage(_ object: ArraySlice<String>) -> Bool {
+        let object = object.drop(while: askingWords.contains)
+        let name = object.prefix(1) + object.dropFirst().prefix { word in
+            !nameEnds.contains(word) && !determiners.contains(word) && !askingWords.contains(word) && !clauseVerbs.contains(word)
+        }
+        guard let page = name.firstIndex(where: pageWords.contains) ?? (name.last == "wiring" ? name.indices.last : nil)
+        else { return false }
+        guard let next = object[(page + 1)...].first(where: { !pageWords.contains($0) }) else { return true }
+        return !clauseVerbs.contains(next) && !(object[page] == "figure" && next == "of")
+    }
+
+    /// Whether `words` are all of an instrument's reading, given without "show me": "the meter
+    /// reads 125 volts".
+    private static func isFinishedReading(_ words: ArraySlice<String>) -> Bool {
+        var said = trimmingAsking(words)
+        if let unit = said.last, unit == "degrees" || ManualReadingCheck.canonicalUnit(unit) != nil { said.removeLast() }
+        guard let value = said.popLast(), isNumberWithUnit(value) else { return false }
+        if let hedge = said.last, hedges.contains(hedge) { said.removeLast() }
+        guard let verb = said.popLast(), ["reads", "says", "is"].contains(verb) else { return false }
+        return isMeasurementSubject(Array(said.drop(while: openers.contains)), needsDeterminer: false)
+    }
+
+    /// Whether `words` are all a request for a page: "I need the resistance table", "pull up the
+    /// chart". Not "let me see the chart", which may be a pause and then what shows the number.
+    private static func isRequestForPage(_ words: ArraySlice<String>) -> Bool {
+        let said = trimmingAsking(words)
+        var object = said.dropFirst(2)
+        if !said.starts(with: ["i", "need"]), !said.starts(with: ["i", "want"]) {
+            guard let opening = ManualTurnClassifier.requestOpening(said) else { return false }
+            object = said.dropFirst(opening.words)
+            if said.prefix(opening.words).last == "see" { return false }
+        }
+        return object.last.map(pageWords.contains) == true && namesPage(object)
+    }
+
+    private static func trimmingAsking(_ words: ArraySlice<String>) -> ArraySlice<String> {
+        var words = words.drop(while: askingWords.contains)
+        while let last = words.last, askingWords.contains(last) { words.removeLast() }
+        return words
+    }
+
+    private static func endsInPause(_ piece: Substring) -> Bool {
+        piece.last.map(",.;:!?\u{2026}\u{2013}\u{2014}".contains) == true || piece == "-"
+    }
+
+    private static let askedAfterShowMe: Set<String> = ["where", "how", "what", "which"]
+
+    /// What ends the name of the thing asked for, besides a verb or the start of another name.
+    private static let nameEnds = subjectLinks.union([
+        "in", "to", "from", "for", "with", "than", "as", "if", "through", "by", "a", "an",
+    ]).union(askedAfterShowMe)
 
     // MARK: - A result with no number
 
@@ -149,27 +289,38 @@ enum ShowMeReadout {
     private static let maximumSubjectWords = 8
 
     /// Words that make what comes before the phrase something other than the thing measured.
-    private static let notInSubject: Set<String> = [
+    private static let notInSubject = clauseVerbs.union(pageWords).union([
         // Asking, and whoever asks.
         "can", "could", "would", "will", "should", "please", "you", "your", "i", "im", "id", "ill", "ive",
         "we", "weve", "us", "me", "let", "lets", "give", "tell", "help", "want", "wants", "need", "needs",
         "what", "whats", "where", "wheres", "when", "why", "how", "which", "who", "if", "whether",
         // Looking.
         "show", "shows", "see", "look", "looking", "find", "get", "go", "pull", "bring", "put", "display",
-        // A clause of its own, or the start of another.
-        "is", "isnt", "are", "was", "were", "be", "been", "has", "had", "have", "do", "does", "did", "done",
-        "read", "reads", "say", "says", "said", "gives", "gave", "got", "goes", "went", "came", "comes",
-        "means", "seems", "looks", "stays", "keeps", "fails", "failed", "passed", "finished", "measures",
-        "measured", "tested", "checked", "works", "worked", "and", "or", "but", "so", "then", "now", "just",
+        // The start of another clause.
+        "and", "or", "but", "so", "then", "now", "just",
         "because", "while", "after", "before", "once", "for", "with", "without", "using", "about", "during",
         "not", "no",
         // A result already given.
         "open", "opened", "closed", "short", "shorted", "ol", "infinite", "infinity", "good", "bad",
-        // A page or a picture.
+        // Something else to see, where it is seen, and what a job keeps.
+        "source", "step", "steps", "example", "video", "photo", "photos", "picture", "pictures", "image",
+        "camera", "screen", "phone", "glasses", "lens", "report", "notes",
+    ])
+
+    /// The verb of a clause of its own.
+    private static let clauseVerbs: Set<String> = [
+        "is", "isnt", "are", "was", "were", "be", "been", "has", "had", "have", "do", "does", "did", "done",
+        "read", "reads", "say", "says", "said", "gives", "gave", "got", "goes", "went", "came", "comes",
+        "means", "seems", "looks", "stays", "keeps", "fails", "failed", "passed", "finished", "measures",
+        "measured", "tested", "checked", "works", "worked",
+    ]
+
+    /// A page, or what is printed on one. No meter or control board shows any of these, as one can
+    /// show a step or a picture.
+    private static let pageWords: Set<String> = [
         "page", "pages", "manual", "manuals", "book", "diagram", "diagrams", "drawing", "drawings", "table",
-        "tables", "chart", "charts", "figure", "figures", "schematic", "schematics", "source", "document",
-        "section", "procedure", "step", "steps", "instructions", "example", "video", "photo", "photos",
-        "picture", "pictures", "image", "camera", "screen", "phone", "glasses", "lens", "report", "notes",
+        "tables", "chart", "charts", "figure", "figures", "schematic", "schematics", "document", "section",
+        "procedure", "instructions",
     ]
 
     private static func phrase(in words: [String], at start: Int) -> [String]? {
