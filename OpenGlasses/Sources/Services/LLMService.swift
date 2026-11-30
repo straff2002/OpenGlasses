@@ -1928,7 +1928,7 @@ class LLMService: ObservableObject {
     }
 
     /// Whether this turn offers a downloaded model the Field Assist tools: Field Assist on, and the
-    /// model qualified by evidence or, with `Config.localNativeToolCallsEnabled`, on the allowlist
+    /// model qualified by evidence or, with `Config.localNativeToolCallsEnabled`, tested on a phone
     /// and under qualification (`LocalNativeToolPolicy`).
     static func localFieldToolsOffered(modelID: String, runtime: LocalModelRuntime) -> Bool {
         Config.fieldAssistActive && LocalNativeToolPolicy.offersFieldAssistTools(

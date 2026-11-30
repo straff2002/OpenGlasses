@@ -41,8 +41,8 @@ struct LocalModelManagerView: View {
     @State private var reasonOnScreen: LocalModelIncompatibility?
     @State private var showImportSheet = false
 
-    /// Plan MQ P1 — `Config.localNativeToolCallsEnabled`, the same key and default (off).
-    @AppStorage("localNativeToolCallsEnabled") private var localNativeToolCallsEnabled = false
+    /// Plan MQ P1 — `Config.localNativeToolCallsEnabled`, the same key and default (on).
+    @AppStorage("localNativeToolCallsEnabled") private var localNativeToolCallsEnabled = true
 
     @ScaledMetric(relativeTo: .body) private var loadTapTarget: CGFloat = 44
 
@@ -220,7 +220,7 @@ struct LocalModelManagerView: View {
         } header: {
             Text("Field Assist")
         } footer: {
-            Text("Turn on Native tool calls to use a downloaded model for Field Assist jobs. It lets Gemma 4 E2B (both kinds), Gemma 4 E4B (GGUF) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the job tools while they are being tested. Other downloaded models are unchanged. Applies from the next question.")
+            Text("Keep Native tool calls on to use a downloaded model for Field Assist jobs. It lets Gemma 4 E2B (both kinds) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the job tools. Other downloaded models don't have the job tools yet. Applies from the next question.")
         }
     }
 
