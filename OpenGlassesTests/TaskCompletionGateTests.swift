@@ -787,6 +787,8 @@ final class TaskCompletionGateTests: XCTestCase {
             ("yes", "Is the igniter to be replaced?", 2), ("yes", "Is the igniter still open?", 2),
             ("yes", "Is the igniter next?", 2), ("yes", "Do you want to see the igniter page?", 2),
             ("yes", "Was the igniter replaced?", 2), ("yes", "Did you check the igniter?", 2),
+            ("yes", "Did you mean something? You mean the igniter.", 2),
+            ("yes", "Do you have the igniter?", 2),
             ("yes", "You mean the igniter.", 2), ("yes", "Did you mean the igniter? I'll wait.", 2),
         ]
         for running in [false, true] {
@@ -807,6 +809,36 @@ final class TaskCompletionGateTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// "The switch" could be another one, so a yes to it isn't a yes to the limit switch.
+    func testAPlainYesNeedsTheWholePartInTheQuestion() async throws {
+        let job = try await heldJob(said: "I swapped the glow bar", title: "Replace the limit switch")
+        job.talk.said = "yes"
+        job.talk.reply = "Did you replace the switch?"
+        let refused = try await job.tool.execute(args: ["verb": "done", "task_id": "Replace the limit switch"])
+        XCTAssertTrue(refused.hasPrefix("Not closed"), refused)
+        job.talk.reply = "Did you replace the limit switch?"
+        let closed = try await job.tool.execute(args: ["verb": "done", "task_id": "Replace the limit switch"])
+        XCTAssertEqual(closed, "Closed Replace the limit switch as done.")
+    }
+
+    /// An answer says which task, not that it is finished: the turn before has to have said that.
+    func testAnAnswerNeedsTheWorkToHaveBeenSaidDone() async throws {
+        let service = try liveSession()
+        let talk = Talk()
+        talk.said = "what's left to do"
+        let tool = TaskTool(sessionService: service, currentUtterance: { talk.said }, currentTurn: { talk.turn })
+        _ = try await tool.execute(args: ["verb": "plan", "title": "Clean the trap"])
+        _ = try await tool.execute(args: ["verb": "add", "title": "Replace the igniter"])
+        _ = try await tool.execute(args: ["verb": "start"])
+        let asked = try await tool.execute(args: ["verb": "done"])
+        XCTAssertTrue(asked.hasPrefix("Nothing changed: it isn't clear"), asked)
+        talk.turn = 2
+        talk.said = "the trap"
+        let refused = try await tool.execute(args: ["verb": "done", "task_id": "Clean the trap"])
+        XCTAssertTrue(refused.hasPrefix("Not closed"), refused)
+        XCTAssertEqual(service.activeSession?.tasks.map(\.status), [.inProgress, .inProgress])
     }
 
     func testAPlainYesToSeveralTasksClosesNone() async throws {
