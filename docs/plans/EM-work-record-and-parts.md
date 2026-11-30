@@ -214,7 +214,8 @@ and otherwise makes the task active — but if something else is already in prog
 With no id given, `start` resolves to the most recent `accepted`-or-`deferred` task, which is what
 "pick that back up" means; `accept` / `decline` / `defer` resolve to the latest recommendation and
 `done` / `abandon` to the task in progress. **2026-12-01:** for `done`, words that name
-another open task come first. Neither verb picks between several waiting tasks any more (Plan
+another open task come first, and the task in progress stays open when its own verb is said of a
+different part. Neither verb picks between several waiting tasks any more (Plan
 [GB](GB-field-test-round-3.md), "The right task").
 
 **A capture record had no identity.** `CaptureRecord` carries `flowId` + `startedAt` and no id, so

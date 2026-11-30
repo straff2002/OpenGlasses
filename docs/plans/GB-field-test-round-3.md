@@ -478,22 +478,41 @@ single-unit legacy record is byte-identical; a legacy identity decodes; the dige
     igniter and cleaned the trap"), the running one closes first, otherwise the newest.
   - **Otherwise, the task in progress.** With several running, that is still the newest (Plan EM),
     unless the tool last started an older one; then it asks. The words mustn't name another open
-    task, or one already done. A part that fits no task may be another name for this one's, so it
-    still closes.
+    task, or one already done. If the task's own verb (or another word for replacing) is said of a
+    different part, and its own part isn't named, it asks, even if no task has that part: "I
+    replaced the flame sensor" or "swapped the glow bar" for "Replace the igniter". Naming the task
+    in `task_id` doesn't get round this. General words still close it, whatever they mention:
+    "that's done", "the furnace is fixed", "fixed the leak". A part after "and" never rules it out.
   - **Otherwise, the only waiting task that fits,** unless the words name a different part, even if
     the task is passed as `task_id`.
 
   If more than one could be meant, nothing changes and the reply lists them. A bare answer in the
   next turn ("the trap") then closes that task, because the work was already said to be finished.
-  The gate used to refuse that answer. With no words, or for `abandon`, it's the task in progress,
+  The gate used to refuse that answer. A plain yes closes a task only if all of these are true:
+  - it comes in the very next turn;
+  - the tool asked about only that task, and it's on this unit;
+  - the words that raised the question already said that kind of work was finished;
+  - the assistant's reply ended with its only question, which asked just whether that task was
+    finished, and the reply made no offer (`StatedWork.asksIfFinished`, a closed list of words).
+
+  It uses `TechnicianRequest.isShortAffirmative`, then refuses "yes but not the sensor", "ok" and
+  "do it". After a plain no to the same question, or an answer naming the part first said, `add`
+  then `done` records that work and the task asked about stays open. Turns are counted by
+  `AppState.turnSerial`: one for each turn that opens with the wearer's words, none for a model
+  retry. A private-mode turn that starts with a question counts twice, and a command the app handles
+  itself still counts. The answer then misses the next-turn check, and the tool asks again.
+
+  With no words, or for `abandon`, it's the task in progress,
   or the only waiting one if that is a recommendation. A title means this unit's task; another
   unit's needs its id. "It passed" means this unit's check, and with several owed, the last fix's or
   the one named. One task still closes on "that's done", "put a new one in" or a spelling variant.
 
-  Known limits: it knows spelling variants, not other names ("glow bar" for an igniter). On a task
-  nobody has started, another name means a question first. On the task in progress, work on a part
-  no task mentions can still close it. Subset names pass ("the sensor" for "flame sensor"). English
-  only, like the gate. Starting an older task on the Job tab isn't seen, and readings and photos
+  Known limits: it knows spelling variants, not other names. "Swapped the glow bar" is asked about,
+  and so is "checked the voltage" for "Check the igniter", even when that task is in progress.
+  General words said of other work ("fixed the leak") still close the task in progress. Subset
+  names pass ("the sensor" for "flame sensor"). A yes to a question worded any other way isn't
+  taken, so the technician has to name the part or say it's done. A bare part answer isn't checked
+  against the question's wording. English only, like the gate. Starting an older task on the Job tab isn't seen, and readings and photos
   still go on the newest running task.
 
   **Phone checks owed:**
@@ -502,6 +521,11 @@ single-unit legacy record is byte-identical; a legacy identity decodes; the dige
   - With two tasks waiting, say "that's done", then answer with just the part's name: only that task
     closes.
   - With one task, "that's done" and "put a new one in" each close it with no question.
+  - With the igniter in progress, say "I replaced the flame sensor". Either the sensor is recorded
+    as its own work, or you are asked about the igniter. If asked, say "no": the igniter stays open
+    and the sensor can be recorded. Do it again with "I swapped the glow bar", and say "yes" if
+    asked whether you finished the igniter: it closes. Say "yes" to an offer to add work instead:
+    the igniter stays open.
   - Put the same task on two units: closing it by name closes only the current unit's.
   - In a live voice mode with two tasks waiting, "done" asks which one.
 - **Spoken readings.** Pure `SpokenReading { id, quantity, value, unit, unitScope, taskId, at, supersedes? }`
