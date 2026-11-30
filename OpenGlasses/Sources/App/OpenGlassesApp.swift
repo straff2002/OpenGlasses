@@ -1788,6 +1788,9 @@ class AppState: ObservableObject, AppStateProtocol {
             connection: { [weak self] connectorID in
                 self?.stockSystemConnection(for: connectorID) ?? .removed
             },
+            connectionState: { [weak self] connectorID in
+                self?.stockSystemConnectionState(for: connectorID) ?? .removed
+            },
             officeRoute: { [weak self] in self?.stockSystem.connection.officeRoute ?? false },
             retry: { [weak self] date in self?.scheduleStockSystemRetry(at: date) },
             linesChanged: { [weak self] lines in self?.stockSystem.staged.setDelivery(lines) },
@@ -1805,13 +1808,25 @@ class AppState: ObservableObject, AppStateProtocol {
     private var stockSystemRetryTask: Task<Void, Never>?
     private var stockSystemRetryDate: Date?
 
+    /// Whether a queued batch has a connection to go over, without making the connector for it.
+    private func stockSystemConnectionState(for connectorID: String) -> StockSystemSyncSink.ConnectionState {
+        let service = stockSystem
+        guard service.connection.selectedConnectorID == connectorID, let record = service.connection.record,
+              let registration = service.registration else { return .removed }
+        guard service.isRunning else { return .paused(StockSystemSyncSink.pausedLine) }
+        return .running(generation: record.generation, route: registration.route)
+    }
+
     /// The connection a queued batch is delivered over: the connector for the chosen system, or
     /// why there is none.
     private func stockSystemConnection(for connectorID: String) -> StockSystemSyncSink.Connection {
         let service = stockSystem
-        guard service.connection.selectedConnectorID == connectorID, let record = service.connection.record,
-              let registration = service.registration else { return .removed }
-        guard service.isRunning else { return .paused(StockSystemSyncSink.waitingLine) }
+        switch stockSystemConnectionState(for: connectorID) {
+        case .removed: return .removed
+        case .paused(let reason): return .paused(reason)
+        case .running: break
+        }
+        guard let record = service.connection.record, let registration = service.registration else { return .removed }
         guard let connector = StockSystemService.httpConnector(transport: URLSessionStockSystemTransport())(
             record, registration, service.effectiveReason) else { return .paused(StockSystemSyncSink.waitingLine) }
         return .connected(connector: connector, generation: record.generation, route: registration.route)

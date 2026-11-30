@@ -37,18 +37,30 @@ final class OfficeReportSink: SyncSink {
     /// Ops a report can carry; everything else is the fallback's.
     static let handledKinds: Set<OpKind> = [.workRecord, .partsRequest, .capturedManual]
 
-    static let waitingReason = "waiting for the office"
-    static let evidencePendingReason = "the office has the record and is waiting for its evidence"
+    static let waitingReason = String(localized: "waiting for the office",
+                                      comment: "Why a job record has not been delivered. Shown as a sentence.")
+    static let evidencePendingReason = String(localized: "the office has the record and is waiting for its evidence",
+                                              comment: "Why a job record still counts as undelivered. Shown as a sentence.")
+    static let capturedManualReason = String(localized: "waiting for an office that can take photographed manuals, and for your organisation's settings to allow it",
+                                             comment: "Why a photographed manual has not been sent. Shown as a sentence.")
 
     private let seams: Seams
 
     init(seams: Seams) { self.seams = seams }
 
+    private func capturedManualIsHeld(_ op: QueuedOp) -> Bool {
+        op.kind == .capturedManual && (!seams.officeIsDestination() || !seams.capturedManualAllowed(op))
+    }
+
+    /// Whether the office is in reach, and whether it has an op already, only a send can show.
+    func holdReason(for op: QueuedOp) -> String? {
+        if capturedManualIsHeld(op) { return Self.capturedManualReason }
+        if Self.handledKinds.contains(op.kind), seams.officeIsDestination() { return nil }
+        return seams.fallback.holdReason(for: op)
+    }
+
     func deliver(_ op: QueuedOp) async -> SyncOutcome {
-        if op.kind == .capturedManual,
-           (!seams.officeIsDestination() || !seams.capturedManualAllowed(op)) {
-            return .waiting(reason:"waiting for a compatible authorised office and current capture policy")
-        }
+        if capturedManualIsHeld(op) { return .waiting(reason: Self.capturedManualReason) }
         guard Self.handledKinds.contains(op.kind), seams.officeIsDestination() else {
             return await seams.fallback.deliver(op)
         }

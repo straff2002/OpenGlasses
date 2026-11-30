@@ -19,18 +19,34 @@ enum SyncOutcome: Equatable {
 protocol SyncSink: AnyObject {
     func deliver(_ op: QueuedOp) async -> SyncOutcome
     func deliveryExhausted(_ op: QueuedOp)
+    /// Why `op` can't go now whatever the connection, from what the phone already knows, or nil
+    /// when `deliver` would try it. It must match what `deliver` checks before it sends, and it
+    /// only reads: no network, nothing saved. `SyncEngine` still offers every pending op to
+    /// `deliver` whatever this says. A sink that hands ops on must hand this on too
+    /// (`QueuedWorkTests` checks that every sink in the app answers it).
+    func holdReason(for op: QueuedOp) -> String?
 }
-extension SyncSink { func deliveryExhausted(_ op: QueuedOp) {} }
+extension SyncSink {
+    func deliveryExhausted(_ op: QueuedOp) {}
+    func holdReason(for op: QueuedOp) -> String? { nil }
+}
 
 /// v1 sink: there is no remote backend yet, so a well-formed op is considered delivered (its
 /// durable local record already exists). Records delivered ids so a real backend's idempotent
 /// dedup behaviour is mirrored, and so tests can assert no double-delivery.
 @MainActor
 final class LocalSyncSink: SyncSink {
+    static let capturedManualReason = String(localized: "waiting for an office that can take photographed manuals",
+                                             comment: "Why a photographed manual has not been sent. Shown as a sentence.")
+
     private(set) var delivered: [String] = []
 
+    func holdReason(for op: QueuedOp) -> String? {
+        op.kind == .capturedManual ? Self.capturedManualReason : nil
+    }
+
     func deliver(_ op: QueuedOp) async -> SyncOutcome {
-        if op.kind == .capturedManual { return .waiting(reason:"waiting for a compatible authorised office") }
+        if let reason = holdReason(for: op) { return .waiting(reason: reason) }
         if delivered.contains(op.id) { return .done }   // idempotent
         delivered.append(op.id)
         return .done
@@ -60,6 +76,9 @@ final class SyncEngine: ObservableObject {
     /// can't grow without bound. `nil` disables photo pruning.
     var photoEvidenceCapBytes: Int? = 256 * 1024 * 1024   // 256 MB
 
+    /// Whether the phone is online. An attempt made offline teaches nothing about its receiver.
+    var isConnected: () -> Bool = { true }
+
     private var reachabilityChange: ((Bool) -> Void)?
 
     init(queue: OfflineQueue, sink: SyncSink) {
@@ -69,12 +88,42 @@ final class SyncEngine: ObservableObject {
 
     /// Flush on the rising edge of `reachability` (false → true). Chains any existing `onChange`.
     func bind(to reachability: Reachability) {
+        isConnected = { [weak reachability] in reachability?.isOnline ?? true }
         let previous = reachability.onChange
         reachability.onChange = { [weak self] online in
             previous?(online)
             if online { Task { @MainActor in await self?.flush() } }
         }
     }
+
+    // MARK: - What would be sent
+
+    /// Where a pending op stands: sendable, or waiting and why (`QueuedWork`).
+    func standing(of op: QueuedOp) -> QueuedWork {
+        QueuedWork.standing(hold: sink.holdReason(for: op), lastWait: op.lastWait)
+    }
+
+    /// Pending ops a connection would send. Use this for anything that tells a person work is
+    /// syncing or will sync. It must not decide whether to flush: a flush is how a waiting op gets
+    /// its next chance.
+    var sendableCount: Int {
+        queue.pending(limit: .max).filter { standing(of: $0) == .sendable }.count
+    }
+
+    /// Keep or forget why `op` is waiting. Only that note changes.
+    private func noteWait(_ op: QueuedOp, after outcome: SyncOutcome, connected: Bool) {
+        // The sink may have saved what it learned in the payload, so it is asked about the op as it
+        // now stands. Only a `.waiting` outcome needs the answer.
+        var hold: String?
+        if case .waiting = outcome { hold = sink.holdReason(for: queue.op(id: op.id) ?? op) }
+        switch QueuedWork.waitUpdate(after: outcome, hold: hold, connected: connected) {
+        case .keep: break
+        case .clear: if op.lastWait != nil { queue.setLastWait(nil, id: op.id) }
+        case .set(let reason): if op.lastWait != reason { queue.setLastWait(reason, id: op.id) }
+        }
+    }
+
+    // MARK: - Flushing
 
     /// Deliver all pending ops in FIFO order. Returns the number delivered this pass. Re-entrant
     /// calls are coalesced (a flush already running wins). Loops in `batchSize` pages until the
@@ -97,7 +146,10 @@ final class SyncEngine: ObservableObject {
             if batch.isEmpty { break }
             for op in batch {
                 queue.mark(op.id, state: .inFlight)
-                switch await sink.deliver(op) {
+                let wasConnected = isConnected()
+                let outcome = await sink.deliver(op)
+                noteWait(op, after: outcome, connected: wasConnected && isConnected())
+                switch outcome {
                 case .done:
                     queue.mark(op.id, state: .done)
                     delivered += 1

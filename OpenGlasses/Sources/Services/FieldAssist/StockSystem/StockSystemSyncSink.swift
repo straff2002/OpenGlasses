@@ -107,8 +107,18 @@ final class StockSystemSyncSink: SyncSink, ObservableObject {
         case removed
     }
 
+    /// The same answer without a connector, for asking about a batch without sending it.
+    enum ConnectionState: Equatable {
+        case running(generation: String, route: NetworkRoute)
+        case paused(String)
+        case removed
+    }
+
     struct Seams {
         var connection: @MainActor (String) -> Connection
+        /// `connection` without building anything to send with: each connector has a network
+        /// session of its own.
+        var connectionState: @MainActor (String) -> ConnectionState
         var officeRoute: @MainActor () -> Bool
         var medicalBlocks: @MainActor (NetworkRoute) -> Bool = { MedicalEgressGuard.blocks($0) }
         var now: @MainActor () -> Date = { Date() }
@@ -121,6 +131,11 @@ final class StockSystemSyncSink: SyncSink, ObservableObject {
     }
 
     nonisolated static let waitingLine = "Waiting for a connection"
+    /// Switched off or not licensed, which a signal doesn't change.
+    nonisolated static var pausedLine: String {
+        String(localized: "The stock system connection is off.",
+               comment: "Why parts for the business's stock system have not been sent.")
+    }
     nonisolated static let idPrefix = "stock-system:"
 
     nonisolated static func sentLine(system: String) -> String { "Sent to \(system)" }
@@ -202,6 +217,25 @@ final class StockSystemSyncSink: SyncSink, ObservableObject {
             + "the job."
         batch.status = "Needs attention — " + (batch.failureSentence ?? "")
         save(batch, op: latest)
+    }
+
+    /// The checks `deliver` makes before it sends, read without saving anything.
+    func holdReason(for op: QueuedOp) -> String? {
+        guard op.kind == .stockSystemParts else { return fallback.holdReason(for: op) }
+        guard let batch = Self.decode(op.payload) else { return nil }
+        if batch.ending != nil || batch.failureCode != nil { return batch.status }
+        if seams.officeRoute() { return Self.endedLine(.officeRoute, system: batch.system) }
+        switch seams.connectionState(batch.connectorID) {
+        case .removed:
+            return Self.endedLine(.disconnected, system: batch.system)
+        case .paused(let reason):
+            return reason
+        case .running(let generation, let route):
+            if seams.medicalBlocks(route) { return MedicalEgressRefusal.userMessage }
+            if batch.blockedGeneration == generation { return batch.status }
+            if let date = batch.retryAfter, date > seams.now() { return batch.status }
+            return nil
+        }
     }
 
     func deliver(_ op: QueuedOp) async -> SyncOutcome {
@@ -365,9 +399,13 @@ final class StockSystemSyncSink: SyncSink, ObservableObject {
 
     private func end(_ batch: inout StockSystemQueuedBatch, _ ending: StockSystemQueuedBatch.Ending, op: QueuedOp) {
         batch.ending = ending
-        batch.status = "Not sent — " + (ending == .officeRoute ? StockSystemNotSentReason.officeRoute
-                                                               : StockSystemNotSentReason.disconnected).sentence(system: batch.system)
+        batch.status = Self.endedLine(ending, system: batch.system)
         save(batch, op: op)
+    }
+
+    nonisolated private static func endedLine(_ ending: StockSystemQueuedBatch.Ending, system: String) -> String {
+        "Not sent — " + (ending == .officeRoute ? StockSystemNotSentReason.officeRoute
+                                                : StockSystemNotSentReason.disconnected).sentence(system: system)
     }
 
     /// A blocked batch's lines show the failure while the batch itself stays on the queue for a

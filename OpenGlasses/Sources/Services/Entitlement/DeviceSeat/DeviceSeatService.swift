@@ -340,13 +340,22 @@ final class DeviceSeatService: ObservableObject {
         return (lease, seatID, record.profileId)
     }
 
+    /// What a seat action needs from this phone, or nil when it can't make one.
+    private func learningSender() -> (origin: URL, seat: (lease: String, seatID: String, profileId: String), key: DeviceSeatKey)? {
+        guard let (_, payload) = seatCheckedLicence(),
+              let origin = DeviceSeatLease.seatOrigin(profileAddress: payload.profile),
+              let seat = learningSeat(), let key = try? seams.keys.existing() else { return nil }
+        return (origin, seat, key)
+    }
+
+    /// Whether `learningExchange` would get as far as asking the licence service. Reads only.
+    var canSendLearning: Bool { learningSender() != nil }
+
     /// One team-learning seat action: `request` builds the request's JSON for the lease and seat id
     /// in force (nil sends nothing). Nonce, sign, send; a stale nonce is asked for once more.
     func learningExchange(_ action: SeatLearningWire.Action,
                           request: (_ lease: String, _ seatID: String, _ profileId: String) -> Data?) async -> LearningExchange {
-        guard let (_, payload) = seatCheckedLicence(),
-              let origin = DeviceSeatLease.seatOrigin(profileAddress: payload.profile),
-              let seat = learningSeat(), let key = try? seams.keys.existing() else { return .noSeat }
+        guard let (origin, seat, key) = learningSender() else { return .noSeat }
         guard let body = request(seat.lease, seat.seatID, seat.profileId) else { return .noSeat }
         let server = seams.server
         for _ in 0..<2 {

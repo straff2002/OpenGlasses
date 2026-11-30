@@ -155,6 +155,10 @@ nothing about what the wearer is taken to know. From that:
   someone who is there *and* heard about the outage. One item that stays queued through a flapping
   connection therefore no longer announces every reconnection.
 
+**What counts as queued (2026-11-30).** `queuedItems` counts only work a connection would send
+(`SyncEngine.sendableCount`; Plan [T](T-offline-field-queue-and-sync.md), "Sendable or waiting"). An item
+that can't be sent causes no on-screen sync message, no sync line and no saved-work sentence.
+
 `ConnectivityHandoffController.connectionEdge(online:)` is the app's only way in for a path edge. It
 settles the sync line before it returns, because the flush that follows the same edge empties the
 queue. `HandoffAudienceTests` fails if a network line is named outside `Services/Offline/Handoff/`.

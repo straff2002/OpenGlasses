@@ -90,6 +90,8 @@ final class LearningPortalOutbox {
     var exchange: @MainActor (SeatLearningWire.Action, (String, String, String) -> Data?) async -> DeviceSeatService.LearningExchange = {
         action, request in await DeviceSeatService.shared.learningExchange(action, request: request)
     }
+    /// Whether this phone holds a seat the portal would take a learning from, as far as it knows.
+    var hasSeat: () -> Bool = { DeviceSeatService.shared.canSendLearning }
     /// Writes a candidate's new status onto the job it was filed on.
     var recordStatus: (LearningCandidate) -> Void = { candidate in
         let inUse = candidate.entryID.map { CompanyExperienceStore.shared.entry(id: $0) != nil } ?? false
@@ -104,8 +106,10 @@ final class LearningPortalOutbox {
     // MARK: - Gates
 
     static let hipaaReason = "Team learnings are unavailable while HIPAA mode is on: nothing was sent."
-    static let noSeatReason = "waiting for this phone's seat on the company's licence"
-    static let unreachableReason = "the licence service is out of reach"
+    static let noSeatReason = String(localized: "waiting for this phone's seat on the company's licence",
+                                     comment: "Why a team learning has not been sent. Shown as a sentence.")
+    static let unreachableReason = String(localized: "the licence service is out of reach",
+                                          comment: "Why a team learning has not been sent. Shown as a sentence.")
 
     /// Why nothing may go to the portal now, or nil when it may.
     func sendingRefusal() -> String? {
@@ -161,6 +165,14 @@ final class LearningPortalOutbox {
 
     // MARK: - Sending
 
+    /// Why a queued candidate can't go now, from what this phone already knows. A refusal isn't
+    /// one: only another send shows whether it still stands.
+    func holdReason(for op: QueuedOp) -> String? {
+        guard let id = op.payloadJSON["candidateID"] as? String, let candidate = candidates.candidate(id: id),
+              Self.isOwed(candidate) else { return nil }
+        return sendingRefusal() ?? (hasSeat() ? nil : Self.noSeatReason)
+    }
+
     /// Deliver one queued candidate. `.done` once the portal has it (or it is no longer owed);
     /// `.waiting` for everything that may yet change; `.permanent` only when the route changed or
     /// the candidate cannot be put in the contract's form at all.
@@ -200,7 +212,7 @@ final class LearningPortalOutbox {
                   let sentUnder else { return .waiting(reason: "the licence service's answer couldn't be read") }
             if let refusal = reply.refusal {
                 if refusal != .badNonce { noteRefusal(id: id, refusal) }
-                return .waiting(reason: "the licence service refused it (\(refusal.rawValue))")
+                return .waiting(reason: TeamLearningStatusLine.words(refusal))
             }
             guard let status = reply.status, status.candidateID == id, status.revision >= candidate.revision,
                   apply(status, profileId: sentUnder.profileId, seatID: sentUnder.seatID, receivedRevision: candidate.revision)
@@ -356,6 +368,11 @@ final class LearningPortalSink: SyncSink {
     func deliver(_ op: QueuedOp) async -> SyncOutcome {
         guard op.kind == .teamLearningPortal else { return await fallback.deliver(op) }
         return await outbox().deliver(op)
+    }
+
+    func holdReason(for op: QueuedOp) -> String? {
+        guard op.kind == .teamLearningPortal else { return fallback.holdReason(for: op) }
+        return outbox().holdReason(for: op)
     }
 
     func deliveryExhausted(_ op: QueuedOp) {
