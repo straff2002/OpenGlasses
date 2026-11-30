@@ -459,7 +459,14 @@ final class EquipmentLookupTool: NativeTool {
 
     /// Contains check that rejects a match glued to a trailing alphanumeric, so a short code like
     /// "E5" doesn't match "E50". Checks every occurrence, not just the first.
+    ///
+    /// A query shaped like a fault code must be a whole code, or "E4" is answered with the section
+    /// that cites document "AE4-1387". Any other query can still match the end of a longer model
+    /// number.
     private func sectionMatches(_ haystack: String, query: String) -> Bool {
+        if query.range(of: "^[a-z]{1,2}[0-9]{1,3}$", options: .regularExpression) != nil {
+            return CodeTokenizer.contains(haystack, token: query)
+        }
         var searchStart = haystack.startIndex
         while let range = haystack.range(of: query, range: searchStart..<haystack.endIndex) {
             let trailingOK: Bool
