@@ -16,11 +16,16 @@ struct NewJobView: View {
     let siteChoices: [NewJobSiteChoice]
     /// The vault's documented sites alone, for giving today's job one.
     let documentedSites: [NewJobSiteChoice]
+    /// The vault shown was picked for this job alone (Plan NN).
+    let vaultIsForThisJob: Bool
+    let onChooseVault: () -> Void
     let onStart: () -> Void
     /// Add a job ahead — one not being started now.
     let onSchedule: () -> Void
 
+    @ObservedObject private var adminGate = AdminGate.shared
     @FocusState private var referenceFocused: Bool
+    @State private var vaultSheet: JobVaultSheet?
     @State private var choosingSite = false
     @State private var choosingDocument = false
 
@@ -32,6 +37,7 @@ struct NewJobView: View {
             scheduleSection
         }
         .ogFormStyle()
+        .jobVaultSheets($vaultSheet)
         .sheet(isPresented: $choosingSite) {
             NewJobSitePicker(choices: siteChoices, title: "Choose a site", offersNewSite: true,
                              onChoose: choose, onNewSite: { site in
@@ -48,32 +54,59 @@ struct NewJobView: View {
 
     private var vaultSection: some View {
         Section {
-            // The default vault is chosen in one place — Field Assist settings — and this links
-            // there rather than growing a second picker that could disagree with it.
-            NavigationLink {
-                FieldAssistSettingsView()
-            } label: {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Vault in use")
-                            .font(.subheadline)
-                            .foregroundStyle(Color.secondary)
-                        Text(empty.vaultName)
-                            .font(.headline)
-                            .foregroundStyle(Color.primary)
-                    }
-                    Spacer()
-                    Text("Change")
-                        .font(.subheadline)
-                        .foregroundStyle(Color.secondary)
+            if vaultIsForThisJob || empty.mustChoose {
+                Button(action: onChooseVault) {
+                    vaultRow(title: "Vault for this job", name: empty.vaultName ?? String(localized: "None chosen"),
+                             action: empty.vaultName == nil ? "Choose" : "Change")
                 }
-                .padding(.vertical, 2)
+                .accessibilityLabel(empty.vaultName.map { String(localized: "Vault for this job, \($0)") }
+                                    ?? String(localized: "Vault for this job, none chosen"))
+                .accessibilityHint("Chooses the vault this job uses.")
+                .accessibilityIdentifier("newJob.vault")
+            } else if let name = empty.vaultName {
+                if adminGate.lock(.fieldAssist).isLocked {
+                    // The organisation's choice. Field Assist settings are locked here, so there
+                    // is no way round that through this page.
+                    vaultRow(title: "Vault in use", name: name, action: nil)
+                        .accessibilityElement(children: .combine)
+                } else {
+                    // The default vault is chosen in Field Assist settings; this links there. The
+                    // picker is for a job with no default, or instead of one that can't be used.
+                    NavigationLink {
+                        FieldAssistSettingsView()
+                    } label: {
+                        vaultRow(title: "Vault in use", name: name, action: "Change")
+                    }
+                    .accessibilityLabel("Vault in use, \(name)")
+                    .accessibilityHint("Opens Field Assist settings, where the default vault is chosen.")
+                }
+            } else {
+                JobVaultStatusRows(sheet: $vaultSheet, onChooseAnother: onChooseVault)
             }
-            .accessibilityLabel("Vault in use, \(empty.vaultName)")
-            .accessibilityHint("Opens Field Assist settings, where the default vault is chosen.")
         } footer: {
             Text("The manuals and procedures a new job is grounded in. A job keeps the vault it started on until you finish it.")
         }
+    }
+
+    private func vaultRow(title: LocalizedStringKey, name: String, action: LocalizedStringKey?) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.secondary)
+                Text(verbatim: name)
+                    .font(.headline)
+                    .foregroundStyle(Color.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            if let action {
+                Text(action)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.secondary)
+            }
+        }
+        .padding(.vertical, 2)
     }
 
     // MARK: - The site (Plan MD)
@@ -211,15 +244,19 @@ struct NewJobView: View {
     }
 
     private var startHint: String {
+        guard let vaultName = empty.vaultName else {
+            return empty.mustChoose ? String(localized: "Asks which vault to use, then starts the job.")
+                : empty.startBlockedReason ?? ""
+        }
         switch (sitePick?.rowLabel, typedReference.isEmpty) {
         case (nil, true):
-            return String(localized: "Starts a job on \(empty.vaultName). You'll be asked for the job number.")
+            return String(localized: "Starts a job on \(vaultName). You'll be asked for the job number.")
         case (nil, false):
-            return String(localized: "Starts a job on \(empty.vaultName), filed under \(typedReference).")
+            return String(localized: "Starts a job on \(vaultName), filed under \(typedReference).")
         case (let site?, true):
-            return String(localized: "Starts a job on \(empty.vaultName) at \(site). You'll be asked for the job number.")
+            return String(localized: "Starts a job on \(vaultName) at \(site). You'll be asked for the job number.")
         case (let site?, false):
-            return String(localized: "Starts a job on \(empty.vaultName) at \(site), filed under \(typedReference).")
+            return String(localized: "Starts a job on \(vaultName) at \(site), filed under \(typedReference).")
         }
     }
 

@@ -63,13 +63,13 @@ struct ExperienceCoverage: Equatable {
     }
 
     /// The coverage of the vault in force, from the approved entries on this phone; nil where it
-    /// is not shown or the vault is not installed.
+    /// is not shown or no vault is settled for jobs (Plan NN).
     @MainActor
     static func current() -> ExperienceCoverage? {
         guard isShown(reviewerDevice: Config.teamLearningReviewerDevice,
                       recorder: ExperienceRecordingAvailability.current()) else { return nil }
-        let id = Config.fieldAssistDefaultVaultId
-        guard let manifest = VaultRegistry.shared.allManifests.first(where: { $0.id == id }) else { return nil }
+        guard let id = JobVaults.shared.settledVaultId,
+              let manifest = VaultRegistry.shared.manifest(id: id) else { return nil }
         let target = LearningCorpus.VaultTarget(id: manifest.id,
                                                 modelIndex: VaultModelIndex(store: VaultRegistry.shared.store(for: manifest)),
                                                 equipmentTypes: manifest.equipmentTypes)

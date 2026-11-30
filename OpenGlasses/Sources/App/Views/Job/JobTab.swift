@@ -74,6 +74,15 @@ private struct JobTabContent: View {
     @State private var path: [JobRoute] = []
     /// The number being typed, either to start a job with or to record on the open one.
     @State private var typedReference = ""
+    /// Which vaults a new job may use (Plan NN). Observed because an import, a company vault
+    /// arriving or a choice made elsewhere changes what New job shows.
+    @ObservedObject private var jobVaults = JobVaults.shared
+    @ObservedObject private var orgProfile = OrgProfileManager.shared
+    /// The vault picked for the next job alone. Never stored, and gone once that job starts.
+    @State private var jobVault: String?
+    @State private var choosingVault = false
+    /// Start job asked for the vault, so choosing one carries on and starts it.
+    @State private var startsAfterChoosing = false
     /// The site chosen on New job, waiting for Start job (Plan MD).
     @State private var sitePick: NewJobSitePick?
     @State private var search = ""
@@ -108,13 +117,10 @@ private struct JobTabContent: View {
     /// Re-read on a timer rather than every frame — see `JobClock`.
     @State private var clock = Date()
 
-    private var model: JobTabModel { JobTabModel(host: sessions, flow: flow) }
+    private var model: JobTabModel { JobTabModel(host: sessions, flow: flow, pickedVaultId: pickedVault) }
 
-    /// The vault a job ahead would start on — the same default the Start job button uses.
-    private var noJobVault: (name: String, unlocked: Bool) {
-        let id = Config.fieldAssistDefaultVaultId
-        return (VaultRegistry.shared.manifest(id: id)?.name ?? id, VaultRegistry.shared.isUnlocked(id))
-    }
+    /// The vault picked for this job, while this phone still offers it.
+    private var pickedVault: String? { jobVault.flatMap { jobVaults.decision().allows($0) ? $0 : nil } }
 
     /// The staged sends, when there are any (Plan FO P3b).
     ///
@@ -184,6 +190,15 @@ private struct JobTabContent: View {
         // The elapsed line is minute-grained, so it is re-read on the minute rather than on every
         // published change. A VoiceOver user focused on the row hears a value that settles.
         .onReceive(JobClock.tick) { clock = $0 }
+        .jobVaultPicker(isPresented: $choosingVault) { id in
+            // A documented site belongs to the vault it was chosen from.
+            if id != pickedVault, sitePick?.siteDocumentId != nil { sitePick = nil }
+            // Made the default, it needs no pick of its own.
+            jobVault = id == jobVaults.settledVaultId ? nil : id
+            if startsAfterChoosing { startJob(vaultId: id) }
+        }
+        // The pick was for one job, whichever way that job started.
+        .onChange(of: sessions.activeSession?.id) { _, id in if id != nil { jobVault = nil } }
         .sheet(isPresented: $addingUpcoming) {
             AddUpcomingJobView { job in _ = flow.addUpcomingJob(job) }
         }
@@ -305,8 +320,6 @@ private struct JobTabContent: View {
         case .upcomingJob(let id):
             UpcomingJobView(store: upcoming, flow: flow, jobId: id,
                             jobOpen: model.state.active != nil,
-                            vaultName: noJobVault.name,
-                            vaultUnlocked: noJobVault.unlocked,
                             // Started: this page is the job now, and Back is still the list.
                             onStarted: { _ in path = [.currentJob] })
         case .vanStock:
@@ -332,7 +345,9 @@ private struct JobTabContent: View {
             NewJobView(empty: empty, typedReference: $typedReference, sitePick: $sitePick,
                        siteChoices: model.siteChoices(upcoming: upcoming.jobs),
                        documentedSites: model.documentedSiteChoices(),
-                       onStart: startJob, onSchedule: { addingUpcoming = true })
+                       vaultIsForThisJob: pickedVault != nil,
+                       onChooseVault: { chooseVault(thenStart: false) },
+                       onStart: { startJob() }, onSchedule: { addingUpcoming = true })
                 .navigationTitle("New job")
                 .navigationBarTitleDisplayMode(.inline)
         case .running(let job), .paused(let job):
@@ -405,7 +420,18 @@ private struct JobTabContent: View {
 
     // MARK: - Actions
 
-    private func startJob() {
+    private func chooseVault(thenStart: Bool) {
+        startsAfterChoosing = thenStart
+        choosingVault = true
+    }
+
+    /// `vaultId` is the one just chosen: the picked vault's state isn't read back in the same pass.
+    private func startJob(vaultId: String? = nil) {
+        let model = JobTabModel(host: sessions, flow: flow, pickedVaultId: vaultId ?? pickedVault)
+        // Several vaults and no default: ask which, then carry on (Plan NN §3).
+        if case .noJob(let empty) = model.state, empty.mustChoose {
+            return chooseVault(thenStart: true)
+        }
         let pick = sitePick
         // Today's job, read before it starts: starting takes it off Scheduled (Plan MD §2).
         let ahead = pick?.upcomingJobId.flatMap { upcoming.job(id: $0) }

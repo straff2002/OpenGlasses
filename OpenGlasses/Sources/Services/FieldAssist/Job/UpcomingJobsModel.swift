@@ -15,11 +15,10 @@ enum UpcomingJobsModel {
     }
 
     /// Why Start is unavailable on a job ahead, or nil when it is available.
-    static func startBlockedReason(jobOpen: Bool, vaultUnlocked: Bool, vaultName: String) -> String? {
+    /// `vaultReason` is why no vault can be used (`JobVaults.message(for:)`), nil when one can or
+    /// when Start asks which.
+    static func startBlockedReason(jobOpen: Bool, vaultReason: String?) -> String? {
         if jobOpen { return String(localized: "Finish the job that's open before starting this one.") }
-        if !vaultUnlocked {
-            return String(localized: "\(vaultName) is locked. Unlock it under Settings → Field Assist before starting a job.")
-        }
-        return nil
+        return vaultReason
     }
 }

@@ -156,10 +156,9 @@ final class ChosenSiteSessionTests: XCTestCase {
 
     private func makeModel(_ service: FieldSessionService, flow: RecordingJobFlow) -> JobTabModel {
         JobTabModel(host: service, flow: flow, defaults: .init(
-            vaultId: { [vaultId] in vaultId },
+            selection: { [vaultId] in .use(vaultId) },
             mode: { .aiOnly },
             vaultName: { _ in "Site test" },
-            vaultUnlocked: { _ in true },
             siteDocuments: { id in VaultRegistry.shared.store(forId: id)?.siteDocuments() ?? [] },
             clientSites: { _ in [:] }))
     }

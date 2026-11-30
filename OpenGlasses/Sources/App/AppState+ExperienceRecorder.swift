@@ -18,7 +18,7 @@ extension AppState {
             captureFolder: { ExperienceRecorderRules.captureFolder() },
             openJob: { FieldSessionService.shared.activeSession?.id },
             fileOnJob: { transcript in ExperienceJobFiling.file(transcript, with: .shared) },
-            vaultInForce: { Config.fieldAssistDefaultVaultId },
+            vaultInForce: { JobVaults.shared.settledVaultId },
             now: { Date() },
             startTicker: { recorder in
                 let task = Task { @MainActor [weak recorder] in

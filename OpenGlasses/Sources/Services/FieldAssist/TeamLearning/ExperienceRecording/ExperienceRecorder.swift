@@ -156,8 +156,8 @@ final class ExperienceRecorder: ObservableObject {
         /// The open job, if one is.
         var openJob: @MainActor () -> String?
         var fileOnJob: @MainActor (String) -> ExperienceJobFiling.Outcome
-        /// The vault a new job would start on.
-        var vaultInForce: @MainActor () -> String
+        /// The vault a new job would start on; nil when none is settled (Plan NN).
+        var vaultInForce: @MainActor () -> String?
         var now: () -> Date
         /// Call `tick(now:)` about once a second until the returned closure is called.
         var startTicker: @MainActor (ExperienceRecorder) -> () -> Void
@@ -391,7 +391,7 @@ final class ExperienceRecorder: ObservableObject {
     private func keep(_ cleaned: ExperienceTranscript.Cleaned, startedAt: Date, seconds: Int, audio: URL?) {
         let recording = ExperienceRecording(id: caseId, kind: kind, createdAt: startedAt, duration: seconds,
                                             transcript: cleaned.text, redactions: cleaned.redactions,
-                                            vaultId: seams.vaultInForce())
+                                            vaultId: seams.vaultInForce() ?? "")
         store.add(recording, audioFrom: audio)
     }
 

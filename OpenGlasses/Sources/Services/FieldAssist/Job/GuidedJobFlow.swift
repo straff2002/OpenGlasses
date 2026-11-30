@@ -142,6 +142,9 @@ final class GuidedJobFlow: ObservableObject {
     /// until a test connects one.
     private(set) var upcoming: UpcomingJobStore?
 
+    /// Which vaults a new job may use (Plan NN), for a job started without one named.
+    var jobVaults: JobVaults = .shared
+
     /// Hand the flow the app's upcoming-jobs store.
     func connectUpcoming(_ store: UpcomingJobStore) { upcoming = store }
 
@@ -679,9 +682,16 @@ final class GuidedJobFlow: ObservableObject {
             pendingUnitQuestion = nil
             let finished = try? closeJob(outcome: .resolved)
             // A new visit, to the machine that raised the question, with its own number to ask for.
+            // On the vault the last one used, unless this phone no longer offers it for new jobs
+            // (Plan NN). No other vault is used instead, and it isn't said to have started.
             if let finished {
-                let started = try? startJob(vaultId: finished.vaultId, assetId: nil, mode: finished.mode)
-                if started != nil { setEquipmentRecordingUnit(pending.candidate, serial: pending.candidateSerial) }
+                do {
+                    _ = try startJob(vaultId: finished.vaultId, assetId: nil, mode: finished.mode)
+                    setEquipmentRecordingUnit(pending.candidate, serial: pending.candidateSerial)
+                } catch FieldSessionError.vaultNotOffered {
+                    await seams.speak(String(localized: "Closed that one off. Choose a vault on your phone to start the next job."))
+                    return
+                } catch {}
             }
             await seams.speak("Closed that one off. Starting a new job on \(pending.candidate.modelToken).")
         }

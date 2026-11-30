@@ -1,8 +1,10 @@
 # Plan NN — The Right Vault to Start With (company phones use only their own vaults; a Solo user starts from their trade and their own manuals)
 
-**Status:** 📝 Drafted 2026-11-30. Greig took decisions 1–8 as recommended the same day.
+**Status:** 🚧 Drafted 2026-11-30. Greig took decisions 1–8 as recommended the same day.
 The refrigeration vault's brand fault codes were removed 2026-11-30, ahead of their review (see
-[as built](#brand-fault-codes-removed-first-greig-2026-11-30)). P0–P3 aren't built.
+[as built](#brand-fault-codes-removed-first-greig-2026-11-30)). P0 is built in
+[#1298](https://github.com/straff2002/OpenGlasses/pull/1298) (see
+[P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1–P3 aren't built.
 **Track:** Field Assist, vaults and company setup.
 **Builds on:** Plan [LW](LW-vault-authoring.md) (`VaultStarter`, `TradeTemplate`, New Vault), Plan
 [LR](LR-company-vaults-from-the-portal.md) and [LV](LV-published-vaults.md) (company vaults), Plan
@@ -364,6 +366,54 @@ reference list that replace them arrive in P1.
 Add a guard test that lists each place that reads the stored default or uses `allManifests` for a
 picker. A new one must use the policy or say why it doesn't need to. Keep the phone-only build, the
 locked-choice tests and the pack tests green.
+
+#### P0 as built (2026-11-30)
+
+- **The policy:** `JobVaultPolicy` is pure. `JobVaults` collects what it needs and answers every
+  picker and start. `JobVaultPhone` decides which rules a phone uses from an enrolment, a verified code
+  and a personal purchase. Only `JobVaults.choose` stores a person's choice. It is refused for a
+  vault that jobs can't use, or when the company has locked the choice.
+- **Starting a job:** the Job tab, upcoming jobs, the Field Assist tile and Field Assist settings ask
+  with one picker, then carry on. The Field Assist tab's menu sets the default, and its scenarios need
+  a settled vault. `FieldSessionService` checks every new job, and no existing one. Two routes
+  weren't listed in this plan:
+  - **The next machine's job:** "that job's finished" starts the next job in the same vault. If new
+    jobs can't use that vault, the app says so. It doesn't use another vault or say the job started.
+  - **`quick_action`:** this voice tool can run the Field Assist tile. It now says why no job
+    started, where it used to say the tile had run.
+- **By voice:** while the answer is `.waiting`, `.unavailable` or `.none`, naming another vault
+  starts nothing and the model gets no list, so it can't offer a substitute. The technician can
+  choose another vault on the phone.
+- **The company default:** `HeldDefaultVault` is on the enrolment record. It's checked after each
+  company vault step and pack install, after any other change to the installed vaults, and at
+  launch. Details this plan left open:
+  - It records that the person chose a vault, because choosing the vault that's already stored
+    doesn't change the stored value.
+  - If the company names another vault before its first default arrives, the new one still counts
+    as the first default. It replaces a choice made before enrolment, but not one made since.
+  - `.waiting` needs a pack still to install, or a company list that names the vault or can't be
+    checked yet. Otherwise the answer is `.unavailable`. The hold stays, so the default still
+    applies if the vault arrives later.
+  - At launch, a phone also picks up a default that an older build dropped or was holding for a pack.
+    If it was dropped, a stored choice stays. If it was held for a pack, it replaces the stored
+    choice, as that build would have done.
+- **The organisation's lock:** Custom Vaults is under Tools & Actions, which the standard edition
+  locks. Where it's locked, the empty state doesn't offer **Add a vault**, because that button would
+  get round the lock. New job no longer links to Field Assist settings when the company has locked
+  them.
+- **The kept fallback:** `KeptFallbackVault` is recorded at launch. A phone with only an expired
+  code stays undecided until the App Store has answered, because a personal purchase makes it a Solo
+  phone.
+- **With no vault:** a brief says none is chosen. Dictation and trade tiles use none. A recording
+  keeps an empty vault ID, because older builds can't read one with that field missing.
+- **Other lists:** Reference Files, the locked preview and the stock list's parts book follow the
+  same list. An open job's vault stays editable, and a parts book already in use stays listed.
+- **Tests:** `JobVaultPolicyTests`, `HeldDefaultVaultTests`, `JobVaultStartTests` and
+  `JobVaultGuardTests`, with more cases in `CompanyVaultServiceTests` and
+  `ExperienceRecordingTests`. Each reader of the stored default or the full vault list must be on
+  the guard's list, and so must each place that starts a job.
+
+**Owed:** the phone checks in P3, and a catalog PR for the new text.
 
 ### P1 — Solo setup (headless, plus a UI test)
 

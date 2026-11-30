@@ -31,6 +31,8 @@ enum TranscriptOriginClassifier {
             // The Field Assist quick action's introduction before Plan FO P1 made the app start
             // the job itself.
             "Start a Field Assist session on my default vault. Briefly confirm you're ready and what you can help me troubleshoot.",
+            // The introduction before Plan NN, when every job it started was on the default vault.
+            "A Field Assist session has just been started on my default vault — do not call field_session start. Briefly confirm you're ready and what you can help me troubleshoot.",
         ]
         if let current = QuickAction.fieldAssist.promptText { prompts.insert(current) }
         return prompts

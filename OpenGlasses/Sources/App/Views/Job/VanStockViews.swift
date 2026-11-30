@@ -77,7 +77,7 @@ struct VanStockView: View {
             }
         }
         .sheet(isPresented: $namingPlace) {
-            VanStockPlaceSheet(store: store, books: VanStockPlaceSheet.installedBooks())
+            VanStockPlaceSheet(store: store, books: VanStockPlaceSheet.installedBooks(saved: store.van?.checkVaultID))
         }
         // The system holds the count, so there is no count to open: the request is spent.
         .onChange(of: countRequested.wrappedValue, initial: true) { _, asked in
@@ -236,7 +236,7 @@ struct VanStockView: View {
             }
         }
         .sheet(isPresented: $namingPlace) {
-            VanStockPlaceSheet(store: store, books: VanStockPlaceSheet.installedBooks())
+            VanStockPlaceSheet(store: store, books: VanStockPlaceSheet.installedBooks(saved: store.van?.checkVaultID))
         }
         .sheet(isPresented: $scanning) {
             StockScanSheet(store: store, service: service)

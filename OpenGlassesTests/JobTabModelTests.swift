@@ -56,10 +56,10 @@ final class JobTabModelTests: XCTestCase {
     /// packs happen to be installed on the machine running the suite.
     private func makeModel(vaultUnlocked: Bool = true) -> JobTabModel {
         JobTabModel(host: service, flow: flow, defaults: .init(
-            vaultId: { Self.vaultId },
+            selection: { vaultUnlocked ? .use(Self.vaultId) : .unavailable(Self.vaultId, .locked) },
+            refusal: { _ in "Refrigeration is locked." },
             mode: { .aiOnly },
-            vaultName: { _ in "Refrigeration" },
-            vaultUnlocked: { _ in vaultUnlocked }))
+            vaultName: { _ in "Refrigeration" }))
     }
 
     // MARK: - The three states
@@ -747,9 +747,9 @@ final class RecordingJobFlow: JobFlowHosting {
     }
 
     @discardableResult
-    func startUpcomingJob(id: String, vaultId: String, mode: FieldSession.Mode) throws -> FieldSession {
+    func startUpcomingJob(id: String, vaultId: String?, mode: FieldSession.Mode) throws -> FieldSession {
         startCount += 1
-        startedVaultIds.append(vaultId)
+        startedVaultIds.append(vaultId ?? "")
         return try inner.startUpcomingJob(id: id, vaultId: vaultId, mode: mode)
     }
 

@@ -49,9 +49,9 @@ struct OrgEnrolmentRecord: Codable, Equatable, Sendable {
     var pendingPackId: String?
     /// Why the last attempt failed, for the managed row.
     var packInstallError: String?
-    /// Starting values held back until the pack is installed: the default vault (which would point
-    /// at a vault the registry cannot resolve) and switching Field Assist on (which would open a
-    /// home screen with nothing behind it).
+    /// Starting values held back until the pack is installed: switching Field Assist on (which
+    /// would open a home screen with nothing behind it). A default vault waits in
+    /// `heldDefaultVault`; a record from before that kept it here, and launch moves it.
     var heldStartingValues: [String: ProfileValue]?
 
     // Plan CT 3a — the organisation's AI model.
@@ -89,6 +89,12 @@ struct OrgEnrolmentRecord: Codable, Equatable, Sendable {
     var heldProfileDocument: String?
     /// When the profile's address was last asked whether it changed (`ProfileRefreshPolicy`).
     var lastConditionalCheck: Date?
+
+    // Plan NN — a default vault that isn't on the phone yet.
+
+    /// The company's default vault, waiting for that vault to arrive from a pack, the company's
+    /// list or an import.
+    var heldDefaultVault: HeldDefaultVault?
 }
 
 /// What the person holding the phone is shown before a profile is applied: who it is from, what it
@@ -240,6 +246,9 @@ final class OrgProfileManager: ObservableObject {
         var resolvableVaultIds: @MainActor () -> Set<String> = { Set(VaultRegistry.shared.allManifests.map(\.id)) }
         var loadRecord: () -> OrgEnrolmentRecord? = OrgProfileManager.loadStoredRecord
         var saveRecord: (OrgEnrolmentRecord?) -> Void = OrgProfileManager.saveStoredRecord
+        /// Plan NN: an enrolment is stored but can't be read. False by default, so a test never
+        /// reads the device's own; `production` wires it.
+        var hasUnreadableRecord: () -> Bool = { false }
         var readSetting: (SettingKey) -> ProfileValue? = OrgProfileManager.readDefaults
         var writeSetting: (SettingKey, ProfileValue?) -> Void = OrgProfileManager.writeDefaults
         var activateLicence: @MainActor (String) throws -> Void = { code in _ = try LicenseService.shared.activate(code: code) }
@@ -288,6 +297,9 @@ final class OrgProfileManager: ObservableObject {
         /// Plan LR P1: bring the profile's public-catalog pack up to the catalog's version, between
         /// jobs. Does nothing by default; `production` wires `OrgPackInstaller`.
         var updatePack: @MainActor (String) async -> OrgPackInstaller.Outcome? = { _ in nil }
+        /// Plan NN: whether the company's vault list names a vault, for a default waiting for it.
+        /// Unknown by default; `production` wires `CompanyVaultService`.
+        var companyVaultListing: @MainActor (String) -> CompanyVaultListing = { _ in .unknown(problem: nil) }
 
         /// The app's seams: every default above, and the departure wired to `OrgDepartureService`.
         static var production: Seams {
@@ -309,6 +321,11 @@ final class OrgProfileManager: ObservableObject {
             seams.sealedModelKey = { OrgCredentialSeal.modelKey(in: $0) }
             seams.syncCompanyVaults = { await CompanyVaultService.shared.sync($0) }
             seams.updatePack = { await OrgPackInstaller.install(packId: $0) }
+            seams.companyVaultListing = { CompanyVaultService.shared.listing(of: $0) }
+            seams.hasUnreadableRecord = {
+                UserDefaults.standard.data(forKey: OrgProfileManager.recordKey) != nil
+                    && OrgProfileManager.loadStoredRecord() == nil
+            }
             seams.beginDeparture = { reason, record, profile in
                 AppStateProvider.shared?.workiz.remove()
                 AppStateProvider.shared?.stockSystem.removeAll()
@@ -381,6 +398,7 @@ final class OrgProfileManager: ObservableObject {
                 let result = ProfileApplier.apply(profile: verified, resolvableVaultIds: seams.resolvableVaultIds())
                 seams.installEnvelope(result, verified.organizationName)
                 seams.syncCredentials(verified)
+                restoreHeldDefaultVault(verified)
             }
         } catch {
             profile = nil
@@ -470,7 +488,7 @@ final class OrgProfileManager: ObservableObject {
             }
         }
         let result = ProfileApplier.apply(profile: verified,
-                                          resolvableVaultIds: resolvableIncludingPack(verified))
+                                          resolvableVaultIds: resolvableIncludingExpected(verified))
         return .success(OrgProfileReview(document: document, source: source, profile: verified,
                                          result: result, replacesCurrent: profile != nil && move == nil,
                                          sourceURL: sourceURL, licenceToActivate: licenceToActivate,
@@ -552,16 +570,28 @@ final class OrgProfileManager: ObservableObject {
             leave(leaving, keepingPackFor: review.profile)
         }
 
-        // Step 3 before step 4: with a pack still to install, the default vault and the Field Assist
-        // switch wait for it, and everything else is written now.
+        // Step 3 before step 4: with a pack still to install, the Field Assist switch waits for it.
+        // A default vault that isn't here waits for its vault, however that arrives (Plan NN §4).
+        // Everything else is written now.
         // (The installer returns at once for a pack that is already on the phone.)
         var pendingPack: String?
         var held: [String: ProfileValue] = [:]
         var writable = review.result
         if let packId = review.profile.vaultPack?.packId {
             pendingPack = packId
-            for key in [SettingKey.fieldAssistDefaultVaultId, .fieldAssistEnabled] {
-                if let value = writable.startingValues.removeValue(forKey: key) { held[key.rawValue] = value }
+            if let value = writable.startingValues.removeValue(forKey: .fieldAssistEnabled) {
+                held[SettingKey.fieldAssistEnabled.rawValue] = value
+            }
+        }
+        var heldDefault: HeldDefaultVault?
+        writable.startingValues[.fieldAssistDefaultVaultId] = nil
+        if let vaultId = Self.namedDefaultVault(review.profile) {
+            if seams.resolvableVaultIds().contains(vaultId) {
+                writable.startingValues[.fieldAssistDefaultVaultId] = .string(vaultId)
+            } else {
+                heldDefault = HeldDefaultVault(vaultId: vaultId,
+                                               storedWhenHeld: seams.readSetting(.fieldAssistDefaultVaultId),
+                                               replacesEarlierChoice: true, personChose: false)
             }
         }
 
@@ -586,6 +616,7 @@ final class OrgProfileManager: ObservableObject {
         newRecord.activatedLicenceCode = review.licenceToActivate
         newRecord.pendingPackId = pendingPack
         newRecord.heldStartingValues = held.isEmpty ? nil : held
+        newRecord.heldDefaultVault = heldDefault
         newRecord.modelConfigId = record?.modelConfigId
         newRecord.modelSetupPending = record?.modelSetupPending
         // The same company's vaults stay; a move's went with the organisation it left.
@@ -616,16 +647,170 @@ final class OrgProfileManager: ObservableObject {
         return DeviceSeatEnrolment(profileId: profile.profileId, enrolmentId: record.enrolmentId)
     }
 
-    /// The vaults a review may count as resolvable: those installed now, plus — when the profile
-    /// names a pack — the default vault it names, which the pack is expected to provide. Whether it
-    /// really does is checked when the pack lands, before the default is written.
-    private func resolvableIncludingPack(_ profile: ConfigProfile) -> Set<String> {
+    /// The vaults a review may count as resolvable: those installed now, plus the default vault the
+    /// profile names when it also names a pack or the company's vaults, which are expected to
+    /// provide it. The default is written only once that vault is really here.
+    private func resolvableIncludingExpected(_ profile: ConfigProfile) -> Set<String> {
         var ids = seams.resolvableVaultIds()
-        if profile.vaultPack != nil,
-           case .string(let vaultId)? = profile.settings[SettingKey.fieldAssistDefaultVaultId.rawValue]?.value {
+        if profile.vaultPack != nil || profile.companyVaults != nil, let vaultId = Self.namedDefaultVault(profile) {
             ids.insert(vaultId)
         }
         return ids
+    }
+
+    // MARK: - A default vault that isn't here yet (Plan NN §4)
+
+    /// The default vault `profile` names, installed or not. As in the applier, an entry that isn't
+    /// text, or isn't a default, names nothing.
+    nonisolated static func namedDefaultVault(_ profile: ConfigProfile) -> String? {
+        guard let entry = profile.settings[SettingKey.fieldAssistDefaultVaultId.rawValue],
+              entry.disposition == ProfileDisposition.default.rawValue,
+              case .string(let vaultId)? = entry.value, !vaultId.isEmpty else { return nil }
+        return vaultId
+    }
+
+    /// Whether this phone has an enrolment that hasn't ended: in force, lapsed, stored with a
+    /// profile that doesn't verify, or stored but unreadable. A revoked one has ended.
+    var hasEnrolment: Bool {
+        if let record { return record.revoked != true }
+        return seams.hasUnreadableRecord()
+    }
+
+    /// The default vault the profile in force names. Nil on an unmanaged or revoked phone.
+    var companyDefaultVaultId: String? {
+        guard let profile, let record, record.revoked != true else { return nil }
+        return Self.namedDefaultVault(profile)
+    }
+
+    /// The held default, while no other vault may stand in for it.
+    var heldDefaultTakingPriority: JobVaultPolicy.HeldDefault? {
+        guard profile != nil, let record, record.revoked != true, let hold = record.heldDefaultVault else { return nil }
+        let name = SettingKey.fieldAssistDefaultVaultId.rawValue
+        guard hold.takesPriority(stored: seams.readSetting(.fieldAssistDefaultVaultId),
+                                 lastWritten: lastWrittenValues(record)[name],
+                                 wroteBefore: record.wroteStartingKeys.contains(name)) else { return nil }
+        return JobVaultPolicy.HeldDefault(vaultId: hold.vaultId, isExpected: isExpected(hold.vaultId))
+    }
+
+    /// A pack still to install may provide it; otherwise the company's list decides, once there is
+    /// a verified list as new as the profile asks for. A vault neither will bring is never awaited.
+    private func isExpected(_ vaultId: String) -> Bool {
+        if record?.pendingPackId != nil { return true }
+        guard profile?.companyVaults != nil else { return false }
+        return seams.companyVaultListing(vaultId) != .notListed
+    }
+
+    /// The awaited vault's name, once the company's list gives one, and why it isn't here yet.
+    func awaitedVault(_ vaultId: String) -> (name: String?, reason: String?) {
+        let packError = record?.pendingPackId == nil ? nil : record?.packInstallError
+        guard profile?.companyVaults != nil else { return (nil, packError) }
+        switch seams.companyVaultListing(vaultId) {
+        case .listed(let name, let status): return (name, status ?? packError)
+        case .unknown(let problem): return (nil, problem ?? packError)
+        case .notListed: return (nil, packError)
+        }
+    }
+
+    /// The person chose a default vault. A default still waiting for its vault leaves it alone.
+    func noteDefaultVaultChosen() {
+        guard var current = record, current.heldDefaultVault != nil else { return }
+        current.heldDefaultVault?.personChose = true
+        guard current != record else { return }
+        seams.saveRecord(current)
+        record = current
+    }
+
+    /// Write the held default if its vault is here now. Checked after each company vault step, each
+    /// pack install and any other change to the installed vaults, and at launch.
+    func applyHeldDefaultVault() {
+        guard profile != nil, var current = record, current.revoked != true else { return }
+        landHeldDefaultVault(&current)
+        guard current != record else { return }
+        seams.saveRecord(current)
+        record = current
+    }
+
+    private func landHeldDefaultVault(_ current: inout OrgEnrolmentRecord) {
+        guard let hold = current.heldDefaultVault, seams.resolvableVaultIds().contains(hold.vaultId) else { return }
+        var priors = current.priorStartingValues
+        var wrote = Set(current.wroteStartingKeys)
+        var lastWritten = lastWrittenValues(current)
+        land(hold, priors: &priors, wrote: &wrote, lastWritten: &lastWritten)
+        current.priorStartingValues = priors
+        current.wroteStartingKeys = wrote.sorted()
+        // Left unset when nothing was written, so a record from before ND still migrates whole.
+        if current.lastWrittenStartingValues != nil || !lastWritten.isEmpty {
+            current.lastWrittenStartingValues = lastWritten
+        }
+        current.heldDefaultVault = nil
+    }
+
+    /// What the profile last wrote here, worked out for a record from before that was kept.
+    private func lastWrittenValues(_ record: OrgEnrolmentRecord) -> [String: ProfileValue] {
+        record.lastWrittenStartingValues ?? StartingValueFollow.migratedLastWritten(
+            wroteKeys: record.wroteStartingKeys,
+            profileInForce: profile.map { ProfileApplier.apply(profile: $0, resolvableVaultIds: seams.resolvableVaultIds()).startingValues } ?? [:])
+    }
+
+    private func land(_ hold: HeldDefaultVault, priors: inout [String: ProfileValue], wrote: inout Set<String>,
+                      lastWritten: inout [String: ProfileValue]) {
+        let key = SettingKey.fieldAssistDefaultVaultId
+        var single = ProfileApplier.Result()
+        single.startingValues[key] = .string(hold.vaultId)
+        switch hold.landing(stored: seams.readSetting(key)) {
+        case .replace:
+            writeStartingValues(single, onlyNewKeys: false, priors: &priors, wrote: &wrote, lastWritten: &lastWritten)
+        case .follow:
+            followStartingValues(single, priors: &priors, wrote: &wrote, lastWritten: &lastWritten)
+        case .keep:
+            // They may have chosen the company's earlier default again. Left as the last value
+            // written, the next renewal would read that choice as one they never touched.
+            if wrote.contains(key.rawValue) { lastWritten[key.rawValue] = .string(hold.vaultId) }
+        }
+    }
+
+    /// A renewal's default vault: written or followed now if its vault is here, held if it isn't,
+    /// and no longer held when the profile stops naming one.
+    private func followDefaultVault(_ profile: ConfigProfile, record current: inout OrgEnrolmentRecord,
+                                    priors: inout [String: ProfileValue], wrote: inout Set<String>,
+                                    lastWritten: inout [String: ProfileValue]) {
+        guard let vaultId = Self.namedDefaultVault(profile) else {
+            current.heldDefaultVault = nil
+            return
+        }
+        var hold = current.heldDefaultVault ?? HeldDefaultVault(
+            vaultId: vaultId, storedWhenHeld: seams.readSetting(.fieldAssistDefaultVaultId),
+            replacesEarlierChoice: false, personChose: false)
+        hold.vaultId = vaultId
+        if seams.resolvableVaultIds().contains(vaultId) {
+            land(hold, priors: &priors, wrote: &wrote, lastWritten: &lastWritten)
+            current.heldDefaultVault = nil
+        } else {
+            current.heldDefaultVault = hold
+        }
+    }
+
+    /// At launch: carry over a default an older build was holding for a pack, or dropped because
+    /// its vault wasn't here, then write it if the vault has arrived.
+    private func restoreHeldDefaultVault(_ profile: ConfigProfile) {
+        guard var current = record else { return }
+        let key = SettingKey.fieldAssistDefaultVaultId
+        if case .string(let vaultId)? = current.heldStartingValues?.removeValue(forKey: key.rawValue) {
+            // That build wrote it over whatever was stored, so this does too.
+            current.heldDefaultVault = current.heldDefaultVault ?? HeldDefaultVault(
+                vaultId: vaultId, storedWhenHeld: seams.readSetting(key),
+                replacesEarlierChoice: true, personChose: false)
+            if current.heldStartingValues?.isEmpty == true { current.heldStartingValues = nil }
+        } else if current.heldDefaultVault == nil, !current.wroteStartingKeys.contains(key.rawValue),
+                  let vaultId = Self.namedDefaultVault(profile) {
+            // Nothing says whether a stored value came before or after enrolment, so it stays.
+            current.heldDefaultVault = HeldDefaultVault(vaultId: vaultId, storedWhenHeld: seams.readSetting(key),
+                                                        replacesEarlierChoice: false, personChose: false)
+        }
+        landHeldDefaultVault(&current)
+        guard current != record else { return }
+        seams.saveRecord(current)
+        record = current
     }
 
     // MARK: - The vault pack (Plan CT PR 3b)
@@ -635,9 +820,9 @@ final class OrgProfileManager: ObservableObject {
     /// Called right after enrolment and again at launch and on every foreground until it succeeds. A
     /// failure is recorded, named on the managed row, and retried; the ceiling and the licence were in
     /// force from the moment the profile was applied, so nothing about the device's bounds waits on
-    /// this download. The default vault is written only if a vault with that id now resolves — a
-    /// pack that turns out to provide a different vault leaves the default where it was, rather than
-    /// pointing it at nothing.
+    /// this download. The default vault is written only once a vault with that id resolves
+    /// (`applyHeldDefaultVault`), so a pack that turns out to provide a different vault leaves the
+    /// default where it was, rather than pointing it at nothing.
     func completePendingPack() async {
         guard let current = record, let packId = current.pendingPackId, current.revoked != true,
               current.lapseErasedAt == nil else { return }
@@ -648,13 +833,9 @@ final class OrgProfileManager: ObservableObject {
         case .failed(let reason):
             latest.packInstallError = reason
         case .installed:
-            let resolvable = seams.resolvableVaultIds()
             var ready = ProfileApplier.Result()
             for (name, value) in latest.heldStartingValues ?? [:] {
-                guard let key = SettingKey(rawValue: name) else { continue }
-                if key == .fieldAssistDefaultVaultId {
-                    guard case .string(let vaultId) = value, resolvable.contains(vaultId) else { continue }
-                }
+                guard let key = SettingKey(rawValue: name), key != .fieldAssistDefaultVaultId else { continue }
                 ready.startingValues[key] = value
             }
             var priors = latest.priorStartingValues
@@ -670,6 +851,7 @@ final class OrgProfileManager: ObservableObject {
         }
         seams.saveRecord(latest)
         record = latest
+        applyHeldDefaultVault()
     }
 
     /// Plan LR P1: a pack the profile names and the phone already has is brought up to the public
@@ -989,9 +1171,12 @@ final class OrgProfileManager: ObservableObject {
     func saveCompanyVaults(_ state: CompanyVaultState, enrolmentId: String) {
         guard var current = record, current.enrolmentId == enrolmentId, current.revoked != true else { return }
         current.companyVaults = state
-        guard current != record else { return }
-        seams.saveRecord(current)
-        record = current
+        if current != record {
+            seams.saveRecord(current)
+            record = current
+        }
+        // The pass saves after each step, so a default lands as soon as its vault does.
+        applyHeldDefaultVault()
     }
 
     private func renewProfileIfDue(force: Bool) async {
@@ -1117,6 +1302,7 @@ final class OrgProfileManager: ObservableObject {
     private func markRevoked() {
         guard var current = record else { return }
         current.revoked = true
+        current.heldDefaultVault = nil
         seams.saveRecord(current)
         record = current
         // A revoked administrator phone is no longer one — re-enrolling must not quietly restore it.
@@ -1153,12 +1339,13 @@ final class OrgProfileManager: ObservableObject {
                 if let key = SettingKey(rawValue: name) { writable.startingValues.removeValue(forKey: key) }
             }
         }
+        // The default vault may be one that isn't here yet, so it has its own step below.
+        writable.startingValues[.fieldAssistDefaultVaultId] = nil
         var priors = current.priorStartingValues
         var wrote = Set(current.wroteStartingKeys)
-        var lastWritten = current.lastWrittenStartingValues ?? StartingValueFollow.migratedLastWritten(
-            wroteKeys: current.wroteStartingKeys,
-            profileInForce: profile.map { ProfileApplier.apply(profile: $0, resolvableVaultIds: seams.resolvableVaultIds()).startingValues } ?? [:])
+        var lastWritten = lastWrittenValues(current)
         followStartingValues(writable, priors: &priors, wrote: &wrote, lastWritten: &lastWritten)
+        followDefaultVault(renewed, record: &current, priors: &priors, wrote: &wrote, lastWritten: &lastWritten)
 
         // The record is updated in place, so nothing a later phase added to it — the pack still
         // pending, the licence entered by hand — is lost on renewal.

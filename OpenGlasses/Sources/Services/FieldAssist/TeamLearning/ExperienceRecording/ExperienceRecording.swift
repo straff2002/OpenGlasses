@@ -63,7 +63,8 @@ struct ExperienceRecording: Codable, Equatable, Identifiable, Sendable {
     let transcript: String
     /// The names of the redaction patterns that fired on the transcript, in `SecretPatterns` order.
     let redactions: [String]
-    /// The vault in force when it was recorded: the one a new job would start on.
+    /// The vault in force when it was recorded: the one a new job would start on. Empty when there
+    /// was none (Plan NN), never absent, because an older build refuses a recording without it.
     let vaultId: String
     /// The model as the technician named it, when the recording says which (filled by P2's
     /// drafting; P1 records none).

@@ -461,26 +461,26 @@ final class FieldVaultSelectionTests: XCTestCase {
 
     func testAmbiguousNamesRequireExactID() throws {
         let duplicate = VaultManifest(id: "other", name: lennox.name, version: "1", files: [])
-        XCTAssertThrowsError(try VaultSelection.resolve(lennox.name, defaultId: lennox.id,
+        XCTAssertThrowsError(try VaultSelection.resolve(lennox.name, selection: .use(lennox.id),
                                                        manifests: [lennox, duplicate]))
-        XCTAssertEqual(try VaultSelection.resolve(duplicate.id, defaultId: lennox.id,
+        XCTAssertEqual(try VaultSelection.resolve(duplicate.id, selection: .use(lennox.id),
                                                   manifests: [lennox, duplicate]), duplicate.id)
     }
 
     func testPartialNamesAndPunctuationDoNotGuess() {
         for value in ["Lennox", "furnace", "!!!"] {
-            XCTAssertThrowsError(try VaultSelection.resolve(value, defaultId: lennox.id, manifests: [lennox]))
+            XCTAssertThrowsError(try VaultSelection.resolve(value, selection: .use(lennox.id), manifests: [lennox]))
         }
     }
 
     func testNormalizedIDCollisionRequiresExactID() {
         let a = VaultManifest(id: "a-b", name: "First", version: "1", files: [])
         let b = VaultManifest(id: "a_b", name: "Second", version: "1", files: [])
-        XCTAssertThrowsError(try VaultSelection.resolve("A B", defaultId: a.id, manifests: [a, b]))
+        XCTAssertThrowsError(try VaultSelection.resolve("A B", selection: .use(a.id), manifests: [a, b]))
     }
 
     func testMissingDefaultCannotResolveViaDisplayName() {
         let renamed = VaultManifest(id: "other", name: "removed_vault", version: "1", files: [])
-        XCTAssertThrowsError(try VaultSelection.resolve(nil, defaultId: "removed_vault", manifests: [renamed]))
+        XCTAssertThrowsError(try VaultSelection.resolve(nil, selection: .unavailable("removed_vault", .missing), manifests: [renamed]))
     }
 }
