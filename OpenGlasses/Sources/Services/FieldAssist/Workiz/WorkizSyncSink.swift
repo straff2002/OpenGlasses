@@ -68,6 +68,16 @@ final class WorkizSyncSink: SyncSink, ObservableObject {
         delivery.status = "Needs attention — Workiz is still unavailable. Try again from Sync status."
         save(delivery, op: op)
     }
+    /// The checks `deliver` makes before it sends, read without saving anything.
+    func holdReason(for op: QueuedOp) -> String? {
+        guard op.kind == .workizReport else { return fallback.holdReason(for: op) }
+        guard let delivery = try? JSONDecoder().decode(WorkizDelivery.self, from: op.payload) else { return nil }
+        if delivery.endedForOffice || connection.officeRoute { return Self.officeHandover }
+        guard connection.isRunning, let generation = connection.credential?.generation else { return WorkizFailure.disabled.localizedDescription }
+        if delivery.blockedGeneration == generation { return delivery.status }
+        if let date = delivery.retryAfter, date > now() { return delivery.status }
+        return nil
+    }
     func deliver(_ op: QueuedOp) async -> SyncOutcome {
         guard op.kind == .workizReport else { return await fallback.deliver(op) }
         guard var delivery = try? JSONDecoder().decode(WorkizDelivery.self, from: op.payload) else { return .permanent(reason: "The Workiz report could not be read.") }

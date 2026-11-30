@@ -114,6 +114,36 @@ final class ClinicStockSyncSinkTests: XCTestCase {
         XCTAssertTrue(fixture.rows(of: .movements).isEmpty)
     }
 
+    func testAHeldBatchSaysWhyAndChangesNothing() async throws {
+        let sink = sink()
+        sink.enqueue(rows, workbook: fixture.workbook, batchID: "b1")
+        let queued = try op()
+        XCTAssertNil(sink.holdReason(for: queued))
+        connection = .paused("Paused for now")
+        XCTAssertEqual(sink.holdReason(for: queued), "Paused for now")
+        connection = .connected(fixture.client(workbook: GraphWorkbook(driveID: "b!other", itemID: "02")!))
+        XCTAssertEqual(sink.holdReason(for: queued), ClinicStockSyncSink.endedLine)
+        connection = .removed
+        XCTAssertEqual(sink.holdReason(for: queued), ClinicStockSyncSink.endedLine)
+        XCTAssertEqual(try op(), queued, "reading ends nothing")
+        XCTAssertTrue(abandoned.isEmpty)
+    }
+
+    func testAnExpiredSignInStopsBeingCountedOnceItHasBeenTried() async throws {
+        let sink = sink()
+        let engine = SyncEngine(queue: queue, sink: sink)
+        sink.enqueue(rows, workbook: fixture.workbook, batchID: "b1")
+        XCTAssertEqual(engine.sendableCount, 1)
+        connection = .connected(fixture.client(refreshed: nil))
+        fixture.nextStatus = 401
+        await engine.flush()
+        XCTAssertEqual(engine.standing(of: try op()), .waiting(reason: ClinicWorkbookFailure.unauthorized.sentence))
+        XCTAssertEqual(try op().attempts, 0)
+        connection = .connected(fixture.client())
+        let delivered = await engine.flush()
+        XCTAssertEqual(delivered, 1)
+    }
+
     func testARefusedFileEndsTheBatchAndTakesItsRowsBack() async throws {
         let sink = sink()
         sink.enqueue(rows, workbook: fixture.workbook, batchID: "b1")

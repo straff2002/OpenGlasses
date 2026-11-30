@@ -59,8 +59,14 @@ final class EndpointSyncSink: SyncSink {
         self.token = token
     }
 
+    func holdReason(for op: QueuedOp) -> String? {
+        if op.kind == .capturedManual { return LocalSyncSink.capturedManualReason }
+        if endpoint() != nil, op.kind == .clipUpload || Self.handledKinds.contains(op.kind) { return nil }
+        return fallback.holdReason(for: op)
+    }
+
     func deliver(_ op: QueuedOp) async -> SyncOutcome {
-        if op.kind == .capturedManual { return .waiting(reason:"photographed manuals require the signed Office records route") }
+        if op.kind == .capturedManual { return .waiting(reason: LocalSyncSink.capturedManualReason) }
         // A clip is a file, and this sink posts JSON. Answered here rather than delegated, so a
         // configured endpoint says plainly that the video stayed behind instead of the fallback
         // marking it delivered to nowhere.

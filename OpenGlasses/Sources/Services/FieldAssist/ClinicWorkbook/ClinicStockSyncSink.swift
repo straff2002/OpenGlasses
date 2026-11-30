@@ -130,6 +130,19 @@ final class ClinicStockSyncSink: SyncSink, ObservableObject {
         end(&batch, code: "attempts_exhausted", status: ClinicWorkbookFailure.unreachable.sentence, op: latest)
     }
 
+    /// The checks `deliver` makes before it sends, read without saving anything. An expired sign-in
+    /// shows only when the workbook, or a fresh token, is asked for.
+    func holdReason(for op: QueuedOp) -> String? {
+        guard op.kind == .clinicStockRows else { return fallback.holdReason(for: op) }
+        guard let batch = Self.decode(op.payload) else { return nil }
+        if batch.failureCode != nil { return batch.status }
+        switch seams.connection() {
+        case .removed: return Self.endedLine
+        case .paused(let reason): return reason
+        case .connected(let client): return client.workbook == batch.workbook ? nil : Self.endedLine
+        }
+    }
+
     func deliver(_ op: QueuedOp) async -> SyncOutcome {
         guard op.kind == .clinicStockRows else { return await fallback.deliver(op) }
         guard var batch = Self.decode(op.payload) else {

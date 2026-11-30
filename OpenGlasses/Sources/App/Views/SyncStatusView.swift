@@ -10,6 +10,8 @@ struct SyncStatusView: View {
     @State private var ops: [QueuedOp] = []
     /// The job records and stock checks that have not reached anybody (Plan EM P2).
     @State private var records: [QueuedRecordRow] = []
+    /// Why each waiting op can't be sent yet, by op id (`QueuedWork`).
+    @State private var waitingReasons: [String: String] = [:]
 
     init(engine: SyncEngine, reachability: Reachability) {
         _engine = ObservedObject(wrappedValue: engine)
@@ -27,7 +29,10 @@ struct SyncStatusView: View {
                         .foregroundStyle(reachability.isOnline ? OGTheme.okLabel : OGTheme.warnLabel)
                         .labelStyle(.titleAndIcon)
                 }
-                HStack { Text("Pending"); Spacer(); Text("\(appState.offlineQueue.pendingCount)").foregroundStyle(.secondary) }
+                HStack { Text("Pending"); Spacer(); Text("\(max(0, appState.offlineQueue.pendingCount - waitingReasons.count))").foregroundStyle(.secondary) }
+                if !waitingReasons.isEmpty {
+                    HStack { Text("Waiting"); Spacer(); Text("\(waitingReasons.count)").foregroundStyle(.secondary) }
+                }
                 if appState.offlineQueue.conflictCount > 0 {
                     HStack { Text("Conflicts"); Spacer(); Text("\(appState.offlineQueue.conflictCount)").foregroundStyle(OGTheme.warnLabel) }
                 }
@@ -46,11 +51,12 @@ struct SyncStatusView: View {
                             HStack(alignment: .firstTextBaseline) {
                                 Text(row.title).font(.subheadline)
                                 Spacer()
-                                stateBadge(row.state)
+                                stateBadge(row.state, waiting: row.waitingReason != nil)
                             }
                             Text(row.detail)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                            if let reason = row.waitingReason { waitingText(reason) }
                             if row.attempts > 0 {
                                 Text(row.attempts == 1 ? "1 attempt so far" : "\(row.attempts) attempts so far")
                                     .font(.caption2)
@@ -85,13 +91,16 @@ struct SyncStatusView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(ops) { op in
-                        HStack(alignment: .firstTextBaseline) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(label(for: op.kind)).font(.subheadline)
-                                Text(op.sessionId).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(alignment: .firstTextBaseline) {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(label(for: op.kind)).font(.subheadline)
+                                    Text(op.sessionId).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                                }
+                                Spacer()
+                                stateBadge(op.state, waiting: waitingReasons[op.id] != nil)
                             }
-                            Spacer()
-                            stateBadge(op.state)
+                            if let reason = waitingReasons[op.id] { waitingText(reason) }
                         }
                     }
                 }
@@ -102,11 +111,22 @@ struct SyncStatusView: View {
         .ogFormStyle()
         .toolbar { ToolbarItem(placement: .primaryAction) { Button("Refresh", action: reload) } }
         .onAppear(perform: reload)
+        // A flush from anywhere changes what is waiting and why.
+        .onChange(of: engine.isFlushing) { _, flushing in if !flushing { reload() } }
     }
 
     private func reload() {
-        ops = appState.offlineQueue.all(limit: 100)
-        records = QueuedRecordRows.rows(from: ops)
+        ops = QueuedRecordRows.listed(recent: appState.offlineQueue.all(limit: 100),
+                                      pending: appState.offlineQueue.pending(limit: .max))
+        waitingReasons = QueuedRecordRows.waitingReasons(in: ops, standing: engine.standing(of:))
+        records = QueuedRecordRows.rows(from: ops, waitingReasons: waitingReasons)
+    }
+
+    private func waitingText(_ reason: String) -> some View {
+        Text(reason)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Put a row back in the queue and drain it. `attempts` resets, because a technician asking
@@ -140,8 +160,9 @@ struct SyncStatusView: View {
     }
 
     @ViewBuilder
-    private func stateBadge(_ state: OpState) -> some View {
+    private func stateBadge(_ state: OpState, waiting: Bool) -> some View {
         switch state {
+        case .pending where waiting: badge("Waiting", "hourglass", .gray)
         case .pending:  badge("Pending", "clock", .gray)
         case .inFlight: badge("Sending", "arrow.up.circle", .blue)
         case .done:     badge("Synced", "checkmark.circle", OGTheme.okLabel)

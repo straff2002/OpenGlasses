@@ -49,6 +49,10 @@ is partially eaten.
 **New OpKinds (2026-09-08):** `0e76b1c` (Plan EM) added `workRecord`/`partsRequest` OpKinds, riding
 the same durable queue.
 
+**Work that can't be sent is no longer shown as syncing (2026-11-30):** see "Sendable or waiting" below.
+One decision is open (a report queued when Workiz is removed), and one defect was found and left alone (a
+stuck item holds back job recordings). **Phone checks owed:** listed in that section.
+
 **Still deferred — re-scoped 2026-07-10:** a real **networked sink, now with a concrete v1 target:
 Plan BL's A2A peer** — build `PeerSyncSink: SyncSink` delivering queued ops as A2A `tasks.send`
 headless against BL's `MockOpsPeer` — its named prerequisites (`inFlight` recovery, launch flush,
@@ -144,6 +148,100 @@ Reachability.isOnline ──rising edge──▶ SyncEngine.flush()
 
 ---
 
+## Sendable or waiting (2026-11-30)
+
+A sink's `.waiting` outcome is not a failure and never uses up an attempt (being out of the office's
+reach must not cost a record), so an op can wait with no end. `pendingCount` counts those ops too, so
+every reconnection showed "Back online — syncing 1 item" for work that couldn't go.
+
+`QueuedWork` is the pure rule. A pending op is **waiting** if either of these gives a reason, and
+**sendable** otherwise:
+
+- **A hold: what the phone can see now.** `SyncSink.holdReason(for:)` gives the checks `deliver` makes
+  before it sends. It only reads: no network, nothing saved. It is asked every time, so it is right before
+  the first attempt and after a relaunch, and it goes when its cause does. Every sink that hands ops on
+  hands this on too, and a test checks that each one answers.
+- **The last wait: what only an attempt can show**, kept in the queue's `last_wait` column. It is set by a
+  `.waiting` outcome the phone can't see for itself, and only if the phone was online before and after the
+  attempt. Offline attempts leave it as it was; any other outcome, or a wait the phone can see for itself,
+  clears it. It survives a relaunch.
+
+| What waits | How it shows | Ends by itself? |
+|---|---|---|
+| Photographed manual | Hold. **Always waits today:** nothing in the app sets `CapturedManualOutbox.compatiblePeer`, so no office counts as able to take one | No |
+| Work owed by a departed or locked managed session, or an access-closure record | Hold, unless an endpoint or office takes that kind | A departed session's work is erased at its erase-by date; otherwise no |
+| Workiz report: removed, off or unlicensed, or a refused key | Hold | No (decision below) |
+| Stock system: off, unlicensed, a refused key, or medical mode | Hold. Removing the connection ends the batch | No |
+| Workiz or stock system backing off | Hold, until its time | Yes |
+| Stock system out of reach | Last wait | No |
+| Clinic workbook: expired sign-in, out of reach, or medical mode | Last wait. The sink also handles `.paused`, but the app never returns it. Signing out or choosing another workbook ends the batch | No |
+| Team learning for the portal: no seat, HIPAA mode, or no licence for it | Hold | No |
+| Team learning: refused, or the licence service is out of reach | Last wait | No |
+| Office record: out of reach, no receipt yet, or evidence still owed | Last wait | No |
+
+**Delivery doesn't change.** Every flush still offers every pending op. Nothing is dropped, failed, ended
+or resent because of this, and attempts are counted as before.
+
+**What each count is for:**
+
+| Use | Count | Why |
+|---|---|---|
+| Reconnection message and sync line; "your work is saved and will sync" when the signal goes (`queuedItems`) | `SyncEngine.sendableCount` | It tells a person that work is going, or will go |
+| Launch flush; Sync now; `OfficeReportPump` | `pendingCount` | They decide whether to try, and trying is a waiting op's next chance |
+| Job recordings (`smallerItemsWaiting`) | `pendingCount`, unchanged | See "Found, not changed" |
+
+**Limits.** A receiver that can't be reached is counted until it has been tried online once, because nothing
+else can show it. After that, its item isn't counted again until a later attempt ends another way. It still
+goes when it can, so it may be delivered without a sync message.
+
+**Field Sync** now shows how many items are waiting, gives each one a Waiting badge, and shows its sink's
+reason as one sentence. The reasons are the sinks' own wording, or a service's own sentence: never an op's
+payload or the text of a server's reply. A refused team learning gives the reason the job uses, not the
+code. The list shows the newest 100 ops, then every pending op that leaves out. Delivered photos keep their
+rows, so they could push an old stuck item off the list. The new strings need a catalog sync.
+
+### Decision needed: a report queued when Workiz is removed
+
+Removing the stock system ends what is queued for it (`endAll`). Removing Workiz does not, and **this change
+leaves it that way**, because ending it would change what happens to a person's report:
+
+- **Today:** the report waits. If a key is added again it is sent, even if that takes months, and even if the
+  key is for another account. The job is looked up by its id before anything is written, so on another account that should fail
+  as "no longer in Workiz" (not checked against the live service).
+- **If removal ended it:** the report would never go by itself, and adding a key again wouldn't bring it
+  back. A person may remove a key before pasting its replacement (one paste replaces it, so there's no need
+  to), and an organisation's profile can remove one too. A report that was only waiting for its new key
+  would never reach Workiz. The job's own record would be unaffected.
+
+Options:
+
+1. **Keep it waiting (recommended).** It no longer says it is syncing, and Field Sync shows why it waits.
+2. **Let the person end it:** add "Stop trying to send" for a waiting report. Nothing ends unless someone
+   chooses to end it. This can be added to option 1 later.
+3. **End it on removal**, as the stock system does. This needs its own "not sent" wording and a way to send
+   the report again. It should apply only to the person's own Remove, not to a key the profile takes away.
+
+### Found, not changed: a stuck item holds back every job recording
+
+`SyncEligibility` holds job recordings while `smallerItemsWaiting` is true, and that is `pendingCount > 0`.
+So **one item that can never be sent stops every job recording from going to the office**, including a
+photographed manual, which today always waits. The rule is there so that reports and receipts go first.
+Counting only `sendableCount` would be wrong: an office record the office hasn't answered is not sendable,
+but should still go first. Leaving out only held items (`holdReason`) would keep that order. It would also
+let recordings leave phones that are holding them now, so it needs a decision and its own change.
+
+### Still to check on a phone
+
+- A report queued, then Workiz removed, through airplane mode on and off several times: no sync message.
+  Field Sync shows the report waiting, and why. Add the key again, and it goes.
+- An office phone away from its office with a job record queued: at most one sync message before the office
+  has been tried, then none. Back in reach, the record goes.
+- A waiting item and a new one together: the message counts only the new one.
+- Update from the current build with items already queued: they are all still there, with the same attempts.
+- Field Sync with VoiceOver and at the largest text size.
+
+---
+
 ## Build order
 
 1. `Reachability` (NWPathMonitor) + `@Published isOnline` + tests via injected path.
@@ -157,6 +255,9 @@ Reachability.isOnline ──rising edge──▶ SyncEngine.flush()
 
 ## Tests
 - `OfflineQueue` — enqueue/flush ordering, survives a simulated app kill (reopen from sqlite), tombstones.
+- `QueuedWork` (2026-11-30, `QueuedWorkTests`) — the rule; ten reconnections with a stuck item and no sync message;
+  a mix; an item that can go again is counted and sent; attempts; a relaunch and a kill; a queue from an earlier
+  build; what each count is used for; every sink answers `holdReason`. Each sink's own tests cover its holds.
 - `SyncEngine` — flushes on rising edge only; transient error → retained + backoff; idempotent re-send.
 - `ConflictResolver` — advanced server counter → `conflict` (not silent overwrite); no advance → done.
 - Field integration — full procedure run offline → queued log + photos → reconnect → all `done`, audit export intact.

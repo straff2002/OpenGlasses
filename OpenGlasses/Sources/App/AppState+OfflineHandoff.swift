@@ -21,7 +21,9 @@ extension AppState {
                     // turn temporarily made active, since turns restore it before the tick runs.
                     await ConnectivityProbe.probe(ConnectivityProbe.probeURL(for: Config.activeModel))
                 },
-                queuedItems: { [weak self] in self?.offlineQueue.pendingCount ?? 0 },
+                // Only work a connection would send: an item waiting for something else isn't
+                // syncing, and won't when the signal is back (`QueuedWork`).
+                queuedItems: { [weak self] in self?.syncEngine.sendableCount ?? 0 },
                 isBusy: { [weak self] in
                     guard let self else { return false }
                     return self.isProcessing || self.speechService.isSpeaking

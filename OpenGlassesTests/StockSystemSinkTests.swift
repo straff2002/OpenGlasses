@@ -93,6 +93,13 @@ final class StockSystemSinkTests: XCTestCase {
     private func makeSink(queue: OfflineQueue? = nil) -> StockSystemSyncSink {
         StockSystemSyncSink(queue: queue ?? self.queue, fallback: fallback, seams: .init(
             connection: { [unowned self] _ in self.connection },
+            connectionState: { [unowned self] _ in
+                switch self.connection! {
+                case .connected(_, let generation, let route): return .running(generation: generation, route: route)
+                case .paused(let reason): return .paused(reason)
+                case .removed: return .removed
+                }
+            },
             officeRoute: { [unowned self] in self.officeRoute },
             medicalBlocks: { [unowned self] _ in self.medicalBlocked },
             now: { [unowned self] in self.clock },
@@ -305,6 +312,48 @@ final class StockSystemSinkTests: XCTestCase {
         let outcome = await sink.deliver(try enqueue(sink))
         XCTAssertEqual(outcome, .waiting(reason: MedicalEgressRefusal.userMessage))
         XCTAssertTrue(connector.applied.isEmpty)
+    }
+
+    func testAHeldBatchSaysWhyAndSendsNothing() async throws {
+        let sink = makeSink()
+        _ = try enqueue(sink)
+        XCTAssertNil(sink.holdReason(for: try current()))
+
+        connection = .paused(StockSystemSyncSink.pausedLine)
+        XCTAssertEqual(sink.holdReason(for: try current()), StockSystemSyncSink.pausedLine)
+        let paused = await sink.deliver(try current())
+        XCTAssertEqual(paused, .waiting(reason: StockSystemSyncSink.pausedLine))
+
+        connection = .connected(connector: connector, generation: "G1", route: .squareStockAPI)
+        medicalBlocked = true
+        XCTAssertEqual(sink.holdReason(for: try current()), MedicalEgressRefusal.userMessage)
+        medicalBlocked = false
+        XCTAssertTrue(connector.applied.isEmpty)
+
+        // Out of reach shows only when it is tried, and isn't something the phone can see.
+        connector.scriptApply(.failure(StockSystemFailure.unreachable))
+        _ = await sink.deliver(try current())
+        XCTAssertNil(sink.holdReason(for: try current()))
+
+        // A refused key holds it until there is a new one; a back-off, until its time.
+        connector.scriptReadBack(.failure(StockSystemFailure.unauthorized(.expired)))
+        let refused = await sink.deliver(try current())
+        XCTAssertEqual(refused, .waiting(reason: try XCTUnwrap(sink.holdReason(for: try current()))))
+        connection = .connected(connector: connector, generation: "G2", route: .squareStockAPI)
+        XCTAssertNil(sink.holdReason(for: try current()))
+        connector.scriptReadBack(.failure(StockSystemFailure.rateLimited(retryAfter: 120)))
+        _ = await sink.deliver(try current())
+        XCTAssertNotNil(sink.holdReason(for: try current()))
+        clock = clock.addingTimeInterval(121)
+        XCTAssertNil(sink.holdReason(for: try current()))
+
+        // Reading never ends a batch: only a delivery does.
+        connection = .removed
+        let before = try current()
+        let reason = try XCTUnwrap(sink.holdReason(for: before))
+        XCTAssertEqual(try current(), before)
+        let ended = await sink.deliver(before)
+        XCTAssertEqual(ended, .permanent(reason: reason))
     }
 
     func testRunningOutOfAttemptsNeedsAttentionAndCanBeTriedAgain() async throws {
