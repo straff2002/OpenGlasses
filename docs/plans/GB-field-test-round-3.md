@@ -356,6 +356,33 @@ OpenAI model on the API, confirming no 400 and a non-empty completion.
   is the one the technician opened, logs `pageVerified`. A voice-originated open cannot tell a
   technician's request from a model-initiated one, so it records `.opened` only when a
   technician-turn classifier says the turn asked for a page.
+- **When `manual_figure` may open a page nobody asked for** (owner's decision, 2026-11-30; pure
+  `UnaskedPagePolicy`). It may, for example after citing the page. It may not on a turn that gives a
+  reading, a correction or a job update, unless the technician's words ask for a page, name a page,
+  figure or table, or answer the question the tool asked (which manual, or which page or figure). A
+  number in the model's call is not evidence that they named it, and nor is a value with a unit.
+  - The check runs before every way the tool opens a page, My Manuals included. When it refuses,
+    nothing is shown, attached for the model or logged, the Activity trail gets no "Showed a figure"
+    row, and the model gets one fixed reply telling it to offer the page.
+  - It reads this turn's words. The kind left by the last prompt can be an earlier turn's. The
+    classifier calls finished work ("I replaced the igniter"), "pause the job" and "log that…"
+    statements, so the app's existing readers for those are used too.
+  - Only the turn in which a question was asked and the next one, on the same job (or My Manuals
+    selection), can answer it, and only with words that are nothing but the answer: "the 2021 one",
+    or the bare number the call then uses. "It's 47 ohms" is still a reading. A turn with no
+    captured words (a live session) is not checked, and `show_source` keeps its own stricter check.
+  - **The same fix, for who opened the page:** after a lookup, `manual_figure` opened the table
+    through `show_source`'s code, which always marked it requested and logged a voice open, even when
+    nobody asked to see it. The turn's real origin now goes through, in My Manuals too, and only a
+    requested page logs a voice open. An unasked one is recorded as shown, like any page the app puts
+    up. With no captured words, only a kind read in the same turn counts.
+  - **Phone check owed:** in a job, say "it's 47 ohms" and "I replaced the igniter": no page opens,
+    and the assistant may offer one. Then "Figure 58", "what's on page 44", "show me the wiring
+    diagram", and "yes" to an offer each open theirs. Ask for a page that is in two manuals, then
+    answer "the 2021 one". After a table lookup, ask a plain question: if its table opens, the job
+    log has `page_shown` and no voice `citation_opened`, and glasses with a display show **Show
+    here**, not the full page. Repeat the reading in My Manuals and, to check it isn't refused, a
+    page request in a live session.
 - `FieldSession.Evidence` gains `pagesShown` (decode-if-present). The report never lists shown pages
   as verified. It either omits them or prints them under "Shown automatically", as the owner prefers
   (default: omit from the PDF, keep them in the JSON). Labels are normalised to one form (title,
