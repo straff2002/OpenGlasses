@@ -1,9 +1,10 @@
 # Plan NN — The Right Vault to Start With (company phones use only their own vaults; a Solo user starts from their trade and their own manuals)
 
-**Status:** 🚧 Drafted 2026-11-30. Greig took decisions 1–8 as recommended the same day. P0 is built
-(see [P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1–P3 aren't built.
-**One question is still open:** whether to remove the refrigeration vault's brand fault codes before
-their review (see [Still open](#still-open)).
+**Status:** 🚧 Drafted 2026-11-30. Greig took decisions 1–8 as recommended the same day.
+The refrigeration vault's brand fault codes were removed 2026-11-30, ahead of their review (see
+[as built](#brand-fault-codes-removed-first-greig-2026-11-30)). P0 is built in
+[#1298](https://github.com/straff2002/OpenGlasses/pull/1298) (see
+[P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1–P3 aren't built.
 **Track:** Field Assist, vaults and company setup.
 **Builds on:** Plan [LW](LW-vault-authoring.md) (`VaultStarter`, `TradeTemplate`, New Vault), Plan
 [LR](LR-company-vaults-from-the-portal.md) and [LV](LV-published-vaults.md) (company vaults), Plan
@@ -299,15 +300,35 @@ unlock. Any text used in App Store Connect must be updated too.
    recommended, 2026-11-30:* explain why and don't switch on the user's behalf. They can choose
    another, unless the company has locked the choice. *Not recommended:* use the only other vault.
 
-### Still open
+### Brand fault codes removed first (Greig, 2026-11-30)
 
-**Should the refrigeration vault's brand fault codes be removed before their review?** Decision 6 only
-covers reviewing them before P1. They're in the app now, with no page references, and this plan hasn't
-checked whether they're right. *Recommended:* remove the brand rows now, and put a row back only once someone
-in the trade has found it in a manual and added the page. Say in the file that brand codes must come
-from the unit's manual. Update any built-in procedure step that relies on a removed row. A technician's
-edited copy stays as it is. *Not recommended:* keep them until P1, because a technician could rely on
-them with no manual page to check. This can ship before P0, and P0 doesn't depend on it.
+**Should the refrigeration vault's brand fault codes be removed before their review?** ✅ *Yes, taken
+as recommended, 2026-11-30.* They had no page references, and this plan hadn't checked whether they
+were right.
+
+As built:
+
+- **`error_codes.md`:** all five brand tables are gone, 39 different codes in all. The file now says
+  that a code's meaning comes from the unit's manual, never from memory, and that every new row needs
+  the manual and page.
+- **`manufacturers.md`:** its brand code formats and ranges are gone too. Two of them disagreed with
+  the old tables or with their own examples. The rest of the file is unchanged and hasn't been
+  checked. It still needs decision 6's review, and that includes its model, controller and
+  refrigerant claims.
+- **The low-pressure procedure:** its description no longer names brand codes. The two airflow steps
+  cite `superheat_subcool.md`, which covers them. The two pressure-switch steps have no citation,
+  because nothing in the vault supports them. The steps' instructions and order are unchanged.
+- **Job briefs and equipment lookup** no longer find those codes in the built-in vault. The app reads
+  built-in files from its bundle, so phones get the change with the update. An edited copy is used
+  whole, so it keeps any old codes in it.
+- **Looking up a fault code now matches only the whole code.** Without the old rows, "E4" found
+  `safety.md`, because that file cites a document numbered AE4-1387. `EquipmentLookupTool` now uses
+  `CodeTokenizer`'s whole-code match for queries shaped like a fault code. Other queries match as
+  before, including part of a model number.
+- **`RefrigerationVaultContentTests`** fails if a removed code returns anywhere in the vault, or if a
+  code row has no page reference. A later review that brings back a checked row must update its list
+  of removed codes. `JobAheadFlowTests` checks that the brief takes no code meanings from the built-in
+  vault, and still reads a technician's edited copy.
 
 ## Phases
 
