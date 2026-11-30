@@ -16,7 +16,7 @@ carries the job id) → Plan [GD](GD-field-test-round-3-closeout.md), shipped 20
 takes no photo and opens no page (P1), and a repeated task close no longer closes a different task
 (P3). Built headless. Both need a voice check on a phone, listed in
 [Consolidated Partials §B](consolidated-partials.md).
-**Follow-up 2026-12-01** (branch `fix/task-done-right-task`): a single `done` or `abandon` no longer
+**Follow-up 2026-12-01:** a single `done` or `abandon` no longer
 picks a task on a guess (P3, "The right task"). Checked with the real tool and a stand-in session
 service; phone checks owed, listed there.
 **Trigger:** The field tester ran build 2026.9 (421) with the Lennox SLP99 vault on two test jobs,
@@ -424,7 +424,7 @@ OpenAI model on the API, confirming no 400 and a non-empty completion.
   request, because nothing says where the request ends. Corrections and job bookkeeping still open no
   page. **Can be misread:** "… but the app show me the wrong diagram" counts as a request. **Not
   covered:** a value written in words ("the meter show me one hundred twenty five volts") is still a
-  request, as before. **Owed:** the build and its tests, and a phone check with the glasses on: say
+  request, as before. **Owed:** a phone check with the glasses on: say
   each of the four turns, then "the meter shows me 125 volts", and check the photo and the page.
 
 Invariants: EJ/FQ ranking unchanged (the calibration harness must report identical `recall@4`, MRR
