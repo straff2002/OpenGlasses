@@ -250,8 +250,9 @@ feedback comes through the partner. Plan JQ's daily report carries the evidence.
 
 ## Decisions owed
 
-**A report queued when Workiz is removed (2026-11-30):** it waits, and is sent if a key is added again. Whether
-removal should end it is an open decision in Plan [T](T-offline-field-queue-and-sync.md), "Decision needed".
+**A report queued when Workiz is removed (decided 2026-12-01):** the person removing the key sends the queued
+reports first or ends them, and can send an ended one again to Workiz only. A key taken away by a profile, or
+by leaving the organisation, ends nothing. See Plan [T](T-offline-field-queue-and-sync.md), "Decided".
 
 1. **The risk.** A company-wide key on each technician's phone (above), accepted for firms without
    Avenkin Office. *Proposed: yes, with the mitigations listed.*
