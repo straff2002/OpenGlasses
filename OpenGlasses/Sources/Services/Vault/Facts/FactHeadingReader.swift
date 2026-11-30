@@ -7,8 +7,8 @@ import Foundation
 /// or one of the few that join them. One word that isn't, a footnote marker, two quantities, two
 /// values of one condition ("natural and LP"), or a condition that could belong to only some of the models named
 /// makes the whole heading unread. It then limits nothing, and is said as it is printed. A row
-/// named "Low, all other models" must never be taken for all models, nor one named "Low, 090XV60C
-/// with the kit" for the 090XV60C.
+/// named "Low, all other models" must never be taken for all models, nor one named "Low, QX4260C
+/// with the kit" for the QX4260C.
 struct FactHeadingReader {
 
     let vocabulary: FactVocabulary
@@ -241,7 +241,7 @@ struct FactHeadingReader {
         }
         let names = title.conditions.map(\.name)
         if Set(names).count != names.count { title.isRead = false }
-        // "Not for, 090XV60C": a limit read beside prose that turns it round.
+        // "Not for, QX4260C": a limit read beside prose that turns it round.
         let hasLimit = title.scope.isLimited || !title.conditions.isEmpty
         if hasProse, hasLimit, FactText.words(text).contains(where: { Self.turningWords.contains($0.key) }) {
             title.isRead = false

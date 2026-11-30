@@ -31,7 +31,7 @@ struct FactCitation: Equatable {
     /// The heading it is under, without its references.
     let heading: String
 
-    /// The first place, as it is said: "Table 39, service manual page 67". With none, the file and
+    /// The first place, as it is said: "Table 9, service manual page 12". With none, the file and
     /// its heading.
     func spoken(_ vocabulary: FactVocabulary) -> String {
         guard let first = references.first else {
@@ -50,7 +50,7 @@ struct FactCitation: Equatable {
             .joined(separator: ", "))
     }
 
-    /// Every place as printed ("Table 39, SM p.67; Table 35, II p.64"), or the file and heading.
+    /// Every place as printed ("Table 9, SM p.12; Table 5, II p.14"), or the file and heading.
     var display: String {
         guard !references.isEmpty else { return heading.isEmpty ? source : "\(source) \u{00A7} \(heading)" }
         return references.map { reference in
@@ -62,7 +62,7 @@ struct FactCitation: Equatable {
 }
 
 /// The places a core file's heading says its section was taken from (Plan MV P0): after its last
-/// dash ("… — TABLE 39 SM p.67, TABLE 35 II p.64"), or in brackets at its end ("(integrated
+/// dash ("… — TABLE 9 SM p.12, TABLE 5 II p.14"), or in brackets at its end ("(integrated
 /// control, II p.70)"). Pure.
 ///
 /// Two neighbouring parts are one place when each gives what the other leaves out ("TABLE 34, SM

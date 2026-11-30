@@ -95,7 +95,7 @@ struct FactModelList: Equatable {
         parts.removeFirst()
         var found = [model], names = [first]
         for part in parts {
-            // "090XV36C/48C": the end of the first spelling, in the same digits and letters, replaced.
+            // "QX4236C/48C": the end of the first spelling, in the same digits and letters, replaced.
             guard let spelling = Self.replacingEnd(of: first, with: part), let other = self.model(spelled: spelling) else {
                 return nil
             }

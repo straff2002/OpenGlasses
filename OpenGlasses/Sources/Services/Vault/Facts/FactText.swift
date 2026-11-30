@@ -14,7 +14,7 @@ enum FactText {
     }
 
     /// A model, a number or a fraction stays one word with its hyphens, slashes and points
-    /// ("-090XV36C/48C", "1/2", "0.30"), leading hyphen included. Commas, brackets, quotes, colons
+    /// ("-QX4236C/48C", "1/2", "0.5"), leading hyphen included. Commas, brackets, quotes, colons
     /// and full stops separate. Any other sign is a word of its own — a dash between two models is
     /// a range, and a sign nobody can place must not be read past.
     private static let wordPattern = try! NSRegularExpression(

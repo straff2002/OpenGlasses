@@ -8,12 +8,12 @@ import Foundation
 /// from. A heading that couldn't be read is said as printed. There is no answer for a value that
 /// isn't clear.
 struct FactAnswer: Equatable {
-    /// "Low fire, natural gas, on the 090XV60C: manifold pressure 0.30 to 0.85 inches of water
-    /// column. Table 39, service manual page 67."
+    /// "Low fire, natural gas, on the QX4260C: manifold pressure 0.1 to 0.2 inches of water
+    /// column. Table 9, service manual page 12."
     let spoken: String
-    /// "Low fire · natural gas · 090XV60C: manifold pressure 0.30 – 0.85 in. w.c."
+    /// "Low fire · natural gas · QX4260C: manifold pressure 0.1 – 0.2 in. w.c."
     let display: String
-    /// "Table 39, SM p.67; Table 35, II p.64"
+    /// "Table 9, SM p.12; Table 5, II p.14"
     let citation: String
 
     init?(_ fact: ManualFact, vocabulary: FactVocabulary) {

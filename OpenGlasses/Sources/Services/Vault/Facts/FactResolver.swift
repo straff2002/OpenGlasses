@@ -456,7 +456,7 @@ struct FactResolver {
         return nil
     }
 
-    /// A model by a spelling the vault lists, which speech may split: "090 XV60C".
+    /// A model by a spelling the vault lists, which speech may split: "QX 4260C".
     private func findModel(in words: [FactText.Word], at index: Int) -> (FactModelList.Model, Int)? {
         for length in stride(from: min(3, words.count - index), through: 1, by: -1) {
             let run = words[index..<(index + length)]
