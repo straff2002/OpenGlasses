@@ -784,6 +784,8 @@ final class TaskCompletionGateTests: XCTestCase {
             ("yes", "Shall I add the flame sensor? Did you mean the igniter?", 2),
             ("yes", "Did you replace the flame sensor, not the igniter?", 2),
             ("yes", "Did you mean the igniter flame sensor?", 2),
+            ("yes", "Did you mean the flame sensor igniter?", 2),
+            ("yes", "Did you replace the flame sensor when you said the igniter?", 2),
             ("yes", "Did you replace the flame sensor?", 2),
             ("yes", "Is the igniter to be replaced?", 2), ("yes", "Is the igniter still open?", 2),
             ("yes", "Is the igniter next?", 2), ("yes", "Do you want to see the igniter page?", 2),
