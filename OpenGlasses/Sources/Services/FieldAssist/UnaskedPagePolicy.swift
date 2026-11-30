@@ -20,6 +20,18 @@ enum UnaskedPagePolicy {
         return answersQuestion || asksForPage(said) || namesPage(said, tables: tables)
     }
 
+    /// Whether the technician asked to see something, which makes a page opened on the turn
+    /// theirs (`PageOrigin.requested`). Naming one is not asking to see it.
+    static func asksToSee(_ said: String) -> Bool {
+        switch ManualTurnClassifier.classify(said) {
+        case .showMe: return true
+        case .correction, .jobBookkeeping: return asksForPage(said)
+        // "Open it" on its own. In a longer turn, "let's see" is only thinking aloud.
+        case .statement: return ManualTurnClassifier.words(said).count <= 4 && TechnicianRequest.asksToSee(said)
+        case .reading, .question: return false
+        }
+    }
+
     // MARK: - What the turn gives
 
     /// Whether the turn gives a reading, a correction or a job update. The classifier has no kind

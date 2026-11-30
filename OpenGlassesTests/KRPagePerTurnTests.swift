@@ -400,6 +400,60 @@ final class KRPagePerTurnSessionTests: XCTestCase {
         XCTAssertFalse(service.toolPutUpPageThisTurn)
     }
 
+    /// Opening the looked-up table logged a voice open and marked the page requested, whoever asked
+    /// for it. Unasked, it is the app's page: no voice open, with the rows, the sheet and the
+    /// model's picture as before. An earlier turn's "show me" counts for nothing.
+    func testTheLookedUpTableIsRequestedOnlyWhenTheTurnAskedToSeeIt() async throws {
+        let (service, store) = try await startSession()
+        let id = try XCTUnwrap(service.activeSession?.id)
+        func voiceOpens() -> Int {
+            SessionLogger.readEvents(at: tempRoot.appendingPathComponent("sessions").appendingPathComponent(id))
+                .filter { $0.kind == .citationOpened }.count
+        }
+        service.turnSourceID = "turn-0"
+        _ = service.promptContext(turn: "show me the conductor ratings table")
+        XCTAssertTrue(service.turnAskedForPage)
+        service.turnSourceID = "turn-1"
+        XCTAssertFalse(service.turnAskedForPage, "an earlier turn's kind")
+        try await lookupTable99(service, store)
+        var expected = voiceOpens()
+
+        for (said, origin) in [("what is it rated for", .automatic), ("it hums at night", .automatic),
+                               ("Table 99", .automatic), (nil, .automatic), ("show me the table", .requested),
+                               ("open it", .requested), ("sorry, show me the table", .requested)]
+            as [(String?, PageOrigin)] {
+            let reply = try await figureTool(service, store, said: said).execute(args: ["figure": "Table 99"])
+            let pages = try XCTUnwrap(service.sourceCenter.presented?.pages)
+            XCTAssertEqual(pages.map(\.origin), [origin], said ?? "no words")
+            XCTAssertEqual(pages.first?.citedPassages.count, 1, "the row is still marked")
+            XCTAssertEqual(pages.first?.presentOnPhone, true)
+            XCTAssertEqual(service.stagedFigure?.page, 1, "the model still gets the page")
+            XCTAssertEqual(service.stagedFigure?.presentOnPhone, false)
+            XCTAssertTrue(reply.contains("highlighted"), reply)
+            if origin == .requested { expected += 1 }
+            XCTAssertEqual(voiceOpens(), expected, said ?? "no words")
+        }
+        XCTAssertEqual(PageEvidencePolicy.classify(origin: .automatic, confirmation: .none), .shown,
+                       "the sheet records an unasked page as any the app puts up")
+    }
+
+    /// `show_source`, and a "show me" that names nothing, still open the technician's page and log it.
+    func testShowSourceAndAnObjectlessShowMeStillOpenRequestedPages() async throws {
+        let (service, store) = try await startSession()
+        let id = try XCTUnwrap(service.activeSession?.id)
+        service.turnSourceID = "turn-1"
+        try await lookupTable99(service, store)
+        service.turnSourceID = "turn-2"
+        _ = service.promptContext(turn: "show me the")
+        XCTAssertEqual(service.sourceCenter.presented?.pages.map(\.origin), [.requested])
+        _ = try await ShowSourceTool(documentStore: store, sessionService: service,
+                                     currentUtterance: { "show me the table" }).execute(args: ["which": "Table 99"])
+        XCTAssertEqual(service.sourceCenter.presented?.pages.map(\.origin), [.requested])
+        let opens = SessionLogger.readEvents(at: tempRoot.appendingPathComponent("sessions").appendingPathComponent(id))
+            .filter { $0.kind == .citationOpened }
+        XCTAssertEqual(opens.map { $0.payload?["origin"]?.value as? String }, ["voice", "voice"])
+    }
+
     /// A printed page said in words opens through the printed page numbers.
     func testAPrintedPageSaidInWordsOpensThatPrintedPage() async throws {
         let (service, store) = try await startSession()
