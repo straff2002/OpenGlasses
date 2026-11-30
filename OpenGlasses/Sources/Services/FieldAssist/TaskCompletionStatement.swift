@@ -307,9 +307,14 @@ enum StatedWork {
         var words = clauses(question.text).flatMap { $0 }
         var quoted = false
         if let start = words.indices.first(where: { Array(words[$0...].prefix(full.count)) == full }) {
-            words.replaceSubrange(start..<(start + full.count), with: task.parts)
+            let verb = full.first { TaskTitleMatch.stem($0) == task.verb }
+            words.replaceSubrange(start..<(start + full.count), with: [verb].compactMap { $0 } + task.parts)
             quoted = true
         }
+
+        // "When you said glow bar" is fine; "when did you replace it?" isn't a yes-or-no question.
+        if words.contains("when"), !words.contains("said") { return false }
+        let didYou = words.contains("did") && words.contains("you") && !words.contains("say")
 
         let finishing = TaskCompletionStatement.genericCompletion.union(task.verbs)
         let saidParts = Set(points(in: said, for: [task]).flatMap(\.objects).flatMap(\.parts))
@@ -334,7 +339,7 @@ enum StatedWork {
             } else if finishing.contains(word) {
                 asksToFinish = true
             } else if stem == task.verb || word == "finish" {
-                if words.contains("did") { asksToFinish = true }
+                if didYou { asksToFinish = true }
             } else if !questionWords.contains(word) {
                 return false
             }
