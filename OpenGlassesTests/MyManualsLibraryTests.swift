@@ -14,9 +14,20 @@ final class MyManualsLibraryTests: XCTestCase {
     private var previousAnswers: Any?
     private var store: DocumentStore!
     private var installed: [String] = []
+    private var previousActive: (() -> Bool)!
+    private var previousAnnounce: ((String) -> Void)!
+    private var previousDisplay = false
 
     override func setUp() {
         super.setUp()
+        // The library presents through the shared center, which the host app's sheet and lens
+        // follow: nothing opens on either, and no notification is posted.
+        previousActive = ShowSourceCenter.shared.isAppActive
+        previousAnnounce = ShowSourceCenter.shared.announce
+        previousDisplay = Config.glassesDisplayEnabled
+        ShowSourceCenter.shared.isAppActive = { false }
+        ShowSourceCenter.shared.announce = { _ in }
+        Config.setGlassesDisplayEnabled(false)
         previousProvider = EntitlementTestScope.grant(tier: .personal)
         previousSwitch = UserDefaults.standard.object(forKey: "fieldAssistEnabled")
         previousAnswers = UserDefaults.standard.object(forKey: "myManualsEnabled")
@@ -41,6 +52,9 @@ final class MyManualsLibraryTests: XCTestCase {
         conversations = nil
         store = nil
         ShowSourceCenter.shared.clearForAccessLoss()
+        ShowSourceCenter.shared.isAppActive = previousActive
+        ShowSourceCenter.shared.announce = previousAnnounce
+        Config.setGlassesDisplayEnabled(previousDisplay)
         EntitlementTestScope.restore(previousProvider)
         if let previousSwitch { UserDefaults.standard.set(previousSwitch, forKey: "fieldAssistEnabled") }
         else { UserDefaults.standard.removeObject(forKey: "fieldAssistEnabled") }
