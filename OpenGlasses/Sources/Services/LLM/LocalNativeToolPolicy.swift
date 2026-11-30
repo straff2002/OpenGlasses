@@ -8,7 +8,7 @@ import Foundation
 /// of the single shot — run only when `Config.localNativeToolCallsEnabled` is on **and** the model
 /// is on its runtime's allowlist (decision 1: one model at a time, starting with Gemma 4 E2B on
 /// MLX). GGUF models take their tools natively since P2, rendered and parsed by llama.cpp's
-/// `common/chat`, and only with GGUF switched on at all (`Config.ggufModelsEnabled`, which the
+/// `common/chat`, and only while GGUF is on at all (`Config.ggufModelsEnabled`, which the
 /// GGUF runtime enforces by refusing to load anything while it is off).
 ///
 /// **Field Assist tools** go to a model that has earned them on a phone

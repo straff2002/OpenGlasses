@@ -451,8 +451,8 @@ both to use, so its own tests need running too.
 ## P1 as built (2026-12-01)
 
 **Written and not yet compiled or run**, like P0. Every claim here is from reading the code. It is
-all behind `Config.manualFactsEnabled`, which is off by default. Its switch is in the Developer
-panel, under Downloaded Models ("Values from the manual"). It stays off until P3's unit check is done.
+all behind `Config.manualFactsEnabled`, which is off by default. Its switch is in Local
+Models, under Field Assist ("Values from the manual"); the owner moved it from the Developer panel. It stays off until P3's unit check is done.
 
 **What each turn does, on a downloaded model with the switch on.** Nothing a local model writes is
 heard before the turn ends while a job's facts are in use. `LocalManualPlan` settles the turn before
