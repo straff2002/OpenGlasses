@@ -4,7 +4,7 @@ import UIKit
 /// The kinds of line in a support report's "This phone" section, in the order they're printed.
 ///
 /// A full report prints every one. Technical details print only `technical`, which is written out
-/// in full so that a new line can't join it by itself. `SupportPhoneLineTests` fails until a new
+/// in full so that a new line can't join it by itself. `TechnicalDetailsTests` fails until a new
 /// case is put on one side or the other.
 enum SupportPhoneLine: CaseIterable {
     case app, sourceCommit, installedFrom, buildVariant, experimentalFeatures, system, device
