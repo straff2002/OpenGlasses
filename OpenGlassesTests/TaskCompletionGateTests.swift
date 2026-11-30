@@ -733,7 +733,8 @@ final class TaskCompletionGateTests: XCTestCase {
     }
 
     func testAPlainYesClosesTheOneTaskAsked() async throws {
-        let questions = ["Did you mean the igniter?", "Is 'Replace the igniter' done?",
+        let questions = ["Did you mean the igniter?", "Did you replace the igniter?",
+                         "Did you finish replacing the igniter?", "Is 'Replace the igniter' done?",
                          "I haven't closed anything yet. Is the igniter what you replaced?",
                          "When you said glow bar, did you mean the igniter?",
                          "Have you finished replacing the igniter?"]
@@ -788,7 +789,8 @@ final class TaskCompletionGateTests: XCTestCase {
             ("yes", "Is the igniter next?", 2), ("yes", "Do you want to see the igniter page?", 2),
             ("yes", "Was the igniter replaced?", 2), ("yes", "Did you check the igniter?", 2),
             ("yes", "Did you mean something? You mean the igniter.", 2),
-            ("yes", "Do you have the igniter?", 2),
+            ("yes", "Do you have the igniter?", 2), ("yes", "When did you replace the igniter?", 2),
+            ("yes", "Did you say replace the igniter?", 2), ("yes", "Did that replace the igniter?", 2),
             ("yes", "You mean the igniter.", 2), ("yes", "Did you mean the igniter? I'll wait.", 2),
         ]
         for running in [false, true] {
