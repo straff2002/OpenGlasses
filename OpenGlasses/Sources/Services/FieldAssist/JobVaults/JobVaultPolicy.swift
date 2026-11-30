@@ -35,7 +35,7 @@ enum JobVaultPolicy {
         case licenceOnly
         case solo
 
-        /// Hide the built-in vaults that nobody chose.
+        /// Hide the built-in vaults that nobody chose, whatever Reference vaults says.
         var usesCompanyRules: Bool { self != .solo }
     }
 
@@ -64,6 +64,8 @@ enum JobVaultPolicy {
         var companyDefault: String?
         /// The built-in vault this phone used through the old fallback (`KeptFallbackVault`).
         var keptFallback: String?
+        /// The built-in vaults a Solo phone shows (`ReferenceVaults`). A company phone ignores it.
+        var referenceVaults: Set<String> = []
         /// The organisation locked Field Assist's settings, so the choice isn't the technician's.
         var choiceIsLocked: Bool = false
     }
@@ -125,12 +127,15 @@ enum JobVaultPolicy {
 
     static func decide(_ input: Input) -> Decision {
         var seen = Set<String>()
-        let chosenOrNamed = Set([input.storedChoice, input.companyDefault].compactMap { $0 })
+        // Only the built-in vaults are ever hidden, and never one chosen here or named by the company.
+        var shownBuiltIns = Set([input.storedChoice, input.companyDefault].compactMap { $0 })
+        if !input.phone.usesCompanyRules {
+            shownBuiltIns.formUnion(input.referenceVaults)
+            if let kept = input.keptFallback { shownBuiltIns.insert(kept) }
+        }
         let offered = input.vaults.filter { vault in
             guard !neverJobVaults.contains(vault.id), seen.insert(vault.id).inserted else { return false }
-            guard vault.source == .builtIn, input.phone.usesCompanyRules else { return true }
-            // Only the built-in vaults are hidden, and never one chosen here or named by the company.
-            return chosenOrNamed.contains(vault.id)
+            return vault.source != .builtIn || shownBuiltIns.contains(vault.id)
         }
         let usable = offered.filter(\.isUnlocked).map(\.id)
         // The kept fallback never counts on a company phone.

@@ -2190,6 +2190,9 @@ final class FieldSessionService: ObservableObject {
             turn: turn,
             teamLearningsPublished: retrievableCorpus(store: store, documentStore: documentStore).learnings,
             manualLanguages: manualLanguagesPromptLine(store: store))
+        if hasNoManualYet(store) {
+            context = (context.map { $0 + "\n\n" } ?? "") + NoManualYet.promptNote(vaultName: store.manifest.name)
+        }
         if let equipment = activeEquipment {
             context = (context.map { $0 + "\n\n" } ?? "") + equipment.promptBlock
         }
@@ -2255,7 +2258,8 @@ final class FieldSessionService: ObservableObject {
         let chain = activeChain == nil ? nil : chainPromptContext()
         return LocalJobContext.render(.init(
             vaultName: store.manifest.name,
-            rules: store.manifest.promptRules,
+            rules: (hasNoManualYet(store) ? [NoManualYet.promptNote(vaultName: store.manifest.name)] : [])
+                + store.manifest.promptRules,
             summary: AppleOnDeviceInstructions.JobSummary(session: session),
             equipment: activeEquipment?.promptBlock,
             readings: readings,
@@ -2263,6 +2267,13 @@ final class FieldSessionService: ObservableObject {
             ruleChain: chain,
             fieldToolsOffered: fieldToolsOffered,
             modelSettingsPath: modelSettingsPath), budgetTokens: budgetTokens)
+    }
+
+    /// A vault made on this phone with nothing to look a model up in (Plan NN §5): no manual,
+    /// photographed manual or published learning.
+    private func hasNoManualYet(_ store: VaultStore) -> Bool {
+        NoManualYet.applies(to: store.manifest)
+            && !retrievableCorpus(store: store, documentStore: documentStore).any
     }
 
     /// What the model is told while the open job is paused.

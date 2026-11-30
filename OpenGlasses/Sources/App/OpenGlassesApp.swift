@@ -339,6 +339,7 @@ struct OpenGlassesApp: App {
         // before anything is shown. After the enrolment and the licence above, which it reads.
         MainActor.assumeIsolated {
             JobVaults.shared.recordKeptFallback(purchasesRead: StoreKitService.shared.hasCheckedEntitlements)
+            JobVaults.shared.recordReferenceVaults()
         }
     }
 

@@ -109,6 +109,9 @@ final class ManualLookupTool: NativeTool {
         // learnings and no manuals is still searchable; the messages below are for one with neither.
         let corpus = session.retrievableCorpus(store: store, documentStore: documentStore)
         guard store.manifest.hasDocuments || corpus.any else {
+            if NoManualYet.applies(to: store.manifest) {
+                return NoManualYet.lookupAnswer(vaultName: store.manifest.name)
+            }
             return "The \(store.manifest.name) vault has no manuals. Its reference material is the vault core, which is already in context."
         }
         guard let documentStore else {

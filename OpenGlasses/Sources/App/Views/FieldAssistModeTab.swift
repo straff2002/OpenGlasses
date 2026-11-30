@@ -34,6 +34,9 @@ private struct FieldAssistModeTabContent: View {
     @Environment(\.appAccent) private var accent
 
     @State private var vaultSheet: JobVaultSheet?
+    /// The vault *Add your first manual* was tapped for. Its sheet is the list's, not the row's: the
+    /// row goes as soon as the manual is in.
+    @State private var firstManual: FirstManualTarget?
     @State private var pendingScenario: Procedure?
     @State private var problem: String?
     /// Collapsed every time the tab is built — "minimised" is the resting state, not a preference.
@@ -49,7 +52,17 @@ private struct FieldAssistModeTabContent: View {
     @State private var choosingManual = false
     @EnvironmentObject private var strip: TabStripModel
 
+    private struct FirstManualTarget: Identifiable { let id: String }
+
     // MARK: - Facts
+
+    /// The vault to add a first manual to: the settled one, made on this phone and still without a
+    /// manual. Not where the organisation locked the settings its manuals are added in.
+    private var vaultNeedingManual: VaultManifest? {
+        guard let current, jobVaults.canMakeVault, !adminGate.lock(.tools).isLocked,
+              NoManualYet.applies(to: current) else { return nil }
+        return current
+    }
 
     private var openSession: FieldSession? {
         guard let session = sessions.activeSession, session.endedAt == nil,
@@ -115,6 +128,7 @@ private struct FieldAssistModeTabContent: View {
         .onChange(of: scenarioVault?.id) { _, _ in reload() }
         .quickLookPreview($previewURL)
         .jobVaultSheets($vaultSheet)
+        .sheet(item: $firstManual, onDismiss: reload) { FirstManualSheet(vaultId: $0.id) }
         .sheet(item: $editingPersona) { persona in
             PersonaDetailView(persona: persona, appState: appState)
         }
@@ -375,11 +389,18 @@ private struct FieldAssistModeTabContent: View {
     private var manualsSection: some View {
         let all = manuals
         Section {
-            if all.isEmpty {
+            if let vault = vaultNeedingManual {
+                Button { firstManual = .init(id: vault.id) } label: {
+                    Label("Add your first manual", systemImage: "doc.badge.plus")
+                        .frame(minHeight: OGMetrics.minTouchTarget, alignment: .leading)
+                }
+                .accessibilityIdentifier("fieldAssist.addFirstManual")
+            } else if all.isEmpty {
                 Text("No manuals yet. Add your manufacturers' manuals to a vault under Settings › Connections › Custom Vaults.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-            } else {
+            }
+            if !all.isEmpty {
                 ForEach(all.prefix(FieldAssistManualShelf.homeLimit)) { manual in
                     ManualShelfRow(manual: manual,
                                    canAsk: FieldAssistManualShelf.canAsk(manual, openJobVaultId: openSession?.vaultId),
