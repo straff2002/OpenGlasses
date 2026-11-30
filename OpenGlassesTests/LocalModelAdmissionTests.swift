@@ -156,13 +156,27 @@ final class LocalModelAdmissionTests: XCTestCase {
 
     // MARK: - Flags
 
-    func testEveryDZFlagDefaultsOff() {
-        // Fail-closed rollout: PR1 lands with the whole plan dark. Read through `Config` so the
+    func testDZFlagDefaults() {
+        // Fail-closed rollout: all but GGUF are still dark. Read through `Config` so the
         // declared default is what is asserted — a leftover `true` from some other test flipping
         // one and not restoring it is itself a failure worth catching.
         XCTAssertFalse(Config.localRuntimeCoordinatorEnabled)
-        XCTAssertFalse(Config.ggufModelsEnabled)
+        XCTAssertTrue(Config.ggufModelsEnabled, "on, with no switch, since 2026-12-01")
         XCTAssertFalse(Config.durableSchedulerStateEnabled)
         XCTAssertFalse(Config.memoryCurationEnabled)
+    }
+
+    /// GGUF had a Developer switch. An "off" saved by it must not keep GGUF off now it has none.
+    func testAnOldGGUFSwitchLeftOffIsIgnored() {
+        let defaults = UserDefaults.standard
+        let old = defaults.object(forKey: "ggufModelsEnabled")
+        let current = defaults.object(forKey: "ggufRuntimeEnabled")
+        defer {
+            defaults.set(old, forKey: "ggufModelsEnabled")
+            defaults.set(current, forKey: "ggufRuntimeEnabled")
+        }
+        defaults.removeObject(forKey: "ggufRuntimeEnabled")
+        defaults.set(false, forKey: "ggufModelsEnabled")
+        XCTAssertTrue(Config.ggufModelsEnabled)
     }
 }

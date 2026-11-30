@@ -37,6 +37,9 @@ struct LocalModelManagerView: View {
     @State private var reasonOnScreen: LocalModelIncompatibility?
     @State private var showImportSheet = false
 
+    /// Plan MQ P1 — `Config.localNativeToolCallsEnabled`, the same key and default (off).
+    @AppStorage("localNativeToolCallsEnabled") private var localNativeToolCallsEnabled = false
+
     @ScaledMetric(relativeTo: .body) private var loadTapTarget: CGFloat = 44
 
     /// How often the staged rows re-read the pipeline while the screen is up. Fast enough for a
@@ -60,6 +63,7 @@ struct LocalModelManagerView: View {
             deviceSection
             filterSection
             installedSection
+            fieldAssistSection
             recommendedSection
             if ggufEnabled { ggufCatalogSection }
             customSection
@@ -197,6 +201,21 @@ struct LocalModelManagerView: View {
             Text("On this iPhone")
         } footer: {
             Text("Tap a model to select it. Load brings it into memory now, so the first reply is instant; Unload frees that memory. Swipe left to remove it.")
+        }
+    }
+
+    // MARK: - Field Assist
+
+    /// What a downloaded model needs for a Field Assist job.
+    private var fieldAssistSection: some View {
+        Section {
+            Toggle(isOn: $localNativeToolCallsEnabled) {
+                Label("Native tool calls", systemImage: "cpu")
+            }
+        } header: {
+            Text("Field Assist")
+        } footer: {
+            Text("Turn on Native tool calls to use a downloaded model for Field Assist jobs. It lets Gemma 4 E2B (both kinds), Gemma 4 E4B (GGUF) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the job tools while they are being tested. Other downloaded models are unchanged. Applies from the next question.")
         }
     }
 

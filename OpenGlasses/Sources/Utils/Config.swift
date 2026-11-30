@@ -2400,7 +2400,7 @@ struct Config {
 
     // MARK: - Local runtime and durable agent loops (Plan DZ)
 
-    // All four default OFF and fail closed. Off is not "broken": with the coordinator flag off the
+    // All default OFF and fail closed, but for `ggufModelsEnabled`. Off is not "broken": with the coordinator flag off the
     // MLX path runs exactly as it always has, and none of these flags deletes anything when turned
     // back off — they stop new work, they do not undo old work.
 
@@ -2411,16 +2411,19 @@ struct Config {
     static var localRuntimeCoordinatorEnabled: Bool
 
     /// Plan MQ P1: native tool calls on a downloaded model on `LocalNativeToolPolicy`'s allowlists
-    /// (MLX, and GGUF since P2 with `ggufModelsEnabled` on too) —
+    /// (MLX, and GGUF since P2) —
     /// tools rendered by the model's own chat template, calls read from the runtime's parsers, the
     /// bounded `LocalToolLoop` in place of the single shot, and the Field Assist tools while a model
-    /// is under qualification. Off by default (Developer panel); off is today's path.
+    /// is under qualification. Off by default (Local Models); off is today's path.
     @UserDefaultsBacked("localNativeToolCallsEnabled", default: false)
     static var localNativeToolCallsEnabled: Bool
 
-    /// Offer, install and load GGUF models. Off leaves MLX untouched and leaves any installed GGUF
-    /// files on disk for re-enabling or explicit removal.
-    @UserDefaultsBacked("ggufModelsEnabled", default: false) static var ggufModelsEnabled: Bool
+    /// Offer, install and load GGUF models. On, with no switch, since 2026-12-01 (owner). Nothing in
+    /// the app turns it off; it stays so the runtime can refuse to load, and for tests. Its key is
+    /// new on purpose: the old one (`ggufModelsEnabled`) was a Developer switch, and an "off" saved
+    /// there would otherwise keep GGUF off with no way to turn it on. Off leaves MLX untouched and
+    /// any installed GGUF files on disk.
+    @UserDefaultsBacked("ggufRuntimeEnabled", default: true) static var ggufModelsEnabled: Bool
 
     /// Use the durable scheduled-task store and typed run outcomes. Turning it off pauses scheduled
     /// execution; it must never reactivate the legacy success-on-error executor.
