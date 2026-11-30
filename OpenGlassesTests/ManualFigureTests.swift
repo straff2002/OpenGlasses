@@ -468,6 +468,9 @@ final class ManualFigureTests: XCTestCase {
     func testAReadingOpensNoPageByAnyRoute() async throws {
         let store = makeStore()
         let service = try await startSession(store: store, withTextManual: false)
+        let center = ShowSourceCenter()
+        center.isAppActive = { true }
+        service.sourceCenter = center
         let id = try XCTUnwrap(service.activeSession?.id)
         let document = try XCTUnwrap(store.list(namespace: DocumentStore.vaultNamespace(Self.vaultId)).first)
         store.setPageLabels([PageLabel(page: 2, label: "30", source: .printed)], documentId: document.id)
