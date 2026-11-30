@@ -41,7 +41,7 @@ targets:
         # Must equal the iOS app's PRODUCT_BUNDLE_IDENTIFIER — override BOTH in
         # project.local.yml when rebranding, or Watch install fails.
         WK_COMPANION_APP_BUNDLE_IDENTIFIER: com.openglasses.app
-        MARKETING_VERSION: "2026.11"
+        MARKETING_VERSION: "2026.12"
         CURRENT_PROJECT_VERSION: "808"
         SWIFT_VERSION: "5.9"
         CODE_SIGN_STYLE: Automatic
@@ -78,7 +78,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.watchkitapp.watchwidget
-        MARKETING_VERSION: "2026.11"
+        MARKETING_VERSION: "2026.12"
         CURRENT_PROJECT_VERSION: "808"
         SWIFT_VERSION: "5.9"
         CODE_SIGN_STYLE: Automatic
