@@ -193,11 +193,18 @@ final class PersonalManualLibrary: ObservableObject {
         } else { matching = all }
         let explicitlySelectedSet = !ids.isEmpty && (filter == nil || filter?.isEmpty == true)
         guard matching.count == 1 || (multiple && explicitlySelectedSet && !matching.isEmpty) else {
-            throw ManualLibraryAdmission.Failure.refused("Choose the manual to use: " +
-                (matching.isEmpty ? all : matching).map(\.label).joined(separator: "; ") +
-                ". Select one or more books in My Manuals for this chat, or pass a specific title or identifier as 'document'. Keep each manual's service values separate.")
+            throw ManualNotChosen(labels: (matching.isEmpty ? all : matching).map(\.label))
         }
         return matching
+    }
+
+    /// Several manuals fit and nothing says which: the reply asks.
+    private struct ManualNotChosen: LocalizedError {
+        let labels: [String]
+        var errorDescription: String? {
+            "Choose the manual to use: " + labels.joined(separator: "; ") +
+                ". Select one or more books in My Manuals for this chat, or pass a specific title or identifier as 'document'. Keep each manual's service values separate."
+        }
     }
 
     private func tagged(_ rows: [DocumentStore.Passage], manual: Manual) -> [DocumentStore.Passage] {
@@ -381,11 +388,15 @@ final class PersonalManualLibrary: ObservableObject {
         return shown ? "Showing \(pages.map(\.citation).joined(separator: "; "))." : "It's on your phone. Unlock it to view the cited page."
     }
 
-    func figure(_ args: [String: Any], documentStore: DocumentStore?) -> String {
+    /// `origin` is who opens the page: the technician, or the app when they didn't ask to see one.
+    /// `asking` is told the question, when the reply asks one.
+    func figure(_ args: [String: Any], documentStore: DocumentStore?, origin: PageOrigin,
+                asking: (ManualFigureQuestion.Asked) -> Void = { _ in }) -> String {
         do {
             if let reason = accessRefusal() { return reason }
             prepareMemory()
-            if args["again"] as? Bool == true, let lastFigure, sourceURL(for: lastFigure) != nil {
+            if args["again"] as? Bool == true, var lastFigure, sourceURL(for: lastFigure) != nil {
+                lastFigure.origin = origin
                 let shown = ShowSourceCenter.shared.present([lastFigure], notice: ShowSourceCenter.noticeText(for: lastFigure.asCitation))
                 return shown ? "Showing \(lastFigure.citation)." : "It's on your phone."
             }
@@ -395,14 +406,21 @@ final class PersonalManualLibrary: ObservableObject {
             if page == nil, let label = args["figure"] as? String, let store = documentStore ?? documents {
                 page = store.passages(figure: label, namespace: manual.namespace, documentIds: [id], limit: 1).first?.page
             }
-            guard let page else { return "Say the page number or the figure to open." }
+            guard let page else {
+                asking(.number)
+                return "Say the page number or the figure to open."
+            }
             let citation = Citation(kind: .manual, title: manual.label, page: page, figure: args["figure"] as? String)
-            guard let staged = resolve(citation) else { return "That page is unavailable. Nothing was opened." }
+            guard var staged = resolve(citation) else { return "That page is unavailable. Nothing was opened." }
+            staged.origin = origin
             lastFigure = staged
             stagedFigure = staged
             let shown = ShowSourceCenter.shared.present([staged], notice: ShowSourceCenter.noticeText(for: citation))
             return shown ? "Showing \(staged.citation)." : "It's on your phone."
-        } catch { return error.localizedDescription }
+        } catch {
+            if let choice = error as? ManualNotChosen { asking(.manual(choice.labels)) }
+            return error.localizedDescription
+        }
     }
 
     func addPDF(_ url: URL, title: String, photographed: Bool = false, reservation: UUID? = nil) async {

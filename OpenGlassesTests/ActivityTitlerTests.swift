@@ -74,6 +74,7 @@ final class ActivityTitlerTests: XCTestCase {
             ("reminder", "create", .write, "Set a reminder for you"),
             ("van_stock", "use", .write, "Recorded a part used from your van"),
             ("van_stock", "something_new", .write, "Updated your van stock"),
+            ("van_stock", "send_to_base", .write, "Tried to prepare your stock list for review"),
             ("smart_home", "unlock", .physicalActuation, "Unlocked a door for you"),
             ("send_message", nil, .messaging, "Sent a message for you"),
             ("parts_request", nil, .messaging, "Requested a part for you"),
