@@ -49,7 +49,8 @@ final class VaultSetupUITests: AccessibilityAuditCase {
     private func typeFixtureName(in app: XCUIApplication) {
         let name = app.descendants(matching: .any)["vaultSetup.name"]
         XCTAssertTrue(name.waitForExistence(timeout: 10))
-        name.tap()
+        // The end of the text, however many lines it takes: Delete removes what is before the cursor.
+        name.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.9)).tap()
         let typed = (name.value as? String) ?? ""
         name.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: typed.count) + "Fixture Setup Vault\n")
         XCTAssertEqual(name.value as? String, "Fixture Setup Vault")

@@ -110,7 +110,7 @@ struct NameplateScanSections: View {
             // stay while what was read comes and goes, so each can hold what it presents.
             if VNDocumentCameraViewController.isSupported {
                 Button { photographing = true } label: {
-                    rowLabel("Photograph the nameplate", systemImage: "camera")
+                    WrappingRowLabel(title: "Photograph the nameplate", systemImage: "camera")
                 }
                 .fullScreenCover(isPresented: $photographing) {
                     ManualDocumentCamera(onSave: { scan in
@@ -122,7 +122,7 @@ struct NameplateScanSections: View {
                 }
             }
             PhotosPicker(selection: $pickerItem, matching: .images) {
-                rowLabel("Choose a photo", systemImage: "photo")
+                WrappingRowLabel(title: "Choose a photo", systemImage: "photo")
             }
             .onChange(of: pickerItem) { _, item in
                 guard let item else { return }
@@ -162,17 +162,6 @@ struct NameplateScanSections: View {
         }
     }
 
-    private func rowLabel(_ title: LocalizedStringKey, systemImage: String) -> some View {
-        Label {
-            Text(title)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: systemImage)
-        }
-        .frame(maxWidth: .infinity, minHeight: OGMetrics.minTouchTarget, alignment: .leading)
-    }
-
     private func read(_ image: UIImage) {
         reading = true
         errorMessage = nil
@@ -183,5 +172,30 @@ struct NameplateScanSections: View {
             readOnce = true
             reading = false
         }
+    }
+}
+
+/// A button row's label. At the accessibility text sizes its icon goes above the text, so the text
+/// has the row's full width and isn't wrapped round the icon. At other sizes it is a plain `Label`.
+struct WrappingRowLabel: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    Image(systemName: systemImage).accessibilityHidden(true)
+                    Text(title)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Label(title, systemImage: systemImage)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: OGMetrics.minTouchTarget, alignment: .leading)
     }
 }

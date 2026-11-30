@@ -132,6 +132,9 @@ final class JobVaults: ObservableObject {
     /// Whether this phone can make a vault of its own. Without that, setup never offers one.
     var canMakeVault: Bool { seams.canMakeVault() }
 
+    /// Whether this phone's access opens `manifest`: what `setReferenceVault` checks, for its screen.
+    func isUnlocked(_ manifest: VaultManifest) -> Bool { seams.isUnlocked(manifest) }
+
     /// The built-in vaults that can be used for jobs, shown or not, in the registry's order.
     func referenceManifests() -> [VaultManifest] {
         seams.manifests().filter {

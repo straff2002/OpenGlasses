@@ -231,7 +231,7 @@ struct ReferenceVaultsView: View {
     private func row(_ manifest: VaultManifest, _ decision: JobVaultPolicy.Decision) -> some View {
         let shown = decision.listed.contains(manifest.id)
         let inUse = decision.choice == manifest.id
-        let unlocked = VaultRegistry.shared.isUnlocked(manifest)
+        let unlocked = jobVaults.isUnlocked(manifest)
         return Toggle(isOn: Binding(get: { shown },
                                     set: { jobVaults.setReferenceVault(manifest.id, shown: $0) })) {
             VStack(alignment: .leading, spacing: 2) {
