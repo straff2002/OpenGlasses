@@ -365,7 +365,7 @@ struct FactResolver {
         let printed = Set(facts.flatMap(headingKeys))
         if printed.contains(FactText.phraseKey(text)) {
             said.headings = [FactText.phraseKey(text)]
-            if isQuantity(FactText.phraseKey(text)) { said.quantities = [FactText.phraseKey(text)] }
+            if let quantity = quantity(headed: FactText.phraseKey(text)) { said.quantities = [quantity] }
             return said
         }
         let longestHeading = printed.map { $0.split(separator: " ").count }.max() ?? 0
@@ -388,7 +388,7 @@ struct FactResolver {
             if let (heading, length) = findHeading(in: words, at: index, among: printed, longest: longestHeading),
                length > (meaning?.length ?? 0) {
                 said.headings.insert(heading)
-                if isQuantity(heading) { said.quantities.insert(heading) }
+                if let quantity = quantity(headed: heading) { said.quantities.insert(quantity) }
                 index += length
                 continue
             }
@@ -413,9 +413,15 @@ struct FactResolver {
         return said
     }
 
-    /// Whether a heading as printed is itself what some fact is of.
-    private func isQuantity(_ heading: String) -> Bool {
-        facts.contains { $0.quantityBasis == .printed && FactText.phraseKey($0.quantity) == heading }
+    /// What a heading said word for word is of, as a phrase key: itself, when that's what its facts
+    /// are called, else the one quantity of the column it heads. Nil for a row's name.
+    private func quantity(headed heading: String) -> String? {
+        if facts.contains(where: { $0.quantityBasis == .printed && FactText.phraseKey($0.quantity) == heading }) {
+            return heading
+        }
+        let under = facts.filter { $0.unreadColumn && FactText.phraseKey($0.column.joined(separator: " ")) == heading }
+        let quantities = Set(under.map { FactText.phraseKey($0.quantity) })
+        return quantities.count == 1 ? quantities.first : nil
     }
 
     private func findHeading(in words: [FactText.Word], at index: Int, among printed: Set<String>,
