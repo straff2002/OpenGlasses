@@ -12,6 +12,7 @@ final class ModelRoutingPolicyTests: XCTestCase {
         agentModeEnabled: Bool = true,
         agentModelDownloaded: Bool = true,
         cloudAgentId: String? = "cloud-agent",
+        activeIsOnDevice: Bool = false,
         localAgentEnabled: Bool = false,
         isPhoto: Bool = false,
         autoRoutingEnabled: Bool = true,
@@ -21,7 +22,7 @@ final class ModelRoutingPolicyTests: XCTestCase {
         ModelRoutingPolicy.decide(
             isFastTier: isFastTier, agentModeEnabled: agentModeEnabled,
             agentModelDownloaded: agentModelDownloaded, cloudAgentId: cloudAgentId,
-            localAgentEnabled: localAgentEnabled, isPhoto: isPhoto,
+            activeIsOnDevice: activeIsOnDevice, localAgentEnabled: localAgentEnabled, isPhoto: isPhoto,
             autoRoutingEnabled: autoRoutingEnabled, tierModelId: tierModelId, activeModelId: activeModelId)
     }
 
@@ -38,6 +39,21 @@ final class ModelRoutingPolicyTests: XCTestCase {
         XCTAssertEqual(decide(localAgentEnabled: true), .cloudAgent(toId: "cloud-agent"))
     }
 
+    /// Build 808: with Local selected and ChatGPT as the agent model, every short spoken question
+    /// of a job went to ChatGPT with nothing said.
+    func testACloudAgentNeverTakesATurnFromAnOnDeviceModel() {
+        XCTAssertEqual(decide(activeIsOnDevice: true, autoRoutingEnabled: false), .keepCurrent)
+        // The agent id is a cloud configuration, so the on-device agent path must not load it.
+        XCTAssertEqual(decide(activeIsOnDevice: true, localAgentEnabled: true, autoRoutingEnabled: false),
+                       .keepCurrent)
+        XCTAssertEqual(decide(cloudAgentId: nil, activeIsOnDevice: true, localAgentEnabled: true,
+                              autoRoutingEnabled: false), .localAgent)
+    }
+
+    func testAutoRoutingStillAppliesToAnOnDeviceModel() {
+        XCTAssertEqual(decide(activeIsOnDevice: true), .switchModel(toId: "tier-model"))
+    }
+
     func testOnDeviceAgentUsedOnlyWhenOptedIn() {
         // On-device (not cloud), opt-in off → falls through to auto-routing, not the agent.
         XCTAssertEqual(decide(cloudAgentId: nil, localAgentEnabled: false), .switchModel(toId: "tier-model"))
@@ -52,7 +68,7 @@ final class ModelRoutingPolicyTests: XCTestCase {
     func testPhotoTurnKeepsSelectedModelDuringOfflineHandoff() {
         XCTAssertEqual(ModelRoutingPolicy.decide(
             isFastTier: true, agentModeEnabled: true, agentModelDownloaded: true,
-            cloudAgentId: nil, localAgentEnabled: true, isPhoto: true,
+            cloudAgentId: nil, activeIsOnDevice: false, localAgentEnabled: true, isPhoto: true,
             autoRoutingEnabled: true, tierModelId: "tier", activeModelId: "selected",
             phoneModelId: "local"), .keepCurrent)
     }

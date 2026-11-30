@@ -50,6 +50,7 @@ targets:
       - ../../OpenGlasses/Sources/Services/AttemptToolLedger+CanonicalArguments.swift
       - ../../OpenGlasses/Sources/Services/PromptInjectionPolicy+ToolOutput.swift
       - ../../OpenGlasses/Sources/Services/LLM/LocalToolLoop.swift
+      - ../../OpenGlasses/Sources/Services/LLM/LocalClaimStreamGate.swift
       - ../../OpenGlasses/Sources/Services/LLM/LocalArgumentGrounding.swift
       - ../../OpenGlasses/Sources/Services/LLM/LocalArgumentCompletion.swift
       # The conductor file the completion sizes a wire against, loaded as the app loads it.

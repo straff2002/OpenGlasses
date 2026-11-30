@@ -6721,7 +6721,11 @@ class LLMService: ObservableObject {
         // A call's numbers may also come from the open job the prompt shows (`LocalArgumentGrounding`).
         configuration.groundingText = grounding
         // The first pass streams to the preview: the initial one, or the answer after a routed call.
+        // Reply speech is made from that preview before the loop can check the reply, so a sentence
+        // that claims work no call did is held back from it (`LocalClaimStreamGate`).
         var firstPass = true
+        var executed: [LocalToolLoop.Executed] = []
+        let assistantName = configuration.assistantName
         let outcome: LocalToolLoop.Outcome
         do {
             outcome = try await LocalToolLoop.run(history: earlier, userMessage: text, configuration: configuration,
@@ -6738,15 +6742,31 @@ class LLMService: ObservableObject {
                 let flat = LocalToolTranscript.flattened(request.messages)
                 let isFirst = firstPass
                 firstPass = false
+                let backing = executed
+                let gate = LocalClaimStreamGate {
+                    LocalToolLoop.unbackedClaim(in: $0, executed: backing, assistantName: assistantName) != nil
+                }
+                let gated: ((String) -> Void)? = isFirst ? preview.map { sink in
+                    { chunk in
+                        let visible = gate.ingest(chunk)
+                        if !visible.isEmpty { sink(visible) }
+                    }
+                } : nil
                 let generation = try await generateTurn(flat.last?.content ?? text, Array(flat.dropLast()),
-                                                        isFirst ? preview : nil, toolTurn)
-                if isFirst { flushPreview() }
+                                                        gated, toolTurn)
+                if isFirst {
+                    let tail = gate.flush()
+                    if !tail.isEmpty { preview?(tail) }
+                    flushPreview()
+                }
                 if request.toolsOffered {
                     offered = LocalToolFit.dispatchable(offered: toolNames, report: generation.toolFit)
                 }
                 return generation
             }, execute: { call in
-                await self.executeLocalToolCall(call, offered: offered, roots: toolRoots, router: router)
+                let result = await self.executeLocalToolCall(call, offered: offered, roots: toolRoots, router: router)
+                executed.append(LocalToolLoop.Executed(call: call, result: result))
+                return result
             })
         } catch is CancellationError {
             throw CancellationError()   // BK P4: a barge-in cancels the turn, unwrapped
