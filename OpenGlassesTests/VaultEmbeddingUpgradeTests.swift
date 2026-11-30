@@ -166,9 +166,8 @@ final class VaultEmbeddingUpgradeTests: XCTestCase {
         await ingestManual(store)
         let monitor = VaultIndexingMonitor()
         monitor.backgroundTasks = NoBackgroundTime()
-        let saved = VaultEmbeddingUpgrade.target
-        VaultEmbeddingUpgrade.target = { Embedder(backend: self.contextual) }
-        defer { VaultEmbeddingUpgrade.target = saved }
+        let upgrade = VaultEmbeddingUpgrade()
+        upgrade.seams.target = { Embedder(backend: self.contextual) }
         let manifest = VaultManifest(id: "upgrade_fixture", name: "Upgrade Fixture", version: "1.0.0",
                                      files: ["safety.md"], proceduresDir: nil, documentsDir: "documents",
                                      documents: [VaultDocument(file: "m.txt", title: "Fixture Manual")],
@@ -176,13 +175,13 @@ final class VaultEmbeddingUpgradeTests: XCTestCase {
         var sawProgress = false
         let watcher = monitor.$runs.sink { runs in if let run = runs["upgrade_fixture"], run.total > 0 { sawProgress = true } }
         defer { watcher.cancel() }
-        let outcomes = await VaultEmbeddingUpgrade.run(store: store, manifests: [manifest], monitor: monitor)
+        let outcomes = await upgrade.run(store: store, manifests: [manifest], monitor: monitor)
         guard case .completed = outcomes["upgrade_fixture"] else { return XCTFail("\(outcomes)") }
         XCTAssertTrue(sawProgress, "the indexing screen saw the re-index")
         XCTAssertNil(monitor.run(for: "upgrade_fixture"), "and the run ended")
 
         // On the target already: nothing runs.
-        let again = await VaultEmbeddingUpgrade.run(store: store, manifests: [manifest], monitor: monitor)
+        let again = await upgrade.run(store: store, manifests: [manifest], monitor: monitor)
         XCTAssertEqual(again["upgrade_fixture"], .current)
     }
 
