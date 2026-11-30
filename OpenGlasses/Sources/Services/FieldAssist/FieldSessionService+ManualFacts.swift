@@ -178,6 +178,7 @@ extension FieldSessionService {
     func localManualTurn() -> LocalManualTurnSource? {
         guard mayAnswerManualTurns, let entry = manualFacts, let store = activeVault,
               let session = activeSession else { return nil }
+        let unit = activeEquipment?.unitKey
         return LocalManualTurnSource(
             book: entry.book, rules: store.manifest.promptRules, equipment: activeEquipment,
             routing: manualTurnRouting(),
@@ -188,7 +189,7 @@ extension FieldSessionService {
             search: { [weak self] said in self?.passagesForReader(said) ?? [] },
             isStillOpen: { [weak self] in
                 self?.mayAnswerManualTurns == true && self?.activeSession?.id == session.id
-                    && self?.manualFacts?.key == entry.key
+                    && self?.activeEquipment?.unitKey == unit && self?.manualFacts?.key == entry.key
             },
             noteSource: { [weak self] source, turn in
                 self?.noteReaderSource(source, book: entry.book, turn: turn, sessionID: session.id)
@@ -241,7 +242,7 @@ struct LocalManualTurnSource {
     let refusal: (_ said: String) -> String?
     /// Manual passages that cleared the search's own gate, best first.
     let search: (_ said: String) -> [VaultRetriever.Passage]
-    /// Whether the job, its vault and its words are still the ones this was made from.
+    /// Whether the job, its unit, its vault and its words are still the ones this was made from.
     let isStillOpen: () -> Bool
     /// Notes where an accepted answer came from, and returns its `Source:` line.
     let noteSource: (_ source: LocalManualReader.Source, _ turn: Int?) -> String?

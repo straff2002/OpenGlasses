@@ -205,6 +205,24 @@ final class ManualFactSessionTests: XCTestCase {
         XCTAssertNil(service.heldForLocalModel)
     }
 
+    /// What was read for one job or unit is never said on another.
+    func testAChangeOfUnitVaultOrJobClosesTheTurnsSource() throws {
+        let (service, _) = try job()
+        let unit = try XCTUnwrap(service.localManualTurn())
+        XCTAssertTrue(unit.isStillOpen())
+        service.setEquipment(try ManualFactSupport.lennoxUnit("070XV36B"))
+        XCTAssertFalse(unit.isStillOpen())
+        let text = try XCTUnwrap(service.localManualTurn())
+        XCTAssertTrue(text.isStillOpen())
+        let store = try XCTUnwrap(service.activeVault)
+        let edited = try store.write("parts.md", contents: "# Parts\n\nEdited on the phone.\n")
+        defer { try? FileManager.default.removeItem(at: edited) }
+        XCTAssertFalse(text.isStillOpen())
+        let last = try XCTUnwrap(service.localManualTurn())
+        _ = try service.endSession()
+        XCTAssertFalse(last.isStillOpen())
+    }
+
     func testAVaultThatCannotBeReadNowGivesNothing() throws {
         let (service, _) = try job()
         XCTAssertTrue(service.mayReadActiveVault)
