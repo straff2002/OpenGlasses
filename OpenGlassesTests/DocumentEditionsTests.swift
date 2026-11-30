@@ -220,4 +220,65 @@ final class DocumentEditionsTests: XCTestCase {
         let cited = try XCTUnwrap(service.stagedFigure(for: Citation(kind: .manual, title: "Fixture Code 2021", page: 1)))
         XCTAssertEqual(cited.documentTitle, "Fixture Code 2021")
     }
+
+    /// "Which manual?" → "the 2021 one" opens the page, though the words alone read as a reading.
+    /// Only in the next turn, on the same job, and never for a real reading.
+    func testTheAnswerToWhichManualOpensThePage() async throws {
+        let (service, store, _) = try await startSession()
+        var said: String? = nil
+        var turn: Int? = 1
+        let tool = ManualFigureTool(documentStore: store, sessionService: service,
+                                    currentUtterance: { said }, currentTurn: { turn })
+        let pick: [String: Any] = ["page": 1, "document": "2021"]
+        func askWhich(in number: Int?) async throws {
+            service.stageFigure(nil)
+            (said, turn) = ("what changed on page 1", number)
+            let reply = try await tool.execute(args: ["page": 1])
+            XCTAssertTrue(reply.contains("Ask the technician which"), reply)
+            XCTAssertNil(service.stagedFigure)
+        }
+        func answer(_ words: String, in number: Int?) async throws -> String? {
+            service.stageFigure(nil)
+            (said, turn) = (words, number)
+            _ = try await tool.execute(args: pick)
+            return service.stagedFigure?.documentTitle
+        }
+
+        let unasked = try await answer("the 2021 one", in: 1)
+        XCTAssertNil(unasked, "nothing was asked")
+
+        try await askWhich(in: 2)
+        for reading in ["it's 47 ohms", "135", "it's 2021"] {
+            let opened = try await answer(reading, in: 3)
+            XCTAssertNil(opened, reading)
+        }
+
+        try await askWhich(in: 4)
+        let answered = try await answer("the 2021 one", in: 5)
+        XCTAssertEqual(answered, "Fixture Code 2021")
+        let sameTurn = try await answer("the 2021 one", in: 5)
+        XCTAssertEqual(sameTurn, "Fixture Code 2021", "the rest of the answering turn carries it")
+        let nextTurn = try await answer("the 2021 one", in: 6)
+        XCTAssertNil(nextTurn, "answered, so closed")
+
+        try await askWhich(in: 7)
+        let late = try await answer("the 2021 one", in: 9)
+        XCTAssertNil(late, "another turn has passed")
+
+        try await askWhich(in: 10)
+        _ = try await tool.execute(args: pick)
+        XCTAssertEqual(service.stagedFigure?.documentTitle, "Fixture Code 2021", "settled in the turn it was asked")
+        let settled = try await answer("2021", in: 11)
+        XCTAssertNil(settled)
+
+        try await askWhich(in: nil)
+        let unnumbered = try await answer("the 2021 one", in: nil)
+        XCTAssertNil(unnumbered, "with no turn number, one turn can't be told from the next")
+
+        try await askWhich(in: 12)
+        _ = try service.endSession()
+        _ = try service.startSession(vaultId: try XCTUnwrap(installedVaultId), assetId: nil)
+        let otherJob = try await answer("the 2021 one", in: 13)
+        XCTAssertNil(otherJob, "asked on the job before")
+    }
 }

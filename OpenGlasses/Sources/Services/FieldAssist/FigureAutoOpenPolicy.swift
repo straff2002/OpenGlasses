@@ -84,7 +84,7 @@ enum ManualTurnClassifier {
         return false
     }
 
-    private static func isShowMe(_ words: [String]) -> Bool {
+    static func isShowMe(_ words: [String]) -> Bool {
         let text = " " + words.joined(separator: " ") + " "
         if showPhrases.contains(where: { text.contains(" \($0) ") }) { return true }
         // "open page 30", "go to figure 58": a verb, then the thing a page is.

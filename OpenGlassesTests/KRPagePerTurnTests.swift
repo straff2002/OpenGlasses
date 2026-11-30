@@ -362,6 +362,23 @@ final class KRPagePerTurnSessionTests: XCTestCase {
         XCTAssertEqual(service.stagedFigure?.figure, "Table 99")
     }
 
+    /// A reading after a lookup opens its table by none of the ways `manual_figure` reaches it.
+    func testAReadingAfterALookupOpensNoTable() async throws {
+        let (service, store) = try await startSession()
+        service.turnSourceID = "turn-1"
+        try await lookupTable99(service, store)
+
+        service.turnSourceID = "turn-2"
+        for args in [["figure": "Table 99"], ["again": true], [:]] as [[String: Any]] {
+            let reply = try await figureTool(service, store, said: "it's 99 amps").execute(args: args)
+            XCTAssertEqual(reply, ManualFigureTool.notOpenedReply)
+        }
+        XCTAssertNil(service.sourceCenter.presented)
+        XCTAssertNil(service.sourceCenter.lensRequest)
+        XCTAssertNil(service.stagedFigure, "nor does the model get it")
+        XCTAssertFalse(service.toolPutUpPageThisTurn)
+    }
+
     /// A printed page said in words opens through the printed page numbers.
     func testAPrintedPageSaidInWordsOpensThatPrintedPage() async throws {
         let (service, store) = try await startSession()
