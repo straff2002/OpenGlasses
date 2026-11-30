@@ -164,9 +164,12 @@ extension FieldSessionService {
         return .init(values: held.values, codes: held.codes, parts: held.parts, cards: held.cards)
     }
 
-    /// What tells a manual question from a job action, whatever tools the turn offers.
+    /// What tells a manual question from a job action, whatever tools the turn offers. A running
+    /// rule chain takes short answers as a procedure's step does.
     private func manualTurnRouting() -> LocalTurnRouter.Context {
-        LLMService.localTurnRouting(offered: Set(FieldAssistLocalToolSet.priority), service: self)
+        var routing = LLMService.localTurnRouting(offered: Set(FieldAssistLocalToolSet.priority), service: self)
+        if activeChain != nil { routing.procedureActive = true }
+        return routing
     }
 
     /// What a downloaded model's turn needs to answer from the open job's manuals, or nil for
