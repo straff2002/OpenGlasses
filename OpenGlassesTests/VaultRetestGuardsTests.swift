@@ -505,7 +505,8 @@ final class PrintedPageTests: XCTestCase {
             ("sorry, I meant Table 8", .correction), ("sorry, show me the wiring diagram", .correction),
             ("sorry, I meant the wiring diagram", .correction),
             ("open the wiring diagram for this job", .jobBookkeeping),
-            ("I replaced the igniter in figure 12", .statement),
+            ("I replaced the igniter in figure 12", .reading),
+            ("I replaced the igniter and then cleaned the burners as in figure 12", .statement),
             ("yes", .statement), ("go ahead", .statement), ("yes that works", .statement), ("open it", .statement),
             ("it hums at night", .statement),
         ]
