@@ -77,13 +77,13 @@ final class TechnicalDetailsTests: XCTestCase {
         for tool in ["web_search", "van_stock", "execute"] {
             let line = Self.line(.tools, .toolRun, [Self.token(.event, "succeeded"), Self.token(.tool, tool),
                                                     .init(.elapsed, .seconds(1.5))])
-            XCTAssertEqual(TechnicalEventLine.filtered(line), line)
+            XCTAssertEqual(TechnicalEventLine.safeLine(line), line)
         }
         for tool in ["moana_invoice_tool", "mcp__northbridge__search", "Web_Search", "web_search2"] {
             let line = Self.line(.tools, .toolRun, [Self.token(.event, "succeeded"), Self.token(.tool, tool),
                                                     .init(.elapsed, .seconds(1.5))])
             XCTAssertTrue(line.contains(tool), "nothing was planted: \(line)")
-            XCTAssertEqual(TechnicalEventLine.filtered(line),
+            XCTAssertEqual(TechnicalEventLine.safeLine(line),
                            "[tools] toolRun event=succeeded tool=custom elapsed=1.5s")
         }
     }
@@ -94,13 +94,13 @@ final class TechnicalDetailsTests: XCTestCase {
                                        .init(.model, .token(PrivacyToken(modelName: model)))])
         }
         for provider in LLMProvider.allCases where PrivacyToken(modelName: provider.defaultModel).description == provider.defaultModel {
-            XCTAssertEqual(TechnicalEventLine.filtered(line(provider.defaultModel)), line(provider.defaultModel))
+            XCTAssertEqual(TechnicalEventLine.safeLine(line(provider.defaultModel)), line(provider.defaultModel))
         }
         for model in ["moana-bench-model", "moana/private:7b", "0B5D4D9E-8E0B-4A36-9E0F-4E1B6E9AF001"] {
             XCTAssertTrue(line(model).contains(model), "nothing was planted")
-            XCTAssertEqual(TechnicalEventLine.filtered(line(model)), "[model] model event=turnStarted model=custom")
+            XCTAssertEqual(TechnicalEventLine.safeLine(line(model)), "[model] model event=turnStarted model=custom")
         }
-        XCTAssertEqual(TechnicalEventLine.filtered(line("has a space")), line("has a space"),
+        XCTAssertEqual(TechnicalEventLine.safeLine(line("has a space")), line("has a space"),
                        "a value the log had already dropped stays `unnamed`")
     }
 
@@ -141,7 +141,7 @@ final class TechnicalDetailsTests: XCTestCase {
         ]
         for (line, filtered) in cases {
             XCTAssertNotEqual(line, filtered)
-            XCTAssertEqual(TechnicalEventLine.filtered(line), filtered)
+            XCTAssertEqual(TechnicalEventLine.safeLine(line), filtered)
         }
     }
 
@@ -164,7 +164,7 @@ final class TechnicalDetailsTests: XCTestCase {
             T.line(.lifecycle, .app, [T.token(.event, "screenAppeared"), T.token(.detail, "MemoryView.swift")]),
             "… 12 earlier events not kept …", "── an earlier run of the app ──", "",
         ] {
-            XCTAssertEqual(TechnicalEventLine.filtered(line), line)
+            XCTAssertEqual(TechnicalEventLine.safeLine(line), line)
         }
     }
 

@@ -80,7 +80,7 @@ enum DiagnosticExportBuilder {
 
         // Filtered before anything is put together, so the preview and the file can't differ.
         let eventLines = entries.map {
-            "\(stamp.string(from: $0.timestamp))  \(TechnicalEventLine.filtered($0.line))"
+            "\(stamp.string(from: $0.timestamp))  \(TechnicalEventLine.safeLine($0.line))"
         }
 
         var body = headerLines.joined(separator: "\n")
@@ -114,7 +114,7 @@ enum DiagnosticExportBuilder {
                 body += "\n\nPrevious run (may be a different app build; exit reason unknown)\n"
             }
             body += group.entries.map {
-                "\(generated.string(from: $0.timestamp))  \(TechnicalEventLine.filtered($0.line))"
+                "\(generated.string(from: $0.timestamp))  \(TechnicalEventLine.safeLine($0.line))"
             }
             .joined(separator: "\n")
         }

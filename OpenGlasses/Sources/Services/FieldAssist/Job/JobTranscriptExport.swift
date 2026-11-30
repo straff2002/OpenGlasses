@@ -746,7 +746,7 @@ enum JobTranscriptExport {
                 out.append("None in this period — the app keeps its own events for up to \(DiagnosticRing.retentionDays) days; the \(DiagnosticRing.defaultCapacity)-event capacity may be reached sooner.")
             }
             for event in details.appEvents {
-                let line = technicalOnly ? TechnicalEventLine.filtered(event.line) : event.line
+                let line = technicalOnly ? TechnicalEventLine.safeLine(event.line) : event.line
                 out.append("\(format.time(event.at, seconds: true))  \(line)")
             }
 

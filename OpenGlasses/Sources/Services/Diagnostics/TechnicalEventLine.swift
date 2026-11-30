@@ -23,7 +23,7 @@ enum TechnicalEventLine {
         "model.yieldedToHuman", "realtimeSession.modelSubstituted", "store.recovered",
     ]
 
-    static func filtered(_ line: String) -> String {
+    static func safeLine(_ line: String) -> String {
         var parts = line.components(separatedBy: " ")
         guard parts.count > 2, parts[0].hasPrefix("["), parts[0].hasSuffix("]") else { return line }
         let name = parts[1]
