@@ -297,6 +297,9 @@ The next pilot's manuals, or the P3 phone pass, re-read it.
   - `Embedder.fieldAssist(choice:)` uses the search-trained model only when it is chosen, English and
     loaded; otherwise Smarter's model, otherwise Standard.
   - `VaultEmbeddingUpgrade` asks for the chosen model's asset whenever the target isn't on it yet.
+    Since 2026-11-30 it asks before re-indexing anything. A vault already on the search-trained
+    model keeps that index while the model is downloaded but not loaded, for up to 30 minutes
+    (Plan [IV](IV-manual-retrieval-rounds.md), under P4).
   - At launch, a wearer on Search-trained loads the model before the first re-index pass, so a vault
     already on it isn't started towards the fallback during the load.
 - **The download.**
