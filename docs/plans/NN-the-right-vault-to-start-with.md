@@ -319,6 +319,10 @@ As built:
 - **Job briefs and equipment lookup** no longer find those codes in the built-in vault. The app reads
   built-in files from its bundle, so phones get the change with the update. An edited copy is used
   whole, so it keeps any old codes in it.
+- **Looking up a fault code now matches only the whole code.** Without the old rows, "E4" found
+  `safety.md`, because that file cites a document numbered AE4-1387. `EquipmentLookupTool` now uses
+  `CodeTokenizer`'s whole-code match for queries shaped like a fault code. Other queries match as
+  before, including part of a model number.
 - **`RefrigerationVaultContentTests`** fails if a removed code returns anywhere in the vault, or if a
   code row has no page reference. A later review that brings back a checked row must update its list
   of removed codes. `JobAheadFlowTests` checks that the brief takes no code meanings from the built-in

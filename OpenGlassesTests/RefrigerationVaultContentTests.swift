@@ -93,4 +93,35 @@ final class RefrigerationVaultContentTests: XCTestCase {
             XCTAssertTrue(reply.contains("No vault entry found for '\(code)'"), reply)
         }
     }
+
+    /// `safety.md` cites document AE4-1387. "E4" is not that document, so it must not be answered
+    /// with that section, but a row for the code itself is still found, and so is the document.
+    /// (The fault and the maker are made up.)
+    func testAFaultCodeIsFoundWholeAndNeverInsideADocumentNumber() async throws {
+        let store = try XCTUnwrap(VaultRegistry.shared.store(forId: "refrigeration"))
+        XCTAssertTrue(try XCTUnwrap(store.read("safety.md")).contains("AE4-1387"), "the case this test is for")
+        let copy = store.overlayRoot.appendingPathComponent("error_codes.md")
+        let before = try? Data(contentsOf: copy)
+        defer {
+            if let before { try? before.write(to: copy) } else { try? FileManager.default.removeItem(at: copy) }
+        }
+        try store.write("error_codes.md", contents: """
+        # Error Codes
+
+        ## Acme (test controller)
+
+        | Code | Meaning | Manual and page |
+        |------|---------|-----------------|
+        | E4 | Made-up fault | Acme test manual, p. 12 |
+        """)
+
+        let service = FieldSessionService(sessionsRoot: tempRoot)
+        _ = try service.startSession(vaultId: "refrigeration", assetId: nil)
+        let tool = EquipmentLookupTool(sessionService: service)
+        let code = try await tool.execute(args: ["query": "E4"])
+        XCTAssertTrue(code.contains("Made-up fault"), code)
+        XCTAssertFalse(code.contains("AE4-1387"), code)
+        let document = try await tool.execute(args: ["query": "AE4-1387"])
+        XCTAssertTrue(document.contains("=== safety.md ==="), document)
+    }
 }
