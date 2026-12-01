@@ -58,7 +58,7 @@ final class ActivityTitlerTests: XCTestCase {
 
     func testReadActionsOfAWritingToolAreNotTitled() {
         for (tool, action) in [("calendar", "today"), ("calendar", "upcoming"), ("reminder", "list"),
-                               ("van_stock", "check"), ("smart_home", "list"), ("brain", "recall"),
+                               ("van_stock", "check"), ("van_stock", "top_up"), ("van_stock", "report"), ("smart_home", "list"), ("brain", "recall"),
                                ("field_session", "status"), ("manage_schedule", "list")] {
             XCTAssertNil(ActivityTitler.title(tool: tool, actionKey: action, effectClass: .write), "\(tool) \(action)")
         }
@@ -72,8 +72,10 @@ final class ActivityTitlerTests: XCTestCase {
             ("calendar", " Add ", .write, "Added an event to your calendar"),
             ("calendar", nil, .write, "Changed your calendar"),
             ("reminder", "create", .write, "Set a reminder for you"),
-            ("van_stock", "use", .write, "Recorded a part used from your van"),
-            ("van_stock", "something_new", .write, "Updated your van stock"),
+            // Before the tool says what its call did, nothing is claimed (`VanStockTrailTests`).
+            ("van_stock", "use", .write, "Tried to update your stock"),
+            ("van_stock", "count", .write, "Tried to update your stock"),
+            ("deliver_report", nil, .messaging, "Tried to prepare a report"),
             ("van_stock", "send_to_base", .write, "Tried to prepare your stock list for review"),
             ("smart_home", "unlock", .physicalActuation, "Unlocked a door for you"),
             ("send_message", nil, .messaging, "Sent a message for you"),

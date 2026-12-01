@@ -279,10 +279,31 @@ inputs.
   native tool, sharpened by the action key; read actions of a writing tool and every read return
   nil; the approval line the wearer saw becomes the detail ("You approved: Send a message to Sam"),
   cut before any quoted body. Tools with no template (MCP, user-authored) get "Used the … tool".
-  The template does not see the tool's reply. Two actions are retitled from it
-  (`RuleChainTool.trailTitle`, `VanStockTool.trailTitle`): a rule chain that did not start, and
-  since 2026-11-30 van stock's `send_to_base`, which is prepared or not prepared, and never sent
-  (Plan [IH](IH-van-stock.md)).
+  The template does not see the tool's reply. A rule chain that did not start is retitled from it
+  (`RuleChainTool.trailTitle`).
+- **What a call came to** (`ActivityToolReport`, 2026-12-01). A refusal or a question is a reply too,
+  so a title picked from the action said "Loaded parts onto your van" for a refused load, "Sent a
+  report for you" for a report that was only staged, and "Showed a figure from a manual" when nothing
+  opened. `van_stock`, `deliver_report`, `show_source` and `manual_figure` now say what their own call
+  came to: fixed words for its row, or no row. It travels beside the reply, in a slot the router opens
+  around each native tool's call, so a composed call never titles its parent. It is used only when the
+  call returned. One that failed, timed out, was replayed from the journal or reported nothing gets
+  the template's "Tried to…" title. That stays true when an unknown call settles later, which changes
+  only the row's outcome.
+  - `van_stock`: see Plan [IH](IH-van-stock.md).
+  - `deliver_report`: "Prepared a report for you to send" only when one was staged ("Prepared a report
+    for the office" on the endpoint, where nobody taps Send), otherwise "Didn't prepare a report". The
+    send itself is still not recorded.
+  - `show_source` and `manual_figure`: their old titles when a page opens, no row when none does, and
+    "Left a manual page ready on your phone" when it waits for a locked phone. A manual imported as
+    text has no page to show, so it has no row.
+  - **Not changed:** every other tool is still titled by its action. `task`, `field_session`,
+    `parts_request` and others can refuse too, and have not been checked.
+  - **Phone check owed (2026-12-01):** ask by voice to send a job report to a channel that isn't
+    allowed, then to one that is, and close the composer without sending. Activity says "Didn't
+    prepare a report", then "Prepared a report for you to send", and never "Sent". Ask for a figure
+    that isn't in the manual: no row. Ask for one that is: "Showed a figure from a manual". Ask with
+    the phone locked: "Left a manual page ready on your phone".
 - `ActivityPhraser`: today / this morning / since a time, in the wearer's zone; counts by kind,
   then up to five entries in time order (failures first in the pick), then what is waiting on the
   wearer — last and always said; inside `MyDaySpeechPolicy`'s 35 s, dropping entries before the

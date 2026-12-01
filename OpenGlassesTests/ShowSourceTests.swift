@@ -318,6 +318,38 @@ final class ShowSourceTests: XCTestCase {
         XCTAssertEqual(service.sourceCenter.presented?.pages.first?.documentTitle, Self.bookB)
     }
 
+    /// The Activity trail says a page was shown only when one opened.
+    func testTheActivityRowIsWrittenOnlyWhenAPageOpens() async throws {
+        let probe = TrailProbe()
+        defer { probe.cleanUp() }
+        let store = makeStore()
+        let (service, _) = try await startSession(store: store)
+        func show(_ said: String?, _ args: [String: Any]) async -> String? {
+            await probe.run(ShowSourceTool(documentStore: store, sessionService: service, currentUtterance: { said }),
+                            args).title
+        }
+        let nothingCited = await show(nil, [:])
+        XCTAssertNil(nothingCited)
+        _ = try await ManualLookupTool(documentStore: store, sessionService: service)
+            .execute(args: ["query": "clause 3.9.4", "document": Self.bookB])
+
+        let notAsked = await show("what depth does it need", ["which": "first"])
+        XCTAssertNil(notAsked)
+        let notCited = await show(nil, ["which": "clause 7.1.2"])
+        XCTAssertNil(notCited)
+        let shown = await show("show me the page", ["which": "first"])
+        XCTAssertEqual(shown, "Showed you where an answer came from")
+
+        service.sourceCenter.isAppActive = { false }
+        service.sourceCenter.announce = { _ in }
+        let locked = await show("show me the page", ["which": "first"])
+        XCTAssertEqual(locked, "Left a manual page ready on your phone", "the phone is locked: nothing is showing")
+
+        service.recordAssistantReply("Check the fan.\nSource: Acme Manual That Was Never Loaded, page 3", sourceID: "turn-9")
+        let notAPage = await show(nil, ["which": "first"])
+        XCTAssertNil(notAPage)
+    }
+
     // MARK: - A miss says what it is (Plan KE)
 
     /// The tester's job: a title the parser had built from a whole line read as a removed manual.

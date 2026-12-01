@@ -149,15 +149,91 @@ enum TaskCompletionStatement {
 /// task rather than closing the one already there. Same leading verb, and nearly all the
 /// remaining words shared once articles, the part's condition ("open", "faulty") and spelling
 /// variants ("igniter" / "ignitor") are set aside.
+///
+/// Two titles that number different things are different work, however alike their words:
+/// "Replace the zone 2 valve" was dropped as a repeat of "Replace the zone 1 valve". A title that
+/// gives no number still matches one that does, since the number may only be more detail.
 enum TaskTitleMatch {
 
     static func isSameWork(_ a: String, _ b: String) -> Bool {
+        guard !numbersDiffer(a, b) else { return false }
         let left = stems(a), right = stems(b)
         guard let verbA = left.first, let verbB = right.first, verbA == verbB else { return false }
         let restA = Set(left.dropFirst()), restB = Set(right.dropFirst())
         guard !restA.isEmpty, !restB.isEmpty else { return restA == restB }
         let shared = restA.intersection(restB).count
         return Double(shared) / Double(min(restA.count, restB.count)) >= 0.8
+    }
+
+    /// Which of `titles` name the same work as `title`: the newest of them, or all of them when
+    /// they are different work from each other. "Replace the zone valve" could be zone 1's or zone
+    /// 2's, and that is for the technician to say. One giving the same numbers is the one meant.
+    static func matches(_ title: String, in titles: [String]) -> [Int] {
+        let same = titles.indices.filter { isSameWork(titles[$0], title) }
+        let wanted = numbers(title)
+        let exact = same.filter { numbers(titles[$0]) == wanted }
+        let best = exact.isEmpty ? same : exact
+        guard let newest = best.last else { return [] }
+        let differ = best.contains { first in best.contains { numbersDiffer(titles[first], titles[$0]) } }
+        return differ ? best : [newest]
+    }
+
+    // MARK: - Numbers
+
+    /// The numbers in a title, by what each one numbers: "zone 2" is 2 of "zone", "K1" is 1 of "k".
+    /// One that nothing names ("Replace 2 valves") is under "", and "second" is under "#".
+    private static func numbers(_ title: String) -> [String: Set<String>] {
+        var found: [String: Set<String>] = [:]
+        let text = title.lowercased() as NSString
+        let pieces = pattern.matches(in: text as String, range: NSRange(location: 0, length: text.length)).map(\.range)
+        var label = ""
+        var isVerb = true
+        var resume = 0
+        for piece in pieces where piece.location >= resume {
+            let word = text.substring(with: piece)
+            if word.first?.isNumber == true {
+                found[label, default: []].insert(String(word.drop { $0 == "0" }))
+            } else if let ordinal = ordinals[word] {
+                found["#", default: []].insert(ordinal)
+            } else if let spoken = spokenNumber(in: text, at: piece, numbering: label) {
+                found[label, default: []].insert(String(spoken.value))
+                resume = spoken.end
+            } else if !ignored.contains(word) {
+                // The title's verb is not what a number is of: "Replace 45/5 capacitor".
+                if !isVerb { label = stem(word) }
+                isVerb = false
+            }
+        }
+        return found
+    }
+
+    /// A run of letters, or of digits: "K1" is both.
+    private static let pattern = try! NSRegularExpression(pattern: #"\p{L}+|\p{N}+"#)
+
+    /// "Zone two", "valve twelve". "One" is also a word for the thing itself ("the new one", "one
+    /// valve"), so it counts only after what it numbers.
+    private static func spokenNumber(in text: NSString, at piece: NSRange,
+                                     numbering label: String) -> (value: Int, end: Int)? {
+        guard text.substring(with: piece) != "a", let read = SpokenNumber.read(in: text, from: piece.location) else { return nil }
+        if read.value == 1 {
+            let before = text.substring(to: piece.location).split { !$0.isLetter }.last.map(String.init)
+            guard !label.isEmpty, let before, stem(before) == label else { return nil }
+        }
+        return read
+    }
+
+    private static let ordinals = ["first": "1", "second": "2", "third": "3", "fourth": "4", "fifth": "5"]
+
+    /// Whether the two titles number different things: the same word has different numbers ("zone
+    /// 1", "zone 2"), or each title has a number the other doesn't.
+    private static func numbersDiffer(_ a: String, _ b: String) -> Bool {
+        let left = numbers(a), right = numbers(b)
+        if left.contains(where: { label, values in
+            !label.isEmpty && right[label].map { $0 != values } == true
+        }) { return true }
+        let all = (left: left.values.reduce(into: Set()) { $0.formUnion($1) },
+                   right: right.values.reduce(into: Set()) { $0.formUnion($1) })
+        return !all.left.isSubset(of: all.right) && !all.right.isSubset(of: all.left)
     }
 
     static let ignored: Set<String> = [
