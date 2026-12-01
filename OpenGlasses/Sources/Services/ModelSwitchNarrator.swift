@@ -126,6 +126,10 @@ enum ModelSwitchNarrator {
         if let ended = lastError as? HopAfterTools.TurnEnded {
             return ended.reason
         }
+        // Nothing about the service or the network: "they're all unavailable" was said offline.
+        if lastError is AppleModelFailure {
+            return "Apple Intelligence stopped before it answered"
+        }
         // Too large is its own reason whichever way it was classified: before a tool ran it may
         // have hopped, after one it ended the turn — either way "unavailable" would be untrue.
         if lastError is RequestContextBudget.CapacityError || RequestContextBudget.isOverflow(error: lastError) {

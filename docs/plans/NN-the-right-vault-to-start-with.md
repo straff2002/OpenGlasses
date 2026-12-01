@@ -7,8 +7,9 @@ The refrigeration vault's brand fault codes were removed 2026-11-30, ahead of th
 [P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1 is built in
 [#1306](https://github.com/straff2002/OpenGlasses/pull/1306) (see
 [P1 as built](#p1-as-built-2026-12-01)), which is merged. P2 and an app-side check on replies are
-built in [#1311](https://github.com/straff2002/OpenGlasses/pull/1311), a draft that isn't merged
-(see [P2 as built](#p2-as-built-2026-12-01)). P3's phone tests are written and
+merged in [#1311](https://github.com/straff2002/OpenGlasses/pull/1311) (see
+[P2 as built](#p2-as-built-2026-12-01)). P1's text and the check's two reply lines are translated in
+[#1312](https://github.com/straff2002/OpenGlasses/pull/1312). P3's phone tests are written and
 owed. The TestFlight build goes to testers with all four starters (Greig, 2026-12-01). **The trade
 reviews come before the App Store release.** Both lists are in
 [Field Assist vaults: phone tests and trade reviews](../field-assist-vault-checks.md).
@@ -480,7 +481,8 @@ updated purchase text. Do decision 6's review before this ships. Include procedu
 
 **Owed before the App Store release:** decision 6's review, and a review of every starter's safety
 text by someone in each trade. The website, the vault guide and any App Store Connect text still say "bundled
-vaults", and change with the release. **Also owed:** the catalog PR for P1's text, and P3's checks.
+vaults", and change with the release. P1's new text is translated
+in #1312, but nobody who speaks those languages has checked it. **Also owed:** P3's checks.
 
 #### The app checks no-manual replies (2026-12-01)
 
@@ -539,6 +541,11 @@ goes into the repo or a PR.
   or record a password, a key or any other secret. IT has no trade tiles.
 - **Tests:** the licence package's `VaultAuthoringTests`, plus cases in `SoloVaultSetupTests`,
   `VaultAuthoringPureTests` and `NoManualReplyCheckTests`.
+- **Checked after it merged** (2026-12-01, the code on `main` at `25bb21201`): 5,125 focused unit
+  tests passed and 9 were skipped. Two failed, both in `MyManualsStoreKitCatalogTests`, which fail
+  on that Mac and passed in CI for #1311. Also passed: the vault setup and authoring UI tests, the
+  five contract scripts, the licence package's tests and a signed Release build, which wasn't
+  installed. The six largest-text screenshots have no cut-off labels, and all four trades fit.
 
 **Owed before the App Store release:** each trade's review, and a test on real manuals outside the repo.
 

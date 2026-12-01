@@ -1,6 +1,10 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
-**Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · device pass owed · P1 planned
+**Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes written
+2026-12-01 (not merged) · device pass owed · P1 planned
+
+**Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
+model. See [False claims](#false-claims-field-report-of-2026-11-30).
 
 **Manual answers (2026-11-20).** The window follow-up below keeps manual questions off this model.
 [Plan MP](MP-apple-intelligence-manual-answers.md) drafts the way back: the app retrieves the
@@ -90,6 +94,112 @@ Deterministic core first, headless-tested; the device edge is the owed pass.
   `GenerationSchema`; a model call with `GeneratedContent` arguments reaches a real router and a
   recording tool with `null` stripped; an unknown tool comes back as text; the transcript carries
   instructions, tool definitions and the newest turns; the error mapping.
+
+## False claims (field report of 2026-11-30)
+
+Build 808, iOS 26.5.2, a job with no signal. This model answered because the chosen local model
+wasn't on the phone (Plan [MQ](MQ-local-model-tool-harness-and-qualification.md), field reports). It
+is still what answers with no signal when no downloaded model can.
+
+### What went wrong
+
+| Seen | Cause |
+|---|---|
+| "Start a new job" → "I recorded that the supply air temperature is 140 degrees." | The job opened. Then the model called `reading`, though nobody had given one. The 36-character result is the tool's refusal ("Say what was measured and the value."), returned as an ordinary result. 140 and "supply air" are the example in the tool's description. Nothing checked where the value came from, or the reply. The downloaded models' check wouldn't have caught it: any `field_session` call backs "I recorded", and opening the job was one. |
+| "Unit …" → the last turn's job number confirmation, then requests repeated back | No tool was called. The history this model is given holds only the words of earlier turns, not their tool calls, so it reads as answers given without doing anything. Each echo was then kept and shown to it on the next turn. That its own echoes led to more is likely, not proven. It is also never offered a tool that identifies a unit. |
+| "Error e207" failed twice, and the job number once, as `unknown(NSError)#-1` | `respond(to:)` threw a plain `NSError`, so the `catch` for `GenerationError` didn't match, and the log kept only its type and code. **The report can't show what failed.** Developers report that this error has a `GenerationError` domain and code -1, with the cause nested inside it. Apple hasn't said what the nested codes mean. Before the second failure, the model called `start` and `set_job_reference` with no number (284 and 102 characters, both refused), then made the same two calls again. The technician heard that every model was unavailable, which wasn't true. |
+| "Next step?" and "No" → the same question about finishing the current job | A separate cause. On both turns the model called `start`, which nobody had asked for. The refusal tells it to "ask the user whether to finish the current job before starting another", and it did (284 characters; the "No" turn's was 295, the same refusal with another vault named, or another result). |
+
+### What changed
+
+Only this path changed. It reads the downloaded models' rules as they are (`LocalToolLoop.screened`,
+`actionClaims`, `claimsJobNumber` and `spokenResult`, `LocalArgumentGrounding`,
+`LocalClaimStreamGate.sentences`), so no other model's replies change. It doesn't use
+`LocalTurnRouter`, which makes calls of its own.
+
+- **Before a call that writes a record runs** (`AppleRecordCall.admit`), each value has to come from
+  what the technician said this turn or the turn before (`TechnicianWords`). Never from the
+  assistant's words, and never from the request's `user` messages, which can also hold the app's
+  summaries and notes.
+  - A reading needs its number and every word that says which one it is, so "return air 140" can't go
+    down as supply air.
+  - A unit nobody said is left off. "140 degrees" is kept as degrees, not °F.
+  - Made-up optional details, such as a job number, an address or a passed final test, are left off.
+    If a needed value is made up, the call isn't run.
+  - A switch that says what the technician told it, and changes a record on that, needs their words
+    too: a second stock line for "a different part", or every short line for "I topped everything up".
+  - A new job has to be asked for.
+- **What a call did comes from its result** (`AppleRecordCall.effects`). *Saved* is only the tool's
+  own wording for having saved that record. A known refusal is *not saved*. Anything else is
+  *unclear*, and the tool's own words are said, or that nobody can tell. `van_stock` words its results
+  for each place, so its changes are always unclear. Tests run the real tools, so rewording a result
+  fails a test.
+- **The reply is checked before it is said or kept** (`AppleReplyCheck`).
+  - A claim needs a call this turn that saved that kind of record, with every number it gives. If it
+    gives none, every number in the request has to have been saved, so "Done." can't cover a second
+    reading. On a question, it can also be something the job already holds.
+  - **Where a save was asked for or tried, nothing unproven is said.** Each clause has to be a claim a
+    call backs, a question, a request, an offer or a plain "not done". Anything else is replaced by
+    what the calls did ("The job is started. No reading was saved."). A list of wordings can't do
+    this: one that caught 28 of the 29 false claims it was written for then missed 9 of 20 new ones.
+    None of 75, 26 of them new, gets through this rule, with the call refused or never made.
+  - A refused save that was asked for is always said first. A call nobody asked for is not mentioned.
+  - A reply that only repeats the request or an earlier reply isn't given as the answer. A question
+    that gets one is held for the cloud, as a downloaded model's miss is. Something to save never is:
+    it would be saved later, perhaps on another job. Exchanges like these, and ones this check
+    answered, are no longer shown to the model as examples.
+- **Errors** (`AppleModelFailure`): Apple's own errors are found even inside another error. iOS 27
+  replaces `GenerationError`, so its new types are read as well. Without that, recovering from a full
+  window could stop working there. Any other error is logged with the domain and code of each error
+  inside it, never its description. The report shows the innermost, such as
+  `onDeviceModelFailed(ModelManagerError)#1026`. It has its own category because a report's technical
+  details print an `unknown` model error's name as `custom` (`TechnicalEventLine`), which would have
+  hidden it again. The technician hears that Apple Intelligence stopped before it
+  answered. **Nothing is retried:** the cause isn't known yet.
+- **Logs** hold counts and fixed tokens: `appleCallRefused` (tool, `notAsked` or `notSaid`, how many
+  values) and `appleReplyReplaced` (why, how many calls, reply length).
+
+### Limits
+
+- **On other turns only the wording can tell.** With a job open, any "recorded", "logged" or "saved"
+  counts as a claim, and so does anything the model says it did when no call changed anything. Of the
+  same 75, 16 still get through on a turn with nothing to save ("Got 140 for supply air.", "It went
+  through.").
+- The rules are English, like the downloaded models'. In another language the call checks still work,
+  except that a new job has to be asked for, and a reading's name said, in English. The reply checks
+  don't.
+- Blocking is deliberate. A number transcribed as separate words, a measurement named with a word the
+  technician didn't use, or advice in the same reply as a save is refused or left out, and has to be
+  asked for again.
+- Offline, this model still has no tool that identifies a unit. It can now say it didn't save one, not
+  look one up.
+- If the model fails after saving something, the technician hears that it stopped, not what was saved.
+
+### Tests
+
+`AppleReplyCheckTests` (the four cases, near misses, honest replies, true saves and the 75 wordings),
+`AppleRecordCallTests` (which calls may run and with what, and the real tools' wording) and
+`AppleModelFailureTests`.
+
+Run on 2026-12-01 (iOS 26.5 simulator, 121 classes): 1,988 passed, 10 skipped and 2 failed. Both
+failures are in `MyManualsStoreKitCatalogTests`: a new simulator can't save its test catalogue
+(`SKInternalErrorDomain` 3). The iOS 27 error test was skipped. On the next merge with main, the
+simulator Release build and the five contract tests (332) passed, but the app tests weren't rerun. The
+simulator has no Apple model, so nothing here has been checked against one.
+
+### To check on a phone
+
+Airplane mode, Apple's model, Field Assist on, starting with no job open:
+
+1. "Start a new job." No reading is claimed, and the job has none.
+2. "Job number …" sets it, and the reply says so. Then "Unit …": no repeated confirmation or echo.
+3. "Supply air is 140 degrees", then "Log return air 120". Each is on the job, and the reply says so.
+   Then "Log supply air": no reading is saved, and the reply says so.
+4. "Next step?", then "No". Neither asks about finishing the current job.
+5. "Error e207" several times. If it fails, export the report and keep the `cause` lines and the error.
+   They name what failed for the first time.
+6. Repeat 1 to 5 on iOS 27, with a long conversation that fills the window.
+7. Everyday turns still work: a timer, the weather, a greeting, and the same question asked twice.
 
 ## Owed
 
