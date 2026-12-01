@@ -171,7 +171,7 @@ final class ProviderSearchSurfacesTests: XCTestCase {
         XCTAssertTrue(manifest.contains("30 days"))
         XCTAssertTrue(manifest.contains("NSPrivacyCollectedDataTypeSearchHistory"), "still declared: our tool stays")
         let diagnostics = try text("OpenGlasses/Sources/App/Views/DiagnosticsSupportView.swift")
-        XCTAssertTrue(diagnostics.contains("web search queries, and the text or pages the search returned"))
+        XCTAssertTrue(diagnostics.contains("web search queries and the text or pages the search returned"))
     }
 
     func testNoNewNetworkRouteForProviderSearch() {

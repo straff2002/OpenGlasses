@@ -176,6 +176,25 @@ final class ReportWordingTests: XCTestCase {
         "FieldToolReportTests.testAManualPassageKeepsItsCitationAndLosesItsWords",
     ]
 
+    /// What technical details say they have besides what they always said, and the tests that find
+    /// each one in the file. A change to one of these values changes the file too.
+    private static let technicalProofs: [(claim: String, tests: [String])] = [
+        ("your glasses' connection, battery and feature results", [
+            "TechnicalDetailsTests.testEachFactTheScreenNamesIsInTheFile",
+            "TechnicalDetailsTests.testGlassesThatArentConnectedSaySo",
+        ]),
+        ("some settings (such as your AI provider)", [
+            "TechnicalDetailsTests.testEachFactTheScreenNamesIsInTheFile",
+            "TechnicalDetailsTests.testTheAIModelLineIsOnlyTheProvider",
+        ]),
+        ("counts (such as how many documents you have)", [
+            "TechnicalDetailsTests.testEachFactTheScreenNamesIsInTheFile",
+            "TechnicalDetailsTests.testTheDocumentCountIsTheLibrarysAndNothingInsideIsPrinted",
+            "ReportPlantedContentTests.testNothingPlantedReachesTechnicalDetails",
+            "TechnicalReportGuardTests.testWhatTheAppGathersIsFactsAndCounts",
+        ]),
+    ]
+
     /// Sentences that say no to something other than what's in a report or who it can go to.
     private static let aboutSomethingElse: Set<String> = [
         "Your company hasn't added a support address",
@@ -235,6 +254,27 @@ final class ReportWordingTests: XCTestCase {
         XCTAssertEqual(ReportWording.includes(.job),
                        "Everything said on the job, its job log, how the AI answered, the app's events from five minutes before it started to five minutes after it ended, and recent debug messages. For web searches, Field Assist lookups and rule chains, what was asked and what came back.")
         try assertTheseAreTests(Set(Self.whatCameBackProofs))
+    }
+
+    /// The owner's words, exactly, in both builds, and each new claim is proven.
+    func testTechnicalDetailsSayWhatTheyHave() throws {
+        let start = "The app version, this phone, "
+        let glasses = "your glasses' connection, battery and feature results, "
+        let rest = "the app's events, self-test results, crash notes, some settings (such as your AI provider) and counts (such as how many documents you have). No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location."
+        let before = GlassesSupportPolicy.overrideForTesting
+        defer { GlassesSupportPolicy.overrideForTesting = before }
+        GlassesSupportPolicy.overrideForTesting = .notInThisVersion
+        XCTAssertEqual(ReportWording.includes(.technical), start + rest)
+        GlassesSupportPolicy.overrideForTesting = .supported
+        #if AVENKIN_PHONE_ONLY
+        XCTAssertEqual(ReportWording.includes(.technical), start + rest)
+        #else
+        XCTAssertEqual(ReportWording.includes(.technical), start + glasses + rest)
+        #endif
+        for proof in Self.technicalProofs {
+            XCTAssertTrue((start + glasses + rest).contains(proof.claim), proof.claim)
+            try assertTheseAreTests(Set(proof.tests))
+        }
     }
 
     /// A promise added without a test is found.
@@ -338,7 +378,7 @@ final class ReportWordingTests: XCTestCase {
         #if AVENKIN_PHONE_ONLY
         XCTAssertFalse(shown().contains("glasses"))
         #else
-        XCTAssertTrue(shown().contains("your glasses' connection and battery"))
+        XCTAssertTrue(shown().contains("your glasses' connection, battery and feature results"))
         XCTAssertTrue(shown().contains("this phone and your glasses"))
         #endif
     }

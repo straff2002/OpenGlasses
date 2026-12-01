@@ -23,8 +23,8 @@ enum ReportWording {
         switch kind {
         case .technical:
             return GlassesSupportPolicy.isSupported
-                ? String(localized: "The app version, this phone, your glasses' connection and battery, the app's events, self-test results and crash notes. No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location.")
-                : String(localized: "The app version, this phone, the app's events, self-test results and crash notes. No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location.")
+                ? String(localized: "The app version, this phone, your glasses' connection, battery and feature results, the app's events, self-test results, crash notes, some settings (such as your AI provider) and counts (such as how many documents you have). No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location.")
+                : String(localized: "The app version, this phone, the app's events, self-test results, crash notes, some settings (such as your AI provider) and counts (such as how many documents you have). No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location.")
         case .reply:
             return String(localized: "Your question and this reply, how the AI answered, and the app's events from a minute before to a minute after. For web searches, Field Assist lookups and rule chains, what was asked and what came back.")
         case .conversation:

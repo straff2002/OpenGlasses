@@ -247,7 +247,7 @@ of what happened, not what was said.
 
 | Choice | Under it |
 |---|---|
-| **Technical details only** | The app version, this phone, *(Glasses: your glasses' connection and battery,)* the app's events, self-test results and crash notes. No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location. |
+| **Technical details only** | The app version, this phone, *(Glasses: your glasses' connection, battery and feature results,)* the app's events, self-test results, crash notes, some settings (such as your AI provider) and counts (such as how many documents you have). No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location. *(First sentence: the owner's choice, 2026-12-02.)* |
 | **This reply** | Your question and this reply, how the AI answered, and the app's events from a minute before to a minute after. For web searches, Field Assist lookups and rule chains, what was asked and what came back. |
 | **This conversation** (from Settings: **Last conversation**) | Everything said in it, how the AI answered, and the app's events from five minutes before to five minutes after. For web searches, Field Assist lookups and rule chains, what was asked and what came back. |
 | **A day** | That day's conversations, jobs and job logs, how the AI answered, the activity trail, the app's events and recent debug messages. For web searches, Field Assist lookups and rule chains, what was asked and what came back. *(Last sentence: the owner's choice, 2026-12-02.)* |
@@ -295,6 +295,11 @@ note when the saved address is the one used.
 Pilot reports have conversations and jobs. They go to their own contacts and can't be saved, so without
 the last sentence the note would be wrong while they're on. It depends only on the pilot switch, not on
 the contacts, and nothing that decides who a report goes to uses it.
+
+**Under *Delete AI Turn Records*, in Settings** (the owner's choice, 2026-12-02): *"Kept on this phone
+for up to 14 days for support reports: models, timings, manual pages, errors, web search queries and the
+text or pages the search returned, and what Field Assist lookups and rule chains were asked and what came
+back. Keys and tokens are masked."*
 
 **Buttons and messages**
 
