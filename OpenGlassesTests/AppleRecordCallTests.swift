@@ -119,6 +119,25 @@ final class AppleRecordCallTests: XCTestCase {
         XCTAssertEqual(refusal("van_stock", ["action": "count", "part": "16W14", "quantity": 1], turn: "Count 16W14"), .notSaid)
     }
 
+    /// A switch can say what the technician told it, and change a record on that.
+    func testASwitchThatChangesARecordNeedsTheTechniciansWords() {
+        let load: [String: Any] = ["action": "load", "to_standard": true]
+        XCTAssertEqual(refusal("van_stock", load, turn: "Loaded the van"), .notSaid)
+        XCTAssertNotNil(admitted("van_stock", load, turn: "I topped everything up"))
+        func count(_ isNew: Any) -> [String: Any] {
+            ["action": "count", "items": [["part": "16W14", "quantity": 3, "new_line": isNew]]]
+        }
+        for on in [true, "true"] as [Any] {
+            XCTAssertEqual(refusal("van_stock", count(on), turn: "Count 3 of the 16W14"), .notSaid)
+            XCTAssertNotNil(admitted("van_stock", count(on), turn: "Count 3 of the 16W14, it's a different part"))
+        }
+        XCTAssertNotNil(admitted("van_stock", count(false), turn: "Count 3 of the 16W14"))
+        let request: [String: Any] = ["part": "16W14", "on_van": true, "for_van_stock": true]
+        XCTAssertEqual(admitted("parts_request", request, turn: "Request part 16W14"), ["part": "16W14"],
+                       "left off, and the part is still requested")
+        XCTAssertEqual(admitted("parts_request", request, turn: "Request part 16W14 to restock the van")?.count, 3)
+    }
+
     func testCallsThatOnlyReadRunAsMade() {
         for (name, arguments) in [("field_session", ["action": "recall", "query": "anything 999"]),
                                   ("van_stock", ["action": "check", "part": "never said"]),
@@ -273,14 +292,25 @@ final class AppleRecordToolWordingTests: XCTestCase {
         let fromWords: Set<String> = [
             "quantity", "value", "unit", "job_reference", "asset_id", "name", "customer", "address", "contact",
             "fault_report", "model", "serial", "test_result", "part", "answer", "lot", "staff_code", "items",
+            "cartons", "doses_per_carton",
         ]
         let known = fromWords.union(AppleRecordCall.Said.choiceKeys).union(AppleRecordCall.Said.rewordedKeys)
+            .union(AppleRecordCall.Said.switchWords.keys)
+        // A switch picks nothing: each one listed as a choice has to change no record.
+        let switches: Set<String> = ["answered"]
         let tools: [any NativeTool] = [ReadingTool(), FieldSessionTool(), EvidenceTool(), PartsRequestTool()]
         var schemas = tools.map { ($0.name, $0.parametersSchema) }
         schemas.append(("van_stock", VanStockTool.parametersSchema(for: .van)))
+        schemas.append(("van_stock, clinic", VanStockTool.parametersSchema(for: .van, clinical: true)))
+        schemas.append(("van_stock, system", VanStockTool.parametersSchema(for: .van, system: "Plant A")))
         for (name, schema) in schemas {
             let properties = try XCTUnwrap(schema["properties"] as? [String: Any])
-            XCTAssertEqual(Set(properties.keys).subtracting(known), [], name)
+            let items = (properties["items"] as? [String: Any])?["items"] as? [String: Any]
+            let all = properties.merging(items?["properties"] as? [String: Any] ?? [:]) { first, _ in first }
+            XCTAssertEqual(Set(all.keys).subtracting(known), [], name)
+            for (key, value) in all where (value as? [String: Any])?["type"] as? String == "boolean" {
+                XCTAssertTrue(AppleRecordCall.Said.switchWords[key] != nil || switches.contains(key), "\(name): \(key)")
+            }
         }
     }
 }

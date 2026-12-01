@@ -126,6 +126,8 @@ Only this path changed. It reads the downloaded models' rules as they are (`Loca
   - A unit nobody said is left off. "140 degrees" is kept as degrees, not °F.
   - Made-up optional details, such as a job number, an address or a passed final test, are left off.
     If a needed value is made up, the call isn't run.
+  - A switch that says what the technician told it, and changes a record on that, needs their words
+    too: a second stock line for "a different part", or every short line for "I topped everything up".
   - A new job has to be asked for.
 - **What a call did comes from its result** (`AppleRecordCall.effects`). *Saved* is only the tool's
   own wording for having saved that record. A known refusal is *not saved*. Anything else is

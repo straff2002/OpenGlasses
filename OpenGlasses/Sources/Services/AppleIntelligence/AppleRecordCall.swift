@@ -299,7 +299,17 @@ extension AppleRecordCall {
         static let choiceKeys: Set<String> = [
             "action", "mode", "outcome", "format", "section", "urgency", "vault", "period", "waste_reason",
             "send_list", "order_amount", "task_id", "request_id", "reading_id", "item", "offset", "limit", "query",
-            "page", "bin", "code", "to", "on_van", "for_van_stock", "to_standard", "answered",
+            "page", "bin", "code", "to", "answered",
+        ]
+
+        /// Switches that say what the technician told it, and change a record on that: a second line
+        /// for "a different part", every short line for "I topped everything up". On, each needs
+        /// one of these words. Off says nothing.
+        static let switchWords: [String: Set<String>] = [
+            "new_line": ["different", "new", "another", "separate"],
+            "to_standard": ["all", "everything", "topped", "restocked", "filled", "full"],
+            "on_van": ["van", "truck", "stock", "shelf", "shop", "store", "have", "got"],
+            "for_van_stock": ["van", "truck", "stock", "restock", "shop", "store", "replace", "replacement"],
         ]
 
         /// Free text a model may shorten or reword. One of its own words has to have been said.
@@ -315,8 +325,11 @@ extension AppleRecordCall {
             if let object = value as? [String: Any] {
                 return object.allSatisfy { holds($0.value, key: $0.key, tool: tool) }
             }
-            if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() { return true }
             let text = AppleRecordCall.text(value)
+            if let said = Self.switchWords[key] {
+                return !["1", "true", "yes"].contains(text.lowercased()) || !words.isDisjoint(with: said)
+            }
+            if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() { return true }
             if text.isEmpty { return true }
             switch (tool, key) {
             case ("reading", "value"): return holdsNumbers(text)
