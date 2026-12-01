@@ -729,6 +729,13 @@ enum JobTranscriptExport {
         var turnCount: Int { turnIDs.count }
     }
 
+    /// The AI turns a day's report may hold. With conversations outside jobs left out, a day with no
+    /// jobs has none: every turn was outside one, and a turn can hold what it searched for. When
+    /// there are jobs, `said` prints only the turns that belong to them.
+    static func dayTurns(_ traces: [TurnTrace], hasJobs: Bool, otherConversations: Bool) -> [TurnTrace] {
+        hasJobs || otherConversations ? traces : []
+    }
+
     /// The jobs, conversations and AI turns a file prints between its opening and its details about
     /// the phone. `document` and `ReportFileBuilder` both print exactly this (Plan NO).
     static func said(scope: Scope, jobs: [Job], conversations: [Conversation], details: Details?,
@@ -1316,7 +1323,9 @@ enum JobTranscriptExporter {
             let scoped: [TurnTrace]
             switch scope {
             case .day:
-                scoped = traces.traces(from: window.start, to: window.end)
+                scoped = JobTranscriptExport.dayTurns(
+                    traces.traces(from: window.start, to: window.end),
+                    hasJobs: !chosen.isEmpty, otherConversations: options.otherConversations)
             case .job:
                 // A job's turns by what they belong to, whenever they happened — a debrief the
                 // next morning is still this job's.

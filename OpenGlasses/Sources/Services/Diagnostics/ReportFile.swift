@@ -251,12 +251,13 @@ enum ReportFileBuilder {
         }
     }
 
-    /// With no job that day, every AI turn was outside one, and a turn can hold what was searched
-    /// for. So a day without conversations outside jobs has none of them.
+    /// `JobTranscriptExporter.gather` has already left out a day's turns that were outside jobs when
+    /// they aren't wanted. This checks again, with the same rule.
     private static func details(of full: FullReport, for contents: ReportContents) -> JobTranscriptExport.Details? {
         var details = full.gathered.details
-        if case .day(_, otherConversations: false) = contents, full.gathered.jobs.isEmpty {
-            details?.traces = []
+        if case .day(_, let otherConversations) = contents, let traces = details?.traces {
+            details?.traces = JobTranscriptExport.dayTurns(traces, hasJobs: !full.gathered.jobs.isEmpty,
+                                                           otherConversations: otherConversations)
         }
         return details
     }

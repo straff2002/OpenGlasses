@@ -572,7 +572,8 @@ app puts together its phone lines, and the questions before a code is removed.
 ## P1 as built (2026-12-01)
 
 **P1 hasn't been compiled, and none of its tests have been run.** Nothing in the app uses it, and
-today's reports still use P0's rules. P1 adds no screen, stored file, setting or translation.
+today's reports still use P0's rules. One fix does change them: the AI turns on a day with no jobs
+(see below). P1 adds no screen, stored file, setting or translation.
 
 **The pieces**
 
@@ -614,8 +615,10 @@ today's reports still use P0's rules. P1 adds no screen, stored file, setting or
   the events where a name printed as `custom`. The sender has moved here from the top of the file.
 - **Full reports also have the self-test results**, because every report has the same technical
   section. A report over more than one day has its dates marked.
-- **A day with conversations outside jobs turned off, and no jobs**, has no AI turns. Today's file still
-  has them, with what they searched for, so §6's sentence wouldn't be true. Today's file is unchanged.
+- **A day with conversations outside jobs turned off, and no jobs**, has no AI turns.
+  **This also fixes today's day and pilot reports, and it's the only change P1 makes to them.** They
+  left out what was said, but still printed those turns under *Other AI turns*, with what they
+  searched for. Found by reading the code. Both now use `JobTranscriptExport.dayTurns`.
 - **A job's number** is used in the title and file name only if it looks like a number: no spaces, and
   at most four letters. Someone types or says it, so it could be a name. The job's heading inside the
   file always has it. A number that would be masked in the file isn't used either. A day's title no

@@ -192,6 +192,42 @@ final class ReportPlantedContentTests: XCTestCase {
         XCTAssertFalse(on.contains("Leaves out:"))
     }
 
+    func testTheRuleForADaysTurns() {
+        let turns = [F.conversationTurn]
+        XCTAssertEqual(JobTranscriptExport.dayTurns(turns, hasJobs: false, otherConversations: false).count, 0)
+        XCTAssertEqual(JobTranscriptExport.dayTurns(turns, hasJobs: false, otherConversations: true).count, 1)
+        XCTAssertEqual(JobTranscriptExport.dayTurns(turns, hasJobs: true, otherConversations: false).count, 1)
+        XCTAssertEqual(JobTranscriptExport.dayTurns(turns, hasJobs: true, otherConversations: true).count, 1)
+    }
+
+    /// Today's reports too, read from real stores. Before this was fixed, turning the switch off on
+    /// a day with no jobs left out what was said, but not its AI turns or what they searched for.
+    @MainActor
+    func testTodaysDayReportLeavesOutTurnsOutsideJobsToo() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ReportPlantedContentTests-" + UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let sessions = FieldSessionService(sessionsRoot: root.appendingPathComponent("sessions", isDirectory: true))
+        let store = ConversationStore(directory: root.appendingPathComponent("conversations", isDirectory: true))
+        XCTAssertTrue(sessions.history.isEmpty && !store.isLocked, "this is a day with no jobs")
+        let traces = TurnTraceStore(url: nil, clock: { F.now })
+        traces.append(F.conversationTurn)
+
+        func body(otherConversations: Bool) throws -> String {
+            let options = JobTranscriptExporter.Options(troubleshooting: true, otherConversations: otherConversations)
+            return try JobTranscriptExporter.document(.day(F.now), options: options, sessions: sessions, store: store,
+                                                      traces: traces, now: F.now, calendar: F.calendar).get().body
+        }
+        let on = try body(otherConversations: true)
+        for value in ["Other AI turns", Planted.query, Planted.searchResult] {
+            XCTAssertTrue(on.contains(value), "nothing was planted: \(value)")
+        }
+        let off = try body(otherConversations: false)
+        for value in ["Other AI turns", Planted.query, Planted.searchResult] {
+            XCTAssertFalse(off.contains(value), value)
+        }
+    }
+
     // MARK: - Periods, runs and gaps (decision 8)
 
     private func timeReport(_ period: TechnicalPeriod) throws -> String {
