@@ -132,8 +132,9 @@ struct ManualFactBook {
     /// Why a fact can't be given, in words for the technician, with where the manual prints what
     /// was asked for when it prints it.
     func miss(_ reason: FactResolver.Reason, quantity: String? = nil) -> String {
-        let place = quantity.flatMap { place(of: $0) }
-        let pointer = place.map { " The manual prints \($0.name) here: \($0.place)." } ?? ""
+        // Not called `place`: Xcode 26 then can't compile the closure's call to `place(of:)`.
+        let printedPlace = quantity.flatMap { place(of: $0) }
+        let pointer = printedPlace.map { " The manual prints \($0.name) here: \($0.place)." } ?? ""
         switch reason {
         case .notForThisUnit: return "The manual prints that for other models, not this unit." + pointer
         case .conditionNotInManual: return "The manual doesn't print that value for those conditions." + pointer

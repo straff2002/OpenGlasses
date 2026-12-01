@@ -704,6 +704,10 @@ manuals aren't committed, and it needs a PDF with page labels.
   `Tools/LicenceIssuance` tests, the eval harness builds, the corpus check, the qualification app
   build, the simulator Release build (not installed) and the contract scripts passed, with the same
   counts as above. The phone-only build wasn't repeated here. CI builds it on the pull request.
+- **CI's Xcode 26.6 couldn't compile that commit; this Mac's Xcode 27.2 could.** In
+  `ManualFactBook.miss`, a constant called `place` was set by a closure that calls `place(of:)`. The
+  constant has been renamed and nothing else in the code changed. It hasn't been built on this Mac
+  since. Only CI builds with Xcode 26.6.
 
 **The corpus.** §8's new categories are graded by those tests, against the app's own path, and
 **aren't in the corpus yet**. Its cases script a model's calls, and these turns mostly have none. They
