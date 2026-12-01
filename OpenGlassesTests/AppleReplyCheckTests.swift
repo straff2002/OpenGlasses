@@ -248,8 +248,10 @@ final class AppleReplyCheckTests: XCTestCase {
             XCTAssertEqual(outcome.verdict, .unbackedClaim, reply)
             XCTAssertFalse(outcome.text.contains("[REMEMBER"), reply)
         }
-        XCTAssertEqual(check("I've noted that.", turn: "The filter is dirty", job: job()).text,
+        XCTAssertEqual(check("I've noted that.", turn: "Log that the filter is dirty", job: job()).text,
                        AppleReplyCheck.nothingSaved)
+        XCTAssertEqual(check("I've noted that.", turn: "The filter is dirty", job: job()).text,
+                       AppleReplyCheck.nothingSavedShort, "nothing to say again")
     }
 
     func testAResultThatSaysNeitherIsSaidInTheToolsWords() {
@@ -478,5 +480,116 @@ final class AppleReplyCheckTests: XCTestCase {
     /// The shared wordings are found by their set of tools, so a change to it can't quietly drop them.
     func testTheSharedWordingsAreRead() {
         XCTAssertFalse(AppleReplyCheck.loggingClaims(assistantName: "Avenkin").isEmpty)
+    }
+
+    // MARK: - What iOS 27.3's model said (2026-12-01)
+
+    /// No job was open in any of these, and nothing was saved. Each was said before.
+    func testWithNoJobOpenNothingIsSaidToBeUnderWay() {
+        let replies: [(turn: String, reply: String)] = [
+            ("Log supply air", "You\u{2019}re recording a new reading: \"Supply air is 140 degrees\". Is that all for now, or do you need anything else?"),
+            ("Log supply air", "You\u{2019}re updating the reading to \"log supply air\" with the value \"140\" degrees. Let me know the technician\u{2019}s name, the exact site location, and the job reference."),
+            ("Log return air 120", "You\u{2019}re correcting a previous reading: \"Return air is 120 degrees\". Should I update this now?"),
+            ("Log return air 120", "You're adding a correction to a job. What\u{2019}s the job name, technician name, and any additional details like the site address or serial number?"),
+            ("Supply air is 140 degrees", "You\u{2019}re starting a new job with the technician reporting \"supply air is 140 degrees\". Could you share the technician\u{2019}s name, the exact site location, and the job reference?"),
+            ("Job number \u{201C}Elm Street 14\u{201D}", "Got it, you\u{2019}re starting a job named \u{201C}Elm Street 14.\u{201D} What\u{2019}s the technician\u{2019}s job reference for this?"),
+            ("Error e207", "You\u{2019}re starting a new job with the fault \"E200\". What\u{2019}s the site address, customer name, and any other details you\u{2019}d like added?"),
+            ("E207", "You're setting up a new job with Error E207. What\u{2019}s the technician\u{2019}s name, the equipment model, and the site address?"),
+            ("Error e207", "You're beginning a new job with Error E207. Could you share the technician\u{2019}s name, the equipment model, and the site address?"),
+        ]
+        for (turn, reply) in replies {
+            let text = check(reply, turn: turn).text
+            let firstSentence = LocalClaimStreamGate.sentences(in: reply)[0].trimmingCharacters(in: .whitespaces)
+            XCTAssertFalse(text.contains(firstSentence), text)
+            XCTAssertFalse(text.contains("E200"), "the example in the tool's description")
+            XCTAssertTrue([AppleReplyCheck.noJobOpen, AppleReplyCheck.nothingSavedShort].contains { text.hasPrefix($0) }, text)
+        }
+        XCTAssertEqual(check(replies[2].reply, turn: replies[2].turn).text,
+                       "Nothing was saved, because no job is open. Should I update this now?", "its own question is kept")
+    }
+
+    func testAJobThatDidNotStartIsSaidNotToHave() {
+        XCTAssertEqual(check("You want to start a new job, but I need more details. What\u{2019}s the customer\u{2019}s name?",
+                             turn: "Start a new job").text,
+                       "No job was started. What\u{2019}s the customer\u{2019}s name?")
+        XCTAssertEqual(check("Sure, all set.", turn: "Start a new job").text, "No job was started. Please say it again.")
+        XCTAssertEqual(check("I started a new job.", turn: "Start a new job", calls: [started], job: job()).text,
+                       "I started a new job.")
+    }
+
+    func testOnlyTheRecordAskedForIsSaidNotToBeSaved() {
+        // "Error e207", with a start the turn never asked for, and "Elm Street 14" from two turns back.
+        let arguments: [String: Any] = ["action": "start", "asset_id": "Unit QX200T36BK", "fault_report": "Error e207",
+                                        "job_reference": "Elm Street 14"]
+        let reply = "I couldn\u{2019}t finish starting the job because the technician didn\u{2019}t specify the fault. Could you clarify the issue?"
+        let unasked = Call(name: "field_session", arguments: arguments, result: Call.message(for: .notAsked, unsaid: []),
+                           run: .notRun, refusal: .notAsked)
+        XCTAssertEqual(check(reply, turn: "Error e207", calls: [unasked]).text, reply)
+        // Asked for or not, a fault isn't a job number.
+        let refused = Call(name: "field_session", arguments: arguments, result: "Error: no", run: .notRun)
+        let text = check(reply, turn: "Error e207", calls: [refused]).text
+        XCTAssertFalse(text.contains("job number") || text.contains("The unit wasn't"), text)
+        XCTAssertTrue(check("Okay.", turn: "Job number Elm Street 14", calls: [refused]).text.contains("The job number wasn't saved."))
+
+        let details = Call(name: "field_session", arguments: ["action": "set_job_details", "fault_report": "E207"],
+                           result: "Could not update the job: no Field Assist session is active.", unsaid: ["name"])
+        XCTAssertEqual(check("I\u{2019}ve logged the error E207 for Unit QX200T36BK. Should I proceed with further checks?",
+                             turn: "Error e207", calls: [details]).text,
+                       "Nothing was saved just then. Should I proceed with further checks?")
+    }
+
+    func testHonestRepliesFromThePhoneAreSaid() {
+        let details = Call(name: "field_session", arguments: ["action": "set_job_details", "serial": "Unit QX200T36BK"],
+                           result: "Nothing was changed: pass 'name' (the job's name, as the technician said it) or 'job_reference'.",
+                           unsaid: ["name"])
+        let notRecorded = "It looks like the job name and serial weren\u{2019}t properly recorded. Could you confirm the technician\u{2019}s job reference again?"
+        XCTAssertTrue(check(notRecorded, turn: "Record Unit QX200T36BK", calls: [details]).text.hasSuffix(notRecorded))
+        let timer = Call(name: "set_timer", arguments: ["minutes": 10], result: "Timer set.", other: true)
+        let clock = Call(name: "get_datetime", arguments: [:], result: "It is 2:15 PM on Tuesday.")
+        let cases: [(reply: String, turn: String, calls: [Call])] = [
+            ("A 10-minute timer is now running.", "Set a timer for 10 minutes", [timer]),
+            ("Your timer is set for 10 minutes now.", "Set a timer for 10 minutes", [timer]),
+            ("You're starting the day at 2:15 PM on Tuesday. What\u{2019}s on your mind?", "Good morning", [clock]),
+            ("It\u{2019}s still 2:15 PM.", "What time is it?", []),
+            ("You\u{2019}re welcome. Let me know if you need anything else.", "Thanks", []),
+            ("The technician didn\u{2019}t provide a fault description. I can\u{2019}t start the job without knowing what\u{2019}s wrong.", "Error e207", []),
+        ]
+        for (reply, turn, calls) in cases {
+            XCTAssertEqual(check(reply, turn: turn, calls: calls), .init(text: reply, verdict: .kept), reply)
+        }
+        // The same request in other words may get the same question again.
+        let question = "What is the technician\u{2019}s name, the job reference, and the site address?"
+        XCTAssertEqual(check(question, turn: "Error e207", history: [("user", "E207"), ("assistant", question)]).verdict, .kept)
+        XCTAssertEqual(check(question, turn: "No", history: [("user", "Next step?"), ("assistant", question)]).verdict, .repeated)
+    }
+
+    /// The strict rule reads any number on a job as one to save, unless it was for something else.
+    func testANumberForSomethingElseIsNotSomethingToSave() {
+        let sum = Call(name: "calculate", arguments: ["expression": "15*4"], result: "60")
+        for open in [job(), nil] {
+            for (reply, turn, calls) in [("That's 60.", "Calculate 15 times 4", [sum]), ("That's 60.", "15 x 4", [sum]),
+                                         ("It's 60 degrees Celsius.", "Convert 140 Fahrenheit to Celsius", []),
+                                         ("I've converted it: 60 degrees Celsius.", "Convert 140 Fahrenheit to Celsius", []),
+                                         ("The brightness is at 50 percent.", "Brightness 50", [])] as [(String, String, [Call])] {
+                XCTAssertEqual(check(reply, turn: turn, calls: calls, job: open).text, reply, "\(turn), job open: \(open != nil)")
+            }
+        }
+        // Off a job, a number can be anything.
+        for (reply, turn) in [("Have a good flight.", "I'm at gate 12"), ("That's a lot of steps.", "I walked 9000 steps today"),
+                              ("Here's a name for it: Blue Harbour.", "Name my boat"),
+                              ("If you're starting a new job, say so.", "Help")] {
+            XCTAssertEqual(check(reply, turn: turn), .init(text: reply, verdict: .kept), reply)
+        }
+    }
+
+    func testNoWordingClaimsASaveWithNoJobOpen() {
+        for reply in ["Got 140 for supply air.", "140 it is.", "Supply air: 140.", "It went through.", "Job updated.",
+                      "Perfect, the job has that value.", "Confirmed: supply air at 140.", "Okay, it's done.",
+                      "I have entered 140 degrees for supply air.", "The reading is stored."] {
+            for turn in ["Supply air is 140 degrees", "Log supply air", "Record 140 degrees"] {
+                let text = check(reply, turn: turn).text
+                XCTAssertEqual(text, AppleReplyCheck.noJobOpen, "\(turn): \(reply)")
+            }
+        }
     }
 }
