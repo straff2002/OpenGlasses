@@ -38,7 +38,7 @@ enum FieldAssistTier: String, Codable, Comparable, Sendable, CaseIterable {
     var capabilitySummary: String {
         switch self {
         case .personal: return String(localized: "Your manuals, asked by voice with the page cited.")
-        case .solo: return String(localized: "Bundled vaults, guided procedures, domain calculators, session log, and expert escalation — and, with a subscription, vaults of your own with your manuals.")
+        case .solo: return String(localized: "Reference vaults, guided procedures, domain calculators, session log, and expert escalation — and, with a subscription, starter vaults you make your own, with your manuals.")
         case .team: return String(localized: "Everything in Solo, plus your own vaults and manuals on every seat, audited PDF export, and organisation-issued configuration.")
         case .enterprise: return String(localized: "Everything in Team, under contract terms: white-label, SLA, retention, and a self-hosted expert relay.")
         }

@@ -281,6 +281,10 @@ struct FieldAssistSettingsView: View {
                         .accessibilityAddTraits(vaults.choice == manifest.id ? .isSelected : [])
                     }
                     if vaults.choiceIsLocked { ManagedLockNote(organization: ManagedLockReason.organization) }
+                    if vaults.phone == .solo {
+                        NavigationLink("Reference vaults") { ReferenceVaultsView() }
+                            .accessibilityIdentifier("fieldAssist.referenceVaults")
+                    }
                 } header: {
                     Text("Default Vault")
                         .jobVaultSheets($vaultSheet)
@@ -1308,10 +1312,11 @@ struct FieldAssistSettingsView: View {
     /// IAP identifiers a Field Assist entitlement unlocks (mirror of VaultRegistry's gating cases).
     private static let fieldAssistIAPs: Set<String> = ["field_assist_refrigeration", "field_assist_it", "field_assist_electrical", "enterprise"]
 
-    /// Field-Assist-gated vaults, for the locked preview surface. Only those this phone lists: a
-    /// lapse doesn't bring the built-in vaults back to a company phone (Plan NN §2).
+    /// Field-Assist-gated vaults, for the locked preview surface: those this phone lists, with the
+    /// reference vaults on a Solo phone. A lapse doesn't bring the built-in vaults back to a company
+    /// phone (Plan NN §2).
     private var fieldAssistVaults: [VaultManifest] {
-        jobVaults.listedManifests().filter { manifest in
+        jobVaults.previewManifests().filter { manifest in
             guard let iap = manifest.gating.iap else { return false }
             return Self.fieldAssistIAPs.contains(iap)
         }

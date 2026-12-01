@@ -19,6 +19,7 @@ final class FieldAssistTierTests: XCTestCase {
     override func setUp() {
         super.setUp()
         previousEntitlement = FieldAssistEntitlement.shared.provider
+        EntitlementTestScope.showReferenceVaults()
         privateKey = Curve25519.Signing.PrivateKey()
         tempRoot = FileManager.default.temporaryDirectory
             .appendingPathComponent("FieldAssistTierTests-\(UUID().uuidString)", isDirectory: true)

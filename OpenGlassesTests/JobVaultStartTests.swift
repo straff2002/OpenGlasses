@@ -18,6 +18,7 @@ final class JobVaultStartTests: XCTestCase {
     private var enrolled = false
     private var stored: String?
     private var added: [VaultManifest] = []
+    private var reference: Set<String> = []
     private var previousEntitlement: FieldAssistEntitlementProvider!
     private var previousEnabled: Any?
 
@@ -55,6 +56,9 @@ final class JobVaultStartTests: XCTestCase {
         seams.choiceIsLocked = { false }
         seams.loadFallback = { .notKept }
         seams.saveFallback = { _ in }
+        reference = ["refrigeration", "it_network", "electrical"]
+        seams.loadReferenceVaults = { [unowned self] in self.reference }
+        seams.saveReferenceVaults = { [unowned self] in self.reference = $0 }
         vaults = JobVaults(seams: seams)
         build()
     }

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What `JobVaultStatusRows` opens.
 enum JobVaultSheet: String, Identifiable {
-    case addVault, makeVault
+    case addVault, setUpVault, referenceVaults
     var id: String { rawValue }
 }
 
@@ -34,7 +34,8 @@ struct JobVaultStatusRows: View {
             Text(jobVaults.message(for: decision.selection))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("jobVault.status")
-            ForEach(JobVaultAction.actions(for: decision, managerIsLocked: managerIsLocked)) { action in
+            ForEach(JobVaultAction.actions(for: decision, managerIsLocked: managerIsLocked,
+                                           canMakeVault: jobVaults.canMakeVault)) { action in
                 row(action)
             }
         }
@@ -54,9 +55,17 @@ struct JobVaultStatusRows: View {
                 .frame(minHeight: OGMetrics.minTouchTarget, alignment: .leading)
                 .accessibilityIdentifier("jobVault.add")
         case .makeVault:
-            Button("Make a vault") { sheet = .makeVault }
+            Button("Make a vault") { sheet = .setUpVault }
                 .frame(minHeight: OGMetrics.minTouchTarget, alignment: .leading)
                 .accessibilityIdentifier("jobVault.make")
+        case .setUpFirstVault:
+            Button("Set up your first vault") { sheet = .setUpVault }
+                .frame(minHeight: OGMetrics.minTouchTarget, alignment: .leading)
+                .accessibilityIdentifier("jobVault.setUp")
+        case .referenceVaults:
+            Button("Reference vaults") { sheet = .referenceVaults }
+                .frame(minHeight: OGMetrics.minTouchTarget, alignment: .leading)
+                .accessibilityIdentifier("jobVault.reference")
         case .checkForUpdates:
             Button {
                 guard !checking else { return }
@@ -134,7 +143,7 @@ private struct JobVaultPickerSheet: View {
 }
 
 extension View {
-    /// What the status rows open: the vault manager, or New Vault.
+    /// What the status rows open: the vault manager, the setup, or the reference vaults.
     func jobVaultSheets(_ sheet: Binding<JobVaultSheet?>) -> some View {
         self.sheet(item: sheet) { item in
             switch item {
@@ -147,9 +156,17 @@ extension View {
                             }
                         }
                 }
-            case .makeVault:
-                NewVaultSheet { name, template, models in
-                    try VaultAuthoring.createVault(name: name, template: template, models: models)
+            case .setUpVault:
+                VaultSetupView()
+            case .referenceVaults:
+                NavigationStack {
+                    ReferenceVaultsView()
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { sheet.wrappedValue = nil }
+                                    .accessibilityIdentifier("referenceVaults.done")
+                            }
+                        }
                 }
             }
         }
