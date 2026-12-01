@@ -44,7 +44,7 @@ enum AppleReplyCheck {
     }
 
     enum Verdict: String {
-        case kept, repeated, unbackedClaim, unprovenStatement, refusedSave, unclearSave
+        case kept, repeated, unbackedClaim, unprovenStatement, refusedSave, unclearSave, answeredFromJob
     }
 
     struct Outcome: Equatable {
@@ -67,6 +67,7 @@ enum AppleReplyCheck {
     static func check(_ input: Input) -> Outcome {
         let failed = failures(input)
         let states = input.calls.flatMap { $0.effects.filter { $0.key != .other }.values }
+        if let answer = answerFromJob(input) { return Outcome(text: answer, verdict: .answeredFromJob) }
 
         if repeats(input) {
             if !failed.isEmpty || states.contains(where: { $0 != .notSaved }) {
@@ -99,9 +100,57 @@ enum AppleReplyCheck {
         if states.contains(.unclear) {
             return Outcome(text: facts(input, missing: failed), verdict: .unclearSave)
         }
-        guard !failed.isEmpty else { return Outcome(text: input.reply, verdict: .kept) }
+        guard !failed.isEmpty else {
+            return isUnsaidMiss(input)
+                ? Outcome(text: "No reading was saved. " + input.reply, verdict: .refusedSave)
+                : Outcome(text: input.reply, verdict: .kept)
+        }
         return Outcome(text: facts(input, missing: failed) + " " + input.reply, verdict: .refusedSave)
     }
+
+    /// The job's own last reading, where the model gets wrong what the job holds. A "not done" can be
+    /// as false as a claim: on iOS 27.3, "Don't log that" was answered "The suction pressure reading
+    /// wasn't included", with it on the job, and "What was my last reading?" with "the technician
+    /// hasn't specified it". No tool takes a reading off a job.
+    private static func answerFromJob(_ input: Input) -> String? {
+        guard input.fieldAssistActive, let last = input.job?.lastReading,
+              input.calls.allSatisfy({ $0.effects.values.allSatisfy { $0 == .notSaved } }) else { return nil }
+        let line = "The last reading on the job is \(last)."
+        if isQuestion(input.turn), !isRequest(input.turn) {
+            guard matches(lastReadingWords, input.turn) else { return nil }
+            let sentences = LocalClaimStreamGate.sentences(in: input.reply).map(straightened)
+            let isAnswered = sentences.contains { stands($0, kinds: [.reading], job: input.job) }
+            return isAnswered && !sentences.contains { claimsOtherwise($0, input: input) } ? nil : line
+        }
+        guard AppleRecordCall.saysNotToSave(input.turn) || matches(takesBack, input.turn),
+              matches(aboutRecord, straightened(input.reply)) else { return nil }
+        return "Nothing was changed. " + line
+    }
+
+    /// Beside an answer that's right, another that isn't.
+    private static func claimsOtherwise(_ sentence: String, input: Input) -> Bool {
+        if case .unbacked = finding(for: sentence, input: input, failed: []) { return true }
+        return false
+    }
+
+    private static let lastReadingWords = regex(#"\b(?:last|latest|most recent)\s+reading\b"#)
+    private static let takesBack = regex(
+        #"\b(?:delete|remove|scrap|undo|discard|erase|forget|cancel|take)\s+"#
+        + #"(?:that|it|this|(?:the|my|that|this)\s+(?:[^\s.!?,;]+\s+){0,4}?(?:reading|value|entry))\b"#)
+    private static let aboutRecord = regex(
+        #"\b(?:record|log|sav|captur|includ|remov|delet|discard|cancel|clear|chang|updat|correct|erase|scrap|undo|undid)[a-z]*\b"#)
+
+    /// The turn gave a reading to save, nothing was saved, and the reply doesn't say so: "Log suction
+    /// pressure 118 psi" was answered with a question about the job number.
+    private static func isUnsaidMiss(_ input: Input) -> Bool {
+        hasSomethingToSave(input) && AppleRecordCall.asksToSave(input.turn) && matches(measured, input.turn)
+            && !valueFigures(input.turn).isEmpty
+            && input.calls.allSatisfy { $0.effects.values.allSatisfy { $0 == .notSaved } }
+            && !matches(saysNotSaved, straightened(input.reply))
+    }
+
+    private static let saysNotSaved = regex(
+        #"(?:\b(?:not|nothing|cannot|unable|no)\b|n't\b)[^.!?]*\b(?:record|log|sav|captur|add|enter)[a-z]*\b"#)
 
     /// `history` less the exchanges that would teach the model to answer without doing anything: a
     /// request repeated back, or one this check answered for it. It copied its own echoes for five
@@ -232,7 +281,8 @@ enum AppleReplyCheck {
         let given = figures(in: text)
         // A reminder's "3 PM" is kept as a date, so only a record's own figures are compared.
         let needed = given.isEmpty && saved != [.job] ? valueFigures(input.turn) : given
-        let holds = saved == [.other] || needed.allSatisfy(numbers.contains)
+        let holds = saved == [.other]
+            || (needed.allSatisfy(numbers.contains) && !saysOtherUnit(text, than: backing.flatMap(\.savedText)))
         let refused = kinds.isEmpty ? failed : failed.intersection(kinds)
         return holds && refused.isEmpty ? .backed : notBacked(kinds)
     }
@@ -290,9 +340,11 @@ enum AppleReplyCheck {
     private static func isSafe(_ text: String) -> Bool {
         if isCourtesy(text) { return true }
         if matches(pleasantry, text) || (text.contains("?") && matches(saysDoneInQuestion, text)) { return false }
+        // A quote that ended the sentence before ("… “Elm Street 14.” Do you want …").
+        let unquoted = text.trimmingCharacters(in: CharacterSet(charactersIn: "\u{201C}\u{201D}\"' ").union(.whitespacesAndNewlines))
         // "The job name and serial weren't recorded" is one clause.
         let joined = subjectList.stringByReplacingMatches(
-            in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "They ")
+            in: unquoted, range: NSRange(unquoted.startIndex..., in: unquoted), withTemplate: "They ")
         let clauses = clauseBreak.stringByReplacingMatches(
             in: joined, range: NSRange(joined.startIndex..., in: joined), withTemplate: "\u{1F}")
             .split(separator: "\u{1F}").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -310,6 +362,7 @@ enum AppleReplyCheck {
         guard asks || !saysDone(first) else { return false }
         return clauses.dropFirst().allSatisfy { clause in
             !saysDone(clause) && (saysNothingDone(clause) || matches(offer, clause) || matches(requestFirst, clause)
+                || (asks && matches(listItem, clause) && !matches(statesSomething, clause))
                 || (clause.split(separator: " ").count <= 3 && !clause.contains(where: \.isNumber)))
         }
     }
@@ -321,10 +374,16 @@ enum AppleReplyCheck {
         #"^\s*(?:it (?:looks|seems) like\s+)?(?:(?:the|your|this|and|or|technician's|job|work|order|unit|model|serial|name|"#
         + #"number|reference|reading|value|quantity|fault|detail|photo|clip|part)s?,?\s+)+"#
         + #"(?=(?:wasn't|weren't|isn't|aren't|hasn't|haven't|couldn't|(?:was|were|is|are|has|have|could) not)\b)"#)
+    /// The rest of a question's list ("… and any other details you'd like to include?"), with nothing
+    /// in it that could state something.
+    private static let listItem = regex(#"^(?:(?:and|or)\s+)*(?:any|the|a|an|your|what|which|where|who)\b"#)
+    private static let statesSomething = regex(
+        #"\d|\b(?:is|are|was|were|has|have|now|already|there|in|on|done|made|put|set|"# + saves + "|" + changes + #")\b"#)
     private static let interjection = regex(#"^(?:ok(?:ay)?|sure|sorry|yes|no|please|hmm|oh)[.!]?$"#)
     private static let asksFirst = regex(
         #"^(?:what|which|when|where|who|how|do|does|did|should|shall|would|could|can|may|is|are|was|were|has|have|want|anything)\b"#)
     private static let requestFirst = regex(#"^(?:(?:so|and|then|but|please)\s+)*(?:tell me|say|give me|let me know|repeat|"#
+        + #"(?<=please )(?:confirm|clarify|share|provide)|"#
         + #"i need\s+(?:a|an|the|your|to know|you to (?:say|tell|repeat|give)))\b"#)
     private static let offer = regex(#"^(?:(?:so|and|then|but)\s+)*(?:i can|i'll|i will|i could|we can|we'll)\s+(?!confirm|see)"#)
 
@@ -414,6 +473,8 @@ enum AppleReplyCheck {
         regex(#"\b(?:you're|you are|we're|we are|i'm|i am)\s+"# + adverb + #"(?:recording|logging|saving|correcting)\b"#),
         regex(#"\b(?:you're|you are|we're|we are|i'm|i am)\s+"# + adverb
               + #"(?:updating|adding|changing|starting|beginning|opening|creating|setting up)(?:\s+[^\s.!?,;]+){0,4}?\s+"# + nouns),
+        // "The error appears to be recorded." Guessing at a save is still a claim.
+        regex(#"\b(?:appears?|seems?)\s+to\s+(?:be|have\s+been)\s+"# + adverb + "(?:\(saves))" + #"\b"#),
     ]
 
     /// The model saying it did something, except for saying or thinking it ("I mentioned", "I
@@ -513,7 +574,7 @@ enum AppleReplyCheck {
         (.reading, regex(#"\b(?:readings?|measurements?|temperatures?|temp|pressures?|voltage|volts|amps?|amperage|"#
                          + #"resistance|ohms|degrees|superheat|subcooling|psi|capacitance|microfarads)\b|\d\s?°"#)),
         (.evidence, regex(#"\b(?:photos?|clips?|pictures?|evidence)\b"#)),
-        (.part, regex(#"\bparts? request\b|\brequested\b"#)),
+        (.part, regex(#"\bparts? request\b|(?<!n't )(?<!not )\brequested\b"#)),
         (.stock, regex(#"\b(?:stock|inventory|van list)\b"#)),
         (.jobDetails, regex(#"\bjob(?:'s)? name\b|\bnamed the job\b"#)),
         (.upcomingJob, regex(#"\b(?:upcoming|next) jobs?\b"#)),
@@ -528,6 +589,18 @@ enum AppleReplyCheck {
         if !found.isEmpty { return found }
         return LocalArgumentGrounding.numbers(in: text).max().map { $0 > 12 ? [$0] : [] } ?? []
     }
+
+    /// Whether a number in `text` has a unit or scale that isn't in `held`: 140 went down as
+    /// "degrees", and was said to be recorded at 140°F.
+    private static func saysOtherUnit(_ text: String, than held: [String]) -> Bool {
+        let said = AppleRecordCall.Said(held)
+        return unitAfterNumber.matches(in: text, range: NSRange(text.startIndex..., in: text))
+            .compactMap { Range($0.range(at: 1), in: text).map { String(text[$0]) } }
+            .contains { !said.holdsUnit($0) }
+    }
+
+    private static let unitAfterNumber = regex(
+        #"\d\s*((?:°\s*|degrees?\s+)?(?:fahrenheit|celsius|[fc])\b|(?:psig?|kpa|volts?|amps?|ohms?|microfarads?)\b)"#)
 
     /// Whether the open job already holds what `text` says is on it.
     private static func stands(_ text: String, kinds: Set<AppleRecordCall.Record>,
@@ -544,7 +617,7 @@ enum AppleReplyCheck {
         let figures = figures(in: text)
         let held = LocalArgumentGrounding.Grounding([last])
         let quantity = Set(AppleRecordCall.Said.words(in: last).filter { $0.count > 2 && !$0.contains(where: \.isNumber) })
-        return !figures.isEmpty && figures.allSatisfy(held.contains)
+        return !figures.isEmpty && figures.allSatisfy(held.contains) && !saysOtherUnit(text, than: [last])
             && quantity.isSubset(of: Set(AppleRecordCall.Said.words(in: text)).union(["degrees", "inwc", "volts", "amps"]))
     }
 

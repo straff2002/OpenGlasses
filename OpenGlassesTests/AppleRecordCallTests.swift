@@ -6,18 +6,18 @@ final class AppleRecordCallTests: XCTestCase {
 
     /// The arguments a call runs with, as text, or nil when it isn't run.
     private func admitted(_ name: String, _ arguments: [String: Any], turn: String, before: String? = nil,
-                          offered: Bool = false) -> [String: String]? {
+                          offered: Bool = false, readings: [String]? = nil) -> [String: String]? {
         guard case .run(let run, _) = AppleRecordCall.admit(name: name, arguments: arguments, turn: turn, before: before,
-                                                            offered: offered) else {
+                                                            offered: offered, readings: readings) else {
             return nil
         }
         return run.mapValues { "\($0)" }
     }
 
-    private func refusal(_ name: String, _ arguments: [String: Any], turn: String, before: String? = nil)
-        -> AppleRecordCall.Refusal? {
+    private func refusal(_ name: String, _ arguments: [String: Any], turn: String, before: String? = nil,
+                         readings: [String]? = nil) -> AppleRecordCall.Refusal? {
         guard case .refuse(let refusal, _) = AppleRecordCall.admit(name: name, arguments: arguments, turn: turn,
-                                                                   before: before) else { return nil }
+                                                                   before: before, readings: readings) else { return nil }
         return refusal
     }
 
@@ -108,6 +108,51 @@ final class AppleRecordCallTests: XCTestCase {
     }
 
     /// Nothing in these calls would have to be said, so the turn itself has to ask.
+    func testACorrectionNeedsThatReadingOnTheJob() {
+        func correct(_ quantity: String?, _ value: String) -> [String: Any] {
+            var arguments: [String: Any] = ["action": "correct_reading", "value": value, "reading_id": "140"]
+            arguments["quantity"] = quantity
+            return arguments
+        }
+        // On the phone: the tool would have put 120 on supply air, the only reading there was.
+        XCTAssertEqual(refusal("reading", correct("return air", "120"), turn: "120", before: "Log return air",
+                               readings: ["supply air"]), .noReading)
+        XCTAssertEqual(refusal("reading", correct(nil, "120"), turn: "Return air should be 120",
+                               readings: ["return air", "supply air"]), .noReading)
+        XCTAssertEqual(refusal("reading", correct("suction pressure", "118"), turn: "Suction pressure is 118, not 120",
+                               readings: ["suction temperature"]), .noReading)
+        XCTAssertEqual(refusal("reading", correct("temperature", "72"), turn: "The temperature is 72, not 70",
+                               readings: ["supply air", "return air"]), .noReading)
+        XCTAssertEqual(refusal("reading", correct(nil, "120"), turn: "No, 120", readings: []), .noReading)
+
+        // The name it has on the job, and no id: the model is never shown one.
+        let named = admitted("reading", correct("supply air temperature", "135"),
+                             turn: "The supply air temperature is 135, not 140", readings: ["Supply air", "return air"])
+        XCTAssertEqual(named?["quantity"], "Supply air")
+        XCTAssertNil(named?["reading_id"])
+        let latest = admitted("reading", correct(nil, "135"), turn: "No, 135, not 140", readings: ["return air", "supply air"])
+        XCTAssertEqual(latest?["value"], "135")
+        XCTAssertNil(latest?["quantity"])
+        // With no job open, the tool says so.
+        XCTAssertNotNil(admitted("reading", correct("supply air", "135"), turn: "Supply air is 135, not 140"))
+    }
+
+    func testAUnitIsNotAJobNumber() {
+        func number(_ value: String, _ turn: String) -> String? {
+            admitted("field_session", ["action": "set_job_reference", "job_reference": value], turn: turn)?["job_reference"]
+        }
+        for (value, turn) in [("Unit QX200T36BK", "Unit QX200T36BK"), ("QX200T36BK", "Unit QX200T36BK"),
+                              ("Unit QX200T36BK", "Record Unit QX200T36BK"), ("E207", "Error E 207"),
+                              ("4471", "The serial number is 4471"), ("QX200T36BK", "On this job the unit is QX200T36BK")] {
+            XCTAssertNil(number(value, turn), turn)
+        }
+        for (value, turn) in [("Elm Street 14", "Job number \u{201C}Elm Street 14\u{201D}"), ("1005", "1005"),
+                              ("1005", "The job number is 1005"), ("1005", "It's the Elm Street unit, job 1005"),
+                              ("Unit 4", "Job number Unit 4"), ("W-1005", "Work order W 1005")] {
+            XCTAssertEqual(number(value, turn), value, turn)
+        }
+    }
+
     func testAChangeWithNoValuesNeedsAskingFor() {
         let cases: [(name: String, arguments: [String: Any], asks: String)] = [
             ("field_session", ["action": "pause"], "Pause the job, I'm going for lunch"),

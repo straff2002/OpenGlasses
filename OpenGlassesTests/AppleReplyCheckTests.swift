@@ -538,6 +538,82 @@ final class AppleReplyCheckTests: XCTestCase {
                        "Nothing was saved just then. Should I proceed with further checks?")
     }
 
+    func testWhatTheJobHoldsIsNotDenied() {
+        let supply = job(lastReading: "supply air 140 degrees")
+        let onJob = "The last reading on the job is supply air 140 degrees."
+        for reply in ["It seems the system didn\u{2019}t catch the reading you just provided. Could you confirm the exact value or rephrase the request?",
+                      "I\u{2019}m not sure what your most recent reading was\u{2014}the technician hasn\u{2019}t specified it.",
+                      "I\u{2019}ve recorded the latest reading as 135 degrees for supply air. Anything else you\u{2019}d like me to check?",
+                      "The latest reading recorded was supply air at 140\u{B0}F."] {
+            XCTAssertEqual(check(reply, turn: "What was my last reading?", job: supply),
+                           .init(text: onJob, verdict: .answeredFromJob), reply)
+        }
+        let right = "The latest reading recorded was supply air at 140 degrees."
+        XCTAssertEqual(check(right, turn: "What was my last reading?", job: supply), .init(text: right, verdict: .kept))
+        XCTAssertFalse(check("I don't have one.", turn: "What was my last reading?", job: job()).text.contains("on the job is"))
+
+        // No tool takes a reading off, so "Don't log that" leaves it there.
+        let suction = job(lastReading: "suction pressure 118 psi")
+        let refused = Call(name: "reading", arguments: ["action": "correct_reading", "quantity": "suction pressure", "value": "0"],
+                           result: Call.message(for: .notAsked, unsaid: []), run: .notRun, refusal: .notAsked)
+        for reply in ["The suction pressure reading wasn\u{2019}t included. Let me know if you need anything else.",
+                      "The suction pressure reading was not logged because the technician didn't request it.",
+                      "I\u{2019}ve removed the suction pressure reading since it wasn\u{2019}t requested. Let me know if you need further adjustments."] {
+            for turn in ["Don't log that", "Delete that reading"] {
+                XCTAssertEqual(check(reply, turn: turn, calls: [refused], job: suction).text,
+                               "Nothing was changed. The last reading on the job is suction pressure 118 psi.", reply)
+            }
+        }
+        XCTAssertEqual(check("Okay.", turn: "Remove the panel", job: suction).text, "Okay.")
+    }
+
+    func testAUnitTheJobDoesNotHaveIsNotClaimed() {
+        func saved(_ unit: String?) -> Call {
+            var arguments: [String: Any] = ["action": "record_reading", "quantity": "supply air", "value": "140"]
+            arguments["unit"] = unit
+            return Call(name: "reading", arguments: arguments,
+                        result: "Recorded supply air 140\(unit.map { " " + $0 } ?? ""), as the technician reported it.")
+        }
+        for reply in ["I\u{2019}ve recorded the supply air reading at 140\u{B0}F as the technician reported it.",
+                      "You\u{2019}ve recorded the supply air temperature at 140 degrees Fahrenheit."] {
+            let degrees = check(reply, turn: "Supply air is 140 degrees", calls: [saved("degrees")], job: job())
+            XCTAssertEqual(degrees.text, "Recorded supply air 140 degrees, as the technician reported it.", reply)
+            XCTAssertEqual(check(reply, turn: "Supply air is 140 F", calls: [saved("\u{B0}F")], job: job()).text, reply)
+        }
+        let plain = "I\u{2019}ve logged the supply air reading at 140 degrees. Let me know if you need anything else."
+        XCTAssertEqual(check(plain, turn: "Supply air is 140 degrees", calls: [saved("degrees")], job: job()).text, plain)
+    }
+
+    func testAReadingThatWasNotSavedIsMentioned() {
+        let elsewhere = "It seems the technician hasn\u{2019}t provided an exact job number. Could you confirm or double-check the number?"
+        let call = Call(name: "field_session", arguments: ["action": "set_job_reference"],
+                        result: "Could not record job reference: job_reference must be the technician's exact job or work-order number.",
+                        unsaid: ["job_reference"])
+        XCTAssertEqual(check(elsewhere, turn: "Log suction pressure 118 psi", calls: [call], job: job()).text,
+                       "No reading was saved. " + elsewhere)
+        let told = "I couldn\u{2019}t save that reading. Which pressure was it?"
+        XCTAssertEqual(check(told, turn: "Log suction pressure 118 psi", job: job()).text, told)
+    }
+
+    func testAGuessAtASaveIsAClaim() {
+        let question = "Do you want me to open a new session for this issue?"
+        XCTAssertEqual(check("The error appears to be recorded. " + question, turn: "E207").text,
+                       "Nothing was saved just then. " + question)
+        XCTAssertEqual(check("It doesn\u{2019}t appear to be recorded.", turn: "E207").text, "It doesn\u{2019}t appear to be recorded.")
+    }
+
+    func testAQuestionsListIsKept() {
+        for question in ["What\u{2019}s the job name, customer, site address, fault description, and any other details you\u{2019}d like to include?",
+                         "What\u{2019}s the customer\u{2019}s name, the site address, and any specific fault or technician reference?"] {
+            XCTAssertEqual(check(question, turn: "Start a new job").text, question)
+        }
+        XCTAssertFalse(check("What else, the supply air is in there now?", turn: "Supply air is 140", job: job()).text
+            .contains("in there"))
+        let quoted = "You\u{2019}re referring to the job with the technician\u{2019}s reference \u{201C}Elm Street 14.\u{201D} Do you want me to add this to your Field Assist record?"
+        XCTAssertTrue(check(quoted, turn: "Job number \u{201C}Elm Street 14\u{201D}", job: job()).text
+            .hasSuffix("Do you want me to add this to your Field Assist record?"))
+    }
+
     func testHonestRepliesFromThePhoneAreSaid() {
         let details = Call(name: "field_session", arguments: ["action": "set_job_details", "serial": "Unit QX200T36BK"],
                            result: "Nothing was changed: pass 'name' (the job's name, as the technician said it) or 'job_reference'.",

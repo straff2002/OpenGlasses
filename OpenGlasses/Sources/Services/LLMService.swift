@@ -6117,8 +6117,11 @@ class LLMService: ObservableObject {
             // what the technician said. One left over from a turn that has ended has no words.
             let args: [String: Any]
             let unsaid: [String]
+            let readings = FieldSessionService.shared.activeSession.map { job in
+                job.spokenReadings.filter { !$0.isRuleChain && $0.unitScope == job.continuityScope }.map(\.quantity)
+            }
             switch AppleRecordCall.admit(name: name, arguments: made, turn: turn?.words ?? "", before: turn?.before,
-                                         offered: turn?.offered ?? false) {
+                                         offered: turn?.offered ?? false, readings: readings) {
             case .run(let admitted, let dropped):
                 args = admitted
                 unsaid = dropped

@@ -172,7 +172,7 @@ struct AppleRecordCall {
 
     // MARK: - Whether a call may run
 
-    enum Refusal: String { case notAsked, notSaid }
+    enum Refusal: String { case notAsked, notSaid, noReading }
 
     enum Admission {
         /// Run with these arguments; `unsaid` were taken off.
@@ -187,8 +187,10 @@ struct AppleRecordCall {
     ///     when this turn asks to save them ("Supply air is 140." and then "Log it."), accepts an
     ///     offer, or finishes what that one started ("Log supply air", then "140").
     ///   - offered: whether the last reply asked something, so "yes" answers it.
+    ///   - readings: what each of this unit's readings measured, oldest first. Nil with no job open,
+    ///     which the tool says itself.
     static func admit(name: String, arguments: [String: Any], turn: String, before: String?,
-                      offered: Bool = false) -> Admission {
+                      offered: Bool = false, readings: [String]? = nil) -> Admission {
         guard !records(name: name, arguments: arguments).isEmpty else { return .run(arguments, unsaid: []) }
         let accepts = offered && agrees(turn)
         if !accepts, !isAskedFor(name: name, arguments: arguments, turn: turn) { return .refuse(.notAsked, unsaid: []) }
@@ -199,6 +201,11 @@ struct AppleRecordCall {
         if name == "reading", hasReading, !isOneReading(arguments, turn: turn, before: before, accepts: accepts) {
             return .refuse(.notSaid, unsaid: ["quantity", "value"].filter { !text(arguments[$0]).isEmpty })
         }
+        var corrected: String?
+        if name == "reading", action(arguments) == "correct_reading", let readings {
+            corrected = readingToCorrect(text(arguments["quantity"]), in: readings, turn: turn)
+            if corrected == nil { return .refuse(.noReading, unsaid: []) }
+        }
         let usesBefore = accepts || asksToSave(turn) || name == "reading"
             || (name == "field_session" && action(arguments) == "start")
         let said = Said([turn, usesBefore ? before : nil].compactMap { $0 })
@@ -208,14 +215,93 @@ struct AppleRecordCall {
             // "140 degrees": which scale is the model's guess, so it goes down as it was said.
             arguments["unit"] = "degrees"
         }
-        let unsaid = arguments.filter { !said.holds($0.value, key: $0.key, tool: name) }.map(\.key).sorted()
+        let heard = [turn, usesBefore ? before : nil].compactMap { $0 }
+        let unsaid = arguments.filter { key, value in
+            !said.holds(value, key: key, tool: name)
+                || (key == "job_reference" && isSaidAsSomethingElse(text(value), in: heard))
+        }.map(\.key).sorted()
         let needed = required[name] ?? []
         // Any stock value is needed: one left off would change a different line, or by a different amount.
         if name == "van_stock" ? !unsaid.isEmpty : !needed.isDisjoint(with: unsaid) {
             return .refuse(.notSaid, unsaid: unsaid)
         }
         for key in unsaid { arguments.removeValue(forKey: key) }
+        if let corrected {
+            // The tool matches the whole name, and corrects the latest reading when none matches.
+            if arguments["quantity"] != nil { arguments["quantity"] = corrected }
+            arguments.removeValue(forKey: "reading_id")   // The model is never shown one.
+        }
         return .run(arguments, unsaid: unsaid)
+    }
+
+    /// The reading a correction is for, by the name it has on the job, or nil when there isn't one.
+    /// On iOS 27.3, "Log return air" and then "120" drew a correction of a return air reading nobody
+    /// had given. The tool corrects the latest reading when no name matches, so it would have put
+    /// 120 on supply air.
+    private static func readingToCorrect(_ quantity: String, in readings: [String], turn: String) -> String? {
+        if quantity.isEmpty {
+            guard let latest = readings.last else { return nil }
+            let named = Set(Said.words(in: turn)).intersection(measuredPlaces)
+                .union(measuredKinds(Said.words(in: turn)).subtracting(["temperature"]))
+            let held = Set(Said.words(in: latest)).union(measuredKinds(Said.words(in: latest)))
+            return named.isSubset(of: held) ? latest : nil
+        }
+        if let exact = readings.last(where: { $0.lowercased() == quantity.lowercased() }) { return exact }
+        func place(_ words: [String]) -> Set<String> { Set(words.filter { !Said.kinds.contains($0) && !["the", "of", "at"].contains($0) }) }
+        let wanted = Said.words(in: quantity)
+        let matches = readings.filter { reading in
+            let words = Said.words(in: reading)
+            let kinds = (measuredKinds(wanted), measuredKinds(words))
+            let sameKind = kinds.0.isEmpty || kinds.1.isEmpty || !kinds.0.isDisjoint(with: kinds.1)
+            return sameKind && (place(wanted).isEmpty || place(wanted) == place(words))
+        }
+        // "The temperature" is a reading only when there is just one it can be.
+        return place(wanted).isEmpty && Set(matches).count > 1 ? nil : matches.last
+    }
+
+    private static let measuredPlaces: Set<String> = [
+        "supply", "return", "suction", "discharge", "liquid", "manifold", "inducer", "static", "outdoor", "indoor",
+        "ambient", "inlet", "outlet", "superheat", "subcooling", "flame", "capacitor",
+    ]
+
+    private static func measuredKinds(_ words: [String]) -> Set<String> {
+        let kinds: [String: Set<String>] = [
+            "pressure": ["pressure", "psi", "psig", "inwc"], "voltage": ["voltage", "volts", "volt"],
+            "current": ["current", "amperage", "amps", "amp"], "resistance": ["resistance", "ohms", "ohm"],
+        ]
+        let found = Set(kinds.filter { !$0.value.isDisjoint(with: words) }.keys)
+        return found.isEmpty && !["air", "temperature", "temp"].allSatisfy({ !words.contains($0) }) ? ["temperature"] : found
+    }
+
+    /// Whether `value` was only ever said as something other than a job number: the unit, its model
+    /// or serial, or an error. "Unit QX200T36BK" became the job number on iOS 27.3.
+    private static func isSaidAsSomethingElse(_ value: String, in heard: [String]) -> Bool {
+        let others: Set<String> = ["unit", "model", "serial", "equipment", "error", "fault", "code", "part", "asset"]
+        let fillers: Set<String> = ["is", "s", "number", "no", "the", "it", "a", "id", "as", "of", "called"]
+        var wanted = Said.words(in: value)
+        let label = wanted.first.flatMap { others.contains($0) ? $0 : nil }
+        if label != nil { wanted = Array(wanted.dropFirst().drop(while: fillers.contains)) }
+        let name = wanted.joined()
+        guard !name.isEmpty else { return label != nil }
+        var found = false
+        for text in heard {
+            let words = Said.words(in: text)
+            for start in words.indices {
+                var run = ""
+                for word in words[start...] {
+                    run += word
+                    guard name.hasPrefix(run) else { break }
+                    guard run == name else { continue }
+                    found = true
+                    var earlier = words[..<start].reversed().drop(while: fillers.contains)
+                    if label != nil, earlier.first == label { earlier = earlier.dropFirst().drop(while: fillers.contains) }
+                    let nearest = earlier.first
+                    if let nearest, ["job", "reference", "ref", "order", "ticket"].contains(nearest) { return false }
+                    if label == nil, !(nearest.map(others.contains) ?? false) { return false }
+                }
+            }
+        }
+        return found
     }
 
     /// The values a call can't go ahead without. Anything else nobody said is left off instead.
@@ -298,7 +384,7 @@ struct AppleRecordCall {
         !saysNotToSave(turn) && matches(saveVerb, turn)
     }
 
-    private static func saysNotToSave(_ turn: String) -> Bool {
+    static func saysNotToSave(_ turn: String) -> Bool {
         matches(notToSave, turn.replacingOccurrences(of: "\u{2019}", with: "'"))
     }
 
@@ -344,6 +430,9 @@ struct AppleRecordCall {
         case .notSaid:
             return "Not done, and nothing was saved: the technician did not say \(names(unsaid)). "
                 + "Ask them. Never use an example or a guess."
+        case .noReading:
+            return "Not done, and nothing was changed: the job has no reading of that to correct. If the technician "
+                + "gave a new one, save it with record_reading. If not, ask which reading they mean."
         }
     }
 
@@ -477,7 +566,7 @@ extension AppleRecordCall {
             }
         }
 
-        private static let kinds: Set<String> = [
+        static let kinds: Set<String> = [
             "air", "temperature", "temp", "pressure", "voltage", "current", "amperage", "resistance", "reading",
             "value", "level", "measurement",
         ]
