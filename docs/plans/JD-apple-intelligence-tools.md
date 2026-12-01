@@ -181,6 +181,12 @@ Only this path changed. It reads the downloaded models' rules as they are (`Loca
 `AppleRecordCallTests` (which calls may run and with what, and the real tools' wording) and
 `AppleModelFailureTests`.
 
+Run on 2026-12-01 (iOS 26.5 simulator, 121 classes): 1,988 passed, 10 skipped and 2 failed. Both
+failures are in `MyManualsStoreKitCatalogTests`: a new simulator can't save its test catalogue
+(`SKInternalErrorDomain` 3). The iOS 27 error test was skipped. On the next merge with main, the
+simulator Release build and the five contract tests (332) passed, but the app tests weren't rerun. The
+simulator has no Apple model, so nothing here has been checked against one.
+
 ### To check on a phone
 
 Airplane mode, Apple's model, Field Assist on, starting with no job open:
