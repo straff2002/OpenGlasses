@@ -983,3 +983,10 @@ P0, P2 and P5. P3 adds one: update over a build that used Export Diagnostics, an
 - Sending anything automatically, a server, or a crash-reporting or analytics SDK.
 - Changing what Plan NI leaves out, how long anything is kept, or which crash details are kept.
 - Screenshots, audio or video in a report.
+
+## Search box (2026-12-02)
+
+The job picker's search box now shows iOS's own "Search"; its old prompt was cut off at the largest
+text size and had no translations. "Search by job number, vault or machine" is a line that wraps,
+shown from when the box is tapped until something is typed, and is in all 14 languages. See
+[Plan NE, "The other search boxes"](NE-settings-search-and-pins.md#the-other-search-boxes-2026-12-02). A look on a phone, with VoiceOver, is owed.

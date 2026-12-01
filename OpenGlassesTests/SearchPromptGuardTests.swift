@@ -2,11 +2,14 @@ import XCTest
 
 /// No search box sets its own prompt.
 ///
-/// iOS keeps a search prompt on one line and shrinks one that doesn't fit, so a longer prompt, or a
-/// longer translation of it, is drawn smaller than the text size the person chose. iOS's own
-/// translated "Search" fits at every size. A screen that needs to say what its search looks through
-/// uses `SearchHelpLine`, which wraps. Source scrapes, because a prompt is only measured by the
-/// accessibility audit, and only on screens an audit opens.
+/// iOS keeps a search prompt on one line. In a navigation bar it shrinks one that doesn't fit, and in
+/// a sheet it cuts it off, so a long prompt, or a long translation of it, can't be read at the text
+/// size the person chose. iOS's own translated "Search" is the shortest there is. A screen that needs
+/// to say what its search looks through uses `SearchHelpLine`, which wraps.
+///
+/// A source scrape, because the accessibility audit can't tell. It reports a box iOS can hide on
+/// scrolling whatever its prompt says, and says nothing about a box in a sheet, cut off or not
+/// (measured 2026-12-02 on an iPhone 16e, iOS 26.5).
 final class SearchPromptGuardTests: XCTestCase {
 
     private static var sources: URL {

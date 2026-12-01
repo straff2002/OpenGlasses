@@ -356,3 +356,9 @@ Live qualification remains **unrun**. In particular, do not infer from fixtures 
 `customFields`-only PUT preserves every other field in a real account, that created-date scanning
 covers every unscheduled job, or that the report field is visible in Workiz mobile. The timed
 11-step walkthrough and subsequent tester week above are still owed before production rollout.
+
+## The Jobs audit exception (2026-12-02)
+
+The audit exception on the two Jobs screens is narrower: clipping findings with no element are let
+through only on `jr-assigned-jobs-*-default`. The search box stays, with its reason corrected. See
+[Plan NE, "The other search boxes"](NE-settings-search-and-pins.md#the-other-search-boxes-2026-12-02).
