@@ -373,6 +373,9 @@ private struct ReportJobPicker: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                SearchHelpLine("Search by job number, vault or machine", query: search)
+                    .padding(.horizontal, OGMetrics.rowHorizontalPadding)
+                    .padding(.bottom, 12)
                 ForEach(shown) { job in
                     ReportChoiceRow(title: job.title, detail: job.detail, isSelected: job.id == selected) {
                         choose(job.id)
@@ -387,7 +390,7 @@ private struct ReportJobPicker: View {
         .background(OGTheme.canvas.ignoresSafeArea())
         .navigationTitle("Choose a job")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $search, prompt: Text("Job number, vault or machine"))
+        .searchable(text: $search)
     }
 }
 
