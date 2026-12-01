@@ -186,12 +186,12 @@ struct AgenticFeaturesView: View {
                             get: { Config.localAgentEnabled },
                             set: { Config.setLocalAgentEnabled($0) }
                         ),
-                        info: "Off by default. The bundled on-device (MLX) model is experimental and can crash during inference on some queries. When off, fast queries route to a cloud model instead even if an on-device model is selected. Turn on to use the on-device model for fast, offline tool calls — at the risk of instability."
+                        info: "Off by default. The bundled on-device (MLX) model is experimental and can crash during inference on some queries. When off, short spoken questions stay on your assistant's model even if an on-device model is picked here, unless Auto Model Routing is on. Turn on to use the on-device model for fast, offline tool calls — at the risk of instability."
                     )
                 } header: {
                     Text("Agent Model")
                 } footer: {
-                    Text("Pick a downloaded local model (runs offline) or any configured cloud provider. Cloud handles all tiers reliably; the on-device model is experimental (see the toggle).")
+                    Text("Answers short spoken questions. If your assistant's model runs on this phone, a cloud model picked here isn't used. A downloaded model picked here is used only with the switch above on.")
                 }
 
                 // Chattiness

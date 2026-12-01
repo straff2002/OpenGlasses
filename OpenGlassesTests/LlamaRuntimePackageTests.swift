@@ -191,14 +191,13 @@ final class LlamaRuntimePackageTests: XCTestCase {
         XCTAssertTrue(LlamaRuntimeAvailability.engineDescription.contains(pin["tag"] ?? "—"))
     }
 
-    // MARK: - Linked is not enabled
+    // MARK: - The flag
 
-    /// PR2's exit criterion: linking the engine changes nothing about how the app behaves. The
-    /// availability shim is the app's only contact with it, and it is inert while the flag is off.
-    func testLinkingTheEngineDoesNotEnableIt() {
+    /// The availability shim reads the app's one flag, which is on by default.
+    func testTheShimReadsTheAppsFlag() {
         XCTAssertEqual(LlamaRuntimeAvailability.isEnabled, Config.ggufModelsEnabled,
                        "the shim must read the shipping flag, not a second copy of it")
-        XCTAssertFalse(Config.ggufModelsEnabled, "GGUF models ship off")
+        XCTAssertTrue(Config.ggufModelsEnabled, "GGUF models ship on")
     }
 
     // MARK: - The notices

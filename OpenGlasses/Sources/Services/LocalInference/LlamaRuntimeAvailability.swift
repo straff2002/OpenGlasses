@@ -17,11 +17,11 @@ import LlamaCppWrapper
 ///
 /// Linking the engine is not enabling it. Every member here is inert until
 /// `Config.ggufModelsEnabled` is on, and `isEnabled` is the single place that reads the flag.
-/// With the flag off — its shipping default — nothing in this type initializes the runtime, and
-/// the MLX path never comes near it.
+/// The flag has been on by default since 2026-12-01. Nothing here loads a model: the GGUF backend
+/// does, when a GGUF model is used, and the MLX path never comes near it.
 enum LlamaRuntimeAvailability {
 
-    /// Whether GGUF models are switched on for this install. Off by default; see
+    /// Whether GGUF models are on for this install. On by default; see
     /// `Config.ggufModelsEnabled`.
     static var isEnabled: Bool { Config.ggufModelsEnabled }
 
