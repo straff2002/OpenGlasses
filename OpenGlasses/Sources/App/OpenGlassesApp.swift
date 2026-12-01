@@ -6396,8 +6396,12 @@ class AppState: ObservableObject, AppStateProtocol {
     @Published var deliveryShareItem: ShareItem?
     /// The offer to send a support report, raised when an AI turn fails (support ask 2026-09-26).
     @Published var supportPrompt: SupportPrompt?
-    /// The support report being reviewed before it is sent.
-    @Published var supportReportRequest: SupportReportRequest?
+    /// The report screen, from any way in but *Report this reply*, which opens it over the
+    /// conversation it's in.
+    @Published var reportRequest: ReportScreenRequest?
+    /// What the self-test last came to, by test, since the app opened. A report has each test's
+    /// name, pass or fail, time and fixed reason, and never its message.
+    var selfTestOutcomes: [String: SubsystemTestRunner.Outcome] = [:]
     @Published var pilotReportDays: [Date] = []
 
     // MARK: - Display offer (Plan LC §1)

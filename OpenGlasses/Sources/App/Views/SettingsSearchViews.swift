@@ -435,8 +435,8 @@ struct SettingsIndexDestinationScreen: View {
         case .captureFlow:
             return AnyView(CaptureFlowAuthorView())
         // Diagnostics & Support
-        case .diagnosticExport:
-            return AnyView(DiagnosticExportView())
+        case .sendReport:
+            return AnyView(SendReportSettingsScreen(appState: appState))
         }
     }
 

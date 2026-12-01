@@ -150,8 +150,8 @@ private struct JobTabContent: View {
                         onAnswer: answer,
                         transcriptDays: appState.reportActivityDays,
                         onExportDay: exportDay,
-                        onReportDay: { appState.openSupportReport(.day($0)) },
-                        onSendToday: { appState.openSupportReport(.day(Date())) },
+                        onReportDay: { appState.openReport(.day($0)) },
+                        onSendToday: { appState.openReport(.day(Date())) },
                         deliveryStatus: { route in
                             var lines: [String] = []
                             switch route {
@@ -370,7 +370,7 @@ private struct JobTabContent: View {
                           onClose: startClosing,
                           focusesEvidence: focusesEvidence,
                           sendCard: sendCard,
-                          onSendToday: { appState.openSupportReport(.day(Date())) })
+                          onSendToday: { appState.openReport(.day(Date())) })
                 .navigationTitle(job.jobNumber.map { String(localized: "Job \($0)") } ?? String(localized: "Open job"))
                 .navigationBarTitleDisplayMode(.inline)
                 // "Finish Job 1005…" from the open-job question: the job's own close, once its

@@ -148,6 +148,11 @@ struct TurnTrace: Codable, Equatable, Identifiable {
     var promptCharacters: Int { promptBlocks.reduce(0) { $0 + $1.characters } }
 }
 
+extension Notification.Name {
+    /// *Delete AI Turn Records*, or anything else that erases them all.
+    static let turnRecordsDeleted = Notification.Name("turnRecordsDeleted")
+}
+
 /// The last two weeks of turn traces, kept on the device for a support export.
 ///
 /// One JSON file under Application Support, protected until first unlock (a turn can finish while
@@ -203,10 +208,12 @@ final class TurnTraceStore {
         save(traces)
     }
 
-    /// Delete every trace. Named in the data-store registry as this store's erase.
+    /// Delete every trace. Named in the data-store registry as this store's erase. An open report
+    /// that has one of them is made again without it (Plan NO).
     func removeAll() {
         cache = []
         save([])
+        NotificationCenter.default.post(name: .turnRecordsDeleted, object: self)
     }
 
     /// For tests and background callers only. Never block the main thread on diagnostics.
