@@ -270,19 +270,32 @@ final class MotionProbeLedger: ObservableObject {
 
     // MARK: - Report
 
+    /// The runs kept, and how many there have been.
+    struct Record: Equatable {
+        var totalRuns = 0
+        var runs: [Run] = []
+    }
+
+    var record: Record { Record(totalRuns: totalRuns, runs: runs) }
+
     /// Empty until a run has started — always, in a build without the probe.
-    var reportLines: [String] {
+    var reportLines: [String] { Self.lines(for: record) }
+
+    /// `word` is how each recorded error is written.
+    nonisolated static func lines(for record: Record, word: (String) -> String = { $0 }) -> [String] {
+        let runs = record.runs
+        let totalRuns = record.totalRuns
         guard !runs.isEmpty else { return [] }
         var lines = ["Glasses motion probe: \(totalRuns) run\(totalRuns == 1 ? "" : "s") since launch"
                      + " (30 Hz; band samples followed, others counted)"]
         let first = totalRuns - runs.count + 1
         for (offset, run) in runs.enumerated() {
-            lines += Self.lines(for: run, number: first + offset)
+            lines += Self.lines(for: run, number: first + offset, word: word)
         }
         return lines
     }
 
-    static func lines(for run: Run, number: Int) -> [String] {
+    nonisolated static func lines(for run: Run, number: Int, word: (String) -> String = { $0 }) -> [String] {
         let prefix = "  run \(number)"
         var lines: [String] = []
         for record in run.prompts {
@@ -290,7 +303,7 @@ final class MotionProbeLedger: ObservableObject {
         }
         if run.prompts.isEmpty { lines.append("\(prefix) · no prompt began") }
         for (state, ms) in run.states { lines.append("\(prefix) · +\(ms) ms · state \(state.rawValue)") }
-        for (token, ms) in run.errors { lines.append("\(prefix) · +\(ms) ms · error \(token)") }
+        for (token, ms) in run.errors { lines.append("\(prefix) · +\(ms) ms · error \(word(token))") }
         if let stop = run.stop {
             lines.append("\(prefix) · stopped (\(stop.reason.rawValue)) after \(stop.milliseconds / 1000) s")
         } else {
@@ -299,7 +312,7 @@ final class MotionProbeLedger: ObservableObject {
         return lines
     }
 
-    static func describe(_ record: PromptRecord) -> String {
+    nonisolated static func describe(_ record: PromptRecord) -> String {
         let posix = Locale(identifier: "en_US_POSIX")
         let bySource = WristSampleOrigin.allCases.map { "\($0.rawValue) \(record.samples[$0] ?? 0)" }
             .joined(separator: ", ")

@@ -138,8 +138,21 @@ enum ScenarioSpokenAnswer {
 /// The support report's line. A count and nothing else: no ids, no titles, no intent (Plan KH P1).
 /// The total comes from the catalogue, so it cannot drift from it.
 enum ScenarioReportLine {
-    static func line(progress: ScenarioProgress, catalogIDs: [String]) -> String {
+    struct Counts: Equatable {
+        var tried = 0
+        var total = 0
+    }
+
+    static func counts(progress: ScenarioProgress, catalogIDs: [String]) -> Counts {
         let known = Set(catalogIDs)
-        return "Things to try: \(progress.tried.filter(known.contains).count) of \(known.count)"
+        return Counts(tried: progress.tried.filter(known.contains).count, total: known.count)
+    }
+
+    static func line(_ counts: Counts) -> String {
+        "Things to try: \(counts.tried) of \(counts.total)"
+    }
+
+    static func line(progress: ScenarioProgress, catalogIDs: [String]) -> String {
+        line(counts(progress: progress, catalogIDs: catalogIDs))
     }
 }
