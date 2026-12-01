@@ -139,3 +139,23 @@ struct DisplayAvailabilityLog: Equatable {
         }
     }
 }
+
+/// What the Display did since the app started, read at one moment, for reports.
+struct DisplayReportRecord: Equatable {
+    var availability = DisplayAvailability.off
+    var session = DisplaySessionReading()
+    /// Dismissed by the wearer.
+    var dismissed = false
+    var lastSend: HUDSendRecord?
+    var failures = HUDSendFailureLog()
+    var readings = DisplayAvailabilityLog()
+
+    /// The support report's lines. `reason` is how each failed send's reason is written.
+    func lines(timeZone: TimeZone = .current, reason: (String) -> String = { $0 }) -> [String] {
+        var lines = ["Display reading now: \(availability.reportName) (\(session.reportName))"]
+        if dismissed { lines.append("Display dismissed by the wearer (not reopened for ambient frames)") }
+        if let lastSend { lines.append(lastSend.reportLine) }
+        return lines + failures.reportLines(timeZone: timeZone, reason: reason)
+            + readings.reportLines(timeZone: timeZone)
+    }
+}

@@ -17,27 +17,51 @@ enum ManualLanguageReport {
     /// At most this many per-document lines; the rest are counted.
     static let documentLineLimit = 12
 
-    static func lines(_ diagnostics: [DocumentStore.LanguageDiagnostic], models: [ModelState],
-                      limit: Int = documentLineLimit) -> [String] {
-        guard !diagnostics.isEmpty else {
-            return ["Document languages: none"] + (modelLine(models).map { [$0] } ?? [])
-        }
-        let manuals = diagnostics.filter(\.isManual).count
+    /// The counts alone, with nothing about any one document.
+    struct Counts: Equatable {
+        var documents = 0
+        var manuals = 0
+        var byWordsOnly = 0
         var byScript: [EmbeddingScript: Int] = [:]
-        for diagnostic in diagnostics { byScript[diagnostic.script, default: 0] += 1 }
+        /// Plan JY P3: groups whose search values were not measured on both a parallel baseline
+        /// and a technical document.
+        var lessTested: [TermRule.Group: Int] = [:]
+        var models: [ModelState] = []
+    }
+
+    static func counts(_ diagnostics: [DocumentStore.LanguageDiagnostic], models: [ModelState]) -> Counts {
+        var counts = Counts(documents: diagnostics.count,
+                            manuals: diagnostics.filter(\.isManual).count,
+                            byWordsOnly: diagnostics.filter(\.searchesByWords).count,
+                            models: models)
+        for diagnostic in diagnostics {
+            counts.byScript[diagnostic.script, default: 0] += 1
+            let group = diagnostic.profile.termRule.group
+            if group.isLessTested { counts.lessTested[group, default: 0] += 1 }
+        }
+        return counts
+    }
+
+    static func lines(_ counts: Counts) -> [String] {
+        guard counts.documents > 0 else {
+            return ["Document languages: none"] + (modelLine(counts.models).map { [$0] } ?? [])
+        }
         let scripts = EmbeddingScript.allCases.compactMap { script in
-            byScript[script].map { "\(script.diagnosticLabel) \($0)" }
+            counts.byScript[script].map { "\(script.diagnosticLabel) \($0)" }
         }.joined(separator: ", ")
-        let byWords = diagnostics.filter(\.searchesByWords).count
-        var out = ["Document languages: \(diagnostics.count) documents (\(manuals) manuals); by script \(scripts); words only \(byWords)"]
-        // Plan JY P3: groups whose search values were not measured on both a parallel baseline
-        // and a technical document.
-        let lessTested = TermRule.Group.allCases.compactMap { group -> String? in
-            let n = diagnostics.filter { $0.profile.termRule.group == group && group.isLessTested }.count
-            return n > 0 ? "\(group.rawValue) \(n)" : nil
+        var out = ["Document languages: \(counts.documents) documents (\(counts.manuals) manuals); by script \(scripts); words only \(counts.byWordsOnly)"]
+        let lessTested = TermRule.Group.allCases.compactMap { group in
+            counts.lessTested[group].map { "\(group.rawValue) \($0)" }
         }
         if !lessTested.isEmpty { out.append("Less tested: " + lessTested.joined(separator: ", ")) }
-        if let models = modelLine(models) { out.append(models) }
+        if let models = modelLine(counts.models) { out.append(models) }
+        return out
+    }
+
+    static func lines(_ diagnostics: [DocumentStore.LanguageDiagnostic], models: [ModelState],
+                      limit: Int = documentLineLimit) -> [String] {
+        var out = lines(counts(diagnostics, models: models))
+        guard !diagnostics.isEmpty else { return out }
         for (index, diagnostic) in diagnostics.prefix(max(limit, 0)).enumerated() {
             out.append("Document \(index + 1): \(diagnostic.line)")
         }
@@ -65,13 +89,28 @@ enum ManualLanguageReport {
     static func current(store: DocumentStore, assets: ScriptModelAssets = .shared,
                         preferredLanguages: [String] = Locale.preferredLanguages) -> [String] {
         let diagnostics = store.languageDiagnostics()
-        let models = reportedScripts(diagnostics, preferredLanguages: preferredLanguages).map { script in
+        return lines(diagnostics, models: modelStates(for: diagnostics, assets: assets,
+                                                      preferredLanguages: preferredLanguages))
+    }
+
+    /// The counts for the app's store as it is now.
+    @MainActor
+    static func currentCounts(store: DocumentStore, assets: ScriptModelAssets = .shared,
+                              preferredLanguages: [String] = Locale.preferredLanguages) -> Counts {
+        let diagnostics = store.languageDiagnostics()
+        return counts(diagnostics, models: modelStates(for: diagnostics, assets: assets,
+                                                       preferredLanguages: preferredLanguages))
+    }
+
+    @MainActor
+    private static func modelStates(for diagnostics: [DocumentStore.LanguageDiagnostic],
+                                    assets: ScriptModelAssets, preferredLanguages: [String]) -> [ModelState] {
+        reportedScripts(diagnostics, preferredLanguages: preferredLanguages).map { script in
             // The asset's presence, not a loaded model: a report must not load a model it does
             // not search with.
             ModelState(script: script, state: assets.isReady(script) ? .onPhone
                        : assets.isDownloading(script) ? .downloading
                        : assets.lastFailed.contains(script) ? .unavailable : .notRequested)
         }
-        return lines(diagnostics, models: models)
     }
 }
