@@ -360,6 +360,8 @@ struct OpenGlassesApp: App {
                 } else if UITestSupport.isSet(.procedureRules) {
                     UITestProcedureRules()
                         .environmentObject(appState)
+                } else if UITestSupport.isSet(.reportScreen) {
+                    UITestReportScreen()
                 } else {
                     RootView()
                         .environmentObject(appState)
@@ -495,10 +497,11 @@ struct OpenGlassesApp: App {
                 #endif
                 // Crash recovery: remove clinical export sessions a previous run abandoned.
                 appState.medicalExportService.leases.scavenge()
-                // Same, for a diagnostics bundle whose share never finished.
-                DiagnosticExportCoordinator.shared.scavenge()
-                // And for the agent archive, safety report and field session record.
+                // Same, for the agent archive, safety report, field session record, expert's reply
+                // and reports.
                 StagedExportCoordinator.scavengeAll()
+                // And anything Export Diagnostics left in an earlier build (Plan NO).
+                RetiredDiagnosticExports.removeAll()
                 // Plan BQ: refresh Siri's phrase predictions for the parameterized
                 // shortcuts (persona + action catalog) against current runtime data.
                 OpenGlassesShortcuts.updateAppShortcutParameters()
@@ -2272,6 +2275,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 self.officeJobAttachments?.removeAll()
                 self.officeJobUpdates?.removeAll()
                 StagedExportCoordinator.fieldSession.revokeAll()
+                StagedExportCoordinator.report.revokeAll()
                 // The turn records name the organisation's manuals and jobs.
                 TurnTraceStore.shared.removeAll()
                 // Consent to record was given for this organisation's office. Another asks again.
@@ -3597,7 +3601,7 @@ class AppState: ObservableObject, AppStateProtocol {
         retentionSources.conversations = conversationStore
         retentionSources.semanticMemory = userMemory
         retentionSources.sweepExportLeases = {
-            StagedExportCoordinator.scavengeAll() + DiagnosticExportCoordinator.shared.scavenge()
+            StagedExportCoordinator.scavengeAll() + RetiredDiagnosticExports.removeAll()
         }
         retentionSources.erasureLedger = erasureLedger
         // Plan KM P2: each handover sent to this phone's owner as an expert, on its own period.
@@ -3835,9 +3839,8 @@ class AppState: ObservableObject, AppStateProtocol {
         NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification,
                                                object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.medicalExportService.leases.handleBackground() }
-            // A diagnostics bundle is the same bargain: written for one share, gone when the
-            // screen that asked for it is.
-            Task { @MainActor in DiagnosticExportCoordinator.shared.handleBackground() }
+            // The other families, reports included, are the same bargain. A file that's still
+            // being shared or saved is kept until that ends.
             Task { @MainActor in StagedExportCoordinator.handleBackgroundAll() }
             // Plan JM P3: the question kept for the recogniser comparison is the same bargain.
             Task { @MainActor in self?.transcriptionService.forgetKeptUtterance() }
@@ -6395,8 +6398,12 @@ class AppState: ObservableObject, AppStateProtocol {
     @Published var deliveryShareItem: ShareItem?
     /// The offer to send a support report, raised when an AI turn fails (support ask 2026-09-26).
     @Published var supportPrompt: SupportPrompt?
-    /// The support report being reviewed before it is sent.
-    @Published var supportReportRequest: SupportReportRequest?
+    /// The report screen, from any way in but *Report this reply*, which opens it over the
+    /// conversation it's in.
+    @Published var reportRequest: ReportScreenRequest?
+    /// What the self-test last came to, by test, since the app opened. A report has each test's
+    /// name, pass or fail, time and fixed reason, and never its message.
+    var selfTestOutcomes: [String: SubsystemTestRunner.Outcome] = [:]
     @Published var pilotReportDays: [Date] = []
 
     // MARK: - Display offer (Plan LC §1)

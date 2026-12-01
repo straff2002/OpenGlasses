@@ -161,12 +161,12 @@ struct MainView: View {
                     .zIndex(1)
             }
         }
-        // An AI turn just failed: offer to send the details to support, from whatever tab the
+        // An AI turn just failed, or the app crashed: offer a report, from whatever tab the
         // person is on, rather than leaving them to find a report page.
         .overlay(alignment: .top) {
             if let prompt = appState.supportPrompt, !showOnboarding {
                 SupportPromptBanner(prompt: prompt,
-                                    onSend: { appState.openSupportReport(from: prompt) },
+                                    onSend: { appState.openReport(from: prompt) },
                                     onDismiss: { appState.dismissSupportPrompt() })
                     .padding(.top, 4)
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -332,10 +332,9 @@ struct MainView: View {
         }
         // A job handover to an expert (Plan KM P1), asked for by voice on any tab or from the job.
         .modifier(ExpertHandoverSheetHost(sends: appState.jobSends))
-        // The support report, read in full before it is sent (support ask 2026-09-26).
-        .sheet(item: $appState.supportReportRequest) { request in
-            SupportReportSheet(request: request)
-                .environmentObject(appState)
+        // The report screen (Plan NO): the whole file, read before it is sent.
+        .sheet(item: $appState.reportRequest) { request in
+            ReportScreen(request: request, appState: appState)
         }
         .environmentObject(workspace)
         .environmentObject(manualPresentation)
@@ -370,7 +369,7 @@ struct MainView: View {
             || appState.toolPhotoRequest != nil || appState.pendingSiriContent != nil || manualSheetUp
             || appState.vaultFileRequest != nil || appState.deliveryComposerRequest != nil
             || appState.closedJobReportReview != nil
-            || appState.deliveryShareItem != nil || appState.supportReportRequest != nil
+            || appState.deliveryShareItem != nil || appState.reportRequest != nil
             || appState.jobSends.handoverDraft != nil
             || appState.draftComposerRequest != nil || appState.myDayPageRequested
         return .init(reviewID: appState.pendingTranscript?.id, onboarding: showOnboarding,
