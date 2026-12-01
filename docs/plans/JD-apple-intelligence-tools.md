@@ -1,7 +1,7 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
 **Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes merged
-2026-12-01 (PR 1316), with gaps found on a phone; their fixes built 2026-12-02, not merged or rerun on a phone · device pass owed · P1 planned
+2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are written, not compiled; none merged · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -207,7 +207,7 @@ report (iOS 26.5.2) did start one. Whether the app behaves the same on iOS 27 ha
   call wasn't run. It also said "E200" in a reply, and nothing checks for that.
 - None of the 25 E207 turns failed, so what failed on iOS 26.5.2 still isn't known.
 
-**Gaps (fixes built and tested on the simulator 2026-12-02; not merged or rerun on a phone):**
+**Gaps (fixes built, tested on the simulator and rerun on a phone 2026-12-02; not merged):**
 1. **A reading can be changed by a question.** In 3 of 5 runs, "What was my last reading?" drew a
    `reading` call (2 corrections, 1 new reading) with 135, the value from the turn before. `admit` let
    it run, because the value had been said. With a job open, it would have been saved. A question that
@@ -265,6 +265,49 @@ one turn ("supply air 140 and return air 120") isn't matched to either one.
 **Also seen:** 4 replies were dropped as repeats. At least one was a question still waiting for an
 answer, asked again after "E207". In one run the model offered a timer instead of setting one, then set
 it on "Thanks". The full-window test never filled the window, so recovery on iOS 27 wasn't tested.
+
+### Second phone run (2026-12-02)
+
+205 turns on the same phone (iOS 27.3), with the first run's fixes and no errors. This time some
+conversations started with a job open, so a save could happen. The job was still a stand-in.
+
+**Worked:**
+- **Real saves, for the first time:** 14, and the two wrong ones are below. The replies for the other
+  12 had the right value, but 7 gave a unit the record doesn't have (gap 5).
+- **The first run's gaps didn't come back.** A question never changed a reading. One question drew a
+  `reading` call and 4 of 5 "Is the job number recorded?" turns drew a job number call, all refused.
+  11 job starts nobody asked for were refused, one with the tool description's own "no heat, showing
+  E200". "You're logging…" replies were replaced, and "Calculate 15 times 4" was answered in 5 of 5.
+- **A full window recovers on iOS 27:** it filled on 2 turns, and both were answered with a shorter
+  history. None of the 30 E207 turns failed, so what failed on iOS 26.5.2 still isn't known.
+
+**Gaps (fixes written 2026-12-02; not compiled, tested or rerun):**
+1. **A correction went to the wrong reading.** With only supply air on the job, "Log return air" and
+   then "120" drew a *correction* of return air, and supply air became 120. The real tool does the same:
+   when no reading matches the name, `FieldSessionService.correctReading` corrects the latest one. A
+   correction now needs a matching reading on the job, and passes the exact name it has there. If there
+   isn't one, the call is refused and the model is told to record a new reading instead. The fallback
+   itself is unchanged, because every other model uses it too. It needs its own decision.
+2. **A unit became the job number.** "Unit QX200T36BK" was saved as the job number. It had been said,
+   but not as a job number. A value only said as a unit, model, serial number, part or error isn't used
+   for one.
+3. **What the job holds was denied.** In 4 of the 5 "Don't log that" turns, the reading was on the job. Two
+   replies said it wasn't included or logged. The other two said it had been removed, and what we said
+   instead, "No reading was saved", was misleading too. "What was my last
+   reading?" was also answered "the technician hasn't specified it". When these replies are wrong, the
+   job's last reading is said instead, and after "Don't log that" so is "Nothing was changed". No tool
+   can take a reading off a job.
+4. **A guess at a save was said:** "The error appears to be recorded", with no job open.
+5. **The unit wasn't the record's.** A reading saved as "140 degrees" was said to be 140°F, and "118"
+   with no unit was said to be 118 psi. A claim has to use the unit that was saved.
+6. **A missed save wasn't mentioned.** "Log suction pressure 118 psi" got a question about the job
+   number. If a turn asks to log a measurement with its value and nothing is saved, the reply says so.
+7. **Some questions were dropped:** lists ("What's the job name, customer, … and any other details
+   you'd like to include?") and a question after a closing quote. An "n't requested" was read as a parts
+   request.
+
+**Not fixed:** "Start a new job" made no call in any of 16 turns. A correction that names no reading
+goes to the latest one, unless the turn says one of the usual names for another ("return", "manifold").
 
 ### To check on a phone
 
