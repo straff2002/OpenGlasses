@@ -249,8 +249,8 @@ of what happened, not what was said.
 | **Technical details only** | The app version, this phone, *(Glasses: your glasses' connection and battery,)* the app's events, self-test results and crash notes. No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location. |
 | **This reply** | Your question and this reply, how the AI answered, and the app's events from a minute before to a minute after. For web searches, Field Assist lookups and rule chains, what was asked and what came back. |
 | **This conversation** (from Settings: **Last conversation**) | Everything said in it, how the AI answered, and the app's events from five minutes before to five minutes after. For web searches, Field Assist lookups and rule chains, what was asked and what came back. |
-| **A day** | That day's conversations, jobs and job logs, how the AI answered, the activity trail, the app's events and recent debug messages. |
-| **A job** | Everything said on the job, its job log, how the AI answered, the app's events from five minutes before it started to five minutes after it ended, and recent debug messages. |
+| **A day** | That day's conversations, jobs and job logs, how the AI answered, the activity trail, the app's events and recent debug messages. For web searches, Field Assist lookups and rule chains, what was asked and what came back. *(Last sentence: the owner's choice, 2026-12-02.)* |
+| **A job** | Everything said on the job, its job log, how the AI answered, the app's events from five minutes before it started to five minutes after it ended, and recent debug messages. For web searches, Field Assist lookups and rule chains, what was asked and what came back. *(Last sentence: the owner's choice, 2026-12-02.)* |
 | *(all but technical details, as a second line)* | It also includes details about this phone *(Glasses: and your glasses)*, and crash notes from that time. Your company, name, technician ID, licence and enrolment are included if they're set. It can contain customers' names, addresses and anything else that was said. Text from your manuals' tables and pages is left out of lookup results, but answers and rule chains can still quote it. |
 | *(custom names, under technical details)* | Tools and models you named yourself are shown as "custom". |
 | **Include conversations outside jobs** (a day) | Turn off to leave out conversations that weren't part of a job. The activity trail is still included, and can mention things from outside jobs. |
@@ -271,6 +271,29 @@ of what happened, not what was said.
 | No address, company phone | Your company hasn't added a support address. Ask your manager for it, or share the file with someone at your company. |
 | No address, Medical Compliance on a personal phone | Add a support address in Settings › Advanced & Support, or share the file. While Medical Compliance is on, reports with conversations can't be emailed to the developer from here. |
 | No address, pilot report (owner's choice, 2026-12-01) | While Medical Compliance is on, pilot reports can't be emailed to the developer from here, and there are no other pilot contacts. Add one in Settings → Advanced & Support, or share the file. |
+
+**Under the support email, in Settings** (the owner's choice, 2026-12-02, in two steps). There's no
+note when the saved address is the one used.
+
+| When | What it says |
+|---|---|
+| Empty, and reports go to the developer (a personal phone) | Empty: reports go to *address*. |
+| Empty, and they go to the office | Empty: reports with conversations or jobs go to *address*. |
+| Empty, on a company phone with nobody to send them to | Empty: this is a company phone, so reports with conversations or jobs can only be shared or saved until its support address is added. |
+| Empty, in Medical Compliance on a personal phone | Empty: while Medical Compliance is on, reports with conversations or jobs can only be shared or saved until a support address is added. |
+| Mistyped, and reports go to the developer (a personal phone) | That doesn't look like an email address, so reports will go to *address* until it's fixed. |
+| Mistyped, and they go to the office | That doesn't look like an email address, so reports with conversations or jobs will go to *address* until it's fixed. |
+| Mistyped, with nobody to send them to | That doesn't look like an email address. Reports with conversations or jobs can only be shared or saved until it's fixed. |
+| The developer's address, on a company phone | That's an address of Avenkin's developer. A company phone doesn't use it for reports with conversations or jobs. |
+| The developer's address, in Medical Compliance on a personal phone | That's an address of Avenkin's developer. While Medical Compliance is on, it isn't used for reports with conversations or jobs. |
+| *After either of those, with an office* | Those reports go to *address*. |
+| *After either of those, with nobody to send them to* | Those reports can only be shared or saved until another address is added. |
+| *Next, when the developer is the only one technical details can go to* | Technical details go to Avenkin's developer, including after a crash. |
+| *Last, in every note, while pilot reports are on* | Pilot reports follow their own settings instead. |
+
+Pilot reports have conversations and jobs. They go to their own contacts and can't be saved, so without
+the last sentence the note would be wrong while they're on. It depends only on the pilot switch, not on
+the contacts, and nothing that decides who a report goes to uses it.
 
 **Buttons and messages**
 

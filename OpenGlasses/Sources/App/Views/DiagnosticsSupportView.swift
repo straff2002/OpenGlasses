@@ -21,6 +21,9 @@ struct DiagnosticsSupportView: View {
     /// Where support reports go. `ReportAddressRules` decides whether it's used, and what is when
     /// it's empty.
     @AppStorage("supportReportEmail") private var supportEmail: String = ""
+    /// The pilot switch lower down this page (`PilotReportStore.enabled`), so the note under the
+    /// support email changes with it.
+    @AppStorage("pilotReportsEnabled") private var pilotReportsAreOn = false
 
     init(appState: AppState, showsAdvancedLink: Bool = false) {
         self.appState = appState
@@ -194,7 +197,7 @@ struct DiagnosticsSupportView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .accessibilityHint("Where support reports from this phone are emailed.")
-            if let note = rules.supportEmailNote {
+            if let note = rules.supportEmailNote(pilotReportsAreOn: pilotReportsAreOn) {
                 Text(verbatim: note.text)
                     .font(.caption)
                     .foregroundStyle(note.isWarning ? AnyShapeStyle(OGTheme.warnLabel) : AnyShapeStyle(Color.secondary))

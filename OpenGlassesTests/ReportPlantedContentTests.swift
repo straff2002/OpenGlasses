@@ -152,6 +152,32 @@ final class ReportPlantedContentTests: XCTestCase {
         }
     }
 
+    /// Every full report has each web search, rule chain and lookup, with what was asked and then
+    /// what came back. The screen says so for all four kinds (`ReportWordingTests`).
+    func testEveryFullReportHasWhatWasAskedAndWhatCameBack() throws {
+        let records: [(heading: String, asked: String, cameBack: String)] = [
+            ("web search (tool call 2, completed):", "Kererū burner recall", "Two burners were recalled in May"),
+            ("rule_chain (tool call 3, completed):", "the Tui Street freezer", "Use the larger breaker for Tui Street"),
+            ("table_lookup (tool call 4, completed):", "Kōwhai chiller ratings", "Found in row 3, under Full load"),
+        ]
+        XCTAssertEqual(Set(F.fullReports.map { $0.contents.kind }), [.reply, .conversation, .day, .job])
+        for (name, entry, contents) in F.fullReports {
+            let text = F.text(try F.fullReport(entry, contents))
+            // A day's report has two AI turns, one on a job and one outside any.
+            let turns = contents.kind == .day ? 2 : 1
+            for record in records {
+                let parts = text.components(separatedBy: record.heading).dropFirst()
+                XCTAssertEqual(parts.count, turns, "\(name): \(record.heading)")
+                for part in parts {
+                    let lines = part.components(separatedBy: "\n").prefix(5).joined(separator: "\n")
+                    let asked = try XCTUnwrap(lines.range(of: record.asked), "\(name): \(record.asked)")
+                    XCTAssertNotNil(lines.range(of: record.cameBack, range: asked.upperBound..<lines.endIndex),
+                                    "\(name): \(record.cameBack)")
+                }
+            }
+        }
+    }
+
     func testAReplyAndAConversationHaveNothingFromAJob() throws {
         let reports: [(entry: ReportEntryPoint, contents: ReportContents)] = [
             (.reply(threadId: "thread-2", messageId: "message-2"), F.reply), (.settings, F.conversation),

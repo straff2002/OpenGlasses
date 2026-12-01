@@ -161,6 +161,21 @@ final class ReportWordingTests: XCTestCase {
         ],
     ]
 
+    /// What the screen says every full report has, and the tests that plant each kind of record.
+    private static let whatCameBack =
+        "For web searches, Field Assist lookups and rule chains, what was asked and what came back"
+    private static let whatCameBackProofs: [String] = [
+        // Every kind of full report, with a search, a rule chain and a lookup in each.
+        "ReportPlantedContentTests.testEveryFullReportHasWhatWasAskedAndWhatCameBack",
+        "ReportFileTests.testWhatWasAskedForIsExactlyThat",
+        "ReportFileTests.testTheCheckFindsADroppedLine",
+        // What's kept when the tools run.
+        "JobTranscriptExportTests.testSearchEvidenceAppearsOnlyInReportsWithOutcomeAndSources",
+        "FieldToolReportTests.testARefusedChainStartShowsItsArgumentsAndTheRefusalInTheReport",
+        "FieldToolReportTests.testATableLookupShowsItsArgumentsAndWhereItFoundTheCellButNotTheCell",
+        "FieldToolReportTests.testAManualPassageKeepsItsCitationAndLosesItsWords",
+    ]
+
     /// Sentences that say no to something other than what's in a report or who it can go to.
     private static let aboutSomethingElse: Set<String> = [
         "Your company hasn't added a support address",
@@ -188,10 +203,13 @@ final class ReportWordingTests: XCTestCase {
         XCTAssertEqual(unpaired(all), [], "name the test that plants it and looks for it")
         XCTAssertEqual(Set(Self.proofs.keys).subtracting(all).sorted(), [], "no longer said")
         XCTAssertEqual(Self.aboutSomethingElse.subtracting(all).sorted(), [], "no longer said")
+        try assertTheseAreTests(Set(Self.proofs.values.flatMap { $0 }))
+    }
 
+    private func assertTheseAreTests(_ names: Set<String>) throws {
         let tests = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         var sources: [String: String] = [:]
-        for name in Set(Self.proofs.values.flatMap { $0 }) {
+        for name in names {
             let parts = name.components(separatedBy: ".")
             // The two policy classes share a file.
             let file = parts[0] == "ReportPolicyChangeTests" ? "ReportPolicyMatrixTests" : parts[0]
@@ -202,6 +220,21 @@ final class ReportWordingTests: XCTestCase {
             XCTAssertTrue(source.contains("final class \(parts[0]): XCTestCase"), name)
             XCTAssertTrue(source.contains("func \(parts[1])("), "there's no \(name)")
         }
+    }
+
+    /// Every full report's description says it, technical details' doesn't, and it's proven.
+    func testEveryFullReportSaysItHasWhatWasAskedAndWhatCameBack() throws {
+        for kind in ReportContents.Kind.allCases {
+            let words = ReportWording.includes(kind)
+            XCTAssertEqual(words.hasSuffix(" " + Self.whatCameBack + "."), kind != .technical, "\(kind)")
+            XCTAssertEqual(words.components(separatedBy: Self.whatCameBack).count, kind == .technical ? 1 : 2, "\(kind)")
+        }
+        // The owner's words, exactly.
+        XCTAssertEqual(ReportWording.includes(.day),
+                       "That day's conversations, jobs and job logs, how the AI answered, the activity trail, the app's events and recent debug messages. For web searches, Field Assist lookups and rule chains, what was asked and what came back.")
+        XCTAssertEqual(ReportWording.includes(.job),
+                       "Everything said on the job, its job log, how the AI answered, the app's events from five minutes before it started to five minutes after it ended, and recent debug messages. For web searches, Field Assist lookups and rule chains, what was asked and what came back.")
+        try assertTheseAreTests(Set(Self.whatCameBackProofs))
     }
 
     /// A promise added without a test is found.
