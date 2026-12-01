@@ -28,9 +28,58 @@ final class SubsystemTestRunnerTests: XCTestCase {
 
         XCTAssertEqual(runner.outcomes["a"], .init(passed: true, detail: "fine", seconds: 0.5))
         XCTAssertNil(runner.lastFailure)
-        XCTAssertEqual(logged.count, 1)
-        XCTAssertTrue(logged[0].contains("✅"))
-        XCTAssertTrue(logged[0].contains("fine"))
+        XCTAssertEqual(logged, ["Self-test: PASS — A (0.5s)"])
+        XCTAssertEqual(runner.reportLines, ["PASS — A (0.5s)"])
+    }
+
+    /// The screen keeps its messages. The report and the debug log get the test's name, pass or
+    /// fail, how long it took and a fixed reason, whatever the message holds.
+    func testNoMessageReachesTheReportOrTheLog() async {
+        let planted = ["Marama's Wayfarers", "Listening for “Hey Kererū”", "Marama's Bench Model",
+                       "Unexpected reply: The invoice for Mrs Example is", "Could not reach https://boiler.example/job/1005"]
+        struct RawError: LocalizedError { let errorDescription: String? }
+        let raw = RawError(errorDescription: planted[4])
+        let results: [ProbeResult] = [
+            .pass(planted[0]), .pass(planted[1]), .pass(planted[2]),
+            .fail(planted[3], reason: .unexpectedReply),
+            .fail(planted[4], reason: .error(SafeErrorSummary(raw))),
+            .fail(planted[4], reason: .serviceError(SafeErrorSummary(
+                category: .clientError, detail: PrivacyToken("marama_boilers"), code: 400))),
+            .fail(planted[0]),
+        ]
+        var logged: [String] = []
+        let runner = SubsystemTestRunner(
+            tests: results.enumerated().map { makeTest(id: "t\($0.offset)", result: $0.element) },
+            log: { logged.append($0) }, now: { Date(timeIntervalSince1970: 0) })
+
+        await runner.runAll()
+
+        XCTAssertEqual(results.indices.compactMap { runner.outcomes["t\($0)"]?.detail },
+                       [planted[0], planted[1], planted[2], planted[3], planted[4], planted[4], planted[0]],
+                       "the screen still shows each message")
+        XCTAssertEqual(runner.lastFailure, "T6: " + planted[0])
+        XCTAssertEqual(runner.reportLines, [
+            "PASS — T0 (0.0s)", "PASS — T1 (0.0s)", "PASS — T2 (0.0s)",
+            "FAIL — T3 (0.0s, unexpectedReply)",
+            "FAIL — T4 (0.0s, \(SafeErrorSummary(raw)))",
+            "FAIL — T5 (0.0s, clientError(custom)#400)",
+            "FAIL — T6 (0.0s, notRecorded)",
+        ])
+        XCTAssertEqual(logged, runner.reportLines.map { "Self-test: " + $0 })
+        let text = (runner.reportLines + logged).joined(separator: "\n")
+        for value in planted + ["Marama", "Kererū", "Mrs Example", "boiler.example", "marama_boilers"] {
+            XCTAssertFalse(text.contains(value), value)
+        }
+    }
+
+    /// Every failure the app's own probes report has a fixed reason. A source check.
+    func testEveryProbeFailureNamesItsReason() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("OpenGlasses/Sources/Services/Diagnostics/SubsystemProbes.swift")
+        let source = try String(contentsOf: url, encoding: .utf8)
+        let failures = source.components(separatedBy: ".fail(").count - 1
+        XCTAssertGreaterThan(failures, 8)
+        XCTAssertEqual(source.components(separatedBy: "reason: .").count - 1, failures)
     }
 
     func testFailureSetsLastFailureAndPassClearsIt() async {

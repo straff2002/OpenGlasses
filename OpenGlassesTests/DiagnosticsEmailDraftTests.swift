@@ -4,7 +4,7 @@ import XCTest
 
 final class DiagnosticsEmailDraftTests: XCTestCase {
 
-    private func snapshot(logTail: [String] = []) -> DiagnosticsSnapshot {
+    private func snapshot(selfTest: [String] = []) -> DiagnosticsSnapshot {
         DiagnosticsSnapshot(
             appVersion: "2026.9",
             buildNumber: "380",
@@ -13,8 +13,8 @@ final class DiagnosticsEmailDraftTests: XCTestCase {
             deviceModel: "iPhone18,1",
             localeIdentifier: "en_NZ",
             glassesConnected: false,
-            activeModelName: "Test Model",
-            logTail: logTail
+            providerName: LLMProvider.openai.displayName,
+            selfTestSummary: selfTest
         )
     }
 
@@ -27,7 +27,7 @@ final class DiagnosticsEmailDraftTests: XCTestCase {
     // MARK: - Draft
 
     func testDraftGoesToSupportWithTheReportTitleAndBody() {
-        let report = DiagnosticsReportBuilder.build(snapshot(logTail: ["connected", "stream started"]))
+        let report = DiagnosticsReportBuilder.build(snapshot(selfTest: ["PASS — Text to Speech (0.1s)"]))
         let draft = DiagnosticsEmailDraft(report: report)
 
         XCTAssertEqual(draft.recipients, ["g@skunkworks.kiwi"])
@@ -36,22 +36,21 @@ final class DiagnosticsEmailDraftTests: XCTestCase {
         XCTAssertTrue(draft.subject.contains("2026.9 (380)"))
     }
 
-    /// The email is not a link: it carries every log line even when the GitHub URL had to drop some.
-    func testDraftCarriesTheFullBodyWhenTheIssueLinkIsTrimmed() {
-        let lines = (1...60).map { "event \($0) " + String(repeating: "x", count: 80) }
-        let report = DiagnosticsReportBuilder.build(snapshot(logTail: lines), urlLimit: 2_000)
-        XCTAssertGreaterThan(report.omittedLogLines, 0, "fixture must force the link to trim")
+    /// Nothing is cut to fit, however long the report is.
+    func testDraftCarriesTheFullBodyOfALongReport() {
+        let lines = (1...200).map { "line \($0) " + String(repeating: "x", count: 80) }
+        let report = DiagnosticsReportBuilder.build(snapshot(selfTest: lines))
+        XCTAssertGreaterThan(report.body.count, 12_000)
 
         let draft = DiagnosticsEmailDraft(report: report)
         XCTAssertEqual(draft.body, report.body)
-        XCTAssertTrue(draft.body.contains("event 1 "), "the oldest line must survive into the email")
-        XCTAssertTrue(draft.body.contains("event 60 "))
-        XCTAssertFalse(draft.body.contains("omitted so this fits in a link"))
+        XCTAssertTrue(draft.body.contains("line 1 "))
+        XCTAssertTrue(draft.body.contains("line 200 "))
     }
 
     func testDraftBodyIsTheMaskedText() {
         let secret = "sk-proj-AbCdEfGhIjKlMnOp0123456789"
-        let report = DiagnosticsReportBuilder.build(snapshot(logTail: ["auth header \(secret)"]))
+        let report = DiagnosticsReportBuilder.build(snapshot(selfTest: ["auth header \(secret)"]))
         let draft = DiagnosticsEmailDraft(report: report)
 
         XCTAssertFalse(draft.body.contains(secret))
@@ -73,7 +72,7 @@ final class DiagnosticsEmailDraftTests: XCTestCase {
 
     @MainActor
     func testShareSheetFallbackCarriesTheSameSubjectAndBody() {
-        let report = DiagnosticsReportBuilder.build(snapshot(logTail: ["one", "two"]))
+        let report = DiagnosticsReportBuilder.build(snapshot(selfTest: ["one", "two"]))
         let draft = DiagnosticsEmailDraft(report: report)
         let item = DiagnosticsEmailActivityItem(draft: draft)
         let controller = UIActivityViewController(activityItems: [], applicationActivities: nil)

@@ -733,33 +733,39 @@ final class JobTranscriptExportTests: XCTestCase {
         XCTAssertEqual(unsaved.traces.count, 1)
     }
 
-    func testTheDebugLogIsCutToAConversationsPeriod() {
-        let afternoon = (start: Self.date(26, 14, 0), end: Self.date(26, 14, 30))
-        let overMidnight = (start: Self.date(26, 23, 55), end: Self.date(27, 0, 10))
-        let twoDays = (start: Self.date(26, 9, 0), end: Self.date(28, 9, 0))
-        let log = [
-            "[13:59:59] before",
-            "[14:00:00] at the start",
-            "[14:29:59] just inside",
-            "[14:30:00] at the end",
-            "[23:57:00] late",
-            "[00:09:59] early",
-            "no stamp at all",
-            "[25:00:00] not a time",
-            "[14:05] no seconds",
-        ]
-        let cases: [(name: String, window: (start: Date, end: Date), expected: [String])] = [
-            ("half-open, like every other period", afternoon,
-             ["[14:00:00] at the start", "[14:29:59] just inside"]),
-            ("a period over midnight is tried on both of its days", overMidnight,
-             ["[23:57:00] late", "[00:09:59] early"]),
-            ("a day or more holds every time of day, but still nothing unstamped", twoDays,
-             Array(log.prefix(6))),
-        ]
-        for (name, window, expected) in cases {
-            XCTAssertEqual(JobTranscriptExport.debugLines(log, within: window, calendar: Self.calendar),
-                           expected, name)
+    /// The log's lines don't say which conversation they belong to. So even when it's passed in, a
+    /// reply's or a conversation's report has none of it, and neither says it does. A day's and a
+    /// job's still have it, and say so.
+    func testOnlyADayOrAJobReportHasTheDebugLog() {
+        let planted = "[14:32:30] planted debug line"
+        let line = JobTranscriptExport.Line(timestamp: Self.date(26, 14, 32), speaker: .technician,
+                                            text: "Why so slow?", imageAttached: false)
+        let conversation = JobTranscriptExport.Conversation(threadId: "t", title: "Slow answers", lines: [line])
+        let job = JobTranscriptExport.job(session: Self.session("s1", startedAt: Self.date(26, 9, 12)),
+                                          vaultName: "Refrigeration", thread: nil, events: [])
+        func body(_ scope: JobTranscriptExport.Scope, jobs: [JobTranscriptExport.Job] = [],
+                  conversations: [JobTranscriptExport.Conversation] = []) -> String {
+            JobTranscriptExport.document(scope: scope, jobs: jobs, exportedAt: Self.date(26, 18, 0),
+                                         timeZone: Self.utc, conversations: conversations,
+                                         details: .init(debugLog: [planted])).body
         }
+        for (name, body) in [
+            ("reply", body(.reply(threadId: "t", messageId: "m"), conversations: [conversation])),
+            ("conversation", body(.conversation(threadId: "t"), conversations: [conversation])),
+        ] {
+            XCTAssertTrue(body.contains("Why so slow?"), "\(name): the fixture isn't in the report")
+            XCTAssertFalse(body.contains(planted), name)
+            XCTAssertFalse(body.lowercased().contains("debug log"), name)
+        }
+        for (name, body) in [("day", body(.day(Self.date(26, 0, 0)))),
+                             ("job", body(.job(sessionId: "s1"), jobs: [job]))] {
+            XCTAssertTrue(body.contains(planted), name)
+            XCTAssertTrue(body.contains("Debug log (newest 1)"), name)
+            XCTAssertTrue(body.contains(JobTranscriptExport.troubleshootingPreamble), name)
+        }
+        XCTAssertTrue(JobTranscriptExport.troubleshootingPreamble.contains("debug log"))
+        XCTAssertFalse(JobTranscriptExport.conversationTroubleshootingPreamble.contains("debug log"))
+        XCTAssertFalse(JobTranscriptExport.replyTroubleshootingPreamble.contains("debug log"))
     }
 
     func testAConversationReportCarriesThatConversationAndSaysWhatIsLeftOut() {
@@ -806,8 +812,8 @@ final class JobTranscriptExportTests: XCTestCase {
 
         XCTAssertTrue(lines.contains("Device: iPhone17,1"))
         XCTAssertTrue(lines.contains("14:40:00  [network] request event=failed"))
-        XCTAssertTrue(lines.contains("Debug log (1 from this period)"))
-        XCTAssertTrue(lines.contains("[14:40:02] request failed"))
+        XCTAssertFalse(document.body.lowercased().contains("debug log"))
+        XCTAssertFalse(lines.contains("[14:40:02] request failed"))
 
         XCTAssertEqual(document.jobCount, 0)
         XCTAssertEqual(document.lineCount, 2)

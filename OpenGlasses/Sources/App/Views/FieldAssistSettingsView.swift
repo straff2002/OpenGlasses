@@ -1423,9 +1423,11 @@ struct FieldAssistSettingsView: View {
     /// Drops a stored licence code that expired or no longer verifies, so the locked screen goes back
     /// to a plain offer. Borderless so it is its own tap target inside the multi-line row.
     private var removeStoredCodeButton: some View {
-        Button(FieldAssistPaywallCopy.removeStoredCode, role: .destructive) {
+        RemoveLicenceCodeButton(role: .destructive) {
             license.clear()
             licenseMessage = nil
+        } label: {
+            Text(FieldAssistPaywallCopy.removeStoredCode)
         }
         .font(.caption)
         .buttonStyle(.borderless)
@@ -1524,12 +1526,22 @@ struct FieldAssistSettingsView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            if license.activeLicense != nil {
-                Button("Remove Licence", role: .destructive) {
+            // An expired code unlocks nothing, but reports still treat the phone as a company's
+            // until it's removed (`ReportPhone`).
+            let codeHasExpired = license.activeLicense == nil && ReportPhone.current.licence == .expired
+            if codeHasExpired {
+                Text("A licence code on this phone has expired.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if license.activeLicense != nil || codeHasExpired {
+                RemoveLicenceCodeButton(role: .destructive) {
                     license.clear()
                     licenseCode = ""
                     licenseMessage = nil
                     if store.hasCheckedEntitlements && enabled && !Config.fieldAssistUnlocked { enabled = false }
+                } label: {
+                    Text("Remove Licence")
                 }
             }
         } header: {

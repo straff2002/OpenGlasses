@@ -84,7 +84,7 @@ final class ReportedReplyScopeTests: XCTestCase {
                        ["And the radiator in the spare room is cold?", "Bleed it from the valve at the top."])
         XCTAssertEqual(selection.traces.map(\.model), ["claude-test-model"])
         XCTAssertEqual(selection.answeredBy, "Anthropic (Claude) / claude-test-model")
-        // The app's events and debug lines reach a minute either side of the turn, no further.
+        // The app's events reach a minute either side of the turn, no further.
         XCTAssertEqual(selection.window.start, Self.date(9, 1, 0))
         XCTAssertEqual(selection.window.end, Self.date(9, 3, 5))
 

@@ -8,6 +8,12 @@ enum PilotReportRecipients {
         var seen: Set<String> = []
         return values.filter { seen.insert($0.lowercased()).inserted }
     }
+
+    /// Which of these contacts a pilot report can be addressed to. Medical Compliance removes the
+    /// developer, and can leave nobody: the report is then share only, never sent elsewhere.
+    static func allowed(_ contacts: [String], medicalCompliance: Bool) -> [String] {
+        medicalCompliance ? contacts.filter { !DeveloperContact.isDeveloper($0) } : contacts
+    }
 }
 
 /// Calendar arithmetic matters: a working day can be 23 or 25 hours long.

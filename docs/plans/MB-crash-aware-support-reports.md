@@ -1,5 +1,10 @@
 # Plan MB — Crash-Aware Support Reports (the phone notes where a crash happened, and the report says so)
 
+> **Changed 2026-12-01 by Plan [NO](NO-one-report-screen.md) P0:** on a company phone or in Medical
+> Compliance, the developer's own address counts as no support email, and a crash report addressed to
+> the developer has technical details only. Those are now a fixed list of lines. Section 6 is out of
+> date on these points.
+
 **Status:** 🚧 P0–P2 built 2026-11-26 (one branch); P3 device pass owed. All six decisions taken
 (five as recommended, the sixth by the owner). See *Built* at the end.
 **Track:** Diagnostics, every build and every channel (store, TestFlight, phone-only).

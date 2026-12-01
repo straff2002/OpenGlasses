@@ -4,9 +4,9 @@ import XCTest
 final class DiagnosticsReportBuilderTests: XCTestCase {
 
     private func snapshot(
-        logTail: [String] = [],
         selfTest: [String] = [],
-        connected: Bool = true
+        connected: Bool = true,
+        provider: String? = LLMProvider.gemini.displayName
     ) -> DiagnosticsSnapshot {
         DiagnosticsSnapshot(
             appVersion: "2026.7",
@@ -16,38 +16,14 @@ final class DiagnosticsReportBuilderTests: XCTestCase {
             deviceModel: "iPhone17,1",
             localeIdentifier: "en_NZ",
             glassesConnected: connected,
-            glassesName: connected ? "Ray-Ban Meta" : nil,
             glassesBatteryPercent: connected ? 82 : nil,
             hasDisplayCapability: connected,
-            activeModelName: "Test Model",
-            logTail: logTail,
+            providerName: provider,
             selfTestSummary: selfTest
         )
     }
 
-    /// The body of the prefilled issue URL, decoded back out of the query.
-    private func decodedURLBody(_ report: DiagnosticsReport) -> String {
-        let components = URLComponents(url: report.issueURL, resolvingAgainstBaseURL: false)
-        let item = components?.queryItems?.first { $0.name == "body" }
-        return item?.value ?? ""
-    }
-
     // MARK: - Context
-
-    /// The model row names the id it sends: "Google (Gemini)" alone could not tell a speech model
-    /// from a chat model (support report, 2026-10-29).
-    func testTheModelRowNamesTheIdItSends() {
-        var s = snapshot()
-        s.activeModelName = "Google (Gemini)"
-        s.activeModelID = "gemini-3.8-flash-tts"
-        XCTAssertTrue(DiagnosticsReportBuilder.build(s).body.contains("| Model | Google (Gemini) · `gemini-3.8-flash-tts` |"))
-        s.activeModelID = " "
-        XCTAssertTrue(DiagnosticsReportBuilder.build(s).body.contains("| Model | Google (Gemini) · no model id |"))
-        s.activeModelID = "Google (Gemini)"
-        XCTAssertTrue(DiagnosticsReportBuilder.build(s).body.contains("| Model | Google (Gemini) |"))
-        s.activeModelName = nil
-        XCTAssertTrue(DiagnosticsReportBuilder.build(s).body.contains("| Model | None configured |"))
-    }
 
     func testBodyCarriesDeviceAndAppContext() {
         let report = DiagnosticsReportBuilder.build(snapshot())
@@ -56,16 +32,29 @@ final class DiagnosticsReportBuilderTests: XCTestCase {
         XCTAssertTrue(report.body.contains("iOS 26.1"))
         XCTAssertTrue(report.body.contains("iPhone17,1"))
         XCTAssertTrue(report.body.contains("en_NZ"))
-        XCTAssertTrue(report.body.contains("Connected — Ray-Ban Meta · 82%"))
-        XCTAssertTrue(report.body.contains("Test Model"))
+        if GlassesSupportPolicy.isSupported {
+            XCTAssertTrue(report.body.contains("| Glasses | Connected · 82% |"))
+            XCTAssertTrue(report.body.contains("| Display | Available |"))
+        }
         XCTAssertEqual(report.title, "Bug report — Avenkin 2026.7 (306)")
+    }
+
+    /// The provider is a name the app defines. The model's name and id are the person's.
+    func testTheProviderRowIsAFixedName() {
+        for provider in LLMProvider.allCases {
+            let body = DiagnosticsReportBuilder.build(snapshot(provider: provider.displayName)).body
+            XCTAssertTrue(body.contains("| AI provider | \(provider.displayName) |"))
+        }
+        let none = DiagnosticsReportBuilder.build(snapshot(provider: nil)).body
+        XCTAssertTrue(none.contains("| AI provider | None configured |"))
+        XCTAssertFalse(none.contains("| Model |"))
     }
 
     func testDisconnectedGlassesReportedAsSuch() {
         let report = DiagnosticsReportBuilder.build(snapshot(connected: false))
 
         #if AVENKIN_PHONE_ONLY
-        XCTAssertFalse(report.body.contains("Glasses"))
+        XCTAssertFalse(report.body.lowercased().contains("glasses"))
         #else
         XCTAssertTrue(report.body.contains("| Glasses | Not connected |"))
         XCTAssertTrue(report.body.contains("| Display | None |"))
@@ -73,47 +62,61 @@ final class DiagnosticsReportBuilderTests: XCTestCase {
         XCTAssertFalse(report.body.contains("82%"))
     }
 
-    func testEmptyLogStillProducesAValidReport() {
-        let report = DiagnosticsReportBuilder.build(snapshot())
-
-        XCTAssertTrue(report.body.contains("_No debug events recorded._"))
-        XCTAssertEqual(report.includedLogLines, 0)
-        XCTAssertEqual(report.omittedLogLines, 0)
-        XCTAssertEqual(report.issueURL.host, "avenkin.com")
-    }
-
     func testSelfTestSectionOnlyAppearsWhenProbesRan() {
         let without = DiagnosticsReportBuilder.build(snapshot())
         XCTAssertFalse(without.body.contains("## Self-test"))
 
-        let with = DiagnosticsReportBuilder.build(
-            snapshot(selfTest: ["PASS — Glasses Link: Ray-Ban Meta (0.1s)"])
-        )
+        let with = DiagnosticsReportBuilder.build(snapshot(selfTest: ["PASS — Text to Speech (0.1s)"]))
         XCTAssertTrue(with.body.contains("## Self-test"))
-        XCTAssertTrue(with.body.contains("- PASS — Glasses Link"))
+        XCTAssertTrue(with.body.contains("- PASS — Text to Speech (0.1s)"))
     }
 
-    // MARK: - Log tail
+    // MARK: - What can't be in it
 
-    func testLogTailKeepsTheNewestLinesOnly() {
-        let lines = (1...200).map { "[12:00:00] event \($0)" }
-        let report = DiagnosticsReportBuilder.build(snapshot(logTail: lines))
-
-        XCTAssertTrue(report.body.contains("event 200"))
-        XCTAssertTrue(report.body.contains("event 141"))   // 200 - 60 + 1
-        XCTAssertFalse(report.body.contains("event 140"))
+    /// The snapshot is everything a report is built from. A field that could hold a name, a log or
+    /// anything a person typed has to be argued for here before it can be added.
+    func testTheSnapshotHasExactlyTheAllowedFields() {
+        XCTAssertEqual(Mirror(reflecting: snapshot()).children.compactMap(\.label), [
+            "appVersion", "buildNumber", "systemName", "systemVersion", "deviceModel", "localeIdentifier",
+            "glassesConnected", "glassesBatteryPercent", "hasDisplayCapability", "providerName",
+            "selfTestSummary",
+        ])
     }
 
-    func testLogTailPreservesOrderOldestFirst() {
-        let report = DiagnosticsReportBuilder.build(snapshot(logTail: ["first", "second", "third"]))
-        guard let firstIndex = report.body.range(of: "first"),
-              let thirdIndex = report.body.range(of: "third") else {
-            return XCTFail("expected both log lines in the body")
+    /// A report is only ever these sections — the guard against a future field
+    /// quietly adding conversation, location, or memory content to it.
+    func testSectionsAreExactlyTheDeclaredOnes() {
+        let report = DiagnosticsReportBuilder.build(snapshot(selfTest: ["PASS — Text to Speech (0.1s)"]))
+        let headings = report.body.split(separator: "\n").filter { $0.hasPrefix("## ") }.map(String.init)
+
+        XCTAssertEqual(headings, [
+            "## What happened?", "## Steps to reproduce", "## Device & app", "## Self-test",
+        ])
+        XCTAssertFalse(report.body.contains("```"), "no log block")
+    }
+
+    func testDeviceTableCarriesExactlyTheDeclaredFacts() {
+        let report = DiagnosticsReportBuilder.build(snapshot())
+        let labels = report.body.split(separator: "\n").compactMap { line -> String? in
+            guard line.hasPrefix("| "), line != "| | |" else { return nil }
+            return line.split(separator: "|").first?.trimmingCharacters(in: .whitespaces)
         }
-        XCTAssertLessThan(firstIndex.lowerBound, thirdIndex.lowerBound)
+
+        XCTAssertEqual(labels, ["App", "System", "Device", "Locale"]
+                       + (GlassesSupportPolicy.isSupported ? ["Glasses", "Display"] : []) + ["AI provider"])
     }
 
-    // MARK: - Redaction
+    func testItSaysWhatItLeavesOutAndThatItHasTheRegion() {
+        let body = DiagnosticsReportBuilder.build(snapshot()).body
+        for absent in ["no conversations", "jobs", "documents", "contacts", "location", "saved memories",
+                       "debug log", "no names"] {
+            XCTAssertTrue(body.contains(absent), absent)
+        }
+        XCTAssertTrue(body.contains("language and region"))
+        XCTAssertFalse(body.contains("personal identifiers"))
+    }
+
+    // MARK: - Redaction, over the whole report
 
     func testPlantedSecretLookalikesNeverReachTheReport() {
         let planted: [(line: String, secret: String)] = [
@@ -126,56 +129,61 @@ final class DiagnosticsReportBuilderTests: XCTestCase {
             ("[10:00:06] contact wearer@example.com about it", "wearer@example.com"),
         ]
 
-        let report = DiagnosticsReportBuilder.build(snapshot(logTail: planted.map(\.line)))
-        let urlBody = decodedURLBody(report)
+        let report = DiagnosticsReportBuilder.build(snapshot(selfTest: planted.map(\.line)))
 
         for entry in planted {
             XCTAssertFalse(report.body.contains(entry.secret), "leaked \(entry.secret) into the body")
-            XCTAssertFalse(urlBody.contains(entry.secret), "leaked \(entry.secret) into the URL")
         }
         XCTAssertTrue(report.body.contains(SecretPatterns.redactionPlaceholder))
         XCTAssertFalse(report.redactionHits.isEmpty)
+    }
+
+    func testEveryFieldGoesThroughTheRedaction() {
+        var planted = snapshot()
+        planted.providerName = "plain-looking-provider-secret"
+        planted.localeIdentifier = "plain-looking-locale-secret"
+        let report = DiagnosticsReportBuilder.build(
+            planted, redacting: ["plain-looking-provider-secret", "plain-looking-locale-secret"])
+        XCTAssertFalse(report.body.contains("plain-looking"))
+        XCTAssertEqual(report.redactionHits, ["configured_secret"])
     }
 
     func testConfiguredSecretsAreScrubbedByLiteralMatch() {
         // A key with no recognisable shape — only the caller knows it is a secret.
         let key = "zq7-plain-looking-value"
         let report = DiagnosticsReportBuilder.build(
-            snapshot(logTail: ["[10:00:00] broadcasting to rtmp://example/\(key)"]),
+            snapshot(selfTest: ["broadcasting to rtmp://example/\(key)"]),
             redacting: [key]
         )
 
         XCTAssertFalse(report.body.contains(key))
-        XCTAssertFalse(decodedURLBody(report).contains(key))
         XCTAssertTrue(report.redactionHits.contains("configured_secret"))
     }
 
     func testShortConfiguredValuesAreNotUsedAsRedactionMasks() {
-        // An unset or trivially short secret must not blanket-mask ordinary log text.
+        // An unset or trivially short secret must not blanket-mask ordinary text.
         let report = DiagnosticsReportBuilder.build(
-            snapshot(logTail: ["[10:00:00] ok"]),
+            snapshot(selfTest: ["PASS — ok"]),
             redacting: ["", "ok"]
         )
 
-        XCTAssertTrue(report.body.contains("[10:00:00] ok"))
+        XCTAssertTrue(report.body.contains("PASS — ok"))
         XCTAssertFalse(report.redactionHits.contains("configured_secret"))
     }
 
     func testRedactionKeepsTheLabelSoTheReaderSeesWhatWasMasked() {
-        let report = DiagnosticsReportBuilder.build(
-            snapshot(logTail: ["[10:00:00] token = SUPERSECRETVALUE123"])
-        )
+        let report = DiagnosticsReportBuilder.build(snapshot(selfTest: ["token = SUPERSECRETVALUE123"]))
 
         XCTAssertTrue(report.body.contains("token = "))
         XCTAssertFalse(report.body.contains("SUPERSECRETVALUE123"))
     }
 
-    func testOrdinaryLogLinesSurviveRedactionUnchanged() {
-        let line = "[10:00:00] Wake word heard, starting turn (camera warm)"
-        let report = DiagnosticsReportBuilder.build(snapshot(logTail: [line]))
+    func testAnOrdinaryReportSurvivesRedactionUnchanged() {
+        let line = "FAIL — AI Query (1.2s, timedOut(URLError)#-1001)"
+        let report = DiagnosticsReportBuilder.build(snapshot(selfTest: [line]))
 
         XCTAssertTrue(report.body.contains(line))
-        XCTAssertTrue(report.redactionHits.isEmpty)
+        XCTAssertTrue(report.redactionHits.isEmpty, "\(report.redactionHits)")
     }
 
     func testRedactorIsIdempotent() {
@@ -184,103 +192,30 @@ final class DiagnosticsReportBuilderTests: XCTestCase {
         XCTAssertEqual(once, twice)
     }
 
-    // MARK: - URL
-
-    /// The public support page (Plan FY P0 item 7): reporting a problem must not need a GitHub
-    /// account.
-    func testURLTargetsTheSupportPageWithBothParameters() {
-        let report = DiagnosticsReportBuilder.build(snapshot(logTail: ["[10:00:00] hello"]))
-        let url = report.issueURL.absoluteString
-
-        XCTAssertTrue(url.hasPrefix("https://avenkin.com/support.html?"))
-        XCTAssertFalse(url.contains("github"))
-        XCTAssertTrue(url.contains("title="))
-        XCTAssertTrue(url.contains("&body="))
-        XCTAssertTrue(decodedURLBody(report).contains("[10:00:00] hello"))
-    }
-
-    func testURLEncodesCharactersThatWouldBreakAQuery() {
-        let report = DiagnosticsReportBuilder.build(
-            snapshot(logTail: ["[10:00:00] a&b=c #d +e /f?g"])
-        )
-        let raw = report.issueURL.absoluteString
-
-        // The markdown headings alone guarantee an encoded '#'; the log line adds the rest.
-        XCTAssertFalse(raw.contains("#"))
-        XCTAssertTrue(raw.contains("%20"))
-        XCTAssertTrue(raw.contains("%0A"))          // newlines survive as encoded breaks
-        XCTAssertTrue(decodedURLBody(report).contains("a&b=c #d +e /f?g"))
-    }
-
-    func testLongLogIsTruncatedToFitTheURLButNotTheFullBody() {
-        let line = String(repeating: "x", count: 400)
-        let lines = (1...60).map { "[10:00:00] \($0) \(line)" }
-        let report = DiagnosticsReportBuilder.build(snapshot(logTail: lines))
-
-        XCTAssertLessThanOrEqual(report.issueURL.absoluteString.count, DiagnosticsReportBuilder.maxURLLength)
-        XCTAssertGreaterThan(report.omittedLogLines, 0)
-        XCTAssertEqual(report.includedLogLines + report.omittedLogLines, 60)
-        XCTAssertTrue(decodedURLBody(report).contains("earlier line"))
-
-        // The copy/share body keeps everything the tail had.
-        XCTAssertTrue(report.body.contains("[10:00:00] 1 "))
-        XCTAssertTrue(report.body.contains("[10:00:00] 60 "))
-        XCTAssertFalse(report.body.contains("earlier line"))
-    }
-
-    func testTruncationDropsTheOldestLinesFirst() {
-        let line = String(repeating: "y", count: 400)
-        let lines = (1...60).map { "[10:00:00] \($0) \(line)" }
-        let urlBody = decodedURLBody(DiagnosticsReportBuilder.build(snapshot(logTail: lines)))
-
-        XCTAssertTrue(urlBody.contains("[10:00:00] 60 "))
-        XCTAssertFalse(urlBody.contains("[10:00:00] 1 y"))
-    }
-
-    func testAbsurdlySmallLimitStillYieldsAUsableURL() {
-        let report = DiagnosticsReportBuilder.build(
-            snapshot(logTail: ["[10:00:00] hello"]),
-            urlLimit: 300
-        )
-
-        XCTAssertLessThanOrEqual(report.issueURL.absoluteString.count, 300)
-        XCTAssertEqual(report.includedLogLines, 0)
-        XCTAssertEqual(report.issueURL.host, "avenkin.com")
-    }
-
     // MARK: - Determinism
 
     func testBuildIsDeterministic() {
-        let input = snapshot(logTail: ["[10:00:00] a", "[10:00:01] b"], selfTest: ["PASS — TTS: Spoken"])
+        let input = snapshot(selfTest: ["PASS — Text to Speech (0.1s)"])
         XCTAssertEqual(
             DiagnosticsReportBuilder.build(input),
             DiagnosticsReportBuilder.build(input)
         )
     }
 
-    // MARK: - Shape
+    // MARK: - Copying it (a source check: it reads the screen's code)
 
-    /// A report is only ever these sections — the guard against a future field
-    /// quietly adding conversation, location, or memory content to it.
-    func testSectionsAreExactlyTheDeclaredOnes() {
-        let report = DiagnosticsReportBuilder.build(
-            snapshot(logTail: ["[10:00:00] a"], selfTest: ["PASS — TTS: Spoken"])
-        )
-        let headings = report.body.split(separator: "\n").filter { $0.hasPrefix("## ") }.map(String.init)
-
-        XCTAssertEqual(headings, [
-            "## What happened?", "## Steps to reproduce", "## Device & app",
-            "## Self-test", "## Recent log",
-        ])
-    }
-
-    func testDeviceTableCarriesExactlyTheDeclaredFacts() {
-        let report = DiagnosticsReportBuilder.build(snapshot())
-        let labels = report.body.split(separator: "\n").compactMap { line -> String? in
-            guard line.hasPrefix("| "), line != "| | |" else { return nil }
-            return line.split(separator: "|").first?.trimmingCharacters(in: .whitespaces)
-        }
-
-        XCTAssertEqual(labels, ["App", "System", "Device", "Locale", "Glasses", "Display", "Model"])
+    /// Copy Report in Settings opens the report; the only copying is inside the sheet that shows it.
+    func testTheOnlyCopyIsFromThePreview() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("OpenGlasses/Sources/App/Views/DiagnosticsSupportView.swift")
+        let source = try String(contentsOf: url, encoding: .utf8)
+        let sheet = try XCTUnwrap(source.range(of: "private struct DiagnosticsReportSheet: View"))
+        let settings = source[..<sheet.lowerBound]
+        XCTAssertFalse(settings.contains("UIPasteboard"), "nothing is copied before it's been shown")
+        XCTAssertEqual(source[sheet.lowerBound...].components(separatedBy: "UIPasteboard.general.string = report.body").count, 2)
+        let row = try XCTUnwrap(settings.range(of: #"OGRow("Copy Report""#))
+        let button = try XCTUnwrap(settings.range(of: "Button {", options: .backwards,
+                                                  range: settings.startIndex..<row.lowerBound))
+        XCTAssertTrue(settings[button.lowerBound..<row.lowerBound].contains("presentReport()"))
     }
 }

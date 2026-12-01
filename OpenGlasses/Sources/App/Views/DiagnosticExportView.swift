@@ -28,7 +28,7 @@ struct DiagnosticExportView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 22) {
                     OGNotice(
-                        text: "This is a list of what the app did — event names, counts, durations and outcomes. Your conversations, transcripts, photos, names, locations, medical values, keys and web addresses are not in it, and have no way in: the app's logging has no field that accepts them.",
+                        text: "This is a list of what the app did — event names, counts, durations and outcomes — with crash notes and the screens last open. It can include earlier runs of the app, up to \(DiagnosticRing.retentionDays) days old. Your conversations, transcripts, photos, locations, medical values, keys and web addresses are not in it, and neither are names: tools and models you named yourself show as “custom”. It shows your time zone, but not your location.",
                         systemImage: "hand.raised"
                     )
 

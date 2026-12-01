@@ -41,8 +41,6 @@ final class PublicSiteGuardTests: XCTestCase {
         XCTAssertEqual(ActivationKey.defaultSources, [LicenceHost.activationDirectory, PublicSite.activationDirectory])
         XCTAssertEqual(ActivationKeyResolver().sources.map { $0.appendingPathComponent("abc").absoluteString },
                        ["https://licence.avenkin.com/a/abc", "https://avenkin.com/activation/abc"])
-        XCTAssertEqual(DiagnosticsReportBuilder.issueBaseURL, PublicSite.support.absoluteString)
-
         let defaults = UserDefaults.standard
         let savedSkill = defaults.object(forKey: "skillPackCatalogURL")
         let savedVault = defaults.object(forKey: "vaultPackCatalogURL")
@@ -60,6 +58,21 @@ final class PublicSiteGuardTests: XCTestCase {
         XCTAssertEqual(Config.skillPackCatalogURL, "https://packs.example.org/catalog.json")
         Config.setVaultPackCatalogURL("https://vaults.example.org/catalog.json")
         XCTAssertEqual(Config.vaultPackCatalogURL, "https://vaults.example.org/catalog.json")
+    }
+
+    /// The report sheet opens the public support page, which needs no account, and puts nothing from
+    /// the report in its address. A source check: it reads the sheet's code.
+    func testTheReportSheetOpensTheSupportPageWithNoReportAttached() throws {
+        let sheet = try String(contentsOf: Self.repoRoot.appendingPathComponent(
+            "OpenGlasses/Sources/App/Views/DiagnosticsSupportView.swift"), encoding: .utf8)
+        XCTAssertTrue(sheet.contains("UIApplication.shared.open(PublicSite.support)"))
+        let opened = sheet.components(separatedBy: "UIApplication.shared.open(").dropFirst()
+            .compactMap { $0.split(separator: ")").first.map(String.init) }
+        XCTAssertEqual(Set(opened), ["PublicSite.support", "Self.discordURL"])
+        XCTAssertNil(PublicSite.support.query)
+        let builder = try String(contentsOf: Self.repoRoot.appendingPathComponent(
+            "OpenGlasses/Sources/Services/Diagnostics/DiagnosticsReportBuilder.swift"), encoding: .utf8)
+        XCTAssertFalse(builder.contains("URL("), "a report is never turned into a link")
     }
 
     // MARK: - The licence host (Plan LS)

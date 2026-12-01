@@ -1,7 +1,8 @@
 # Plan NO — One Report Screen (choose what to send, see who gets it, read it all, then send it)
 
-**Status:** 📝 Drafted 2026-11-30. The owner took all ten decisions as recommended the same day.
-Nothing is built yet; P0 is next.
+**Status:** 🚧 P0 built 2026-12-01 (see [P0 as built](#p0-as-built-2026-12-01)); its phone checks and
+translations are owed. P1–P5 aren't built. Drafted 2026-11-30; the owner took all ten decisions as
+recommended the same day.
 **Track:** Diagnostics and support, every build and every channel (store, TestFlight, phone-only).
 **Builds on:**
 - Plan [FV](FV-support-reports.md): the support report, its review sheet and who receives it.
@@ -38,7 +39,7 @@ P0.
   3).
 - **What the app says about a report is true**, and tests check it.
 
-## What exists (checked 2026-11-30 on `origin/main` 5bdae664d)
+## What existed before P0 (checked 2026-11-30 on `origin/main` 5bdae664d)
 
 Open PR 1299 isn't on `main`. Of what's described here, it changes only where the "HUD error" debug
 line comes from (a fixed reason replaces the SDK's own text). It doesn't change any report builder.
@@ -491,6 +492,81 @@ Use made-up conversations and jobs, and test addresses. Don't send to a real cus
 6. **Reading and size:** the biggest 7-day report scrolls smoothly and attaches to an email. Check
    VoiceOver, the largest text size, a small iPhone, an iPad, a phone-only build and a right-to-left
    language.
+
+## P0 as built (2026-12-01)
+
+P0 fixes problems A–L, except for the audit record in decision 10, which comes with the new screen
+(P2). Nothing here was seen on a phone.
+
+**Who reports are addressed to**
+
+- **`ReportPhone`** is decision 4's rule. It also counts a revoked enrolment that's still stored, and
+  a stored departure that can't be read. Plan NN's vault rule hasn't changed.
+- **`DeveloperContact`** recognises the developer's addresses by domain, so Plan FZ can change the
+  published one safely. `isPlausible` now rejects characters that could put a second address in one
+  field. A company profile with two addresses in its support email field has that entry dropped.
+- **`ReportAddressRules`** holds the rules for normal, crash and pilot reports. `BuiltSupportReport`
+  keeps a report's file with the request, recipients and contents it was made for. The rules are
+  read after the last wait while it's made, and again when Email or Share is tapped. If anything has
+  changed, the report is made again for the person to check. **This was planned for P1 and P2, but P0
+  needed it** to stop an old address being used.
+- **A report can lose contents or pilot contacts, but never gain them.** A crash report that becomes
+  technical details only stays that way, and pilot contacts taken out of an open report stay out.
+- **Every button that removes a company code asks first** (`RemoveLicenceCodeButton`), including
+  *Use a different key* in onboarding. *Remove Licence* also appears for an expired code when Field
+  Assist is unlocked another way. A phone locked only because it has no seat still has no button.
+
+**What reports contain**
+
+- **`SupportPhoneLine`** lists the phone lines that technical details may print. A new line fails a
+  test until someone decides where it belongs. One more problem turned up: **the bundle ID**, which
+  people who build their own copy choose. Any ID but the published one prints as `custom`.
+- **`TechnicalEventLine`** filters app events in technical details and Export Diagnostics. Besides
+  tool and model names, a few other fields could hold words written by a server, a pack or a person:
+  some event details, rejected link actions, pack versions, request IDs and error types. They also
+  print as `custom`, unless they're on fixed lists in the app. **Newer or dated model IDs aren't on
+  those lists, so they print as `custom` too.**
+- **Report a Problem** has no debug log, glasses name, or model name or ID. Self-test results carry
+  `ProbeFailureReason`, never their message. The unused link builder is gone, which P3 had planned.
+- **Reply and conversation reports have no debug log.** Day and job reports still do.
+
+**The debug log**
+
+- Messages are fixed words, counts, case names or `SafeErrorSummary`. `DebugEventGuardTests` reads the
+  source and lists every message that isn't fixed text, with the reason it's safe. A new message, or
+  one more copy of a listed one, fails until it's listed.
+- **`DebugEventLog`** removes the old `Documents/debug-events.log` once, before its first new line. If
+  it can't, for example because the phone is locked, nothing is added to the file until the next
+  launch, when it tries again. Backups made before the update can still hold the old file.
+- **Nothing may block a thread while it waits for that log.** Saving its done mark waits for the app's
+  main-queue observers, so a test that blocked the main thread there deadlocked. `pendingWrites()`,
+  which only tests use, is async. The app only adds lines and never waits, so it wasn't affected.
+
+**The sheet** shows the whole file, one row per line. A late build can't replace a newer one
+(`CurrentReportBuild`). Mail opens from a value, and without a Mail account the sheet shows this
+report's own recipients.
+
+**Tests:** `ReportPhoneTests`, `ReportAddressRulesTests`, `TechnicalDetailsTests`,
+`SupportReportSheetTests`, `DebugEventLogTests` and `DebugEventGuardTests`, plus changes to the
+existing report tests. Expected recipients are written out separately from the code. **Only checked
+by reading the source:** how the sheet is wired, the order the live rules are read in, how the live
+app puts together its phone lines, and the questions before a code is removed.
+
+**Phone checks owed for P0** (with P5's as the other phases are built)
+
+1. **Company phone:** check where reports go with a support email, with only an office address, and
+   with neither. Use the developer's address for each field. Relaunch with an expired code. Remove
+   that code while Field Assist is unlocked by a purchase.
+2. **Crash and pilot reports:** a simulated crash on a personal and a company phone. A pilot report
+   whose contacts include the developer, with Medical Compliance off and then on.
+3. **Settings changes while a report is open:** turn Medical Compliance on, or change the support
+   email. The next tap on Email or Share must make the report again.
+4. **The sheet:** scroll a long day's report, select text, quickly switch what's being sent, then use
+   Mail (sent, draft and cancelled), no Mail account, and share (finished and cancelled).
+5. **Report a Problem, Copy Report and Export Diagnostics:** read each one, including custom tool
+   names, failed self-tests and earlier runs.
+6. **Update over an earlier build:** `debug-events.log` has no old lines.
+7. **Onboarding:** *Use a different key* asks first, then opens the key screen.
 
 ## Risks
 

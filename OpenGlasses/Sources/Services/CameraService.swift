@@ -341,7 +341,7 @@ class CameraService: ObservableObject, FilteredStillProviding {
             }
         case .transientNotice(let notice):
             streamingNotice = notice
-            onDebugEvent?(notice)
+            onDebugEvent?("Camera: notice shown")
             NoticeCenter.shared.post(notice, severity: .advisory, source: .camera)
         case .registrationProgress(let state):
             onRegistrationProgress?(state)

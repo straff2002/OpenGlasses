@@ -391,7 +391,12 @@ final class DiagnosticExportBuilderTests: XCTestCase {
         XCTAssertTrue(header.contains("2026.9"))
         XCTAssertTrue(header.contains("iPhone17,1"))
         XCTAssertTrue(header.contains("no conversation content"))
-        XCTAssertTrue(header.contains("2 events from this session"))
+        XCTAssertTrue(header.contains("2 events from this run of the app"))
+        XCTAssertTrue(header.contains("0 events from earlier runs"))
+        XCTAssertFalse(header.contains("this session"))
+        XCTAssertTrue(header.contains("up to 7 days old"))
+        XCTAssertTrue(header.contains("the dates show its time zone"))
+        XCTAssertTrue(header.contains("shown as \"custom\""))
         // P3.4: the honest note about `.private` log fields must travel with the file.
         XCTAssertTrue(header.lowercased().contains("does not make the value safe to send"))
     }
@@ -435,6 +440,8 @@ final class DiagnosticExportBuilderTests: XCTestCase {
         let document = DiagnosticExportBuilder.build(entries: entries(1), environment: environment,
             previousEntries: [previous], timeZone: TimeZone(identifier: "UTC")!)
         XCTAssertEqual(document.eventCount, 2)
+        XCTAssertTrue(document.headerLines.contains("1 event from this run of the app"))
+        XCTAssertTrue(document.headerLines.contains("1 event from earlier runs"))
         XCTAssertTrue(document.body.contains("Previous run (may be a different app build; exit reason unknown)"))
         XCTAssertTrue(document.body.contains("2023-11-14"))
         XCTAssertFalse(document.body.contains("CANARY-SECRET"))
@@ -636,7 +643,10 @@ final class DiagnosticExportCoordinatorTests: XCTestCase {
         for canary in PrivacyCanary.all {
             XCTAssertFalse(written.contains(canary))
         }
-        XCTAssertTrue(written.contains("export_probe"),
+        XCTAssertTrue(ring.entries.contains { $0.line.contains("tool=export_probe") },
+                      "the ring keeps its own line")
+        XCTAssertFalse(written.contains("export_probe"), "the app doesn't define that tool's name")
+        XCTAssertTrue(written.contains("toolRun event=succeeded tool=custom"),
                       "the export must still describe what happened")
     }
 }
