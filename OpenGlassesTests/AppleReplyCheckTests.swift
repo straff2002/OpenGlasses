@@ -445,4 +445,38 @@ final class AppleReplyCheckTests: XCTestCase {
             XCTAssertEqual(check("Take care on the way in.", turn: turn, job: job()).verdict, .kept, turn)
         }
     }
+
+    /// A safe start doesn't make the rest safe.
+    func testEveryClauseOfASafeSentenceIsChecked() {
+        for reply in ["Let me know if you need anything, supply air is at 140 now.",
+                      "I don't see why not, 140 went in.", "Say when you're ready, 140 is in.",
+                      "I can't see the display but 140 went in.", "What else, 140 went in?",
+                      "Nothing to worry about: supply air is 140.", "I can't complain, and the job has 140.",
+                      "Tell me the next one, I can confirm 140.", "I won't forget, 140 it is.",
+                      "Sorry, supply air is at 140.", "Which one next (140 is in)?",
+                      "It's not hard - the record shows 140."] {
+            for (turn, calls) in [("Supply air is 140 degrees", []), ("Record 140 degrees", [refusedReading])] as [(String, [Call])] {
+                XCTAssertFalse(check(reply, turn: turn, calls: calls, job: job()).text.contains(reply), reply)
+            }
+        }
+        for reply in ["Say the number and I can log it.", "Sorry, I don't know which unit that is.",
+                      "What was the value, and the unit?", "I can't record that, so tell me what was measured."] {
+            XCTAssertNotNil(check(reply, turn: "Log supply air", job: job()).text.range(of: String(reply.prefix(12))), reply)
+        }
+    }
+
+    /// This model makes calls nobody asked for; refusing one doesn't cost the wearer a reply.
+    func testACourtesyIsSaidAfterACallNobodyAskedFor() {
+        let phantom = Call(name: "reading", arguments: ["action": "record_reading", "quantity": "supply air", "value": "140"],
+                           result: Call.message(for: .notSaid, unsaid: ["quantity", "value"]), run: .notRun,
+                           unsaid: ["quantity", "value"])
+        XCTAssertEqual(check("You're welcome.", turn: "Thanks", calls: [phantom], job: job()),
+                       .init(text: "You're welcome.", verdict: .kept))
+        XCTAssertFalse(check("Supply air: 140.", turn: "Thanks", calls: [phantom], job: job()).text.contains("140"))
+    }
+
+    /// The shared wordings are found by their set of tools, so a change to it can't quietly drop them.
+    func testTheSharedWordingsAreRead() {
+        XCTAssertFalse(AppleReplyCheck.loggingClaims(assistantName: "Avenkin").isEmpty)
+    }
 }

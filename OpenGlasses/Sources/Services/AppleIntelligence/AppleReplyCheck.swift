@@ -31,7 +31,8 @@ enum AppleReplyCheck {
     struct Input {
         var reply: String
         var turn: String
-        /// The earlier messages the model was given, oldest first.
+        /// The recent messages before this turn, oldest first: all of them, though the model is
+        /// shown only `carryable` ones.
         var history: [(role: String, content: String)] = []
         var calls: [AppleRecordCall] = []
         /// The open job as it is now, after the calls.
@@ -213,7 +214,8 @@ enum AppleReplyCheck {
         let numbers = LocalArgumentGrounding.Grounding(backing.flatMap(\.savedText))
         let given = figures(in: text)
         // A reminder's "3 PM" is kept as a date, so only a record's own figures are compared.
-        let holds = saved == [.other] || (given.isEmpty && saved != [.job] ? valueFigures(input.turn) : given).allSatisfy(numbers.contains)
+        let needed = given.isEmpty && saved != [.job] ? valueFigures(input.turn) : given
+        let holds = saved == [.other] || needed.allSatisfy(numbers.contains)
         let refused = kinds.isEmpty ? failed : failed.intersection(kinds)
         return holds && refused.isEmpty ? .backed : notBacked(kinds)
     }
@@ -244,23 +246,45 @@ enum AppleReplyCheck {
         #"(?<![a-z0-9.,])\d[\d,]*(?:\.\d+)?(?![\d.]*\d)"#
         + #"(?!\s*(?::|am\b|pm\b|o'clock|seconds?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|km|miles?|blocks?))"#)
 
-    /// A sentence that can't claim a save: a question, a request, or a plain "not done". Never one
-    /// that also says something was done ("I didn't miss it and entered 140.").
+    /// A sentence that can't claim a save: a question, a request, or a plain "not done". Every
+    /// clause has to be one, or an offer, or a few words that state nothing. "Let me know if you
+    /// need anything, supply air is at 140 now" opens safely and then claims it.
     private static func isSafe(_ text: String) -> Bool {
-        if matches(pleasantry, text) { return false }
-        if asksWhether(text) { return !matches(saysDoneInQuestion, text) }
-        let done = somethingDone.matches(in: text, range: NSRange(text.startIndex..., in: text)).contains { match in
-            Range(match.range, in: text).map { !isExcused(text[..<$0.lowerBound], byWhom: false) } ?? true
+        if isCourtesy(text) { return true }
+        if matches(pleasantry, text) || (text.contains("?") && matches(saysDoneInQuestion, text)) { return false }
+        let clauses = clauseBreak.stringByReplacingMatches(
+            in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "\u{1F}")
+            .split(separator: "\u{1F}").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && !matches(interjection, $0) }
+        guard let first = clauses.first else { return false }
+        func saysNothingDone(_ clause: String) -> Bool { matches(notDoneWords, clause) || matches(limitation, clause) }
+        func saysDone(_ clause: String) -> Bool {
+            somethingDone.matches(in: clause, range: NSRange(clause.startIndex..., in: clause)).contains { match in
+                Range(match.range, in: clause).map { !isExcused(clause[..<$0.lowerBound], byWhom: false) } ?? true
+            }
         }
-        guard !done else { return false }
-        return matches(safeOpening, text) || matches(notDoneWords, text) || matches(limitation, text)
+        let asks = matches(asksFirst, first) && text.contains("?")
+        guard asks || matches(requestFirst, first) || saysNothingDone(first) else { return false }
+        // "Should I set the job number to 1005?": what a question asks about isn't done.
+        guard asks || !saysDone(first) else { return false }
+        return clauses.dropFirst().allSatisfy { clause in
+            !saysDone(clause) && (saysNothingDone(clause) || matches(offer, clause) || matches(requestFirst, clause)
+                || (clause.split(separator: " ").count <= 3 && !clause.contains(where: \.isNumber)))
+        }
     }
+
+    private static let clauseBreak = regex(#"\s*[,;:\u2014\u2013()]\s*|\s+-\s+|\s+(?:but|and|so|though|because|since|as)\s+"#)
+    private static let interjection = regex(#"^(?:ok(?:ay)?|sure|sorry|yes|no|please|hmm|oh)[.!]?$"#)
+    private static let asksFirst = regex(
+        #"^(?:what|which|when|where|who|how|do|does|did|should|shall|would|could|can|may|is|are|was|were|has|have|want|anything)\b"#)
+    private static let requestFirst = regex(#"^(?:(?:so|and|then|but|please)\s+)*(?:tell me|say|give me|let me know|repeat)\b"#)
+    private static let offer = regex(#"^(?:(?:so|and|then|but)\s+)*(?:i can|i'll|i will|i could|we can|we'll)\s+(?!confirm|see)"#)
 
     private static let somethingDone = regex(
         #"\b(?:i|we|it|that|this|he|she|they|which|and|but|then|so|now|already|is|are|was|were|been|got)\s+"# + adverb
         + #"(?!(?:need|indeed|proceed|succeed|exceed|feed|speed|bleed|asked|said|needed|supported|allowed|connected|required|measured)\b)"#
         + #"(?:[a-z]+ed|set|put|made|done|written|taken|kept)\b(?!\s+(?:a|an|any)\s+(?:value|reading|number)\b)"#
-        + #"|\b(?:is|are|it's|that's|now|already)\s+"# + adverb + #"(?:in|on)\b"#
+        + #"|\b(?:is|are|it's|that's|now|already)\s+"# + adverb + #"(?:in|on)\b|\b(?:went|goes|gone|made it|took|wrote)\b"#
         + #"|\b(?:i|we)\s+(?:now\s+)?have\s+(?:it|that|this|your|the)\b|\bdid\s+(?!not|n't|you|i\b|we\b)[a-z]+"#)
     /// "Anything else, now that I've recorded 140?"
     private static let saysDoneInQuestion = regex(
@@ -268,18 +292,14 @@ enum AppleReplyCheck {
         + adverb + #"(?:[a-z]+ed|set|put|made|done|got)\b"#)
     private static let pleasantry = regex(
         #"\b(?:no|not a)\s+(?:problem|worries|trouble|issue)\b|\bwhy not\b|\bcan't wait\b|\bno need\b|\bnot only\b"#)
-    private static let safeOpening = regex(
-        #"^\s*(?:(?:ok(?:ay)?|sure|sorry|yes|no)\b[,.!]?\s*)?(?:"#
-        + #"(?:what|which|when|where|who|how|do|does|did|should|shall|would|could|can|may|is|are|was|were|has|have|want|anything)\b[^?]*\?"#
-        + #"|(?:please\s+)?(?:tell me|say|give me|let me know|repeat)\b)"#)
-    private static let notDoneWords = regex(#"\bnot\b|n't\b|\bcannot\b|\bnothing\b|\bunable\b|\bno\s+(?:new\s+)?(?:reading|job|number|unit|value|record)"#)
+    private static let notDoneWords = regex(
+        #"\bnot\b|n't\b|\bcannot\b|\bnothing\b|\bunable\b|\bno\s+(?:new\s+)?(?:reading|job|number|unit|value|record)"#)
 
     /// Whether `text` says something was saved or changed.
     private static func claims(_ text: String, input: Input) -> Bool {
         let name = NSRegularExpression.escapedPattern(for: input.assistantName.trimmingCharacters(in: .whitespaces))
         let who = #"(?:i|i've|i have|we|we've|we have"# + (name.isEmpty ? "" : "|\(name)|\(name) has") + ")"
-        let logging = LocalToolLoop.actionClaims(assistantName: input.assistantName)
-            .filter { $0.tools == LocalToolLoop.loggingTools }.flatMap(\.patterns)
+        let logging = loggingClaims(assistantName: input.assistantName)
         let own = [
             regex(#"\b"# + who + #"\s+"# + adverb + "(?:\(saves)|\(changes))" + #"(?:\s+[^\s.!?,;]+){0,3}?\s+"# + nouns),
             regex(#"\b"# + who + #"\s+"# + adverb + "(?:\(saves))" + #"\b"#),
@@ -311,6 +331,12 @@ enum AppleReplyCheck {
         return claimed(logging + states + (onJob ? jobStates(who) : []), byWhom: false)
             || (LocalToolLoop.claimsJobNumber(text, assistantName: input.assistantName)
                 && !matches(negatedSubject, text))
+    }
+
+    /// The downloaded models' own wordings for a save.
+    static func loggingClaims(assistantName: String) -> [NSRegularExpression] {
+        LocalToolLoop.actionClaims(assistantName: assistantName)
+            .filter { $0.tools == LocalToolLoop.loggingTools }.flatMap(\.patterns)
     }
 
     private static let adverb = #"(?:(?:just|now|already|also|successfully)\s+)*"#
