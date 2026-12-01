@@ -860,7 +860,7 @@ The fixes have unit tests and haven't been run on a phone.
 **Seen in the same report on Apple's on-device model:** it said "I recorded that the supply air
 temperature is 140 degrees" when nobody had said so and nothing was recorded. The `reading` call was
 refused, and 140 is the example in that tool's description. It also repeated requests back as
-answers, and failed on "Error e207". Fixes are written (2026-12-01, not merged) in Plan
+answers, and failed on "Error e207". Fixes merged on 2026-12-01 (PR 1316), with open gaps, in Plan
 [JD](JD-apple-intelligence-tools.md#false-claims-field-report-of-2026-11-30). They use this plan's
 rules without changing them. What failed on "Error e207" still isn't known: the report didn't keep
 it, and the next one will. **This plan has the same gap:** `unbackedClaim` lets any successful

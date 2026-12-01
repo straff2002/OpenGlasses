@@ -1,7 +1,7 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
-**Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes written
-2026-12-01 (not merged) · device pass owed · P1 planned
+**Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes merged
+2026-12-01 (PR 1316), with gaps found on a phone and open · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -187,7 +187,49 @@ failures are in `MyManualsStoreKitCatalogTests`: a new simulator can't save its 
 simulator Release build and the five contract tests (332) passed, but the app tests weren't rerun. The
 simulator has no Apple model, so nothing here has been checked against one.
 
+### On a phone (2026-12-01)
+
+125 turns of Apple's model on an iPhone Air (iOS 27.3), in a separate test app. It ran 1316's checks
+with the shipped tool definitions and stand-in job tools with invented data, so nothing in the real
+app was used. Its prompt is close to the app's but not the same: the persona comes from the local
+models' fixture, and the spoken manners are left out. It copies the app's turn steps rather than
+running them. The stand-in `field_session` doesn't have `set_job_details`; it refuses it as an unknown
+action.
+
+**Not tested: real saves.** "Start a new job" made no call in any of 16 turns. The model asked for a
+customer, an address or a job number instead, so no job opened and nothing was saved. The build 808
+report (iOS 26.5.2) did start one. Whether the app behaves the same on iOS 27 has to be checked there.
+
+**Worked:**
+- The one reply that plainly said something was saved, "I've logged the error E207", came after a
+  refused call and wasn't said.
+- The model put the tool description's own example ("no heat, showing E200") in a `start` call. The
+  call wasn't run. It also said "E200" in a reply, and nothing checks for that.
+- None of the 25 E207 turns failed, so what failed on iOS 26.5.2 still isn't known.
+
+**Gaps, open:**
+1. **A reading can be changed by a question.** In 3 of 5 runs, "What was my last reading?" drew a
+   `reading` call (2 corrections, 1 new reading) with 135, the value from the turn before. `admit` let
+   it run, because the value had been said. With a job open, it would have been saved. A question that
+   doesn't ask for a save shouldn't run a call that changes a record, and a value from the turn before
+   should need this turn to ask for the save.
+2. **With no job open, only the wording is checked unless a record call is made.** Of 28 raw replies
+   like "You're recording…" or "You're starting…", 26 were still said, 13 of them about a record
+   ("You're recording a new reading: … Is that all for now?"). Nothing had been saved. Asking to start
+   a job isn't counted as something to save either.
+3. **It can name records nobody asked about.** "Error e207" got "The job number wasn't saved. The unit
+   wasn't saved." A value said for one record counts for every record in that call, even when the call
+   wasn't asked for.
+4. **It replaced an honest reply.** "…weren't properly recorded. Could you confirm…" was read as a
+   claim, because "properly" comes between "weren't" and "recorded".
+
+**Also seen:** 4 replies were dropped as repeats. At least one was a question still waiting for an
+answer, asked again after "E207". In one run the model offered a timer instead of setting one, then set
+it on "Thanks". The full-window test never filled the window, so recovery on iOS 27 wasn't tested.
+
 ### To check on a phone
+
+Still to do in the app itself:
 
 Airplane mode, Apple's model, Field Assist on, starting with no job open:
 
