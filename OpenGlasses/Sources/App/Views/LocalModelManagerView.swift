@@ -17,7 +17,11 @@ struct LocalModelManagerView: View {
     @ObservedObject private var acquisition = LocalModelAcquisition.shared
 
     @State private var legacyDownloadedIds: [String] = []
+    /// The model Local uses.
     @State private var selectedModelId: String = ""
+    /// The model answering the assistant's turns, when it is a downloaded one.
+    @State private var modelInUse: LocalModelID?
+    @State private var useNotice: String?
     @State private var customModelId = ""
     @State private var downloadingModelId: String?
     @State private var downloadError: String?
@@ -36,6 +40,9 @@ struct LocalModelManagerView: View {
     @State private var pendingRemoval: PendingRemoval?
     @State private var reasonOnScreen: LocalModelIncompatibility?
     @State private var showImportSheet = false
+
+    /// Plan MQ P1 — `Config.localNativeToolCallsEnabled`, the same key and default (on).
+    @AppStorage("localNativeToolCallsEnabled") private var localNativeToolCallsEnabled = true
 
     @ScaledMetric(relativeTo: .body) private var loadTapTarget: CGFloat = 44
 
@@ -60,6 +67,7 @@ struct LocalModelManagerView: View {
             deviceSection
             filterSection
             installedSection
+            fieldAssistSection
             recommendedSection
             if ggufEnabled { ggufCatalogSection }
             customSection
@@ -187,6 +195,7 @@ struct LocalModelManagerView: View {
             if let loadError {
                 loadFailureNotice(loadError)
             }
+            if let useNotice { OGStatusLabel(useNotice, kind: .warn) }
             if let notice = acquisition.backgroundContinuationNotice() {
                 // The plan requires this said explicitly, and it has to be *visible* as well as
                 // spoken: the announcement on leaving reaches VoiceOver only, and a sighted person
@@ -196,7 +205,22 @@ struct LocalModelManagerView: View {
         } header: {
             Text("On this iPhone")
         } footer: {
-            Text("Tap a model to select it. Load brings it into memory now, so the first reply is instant; Unload frees that memory. Swipe left to remove it.")
+            Text("Tap Use to make a model your assistant's model. It loads first, and your conversation starts again. The tick is the model Local uses, also when there's no signal. To change only that, or to unload a model, touch and hold it. Swipe left to remove it.")
+        }
+    }
+
+    // MARK: - Field Assist
+
+    /// What a downloaded model needs for a Field Assist job.
+    private var fieldAssistSection: some View {
+        Section {
+            Toggle(isOn: $localNativeToolCallsEnabled) {
+                Label("Native tool calls", systemImage: "cpu")
+            }
+        } header: {
+            Text("Field Assist")
+        } footer: {
+            Text("Keep Native tool calls on to use a downloaded model for Field Assist jobs. It lets Gemma 4 E2B (both kinds) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the job tools. Other downloaded models don't have the job tools yet. Applies from the next question.")
         }
     }
 
@@ -205,7 +229,7 @@ struct LocalModelManagerView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Button {
-                    select(row.id)
+                    use(row.id)
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
@@ -219,11 +243,11 @@ struct LocalModelManagerView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(row.isIncompatible)
+                .disabled(row.isIncompatible || row.installation == nil || loadingModelId != nil)
 
                 Spacer(minLength: 0)
 
-                loadControl(for: row)
+                useControl(for: row)
             }
 
             sizeFactsStrip(row)
@@ -247,6 +271,16 @@ struct LocalModelManagerView: View {
                 Label("Remove", systemImage: "trash")
             }
             .tint(.red)
+        }
+        .contextMenu {
+            if row.installation != nil, !row.isIncompatible {
+                if modelInUse == nil, selectedModelId != row.id.rawValue {
+                    Button("Use only without signal") { select(row.id) }
+                }
+                if residentModelId == row.id {
+                    Button("Unload") { unload() }
+                }
+            }
         }
     }
 
@@ -358,7 +392,7 @@ struct LocalModelManagerView: View {
                 // away, watches headroom recover, and retries without leaving
                 // the screen.
                 HStack(spacing: 12) {
-                    Button("Try again") { load(failedLoadModelId) }
+                    Button("Try again") { use(failedLoadModelId) }
                         .buttonStyle(.bordered)
                         .controlSize(.small)
                         .disabled(loadingModelId != nil)
@@ -670,10 +704,14 @@ struct LocalModelManagerView: View {
         }
         await acquisition.restore()
         await refreshResident()
-        if let activeModel = Config.activeModel, activeModel.llmProvider == .local {
-            selectedModelId = LocalModelSelection.store(repository: acquisition.repository)
-                .selectedID()?.rawValue ?? activeModel.model
-        }
+        refreshSelection()
+    }
+
+    /// Show the model local turns use, whatever the assistant's main model is now.
+    private func refreshSelection() {
+        modelInUse = LocalModelUse.inUse()
+        selectedModelId = LocalModelSelection.modelForTurn(configured: LocalModelSelection.legacyModelString())?
+            .rawValue ?? ""
     }
 
     private func refreshResident() async {
@@ -738,19 +776,18 @@ struct LocalModelManagerView: View {
         }
         if residentModelId == id { residentModelId = nil }
         incompatibilities[id] = nil
-        if selectedModelId == id.rawValue {
-            LocalModelSelection.store(repository: acquisition.repository).clearSelection()
-            selectedModelId = ""
-        }
+        // By what is stored, not by what this screen shows as chosen.
+        LocalModelSelection.store(repository: acquisition.repository).forget(id)
         legacyDownloadedIds = localService?.downloadedModelIds() ?? []
         await acquisition.refresh()
+        refreshSelection()
         await refreshResident()
     }
 
     // MARK: - Load / unload
 
     @ViewBuilder
-    private func loadControl(for row: ManagedModel) -> some View {
+    private func useControl(for row: ManagedModel) -> some View {
         if case .staged = row.state {
             EmptyView()
         } else if row.isIncompatible {
@@ -770,19 +807,14 @@ struct LocalModelManagerView: View {
             .accessibilityLabel(phase.isLoadActive
                                 ? phase.spokenLabel
                                 : LocalModelPreparationPhase.loading(fraction: nil).spokenLabel)
-        } else if residentModelId == row.id {
-            Button { unload() } label: {
-                Label("Loaded", systemImage: "checkmark.circle.fill")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(OGTheme.okLabel)
-                    .frame(minWidth: loadTapTarget, minHeight: loadTapTarget)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel("\(row.descriptor.displayName) is loaded — tap to unload")
+        } else if modelInUse == row.id {
+            Label("In use", systemImage: "checkmark.circle.fill")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(OGTheme.okLabel)
+                .frame(minHeight: loadTapTarget)
         } else if row.installation != nil {
-            Button { load(row.id) } label: {
-                Text("Load")
+            Button { use(row.id) } label: {
+                Text("Use")
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
@@ -792,18 +824,27 @@ struct LocalModelManagerView: View {
             }
             .buttonStyle(.borderless)
             .disabled(loadingModelId != nil)
-            .accessibilityLabel("Load \(row.descriptor.displayName) into memory")
+            .accessibilityLabel("Use \(row.descriptor.displayName)")
         }
     }
 
-    /// Load through the coordinator whenever one exists, whatever the runtime.
+    /// Use a model: load it, then make it the assistant's. Loaded first, so one that can't run
+    /// changes nothing.
     ///
+    /// It loads through the coordinator whenever one exists, whatever the runtime.
     /// That is the point of the coordinator: it is the single owner of residency, so loading a GGUF
     /// model here evicts a resident MLX one rather than the two of them competing for the same
     /// memory. With no coordinator available the MLX service is used directly, exactly as before.
-    private func load(_ id: LocalModelID) {
+    private func use(_ id: LocalModelID) {
+        guard loadingModelId == nil else { return }
+        // A record can outlive its files, and loading one with none would download it.
+        guard LocalModelSelection.onPhone(repository: acquisition.repository).contains(id) else {
+            useNotice = LocalModelPresentation.notOnThisPhone
+            return
+        }
         loadingModelId = id
         loadError = nil
+        useNotice = nil
         failedLoadModelId = nil
         Task {
             let installation = LocalModelSelection.installation(for: id,
@@ -820,7 +861,12 @@ struct LocalModelManagerView: View {
                     try await localService?.loadModel(id.rawValue)
                 }
                 incompatibilities[id] = nil
-                LocalModelAcquisition.post(String(localized: "\(installation.descriptor.displayName) loaded."))
+                if case .chosenOnly(let organization) = appState.useLocalModel(id) {
+                    useNotice = LocalModelPresentation.chosenOnly(organization: organization)
+                } else {
+                    LocalModelAcquisition.post(String(localized: "\(installation.descriptor.displayName) is in use."))
+                }
+                refreshSelection()
             } catch {
                 // A typed refusal about the *model* is recorded as an incompatibility, which
                 // changes the row and unlocks the reason action. Anything else stays a retryable

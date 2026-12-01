@@ -467,7 +467,8 @@ PR2 exit criteria:
 - a clean clone can deterministically obtain the exact binary;
 - checksum or revision drift fails with a clear error;
 - Debug and Release compile for simulator and device; and
-- removing `ggufModelsEnabled` from the active build leaves all MLX behavior unchanged.
+- removing `ggufModelsEnabled` from the active build leaves all MLX behavior unchanged. *(GGUF has
+  been on by default, with no switch, since 2026-12-01, by the owner's decision.)*
 
 ### P1 / PR3 — Text-only GGUF load and generation
 
