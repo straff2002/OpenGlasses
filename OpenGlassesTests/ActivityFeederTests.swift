@@ -54,6 +54,17 @@ final class ActivityFeederTests: XCTestCase {
         }
     }
 
+    /// Field tools, `van_stock` among them, are offered only with it on. Returns what puts it back.
+    private func turnOnFieldAssist() -> () -> Void {
+        let entitlement = EntitlementTestScope.grant(tier: .team)
+        let enabled = UserDefaults.standard.object(forKey: "fieldAssistEnabled")
+        UserDefaults.standard.set(true, forKey: "fieldAssistEnabled")
+        return {
+            EntitlementTestScope.restore(entitlement)
+            UserDefaults.standard.set(enabled, forKey: "fieldAssistEnabled")
+        }
+    }
+
     private func router(_ tools: [FakeTool]) -> (NativeToolRouter, FakeActivityRecorder) {
         let registry = NativeToolRegistry(locationService: LocationService())
         tools.forEach(registry.register)
@@ -137,6 +148,8 @@ final class ActivityFeederTests: XCTestCase {
     /// What a tool said before it was given up on is not evidence, and the row's title stays when
     /// the answer arrives late.
     func testAReportFromACallThatTimedOutIsNotUsed() async throws {
+        let restoreFieldAssist = turnOnFieldAssist()
+        defer { restoreFieldAssist() }
         let (router, recorder) = router([FakeTool("van_stock", .local(), delay: 400_000_000,
                                                   report: .titled("Loaded parts onto your van"))])
         router.toolTimeoutSeconds = 0.05
@@ -206,13 +219,8 @@ final class ActivityFeederTests: XCTestCase {
     }
 
     func testAJobsActionLinksToTheJobsThread() async {
-        let previousEntitlement = EntitlementTestScope.grant(tier: .team)
-        let previousEnabled = UserDefaults.standard.object(forKey: "fieldAssistEnabled")
-        defer {
-            EntitlementTestScope.restore(previousEntitlement)
-            UserDefaults.standard.set(previousEnabled, forKey: "fieldAssistEnabled")
-        }
-        UserDefaults.standard.set(true, forKey: "fieldAssistEnabled")
+        let restoreFieldAssist = turnOnFieldAssist()
+        defer { restoreFieldAssist() }
         let (router, recorder) = router([FakeTool("van_stock", .local(),
                                                   report: .titled("Recorded a part used from your van"))])
         router.activityJobThread = { "thread-1017" }
