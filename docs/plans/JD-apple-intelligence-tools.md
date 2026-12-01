@@ -241,11 +241,23 @@ report (iOS 26.5.2) did start one. Whether the app behaves the same on iOS 27 ha
 - A number for something else ("Calculate 15 times 4") is no longer something to save. On a job, 1316
   would have replaced the answer with "Nothing was saved". This was found by reading the code.
 - Only records the turn gave a value for or named are said not to be saved, and never from a call it
-  didn't ask for. "Weren't properly recorded" is read as not recorded. The same request in other
-  words can get the same question again.
+  didn't ask for. "The job name and serial weren't properly recorded" is read as not recorded. The
+  same request in other words can get the same question again.
+- **Asking to save or to start a job is read as a phrase, not as words anywhere in the turn.** "The new
+  igniter didn't work" has "new" and "work", so the strict rule would have replaced the answer with
+  "No job was started". "Write a short poem" and "I can't log in" ask for no save either. Wordings
+  tried after the rules were written found this.
+
+Those wordings were 104 false save claims in four setups (with and without a job, with no call and
+with a refused one) and 13 false job starts with none open. All are stopped now. One save claim got
+through before the last fix. Of 53 calls, each was run or refused as it should be.
 
 In another language these checks stop more: a change with no value to check, and using the turn
 before's values, need an English word, or an English yes to a question.
+
+**Still stopped:** an answer to a turn that could be something to save. That's a turn with "Note that…",
+a measurement ("It's 95 degrees outside") or, on a job, most other numbers ("My son turned 12 today").
+Reading those as chat could let a false claim through.
 
 **Not fixed:** the model still doesn't start jobs on iOS 27. A number said beside two measurements in
 one turn ("supply air 140 and return air 120") isn't matched to either one.
