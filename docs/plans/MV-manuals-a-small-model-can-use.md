@@ -1,6 +1,6 @@
 # Plan MV — Manuals a Small Model Can Use
 
-**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 written 2026-12-01, not yet compiled or run**: the headless core and its tests (see [P0 as built](#p0-as-built-2026-12-01)). Nothing in the app calls it. Still owed before P0 is done: a build, the tests, the facts fixture and the regenerated corpus · P1–P3 not built
+**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 built 2026-12-01**: the headless core, its tests, the facts fixture and the regenerated corpus (see [P0 as built](#p0-as-built-2026-12-01)). Nothing in the app calls it · P1–P3 not built
 
 The owner wants Field Assist to run on a downloaded model (Gemma 4 E2B, a Qwen-class 1.5–4B, 4K–8K
 windows) so that cloud AI costs fall: "i want local, how can we break down manuals to be easier to
@@ -310,9 +310,27 @@ reader change that alters a fact fails the corpus hash check in CI. New categori
 
 ## P0 as built (2026-12-01)
 
-**Written and not yet compiled or run.** The Mac was in use by other builds, so every claim here
-about what the code does comes from reading it, not from a test. Nothing in the app calls any of it:
-there is no flag, no screen, no new text in the catalog and no change to a prompt.
+Nothing in the app calls any of it: there is no flag, no screen, no new text in the catalog and no
+change to a prompt.
+
+**What the first run found.** It compiled first time. Two faults in the code were fixed, and each has
+a test:
+
+- **A heading that names a model was taken for a model.** `VaultModelIndex` lists any heading with
+  something like a model number in it, so "Pressures, QX4100A only" was a second QX4100A. Neither
+  could then be told for certain, and that table's values could be hidden from the real one. By the
+  same route a kit's section ("Conversion kit KT2088A") could hide its values from every unit that
+  might have the kit, leaving the standard value to be given alone. Only a model's own heading, with
+  nothing else before its brackets, is a model in `FactModelList` now. Any heading the index lists
+  still counts for saying that a unit isn't covered. `VaultModelIndex` itself is unchanged. With
+  that, a title part read in full accounts for its own "only" or "except", so "Pressures, QX4100A
+  only" limits its table.
+- **A vault couldn't give "second stage" a meaning**, because "second" is also a unit.
+
+One test was wrong. With no word for Delta P, the trade's words give that column the quantity its
+table's title names, manifold pressure, as `partly` known. Its values are kept in case the column is
+a kind of it. Tests now check that they are said under their own column and never given as manifold
+pressure.
 
 **Where it is.** `Services/Vault/Facts/` (new), plus the trade words in `TradeTemplate.FactWords`.
 
@@ -383,11 +401,12 @@ there is no flag, no screen, no new text in the catalog and no change to a promp
 8. **The job tier isn't capped at 400 tokens.** `LocalModelBudget.jobContextBudget` allows 864 on a
    4K window. From the committed qualification prompts for Gemma 4 E2B, by the local estimate:
    1,026 with no job, 1,455 with a job open (the vault's rules are in the job tier, not the
-   persona) and 1,676 with a long one. With one safety card, two cards and it
-   were 550, which left 1,451 and 1,230 of 3,456, and 1,016 with the job tier at its limit. Every
-   gas card takes more (item 10), and that isn't measured until the test runs. It uses the most
-   safety text any of the vault's facts brings, prints what is left and checks that at least 400 is,
-   the floor the context audit uses.
+   persona) and 1,676 with a long one. The most safety text any of the vault's facts brings, every
+   gas card and one for another hazard, is 857 tokens (item 10). With two cards that is 1,257, which
+   leaves 744 and 523 of 3,456. The test checks that at least 400 is left, the floor the context
+   audit uses. With the job tier at its limit it would be 309. **The owner decided on 2026-12-01 that
+   P1 measures the prompt its reader really sends instead**, and that no safety card is cut. P1's
+   reader is written with no persona, job tier or history, and that prompt isn't measured yet.
 9. **A card keeps a list item or a paragraph whole when it fits.** Cutting every item between its
    sentences would put "They are factory set" on a different card from "Do not attempt to adjust".
 10. **A hazard's section doesn't fit one safety card.** The gas section makes several, so the owner
@@ -415,16 +434,20 @@ mistake. It has no page (`Page.unpaged`), so P1 must cite it by `FactCitation` a
 **The corpus.** `generate-corpus.py` now takes the service values, codes, parts and size codes from
 `Scripts/local-tool-eval/facts/lennox-slp99-facts.v1.json`, and has no table reader of its own. It
 still reads prose from the markdown. `ManualFactFixtureTests` compares that file with what the reader
-gives, and writes it with `TEST_RUNNER_UPDATE_MANUAL_FACTS=1`. **The file isn't written yet, and the
-corpus isn't regenerated**, so until they are, the generator stops with a message, and that test and
-`testTheCorpusMatchesItsGeneratorInputs` fail. The script was run on a throwaway stand-in for the
-file, built outside the repository: all 719 cases came out byte for byte as committed, with the same
-ids. If the Swift reader agrees, only the header's `inputs-sha256` changes. The past phone results
-and the qualification fixture, which are keyed to the cases, then still hold. §8's new case
+gives, and writes it with `TEST_RUNNER_UPDATE_MANUAL_FACTS=1`. It holds 156 facts from 20 tables:
+47 values, 72 codes and 37 parts. Each was read against the vault's own tables, and a script checked
+that each matches its cell, that its numbers are all spoken, that no cell with a number was missed
+and that none repeats. That checks them against the vault, not against the printed manuals. Only the
+corpus header's `inputs-sha256` changed: all 719 cases and `body-sha256` are the same. The past phone
+results and the qualification fixture, which are keyed to the cases, still hold. §8's new case
 categories are P1's, since what they grade isn't built.
 
 **Known limits, for P1 to weigh.**
 
+- A heading that is only a kit's number ("KT2088A (conversion kit)") still counts as a model's own,
+  so it can still hide that section's values. P2's authoring checks should look for one.
+- A vault that puts other words before its models' brackets ("QX4100A furnace") lists no models
+  here. Nothing in it is then limited to a model, and its headings are said as printed or asked about.
 - A limit that is only in a section's prose isn't in its facts. The manifold section says "Valid
   0–7,500 ft", and its spoken values don't.
 - A fact with no unit is said without one.
@@ -438,15 +461,14 @@ categories are P1's, since what they grade isn't built.
 - Two rows where one is the other plus a condition ("High", "High, LP") are always asked about, and
   naming one in reply asks again. The resolver has no memory of the question it asked.
 - The words are English.
-- Decision 6's count of today's chunks that already fit a card is printed by
-  `testHowManyOfTodaysChunksAlreadyFitACard`, and hasn't been run. It covers the example vault's own
-  text, because the manuals aren't committed.
+- Decision 6: 41 of today's 54 chunks already fit a card (`testHowManyOfTodaysChunksAlreadyFitACard`).
+  That covers the example vault's own text, because the manuals aren't committed.
 
-**Tests** (`OpenGlassesTests/ManualFacts/`, written, not run): `CoreTableReaderTests`,
+**Tests** (`OpenGlassesTests/ManualFacts/`): `CoreTableReaderTests`,
 `FactVocabularyTests`, `FactScopeTests`, `FactReaderTests`, `FactResolverTests`, `ManualCardTests` and
 `ManualFactFixtureTests`, and one in the licence core's `VaultAuthoringTests`. Between them they cover
 every test P0 lists. `TableExtractor.parseCell` had its marker rule moved out as `withoutMarkers`, for
-both to use, so its own tests need running too.
+both to use, and its own tests pass.
 
 ## Decisions
 
