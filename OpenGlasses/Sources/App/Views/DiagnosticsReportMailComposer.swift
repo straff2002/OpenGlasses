@@ -46,20 +46,6 @@ struct DiagnosticsReportMailComposer: UIViewControllerRepresentable {
     }
 }
 
-extension DiagnosticsEmailOutcome {
-    /// Mail's result code mapped onto what the sheet says. Takes the raw value so a test can
-    /// assert the mapping without MessageUI on screen; an error wins over whatever the code says.
-    static func mail(result: Int, error: Error?) -> DiagnosticsEmailOutcome {
-        if error != nil { return .failed }
-        switch MFMailComposeResult(rawValue: result) {
-        case .sent: return .sent
-        case .saved: return .saved
-        case .failed: return .failed
-        default: return .cancelled
-        }
-    }
-}
-
 /// The share-sheet fallback's item: the full report body, with the report title offered as the
 /// subject so a mail app picked from the sheet opens with the same subject the composer would have.
 final class DiagnosticsEmailActivityItem: NSObject, UIActivityItemSource {

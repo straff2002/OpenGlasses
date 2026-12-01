@@ -10,7 +10,7 @@ final class ReportAddressRulesTests: XCTestCase {
 
     private typealias Rules = ReportAddressRules
 
-    private static let developer = DiagnosticsReportBuilder.supportEmail
+    private static let developer = DeveloperContact.supportEmail
 
     // MARK: - The cases
 
@@ -188,7 +188,7 @@ final class ReportAddressRulesTests: XCTestCase {
                         "g@avenkin.co", "skunkworks.kiwi@northbridge.example"] {
             XCTAssertFalse(DeveloperContact.isDeveloper(address), address.debugDescription)
         }
-        XCTAssertTrue(DeveloperContact.isDeveloper(DiagnosticsReportBuilder.supportEmail),
+        XCTAssertTrue(DeveloperContact.isDeveloper(DeveloperContact.supportEmail),
                       "the published address is always one of them")
     }
 

@@ -21,7 +21,7 @@ final class DiagnosticsEmailDraftTests: XCTestCase {
     // MARK: - Address
 
     func testSupportAddressIsDefinedOnce() {
-        XCTAssertEqual(DiagnosticsReportBuilder.supportEmail, "g@skunkworks.kiwi")
+        XCTAssertEqual(DeveloperContact.supportEmail, "g@skunkworks.kiwi")
     }
 
     // MARK: - Draft

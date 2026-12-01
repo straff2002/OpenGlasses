@@ -192,7 +192,7 @@ struct ReportPolicy: Equatable {
         crashRecipient = usual
         crashMayHoldTheDay = crashRoute.contents == .normal
         technicalRecipients = usual.kind == .developer
-            ? [usual] : [usual, .developer(DiagnosticsReportBuilder.supportEmail)]
+            ? [usual] : [usual, .developer(DeveloperContact.supportEmail)]
         fullRecipients = rules.supportRecipient.map {
             [Self.named($0, supportEmail: crashRoute.recipient)]
         } ?? []

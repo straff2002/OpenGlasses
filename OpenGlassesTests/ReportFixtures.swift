@@ -7,7 +7,7 @@ enum ReportFixtures {
 
     static let support = "help@northbridge.example"
     static let office = "office@northbridge.example"
-    static let developer = DiagnosticsReportBuilder.supportEmail
+    static let developer = DeveloperContact.supportEmail
 
     /// 2027-01-15 08:00 UTC.
     static let now = Date(timeIntervalSince1970: 1_800_000_000)

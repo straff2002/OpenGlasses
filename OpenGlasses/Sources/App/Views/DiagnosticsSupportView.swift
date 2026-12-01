@@ -184,7 +184,7 @@ struct DiagnosticsSupportView: View {
         rules.supportEmail = supportEmail
         let placeholder = rules.companyPhone ? String(localized: "Your organisation's support address")
             : rules.medicalCompliance ? String(localized: "Your support address")
-            : DiagnosticsReportBuilder.supportEmail
+            : DeveloperContact.supportEmail
         return VStack(alignment: .leading, spacing: 4) {
             Text("Support email")
                 .font(.subheadline.weight(.semibold))
@@ -298,7 +298,7 @@ private struct DiagnosticsReportSheet: View {
                     }
                     .buttonStyle(.plain)
 
-                    Text("Goes to the developer of Avenkin at \(DiagnosticsReportBuilder.supportEmail), not to your company's support. It contains no conversations, jobs, documents or names. No account needed, and you can add to it before you send.")
+                    Text("Goes to the developer of Avenkin at \(DeveloperContact.supportEmail), not to your company's support. It contains no conversations, jobs, documents or names. No account needed, and you can add to it before you send.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -386,7 +386,7 @@ private struct DiagnosticsReportSheet: View {
         switch status {
         case .sharedInstead:
             OGStatusLabel(
-                "This device has no Mail account set up, so the report opened in the share sheet. Send it to \(DiagnosticsReportBuilder.supportEmail).",
+                "This device has no Mail account set up, so the report opened in the share sheet. Send it to \(DeveloperContact.supportEmail).",
                 kind: .warn, systemImage: "envelope.badge"
             )
         case .finished(.sent):

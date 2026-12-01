@@ -412,7 +412,7 @@ final class CrashReportRouteTests: XCTestCase {
 
     func testAnOrganisationPhoneWithNoSupportEmailSendsTheTechnicalLayerToTheDeveloper() {
         let route = CrashReportRoute.resolve(configured: "", organisationPhone: true)
-        XCTAssertEqual(route, .send(to: DiagnosticsReportBuilder.supportEmail, contents: .technicalOnly))
+        XCTAssertEqual(route, .send(to: DeveloperContact.supportEmail, contents: .technicalOnly))
         // Never the job-report office, whatever it is: the general rule would have chosen it.
         XCTAssertEqual(SupportReportRecipient.resolve(configured: "", organisationPhone: true,
                                                       organisationRecipients: ["office@acme.example"]),
@@ -426,12 +426,12 @@ final class CrashReportRouteTests: XCTestCase {
         XCTAssertEqual(CrashReportRoute.resolve(configured: "me@home.example", organisationPhone: false),
                        .send(to: "me@home.example", contents: .normal))
         XCTAssertEqual(CrashReportRoute.resolve(configured: "", organisationPhone: false),
-                       .send(to: DiagnosticsReportBuilder.supportEmail, contents: .normal))
+                       .send(to: DeveloperContact.supportEmail, contents: .normal))
     }
 
     func testOrdinarySupportReportsStillResolveExactlyAsBefore() {
         XCTAssertEqual(SupportReportRecipient.resolve(configured: "", organisationPhone: false),
-                       DiagnosticsReportBuilder.supportEmail)
+                       DeveloperContact.supportEmail)
         XCTAssertNil(SupportReportRecipient.resolve(configured: "", organisationPhone: true))
         XCTAssertEqual(SupportReportRecipient.resolve(configured: "a@b.example", organisationPhone: true),
                        "a@b.example")
@@ -440,8 +440,8 @@ final class CrashReportRouteTests: XCTestCase {
     func testTheCrashRequestCarriesTheRouteAndTheTechnicalLayerCannotBeWidened() {
         let at = Date(timeIntervalSince1970: 1_800_000_000)
         let technical = SupportReportRequest.afterCrash(
-            at: at, route: .send(to: DiagnosticsReportBuilder.supportEmail, contents: .technicalOnly))
-        XCTAssertEqual(technical.recipients, [DiagnosticsReportBuilder.supportEmail])
+            at: at, route: .send(to: DeveloperContact.supportEmail, contents: .technicalOnly))
+        XCTAssertEqual(technical.recipients, [DeveloperContact.supportEmail])
         XCTAssertTrue(technical.options.technicalOnly)
         XCTAssertFalse(technical.options.otherConversations)
         XCTAssertNil(technical.widerDay)
