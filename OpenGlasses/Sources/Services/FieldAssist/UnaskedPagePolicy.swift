@@ -66,7 +66,10 @@ enum UnaskedPagePolicy {
     }
 
     /// A value with its unit, in a turn too long for the classifier's reading.
-    private static func hasMeasurement(_ said: String) -> Bool { withoutMeasurements(said) != said }
+    private static func hasMeasurement(_ said: String) -> Bool {
+        withoutMeasurements(said) != said
+            || ShowMeReadout.spokenMeasurement(in: ManualTurnClassifier.words(said)) != nil
+    }
 
     /// `said` without its values that have a unit ("47 ohms"), so none is taken for a number that
     /// names something.
