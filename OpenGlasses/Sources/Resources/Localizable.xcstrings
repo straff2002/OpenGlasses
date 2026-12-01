@@ -3892,7 +3892,7 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "(%lld fallaron)"
+            "value" : "(fallidos: %lld)"
           }
         },
         "fr-CA" : {
@@ -3910,7 +3910,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "(%lld non riusciti)"
+            "value" : "(non riusciti: %lld)"
           }
         },
         "ja" : {
@@ -26657,7 +26657,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أدوار الذكاء الاصطناعي: %lld"
+            "value" : "التفاعلات مع الذكاء الاصطناعي: %lld"
           }
         },
         "es-MX" : {
@@ -26711,7 +26711,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Реплик ИИ: %lld"
+            "value" : "Обращений к ИИ: %lld"
           }
         },
         "uk" : {
@@ -26729,7 +26729,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI 轮次：%lld"
+            "value" : "AI 回合：%lld"
           }
         },
         "zh-Hant" : {
@@ -53638,7 +53638,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "دور واحد للذكاء الاصطناعي"
+            "value" : "تفاعل واحد مع الذكاء الاصطناعي"
           }
         },
         "es-MX" : {
@@ -53692,7 +53692,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 реплика ИИ"
+            "value" : "1 обращение к ИИ"
           }
         },
         "uk" : {
@@ -53710,7 +53710,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 个 AI 轮次"
+            "value" : "1 个 AI 回合"
           }
         },
         "zh-Hant" : {
@@ -58646,7 +58646,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 jelentett válasz"
+            "value" : "1 bejelentett válasz"
           }
         },
         "it" : {
@@ -58682,7 +58682,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 ответ в отчёте"
+            "value" : "1 ответ, о котором сообщается"
           }
         },
         "uk" : {
@@ -74814,7 +74814,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ملف نصي يضم كل ما قيل في هذه الوظيفة، أو تقرير دعم يتضمن تفاصيل كل دورة من دورات الذكاء الاصطناعي. لا شيء يترك الهاتف حتى تختار المكان الذي يذهب إليه."
+            "value" : "ملف نصي يضم كل ما قيل أثناء هذه المهمة، أو تقرير دعم يتضمن تفاصيل كل تفاعل مع الذكاء الاصطناعي. لا شيء يترك الهاتف حتى تختار المكان الذي يذهب إليه."
           }
         },
         "es-MX" : {
@@ -74826,25 +74826,25 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un fichier texte de tout ce qui a été dit dans ce travail, ou un rapport de support avec les détails de chaque tour de l’IA. Rien ne quitte le téléphone jusqu’à ce que vous choisissiez où ça doit aller."
+            "value" : "Un fichier texte de tout ce qui a été dit pendant ce travail, ou un rapport de soutien avec les détails de chaque échange avec l’IA. Rien ne quitte le téléphone jusqu’à ce que vous choisissiez où ça doit aller."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szöveges fájl az összes elhangzott munkáról, vagy egy támogatási jelentés az egyes AI-fordulatok részleteivel. Semmi sem hagyja el a telefont, amíg nem választja ki, hová kerüljön."
+            "value" : "Szöveges fájl mindarról, ami ezen a munkán elhangzott, vagy egy támogatási jelentés az egyes AI-fordulók részleteivel. Semmi sem hagyja el a telefont, amíg nem választja ki, hová kerüljön."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un file di testo con tutto ciò che è stato detto su questo lavoro o un rapporto di supporto con i dettagli di ogni turno dell'IA. Niente lascia il telefono finché non scegli tu dove va."
+            "value" : "Un file di testo con tutto ciò che è stato detto durante questo lavoro o un rapporto di supporto con i dettagli di ogni turno dell'IA. Niente lascia il telefono finché non scegli tu dove va."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この作業で言われたことのすべてを収めたテキストファイル、または各AIターンの詳細を含むサポートレポート。どこに送るか選ぶまでは、データは電話から出ません。"
+            "value" : "このジョブで言われたことのすべてを収めたテキストファイル、または各AIターンの詳細を含むサポートレポート。どこに送るか選ぶまでは、データは電話から出ません。"
           }
         },
         "ko" : {
@@ -74856,19 +74856,19 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een tekstbestand met alles wat over deze taak wordt gezegd, of een ondersteuningsrapport met de details van elke AI-beurt. Niets verlaat de telefoon totdat u kiest waar deze naartoe gaat."
+            "value" : "Een tekstbestand met alles wat tijdens deze taak is gezegd, of een ondersteuningsrapport met de details van elke AI-beurt. Niets verlaat de telefoon totdat u kiest waar deze naartoe gaat."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um arquivo de texto com tudo o que foi dito neste trabalho ou um relatório de suporte com os detalhes de cada turno da IA. Nada sai do telefone até você escolher para onde vai."
+            "value" : "Um arquivo de texto com tudo o que foi dito neste trabalho ou um relatório de suporte com os detalhes de cada interação da IA. Nada sai do telefone até você escolher para onde vai."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Текстовый файл со всем, что было сказано на этом задании, или отчёт поддержки с подробностями каждой реплики ИИ. Ничего не покидает телефон, пока вы не выберете, куда это отправить."
+            "value" : "Текстовый файл со всем, что было сказано на этом задании, или отчёт поддержки с подробностями каждого обращения к ИИ. Ничего не покидает телефон, пока вы не выберете, куда это отправить."
           }
         },
         "uk" : {
@@ -74886,7 +74886,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "包含此任务中所有内容的文本文件，或包含每次AI操作详细信息的支持报告。在你选择去向之前，内容不会离开手机。"
+            "value" : "包含此作业中所说全部内容的文本文件，或包含每个 AI 回合详细信息的支持报告。在你选择去向之前，内容不会离开手机。"
           }
         },
         "zh-Hant" : {
@@ -127358,85 +127358,85 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أُغلق Avenkin بشكل غير متوقع في الساعة %@. يوضح هذا التقرير أين حدث ذلك."
+            "value" : "أُغلق Avenkin بشكل غير متوقع في الساعة %@. يوضح هذا التقرير في أي جزء من التطبيق حدث ذلك."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin se cerró inesperadamente a las %@. Este informe indica dónde."
+            "value" : "Avenkin se cerró inesperadamente a las %@. Este reporte indica en qué parte de la app ocurrió."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin s’est fermé de façon inattendue à %@. Ce rapport indique où."
+            "value" : "Avenkin s’est fermé de façon inattendue à %@. Ce rapport indique dans quelle partie de l’application cela s’est produit."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az Avenkin váratlanul bezárult ekkor: %@. Ez a jelentés megmutatja, hol."
+            "value" : "Az Avenkin váratlanul bezárult ekkor: %@. Ez a jelentés megmutatja, hogy ez az alkalmazás melyik részénél történt."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin si è chiuso inaspettatamente alle %@. Questo rapporto indica dove."
+            "value" : "Avenkin si è chiuso inaspettatamente alle %@. Questo rapporto indica in quale parte dell’app è successo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkinが%@に予期せず終了しました。このレポートで場所がわかります。"
+            "value" : "Avenkinが%@に予期せず終了しました。このレポートで、アプリのどの部分で終了したかがわかります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin이 %@에 예기치 않게 종료되었습니다. 이 보고서에 위치가 나와 있습니다."
+            "value" : "Avenkin이 %@에 예기치 않게 종료되었습니다. 이 보고서에는 앱의 어느 부분에서 종료되었는지 나와 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin is om %@ onverwacht afgesloten. Dit rapport laat zien waar."
+            "value" : "Avenkin is om %@ onverwacht afgesloten. Dit rapport laat zien in welk deel van de app dat gebeurde."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Avenkin fechou inesperadamente às %@. Este relatório mostra onde."
+            "value" : "O Avenkin fechou inesperadamente às %@. Este relatório mostra em que parte do app isso aconteceu."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin неожиданно закрылся в %@. В этом отчёте указано, где."
+            "value" : "Avenkin неожиданно закрылся в %@. В этом отчёте указано, в какой части приложения это произошло."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin неочікувано закрився о %@. У цьому звіті вказано, де саме."
+            "value" : "Avenkin неочікувано закрився о %@. У цьому звіті вказано, у якій частині застосунку це сталося."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin %@ پر غیر متوقع طور پر بند ہو گیا۔ یہ رپورٹ بتاتی ہے کہ کہاں۔"
+            "value" : "Avenkin %@ پر غیر متوقع طور پر بند ہو گیا۔ یہ رپورٹ بتاتی ہے کہ ایپ کے کس حصے میں ایسا ہوا۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin 在 %@ 意外关闭。此报告会说明发生在哪里。"
+            "value" : "Avenkin 在 %@ 意外关闭。此报告会说明是在应用的哪个部分关闭的。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avenkin 在 %@ 意外關閉。此報告會說明發生在哪裡。"
+            "value" : "Avenkin 在 %@ 意外關閉。此報告會說明是在 App 的哪個部分關閉的。"
           }
         }
       }
@@ -167783,7 +167783,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اختر يومًا، ثم نصًا لوظائف ذلك اليوم أو تقرير دعم يتضمن تفاصيل كل دورة من دورات الذكاء الاصطناعي. لا شيء يترك الهاتف حتى تختار المكان الذي يذهب إليه."
+            "value" : "اختر يومًا، ثم نصًا لمهام ذلك اليوم أو تقرير دعم يتضمن تفاصيل كل تفاعل مع الذكاء الاصطناعي. لا شيء يترك الهاتف حتى تختار المكان الذي يذهب إليه."
           }
         },
         "es-MX" : {
@@ -167795,13 +167795,13 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez un jour, puis une transcription des travaux de ce jour ou un rapport de support avec les détails de chaque tour d'IA. Rien ne quitte le téléphone tant que vous n'avez pas choisi où cela va."
+            "value" : "Choisissez un jour, puis une transcription des travaux de ce jour ou un rapport de soutien avec les détails de chaque échange avec l’IA. Rien ne quitte le téléphone tant que vous n'avez pas choisi où cela va."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Válasszon egy napot, majd az aznapi munkák átiratát vagy egy támogatási jelentést az egyes AI-fordulatok részleteivel. Semmi sem hagyja el a telefont, amíg nem választja ki, hová kerüljön."
+            "value" : "Válasszon egy napot, majd az aznapi munkák átiratát vagy egy támogatási jelentést az egyes AI-fordulók részleteivel. Semmi sem hagyja el a telefont, amíg nem választja ki, hová kerüljön."
           }
         },
         "it" : {
@@ -167813,7 +167813,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日を選択し、その日の作業のトランスクリプトまたは各AIの操作の詳細を含むサポートレポートを選択してください。選択先を決めるまでは、何も電話からは出ません。"
+            "value" : "日を選択し、その日のジョブのトランスクリプトまたは各AIターンの詳細を含むサポートレポートを選択してください。選択先を決めるまでは、何も電話からは出ません。"
           }
         },
         "ko" : {
@@ -167831,7 +167831,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha um dia e, em seguida, uma transcrição dos trabalhos desse dia ou um relatório de suporte com os detalhes de cada turno da IA. Nada sai do telefone até você escolher para onde vai."
+            "value" : "Escolha um dia e, em seguida, uma transcrição dos trabalhos desse dia ou um relatório de suporte com os detalhes de cada interação da IA. Nada sai do telefone até você escolher para onde vai."
           }
         },
         "ru" : {
@@ -167855,13 +167855,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择一天，然后查看该天的工作记录或一份包含每个 AI 回合详细信息的支持报告。没有选择去向前，任何内容都不会离开手机。"
+            "value" : "选择一天，然后选择该天作业的文字记录或一份包含每个 AI 回合详细信息的支持报告。没有选择去向前，任何内容都不会离开手机。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇一天，然後選擇該天的工作記錄或包含每個 AI 回合詳情的支援報告。在選擇要存放的位置之前，任何資料都不會離開手機。"
+            "value" : "選擇一天，然後選擇該天各項工作的逐字稿或包含每個 AI 回合詳情的支援報告。在選擇要存放的位置之前，任何資料都不會離開手機。"
           }
         }
       }
@@ -171648,13 +171648,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выберите, что отправить, посмотрите, кому это уйдёт, и прочитайте весь отчёт, прежде чем отправить его, поделиться им или сохранить его."
+            "value" : "Выберите, что отправить, посмотрите, кому это адресовано, и прочитайте весь отчёт, прежде чем отправить его, поделиться им или сохранить его."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Виберіть, що надіслати, перегляньте, кому це надійде, і прочитайте весь звіт, перш ніж надіслати його, поділитися ним або зберегти його."
+            "value" : "Виберіть, що надіслати, перегляньте, кому це адресовано, і прочитайте весь звіт, перш ніж надіслати його, поділитися ним або зберегти його."
           }
         },
         "ur" : {
@@ -213794,7 +213794,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حذف سجلات تشغيل الذكاء الاصطناعي"
+            "value" : "حذف سجلات التفاعلات مع الذكاء الاصطناعي"
           }
         },
         "es-MX" : {
@@ -213806,25 +213806,25 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Supprimer les enregistrements de tours de l'IA"
+            "value" : "Supprimer les enregistrements des échanges avec l’IA"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Törölje az AI Turn Records"
+            "value" : "AI-fordulók rekordjainak törlése"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elimina i record di svolta AI"
+            "value" : "Elimina i record dei turni dell’IA"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AIのターン履歴を削除"
+            "value" : "AIターンの記録を削除"
           }
         },
         "ko" : {
@@ -213842,7 +213842,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Excluir registros de giro de IA"
+            "value" : "Excluir registros das interações da IA"
           }
         },
         "ru" : {
@@ -213872,7 +213872,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "刪除 AI 互動紀錄"
+            "value" : "刪除 AI 回合記錄"
           }
         }
       }
@@ -244831,13 +244831,13 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rapport par courriel"
+            "value" : "Envoyer le rapport par courriel"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jelentés e-mailben"
+            "value" : "Jelentés küldése e-mailben"
           }
         },
         "it" : {
@@ -244867,7 +244867,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relatório por e-mail"
+            "value" : "Enviar relatório por e-mail"
           }
         },
         "ru" : {
@@ -245624,7 +245624,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vide : les rapports sont envoyés à %@."
+            "value" : "Vide : les rapports vont à %@."
           }
         },
         "hu" : {
@@ -245642,13 +245642,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "空欄の場合: レポートは%@に送信されます。"
+            "value" : "現在空欄です。レポートの宛先は%@です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비어 있음: 보고서는 %@(으)로 전송됩니다."
+            "value" : "비어 있음: 보고서의 받는 주소는 %@입니다."
           }
         },
         "nl" : {
@@ -245666,13 +245666,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пусто: отчёты уходят на %@."
+            "value" : "Пусто: получатель отчётов — %@."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Порожньо: звіти надходять на %@."
+            "value" : "Порожньо: звіти адресуються на %@."
           }
         },
         "ur" : {
@@ -245684,13 +245684,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "留空：报告将发送到%@。"
+            "value" : "未填写：报告的收件地址是 %@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "留空：報告會傳送到 %@。"
+            "value" : "未填寫：報告的收件地址是 %@。"
           }
         }
       }
@@ -245730,13 +245730,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "空欄の場合: 会話やジョブを含むレポートは%@に送信されます。"
+            "value" : "現在空欄です。会話やジョブを含むレポートの宛先は%@です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비어 있음: 대화나 작업이 포함된 보고서는 %@(으)로 전송됩니다."
+            "value" : "비어 있음: 대화나 작업이 포함된 보고서의 받는 주소는 %@입니다."
           }
         },
         "nl" : {
@@ -245754,13 +245754,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пусто: отчёты с разговорами или заданиями уходят на %@."
+            "value" : "Пусто: получатель отчётов с разговорами или заданиями — %@."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Порожньо: звіти з розмовами чи завданнями надходять на %@."
+            "value" : "Порожньо: звіти з розмовами чи завданнями адресуються на %@."
           }
         },
         "ur" : {
@@ -245772,13 +245772,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "留空：包含对话或作业的报告将发送到%@。"
+            "value" : "未填写：包含对话或作业的报告的收件地址是 %@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "留空：包含對話或工作的報告會傳送到 %@。"
+            "value" : "未填寫：包含對話或工作的報告的收件地址是 %@。"
           }
         }
       }
@@ -245818,7 +245818,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "空欄の場合: これは会社用のiPhoneのため、会社のサポート用アドレスが追加されるまで、会話やジョブを含むレポートは共有または保存のみ可能です。"
+            "value" : "現在空欄です。これは会社用のiPhoneのため、会社のサポート用アドレスが追加されるまで、会話やジョブを含むレポートは共有または保存のみ可能です。"
           }
         },
         "ko" : {
@@ -245860,13 +245860,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "留空：这是公司手机，因此在添加公司的支持地址之前，包含对话或作业的报告只能共享或保存。"
+            "value" : "未填写：这是公司手机，因此在添加公司的支持地址之前，包含对话或作业的报告只能共享或保存。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "留空：這是公司手機，因此在新增公司的支援地址之前，包含對話或工作的報告只能分享或儲存。"
+            "value" : "未填寫：這是公司手機，因此在新增公司的支援地址之前，包含對話或工作的報告只能分享或儲存。"
           }
         }
       }
@@ -245906,7 +245906,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "空欄の場合: 医療コンプライアンスがオンの間は、サポート用アドレスが追加されるまで、会話やジョブを含むレポートは共有または保存のみ可能です。"
+            "value" : "現在空欄です。医療コンプライアンスがオンの間は、サポート用アドレスが追加されるまで、会話やジョブを含むレポートは共有または保存のみ可能です。"
           }
         },
         "ko" : {
@@ -245948,13 +245948,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "留空：在“医疗合规”开启期间，在添加支持地址之前，包含对话或作业的报告只能共享或保存。"
+            "value" : "未填写：在“医疗合规”开启期间，在添加支持地址之前，包含对话或作业的报告只能共享或保存。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "留空：在「醫療合規」開啟期間，在新增支援地址之前，包含對話或工作的報告只能分享或儲存。"
+            "value" : "未填寫：在「醫療合規」開啟期間，在新增支援地址之前，包含對話或工作的報告只能分享或儲存。"
           }
         }
       }
@@ -251219,43 +251219,43 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adjon meg egy-három érvényes e-mail-címet. A jelentések addig nem lesznek felkínálva, amíg ezek nem érvényesek."
+            "value" : "Adjon meg egy-három érvényes e-mail-címet. A jelentések addig nem lesznek felkínálva, amíg ezek a címek nem érvényesek."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inserisci da uno a tre indirizzi e-mail validi. I rapporti non verranno proposti finché non saranno validi."
+            "value" : "Inserisci da uno a tre indirizzi e-mail validi. I rapporti non verranno proposti finché questi indirizzi non saranno validi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メールアドレスを1〜3件、正しい形式で入力してください。これらが有効になるまで、レポートは利用できません。"
+            "value" : "メールアドレスを1〜3件、正しい形式で入力してください。これらのアドレスが有効になるまで、レポートを送るかどうかの確認は表示されません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "유효한 이메일 주소를 한 개에서 세 개까지 입력하세요. 유효한 주소가 입력되기 전에는 보고서를 사용할 수 없습니다."
+            "value" : "유효한 이메일 주소를 한 개에서 세 개까지 입력하세요. 이 주소가 유효해질 때까지는 보고서를 보내도록 제안하지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voer één tot drie geldige e-mailadressen in. Rapporten worden pas aangeboden als deze geldig zijn."
+            "value" : "Voer één tot drie geldige e-mailadressen in. Rapporten worden pas aangeboden als deze adressen geldig zijn."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Digite de um a três endereços de e-mail válidos. Os relatórios não serão oferecidos até que sejam válidos."
+            "value" : "Digite de um a três endereços de e-mail válidos. Os relatórios não serão oferecidos até que esses endereços sejam válidos."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Введите от одного до трёх действительных адресов электронной почты. Отчёты не будут предлагаться, пока они не станут действительными."
+            "value" : "Введите от одного до трёх действительных адресов электронной почты. Отчёты не будут предлагаться, пока эти адреса не станут действительными."
           }
         },
         "uk" : {
@@ -251267,19 +251267,19 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ایک سے تین درست ای میل پتے درج کریں۔ جب تک یہ درست نہ ہوں، رپورٹس پیش نہیں کی جائیں گی۔"
+            "value" : "ایک سے تین درست ای میل پتے درج کریں۔ جب تک یہ پتے درست نہ ہوں، رپورٹس پیش نہیں کی جائیں گی۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请输入一到三个有效的电子邮件地址。在这些地址有效之前，不会提供报告。"
+            "value" : "请输入一到三个有效的电子邮件地址。在这些地址有效之前，不会询问是否发送报告。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請輸入一到三個有效的電子郵件地址。在這些地址有效之前，不會提供報告。"
+            "value" : "請輸入一到三個有效的電子郵件地址。在這些地址有效之前，不會詢問是否傳送報告。"
           }
         }
       }
@@ -257642,7 +257642,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque image envoyée à l’affichage est réduite d’autant pour qu’elle tienne. La lecture est ajoutée à votre rapport de support."
+            "value" : "Chaque image envoyée à l’affichage est réduite d’autant pour qu’elle tienne. La lecture est ajoutée à votre rapport de soutien."
           }
         },
         "hu" : {
@@ -258780,25 +258780,25 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todo lo que se dijo en el trabajo, el registro del trabajo, cómo respondió la IA, los eventos de la app desde cinco minutos antes de que empezara hasta cinco minutos después de que terminara, y los mensajes de depuración recientes. En el caso de las búsquedas web, las consultas de Field Assist y las cadenas de reglas, qué se preguntó y qué se devolvió."
+            "value" : "Todo lo que se dijo durante ese trabajo, el registro del trabajo, cómo respondió la IA, los eventos de la app desde cinco minutos antes de que empezara hasta cinco minutos después de que terminara, y los mensajes de depuración recientes. En el caso de las búsquedas web, las consultas de Field Assist y las cadenas de reglas, qué se preguntó y qué se devolvió."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tout ce qui a été dit pendant le travail, le journal de travail, la façon dont l’IA a répondu, les événements de l’application, de cinq minutes avant le début du travail à cinq minutes après sa fin, et les messages de débogage récents. Pour les recherches Web, les consultations de Field Assist et les chaînes de règles : ce qui a été demandé et ce qui a été renvoyé."
+            "value" : "Tout ce qui a été dit pendant ce travail, le journal de travail, la façon dont l’IA a répondu, les événements de l’application, de cinq minutes avant le début du travail à cinq minutes après sa fin, et les messages de débogage récents. Pour les recherches Web, les consultations de Field Assist et les chaînes de règles : ce qui a été demandé et ce qui a été renvoyé."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Minden, ami a munka során elhangzott, a munkanapló, az, ahogyan az AI válaszolt, az alkalmazás eseményei a munka kezdete előtt öt perctől a befejezése után öt percig, valamint a legutóbbi hibakeresési üzenetek. A webes kereséseknél, a Field Assist lekérdezéseinél és a szabályláncoknál az, hogy mi volt a kérdés, és mi érkezett vissza."
+            "value" : "Minden, ami az adott munka során elhangzott, a munkanapló, az, ahogyan az AI válaszolt, az alkalmazás eseményei a munka kezdete előtt öt perctől a befejezése után öt percig, valamint a legutóbbi hibakeresési üzenetek. A webes kereséseknél, a Field Assist lekérdezéseinél és a szabályláncoknál az, hogy mi volt a kérdés, és mi érkezett vissza."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tutto ciò che è stato detto durante il lavoro, il registro del lavoro, come ha risposto l’IA, gli eventi dell’app da cinque minuti prima dell’inizio a cinque minuti dopo la fine e i messaggi di debug recenti. Per le ricerche web, le consultazioni di Field Assist e le catene di regole, cosa è stato chiesto e cosa è stato restituito."
+            "value" : "Tutto ciò che è stato detto durante quel lavoro, il registro del lavoro, come ha risposto l’IA, gli eventi dell’app da cinque minuti prima dell’inizio a cinque minuti dopo la fine e i messaggi di debug recenti. Per le ricerche web, le consultazioni di Field Assist e le catene di regole, cosa è stato chiesto e cosa è stato restituito."
           }
         },
         "ja" : {
@@ -258810,7 +258810,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "작업 중에 말한 모든 내용, 작업 로그, AI가 답변한 방식, 작업 시작 5분 전부터 종료 5분 후까지의 앱 이벤트, 최근 디버그 메시지. 웹 검색, Field Assist 조회, 규칙 체인의 경우 질문한 내용과 돌아온 결과."
+            "value" : "해당 작업 중에 말한 모든 내용, 작업 로그, AI가 답변한 방식, 작업 시작 5분 전부터 종료 5분 후까지의 앱 이벤트, 최근 디버그 메시지. 웹 검색, Field Assist 조회, 규칙 체인의 경우 질문한 내용과 돌아온 결과."
           }
         },
         "nl" : {
@@ -258822,7 +258822,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tudo o que foi dito no trabalho, o registro do trabalho, como a IA respondeu, os eventos do app desde cinco minutos antes do início até cinco minutos depois do fim, e as mensagens de depuração recentes. No caso de pesquisas na web, consultas do Field Assist e cadeias de regras, o que foi perguntado e o que foi retornado."
+            "value" : "Tudo o que foi dito durante esse trabalho, o registro do trabalho, como a IA respondeu, os eventos do app desde cinco minutos antes do início até cinco minutos depois do fim, e as mensagens de depuração recentes. No caso de pesquisas na web, consultas do Field Assist e cadeias de regras, o que foi perguntado e o que foi retornado."
           }
         },
         "ru" : {
@@ -258840,19 +258840,19 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "جاب پر کہی گئی ہر بات، اس کا جاب لاگ، AI نے کیسے جواب دیا، جاب شروع ہونے سے پانچ منٹ پہلے سے لے کر ختم ہونے کے پانچ منٹ بعد تک کے ایپ کے واقعات، اور حالیہ ڈیبگ پیغامات۔ ویب تلاشوں، Field Assist کے لُک اپس اور قواعد کے سلسلوں کے لیے، کیا پوچھا گیا اور کیا جواب آیا۔"
+            "value" : "اس جاب کے دوران کہی گئی ہر بات، اس کا جاب لاگ، AI نے کیسے جواب دیا، جاب شروع ہونے سے پانچ منٹ پہلے سے لے کر ختم ہونے کے پانچ منٹ بعد تک کے ایپ کے واقعات، اور حالیہ ڈیبگ پیغامات۔ ویب تلاشوں، Field Assist کے لُک اپس اور قواعد کے سلسلوں کے لیے، کیا پوچھا گیا اور کیا جواب آیا۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "作业期间所说的全部内容、作业日志、AI 如何回答、从作业开始前五分钟到作业结束后五分钟的应用事件，以及最近的调试消息。对于网页搜索、Field Assist 查询和规则链，还包括所询问的内容和返回的内容。"
+            "value" : "该作业期间所说的全部内容、作业日志、AI 如何回答、从该作业开始前五分钟到结束后五分钟的应用事件，以及最近的调试消息。对于网页搜索、Field Assist 查询和规则链，还包括所询问的内容和返回的内容。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "工作期間所說的全部內容、工作日誌、AI 如何回答、從工作開始前五分鐘到工作結束後五分鐘的 App 事件，以及最近的除錯訊息。對於網頁搜尋、Field Assist 查詢和規則鏈，還包括所詢問的內容和傳回的內容。"
+            "value" : "這項工作期間所說的全部內容、工作日誌、AI 如何回答、從這項工作開始前五分鐘到結束後五分鐘的 App 事件，以及最近的除錯訊息。對於網頁搜尋、Field Assist 查詢和規則鏈，還包括所詢問的內容和傳回的內容。"
           }
         }
       }
@@ -336457,13 +336457,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ジョブ以外の会話を含める"
+            "value" : "どのジョブにも属さない会話を含める"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "작업 외 대화 포함"
+            "value" : "작업에 속하지 않은 대화 포함"
           }
         },
         "nl" : {
@@ -336481,7 +336481,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Включать разговоры вне заданий"
+            "value" : "Добавлять разговоры вне заданий"
           }
         },
         "uk" : {
@@ -336499,13 +336499,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "包括作业之外的对话"
+            "value" : "包括不属于任何作业的对话"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "包含工作以外的對話"
+            "value" : "包含不屬於任何一項工作的對話"
           }
         }
       }
@@ -391297,7 +391297,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mascherato prima di vederlo: %1$@."
+            "value" : "Mascherato prima che tu lo vedessi: %1$@."
           }
         },
         "ja" : {
@@ -448213,7 +448213,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nem küldték el."
+            "value" : "Nincs elküldve."
           }
         },
         "it" : {
@@ -452689,7 +452689,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا شيء في هذا التقرير بدا كمفتاح أو رمز."
+            "value" : "لا شيء في هذا التقرير بدا كمفتاح أو رمز مميز."
           }
         },
         "es-MX" : {
@@ -453047,7 +453047,7 @@
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nunca se envía nada por sí solo. Un reporte se genera solo cuando lo pides, y ves cada línea antes de compartirlo."
+            "value" : "Nunca se envía nada automáticamente. Un reporte se genera solo cuando lo pides, y ves cada línea antes de compartirlo."
           }
         },
         "fr-CA" : {
@@ -453059,25 +453059,25 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soha semmit nem küldenek el magától. A jelentés csak akkor készül, ha Ön kér egyet, és a megosztása előtt minden sorát látja."
+            "value" : "Soha semmi nem kerül elküldésre automatikusan. A jelentés csak akkor készül, ha Ön kér egyet, és a megosztása előtt minden sorát látja."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niente viene mai inviato da solo. Un report viene creato solo quando ne chiedi uno, e ne vedi ogni riga prima di condividerlo."
+            "value" : "Nulla viene mai inviato automaticamente. Un rapporto viene creato solo quando ne chiedi uno, e ne vedi ogni riga prima di condividerlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何かが自動的に送信されることはありません。報告書は、あなたが要求したときのみ作成され、そのすべての行を共有する前に確認できます。"
+            "value" : "何かが自動的に送信されることは一切ありません。レポートは、あなたが求めたときにのみ作成され、共有する前にすべての行を確認できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "자동으로 전송되는 것은 아무것도 없습니다. 보고서는 요청하는 경우에만 작성되며, 공유하기 전에 보고서의 모든 줄을 볼 수 있습니다."
+            "value" : "어떤 것도 절대 자동으로 전송되지 않습니다. 보고서는 요청하는 경우에만 작성되며, 공유하기 전에 보고서의 모든 줄을 볼 수 있습니다."
           }
         },
         "nl" : {
@@ -453089,13 +453089,13 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada é enviado sozinho. Um relatório é criado somente quando você o solicita, e você vê cada linha dele antes de compartilhá-lo."
+            "value" : "Nada jamais é enviado automaticamente. Um relatório é criado somente quando você o solicita, e você vê cada linha dele antes de compartilhá-lo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ничего не отправляется само по себе. Отчёт формируется только по вашему запросу, и вы видите каждую его строку, прежде чем поделиться им."
+            "value" : "Ничего никогда не отправляется автоматически. Отчёт формируется только по вашему запросу, и вы видите каждую его строку, прежде чем поделиться им."
           }
         },
         "uk" : {
@@ -453113,13 +453113,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "任何内容都不会自动发送。报告仅在您请求时生成，并且您可以在分享之前看到报告的每一行。"
+            "value" : "任何内容都绝不会自动发送。报告仅在您请求时生成，并且您可以在分享之前看到报告的每一行。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒有任何東西會自動傳送。報告僅在你要求時建立，而且在你分享之前可以看到其每一行。"
+            "value" : "絕不會有任何內容自動傳送。報告僅在你要求時建立，而且在你分享之前可以看到其每一行。"
           }
         }
       }
@@ -467829,85 +467829,85 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عند أول فتح بعد يوم فيه نشاط، يعرض إرسال محادثات ذلك اليوم ومهامه وسجلات المهام وتفاصيل أدوار الذكاء الاصطناعي وسجل النشاط وأحداث التطبيق ورسائل تصحيح الأخطاء الأخيرة. تُدرج تفاصيل الشركة والفني. يُخفى كل ما يبدو كمفتاح أو رمز مميز، لكن الأسماء لا تُخفى. تراجع الملف وترسله بنفسك. ما دام «الامتثال الطبي» مفعّلًا، تُستبعد عناوين المطور. يمكنك إيقاف هذا دائمًا."
+            "value" : "عند أول فتح بعد يوم فيه نشاط، يعرض إرسال محادثات ذلك اليوم ومهامه وسجلات المهام وتفاصيل التفاعلات مع الذكاء الاصطناعي وسجل النشاط وأحداث التطبيق، بالإضافة إلى رسائل تصحيح الأخطاء الأخيرة. تُدرج تفاصيل الشركة والفني. يُخفى كل ما يبدو كمفتاح أو رمز مميز، لكن الأسماء لا تُخفى. تراجع الملف وترسله بنفسك. ما دام «الامتثال الطبي» مفعّلًا، تُستبعد عناوين المطور. يمكنك إيقاف هذا في أي وقت."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La primera vez que abres la app después de un día con actividad, ofrece las conversaciones, los trabajos y los registros de trabajos de ese día, los detalles de turnos de la IA, el historial de actividad, los eventos de la app y los mensajes de depuración recientes. Se incluyen los datos de la empresa y del técnico. Todo lo que parezca una clave o un token se enmascara, pero los nombres no. Tú revisas el archivo y lo envías tú mismo. Mientras Cumplimiento médico está activado, se dejan fuera las direcciones del desarrollador. Siempre puedes desactivar esto."
+            "value" : "La primera vez que abres la app después de un día con actividad, ofrece las conversaciones, los trabajos, los registros de trabajos, los detalles de turnos de la IA, el historial de actividad y los eventos de la app de ese día, además de los mensajes de depuración recientes. Se incluyen los datos de la empresa y del técnico. Todo lo que parezca una clave o un token se enmascara, pero los nombres no. Tú revisas el archivo y lo envías tú mismo. Mientras Cumplimiento médico está activado, se dejan fuera las direcciones del desarrollador. Siempre puedes desactivar esto."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À la première ouverture après une journée d’activité, propose les conversations, les travaux et les journaux de travail de cette journée, les détails des tours de l’IA, l’historique d’activité, les événements de l’application et les messages de débogage récents. Les détails de l’entreprise et du technicien sont inclus. Tout ce qui ressemble à une clé ou à un jeton est masqué, mais pas les noms. Vous examinez le fichier et l’envoyez vous-même. Tant que Conformité médicale est activée, les adresses du développeur sont exclues. Vous pouvez toujours désactiver cette option."
+            "value" : "À la première ouverture après une journée d’activité, propose les conversations, les travaux, les journaux de travail, les détails des échanges avec l’IA, l’historique d’activité et les événements de l’application de cette journée, ainsi que les messages de débogage récents. Les détails de l’entreprise et du technicien sont inclus. Tout ce qui ressemble à une clé ou à un jeton est masqué, mais pas les noms. Vous examinez le fichier et l’envoyez vous-même. Tant que Conformité médicale est activée, les adresses du développeur sont exclues. Vous pouvez désactiver cette option en tout temps."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egy tevékenységgel teli nap utáni első megnyitáskor felkínálja az adott nap beszélgetéseit, munkáit, munkanaplóit, az AI-körök részleteit, a tevékenységi előzményeket, az alkalmazás eseményeit és a legutóbbi hibakeresési üzeneteket. A cég és a technikus adatai benne vannak. Minden, ami kulcsnak vagy tokennek tűnik, maszkolva van, de a nevek nem. A fájlt Ön nézi át, és Ön küldi el. Amíg az Orvosi megfelelőség be van kapcsolva, a fejlesztő címei kimaradnak. Ezt bármikor kikapcsolhatja."
+            "value" : "Egy olyan nap utáni első megnyitáskor, amelyen volt tevékenység, felkínálja az adott nap beszélgetéseit, munkáit, munkanaplóit, az AI-fordulók részleteit, a tevékenységi előzményeket, az alkalmazás eseményeit, valamint a legutóbbi hibakeresési üzeneteket. A cég és a technikus adatai benne vannak. Minden, ami kulcsnak vagy tokennek tűnik, maszkolva van, de a nevek nem. A fájlt Ön nézi át, és Ön küldi el. Amíg az Orvosi megfelelőség be van kapcsolva, a fejlesztő címei kimaradnak. Ezt bármikor kikapcsolhatja."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alla prima apertura dopo un giorno di attività, propone le conversazioni, i lavori e i registri dei lavori di quel giorno, i dettagli dei turni dell’IA, la cronologia delle attività, gli eventi dell’app e i messaggi di debug recenti. Sono inclusi i dettagli dell’azienda e del tecnico. Tutto ciò che sembra una chiave o un token viene mascherato, ma i nomi no. Rivedi il file e lo invii tu. Mentre Conformità medica è attiva, gli indirizzi dello sviluppatore sono esclusi. Puoi sempre disattivarlo."
+            "value" : "Alla prima apertura dopo un giorno di attività, propone le conversazioni, i lavori, i registri dei lavori, i dettagli dei turni dell’IA, la cronologia delle attività e gli eventi dell’app di quel giorno, oltre ai messaggi di debug recenti. Sono inclusi i dettagli dell’azienda e del tecnico. Tutto ciò che sembra una chiave o un token viene mascherato, ma i nomi no. Rivedi il file e lo invii tu. Mentre Conformità medica è attiva, gli indirizzi dello sviluppatore sono esclusi. Puoi sempre disattivarlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アクティビティのあった日の後に初めて開いたとき、その日の会話、ジョブ、ジョブログ、AIターンの詳細、アクティビティ履歴、アプリのイベント、最近のデバッグメッセージを送るか確認します。会社と技術者の情報が含まれます。キーやトークンのように見えるものはマスクされますが、名前はマスクされません。ファイルを確認して、ご自身で送信します。医療コンプライアンスがオンの間は、開発者のアドレスは除かれます。この機能はいつでもオフにできます。"
+            "value" : "アクティビティのあった日の後に初めて開いたとき、その日の会話、ジョブ、ジョブログ、AIターンの詳細、アクティビティ履歴、アプリのイベントを、最近のデバッグメッセージとあわせて送るか確認します。会社と技術者の情報が含まれます。キーやトークンのように見えるものはマスクされますが、名前はマスクされません。ファイルを確認して、ご自身で送信します。医療コンプライアンスがオンの間は、開発者のアドレスは除かれます。この機能はいつでもオフにできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "활동이 있었던 날 다음에 처음 앱을 열면 그날의 대화, 작업, 작업 로그, AI 차례 세부 정보, 활동 기록, 앱 이벤트, 최근 디버그 메시지를 보내도록 제안합니다. 회사와 기술자 정보가 포함됩니다. 키나 토큰처럼 보이는 내용은 모두 가려지지만 이름은 가려지지 않습니다. 파일을 검토한 후 직접 보냅니다. 의료 규정 준수가 켜져 있는 동안에는 개발자 주소가 제외됩니다. 이 기능은 언제든 끌 수 있습니다."
+            "value" : "활동이 있었던 날 다음에 처음 앱을 열면 그날의 대화, 작업, 작업 로그, AI 턴 세부 정보, 활동 기록, 앱 이벤트를 최근 디버그 메시지와 함께 보내도록 제안합니다. 회사와 기술자 정보가 포함됩니다. 키나 토큰처럼 보이는 내용은 모두 가려지지만 이름은 가려지지 않습니다. 파일을 검토한 후 직접 보냅니다. 의료 규정 준수가 켜져 있는 동안에는 개발자 주소가 제외됩니다. 이 기능은 언제든 끌 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bij de eerste keer openen na een dag met activiteit worden de gesprekken, taken, taaklogboeken, AI-beurtdetails, activiteitengeschiedenis, app-gebeurtenissen en recente foutopsporingsberichten van die dag aangeboden. Gegevens van het bedrijf en de technicus zijn inbegrepen. Alles wat op een sleutel of token lijkt, wordt gemaskeerd, maar namen niet. U bekijkt het bestand en verzendt het zelf. Zolang Medische naleving aan staat, worden de adressen van de ontwikkelaar weggelaten. U kunt dit altijd uitzetten."
+            "value" : "Bij de eerste keer openen na een dag met activiteit worden de gesprekken, taken, taaklogboeken, AI-beurtdetails, activiteitengeschiedenis en app-gebeurtenissen van die dag aangeboden, en ook recente foutopsporingsberichten. Gegevens van het bedrijf en de technicus zijn inbegrepen. Alles wat op een sleutel of token lijkt, wordt gemaskeerd, maar namen niet. U bekijkt het bestand en verzendt het zelf. Zolang Medische naleving aan staat, worden de adressen van de ontwikkelaar weggelaten. U kunt dit altijd uitzetten."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na primeira abertura depois de um dia com atividade, oferece as conversas, os trabalhos e os registros de trabalhos desse dia, os detalhes das interações da IA, o histórico de atividade, os eventos do app e as mensagens de depuração recentes. Os dados da empresa e do técnico são incluídos. Tudo o que parecer uma chave ou um token é mascarado, mas os nomes não. Você revisa o arquivo e o envia por conta própria. Enquanto a Conformidade Médica estiver ativada, os endereços do desenvolvedor ficam de fora. Você pode desativar isso a qualquer momento."
+            "value" : "Na primeira abertura depois de um dia com atividade, oferece as conversas, os trabalhos, os registros de trabalhos, os detalhes das interações da IA, o histórico de atividade e os eventos do app desse dia, além das mensagens de depuração recentes. Os dados da empresa e do técnico são incluídos. Tudo o que parecer uma chave ou um token é mascarado, mas os nomes não. Você revisa o arquivo e o envia por conta própria. Enquanto a Conformidade Médica estiver ativada, os endereços do desenvolvedor ficam de fora. Você pode desativar isso a qualquer momento."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "При первом открытии после дня с активностью предлагает разговоры, задания, журналы заданий, сведения о репликах ИИ, историю активности, события приложения и недавние отладочные сообщения за тот день. Данные компании и техника включены. Всё, что похоже на ключ или токен, скрывается, а имена — нет. Вы просматриваете файл и отправляете его сами. Пока «Медицинское соответствие» включено, адреса разработчика исключаются. Это можно выключить в любой момент."
+            "value" : "При первом открытии после дня с активностью предлагает разговоры, задания, журналы заданий, сведения об обращениях к ИИ, историю активности и события приложения за тот день, а также недавние отладочные сообщения. Также добавляются данные техника и компании. Всё, что похоже на ключ или токен, скрывается, а имена — нет. Вы просматриваете файл и отправляете его сами. Пока «Медицинское соответствие» включено, адреса разработчика исключаются. Это можно выключить в любой момент."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Під час першого відкриття після дня з активністю пропонує розмови, завдання, журнали завдань, подробиці реплік ШІ, історію активності, події застосунку й нещодавні повідомлення налагодження за той день. Дані компанії й техніка включено. Усе, що схоже на ключ або токен, маскується, а імена — ні. Ви переглядаєте файл і надсилаєте його самі. Поки «Медична відповідність» увімкнена, адреси розробника вилучаються. Це завжди можна вимкнути."
+            "value" : "Під час першого відкриття після дня з активністю пропонує розмови, завдання, журнали завдань, подробиці звернень до ШІ, історію активності й події застосунку за той день, а також нещодавні повідомлення налагодження. Дані техніка й компанії включено. Усе, що схоже на ключ або токен, маскується, а імена — ні. Ви переглядаєте файл і надсилаєте його самі. Поки «Медична відповідність» увімкнена, адреси розробника вилучаються. Це завжди можна вимкнути."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "کسی سرگرمی والے دن کے بعد پہلی بار کھولنے پر، اس دن کی گفتگوئیں، جابز، جاب لاگز، AI ٹرن کی تفصیلات، سرگرمی کا ریکارڈ، ایپ کے واقعات اور حالیہ ڈیبگ پیغامات پیش کرتا ہے۔ کمپنی اور ٹیکنیشن کی تفصیلات شامل ہوتی ہیں۔ جو چیز کلید یا ٹوکن جیسی لگے وہ چھپا دی جاتی ہے، لیکن نام نہیں۔ آپ فائل کا جائزہ لیتے ہیں اور اسے خود بھیجتے ہیں۔ میڈیکل کمپلائنس آن ہونے کے دوران، ڈیولپر کے پتے شامل نہیں کیے جاتے۔ آپ اسے کبھی بھی بند کر سکتے ہیں۔"
+            "value" : "کسی سرگرمی والے دن کے بعد پہلی بار کھولنے پر، اس دن کی گفتگوئیں، جابز، جاب لاگز، AI ٹرن کی تفصیلات، سرگرمی کا ریکارڈ اور ایپ کے واقعات پیش کرتا ہے، اور ساتھ ہی حالیہ ڈیبگ پیغامات بھی۔ کمپنی اور ٹیکنیشن کی تفصیلات شامل ہوتی ہیں۔ جو چیز کلید یا ٹوکن جیسی لگے وہ چھپا دی جاتی ہے، لیکن نام نہیں۔ آپ فائل کا جائزہ لیتے ہیں اور اسے خود بھیجتے ہیں۔ میڈیکل کمپلائنس آن ہونے کے دوران، ڈیولپر کے پتے شامل نہیں کیے جاتے۔ آپ اسے کبھی بھی بند کر سکتے ہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在有活动的一天之后首次打开时，会提供当天的对话、作业、作业日志、AI 回合详情、活动记录、应用事件和最近的调试消息。其中包含公司和技术人员详情。任何看起来像密钥或令牌的内容都会被遮盖，但名字不会。文件由你审阅并自行发送。在“医疗合规”开启期间，不会包含开发者的地址。你随时可以关闭此功能。"
+            "value" : "在有活动的一天之后首次打开时，会询问是否发送那一天的对话、作业、作业日志、AI 回合详情、活动记录和应用事件，以及最近的调试消息。其中包含公司和技术人员详情。任何看起来像密钥或令牌的内容都会被遮盖，但名字不会。文件由你审阅并自行发送。在“医疗合规”开启期间，不会包含开发者的地址。你随时可以关闭此功能。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在有活動的一天之後第一次開啟時，會提供當天的對話、工作、工作日誌、AI 回合詳細資料、活動記錄、App 事件和最近的除錯訊息。其中包含公司和技術人員詳細資料。任何看起來像金鑰或權杖的內容都會被遮蔽，但名字不會。檔案由你檢視並自行傳送。在「醫療合規」開啟期間，不會包含開發者的地址。你隨時可以關閉此功能。"
+            "value" : "在有活動的一天之後第一次開啟時，會詢問是否傳送那一天的對話、工作、工作日誌、AI 回合詳細資料、活動記錄和 App 事件，以及最近的除錯訊息。其中包含公司和技術人員詳細資料。任何看起來像金鑰或權杖的內容都會被遮蔽，但名字不會。檔案由你檢視並自行傳送。在「醫療合規」開啟期間，不會包含開發者的地址。你隨時可以關閉此功能。"
           }
         }
       }
@@ -483044,7 +483044,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يفتح تقرير دعم يتضمن هذا السؤال والرد. لا يتم إرسال أي شيء حتى تقوم بإرساله."
+            "value" : "يفتح تقرير دعم يتضمن هذا السؤال والرد. لا يتم إرسال أي شيء حتى ترسله أنت."
           }
         },
         "es-MX" : {
@@ -483056,31 +483056,31 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvre un rapport de support avec cette question et cette réponse. Rien n’est envoyé tant que vous ne l’envoyez pas."
+            "value" : "Ouvre un rapport de soutien avec cette question et cette réponse. Rien n’est envoyé tant que vous ne l’envoyez pas."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Támogatási jelentést nyit meg ezzel a kérdéssel és válasszal. Semmi nem megy el, amíg el nem küldi."
+            "value" : "Támogatási jelentést nyit meg ezzel a kérdéssel és válasszal. Semmi nem megy el, amíg Ön el nem küldi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apre un rapporto di supporto con questa domanda e risposta. Non viene inviato nulla finché non lo invii."
+            "value" : "Apre un rapporto di supporto con questa domanda e risposta. Non viene inviato nulla finché non lo invii tu."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この質問と回答を含むサポートレポートを開きます。送信するまでは何も送信されません。"
+            "value" : "この質問と回答を含むサポートレポートを開きます。あなたが送信するまで、何も送信されません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 질문과 답변이 포함된 지원 보고서를 엽니다. 보내기 전까지는 아무것도 전송되지 않습니다."
+            "value" : "이 질문과 답변이 포함된 지원 보고서를 엽니다. 직접 보내기 전까지는 아무것도 전송되지 않습니다."
           }
         },
         "nl" : {
@@ -513888,13 +513888,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تقارير تجريبية"
+            "value" : "تقارير المشروع التجريبي"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reportes piloto"
+            "value" : "Reportes del programa piloto"
           }
         },
         "fr-CA" : {
@@ -513918,7 +513918,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パイロットレポート"
+            "value" : "試験運用レポート"
           }
         },
         "ko" : {
@@ -513930,19 +513930,19 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pilootrapporten"
+            "value" : "Pilotrapporten"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relatórios piloto"
+            "value" : "Relatórios do programa piloto"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отчёты пилота"
+            "value" : "Отчёты пилотного проекта"
           }
         },
         "uk" : {
@@ -513954,7 +513954,7 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "پائلٹ رپورٹس"
+            "value" : "پائلٹ پروجیکٹ کی رپورٹس"
           }
         },
         "zh-Hans" : {
@@ -513976,13 +513976,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "التقارير التجريبية جاهزة"
+            "value" : "تقارير المشروع التجريبي جاهزة"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los reportes piloto están listos"
+            "value" : "Los reportes del programa piloto están listos"
           }
         },
         "fr-CA" : {
@@ -514006,7 +514006,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パイロットレポートの準備ができました"
+            "value" : "試験運用レポートの準備ができました"
           }
         },
         "ko" : {
@@ -514018,19 +514018,19 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pilootrapporten zijn klaar"
+            "value" : "Pilotrapporten zijn klaar"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os relatórios piloto estão prontos"
+            "value" : "Os relatórios do programa piloto estão prontos"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отчёты пилота готовы"
+            "value" : "Отчёты пилотного проекта готовы"
           }
         },
         "uk" : {
@@ -514042,7 +514042,7 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "پائلٹ رپورٹس تیار ہیں"
+            "value" : "پائلٹ پروجیکٹ کی رپورٹس تیار ہیں"
           }
         },
         "zh-Hans" : {
@@ -514064,19 +514064,19 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أما التقارير التجريبية فتتبع إعداداتها الخاصة."
+            "value" : "أما تقارير المشروع التجريبي فتتبع إعداداتها الخاصة."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los reportes piloto, en cambio, siguen su propia configuración."
+            "value" : "Los reportes del programa piloto, en cambio, siguen su propia configuración."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les rapports du projet pilote suivent plutôt leurs propres réglages."
+            "value" : "Les rapports du projet pilote, eux, suivent leurs propres réglages."
           }
         },
         "hu" : {
@@ -514094,7 +514094,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パイロットレポートには、代わりに専用の設定が適用されます。"
+            "value" : "試験運用レポートには、代わりに専用の設定が適用されます。"
           }
         },
         "ko" : {
@@ -514106,19 +514106,19 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voor pilootrapporten gelden in plaats daarvan hun eigen instellingen."
+            "value" : "Voor pilotrapporten gelden in plaats daarvan hun eigen instellingen."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Em vez disso, os relatórios piloto seguem as configurações próprias deles."
+            "value" : "Em vez disso, os relatórios do programa piloto seguem as configurações próprias deles."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "А для отчётов пилота действуют их собственные настройки."
+            "value" : "А для отчётов пилотного проекта действуют их собственные настройки."
           }
         },
         "uk" : {
@@ -514130,7 +514130,7 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اس کے بجائے، پائلٹ رپورٹس اپنی الگ ترتیبات کے مطابق چلتی ہیں۔"
+            "value" : "اس کے بجائے، پائلٹ پروجیکٹ کی رپورٹس اپنی الگ ترتیبات کے مطابق چلتی ہیں۔"
           }
         },
         "zh-Hans" : {
@@ -570778,7 +570778,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A(z) %@ időpontban kapott AI-válasz jelentése. Küldés előtt írja le, mi volt vele a hiba."
+            "value" : "Bejelentés az AI ekkor adott válaszáról: %@. Küldés előtt írja le, mi volt a hiba a válaszban."
           }
         },
         "it" : {
@@ -593357,7 +593357,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mentve a Mail piszkozatok közé. Még nem küldték el."
+            "value" : "Mentve a Mail piszkozatai közé. Még nincs elküldve."
           }
         },
         "it" : {
@@ -626578,7 +626578,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يعرض كل ما يحتويه التقرير. لا يتم إرسال أي شيء حتى تقوم بإرساله."
+            "value" : "يعرض كل ما يحتويه التقرير. لا يتم إرسال أي شيء حتى ترسله أنت."
           }
         },
         "es-MX" : {
@@ -626596,25 +626596,25 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Megmutat mindent, amit a jelentés tartalmazna. Semmit sem küld el, amíg el nem küldi."
+            "value" : "Megmutat mindent, amit a jelentés tartalmazna. Semmi sem kerül elküldésre, amíg Ön el nem küldi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra tutto ciò che il rapporto conterrebbe. Non viene inviato nulla finché non lo invii."
+            "value" : "Mostra tutto ciò che il rapporto conterrebbe. Non viene inviato nulla finché non lo invii tu."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "報告書に含まれるすべての内容を表示します。送信するまでは何も送信されません。"
+            "value" : "レポートに含まれるすべての内容を表示します。あなたが送信するまで、何も送信されません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "보고서에 포함되는 모든 내용을 표시합니다. 보내기 전까지는 아무 것도 전송되지 않습니다."
+            "value" : "보고서에 포함되는 모든 내용을 표시합니다. 직접 보내기 전까지는 아무것도 전송되지 않습니다."
           }
         },
         "nl" : {
@@ -626632,7 +626632,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показывает всё, что будет включено в отчёт. Ничего не отправляется, пока вы не нажмёте «Отправить»."
+            "value" : "Показывает всё, что будет включено в отчёт. Ничего не отправляется, пока вы сами его не отправите."
           }
         },
         "uk" : {
@@ -671645,7 +671645,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rapport de support avec détails de dépannage"
+            "value" : "Rapport de soutien avec détails de dépannage"
           }
         },
         "hu" : {
@@ -671745,7 +671745,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I rapporti di assistenza vengono inviati via email a %@"
+            "value" : "I rapporti di supporto vengono inviati via email a %@"
           }
         },
         "ja" : {
@@ -683038,13 +683038,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Технические сведения уходят разработчику Avenkin, в том числе после сбоя."
+            "value" : "Получатель технических сведений — разработчик Avenkin, в том числе после сбоя."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Технічні відомості надходять розробникові Avenkin, зокрема після збою."
+            "value" : "Технічні відомості адресуються розробникові Avenkin, зокрема після збою."
           }
         },
         "ur" : {
@@ -691190,13 +691190,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "その日の会話、ジョブ、ジョブログ、AIの回答のしかた、アクティビティ履歴、アプリのイベント、最近のデバッグメッセージ。ウェブ検索、Field Assistの参照、ルールチェーンについては、尋ねた内容と返ってきた内容。"
+            "value" : "その日の会話、ジョブ、ジョブログ、AIの回答のしかた、アクティビティ履歴、アプリのイベントに加えて、最近のデバッグメッセージ。ウェブ検索、Field Assistの参照、ルールチェーンについては、尋ねた内容と返ってきた内容。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "그날의 대화, 작업, 작업 로그, AI가 답변한 방식, 활동 기록, 앱 이벤트, 최근 디버그 메시지. 웹 검색, Field Assist 조회, 규칙 체인의 경우 질문한 내용과 돌아온 결과."
+            "value" : "그날의 대화, 작업, 작업 로그, AI가 답변한 방식, 활동 기록, 앱 이벤트, 그리고 이에 더해 최근 디버그 메시지. 웹 검색, Field Assist 조회, 규칙 체인의 경우 질문한 내용과 돌아온 결과."
           }
         },
         "nl" : {
@@ -691226,19 +691226,19 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اس دن کی گفتگوئیں، جابز اور جاب لاگز، AI نے کیسے جواب دیا، سرگرمی کا ریکارڈ، ایپ کے واقعات اور حالیہ ڈیبگ پیغامات۔ ویب تلاشوں، Field Assist کے لُک اپس اور قواعد کے سلسلوں کے لیے، کیا پوچھا گیا اور کیا جواب آیا۔"
+            "value" : "اس دن کی گفتگوئیں، جابز اور جاب لاگز، AI نے کیسے جواب دیا، سرگرمی کا ریکارڈ اور ایپ کے واقعات، نیز حالیہ ڈیبگ پیغامات۔ ویب تلاشوں، Field Assist کے لُک اپس اور قواعد کے سلسلوں کے لیے، کیا پوچھا گیا اور کیا جواب آیا۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当天的对话、作业和作业日志、AI 如何回答、活动记录、应用事件，以及最近的调试消息。对于网页搜索、Field Assist 查询和规则链，还包括所询问的内容和返回的内容。"
+            "value" : "那一天的对话、作业和作业日志、AI 如何回答、活动记录、应用事件，以及最近的调试消息。对于网页搜索、Field Assist 查询和规则链，还包括所询问的内容和返回的内容。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "當天的對話、工作和工作日誌、AI 如何回答、活動記錄、App 事件，以及最近的除錯訊息。對於網頁搜尋、Field Assist 查詢和規則鏈，還包括所詢問的內容和傳回的內容。"
+            "value" : "那一天的對話、工作和工作日誌、AI 如何回答、活動記錄、App 事件，以及最近的除錯訊息。對於網頁搜尋、Field Assist 查詢和規則鏈，還包括所詢問的內容和傳回的內容。"
           }
         }
       }
@@ -692340,13 +692340,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メールアドレスのようではないため、修正されるまでレポートは%@に送信されます。"
+            "value" : "メールアドレスのようではないため、修正されるまで、レポートの宛先は%@です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이메일 주소로 보이지 않으므로 수정될 때까지 보고서는 %@(으)로 전송됩니다."
+            "value" : "이메일 주소로 보이지 않으므로 수정될 때까지 보고서의 받는 주소는 %@입니다."
           }
         },
         "nl" : {
@@ -692364,13 +692364,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это не похоже на адрес электронной почты, поэтому отчёты будут уходить на %@, пока это не исправят."
+            "value" : "Это не похоже на адрес электронной почты, поэтому, пока это не исправят, получатель отчётов — %@."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це не схоже на адресу електронної пошти, тож звіти надходитимуть на %@, доки це не виправлять."
+            "value" : "Це не схоже на адресу електронної пошти, тож звіти адресуватимуться на %@, доки це не виправлять."
           }
         },
         "ur" : {
@@ -692382,13 +692382,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这看起来不像电子邮件地址，因此在修正之前，报告将发送到%@。"
+            "value" : "这看起来不像电子邮件地址，因此在修正之前，报告的收件地址是 %@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這看起來不像電子郵件地址，因此在修正之前，報告會傳送到 %@。"
+            "value" : "這看起來不像電子郵件地址，因此在修正之前，報告的收件地址是 %@。"
           }
         }
       }
@@ -692428,13 +692428,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メールアドレスのようではないため、修正されるまで、会話やジョブを含むレポートは%@に送信されます。"
+            "value" : "メールアドレスのようではないため、修正されるまで、会話やジョブを含むレポートの宛先は%@です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이메일 주소로 보이지 않으므로 수정될 때까지 대화나 작업이 포함된 보고서는 %@(으)로 전송됩니다."
+            "value" : "이메일 주소로 보이지 않으므로 수정될 때까지 대화나 작업이 포함된 보고서의 받는 주소는 %@입니다."
           }
         },
         "nl" : {
@@ -692452,13 +692452,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это не похоже на адрес электронной почты, поэтому отчёты с разговорами или заданиями будут уходить на %@, пока это не исправят."
+            "value" : "Это не похоже на адрес электронной почты, поэтому, пока это не исправят, получатель отчётов с разговорами или заданиями — %@."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це не схоже на адресу електронної пошти, тож звіти з розмовами чи завданнями надходитимуть на %@, доки це не виправлять."
+            "value" : "Це не схоже на адресу електронної пошти, тож звіти з розмовами чи завданнями адресуватимуться на %@, доки це не виправлять."
           }
         },
         "ur" : {
@@ -692470,13 +692470,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这看起来不像电子邮件地址，因此在修正之前，包含对话或作业的报告将发送到%@。"
+            "value" : "这看起来不像电子邮件地址，因此在修正之前，包含对话或作业的报告的收件地址是 %@。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這看起來不像電子郵件地址，因此在修正之前，包含對話或工作的報告會傳送到 %@。"
+            "value" : "這看起來不像電子郵件地址，因此在修正之前，包含對話或工作的報告的收件地址是 %@。"
           }
         }
       }
@@ -706961,7 +706961,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le bracelet a atteint chaque bouton. Les résultats sont dans votre rapport de support."
+            "value" : "Le bracelet a atteint chaque bouton. Les résultats sont dans votre rapport de soutien."
           }
         },
         "hu" : {
@@ -721523,7 +721523,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le dernier essai est inclus dans votre rapport de support."
+            "value" : "Le dernier essai est inclus dans votre rapport de soutien."
           }
         },
         "hu" : {
@@ -743417,7 +743417,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "النص المحول هو من قال ماذا. تقرير الدعم يضيف، لكل دور للذكاء الاصطناعي، النموذج، الصفحات اليدوية والصور المرسلة، التوقيتات والأخطاء — للدعم."
+            "value" : "النص المحول هو من قال ماذا. تقرير الدعم يضيف، لكل تفاعل مع الذكاء الاصطناعي، النموذج، الصفحات اليدوية والصور المرسلة، التوقيتات والأخطاء — للدعم."
           }
         },
         "es-MX" : {
@@ -743429,19 +743429,19 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La transcription indique qui a dit quoi. Le rapport de support ajoute, pour chaque tour d'IA, le modèle, les pages et photos manuelles envoyées, les horaires et les erreurs — pour le support."
+            "value" : "La transcription indique qui a dit quoi. Le rapport de soutien ajoute, pour chaque échange avec l’IA, le modèle, les pages et photos manuelles envoyées, les horaires et les erreurs — pour le soutien."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A leirat az, hogy ki mit mondott. A támogatási jelentés minden AI körhöz hozzáadja a modellt, a manuális oldalakat és a küldött fotókat, az időzítéseket és a hibákat — a támogatás számára."
+            "value" : "A leirat az, hogy ki mit mondott. A támogatási jelentés minden AI-fordulóhoz hozzáadja a modellt, a manuális oldalakat és a küldött fotókat, az időzítéseket és a hibákat — a támogatás számára."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La trascrizione è chi ha detto cosa. Il rapporto di supporto aggiunge, per ogni turno AI, il modello, le pagine di manuale e le foto inviate, i tempi e gli errori - per supporto."
+            "value" : "La trascrizione è chi ha detto cosa. Il rapporto di supporto aggiunge, per ogni turno dell’IA, il modello, le pagine di manuale e le foto inviate, i tempi e gli errori - per supporto."
           }
         },
         "ja" : {
@@ -743465,25 +743465,25 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A transcrição é quem disse o quê. O relatório de suporte adiciona, para cada turno de IA, o modelo, as páginas de manual e fotos enviadas, tempos e erros – para suporte."
+            "value" : "A transcrição é quem disse o quê. O relatório de suporte adiciona, para cada interação da IA, o modelo, as páginas de manual e fotos enviadas, tempos e erros – para suporte."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Расшифровка — это кто что сказал. Отчёт поддержки добавляет для каждой реплики ИИ модель, отправленные страницы руководства и фото, время выполнения и ошибки — для службы поддержки."
+            "value" : "Расшифровка — это кто что сказал. Отчёт поддержки добавляет для каждого обращения к ИИ модель, отправленные страницы руководства и фото, время выполнения и ошибки — для службы поддержки."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Транскрипція — це хто що сказав. Звіт для підтримки додає до кожної репліки ШІ модель, надіслані сторінки посібника й фото, час виконання та помилки — для служби підтримки."
+            "value" : "Транскрипція — це хто що сказав. Звіт для підтримки додає до кожного звернення до ШІ модель, надіслані сторінки посібника й фото, час виконання та помилки — для служби підтримки."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ٹرانسکرپٹ یہ ہے کہ کس نے کیا کہا۔ سپورٹ رپورٹ ہر AI باری کے لیے ماڈل، بھیجے گئے مینوئل صفحات اور تصاویر، اوقات اور خرابیاں شامل کرتی ہے — سپورٹ کے لیے۔"
+            "value" : "ٹرانسکرپٹ یہ ہے کہ کس نے کیا کہا۔ سپورٹ رپورٹ ہر AI ٹرن کے لیے ماڈل، بھیجے گئے مینوئل صفحات اور تصاویر، اوقات اور خرابیاں شامل کرتی ہے — سپورٹ کے لیے۔"
           }
         },
         "zh-Hans" : {
@@ -756676,13 +756676,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "其中包括 Avenkin 的开发者，开发者将收到当天的对话和作业。"
+            "value" : "其中包括 Avenkin 的开发者，开发者将收到那一天的对话和作业。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "其中包括 Avenkin 的開發者，開發者將收到當天的對話和工作。"
+            "value" : "其中包括 Avenkin 的開發者，開發者將收到那一天的對話和工作。"
           }
         }
       }
@@ -768417,7 +768417,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这部手机没有“邮件”账户，因此打开了共享表。请将文件发送到 %@。"
+            "value" : "这部手机没有“邮件”账户，因此打开了共享表单。请将文件发送到 %@。"
           }
         },
         "zh-Hant" : {
@@ -768505,7 +768505,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这部手机没有“邮件”账户，因此打开了共享表。请与你公司的人员共享。"
+            "value" : "这部手机没有“邮件”账户，因此打开了共享表单。请与你公司的人员共享。"
           }
         },
         "zh-Hant" : {
@@ -768593,7 +768593,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这部手机没有“邮件”账户，因此打开了共享表。请与应该看到它的人共享。"
+            "value" : "这部手机没有“邮件”账户，因此打开了共享表单。请与应该看到它的人共享。"
           }
         },
         "zh-Hant" : {
@@ -773001,13 +773001,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот отчёт нельзя направить разработчику, поэтому теперь он уходит на %@."
+            "value" : "Этот отчёт нельзя направить разработчику, поэтому теперь его получатель — %@."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цей звіт не можна спрямувати розробникові, тому тепер він надходить на %@."
+            "value" : "Цей звіт не можна спрямувати розробникові, тому тепер він адресується на %@."
           }
         },
         "ur" : {
@@ -778309,13 +778309,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эти отчёты уходят на %@."
+            "value" : "Получатель этих отчётов — %@."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ці звіти надходять на %@."
+            "value" : "Ці звіти адресуються на %@."
           }
         },
         "ur" : {
@@ -793385,13 +793385,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "オフにすると、ジョブに含まれない会話が除かれます。アクティビティ履歴は引き続き含まれ、ジョブ以外のことに触れている場合があります。"
+            "value" : "オフにすると、ジョブに含まれない会話が除かれます。アクティビティ履歴は引き続き含まれ、どのジョブにも属さないことに触れている場合があります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "끄면 작업에 속하지 않은 대화가 제외됩니다. 활동 기록은 계속 포함되며, 작업 외의 내용이 언급될 수 있습니다."
+            "value" : "끄면 작업에 속하지 않은 대화가 제외됩니다. 활동 기록은 계속 포함되며, 작업에 속하지 않은 내용이 언급될 수 있습니다."
           }
         },
         "nl" : {
@@ -793409,7 +793409,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Выключите, чтобы не включать разговоры, которые не были частью задания. История активности всё равно включается и может упоминать то, что было вне заданий."
+            "value" : "Выключите, чтобы не добавлять разговоры, которые не были частью задания. История активности всё равно входит в отчёт и может упоминать то, что было вне заданий."
           }
         },
         "uk" : {
@@ -793427,13 +793427,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关闭后，将不包含不属于任何作业的对话。活动记录仍会包含在内，并且可能提及作业之外的事情。"
+            "value" : "关闭后，将不包含不属于任何作业的对话。活动记录仍会包含在内，并且可能提及不属于任何作业的事情。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "關閉後，將不包含不屬於任何工作的對話。活動記錄仍會包含在內，而且可能提及工作以外的事情。"
+            "value" : "關閉後，將不包含不屬於任何一項工作的對話。活動記錄仍會包含在內，而且可能提及不屬於任何一項工作的事情。"
           }
         }
       }
@@ -844689,7 +844689,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أين يتم إرسال تقارير الدعم من هذا الهاتف بالبريد الإلكتروني."
+            "value" : "العنوان الذي تُرسل إليه تقارير الدعم من هذا الهاتف بالبريد الإلكتروني."
           }
         },
         "es-MX" : {
@@ -844701,31 +844701,31 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Où les rapports de support de ce téléphone sont envoyés par courriel."
+            "value" : "L’adresse à laquelle les rapports de soutien de ce téléphone sont envoyés par courriel."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ahol a támogatási jelentéseket erről a telefonról e-mailben küldik."
+            "value" : "Az a cím, amelyre az erről a telefonról küldött támogatási jelentések e-mailben mennek."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dove vengono inviati tramite email i rapporti di supporto da questo telefono."
+            "value" : "L’indirizzo a cui vengono inviati per e-mail i rapporti di supporto di questo telefono."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この電話からのサポートレポートがメール送信される場所"
+            "value" : "このiPhoneからのサポートレポートの送信先メールアドレス"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 전화기의 지원 보고서가 이메일로 전송되는 곳입니다."
+            "value" : "이 휴대전화의 지원 보고서가 이메일로 전송되는 주소입니다."
           }
         },
         "nl" : {
@@ -844761,13 +844761,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从这部手机发送的支持报告的电子邮件去向。"
+            "value" : "这部手机的支持报告通过电子邮件发送到的地址。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此手機的支援報告會被發送到哪裡。"
+            "value" : "這支手機的支援報告以電子郵件寄送到的地址。"
           }
         }
       }
@@ -847954,13 +847954,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ما دام «الامتثال الطبي» مفعّلًا، لا يمكن إرسال التقارير التجريبية بالبريد الإلكتروني إلى المطور من هنا، ولا توجد جهات اتصال أخرى للتقارير التجريبية. أضف واحدة في الإعدادات → خيارات متقدمة والدعم، أو شارك الملف."
+            "value" : "ما دام «الامتثال الطبي» مفعّلًا، لا يمكن إرسال تقارير المشروع التجريبي بالبريد الإلكتروني إلى المطور من هنا، ولا توجد جهات اتصال أخرى للمشروع التجريبي. أضف واحدة في الإعدادات → خيارات متقدمة والدعم، أو شارك الملف."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mientras Cumplimiento médico está activado, los reportes piloto no se pueden enviar por correo al desarrollador desde aquí, y no hay otros contactos del piloto. Agrega uno en Configuración → Avanzado y soporte, o comparte el archivo."
+            "value" : "Mientras Cumplimiento médico está activado, los reportes del programa piloto no se pueden enviar por correo al desarrollador desde aquí, y no hay otros contactos del programa piloto. Agrega uno en Configuración → Avanzado y soporte, o comparte el archivo."
           }
         },
         "fr-CA" : {
@@ -847972,7 +847972,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Amíg az Orvosi megfelelőség be van kapcsolva, a pilotjelentéseket innen nem lehet e-mailben elküldeni a fejlesztőnek, és nincs más pilotkapcsolat. Adjon hozzá egyet a Beállítások → Haladó és támogatás menüpontban, vagy ossza meg a fájlt."
+            "value" : "Amíg az Orvosi megfelelőség be van kapcsolva, a pilotjelentéseket innen nem lehet e-mailben elküldeni a fejlesztőnek, és nincs más pilot-kapcsolattartó. Adjon hozzá egyet a Beállítások → Haladó és támogatás menüpontban, vagy ossza meg a fájlt."
           }
         },
         "it" : {
@@ -847984,7 +847984,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "医療コンプライアンスがオンの間は、パイロットレポートをここから開発者にメールで送ることはできず、ほかにパイロットの連絡先もありません。「設定 → 高度な設定とサポート」で連絡先を追加するか、ファイルを共有してください。"
+            "value" : "医療コンプライアンスがオンの間は、試験運用レポートをここから開発者にメールで送ることはできず、ほかに試験運用の連絡先もありません。「設定 → 高度な設定とサポート」で連絡先を追加するか、ファイルを共有してください。"
           }
         },
         "ko" : {
@@ -847996,19 +847996,19 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zolang Medische naleving aan staat, kunnen pilootrapporten hiervandaan niet naar de ontwikkelaar worden gemaild, en er zijn geen andere pilootcontacten. Voeg er een toe in Instellingen → Geavanceerd en ondersteuning, of deel het bestand."
+            "value" : "Zolang Medische naleving aan staat, kunnen pilotrapporten hiervandaan niet naar de ontwikkelaar worden gemaild, en er zijn geen andere pilotcontacten. Voeg er een toe in Instellingen → Geavanceerd en ondersteuning, of deel het bestand."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enquanto a Conformidade Médica estiver ativada, os relatórios piloto não podem ser enviados por e-mail ao desenvolvedor a partir daqui, e não há outros contatos do piloto. Adicione um em Configurações → Avançado e suporte, ou compartilhe o arquivo."
+            "value" : "Enquanto a Conformidade Médica estiver ativada, os relatórios do programa piloto não podem ser enviados por e-mail ao desenvolvedor a partir daqui, e não há outros contatos do programa piloto. Adicione um em Configurações → Avançado e suporte, ou compartilhe o arquivo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пока «Медицинское соответствие» включено, отчёты пилота нельзя отправить разработчику по почте отсюда, а других контактов пилота нет. Добавьте контакт в разделе «Настройки → Дополнительно и поддержка» или поделитесь файлом."
+            "value" : "Пока «Медицинское соответствие» включено, отчёты пилотного проекта нельзя отправить разработчику по почте отсюда, а других контактов пилотного проекта нет. Добавьте контакт в разделе «Настройки → Дополнительно и поддержка» или поделитесь файлом."
           }
         },
         "uk" : {
@@ -848020,7 +848020,7 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "میڈیکل کمپلائنس آن ہونے کے دوران، پائلٹ رپورٹس یہاں سے ڈیولپر کو ای میل نہیں کی جا سکتیں، اور کوئی دوسرے پائلٹ رابطے موجود نہیں ہیں۔ ترتیبات → ایڈوانسڈ اور سپورٹ میں ایک رابطہ شامل کریں، یا فائل کا اشتراک کریں۔"
+            "value" : "میڈیکل کمپلائنس آن ہونے کے دوران، پائلٹ پروجیکٹ کی رپورٹس یہاں سے ڈیولپر کو ای میل نہیں کی جا سکتیں، اور پائلٹ پروجیکٹ کے کوئی دوسرے رابطے موجود نہیں ہیں۔ ترتیبات → ایڈوانسڈ اور سپورٹ میں ایک رابطہ شامل کریں، یا فائل کا اشتراک کریں۔"
           }
         },
         "zh-Hans" : {
@@ -855862,7 +855862,7 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "کل کی رپورٹ تیار ہے"
+            "value" : "گزشتہ کل کی رپورٹ تیار ہے"
           }
         },
         "zh-Hans" : {
@@ -862546,7 +862546,7 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آپ کی کمپنی نے سپورٹ پتہ شامل نہیں کیا ہے۔ اپنے مینیجر سے پوچھیں، یا اپنی کمپنی کے کسی فرد کے ساتھ فائل کا اشتراک کریں۔"
+            "value" : "آپ کی کمپنی نے سپورٹ پتہ شامل نہیں کیا ہے۔ اپنے مینیجر سے یہ پتہ مانگیں، یا اپنی کمپنی کے کسی فرد کے ساتھ فائل کا اشتراک کریں۔"
           }
         },
         "zh-Hans" : {
@@ -871670,7 +871670,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L'indirizzo di assistenza della tua organizzazione"
+            "value" : "L'indirizzo di supporto della tua organizzazione"
           }
         },
         "ja" : {
@@ -872615,13 +872615,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "جهات اتصالك للتقارير التجريبية: %@. غيّرها في الإعدادات › خيارات متقدمة والدعم."
+            "value" : "جهات اتصالك للمشروع التجريبي: %@. غيّرها في الإعدادات › خيارات متقدمة والدعم."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus contactos del piloto: %@. Cámbialos en Configuración › Avanzado y soporte."
+            "value" : "Tus contactos del programa piloto: %@. Cámbialos en Configuración › Avanzado y soporte."
           }
         },
         "fr-CA" : {
@@ -872633,7 +872633,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A pilotkapcsolatai: %@. Itt módosíthatja őket: Beállítások › Haladó és támogatás."
+            "value" : "Az Ön pilot-kapcsolattartói: %@. Itt módosíthatja őket: Beállítások › Haladó és támogatás."
           }
         },
         "it" : {
@@ -872645,7 +872645,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パイロットの連絡先：%@。「設定 › 高度な設定とサポート」で変更できます。"
+            "value" : "試験運用の連絡先：%@。「設定 › 高度な設定とサポート」で変更できます。"
           }
         },
         "ko" : {
@@ -872657,19 +872657,19 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uw pilootcontacten: %@. Wijzig ze in Instellingen › Geavanceerd en ondersteuning."
+            "value" : "Uw pilotcontacten: %@. Wijzig ze in Instellingen › Geavanceerd en ondersteuning."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seus contatos do piloto: %@. Altere-os em Configurações › Avançado e suporte."
+            "value" : "Seus contatos do programa piloto: %@. Altere-os em Configurações › Avançado e suporte."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваши контакты пилота: %@. Изменить их можно в разделе «Настройки › Дополнительно и поддержка»."
+            "value" : "Ваши контакты пилотного проекта: %@. Изменить их можно в разделе «Настройки › Дополнительно и поддержка»."
           }
         },
         "uk" : {
@@ -872681,7 +872681,7 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آپ کے پائلٹ رابطے: %@۔ انہیں ترتیبات › ایڈوانسڈ اور سپورٹ میں تبدیل کریں۔"
+            "value" : "پائلٹ پروجیکٹ کے آپ کے رابطے: %@۔ انہیں ترتیبات › ایڈوانسڈ اور سپورٹ میں تبدیل کریں۔"
           }
         },
         "zh-Hans" : {
@@ -872703,13 +872703,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تغيّرت إعدادات تقاريرك التجريبية. أغلق هذا التقرير، ثم افتحه مرة أخرى."
+            "value" : "تغيّرت إعدادات تقارير المشروع التجريبي لديك. أغلق هذا التقرير، ثم افتحه مرة أخرى."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La configuración de tus reportes piloto cambió. Cierra este reporte y vuelve a abrirlo."
+            "value" : "La configuración de tus reportes del programa piloto cambió. Cierra este reporte y vuelve a abrirlo."
           }
         },
         "fr-CA" : {
@@ -872733,7 +872733,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "パイロットレポートの設定が変更されました。このレポートを閉じて、もう一度開いてください。"
+            "value" : "試験運用レポートの設定が変更されました。このレポートを閉じて、もう一度開いてください。"
           }
         },
         "ko" : {
@@ -872745,19 +872745,19 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De instellingen voor uw pilootrapporten zijn gewijzigd. Sluit dit rapport en open het opnieuw."
+            "value" : "De instellingen voor uw pilotrapporten zijn gewijzigd. Sluit dit rapport en open het opnieuw."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As configurações dos seus relatórios piloto mudaram. Feche este relatório e abra-o novamente."
+            "value" : "As configurações dos seus relatórios do programa piloto mudaram. Feche este relatório e abra-o novamente."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настройки ваших отчётов пилота изменились. Закройте этот отчёт и откройте его снова."
+            "value" : "Настройки ваших отчётов пилотного проекта изменились. Закройте этот отчёт и откройте его снова."
           }
         },
         "uk" : {
@@ -872769,7 +872769,7 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آپ کی پائلٹ رپورٹ کی ترتیبات بدل گئیں۔ یہ رپورٹ بند کریں، پھر اسے دوبارہ کھولیں۔"
+            "value" : "آپ کی پائلٹ پروجیکٹ کی رپورٹس کی ترتیبات بدل گئیں۔ یہ رپورٹ بند کریں، پھر اسے دوبارہ کھولیں۔"
           }
         },
         "zh-Hans" : {
@@ -873443,7 +873443,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "질문과 이 답변, AI가 답변한 방식, 1분 전부터 1분 후까지의 앱 이벤트. 웹 검색, Field Assist 조회, 규칙 체인의 경우 질문한 내용과 돌아온 결과."
+            "value" : "질문과 이 답변, AI가 답변한 방식, 질문 1분 전부터 답변 1분 후까지의 앱 이벤트. 웹 검색, Field Assist 조회, 규칙 체인의 경우 질문한 내용과 돌아온 결과."
           }
         },
         "nl" : {
@@ -873479,13 +873479,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的问题和此回复、AI 如何回答，以及从前一分钟到后一分钟的应用事件。对于网页搜索、Field Assist 查询和规则链，还包括所询问的内容和返回的内容。"
+            "value" : "你的问题和此回复、AI 如何回答，以及从提问前一分钟到回复后一分钟的应用事件。对于网页搜索、Field Assist 查询和规则链，还包括所询问的内容和返回的内容。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的問題和此回覆、AI 如何回答，以及從前一分鐘到後一分鐘的 App 事件。對於網頁搜尋、Field Assist 查詢和規則鏈，還包括所詢問的內容和傳回的內容。"
+            "value" : "你的問題和此回覆、AI 如何回答，以及從提問前一分鐘到回覆後一分鐘的 App 事件。對於網頁搜尋、Field Assist 查詢和規則鏈，還包括所詢問的內容和傳回的內容。"
           }
         }
       }
