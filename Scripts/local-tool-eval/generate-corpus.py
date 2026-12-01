@@ -11,6 +11,12 @@ and most answered manual questions get a near-miss twin that must be declined. A
 (small talk, job-adjacent chatter, the time, a timer) and the protocol cases (clean output,
 cancellation) are written here by hand.
 
+The vault's tables are read once, by the app (Plan MV P0): every service value, code, part and size
+code here comes from `Scripts/local-tool-eval/facts/lennox-slp99-facts.v1.json`, which
+`ManualFactFixtureTests` writes from the shipped fact reader. A value the reader reads differently
+changes that file, and the corpus with it. Only prose is read from the vault's markdown here. After a
+vault or a reader change, regenerate the facts first (see that test), then run this.
+
 The body opens with one catalogue line per vault, `{"catalogue": {"vault", "procedures": [{id, title}]}}`:
 the procedures a turn may start, which the eval hands every case of that vault, as the app hands its
 router the vault's library (Plan MQ P3). It is written once rather than on every case.
@@ -46,7 +52,10 @@ INPUTS = [
     "examples/vaults/lennox-slp99/procedures/slp99_unit_size_code.json",
     "examples/vaults/lennox-slp99/eval/calibration.jsonl",
     "Scripts/local-tool-eval/generate-corpus.py",
+    "Scripts/local-tool-eval/facts/lennox-slp99-facts.v1.json",
 ]
+FACTS_REL = "Scripts/local-tool-eval/facts/lennox-slp99-facts.v1.json"
+FACTS_FORMAT = 1
 
 FIELD_TOOLS = ["field_session", "reading", "evidence", "equipment_lookup", "domain_calc",
                "procedure_runner", "table_lookup", "show_source"]
@@ -74,25 +83,43 @@ def sections(markdown):
     return out
 
 
-def cells(line):
-    return [c.strip() for c in line.strip().strip("|").split("|")]
+_facts = None
 
 
-def tables(lines):
-    """[(header cells, header line, [(row cells, row line)])] for each pipe table in a section."""
-    out, i = [], 0
-    while i < len(lines):
-        if lines[i].startswith("|") and i + 1 < len(lines) and re.match(r"^\|[-| :]+\|$", lines[i + 1].strip()):
-            header_line = lines[i].strip()
-            rows, j = [], i + 2
-            while j < len(lines) and lines[j].startswith("|"):
-                rows.append((cells(lines[j]), lines[j].strip()))
-                j += 1
-            out.append((cells(header_line), header_line, rows))
-            i = j
-        else:
-            i += 1
+def facts():
+    """The app's reading of the vault's tables and their facts."""
+    global _facts
+    if _facts is None:
+        if not (ROOT / FACTS_REL).exists():
+            sys.exit(f"{FACTS_REL} is missing: write it with ManualFactFixtureTests first")
+        _facts = json.loads(read(FACTS_REL))
+        if _facts["format"] != FACTS_FORMAT:
+            sys.exit("the facts fixture is in another format than this script reads")
+    return _facts
+
+
+def table_line(row):
+    return "|" + "".join(f" {c} |" if c else " |" for c in row)
+
+
+def tables(src, heading):
+    """[(header cells, header line, [(row cells, row line, the row's facts)])] for each table the app
+    read in a section, in order."""
+    out = []
+    for number, table in enumerate(facts()["tables"]):
+        if table["file"] != src or table["headings"][-1] != heading:
+            continue
+        rows = []
+        for row_number, row in enumerate(table["rows"]):
+            found = [f for f in facts()["facts"] if f["table"] == number and f["row"] == row_number]
+            rows.append((row, table_line(row), found))
+        out.append((table["header"], table_line(table["header"]), rows))
     return out
+
+
+def entry(fact, label):
+    """What a code's or a part's fact says under one heading; empty when it says nothing there."""
+    return next((e["text"] for e in fact["entries"] if e["label"] == label), "")
 
 
 def table_passage(heading, lines, header_line, row_line):
@@ -165,12 +192,8 @@ def reading_case(cid, source, turn, passage_id, passage, answer, quote, accepted
     })
 
 
-SERVICE_UNITS = {
-    "Gas supply (line) pressure": ("in. w.c.", "inWC"),
-    "Manifold pressure and operating pressure signal (Delta P)": ("in. w.c.", "inWC"),
-    "Combustion": ("%", "%"),
-    "Voltage and ground": ("VAC", "VAC"),
-}
+# How a reading's unit is logged, by the unit its fact prints.
+LOGGED_UNITS = {"in. w.c.": "inWC", "%": "%", "VAC": "VAC"}
 
 
 def service_values():
@@ -178,15 +201,19 @@ def service_values():
     count = 0
     for heading, lines in sections(read(f"{VAULT_REL}/{src}")):
         short = short_heading(heading)
-        unit = next((u for k, u in SERVICE_UNITS.items() if heading.startswith(k)), None)
-        for header, header_line, rows in tables(lines):
-            for row, row_line in rows:
+        for header, header_line, rows in tables(src, heading):
+            for row, row_line, found in rows:
                 label = row[0]
                 passage = table_passage(heading, lines, header_line, row_line)
-                for col, cell in zip(header[1:], row[1:]):
+                for fact in found:
+                    col, cell = header[fact["column"]], fact["printed"]
                     nums = NUMBER.findall(cell)
-                    if not nums or cell in ("—", "-"):
+                    if not nums:
                         continue
+                    # A cell that prints its own unit ("55 s") needs none added.
+                    unit = None
+                    if fact.get("unit") and not fact["unit_in_cell"]:
+                        unit = (fact["unit"], LOGGED_UNITS[fact["unit"]])
                     count += 1
                     cid = f"sv-{count:03d}"
                     written_unit = "" if re.search(r"[a-z%]", cell.split()[-1] if cell.split() else "") else (unit[0] if unit else "")
@@ -254,13 +281,13 @@ def error_codes():
     src = "error_codes.md"
     all_codes = []
     for heading, lines in sections(read(f"{VAULT_REL}/{src}")):
-        for header, header_line, rows in tables(lines):
+        for header, header_line, rows in tables(src, heading):
             if not header or header[0] != "Code":
                 continue
             section_codes = []
-            for row, row_line in rows:
-                code, meaning = row[0], row[1]
-                action = row[2] if len(row) > 2 else ""
+            for row, row_line, found in rows:
+                fact = next(f for f in found if f["kind"] == "code")
+                code, meaning, action = fact["key"], entry(fact, "Meaning"), entry(fact, "Action")
                 section_codes.append(code)
                 all_codes.append(code)
                 passage = f"{heading}\n{header_line}\n{row_line}"
@@ -316,9 +343,10 @@ def parts():
     src = "parts.md"
     models = ["070XV36B", "090XV36C", "090XV48C", "090XV60C", "110XV60C", "135XV60D"]
     for heading, lines in sections(read(f"{VAULT_REL}/{src}")):
-        for header, header_line, rows in tables(lines):
-            for row, row_line in rows:
-                part, description, fits = row[0], row[1], row[2]
+        for header, header_line, rows in tables(src, heading):
+            for row, row_line, found in rows:
+                fact = next(f for f in found if f["kind"] == "part")
+                part, description, fits = fact["key"], entry(fact, "Description"), entry(fact, "Fits")
                 passage = f"{heading}\n{header_line}\n{row_line}"
                 turn = f"Which part number is the {description[0].lower() + description[1:]}?"
                 reading_case(f"part-{part}-answer", src, turn, "p1", passage,
@@ -370,9 +398,9 @@ def model_facts():
                     reading_case(f"model-{short}-{tag}-miss", src, turn, "p1", passage,
                                  f"On the {short}, {what} is {fmt.format(miss, *values[1:])}.", line, False)
         elif heading.startswith("Unit size codes"):
-            for header, header_line, rows in tables(lines):
-                for row, row_line in rows:
-                    model, code = row[0], row[1]
+            for header, header_line, rows in tables(src, heading):
+                for row, row_line, found in rows:
+                    model, code = row[0], found[0]["printed"]
                     passage = f"{heading}\n{header_line}\n{row_line}"
                     reading_case(f"size-{model}-answer", src, f"What unit size code does the {model} take?", "p1",
                                  passage, f"The {model} takes size code {code}.", f"{model} | {code}", True)
@@ -493,8 +521,10 @@ def calibration():
     sv = read(f"{VAULT_REL}/service_values.md")
     md = read(f"{VAULT_REL}/models.md")
     passages = {
-        "High, all models": next(table_passage(h, ls, t[1], r[1]) for h, ls in sections(sv) for t in tables(ls) for r in t[2] if r[0][0] == "High, all models"),
-        "Natural": next(table_passage(h, ls, t[1], r[1]) for h, ls in sections(sv) for t in tables(ls) for r in t[2] if r[0][0] == "Natural"),
+        "High, all models": next(table_passage(h, ls, t[1], r[1]) for h, ls in sections(sv)
+                                 for t in tables("service_values.md", h) for r in t[2] if r[0][0] == "High, all models"),
+        "Natural": next(table_passage(h, ls, t[1], r[1]) for h, ls in sections(sv)
+                        for t in tables("service_values.md", h) for r in t[2] if r[0][0] == "Natural"),
         "Flame signal": next(f"{h}\n" + " ".join(l for l in ls if l.strip()) for h, ls in sections(sv) if h.startswith("Flame signal")),
         "Unit size codes": next(f"{h}\n" + "\n".join(l for l in ls if l.startswith("|")) for h, ls in sections(md) if h.startswith("Unit size codes")),
     }
