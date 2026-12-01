@@ -220,7 +220,7 @@ extension AppHelp {
               setting: "ai-models"),
         .init("support", .support, String(localized: "Report a problem"),
               "report a problem|report a reply|contact support|send diagnostics|report a bug",
-              String(localized: "Open Diagnostics & Support and choose Report a Problem. To report one answer, use Report this reply where offered. Review the contents and remove sensitive information before you share."),
+              String(localized: "Open Diagnostics & Support and choose Report a Problem. It goes to the app's developer, with no conversations, jobs or names. To report one answer, use Report this reply where offered. That includes what was said, so read the whole report, and check who it's addressed to, before you share it."),
               setting: "report-a-problem"),
     ]
 }

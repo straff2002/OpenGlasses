@@ -65,9 +65,12 @@ struct SupportReportSheet: View {
     @Environment(\.appAccent) private var accent
 
     @State var request: SupportReportRequest
-    @State private var document: JobTranscriptExport.Document?
-    @State private var problem: String?
-    @State private var showingMail = false
+    @State private var build = CurrentReportBuild<SupportReportBuildKey, BuildResult>()
+    /// How many times the report has been made again because the phone's settings changed.
+    @State private var attempt = 0
+    /// The build that replaced a report made under settings that have since changed.
+    @State private var madeAgain: SupportReportBuildKey?
+    @State private var mail: MailItem?
     @State private var shareItem: ShareItem?
     @State private var lease: StagedExportLease?
     @State private var status: Status?
@@ -75,21 +78,25 @@ struct SupportReportSheet: View {
     /// looking at the whole day.
     @State private var openedOn: JobTranscriptExport.Scope?
 
+    private typealias BuildResult = Result<BuiltSupportReport, JobTranscriptExporter.Failure>
+
     private enum Status: Equatable {
-        case sharedInstead
+        /// No Mail account, so the share sheet opened with the file, for this report's recipients.
+        case sharedInstead(recipients: [String])
         case finished(DiagnosticsEmailOutcome)
+        case fileNotWritten
     }
 
-    /// Characters of the file shown on screen. The whole file is attached either way; a day's
-    /// report can run long, and the preview is for reading, not scrolling forever.
-    private static let previewLimit = 12_000
+    /// One presentation of Mail, with the report it sends.
+    private struct MailItem: Identifiable {
+        let id = UUID()
+        let report: BuiltSupportReport
+    }
 
     private var isDay: Bool {
         if case .day = request.scope { return true }
         return false
     }
-
-    private var recipients: [String] { request.recipients ?? appState.supportReportRecipient.map { [$0] } ?? [] }
 
     private var isConversation: Bool {
         if case .conversation = request.scope { return true }
@@ -101,10 +108,9 @@ struct SupportReportSheet: View {
         return false
     }
 
-    /// What the file is rebuilt for: either what it covers or what it includes changing.
-    private struct BuildKey: Equatable {
-        let scope: JobTranscriptExport.Scope
-        let options: JobTranscriptExporter.Options
+    /// What the file is made for now. Any change to it makes the file again.
+    private var buildKey: SupportReportBuildKey {
+        SupportReportBuildKey(scope: request.scope, options: request.options, attempt: attempt)
     }
 
     /// After a failed turn the sheet opens on that turn's conversation; this is the way to the
@@ -157,37 +163,46 @@ struct SupportReportSheet: View {
 
     var body: some View {
         NavigationStack {
-            OGScrollPage {
-                if let reason = request.reason {
-                    OGNotice(text: reason, systemImage: isReply ? "exclamationmark.bubble" : "exclamationmark.triangle")
-                }
-
-                if let widerDay = request.widerDay {
-                    coverage(widerDay: widerDay)
-                }
-
-                if let threadId = request.widerThreadId {
-                    replyCoverage(threadId: threadId)
-                }
-
-                if isDay && !request.options.technicalOnly {
-                    OGSection(footer: "Chats and questions from this day that weren't part of a job. Turn off to send jobs only.") {
-                        Toggle("Include conversations outside jobs", isOn: $request.options.otherConversations)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
+            // Not `OGScrollPage`: its stack is eager, and the file is drawn a line at a time. Same
+            // canvas, gutters and spacing.
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 22) {
+                        choices
+                        switch build.value(for: buildKey) {
+                        case .success(let report)?:
+                            if madeAgain == buildKey {
+                                OGStatusLabel("Your report settings changed, so the report was made again. Check it, then send it.",
+                                              kind: .warn, systemImage: "arrow.clockwise")
+                            }
+                            content(report)
+                        case .failure(let failure)?:
+                            OGStatusLabel(failure.message, kind: .error)
+                        case nil:
+                            ProgressView()
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 24)
+                        }
+                    }
+                    if case .success(let report)? = build.value(for: buildKey) {
+                        previewCap(top: true)
+                        ForEach(report.lines.indices, id: \.self) { index in
+                            Text(verbatim: report.lines[index].isEmpty ? " " : report.lines[index])
+                                .font(.caption.monospaced())
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 14)
+                                .background(OGTheme.card)
+                        }
+                        previewCap(top: false)
                     }
                 }
-
-                if let document {
-                    content(document)
-                } else if let problem {
-                    OGStatusLabel(problem, kind: .error)
-                } else {
-                    ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 24)
-                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 44)
             }
+            .background(OGTheme.canvas.ignoresSafeArea())
             .navigationTitle("Send to Support")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -195,54 +210,81 @@ struct SupportReportSheet: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .sheet(isPresented: $showingMail) {
-                if let document {
-                    SupportReportMailComposer(document: document, reason: request.reason,
-                                              recipients: recipients) { outcome in
-                        showingMail = false
-                        status = .finished(outcome)
-                        appState.finishPilotReport(request, completed: outcome == .sent)
-                    }
-                    .ignoresSafeArea()
+            .sheet(item: $mail) { item in
+                SupportReportMailComposer(document: item.report.document, reason: item.report.request.reason,
+                                          recipients: item.report.delivery.recipients) { outcome in
+                    mail = nil
+                    status = .finished(outcome)
+                    appState.finishPilotReport(item.report.request, completed: outcome == .sent)
                 }
+                .ignoresSafeArea()
             }
             .sheet(item: $shareItem) { item in
                 ShareSheet(items: item.items, onComplete: item.onComplete)
             }
         }
         .tint(accent)
-        .task(id: BuildKey(scope: request.scope, options: request.options)) { await build() }
+        .task(id: buildKey) { [key = buildKey] in await make(for: key) }
         .onDisappear { releaseLease() }
     }
 
     @ViewBuilder
-    private func content(_ document: JobTranscriptExport.Document) -> some View {
-        OGNotice(text: maskingSummary(document), systemImage: "eye.slash")
+    private var choices: some View {
+        if let reason = request.reason {
+            OGNotice(text: reason, systemImage: isReply ? "exclamationmark.bubble" : "exclamationmark.triangle")
+        }
 
-        if request.options.technicalOnly {
-            OGNotice(text: "Only the technical record goes: where the app closed, the screens last open, the app's events and this phone. No conversations, jobs or names.", systemImage: "wrench.and.screwdriver")
+        if let widerDay = request.widerDay {
+            coverage(widerDay: widerDay)
+        }
+
+        if let threadId = request.widerThreadId {
+            replyCoverage(threadId: threadId)
+        }
+
+        if isDay && !request.options.technicalOnly {
+            OGSection(footer: "Chats and questions from this day that weren't part of a job. Turn off to send jobs only.") {
+                Toggle("Include conversations outside jobs", isOn: $request.options.otherConversations)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func content(_ report: BuiltSupportReport) -> some View {
+        let recipients = report.delivery.recipients
+        let rules = appState.reportAddressRules
+        OGNotice(text: maskingSummary(report.document), systemImage: "eye.slash")
+
+        if report.request.options.technicalOnly {
+            OGNotice(text: technicalSummary, systemImage: "wrench.and.screwdriver")
         } else {
             OGNotice(text: "Includes company, technician name and ID, licence details and enrolment when configured.", systemImage: "person.text.rectangle")
         }
+        if let note = rules.pilotDeveloperNote(for: report.request.route, recipients: recipients) {
+            OGNotice(text: note, systemImage: "person.crop.circle.badge.exclamationmark")
+        }
         OGSection(header: "What's in it") {
-            Text(verbatim: summary(document))
+            Text(verbatim: summary(report))
                 .font(.callout)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
         }
 
-        if !recipients.isEmpty {
-            emailSection(to: recipients.joined(separator: ", "))
-        } else {
-            // An organisation phone with nowhere to send it: never the developer (see
-            // `SupportReportRecipient`). Share still works, so the report is not stuck.
-            OGStatusLabel("Your organisation hasn't set a support email. Ask your manager for the address and add it in Settings → Advanced & Support, or share the file below.",
+        if recipients.isEmpty {
+            // Never the developer instead (`ReportAddressRules`). Share still works, so the report
+            // isn't stuck.
+            OGStatusLabel(rules.noAddressNote(for: report.request.route),
                           kind: .warn, systemImage: "envelope.badge")
+            if let status { statusLabel(status) }
+        } else {
+            emailSection(to: recipients.joined(separator: ", "))
         }
 
         OGSection {
             Button {
-                share(document)
+                shareReport()
             } label: {
                 OGRow("Share the File…", icon: "square.and.arrow.up", mutedIcon: true,
                       subtitle: "Send it another way — Messages, Files, AirDrop")
@@ -250,14 +292,32 @@ struct SupportReportSheet: View {
             .buttonStyle(.plain)
         }
 
-        OGSection(header: "The file", footer: previewFooter(document)) {
-            Text(verbatim: preview(document))
-                .font(.caption.monospaced())
+        VStack(alignment: .leading, spacing: 6) {
+            Text("The file")
+                .textCase(.uppercase)
+                .font(.footnote)
                 .foregroundStyle(.secondary)
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(14)
+                .padding(.horizontal, 20)
+                .accessibilityAddTraits(.isHeader)
+            Text("This is the whole file. Email and share both send exactly this.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 20)
         }
+        .padding(.bottom, 6)
+    }
+
+    /// The rounded top or bottom of the preview card, which is drawn a line at a time.
+    private func previewCap(top: Bool) -> some View {
+        UnevenRoundedRectangle(
+            topLeadingRadius: top ? 22 : 0, bottomLeadingRadius: top ? 0 : 22,
+            bottomTrailingRadius: top ? 0 : 22, topTrailingRadius: top ? 22 : 0,
+            style: .continuous
+        )
+        .fill(OGTheme.card)
+        .frame(height: 14)
+        .accessibilityHidden(true)
     }
 
     private func emailSection(to recipient: String) -> some View {
@@ -293,34 +353,64 @@ struct SupportReportSheet: View {
 
     // MARK: - Building
 
-    private func build() async {
+    private func make(for key: SupportReportBuildKey) async {
         releaseLease()
-        document = nil
-        problem = nil
-        switch await appState.buildSupportReport(request) {
-        case .success(let built): document = built
-        case .failure(let failure): problem = failure.message
+        build.start()
+        status = nil
+        let result = await appState.buildSupportReport(request)
+        let cancelled = Task.isCancelled
+        if !cancelled, key == buildKey, case .success(let report) = result,
+           report.request.options != request.options {
+            // The phone's rules changed while this was being made, and it may carry less now. The
+            // new choices make it again.
+            request = report.request
+            return
+        }
+        if build.finish(result, for: key, current: buildKey, cancelled: cancelled),
+           case .success(let report) = result {
+            // Contacts taken out while it was being made stay out of the next one too.
+            request.recipients = report.request.recipients
         }
     }
 
     // MARK: - Sending
 
+    /// The report on screen, if it's the one for what's chosen and this phone may still send it
+    /// this way. If the phone's settings have changed since, the report is made again instead, to
+    /// be checked before it's sent.
+    private func reportToSend() -> BuiltSupportReport? {
+        guard case .success(let report)? = build.value(for: buildKey) else { return nil }
+        guard appState.maySend(report) else {
+            request = request.under(appState.reportAddressRules)
+            attempt += 1
+            madeAgain = buildKey
+            return nil
+        }
+        return report
+    }
+
     private func email() {
-        guard let document else { return }
+        guard let report = reportToSend() else { return }
         if MFMailComposeViewController.canSendMail() {
             status = nil
-            showingMail = true
+            mail = MailItem(report: report)
         } else {
-            status = .sharedInstead
-            share(document)
+            status = .sharedInstead(recipients: report.delivery.recipients)
+            share(report)
         }
     }
 
-    private func share(_ document: JobTranscriptExport.Document) {
+    private func shareReport() {
+        guard let report = reportToSend() else { return }
+        status = nil
+        share(report)
+    }
+
+    private func share(_ report: BuiltSupportReport) {
         releaseLease()
         let coordinator = StagedExportCoordinator.fieldSession
-        guard let made = try? JobTranscriptExporter.lease(for: document, coordinator: coordinator) else {
-            problem = JobTranscriptExporter.Failure.writeFailed.message
+        guard let made = try? JobTranscriptExporter.lease(for: report.document, coordinator: coordinator) else {
+            status = .fileNotWritten
             return
         }
         lease = made
@@ -328,7 +418,7 @@ struct SupportReportSheet: View {
         shareItem = ShareItem(
             items: [ProtectedExportActivityItem(fileURL: made.fileURL, displayName: made.displayName)]
         ) { completed in
-            appState.finishPilotReport(request, completed: completed)
+            appState.finishPilotReport(report.request, completed: completed)
             coordinator.finishShare(made, outcome: completed ? .completed : .cancelled)
             lease = nil
         }
@@ -344,7 +434,9 @@ struct SupportReportSheet: View {
 
     // MARK: - Words
 
-    private func summary(_ document: JobTranscriptExport.Document) -> String {
+    private func summary(_ report: BuiltSupportReport) -> String {
+        if report.request.options.technicalOnly { return technicalContents }
+        let document = report.document
         var parts: [String] = []
         // One conversation is not a job, and "0 jobs" would read as something missing.
         let jobs = document.jobCount
@@ -368,6 +460,18 @@ struct SupportReportSheet: View {
             + "\n" + deviceSummary
     }
 
+    private var technicalContents: String {
+        #if AVENKIN_PHONE_ONLY
+        return String(localized: "Crash notes, the screens last open, the app's events and details about this phone.")
+        #else
+        return String(localized: "Crash notes, the screens last open, the app's events and details about this phone and any connected glasses.")
+        #endif
+    }
+
+    private var technicalSummary: LocalizedStringKey {
+        "Technical details only. No conversations, jobs, documents or names. Tools and models you named yourself show as “custom”. It includes your language and region, App Store country and time zone, but not your location."
+    }
+
     private var deviceSummary: String {
         #if AVENKIN_PHONE_ONLY
         return String(localized: "Plus this phone and the app's own event log.")
@@ -383,23 +487,17 @@ struct SupportReportSheet: View {
             : String(localized: "Masked before you saw it: \(hits).")
     }
 
-    private func preview(_ document: JobTranscriptExport.Document) -> String {
-        guard document.body.count > Self.previewLimit else { return document.body }
-        return String(document.body.prefix(Self.previewLimit)) + "\n…"
-    }
-
-    private func previewFooter(_ document: JobTranscriptExport.Document) -> LocalizedStringKey {
-        document.body.count > Self.previewLimit
-            ? "The start of the file. The whole file is attached — open it from the email or share sheet to read the rest."
-            : "This is the whole file, exactly as it will be sent."
-    }
-
     @ViewBuilder
     private func statusLabel(_ status: Status) -> some View {
         switch status {
-        case .sharedInstead:
-            OGStatusLabel("This phone has no Mail account set up, so the file opened in the share sheet. Send it to \(appState.supportReportRecipient ?? String(localized: "your support address")).",
+        case .sharedInstead(let recipients) where recipients.isEmpty:
+            OGStatusLabel("This phone has no Mail account set up, so the file opened in the share sheet. Only share it with someone who should see it.",
                           kind: .warn, systemImage: "envelope.badge")
+        case .sharedInstead(let recipients):
+            OGStatusLabel("This phone has no Mail account set up, so the file opened in the share sheet. Send it to \(recipients.joined(separator: ", ")).",
+                          kind: .warn, systemImage: "envelope.badge")
+        case .fileNotWritten:
+            OGStatusLabel(JobTranscriptExporter.Failure.writeFailed.message, kind: .error)
         case .finished(.sent):
             OGStatusLabel("Report sent. Thank you.", kind: .ok)
         case .finished(.saved):

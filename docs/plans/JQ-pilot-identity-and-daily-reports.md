@@ -1,5 +1,8 @@
 # Plan JQ — Who Sent It, and Yesterday's Report
 
+> **Changed 2026-12-01 by Plan [NO](NO-one-report-screen.md) P0:** Medical Compliance leaves the developer
+> out of pilot contacts. On a company phone, the sheet says when they include the developer.
+
 **Status:** P0–P3 implemented 2026-10-23 (validation below). P2's 7-day/14,000-event
 retention measured on a physical iPhone Air before raising the capacity. Physical
 Mail/share/VoiceOver walkthrough owed. No reminder is scheduled (decision 3: none by default).

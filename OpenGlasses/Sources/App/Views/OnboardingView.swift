@@ -505,11 +505,13 @@ struct OnboardingView: View {
                         _ = appState.orgEnrolment.openLicence(code)
                     }
                 }
-                Button("Use a different key") {
+                RemoveLicenceCodeButton {
                     license.clear()
                     appState.orgEnrolment.dismiss()
                     tookCompanyRoute = true
                     showingOrgKeyEntry = true
+                } label: {
+                    Text("Use a different key")
                 }
                 .buttonStyle(.ogQuiet)
             }

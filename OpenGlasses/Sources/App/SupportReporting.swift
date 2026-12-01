@@ -26,6 +26,12 @@ struct SupportReportRequest: Identifiable {
     var widerDay: Date? = nil
     var pilotDay: Date? = nil
     var pilotEnrolment: String? = nil
+    /// The saved pilot contacts when the report was opened. If they change, the report is void.
+    var pilotContacts: [String]? = nil
+    /// Opened by the banner after a crash, so `CrashReportRoute` decides where it goes.
+    var isCrashReport = false
+    /// Who a crash or pilot report was addressed to when it was opened or last made again. Every
+    /// other report's address is worked out as it's made (`ReportAddressRules`).
     var recipients: [String]? = nil
     /// The conversation a reported reply can be widened to on the sheet (Plan MH P1). Nil
     /// everywhere else.
@@ -75,8 +81,8 @@ struct SupportReportRequest: Identifiable {
     }
 
     /// After a crash (Plan MB): the day of the crash with the troubleshooting layer, to the
-    /// address `CrashReportRoute` chose — or, on an organisation phone going to the developer,
-    /// the technical layer only, with no way on the sheet to widen it.
+    /// address `CrashReportRoute` chose — or the technical layer only, where that's all the
+    /// developer may get, with no way on the sheet to widen it.
     static func afterCrash(at: Date, route: CrashReportRoute) -> SupportReportRequest {
         let time = at.formatted(date: .omitted, time: .shortened)
         let options: JobTranscriptExporter.Options
@@ -87,7 +93,47 @@ struct SupportReportRequest: Identifiable {
         return SupportReportRequest(
             scope: .day(at), options: options,
             reason: String(localized: "Avenkin closed unexpectedly at \(time). This report says where."),
+            isCrashReport: true,
             recipients: [route.recipient])
+    }
+
+    /// Any day's report to the saved pilot contacts. Medical Compliance takes the developer out of
+    /// them, and can leave nobody.
+    static func pilot(day: Date, enrolment: String?, contacts: [String],
+                      rules: ReportAddressRules) -> SupportReportRequest {
+        var request = SupportReportRequest.named(.day(day))
+        request.pilotDay = day
+        request.pilotEnrolment = enrolment
+        request.pilotContacts = contacts
+        request.recipients = contacts
+        return request.under(rules)
+    }
+
+    var route: ReportAddressRules.Route {
+        if pilotDay != nil { return .pilot(contacts: recipients ?? []) }
+        return isCrashReport ? .crash : .support
+    }
+
+    /// This request as today's rules allow it: who it goes to, and technical details only where
+    /// that's all it may carry. Never adds to either.
+    func under(_ rules: ReportAddressRules) -> SupportReportRequest {
+        let delivery = rules.delivery(for: route, technicalOnly: options.technicalOnly)
+        var next = self
+        if route != .support { next.recipients = delivery.recipients }
+        if delivery.contents == .technicalOnly {
+            next.options = .init(troubleshooting: true, otherConversations: false, technicalOnly: true)
+            next.widerDay = nil
+            next.widerThreadId = nil
+        }
+        return next
+    }
+
+    /// Whether a pilot report may still be made: pilot reports are on, for the same enrolment, with
+    /// the contacts it was opened with. Always true for any other report.
+    func pilotIsCurrent(enabled: Bool, enrolment: String?, contacts: [String]?) -> Bool {
+        guard pilotDay != nil else { return true }
+        guard enabled, pilotEnrolment == enrolment, let pilotContacts else { return false }
+        return pilotContacts == contacts
     }
 
     /// The most recent conversation on the phone, or nil when nothing has been said yet.
@@ -95,6 +141,25 @@ struct SupportReportRequest: Identifiable {
         JobTranscriptExport.lastConversation(in: threads).map {
             SupportReportRequest.named(.conversation(threadId: $0.id))
         }
+    }
+}
+
+/// A finished report: the file, what it was made from and who it's for. The sheet shows, emails and
+/// shares this and nothing else.
+struct BuiltSupportReport {
+    /// As it was made. Its options can be narrower than the ones asked for.
+    let request: SupportReportRequest
+    let document: JobTranscriptExport.Document
+    let delivery: ReportAddressRules.Delivery
+    /// `document.body`, one row per line. Split once, when the report is made.
+    let lines: [String]
+
+    init(request: SupportReportRequest, document: JobTranscriptExport.Document,
+         delivery: ReportAddressRules.Delivery) {
+        self.request = request
+        self.document = document
+        self.delivery = delivery
+        lines = document.body.components(separatedBy: "\n")
     }
 }
 
@@ -159,8 +224,27 @@ extension AppState {
 
     /// Where the crash report goes from this phone, and what it carries (`CrashReportRoute`).
     var crashReportRoute: CrashReportRoute {
-        CrashReportRoute.resolve(configured: Config.supportReportEmail,
-                                 organisationPhone: isOrganisationPhone)
+        reportAddressRules.crashRoute
+    }
+
+    /// This phone's rules for who a report can be addressed to, read now.
+    var reportAddressRules: ReportAddressRules {
+        ReportAddressRules(companyPhone: isOrganisationPhone, medicalCompliance: Config.hipaaMode,
+                           supportEmail: Config.supportReportEmail,
+                           officeRecipients: Config.organizationReportRecipients)
+    }
+
+    /// Whether a report on screen can still be sent as it was made. Asked again as Email or Share
+    /// is tapped.
+    func maySend(_ report: BuiltSupportReport) -> Bool {
+        pilotIsCurrent(report.request)
+            && reportAddressRules.allows(report.delivery, for: report.request.route)
+    }
+
+    private func pilotIsCurrent(_ request: SupportReportRequest) -> Bool {
+        request.pilotIsCurrent(enabled: PilotReportStore.shared.enabled,
+                               enrolment: OrgProfileManager.shared.record?.enrolmentId,
+                               contacts: PilotReportStore.shared.recipients)
     }
 
     /// From the banner: the conversation the failure happened in, ready to review, with the whole
@@ -216,13 +300,9 @@ extension AppState {
 
     /// Build the report for the review sheet. Unlocks encrypted conversations first (Face ID).
     func buildSupportReport(_ request: SupportReportRequest) async
-        -> Result<JobTranscriptExport.Document, JobTranscriptExporter.Failure> {
-        if request.pilotDay != nil {
-            guard PilotReportStore.shared.enabled,
-                  request.pilotEnrolment == OrgProfileManager.shared.record?.enrolmentId,
-                  request.recipients == PilotReportStore.shared.recipients else { return .failure(.nothingToExport) }
-        }
-        if conversationStore.isLocked && !request.options.technicalOnly {
+        -> Result<BuiltSupportReport, JobTranscriptExporter.Failure> {
+        guard pilotIsCurrent(request) else { return .failure(.nothingToExport) }
+        if conversationStore.isLocked && !request.under(reportAddressRules).options.technicalOnly {
             _ = await conversationStore.unlock()
         }
         let storefront = await StoreKitStorefrontReader().countryCode()
@@ -233,27 +313,27 @@ extension AppState {
         // takes on a long-running phone is unmeasured, and past the limit the report goes out
         // with what was already known.
         await GlassesTransportProbe.shared.read(waitingAtMost: 3)
-        return JobTranscriptExporter.document(request.scope, options: request.options,
+        // Everything from here runs without a pause, so the rules read now are the ones the file
+        // and its address are made under, however long the steps above took.
+        guard !Task.isCancelled, pilotIsCurrent(request) else { return .failure(.nothingToExport) }
+        let rules = reportAddressRules
+        let current = request.under(rules)
+        return JobTranscriptExporter.document(current.scope, options: current.options,
                                               sessions: FieldSessionService.shared,
                                               store: conversationStore,
                                               environment: supportEnvironment(
                                                 storefront: storefront,
-                                                technicalOnly: request.options.technicalOnly))
+                                                technicalOnly: current.options.technicalOnly))
+            .map { document in
+                BuiltSupportReport(request: current, document: document,
+                                   delivery: rules.delivery(for: current.route,
+                                                            technicalOnly: current.options.technicalOnly))
+            }
     }
 
-    /// Whether this phone belongs to an organisation: set up by a profile, or running on an
-    /// organisation licence. Support reports from these phones never go to the developer.
-    var isOrganisationPhone: Bool {
-        OrgProfileManager.shared.isManaged || LicenseService.shared.activeLicense != nil
-    }
-
-    /// Where a support report from this phone is emailed, or nil when an organisation phone has
-    /// no support address and no job-report office to fall back on.
-    var supportReportRecipient: String? {
-        SupportReportRecipient.resolve(configured: Config.supportReportEmail,
-                                       organisationPhone: isOrganisationPhone,
-                                       organisationRecipients: Config.organizationReportRecipients)
-    }
+    /// Whether reports treat this phone as a company's (`ReportPhone`). Its reports with
+    /// conversations or jobs are never addressed to the developer, except to pilot contacts.
+    var isOrganisationPhone: Bool { ReportPhone.current.isCompany }
 
     /// What only the running app knows: the phone, the glasses, the app's event log and the
     /// debug log, and the configured secrets the report is masked with.
@@ -261,121 +341,13 @@ extension AppState {
     /// `storefront` is the App Store country as alpha-2 (`StorefrontReader`), read by the caller
     /// because StoreKit answers asynchronously. A country code, not personal data.
     ///
-    /// `technicalOnly` is the crash report an organisation phone sends the developer
-    /// (`CrashReportRoute`): the company, technician, licence and enrolment lines, the open job's
-    /// number and the saved model's name are left out, and there is no From line or debug log.
+    /// `technicalOnly` (`CrashReportRoute`) prints only `SupportPhoneLine.technical`, with no From
+    /// line, activity trail or debug log.
     func supportEnvironment(storefront: String? = nil,
                             technicalOnly: Bool = false) -> JobTranscriptExporter.Environment {
-        let app = AppBuildIdentity.current
-        var phone = [
-            "App: \(app.version) (\(app.build))",
-            "Source: " + (app.commit.map { "\($0) when the Xcode project was generated" } ?? "not stamped"),
-            "Installed from: \(app.channel.rawValue) (\(app.bundleID))",
-            GlassesSupportPolicy.reportLine,
-            // Plan JV: whether this binary carries Meta's experimental glasses features (TestFlight
-            // only), whether its stamp agrees, and each feature's verdict. Case names only.
-            DATExperimentalPolicy.currentReportLine(identity: app),
-            "System: \(UIDevice.current.systemName) \(UIDevice.current.systemVersion)",
-            "Device: \(Self.hardwareIdentifier)",
-            // The app's language and region, then the phone's own list: `en_MX` alone cannot say
-            // whether the phone is in English or in a language the app does not ship.
-            "Language: \(Locale.current.identifier)",
-            "Phone languages: \(Locale.preferredLanguages.prefix(3).joined(separator: ", "))",
-            // Which market the app was distributed in — what a region-dependent capability will turn on.
-            MarketAvailabilityPolicy.supportReportLine(storefront: storefront),
-            "Mode: \(currentMode.rawValue)",
-            // The setting when the report was made, not a description of the turns above it: each
-            // turn names the model that answered it, and the setting may have changed since.
-            technicalOnly
-                ? "AI model set now: " + (Config.activeModel.map { $0.llmProvider.displayName } ?? "none")
-                : Self.activeModelReportLine(Config.activeModel),
-            "Transcription preference: \(Config.asrEnginePreference.rawValue)",
-        ]
-        if !technicalOnly { phone += Config.reportSupportLines }
-        #if !AVENKIN_PHONE_ONLY
-        if isConnected {
-            var glasses = "Glasses: connected"
-            // A pair the SDK has not named yet reports an empty name, not a missing one.
-            // Left out of the technical layer: a pair can be named after its wearer.
-            if !technicalOnly, let name = glassesService.deviceName?.trimmingCharacters(in: .whitespaces),
-               !name.isEmpty {
-                glasses += " — \(name)"
-            }
-            if let battery = glassesService.batteryLevel { glasses += ", battery \(battery)%" }
-            phone.append(glasses)
-            phone.append("Glasses display: \(glassesDisplay.hasDisplayCapability ? "yes" : "no")")
-        } else {
-            phone.append("Glasses: not connected")
-            // Which kind of not connected (Plan HX P3): never added, waiting on the camera
-            // permission, listed and out of reach. Case names and a count; no device is named.
-            phone.append(glassesService.reachability.reportLine)
-        }
-        // Plan KP §8: whose the in-lens Display was, each time that changed, with the session
-        // state behind it (case names and times; nothing that was shown). Connected or not: a
-        // report sent after the glasses dropped still says what happened while they were up.
-        phone += glassesDisplay.availabilityReportLines
-        // Plan KP §5: the last band check — lessons passed, presses that didn't arrive, wrong and
-        // stale presses, the time between presses, the backend. Counts and case names only.
-        phone += BandCheckReport.lines(for: bandPractice.lastResult)
-        // Plan KV §5: the page on the lens since the app started — views opened, zooms, moves, the
-        // Show here cues, render and send timings and bytes sent, by backend. Counts and timings
-        // only; never a page, its text or its pixels.
-        phone += lensPage.reportLines
-        // Plan MU §0: the lens fit check for the glasses on now — the highest number read, the
-        // tiles seen and the picture factor they set. A model token and numbers only.
-        phone += lensFitCheck.reportLines
-        // Plan MG §3: the answers on the lens — scroll or pages, how many earlier answers the lens
-        // holds now, reading views drawn, row presses, earlier answers opened, rows and characters
-        // per view. Counts and sizes only; never a question, an answer or a row.
-        phone += hudAnswerCard.reportLines
-        // Which radio link carried the glasses video, as far as the glasses software's own log
-        // says, and what the stream delivered. Always present: "not known" is an answer too.
-        // A level and three numbers; no device is named.
-        phone.append(GlassesVideoLinkReport.line(for: GlassesTransportProbe.shared.snapshot))
-        // Plan JV P1: each "Hey Meta, open Avenkin" request per glasses — the circumstances it
-        // arrived in, how it was answered, and stream errors or a link drop after it, with times.
-        // Empty in a build without the feature. Case names and numbers; no device is named.
-        phone += VoiceInvocationLedger.shared.reportLines
-        // Plan JV P2: each Inputs probe run — every input's kind and source with its time since
-        // the run started and whether the wearer's audio was playing, state changes and errors,
-        // how it ended and the battery at each end. Empty in a build without the probe. Case
-        // names and numbers; no coordinates, and no device is named.
-        phone += InputsProbeLedger.shared.reportLines
-        // Plan NB §5: each Motion probe run, per prompt — the band's samples by source, rate and
-        // readings carried, the twist's net and peak in degrees, the pinch's drag bursts and selects
-        // with their times, and whether the phone's volume moved. Empty in a build without the
-        // probe. Aggregates only; never a sample, and no device is named.
-        phone += MotionProbeLedger.shared.reportLines
-        #endif
-        // Plan NA §6: the reply check since the app started — sentences checked, each flag by what
-        // was done, exemptions, trips by surface, replies not checked for language. Counts only;
-        // never a sentence, a question or a reading.
-        phone += BlindReplyCheckRecorder.reportLines
-        // Plan JY P1: each document's detected language and the model it is searched with, and
-        // where each script's search model stands. Counts and labels only — no names or text.
-        phone += ManualLanguageReport.current(store: documentStore)
-        // Plan NJ P1: a clinic's stock history window, how it shares, and the medical mode's pins.
-        // Case names and numbers only.
-        phone += ClinicalStockReportLines.current
-        // Plan NK P1: the clinic's workbook — connected, its name, the last send, rows queued.
-        // Counts and the name only: no token, no link, no account, no figure.
-        phone += clinicWorkbook.reportLines
-        // Plan IW P2: how many goals are on the go and how long the trail is — counts only.
-        phone.append(GoalActivityReportLine.line(goals: GoalStore.shared.goals,
-                                                 entries: ActivityStore.shared.entries, now: Date()))
-        // Plan KT §10: the Cards section — the switch, the kinds off, and per-kind counts. Case
-        // names and numbers only; never a headline, a name, an address or a draft.
-        phone += PreparedCardReport.lines(
-            enabled: Config.preparedCardsEnabled,
-            disabledKinds: Set(PreparedCardKind.allCases.filter { !Config.preparedCardKindEnabled($0) && !$0.isOptIn }),
-            customerTextsAllowed: Config.preparedCardCustomerTexts,
-            shownNow: myDayService.todayFeed.cards.count,
-            snapshot: PreparedCardMetricsStore.shared.snapshot())
-        // Plan KH P1: how many of the scenarios were tried. A count, from the catalogue; no content.
-        phone.append(ScenarioReportLine.line(progress: ScenarioProgressStore.shared.progress,
-                                             catalogIDs: ScenarioCatalog.all.map(\.id)))
-        if !technicalOnly, let job = FieldSessionService.shared.activeSession, job.endedAt == nil {
-            phone.append("Job open: \(job.jobReference.map { "Job \($0)" } ?? JobTabModel.noJobNumber)")
+        let app = technicalOnly ? AppBuildIdentity.current.forTechnicalDetails : AppBuildIdentity.current
+        let phone = (technicalOnly ? SupportPhoneLine.technical : SupportPhoneLine.allCases).flatMap {
+            phoneLines(for: $0, app: app, storefront: storefront, technicalOnly: technicalOnly)
         }
         // Earlier runs, then this one, with a line wherever events were not kept and wherever one
         // run of the app gave way to the next.
@@ -512,11 +484,8 @@ extension AppState {
     }
     func openPilotReport(_ day: Date) {
         guard mayShowPilotReports, let recipients = PilotReportStore.shared.recipients else { return }
-        var request = SupportReportRequest.named(.day(day))
-        request.pilotDay = day
-        request.pilotEnrolment = OrgProfileManager.shared.record?.enrolmentId
-        request.recipients = recipients
-        supportReportRequest = request
+        supportReportRequest = .pilot(day: day, enrolment: OrgProfileManager.shared.record?.enrolmentId,
+                                      contacts: recipients, rules: reportAddressRules)
     }
     func finishPilotReport(_ request: SupportReportRequest, completed: Bool) {
         guard completed, let day = request.pilotDay,
