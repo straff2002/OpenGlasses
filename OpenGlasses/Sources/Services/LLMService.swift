@@ -344,6 +344,20 @@ class LLMService: ObservableObject {
     /// (`AppleToolResultCache`). Cleared at the start and end of every on-device turn.
     let appleToolResults = AppleToolResultCache()
 
+    /// What the on-device turn in flight was asked and what its calls did (`AppleReplyCheck`). Set
+    /// only by a turn with tools, so a call beside it that has none never clears it.
+    private final class AppleTurn {
+        let words: String
+        let before: String?
+        var calls: [AppleRecordCall] = []
+
+        init(words: String, before: String?) {
+            self.words = words
+            self.before = before
+        }
+    }
+    private var appleTurn: AppleTurn?
+
     /// Said once per process: the first Field Assist job turn handed off the on-device model.
     private static var onDeviceJobRouteAnnounced = false
     /// Saved ChatGPT models already replaced at least once in this process: the wearer hears why
@@ -5912,6 +5926,8 @@ class LLMService: ObservableObject {
             ? recentTupleHistory(AppleSessionPolicy.carriedEntryLimit, stripToolMarkup: false)
                 .filter { !$0.content.isEmpty }
             : []
+        // An exchange that only repeated the request is not shown to the model as one to copy.
+        let carried = AppleReplyCheck.carryable(history)
         // A tool runs once per turn however many sessions the turn takes (`AppleToolResultCache`).
         appleToolResults.clear()
         defer {
@@ -5922,13 +5938,22 @@ class LLMService: ObservableObject {
             appleToolResults.clear()
         }
 
+        // The technician's own words, for what a call may write and what the reply may say. A
+        // scheduled run isn't the turn those are kept for, so it has only its own text.
+        let isWearersTurn = carryHistory && !OffConversationScope.isActive
+        let turn = AppleTurn(words: (isWearersTurn ? TechnicianWords.current() : nil) ?? text,
+                             before: isWearersTurn ? TechnicianWords.previousUtterance() : nil)
+        if includeTools { appleTurn = turn }
+        defer { if appleTurn === turn { appleTurn = nil } }
+        if carryHistory { lastLocalTurnMissed = false }
+
         // Respond, shrinking the carried history when the window is full. The retry rebuilds the
         // session — a session that has thrown for size holds the oversize transcript. The carry
         // starts at what the history actually holds, so a new conversation never "retries".
         let (session, firstAnswer) = try await appleRespond(
-            to: text, instructions: systemPrompt, tools: tools, history: history,
+            to: text, instructions: systemPrompt, tools: tools, history: carried,
             carry: AppleSessionPolicy.initialCarry(
-                requested: carryHistory ? AppleSessionPolicy.carriedEntryLimit : 0, available: history.count))
+                requested: carryHistory ? AppleSessionPolicy.carriedEntryLimit : 0, available: carried.count))
         var answer = firstAnswer
 
         // Uncertainty gate (Plan BI): with `web_search` now a real tool on this path, the re-ask is
@@ -5956,6 +5981,19 @@ class LLMService: ObservableObject {
         }
 
         if carryHistory {
+            // Before anything is said or kept: never a save no call made, nor a repeat as an answer.
+            let checked = AppleReplyCheck.check(.init(
+                reply: answer, turn: turn.words, history: history, calls: turn.calls,
+                job: FieldSessionService.shared.activeSession.map(AppleOnDeviceInstructions.JobSummary.init(session:)),
+                fieldAssistActive: Config.fieldAssistActive))
+            if checked.verdict != .kept {
+                PrivacyLog.model(.appleReplyReplaced, provider: PrivacyToken("appleOnDevice"),
+                                 count: turn.calls.count, characters: answer.count,
+                                 detail: PrivacyToken(checked.verdict.rawValue))
+            }
+            answer = checked.text
+            lastLocalTurnMissed = checked.missed
+
             // The turn joins the app's history — the record the next session is built from, and
             // what a follow-up ("what about tomorrow?") reads. The first design never wrote here,
             // so the on-device conversation existed only inside a session nothing else could see.
@@ -5984,7 +6022,26 @@ class LLMService: ObservableObject {
             do {
                 let answer = try await session.respond(to: text).content
                 return (session, answer)
-            } catch LanguageModelSession.GenerationError.exceededContextWindowSize {
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch let error as LanguageModelSession.ToolCallError {
+                // An adapter never throws, so this is the framework's own tool plumbing.
+                PrivacyLog.model(.requestFailed, provider: PrivacyToken("appleOnDevice"),
+                                 detail: PrivacyToken("toolCall"), error: SafeErrorSummary(error.underlyingError))
+                throw LLMError.invalidResponse(String(localized: "Apple Intelligence could not run a tool: \(error.underlyingError.localizedDescription)"))
+            } catch {
+                // BK P4: a barge-in that reached the framework can come back as its own error.
+                try Task.checkCancellation()
+                guard let known = AppleModelFailure.known(error) else {
+                    let failure = AppleModelFailure(error)
+                    for (index, cause) in failure.causes.enumerated() {
+                        PrivacyLog.model(.requestFailed, provider: PrivacyToken("appleOnDevice"),
+                                         attempt: index + 1, total: failure.causes.count,
+                                         detail: PrivacyToken("cause"), error: cause.summary)
+                    }
+                    throw failure
+                }
+                guard case .contextOverflow = known else { throw known }
                 guard let shorter = AppleSessionPolicy.carryAfterOverflow(carry, available: history.count) else {
                     PrivacyLog.model(.contextRecovery, provider: PrivacyToken("appleOnDevice"),
                                      count: 0, total: carry, success: false)
@@ -5994,15 +6051,6 @@ class LLMService: ObservableObject {
                 PrivacyLog.model(.contextRecovery, provider: PrivacyToken("appleOnDevice"),
                                  count: shorter, total: carry)
                 carry = shorter
-            } catch is CancellationError {
-                throw CancellationError()
-            } catch let error as LanguageModelSession.GenerationError {
-                throw Self.appleGenerationFailure(error)
-            } catch let error as LanguageModelSession.ToolCallError {
-                // An adapter never throws, so this is the framework's own tool plumbing.
-                PrivacyLog.model(.requestFailed, provider: PrivacyToken("appleOnDevice"),
-                                 detail: PrivacyToken("toolCall"), error: SafeErrorSummary(error.underlyingError))
-                throw LLMError.invalidResponse(String(localized: "Apple Intelligence could not run a tool: \(error.underlyingError.localizedDescription)"))
             }
         }
     }
@@ -6057,12 +6105,29 @@ class LLMService: ObservableObject {
         guard let router = nativeToolRouter else { return "Error: tools are not available" }
         // A session rebuilt after a full window asks again for what this turn already ran; the
         // first result answers it (`AppleToolResultCache`).
+        let turn = appleTurn
         return await appleToolResults.resolve(name: name, argumentsJSON: argumentsJSON) { [weak self] in
-            let args = AppleToolArguments.dictionary(fromJSON: argumentsJSON)
+            let made = AppleToolArguments.dictionary(fromJSON: argumentsJSON)
             PrivacyLog.localModel(.toolCall, model: PrivacyToken(modelName: "appleOnDevice"), tool: PrivacyToken(name))
+            // A call that writes a record runs only when the turn asked for it, and only with
+            // what the technician said. One left over from a turn that has ended has no words.
+            let args: [String: Any]
+            let unsaid: [String]
+            switch AppleRecordCall.admit(name: name, arguments: made, turn: turn?.words ?? "", before: turn?.before) {
+            case .run(let admitted, let dropped):
+                args = admitted
+                unsaid = dropped
+            case .refuse(let refusal, let dropped):
+                let message = AppleRecordCall.message(for: refusal, unsaid: dropped)
+                PrivacyLog.model(.appleCallRefused, provider: PrivacyToken("appleOnDevice"), count: dropped.count,
+                                 detail: PrivacyToken(name), reason: PrivacyToken(refusal.rawValue))
+                turn?.calls.append(AppleRecordCall(name: name, arguments: made, result: message, run: .notRun,
+                                                   unsaid: dropped))
+                return message
+            }
             // Plan KL P2: only a call that runs is entered; a replay above ran nothing new.
             let ledgerID = self?.ledgerDispatched(name, args: args,
-                                                  arguments: AttemptToolLedger.canonicalArguments(json: argumentsJSON))
+                                                  arguments: AttemptToolLedger.canonicalArguments(args))
             self?.toolCallStatus = .executing(name)
             let startedAt = Date()
             let (outcome, completion) = await ActionCompletionReport.collect {
@@ -6073,11 +6138,17 @@ class LLMService: ObservableObject {
             if let ledgerID {
                 self?.turnToolLedger.finished(ledgerID, outcome: outcome, completion: completion)
             }
+            let result: String
+            let run: AppleRecordCall.Run
             switch outcome {
-            case .completed(let text): return text
-            case .outcomeUnknown(_, let message): return message
-            case .rejected(let reason), .failedBeforeExecution(let reason): return "Error: \(reason)"
+            case .completed(let text): (result, run) = (text, .completed)
+            case .outcomeUnknown(_, let message): (result, run) = (message, .unknown)
+            case .rejected(let reason), .failedBeforeExecution(let reason): (result, run) = ("Error: \(reason)", .notRun)
             }
+            let readsOnly = self?.callEffect(ofTool: name, args: args) == .readOnly
+            turn?.calls.append(AppleRecordCall(name: name, arguments: args, result: result, run: run, unsaid: unsaid,
+                                               other: readsOnly ? nil : completion?.isDone == true))
+            return unsaid.isEmpty ? result : result + "\n\n" + AppleRecordCall.note(unsaid: unsaid)
         }
     }
 

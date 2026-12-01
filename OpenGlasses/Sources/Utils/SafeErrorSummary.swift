@@ -119,6 +119,10 @@ struct SafeErrorSummary: Equatable, CustomStringConvertible {
             self = Self.model(llm)
             return
         }
+        if let apple = error as? AppleModelFailure {
+            self = apple.summary
+            return
+        }
         // Raised before anything was sent; its description is a sentence and is never read.
         if let capacity = error as? RequestContextBudget.CapacityError {
             self.init(category: .contextTooLarge,
