@@ -50,6 +50,12 @@ final class ReadingTool: NativeTool {
     private var session: FieldSessionService { injectedSession ?? .shared }
 
     func execute(args: [String: Any]) async throws -> String {
+        let reply = answer(args)
+        ActivityToolReporting.record(Self.trailReport(action: args["action"] as? String, reply: reply))
+        return reply
+    }
+
+    private func answer(_ args: [String: Any]) -> String {
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -75,17 +81,33 @@ final class ReadingTool: NativeTool {
             }
             return recorded
         case "correct_reading":
-            guard let corrected = session.correctReading(id: args["reading_id"] as? String,
-                                                         quantity: args["quantity"] as? String,
-                                                         value: value, unit: unit, page: page) else {
-                return "There is no earlier reading to correct. Record it with record_reading."
+            switch session.correctReading(id: Self.text(args["reading_id"]), quantity: Self.text(args["quantity"]),
+                                          value: value, unit: unit, page: page) {
+            case .success(let corrected):
+                return "Corrected \(corrected.quantity) to \(corrected.valueWithUnit). The earlier value stays "
+                    + "on the record as corrected; it is not a second reading."
+                    + citationNote(asked: page, kept: corrected.citation)
+            case .failure(let refusal):
+                return refusal.message
             }
-            return "Corrected \(corrected.quantity) to \(corrected.valueWithUnit). The earlier value stays "
-                + "on the record as corrected; it is not a second reading."
-                + citationNote(asked: page, kept: corrected.citation)
         default:
             return "Use record_reading or correct_reading."
         }
+    }
+
+    /// Text, or a number given as one: a name or an id that came as a number still says which reading.
+    private static func text(_ value: Any?) -> String? {
+        (value as? String) ?? (value as? NSNumber)?.stringValue
+    }
+
+    /// What the Activity trail says about a call that returned `reply`. A refusal is a reply too, so
+    /// only one that opens as a save does is titled as one. Pure.
+    static func trailReport(action: String?, reply: String) -> ActivityToolReport {
+        let saved = reply.hasPrefix("Recorded ") || reply.hasPrefix("Corrected ")
+        if action?.lowercased() == "correct_reading" {
+            return .titled(saved ? "Corrected a reading" : "Didn't correct a reading")
+        }
+        return .titled(saved ? "Recorded a reading" : "Didn't record a reading")
     }
 
     /// A page asked for but not kept is one the technician has not confirmed (Decision 2).

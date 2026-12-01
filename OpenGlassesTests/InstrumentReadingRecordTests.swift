@@ -54,7 +54,7 @@ final class InstrumentReadingRecordTests: XCTestCase {
         _ = service.recordInstrumentReading(quantity: "suction pressure", value: "118", unit: "psig",
                                             method: SpokenReading.instrumentReadingMethod, photoId: "p.jpg",
                                             refrigerant: "R-410A", refrigerantSource: "nameplate", at: Date())
-        let correction = try XCTUnwrap(service.correctReading(value: "120", unit: nil))
+        let correction = try service.correctReading(value: "120", unit: nil).get()
         XCTAssertNil(correction.method, "a correction is the technician's word")
         XCTAssertNil(correction.photoId)
         XCTAssertEqual(correction.refrigerant, "R-410A")

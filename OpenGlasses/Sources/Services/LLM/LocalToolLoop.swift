@@ -816,11 +816,24 @@ enum LocalToolLoop {
         patterns.map { try! NSRegularExpression(pattern: $0, options: [.caseInsensitive]) }
     }
 
-    /// The tools that ran this turn and succeeded: not an error, not the dispatcher's not-offered answer.
+    /// The tools that ran this turn and succeeded: not an error, not the dispatcher's not-offered
+    /// answer, and not a reading that was refused.
     private static func succeeded(_ executed: [Executed]) -> Set<String> {
-        Set(executed.filter { !$0.result.isError && !isUnofferedToolResult($0.result.text, name: $0.call.name) }
-            .map(\.call.name))
+        Set(executed.filter {
+            !$0.result.isError && !isUnofferedToolResult($0.result.text, name: $0.call.name) && !isRefusedReading($0)
+        }.map(\.call.name))
     }
+
+    /// Whether `executed` is a `reading` call that saved nothing. The tool words a refusal as an
+    /// ordinary result, so a refused correction backed "I've logged it". `ReadingCorrectionTests`
+    /// runs the real tool's refusals against this.
+    static func isRefusedReading(_ executed: Executed) -> Bool {
+        executed.call.name == "reading" && readingRefusals.contains(where: executed.result.text.hasPrefix)
+    }
+
+    private static let readingRefusals = [
+        "There is no ", "Could not ", "Say ", "Use record_reading", "No active ", "Field Assist is disabled",
+    ]
 
     /// The tools one of whose claims `text` makes with no successful call of any of them in
     /// `executed`, or nil. A claim the turn's own calls back ("Logged 120 volts" after `reading`
