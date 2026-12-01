@@ -2098,8 +2098,9 @@ class AppState: ObservableObject, AppStateProtocol {
             // Through a relay the recording's manifest, timeline and transcript go and its video
             // waits for a connection straight to the office.
             officeIsThroughRelay: pairing.officeIsThroughRelay,
-            // Job reports and receipts go first.
-            smallerItemsWaiting: offlineQueue.pendingCount > 0)
+            // Job reports and receipts go first, except one that can't go at all: it would hold
+            // every recording for as long as it is held itself.
+            smallerItemsWaiting: syncEngine.hasWorkAheadOfRecordings)
     }
 
     /// The conditions when the app itself has gone: nothing may be sent.
