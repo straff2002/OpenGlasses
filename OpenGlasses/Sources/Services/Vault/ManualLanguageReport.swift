@@ -95,11 +95,10 @@ enum ManualLanguageReport {
 
     /// The counts for the app's store as it is now.
     @MainActor
-    static func currentCounts(store: DocumentStore, assets: ScriptModelAssets = .shared,
-                              preferredLanguages: [String] = Locale.preferredLanguages) -> Counts {
+    static func currentCounts(store: DocumentStore) -> Counts {
         let diagnostics = store.languageDiagnostics()
-        return counts(diagnostics, models: modelStates(for: diagnostics, assets: assets,
-                                                       preferredLanguages: preferredLanguages))
+        return counts(diagnostics, models: modelStates(for: diagnostics, assets: .shared,
+                                                       preferredLanguages: Locale.preferredLanguages))
     }
 
     @MainActor

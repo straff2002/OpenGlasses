@@ -1,8 +1,8 @@
 # Plan NO — One Report Screen (choose what to send, see who gets it, read it all, then send it)
 
 **Status:** 🚧 P0 built 2026-12-01 (see [P0 as built](#p0-as-built-2026-12-01)); its phone checks and
-translations are owed. P1 is written but not yet compiled or tested (2026-12-01, see
-[P1 as built](#p1-as-built-2026-12-01)), and nothing in the app uses it. P2–P5 aren't built. Drafted
+translations are owed. P1 built 2026-12-01 (see [P1 as built](#p1-as-built-2026-12-01)); nothing in
+the app uses its policy or file yet. P2–P5 aren't built. Drafted
 2026-11-30; the owner took all ten decisions as recommended the same day.
 **Track:** Diagnostics and support, every build and every channel (store, TestFlight, phone-only).
 **Builds on:**
@@ -571,7 +571,8 @@ app puts together its phone lines, and the questions before a code is removed.
 
 ## P1 as built (2026-12-01)
 
-**P1 hasn't been compiled, and none of its tests have been run.** Nothing in the app uses it, and
+**202 focused test classes passed** (2,857 tests; 1 skipped, which needs iOS 27). A build with Meta's
+experimental features wasn't compiled. Nothing in the app uses P1's policy or file yet, and
 today's reports still use P0's rules. One fix does change them: the AI turns on a day with no jobs
 (see below). P1 adds no screen, stored file, setting or translation.
 
