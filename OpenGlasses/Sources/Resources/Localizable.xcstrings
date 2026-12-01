@@ -74850,13 +74850,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 작업에 대해 언급된 모든 내용이 담긴 텍스트 파일 또는 각 AI 턴의 세부 정보가 포함된 지원 보고서. 어디로 갈지 선택할 때까지는 전화기에서 아무것도 떠나지 않습니다."
+            "value" : "이 작업 중에 말한 모든 내용이 담긴 텍스트 파일 또는 각 AI 턴의 세부 정보가 포함된 지원 보고서. 어디로 갈지 선택할 때까지는 전화기에서 아무것도 떠나지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een tekstbestand met alles wat tijdens deze taak is gezegd, of een ondersteuningsrapport met de details van elke AI-beurt. Niets verlaat de telefoon totdat u kiest waar deze naartoe gaat."
+            "value" : "Een tekstbestand met alles wat tijdens deze taak is gezegd, of een ondersteuningsrapport met de details van elke AI-beurt. Niets verlaat de telefoon totdat u kiest waar het naartoe gaat."
           }
         },
         "pt-BR" : {
@@ -74880,7 +74880,7 @@
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اس جاب پر کہی گئی ہر بات کی ٹیکسٹ فائل، یا ہر AI ٹرن کی تفصیلات کے ساتھ سپورٹ رپورٹ۔ جب تک آپ منزل نہ چنیں، کچھ بھی فون سے باہر نہیں جاتا۔"
+            "value" : "اس جاب کے دوران کہی گئی ہر بات کی ٹیکسٹ فائل، یا ہر AI ٹرن کی تفصیلات کے ساتھ سپورٹ رپورٹ۔ جب تک آپ منزل نہ چنیں، کچھ بھی فون سے باہر نہیں جاتا۔"
           }
         },
         "zh-Hans" : {
@@ -74892,7 +74892,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "包含此工作中所有語音的文字檔，或包含每次 AI 回合詳細訊息的支援報告。直到你選擇要儲存的位置之前，任何資料都不會離開手機。"
+            "value" : "包含這項工作期間所說全部內容的文字檔，或包含每個 AI 回合詳細資料的支援報告。在你選擇去向之前，任何資料都不會離開手機。"
           }
         }
       }
@@ -167783,7 +167783,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اختر يومًا، ثم نصًا لمهام ذلك اليوم أو تقرير دعم يتضمن تفاصيل كل تفاعل مع الذكاء الاصطناعي. لا شيء يترك الهاتف حتى تختار المكان الذي يذهب إليه."
+            "value" : "اختر يومًا، ثم نص ما قيل في مهام ذلك اليوم أو تقرير دعم يتضمن تفاصيل كل تفاعل مع الذكاء الاصطناعي. لا شيء يترك الهاتف حتى تختار المكان الذي يذهب إليه."
           }
         },
         "es-MX" : {
@@ -167813,19 +167813,19 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "日を選択し、その日のジョブのトランスクリプトまたは各AIターンの詳細を含むサポートレポートを選択してください。選択先を決めるまでは、何も電話からは出ません。"
+            "value" : "日を選択し、その日のジョブの文字起こし、または各AIターンの詳細を含むサポートレポートを選択してください。送り先を選ぶまでは、何もこのiPhoneから出ません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "날짜를 선택한 다음 해당 날짜의 작업 기록 또는 각 AI 턴의 세부 정보가 포함된 지원 보고서를 선택하세요. 어디로 갈지 선택할 때까지는 전화기에서 아무것도 떠나지 않습니다."
+            "value" : "날짜를 선택한 다음 해당 날짜 작업의 대화 기록 또는 각 AI 턴의 세부 정보가 포함된 지원 보고서를 선택하세요. 어디로 갈지 선택할 때까지는 전화기에서 아무것도 떠나지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies een dag en vervolgens een transcriptie van de taken van die dag of een ondersteuningsrapport met de details van elke AI-beurt. Niets verlaat de telefoon totdat u kiest waar deze naartoe gaat."
+            "value" : "Kies een dag en vervolgens een transcriptie van de taken van die dag of een ondersteuningsrapport met de details van elke AI-beurt. Niets verlaat de telefoon totdat u kiest waar het naartoe gaat."
           }
         },
         "pt-BR" : {
@@ -167855,13 +167855,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "选择一天，然后选择该天作业的文字记录或一份包含每个 AI 回合详细信息的支持报告。没有选择去向前，任何内容都不会离开手机。"
+            "value" : "选择一天，然后选择该天各个作业的对话转录，或一份包含每个 AI 回合详细信息的支持报告。没有选择去向前，任何内容都不会离开手机。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "選擇一天，然後選擇該天各項工作的逐字稿或包含每個 AI 回合詳情的支援報告。在選擇要存放的位置之前，任何資料都不會離開手機。"
+            "value" : "選擇一天，然後選擇該天各項工作的逐字稿或包含每個 AI 回合詳情的支援報告。在你選擇去向之前，任何資料都不會離開手機。"
           }
         }
       }
@@ -263176,7 +263176,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exportálás egy nap…"
+            "value" : "Egy nap exportálása…"
           }
         },
         "it" : {
@@ -263194,7 +263194,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "하루 수출…"
+            "value" : "하루 내보내기…"
           }
         },
         "nl" : {
@@ -345812,13 +345812,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "还包括这部手机和你的眼镜的详情，以及该时段的崩溃记录。如果已设置，还会包括你的公司、姓名、技术人员编号、许可证和注册信息。其中可能包含客户的姓名、地址以及所说的任何其他内容。你手册中表格和页面的文字不会包含在查询结果中，但回答和规则链仍可能引用这些文字。"
+            "value" : "还包括这部手机和你的眼镜的详情，以及该时段的崩溃记录。如果已设置，还会包括你的公司、姓名、技术人员编号、许可证和注册信息。报告可能包含客户的姓名、地址以及所说的任何其他内容。你手册中表格和页面的文字不会包含在查询结果中，但回答和规则链仍可能引用这些文字。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "還包括這支手機和你的眼鏡的詳細資料，以及該時段的當機記錄。如果已設定，還會包括你的公司、姓名、技術人員編號、授權和註冊資訊。其中可能包含客戶的姓名、地址以及所說的任何其他內容。你手冊中表格和頁面的文字不會包含在查詢結果中，但回答和規則鏈仍可能引用這些文字。"
+            "value" : "還包括這支手機和你的眼鏡的詳細資料，以及該時段的當機記錄。如果已設定，還會包括你的公司、姓名、技術人員編號、授權和註冊資訊。報告可能包含客戶的姓名、地址以及所說的任何其他內容。你手冊中表格和頁面的文字不會包含在查詢結果中，但回答和規則鏈仍可能引用這些文字。"
           }
         }
       }
@@ -345900,13 +345900,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "还包括这部手机的详情，以及该时段的崩溃记录。如果已设置，还会包括你的公司、姓名、技术人员编号、许可证和注册信息。其中可能包含客户的姓名、地址以及所说的任何其他内容。你手册中表格和页面的文字不会包含在查询结果中，但回答和规则链仍可能引用这些文字。"
+            "value" : "还包括这部手机的详情，以及该时段的崩溃记录。如果已设置，还会包括你的公司、姓名、技术人员编号、许可证和注册信息。报告可能包含客户的姓名、地址以及所说的任何其他内容。你手册中表格和页面的文字不会包含在查询结果中，但回答和规则链仍可能引用这些文字。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "還包括這支手機的詳細資料，以及該時段的當機記錄。如果已設定，還會包括你的公司、姓名、技術人員編號、授權和註冊資訊。其中可能包含客戶的姓名、地址以及所說的任何其他內容。你手冊中表格和頁面的文字不會包含在查詢結果中，但回答和規則鏈仍可能引用這些文字。"
+            "value" : "還包括這支手機的詳細資料，以及該時段的當機記錄。如果已設定，還會包括你的公司、姓名、技術人員編號、授權和註冊資訊。報告可能包含客戶的姓名、地址以及所說的任何其他內容。你手冊中表格和頁面的文字不會包含在查詢結果中，但回答和規則鏈仍可能引用這些文字。"
           }
         }
       }
@@ -671711,7 +671711,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "提交包含故障排除細節的支援報告"
+            "value" : "包含故障排除細節的支援報告"
           }
         }
       }
@@ -743417,7 +743417,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "النص المحول هو من قال ماذا. تقرير الدعم يضيف، لكل تفاعل مع الذكاء الاصطناعي، النموذج، الصفحات اليدوية والصور المرسلة، التوقيتات والأخطاء — للدعم."
+            "value" : "يبيّن النص من قال ماذا. يضيف تقرير الدعم، لكل تفاعل مع الذكاء الاصطناعي، النموذج وصفحات الأدلة والصور المرسلة والتوقيتات والأخطاء — للدعم."
           }
         },
         "es-MX" : {
@@ -743429,13 +743429,13 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La transcription indique qui a dit quoi. Le rapport de soutien ajoute, pour chaque échange avec l’IA, le modèle, les pages et photos manuelles envoyées, les horaires et les erreurs — pour le soutien."
+            "value" : "La transcription indique qui a dit quoi. Le rapport de soutien ajoute, pour chaque échange avec l’IA, le modèle, les pages de manuels et les photos envoyées, les durées et les erreurs — pour le soutien."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A leirat az, hogy ki mit mondott. A támogatási jelentés minden AI-fordulóhoz hozzáadja a modellt, a manuális oldalakat és a küldött fotókat, az időzítéseket és a hibákat — a támogatás számára."
+            "value" : "Az átirat az, hogy ki mit mondott. A támogatási jelentés minden AI-fordulóhoz hozzáadja a modellt, az elküldött kézikönyvoldalakat és fotókat, az időzítéseket és a hibákat — a támogatás számára."
           }
         },
         "it" : {
@@ -743447,7 +743447,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "トランスクリプトは誰が何を言ったかです。サポートレポートには、各AIターンごとに、モデル、マニュアルページや送信された写真、タイミング、エラーが追加されます — サポート用。"
+            "value" : "文字起こしは誰が何を言ったかです。サポートレポートには、各AIターンごとに、モデル、マニュアルページや送信された写真、タイミング、エラーが追加されます — サポート用。"
           }
         },
         "ko" : {
@@ -743459,7 +743459,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het transcript is wie wat zei. Het ondersteuningsrapport voegt, voor elke AI-beurt, het model, de handmatige pagina's en verzonden foto’s, tijdschema’s en fouten toe — voor ondersteuning."
+            "value" : "De transcriptie laat zien wie wat heeft gezegd. Het ondersteuningsrapport voegt voor elke AI-beurt het model, de verzonden handleidingpagina’s en foto’s, de tijden en de fouten toe — voor ondersteuning."
           }
         },
         "pt-BR" : {
@@ -743495,7 +743495,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "逐字稿記錄誰說了什麼。支援報告額外提供每個 AI 回合的模型、手動頁面和照片、時間以及錯誤資訊——用於支援。"
+            "value" : "逐字稿記錄誰說了什麼。支援報告額外提供每個 AI 回合的模型、傳送的手冊頁面和照片、時間以及錯誤資訊——用於支援。"
           }
         }
       }
