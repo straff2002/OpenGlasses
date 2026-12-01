@@ -19,14 +19,14 @@ final class AppleModelFailureTests: XCTestCase {
             error("ModelManagerServices.ModelManagerError", 1026),
         ]))
         XCTAssertEqual(failure.causes.map(\.summary.description),
-                       ["unknown(GenerationError)#-1", "unknown(ModelManagerError)#1026"])
-        XCTAssertEqual(SafeErrorSummary(failure).description, "unknown(ModelManagerError)#1026")
+                       ["onDeviceModelFailed(GenerationError)#-1", "onDeviceModelFailed(ModelManagerError)#1026"])
+        XCTAssertEqual(SafeErrorSummary(failure).description, "onDeviceModelFailed(ModelManagerError)#1026")
     }
 
     /// A whole domain can be longer than a token: that would read "unnamed".
     func testALongDomainKeepsItsName() {
         let failure = AppleModelFailure(error("com.apple.GenerativeFunctionsFoundation.GenerativeError", 5_040_000))
-        XCTAssertEqual(SafeErrorSummary(failure).description, "unknown(GenerativeError)#5040000")
+        XCTAssertEqual(SafeErrorSummary(failure).description, "onDeviceModelFailed(GenerativeError)#5040000")
     }
 
     func testNothingAnErrorSaysIsKept() {
@@ -34,6 +34,23 @@ final class AppleModelFailureTests: XCTestCase {
         let kept = failure.causes.map(\.summary.description).joined() + (failure.errorDescription ?? "")
         XCTAssertFalse(kept.contains("technician"), kept)
         XCTAssertFalse(kept.contains("e207"), kept)
+    }
+
+    /// Technical details print an `unknown` model error's name as `custom`, since it may be a
+    /// server's word. That would hide the one thing this keeps.
+    func testAReportsTechnicalDetailsNameTheCause() {
+        let failure = AppleModelFailure(error("FoundationModels.LanguageModelSession.GenerationError", -1, [
+            error("ModelManagerServices.ModelManagerError", 1026),
+        ]))
+        for cause in failure.causes {
+            let line = "[model] model event=requestFailed provider=appleOnDevice detail=cause error=\(cause.summary)"
+            XCTAssertEqual(TechnicalEventLine.safeLine(line), line)
+        }
+        XCTAssertEqual(TechnicalEventLine.serviceError(SafeErrorSummary(failure)),
+                       "onDeviceModelFailed(ModelManagerError)#1026")
+        // The refused call's tool is one of the app's own.
+        let refused = "[model] model event=appleCallRefused provider=appleOnDevice count=2 detail=reading reason=notSaid"
+        XCTAssertEqual(TechnicalEventLine.safeLine(refused), refused)
     }
 
     func testAChainStops() {

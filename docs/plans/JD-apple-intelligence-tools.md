@@ -150,7 +150,9 @@ Only this path changed. It reads the downloaded models' rules as they are (`Loca
   replaces `GenerationError`, so its new types are read as well. Without that, recovering from a full
   window could stop working there. Any other error is logged with the domain and code of each error
   inside it, never its description. The report shows the innermost, such as
-  `unknown(ModelManagerError)#1026`. The technician hears that Apple Intelligence stopped before it
+  `onDeviceModelFailed(ModelManagerError)#1026`. It has its own category because a report's technical
+  details print an `unknown` model error's name as `custom` (`TechnicalEventLine`), which would have
+  hidden it again. The technician hears that Apple Intelligence stopped before it
   answered. **Nothing is retried:** the cause isn't known yet.
 - **Logs** hold counts and fixed tokens: `appleCallRefused` (tool, `notAsked` or `notSaid`, how many
   values) and `appleReplyReplaced` (why, how many calls, reply length).

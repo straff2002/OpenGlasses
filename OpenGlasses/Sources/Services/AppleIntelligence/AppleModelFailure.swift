@@ -25,7 +25,7 @@ struct AppleModelFailure: LocalizedError {
             code = bridged.code
         }
 
-        var summary: SafeErrorSummary { SafeErrorSummary(category: .unknown, detail: domain, code: code) }
+        var summary: SafeErrorSummary { SafeErrorSummary(category: .onDeviceModelFailed, detail: domain, code: code) }
     }
 
     /// Outermost first, never empty.
