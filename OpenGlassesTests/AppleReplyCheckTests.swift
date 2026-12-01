@@ -565,6 +565,17 @@ final class AppleReplyCheckTests: XCTestCase {
             }
         }
         XCTAssertEqual(check("Okay.", turn: "Remove the panel", job: suction).text, "Okay.")
+
+        // About a reading, not for it, and something else taken back.
+        for (turn, reply) in [("Is my last reading normal?", "Yes, it\u{2019}s often between 110 and 140 degrees."),
+                              ("What does my last reading mean?", "It means the furnace is heating normally."),
+                              ("How do I change my last reading?", "Say the new value, like \u{201C}Change supply air to 135.\u{201D}"),
+                              ("I had to remove it", "Was the gasket damaged when you removed it?"),
+                              ("Cancel that timer", "I can\u{2019}t cancel timers offline."),
+                              ("Delete that photo", "I can\u{2019}t delete photos. You can in the Job tab."),
+                              ("I did not note any leaks", "Good. Should I record that?")] {
+            XCTAssertEqual(check(reply, turn: turn, job: supply).text, reply, turn)
+        }
     }
 
     func testAUnitTheJobDoesNotHaveIsNotClaimed() {
@@ -604,9 +615,12 @@ final class AppleReplyCheckTests: XCTestCase {
 
     func testAQuestionsListIsKept() {
         for question in ["What\u{2019}s the job name, customer, site address, fault description, and any other details you\u{2019}d like to include?",
-                         "What\u{2019}s the customer\u{2019}s name, the site address, and any specific fault or technician reference?"] {
+                         "What\u{2019}s the customer\u{2019}s name, the site address, and any specific fault or technician reference?",
+                         "What\u{2019}s the fault, and what was the first sign of it?"] {
             XCTAssertEqual(check(question, turn: "Start a new job").text, question)
         }
+        let hidden = "What\u{2019}s next, your reading accepted?"
+        XCTAssertFalse(check(hidden, turn: "Supply air is 140", job: job()).text.contains("accepted"))
         XCTAssertFalse(check("What else, the supply air is in there now?", turn: "Supply air is 140", job: job()).text
             .contains("in there"))
         let quoted = "You\u{2019}re referring to the job with the technician\u{2019}s reference \u{201C}Elm Street 14.\u{201D} Do you want me to add this to your Field Assist record?"

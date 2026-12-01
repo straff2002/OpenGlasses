@@ -133,6 +133,8 @@ final class AppleRecordCallTests: XCTestCase {
         let latest = admitted("reading", correct(nil, "135"), turn: "No, 135, not 140", readings: ["return air", "supply air"])
         XCTAssertEqual(latest?["value"], "135")
         XCTAssertNil(latest?["quantity"])
+        XCTAssertEqual(admitted("reading", correct("last reading", "130"), turn: "Change the last reading to 130",
+                                readings: ["supply air", "return air"])?["quantity"], "return air")
         // With no job open, the tool says so.
         XCTAssertNotNil(admitted("reading", correct("supply air", "135"), turn: "Supply air is 135, not 140"))
     }

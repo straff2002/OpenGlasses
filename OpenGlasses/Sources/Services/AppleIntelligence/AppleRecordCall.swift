@@ -239,7 +239,8 @@ struct AppleRecordCall {
     /// had given. The tool corrects the latest reading when no name matches, so it would have put
     /// 120 on supply air.
     private static func readingToCorrect(_ quantity: String, in readings: [String], turn: String) -> String? {
-        if quantity.isEmpty {
+        // "Change the last reading to 130" names none of them.
+        if Said.words(in: quantity).allSatisfy(["the", "that", "my", "last", "latest", "reading", "value"].contains) {
             guard let latest = readings.last else { return nil }
             let named = Set(Said.words(in: turn)).intersection(measuredPlaces)
                 .union(measuredKinds(Said.words(in: turn)).subtracting(["temperature"]))

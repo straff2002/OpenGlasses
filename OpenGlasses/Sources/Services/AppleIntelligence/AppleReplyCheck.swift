@@ -77,7 +77,7 @@ enum AppleReplyCheck {
             return Outcome(text: missed ? LLMService.localMissMessage : notDone, verdict: .repeated, missed: missed)
         }
 
-        let sentences = LocalClaimStreamGate.sentences(in: input.reply)
+        let sentences = Self.sentences(in: input.reply)
         let findings = sentences.map { finding(for: $0, input: input, failed: failed) }
         let missing = findings.reduce(into: failed) { missing, finding in
             if case .unbacked(let kinds) = finding { missing.formUnion(kinds) }
@@ -117,12 +117,12 @@ enum AppleReplyCheck {
               input.calls.allSatisfy({ $0.effects.values.allSatisfy { $0 == .notSaved } }) else { return nil }
         let line = "The last reading on the job is \(last)."
         if isQuestion(input.turn), !isRequest(input.turn) {
-            guard matches(lastReadingWords, input.turn) else { return nil }
-            let sentences = LocalClaimStreamGate.sentences(in: input.reply).map(straightened)
+            guard matches(lastReadingWords, input.turn), !matches(moreThanTheReading, input.turn) else { return nil }
+            let sentences = Self.sentences(in: input.reply).map(straightened)
             let isAnswered = sentences.contains { stands($0, kinds: [.reading], job: input.job) }
             return isAnswered && !sentences.contains { claimsOtherwise($0, input: input) } ? nil : line
         }
-        guard AppleRecordCall.saysNotToSave(input.turn) || matches(takesBack, input.turn),
+        guard (AppleRecordCall.saysNotToSave(input.turn) && !matches(didNot, input.turn)) || matches(takesBack, input.turn),
               matches(aboutRecord, straightened(input.reply)) else { return nil }
         return "Nothing was changed. " + line
     }
@@ -134,9 +134,16 @@ enum AppleReplyCheck {
     }
 
     private static let lastReadingWords = regex(#"\b(?:last|latest|most recent)\s+reading\b"#)
+    /// "Is my last reading normal?" asks about it, not for it.
+    private static let moreThanTheReading = regex(
+        #"\b(?:means?|normal|ok|okay|right|correct|wrong|high|low|good|bad|safe|should|why|how|expected|range|"#
+        + #"change|delete|remove)\b"#)
+    private static let didNot = regex(#"\bdid not\b"#)
+    /// Asked of the app, about a reading: not "I had to remove it" or "Cancel that timer".
     private static let takesBack = regex(
-        #"\b(?:delete|remove|scrap|undo|discard|erase|forget|cancel|take)\s+"#
-        + #"(?:that|it|this|(?:the|my|that|this)\s+(?:[^\s.!?,;]+\s+){0,4}?(?:reading|value|entry))\b"#)
+        #"(?:^|[.!?,;]\s*|\b(?:please|then|just|you)\s+)(?:delete|remove|scrap|undo|discard|erase|forget|cancel|take)\s+"#
+        + #"(?:(?:that|it|this)(?=\s*(?:[.!?,;]|$)|\s+(?:please|off|out|from|one)\b)|"#
+        + #"(?:the|my|that|this)\s+(?:[^\s.!?,;]+\s+){0,4}?(?:reading|value|entry)\b)"#)
     private static let aboutRecord = regex(
         #"\b(?:record|log|sav|captur|includ|remov|delet|discard|cancel|clear|chang|updat|correct|erase|scrap|undo|undid)[a-z]*\b"#)
 
@@ -340,11 +347,9 @@ enum AppleReplyCheck {
     private static func isSafe(_ text: String) -> Bool {
         if isCourtesy(text) { return true }
         if matches(pleasantry, text) || (text.contains("?") && matches(saysDoneInQuestion, text)) { return false }
-        // A quote that ended the sentence before ("… “Elm Street 14.” Do you want …").
-        let unquoted = text.trimmingCharacters(in: CharacterSet(charactersIn: "\u{201C}\u{201D}\"' ").union(.whitespacesAndNewlines))
         // "The job name and serial weren't recorded" is one clause.
         let joined = subjectList.stringByReplacingMatches(
-            in: unquoted, range: NSRange(unquoted.startIndex..., in: unquoted), withTemplate: "They ")
+            in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "They ")
         let clauses = clauseBreak.stringByReplacingMatches(
             in: joined, range: NSRange(joined.startIndex..., in: joined), withTemplate: "\u{1F}")
             .split(separator: "\u{1F}").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -362,8 +367,10 @@ enum AppleReplyCheck {
         guard asks || !saysDone(first) else { return false }
         return clauses.dropFirst().allSatisfy { clause in
             !saysDone(clause) && (saysNothingDone(clause) || matches(offer, clause) || matches(requestFirst, clause)
-                || (asks && matches(listItem, clause) && !matches(statesSomething, clause))
-                || (clause.split(separator: " ").count <= 3 && !clause.contains(where: \.isNumber)))
+                || (asks && (matches(listQuestion, clause)
+                             || (matches(listItem, clause) && !matches(statesSomething, clause))))
+                || (clause.split(separator: " ").count <= 3 && !clause.contains(where: \.isNumber)
+                    && !matches(finished, clause)))
         }
     }
 
@@ -378,7 +385,13 @@ enum AppleReplyCheck {
     /// in it that could state something.
     private static let listItem = regex(#"^(?:(?:and|or)\s+)*(?:any|the|a|an|your|what|which|where|who)\b"#)
     private static let statesSomething = regex(
-        #"\d|\b(?:is|are|was|were|has|have|now|already|there|in|on|done|made|put|set|"# + saves + "|" + changes + #")\b"#)
+        #"\d|\b(?:is|are|was|were|has|have|now|already|there|in|on|done|made|put|set)\b|"# + finishedWord)
+    /// "What's next, your reading accepted?"
+    private static let finished = regex(finishedWord)
+    private static let finishedWord = #"\b(?!(?:related|needed|required|involved|speed|feed|bleed)\b)[a-z]+ed\b"#
+    /// "… and what was the value?"
+    private static let listQuestion = regex(
+        #"^(?:(?:and|or)\s+)*(?:what|which|where|who)(?:'s|\s+(?:is|are|was|were))\s+(?:the|your|its|it)\b[^\d]*$"#)
     private static let interjection = regex(#"^(?:ok(?:ay)?|sure|sorry|yes|no|please|hmm|oh)[.!]?$"#)
     private static let asksFirst = regex(
         #"^(?:what|which|when|where|who|how|do|does|did|should|shall|would|could|can|may|is|are|was|were|has|have|want|anything)\b"#)
@@ -763,6 +776,18 @@ enum AppleReplyCheck {
         + #"ok(?:ay)?|sure|great|perfect|yes|of course|no problem|you're all set)\s*[.!]*\s*$"#)
     private static let limitation = regex(
         #"\b(?:can't|cannot|can not|unable|not able|needs? a cloud|don't have|do not have|isn't available|not available)\b"#)
+
+    /// The stream's own sentences, and one that ends inside a quote: "… “Elm Street 14.” Do you want
+    /// me to add this?" is two. Joined, they are still the whole text.
+    private static func sentences(in text: String) -> [String] {
+        LocalClaimStreamGate.sentences(in: text).flatMap { part in
+            quoteEnd.stringByReplacingMatches(in: part, range: NSRange(part.startIndex..., in: part),
+                                              withTemplate: "$0\u{1F}")
+                .split(separator: "\u{1F}").map(String.init)
+        }
+    }
+
+    private static let quoteEnd = regex(#"[.!?]["'\u2019\u201D]\s+(?=(?-i:\p{Lu}))"#)
 
     private static func straightened(_ text: String) -> String {
         text.replacingOccurrences(of: "\u{2019}", with: "'")
