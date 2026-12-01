@@ -43,6 +43,41 @@ enum ReportFixtures {
             .appendingPathComponent("OpenGlasses/Sources")
     }
 
+    // MARK: - The whole app, for the source guards
+
+    /// Every Swift file in the app, by its path under `sources`, without its comment lines. Read
+    /// once: several guards need it.
+    static let appCode: [String: String] = {
+        var code: [String: String] = [:]
+        let paths = (try? FileManager.default.subpathsOfDirectory(atPath: sources.path)) ?? []
+        for path in paths where path.hasSuffix(".swift") {
+            code[path] = withoutComments((try? source(path)) ?? "")
+        }
+        return code
+    }()
+
+    static func withoutComments(_ source: String) -> String {
+        source.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+            .joined(separator: "\n")
+    }
+
+    /// How many times `text` is in `source`. It searches the bytes, so a guard can look through the
+    /// whole app for dozens of texts.
+    static func count(of text: String, in source: String) -> Int {
+        let wanted = Array(text.utf8)
+        let found = source.utf8.withContiguousStorageIfAvailable { bytes -> Int in
+            guard let start = bytes.baseAddress, !wanted.isEmpty else { return 0 }
+            var count = 0
+            var offset = 0
+            while let hit = memmem(start + offset, bytes.count - offset, wanted, wanted.count) {
+                count += 1
+                offset = UnsafeRawPointer(start).distance(to: UnsafeRawPointer(hit)) + wanted.count
+            }
+            return count
+        }
+        return found ?? source.components(separatedBy: text).count - 1
+    }
+
     // MARK: - Planted content
 
     /// A value for each kind of thing technical details mustn't have.
