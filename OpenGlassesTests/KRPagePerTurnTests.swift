@@ -269,6 +269,27 @@ final class KRPagePerTurnSessionTests: XCTestCase {
         XCTAssertNotEqual(service.stagedFigure?.presentOnPhone, true, "only the table read this turn may open")
     }
 
+    /// A request after a meter's reading (build 802) opens what its own words find. The reading's
+    /// number, a cell in Book B's table, opens nothing, on its own or with the request.
+    func testARequestAfterAReadingOpensOnlyItsOwnPage() async throws {
+        let (service, _) = try await startSession()
+        let reading = "the meter show me 145 volts"
+        service.turnSourceID = "turn-0"
+        _ = service.promptContext(turn: reading)
+        XCTAssertNil(service.stagedFigure)
+
+        let request = "show me the table for QXRT three conductors"
+        service.turnSourceID = "turn-1"
+        _ = service.promptContext(turn: request)
+        let alone = service.stagedFigure
+        XCTAssertEqual(alone?.presentOnPhone, true)
+
+        service.stageFigure(nil)
+        service.turnSourceID = "turn-2"
+        _ = service.promptContext(turn: "\(reading) \(request)")
+        XCTAssertEqual(service.stagedFigure, alone)
+    }
+
     /// Finding 3: "show me the", cut off, after a lookup. The lookup's table opens, its row marked —
     /// the search's guess never does — and with nothing to reopen nothing opens.
     func testACutOffShowMeReopensTheLookupsTable() async throws {
@@ -360,6 +381,77 @@ final class KRPagePerTurnSessionTests: XCTestCase {
         let shownAgain = try await figureTool(service, store).execute(args: ["again": true])
         XCTAssertTrue(shownAgain.hasPrefix("Back to"), shownAgain)
         XCTAssertEqual(service.stagedFigure?.figure, "Table 99")
+    }
+
+    /// A reading after a lookup opens its table by none of the ways `manual_figure` reaches it.
+    func testAReadingAfterALookupOpensNoTable() async throws {
+        let (service, store) = try await startSession()
+        service.turnSourceID = "turn-1"
+        try await lookupTable99(service, store)
+
+        service.turnSourceID = "turn-2"
+        for args in [["figure": "Table 99"], ["again": true], [:]] as [[String: Any]] {
+            let reply = try await figureTool(service, store, said: "it's 99 amps").execute(args: args)
+            XCTAssertEqual(reply, ManualFigureTool.notOpenedReply)
+        }
+        XCTAssertNil(service.sourceCenter.presented)
+        XCTAssertNil(service.sourceCenter.lensRequest)
+        XCTAssertNil(service.stagedFigure, "nor does the model get it")
+        XCTAssertFalse(service.toolPutUpPageThisTurn)
+    }
+
+    /// Opening the looked-up table logged a voice open and marked the page requested, whoever asked
+    /// for it. Unasked, it is the app's page: no voice open, with the rows, the sheet and the
+    /// model's picture as before. An earlier turn's "show me" counts for nothing.
+    func testTheLookedUpTableIsRequestedOnlyWhenTheTurnAskedToSeeIt() async throws {
+        let (service, store) = try await startSession()
+        let id = try XCTUnwrap(service.activeSession?.id)
+        func voiceOpens() -> Int {
+            SessionLogger.readEvents(at: tempRoot.appendingPathComponent("sessions").appendingPathComponent(id))
+                .filter { $0.kind == .citationOpened }.count
+        }
+        service.turnSourceID = "turn-0"
+        _ = service.promptContext(turn: "show me the conductor ratings table")
+        XCTAssertTrue(service.turnAskedForPage)
+        service.turnSourceID = "turn-1"
+        XCTAssertFalse(service.turnAskedForPage, "an earlier turn's kind")
+        try await lookupTable99(service, store)
+        var expected = voiceOpens()
+
+        for (said, origin) in [("what is it rated for", .automatic), ("it hums at night", .automatic),
+                               ("Table 99", .automatic), (nil, .automatic), ("show me the table", .requested),
+                               ("open it", .requested), ("sorry, show me the table", .requested)]
+            as [(String?, PageOrigin)] {
+            let reply = try await figureTool(service, store, said: said).execute(args: ["figure": "Table 99"])
+            let pages = try XCTUnwrap(service.sourceCenter.presented?.pages)
+            XCTAssertEqual(pages.map(\.origin), [origin], said ?? "no words")
+            XCTAssertEqual(pages.first?.citedPassages.count, 1, "the row is still marked")
+            XCTAssertEqual(pages.first?.presentOnPhone, true)
+            XCTAssertEqual(service.stagedFigure?.page, 1, "the model still gets the page")
+            XCTAssertEqual(service.stagedFigure?.presentOnPhone, false)
+            XCTAssertTrue(reply.contains("highlighted"), reply)
+            if origin == .requested { expected += 1 }
+            XCTAssertEqual(voiceOpens(), expected, said ?? "no words")
+        }
+        XCTAssertEqual(PageEvidencePolicy.classify(origin: .automatic, confirmation: .none), .shown,
+                       "the sheet records an unasked page as any the app puts up")
+    }
+
+    /// `show_source`, and a "show me" that names nothing, still open the technician's page and log it.
+    func testShowSourceAndAnObjectlessShowMeStillOpenRequestedPages() async throws {
+        let (service, store) = try await startSession()
+        let id = try XCTUnwrap(service.activeSession?.id)
+        service.turnSourceID = "turn-1"
+        try await lookupTable99(service, store)
+        service.turnSourceID = "turn-2"
+        _ = service.promptContext(turn: "show me the")
+        XCTAssertEqual(service.sourceCenter.presented?.pages.map(\.origin), [.requested])
+        _ = try await ShowSourceTool(documentStore: store, sessionService: service,
+                                     currentUtterance: { "show me the table" }).execute(args: ["which": "Table 99"])
+        XCTAssertEqual(service.sourceCenter.presented?.pages.map(\.origin), [.requested])
+        let opens = SessionLogger.readEvents(at: tempRoot.appendingPathComponent("sessions").appendingPathComponent(id))
+            .filter { $0.kind == .citationOpened }
+        XCTAssertEqual(opens.map { $0.payload?["origin"]?.value as? String }, ["voice", "voice"])
     }
 
     /// A printed page said in words opens through the printed page numbers.

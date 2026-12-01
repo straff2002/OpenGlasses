@@ -150,9 +150,10 @@ enum ActivityFeed {
             guard let words = ActivityTitler.title(tool: tool, actionKey: actionKey,
                                                    approvalSummary: approvalSummary,
                                                    effectClass: effectClass) else { return nil }
+            let title = RuleChainTool.trailTitle(words.title, tool: tool, actionKey: actionKey, outcome: outcome)
             return ActivityEntry(
                 id: id, at: at, kind: plannedStep == nil ? .action : .plannedStep,
-                title: RuleChainTool.trailTitle(words.title, tool: tool, actionKey: actionKey, outcome: outcome),
+                title: VanStockTool.trailTitle(title, tool: tool, actionKey: actionKey, outcome: outcome),
                 detail: plannedStep?.goal ?? words.detail, tool: tool,
                 goalID: goalID, stepID: stepID,
                 authorisation: scheduledTask == nil ? .asked : .scheduled, origin: origin,
