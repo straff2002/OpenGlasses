@@ -364,11 +364,20 @@ final class CrashNoteStoreTests: XCTestCase {
                        "the last screen extends the span past the ring's last persisted event")
     }
 
-    // MARK: - The export
+    // MARK: - In every report
 
-    private let environment = DiagnosticExportEnvironment(appVersion: "1.5", buildNumber: "777",
-                                                          systemName: "iOS", systemVersion: "26.2",
-                                                          deviceModel: "iPhone17,1")
+    /// The technical section, which every report has.
+    private func section(history: [DiagnosticRing.Entry], crashNotes: [CrashNote] = [],
+                         lastScreens: [LastScreens] = []) -> String {
+        var technical = ReportFixtures.quietPhone
+        technical.events.history = history
+        technical.events.runID = "now"
+        technical.crashNotes = crashNotes
+        technical.lastScreens = lastScreens
+        return technical.lines(from: base.addingTimeInterval(-60), to: base.addingTimeInterval(6_000),
+                               now: base.addingTimeInterval(6_000), timeZone: TimeZone(identifier: "UTC")!)
+            .joined(separator: "\n")
+    }
 
     private func entry(_ offset: TimeInterval, run: String) -> DiagnosticRing.Entry {
         .init(timestamp: base.addingTimeInterval(offset), category: .lifecycle, name: .app,
@@ -381,23 +390,24 @@ final class CrashNoteStoreTests: XCTestCase {
         screens.record("MemoryView.swift", appeared: true, at: base.addingTimeInterval(92))
         let matched = Self.note(at: base.addingTimeInterval(60))
         let stray = Self.note(at: base.addingTimeInterval(5_000), offset: 7)
-        let document = DiagnosticExportBuilder.build(
-            entries: [], environment: environment, previousEntries: previous,
-            crashNotes: [matched, stray], lastScreens: [screens], currentRun: "now",
-            now: base.addingTimeInterval(6_000), timeZone: TimeZone(identifier: "UTC")!)
-        XCTAssertTrue(document.body.contains("ended in a crash after its last event at "))
-        XCTAssertTrue(document.body.contains("MemoryView.swift opened"))
-        XCTAssertTrue(document.body.contains("OpenGlasses  9F8E  +0x1"))
-        XCTAssertTrue(document.body.contains("A crash the phone recorded (run not identified)"))
-        // Run b had no note: today's wording.
-        XCTAssertEqual(document.body.components(separatedBy: "exit reason unknown").count - 1, 1)
+        let text = section(history: previous, crashNotes: [matched, stray], lastScreens: [screens])
+        XCTAssertTrue(text.contains("Crashes the phone recorded (2)"))
+        // The run's last screen is its last event.
+        XCTAssertTrue(text.contains("Ended in a crash after its last event at 08:01:32 — SIGABRT (EXC_CRASH)"), text)
+        XCTAssertTrue(text.contains("08:01:32  MemoryView.swift opened"))
+        XCTAssertTrue(text.contains("OpenGlasses  9F8E  +0x1"))
+        XCTAssertTrue(text.contains("A crash the phone recorded (run not identified), dated 09:23:20"))
+        XCTAssertTrue(text.contains("OpenGlasses  9F8E  +0x7"))
+        // Each run's events are still marked apart.
+        XCTAssertEqual(text.components(separatedBy: "── an earlier run of the app ──").count - 1, 2)
     }
 
-    func testWithNoNoteEveryEarlierRunKeepsTodaysWording() {
-        let document = DiagnosticExportBuilder.build(entries: [], environment: environment,
-                                                     previousEntries: [entry(0, run: "a")])
-        XCTAssertTrue(document.body.contains("Previous run (may be a different app build; exit reason unknown)"))
-        XCTAssertFalse(document.body.lowercased().contains("ended in a crash"))
+    func testWithNoNoteNoRunIsSaidToHaveCrashed() {
+        let text = section(history: [entry(0, run: "a")])
+        XCTAssertTrue(text.contains("── an earlier run of the app ──"))
+        XCTAssertTrue(text.contains("Crashes the phone recorded (0)"))
+        XCTAssertTrue(text.contains("None in this period."))
+        XCTAssertFalse(text.lowercased().contains("ended in a crash"))
     }
 }
 

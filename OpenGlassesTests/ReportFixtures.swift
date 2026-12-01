@@ -312,6 +312,46 @@ enum ReportFixtures {
         try XCTUnwrap(build(try approval(entry, contents), full: try full(contents)))
     }
 
+    /// A phone with nothing recorded on it.
+    static var quietPhone: TechnicalReport { TechnicalReport(phone: technical.phone) }
+
+    /// A full report made by the report screen's own policy and builder, for a test with its own
+    /// jobs, conversations and turns.
+    static func report(_ scope: JobTranscriptExport.Scope, jobs: [JobTranscriptExport.Job] = [],
+                       conversations: [JobTranscriptExport.Conversation] = [],
+                       details: JobTranscriptExport.Details = .init(),
+                       technical: TechnicalReport = ReportFixtures.quietPhone, app: String? = nil,
+                       answeredBy: String? = nil, secrets: [String] = [],
+                       at now: Date) throws -> SendableReport {
+        let entry: ReportEntryPoint
+        let contents: ReportContents
+        var window = (start: now.addingTimeInterval(-24 * hour), end: now.addingTimeInterval(1))
+        switch scope {
+        case .job(let sessionId):
+            entry = .pastJob(sessionId: sessionId)
+            contents = .job(sessionId: sessionId)
+        case .day(let day):
+            entry = .day(day)
+            contents = .day(day, otherConversations: true)
+            window = JobTranscriptExport.window(of: day, calendar: calendar)
+        case .conversation(let threadId):
+            entry = .settings
+            contents = .conversation(threadId: threadId)
+        case .reply(let threadId, let messageId):
+            entry = .reply(threadId: threadId, messageId: messageId)
+            contents = .reply(threadId: threadId, messageId: messageId)
+        }
+        var gathered = JobTranscriptExporter.Gathered(scope: scope, options: contents.options, window: window)
+        gathered.jobs = jobs
+        gathered.conversations = conversations
+        gathered.details = details
+        gathered.answeredBy = answeredBy
+        let full = ReportFileBuilder.FullReport(gathered: gathered, app: app)
+        let made = ReportFileBuilder.build(try approval(entry, contents), technical: technical, full: full,
+                                           secrets: secrets, now: now, calendar: calendar)
+        return try XCTUnwrap(made)
+    }
+
     static func technicalReport(_ policy: ReportPolicy = ReportFixtures.policy()) throws -> SendableReport {
         try XCTUnwrap(build(try approval(.settings, policy: policy)))
     }

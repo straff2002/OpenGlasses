@@ -190,6 +190,7 @@ final class ReportAddressRulesTests: XCTestCase {
         }
         XCTAssertTrue(DeveloperContact.isDeveloper(DeveloperContact.supportEmail),
                       "the published address is always one of them")
+        XCTAssertEqual(DeveloperContact.supportEmail, "g@skunkworks.kiwi")
     }
 
     func testOneFieldCannotHoldASecondAddress() {
@@ -210,7 +211,7 @@ final class ReportAddressRulesTests: XCTestCase {
             .string("a@northbridge.example,b@northbridge.example"), resolvableVaultIds: []))
     }
 
-    // MARK: - A report on screen when the phone changes
+    // MARK: - When the phone changes
 
     private static func states() -> [Rules] {
         [false, true].flatMap { company in
@@ -225,145 +226,58 @@ final class ReportAddressRulesTests: XCTestCase {
         }
     }
 
-    private func requests(opened rules: Rules) -> [SupportReportRequest] {
-        let day = Date(timeIntervalSince1970: 1_800_000_000)
-        return [
-            .named(.day(day)),
-            .afterFailedTurn(at: day, threadId: "t", reason: "The AI turn failed."),
-            .afterCrash(at: day, route: rules.crashRoute),
-            .pilot(day: day, enrolment: nil, contacts: ["lead@northbridge.example", Self.developer], rules: rules),
-            .pilot(day: day, enrolment: nil, contacts: [Self.developer], rules: rules),
-        ]
-    }
-
-    private func delivery(of request: SupportReportRequest, _ rules: Rules) -> Rules.Delivery {
-        rules.delivery(for: request.route, technicalOnly: request.options.technicalOnly)
-    }
-
-    /// For every pair of states, a report made in the first is checked in the second. Either it may
-    /// still go exactly as it was made, which the second state's own rules must allow, or it's made
-    /// again as they say. Both must keep the main rule, and nothing may be added.
-    func testEveryChangeIsCaughtBeforeAReportIsSent() {
-        var stillAllowed = 0, madeAgain = 0
+    /// For every pair of states, an answer worked out in the first is checked in the second. It's
+    /// allowed only if it's exactly the second state's own. Otherwise the second state's answer is
+    /// used instead. Both must keep the main rule, and nothing may be added. `ReportPolicy` asks
+    /// this for every full report, and `ReportPolicyChangeTests` checks what it makes of it.
+    func testOnlyTheStatesOwnAnswerIsAllowed() {
+        let contacts = ["lead@northbridge.example", Self.developer]
+        var stillAllowed = 0, replaced = 0
         for before in Self.states() {
-            for request in requests(opened: before) {
-                let built = delivery(of: request, before)
-                XCTAssertTrue(before.allows(built, for: request.route), "nothing changed: \(before)")
-                for after in Self.states() {
-                    let name = "\(before) → \(after), \(request.route)"
-                    let sent: Rules.Delivery
-                    if after.allows(built, for: request.route) {
-                        stillAllowed += 1
-                        sent = built
-                    } else {
-                        madeAgain += 1
-                        let again = request.under(after)
-                        sent = delivery(of: again, after)
-                        XCTAssertEqual(sent.contents == .technicalOnly, again.options.technicalOnly, name)
-                        XCTAssertTrue(after.allows(sent, for: again.route), name)
-                        if request.options.technicalOnly { XCTAssertTrue(again.options.technicalOnly, name) }
-                        if case .pilot(let contacts) = request.route {
-                            XCTAssertTrue(Set(sent.recipients).isSubset(of: contacts), name)
+            let kept = PilotReportRecipients.allowed(contacts, medicalCompliance: before.medicalCompliance)
+            for route in [Rules.Route.support, .crash, .pilot(contacts: kept), .pilot(contacts: [Self.developer])] {
+                for technicalOnly in [false, true] {
+                    let built = before.delivery(for: route, technicalOnly: technicalOnly)
+                    XCTAssertTrue(before.allows(built, for: route), "nothing changed: \(before)")
+                    for after in Self.states() {
+                        let name = "\(before) → \(after), \(route), technical \(technicalOnly)"
+                        let isTechnical = built.contents == .technicalOnly
+                        let own = after.delivery(for: route, technicalOnly: isTechnical)
+                        XCTAssertTrue(after.allows(own, for: route), name)
+                        XCTAssertEqual(after.allows(built, for: route), built == own, name)
+                        if built == own { stillAllowed += 1 } else { replaced += 1 }
+                        if isTechnical { XCTAssertEqual(own.contents, .technicalOnly, name) }
+                        if case .pilot(let saved) = route {
+                            XCTAssertTrue(Set(own.recipients).isSubset(of: saved), name)
                         }
-                    }
-                    if sent.contents == .normal, sent.recipients.contains(where: isTheDevelopers) {
-                        XCTAssertFalse(after.medicalCompliance, name)
-                        if case .pilot = request.route {} else { XCTAssertFalse(after.companyPhone, name) }
+                        if own.contents == .normal, own.recipients.contains(where: isTheDevelopers) {
+                            XCTAssertFalse(after.medicalCompliance, name)
+                            if case .pilot = route {} else { XCTAssertFalse(after.companyPhone, name) }
+                        }
                     }
                 }
             }
         }
         XCTAssertGreaterThan(stillAllowed, 0)
-        XCTAssertGreaterThan(madeAgain, 0)
+        XCTAssertGreaterThan(replaced, 0)
     }
 
-    func testACrashReportOpenBeforeThePhoneBecameACompanysIsMadeAgainWithTechnicalDetails() {
-        let day = Date(timeIntervalSince1970: 1_800_000_000)
-        let request = SupportReportRequest.afterCrash(at: day, route: Rules().crashRoute)
-        XCTAssertFalse(request.options.technicalOnly)
-        let built = delivery(of: request, Rules())
-        XCTAssertEqual(built, .init(recipients: [Self.developer], contents: .normal))
-
-        for changed in [Rules(companyPhone: true), Rules(medicalCompliance: true)] {
-            XCTAssertFalse(changed.allows(built, for: request.route))
-            let again = request.under(changed)
-            XCTAssertTrue(again.options.technicalOnly)
-            XCTAssertFalse(again.options.otherConversations)
-            XCTAssertEqual(again.recipients, [Self.developer])
-            // Back to a personal phone, or to one with its own address: still technical only.
-            XCTAssertTrue(again.under(Rules()).options.technicalOnly)
-            let addressed = again.under(Rules(companyPhone: true, supportEmail: "help@northbridge.example"))
-            XCTAssertEqual(addressed.recipients, ["help@northbridge.example"])
-            XCTAssertTrue(addressed.options.technicalOnly, "nothing is added to a report made for the developer")
+    /// Whatever else matches, an answer with someone added isn't allowed.
+    func testAnAnswerWithSomeoneAddedIsRefused() {
+        for rules in Self.states() {
+            for route in [Rules.Route.support, .crash, .pilot(contacts: ["lead@northbridge.example"])] {
+                var changed = rules.delivery(for: route, technicalOnly: false)
+                changed.recipients.append("other@northbridge.example")
+                XCTAssertFalse(rules.allows(changed, for: route), "\(rules), \(route)")
+                let toDeveloper = Rules.Delivery(recipients: [Self.developer], contents: .normal)
+                if rules.companyPhone || rules.medicalCompliance {
+                    XCTAssertFalse(rules.allows(toDeveloper, for: route), "\(rules), \(route)")
+                }
+            }
         }
-    }
-
-    func testMedicalComplianceTurnedOnUnderAPilotReportTakesTheDeveloperOutForGood() {
-        let day = Date(timeIntervalSince1970: 1_800_000_000)
-        let contacts = [Self.developer, "lead@northbridge.example"]
-        let request = SupportReportRequest.pilot(day: day, enrolment: "e", contacts: contacts, rules: Rules())
-        XCTAssertEqual(request.recipients, contacts)
-        let built = delivery(of: request, Rules())
-
-        let medical = Rules(medicalCompliance: true)
-        XCTAssertFalse(medical.allows(built, for: request.route))
-        let again = request.under(medical)
-        XCTAssertEqual(again.recipients, ["lead@northbridge.example"])
-        XCTAssertEqual(again.under(Rules()).recipients, ["lead@northbridge.example"], "not put back")
-        XCTAssertEqual(again.pilotContacts, contacts, "the saved contacts haven't changed")
-        XCTAssertTrue(again.pilotIsCurrent(enabled: true, enrolment: "e", contacts: contacts))
-
-        // Nobody left: no address, and never the support address or the developer.
-        let alone = SupportReportRequest.pilot(day: day, enrolment: nil, contacts: [Self.developer], rules:
-            Rules(medicalCompliance: true, supportEmail: "help@northbridge.example"))
-        XCTAssertEqual(alone.recipients, [])
-        XCTAssertEqual(delivery(of: alone, medical), .init(recipients: [], contents: .normal))
-    }
-
-    func testAPilotReportIsStillHeldToItsDayEnrolmentAndContacts() {
-        let day = Date(timeIntervalSince1970: 1_800_000_000)
-        let contacts = ["lead@northbridge.example"]
-        let request = SupportReportRequest.pilot(day: day, enrolment: "e", contacts: contacts, rules: Rules())
-        XCTAssertEqual(request.pilotDay, day)
-        XCTAssertEqual(request.scope, .day(day))
-        XCTAssertNil(request.widerDay)
-        XCTAssertTrue(request.options.otherConversations)
-        XCTAssertTrue(request.pilotIsCurrent(enabled: true, enrolment: "e", contacts: contacts))
-        XCTAssertFalse(request.pilotIsCurrent(enabled: false, enrolment: "e", contacts: contacts))
-        XCTAssertFalse(request.pilotIsCurrent(enabled: true, enrolment: "other", contacts: contacts))
-        XCTAssertFalse(request.pilotIsCurrent(enabled: true, enrolment: nil, contacts: contacts))
-        XCTAssertFalse(request.pilotIsCurrent(enabled: true, enrolment: "e", contacts: ["new@northbridge.example"]))
-        XCTAssertFalse(request.pilotIsCurrent(enabled: true, enrolment: "e", contacts: nil))
-        XCTAssertTrue(SupportReportRequest.named(.day(day)).pilotIsCurrent(enabled: false, enrolment: "e", contacts: nil),
-                      "an ordinary report has no pilot rules")
     }
 
     // MARK: - Words
-
-    func testTheSheetSaysWhenPilotContactsIncludeTheDeveloper() {
-        let route = Rules.Route.pilot(contacts: [])
-        let with = ["lead@northbridge.example", "G@skunkworks.kiwi"]
-        XCTAssertEqual(Rules(companyPhone: true).pilotDeveloperNote(for: route, recipients: with),
-                       "This includes Avenkin's developer, who will receive that day's conversations and jobs.")
-        XCTAssertNil(Rules(companyPhone: true).pilotDeveloperNote(for: route, recipients: ["lead@northbridge.example"]))
-        XCTAssertNil(Rules().pilotDeveloperNote(for: route, recipients: with))
-        XCTAssertNil(Rules(companyPhone: true, medicalCompliance: true).pilotDeveloperNote(for: route, recipients: with))
-        XCTAssertNil(Rules(companyPhone: true).pilotDeveloperNote(for: .crash, recipients: with))
-    }
-
-    func testNoAddressSaysWhyOnEachKindOfPhone() {
-        let personal = Rules(medicalCompliance: true).noAddressNote(for: .support)
-        XCTAssertTrue(personal.contains("Medical Compliance"))
-        XCTAssertFalse(personal.lowercased().contains("organisation") || personal.contains("manager"))
-        for medical in [false, true] {
-            let company = Rules(companyPhone: true, medicalCompliance: medical).noAddressNote(for: .support)
-            XCTAssertTrue(company.contains("manager"))
-            XCTAssertFalse(company.contains("hasn't set"), "its address might be set, and be the developer's")
-        }
-        let pilot = Rules(companyPhone: true, medicalCompliance: true).noAddressNote(for: .pilot(contacts: []))
-        XCTAssertTrue(pilot.contains("pilot contacts"))
-        XCTAssertFalse(pilot.contains("manager"))
-    }
 
     /// Under the support email, Settings names the address reports go to or says there's none, says
     /// when a saved one isn't used, and never leaves out where a crash report goes.

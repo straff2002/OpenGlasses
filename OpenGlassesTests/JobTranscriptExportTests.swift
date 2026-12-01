@@ -8,6 +8,8 @@ import XCTest
 /// midnight is stamped — is stated here with fixed dates in UTC.
 final class JobTranscriptExportTests: XCTestCase {
 
+    private typealias F = ReportFixtures
+
     private static let utc = TimeZone(identifier: "UTC")!
 
     private static var calendar: Calendar {
@@ -178,7 +180,15 @@ final class JobTranscriptExportTests: XCTestCase {
         XCTAssertEqual(document.lineCount, 3)
     }
 
-    // MARK: - Troubleshooting details
+    // MARK: - Troubleshooting details (a report, made as the report screen makes it)
+
+    /// A phone with one event.
+    private static func technical(eventAt date: Date) -> TechnicalReport {
+        var technical = ReportFixtures.quietPhone
+        technical.events.current = [DiagnosticRing.Entry(timestamp: date, category: .tools, name: .toolRun,
+                                                         line: "[network] request event=failed")]
+        return technical
+    }
 
     private static func trace(at date: Date, session: String? = nil, thread: String? = nil,
                               failed: Bool = false) -> TurnTrace {
@@ -201,7 +211,7 @@ final class JobTranscriptExportTests: XCTestCase {
         return TurnTrace(timeline, sealedAt: date.addingTimeInterval(4))
     }
 
-    func testASupportReportPutsEachAITurnUnderTheLineItAnswered() {
+    func testAReportPutsEachAITurnUnderTheLineItAnswered() throws {
         let session = Self.session("s1", startedAt: Self.date(26, 9, 12))
         let thread = Self.thread([
             Self.message("user", "What's the gas pressure?", at: Self.date(26, 9, 13)),
@@ -217,19 +227,17 @@ final class JobTranscriptExportTests: XCTestCase {
         let details = JobTranscriptExport.Details(
             traces: [Self.trace(at: Self.date(26, 9, 13), session: "s1"),
                      Self.trace(at: Self.date(26, 9, 30), session: "s1", failed: true)],
-            jobEvents: ["s1": events],
-            phone: ["Device: iPhone17,1"],
-            appEvents: [.init(at: Self.date(26, 9, 30), line: "[network] request event=failed")],
-            debugLog: [])
-        let document = JobTranscriptExport.document(scope: .job(sessionId: "s1"), jobs: [job],
-                                                    exportedAt: Self.date(26, 14, 0),
-                                                    timeZone: Self.utc, details: details)
-        let lines = document.body.components(separatedBy: "\n")
+            jobEvents: ["s1": events])
+        let report = try F.report(.job(sessionId: "s1"), jobs: [job], details: details,
+                                  technical: Self.technical(eventAt: Self.date(26, 9, 30)),
+                                  at: Self.date(26, 14, 0))
+        let body = F.text(report)
+        let lines = report.rows
 
-        XCTAssertEqual(document.title, "Job 1005 support report — 2026-09-26")
-        XCTAssertTrue(document.body.contains(JobTranscriptExport.troubleshootingPreamble))
-        XCTAssertEqual(document.turnCount, 2)
-        XCTAssertEqual(document.failedTurnCount, 1)
+        XCTAssertEqual(report.title, "Report — Job 1005 — 2026-09-26")
+        XCTAssertTrue(body.contains(JobTranscriptExport.troubleshootingPreamble))
+        XCTAssertEqual(report.turnCount, 2)
+        XCTAssertEqual(report.failedTurnCount, 1)
 
         let asked = lines.firstIndex(of: "09:13  Technician: What's the gas pressure?")!
         let turn = lines.firstIndex(of: "09:13  · AI turn answered")!
@@ -238,36 +246,32 @@ final class JobTranscriptExportTests: XCTestCase {
         XCTAssertLessThan(turn, answered)
 
         // The local model's path is reduced to its file name.
-        XCTAssertTrue(document.body.contains("model: anthropic / claude.bin · transcribed by onDevice"))
-        XCTAssertTrue(document.body.contains("instructions of 5500 characters (system prompt 4000, field assist: vault, job and manual passages 1500) + a photo"))
-        XCTAssertTrue(document.body.contains("manual pages: Lennox SLP99 IOM, page 12"))
-        XCTAssertTrue(document.body.contains("tools: lookup_part (completed)"))
-        XCTAssertTrue(document.body.contains("timing: first output after 1.2 s, reply complete after 3.4 s"))
+        XCTAssertTrue(body.contains("model: anthropic / claude.bin · transcribed by onDevice"))
+        XCTAssertTrue(body.contains("instructions of 5500 characters (system prompt 4000, field assist: vault, job and manual passages 1500) + a photo"))
+        XCTAssertTrue(body.contains("manual pages: Lennox SLP99 IOM, page 12"))
+        XCTAssertTrue(body.contains("tools: lookup_part (completed)"))
+        XCTAssertTrue(body.contains("timing: first output after 1.2 s, reply complete after 3.4 s"))
         XCTAssertTrue(lines.contains("09:30  · AI turn FAILED — rateLimited#429"))
 
         // The job log is in the timeline; its conversation events are not repeated.
         XCTAssertTrue(lines.contains("09:20  [job] task started — Replace the flame sensor"))
-        XCTAssertFalse(document.body.contains("[job] user message"))
+        XCTAssertFalse(body.contains("[job] user message"))
 
-        XCTAssertTrue(lines.contains("Device: iPhone17,1"))
+        XCTAssertTrue(lines.contains("Device: iPhone18,1"))
         XCTAssertTrue(lines.contains("09:30:00  [network] request event=failed"))
     }
 
-    func testASupportReportNamesTheAppCopyInItsHeader() {
+    func testAReportNamesTheAppCopyInItsHeader() throws {
         let app = "2026.10 (460) · 9f9f57e28 · TestFlight · com.example.app"
-        let stamped = JobTranscriptExport.document(
-            scope: .day(Self.date(26, 0, 0)), jobs: [], exportedAt: Self.date(26, 14, 0),
-            timeZone: Self.utc, details: .init(app: app))
-        // Third line: under the title and the export time, above everything said.
-        XCTAssertEqual(stamped.body.components(separatedBy: "\n")[2], "App \(app)")
-
-        let unstamped = JobTranscriptExport.document(
-            scope: .day(Self.date(26, 0, 0)), jobs: [], exportedAt: Self.date(26, 14, 0),
-            timeZone: Self.utc, details: .init())
-        XCTAssertEqual(unstamped.body.components(separatedBy: "\n")[2], "")
+        let report = try F.report(.day(Self.date(26, 0, 0)), app: app, at: Self.date(26, 14, 0))
+        // Third line: under the title and the export time, above everything said. A bundle id
+        // someone chose for their own copy comes later, with the phone's other names.
+        XCTAssertEqual(report.rows[2], "App " + F.quietPhone.phone.build.summary)
+        XCTAssertTrue(report.rows[2].hasPrefix("App 2026.12 (809) · 9f9f57e28 · TestFlight · "))
+        XCTAssertGreaterThan(try XCTUnwrap(report.rows.firstIndex(of: "App \(app)")), 2)
     }
 
-    func testSearchEvidenceAppearsOnlyInSupportReportsWithOutcomeAndSources() {
+    func testSearchEvidenceAppearsOnlyInReportsWithOutcomeAndSources() throws {
         let session = Self.session("s1", startedAt: Self.date(26, 9, 12))
         let thread = Self.thread([
             Self.message("user", "When does Sporting play today?", at: Self.date(26, 9, 13)),
@@ -282,14 +286,13 @@ final class JobTranscriptExportTests: XCTestCase {
             .init(name: "web_search", outcome: "completed",
                   search: .init(query: "long search", result: "too long", remainingResultCharacters: 3)),
         ]
-        let support = JobTranscriptExport.document(
-            scope: .job(sessionId: "s1"), jobs: [job], exportedAt: Self.date(26, 14, 0),
-            timeZone: Self.utc, details: .init(traces: [trace]))
-        XCTAssertTrue(support.body.contains("Sporting 2026-10-25"))
-        XCTAssertTrue(support.body.contains("Sources: https://example.com/fixture"))
-        XCTAssertTrue(support.body.contains("web search (tool call 2, failed)"))
-        XCTAssertTrue(support.body.contains("Search unavailable"))
-        XCTAssertTrue(support.body.contains("returned text [truncated]:"))
+        let report = F.text(try F.report(.job(sessionId: "s1"), jobs: [job], details: .init(traces: [trace]),
+                                         at: Self.date(26, 14, 0)))
+        XCTAssertTrue(report.contains("Sporting 2026-10-25"))
+        XCTAssertTrue(report.contains("Sources: https://example.com/fixture"))
+        XCTAssertTrue(report.contains("web search (tool call 2, failed)"))
+        XCTAssertTrue(report.contains("Search unavailable"))
+        XCTAssertTrue(report.contains("returned text [truncated]:"))
 
         let plain = JobTranscriptExport.document(
             scope: .job(sessionId: "s1"), jobs: [job], exportedAt: Self.date(26, 14, 0), timeZone: Self.utc)
@@ -299,15 +302,14 @@ final class JobTranscriptExportTests: XCTestCase {
 
     // MARK: - The seal, in the report (Plan KE)
 
-    func testASealedJobsHeadingSaysSoAndARefusedCallShowsAsRefused() {
+    func testASealedJobsHeadingSaysSoAndARefusedCallShowsAsRefused() throws {
         var session = Self.session("s1", startedAt: Self.date(26, 9, 12))
         session.vaultOnly = true
         let job = JobTranscriptExport.job(session: session, vaultName: "Acme Fridges", thread: nil, events: [])
         var trace = Self.trace(at: Self.date(26, 9, 13), session: "s1")
         trace.toolCalls = [.init(name: "web_search", outcome: "refused")]
-        let body = JobTranscriptExport.document(
-            scope: .job(sessionId: "s1"), jobs: [job], exportedAt: Self.date(26, 14, 0),
-            timeZone: Self.utc, details: .init(traces: [trace])).body
+        let body = F.text(try F.report(.job(sessionId: "s1"), jobs: [job], details: .init(traces: [trace]),
+                                       at: Self.date(26, 14, 0)))
         XCTAssertTrue(body.components(separatedBy: "\n").contains("Vault: Acme Fridges · Vault-only: on"), body)
         XCTAssertTrue(body.contains("tools: web_search (refused)"), body)
         XCTAssertFalse(body.contains("web search (tool call"), body)
@@ -346,20 +348,19 @@ final class JobTranscriptExportTests: XCTestCase {
         XCTAssertFalse(document.body.contains(JobTranscriptExport.troubleshootingPreamble))
     }
 
-    func testASupportReportMasksConfiguredSecretsEvenInWhatWasSaid() {
+    func testAReportMasksConfiguredSecretsEvenInWhatWasSaid() throws {
         let job = JobTranscriptExport.job(
             session: Self.session("s1", startedAt: Self.date(26, 9, 12)), vaultName: "Refrigeration",
             thread: Self.thread([Self.message("user", "the gateway code is plover-quartz-lantern",
                                               at: Self.date(26, 9, 13))]),
             events: [])
-        let document = JobTranscriptExport.document(
-            scope: .job(sessionId: "s1"), jobs: [job], exportedAt: Self.date(26, 14, 0),
-            timeZone: Self.utc, details: .init(), secrets: ["plover-quartz-lantern"])
-        XCTAssertFalse(document.body.contains("plover-quartz-lantern"))
-        XCTAssertFalse(document.redactionHits.isEmpty)
+        let report = try F.report(.job(sessionId: "s1"), jobs: [job], secrets: ["plover-quartz-lantern"],
+                                  at: Self.date(26, 14, 0))
+        XCTAssertFalse(F.text(report).contains("plover-quartz-lantern"))
+        XCTAssertFalse(report.masked.isEmpty)
     }
 
-    func testADayCanCarryConversationsOutsideJobsWithTheirOwnTurns() {
+    func testADayCanCarryConversationsOutsideJobsWithTheirOwnTurns() throws {
         let job = JobTranscriptExport.job(
             session: Self.session("s1", startedAt: Self.date(26, 9, 0)), vaultName: "Refrigeration",
             thread: nil, events: [Self.said("On the job", at: Self.date(26, 9, 5))])
@@ -371,31 +372,30 @@ final class JobTranscriptExportTests: XCTestCase {
             Self.trace(at: Self.date(26, 12, 0), thread: "t-outside", failed: true),
             Self.trace(at: Self.date(26, 15, 0)),
         ])
-        let document = JobTranscriptExport.document(
-            scope: .day(Self.date(26, 0, 0)), jobs: [job], exportedAt: Self.date(26, 18, 0),
-            timeZone: Self.utc, conversations: [outside], details: details)
+        let report = try F.report(.day(Self.date(26, 0, 0)), jobs: [job], conversations: [outside],
+                                  details: details, at: Self.date(26, 18, 0))
+        let body = F.text(report)
 
-        XCTAssertEqual(document.title, "Support report — 2026-09-26 (1 job)")
-        XCTAssertTrue(document.body.contains("Outside a job: Weather this afternoon"))
-        XCTAssertTrue(document.body.contains("12:00  Technician: Will it rain?"))
-        XCTAssertTrue(document.body.contains("12:00  · AI turn FAILED — rateLimited#429"))
+        XCTAssertEqual(report.title, "Report — 2026-09-26")
+        XCTAssertEqual(report.jobCount, 1)
+        XCTAssertTrue(body.contains("Outside a job: Weather this afternoon"))
+        XCTAssertTrue(body.contains("12:00  Technician: Will it rain?"))
+        XCTAssertTrue(body.contains("12:00  · AI turn FAILED — rateLimited#429"))
         // A turn with no saved conversation still appears, on its own.
-        XCTAssertTrue(document.body.contains("Other AI turns (no saved conversation)"))
-        XCTAssertTrue(document.body.contains("15:00  · AI turn answered"))
-        XCTAssertEqual(document.turnCount, 2)
-        XCTAssertEqual(document.lineCount, 2)
+        XCTAssertTrue(body.contains("Other AI turns (no saved conversation)"))
+        XCTAssertTrue(body.contains("15:00  · AI turn answered"))
+        XCTAssertEqual(report.turnCount, 2)
+        XCTAssertEqual(report.lineCount, 2)
     }
 
-    func testAJobReportNeverCarriesTurnsFromOutsideTheJob() {
+    func testAJobReportNeverCarriesTurnsFromOutsideTheJob() throws {
         let job = JobTranscriptExport.job(
             session: Self.session("s1", startedAt: Self.date(26, 9, 0)), vaultName: "Refrigeration",
             thread: nil, events: [])
         let details = JobTranscriptExport.Details(traces: [Self.trace(at: Self.date(26, 12, 0), thread: "elsewhere")])
-        let document = JobTranscriptExport.document(scope: .job(sessionId: "s1"), jobs: [job],
-                                                    exportedAt: Self.date(26, 18, 0), timeZone: Self.utc,
-                                                    details: details)
-        XCTAssertFalse(document.body.contains("AI turn answered"))
-        XCTAssertEqual(document.turnCount, 0)
+        let report = try F.report(.job(sessionId: "s1"), jobs: [job], details: details, at: Self.date(26, 18, 0))
+        XCTAssertFalse(F.text(report).contains("AI turn answered"))
+        XCTAssertEqual(report.turnCount, 0)
     }
 
     /// Support report, build 728: a 65-second turn read as Grok's alone, when Gemini had spent
@@ -446,7 +446,7 @@ final class JobTranscriptExportTests: XCTestCase {
 
     /// A tester's report printed each turn above the question it answered: the turn is stamped at
     /// the end of speech, and the question is saved a moment later, once the recogniser is done.
-    func testATurnStampedBeforeItsQuestionWasSavedSitsUnderThatQuestion() {
+    func testATurnStampedBeforeItsQuestionWasSavedSitsUnderThatQuestion() throws {
         let conversation = JobTranscriptExport.Conversation(threadId: "t", title: "Weather", lines: [
             .init(timestamp: Self.at(10, 6, 4), speaker: .technician, text: "How is the weather",
                   imageAttached: false),
@@ -459,10 +459,9 @@ final class JobTranscriptExportTests: XCTestCase {
             Self.speechEndTrace(at: Self.at(10, 6, 2), thread: "t", failed: true),
             Self.speechEndTrace(at: Self.at(10, 10, 1), thread: "t", failed: false),
         ])
-        let document = JobTranscriptExport.document(
-            scope: .conversation(threadId: "t"), jobs: [], exportedAt: Self.date(26, 18, 0),
-            timeZone: Self.utc, conversations: [conversation], details: details)
-        let lines = document.body.components(separatedBy: "\n")
+        let report = try F.report(.conversation(threadId: "t"), conversations: [conversation],
+                                  details: details, at: Self.date(26, 18, 0))
+        let lines = report.rows
 
         let first = lines.firstIndex(of: "10:06  Technician: How is the weather")!
         let failed = lines.firstIndex(of: "10:06  · AI turn FAILED — rateLimited#429")!
@@ -470,7 +469,7 @@ final class JobTranscriptExportTests: XCTestCase {
         let answered = lines.firstIndex(of: "10:10  · AI turn answered")!
         let reply = lines.firstIndex(of: "10:10  Assistant: Sunny all afternoon.")!
         XCTAssertEqual([first, failed, second, answered, reply], [first, failed, second, answered, reply].sorted())
-        XCTAssertEqual(document.turnCount, 2)
+        XCTAssertEqual(report.turnCount, 2)
     }
 
     /// A handed-off turn's question was saved before the hand-off. A question asked after it — the
@@ -511,7 +510,7 @@ final class JobTranscriptExportTests: XCTestCase {
 
     /// A photo taken from a button saves its line once the answer is in, after the hand-off, and
     /// sends the app's own prompt — there are no words of the wearer's above it.
-    func testAButtonPhotoTurnSitsUnderItsLineAndSaysWhatWasSent() {
+    func testAButtonPhotoTurnSitsUnderItsLineAndSaysWhatWasSent() throws {
         var timeline = TurnTimeline(backend: .direct(.anthropic), model: "claude")
         timeline.mark(.commit, at: Self.at(9, 0, 0))
         timeline.mark(.generationDone, at: Self.at(9, 0, 6))
@@ -528,19 +527,19 @@ final class JobTranscriptExportTests: XCTestCase {
             .init(timestamp: Self.at(9, 0, 6.5), speaker: .assistant, text: "A condensing unit.",
                   imageAttached: false),
         ])
-        let document = JobTranscriptExport.document(
-            scope: .conversation(threadId: "t"), jobs: [], exportedAt: Self.date(26, 18, 0),
-            timeZone: Self.utc, conversations: [conversation], details: .init(traces: [trace]))
-        let lines = document.body.components(separatedBy: "\n")
+        let report = try F.report(.conversation(threadId: "t"), conversations: [conversation],
+                                  details: .init(traces: [trace]), at: Self.date(26, 18, 0))
+        let body = F.text(report)
+        let lines = report.rows
 
         let asked = lines.firstIndex(of: "09:00  Technician: [Photo taken manually]")!
         let turn = lines.firstIndex(of: "09:00  · AI turn answered")!
         let reply = lines.firstIndex(of: "09:00  Assistant: A condensing unit.")!
         XCTAssertLessThan(asked, turn)
         XCTAssertLessThan(turn, reply)
-        XCTAssertTrue(document.body.contains(
+        XCTAssertTrue(body.contains(
             "sent: the app's photo prompt + instructions of 4000 characters (system prompt 4000) + a photo"))
-        XCTAssertFalse(document.body.contains("the words above"))
+        XCTAssertFalse(body.contains("the words above"))
     }
 
     func testATurnOnTheWearersWordsStillPointsAtThem() {
@@ -736,7 +735,7 @@ final class JobTranscriptExportTests: XCTestCase {
     /// The log's lines don't say which conversation they belong to. So even when it's passed in, a
     /// reply's or a conversation's report has none of it, and neither says it does. A day's and a
     /// job's still have it, and say so.
-    func testOnlyADayOrAJobReportHasTheDebugLog() {
+    func testOnlyADayOrAJobReportHasTheDebugLog() throws {
         let planted = "[14:32:30] planted debug line"
         let line = JobTranscriptExport.Line(timestamp: Self.date(26, 14, 32), speaker: .technician,
                                             text: "Why so slow?", imageAttached: false)
@@ -744,21 +743,20 @@ final class JobTranscriptExportTests: XCTestCase {
         let job = JobTranscriptExport.job(session: Self.session("s1", startedAt: Self.date(26, 9, 12)),
                                           vaultName: "Refrigeration", thread: nil, events: [])
         func body(_ scope: JobTranscriptExport.Scope, jobs: [JobTranscriptExport.Job] = [],
-                  conversations: [JobTranscriptExport.Conversation] = []) -> String {
-            JobTranscriptExport.document(scope: scope, jobs: jobs, exportedAt: Self.date(26, 18, 0),
-                                         timeZone: Self.utc, conversations: conversations,
-                                         details: .init(debugLog: [planted])).body
+                  conversations: [JobTranscriptExport.Conversation] = []) throws -> String {
+            F.text(try F.report(scope, jobs: jobs, conversations: conversations,
+                                details: .init(debugLog: [planted]), at: Self.date(26, 18, 0)))
         }
         for (name, body) in [
-            ("reply", body(.reply(threadId: "t", messageId: "m"), conversations: [conversation])),
-            ("conversation", body(.conversation(threadId: "t"), conversations: [conversation])),
+            ("reply", try body(.reply(threadId: "t", messageId: "m"), conversations: [conversation])),
+            ("conversation", try body(.conversation(threadId: "t"), conversations: [conversation])),
         ] {
             XCTAssertTrue(body.contains("Why so slow?"), "\(name): the fixture isn't in the report")
             XCTAssertFalse(body.contains(planted), name)
             XCTAssertFalse(body.lowercased().contains("debug log"), name)
         }
-        for (name, body) in [("day", body(.day(Self.date(26, 0, 0)))),
-                             ("job", body(.job(sessionId: "s1"), jobs: [job]))] {
+        for (name, body) in [("day", try body(.day(Self.date(26, 0, 0)))),
+                             ("job", try body(.job(sessionId: "s1"), jobs: [job]))] {
             XCTAssertTrue(body.contains(planted), name)
             XCTAssertTrue(body.contains("Debug log (newest 1)"), name)
             XCTAssertTrue(body.contains(JobTranscriptExport.troubleshootingPreamble), name)
@@ -768,7 +766,7 @@ final class JobTranscriptExportTests: XCTestCase {
         XCTAssertFalse(JobTranscriptExport.replyTroubleshootingPreamble.contains("debug log"))
     }
 
-    func testAConversationReportCarriesThatConversationAndSaysWhatIsLeftOut() {
+    func testAConversationReportCarriesThatConversationAndSaysWhatIsLeftOut() throws {
         let conversation = JobTranscriptExport.Conversation(
             threadId: "t", title: "Slow answers",
             lines: [.init(timestamp: Self.date(26, 14, 32), speaker: .technician,
@@ -778,29 +776,28 @@ final class JobTranscriptExportTests: XCTestCase {
         let details = JobTranscriptExport.Details(
             traces: [Self.trace(at: Self.date(26, 14, 32), thread: "t"),
                      Self.trace(at: Self.date(26, 14, 40), thread: "t", failed: true)],
-            phone: ["Device: iPhone17,1"],
-            appEvents: [.init(at: Self.date(26, 14, 40), line: "[network] request event=failed")],
             debugLog: ["[14:40:02] request failed"])
-        let document = JobTranscriptExport.document(
-            scope: .conversation(threadId: "t"), jobs: [], exportedAt: Self.date(26, 18, 0),
-            timeZone: Self.utc, conversations: [conversation], details: details)
-        let lines = document.body.components(separatedBy: "\n")
+        let report = try F.report(.conversation(threadId: "t"), conversations: [conversation], details: details,
+                                  technical: Self.technical(eventAt: Self.date(26, 14, 40)),
+                                  at: Self.date(26, 18, 0))
+        let body = F.text(report)
+        let lines = report.rows
 
         // Named for the minute it began, not for the words it began with.
-        XCTAssertEqual(document.title, "Conversation support report — 2026-09-26 14:32")
-        XCTAssertEqual(document.displayName, "Conversation support report 2026-09-26 1432.txt")
-        XCTAssertEqual(lines.first, "Avenkin — Conversation support report — 2026-09-26 14:32")
-        XCTAssertFalse(document.title.contains("Slow answers"))
+        XCTAssertEqual(report.title, "Conversation report — 2026-09-26 14:32")
+        XCTAssertEqual(report.fileName, "Conversation report 2026-09-26 1432.txt")
+        XCTAssertEqual(lines.first, "Avenkin — Conversation report — 2026-09-26 14:32")
+        XCTAssertFalse(report.title.contains("Slow answers"))
 
-        XCTAssertTrue(document.body.contains(JobTranscriptExport.conversationPreamble))
-        XCTAssertTrue(document.body.contains(JobTranscriptExport.conversationTroubleshootingPreamble))
-        XCTAssertFalse(document.body.contains(JobTranscriptExport.preamble))
-        XCTAssertFalse(document.body.contains(JobTranscriptExport.troubleshootingPreamble))
+        XCTAssertTrue(body.contains(JobTranscriptExport.conversationPreamble))
+        XCTAssertTrue(body.contains(JobTranscriptExport.conversationTroubleshootingPreamble))
+        XCTAssertFalse(body.contains(JobTranscriptExport.preamble))
+        XCTAssertFalse(body.contains(JobTranscriptExport.troubleshootingPreamble))
 
         XCTAssertTrue(lines.contains("Conversation: Slow answers"))
-        XCTAssertFalse(document.body.contains("Outside a job"))
-        XCTAssertFalse(document.body.contains(JobTranscriptExport.jobConversationNote))
-        XCTAssertFalse(document.body.contains("No jobs."))
+        XCTAssertFalse(body.contains("Outside a job"))
+        XCTAssertFalse(body.contains(JobTranscriptExport.jobConversationNote))
+        XCTAssertFalse(body.contains("No jobs."))
 
         let asked = lines.firstIndex(of: "14:32  Technician: Why so slow?")!
         let turn = lines.firstIndex(of: "14:32  · AI turn answered")!
@@ -808,31 +805,29 @@ final class JobTranscriptExportTests: XCTestCase {
         XCTAssertLessThan(asked, turn)
         XCTAssertLessThan(turn, answered)
         XCTAssertTrue(lines.contains("14:40  · AI turn FAILED — rateLimited#429"))
-        XCTAssertTrue(document.body.contains("timing: first output after 1.2 s, reply complete after 3.4 s"))
+        XCTAssertTrue(body.contains("timing: first output after 1.2 s, reply complete after 3.4 s"))
 
-        XCTAssertTrue(lines.contains("Device: iPhone17,1"))
+        XCTAssertTrue(lines.contains("Device: iPhone18,1"))
         XCTAssertTrue(lines.contains("14:40:00  [network] request event=failed"))
-        XCTAssertFalse(document.body.lowercased().contains("debug log"))
+        XCTAssertFalse(body.lowercased().contains("debug log"))
         XCTAssertFalse(lines.contains("[14:40:02] request failed"))
 
-        XCTAssertEqual(document.jobCount, 0)
-        XCTAssertEqual(document.lineCount, 2)
-        XCTAssertEqual(document.turnCount, 2)
-        XCTAssertEqual(document.failedTurnCount, 1)
+        XCTAssertEqual(report.jobCount, 0)
+        XCTAssertEqual(report.lineCount, 2)
+        XCTAssertEqual(report.turnCount, 2)
+        XCTAssertEqual(report.failedTurnCount, 1)
     }
 
-    func testAConversationReportSaysWhenItWasHeldOnAJobOrHasNoTurnsOrNoWords() {
+    func testAConversationReportSaysWhenItWasHeldOnAJobOrHasNoTurnsOrNoWords() throws {
         let line = JobTranscriptExport.Line(timestamp: Self.date(26, 9, 13), speaker: .technician,
                                             text: "What's the gas pressure?", imageAttached: false)
         func body(_ conversation: JobTranscriptExport.Conversation,
-                  details: JobTranscriptExport.Details? = .init()) -> String {
-            JobTranscriptExport.document(
-                scope: .conversation(threadId: conversation.threadId), jobs: [],
-                exportedAt: Self.date(26, 18, 0), timeZone: Self.utc,
-                conversations: [conversation], details: details).body
+                  details: JobTranscriptExport.Details = .init()) throws -> String {
+            F.text(try F.report(.conversation(threadId: conversation.threadId), conversations: [conversation],
+                                details: details, at: Self.date(26, 18, 0)))
         }
 
-        let onAJob = body(.init(threadId: "t", title: "Job 1005", lines: [line], jobNumber: "Job 1005"))
+        let onAJob = try body(.init(threadId: "t", title: "Job 1005", lines: [line], jobNumber: "Job 1005"))
         XCTAssertTrue(onAJob.contains("Conversation on Job 1005: Job 1005"))
         XCTAssertTrue(onAJob.contains(JobTranscriptExport.jobConversationNote))
         // The job itself is not in it: no job heading, no vault, no job log.
@@ -841,14 +836,14 @@ final class JobTranscriptExportTests: XCTestCase {
         // Lines with no turn records say why, as a job's do.
         XCTAssertTrue(onAJob.contains(JobTranscriptExport.untracedNote))
 
-        let wordsGone = body(
+        let wordsGone = try body(
             .init(threadId: "t", title: JobTranscriptExport.unsavedConversationTitle, lines: []),
             details: .init(traces: [Self.trace(at: Self.date(26, 11, 0), thread: "t", failed: true)]))
         XCTAssertTrue(wordsGone.contains(JobTranscriptExport.unsavedConversationNote))
         XCTAssertTrue(wordsGone.contains("11:00  · AI turn FAILED — rateLimited#429"))
         XCTAssertFalse(wordsGone.contains(JobTranscriptExport.untracedNote))
         // Dated from its first turn when there is no line to date it from.
-        XCTAssertTrue(wordsGone.hasPrefix("Avenkin — Conversation support report — 2026-09-26 11:00\n"))
+        XCTAssertTrue(wordsGone.hasPrefix("Avenkin — Conversation report — 2026-09-26 11:00\n"))
 
         // The plain transcript of a conversation: no troubleshooting layer, and so no note about
         // missing turn records either.
@@ -862,7 +857,7 @@ final class JobTranscriptExportTests: XCTestCase {
         XCTAssertFalse(plain.body.contains(JobTranscriptExport.untracedNote))
     }
 
-    func testADaysConversationsAreStillHeadedOutsideAJobAndKeepTheNewestDebugLines() {
+    func testADaysConversationsAreStillHeadedOutsideAJobAndKeepTheNewestDebugLines() throws {
         // The wording a day's file has always had, with a job-owned number set or not: only a
         // conversation reported alone is headed differently.
         let outside = JobTranscriptExport.Conversation(
@@ -870,19 +865,18 @@ final class JobTranscriptExportTests: XCTestCase {
             lines: [.init(timestamp: Self.date(26, 12, 0), speaker: .technician,
                           text: "Will it rain?", imageAttached: false)],
             jobNumber: "Job 1005")
-        let document = JobTranscriptExport.document(
-            scope: .day(Self.date(26, 0, 0)), jobs: [], exportedAt: Self.date(26, 18, 0),
-            timeZone: Self.utc, conversations: [outside],
-            details: .init(debugLog: ["[09:00:00] one", "[09:00:01] two"]))
-        let lines = document.body.components(separatedBy: "\n")
+        let report = try F.report(.day(Self.date(26, 0, 0)), conversations: [outside],
+                                  details: .init(debugLog: ["[09:00:00] one", "[09:00:01] two"]),
+                                  at: Self.date(26, 18, 0))
+        let body = F.text(report)
 
-        XCTAssertTrue(lines.contains("Outside a job: Weather"))
-        XCTAssertTrue(lines.contains("Debug log (newest 2)"))
-        XCTAssertTrue(document.body.contains(JobTranscriptExport.preamble))
-        XCTAssertTrue(document.body.contains(JobTranscriptExport.troubleshootingPreamble))
-        XCTAssertFalse(document.body.contains(JobTranscriptExport.jobConversationNote))
-        XCTAssertFalse(document.body.contains(JobTranscriptExport.untracedNote))
-        XCTAssertFalse(document.body.contains("Conversation:"))
+        XCTAssertTrue(report.rows.contains("Outside a job: Weather"))
+        XCTAssertTrue(report.rows.contains("Debug log (newest 2)"))
+        XCTAssertTrue(body.contains(JobTranscriptExport.preamble))
+        XCTAssertTrue(body.contains(JobTranscriptExport.troubleshootingPreamble))
+        XCTAssertFalse(body.contains(JobTranscriptExport.jobConversationNote))
+        XCTAssertFalse(body.contains(JobTranscriptExport.untracedNote))
+        XCTAssertFalse(body.contains("Conversation:"))
     }
 
     // MARK: - Where a report starts
@@ -916,6 +910,25 @@ final class JobTranscriptExportTests: XCTestCase {
             XCTAssertNil(request.widerDay)
             XCTAssertNil(request.reason)
         }
+    }
+
+    /// *Transcript*'s short-lived file is the document's own text, and goes when the share ends.
+    @MainActor
+    func testTheSharedTranscriptIsTheWholeTextAndItsFileIsRemoved() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("JobTranscriptExportTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let coordinator = StagedExportCoordinator(
+            channel: .fieldSessionExport, rootDirectoryName: "unused",
+            store: ProtectedExportFileStore(rootDirectoryName: "Transcripts", root: root))
+        let document = JobTranscriptExport.Document(
+            title: "Job 1005 transcript", displayName: "Job 1005 transcript.txt",
+            body: String(repeating: "a line of the transcript — ā\n", count: 800), jobCount: 1, lineCount: 800)
+        let lease = try JobTranscriptExporter.lease(for: document, coordinator: coordinator)
+        XCTAssertEqual(try Data(contentsOf: lease.fileURL), Data(document.body.utf8))
+        XCTAssertEqual(lease.displayName, document.displayName)
+        coordinator.release(lease)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: lease.fileURL.path))
     }
 
     func testADayFileNamesTheDayAndHoldsEveryJob() {
