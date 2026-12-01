@@ -255,7 +255,8 @@ enum ActivityTitler {
             "load": "Loaded parts onto your van", "use": "Recorded a part used from your van",
             "remove": "Took a part off your van stock", "undo": "Undid a van stock change",
             "top_up": "Topped up your van stock", "set_standard": "Set a standard van stock level",
-            "send_to_base": "Sent your van stock to the office",
+            // It only stages a sheet. `VanStockTool.trailTitle` says whether one was staged.
+            "send_to_base": "Tried to prepare your stock list for review",
         ], reads: ["check", "list", "low", "count", "unrecorded"]),
         "task": .init("Updated a job task", actions: [
             "add": "Added a task to the job", "accept": "Accepted a job task",

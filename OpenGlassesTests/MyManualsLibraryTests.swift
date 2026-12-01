@@ -14,9 +14,20 @@ final class MyManualsLibraryTests: XCTestCase {
     private var previousAnswers: Any?
     private var store: DocumentStore!
     private var installed: [String] = []
+    private var previousActive: (() -> Bool)!
+    private var previousAnnounce: ((String) -> Void)!
+    private var previousDisplay = false
 
     override func setUp() {
         super.setUp()
+        // The library presents through the shared center, which the host app's sheet and lens
+        // follow: nothing opens on either, and no notification is posted.
+        previousActive = ShowSourceCenter.shared.isAppActive
+        previousAnnounce = ShowSourceCenter.shared.announce
+        previousDisplay = Config.glassesDisplayEnabled
+        ShowSourceCenter.shared.isAppActive = { false }
+        ShowSourceCenter.shared.announce = { _ in }
+        Config.setGlassesDisplayEnabled(false)
         previousProvider = EntitlementTestScope.grant(tier: .personal)
         previousSwitch = UserDefaults.standard.object(forKey: "fieldAssistEnabled")
         previousAnswers = UserDefaults.standard.object(forKey: "myManualsEnabled")
@@ -41,6 +52,9 @@ final class MyManualsLibraryTests: XCTestCase {
         conversations = nil
         store = nil
         ShowSourceCenter.shared.clearForAccessLoss()
+        ShowSourceCenter.shared.isAppActive = previousActive
+        ShowSourceCenter.shared.announce = previousAnnounce
+        Config.setGlassesDisplayEnabled(previousDisplay)
         EntitlementTestScope.restore(previousProvider)
         if let previousSwitch { UserDefaults.standard.set(previousSwitch, forKey: "fieldAssistEnabled") }
         else { UserDefaults.standard.removeObject(forKey: "fieldAssistEnabled") }
@@ -294,7 +308,7 @@ final class MyManualsLibraryTests: XCTestCase {
         XCTAssertFalse(answer.contains("999 Nm"), answer)
         let outside = library.lookup(["query": "sump plug torque", "document": "Washing Machine"], documentStore: store)
         XCTAssertTrue(outside.contains("Choose the manual"), outside)
-        let page = library.figure(["page": 1], documentStore: store)
+        let page = library.figure(["page": 1], documentStore: store, origin: .automatic)
         XCTAssertTrue(page.contains("Choose the manual"), page)
         let narrowed = library.lookup(["query": "sump plug torque", "document": chosen[0].label], documentStore: store)
         XCTAssertTrue(narrowed.contains(chosen[0].label), narrowed)
@@ -303,6 +317,83 @@ final class MyManualsLibraryTests: XCTestCase {
         let missing = library.lookup(["query": "sump plug torque"], documentStore: store)
         XCTAssertTrue(missing.contains("no longer available"), missing)
         XCTAssertTrue(missing.contains("No other books were searched"), missing)
+    }
+
+    /// My Manuals has no job to read the turn's kind from, so the words alone decide.
+    func testManualFigureOpensNoPageOnAReadingUnlessItAnswersWhichManual() async throws {
+        var ids: [String] = []
+        for title in ["Garage handbook 2021", "Garage handbook 2024"] {
+            let (folder, _) = try fixture(title: title)
+            let manifest = try install(folder)
+            _ = try await VaultImporter.syncDocuments(manifest: manifest, into: store, pictureReader: nil)
+            ids.append(manifest.id)
+        }
+        let library = PersonalManualLibrary.shared
+        let chosen = library.manuals.filter { ids.contains($0.manifest.id) }
+        let thread = conversations.startThread(mode: "direct")
+        XCTAssertTrue(conversations.setManualIDs(chosen.map(\.id), for: thread.id))
+        library.selectionDidChange()
+
+        var said: String? = nil
+        var turn: Int? = nil
+        let tool = ManualFigureTool(documentStore: store, currentUtterance: { said }, currentTurn: { turn })
+        let pick: [String: Any] = ["page": 1, "document": "handbook 2021"]
+        func opens(_ words: String?, in number: Int?, _ args: [String: Any]) async throws -> Bool {
+            ShowSourceCenter.shared.clearForAccessLoss()
+            _ = library.takeStagedFigure()
+            (said, turn) = (words, number)
+            let reply = try await tool.execute(args: args)
+            let opened = ShowSourceCenter.shared.lensRequest != nil
+            XCTAssertEqual(library.takeStagedFigure() != nil, opened, "the model gets what the phone gets")
+            if words == "it's 47 Nm" { XCTAssertEqual(reply, ManualFigureTool.notOpenedReply) }
+            return opened
+        }
+
+        for words in [nil, "what's on page 1", "page 1 of the 2021 handbook", "yes"] {
+            let opened = try await opens(words, in: 1, pick)
+            XCTAssertTrue(opened, words ?? "no words")
+        }
+        for (words, args) in [("it's 47 Nm", pick), ("it's 47 Nm", ["again": true]), ("the 2021 one", pick),
+                              ("I replaced the sump plug", pick)] as [(String, [String: Any])] {
+            let opened = try await opens(words, in: 2, args)
+            XCTAssertFalse(opened, words)
+        }
+
+        let asked = try await opens("what's on page 1", in: 3, ["page": 1])
+        XCTAssertFalse(asked, "two books have a page 1: it asks which")
+        let reading = try await opens("it's 47 Nm", in: 4, pick)
+        XCTAssertFalse(reading)
+        let answered = try await opens("the 2021 one", in: 4, pick)
+        XCTAssertTrue(answered)
+
+        _ = try await opens("what's on page 1", in: 5, ["page": 1])
+        XCTAssertTrue(conversations.setManualIDs([chosen[0].id], for: thread.id))
+        library.selectionDidChange()
+        let otherBooks = try await opens("the 2021 one", in: 6, pick)
+        XCTAssertFalse(otherBooks, "asked about other books")
+    }
+
+    /// The lens opens a requested page and only cues an automatic one, in My Manuals too.
+    func testManualFigureOpensAPageAsWhoAskedForIt() async throws {
+        let (folder, _) = try fixture()
+        let manifest = try install(folder)
+        _ = try await VaultImporter.syncDocuments(manifest: manifest, into: store, pictureReader: nil)
+        let library = PersonalManualLibrary.shared
+        let manual = try XCTUnwrap(library.manuals.first { $0.manifest.id == manifest.id })
+        let thread = conversations.startThread(mode: "direct")
+        XCTAssertTrue(conversations.setManualIDs([manual.id], for: thread.id))
+        library.selectionDidChange()
+
+        for (said, origin) in [("show me page 1", .requested), ("what's on page 1", .automatic), (nil, .automatic)]
+            as [(String?, PageOrigin)] {
+            let tool = ManualFigureTool(documentStore: store, currentUtterance: { said })
+            for args in [["page": 1], ["again": true]] as [[String: Any]] {
+                ShowSourceCenter.shared.clearForAccessLoss()
+                _ = try await tool.execute(args: args)
+                XCTAssertEqual(ShowSourceCenter.shared.lensRequest?.pages.map(\.origin), [origin],
+                               "\(said ?? "no words") \(args)")
+            }
+        }
     }
 
     func testSelectionsFollowThreadsAndRoundTripWithoutChangingLegacyThreads() throws {

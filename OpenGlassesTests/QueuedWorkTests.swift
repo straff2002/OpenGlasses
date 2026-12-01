@@ -261,6 +261,48 @@ final class QueuedWorkTests: XCTestCase {
         XCTAssertEqual(queue.op(id: "op")?.state, .failed, "the cap is unchanged")
     }
 
+    // MARK: - Changed while a flush is running
+
+    func testAnItemEndedOrDeletedWhileAnotherIsSendingIsNeverSent() async {
+        for (n, id) in ["first", "ended", "deleted", "last"].enumerated() { enqueue(id, at: Double(n)) }
+        receiver.onDeliver = { [unowned self] op in
+            guard op.id == "first" else { return }
+            self.queue.mark("ended", state: .failed)
+            self.queue.delete(id: "deleted")
+        }
+        let delivered = await engine.flush()
+        XCTAssertEqual(delivered, 2)
+        XCTAssertEqual(receiver.attempted, ["first", "last"])
+        XCTAssertEqual(queue.op(id: "ended")?.state, .failed)
+        XCTAssertNil(queue.op(id: "deleted"))
+    }
+
+    func testAnItemChangedWhileAnotherIsSendingGoesAsItNowStands() async {
+        enqueue("first", at: 1)
+        enqueue("changed", at: 2)
+        var sent: [String: Data] = [:]
+        receiver.onDeliver = { [unowned self] op in
+            sent[op.id] = op.payload
+            if op.id == "first" { self.queue.replacePayload("changed", data: Data("new".utf8)) }
+        }
+        await engine.flush()
+        XCTAssertEqual(sent["changed"], Data("new".utf8))
+    }
+
+    func testAnItemEndedAfterItsAttemptIsNotQueuedAgainWhenTheFlushEnds() async {
+        for outcome in [SyncOutcome.waiting(reason: "away"), .transient(reason: "busy")] {
+            enqueue("tried", at: 1)
+            enqueue("next", at: 2)
+            receiver.outcomes["tried"] = outcome
+            receiver.onDeliver = { [unowned self] op in
+                if op.id == "next" { self.queue.mark("tried", state: .failed) }
+            }
+            await engine.flush()
+            XCTAssertEqual(queue.op(id: "tried")?.state, .failed)
+            queue.deleteAll()
+        }
+    }
+
     // MARK: - A relaunch
 
     func testBothKindsOfWaitingSurviveARelaunch() async {
