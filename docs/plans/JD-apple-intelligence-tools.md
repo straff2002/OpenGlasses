@@ -1,7 +1,7 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
 **Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes merged
-2026-12-01 (PR 1316), with gaps found on a phone; their fixes are written, not compiled or merged · device pass owed · P1 planned
+2026-12-01 (PR 1316), with gaps found on a phone; their fixes built 2026-12-02, not merged or rerun on a phone · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -207,7 +207,7 @@ report (iOS 26.5.2) did start one. Whether the app behaves the same on iOS 27 ha
   call wasn't run. It also said "E200" in a reply, and nothing checks for that.
 - None of the 25 E207 turns failed, so what failed on iOS 26.5.2 still isn't known.
 
-**Gaps (fixes written 2026-12-02, not compiled, tested or merged):**
+**Gaps (fixes built and tested on the simulator 2026-12-02; not merged or rerun on a phone):**
 1. **A reading can be changed by a question.** In 3 of 5 runs, "What was my last reading?" drew a
    `reading` call (2 corrections, 1 new reading) with 135, the value from the turn before. `admit` let
    it run, because the value had been said. With a job open, it would have been saved. A question that
