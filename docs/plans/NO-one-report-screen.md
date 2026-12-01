@@ -1,11 +1,14 @@
 # Plan NO — One Report Screen (choose what to send, see who gets it, read it all, then send it)
 
-**Status:** 🚧 P0 built 2026-12-01 (see [P0 as built](#p0-as-built-2026-12-01)); its phone checks and
-translations are owed. P1 built 2026-12-01 (see [P1 as built](#p1-as-built-2026-12-01)). P2 built
+**Status:** 🚧 P0 built 2026-12-01 (see [P0 as built](#p0-as-built-2026-12-01)); its phone checks are
+owed. P1 built 2026-12-01 (see [P1 as built](#p1-as-built-2026-12-01)). P2 built
 2026-12-01 and merged 2026-12-02 as `4919db395` (PR 1319; see [P2 as built](#p2-as-built-2026-12-01)):
-the screen, every way in and the audit record. Its phone checks are owed too. P3 built 2026-12-02
-(see [P3 as built](#p3-as-built-2026-12-02)): the old report code is gone. Its phone check is owed.
-P4 and P5 aren't done. **No build with P2 goes to testers or the store until the public pages, draft
+the screen, every way in and the audit record. Its phone checks are owed too. P3 built 2026-12-02 and
+merged the same day as `2289d9289` (PR 1324; see [P3 as built](#p3-as-built-2026-12-02)): the old
+report code is gone. Its phone check is owed. P4 written 2026-12-02 (see
+[P4 as built](#p4-as-built-2026-12-02)): the new text is in all 14 languages, and the old text is
+gone. **Its second check isn't done yet, and nothing has been built or tested.** P5 isn't done.
+**No build with P2 goes to testers or the store until the public pages, draft
 PR 1320, are merged with that release.** Drafted 2026-11-30; the owner took all ten decisions as
 recommended the same day.
 **Track:** Diagnostics and support, every build and every channel (store, TestFlight, phone-only).
@@ -495,6 +498,8 @@ Built 2026-12-02: see [P3 as built](#p3-as-built-2026-12-02).
 
 ### P4 — translations (its own PR)
 
+Written 2026-12-02: see [P4 as built](#p4-as-built-2026-12-02). The second check isn't done yet.
+
 - The new text in every complete language, and the old text removed. Text telling people what's
   included or who receives it gets a second check.
 
@@ -953,6 +958,128 @@ phone-only build wasn't made locally; CI makes it.
 text. Nothing in `Localizable.xcstrings` has changed. **Left for P5:** every phone check listed for
 P0, P2 and P5. P3 adds one: update over a build that used Export Diagnostics, and check that
 `Caches/DiagnosticExports` is empty.
+
+## P4 as built (2026-12-02)
+
+**The independent second check isn't done yet, and nothing has been built or tested.** It only changes
+the app's string catalog and the plans: no Swift code and no English wording.
+
+**The owner hasn't chosen the wording in §6's *Added in P2*.** If any of it changes, its translations
+have to change too. **No build with P2 goes to testers or the store until draft PR 1320 is merged with
+that release.** P4 doesn't change that.
+
+**Added: 79 keys in all 14 languages.** The report screen, its email and the banner's button have 61 of
+them. *Send a Report* is also the row in Settings. Of the rest, seven are in the note under the support
+email, six are on the rest of the Advanced & Support page, four are about licence codes and one is the
+description of pilot reports.
+
+- **Finding them:** Apple's extraction tool, on every Swift file the four PRs changed. Its usual mode
+  misses text passed through a `LocalizedStringKey` parameter, such as a section's heading, so every
+  possible key in those files was listed too. Each file that draws or words a report was also read.
+- **`%lld lines`** has plurals, with each language's own forms. English never shows *1 lines*:
+  technical details are always longer. Other languages use their *one* form for other numbers too. For
+  example, Russian uses it for 21.
+- **Every other key is plain text with at most one value,** always text: one or more addresses, or the
+  file's name. None needs an English entry.
+- **Two keys go into the email:** *The report is attached (…)* and *Anything else you noticed:*. They
+  were already marked for translation, so they're translated.
+
+**Left out on purpose**
+
+- **`Open the report`:** Debug-only UI test data.
+- **Report files, email subjects, file names, self-test lines and event lines** stay in English, so
+  support can read them. *custom* stays in English in every language because that's what the file
+  prints.
+- **Ask Avenkin's help:** almost none of it is translated (111 of its 112 strings aren't in the
+  catalog), so it needs its own work.
+- **`Job number, vault or machine`:** that prompt is being changed separately.
+
+**Removed: 54 old entries, in their own commit.** It only removes whole entries. Plan NO P4 calls for
+this, although a catalog sync normally only adds.
+
+| From | Entries | What they were |
+|---|---|---|
+| P0 (PR 1305) | 16 | Wording about reports in Settings, Report a Problem, Export Diagnostics and the old sheet, which P0 changed. P3's list of 38 doesn't include them |
+| P1 (PR 1314) | 0 | It replaced no text |
+| P2 (PR 1319) | 11 | The old Settings rows and their messages, the Discord row's old description and the banner's old button |
+| P3 (PR 1324) | 27 | The old sheet, its email and the Export Diagnostics view |
+
+- **Finding them:** each PR's Swift text was extracted before and after it, both ways. Every key that
+  went was checked again on this branch, and all 38 on P3's list could go.
+- **Checking them:** every Swift file was searched, including tests, extensions and the watch, and code
+  in any `#if`. So was every plist, script and JSON file. That included interpolated and joined strings,
+  and keys that differ only in case or punctuation. The few places that look up a key from a variable
+  were read: none can be given one of these.
+- **Two are still in Swift, but never looked up:** *The file* is part of an add-on error. A test's list
+  of sentences has *There's no conversation on this phone yet*; the screen's sentence has a full stop
+  and its own key.
+- **Kept:** Settings search's seven old names, and text these four PRs didn't replace. That includes
+  some older report text nothing uses, such as two notes that name *Settings → Diagnostics & Support*.
+
+**The catalog edit**
+
+- **Nothing else changed:** the other 9,692 entries are byte for byte the same. Keys are still in
+  Xcode's order, with no duplicates and no new stale keys. With `git diff --minimal`, the first commit
+  shows 7,168 lines added and none removed. The second shows 4,782 removed and none added. Plain
+  `git diff` counts 68 removed lines in the first, because it lines up the new entries differently.
+- **The widget, watch and watch widget catalogs have none of these keys,** so nothing in them changed.
+- **The phone-only build's copy of the catalog** leaves out entries with certain words in any language.
+  It keeps all 79.
+
+**How the translations were checked**
+
+- **By script, in all 14 languages:**
+  - nothing missing, empty or left in English
+  - placeholders, numbers, separators, final punctuation, quotation marks, product names and *custom*
+  - the wrong script or language, such as Russian letters in Ukrainian or Simplified characters in
+    Traditional Chinese, and lengths that stand out
+  - every Settings path, *Medical Compliance* and *Field Assist*, exactly as each is translated in the
+    catalog. *Files* is written as the catalog writes Apple's app, which in Hungarian takes an ending
+  - 29 phrases and terms, each written one way. The two long paragraphs match after their first sentence
+  - counts of negations, limits (*only*, *until*, *while*, *still*, *can*) and *developer* and *company*.
+    The differences were read: each was only how that language says it
+- **Planted mistakes:** eight planted mistakes of different kinds were all caught.
+- **By looking them up:** a compiled copy had no warnings. Foundation looked up all 79 keys in every
+  language, with sample values and line counts of 0, 1, 2, 3, 5, 11, 21 and 100. All 1,204 results were
+  right. Foundation puts direction marks around addresses and file names in Arabic and Urdu.
+- **By running the extraction again:** the only report text still missing is what was left out on
+  purpose. Taking out a new key makes the check fail. Only the mode that lists every possible key
+  catches some of them, so it needs both.
+- **By Python copies of the guards:** the tests that read the catalogs, except
+  `testCompleteLanguagesAreOfferedAsBundled` and `LensButtonRowLanguageTests`, which need the app. No
+  lens button uses any of these keys. Every language still has all its translations: 9,689 of 9,689
+  before, and 9,714 of 9,714 now.
+- **By reading them:** the translator checked each translation against the English, language by
+  language, and then its negations, limits and recipients. **An independent reviewer still has to check
+  61 of the 79:** the ones about what's in a report, who receives it, or how it's sent, kept or
+  recorded.
+
+**Found while translating, and not changed here.** The owner hasn't decided about any of these.
+
+- **English text that leaves something out:**
+  - Like a reply or conversation, *A day* and *A job* can include web searches, Field Assist lookups
+    and rule chains, with what was asked and what came back. Their descriptions don't say so.
+  - Full reports also have the region, App Store country, time zone and self-test results. *Details
+    about this phone* doesn't name them.
+  - Technical details also has the AI provider, the app mode, the recogniser setting, and counts of
+    documents and some other items. *No … documents* is true of the documents, but not their number.
+- **English text that can mislead:** with nowhere to send reports with conversations or jobs, the note
+  under the support email says *reports* can only be shared, whether it's empty or mistyped. Technical
+  details can still be emailed to the developer at any time, but the note only mentions that *after a
+  crash*.
+- **Text on the screen that's always English:**
+  - The reason for a report from a failed turn (*An AI turn failed at …*), which also goes into the
+    email. The reasons for crash and reply reports are translated.
+  - What's on each day in the day menu, such as *2 jobs, 1 conversation*. It can also say *1 AI turns*
+    or *1 activities*.
+  - What was masked, which shows the app's own names, such as `labelled_secret`.
+- **Older translations that need fixing:** in Arabic, the note for a mistyped support email says reports
+  can't be shared until it's fixed, when they can only be shared. In Arabic, *Nothing is ever sent on
+  its own* says you record every line, instead of see it. In several languages, *Include conversations
+  outside jobs* uses a different word for *jobs* from the rest of the screen.
+
+**Still to do:** the second check, then the focused tests and a Release build. P5's phone checks include
+a right-to-left language, and a native speaker hasn't read any of these translations.
 
 ## Risks
 
