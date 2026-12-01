@@ -1,6 +1,6 @@
 # Transcripts and support reports
 
-*Avenkin · a guide for support · September 2026*
+*Avenkin · a guide for support · December 2026*
 
 ## First: set the support email
 
@@ -52,7 +52,7 @@ Nothing is ever sent on its own. The person always sees the report first and tap
 
 Every support report opens on a review screen first. It shows:
 
-- how many jobs and conversations are in the report, and how many times the assistant failed;
+- what's in the report: usually how many jobs, lines of conversation and AI turns, and how many turns failed;
 - what was masked, such as a key or token;
 - who it's addressed to, if it has an address;
 - the whole file, to scroll through. The email and the shared file are exactly this.
@@ -83,7 +83,7 @@ Each job starts with its job number, the machine, and when it started and finish
 ```
 09:13  Technician: How do I check the flame sensor?
 09:13  · AI turn answered
-           manual pages: Lennox SLP99 manual, page 12
+           manual pages: service manual, page 12
            timing: reply complete after 3.4 s
 09:14  Assistant: Turn the power off, then remove the sensor ...
 09:30  · AI turn FAILED — offline
@@ -95,8 +95,8 @@ Each job starts with its job number, the machine, and when it started and finish
 
 ## What a report doesn't include
 
-- **Recordings.** The app never keeps audio, only the written transcript.
-- **The live conversation modes** (Gemini Live and OpenAI Realtime). These don't save conversations yet, so use the normal voice mode for the pilot.
+- **Audio recordings.** Reports are text files, so they have no audio in them. The app can save audio recordings, but they aren't added to reports.
+- **Full conversations from the live modes** (Gemini Live and OpenAI Realtime). These modes don't save conversations, so use the normal voice mode for the pilot. During a job, unless it's paused, what the technician says is still saved in the job's log, and a transcript or report with that job can include it.
 
 ## Report a Problem is different
 
@@ -106,7 +106,7 @@ Each job starts with its job number, the machine, and when it started and finish
 
 ## Privacy
 
-The app keeps a record of each AI request for up to 14 days, on the phone only, with a storage limit that may remove older records sooner. It contains timings, pages used, errors, and bounded web search queries and returned text. Keys and tokens are masked before search contents are saved and again when a support report is made. Search contents can still contain names, locations or other personal information. The records can be deleted in **Settings** → **Advanced & Support** → **Delete AI Turn Records**. A support report also contains conversations, so it is only made when someone asks for one, and only sent when they send it. Search contents are not included in the separate **Export Diagnostics** event log or **Report a Problem** report.
+The app keeps a record of each AI request for up to 14 days, on the phone only, with a storage limit that may remove older records sooner. It includes the AI model, timings, pages used, errors, and limited text from web searches: the queries and what was returned. For rule chains, table lookups and manual lookups, it also includes limited text of what was asked and returned. Book text is left out of table and manual lookup results only. Keys and tokens are masked before search, rule chain and lookup contents are saved and again when a support report is made. Search, rule chain and lookup contents can still contain names, locations or other personal information. The records can be deleted in **Settings** → **Advanced & Support** → **Delete AI Turn Records**. A support report also contains conversations, so it is only made when someone asks for one, and only sent when they send it. Search, rule chain and lookup contents are not included in the separate **Export Diagnostics** event log or **Report a Problem** report.
 
 ## Quick test (1 minute)
 
