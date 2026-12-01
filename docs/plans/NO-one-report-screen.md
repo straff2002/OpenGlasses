@@ -8,8 +8,8 @@ merged the same day as `2289d9289` (PR 1324; see [P3 as built](#p3-as-built-2026
 report code is gone. Its phone check is owed. P4 written 2026-12-02 (see
 [P4 as built](#p4-as-built-2026-12-02)): the new text is in all 14 languages, the old text is gone, and
 the owner has chosen four wording changes and a sentence about pilot reports. An independent reviewer
-found 51 important and 94 minor translation problems, and all are fixed. **The reviewer hasn't
-rechecked the fixes, nothing has been built or tested, and no native speaker has checked the
+found 51 important and 94 minor translation problems. All 145 are resolved, and the same reviewer
+rechecked the fixes. **Nothing has been built or tested, and no native speaker has checked the
 translations.** P5 isn't done.
 **No build with P2 goes to testers or the store until the public pages, draft
 PR 1320, are merged with that release.** Drafted 2026-11-30; the owner took all ten decisions as
@@ -529,8 +529,8 @@ Built 2026-12-02: see [P3 as built](#p3-as-built-2026-12-02).
 
 ### P4 — translations (its own PR)
 
-Written 2026-12-02: see [P4 as built](#p4-as-built-2026-12-02). The second check is done and its
-findings are fixed, but the reviewer hasn't rechecked the fixes.
+Written 2026-12-02: see [P4 as built](#p4-as-built-2026-12-02). The second check and the
+reviewer's recheck are done.
 
 - The new text in every complete language, and the old text removed. Text telling people what's
   included or who receives it gets a second check.
@@ -993,8 +993,7 @@ P0, P2 and P5. P3 adds one: update over a build that used Export Diagnostics, an
 
 ## P4 as built (2026-12-02)
 
-**The reviewer hasn't rechecked the fixes, nothing has been built or tested, and no native speaker has
-checked the translations.** P4 changes the app's string catalog and the plans. It also makes the four
+**Nothing has been built or tested, and no native speaker has checked the translations.** P4 changes the app's string catalog and the plans. It also makes the four
 wording changes below and adds a sentence about pilot reports, with their tests.
 **Who any report goes to hasn't changed.**
 
@@ -1143,12 +1142,12 @@ style:
 
 **The catalog edits**
 
-- **Each kind of change has its own commit:** three of additions, three of removals and two of fixes.
+- **Each kind of change has its own commit:** three of additions, three of removals and three of fixes.
   With `git diff --minimal`, the additions remove no lines (7,168, 880 and 264 added) and the removals
-  add none (4,782, 616 and 264 removed). The fixes change 29 lines, then 240, one for each value. A
+  add none (4,782, 616 and 264 removed). The fixes change 29 lines, then 240, then 23, one for each value. A
   script checked that the 240 are only translation values, in the languages and keys listed.
-- **Nothing else changed:** against `main`, there are 9,774 keys instead of 9,746, and 161 older values
-  in 33 keys are different. The other 9,657 entries are byte for byte the same. Keys are
+- **Nothing else changed:** against `main`, there are 9,774 keys instead of 9,746, and 172 older values
+  in 34 keys are different. The other 9,656 entries are byte for byte the same. Keys are
   still in Xcode's order, with no duplicates and no new stale keys. The scripts that prove this
   caught every planted mistake.
 - **The widget, watch and watch widget catalogs have none of these keys,** so nothing in them changed.
@@ -1175,7 +1174,8 @@ style:
   missing, so the exact count has to show a missing translation, and it does.
 - **By looking them up:** a compiled copy had no warnings. Foundation looked up all 84 keys in every
   language, with sample values and line counts of 0, 1, 2, 3, 5, 11, 21 and 100. It also looked up the
-  161 older values that changed. All 1,435 results were right. Foundation puts direction
+  161 older values that had changed by then. All 1,435 results were right. That was before the last 23
+  fixes. The final catalog compiles with no warnings. Foundation puts direction
   marks around addresses and file names in Arabic and Urdu.
 - **By running the extraction again:** the only report text still missing is what was left out on
   purpose, and the failed-turn reason below. Each of the 84 keys was taken out in turn. The mode that
@@ -1232,8 +1232,29 @@ reviewer also read `%lld lines`. The reviewer isn't a native speaker.
   - who a report goes to, in ru and uk
   - an AI turn in ar, and *Empty:* in both kinds of Chinese
   - Hungarian *Bejelentés* for reporting a reply, and *a job* in Urdu
-- **The reviewer's recheck isn't done.** It covers 296 values: the 42 new ones, the 240 that changed, and
-  *%lld lines* in every language.
+
+**The reviewer's recheck (2026-12-02).** The same reviewer read 296 final values again: the 42 new ones,
+the 240 that changed, and *%lld lines* in every language. They also read the support email note's
+sentences together in the app's order in every language. They weren't shown how each finding had been
+decided.
+
+- **Of the first 145 findings,** 139 are fixed (47 important and 92 minor). The other six were in text
+  the new English replaced, and the new text doesn't have those problems. Nothing was lost in the fixes.
+- **No critical problems.** There were 11 new important ones and 18 minor ones, some in text outside the
+  296. All 11 were in three older strings about exporting a job or a day on the Jobs tab. *Manual pages*
+  had become pages made by hand, and a transcript had become a record of the work. None of the 11 was on
+  the report screen, in the support email note or under *Delete AI Turn Records*.
+- **All 21 definite corrections were used:** the 11 important ones and 10 minor ones. Four of those make
+  it clear in both kinds of Chinese that the whole report can have customers' names, not just the company
+  details. The other eight minor findings are low confidence, so they're left for a native speaker.
+- **Two more, on the *Export a day…* button, weren't from the review.** In Korean it used the word for
+  exporting goods, and the Hungarian wasn't grammatical. Both now match *Export transcript…* in their
+  language. So 23 values changed in seven keys, and nothing else. **The reviewer hasn't seen these 23 in
+  the catalog.** 21 are the reviewer's own words.
+- **Limits:** 104 of the final values are exactly what the reviewer first suggested, so the recheck was
+  partly of their own words. One of their scripts also loaded a list they'd been told not to read. They
+  say they didn't use anything from it, and replaced the script straight away. The reviewer isn't a
+  native speaker, so no language is fully verified.
 
 **Found, and not changed.** The owner hasn't decided about any of these. The reviewer raised most of the
 English ones, and each was checked against the code.
@@ -1308,7 +1329,7 @@ glasses results, lookups and rule chains. Nothing in them needs to change. One o
 support guide says Settings *shows where reports go instead*. With no address to use, it says they can
 only be shared or saved. Nothing on that branch was edited.
 
-**Still to do:** the reviewer's recheck, then the focused tests and a Release build. P5's phone checks include
+**Still to do:** the focused tests and a Release build. P5's phone checks include
 a right-to-left language. In P5, also turn pilot reports on and off in Settings and check that the note
 changes. A native speaker hasn't read any of these translations.
 
