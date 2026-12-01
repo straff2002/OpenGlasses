@@ -124,6 +124,16 @@ final class AppleRecordCallTests: XCTestCase {
         XCTAssertEqual(refusal("reading", correct("temperature", "72"), turn: "The temperature is 72, not 70",
                                readings: ["supply air", "return air"]), .noReading)
         XCTAssertEqual(refusal("reading", correct(nil, "120"), turn: "No, 120", readings: []), .noReading)
+        // Either could be meant, whichever is the latest.
+        for quantity in ["suction", nil] {
+            for readings in [["suction pressure", "suction temperature"], ["suction temperature", "suction pressure"]] {
+                XCTAssertEqual(refusal("reading", correct(quantity, "120"), turn: "Correct suction to 120", readings: readings),
+                               .noReading)
+            }
+        }
+        XCTAssertEqual(admitted("reading", correct("suction pressure", "120"), turn: "Correct suction pressure to 120",
+                                readings: ["suction pressure", "suction temperature"])?["quantity"], "suction pressure")
+        XCTAssertNotNil(admitted("reading", correct(nil, "120"), turn: "No, 120", readings: ["suction pressure", "supply air"]))
 
         // The name it has on the job, and no id: the model is never shown one.
         let named = admitted("reading", correct("supply air temperature", "135"),

@@ -242,13 +242,14 @@ struct AppleRecordCall {
         // "Change the last reading to 130" names none of them.
         if Said.words(in: quantity).allSatisfy(["the", "that", "my", "last", "latest", "reading", "value"].contains) {
             guard let latest = readings.last else { return nil }
-            let named = Set(Said.words(in: turn)).intersection(measuredPlaces)
-                .union(measuredKinds(Said.words(in: turn)).subtracting(["temperature"]))
-            let held = Set(Said.words(in: latest)).union(measuredKinds(Said.words(in: latest)))
-            return named.isSubset(of: held) ? latest : nil
+            let places = Set(Said.words(in: turn)).intersection(measuredPlaces)
+            let named = places.union(measuredKinds(Said.words(in: turn)).subtracting(["temperature"]))
+            let found = readings.filter {
+                named.isSubset(of: Set(Said.words(in: $0)).union(measuredKinds(Said.words(in: $0))))
+            }
+            return found.last == latest && (places.isEmpty || areOne(found)) ? latest : nil
         }
         if let exact = readings.last(where: { $0.lowercased() == quantity.lowercased() }) { return exact }
-        func place(_ words: [String]) -> Set<String> { Set(words.filter { !Said.kinds.contains($0) && !["the", "of", "at"].contains($0) }) }
         let wanted = Said.words(in: quantity)
         let matches = readings.filter { reading in
             let words = Said.words(in: reading)
@@ -256,8 +257,21 @@ struct AppleRecordCall {
             let sameKind = kinds.0.isEmpty || kinds.1.isEmpty || !kinds.0.isDisjoint(with: kinds.1)
             return sameKind && (place(wanted).isEmpty || place(wanted) == place(words))
         }
-        // "The temperature" is a reading only when there is just one it can be.
-        return place(wanted).isEmpty && Set(matches).count > 1 ? nil : matches.last
+        // "The temperature", or "suction" with its pressure and temperature both on the job, could be
+        // either, so neither is changed.
+        return areOne(matches) ? matches.last : nil
+    }
+
+    private static func place(_ words: [String]) -> Set<String> {
+        Set(words.filter { !Said.kinds.contains($0) && !["the", "of", "at"].contains($0) })
+    }
+
+    /// Whether `readings` all measured one thing, however it was named each time.
+    private static func areOne(_ readings: [String]) -> Bool {
+        Set(readings.map { reading -> [Set<String>] in
+            let words = Said.words(in: reading)
+            return [place(words), measuredKinds(words)]
+        }).count <= 1
     }
 
     private static let measuredPlaces: Set<String> = [
