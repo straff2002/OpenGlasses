@@ -110,6 +110,8 @@ enum RowIdentityRoster {
             .init(.notARow, #"chips in a PillFlowLayout inside one VStack row; ids appended only if not already present (LiveHintsService.swift:474)"#),
         #"MCPCatalogView.swift|entry.scopes|\.self"#:
             .init(.constant, #"scopes from the bundled mcp-catalog.json; no entry repeats a scope today, though the loader does not check"#),
+        #"ModelPickerSheet.swift|localModels|\.self"#:
+            .init(.distinct, #"the sorted union of two sets, the MLX and GGUF models on the phone (LocalModelSelection.swift:235)"#),
         #"MusicSettingsView.swift|speakers.filter { !hiddenSpeakers.contains($0.entityId) }|\.entityId"#:
             .init(.picker, #"Default Speaker Picker; Home Assistant /api/states returns one state per entity_id (not deduped locally)"#),
         #"MusicSettingsView.swift|speakers|\.entityId"#:
