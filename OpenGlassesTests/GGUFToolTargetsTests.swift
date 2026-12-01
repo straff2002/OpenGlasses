@@ -1,14 +1,21 @@
 import XCTest
 @testable import OpenGlasses
 
-/// Plan MQ P2 — the three GGUF targets the owner named: on the native-tool allowlist behind the
-/// flag, in the bundled catalog with verified bytes, no badge (decision 6: evidence only) and a
+/// Plan MQ P2 — the three GGUF targets the owner named: on the native-tool allowlist, run only once
+/// tested on a phone, in the bundled catalog with verified bytes, no badge (decision 6: evidence only) and a
 /// permissive licence (decision 7).
 final class GGUFToolTargetsTests: XCTestCase {
 
-    func testTheGGUFTargetsRunNativeToolCallsOnlyOnGGUFWithTheFlagOn() {
+    /// Gemma 4 E4B has had no phone run, so the switch doesn't turn it on.
+    private let untested = "ggml-org/gemma-4-e4b-it-gguf#gemma-4-e4b-it-q4_0.gguf"
+
+    func testOnlyThePhoneTestedGGUFTargetsRunNativeToolCalls() {
+        XCTAssertTrue(LocalNativeToolPolicy.ggufAllowlist.contains(untested))
         for id in LocalNativeToolPolicy.ggufAllowlist {
-            XCTAssertTrue(LocalNativeToolPolicy.usesNativeToolCalls(modelID: id, runtime: .llamaCpp, flagOn: true), id)
+            XCTAssertEqual(LocalNativeToolPolicy.usesNativeToolCalls(modelID: id, runtime: .llamaCpp, flagOn: true),
+                           id != untested, id)
+            XCTAssertEqual(LocalNativeToolPolicy.offersFieldAssistTools(modelID: id, runtime: .llamaCpp, flagOn: true,
+                                                                        qualified: false), id != untested, id)
             XCTAssertFalse(LocalNativeToolPolicy.usesNativeToolCalls(modelID: id, runtime: .llamaCpp, flagOn: false), id)
             XCTAssertFalse(LocalNativeToolPolicy.usesNativeToolCalls(modelID: id, runtime: .mlx, flagOn: true), id)
             XCTAssertFalse(LocalModelCatalog.qualifiesForFieldAssistTools(LocalModelID(id)),

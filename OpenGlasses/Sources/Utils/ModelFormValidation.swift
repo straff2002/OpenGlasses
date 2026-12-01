@@ -28,9 +28,10 @@ enum ModelFormValidation {
     /// What an edited model needs before Save: a model id and, where the endpoint is editable, a
     /// usable one. Credentials are not re-checked — editing a name must not demand a fresh
     /// sign-in — but a blank id is a model every turn refuses (support report, 2026-10-29: a
-    /// cleared Groq id was saved, and each turn after failed).
+    /// cleared Groq id was saved, and each turn after failed). A local one may be blank: that field
+    /// can't name a GGUF model, and the turn finds the one chosen (`LocalModelSelection`).
     static func canSave(provider: LLMProvider, model: String, baseURL: String) -> Bool {
-        guard !model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        guard provider == .local || !model.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
         if provider.showBaseURL {
             guard let url = URL(string: baseURL),
                   let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
