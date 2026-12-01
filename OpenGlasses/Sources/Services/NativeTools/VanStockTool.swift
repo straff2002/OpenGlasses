@@ -273,6 +273,19 @@ final class VanStockTool: NativeTool {
     private var handover: VanStockHandoverService { injectedHandover ?? .shared }
 
     func execute(args: [String: Any]) async throws -> String {
+        let (wording, system) = (service.wording, service.systemDesk != nil)
+        let reply = await answer(args)
+        ActivityToolReporting.record(Self.trailReport(action: Self.action(args), reply: reply,
+                                                      wording: wording, system: system))
+        return reply
+    }
+
+    /// The action as it was said, spaces and case aside.
+    private static func action(_ args: [String: Any]) -> String {
+        (args["action"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+    }
+
+    private func answer(_ args: [String: Any]) async -> String {
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -280,7 +293,7 @@ final class VanStockTool: NativeTool {
         guard !Config.organizationForbidsVanStock else {
             return "Your organisation has switched \(w.stockName) off on this phone. Nothing was looked up or changed."
         }
-        let said = (args["action"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+        let said = Self.action(args)
         // A clinic's words for two of the actions (Plan MY §5).
         let action = Self.clinicalAliases[said] ?? said
         // While a business's own system holds the count (Plan MM §5): what the system does is
@@ -445,25 +458,60 @@ final class VanStockTool: NativeTool {
         }
     }
 
-    /// The Activity trail's title for a `van_stock` call. `send_to_base` only stages a sheet, and
-    /// the person sends it later, so it is never recorded as sent. It is recorded as prepared only
-    /// when its reply says a sheet was staged; a refusal or a question is recorded as not prepared.
-    /// With no reply (it failed, or nothing says how it ended) it keeps the template's title, which
-    /// claims neither. Every other call keeps `title`. The reply is the only thing about this call
-    /// that reaches the trail. Only its opening is read, so nothing dictated can match. The titles
-    /// name no place: the list may be a vehicle's, a shop's or a clinic's. Pure, and nonisolated so
-    /// the recorder can call it from anywhere.
-    nonisolated static func trailTitle(_ title: String, tool: String, actionKey: String?,
-                                       outcome: ToolExecutionOutcome) -> String {
-        guard tool == "van_stock",
-              actionKey?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "send_to_base",
-              case .completed(let output) = outcome else { return title }
-        let staged = VanStockHandover.SendList.allCases.contains { output.hasPrefix(stagedOpening($0)) }
-        return staged ? preparedTitle : notPreparedTitle
+    /// What the Activity trail says about a call that returned `reply`. `send_to_base` only stages
+    /// a sheet, and the person sends it later, so it is never recorded as sent: it is prepared only
+    /// when its reply says a sheet was staged. Any other call changed the stock only when its reply
+    /// says so (`VanStockService.change(in:)`); a refusal or a question is recorded as no change,
+    /// whatever the action was. Pure.
+    static func trailReport(action: String, reply: String, wording: StockPlaceWording,
+                            system: Bool) -> ActivityToolReport {
+        guard action != "send_to_base" else {
+            let staged = VanStockHandover.SendList.allCases.contains { reply.hasPrefix(stagedOpening($0)) }
+            return .titled(staged ? preparedTitle : notPreparedTitle)
+        }
+        switch VanStockService.change(in: reply) {
+        case .made: return .titled(system ? notedTitle(action, wording) : changedTitle(action, wording))
+        case .alreadyMade: return .titled(alreadyMadeTitle)
+        case .none: return .titled(notChangedTitle)
+        }
     }
 
-    nonisolated static let preparedTitle = "Prepared your stock list for review"
-    nonisolated static let notPreparedTitle = "Didn't prepare your stock list for review"
+    static let preparedTitle = "Prepared your stock list for review"
+    static let notPreparedTitle = "Didn't prepare your stock list for review"
+    static let notChangedTitle = "Didn't update your stock"
+    static let alreadyMadeTitle = "Didn't record the same stock change twice"
+
+    /// A change to the phone's own list, in the words of the place it is kept.
+    private static func changedTitle(_ action: String, _ w: StockPlaceWording) -> String {
+        switch clinicalAliases[action] ?? action {
+        case "load": return w.trailPut
+        case "use": return w.trailTaken
+        case "remove": return w.trailRemoved
+        case "waste" where w.clinical: return "Recorded doses wasted"
+        case "count": return "Recorded a \(w.stockName) count"
+        case "undo": return "Undid a \(w.stockName) change"
+        case "set_standard": return w.trailStandardSet
+        // It changes the job's record and leaves the list alone.
+        case "not_from_van": return notFromTitle(w)
+        default: return "Updated your \(w.stockName)"
+        }
+    }
+
+    /// While a business's own system holds the count, a use or a write-off is only noted on the
+    /// phone: it goes to the system once the person confirms it, and no count has changed.
+    private static func notedTitle(_ action: String, _ w: StockPlaceWording) -> String {
+        switch clinicalAliases[action] ?? action {
+        case "use": return "Noted \(w.goods) used, for you to confirm"
+        case "remove": return "Noted damaged \(w.goods), for you to confirm"
+        case "undo": return "Took back a note about your stock"
+        case "not_from_van": return notFromTitle(w)
+        default: return "Noted something about your stock"
+        }
+    }
+
+    private static func notFromTitle(_ w: StockPlaceWording) -> String {
+        "Noted that a part didn't \(w.comeFrom)"
+    }
 
     /// The actions that write a quantity, and how a refusal of each opens: "Nothing loaded for
     /// Wire nuts". A standard is refused in its own words (`VanStockService.standardRefusal`).

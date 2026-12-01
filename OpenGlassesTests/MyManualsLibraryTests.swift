@@ -373,6 +373,43 @@ final class MyManualsLibraryTests: XCTestCase {
         XCTAssertFalse(otherBooks, "asked about other books")
     }
 
+    /// The Activity trail in My Manuals: a row when a page opens, and none for a question or a miss.
+    func testTheActivityRowIsWrittenOnlyWhenAPageOpens() async throws {
+        let probe = TrailProbe()
+        defer { probe.cleanUp() }
+        let (folder, _) = try fixture()
+        let manifest = try install(folder)
+        _ = try await VaultImporter.syncDocuments(manifest: manifest, into: store, pictureReader: nil)
+        let library = PersonalManualLibrary.shared
+        let manual = try XCTUnwrap(library.manuals.first { $0.manifest.id == manifest.id })
+        let thread = conversations.startThread(mode: "direct")
+        XCTAssertTrue(conversations.setManualIDs([manual.id], for: thread.id))
+        library.selectionDidChange()
+        let center = ShowSourceCenter.shared
+        let (wasActive, announced) = (center.isAppActive, center.announce)
+        defer { (center.isAppActive, center.announce) = (wasActive, announced) }
+        center.announce = { _ in }
+
+        let figure = ManualFigureTool(documentStore: store, currentUtterance: { nil })
+        let source = ShowSourceTool(documentStore: store, currentUtterance: { nil })
+        for args in [[:], ["page": 404]] as [[String: Any]] {
+            let (reply, title) = await probe.run(figure, args)
+            XCTAssertNil(title, "\(args): \(reply)")
+        }
+        let (nothing, none) = await probe.run(source, ["which": "fourth"])
+        XCTAssertNil(none, nothing)
+
+        for (active, expected) in [(true, "Showed a figure from a manual"),
+                                   (false, "Left a manual page ready on your phone")] {
+            center.isAppActive = { active }
+            for args in [["page": 1], ["again": true]] as [[String: Any]] {
+                let (reply, title) = await probe.run(figure, args)
+                XCTAssertEqual(title, expected, "\(args): \(reply)")
+            }
+        }
+        center.clearForAccessLoss()
+    }
+
     /// The lens opens a requested page and only cues an automatic one, in My Manuals too.
     func testManualFigureOpensAPageAsWhoAskedForIt() async throws {
         let (folder, _) = try fixture()

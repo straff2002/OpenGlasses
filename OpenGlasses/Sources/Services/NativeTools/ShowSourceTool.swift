@@ -1,6 +1,27 @@
 import Foundation
 import PDFKit
 
+/// What a call to open a page came to, for the Activity trail.
+enum PageOpening: Equatable, Sendable {
+    /// Nothing opened: a refusal, a question, or a source with no page.
+    case none
+    /// Put up on the phone.
+    case shown
+    /// Ready, and opens when the phone is unlocked.
+    case waiting
+
+    static let waitingTitle = "Left a manual page ready on your phone"
+
+    /// `shown` titles a page that was put up.
+    func trailReport(shown title: String) -> ActivityToolReport {
+        switch self {
+        case .none: return .unlisted
+        case .shown: return .titled(title)
+        case .waiting: return .titled(Self.waitingTitle)
+        }
+    }
+}
+
 /// Opens the page an answer cited, with the cited passage highlighted (Plan IN P2).
 ///
 /// Resolves against the citations of the most recent answer, by document and page — never by
@@ -62,10 +83,18 @@ final class ShowSourceTool: NativeTool {
         return TechnicianRequest.asksToSee(said)
     }
 
+    /// The Activity trail's row for pages this tool opened. Waiting for the phone to be unlocked
+    /// is not shown yet, and nothing opened has no row.
+    static func trailReport(_ opening: PageOpening) -> ActivityToolReport {
+        opening.trailReport(shown: "Showed you where an answer came from")
+    }
+
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.record(.unlisted)
         guard Self.mayOpen(said: currentUtterance()) else { return Self.notAskedReply }
         if !Config.fieldAssistActive {
-            return PersonalManualLibrary.shared.show(args, documentStore: documentStore)
+            return PersonalManualLibrary.shared.show(args, documentStore: documentStore,
+                                                     opened: { ActivityToolReporting.record(Self.trailReport($0)) })
         }
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
@@ -75,7 +104,9 @@ final class ShowSourceTool: NativeTool {
             return "No active Field Assist session. Start a session to show a page from its manuals."
         }
         guard VaultRegistry.shared.isUnlocked(store.manifest) else { return MyManualsPaywallCopy.locked }
-        return open(which: args["which"] as? String, document: args["document"] as? String, session: session).reply
+        let opened = open(which: args["which"] as? String, document: args["document"] as? String, session: session)
+        ActivityToolReporting.record(Self.trailReport(opened.opening))
+        return opened.reply
     }
 
     /// What `open` put on the phone, and what the model is told.
@@ -83,6 +114,8 @@ final class ShowSourceTool: NativeTool {
         let reply: String
         /// The pages presented, in order; empty when nothing opened.
         let pages: [FieldSessionService.StagedFigure]
+        /// Whether they are on screen, or waiting for the phone.
+        var opening = PageOpening.none
     }
 
     /// Resolve `which` against the last answer's sources and put the pages on the phone, each
@@ -145,7 +178,7 @@ final class ShowSourceTool: NativeTool {
                                         removed: removed, notPages: notPages,
                                         unmarkedPassages: checked.reduce(0) { $0 + $1.unmarkedText },
                                         retrievedRowsOf: retrievedRowsOf),
-                      pages: pages)
+                      pages: pages, opening: onScreen ? .shown : .waiting)
     }
 
     /// What marking one staged page came to.

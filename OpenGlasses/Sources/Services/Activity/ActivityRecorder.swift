@@ -123,13 +123,16 @@ enum ActivityFeed {
     }
 
     /// The entry for one routed call, or nil when it only read (decision 4: reads are not
-    /// recorded, in a plan or out of one).
+    /// recorded, in a plan or out of one). `report` is the tool's own word on what its call came
+    /// to: it titles a call that returned, or leaves it out. It is never used for one that failed
+    /// or whose outcome is unknown, which keeps its template's title.
     static func toolCall(tool: String, actionKey: String?, effectClass: ToolEffectClass,
                          gate: ActivityToolGate, outcome: ToolExecutionOutcome,
                          invocationOrigin: ToolInvocationOrigin,
                          scheduledTask: String?, plannedStep: PlannedStepContext?,
                          operationID: String, jobThreadID: String?,
                          goalStep: GoalStepContext? = nil, holdKey: String? = nil,
+                         report: ActivityToolReport? = nil,
                          id: UUID = UUID(), at: Date) -> ActivityEntry? {
         let origin: ActivityOrigin
         if scheduledTask != nil {
@@ -150,10 +153,16 @@ enum ActivityFeed {
             guard let words = ActivityTitler.title(tool: tool, actionKey: actionKey,
                                                    approvalSummary: approvalSummary,
                                                    effectClass: effectClass) else { return nil }
-            let title = RuleChainTool.trailTitle(words.title, tool: tool, actionKey: actionKey, outcome: outcome)
+            var title = RuleChainTool.trailTitle(words.title, tool: tool, actionKey: actionKey, outcome: outcome)
+            if case .completed = outcome, let report {
+                switch report {
+                case .titled(let reported): title = ActivityEntry.clamp(reported, to: ActivityEntry.titleLength)
+                case .unlisted: return nil
+                }
+            }
             return ActivityEntry(
                 id: id, at: at, kind: plannedStep == nil ? .action : .plannedStep,
-                title: VanStockTool.trailTitle(title, tool: tool, actionKey: actionKey, outcome: outcome),
+                title: title,
                 detail: plannedStep?.goal ?? words.detail, tool: tool,
                 goalID: goalID, stepID: stepID,
                 authorisation: scheduledTask == nil ? .asked : .scheduled, origin: origin,

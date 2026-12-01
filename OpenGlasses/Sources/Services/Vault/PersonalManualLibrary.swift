@@ -365,7 +365,9 @@ final class PersonalManualLibrary: ObservableObject {
             citedPassages: staged.citedPassages, pictureAreas: staged.pictureAreas)
     }
 
-    func show(_ args: [String: Any], documentStore: DocumentStore?) -> String {
+    /// `opened` hears whether the pages are on screen; it is not called when nothing opens.
+    func show(_ args: [String: Any], documentStore: DocumentStore?,
+              opened: (PageOpening) -> Void = { _ in }) -> String {
         if let reason = accessRefusal() { return reason }
         prepareMemory()
         let center = ShowSourceCenter.shared
@@ -385,19 +387,22 @@ final class PersonalManualLibrary: ObservableObject {
         lastFigure = first
         stagedFigure = first
         let shown = center.present(pages, notice: ShowSourceCenter.noticeText(for: first.asCitation))
+        opened(shown ? .shown : .waiting)
         return shown ? "Showing \(pages.map(\.citation).joined(separator: "; "))." : "It's on your phone. Unlock it to view the cited page."
     }
 
     /// `origin` is who opens the page: the technician, or the app when they didn't ask to see one.
     /// `asking` is told the question, when the reply asks one.
     func figure(_ args: [String: Any], documentStore: DocumentStore?, origin: PageOrigin,
-                asking: (ManualFigureQuestion.Asked) -> Void = { _ in }) -> String {
+                asking: (ManualFigureQuestion.Asked) -> Void = { _ in },
+                opened: (PageOpening) -> Void = { _ in }) -> String {
         do {
             if let reason = accessRefusal() { return reason }
             prepareMemory()
             if args["again"] as? Bool == true, var lastFigure, sourceURL(for: lastFigure) != nil {
                 lastFigure.origin = origin
                 let shown = ShowSourceCenter.shared.present([lastFigure], notice: ShowSourceCenter.noticeText(for: lastFigure.asCitation))
+                opened(shown ? .shown : .waiting)
                 return shown ? "Showing \(lastFigure.citation)." : "It's on your phone."
             }
             let manuals = try selected(document: args["document"] as? String)
@@ -416,6 +421,7 @@ final class PersonalManualLibrary: ObservableObject {
             lastFigure = staged
             stagedFigure = staged
             let shown = ShowSourceCenter.shared.present([staged], notice: ShowSourceCenter.noticeText(for: citation))
+            opened(shown ? .shown : .waiting)
             return shown ? "Showing \(staged.citation)." : "It's on your phone."
         } catch {
             if let choice = error as? ManualNotChosen { asking(.manual(choice.labels)) }

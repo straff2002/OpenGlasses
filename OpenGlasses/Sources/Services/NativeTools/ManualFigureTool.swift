@@ -78,14 +78,14 @@ final class ManualFigureTool: NativeTool {
     nonisolated static let notOpenedReply = "Not opened — the technician gave a reading, a correction or a job "
         + "update and didn't ask for a page; offer it."
 
-    /// Whether a call came to `notOpenedReply`. It showed nothing, so the Activity trail has no
-    /// "Showed a figure" row for it.
-    nonisolated static func leftClosed(tool: String, outcome: ToolExecutionOutcome) -> Bool {
-        guard tool == "manual_figure", case .completed(let reply) = outcome else { return false }
-        return reply == notOpenedReply
+    /// Tells the Activity trail what opened. Nothing opened has no row.
+    private func reportOpened(_ opening: PageOpening) {
+        ActivityToolReporting.record(opening.trailReport(shown: "Showed a figure from a manual"))
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        // Until a page opens: every other reply is a refusal or a question.
+        reportOpened(.none)
         // Before any path opens anything, My Manuals included.
         let said = currentUtterance()
         guard UnaskedPagePolicy.mayOpen(said: said, answersQuestion: answersQuestion(said, args: args),
@@ -94,7 +94,8 @@ final class ManualFigureTool: NativeTool {
         if let question, question.asked == .number || question.request == Self.request(args) { self.question = nil }
         if !Config.fieldAssistActive {
             return PersonalManualLibrary.shared.figure(args, documentStore: documentStore,
-                                                       origin: origin(nil), asking: { self.note($0, args: args) })
+                                                       origin: origin(nil), asking: { self.note($0, args: args) },
+                                                       opened: { self.reportOpened($0) })
         }
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
@@ -348,6 +349,7 @@ final class ManualFigureTool: NativeTool {
         let opened = ShowSourceTool(documentStore: documentStore, sessionService: session, currentUtterance: { nil })
             .open(which: looked, document: document, session: session, origin: origin(session))
         guard let first = opened.pages.first else { return nil }
+        reportOpened(opened.opening)
         session.stageForModelOnly(first)
         var lines = [opened.reply]
         lines.append(Self.openedPageLine(physical: first.page,
@@ -433,6 +435,7 @@ final class ManualFigureTool: NativeTool {
         var lines = ["\(opening) \(staged.name) on the technician's phone. Source: \(staged.citation)."]
         if let openedLine { lines.append(openedLine) }
         if presenter.hasPicture {
+            reportOpened(session.sourceCenter.isAppActive() ? .shown : .waiting)
             lines.append("The page is attached to your next turn as an image, so read the drawing there rather than describing it from the labels.")
         } else {
             lines.append("The figure is cited but this document was imported as text, so there is no page to show; import the PDF to see it.")

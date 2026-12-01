@@ -336,6 +336,49 @@ struct StockPlaceWording: Equatable, Sendable {
             + "(action 'set_standard')."
     }
 
+    // MARK: - The Activity trail
+
+    /// Stock put on the list, as the trail's row.
+    var trailPut: String {
+        if clinical { return "Recorded doses received" }
+        switch kind {
+        case .van: return "Loaded parts onto your van"
+        case .truck: return "Loaded parts onto your truck"
+        case .store: return "Received stock into your store"
+        case .warehouse: return "Received stock into your warehouse"
+        case .stock: return "Received stock"
+        }
+    }
+
+    /// Stock used, sold or given.
+    var trailTaken: String {
+        if clinical { return "Recorded doses given" }
+        switch kind {
+        case .van: return "Recorded a part used from your van"
+        case .truck: return "Recorded a part used from your truck"
+        case .store: return "Recorded stock sold or used from your store"
+        case .warehouse: return "Recorded stock sold or used from your warehouse"
+        case .stock: return "Recorded stock used or sold"
+        }
+    }
+
+    /// Stock taken off the list for another reason.
+    var trailRemoved: String {
+        if clinical { return "Took doses off your stock list" }
+        switch family {
+        case .vehicle: return "Took a part off your \(stockName)"
+        case .premises: return "Took stock off your stock list"
+        }
+    }
+
+    /// The usual figure set for one line.
+    var trailStandardSet: String {
+        switch family {
+        case .vehicle: return "Set a standard \(stockName) level"
+        case .premises: return "Set a \(usualFigure) for your stock"
+        }
+    }
+
     // MARK: - A clinical list (Plan MY §9)
 
     /// Stock thrown out: "wasted".

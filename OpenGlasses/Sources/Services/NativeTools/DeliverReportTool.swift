@@ -80,7 +80,16 @@ final class DeliverReportTool: NativeTool {
 
     private var session: FieldSessionService { injectedSession ?? .shared }
 
+    /// The Activity trail's titles. Staging is all this tool does. A report for the endpoint waits
+    /// for no tap, but it is still only on its way when the tool returns.
+    nonisolated static let notPreparedTitle = "Didn't prepare a report"
+    nonisolated static func preparedTitle(_ channel: DeliveryChannel) -> String {
+        channel == .endpoint ? "Prepared a report for the office" : "Prepared a report for you to send"
+    }
+
     func execute(args: [String: Any]) async throws -> String {
+        // Until one is staged: every other reply below is a refusal or a question.
+        ActivityToolReporting.record(.titled(Self.notPreparedTitle))
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -136,6 +145,7 @@ final class DeliverReportTool: NativeTool {
                     clipPlan: delivery.clipPlan, clipItems: delivery.clipItems,
                     transcript: delivery.transcript)
                 session.stageDelivery(request)
+                ActivityToolReporting.record(.titled(Self.preparedTitle(channel)))
                 return request.confirmation
             }
         }
