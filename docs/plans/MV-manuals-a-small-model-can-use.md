@@ -708,6 +708,14 @@ manuals aren't committed, and it needs a PDF with page labels.
   `ManualFactBook.miss`, a constant called `place` was set by a closure that calls `place(of:)`. The
   constant has been renamed and nothing else in the code changed. It hasn't been built on this Mac
   since. Only CI builds with Xcode 26.6.
+- **CI then compiled it at `b6a5b3268` and ran every test: 22,113, with 19 skipped and one failed.**
+  The phone-only build and the security-regression tests passed. The failure was
+  `SpeechSourceTests.testTheVoiceTurnAnnouncesTheCueAndItsSpeakersWait`, which wasn't in the 447
+  classes run here. It counts `speechService.speak(` calls in the app's source, and
+  `finishPhoneTurnWithoutModel` now calls `sayReply(`, which says the reply through the same service.
+  The wait for the spoken cue is still there, before the reply. The test now counts both calls. The
+  same count fails if a wait is taken out of either method, checked with a script because the new
+  test hasn't been compiled or run here.
 
 **The corpus.** §8's new categories are graded by those tests, against the app's own path, and
 **aren't in the corpus yet**. Its cases script a model's calls, and these turns mostly have none. They
