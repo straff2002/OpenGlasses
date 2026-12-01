@@ -1616,11 +1616,12 @@ final class FieldSessionService: ObservableObject {
 
     // MARK: Evidence attachment
 
-    /// Attach evidence to the active task, or to the job when none is running. Called from the
-    /// existing logging paths so nothing has to be recorded twice.
+    /// Attach evidence to the active task, or to the job when none is running on this unit: a task
+    /// left running on the unit before is not what it was taken for. Called from the existing
+    /// logging paths so nothing has to be recorded twice.
     private func attachEvidence(_ body: (inout FieldSession.Evidence) -> Void) {
         mutateSession { session in
-            if let idx = session.tasks.lastIndex(where: { $0.status == .inProgress }) {
+            if let id = session.activeTask?.id, let idx = session.tasks.firstIndex(where: { $0.id == id }) {
                 body(&session.tasks[idx].evidence)
             } else {
                 body(&session.jobEvidence)
@@ -2274,6 +2275,33 @@ final class FieldSessionService: ObservableObject {
     private func hasNoManualYet(_ store: VaultStore) -> Bool {
         NoManualYet.applies(to: store.manifest)
             && !retrievableCorpus(store: store, documentStore: documentStore).any
+    }
+
+    /// What a reply may draw on while this job's vault has no manual, or nil when the check doesn't
+    /// apply: no job, a paused one, a locked vault, or a vault with something to look things up in.
+    /// - Parameter canSee: the model has a picture this turn.
+    func noManualEvidence(question: String?, canSee: Bool = false,
+                          board: NoManualEvidenceBoard? = nil) -> NoManualEvidence? {
+        guard let session = activeSession, session.isActive, session.pausedAt == nil,
+              let store = activeVault, hasCurrentWorkAccess,
+              VaultRegistry.shared.isUnlocked(store.manifest), hasNoManualYet(store) else { return nil }
+        let board = board ?? .shared
+        let isThisJob = board.jobId == session.id
+        var statements = isThisJob ? board.statements : []
+        // Live, this turn's words arrive as the answer does, and aren't on the board yet.
+        if let question, NoManualEvidenceBoard.tells(question) { statements.append(question) }
+        let superseded = Set(session.spokenReadings.compactMap(\.supersedes))
+        return NoManualEvidence(
+            template: VaultAuthoring.template(for: store.manifest),
+            vaultFiles: store.manifest.files.map { (name: $0, contents: store.read($0) ?? "") },
+            statements: statements,
+            readings: session.spokenReadings.filter { !superseded.contains($0.id) }
+                .map { .init(value: $0.value, unit: $0.unit) },
+            calculations: isThisJob ? board.calculations : [],
+            toolsRun: isThisJob ? board.toolsRun : [],
+            question: question,
+            references: [session.jobReference, session.assetId].compactMap { $0 },
+            canSee: canSee)
     }
 
     /// What the model is told while the open job is paused.
@@ -4343,7 +4371,7 @@ final class FieldSessionService: ObservableObject {
             return nil
         }
         let name = url.lastPathComponent
-        let taskId = activeSession?.tasks.last { $0.status == .inProgress }?.id
+        let taskId = activeSession?.activeTask?.id
         attachEvidence { evidence in
             if !evidence.photos.contains(name) { evidence.photos.append(name) }
         }
@@ -4383,7 +4411,7 @@ final class FieldSessionService: ObservableObject {
                                            durationSeconds: durationSeconds,
                                            cutShort: cutShort) else { return nil }
         let name = url.lastPathComponent
-        let taskId = activeSession?.tasks.last { $0.status == .inProgress }?.id
+        let taskId = activeSession?.activeTask?.id
         mutateSession { session in
             session.media.append(JobMediaItem(
                 id: name, kind: .clip, capturedAt: Date(), origin: .clipRecord,

@@ -134,7 +134,7 @@ final class SubsystemTestRunner: ObservableObject {
 
     private var lastFailureID: String?
 
-    static func format(_ seconds: Double) -> String {
+    nonisolated static func format(_ seconds: Double) -> String {
         seconds < 9.95 ? String(format: "%.1fs", seconds) : "\(Int(seconds.rounded()))s"
     }
 }

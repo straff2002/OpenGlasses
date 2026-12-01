@@ -1,8 +1,9 @@
 # Plan NO — One Report Screen (choose what to send, see who gets it, read it all, then send it)
 
 **Status:** 🚧 P0 built 2026-12-01 (see [P0 as built](#p0-as-built-2026-12-01)); its phone checks and
-translations are owed. P1–P5 aren't built. Drafted 2026-11-30; the owner took all ten decisions as
-recommended the same day.
+translations are owed. P1 built 2026-12-01 (see [P1 as built](#p1-as-built-2026-12-01)); nothing in
+the app uses its policy or file yet. P2–P5 aren't built. Drafted
+2026-11-30; the owner took all ten decisions as recommended the same day.
 **Track:** Diagnostics and support, every build and every channel (store, TestFlight, phone-only).
 **Builds on:**
 - Plan [FV](FV-support-reports.md): the support report, its review sheet and who receives it.
@@ -567,6 +568,82 @@ app puts together its phone lines, and the questions before a code is removed.
    names, failed self-tests and earlier runs.
 6. **Update over an earlier build:** `debug-events.log` has no old lines.
 7. **Onboarding:** *Use a different key* asks first, then opens the key screen.
+
+## P1 as built (2026-12-01)
+
+**202 focused test classes passed** (2,857 tests; 1 skipped, which needs iOS 27). A build with Meta's
+experimental features wasn't compiled. Nothing in the app uses P1's policy or file yet, and
+today's reports still use P0's rules. One fix does change them: the AI turns on a day with no jobs
+(see below). P1 adds no screen, stored file, setting or translation.
+
+**The pieces**
+
+- **`ReportPolicy`** covers §2 and §3. It gets its addresses from P0's `ReportAddressRules`, so there's
+  one copy of those rules. Anything but technical details must also pass P0's own check. Only the
+  policy can make a `ReportSelection` (what's chosen) or a `ReportApproval`.
+- **`TechnicalReport`** is §4. It has no way to take free text. `TechnicalIdentifiers.swift` holds the
+  few types that start from text, and each keeps only its own identifier's shape. The glasses
+  features keep a few words as text, such as why a send to the Display failed. `TechnicalWord` prints
+  only the ones the app or Meta's SDK defines. Anything else prints as `custom`.
+- **`ReportFileBuilder`** makes the one file, and needs a `ReportApproval`. Technical details take
+  nothing from a full report. A full report is refused unless what was read is exactly what was
+  approved. `SendableReport` holds one `Data`, the rows made from it, and the choices it was built
+  from. `maySend` is the check made when a button is tapped.
+- **`ReportWording`** has §6's words. **`ReportGathering.swift`** collects this phone's facts for P2.
+- **`JobTranscriptExporter.gather`** and **`JobTranscriptExport.said`** are today's own code, moved so
+  that both files use it. The glasses, document, goal and scenario lines, and the event ring, can now
+  also be printed from saved values.
+
+**Where it differs from the design, or the design left something open**
+
+- **`ReportPhone`** was built in P0.
+- **Any change to the rules means the report is made again.** P0 still sends a report if its address
+  and contents would come out the same. Here, a change to the kind of phone, Medical Compliance, any
+  saved address or the pilot settings is enough. So is deleting the record of an AI turn in the
+  report. If the list of recipients has changed, the default is selected again.
+- **A personal phone whose support email is the developer's** still uses that address, as in P0. It's
+  named as the developer, and the published address isn't offered as well. §3 says that email doesn't
+  count as a support email, but on a personal phone the report goes to the developer either way.
+- **Crash reports:** the developer can only be chosen after changing to technical details, because
+  what's sent decides who it can go to. These always cover the day of the crash.
+- **Documents are counts only in technical details**, as §4 says. P0's technical details also have a
+  line for each document (its language and search model, never its name). Full reports keep those.
+- **The time zone is printed as its offset** (*UTC+13:00*), as in today's file. Its full name can
+  include a city.
+- **Full reports repeat what technical details leave out,** so nothing is lost. After the technical
+  section, *More about this phone* has the sender, the app's bundle ID if it isn't the published one,
+  and any group of phone lines that isn't already there in full. *App events with their names* repeats
+  the events where a name printed as `custom`. The sender has moved here from the top of the file.
+- **Full reports also have the self-test results**, because every report has the same technical
+  section. A report over more than one day has its dates marked.
+- **A day with conversations outside jobs turned off, and no jobs**, has no AI turns.
+  **This also fixes today's day and pilot reports, and it's the only change P1 makes to them.** They
+  left out what was said, but still printed those turns under *Other AI turns*, with what they
+  searched for. Found by reading the code. Both now use `JobTranscriptExport.dayTurns`.
+- **A job's number** is used in the title and file name only if it looks like a number: no spaces, and
+  at most four letters. Someone types or says it, so it could be a name. The job's heading inside the
+  file always has it. A number that would be masked in the file isn't used either. A day's title no
+  longer gives the number of jobs.
+- **Settings:** the policy allows any conversation, day or job. P2's screen must offer only the most
+  recent conversation, the 14 days and the saved jobs.
+- **§6 has no words for a pilot report that Medical Compliance leaves with nobody to send to.** It
+  keeps P0's until the owner chooses some.
+
+**Tests:** `ReportPolicyMatrixTests`, `ReportPolicyChangeTests`, `ReportPlantedContentTests`,
+`ReportFileTests`, `ReportWordingTests` and `TechnicalReportGuardTests`. The expected recipients are
+written out separately. Where the policy means to differ from `ReportAddressRules`, the matrix lists
+each difference by name. The comparison with today's full reports has one exception, the title. The
+test also drops each line in turn and checks that it's found missing. Lost contents and pilot contacts
+are checked for every pair of 24 phones. The words are compared with this plan's text.
+
+**Only checked by reading the source:** what can be put in `TechnicalReport`, that only the builder
+can make a report and only the policy an approval, which facts the app gathers, that every phone line
+is handed to a full report, the self-tests' names, and that nothing in the app uses any of this yet.
+The first two are also shown to find a planted mistake. The last is removed in P2. The comparison
+with today's file uses made-up phone lines, because a test can't run `AppState`.
+
+**Left for P2:** the rest of check 9 (the lock, private conversations, records an organisation
+withholds, marking a pilot day as sent, one offer per crash), and checks 7, 8 and 11.
 
 ## Risks
 

@@ -85934,6 +85934,94 @@
         }
       }
     },
+    "Add equipment" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة معدات"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar equipo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter de l’équipement"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berendezés hozzáadása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi apparecchiature"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "機器を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "장비 추가"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparatuur toevoegen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar equipamento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить оборудование"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати обладнання"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آلات شامل کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加设备"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增設備"
+          }
+        }
+      }
+    },
     "Add file" : {
       "localizations" : {
         "ar" : {
@@ -168004,6 +168092,94 @@
         }
       }
     },
+    "Choose a trade" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختيار مهنة"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir un oficio"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir un métier"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szakma választása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un mestiere"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "職種を選択"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직종 선택"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vakgebied kiezen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher uma especialidade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите направление"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть напрям"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیشہ منتخب کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择工种"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇工種"
+          }
+        }
+      }
+    },
     "Choose a vault" : {
       "localizations" : {
         "ar" : {
@@ -193846,6 +194022,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更正：我無法從讀到的文字中確認其中一個數字。請拿穩後讓我再讀一遍。"
+          }
+        }
+      }
+    },
+    "Correction: this vault has no manual for that, so I can't answer it. Add the equipment's manual, then ask again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصحيح: لا يوجد في هذه الخزنة كتيب لذلك، لذا لا أستطيع الإجابة. أضف كتيب المعدات، ثم اسأل مرة أخرى."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrección: esta bóveda no tiene un manual para eso, así que no puedo responder. Agrega el manual del equipo y vuelve a preguntar."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correction : ce coffre n’a pas de manuel à ce sujet, donc je ne peux pas répondre. Ajoutez le manuel de l’équipement, puis posez de nouveau la question."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helyesbítés: ebben a tárolóban nincs ehhez kézikönyv, ezért nem tudok válaszolni. Adja hozzá a berendezés kézikönyvét, majd kérdezze meg újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correzione: questo deposito non ha un manuale per questo, quindi non posso rispondere. Aggiungi il manuale dell'apparecchiatura, poi chiedi di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂正します。このボールトにはそれに関するマニュアルがないため、お答えできません。機器のマニュアルを追加してから、もう一度質問してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정정합니다. 이 볼트에는 그에 관한 매뉴얼이 없어서 답변할 수 없습니다. 장비 매뉴얼을 추가한 다음 다시 질문하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correctie: deze kluis heeft daar geen handleiding voor, dus ik kan dat niet beantwoorden. Voeg de handleiding van de apparatuur toe en vraag het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correção: este cofre não tem um manual para isso, então não posso responder. Adicione o manual do equipamento e pergunte de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поправка: в этом хранилище нет руководства по этому вопросу, поэтому я не могу ответить. Добавьте руководство к оборудованию и спросите снова."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виправлення: у цьому сховищі немає посібника з цього питання, тому я не можу відповісти. Додайте посібник до обладнання й запитайте знову."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصحیح: اس والٹ میں اس کے لیے کوئی مینوئل نہیں ہے، اس لیے اس کا جواب نہیں دیا جا سکتا۔ آلات کا مینوئل شامل کریں، پھر دوبارہ پوچھیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更正：此保险库中没有相关手册，所以我无法回答。请添加该设备的手册，然后再问一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更正：此保險庫中沒有相關手冊，所以我無法回答。請新增該設備的手冊，然後再問一次。"
           }
         }
       }
@@ -291480,6 +291744,94 @@
         }
       }
     },
+    "General reference files that come with the app. Hiding a vault keeps your edits to it, and the jobs done in it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملفات مرجعية عامة تأتي مع التطبيق. إخفاء خزنة لا يحذف تعديلاتك عليها ولا المهام المنجزة فيها."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos de referencia generales que vienen con la app. Al ocultar una bóveda se conservan tus cambios y los trabajos realizados en ella."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers de référence généraux fournis avec l’application. Masquer un coffre conserve vos modifications et les travaux effectués avec ce coffre."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az alkalmazással kapott általános referenciafájlok. A tároló elrejtésekor megmaradnak a benne végzett módosításai és munkái."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File di riferimento generali inclusi nell'app. Se nascondi un deposito, le tue modifiche e i lavori svolti con quel deposito vengono conservati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリに付属する一般的な参考ファイルです。ボールトを非表示にしても、加えた編集と、そのボールトで行ったジョブは残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱과 함께 제공되는 일반 참고 파일입니다. 볼트를 숨겨도 편집한 내용과 그 볼트로 진행한 작업은 유지됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algemene referentiebestanden die bij de app horen. Als u een kluis verbergt, blijven uw wijzigingen en de taken die u ermee hebt uitgevoerd bewaard."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos de referência gerais que vêm com o app. Ao ocultar um cofre, suas edições e os trabalhos feitos nele são mantidos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общие справочные файлы, которые поставляются с приложением. Если скрыть хранилище, ваши правки и выполненные в нём задания сохранятся."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загальні довідкові файли, що постачаються із застосунком. Якщо приховати сховище, ваші зміни й виконані в ньому завдання збережуться."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایپ کے ساتھ آنے والی عمومی حوالہ جاتی فائلیں۔ والٹ چھپانے پر بھی اس میں آپ کی ترامیم اور اس میں کی گئی جابز محفوظ رہتی ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用自带的通用参考文件。隐藏保险库后，你对它的编辑以及使用它完成的作业都会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 隨附的一般參考檔案。隱藏保險庫後，你對它的編輯以及使用它完成的工作都會保留。"
+          }
+        }
+      }
+    },
     "Generation rate" : {
       "localizations" : {
         "ar" : {
@@ -332132,6 +332484,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "將手冊匯入保險庫需要 Field Assist 訂閱，或你所屬組織的團隊授權。一次性解鎖僅涵蓋內建保險庫。"
+          }
+        }
+      }
+    },
+    "Importing manuals into a vault needs a Field Assist subscription, or a team licence from your organisation. A one-time unlock covers the reference vaults only." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتاج استيراد الكتيبات إلى خزنة إلى اشتراك Field Assist، أو رخصة فريق من منظمتك. فتح القفل لمرة واحدة يشمل الخزنات المرجعية فقط."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar manuales a una bóveda requiere una suscripción a Field Assist o una licencia de equipo de tu organización. Un desbloqueo único cubre solo las bóvedas de referencia."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’importation de manuels dans un coffre nécessite un abonnement Field Assist, ou une licence d’équipe de votre organisation. Un déverrouillage unique couvre seulement les coffres de référence."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kézikönyvek tárolóba importálásához Field Assist-előfizetés vagy a szervezetétől kapott csapatlicenc szükséges. Az egyszeri feloldás csak a referenciatárolókra vonatkozik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'importazione di manuali in un deposito richiede un abbonamento a Field Assist o una licenza di team della tua organizzazione. Uno sblocco una tantum copre solo i depositi di riferimento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボールトへのマニュアルの読み込みには、Field Assist のサブスクリプション、または組織のチームライセンスが必要です。買い切りのロック解除は、参考ボールトにのみ適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "볼트에 매뉴얼을 가져오려면 Field Assist 구독 또는 조직의 팀 라이선스가 필요합니다. 일회성 잠금 해제는 참고 볼트에만 적용됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handleidingen importeren in een kluis vereist een Field Assist-abonnement of een teamlicentie van uw organisatie. Een eenmalige ontgrendeling geldt alleen voor de referentiekluizen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar manuais para um cofre requer uma assinatura do Field Assist ou uma licença de equipe da sua organização. Um desbloqueio único cobre apenas os cofres de referência."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для импорта руководств в хранилище нужна подписка Field Assist или командная лицензия вашей организации. Разовая разблокировка распространяется только на справочные хранилища."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для імпорту посібників у сховище потрібна підписка Field Assist або командна ліцензія від вашої організації. Одноразове розблокування охоплює лише довідкові сховища."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "والٹ میں مینوئلز امپورٹ کرنے کے لیے Field Assist سبسکرپشن، یا آپ کی تنظیم کا ٹیم لائسنس درکار ہے۔ ایک بار کا ان لاک صرف حوالہ جاتی والٹس پر لاگو ہوتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将手册导入保险库需要 Field Assist 订阅，或你所在组织的团队许可证。一次性解锁仅涵盖参考保险库。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將手冊匯入保險庫需要 Field Assist 訂閱，或你所屬組織的團隊授權。一次性解鎖僅涵蓋參考保險庫。"
           }
         }
       }
@@ -386391,6 +386831,94 @@
         }
       }
     },
+    "Manual ready." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكتيب جاهز."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El manual está listo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le manuel est prêt."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A kézikönyv készen áll."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il manuale è pronto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マニュアルの準備ができました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "매뉴얼이 준비되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De handleiding is klaar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O manual está pronto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Руководство готово."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посібник готовий."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مینوئل تیار ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手册已就绪。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手冊已就緒。"
+          }
+        }
+      }
+    },
     "Manual ready. Tap Review drafts under it to see what the phone found." : {
       "localizations" : {
         "ar" : {
@@ -403179,6 +403707,94 @@
         }
       }
     },
+    "Models to add: %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الطرازات التي ستُضاف: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos por agregar: %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèles à ajouter : %@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hozzáadandó típusok: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelli da aggiungere: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加する型番：%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가할 모델: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toe te voegen modellen: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelos a adicionar: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели для добавления: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Моделі для додавання: %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شامل کیے جانے والے ماڈلز: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要添加的型号：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要新增的型號：%@"
+          }
+        }
+      }
+    },
     "Models with no crew experience yet" : {
       "localizations" : {
         "ar" : {
@@ -407600,6 +408216,94 @@
         }
       }
     },
+    "My %@ vault" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خزنة %@ الخاصة بي"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi bóveda %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon coffre %@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saját %@ tároló"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il mio deposito %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイ%@ボールト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 %@ 볼트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mijn %@-kluis"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meu cofre %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Моё хранилище %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Моє сховище %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میرا %@ والٹ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 %@ 保险库"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 %@ 保險庫"
+          }
+        }
+      }
+    },
     "My administrator will add this" : {
       "localizations" : {
         "ar" : {
@@ -409630,6 +410334,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名稱和地點…"
+          }
+        }
+      }
+    },
+    "Name the vault" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسمية الخزنة"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponle nombre a la bóveda"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nommer le coffre"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tároló elnevezése"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dai un nome al deposito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボールトに名前を付ける"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "볼트 이름 지정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geef de kluis een naam"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dê um nome ao cofre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назовите хранилище"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назвіть сховище"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "والٹ کا نام رکھیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为保险库命名"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為保險庫命名"
           }
         }
       }
@@ -553932,6 +554724,182 @@
         }
       }
     },
+    "Reference vaults" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الخزنات المرجعية"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bóvedas de referencia"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffres de référence"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referenciatárolók"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depositi di riferimento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参考ボールト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참고 볼트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referentiekluizen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cofres de referência"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справочные хранилища"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Довідкові сховища"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حوالہ جاتی والٹس"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参考保险库"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "參考保險庫"
+          }
+        }
+      }
+    },
+    "Reference vaults, guided procedures, domain calculators, session log, and expert escalation — and, with a subscription, starter vaults you make your own, with your manuals." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خزنات مرجعية، وإجراءات موجّهة، وحاسبات مخصصة للمجال، وسجل الجلسات، والتصعيد إلى خبير — ومع الاشتراك، خزنات أولية تخصّصها لنفسك وتضم كتيباتك."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bóvedas de referencia, procedimientos guiados, calculadoras de dominio, registro de sesión y escalamiento a expertos; y, con una suscripción, bóvedas iniciales que haces tuyas, con tus manuales."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffres de référence, procédures guidées, calculatrices spécialisées, journal de séance et escalade vers un expert — et, avec un abonnement, des coffres de départ que vous adaptez à vos besoins, avec vos manuels."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referenciatárolók, vezetett eljárások, szakterületi számológépek, munkamenet-napló és szakértői eszkaláció — előfizetéssel pedig kezdő tárolók, amelyeket saját kézikönyveivel a magáévá tehet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depositi di riferimento, procedure guidate, calcolatori di settore, registro delle sessioni ed escalation a esperti e, con un abbonamento, depositi iniziali da personalizzare con i tuoi manuali."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参考ボールト、ガイド付き手順、分野別の計算機、セッションログ、専門家へのエスカレーション。サブスクリプションなら、自分のマニュアルを加えて自分用に仕上げるスターターボールトも利用できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "참고 볼트, 안내 절차, 분야별 계산기, 세션 로그, 전문가 에스컬레이션이 포함되며, 구독하면 내 매뉴얼을 넣어 나에게 맞게 만드는 시작용 볼트도 사용할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referentiekluizen, begeleide procedures, vakrekenmachines, sessielogboek en escalatie naar een expert — en, met een abonnement, startkluizen die u met uw eigen handleidingen naar uw hand zet."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cofres de referência, procedimentos guiados, calculadoras específicas da área, registro de sessão e escalonamento para especialistas — e, com uma assinatura, cofres iniciais que você personaliza com os seus manuais."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справочные хранилища, пошаговые процедуры, предметные калькуляторы, журнал сеансов и эскалация к эксперту — а с подпиской ещё и стартовые хранилища, которые вы настраиваете под себя и дополняете своими руководствами."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Довідкові сховища, покрокові процедури, фахові калькулятори, журнал сеансів і передавання питання експертові — а з підпискою ще й початкові сховища, які ви налаштовуєте під себе та доповнюєте своїми посібниками."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حوالہ جاتی والٹس، رہنمائی والے طریقۂ کار، ڈومین کیلکولیٹرز، سیشن لاگ اور ماہر سے رجوع — اور سبسکرپشن کے ساتھ، ابتدائی والٹس جنہیں آپ اپنے مینوئلز شامل کر کے اپنے مطابق بناتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "参考保险库、引导式流程、领域计算器、会话日志和专家升级 — 订阅后还可使用入门保险库，加入你自己的手册，打造成专属保险库。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "參考保險庫、引導式程序、領域計算器、工作階段紀錄與專家升級支援 — 訂閱後，還可使用入門保險庫，放入你的手冊，打造成專屬保險庫。"
+          }
+        }
+      }
+    },
     "Refresh" : {
       "comment" : "A button that refreshes the sync status view.",
       "isCommentAutoGenerated" : true,
@@ -614954,6 +615922,94 @@
         }
       }
     },
+    "Set up your first vault" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعداد خزنتك الأولى"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura tu primera bóveda"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurez votre premier coffre"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Állítsa be az első tárolóját"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura il tuo primo deposito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のボールトを設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 볼트 설정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel uw eerste kluis in"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configure seu primeiro cofre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройте своё первое хранилище"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Налаштуйте своє перше сховище"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اپنا پہلا والٹ ترتیب دیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置你的第一个保险库"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定你的第一個保險庫"
+          }
+        }
+      }
+    },
     "Sets as a starting point" : {
       "localizations" : {
         "ar" : {
@@ -667792,6 +668848,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "訂閱"
+          }
+        }
+      }
+    },
+    "Subscription on this Apple ID. It covers starter vaults you make your own, with your manuals indexed on this phone, plus the reference vaults, guided procedures, domain calculators, session log, and expert escalation." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اشتراك على Apple ID هذا. يشمل خزنات أولية تخصّصها لنفسك مع فهرسة كتيباتك على هذا الهاتف، إضافةً إلى الخزنات المرجعية، والإجراءات الموجَّهة، وحاسبات المجال، وسجل الجلسات، والتصعيد إلى خبير."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscripción en este Apple ID. Incluye bóvedas iniciales que haces tuyas, con tus manuales indexados en este celular, además de las bóvedas de referencia, procedimientos guiados, calculadoras de dominio, registro de sesión y escalamiento a expertos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnement sur cet identifiant Apple. Il couvre des coffres de départ que vous adaptez à vos besoins, avec vos manuels indexés sur ce téléphone, ainsi que les coffres de référence, les procédures guidées, les calculatrices spécialisées, le journal de séance et l’escalade vers un expert."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Előfizetés ehhez az Apple ID-hoz. Tartalmazza a kezdő tárolókat, amelyeket a magáévá tehet, a kézikönyvei ezen a telefonon indexelve, valamint a referenciatárolókat, az irányított eljárásokat, a szakterületi kalkulátorokat, a munkamenetnaplót és a szakértői eszkalációt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbonamento su questo ID Apple. Comprende depositi iniziali da personalizzare, con i tuoi manuali indicizzati su questo telefono, oltre ai depositi di riferimento, alle procedure guidate, ai calcolatori di settore, al registro delle sessioni e all'escalation a esperti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このApple IDでのサブスクリプションです。この電話でマニュアルのインデックスを作成して自分用に仕上げるスターターボールトに加え、参考ボールト、ガイド付きの手順、分野別の計算ツール、セッションログ、専門家へのエスカレーションが含まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Apple ID의 구독입니다. 이 휴대전화에서 매뉴얼 색인을 만들어 나에게 맞게 만드는 시작용 볼트와 함께 참고 볼트, 안내형 절차, 분야별 계산기, 세션 로그, 전문가 에스컬레이션이 포함됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnement op deze Apple ID. Het omvat startkluizen die u naar uw hand zet, met uw handleidingen geïndexeerd op deze telefoon, plus de referentiekluizen, begeleide procedures, vakcalculators, sessielogboek en escalatie naar een expert."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assinatura neste ID Apple. Cobre cofres iniciais que você personaliza, com seus manuais indexados neste telefone, além dos cofres de referência, procedimentos guiados, calculadoras da área, registro de sessão e escalonamento para especialista."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подписка на этот Apple ID. Она включает стартовые хранилища, которые вы настраиваете под себя, с вашими руководствами, проиндексированными на этом телефоне, а также справочные хранилища, пошаговые процедуры, отраслевые калькуляторы, журнал сеансов и эскалацию эксперту."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підписка на цей Apple ID. Вона охоплює початкові сховища, які ви налаштовуєте під себе, з вашими посібниками, проіндексованими на цьому телефоні, а також довідкові сховища, покрокові процедури, галузеві калькулятори, журнал сеансів і звернення до експерта."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس Apple ID پر سبسکرپشن۔ اس میں ابتدائی والٹس شامل ہیں جنہیں آپ اپنے مطابق بناتے ہیں اور جن میں آپ کے مینوئلز اس فون پر انڈیکس ہوتے ہیں، نیز حوالہ جاتی والٹس، رہنمائی والے طریقۂ کار، شعبہ جاتی کیلکولیٹرز، سیشن لاگ اور ماہر سے رجوع۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Apple ID 上的订阅。包括可打造成专属保险库的入门保险库，并在这部手机上为您的手册建立索引；还包括参考保险库、引导式流程、领域计算器、会话日志以及专家升级。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Apple ID 上的訂閱。包括可打造成專屬保險庫的入門保險庫，並在這支手機上為您的手冊建立索引；還包括參考保險庫、引導式程序、領域計算機、工作階段記錄以及專家升級。"
           }
         }
       }
@@ -742350,6 +743494,94 @@
         }
       }
     },
+    "The vault starts with general safety reminders for the trade, which you edit for your site, and empty files for models, fault codes and symptoms. Choose General if your trade isn't listed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبدأ الخزنة بتذكيرات سلامة عامة خاصة بالمهنة، تعدّلها لتناسب موقعك، وبملفات فارغة للطرازات ورموز الأعطال والأعراض. اختر General إذا لم تكن مهنتك مدرجة."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La bóveda empieza con recordatorios generales de seguridad para el oficio, que debes adaptar a tu sitio, y archivos vacíos para modelos, códigos de falla y síntomas. Elige General si tu oficio no aparece en la lista."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au départ, le coffre contient des rappels de sécurité généraux pour le métier, à adapter à votre site, ainsi que des fichiers vides pour les modèles, les codes d’erreur et les symptômes. Choisissez General si votre métier n’est pas dans la liste."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tároló kezdetben a szakma általános biztonsági emlékeztetőit tartalmazza, amelyeket a saját helyszínéhez kell igazítania, valamint üres fájlokat a típusokhoz, a hibakódokhoz és a tünetekhez. Ha a szakmája nem szerepel a listán, válassza a General lehetőséget."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All'inizio il deposito contiene promemoria di sicurezza generali per il mestiere, da adattare al tuo sito, e file vuoti per modelli, codici di errore e sintomi. Scegli General se il tuo mestiere non è in elenco."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボールトには最初、職種に応じた一般的な安全上の注意（現場に合わせて編集してください）と、型番、故障コード、症状用の空のファイルが入っています。該当する職種がない場合は、General を選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "볼트는 처음에 직종별 일반 안전 유의 사항과 모델, 고장 코드, 증상을 위한 빈 파일로 시작합니다. 안전 유의 사항은 현장에 맞게 편집하세요. 목록에 직종이 없으면 General을 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De kluis begint met algemene veiligheidsherinneringen voor het vakgebied, die u aanpast aan uw locatie, en lege bestanden voor modellen, foutcodes en symptomen. Kies General als uw vakgebied niet in de lijst staat."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O cofre começa com lembretes gerais de segurança para a especialidade, que você adapta ao seu local, e arquivos vazios para modelos, códigos de falha e sintomas. Escolha General se a sua especialidade não estiver na lista."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала в хранилище есть общие напоминания о безопасности для выбранного направления, которые вы редактируете под свой объект, и пустые файлы для моделей, кодов неисправностей и симптомов. Если вашего направления нет в списке, выберите General."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку у сховищі є загальні нагадування про безпеку для вибраного напряму, які ви редагуєте під свій об’єкт, і порожні файли для моделей, кодів несправностей і симптомів. Якщо вашого напряму немає у списку, виберіть General."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "والٹ شروع میں پیشے کے لیے عمومی حفاظتی یاددہانیوں پر مشتمل ہوتا ہے، جن میں آپ اپنی سائٹ کے مطابق ترمیم کرتے ہیں، اور اس میں ماڈلز، فالٹ کوڈز اور علامات کے لیے خالی فائلیں ہوتی ہیں۔ اگر آپ کا پیشہ فہرست میں نہیں ہے تو General منتخب کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保险库最初包含该工种的通用安全提醒（请根据你的现场情况进行编辑），以及用于型号、故障代码和症状的空文件。如果列表中没有你的工种，请选择 General。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保險庫最初包含該工種的一般安全提醒（請依你的現場情況編輯），以及用於型號、故障代碼和症狀的空白檔案。如果清單中沒有你的工種，請選擇 General。"
+          }
+        }
+      }
+    },
     "The vault this list named has gone from this phone, so numbers are not checked. Choose another, or None." : {
       "localizations" : {
         "ar" : {
@@ -773746,6 +774978,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此保險庫中沒有 %@。請透過「新增檔案」新增，然後再次保留此項目。"
+          }
+        }
+      }
+    },
+    "This vault has no manual for that, so I can't answer it. Add the equipment's manual, then ask again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد في هذه الخزنة كتيب لذلك، لذا لا أستطيع الإجابة. أضف كتيب المعدات، ثم اسأل مرة أخرى."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta bóveda no tiene un manual para eso, así que no puedo responder. Agrega el manual del equipo y vuelve a preguntar."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce coffre n’a pas de manuel à ce sujet, donc je ne peux pas répondre. Ajoutez le manuel de l’équipement, puis posez de nouveau la question."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ebben a tárolóban nincs ehhez kézikönyv, ezért nem tudok válaszolni. Adja hozzá a berendezés kézikönyvét, majd kérdezze meg újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo deposito non ha un manuale per questo, quindi non posso rispondere. Aggiungi il manuale dell'apparecchiatura, poi chiedi di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このボールトにはそれに関するマニュアルがないため、お答えできません。機器のマニュアルを追加してから、もう一度質問してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 볼트에는 그에 관한 매뉴얼이 없어서 답변할 수 없습니다. 장비 매뉴얼을 추가한 다음 다시 질문하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze kluis heeft daar geen handleiding voor, dus ik kan dat niet beantwoorden. Voeg de handleiding van de apparatuur toe en vraag het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este cofre não tem um manual para isso, então não posso responder. Adicione o manual do equipamento e pergunte de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом хранилище нет руководства по этому вопросу, поэтому я не могу ответить. Добавьте руководство к оборудованию и спросите снова."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому сховищі немає посібника з цього питання, тому я не можу відповісти. Додайте посібник до обладнання й запитайте знову."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس والٹ میں اس کے لیے کوئی مینوئل نہیں ہے، اس لیے اس کا جواب نہیں دیا جا سکتا۔ آلات کا مینوئل شامل کریں، پھر دوبارہ پوچھیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此保险库中没有相关手册，所以我无法回答。请添加该设备的手册，然后再问一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此保險庫中沒有相關手冊，所以我無法回答。請新增該設備的手冊，然後再問一次。"
           }
         }
       }
@@ -809358,6 +810678,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用於新工作。一個進行中的工作會保留其原始保險庫，直到您完成它。"
+          }
+        }
+      }
+    },
+    "Used for new jobs. Choose another vault for new jobs before hiding this one." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُستخدم للمهام الجديدة. اختر خزنة أخرى للمهام الجديدة قبل إخفاء هذه الخزنة."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se usa para los trabajos nuevos. Elige otra bóveda para los trabajos nuevos antes de ocultar esta."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé pour les nouveaux travaux. Choisissez un autre coffre pour les nouveaux travaux avant de masquer celui-ci."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az új munkákhoz használatos. Mielőtt elrejti, válasszon másik tárolót az új munkákhoz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usato per i nuovi lavori. Scegli un altro deposito per i nuovi lavori prima di nascondere questo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいジョブに使用されています。非表示にする前に、新しいジョブに使う別のボールトを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 작업에 사용됩니다. 이 볼트를 숨기기 전에 새 작업에 사용할 다른 볼트를 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wordt gebruikt voor nieuwe taken. Kies een andere kluis voor nieuwe taken voordat u deze verbergt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado para novos trabalhos. Escolha outro cofre para novos trabalhos antes de ocultar este."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используется для новых заданий. Прежде чем скрыть это хранилище, выберите для новых заданий другое."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовується для нових завдань. Перш ніж приховати це сховище, виберіть для нових завдань інше."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نئی جابز کے لیے استعمال ہوتا ہے۔ اسے چھپانے سے پہلے نئی جابز کے لیے کوئی دوسرا والٹ منتخب کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于新作业。隐藏此保险库之前，请先为新作业选择另一个保险库。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於新工作。隱藏此保險庫之前，請先為新工作選擇另一個保險庫。"
           }
         }
       }
@@ -869608,6 +871016,94 @@
         }
       }
     },
+    "Your purchase covers the reference vaults. Choose which to show under Settings → Field Assist. A subscription adds starter vaults and vaults of your own, with your manuals indexed on this phone; a team licence adds audited PDF export and organisation-issued configuration." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يشمل شراؤك الخزنات المرجعية. اختر ما تريد إظهاره منها من الإعدادات ← Field Assist. يضيف الاشتراك خزنات أولية وخزنات خاصة بك مع فهرسة كتيباتك على هذا الهاتف؛ وتضيف رخصة الفريق تصدير PDF خاضعًا للتدقيق وإعدادات تصدرها المؤسسة."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compra incluye las bóvedas de referencia. Elige cuáles mostrar en Configuración → Field Assist. Una suscripción agrega bóvedas iniciales y bóvedas propias, con tus manuales indexados en este celular; una licencia de equipo agrega la exportación a PDF auditada y la configuración emitida por la organización."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre achat couvre les coffres de référence. Choisissez ceux à afficher dans Réglages → Field Assist. Un abonnement ajoute des coffres de départ et vos propres coffres, avec vos manuels indexés sur ce téléphone; une licence d’équipe ajoute l’exportation PDF vérifiée et la configuration émise par l’organisation."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A vásárlása a referenciatárolókra terjed ki. A Beállítások → Field Assist menüpontban választhatja ki, melyek jelenjenek meg. Az előfizetés kezdő tárolókat és saját tárolókat ad, a kézikönyvei ezen a telefonon indexelve; a csapatlicenc auditált PDF-exportot és szervezet által kiadott konfigurációt ad."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo acquisto comprende i depositi di riferimento. Scegli quali mostrare in Impostazioni → Field Assist. Un abbonamento aggiunge depositi iniziali e depositi tuoi, con i tuoi manuali indicizzati su questo telefono; una licenza team aggiunge l'esportazione PDF verificata e la configurazione emessa dall'organizzazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入内容には参考ボールトが含まれます。表示するボールトは、設定 → Field Assist で選択してください。サブスクリプションでは、スターターボールトと、この電話でマニュアルのインデックスを作成した独自のボールトが追加されます。チームライセンスでは、監査対応のPDF書き出しと組織が発行する構成が追加されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구매 항목에는 참고 볼트가 포함됩니다. 표시할 볼트는 설정 → Field Assist에서 선택하세요. 구독하면 시작용 볼트와 이 휴대전화에서 매뉴얼 색인을 만든 나만의 볼트가 추가되고, 팀 라이선스에는 감사 대응 PDF 내보내기와 조직에서 발급한 구성이 추가됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw aankoop omvat de referentiekluizen. Kies welke u wilt tonen onder Instellingen → Field Assist. Een abonnement voegt startkluizen en eigen kluizen toe, met uw handleidingen geïndexeerd op deze telefoon; een teamlicentie voegt gecontroleerde PDF-export en door de organisatie uitgegeven configuratie toe."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua compra cobre os cofres de referência. Escolha quais mostrar em Configurações → Field Assist. Uma assinatura adiciona cofres iniciais e cofres próprios, com seus manuais indexados neste telefone; uma licença de equipe adiciona a exportação de PDF auditada e a configuração emitida pela organização."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша покупка включает справочные хранилища. Выберите, какие из них показывать, в разделе «Настройки → Field Assist». Подписка добавляет стартовые и собственные хранилища с вашими руководствами, проиндексированными на этом телефоне; лицензия для команды добавляет проверяемый экспорт PDF и конфигурацию от организации."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша покупка охоплює довідкові сховища. Виберіть, які з них показувати, у «Налаштування → Field Assist». Підписка додає початкові та власні сховища з вашими посібниками, проіндексованими на цьому телефоні; ліцензія для команди додає експорт PDF з аудитом і конфігурацію від організації."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کی خریداری میں حوالہ جاتی والٹس شامل ہیں۔ ترتیبات → Field Assist میں منتخب کریں کہ کون سے دکھانے ہیں۔ سبسکرپشن ابتدائی والٹس اور آپ کے اپنے والٹس شامل کرتی ہے، جن میں آپ کے مینوئلز اس فون پر انڈیکس ہوتے ہیں؛ ٹیم لائسنس آڈٹ شدہ PDF ایکسپورٹ اور تنظیم کی جاری کردہ کنفیگریشن شامل کرتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的购买包括参考保险库。请在“设置 → Field Assist”中选择要显示哪些。订阅可添加入门保险库和自有保险库，并在这部手机上为您的手册建立索引；团队许可证可添加经审计的 PDF 导出和组织签发的配置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的購買包括參考保險庫。請在「設定 → Field Assist」中選擇要顯示哪些。訂閱可加入入門保險庫和自有保險庫，並在這支手機上為您的手冊建立索引；團隊授權可加入經稽核的 PDF 匯出和組織核發的設定。"
+          }
+        }
+      }
+    },
     "Your questions" : {
       "localizations" : {
         "ar" : {
@@ -871541,6 +873037,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法取得您的出發地。"
+          }
+        }
+      }
+    },
+    "Your vault is ready. Until it has a manual for a unit, questions about that model are answered only with a reminder to add one." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خزنتك جاهزة. إلى أن تتضمن كتيبًا لوحدة ما، لن يكون الرد على الأسئلة عن ذلك الطراز سوى تذكير بإضافة كتيب."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu bóveda está lista. Hasta que tenga un manual de una unidad, a las preguntas sobre ese modelo solo se responderá con un recordatorio para agregarlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre coffre est prêt. Tant qu’il ne contient pas de manuel pour un appareil, la seule réponse aux questions sur ce modèle sera un rappel d’en ajouter un."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tárolója elkészült. Amíg nincs benne kézikönyv egy adott berendezéshez, az arra a típusra vonatkozó kérdésekre csak egy emlékeztetőt kap, hogy adjon hozzá egyet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo deposito è pronto. Finché non contiene un manuale per un'unità, alle domande su quel modello riceverai solo un promemoria ad aggiungerne uno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ボールトの準備ができました。機器のマニュアルを追加するまで、その型番に関する質問には、マニュアルの追加を促すメッセージだけが返されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "볼트가 준비되었습니다. 장비의 매뉴얼을 추가하기 전까지는 해당 모델에 관한 질문에 매뉴얼을 추가하라는 안내만 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw kluis is klaar. Zolang er geen handleiding voor een apparaat in staat, krijgt u op vragen over dat model alleen een herinnering om er een toe te voegen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu cofre está pronto. Até que ele tenha um manual da unidade, as perguntas sobre esse modelo serão respondidas apenas com um lembrete para adicionar um."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше хранилище готово. Пока в нём нет руководства для устройства, в ответ на вопросы об этой модели вы получите только напоминание его добавить."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше сховище готове. Поки в ньому немає посібника для пристрою, у відповідь на запитання про цю модель ви отримаєте лише нагадування його додати."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کا والٹ تیار ہے۔ جب تک اس میں کسی یونٹ کا مینوئل نہ ہو، اس ماڈل کے بارے میں سوالات کے جواب میں صرف مینوئل شامل کرنے کی یاددہانی ملے گی۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的保险库已就绪。在添加某台设备的手册之前，有关该型号的问题只会得到添加手册的提醒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的保險庫已就緒。在新增某台設備的手冊之前，有關該型號的問題只會得到新增手冊的提醒。"
           }
         }
       }

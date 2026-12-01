@@ -218,6 +218,44 @@ another open task come first, and the task in progress stays open when its own v
 different part. Neither verb picks between several waiting tasks any more (Plan
 [GB](GB-field-test-round-3.md), "The right task").
 
+**Whose evidence it is (2026-12-01).** Two things were checked against the rule above.
+- **Fixed: the next unit's evidence.** A reading's own task came from `activeTask`, which is this
+  unit's only, but the evidence list, photos and clips took the newest running task of any unit. With
+  a task left running on one unit, the next unit's reading was listed under the first unit's task. All
+  of them now use `activeTask`, and go on the job when this unit has none running, as §2 says.
+- **Owner's choice, not changed: an older task picked up with `start`.** With "Clean the trap" running
+  and added later, `start` on "Replace the filter" replies "Readings, photos and pages go on it from
+  here", but they still go on the trap. The rule above says the newest in the list; its reason, that
+  evidence follows the technician, says the one just started. The trail of what uses `activeTask`:
+  readings, chain read-backs, transcript lines, team notes, the live job block and the watch's "On:"
+  line all follow it, and so does a plain `done`, which asks when the two differ. A procedure that
+  reopens its older task has the same gap. The options:
+  1. **Evidence follows the task last started** (recommended), by `add`, `accept`, `start` on voice or
+     the Job tab, or a procedure. It makes the reply true and lets a plain `done` close that task
+     without asking. Its time has to be saved with the job, so a relaunch keeps it. Still to decide:
+     when that task closes, whether evidence goes to the one started before it or waits on the job
+     until one is started.
+  2. **One task at a time:** starting one puts the running one back to accepted. Simplest to explain,
+     but it ends adding a small job while another is running, which this plan allows on purpose.
+  3. **Keep the newest, and say so:** `start` replies that evidence still goes on the newer task until
+     it is closed. Nothing moves, and the technician has to close one to switch.
+
+**Tasks that differ only by number (2026-12-01).** Adding or recommending "Replace the zone 2 valve"
+was refused as a repeat of zone 1's, because the title match dropped digits. "K1" and "K2", and
+"RTU-1" and "RTU-2", matched too. `TaskTitleMatch` now compares what each title numbers, in figures
+or in words ("zone two", "second stage"), and different numbers are different work. A number only one
+title gives still matches ("the 45/5 capacitor", "the capacitor"), as do spellings and part
+conditions. That means "Replace the zone valve" could be either zone's task, which couldn't come up
+before. `add`, `plan` and `propose_task` then change nothing and name the tasks it could be; an exact
+match on numbers is the one meant. Closing a title that isn't on the job is no longer called a repeat
+of a close with another number. **Known limits:** a single match with a number only one title gives
+is still taken as the same work, letters alone ("zone A", "zone B") are not compared, and a rating
+given in one title only (a "45/5 370 V" capacitor) can make two tasks of one. *Phone check owed:* add
+"replace the zone one valve" and "replace the zone two valve": the job has both. Say the first again:
+nothing is added. Say "add a task to replace the zone valve": you are asked which. With a task running
+on one unit, move to the next unit, then give a reading and take a photo: neither is on the first
+unit's task in the report.
+
 **A capture record had no identity.** `CaptureRecord` carries `flowId` + `startedAt` and no id, so
 a task's `readings` had nothing to hold. It gained a *derived* `id` (`flowId@<ISO-8601 startedAt>`)
 rather than a stored one, so a record written before this PR identifies itself the same way.

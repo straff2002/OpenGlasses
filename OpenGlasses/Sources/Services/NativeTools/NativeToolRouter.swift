@@ -301,6 +301,12 @@ final class NativeToolRouter: ToolExecutionAuthority {
         var gate: ActivityGateRecord?
         let outcome = await authorizeAndDispatch(call, gate: &gate)
         recordActivity(call, gate: gate, outcome: outcome)
+        // Plan NN §5: what the app worked out may be said on a job whose vault has no manual.
+        if outcome.isCompleted {
+            NoManualEvidenceBoard.shared.noteTool(
+                call.name, arguments: call.arguments.rawValues.values.map { "\($0)" }.joined(separator: " "),
+                result: outcome.text, jobId: FieldSessionService.shared.activeSession?.id)
+        }
         return outcome
     }
 
@@ -312,6 +318,8 @@ final class NativeToolRouter: ToolExecutionAuthority {
         let effectClass: ToolEffectClass
         /// What a held call was held for (Plan LE P1); nil for every other gate.
         var holdKey: String? = nil
+        /// Where a native tool said what its call came to; nil for every other seam.
+        var toolReport: ActivityToolReporting.Slot? = nil
     }
 
     private func authorizeAndDispatch(_ call: ResolvedToolCall,
@@ -514,6 +522,8 @@ final class NativeToolRouter: ToolExecutionAuthority {
         // 1. Check native tools first.
         if let tool = registry.tool(named: name) {
             PrivacyLog.toolDispatch(.native, tool: name)
+            let toolReport = ActivityToolReporting.Slot()
+            dispatchGate.toolReport = toolReport
             gate = dispatchGate
             let semantics = Self.semantics(tool.executionSemantics, toolName: name,
                                            glassesConnected: glassesCameraConnected(),
@@ -532,7 +542,9 @@ final class NativeToolRouter: ToolExecutionAuthority {
                 try await ToolInvocationScope.$current.withValue(call) {
                     try await OperationScope.$idempotencyKey.withValue(key) {
                         try await ActionCompletionReport.capture(isRoot: call.context.depth == 0) {
-                            try await PhoneCaptureScope.run { try await tool.execute(args: args) }
+                            try await ActivityToolReporting.$slot.withValue(toolReport) {
+                                try await PhoneCaptureScope.run { try await tool.execute(args: args) }
+                            }
                         }
                     }
                 }
@@ -595,8 +607,7 @@ final class NativeToolRouter: ToolExecutionAuthority {
     /// a call inside a scheduled run as scheduled.
     private func recordActivity(_ call: ResolvedToolCall, gate: ActivityGateRecord?,
                                 outcome: ToolExecutionOutcome) {
-        guard let activityRecorder, let gate,
-              !ManualFigureTool.leftClosed(tool: call.name, outcome: outcome) else { return }
+        guard let activityRecorder, let gate else { return }
         let actionKey = call.arguments.rawValues["action"] as? String
         // Only the plan step itself: a call it composes is recorded as an ordinary action.
         let plannedStep = call.context.depth == 0 ? ActivityScope.plannedStep : nil
@@ -606,7 +617,7 @@ final class NativeToolRouter: ToolExecutionAuthority {
             scheduledTask: ActivityScope.scheduledTask, plannedStep: plannedStep,
             operationID: call.context.invocationID, jobThreadID: activityJobThread(),
             goalStep: call.context.depth == 0 ? ActivityScope.goalStep : nil,
-            holdKey: gate.holdKey,
+            holdKey: gate.holdKey, report: gate.toolReport?.report,
             at: Date()) else { return }
         activityRecorder.record(entry)
     }
