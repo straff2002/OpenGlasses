@@ -665,7 +665,8 @@ withholds, marking a pilot day as sent, one offer per crash), and checks 7, 8 an
 ## P2 as built (2026-12-01)
 
 **Nothing here has been compiled, run or seen on a phone.** The Mac's build slot was in use. The code
-was checked by reading it, and the source checks in the tests were tried on their own outside XCTest.
+was checked by reading it. The searches in `ReportWaysInGuardTests` and the wording comparison were
+also run as a script, without their planted mistakes.
 
 **The pieces**
 
