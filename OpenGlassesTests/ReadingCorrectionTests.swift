@@ -59,6 +59,7 @@ final class ReadingCorrectionTests: XCTestCase {
             ("switch pressure", "pressure switch", "inWC"), ("pressure in", "pressure", "psi"),
             ("the previous reading", "supply air", "°F"), ("3", "supply air", "°F"),
             ("température de reprise", "température de soufflage", "°C"), ("回风温度", "送风温度", "°C"),
+            ("áp suất hụt", "áp suất hút", "psi"),
         ]
         for row in rows {
             XCTAssertEqual(target(row.asked, in: [reading(row.held, "1", row.unit)]), .failure(.notFound(row.asked)),

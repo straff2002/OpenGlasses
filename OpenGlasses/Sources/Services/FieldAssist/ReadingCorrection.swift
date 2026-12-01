@@ -150,11 +150,11 @@ enum ReadingCorrection {
     }
 
     /// Lowercased words. A hyphen inside one splits it ("supply-air"). Any other sign is kept, so
-    /// "+24V rail" and "-24V rail" stay apart. So is "a", which names a phase.
+    /// "+24V rail" and "-24V rail" stay apart. So is "a", which names a phase, and so are accents,
+    /// which can be all that tells two names apart.
     private static func words(in name: String) -> [String] {
         let around = CharacterSet(charactersIn: ".,:;!?()[]\"'\u{201C}\u{201D}\u{2018}\u{2019}")
-        return name.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
-                            locale: Locale(identifier: "en_US_POSIX"))
+        return name.folding(options: [.caseInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US_POSIX"))
             .replacingOccurrences(of: #"(?<=[\p{L}\p{N}])[-_\x{2010}-\x{2013}](?=[\p{L}\p{N}])"#, with: " ",
                                   options: .regularExpression)
             .split(whereSeparator: \.isWhitespace)
