@@ -1277,7 +1277,8 @@ class AppState: ObservableObject, AppStateProtocol {
             NoticeCenter.shared.clear(source: .glassesUpdate)
         }
         guard case .announce(let message) = compatibilityNotices.note(compatibility) else { return }
-        addDebugEvent(message)
+        let reading = compatibility.flatMap { PrivacyToken.caseName(of: $0)?.description }
+        addDebugEvent("Glasses update notice (\(reading ?? "none"))")
         compatibilityNoticeTask?.cancel()
         compatibilityNoticeTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(CompatibilityNoticePolicy.settleSeconds * 1_000_000_000))
@@ -1341,7 +1342,8 @@ class AppState: ObservableObject, AppStateProtocol {
         errorMessage = RegistrationFlow.connectFailureMessage(reachability: reachability,
                                                               configStatus: configStatus)
         errorMessageIsGlassesConnection = true
-        addDebugEvent("connectGlasses gave up: \(reachability.diagnosis), config=\(configStatus)")
+        addDebugEvent("connectGlasses gave up: \(reachability.diagnosis), "
+                      + "config=\(PrivacyToken.caseName(of: configStatus)?.description ?? "unknown")")
         #endif
     }
 
@@ -3174,40 +3176,25 @@ class AppState: ObservableObject, AppStateProtocol {
     /// starts at launch and moves on a wake word heard by mistake.
     private(set) var recentConversation = RecentConversation()
 
+    /// Fixed words, counts, the app's own case names and `SafeErrorSummary` only: never a name, a
+    /// part, a title, what was said or answered, an address, or an error's own words. The log is
+    /// saved to a file, shown in the Developer panel and goes in a day's or a job's support report.
+    /// `DebugEventGuardTests` lists every message built from a value, with why it's safe.
     func addDebugEvent(_ message: String) {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm:ss"
-        let timestamp = formatter.string(from: Date())
-        debugEvents.append("[\(timestamp)] \(message)")
+        let line = "[\(formatter.string(from: Date()))] \(message)"
+        debugEvents.append(line)
         if debugEvents.count > 80 {
             debugEvents.removeFirst(debugEvents.count - 80)
         }
-        Self.persistDebugEvent("[\(timestamp)] \(message)")
+        Self.persistDebugEvent(line)
     }
 
-    /// Append a debug event to Documents/debug-events.log (ring-capped at ~200 KB). Live console
-    /// attaches require an unlocked phone at the exact launch moment — this file can be pulled
-    /// off the device at leisure (`devicectl device copy from … Documents/debug-events.log`),
-    /// which makes field diagnosis survivable.
+    /// For the intents, which can run before there is an `AppState`. The same rule as
+    /// `addDebugEvent`.
     nonisolated static func persistDebugEvent(_ line: String) {
-        DispatchQueue.global(qos: .utility).async {
-            guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
-            let url = docs.appendingPathComponent("debug-events.log")
-            let data = Data((line + "\n").utf8)
-            if let handle = try? FileHandle(forWritingTo: url) {
-                defer { try? handle.close() }
-                if (try? handle.seekToEnd()) ?? 0 > 200_000 {
-                    // Cap: keep the newest half when the log outgrows ~200 KB.
-                    if let all = try? Data(contentsOf: url) {
-                        try? all.suffix(100_000).write(to: url)
-                    }
-                    _ = try? handle.seekToEnd()
-                }
-                try? handle.write(contentsOf: data)
-            } else {
-                try? data.write(to: url)
-            }
-        }
+        DebugEventLog.shared.append(line)
     }
 
     func recordCallback(url: URL, source: String) {
@@ -5078,7 +5065,7 @@ class AppState: ObservableObject, AppStateProtocol {
             .removeDuplicates()
             .sink { [weak self] notice in
                 guard let self else { return }
-                self.addDebugEvent(notice)
+                self.addDebugEvent("Camera: update notice")
                 guard self.compatibilityNotices.claim(notice) else { return }
                 Task { await self.speechService.speak(notice, source: .statusNotice) }
             }
@@ -6482,7 +6469,7 @@ class AppState: ObservableObject, AppStateProtocol {
         }
         request = CapturedManualOutbox.shared.forPresentation(request)
         if let note = resolution.note {
-            addDebugEvent(note)
+            addDebugEvent("Report route changed from \(staged.channel.rawValue) to \(resolution.channel.rawValue)")
             Task { await speechService.speak(note, source: .job) }
         }
         switch resolution.channel {
@@ -6516,7 +6503,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 ])
                 await MainActor.run {
                     guard let self else { return }
-                    if let reply { self.addDebugEvent(reply) }
+                    // Never the tool's reply, which can name who it went to.
+                    if reply != nil { self.addDebugEvent("Handed to \(channel)") }
                     self.finishDelivery(request, outcome: .handedOff)
                 }
             }
@@ -6631,7 +6619,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// A team-learning file opened from Mail, Messages, AirDrop or Files.
     func openTeamLearningFile(_ url: URL) {
         LearningBundleIntake.shared.open(url)
-        if let line = LearningBundleIntake.shared.lastMessage { addDebugEvent(line) }
+        addDebugEvent("Team-learning file opened")
     }
 
     /// A composer closed, a share finished, or a hand-off returned. One place, so the record's own
@@ -6644,7 +6632,7 @@ class AppState: ObservableObject, AppStateProtocol {
         if request.payload.learningBundle != nil {
             LearningBundleOutbox.shared.completed(request, outcome: outcome)
             addDebugEvent(outcome.isSent
-                ? "Team learnings sent by \(request.channel.label)."
+                ? "Team learnings sent by \(request.channel.rawValue)."
                 : "Team learnings not confirmed sent — they stay waiting on this phone.")
             return
         }
@@ -6653,27 +6641,27 @@ class AppState: ObservableObject, AppStateProtocol {
         if let sent = request.payload.expertHandover {
             ExpertHandoverService.shared.completed(request, outcome: outcome)
             addDebugEvent(outcome.isSent
-                ? "Job handover sent to \(sent.expert.name) by \(request.channel.label), update \(sent.generation)."
-                : "Job handover to \(sent.expert.name) not confirmed sent.")
+                ? "Job handover sent by \(request.channel.rawValue), update \(sent.generation)."
+                : "Job handover not confirmed sent.")
             return
         }
         // Kept rule chains belong to no job either (Plan JJ P3): no job's log or report flag
         // follows them, and the chains stay kept on the phone whatever happened to the share.
         if request.payload.ruleChains != nil {
             addDebugEvent(outcome.isSent
-                ? "Kept rule chains shared by \(request.channel.label)."
+                ? "Kept rule chains shared by \(request.channel.rawValue)."
                 : "Kept rule chains not shared; they stay kept on this phone.")
             return
         }
         FieldSessionService.shared.completeDelivery(request, outcome: outcome)
         // A parts order is not the job report: no send-queue entry follows it, and what is said
         // about it names the order, never the report.
-        if let order = request.payload.partsOrder {
+        if request.payload.partsOrder != nil {
             switch outcome {
             case .sent:
-                addDebugEvent("Parts order sent by \(request.channel.label): \(order.spokenList).")
-            case .failed(let reason):
-                addDebugEvent("Parts order failed: \(reason)")
+                addDebugEvent("Parts order sent by \(request.channel.rawValue).")
+            case .failed:
+                addDebugEvent("Parts order failed.")
                 Task { await speechService.speak("The parts order could not be sent. The request is still waiting on the job.", source: .job) }
             case .cancelled, .saved, .handedOff:
                 addDebugEvent("Parts order not confirmed sent — the request stays waiting on the job.")
@@ -6686,9 +6674,9 @@ class AppState: ObservableObject, AppStateProtocol {
         if jobSends.owns(request) { jobSends.completePresented(outcome: outcome) }
         switch outcome {
         case .sent:
-            addDebugEvent("Job report sent by \(request.channel.label).")
-        case .failed(let reason):
-            addDebugEvent("Job report failed: \(reason)")
+            addDebugEvent("Job report sent by \(request.channel.rawValue).")
+        case .failed:
+            addDebugEvent("Job report failed.")
             Task { await speechService.speak("The job report could not be sent. It is still saved and queued.", source: .job) }
         case .cancelled, .saved, .handedOff:
             addDebugEvent("Job report not confirmed sent — it stays in the queue.")
@@ -10105,7 +10093,7 @@ class AppState: ObservableObject, AppStateProtocol {
                             // to Hermes, and hasn't agreed to their turn going elsewhere instead.
                             throw refusal
                         } catch {
-                            addDebugEvent("Hermes failed (\(error.localizedDescription)) — using normal path")
+                            addDebugEvent("Hermes failed (\(SafeErrorSummary(error))) — using normal path")
                         }
                     }
                     if useLocalAgent {

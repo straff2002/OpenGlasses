@@ -20,9 +20,9 @@ struct DiagnosticsSupportView: View {
     /// `sheet(isPresented:)` that unwraps an optional can draw its content before the optional
     /// reaches it, and the wearer gets an empty black sheet.
     @State private var presentedReport: PresentedReport?
-    @State private var copied = false
     @State private var turnRecordsCleared = false
-    /// Where support reports go. Empty means the developer's support address.
+    /// Where support reports go. `ReportAddressRules` decides whether it's used, and what is when
+    /// it's empty.
     @AppStorage("supportReportEmail") private var supportEmail: String = ""
 
     init(appState: AppState, showsAdvancedLink: Bool = false) {
@@ -58,8 +58,8 @@ struct DiagnosticsSupportView: View {
             OGSection(
                 header: "Send to Support",
                 footer: GlassesSupportPolicy.isSupported
-                    ? "Send Last Conversation carries only your most recent conversation, with the app's events from five minutes before it to five minutes after — nothing else you said today. Send Today's Activity carries all of today's conversations, in jobs and out of them, with the day's app events. Both add each AI turn's details: which model answered, the manual pages and photos that went with it, how long it took and whether it failed. Plus this phone and any connected glasses. Keys are masked, and you read it all before you send it. Reports are emailed to the support email above."
-                    : "Send Last Conversation carries only your most recent conversation, with the app's events from five minutes before it to five minutes after — nothing else you said today. Send Today's Activity carries all of today's conversations, in jobs and out of them, with the day's app events. Both add each AI turn's details: which model answered, the manual pages and photos that went with it, how long it took and whether it failed. Plus this phone. Keys are masked, and you read it all before you send it. Reports are emailed to the support email above."
+                    ? "Send Last Conversation carries only your most recent conversation, with the app's events from five minutes before it to five minutes after — nothing else you said today. Send Today's Activity carries all of today's conversations, in jobs and out of them, with the job logs, the activity trail, the day's app events and recent debug messages. Both add each AI turn's details: which model answered, the manual pages and photos that went with it, how long it took and whether it failed. Plus this phone and any connected glasses. Anything that looks like a key or token is masked, but names aren't. You can read the whole file, and see who it's addressed to, before you send it."
+                    : "Send Last Conversation carries only your most recent conversation, with the app's events from five minutes before it to five minutes after — nothing else you said today. Send Today's Activity carries all of today's conversations, in jobs and out of them, with the job logs, the activity trail, the day's app events and recent debug messages. Both add each AI turn's details: which model answered, the manual pages and photos that went with it, how long it took and whether it failed. Plus this phone. Anything that looks like a key or token is masked, but names aren't. You can read the whole file, and see who it's addressed to, before you send it."
             ) {
                 supportEmailField
                 OGDivider()
@@ -134,32 +134,32 @@ struct DiagnosticsSupportView: View {
             OGSection(
                 header: "Report a Problem",
                 footer: GlassesSupportPolicy.isSupported
-                    ? "For problems with the app itself. This goes to the developer of Avenkin, not to your company's support — for help with a job, use Send to Support above. It carries your app and iOS versions, device model, language, glasses connection, and the recent debug log, with keys and personal identifiers masked. It never includes your conversations or other private data: no contacts, location or saved memories."
-                    : "For problems with the app itself. This goes to the developer of Avenkin, not to your company's support — for help with a job, use Send to Support above. It carries your app and iOS versions, device model, language, and the recent debug log, with keys and personal identifiers masked. It never includes your conversations or other private data: no contacts, location or saved memories."
+                    ? "For problems with the app itself. This goes to the developer of Avenkin, not to your company's support — for help with a job, use Send to Support above. It carries your app and system versions, device model, language and region, AI provider, glasses connection, battery and Display, and the self-test results: which tests ran, whether each passed, how long it took and a fixed reason. No conversations, jobs, documents, contacts, location, saved memories, debug log or names."
+                    : "For problems with the app itself. This goes to the developer of Avenkin, not to your company's support — for help with a job, use Send to Support above. It carries your app and system versions, device model, language and region, AI provider, and the self-test results: which tests ran, whether each passed, how long it took and a fixed reason. No conversations, jobs, documents, contacts, location, saved memories, debug log or names."
             ) {
                 Button {
                     presentReport()
                 } label: {
                     OGRow(
                         "Report a Problem", icon: "ladybug",
-                        subtitle: "Goes to the app's developer. No conversations or private data."
+                        subtitle: "Goes to the app's developer. No conversations, jobs or names."
                     )
                 }
                 .buttonStyle(.plain)
                 OGDivider()
+                // Opens the same sheet, whose Copy Report copies what was just read.
                 Button {
-                    copyReport()
+                    presentReport()
                 } label: {
-                    OGRow("Copy Report", icon: "doc.on.doc", mutedIcon: true, showsChevron: false) {
-                        OGRowValue(value: copied ? "Copied" : nil)
-                    }
+                    OGRow("Copy Report", icon: "doc.on.doc", mutedIcon: true,
+                          subtitle: "Read it first, then copy it")
                 }
                 .buttonStyle(.plain)
             }
 
             OGSection(
                 header: "Diagnostics File",
-                footer: "A list of what the app did — event names, counts, durations and outcomes from this session only. You read the whole file before it is written, and it is deleted as soon as you've sent it."
+                footer: "A list of what the app did — event names, counts, durations and outcomes — with crash notes and the screens last open. It can include earlier runs of the app, up to \(DiagnosticRing.retentionDays) days old. Tools and models you named yourself show as “custom”. You read the whole file before it is written, and the app deletes its copy once you've shared it or cancelled."
             ) {
                 NavigationLink {
                     DiagnosticExportView()
@@ -250,37 +250,28 @@ struct DiagnosticsSupportView: View {
         }
     }
 
-    /// The support email, typed once and used by every support report on this phone.
-    ///
-    /// On an organisation's phone the empty field says the organisation's address is needed, and
-    /// nothing falls back to the developer (`SupportReportRecipient`).
+    /// The support email, typed once and used by every support report on this phone — unless it's
+    /// the developer's on a company phone or in Medical Compliance. Under it: where reports go when
+    /// it isn't the address used, and why (`ReportAddressRules.supportEmailNote`).
     private var supportEmailField: some View {
-        let trimmed = supportEmail.trimmingCharacters(in: .whitespacesAndNewlines)
-        let organisation = appState.isOrganisationPhone
-        let fallback = SupportReportRecipient.resolve(
-            configured: "", organisationPhone: organisation,
-            organisationRecipients: Config.organizationReportRecipients)
+        var rules = appState.reportAddressRules
+        rules.supportEmail = supportEmail
+        let placeholder = rules.companyPhone ? String(localized: "Your organisation's support address")
+            : rules.medicalCompliance ? String(localized: "Your support address")
+            : DiagnosticsReportBuilder.supportEmail
         return VStack(alignment: .leading, spacing: 4) {
             Text("Support email")
                 .font(.subheadline.weight(.semibold))
-            TextField(organisation ? String(localized: "Your organisation's support address") : DiagnosticsReportBuilder.supportEmail,
-                      text: $supportEmail)
+            TextField(placeholder, text: $supportEmail)
                 .keyboardType(.emailAddress)
                 .textContentType(.emailAddress)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .accessibilityHint("Where support reports from this phone are emailed.")
-            if !trimmed.isEmpty && !SupportReportRecipient.isPlausible(trimmed) {
-                Text(verbatim: fallback.map { String(localized: "That doesn't look like an email address, so reports will go to \($0) until it's fixed.") }
-                     ?? String(localized: "That doesn't look like an email address. Reports can only be shared until it's fixed."))
+            if let note = rules.supportEmailNote {
+                Text(verbatim: note.text)
                     .font(.caption)
-                    .foregroundStyle(OGTheme.warnLabel)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if trimmed.isEmpty {
-                Text(verbatim: fallback.map { String(localized: "Empty: reports go to \($0).") }
-                     ?? String(localized: "Empty: this phone belongs to an organisation, so reports can only be shared until its support address is added."))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(note.isWarning ? AnyShapeStyle(OGTheme.warnLabel) : AnyShapeStyle(Color.secondary))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -317,16 +308,6 @@ struct DiagnosticsSupportView: View {
         presentedReport = PresentedReport(report: makeReport())
     }
 
-    private func copyReport() {
-        let made = makeReport()
-        UIPasteboard.general.string = made.body
-        copied = true
-        Task {
-            try? await Task.sleep(for: .seconds(2))
-            copied = false
-        }
-    }
-
     /// The live edge of the report: read the device facts once, hand them to the
     /// pure builder. `knownSecretValues` never appears in the output — it is the
     /// literal-match list the redactor scrubs *with*.
@@ -339,13 +320,10 @@ struct DiagnosticsSupportView: View {
             deviceModel: Self.hardwareIdentifier,
             localeIdentifier: Locale.current.identifier,
             glassesConnected: appState.isConnected,
-            glassesName: appState.glassesService.deviceName,
             glassesBatteryPercent: appState.glassesService.batteryLevel,
             hasDisplayCapability: appState.glassesDisplay.hasDisplayCapability,
-            activeModelName: Config.activeModel?.name,
-            activeModelID: Config.activeModel?.model,
-            logTail: appState.debugEvents,
-            selfTestSummary: SubsystemProbes.summary(of: runner)
+            providerName: Config.activeModel?.llmProvider.displayName,
+            selfTestSummary: runner.reportLines
         )
         return DiagnosticsReportBuilder.build(snapshot, redacting: Config.knownSecretValues)
     }
@@ -415,7 +393,7 @@ private struct DiagnosticsReportSheet: View {
                     }
                     .buttonStyle(.plain)
 
-                    Text("Goes to the developer of Avenkin at \(DiagnosticsReportBuilder.supportEmail), not to your company's support. It contains no conversations or private data. No account needed, and you can add to it before you send.")
+                    Text("Goes to the developer of Avenkin at \(DiagnosticsReportBuilder.supportEmail), not to your company's support. It contains no conversations, jobs, documents or names. No account needed, and you can add to it before you send.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -521,7 +499,7 @@ private struct DiagnosticsReportSheet: View {
     // string catalog with their interpolations as format specifiers.
     private var maskingSummary: LocalizedStringKey {
         report.redactionHits.isEmpty
-            ? "Nothing in this report looked like a key, token, or personal identifier."
+            ? "Nothing in this report looked like a key or token."
             : "Masked before you saw it: \(report.redactionHits.joined(separator: ", "))."
     }
 
