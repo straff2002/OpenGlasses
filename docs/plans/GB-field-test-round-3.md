@@ -647,12 +647,12 @@ single-unit legacy record is byte-identical; a legacy identity decodes; the dige
     logged, not "I've changed it to 120". Cloud and live replies have no such check. A technician
     can't correct an earlier unit's reading by voice, because no model is given its id.
   - **To reconcile:** the Apple phone fixes (Plan [JD](JD-apple-intelligence-tools.md), not merged
-    when this was written) have their own matcher, `AppleRecordCall.readingToCorrect`. It leaves
-    "air" out of a name, takes the latest of several names for one place ("suction" with a pressure
-    and a temperature), takes "the temperature" when only one reading could be it, and doesn't read
-    units. It also passes on the exact name of the reading it picks, so whichever lands second has to
-    call `ReadingCorrection` there, or Apple's looser match gets past these rules. Its check of the
-    turn's own words, when no name is given, should stay.
+    when this was written) have their own matcher, `AppleRecordCall.readingToCorrect`. It also
+    refuses a correction that could mean two measurements (at ec1447c29), but it leaves "air" out of
+    a name, ignores word order, takes "the temperature" when only one reading could be it, matches a
+    reading whose kind isn't known, and doesn't read units. It passes on the exact name of the reading
+    it picks, so whichever lands second has to call `ReadingCorrection` there, or Apple's looser match
+    gets past these rules. Its check of the turn's own words, when no name is given, should stay.
   - **Phone check owed, with a cloud model and a downloaded one:** record supply air as 140. Say "log
     return air", then "120": supply air stays 140, and return air is recorded or asked about. Say "no,
     135": the latest reading changes. Record suction pressure and suction temperature, then say
