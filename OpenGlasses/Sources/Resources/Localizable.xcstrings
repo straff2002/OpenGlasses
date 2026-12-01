@@ -223992,7 +223992,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Discordia"
+            "value" : "Discord"
           }
         },
         "ja" : {
@@ -224004,19 +224004,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "불화"
+            "value" : "Discord"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Onenigheid"
+            "value" : "Discord"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Discórdia"
+            "value" : "Discord"
           }
         },
         "ru" : {
@@ -244819,7 +244819,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تقرير البريد الإلكتروني"
+            "value" : "إرسال التقرير بالبريد الإلكتروني"
           }
         },
         "es-MX" : {
@@ -244843,25 +244843,25 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rapporto e-mail"
+            "value" : "Invia rapporto per e-mail"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "メールレポート"
+            "value" : "レポートをメールで送信"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이메일 보고서"
+            "value" : "보고서를 이메일로 보내기"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "E-mailrapport"
+            "value" : "Rapport mailen"
           }
         },
         "pt-BR" : {
@@ -244891,13 +244891,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "电子邮件报告"
+            "value" : "通过电子邮件发送报告"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "郵件報告"
+            "value" : "以電子郵件傳送報告"
           }
         }
       }
@@ -336427,7 +336427,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تضمين المحادثات خارج الوظائف"
+            "value" : "تضمين المحادثات خارج المهام"
           }
         },
         "es-MX" : {
@@ -336439,43 +336439,43 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inclure les conversations en dehors des tâches"
+            "value" : "Inclure les conversations en dehors des travaux"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tartalmazzon munkahelyen kívüli beszélgetéseket"
+            "value" : "A munkákon kívüli beszélgetések belefoglalása"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Includi conversazioni esterne al lavoro"
+            "value" : "Includi le conversazioni esterne ai lavori"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "仕事以外の会話を含める"
+            "value" : "ジョブ以外の会話を含める"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "업무 외 대화 포함"
+            "value" : "작업 외 대화 포함"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neem ook gesprekken buiten uw werk op"
+            "value" : "Ook gesprekken buiten taken meenemen"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incluir conversas fora do trabalho"
+            "value" : "Incluir conversas fora dos trabalhos"
           }
         },
         "ru" : {
@@ -336499,7 +336499,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "包括工作之外的对话"
+            "value" : "包括作业之外的对话"
           }
         },
         "zh-Hant" : {
@@ -391291,7 +391291,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maszkos, mielőtt láttad: %1$@."
+            "value" : "Maszkolva, mielőtt Ön látta volna: %1$@."
           }
         },
         "it" : {
@@ -453041,7 +453041,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يتم إرسال أي شيء بمفرده أبدًا. يتم بناء التقرير فقط عندما تطلب واحدًا، وتسجل كل سطر منه قبل مشاركته."
+            "value" : "لا يتم إرسال أي شيء تلقائيًا أبدًا. يتم بناء التقرير فقط عندما تطلب واحدًا، وترى كل سطر منه قبل مشاركته."
           }
         },
         "es-MX" : {
@@ -453053,7 +453053,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien n'est jamais envoyé seul. Un rapport est construit seulement lorsque vous en demandez un, et vous voyez chaque ligne avant de le partager."
+            "value" : "Rien n’est jamais envoyé automatiquement. Un rapport est construit seulement lorsque vous en demandez un, et vous voyez chaque ligne avant de le partager."
           }
         },
         "hu" : {
@@ -453065,19 +453065,19 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niente viene mai inviato da solo. Un report viene creato solo quando ne chiedi uno e ne vedi ogni riga prima di condividerlo."
+            "value" : "Niente viene mai inviato da solo. Un report viene creato solo quando ne chiedi uno, e ne vedi ogni riga prima di condividerlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何も単独で送信されることはありません。報告書は、あなたが要求したときのみ作成され、そのすべての行を共有する前に確認できます。"
+            "value" : "何かが自動的に送信されることはありません。報告書は、あなたが要求したときのみ作成され、そのすべての行を共有する前に確認できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "그 자체로는 아무것도 전송되지 않습니다. 보고서는 요청하는 경우에만 작성되며, 공유하기 전에 보고서의 모든 줄을 볼 수 있습니다."
+            "value" : "자동으로 전송되는 것은 아무것도 없습니다. 보고서는 요청하는 경우에만 작성되며, 공유하기 전에 보고서의 모든 줄을 볼 수 있습니다."
           }
         },
         "nl" : {
@@ -453089,7 +453089,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada é enviado sozinho. Um relatório é criado somente quando você o solicita e vê cada linha dele antes de compartilhá-lo."
+            "value" : "Nada é enviado sozinho. Um relatório é criado somente quando você o solicita, e você vê cada linha dele antes de compartilhá-lo."
           }
         },
         "ru" : {
@@ -453113,13 +453113,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "从未单独发送任何内容。报告仅在您请求时生成，并且在您分享之前会查看报告的每一行。"
+            "value" : "任何内容都不会自动发送。报告仅在您请求时生成，并且您可以在分享之前看到报告的每一行。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒有任何東西會單獨傳送。報告僅在你要求時建立，而且在你分享之前可以看到其每一行。"
+            "value" : "沒有任何東西會自動傳送。報告僅在你要求時建立，而且在你分享之前可以看到其每一行。"
           }
         }
       }
