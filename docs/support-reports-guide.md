@@ -34,7 +34,7 @@ These rules decide which addresses the app fills in, and which ones the screen o
 
 ## What you can send
 
-1. **Transcripts.** Save everything said on a job, or on every job in a day, as a text file.
+1. **Transcripts.** Save what the phone has kept of what was said on a job, or on every job in a day, as a text file.
 2. **Support reports.** A transcript with extra detail for troubleshooting: which AI answered, how long it took, which manual pages it used, and whether anything went wrong. It also has technical details. Anything that looks like a key or token is masked automatically. Names, addresses and what was said are not.
 3. **Technical details only.** For problems with the app itself.
 
@@ -107,7 +107,7 @@ The top of the file says when the report was made, the app version, what it cove
 ```
 09:13  Technician: How do I check the flame sensor?
 09:13  · AI turn answered
-           manual pages: Lennox SLP99 manual, page 12
+           manual pages: service manual, page 12
            timing: reply complete after 3.4 s
 09:14  Assistant: Turn the power off, then remove the sensor ...
 09:30  · AI turn FAILED — offline
@@ -115,7 +115,7 @@ The top of the file says when the report was made, the app version, what it cove
 
 - **Technician** and **Assistant** lines are the conversation.
 - **AI turn** lines show what happened behind the scenes for the line above: which AI answered, which manual pages it used, whether a photo was sent, and how long it took. Recorded web searches include the query and text returned to the AI, with source URLs when available. Long contents are marked **truncated**. These are the search tool's results, not copies of the full web pages. **FAILED** marks a problem.
-- AI turns can also have Field Assist lookups and rule chains, with what was asked and what came back. Text from your manuals' tables and pages is left out of lookup results, but answers and rule chains can still quote it.
+- AI turns can also have Field Assist lookups and rule chains, with what was asked and what came back. Text from your manuals' tables and pages is left out of table and manual lookup results, but answers and rule chains can still quote it.
 - Technical details come next, in the same order in every report: the phone and any glasses, self-test results, crash notes and the app's events.
 - Then there are the details that technical details leave out: the company, technician, licence and enrolment if they're set, the names of glasses, AI models and tools, the number of any open job and the name of a connected workbook. Any of the app's events that had a name left out are listed again with it.
 - A day's report ends with its activity trail and recent debug messages. A job's report ends with recent debug messages.
@@ -123,7 +123,7 @@ The top of the file says when the report was made, the app version, what it cove
 ## What a report doesn't include
 
 - **Recordings, photos and video.** A report is one text file.
-- **The live conversation modes** (Gemini Live and OpenAI Realtime). These don't save conversations yet, so use the normal voice mode for the pilot.
+- **Conversations in the live modes** (Gemini Live, OpenAI Realtime and Realtime). The app doesn't save these as conversations yet. But while a job is open and not paused, what the technician says can be saved in that job's log. If the job has no saved conversation, a transcript or report with that job can include those words. Use the normal voice mode for the pilot.
 
 ## Technical details
 
@@ -163,7 +163,7 @@ If the first record can't be saved, nothing opens and the app says why. Technica
 
 ## Privacy
 
-The app keeps a record of each AI request for up to 14 days, on the phone only, with a storage limit that may remove older records sooner. It contains timings, pages used, errors, and bounded web search queries and returned text. It also has what Field Assist lookups and rule chains were asked and what came back, with the text of your manuals' tables and pages left out of lookup results. Keys and tokens are masked before these contents are saved and again when a support report is made. They can still contain names, locations or other personal information. The records can be deleted in **Settings** → **Advanced & Support** → **Delete AI Turn Records**. Every report except technical details can also contain conversations. Reports are only made when someone asks for one, and only sent when they send it. Technical details have no search, lookup or rule chain contents.
+The app keeps a record of each AI request for up to 14 days, on the phone only, with a storage limit that may remove older records sooner. It contains timings, pages used, errors, and bounded web search queries and returned text. It also has what Field Assist lookups and rule chains were asked and what came back, with the text of your manuals' tables and pages left out of table and manual lookup results, but not rule chain results. Keys and tokens are masked before these contents are saved and again when a support report is made. They can still contain names, locations or other personal information. The records can be deleted in **Settings** → **Advanced & Support** → **Delete AI Turn Records**. Every report except technical details can also contain conversations. Reports are only made when someone asks for one, and only sent when they send it. Technical details have no search, lookup or rule chain contents.
 
 ## Quick test (1 minute)
 
