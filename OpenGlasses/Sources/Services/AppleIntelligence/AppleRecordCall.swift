@@ -304,7 +304,9 @@ struct AppleRecordCall {
 
     private static let saveVerb = try! NSRegularExpression(
         pattern: #"(?<!\bthe )(?<!\bmy )(?<!\byour )(?<!\ba )(?<!\blast )(?<!\bthis )(?<!\bthat )(?<!\bon )(?<!\bof )(?<!\bin )"#
-            + #"\b(?:record|log|save|enter|note|write)\b(?!\s+(?:for|of|says|shows)\b)"#
+            + #"\b(?:record|log(?!\s+(?:in|into|on|out)\b)|save(?!\s+(?:me|us|time|money|energy|power|battery)\b)|"#
+            + #"enter(?![^.!?]*\b(?:mode|menu|setup)\b)|note|write(?=\s+(?:it|that|this|them|(?:[^\s.!?]+\s+){0,8}?down)\b))"#
+            + #"\b(?!\s+(?:for|of|says|shows)\b)"#
             + #"|\bmake a (?:note|record)\b|\bput\s+(?:it|that|this|them)\s+(?:down|on the (?:job|record))\b"#,
         options: [.caseInsensitive])
     private static let notToSave = try! NSRegularExpression(
@@ -315,13 +317,16 @@ struct AppleRecordCall {
         pattern.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
     }
 
-    /// A word for starting, and one for what is started: "Open the panel" starts no job, though
-    /// `LocalToolLoop.jobWords` has "open".
-    static func asksToStart(_ turn: String) -> Bool {
-        let words = Set(Said.words(in: turn))
-        return !words.isDisjoint(with: ["start", "starting", "open", "opening", "begin", "beginning", "create", "new", "another"])
-            && !words.isDisjoint(with: ["job", "jobs", "work", "session", "order", "visit"])
-    }
+    /// A word for starting, then what is started: "Open the panel on this job" and "The new igniter
+    /// didn't work" ask for no job, though they have the words for it.
+    static func asksToStart(_ turn: String) -> Bool { matches(startsJob, turn) }
+
+    private static let startsJob = try! NSRegularExpression(
+        pattern: #"\b(?:start|starting|open|opening|begin|beginning|create|creating)"#
+            + #"(?:\s+(?!(?:on|in|at|with|from|of|to)\b)[\w'\u2019-]+){0,5}?\s+(?:jobs?|sessions?|work\s+orders?|visits?)\b"#
+            + #"|\b(?:new|another)\s+(?:[\w'\u2019-]+\s+)?(?:job|session|work\s+order|visit)\b"#
+            + #"|\b(?:start|starting|begin|beginning)\s+work\s+on\b"#,
+        options: [.caseInsensitive])
 
     /// "Yes", "ok, go ahead": the answer to an offer, when the last reply made one.
     private static func agrees(_ turn: String) -> Bool {

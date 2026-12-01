@@ -152,10 +152,12 @@ final class AppleRecordCallTests: XCTestCase {
     }
 
     func testANewJobNeedsToBeAskedFor() {
-        for turn in ["Next step?", "No", "Error e207", "Job number Elm Street 14", "Unit QX200T36BK", "Open the panel"] {
+        for turn in ["Next step?", "No", "Error e207", "Job number Elm Street 14", "Unit QX200T36BK", "Open the panel",
+                     "Open the panel on this job", "The new igniter didn't work", "This job has a new furnace"] {
             XCTAssertEqual(refusal("field_session", ["action": "start"], turn: turn), .notAsked, turn)
         }
-        for turn in ["Start a new job", "Open a job", "New job", "Begin work on the boiler", "Can you start a job?"] {
+        for turn in ["Start a new job", "Open a job", "New job", "Begin work on the boiler", "Can you start a job?",
+                     "Let's open a new work order"] {
             XCTAssertNotNil(admitted("field_session", ["action": "start"], turn: turn), turn)
         }
         // A yes starts one only when the last reply asked.

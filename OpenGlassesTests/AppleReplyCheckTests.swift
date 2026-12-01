@@ -544,6 +544,21 @@ final class AppleReplyCheckTests: XCTestCase {
                            unsaid: ["name"])
         let notRecorded = "It looks like the job name and serial weren\u{2019}t properly recorded. Could you confirm the technician\u{2019}s job reference again?"
         XCTAssertTrue(check(notRecorded, turn: "Record Unit QX200T36BK", calls: [details]).text.hasSuffix(notRecorded))
+        // Saving and starting words that ask for neither.
+        for turn in ["Write a short poem about rain", "The new igniter didn't work", "I'm starting work late today",
+                     "Open the panel on this job", "I can't log in to the thermostat", "The board won't enter test mode",
+                     "This should save me an hour", "Open the valve in order to test it"] {
+            let advice = "Check the wiring at the control board first."
+            for open in [job(), nil] {
+                XCTAssertEqual(check(advice, turn: turn, job: open), .init(text: advice, verdict: .kept), turn)
+            }
+        }
+        XCTAssertFalse(check("What else should I log besides the 140 I saved?", turn: "Supply air is 140", job: job()).text
+            .contains("I saved"))
+        XCTAssertTrue(check("I need a job to be open first.", turn: "Log supply air 140").text.hasSuffix("I need a job to be open first."))
+        // A value stated beside a plain "not done" is still left out.
+        let mixed = "Supply air is 140 and the unit wasn\u{2019}t saved."
+        XCTAssertFalse(check(mixed, turn: "Supply air is 140", calls: [], job: job()).text.contains("Supply air is 140"))
         let timer = Call(name: "set_timer", arguments: ["minutes": 10], result: "Timer set.", other: true)
         let clock = Call(name: "get_datetime", arguments: [:], result: "It is 2:15 PM on Tuesday.")
         let cases: [(reply: String, turn: String, calls: [Call])] = [

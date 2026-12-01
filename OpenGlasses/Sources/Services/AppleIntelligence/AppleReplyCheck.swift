@@ -290,8 +290,11 @@ enum AppleReplyCheck {
     private static func isSafe(_ text: String) -> Bool {
         if isCourtesy(text) { return true }
         if matches(pleasantry, text) || (text.contains("?") && matches(saysDoneInQuestion, text)) { return false }
+        // "The job name and serial weren't recorded" is one clause.
+        let joined = subjectList.stringByReplacingMatches(
+            in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "They ")
         let clauses = clauseBreak.stringByReplacingMatches(
-            in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "\u{1F}")
+            in: joined, range: NSRange(joined.startIndex..., in: joined), withTemplate: "\u{1F}")
             .split(separator: "\u{1F}").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty && !matches(interjection, $0) }
         guard let first = clauses.first else { return false }
@@ -312,10 +315,17 @@ enum AppleReplyCheck {
     }
 
     private static let clauseBreak = regex(#"\s*[,;:\u2014\u2013()]\s*|\s+-\s+|\s+(?:but|and|so|though|because|since|as)\s+"#)
+    /// Only names of things in a record, straight before "wasn't": a list with anything else in it
+    /// ("Supply air is 140 and the unit wasn't saved") is still split.
+    private static let subjectList = regex(
+        #"^\s*(?:it (?:looks|seems) like\s+)?(?:(?:the|your|this|and|or|technician's|job|work|order|unit|model|serial|name|"#
+        + #"number|reference|reading|value|quantity|fault|detail|photo|clip|part)s?,?\s+)+"#
+        + #"(?=(?:wasn't|weren't|isn't|aren't|hasn't|haven't|couldn't|(?:was|were|is|are|has|have|could) not)\b)"#)
     private static let interjection = regex(#"^(?:ok(?:ay)?|sure|sorry|yes|no|please|hmm|oh)[.!]?$"#)
     private static let asksFirst = regex(
         #"^(?:what|which|when|where|who|how|do|does|did|should|shall|would|could|can|may|is|are|was|were|has|have|want|anything)\b"#)
-    private static let requestFirst = regex(#"^(?:(?:so|and|then|but|please)\s+)*(?:tell me|say|give me|let me know|repeat)\b"#)
+    private static let requestFirst = regex(#"^(?:(?:so|and|then|but|please)\s+)*(?:tell me|say|give me|let me know|repeat|"#
+        + #"i need\s+(?:a|an|the|your|to know|you to (?:say|tell|repeat|give)))\b"#)
     private static let offer = regex(#"^(?:(?:so|and|then|but)\s+)*(?:i can|i'll|i will|i could|we can|we'll)\s+(?!confirm|see)"#)
 
     private static let somethingDone = regex(
@@ -326,7 +336,7 @@ enum AppleReplyCheck {
         + #"|\b(?:i|we)\s+(?:now\s+)?have\s+(?:it|that|this|your|the)\b|\bdid\s+(?!not|n't|you|i\b|we\b)[a-z]+"#)
     /// "Anything else, now that I've recorded 140?"
     private static let saysDoneInQuestion = regex(
-        #"\b(?:now that|since|because|after|know that|seeing as)\s|\b(?:i've|we've|i have|we have|it's been|has been|have been)\s+"#
+        #"\b(?:now that|since|because|after|know that|seeing as)\s|[\d°]\s+(?:degrees\s+)?(?:that\s+)?(?:i|we)\s+[a-z]+ed\b|\b(?:i've|we've|i have|we have|it's been|has been|have been)\s+"#
         + adverb + #"(?:[a-z]+ed|set|put|made|done|got)\b"#)
     private static let pleasantry = regex(
         #"\b(?:no|not a)\s+(?:problem|worries|trouble|issue)\b|\bwhy not\b|\bcan't wait\b|\bno need\b|\bnot only\b"#)
