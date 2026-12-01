@@ -245783,6 +245783,94 @@
         }
       }
     },
+    "Empty: reports with conversations or jobs go to %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فارغ: تذهب التقارير التي تحتوي على محادثات أو مهام إلى %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacío: los reportes con conversaciones o trabajos van a %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vide : les rapports contenant des conversations ou des travaux vont à %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üres: a beszélgetéseket vagy munkákat tartalmazó jelentések ide mennek: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoto: i rapporti con conversazioni o lavori vanno a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空欄の場合: 会話やジョブを含むレポートは%@に送信されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비어 있음: 대화나 작업이 포함된 보고서는 %@(으)로 전송됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leeg: rapporten met gesprekken of taken gaan naar %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazio: os relatórios com conversas ou trabalhos vão para %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пусто: отчёты с разговорами или заданиями уходят на %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порожньо: звіти з розмовами чи завданнями надходять на %@."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خالی: گفتگوؤں یا جابز والی رپورٹس %@ کو جاتی ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留空：包含对话或作业的报告将发送到%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留空：包含對話或工作的報告會傳送到 %@。"
+          }
+        }
+      }
+    },
     "Empty: this is a company phone, so reports can only be shared until its support address is added." : {
       "localizations" : {
         "ar" : {
@@ -245871,6 +245959,94 @@
         }
       }
     },
+    "Empty: this is a company phone, so reports with conversations or jobs can only be shared or saved until its support address is added." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فارغ: هذا هاتف تابع لشركة، لذا إلى أن يُضاف عنوان دعم الشركة، التقارير التي تحتوي على محادثات أو مهام لا يمكن سوى مشاركتها أو حفظها."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacío: este es un celular de empresa, así que, hasta que se agregue la dirección de soporte de la empresa, los reportes con conversaciones o trabajos solo se pueden compartir o guardar."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vide : c’est un téléphone d’entreprise, donc les rapports contenant des conversations ou des travaux peuvent seulement être partagés ou enregistrés tant que l’adresse de soutien de l’entreprise n’est pas ajoutée."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üres: ez egy céges telefon, ezért amíg a cég támogatási címe nincs megadva, a beszélgetéseket vagy munkákat tartalmazó jelentések csak megoszthatók vagy menthetők."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoto: questo è un telefono aziendale, quindi, finché non viene aggiunto l’indirizzo di supporto dell’azienda, i rapporti con conversazioni o lavori possono solo essere condivisi o salvati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空欄の場合: これは会社用のiPhoneのため、会社のサポート用アドレスが追加されるまで、会話やジョブを含むレポートは共有または保存のみ可能です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비어 있음: 회사 휴대전화이므로 회사의 지원 주소가 추가될 때까지 대화나 작업이 포함된 보고서는 공유하거나 저장할 수만 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leeg: dit is een bedrijfstelefoon, dus totdat het ondersteuningsadres van het bedrijf is toegevoegd, kunnen rapporten met gesprekken of taken alleen worden gedeeld of bewaard."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazio: este é um telefone da empresa, então, até que o endereço de suporte da empresa seja adicionado, os relatórios com conversas ou trabalhos só podem ser compartilhados ou salvos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пусто: это корпоративный телефон, поэтому, пока не добавлен адрес поддержки компании, отчётами с разговорами или заданиями можно только поделиться либо сохранить их."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порожньо: це корпоративний телефон, тому, доки не додано адресу підтримки компанії, звітами з розмовами чи завданнями можна лише поділитися або зберегти їх."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خالی: یہ کمپنی کا فون ہے، اس لیے جب تک کمپنی کا سپورٹ پتہ شامل نہ کیا جائے، گفتگوؤں یا جابز والی رپورٹس کو صرف شیئر یا محفوظ کیا جا سکتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留空：这是公司手机，因此在添加公司的支持地址之前，包含对话或作业的报告只能共享或保存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留空：這是公司手機，因此在新增公司的支援地址之前，包含對話或工作的報告只能分享或儲存。"
+          }
+        }
+      }
+    },
     "Empty: while Medical Compliance is on, reports can only be shared until a support address is added." : {
       "localizations" : {
         "ar" : {
@@ -245955,6 +246131,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "留空：在「醫療合規」開啟期間，在新增支援地址之前，報告只能用分享的方式傳出。"
+          }
+        }
+      }
+    },
+    "Empty: while Medical Compliance is on, reports with conversations or jobs can only be shared or saved until a support address is added." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فارغ: ما دام «الامتثال الطبي» مفعّلًا ولم يُضف عنوان دعم، التقارير التي تحتوي على محادثات أو مهام لا يمكن سوى مشاركتها أو حفظها."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vacío: mientras Cumplimiento médico está activado y no se haya agregado una dirección de soporte, los reportes con conversaciones o trabajos solo se pueden compartir o guardar."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vide : tant que Conformité médicale est activée et qu’aucune adresse de soutien n’est ajoutée, les rapports contenant des conversations ou des travaux peuvent seulement être partagés ou enregistrés."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üres: amíg az Orvosi megfelelőség be van kapcsolva, és nincs megadva támogatási cím, a beszélgetéseket vagy munkákat tartalmazó jelentések csak megoszthatók vagy menthetők."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoto: mentre Conformità medica è attiva e finché non viene aggiunto un indirizzo di supporto, i rapporti con conversazioni o lavori possono solo essere condivisi o salvati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空欄の場合: 医療コンプライアンスがオンの間は、サポート用アドレスが追加されるまで、会話やジョブを含むレポートは共有または保存のみ可能です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "비어 있음: 의료 규정 준수가 켜져 있는 동안에는 지원 주소가 추가될 때까지 대화나 작업이 포함된 보고서는 공유하거나 저장할 수만 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leeg: zolang Medische naleving aan staat en er geen ondersteuningsadres is toegevoegd, kunnen rapporten met gesprekken of taken alleen worden gedeeld of bewaard."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vazio: enquanto a Conformidade Médica estiver ativada e nenhum endereço de suporte for adicionado, os relatórios com conversas ou trabalhos só podem ser compartilhados ou salvos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пусто: пока «Медицинское соответствие» включено и не добавлен адрес поддержки, отчётами с разговорами или заданиями можно только поделиться либо сохранить их."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порожньо: поки «Медична відповідність» увімкнена й не додано адресу підтримки, звітами з розмовами чи завданнями можна лише поділитися або зберегти їх."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خالی: میڈیکل کمپلائنس آن ہونے کے دوران، جب تک سپورٹ پتہ شامل نہ کیا جائے، گفتگوؤں یا جابز والی رپورٹس کو صرف شیئر یا محفوظ کیا جا سکتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留空：在“医疗合规”开启期间，在添加支持地址之前，包含对话或作业的报告只能共享或保存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "留空：在「醫療合規」開啟期間，在新增支援地址之前，包含對話或工作的報告只能分享或儲存。"
           }
         }
       }
@@ -258853,6 +259117,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "工作期間所說的全部內容、工作日誌、AI 如何回答、從工作開始前五分鐘到工作結束後五分鐘的 App 事件，以及最近的除錯訊息。"
+          }
+        }
+      }
+    },
+    "Everything said on the job, its job log, how the AI answered, the app's events from five minutes before it started to five minutes after it ended, and recent debug messages. For web searches, Field Assist lookups and rule chains, what was asked and what came back." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل ما قيل أثناء المهمة، وسجل المهمة، وكيف أجاب الذكاء الاصطناعي، وأحداث التطبيق من خمس دقائق قبل بدئها إلى خمس دقائق بعد انتهائها، ورسائل تصحيح الأخطاء الأخيرة. وبالنسبة إلى عمليات البحث على الويب واستعلامات Field Assist وسلاسل القواعد، ما طُلب وما عاد من نتائج."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que se dijo en el trabajo, el registro del trabajo, cómo respondió la IA, los eventos de la app desde cinco minutos antes de que empezara hasta cinco minutos después de que terminara, y los mensajes de depuración recientes. En el caso de las búsquedas web, las consultas de Field Assist y las cadenas de reglas, qué se preguntó y qué se devolvió."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce qui a été dit pendant le travail, le journal de travail, la façon dont l’IA a répondu, les événements de l’application, de cinq minutes avant le début du travail à cinq minutes après sa fin, et les messages de débogage récents. Pour les recherches Web, les consultations de Field Assist et les chaînes de règles : ce qui a été demandé et ce qui a été renvoyé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minden, ami a munka során elhangzott, a munkanapló, az, ahogyan az AI válaszolt, az alkalmazás eseményei a munka kezdete előtt öt perctől a befejezése után öt percig, valamint a legutóbbi hibakeresési üzenetek. A webes kereséseknél, a Field Assist lekérdezéseinél és a szabályláncoknál az, hogy mi volt a kérdés, és mi érkezett vissza."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto ciò che è stato detto durante il lavoro, il registro del lavoro, come ha risposto l’IA, gli eventi dell’app da cinque minuti prima dell’inizio a cinque minuti dopo la fine e i messaggi di debug recenti. Per le ricerche web, le consultazioni di Field Assist e le catene di regole, cosa è stato chiesto e cosa è stato restituito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ジョブ中に話されたすべての内容、ジョブログ、AIの回答のしかた、ジョブ開始の5分前から終了の5分後までのアプリのイベント、最近のデバッグメッセージ。ウェブ検索、Field Assistの参照、ルールチェーンについては、尋ねた内容と返ってきた内容。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "작업 중에 말한 모든 내용, 작업 로그, AI가 답변한 방식, 작업 시작 5분 전부터 종료 5분 후까지의 앱 이벤트, 최근 디버그 메시지. 웹 검색, Field Assist 조회, 규칙 체인의 경우 질문한 내용과 돌아온 결과."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles wat tijdens de taak is gezegd, het taaklogboek, hoe de AI heeft geantwoord, de gebeurtenissen van de app van vijf minuten voor het begin van de taak tot vijf minuten na het einde ervan, en recente foutopsporingsberichten. Voor zoekopdrachten op internet, opzoekacties van Field Assist en regelketens: wat er is gevraagd en wat er is teruggekomen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo o que foi dito no trabalho, o registro do trabalho, como a IA respondeu, os eventos do app desde cinco minutos antes do início até cinco minutos depois do fim, e as mensagens de depuração recentes. No caso de pesquisas na web, consultas do Field Assist e cadeias de regras, o que foi perguntado e o que foi retornado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё, что было сказано на задании, журнал задания, то, как ответил ИИ, события приложения, начиная за пять минут до начала задания и заканчивая через пять минут после его завершения, а также недавние отладочные сообщения. Для веб-поиска, справочных запросов Field Assist и цепочек правил — что было запрошено и что было получено."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усе, що було сказано на завданні, журнал завдання, те, як відповів ШІ, події застосунку, починаючи за п’ять хвилин до початку завдання й закінчуючи через п’ять хвилин після його завершення, а також нещодавні повідомлення налагодження. Для вебпошуку, довідкових запитів Field Assist і ланцюжків правил — що було запитано та що було отримано."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاب پر کہی گئی ہر بات، اس کا جاب لاگ، AI نے کیسے جواب دیا، جاب شروع ہونے سے پانچ منٹ پہلے سے لے کر ختم ہونے کے پانچ منٹ بعد تک کے ایپ کے واقعات، اور حالیہ ڈیبگ پیغامات۔ ویب تلاشوں، Field Assist کے لُک اپس اور قواعد کے سلسلوں کے لیے، کیا پوچھا گیا اور کیا جواب آیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作业期间所说的全部内容、作业日志、AI 如何回答、从作业开始前五分钟到作业结束后五分钟的应用事件，以及最近的调试消息。对于网页搜索、Field Assist 查询和规则链，还包括所询问的内容和返回的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作期間所說的全部內容、工作日誌、AI 如何回答、從工作開始前五分鐘到工作結束後五分鐘的 App 事件，以及最近的除錯訊息。對於網頁搜尋、Field Assist 查詢和規則鏈，還包括所詢問的內容和傳回的內容。"
           }
         }
       }
@@ -514059,6 +514411,94 @@
         }
       }
     },
+    "Pilot reports follow their own settings instead." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أما التقارير التجريبية فتتبع إعداداتها الخاصة."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los reportes piloto, en cambio, siguen su propia configuración."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les rapports du projet pilote suivent plutôt leurs propres réglages."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pilotjelentésekre ehelyett a saját beállításaik vonatkoznak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I rapporti del progetto pilota seguono invece le proprie impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パイロットレポートには、代わりに専用の設定が適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시범 운영 보고서에는 대신 자체 설정이 적용됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor pilootrapporten gelden in plaats daarvan hun eigen instellingen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em vez disso, os relatórios piloto seguem as configurações próprias deles."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "А для отчётов пилота действуют их собственные настройки."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "А для звітів пілотного проєкту діють їхні власні налаштування."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس کے بجائے، پائلٹ رپورٹس اپنی الگ ترتیبات کے مطابق چلتی ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试点报告则遵循其自身的设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試用報告則依其自身的設定。"
+          }
+        }
+      }
+    },
     "Pin" : {
       "localizations" : {
         "ar" : {
@@ -682891,6 +683331,94 @@
         }
       }
     },
+    "Technical details go to Avenkin's developer, including after a crash." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تذهب التفاصيل التقنية إلى مطور Avenkin، بما في ذلك بعد تعطّل التطبيق."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los detalles técnicos van al desarrollador de Avenkin, también después de un cierre inesperado."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les détails techniques vont au développeur d’Avenkin, y compris après une fermeture inattendue."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A technikai részletek az Avenkin fejlesztőjéhez mennek, összeomlás után is."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dettagli tecnici vanno allo sviluppatore di Avenkin, anche dopo una chiusura imprevista."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "技術的な詳細の宛先は、クラッシュ後も含めて、Avenkinの開発者です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기술 세부 정보를 받는 사람은 비정상 종료 후에도 Avenkin 개발자입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technische details gaan naar de ontwikkelaar van Avenkin, ook na een crash."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os detalhes técnicos vão para o desenvolvedor do Avenkin, inclusive após um fechamento inesperado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Технические сведения уходят разработчику Avenkin, в том числе после сбоя."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Технічні відомості надходять розробникові Avenkin, зокрема після збою."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تکنیکی تفصیلات Avenkin کے ڈیولپر کو جاتی ہیں، کریش کے بعد بھی۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "技术详情的收件人是 Avenkin 的开发者，崩溃后也是如此。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "技術詳細資料的收件人是 Avenkin 的開發者，當機後也是如此。"
+          }
+        }
+      }
+    },
     "Technical details only" : {
       "localizations" : {
         "ar" : {
@@ -691067,6 +691595,94 @@
         }
       }
     },
+    "That day's conversations, jobs and job logs, how the AI answered, the activity trail, the app's events and recent debug messages. For web searches, Field Assist lookups and rule chains, what was asked and what came back." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محادثات ذلك اليوم ومهامه وسجلات المهام، وكيف أجاب الذكاء الاصطناعي، وسجل النشاط، وأحداث التطبيق، ورسائل تصحيح الأخطاء الأخيرة. وبالنسبة إلى عمليات البحث على الويب واستعلامات Field Assist وسلاسل القواعد، ما طُلب وما عاد من نتائج."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las conversaciones, los trabajos y los registros de trabajos de ese día, cómo respondió la IA, el historial de actividad, los eventos de la app y los mensajes de depuración recientes. En el caso de las búsquedas web, las consultas de Field Assist y las cadenas de reglas, qué se preguntó y qué se devolvió."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les conversations, les travaux et les journaux de travail de cette journée, la façon dont l’IA a répondu, l’historique d’activité, les événements de l’application et les messages de débogage récents. Pour les recherches Web, les consultations de Field Assist et les chaînes de règles : ce qui a été demandé et ce qui a été renvoyé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az adott nap beszélgetései, munkái és munkanaplói, az, ahogyan az AI válaszolt, a tevékenységi előzmények, az alkalmazás eseményei és a legutóbbi hibakeresési üzenetek. A webes kereséseknél, a Field Assist lekérdezéseinél és a szabályláncoknál az, hogy mi volt a kérdés, és mi érkezett vissza."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le conversazioni, i lavori e i registri dei lavori di quel giorno, come ha risposto l’IA, la cronologia delle attività, gli eventi dell’app e i messaggi di debug recenti. Per le ricerche web, le consultazioni di Field Assist e le catene di regole, cosa è stato chiesto e cosa è stato restituito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その日の会話、ジョブ、ジョブログ、AIの回答のしかた、アクティビティ履歴、アプリのイベント、最近のデバッグメッセージ。ウェブ検索、Field Assistの参照、ルールチェーンについては、尋ねた内容と返ってきた内容。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그날의 대화, 작업, 작업 로그, AI가 답변한 방식, 활동 기록, 앱 이벤트, 최근 디버그 메시지. 웹 검색, Field Assist 조회, 규칙 체인의 경우 질문한 내용과 돌아온 결과."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De gesprekken, taken en taaklogboeken van die dag, hoe de AI heeft geantwoord, de activiteitengeschiedenis, de gebeurtenissen van de app en recente foutopsporingsberichten. Voor zoekopdrachten op internet, opzoekacties van Field Assist en regelketens: wat er is gevraagd en wat er is teruggekomen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As conversas, os trabalhos e os registros de trabalhos desse dia, como a IA respondeu, o histórico de atividade, os eventos do app e as mensagens de depuração recentes. No caso de pesquisas na web, consultas do Field Assist e cadeias de regras, o que foi perguntado e o que foi retornado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разговоры, задания и журналы заданий за этот день, то, как ответил ИИ, история активности, события приложения и недавние отладочные сообщения. Для веб-поиска, справочных запросов Field Assist и цепочек правил — что было запрошено и что было получено."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розмови, завдання та журнали завдань за цей день, те, як відповів ШІ, історія активності, події застосунку й нещодавні повідомлення налагодження. Для вебпошуку, довідкових запитів Field Assist і ланцюжків правил — що було запитано та що було отримано."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس دن کی گفتگوئیں، جابز اور جاب لاگز، AI نے کیسے جواب دیا، سرگرمی کا ریکارڈ، ایپ کے واقعات اور حالیہ ڈیبگ پیغامات۔ ویب تلاشوں، Field Assist کے لُک اپس اور قواعد کے سلسلوں کے لیے، کیا پوچھا گیا اور کیا جواب آیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当天的对话、作业和作业日志、AI 如何回答、活动记录、应用事件，以及最近的调试消息。对于网页搜索、Field Assist 查询和规则链，还包括所询问的内容和返回的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當天的對話、工作和工作日誌、AI 如何回答、活動記錄、App 事件，以及最近的除錯訊息。對於網頁搜尋、Field Assist 查詢和規則鏈，還包括所詢問的內容和傳回的內容。"
+          }
+        }
+      }
+    },
     "That device code expired. Start device-code sign-in again." : {
       "localizations" : {
         "ar" : {
@@ -692217,6 +692833,94 @@
         }
       }
     },
+    "That doesn't look like an email address, so reports with conversations or jobs will go to %@ until it's fixed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يبدو هذا عنوان بريد إلكتروني، لذا ستذهب التقارير التي تحتوي على محادثات أو مهام إلى %@ إلى أن يُصحَّح."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no parece una dirección de correo, así que los reportes con conversaciones o trabajos irán a %@ hasta que se corrija."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela ne ressemble pas à une adresse courriel; les rapports contenant des conversations ou des travaux iront donc à %@ jusqu’à ce que ce soit corrigé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez nem tűnik e-mail-címnek, ezért amíg ki nem javítja, a beszélgetéseket vagy munkákat tartalmazó jelentések ide mennek: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non sembra un indirizzo e-mail, quindi i rapporti con conversazioni o lavori andranno a %@ finché non lo correggi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールアドレスのようではないため、修正されるまで、会話やジョブを含むレポートは%@に送信されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이메일 주소로 보이지 않으므로 수정될 때까지 대화나 작업이 포함된 보고서는 %@(으)로 전송됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat lijkt niet op een e-mailadres, dus rapporten met gesprekken of taken gaan naar %@ totdat het is verholpen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso não parece um endereço de e-mail, então os relatórios com conversas ou trabalhos irão para %@ até isso ser corrigido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не похоже на адрес электронной почты, поэтому отчёты с разговорами или заданиями будут уходить на %@, пока это не исправят."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не схоже на адресу електронної пошти, тож звіти з розмовами чи завданнями надходитимуть на %@, доки це не виправлять."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ ای میل ایڈریس نہیں لگتا، اس لیے جب تک اسے ٹھیک نہ کیا جائے، گفتگوؤں یا جابز والی رپورٹس %@ کو جائیں گی۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这看起来不像电子邮件地址，因此在修正之前，包含对话或作业的报告将发送到%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這看起來不像電子郵件地址，因此在修正之前，包含對話或工作的報告會傳送到 %@。"
+          }
+        }
+      }
+    },
     "That doesn't look like an email address. Reports can only be shared until it's fixed." : {
       "localizations" : {
         "ar" : {
@@ -692301,6 +693005,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這看起來不像電子郵件地址。在修正之前，報告只能用分享的方式傳出。"
+          }
+        }
+      }
+    },
+    "That doesn't look like an email address. Reports with conversations or jobs can only be shared or saved until it's fixed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يبدو هذا عنوان بريد إلكتروني. إلى أن يُصحَّح، التقارير التي تحتوي على محادثات أو مهام لا يمكن سوى مشاركتها أو حفظها."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no parece una dirección de correo. Hasta que se corrija, los reportes con conversaciones o trabajos solo se pueden compartir o guardar."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela ne ressemble pas à une adresse courriel. Tant que ce n’est pas corrigé, les rapports contenant des conversations ou des travaux peuvent seulement être partagés ou enregistrés."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez nem tűnik e-mail-címnek. Amíg ki nem javítja, a beszélgetéseket vagy munkákat tartalmazó jelentések csak megoszthatók vagy menthetők."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non sembra un indirizzo e-mail. Finché non lo correggi, i rapporti con conversazioni o lavori possono solo essere condivisi o salvati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールアドレスのようではありません。修正されるまで、会話やジョブを含むレポートは共有または保存のみ可能です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이메일 주소로 보이지 않습니다. 수정될 때까지 대화나 작업이 포함된 보고서는 공유하거나 저장할 수만 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat lijkt niet op een e-mailadres. Totdat het is verholpen, kunnen rapporten met gesprekken of taken alleen worden gedeeld of bewaard."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso não parece um endereço de e-mail. Até isso ser corrigido, os relatórios com conversas ou trabalhos só podem ser compartilhados ou salvos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не похоже на адрес электронной почты. Пока это не исправят, отчётами с разговорами или заданиями можно только поделиться либо сохранить их."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не схоже на адресу електронної пошти. Доки це не виправлять, звітами з розмовами чи завданнями можна лише поділитися або зберегти їх."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ ای میل ایڈریس نہیں لگتا۔ جب تک اسے ٹھیک نہ کیا جائے، گفتگوؤں یا جابز والی رپورٹس کو صرف شیئر یا محفوظ کیا جا سکتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这看起来不像电子邮件地址。在修正之前，包含对话或作业的报告只能共享或保存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這看起來不像電子郵件地址。在修正之前，包含對話或工作的報告只能分享或儲存。"
           }
         }
       }
@@ -777894,6 +778686,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這些指導步驟由較新版本的 App 建立。請更新 App 以開啟它們。"
+          }
+        }
+      }
+    },
+    "Those reports can only be shared or saved until another address is added." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلى أن يُضاف عنوان آخر، تلك التقارير لا يمكن سوى مشاركتها أو حفظها."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta que se agregue otra dirección, esos reportes solo se pueden compartir o guardar."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant qu’une autre adresse n’est pas ajoutée, ces rapports peuvent seulement être partagés ou enregistrés."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amíg másik cím nincs megadva, ezek a jelentések csak megoszthatók vagy menthetők."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finché non viene aggiunto un altro indirizzo, quei rapporti possono solo essere condivisi o salvati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のアドレスが追加されるまで、それらのレポートは共有または保存のみ可能です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 주소가 추가될 때까지 해당 보고서는 공유하거나 저장할 수만 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totdat er een ander adres is toegevoegd, kunnen die rapporten alleen worden gedeeld of bewaard."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até que outro endereço seja adicionado, esses relatórios só podem ser compartilhados ou salvos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока не добавлен другой адрес, этими отчётами можно только поделиться либо сохранить их."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доки не додано іншу адресу, цими звітами можна лише поділитися або зберегти їх."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جب تک کوئی دوسرا پتہ شامل نہ کیا جائے، ان رپورٹس کو صرف شیئر یا محفوظ کیا جا سکتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在添加其他地址之前，这些报告只能共享或保存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在新增其他地址之前，這些報告只能分享或儲存。"
           }
         }
       }
