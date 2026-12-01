@@ -44378,6 +44378,95 @@
         }
       }
     },
+    "%lld reports haven't been sent to Workiz." : {
+      "comment" : "Shown before the Workiz key is removed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقارير لم تُرسل إلى Workiz: %lld."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld reportes no se han enviado a Workiz."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rapports n’ont pas été envoyés à Workiz."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jelentés még nem lett elküldve a Workizba."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rapporti non sono stati inviati a Workiz."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workizに送信されていないレポートが%lld件あります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workiz로 전송되지 않은 보고서가 %lld건 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld rapporten zijn niet naar Workiz verzonden."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld relatórios não foram enviados ao Workiz."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчётов, не отправленных в Workiz: %lld."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звітів, не надісланих до Workiz: %lld."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld رپورٹس Workiz کو نہیں بھیجی گئیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 份报告尚未发送到 Workiz。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 份報告尚未傳送到 Workiz。"
+          }
+        }
+      }
+    },
     "%lld reports not sent" : {
       "localizations" : {
         "ar" : {
@@ -57873,6 +57962,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 份報告未送出"
+          }
+        }
+      }
+    },
+    "1 report hasn't been sent to Workiz." : {
+      "comment" : "Shown before the Workiz key is removed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقرير واحد لم يُرسل إلى Workiz."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 reporte no se ha enviado a Workiz."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 rapport n’a pas été envoyé à Workiz."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 jelentés még nem lett elküldve a Workizba."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 rapporto non è stato inviato a Workiz."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workizに送信されていないレポートが1件あります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workiz로 전송되지 않은 보고서가 1건 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 rapport is niet naar Workiz verzonden."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 relatório não foi enviado ao Workiz."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 отчёт не отправлен в Workiz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 звіт не надіслано до Workiz."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 رپورٹ Workiz کو نہیں بھیجی گئی۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 1 份报告尚未发送到 Workiz。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 1 份報告尚未傳送到 Workiz。"
           }
         }
       }
@@ -328528,6 +328706,95 @@
         }
       }
     },
+    "If you remove the key now, they stay on this phone and go to Workiz only if you connect it again and send them from their jobs." : {
+      "comment" : "Before the Workiz key is removed, when sending first can't be offered.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا أزلت المفتاح الآن، فسيبقى ما لم يُرسل على هذا الهاتف ولن يصل إلى Workiz إلا إذا أعدت الاتصال به وأرسلته من المهمة الخاصة به."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quitas la clave ahora, lo pendiente se queda en este celular y llega a Workiz solo si vuelves a conectarlo y lo envías desde su trabajo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous retirez la clé maintenant, ce qui reste est conservé sur ce téléphone et n’est transmis à Workiz que si vous le reconnectez et lancez l’envoi à partir du travail concerné."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha most eltávolítja a kulcsot, ami hátravan, a telefonon marad, és csak akkor kerül a Workizba, ha újra csatlakoztatja, és a hozzá tartozó munkából elküldi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se rimuovi la chiave adesso, ciò che manca resta su questo telefono e arriva a Workiz solo se lo ricolleghi e lo invii dal relativo lavoro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今キーを削除すると、未送信のレポートはこのiPhoneに残り、Workizに再接続して各ジョブから送信したときだけWorkizに送られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 키를 삭제하면 전송되지 않은 보고서는 이 휴대전화에 남으며, Workiz에 다시 연결하고 해당 작업에서 보내야만 Workiz로 전송됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als u de sleutel nu verwijdert, blijft alles wat niet is verzonden op deze telefoon en gaat het alleen naar Workiz als u Workiz opnieuw verbindt en het vanuit de bijbehorende taak verzendt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você remover a chave agora, o que falta enviar fica neste telefone e só vai para o Workiz se você o conectar de novo e fizer o envio pelo trabalho correspondente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если удалить ключ сейчас, неотправленное останется на этом телефоне и попадёт в Workiz, только если вы снова подключите Workiz и отправите его из соответствующего задания."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо вилучити ключ зараз, ненадіслане залишиться на цьому телефоні й потрапить до Workiz, лише якщо ви знову підключите Workiz і надішлете його з відповідного завдання."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر آپ ابھی کلید ہٹائیں تو جو نہیں گیا وہ اسی فون پر رہے گا اور Workiz تک صرف تب پہنچے گا جب آپ Workiz سے دوبارہ منسلک ہو کر اسے متعلقہ جاب سے بھیجیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果现在移除密钥，未发送的报告会保留在这部手机上；只有重新连接 Workiz 并从相应作业中发送，报告才会到达 Workiz。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果現在移除金鑰，未傳送的報告會保留在這支手機上；只有重新連線到 Workiz 並從相應工作中傳送，報告才會送達 Workiz。"
+          }
+        }
+      }
+    },
     "If your organisation set up Field Assist for you, scan the code it gave you. You'll see what it sets before anything changes." : {
       "localizations" : {
         "ar" : {
@@ -441725,6 +441992,95 @@
         }
       }
     },
+    "Not every report was sent, so the Workiz key is still on this phone." : {
+      "comment" : "Workiz key removal stopped. A sentence saying why follows it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تُرسل كل التقارير، لذا لا يزال مفتاح Workiz على هذا الهاتف."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se enviaron todos los reportes, así que la clave de Workiz sigue en este celular."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les rapports n’ont pas tous été envoyés; la clé Workiz est donc toujours sur ce téléphone."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem minden jelentés lett elküldve, ezért a Workiz-kulcs továbbra is ezen a telefonon van."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non tutti i rapporti sono stati inviati, quindi la chiave Workiz è ancora su questo telefono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信されていないレポートがあるため、WorkizキーはこのiPhoneに残っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전송되지 않은 보고서가 있어 Workiz 키가 이 휴대전화에 그대로 남아 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet alle rapporten zijn verzonden, dus de Workiz-sleutel staat nog op deze telefoon."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem todos os relatórios foram enviados, então a chave do Workiz continua neste telefone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправлены не все отчёты, поэтому ключ Workiz остался на этом телефоне."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надіслано не всі звіти, тому ключ Workiz залишився на цьому телефоні."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمام رپورٹس نہیں بھیجی گئیں، اس لیے Workiz کلید اب بھی اس فون پر ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "并非所有报告都已发送，因此 Workiz 密钥仍保留在这部手机上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並非所有報告都已傳送，因此 Workiz 金鑰仍保留在這支手機上。"
+          }
+        }
+      }
+    },
     "Not exchanged: %@" : {
       "localizations" : {
         "ar" : {
@@ -445601,6 +445957,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未傳送"
+          }
+        }
+      }
+    },
+    "Not sent to Workiz — the connection was removed" : {
+      "comment" : "A job's Workiz report after the Workiz key was removed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُرسل إلى Workiz — أُزيل الاتصال"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envió a Workiz: se quitó la conexión"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non envoyé à Workiz — la connexion a été retirée"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem lett elküldve a Workizba — a kapcsolat el lett távolítva"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non inviato a Workiz: la connessione è stata rimossa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workizに未送信 — 接続が削除されました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workiz로 전송되지 않음 — 연결이 삭제됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet naar Workiz verzonden — de verbinding is verwijderd"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não enviado ao Workiz — a conexão foi removida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не отправлено в Workiz — подключение удалено"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не надіслано до Workiz — підключення вилучено"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workiz کو نہیں بھیجی گئی — کنکشن ہٹا دیا گیا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未发送到 Workiz — 连接已移除"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未傳送到 Workiz — 連線已移除"
           }
         }
       }
@@ -489985,6 +490430,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其他聯絡方式，不需要帳號"
+          }
+        }
+      }
+    },
+    "Other work is still syncing. Try again in a minute." : {
+      "comment" : "Why Workiz reports couldn't be sent before the key was removed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تزال هناك أعمال أخرى قيد المزامنة. حاول مرة أخرى بعد دقيقة."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía se está sincronizando otro contenido. Intenta de nuevo en un minuto."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’autres éléments sont encore en cours de synchronisation. Réessayez dans une minute."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más elemek szinkronizálása még folyamatban van. Próbálja újra egy perc múlva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È ancora in corso la sincronizzazione di altri elementi. Riprova tra un minuto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかのデータをまだ同期しています。1分後にもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 항목이 아직 동기화 중입니다. 1분 후에 다시 시도해 보세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere gegevens worden nog gesynchroniseerd. Probeer het over een minuut opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros itens ainda estão sendo sincronizados. Tente novamente em um minuto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другие данные ещё синхронизируются. Попробуйте ещё раз через минуту."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інші дані ще синхронізуються. Спробуйте ще раз за хвилину."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دوسرا کام ابھی مطابقت پذیر ہو رہا ہے۔ ایک منٹ بعد دوبارہ کوشش کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他内容仍在同步。请一分钟后再试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他內容仍在同步。請一分鐘後再試。"
           }
         }
       }
@@ -561986,6 +562520,94 @@
         }
       }
     },
+    "Remove the Workiz key?" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة مفتاح Workiz؟"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quitar la clave de Workiz?"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer la clé Workiz?"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eltávolítja a Workiz-kulcsot?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovere la chiave Workiz?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workizキーを削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workiz 키를 삭제할까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workiz-sleutel verwijderen?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover a chave do Workiz?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить ключ Workiz?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити ключ Workiz?"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workiz کلید ہٹائیں؟"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除 Workiz 密钥吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要移除 Workiz 金鑰嗎？"
+          }
+        }
+      }
+    },
     "Remove this add-on?" : {
       "localizations" : {
         "ar" : {
@@ -562510,6 +563132,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除未完成的手冊"
+          }
+        }
+      }
+    },
+    "Remove without sending" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة دون إرسال"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar sin enviar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer sans envoyer"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eltávolítás küldés nélkül"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi senza inviare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信せずに削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내지 않고 삭제"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijderen zonder te verzenden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover sem enviar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить без отправки"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучити без надсилання"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بھیجے بغیر ہٹائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不发送，直接移除"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不傳送，直接移除"
           }
         }
       }
@@ -605626,6 +606336,94 @@
         }
       }
     },
+    "Send reports, then remove" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إرسال التقارير ثم الإزالة"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar reportes y luego quitar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer les rapports, puis retirer"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jelentések küldése, majd eltávolítás"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia i rapporti, poi rimuovi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レポートを送信してから削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고서를 보낸 후 삭제"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapporten verzenden, dan verwijderen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar relatórios e depois remover"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить отчёты, затем удалить"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надіслати звіти, потім вилучити"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رپورٹس بھیجیں، پھر ہٹائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发送报告后移除"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "傳送報告後移除"
+          }
+        }
+      }
+    },
     "Send stock to base…" : {
       "localizations" : {
         "ar" : {
@@ -606062,6 +606860,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "傳送庫存清單…"
+          }
+        }
+      }
+    },
+    "Send them first, and the key is removed only if they all go. Without sending, they stay on this phone and go to Workiz only if you connect it again and send them from their jobs." : {
+      "comment" : "The choices before the Workiz key is removed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا اخترت الإرسال أولاً، فلن يُزال المفتاح إلا بعد إرسال كل ما لم يُرسل. ومن دون إرسال، يبقى ذلك على هذا الهاتف ولا يصل إلى Workiz إلا إذا أعدت الاتصال به وأرسلته من المهمة الخاصة به."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si envías primero lo pendiente, la clave se quita solo si se envía todo. Si no lo envías, se queda en este celular y llega a Workiz solo si vuelves a conectarlo y lo envías desde su trabajo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous envoyez d’abord ce qui reste, la clé n’est retirée que si tout est envoyé. Sinon, ce qui reste est conservé sur ce téléphone et n’est transmis à Workiz que si vous le reconnectez et lancez l’envoi à partir du travail concerné."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha előbb elküldi, ami hátravan, a kulcs csak akkor lesz eltávolítva, ha minden el lett küldve. Küldés nélkül mindez a telefonon marad, és csak akkor kerül a Workizba, ha újra csatlakoztatja, és a hozzá tartozó munkából elküldi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se prima invii ciò che manca, la chiave viene rimossa solo se parte tutto. Se non lo invii, resta su questo telefono e arriva a Workiz solo se lo ricolleghi e lo invii dal relativo lavoro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先に送信する場合、未送信のレポートがすべて送信されたときだけキーが削除されます。送信しない場合、レポートはこのiPhoneに残り、Workizに再接続して各ジョブから送信したときだけWorkizに送られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "먼저 보내는 경우, 전송되지 않은 보고서가 모두 전송되어야만 키가 삭제됩니다. 보내지 않으면 보고서는 이 휴대전화에 남으며, Workiz에 다시 연결하고 해당 작업에서 보내야만 Workiz로 전송됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als u eerst verzendt, wordt de sleutel alleen verwijderd als alles is verzonden. Zonder verzenden blijft alles op deze telefoon en gaat het alleen naar Workiz als u Workiz opnieuw verbindt en het vanuit de bijbehorende taak verzendt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você enviar primeiro o que falta, a chave só será removida se tudo for enviado. Sem enviar, isso fica neste telefone e só vai para o Workiz se você o conectar de novo e fizer o envio pelo trabalho correspondente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если сначала отправить, ключ будет удалён, только когда уйдёт всё. Если не отправлять, неотправленное останется на этом телефоне и попадёт в Workiz, только если вы снова подключите Workiz и отправите его из соответствующего задания."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо спочатку надіслати, ключ буде вилучено, лише коли надішлеться все. Якщо не надсилати, ненадіслане залишиться на цьому телефоні й потрапить до Workiz, лише якщо ви знову підключите Workiz і надішлете його з відповідного завдання."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر آپ پہلے بھیجیں تو کلید صرف اسی صورت میں ہٹائی جائے گی جب سب کچھ چلا جائے۔ بھیجے بغیر، جو نہیں گیا وہ اسی فون پر رہے گا اور Workiz تک صرف تب پہنچے گا جب آپ Workiz سے دوبارہ منسلک ہو کر اسے متعلقہ جاب سے بھیجیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果先发送，只有全部发送成功后才会移除密钥。如果不发送，报告会保留在这部手机上；只有重新连接 Workiz 并从相应作业中发送，报告才会到达 Workiz。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果先傳送，只有全部傳送成功後才會移除金鑰。如果不傳送，報告會保留在這支手機上；只有重新連線到 Workiz 並從相應工作中傳送，報告才會送達 Workiz。"
           }
         }
       }
@@ -606858,6 +607745,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "傳送到診所的活頁簿"
+          }
+        }
+      }
+    },
+    "Send to Workiz again" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإرسال إلى Workiz مرة أخرى"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar a Workiz de nuevo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer de nouveau à Workiz"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Küldés újra a Workizba"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia di nuovo a Workiz"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workizにもう一度送信"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workiz로 다시 보내기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw naar Workiz verzenden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar ao Workiz de novo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить в Workiz ещё раз"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надіслати до Workiz ще раз"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workiz کو دوبارہ بھیجیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次发送到 Workiz"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次傳送到 Workiz"
           }
         }
       }
@@ -607832,6 +608807,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "回傳使用的零件還會用到：%@。只有開啟回傳後才會使用。"
+          }
+        }
+      }
+    },
+    "Sending reports to Workiz…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ إرسال التقارير إلى Workiz…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando reportes a Workiz…"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoi des rapports à Workiz…"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jelentések küldése a Workizba…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invio dei rapporti a Workiz…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workizにレポートを送信中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workiz로 보고서를 보내는 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapporten worden naar Workiz verzonden…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando relatórios ao Workiz…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправка отчётов в Workiz…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надсилання звітів до Workiz…"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workiz کو رپورٹس بھیجی جا رہی ہیں…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在将报告发送到 Workiz…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在將報告傳送到 Workiz…"
           }
         }
       }
@@ -718227,6 +719290,95 @@
         }
       }
     },
+    "the licence service is out of reach" : {
+      "comment" : "Why a team learning has not been sent. Shown as a sentence.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتعذّر الوصول إلى خدمة الرخص"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no se puede contactar al servicio de licencias"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le service de licences est injoignable"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a licencszolgáltatás nem érhető el"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il servizio licenze non è raggiungibile"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライセンスサービスに接続できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이선스 서비스에 연결할 수 없습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de licentieservice is niet bereikbaar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "não é possível acessar o serviço de licenças"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "служба лицензирования недоступна"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "служба ліцензування недоступна"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لائسنس سروس تک رسائی نہیں ہو سکتی۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接到许可证服务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法連接到授權服務。"
+          }
+        }
+      }
+    },
     "The list couldn't be read. Export it from the EMR again as a spreadsheet (.xlsx) or a CSV file." : {
       "localizations" : {
         "ar" : {
@@ -723433,6 +724585,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "辦公室有 1 筆記錄"
+          }
+        }
+      }
+    },
+    "the office has the record and is waiting for its evidence" : {
+      "comment" : "Why a job record still counts as undelivered. Shown as a sentence.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وصل السجل إلى المكتب، وهو بانتظار الأدلة المرفقة به"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la oficina ya tiene el registro y espera la evidencia correspondiente"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le bureau a la fiche et attend les preuves qui l’accompagnent"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "az iroda megkapta a rekordot, és a hozzá tartozó bizonyítékokra vár"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "l’ufficio ha il record e attende le prove che lo accompagnano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフィスは記録を受け取り、その証拠を待っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사무실에서 기록을 받았으며 해당 증거를 기다리는 중입니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "het kantoor heeft het record en wacht op het bijbehorende bewijs"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "o escritório já tem o registro e está aguardando as evidências dele"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "офис получил запись и ждёт подтверждающие материалы к ней"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "офіс отримав запис і чекає на підтвердні матеріали до нього"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آفس کے پاس ریکارڈ ہے اور وہ اس کے ثبوت کا انتظار کر رہا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "办公室已收到记录，正在等待相关证据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辦公室已收到記錄，正在等待相關證據。"
           }
         }
       }
@@ -732627,6 +733868,362 @@
         }
       }
     },
+    "The report is in Workiz, and its client note may be too. The connection was removed before that was confirmed." : {
+      "comment" : "A job's Workiz report after the Workiz key was removed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التقرير موجود في Workiz، وقد تكون ملاحظة العميل الخاصة به موجودة أيضًا. أُزيل الاتصال قبل تأكيد ذلك."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reporte está en Workiz y puede que su nota del cliente también. La conexión se quitó antes de confirmarlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rapport est dans Workiz, et sa note de client y est peut-être aussi. La connexion a été retirée avant que ce soit confirmé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A jelentés a Workizban van, és lehet, hogy az ügyfélmegjegyzése is. A kapcsolat el lett távolítva, mielőtt ez megerősítést nyert volna."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il rapporto è in Workiz e forse anche la relativa nota sul cliente. La connessione è stata rimossa prima della conferma."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レポートはWorkizにあり、顧客メモもWorkizにある可能性があります。確認が取れる前に接続が削除されました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고서는 Workiz에 있으며 고객 메모도 있을 수 있습니다. 이를 확인하기 전에 연결이 삭제되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het rapport staat in Workiz, en de klantnotitie mogelijk ook. De verbinding is verwijderd voordat dat was bevestigd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relatório está no Workiz, e a nota do cliente talvez também esteja. A conexão foi removida antes da confirmação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт есть в Workiz; возможно, там есть и заметка о клиенте. Подключение удалено до того, как это подтвердилось."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звіт є у Workiz; можливо, там є й нотатка про клієнта. Підключення вилучено до того, як це підтвердилося."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رپورٹ Workiz میں موجود ہے، اور ممکن ہے کہ اس کا کلائنٹ نوٹ بھی ہو۔ اس کی تصدیق ہونے سے پہلے کنکشن ہٹا دیا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告已在 Workiz 中，其客户备注可能也在。在确认这一点之前，连接已被移除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "報告已在 Workiz 中，其客戶備註可能也在。在確認這一點之前，連線已被移除。"
+          }
+        }
+      }
+    },
+    "The report is in Workiz, but its client note wasn't sent — the connection was removed" : {
+      "comment" : "A job's Workiz report after the Workiz key was removed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التقرير موجود في Workiz، لكن ملاحظة العميل الخاصة به لم تُرسل — أُزيل الاتصال"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reporte está en Workiz, pero no se envió su nota del cliente: se quitó la conexión"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rapport est dans Workiz, mais sa note de client n’a pas été envoyée — la connexion a été retirée"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A jelentés a Workizban van, de az ügyfélmegjegyzése nem lett elküldve — a kapcsolat el lett távolítva"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il rapporto è in Workiz, ma la relativa nota sul cliente non è stata inviata: la connessione è stata rimossa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レポートはWorkizにありますが、顧客メモは送信されていません — 接続が削除されました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고서는 Workiz에 있지만 고객 메모는 전송되지 않음 — 연결이 삭제됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het rapport staat in Workiz, maar de klantnotitie is niet verzonden — de verbinding is verwijderd"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relatório está no Workiz, mas a nota do cliente não foi enviada — a conexão foi removida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт есть в Workiz, но заметка о клиенте не отправлена — подключение удалено"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звіт є у Workiz, але нотатку про клієнта не надіслано — підключення вилучено"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رپورٹ Workiz میں موجود ہے، لیکن اس کا کلائنٹ نوٹ نہیں بھیجا گیا — کنکشن ہٹا دیا گیا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告已在 Workiz 中，但其客户备注未发送 — 连接已移除"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "報告已在 Workiz 中，但其客戶備註未傳送 — 連線已移除"
+          }
+        }
+      }
+    },
+    "The report is in Workiz. The connection was removed." : {
+      "comment" : "A job's Workiz report after the Workiz key was removed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التقرير موجود في Workiz. أُزيل الاتصال."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reporte está en Workiz. Se quitó la conexión."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rapport est dans Workiz. La connexion a été retirée."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A jelentés a Workizban van. A kapcsolat el lett távolítva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il rapporto è in Workiz. La connessione è stata rimossa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レポートはWorkizにあります。接続は削除されました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고서가 Workiz에 있습니다. 연결이 삭제되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het rapport staat in Workiz. De verbinding is verwijderd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relatório está no Workiz. A conexão foi removida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт есть в Workiz. Подключение удалено."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звіт є у Workiz. Підключення вилучено."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رپورٹ Workiz میں موجود ہے۔ کنکشن ہٹا دیا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告已在 Workiz 中。连接已移除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "報告已在 Workiz 中。連線已移除。"
+          }
+        }
+      }
+    },
+    "The report may already be in Workiz. The connection was removed before that was confirmed." : {
+      "comment" : "A job's Workiz report after the Workiz key was removed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد يكون التقرير موجودًا بالفعل في Workiz. أُزيل الاتصال قبل تأكيد ذلك."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que el reporte ya esté en Workiz. La conexión se quitó antes de confirmarlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rapport est peut-être déjà dans Workiz. La connexion a été retirée avant que ce soit confirmé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lehet, hogy a jelentés már a Workizban van. A kapcsolat el lett távolítva, mielőtt ez megerősítést nyert volna."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il rapporto potrebbe essere già in Workiz. La connessione è stata rimossa prima della conferma."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レポートはすでにWorkizにある可能性があります。確認が取れる前に接続が削除されました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고서가 이미 Workiz에 있을 수 있습니다. 이를 확인하기 전에 연결이 삭제되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het rapport staat mogelijk al in Workiz. De verbinding is verwijderd voordat dat was bevestigd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relatório talvez já esteja no Workiz. A conexão foi removida antes da confirmação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возможно, отчёт уже есть в Workiz. Подключение удалено до того, как это подтвердилось."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можливо, звіт уже є у Workiz. Підключення вилучено до того, як це підтвердилося."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ممکن ہے کہ رپورٹ پہلے ہی Workiz میں موجود ہو۔ اس کی تصدیق ہونے سے پہلے کنکشن ہٹا دیا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告可能已在 Workiz 中。在确认这一点之前，连接已被移除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "報告可能已在 Workiz 中。在確認這一點之前，連線已被移除。"
+          }
+        }
+      }
+    },
     "The Responses API refused this model earlier, so tool turns use Chat Completions without reasoning until the app restarts." : {
       "localizations" : {
         "ar" : {
@@ -737125,6 +738722,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "庫存系統"
+          }
+        }
+      }
+    },
+    "The stock system connection is off." : {
+      "comment" : "Why parts for the business's stock system have not been sent.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتصال نظام المخزون متوقف."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conexión con el sistema de inventario está desactivada."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion au système d’inventaire est désactivée."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A készletrendszer-kapcsolat ki van kapcsolva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connessione al sistema delle scorte è disattivata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在庫システムとの接続はオフになっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "재고 시스템 연결이 꺼져 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De koppeling met het voorraadsysteem is uitgeschakeld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A conexão com o sistema de estoque está desativada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключение к системе запасов отключено."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключення до системи обліку запасів вимкнено."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسٹاک سسٹم کا کنکشن بند ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "库存系统连接已关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "庫存系統連線已關閉。"
           }
         }
       }
@@ -743919,6 +745605,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "尚無 %@ API 金鑰。請在 Avenkin 設定中加入。"
+          }
+        }
+      }
+    },
+    "There's no connection." : {
+      "comment" : "Why Workiz reports couldn't be sent before the key was removed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد اتصال."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay conexión."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’y a pas de connexion."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs kapcsolat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c’è connessione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続がありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결되어 있지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is geen verbinding."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há conexão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет подключения."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає з’єднання."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کوئی کنکشن نہیں ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有网络连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有網路連線。"
           }
         }
       }
@@ -768695,6 +770470,94 @@
         }
       }
     },
+    "This sends the report to Workiz only. Nothing is emailed again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرسل هذا التقرير إلى Workiz فقط. لا يُعاد إرسال أي شيء بالبريد الإلكتروني."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto envía el reporte solo a Workiz. No se vuelve a enviar nada por correo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le rapport est envoyé à Workiz seulement. Rien n’est envoyé de nouveau par courriel."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez csak a Workizba küldi el a jelentést. E-mailben semmi sem lesz újra elküldve."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il rapporto viene inviato solo a Workiz. Non viene reinviato nulla via e-mail."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レポートはWorkizにのみ送信されます。メールが再送信されることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고서는 Workiz로만 전송됩니다. 이메일은 다시 전송되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermee wordt het rapport alleen naar Workiz verzonden. Er wordt niets opnieuw gemaild."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso envia o relatório somente ao Workiz. Nada é enviado por e-mail de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёт отправляется только в Workiz. По почте ничего повторно не отправляется."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звіт надсилається лише до Workiz. Електронною поштою нічого повторно не надсилається."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس سے رپورٹ صرف Workiz کو بھیجی جاتی ہے۔ کچھ بھی دوبارہ ای میل نہیں ہوتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告只会发送到 Workiz，不会再次发送任何邮件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "報告只會傳送到 Workiz，不會再次寄出任何郵件。"
+          }
+        }
+      }
+    },
     "This server does not accept the selected realtime protocol. Choose the other OpenAI Realtime protocol in the model editor." : {
       "localizations" : {
         "ar" : {
@@ -776761,6 +778624,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "為了讀取庫存，這支手機只使用：%@。"
+          }
+        }
+      }
+    },
+    "To send it, connect Workiz again in Settings, then come back to this job." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لإرساله، أعد الاتصال بـ Workiz من الإعدادات، ثم ارجع إلى هذه المهمة."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para enviarlo, vuelve a conectar Workiz en Configuración y regresa a este trabajo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour l’envoyer, reconnectez Workiz dans Réglages, puis revenez à ce travail."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A küldéshez csatlakoztassa újra a Workizt a Beállításokban, majd térjen vissza ehhez a munkához."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per inviarlo, ricollega Workiz in Impostazioni, poi torna a questo lavoro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信するには、「設定」でWorkizに再接続してから、このジョブに戻ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내려면 설정에서 Workiz에 다시 연결한 다음 이 작업으로 돌아오세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om het te verzenden, verbindt u Workiz opnieuw in Instellingen en gaat u daarna terug naar deze taak."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para enviar, conecte o Workiz de novo em Configurações e volte a este trabalho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы отправить его, снова подключите Workiz в настройках, а затем вернитесь к этому заданию."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб надіслати його, знову підключіть Workiz у налаштуваннях, а потім поверніться до цього завдання."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسے بھیجنے کے لیے ترتیبات میں Workiz سے دوبارہ منسلک ہوں، پھر اس جاب پر واپس آئیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要发送报告，请在“设置”中重新连接 Workiz，然后返回此作业。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若要傳送報告，請在「設定」中重新連線到 Workiz，然後返回此工作。"
           }
         }
       }
@@ -818937,6 +820888,94 @@
         }
       }
     },
+    "Waiting" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "معلّق"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En espera"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En suspens"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Várakozik"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "待機中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대기 중"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wacht"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отложено"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкладено"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتظار میں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待中"
+          }
+        }
+      }
+    },
     "Waiting for a connection" : {
       "localizations" : {
         "ar" : {
@@ -819021,6 +821060,184 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在等待連線"
+          }
+        }
+      }
+    },
+    "waiting for an office that can take photographed manuals" : {
+      "comment" : "Why a photographed manual has not been sent. Shown as a sentence.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بانتظار مكتب يمكنه استلام الكتيبات المصوَّرة"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esperando una oficina que pueda recibir manuales fotografiados"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en attente d’un bureau qui peut recevoir les manuels photographiés"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "várakozás egy olyan irodára, amely fogadni tudja a lefényképezett kézikönyveket"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in attesa di un ufficio che possa ricevere i manuali fotografati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撮影したマニュアルを受け取れるオフィスを待っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "촬영한 매뉴얼을 받을 수 있는 사무실을 기다리는 중입니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wacht op een kantoor dat gefotografeerde handleidingen kan ontvangen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aguardando um escritório que possa receber manuais fotografados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ожидается офис, который может принимать сфотографированные руководства"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "очікується офіс, який може приймати сфотографовані посібники"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایسے آفس کا انتظار ہے جو تصویر کھینچے ہوئے مینوئلز وصول کر سکے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待可接收拍摄手册的办公室。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待可接收拍攝手冊的辦公室。"
+          }
+        }
+      }
+    },
+    "waiting for an office that can take photographed manuals, and for your organisation's settings to allow it" : {
+      "comment" : "Why a photographed manual has not been sent. Shown as a sentence.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بانتظار مكتب يمكنه استلام الكتيبات المصوَّرة، وأن تسمح إعدادات مؤسستك بذلك"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esperando una oficina que pueda recibir manuales fotografiados y que la configuración de tu organización lo permita"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en attente d’un bureau qui peut recevoir les manuels photographiés et de réglages de votre organisation qui le permettent"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "várakozás egy olyan irodára, amely fogadni tudja a lefényképezett kézikönyveket, és arra, hogy a szervezete beállításai ezt engedélyezzék"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in attesa di un ufficio che possa ricevere i manuali fotografati e che le impostazioni della tua organizzazione lo consentano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撮影したマニュアルを受け取れるオフィスと、組織の設定での許可を待っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "촬영한 매뉴얼을 받을 수 있는 사무실과 조직 설정의 허용을 기다리는 중입니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wacht op een kantoor dat gefotografeerde handleidingen kan ontvangen en tot de instellingen van uw organisatie dit toestaan"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aguardando um escritório que possa receber manuais fotografados e que as configurações da sua organização permitam isso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ожидается офис, который может принимать сфотографированные руководства, и разрешение в настройках вашей организации"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "очікується офіс, який може приймати сфотографовані посібники, і дозвіл у налаштуваннях вашої організації"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایسے آفس کا انتظار ہے جو تصویر کھینچے ہوئے مینوئلز وصول کر سکے، اور اس بات کا بھی کہ آپ کی تنظیم کی ترتیبات اس کی اجازت دیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待可接收拍摄手册的办公室，以及你的组织在设置中允许此操作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待可接收拍攝手冊的辦公室，以及你的組織在設定中允許此操作。"
           }
         }
       }
@@ -819378,6 +821595,95 @@
         }
       }
     },
+    "waiting for somewhere approved to send this job's work" : {
+      "comment" : "Why work a job's organisation owns has not been sent. Shown as a sentence.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بانتظار وجهة معتمدة لإرسال بيانات هذه المهمة إليها"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esperando un destino aprobado al cual enviar los datos de este trabajo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en attente d’une destination approuvée où envoyer les données de ce travail"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "várakozás egy jóváhagyott helyre, ahová a munka adatai elküldhetők"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in attesa di una destinazione approvata a cui inviare i dati di questo lavoro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このジョブの作業内容を送信できる承認済みの送信先を待っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 작업의 내용을 보낼 승인된 대상을 기다리는 중입니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wacht op een goedgekeurde bestemming voor de gegevens van deze taak"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aguardando um destino aprovado para enviar os dados deste trabalho"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ожидается одобренное место для отправки данных по этому заданию"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "очікується схвалене місце для надсилання даних за цим завданням"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایسی منظور شدہ جگہ کا انتظار ہے جہاں اس جاب کا کام بھیجا جا سکے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待可发送此作业内容的已批准目的地。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待可傳送此工作內容的已核准目的地。"
+          }
+        }
+      }
+    },
     "Waiting for the app to be open (on-device model)" : {
       "localizations" : {
         "ar" : {
@@ -819726,6 +822032,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "等待眼鏡"
+          }
+        }
+      }
+    },
+    "waiting for the office" : {
+      "comment" : "Why a job record has not been delivered. Shown as a sentence.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بانتظار المكتب"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esperando a la oficina"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en attente du bureau"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "várakozás az irodára"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in attesa dell’ufficio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフィスを待っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사무실을 기다리는 중입니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wacht op het kantoor"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aguardando o escritório"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ожидание офиса"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "очікування офісу"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آفس کا انتظار ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待办公室。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待辦公室。"
           }
         }
       }
@@ -820254,6 +822649,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在等待裝置端模型載入"
+          }
+        }
+      }
+    },
+    "waiting for this phone's seat on the company's licence" : {
+      "comment" : "Why a team learning has not been sent. Shown as a sentence.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بانتظار مقعد هذا الهاتف في رخصة الشركة"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esperando el puesto de este celular en la licencia de la empresa"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en attente de la place de ce téléphone sur la licence de l’entreprise"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "várakozás a telefon helyére a cég licencén"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in attesa della postazione di questo telefono sulla licenza dell’azienda"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会社のライセンスでのこのiPhoneのシートを待っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회사 라이선스에서 이 휴대전화의 좌석을 기다리는 중입니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wacht op de licentieplaats van deze telefoon op de licentie van het bedrijf"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aguardando a vaga deste telefone na licença da empresa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ожидается место этого телефона в лицензии компании"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "очікується місце цього телефона в ліцензії компанії"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کمپنی کے لائسنس پر اس فون کی نشست کا انتظار ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待这部手机在公司许可证中的席位。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待這支手機在公司授權中的席位。"
           }
         }
       }

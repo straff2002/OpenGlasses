@@ -50,8 +50,12 @@ is partially eaten.
 the same durable queue.
 
 **Work that can't be sent is no longer shown as syncing (2026-11-30):** see "Sendable or waiting" below.
-One defect was found and left alone (a stuck item holds back job recordings). **Removing Workiz (2026-12-01):**
-the person sends the queued reports first or ends them, and can send an ended one again; see "Decided" below. **Phone checks owed:** listed in that section.
+**Removing Workiz (2026-12-01):** the person sends the queued reports first or ends them, and can send an
+ended one again; see "Decided" below. **Phone checks owed:** listed in that section.
+
+**A held item no longer holds back job recordings (2026-12-01):** see "What goes before a job recording"
+below. It lets recordings that only a held item was stopping leave phones, which Greig approved on 2026-12-01.
+**Phone checks owed:** listed with the others.
 
 **Still deferred — re-scoped 2026-07-10:** a real **networked sink, now with a concrete v1 target:
 Plan BL's A2A peer** — build `PeerSyncSink: SyncSink` delivering queued ops as A2A `tasks.send`
@@ -188,7 +192,7 @@ or resent because of this, and attempts are counted as before.
 |---|---|---|
 | Reconnection message and sync line; "your work is saved and will sync" when the signal goes (`queuedItems`) | `SyncEngine.sendableCount` | It tells a person that work is going, or will go |
 | Launch flush; Sync now; `OfficeReportPump` | `pendingCount` | They decide whether to try, and trying is a waiting op's next chance |
-| Job recordings (`smallerItemsWaiting`) | `pendingCount`, unchanged | See "Found, not changed" |
+| Job recordings (`smallerItemsWaiting`) | `SyncEngine.hasWorkAheadOfRecordings` | See "What goes before a job recording" |
 
 **Limits.** A receiver that can't be reached is counted until it has been tried online once, because nothing
 else can show it. After that, its item isn't counted again until a later attempt ends another way. It still
@@ -198,7 +202,7 @@ goes when it can, so it may be delivered without a sync message.
 reason as one sentence. The reasons are the sinks' own wording, or a service's own sentence: never an op's
 payload or the text of a server's reply. A refused team learning gives the reason the job uses, not the
 code. The list shows the newest 100 ops, then every pending op that leaves out. Delivered photos keep their
-rows, so they could push an old stuck item off the list. The new strings need a catalog sync.
+rows, so they could push an old stuck item off the list. The new strings' catalog sync is a change of its own.
 
 ### Decided: a report queued when Workiz is removed (2026-12-01)
 
@@ -237,14 +241,46 @@ them one at a time:
 option; remove it without sending, add a key, and send the report again from its job (nothing is emailed);
 check the choices with VoiceOver and at the largest text size.
 
-### Found, not changed: a stuck item holds back every job recording
+### What goes before a job recording (2026-12-01)
 
-`SyncEligibility` holds job recordings while `smallerItemsWaiting` is true, and that is `pendingCount > 0`.
-So **one item that can never be sent stops every job recording from going to the office**, including a
-photographed manual, which today always waits. The rule is there so that reports and receipts go first.
-Counting only `sendableCount` would be wrong: an office record the office hasn't answered is not sendable,
-but should still go first. Leaving out only held items (`holdReason`) would keep that order. It would also
-let recordings leave phones that are holding them now, so it needs a decision and its own change.
+`SyncEligibility` holds job recordings while `smallerItemsWaiting` is true, so reports and receipts go
+first. It was `pendingCount > 0`, so **one item that could never be sent stopped every job recording from
+going to the office**. A phone paired to an office does queue photographed manuals, and they always wait
+today. This was found by reading the code; whether it has happened on a real phone isn't known.
+
+It is now `SyncEngine.hasWorkAheadOfRecordings`: any op that is pending **or being delivered**, and has no
+`holdReason`.
+
+| What is queued | Goes before recordings? |
+|---|---|
+| Held: the phone can see why it can't go | No. Once its hold clears, yes |
+| An office record the office hasn't answered, or whose evidence is owed | Yes |
+| Any other op waiting on a last wait alone | Yes (see the limits) |
+| An op being delivered now, or to be offered again when the flush ends | Yes |
+| Delivered, failed or in conflict | No, as before |
+
+- **Why not `sendableCount`:** an office record with no answer yet isn't sendable, but must still go first.
+- **Why ops being delivered count:** `pendingCount` leaves them out. Before, a held item behind an office
+  record kept recordings back while the record was being sent. With held items ignored, a recording could
+  have passed that record. Counting it also closes the same gap where there was no held item: a recording
+  sealed during a flush starts a pass of its own.
+
+**What this lets leave a phone:** every sealed recording, old or new, that only this hold was stopping, and
+the rest of one partly sent. Nobody has to tap anything. The phone must have the office transport and the
+app open, and be connected to its office. Each recording must belong to the current pairing (the transport
+refuses any other), and be under 30 days from being sealed or last kept waiting. One the office refused
+stays until the technician chooses to keep waiting. Every other check is unchanged: medical mode, blur,
+profile, lease, pairing, network, power, the office in reach, and video only on a direct connection. Consent
+is asked before recording and written in the signed manifest; it isn't asked again when sending, as before.
+
+**Limits:**
+
+- An item waiting on a last wait alone still holds recordings, and some have no end: a refused team
+  learning, a stock system out of reach, a clinic workbook whose sign-in expired. Only a hold is certain
+  enough to let a recording past.
+- A hold can be short. A recording may go before a Workiz report or stock batch that is only backing off.
+- When an item's hold clears part-way through a recording, no more of the recording is offered until the
+  item has gone. The chunks already offered (two at most beyond what the office has taken) stay offered.
 
 ### Still to check on a phone
 
@@ -255,6 +291,12 @@ let recordings leave phones that are holding them now, so it needs a decision an
 - A waiting item and a new one together: the message counts only the new one.
 - Update from the current build with items already queued: they are all still there, with the same attempts.
 - Field Sync with VoiceOver and at the largest text size.
+- A phone paired to an office, with a photographed manual waiting and a recording ready, on Wi-Fi and power:
+  the recording goes, and the manual still waits.
+- The same with a job record the office hasn't confirmed: the job's page says reports go first, and the
+  recording starts once the office has confirmed the record.
+- The same with the app updated while it already holds a recording: the recording goes without a tap. With
+  medical mode on, off Wi-Fi, or off power on a low battery, it stays and says why.
 
 ---
 

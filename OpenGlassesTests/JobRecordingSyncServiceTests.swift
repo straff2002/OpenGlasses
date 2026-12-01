@@ -17,6 +17,8 @@ final class JobRecordingSyncServiceTests: XCTestCase {
     private var conditions = SyncEligibility.Conditions(
         network: .wifi, isCharging: true, batteryLevel: 1, profileIsCurrent: true, leaseIsCurrent: true,
         bindingIsCurrent: true, officeIsReachable: true)
+    /// When set, what goes first is asked of its queue, as the app asks.
+    private var engine: SyncEngine?
     private var gateFailure: Error?
     private var gateCalls = 0
     /// What the service wrote into jobs' logs.
@@ -36,6 +38,7 @@ final class JobRecordingSyncServiceTests: XCTestCase {
     }
 
     override func tearDown() {
+        engine = nil
         try? FileManager.default.removeItem(at: root)
         super.tearDown()
     }
@@ -114,7 +117,11 @@ final class JobRecordingSyncServiceTests: XCTestCase {
                 return .init(organizationID: held.organizationID, enrolmentID: held.enrolmentID, officeID: held.officeID,
                              phoneTransportID: held.phoneTransportID, officeApplicationKey: held.officeApplicationKey)
             },
-            conditions: { [unowned self] in self.conditions },
+            conditions: { [unowned self] in
+                var conditions = self.conditions
+                if let engine = self.engine { conditions.smallerItemsWaiting = engine.hasWorkAheadOfRecordings }
+                return conditions
+            },
             clock: { [unowned self] in self.now },
             log: { [unowned self] sessionID, kind, payload in self.logged.append((sessionID, kind, payload)) }))
     }
@@ -460,6 +467,189 @@ final class JobRecordingSyncServiceTests: XCTestCase {
         guard case .transferring? = service.rows.first?.phase else {
             return XCTFail("\(String(describing: service.rows.first?.phase))")
         }
+    }
+
+    // MARK: - What is queued
+
+    /// The app's queue and office sink on a phone paired to an office that doesn't answer, with a
+    /// photographed manual in it that no office can take.
+    private func queueWithAStuckManual() async -> OfflineQueue {
+        let queue = OfflineQueue(path: root.appendingPathComponent("queue.sqlite"))
+        let reports = OfficeReportService(seams: .init(transport: transport, held: { throw Failed() }))
+        let endpoint = EndpointSyncSink(fallback: UndeliveredHandoverSink(fallback: LocalSyncSink(), ownedIDs: { [] }),
+                                        endpoint: { nil }, token: { "" })
+        let engine = SyncEngine(queue: queue, sink: OfficeReportSink(seams: .init(
+            fallback: endpoint, officeIsDestination: { true }, reports: reports,
+            evidence: { _ in ([], .none) })))
+        queue.enqueue(QueuedOp(id: "manual", kind: .capturedManual, sessionId: "job",
+                               createdAt: Date(timeIntervalSince1970: 1)))
+        await engine.flush()
+        XCTAssertEqual(queue.pending().map(\.id), ["manual"])
+        self.engine = engine
+        return queue
+    }
+
+    func testAStuckManualDoesNotHoldARecording() async throws {
+        try await openFolders()
+        try await seal()
+        let queue = await queueWithAStuckManual()
+        let service = makeService()
+        try await sendEverything(service)
+        XCTAssertEqual(service.rows.first?.phase, .delivered)
+        XCTAssertEqual(queue.pending().map(\.id), ["manual"], "the manual still waits, untouched")
+        XCTAssertEqual(queue.pending().first?.attempts, 0)
+    }
+
+    func testARecordTheOfficeHasNotAnsweredStillGoesBeforeARecording() async throws {
+        try await openFolders()
+        try await seal()
+        let queue = await queueWithAStuckManual()
+        let record = QueuedOp.make(kind: .workRecord, sessionId: sessionID, json: ["summary": "done"])
+        queue.enqueue(record)
+        let service = makeService()
+        for _ in 0..<3 {
+            await engine?.flush()
+            try await service.sweep()
+        }
+        XCTAssertEqual(queue.op(id: record.id)?.lastWait, OfficeReportSink.waitingReason)
+        XCTAssertEqual(engine?.sendableCount, 0)
+        var published = await transport.recordings
+        XCTAssertTrue(published.isEmpty)
+        XCTAssertEqual(service.rows.first?.phase, .waiting(.notEligible(.smallerItemsFirst)))
+
+        // Half way through another send it is in neither count, and still goes first.
+        queue.mark(record.id, state: .inFlight)
+        try await service.sweep()
+        published = await transport.recordings
+        XCTAssertTrue(published.isEmpty)
+
+        queue.mark(record.id, state: .done)
+        try await service.sweep()
+        published = await transport.recordings
+        XCTAssertEqual(published.count, 1)
+    }
+
+    /// An item whose hold clears goes first from then on, even part-way through a recording: what
+    /// was already offered stays, and nothing is added until the item has gone.
+    func testAnItemWhoseHoldClearsGoesBeforeTheRestOfARecording() async throws {
+        final class Switch: SyncSink {
+            var off = true
+            func holdReason(for op: QueuedOp) -> String? { off ? "the service is off" : nil }
+            func deliver(_ op: QueuedOp) async -> SyncOutcome { off ? .waiting(reason: "the service is off") : .done }
+        }
+        try await openFolders()
+        try await seal()
+        let sink = Switch()
+        let queue = OfflineQueue(path: root.appendingPathComponent("queue.sqlite"))
+        let engine = SyncEngine(queue: queue, sink: sink)
+        self.engine = engine
+        queue.enqueue(QueuedOp(kind: .workizReport, sessionId: "job"))
+        await engine.flush()
+        let service = makeService()
+        try await service.sweep()
+        var chunkPublishes = await transport.recordingChunkPublishes
+        XCTAssertEqual(chunkPublishes, 2)
+
+        sink.off = false
+        await transport.officeTakes(try bundleID())
+        try await service.sweep()
+        chunkPublishes = await transport.recordingChunkPublishes
+        XCTAssertEqual(chunkPublishes, 2)
+        XCTAssertEqual(service.rows.first?.phase, .waiting(.notEligible(.smallerItemsFirst)))
+
+        await engine.flush()
+        XCTAssertEqual(queue.pendingCount, 0)
+        try await service.sweep()
+        chunkPublishes = await transport.recordingChunkPublishes
+        XCTAssertEqual(chunkPublishes, 4)
+    }
+
+    /// With a stuck manual no longer in the way, each other check holds a recording by itself.
+    func testEveryOtherCheckStillHoldsARecordingByItselfPastAStuckManual() async throws {
+        try await openFolders()
+        try await seal()
+        _ = await queueWithAStuckManual()
+        let service = makeService()
+        let ready = conditions
+        let holds: [(SyncEligibility.Reason, (inout SyncEligibility.Conditions) -> Void)] = [
+            (.medicalMode, { $0.medicalModeOn = true }),
+            (.blurRequired, { $0.blurRequiredAndNotDone = true }),
+            (.profileNotCurrent, { $0.profileIsCurrent = false }),
+            (.leaseNotCurrent, { $0.leaseIsCurrent = false }),
+            (.bindingNotCurrent, { $0.bindingIsCurrent = false }),
+            (.noNetwork, { $0.network = .none }),
+            (.waitingForWiFi, { $0.network = .cellular }),
+            (.cellularForbiddenByOrganization, {
+                $0.network = .cellular
+                $0.cellularAllowedByUser = true
+                $0.cellularForbiddenByOrganization = true
+            }),
+            (.waitingForPower, { $0.isCharging = false; $0.batteryLevel = 0.2 }),
+            (.savingPower, { $0.isCharging = false; $0.powerDefersBulkTransfer = true }),
+            (.officeNotReachable, { $0.officeIsReachable = false }),
+        ]
+        for (reason, hold) in holds {
+            conditions = ready
+            hold(&conditions)
+            try await service.sweep()
+            let published = await transport.recordings
+            XCTAssertTrue(published.isEmpty, "\(reason)")
+            XCTAssertEqual(service.rows.first?.phase, .waiting(.notEligible(reason)))
+        }
+        XCTAssertEqual(Set(holds.map { "\($0.0)" }).union(["smallerItemsFirst", "videoNeedsDirectRoute"]),
+                       Set(SyncEligibility.Reason.allCases.map { "\($0)" }), "a new check belongs in this table")
+        XCTAssertEqual(gateCalls, 0)
+
+        // The two checks made where the bytes would leave.
+        conditions = ready
+        let previous = MedicalEgressGuard.currentMode
+        defer { MedicalEgressGuard.currentMode = previous }
+        MedicalEgressGuard.currentMode = { .localOnly }
+        try? await service.sweep()
+        MedicalEgressGuard.currentMode = previous
+        gateFailure = Failed()
+        try? await service.sweep()
+        gateFailure = nil
+        var published = await transport.recordings
+        XCTAssertTrue(published.isEmpty)
+
+        // Through a relay, everything but the video goes.
+        conditions.officeIsThroughRelay = true
+        try await service.sweep()
+        published = await transport.recordings
+        XCTAssertEqual(published.count, 1)
+        var chunkPublishes = await transport.recordingChunkPublishes
+        XCTAssertEqual(chunkPublishes, 0)
+        XCTAssertEqual(service.rows.first?.phase, .waiting(.notEligible(.videoNeedsDirectRoute)))
+
+        conditions = ready
+        try await service.sweep()
+        chunkPublishes = await transport.recordingChunkPublishes
+        XCTAssertEqual(chunkPublishes, 2, "with nothing in the way, it goes")
+    }
+
+    /// Consent is asked before recording and written in the manifest. Without it there is no
+    /// bundle, so there is nothing to send whatever is queued.
+    func testARecordingWithNoConsentIsNeverSealedOrSent() async throws {
+        try await openFolders()
+        _ = await queueWithAStuckManual()
+        do {
+            _ = try await store.seal(
+                .init(bundleID: try bundleID(), sessionID: sessionID, jobNumber: nil, binding: try binding(),
+                      consentAt: Date(timeIntervalSince1970: 0), blurred: false, droppedFrames: 0, chunkBytes: 32,
+                      timeline: try RecordedJobFixtures.data("recorded-session-timeline-v1"),
+                      transcript: try RecordedJobFixtures.data("recorded-session-transcript-v1"),
+                      parts: try partFiles()),
+                now: now, sign: { try self.sign($0) })
+            XCTFail("sealed without consent")
+        } catch let failure as Store.Failure {
+            XCTAssertEqual(failure, .notABundle)
+        }
+        let service = makeService()
+        try await service.sweep()
+        let published = await transport.recordings
+        XCTAssertTrue(published.isEmpty)
+        XCTAssertTrue(service.rows.isEmpty)
     }
 
     func testNothingIsPublishedOnAPairingThatDoesNotVerify() async throws {
