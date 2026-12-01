@@ -386,7 +386,8 @@ final class ReportScreenModel: ObservableObject {
 
     private func refreshKinds() {
         kinds = ReportContents.Kind.allCases.filter { kind in
-            candidate(for: kind).map(allows) ?? false
+            guard let contents = candidate(for: kind) else { return false }
+            return allows(contents)
         }
     }
 

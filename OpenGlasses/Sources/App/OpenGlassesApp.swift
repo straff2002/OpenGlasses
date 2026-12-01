@@ -360,6 +360,8 @@ struct OpenGlassesApp: App {
                 } else if UITestSupport.isSet(.procedureRules) {
                     UITestProcedureRules()
                         .environmentObject(appState)
+                } else if UITestSupport.isSet(.reportScreen) {
+                    UITestReportScreen()
                 } else {
                     RootView()
                         .environmentObject(appState)

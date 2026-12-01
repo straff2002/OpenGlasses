@@ -114,6 +114,7 @@ private struct ReportScreenTop: View {
         VStack(alignment: .leading, spacing: 22) {
             if let reason = model.request.reason {
                 OGNotice(text: reason, systemImage: "exclamationmark.bubble")
+                    .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("report.reason")
             }
             if let selection = model.selection {
@@ -144,6 +145,8 @@ private struct ReportMessage: View {
     var body: some View {
         OGStatusLabel(message.text, kind: kind)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: message.text))
     }
 }
 
@@ -402,6 +405,7 @@ private struct ReportRecipientChoice: View {
                                   systemImage: "envelope.badge")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(14)
+                        .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("report.noAddress")
                 }
             }
@@ -458,6 +462,7 @@ private struct ReportProblemView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             OGStatusLabel(problem.text, kind: problem == .locked ? .warn : .error)
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("report.problem")
             if problem == .locked {
                 Button("Unlock") { model.tryAgain() }

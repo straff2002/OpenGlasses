@@ -20,7 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 GROUPS = {
     "jobs": ["JobTabAccessibilityTests"],
     "workiz-dark": ["WorkizDarkAccessibilityTests", "WorkizLargestDarkAccessibilityTests"],
-    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests"],
+    # About 19 minutes, 20 at its longest, before the report screen's suite. That's estimated at 4
+    # (4 launches, 2 audits), so 23 expected and 24 at its longest.
+    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests",
+                     "ReportScreenUITests"],
     "signoff-settings": ["JobSignOffScreenshotTests", "SettingsAccessibilityTests",
                          "ProcedureStepScreenTests"],
     "day-debrief": ["GoalsActivityAccessibilityTests", "JobDebriefScreenshotTests",
