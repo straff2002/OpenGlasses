@@ -4,10 +4,14 @@
 > name, or model name or ID. Self-test results carry a fixed reason, never their message. The link
 > builder is gone, and Copy Report opens the preview first.
 >
-> **P2 (written 2026-12-01, not yet compiled)** replaces Report a Problem and Copy Report with *Technical
+> **P2 (written 2026-12-01, merged 2026-12-02)** replaces Report a Problem and Copy Report with *Technical
 > details only* on the Send a Report screen. It goes to the support email if there's one, and otherwise
 > to the developer. The self-test stays, and *Get Help* has the support page, then Discord. The old
 > sheet and builder are unused until P3 removes them.
+>
+> **P3 (written 2026-12-02, not built or tested yet)** removed them. `DiagnosticsRedactor` and the Mail
+> outcome have their own files, and the support address is now `DeveloperContact.supportEmail`. See
+> NO's *P3 as built*.
 
 **Status: ✅ Shipped** — `DiagnosticsReportBuilder` + `DiagnosticsRedactor` (pure, 20 tests),
 `SubsystemProbes` extracted so the six-probe self-test is shared rather than owned by the Developer

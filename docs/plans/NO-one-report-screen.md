@@ -2,10 +2,12 @@
 
 **Status:** 🚧 P0 built 2026-12-01 (see [P0 as built](#p0-as-built-2026-12-01)); its phone checks and
 translations are owed. P1 built 2026-12-01 (see [P1 as built](#p1-as-built-2026-12-01)). P2 built
-2026-12-01 (see [P2 as built](#p2-as-built-2026-12-01)): the screen, every way in and the audit
-record. **Don't release P2 without its separate public pages PR** (listed there). P2's phone checks
-are owed too. P3–P5 aren't built. Drafted
-2026-11-30; the owner took all ten decisions as recommended the same day.
+2026-12-01 and merged 2026-12-02 as `4919db395` (PR 1319; see [P2 as built](#p2-as-built-2026-12-01)):
+the screen, every way in and the audit record. Its phone checks are owed too. P3 written 2026-12-02,
+**not built or tested yet** (see [P3 as built](#p3-as-built-2026-12-02)): the old report code is gone.
+P4 and P5 aren't done. **No build with P2 goes to testers or the store until the public pages, draft
+PR 1320, are merged with that release.** Drafted 2026-11-30; the owner took all ten decisions as
+recommended the same day.
 **Track:** Diagnostics and support, every build and every channel (store, TestFlight, phone-only).
 **Builds on:**
 - Plan [FV](FV-support-reports.md): the support report, its review sheet and who receives it.
@@ -480,13 +482,16 @@ README row and the plans it changes.
 
 ### P3 — remove the old reports
 
+Written 2026-12-02: see [P3 as built](#p3-as-built-2026-12-02).
+
 - Remove `DiagnosticsReportBuilder` and its link code, the old sheet and email draft types,
   `DiagnosticExportBuilder`, its view and its coordinator, and the old support sheet, each once
   nothing uses it. `DiagnosticsRedactor`, the crash section, the mail outcome type and any other
   shared piece move to their own files first. Keep clearing the old export folder at launch.
 - The support guide, `support.html`, `privacy.html` and the App Store review notes have moved to
-  their own PR, merged when the build with P2 is released (see P2 as built). Plans DC, FV, DM, MB, MH and JQ link here. A source test stops a second report builder or
-  a second sender being added.
+  their own PR, merged when the build with P2 is released (draft PR 1320; see P2 as built). Plans DC,
+  FV, DM, MB, MH and JQ link here. A source test stops a second report builder or a second sender
+  being added.
 
 ### P4 — translations (its own PR)
 
@@ -837,6 +842,110 @@ mistake.
 
 **Left for later:** P3 removes the old code (`ReportWaysInGuardTests` lists every part). The public text above
 has its own PR, merged with the release. P4 translates the new text. P5's checks are still owed.
+
+## P3 as built (2026-12-02)
+
+**Not built or tested yet.** It was written with no compiling. It was checked by reading it, by
+searching for every name, and with Python copies of the source scans. P2 merged as `4919db395`
+(PR 1319). The public pages are draft PR 1320. **No build with P2 goes to testers or the store until
+1320 is merged with that release.** P3 doesn't change that.
+
+**This is a removal.** Reports, recipients, privacy rules, audit records, *Transcript* and crash
+handling are meant to work exactly as before. No screen text, stored key, raw value or file location
+changes.
+
+**What moved** (nothing else about it changed)
+
+- `DiagnosticsRedactor`, `SupportReportRecipient` and `DiagnosticsEmailOutcome` have their own files.
+  The last has Mail's result mapping with it.
+- The published support address was on the old builder, so it's now `DeveloperContact.supportEmail`.
+- `CrashReportSection`, `CurrentReportBuild`, `SupportPhoneLine` and the pilot pieces were already in
+  files that stay.
+
+**What went**
+
+- **Report a Problem:** the snapshot, report, builder, sheet, email draft, Mail wrapper, share item and
+  Mail-or-share choice, and the self-test's lines for it. A report prints its own.
+- **Export Diagnostics:** the builder, its document and environment, the view, and the file's
+  coordinator, lease and share item.
+- **The support report:** the sheet and its Mail wrapper, `SupportReportRequest`,
+  `BuiltSupportReport`, the old build key and the functions that made, checked and finished one. The
+  old sheet's two notes about addresses went too: `ReportWording` has the new ones.
+- **From `JobTranscriptExport`:** everything that only printed the old file. That's the technical-only
+  crash file, the phone, crash and event sections, its masking and counts, and the inputs to them.
+  `supportEnvironment` now gives only who the report is from, the activity trail and the debug log.
+  It used to collect the phone's lines, events and crash notes a second time, and the new file never
+  used them.
+- **`SupportPhoneLine.technical`:** `TechnicalReport` is the list of what technical details may say.
+
+**What stayed, and why**
+
+- **`RetiredDiagnosticExports`**, its launch call, its registry row and its log channel. Phones
+  updating from an older build still need `Caches/DiagnosticExports` emptied.
+- **`JobTranscriptExport.document`, `lease` and the exporter's failures:** *Transcript* uses them. It
+  can no longer be given troubleshooting details. `gather`, `said` and the section printers make full
+  reports.
+- **`ReportAddressRules`, `SupportReportRecipient` and `CrashReportRoute`,** with `delivery` and
+  `allows`. `ReportPolicy` gets every address from them, and checks each full report with `allows`.
+- **`CurrentReportBuild`:** the screen's model uses it for late builds.
+- **`SupportReportViews.swift`** keeps its name. It holds the banner and where a reply's report opens.
+- **`DiagnosticRing`'s `entries`, `previousEntries` and `timeline`.** Only tests use them now, but
+  they're how the ring's own tests read what it kept.
+- **The old names** that Settings search still finds, and the replacements for old pins.
+- **All saved data.** Nothing here reads or writes it differently: pilot days, audit logs, crash
+  notes, AI turn records, events and pins.
+
+**How coverage was kept**
+
+- **P1's comparison with the old file** is now a comparison with text written out by hand
+  (`ReportExpectedText`). It has every line each kind of full report must have, exactly what's printed
+  for what was asked for, and what each kind must leave out. It also has what technical details must
+  have, from all three old technical files.
+- **None of it comes from the new code.** It was written by reading the old code and the fixtures.
+  Then a Python copy of only the old code, with its texts read from `4919db395`, made the same five
+  full reports for both builds. They matched the written text exactly. Technical details were only
+  traced by hand. Dropping any one line still fails the test.
+- **Tests for jobs, conversations, replies, tool calls, crashes and masking** used the old file. They
+  now use the screen's policy and builder (`ReportFixtures.report`).
+- **Some things only the old code's tests checked,** so they have new tests: the share sheet's item, a
+  crash matched to its run, a token in an event, a period with no events, glasses that aren't
+  connected, the AI provider line, *Transcript*'s short-lived file, and `allows` on its own. The canary
+  test now goes from the event ring to a report's file.
+- **A new kind of phone line** still can't be added until someone decides whether technical details
+  have it. The test for it doesn't compile until then.
+
+**The guards**
+
+- **`ReportOneRouteGuardTests`** is new. It lists the only places that can make a report, print its
+  parts, read what it's made from, or have the report or an address that reports go to. One use more
+  or fewer fails. So does a new type named like an old one, such as `SupportReportSheet`. Every entry
+  and 31 whole mistakes are planted and found. Customers' reports, *Transcript*, stock, safety, office
+  sync and clinical exports don't fail it, and a test checks examples of them.
+- **`ReportWaysInGuardTests`** now checks that every old part is gone, with no uses allowed, and that
+  the old folder is still emptied. Its checks of every way in and way out are unchanged. Both guards
+  share one read of the source and search its bytes, because the old scan took about 12 seconds.
+
+**What the old reports had that the new ones don't.** The new screen was already like this in P2. It
+was found by reading the code.
+
+- **Export Diagnostics:** milliseconds in each event's time; how many events each run had; *"exit
+  reason unknown"* for a run with no crash note; and the note explaining fingerprints and private log
+  fields. Runs, missing events and crashes are still marked.
+- **Report a Problem:** headings for what happened and the steps. The email has a space for notes
+  instead (decision 5). With glasses not connected, it also said whether there was a Display.
+- **Technical details:** a line for each document (§4, counts only).
+- **Names of files:** a shared or saved file has the report's own name, not a UUID (see P2).
+
+Nothing that protects someone was found only on the old route.
+
+**Not tested:** anything that needs a build, including every test above, the phone-only and Release
+builds, and a build with Meta's experimental features. None of the experimental code uses anything
+removed here. That was checked by searching it.
+
+**Left for P4:** remove the text nothing in the app uses any more, along with translating the new
+text. Nothing in `Localizable.xcstrings` has changed. **Left for P5:** every phone check listed for
+P0, P2 and P5. P3 adds one: update over a build that used Export Diagnostics, and check that
+`Caches/DiagnosticExports` is empty.
 
 ## Risks
 

@@ -3,9 +3,12 @@
 > **Changed 2026-12-01 by Plan [NO](NO-one-report-screen.md) P0:** Medical Compliance leaves the developer
 > out of pilot contacts. On a company phone, the sheet says when they include the developer.
 >
-> **P2 (written 2026-12-01, not yet compiled)** opens the Send a Report screen for a pilot day. Saving and
+> **P2 (written 2026-12-01, merged 2026-12-02)** opens the Send a Report screen for a pilot day. Saving and
 > copying aren't offered, and only a sent email or a completed share marks the day sent, as before.
 > *Send a Day's Activity* is now *A day* on that screen.
+>
+> **P3 (written 2026-12-02, not built or tested yet)** removed the old sheet's pilot code. The offer, its
+> settings and the days already sent are unchanged. See NO's *P3 as built*.
 
 **Status:** P0–P3 implemented 2026-10-23 (validation below). P2's 7-day/14,000-event
 retention measured on a physical iPhone Air before raising the capacity. Physical
