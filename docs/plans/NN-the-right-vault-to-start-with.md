@@ -7,7 +7,8 @@ The refrigeration vault's brand fault codes were removed 2026-11-30, ahead of th
 [P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1 is built in
 [#1306](https://github.com/straff2002/OpenGlasses/pull/1306) (see
 [P1 as built](#p1-as-built-2026-12-01)), which is merged. P2 and an app-side check on replies are
-built but not merged (see [P2 as built](#p2-as-built-2026-12-01)). P3's phone tests are written and
+built in [#1311](https://github.com/straff2002/OpenGlasses/pull/1311), a draft that isn't merged
+(see [P2 as built](#p2-as-built-2026-12-01)). P3's phone tests are written and
 owed. The TestFlight build goes to testers with all four starters (Greig, 2026-12-01). **The trade
 reviews come before the App Store release.** Both lists are in
 [Field Assist vaults: phone tests and trade reviews](../field-assist-vault-checks.md).
