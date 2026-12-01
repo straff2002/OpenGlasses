@@ -343,19 +343,4 @@ final class TechnicalReportGuardTests: XCTestCase {
         }
         XCTAssertEqual(strangers(in: ["App/Elsewhere.swift": "// SendableReport(approval: approval)"]), [])
     }
-
-    /// Until the report screen is built, nothing live uses any of this. Today's reports still come
-    /// from `SupportReporting.swift`. The next phase removes this test.
-    func testNothingInTheAppUsesThisYet() throws {
-        let own = ["Services/Diagnostics/ReportPolicy.swift", "Services/Diagnostics/ReportFile.swift",
-                   "Services/Diagnostics/ReportWording.swift", "Services/Diagnostics/TechnicalReport.swift",
-                   "Services/Diagnostics/TechnicalIdentifiers.swift", "App/ReportGathering.swift"]
-        for (path, source) in try appSources() where !own.contains(path) {
-            for name in ["reportPolicy", "technicalReport(", "fullReportPhoneGroups", "ReportFileBuilder.", "ReportWording.",
-                         " ReportPolicy(", "SendableReport", "TechnicalReport("] where source.contains(name) {
-                let lines = source.components(separatedBy: "\n").map(code)
-                XCTAssertFalse(lines.contains { $0.contains(name) }, "\(path): \(name)")
-            }
-        }
-    }
 }
