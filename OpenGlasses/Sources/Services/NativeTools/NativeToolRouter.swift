@@ -301,6 +301,12 @@ final class NativeToolRouter: ToolExecutionAuthority {
         var gate: ActivityGateRecord?
         let outcome = await authorizeAndDispatch(call, gate: &gate)
         recordActivity(call, gate: gate, outcome: outcome)
+        // Plan NN §5: what the app worked out may be said on a job whose vault has no manual.
+        if outcome.isCompleted {
+            NoManualEvidenceBoard.shared.noteTool(
+                call.name, arguments: call.arguments.rawValues.values.map { "\($0)" }.joined(separator: " "),
+                result: outcome.text, jobId: FieldSessionService.shared.activeSession?.id)
+        }
         return outcome
     }
 

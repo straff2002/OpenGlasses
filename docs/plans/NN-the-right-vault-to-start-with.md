@@ -5,9 +5,13 @@ The refrigeration vault's brand fault codes were removed 2026-11-30, ahead of th
 [as built](#brand-fault-codes-removed-first-greig-2026-11-30)). P0 is built in
 [#1298](https://github.com/straff2002/OpenGlasses/pull/1298) (see
 [P0 as built](#p0-as-built-2026-11-30)), with its phone checks owed. P1 is built in
-[#1306](https://github.com/straff2002/OpenGlasses/pull/1306) and isn't merged yet (see
-[P1 as built](#p1-as-built-2026-12-01)), and it can't ship until decision 6's review is done. P2–P3
-aren't built.
+[#1306](https://github.com/straff2002/OpenGlasses/pull/1306) (see
+[P1 as built](#p1-as-built-2026-12-01)), which is merged. P2 and an app-side check on replies are
+built in [#1311](https://github.com/straff2002/OpenGlasses/pull/1311), a draft that isn't merged
+(see [P2 as built](#p2-as-built-2026-12-01)). P3's phone tests are written and
+owed. The TestFlight build goes to testers with all four starters (Greig, 2026-12-01). **The trade
+reviews come before the App Store release.** Both lists are in
+[Field Assist vaults: phone tests and trade reviews](../field-assist-vault-checks.md).
 **Track:** Field Assist, vaults and company setup.
 **Builds on:** Plan [LW](LW-vault-authoring.md) (`VaultStarter`, `TradeTemplate`, New Vault), Plan
 [LR](LR-company-vaults-from-the-portal.md) and [LV](LV-published-vaults.md) (company vaults), Plan
@@ -457,8 +461,10 @@ updated purchase text. Do decision 6's review before this ships. Include procedu
   The organisation's lock on the vault manager also covers setup and adding the first manual.
 - **No manual yet:** `NoManualYet` covers only a vault made on the phone, while it has no manual,
   photographed manual or published learning. A manual search returns the short reply. The cloud and
-  on-phone models are both told to give it, with no figure or code from memory. This is an
-  instruction to the model and not a check on its reply. A row the technician wrote can still be given.
+  on-phone models are both told to give it, with no figure or code from memory. #1306 only told the
+  model; the app now checks the reply too (see
+  [The app checks no-manual replies](#the-app-checks-no-manual-replies-2026-12-01)). A row the
+  technician wrote can still be given.
 - **Starters:** they use the existing HVAC-R and General templates, with no procedures (decision 7).
 - **Text:** the in-app purchase text and the importer's message now say starter and reference vaults.
 - **Largest text sizes:** the vault's name grows to show all of it, and Return adds nothing to it. On
@@ -472,17 +478,75 @@ updated purchase text. Do decision 6's review before this ships. Include procedu
   Tests about jobs in a built-in vault now say the phone has added it
   (`EntitlementTestScope.showReferenceVaults`).
 
-**Owed before it ships:** decision 6's review, and a review of the HVAC-R and General safety text by
-someone in the trade. The website, the vault guide and any App Store Connect text still say "bundled
+**Owed before the App Store release:** decision 6's review, and a review of every starter's safety
+text by someone in each trade. The website, the vault guide and any App Store Connect text still say "bundled
 vaults", and change with the release. **Also owed:** the catalog PR for P1's text, and P3's checks.
+
+#### The app checks no-manual replies (2026-12-01)
+
+A prompt can't guarantee what a model says. So on an open job whose vault has no manual,
+`NoManualReplyCheck` checks each sentence, whether or not the blind reply check is on. It uses Plan
+[NA](NA-blind-reply-safety-check.md)'s hooks. Typed and spoken replies are checked before they're
+accepted or spoken, and the transcript and the model's history get the corrected reply. Live voice
+answers are stopped and corrected, but **their first words may already have played**.
+
+- **Model and fault-code questions:** when the vault says nothing about the code or the model, the
+  whole reply becomes one line. Questions back to the technician are kept, unless they contain an
+  unsupported figure or code meaning. This catches answers with no figure in them, such as "low
+  suction pressure".
+- **Figures:** a number with a technical unit needs a source: the vault's files, the technician's
+  statements or recorded readings, or an allowed app tool. A question is never a source, so "is it
+  400 psi?" can't be answered "yes". The unit must match, except that "40 degrees" matches either
+  °F or °C.
+- **App tools:** a result counts only when every number that went in has a source. A number in the
+  question may go in. Web searches and manual lookups never count.
+- **Pictures:** when the model has one, it may say what a gauge or label shows. The app can't check
+  that the picture shows it.
+- **Still given:** general safety steps with no figures, the job and van stock, timers and the weather.
+- **Hazard words:** they don't let an unsupported figure through. If the same sentence also tells a
+  blind wearer that a way is safe or clear, Plan NA's rules decide, and they may let the sentence play.
+- **Privacy:** the technician's statements and the tool results are kept in memory only, with limits.
+  They're cleared when the job changes, and never saved, sent or logged by this check.
+
+It catches only what it recognises. Figures in digits are checked in any language, as are the models
+and codes in a question (one with no question mark is recognised only in English). Figures in words,
+agreeing with a figure, the safety exception, code meanings in a reply, and descriptions of a picture
+are recognised only in English. Once a record or app tool has run, a model or code question no longer
+replaces the whole reply, but its figures and code meanings are still checked. Tests:
+`NoManualReplyCheckTests` and `NoManualEvidenceTests`.
 
 ### P2 — Electrical and IT starters
 
-New `TradeTemplate`s, after the trade review, with starter tests and questions for LW's vault check.
+New `TradeTemplate`s, with starter tests and questions for LW's vault check. The plan had each trade's
+review first. Greig chose on 2026-12-01 to show them to TestFlight testers, so the reviews now come
+before the App Store release.
 Each trade can ship on its own. Tests on real manuals happen outside the repo, and no licensed text
 goes into the repo or a PR.
 
+#### P2 as built (2026-12-01)
+
+- **Offered in setup and New Vault:** HVAC-R, Electrical, IT, then General.
+- **What they hold:** general safety reminders, empty files, symptom headings and vault check
+  questions. There are no procedures, figures, fault codes or regional rules. The built-in Electrical
+  vault's example chain is left out because its numbers are invented, and so are IT's unreviewed
+  runbooks and procedures.
+- **Safety text:** every starter, including HVAC-R and General, now begins by saying its reminders are
+  general and don't replace site rules, training or the law. Nothing says they have been reviewed.
+  Existing vaults don't change.
+- **Electrical:** a rating such as 400VAC isn't read as a model. The model is told never to talk
+  anyone through work on live parts.
+- **IT:** a hexadecimal error is a code and not a model. The model is told never to ask for, repeat
+  or record a password, a key or any other secret. IT has no trade tiles.
+- **Tests:** the licence package's `VaultAuthoringTests`, plus cases in `SoloVaultSetupTests`,
+  `VaultAuthoringPureTests` and `NoManualReplyCheckTests`.
+
+**Owed before the App Store release:** each trade's review, and a test on real manuals outside the repo.
+
 ### P3 — device pass (owed)
+
+Use the [phone tests](../field-assist-vault-checks.md#part-1-phone-tests), which cover the list below
+and the no-manual check, with the TestFlight build.
+
 
 On phones, with invented company data:
 
