@@ -23,6 +23,9 @@ enum ModelTurnRoute: Equatable {
 enum ModelRoutingPolicy {
     /// - Parameters:
     ///   - cloudAgentId: the configured agent model when it is a cloud model, nil when it is on-device.
+    ///   - activeIsOnDevice: the selected model runs on this phone. A cloud agent then never takes the
+    ///     turn: it would move the wearer's words off the phone with nothing said, whatever they
+    ///     picked. Auto-routing still may; it is its own switch and names the model it moves to.
     ///   - localAgentEnabled: user opt-in for the on-device agent (off by default; that path can crash).
     ///   - tierModelId: id of the model recommended for this tier (`Config.modelForTier(...)?.id`), if any.
     ///   - activeModelId: the currently active model id.
@@ -33,6 +36,7 @@ enum ModelRoutingPolicy {
         agentModeEnabled: Bool,
         agentModelDownloaded: Bool,
         cloudAgentId: String?,
+        activeIsOnDevice: Bool,
         localAgentEnabled: Bool,
         isPhoto: Bool,
         autoRoutingEnabled: Bool,
@@ -46,10 +50,14 @@ enum ModelRoutingPolicy {
         if let phoneModelId { return .phoneHandoff(toId: phoneModelId) }
         // Fast-tier queries go to the agent model when agentic mode is on and the model is ready.
         // The on-device MLX agent only runs when the user opted in (it can fatally crash); a cloud
-        // agent model routes normally. Photo turns never use the agent (they need vision).
+        // agent model routes normally, unless the selected model runs on the phone. Photo turns
+        // never use the agent (they need vision).
         if isFastTier, agentModeEnabled, agentModelDownloaded, !isPhoto {
-            if let cloudAgentId { return .cloudAgent(toId: cloudAgentId) }
-            if localAgentEnabled { return .localAgent }
+            if let cloudAgentId {
+                if !activeIsOnDevice { return .cloudAgent(toId: cloudAgentId) }
+            } else if localAgentEnabled {
+                return .localAgent
+            }
         }
         // Otherwise temporarily switch to the tier-recommended model when auto-routing is on and it
         // differs from the active one.

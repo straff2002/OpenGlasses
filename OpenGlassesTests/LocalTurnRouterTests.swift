@@ -45,6 +45,25 @@ final class LocalTurnRouterTests: XCTestCase {
         }
     }
 
+    /// Build 802: neither of these was looked up by its code.
+    func testAnErrorCodeOnItsOwnIsLookedUpByCode() {
+        for turn in ["Error e207", "E207", "e 207", "Fault code E207.", "It's error code E207", "OK, I've got an E207"] {
+            let routed = route(turn, offered: lookupTools)
+            XCTAssertEqual(routed?.kind, .errorCode, turn)
+            XCTAssertEqual(routed?.arguments, ["query": "E207"], turn)
+        }
+        for turn in ["Not E207", "No E207 now, it cleared", "E207 is fixed", "E207 and E223", "Error E207 yesterday"] {
+            XCTAssertNil(route(turn, offered: lookupTools), turn)
+        }
+    }
+
+    func testACodeOrUnitOnItsOwnIsNotALookupWhileAProcedureRuns() {
+        for turn in ["E207", "Error e207", "Unit 070XV36B"] {
+            XCTAssertNotEqual(route(turn, procedure: true, history: asked)?.tool, "equipment_lookup", turn)
+        }
+        XCTAssertEqual(route("What does E207 mean?", procedure: true, history: asked)?.kind, .errorCode)
+    }
+
     func testAnErrorCodeIsNotRoutedWithoutEquipmentLookup() {
         // table_lookup needs a real table id, which only the passages give.
         XCTAssertNil(route("The control's showing E110. What do I check?", offered: ["table_lookup", "reading"]))
@@ -60,6 +79,19 @@ final class LocalTurnRouterTests: XCTestCase {
             let routed = route(turn, offered: lookupTools)
             XCTAssertEqual(routed?.kind, .modelNumber, turn)
             XCTAssertEqual(routed?.arguments, ["query": number], turn)
+        }
+    }
+
+    func testAUnitGivenByItsModelNumberAloneIsLookedUpAsSaid() {
+        for (turn, number) in [("Unit SLP99uh070xv36bk", "SLP99uh070xv36bk"), ("The unit is 070XV36B", "070XV36B"),
+                               ("OK, it's a furnace, model 090XV36C.", "090XV36C")] {
+            let routed = route(turn, offered: lookupTools)
+            XCTAssertEqual(routed?.kind, .modelNumber, turn)
+            XCTAssertEqual(routed?.arguments, ["query": number], turn)
+        }
+        for turn in ["070XV36B", "The other boiler is a 090XV36C", "Unit 070XV36B is running hot",
+                     "Unit 070XV36B or 090XV36C", "The unit uses R-410A", "Unit 115V"] {
+            XCTAssertNil(route(turn, offered: lookupTools), turn)
         }
     }
 
@@ -266,6 +298,27 @@ final class LocalTurnRouterTests: XCTestCase {
         ]
         for (turn, arguments) in cases {
             XCTAssertEqual(job(turn)?.arguments, arguments, turn)
+        }
+    }
+
+    /// Build 802: Gemma 4 E2B said it had set both of the first two, and set neither.
+    func testAJobNumberMadeOfWordsIsRecordedAsWritten() {
+        for (turn, reference) in [("Job number Gemma 4 E2B local test 01", "Gemma 4 E2B local test 01"),
+                                  ("Job number is \u{201C}Gemma 4 E2B test 01\u{201D}", "Gemma 4 E2B test 01"),
+                                  ("Set the job number to \"smith street\".", "smith street"),
+                                  ("OK, the job reference is Smith Street 14", "Smith Street 14"),
+                                  ("Job number: WO 2231", "WO 2231")] {
+            XCTAssertEqual(job(turn)?.arguments, ["action": "set_job_reference", "job_reference": reference], turn)
+        }
+    }
+
+    func testASentenceAboutTheJobNumberIsNotOne() {
+        for turn in ["Job number ends 2231", "Job number 1005 start the timer", "Job number probably 2231",
+                     "Job number Smith 14 for the boiler", "Job number Smith 14, then log 120 volts",
+                     "Is the job number Smith 14?", "Job number is on the Smith email", "Job number Smith",
+                     "Job Smith 14", "The job number was Smith 14", "Don't set the job number to Smith 14",
+                     "Job number is \u{201C}Smith\u{201D} or \u{201C}Jones\u{201D}", "Job number \"\""] {
+            XCTAssertNil(job(turn), turn)
         }
     }
 

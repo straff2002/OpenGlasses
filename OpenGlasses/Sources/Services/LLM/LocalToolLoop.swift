@@ -34,7 +34,14 @@ import Foundation
 /// line voltage as 120 volts" and called nothing (Plan MQ P3). A reply that says an action was done
 /// (`unbackedClaim(in:executed:)`) with no successful call of a tool that does it this turn gets the
 /// turn's one correction while tools are still offered; a final reply that still claims it is
-/// never spoken: the miss line is, and the turn ends `.unbackedClaim`.
+/// never spoken: the miss line is, and the turn ends `.unbackedClaim`. The first pass streams to
+/// speech before any of this runs, so the caller streams it through `LocalClaimStreamGate`, which
+/// holds back a sentence that claims it. A job number said to be set is held to more
+/// (`claimsJobNumber`): only a `field_session` call that carried a number backs it.
+///
+/// A reply to the correction that talks about the correction ("I did not call a tool on that last
+/// turn") answers words the wearer never heard, so those sentences are taken out
+/// (`withoutCorrectionTalk`).
 ///
 /// ### Promises of work not done
 /// After the correction Gemma 4 E2B still ended three of twelve two-step turns on the phone with a
@@ -384,6 +391,7 @@ enum LocalToolLoop {
         func finish(_ parsed: Parsed, _ reason: EndReason) -> Outcome {
             var reason = reason
             var text = LocalToolLoop.withoutLeadingName(parsed.text, name: configuration.assistantName)
+            if usedCorrection { text = LocalToolLoop.withoutCorrectionTalk(text) }
             if text.isEmpty {
                 // Only a turn that ended on its own with nothing at all said after the call: not one
                 // that tried another call or wrote broken protocol, and not one the cap or a repeat
@@ -757,8 +765,73 @@ enum LocalToolLoop {
         for claim in actionClaims(assistantName: assistantName) where claim.tools.isDisjoint(with: done) {
             if claim.patterns.contains(where: { $0.firstMatch(in: spoken, range: range) != nil }) { return claim.tools }
         }
+        if claimsJobNumber(spoken, assistantName: assistantName), !executed.contains(where: setJobNumber) {
+            return ["field_session"]
+        }
         return nil
     }
+
+    /// Whether `text` says a job number was set ("I have set the job reference to…", "The job number
+    /// has been updated"). Gemma 4 E2B said so twice on one job (build 802) with nothing called. Not
+    /// "Should I set the job number?": "set" is also the present, so it needs a "have". Pure.
+    static func claimsJobNumber(_ text: String, assistantName: String = Config.assistantName) -> Bool {
+        let name = NSRegularExpression.escapedPattern(for: assistantName.trimmingCharacters(in: .whitespaces))
+        let named = name.isEmpty ? "" : "|\(name)"
+        let adverb = #"\s+(?:(?:just|now|already|successfully)\s+)?"#
+        let done = "updated|changed|added|assigned|entered|recorded|saved|noted|logged"
+        let number = #"(?:(?:job|work order)(?:'s)?\s+(?:reference|number|ref)|reference number)\b"#
+        let object = #"\s+(?:(?:the|your|this|that|a)\s+)?(?:new\s+)?"# + number
+        let has = "(?:i've|i have|we've|we have" + (name.isEmpty ? "" : "|\(name) has") + ")"
+        let patterns = [
+            #"\b"# + has + adverb + "(?:set|\(done))" + object,
+            #"\b(?:i|we"# + named + ")" + adverb + "(?:\(done))" + object,
+            #"\b"# + has + adverb + "(?:set|\(done))" + #"\s[^.!?]{1,60}\sas\s+(?:the|your)\s+"# + number,
+            #"\b"# + number + #"\s+(?:has been|was|is now)\s+(?:successfully\s+)?(?:set|"# + done + #")\b"#,
+        ]
+        let spoken = text.replacingOccurrences(of: "\u{2019}", with: "'")
+        let range = NSRange(spoken.startIndex..., in: spoken)
+        return claimPatterns(patterns).contains { $0.firstMatch(in: spoken, range: range) != nil }
+    }
+
+    /// Whether `executed` gave the open job its number: a `field_session` call that carried one and
+    /// was not refused. `field_session` words a refusal as an ordinary result.
+    private static func setJobNumber(_ executed: Executed) -> Bool {
+        guard succeeded([executed]) == ["field_session"],
+              let action = executed.call.arguments["action"] as? String,
+              ["set_job_reference", "set_job_details", "start"].contains(action),
+              let reference = executed.call.arguments["job_reference"],
+              !"\(reference)".trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+        return !["Could not record job reference", "Could not update the job"].contains(where: executed.result.text.contains)
+    }
+
+    // MARK: - Talk about the correction
+
+    /// `text` less the sentences that talk about the correction rather than answer the wearer ("I
+    /// did not call a tool on that last turn", "I apologize if my previous response was unclear").
+    /// One that also says the work was not done stays: that is what the correction asks for. Empty
+    /// when nothing else was said. Pure.
+    static func withoutCorrectionTalk(_ text: String) -> String {
+        func matches(_ pattern: NSRegularExpression, _ sentence: String) -> Bool {
+            pattern.firstMatch(in: sentence, range: NSRange(sentence.startIndex..., in: sentence)) != nil
+        }
+        let sentences = LocalClaimStreamGate.sentences(in: text)
+        let kept = sentences.filter { sentence in
+            let spoken = sentence.replacingOccurrences(of: "\u{2019}", with: "'")
+            return !correctionTalk.contains { matches($0, spoken) } || matches(saysNotDone, spoken)
+        }
+        guard kept.count < sentences.count else { return text }
+        return kept.joined().trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static let correctionTalk = claimPatterns([
+        #"\b(?:did not|didn't|have not|haven't)\s+(?:actually\s+)?(?:call|called|use|used|run|make|made)\s+(?:a |any |the )?tools?\b"#,
+        #"\bno tools?\s+(?:was|were|has been|have been)\s+(?:called|used|run)\b"#,
+        #"\b(?:apologi[sz]e|apologies|sorry)\b.*\b(?:previous|last|earlier)\s+(?:response|reply|message|answer)\b"#,
+    ])
+
+    private static let saysNotDone = claimPatterns([
+        #"\bnothing\s+(?:was|has been|is)\b|(?:\bnot|n't)\s+(?:yet\s+)?(?:been\s+)?(?:done|logged|recorded|saved|set|updated|calculated)\b"#,
+    ])[0]
 
     // MARK: - Promises of work not done
 
