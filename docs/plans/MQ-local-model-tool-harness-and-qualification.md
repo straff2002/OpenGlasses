@@ -857,11 +857,17 @@ The fixes have unit tests and haven't been run on a phone.
 - **A GGUF turn could be traced as the MLX model.** The support report's model name came from the
   configuration, which can't name a GGUF model. It now names the one that answers.
 
-**Seen in the same report and not fixed (Apple's on-device model):** it said "I recorded that the
-supply air temperature is 140 degrees" when nobody had said so and nothing was recorded. The
-`reading` call was refused, and 140 is the example in that tool's description. It also repeated
-requests back as answers, and failed on "Error e207". That path has no check for false claims.
-Medical local-only doesn't count a GGUF model as usable on the phone either.
+**Seen in the same report on Apple's on-device model:** it said "I recorded that the supply air
+temperature is 140 degrees" when nobody had said so and nothing was recorded. The `reading` call was
+refused, and 140 is the example in that tool's description. It also repeated requests back as
+answers, and failed on "Error e207". Fixes are written (2026-12-01, not merged) in Plan
+[JD](JD-apple-intelligence-tools.md#false-claims-field-report-of-2026-11-30). They use this plan's
+rules without changing them. What failed on "Error e207" still isn't known: the report didn't keep
+it, and the next one will. **This plan has the same gap:** `unbackedClaim` lets any successful
+`field_session` call back "I recorded a reading", and counts a refusal worded as an ordinary result as
+a success (only job numbers are checked for that). Downloaded models' replies were out of scope there.
+
+**Not fixed:** medical local-only doesn't count a GGUF model as usable on the phone.
 
 **Not fixed:** a local job turn still gets no manual passages of its own, only the job summary and
 the tools. The corpus cases come with their passages, so their scores don't measure this. It is

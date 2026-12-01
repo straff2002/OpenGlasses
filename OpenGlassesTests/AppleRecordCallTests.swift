@@ -1,0 +1,316 @@
+import XCTest
+@testable import OpenGlasses
+
+/// Which of Apple's on-device model's record calls may run, and with what values.
+final class AppleRecordCallTests: XCTestCase {
+
+    /// The arguments a call runs with, as text, or nil when it isn't run.
+    private func admitted(_ name: String, _ arguments: [String: Any], turn: String, before: String? = nil) -> [String: String]? {
+        guard case .run(let run, _) = AppleRecordCall.admit(name: name, arguments: arguments, turn: turn, before: before) else {
+            return nil
+        }
+        return run.mapValues { "\($0)" }
+    }
+
+    private func refusal(_ name: String, _ arguments: [String: Any], turn: String, before: String? = nil)
+        -> AppleRecordCall.Refusal? {
+        guard case .refuse(let refusal, _) = AppleRecordCall.admit(name: name, arguments: arguments, turn: turn,
+                                                                   before: before) else { return nil }
+        return refusal
+    }
+
+    func testTheReadingDescriptionsExamplesAreNotReadings() {
+        XCTAssertEqual(refusal("reading", ["action": "record_reading", "quantity": "supply air", "value": "140", "unit": "°F"],
+                               turn: "Start a new job"), .notSaid)
+        XCTAssertEqual(refusal("reading", ["action": "correct_reading", "value": "135"], turn: "That's wrong"), .notSaid)
+        // The value was said, but not against this.
+        XCTAssertEqual(refusal("reading", ["action": "record_reading", "quantity": "supply air", "value": "140"],
+                               turn: "It's 140 degrees"), .notSaid)
+        XCTAssertEqual(refusal("reading", ["action": "record_reading", "quantity": "supply air", "value": "140"],
+                               turn: "Return air is 140 degrees"), .notSaid)
+        XCTAssertEqual(refusal("reading", ["action": "record_reading", "quantity": "supply air", "value": 140],
+                               turn: "Log supply air 135"), .notSaid)
+        XCTAssertEqual(refusal("reading", ["action": "record_reading", "quantity": "supply air", "value": "outside"],
+                               turn: "Supply air outside"), .notAsked)
+        XCTAssertEqual(refusal("reading", ["action": "record_reading", "quantity": "suction", "value": "118"],
+                               turn: "The suction was 118, so that's fine, right?"), .notAsked)
+        // A digit inside another number isn't the number.
+        XCTAssertEqual(refusal("reading", ["action": "record_reading", "quantity": "supply air", "value": "140"],
+                               turn: "Supply air is 1405"), .notSaid)
+    }
+
+    func testReadingsTheTechnicianGaveRun() {
+        let said: [(quantity: String, value: Any, turn: String, before: String?)] = [
+            ("supply air", "140", "Supply air is 140 degrees", nil),
+            ("supply air temperature", "140", "The supply is at 140", nil),
+            ("supply air", 140, "Log it", "Supply air is 140"),
+            ("supply air", "140", "140", "Log supply air"),
+            ("voltage", "120", "120 volts", nil),
+            ("temperature", "72", "It's 72 degrees", nil),
+            ("inducer pressure", "0.28", "Inducer pressure's .28", nil),
+            ("suction pressure", "118", "Suction's one hundred and eighteen", nil),
+            ("capacitors", "45", "Capacitor reads 45", nil),
+        ]
+        for (quantity, value, turn, before) in said {
+            let arguments = admitted("reading", ["action": "record_reading", "quantity": quantity, "value": value],
+                                     turn: turn, before: before)
+            XCTAssertEqual(arguments?["quantity"], quantity, turn)
+            XCTAssertEqual(arguments?["value"], "\(value)", turn)
+        }
+        XCTAssertNotNil(admitted("reading", ["action": "correct_reading", "value": "135"], turn: "No, 135, not 140"))
+    }
+
+    func testAUnitNobodySaidIsLeftOff() {
+        func unit(_ unit: String, turn: String) -> String? {
+            admitted("reading", ["action": "record_reading", "quantity": "supply", "value": "140", "unit": unit], turn: turn)?["unit"]
+        }
+        XCTAssertNil(unit("inWC", turn: "Supply is 140"))
+        XCTAssertNil(unit("volts", turn: "Supply is 140 amps"))
+        XCTAssertNil(unit("amps", turn: "Supply is at a steady 140"))
+        XCTAssertEqual(unit("°F", turn: "Supply is 140 degrees"), "degrees", "which scale is a guess")
+        XCTAssertEqual(unit("°F", turn: "Supply is 140 Fahrenheit"), "°F")
+        XCTAssertEqual(unit("°F", turn: "Supply is 140 degrees F"), "°F")
+        XCTAssertEqual(unit("°F", turn: "Supply is 140°F"), "°F")
+        XCTAssertEqual(unit("volts", turn: "Supply is 140V"), "volts")
+        XCTAssertEqual(unit("inWC", turn: "Supply is 140 in. w.c."), "inWC")
+    }
+
+    func testANewJobNeedsToBeAskedFor() {
+        for turn in ["Next step?", "No", "Error e207", "Job number Elm Street 14", "Unit QX200T36BK", "Open the panel"] {
+            XCTAssertEqual(refusal("field_session", ["action": "start"], turn: turn), .notAsked, turn)
+        }
+        for turn in ["Start a new job", "Open a job", "New job", "Begin work on the boiler", "Yes", "OK, go ahead"] {
+            XCTAssertNotNil(admitted("field_session", ["action": "start"], turn: turn), turn)
+        }
+    }
+
+    func testAJobsDetailsAreTheTechniciansWords() {
+        let start: [String: Any] = ["action": "start", "job_reference": "1005", "asset_id": "Unit 47B"]
+        XCTAssertEqual(admitted("field_session", start, turn: "Start a new job"), ["action": "start"],
+                       "a made-up number or unit is left off, and the job still starts")
+        XCTAssertEqual(admitted("field_session", start, turn: "Start job 1005"), ["action": "start", "job_reference": "1005"])
+        let number: [String: Any] = ["action": "set_job_reference", "job_reference": "Elm Street 14"]
+        XCTAssertEqual(admitted("field_session", number, turn: "Job number \u{201C}Elm Street 14\u{201D}")?["job_reference"],
+                       "Elm Street 14")
+        XCTAssertNil(admitted("field_session", number, turn: "Unit QX200T36BK")?["job_reference"])
+        XCTAssertEqual(admitted("field_session", ["action": "set_job_reference", "job_reference": "JB-1005"],
+                                turn: "It's J B 1005")?["job_reference"], "JB-1005")
+        XCTAssertNil(admitted("field_session", ["action": "next_unit", "unit": "Carrier 30RB"], turn: "Next unit")?["unit"])
+        XCTAssertEqual(admitted("field_session", ["action": "next_unit", "unit": "QX200T36BK"],
+                                turn: "Next unit is a QX200 T36BK")?["unit"], "QX200T36BK")
+        let ahead: [String: Any] = ["action": "add_upcoming_job", "job_reference": "1007", "address": "Smith Street",
+                                    "fault_report": "no heat, showing E200"]
+        XCTAssertEqual(admitted("field_session", ahead, turn: "Next job is 1012, no cooling at Elm Road"),
+                       ["action": "add_upcoming_job"])
+        XCTAssertEqual(admitted("field_session", ahead, turn: "Next job: 1007, no heat, showing E 200, Smith Street")?.count, 4)
+        // The example of a passed test would put one on the record.
+        let end: [String: Any] = ["action": "end", "test_result": "test run fine, furnace is working"]
+        XCTAssertNil(admitted("field_session", end, turn: "Close the job")?["test_result"])
+        XCTAssertNotNil(admitted("field_session", end, turn: "Close the job, test run fine, the furnace is working")?["test_result"])
+    }
+
+    func testPartsAndStockAreTheTechniciansWords() {
+        XCTAssertEqual(refusal("parts_request", ["part": "16W14"], turn: "I need a part"), .notSaid)
+        XCTAssertEqual(refusal("parts_request", ["part": "16W14", "quantity": 4], turn: "Request part 16W14"), .notSaid)
+        XCTAssertNotNil(admitted("parts_request", ["part": "16W14", "quantity": 1], turn: "Request part 16W14"))
+        let used: [String: Any] = ["action": "use", "items": [["part": "16W14", "quantity": 2], ["part": "30Q11", "quantity": 1]]]
+        XCTAssertNotNil(admitted("van_stock", used, turn: "Used two 16W14 and a 30Q11"))
+        XCTAssertEqual(refusal("van_stock", used, turn: "Used two 16W14"), .notSaid)
+        XCTAssertEqual(refusal("van_stock", ["action": "count", "part": "16W14", "quantity": 1], turn: "Count 16W14"), .notSaid)
+    }
+
+    /// A switch can say what the technician told it, and change a record on that.
+    func testASwitchThatChangesARecordNeedsTheTechniciansWords() {
+        let load: [String: Any] = ["action": "load", "to_standard": true]
+        XCTAssertEqual(refusal("van_stock", load, turn: "Loaded the van"), .notSaid)
+        XCTAssertNotNil(admitted("van_stock", load, turn: "I topped everything up"))
+        func count(_ isNew: Any) -> [String: Any] {
+            ["action": "count", "items": [["part": "16W14", "quantity": 3, "new_line": isNew]]]
+        }
+        for on in [true, "true"] as [Any] {
+            XCTAssertEqual(refusal("van_stock", count(on), turn: "Count 3 of the 16W14"), .notSaid)
+            XCTAssertNotNil(admitted("van_stock", count(on), turn: "Count 3 of the 16W14, it's a different part"))
+        }
+        XCTAssertNotNil(admitted("van_stock", count(false), turn: "Count 3 of the 16W14"))
+        let request: [String: Any] = ["part": "16W14", "on_van": true, "for_van_stock": true]
+        XCTAssertEqual(admitted("parts_request", request, turn: "Request part 16W14"), ["part": "16W14"],
+                       "left off, and the part is still requested")
+        XCTAssertEqual(admitted("parts_request", request, turn: "Request part 16W14 to restock the van")?.count, 3)
+    }
+
+    func testCallsThatOnlyReadRunAsMade() {
+        for (name, arguments) in [("field_session", ["action": "recall", "query": "anything 999"]),
+                                  ("van_stock", ["action": "check", "part": "never said"]),
+                                  ("set_timer", ["minutes": "999"]), ("get_datetime", [:])] as [(String, [String: String])] {
+            XCTAssertEqual(admitted(name, arguments, turn: "Hello"), arguments, name)
+        }
+    }
+
+    /// A call left over from a turn that has ended has no words to have come from.
+    func testNoWordsWriteNothing() {
+        XCTAssertNotNil(refusal("reading", ["action": "record_reading", "quantity": "supply air", "value": "140"], turn: ""))
+        XCTAssertNotNil(refusal("field_session", ["action": "start"], turn: ""))
+    }
+
+    func testTheWordsTheModelReadsNameOnlyTheArgument() {
+        for message in [AppleRecordCall.message(for: .notSaid, unsaid: ["value"]), AppleRecordCall.note(unsaid: ["value"])] {
+            XCTAssertTrue(message.contains("value"))
+            XCTAssertFalse(message.contains("140"))
+        }
+        let call = AppleRecordCall(name: "reading", arguments: ["action": "record_reading"],
+                                   result: AppleRecordCall.message(for: .notAsked, unsaid: []), run: .notRun)
+        XCTAssertEqual(call.effects, [.reading: .notSaved])
+    }
+
+    func testACompletedCallSavesOnlyWhatItsResultSays() {
+        func effects(_ action: String, _ extra: [String: Any], _ result: String) -> [AppleRecordCall.Record: AppleRecordCall.State] {
+            AppleRecordCall(name: "field_session", arguments: extra.merging(["action": action]) { $1 }, result: result).effects
+        }
+        // The name went in and the number didn't.
+        XCTAssertEqual(effects("set_job_details", ["name": "Boiler", "job_reference": "1005"],
+                               "The job is now named Boiler. Could not record job reference. The job stays open."),
+                       [.jobDetails: .saved, .jobNumber: .notSaved])
+        // Another job's number isn't this one's.
+        XCTAssertEqual(effects("set_job_reference", ["job_reference": "1005"],
+                               "Job reference 1006 is recorded for this active session"), [.jobNumber: .unclear])
+        // A close held for a question has ended nothing, whatever the question says.
+        XCTAssertEqual(effects("end", [:], "Two photos were saved. Should they go with the report?"), [.job: .notSaved])
+        XCTAssertEqual(effects("status", [:], "Active session: Plant A"), [:])
+        XCTAssertEqual(effects("pause", [:], "Something new."), [.job: .unclear])
+    }
+}
+
+/// The wording those rules read, from the tools themselves: rewording a result fails here rather
+/// than turning a save into "not saved", or the other way round.
+@MainActor
+final class AppleRecordToolWordingTests: XCTestCase {
+
+    private var root: URL!
+    private var previousEntitlement: FieldAssistEntitlementProvider!
+
+    override func setUp() {
+        super.setUp()
+        root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("AppleRecordToolWordingTests-\(UUID().uuidString)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        UserDefaults.standard.set(true, forKey: "fieldAssistEnabled")
+        previousEntitlement = EntitlementTestScope.grant()
+        VaultRegistry.shared.resetCache()
+    }
+
+    override func tearDown() {
+        try? FileManager.default.removeItem(at: root)
+        UserDefaults.standard.removeObject(forKey: "fieldAssistEnabled")
+        EntitlementTestScope.restore(previousEntitlement)
+        super.tearDown()
+    }
+
+    private func service() -> FieldSessionService {
+        FieldSessionService(sessionsRoot: root.appendingPathComponent(UUID().uuidString))
+    }
+
+    private func call(_ tool: any NativeTool, _ arguments: [String: Any]) async throws -> AppleRecordCall {
+        AppleRecordCall(name: tool.name, arguments: arguments, result: try await tool.execute(args: arguments))
+    }
+
+    func testReadings() async throws {
+        let service = service()
+        let tool = ReadingTool(sessionService: service)
+        let record: [String: Any] = ["action": "record_reading", "quantity": "supply air", "value": "135"]
+        let noJob = try await call(tool, record)
+        XCTAssertEqual(noJob.effects, [.reading: .notSaved], noJob.result)
+        _ = try service.startSession(vaultId: "refrigeration", assetId: nil)
+        for arguments in [["action": "record_reading", "value": "140"], ["action": "correct_reading", "value": "140"],
+                          ["action": "other", "value": "140"],
+                          ["action": "record_reading", "quantity": "supply air", "value": ""]] {
+            let refused = try await call(tool, arguments)
+            XCTAssertEqual(refused.effects, [.reading: .notSaved], refused.result)
+        }
+        XCTAssertEqual(service.activeSession?.spokenReadings.count, 0)
+        for arguments in [record, ["action": "correct_reading", "value": "136"]] {
+            let saved = try await call(tool, arguments)
+            XCTAssertEqual(saved.effects, [.reading: .saved], saved.result)
+        }
+        XCTAssertEqual(service.activeSession?.spokenReadings.map(\.value), ["135", "136"])
+    }
+
+    func testJobs() async throws {
+        let service = service()
+        let tool = FieldSessionTool(service: service, currentUtterance: { "close the job" }, previousReply: { nil })
+        func expect(_ arguments: [String: Any], _ effects: [AppleRecordCall.Record: AppleRecordCall.State],
+                    line: UInt = #line) async throws {
+            let made = try await call(tool, arguments)
+            XCTAssertEqual(made.effects, effects, made.result, line: line)
+        }
+        try await expect(["action": "set_job_reference", "job_reference": "1005"], [.jobNumber: .notSaved])
+        try await expect(["action": "set_job_details", "name": "Boiler"], [.jobDetails: .notSaved])
+        try await expect(["action": "next_unit"], [.unit: .notSaved])
+        try await expect(["action": "separate_earlier_work"], [.unit: .notSaved])
+        try await expect(["action": "pause"], [.job: .notSaved])
+        try await expect(["action": "resume"], [.job: .notSaved])
+        try await expect(["action": "end"], [.job: .notSaved])
+        try await expect(["action": "escalate"], [.escalation: .notSaved])
+        try await expect(["action": "add_upcoming_job", "job_reference": "1007"], [.upcomingJob: .notSaved])
+        try await expect(["action": "start", "vault": "no such vault"], [.job: .notSaved])
+
+        try await expect(["action": "start", "vault": "refrigeration", "job_reference": "1005"],
+                         [.job: .saved, .jobNumber: .saved])
+        try await expect(["action": "start", "vault": "refrigeration"], [.job: .notSaved])
+        try await expect(["action": "set_job_reference"], [.jobNumber: .notSaved])
+        try await expect(["action": "set_job_reference", "job_reference": "1006"], [.jobNumber: .saved])
+        try await expect(["action": "set_job_reference", "job_reference": "1006"], [.jobNumber: .saved])
+        try await expect(["action": "set_job_details", "name": "Boiler", "job_reference": "1007"],
+                         [.jobDetails: .saved, .jobNumber: .saved])
+        try await expect(["action": "set_job_details"], [.jobDetails: .notSaved])
+        try await expect(["action": "separate_earlier_work"], [.unit: .notSaved])
+        try await expect(["action": "next_unit", "unit": "QX200T36BK"], [.unit: .saved])
+        try await expect(["action": "pause"], [.job: .saved])
+        try await expect(["action": "resume"], [.job: .saved])
+        try await expect(["action": "end"], [.job: .saved])
+    }
+
+    func testPartsAndEvidence() async throws {
+        let service = service()
+        let parts = PartsRequestTool(sessionService: service)
+        let noJob = try await call(parts, ["part": "16W14"])
+        XCTAssertEqual(noJob.effects, [.part: .notSaved], noJob.result)
+        _ = try service.startSession(vaultId: "refrigeration", assetId: nil)
+        for arguments in [[:], ["part": "16W14", "quantity": 1.5], ["part": "16W14", "task_id": "none"],
+                          ["answer": "in stock"]] as [[String: Any]] {
+            let refused = try await call(parts, arguments)
+            XCTAssertEqual(refused.effects, [.part: .notSaved], refused.result)
+        }
+        let saved = try await call(parts, ["part": "16W14"])
+        XCTAssertEqual(saved.effects, [.part: .saved], saved.result)
+        let evidence = try await call(EvidenceTool(sessionService: service), ["action": "exclude_all"])
+        XCTAssertEqual(evidence.effects, [.evidence: .notSaved], evidence.result)
+    }
+
+    /// A value with no rule of its own has to be the technician's words, so a new choice or id
+    /// added to one of these tools has to be listed, or its calls would stop working.
+    func testEveryArgumentOfARecordToolHasARule() throws {
+        let fromWords: Set<String> = [
+            "quantity", "value", "unit", "job_reference", "asset_id", "name", "customer", "address", "contact",
+            "fault_report", "model", "serial", "test_result", "part", "answer", "lot", "staff_code", "items",
+            "cartons", "doses_per_carton",
+        ]
+        let known = fromWords.union(AppleRecordCall.Said.choiceKeys).union(AppleRecordCall.Said.rewordedKeys)
+            .union(AppleRecordCall.Said.switchWords.keys)
+        // A switch picks nothing: each one listed as a choice has to change no record.
+        let switches: Set<String> = ["answered"]
+        let tools: [any NativeTool] = [ReadingTool(), FieldSessionTool(), EvidenceTool(), PartsRequestTool()]
+        var schemas = tools.map { ($0.name, $0.parametersSchema) }
+        schemas.append(("van_stock", VanStockTool.parametersSchema(for: .van)))
+        schemas.append(("van_stock, clinic", VanStockTool.parametersSchema(for: .van, clinical: true)))
+        schemas.append(("van_stock, system", VanStockTool.parametersSchema(for: .van, system: "Plant A")))
+        for (name, schema) in schemas {
+            let properties = try XCTUnwrap(schema["properties"] as? [String: Any])
+            let items = (properties["items"] as? [String: Any])?["items"] as? [String: Any]
+            let all = properties.merging(items?["properties"] as? [String: Any] ?? [:]) { first, _ in first }
+            XCTAssertEqual(Set(all.keys).subtracting(known), [], name)
+            for (key, value) in all where (value as? [String: Any])?["type"] as? String == "boolean" {
+                XCTAssertTrue(AppleRecordCall.Said.switchWords[key] != nil || switches.contains(key), "\(name): \(key)")
+            }
+        }
+    }
+}

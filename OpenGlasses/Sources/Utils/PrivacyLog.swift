@@ -1767,6 +1767,11 @@ enum PrivacyLog {
         // An on-device session rebuilt after a full window asked for a tool it had already run;
         // the first result was replayed instead. Tool name only.
         case toolResultReplayed
+        // A record call by Apple's on-device model was not run (`AppleRecordCall`): the tool, the
+        // reason (`notAsked`, `notSaid`) and how many values nobody said. `appleReplyReplaced`: its
+        // reply was not said (`AppleReplyCheck`), with the verdict, the turn's calls and the reply's
+        // length. Never an argument, a result or a word of either.
+        case appleCallRefused, appleReplyReplaced
         // Plan KD P3 — a reply that repeated its own last part was said and kept once. The number
         // of characters removed only.
         case replyRepeatCollapsed
