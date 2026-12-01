@@ -8857,6 +8857,8 @@ class AppState: ObservableObject, AppStateProtocol {
                         },
                         postProcess: { rawResponse in
                             var response = Config.userMemoryEnabled ? self.userMemory.parseAndExecuteCommands(in: rawResponse, userUtterance: query, threadID: self.conversationStore.activeThreadId, readUntrustedOutput: self.llmService.turnToolLedger.readUntrustedOutput) : rawResponse
+                            // Plan NN §5: the model's own words, before the app's notices are added.
+                            response = self.screenDirectReply(response, question: query, noManualOnly: true)
                             // Phone-camera captures must announce themselves (see captureAndAnalyzePhoto).
                             if devicePhoto != nil {
                                 let notice = String(localized: "Photo taken with this device's camera.")
@@ -8865,7 +8867,7 @@ class AppState: ObservableObject, AppStateProtocol {
                                 response = "From the phone camera — the glasses weren't available. " + response
                             }
                             // Plan NA §4: a photo answer is a Direct reply too.
-                            return self.screenDirectReply(response, question: query)
+                            return self.screenDirectReply(response, question: query, noManualOnly: false)
                         },
                         accept: { response in
                             guard self.conversationReset.isCurrent(turnGeneration) else {

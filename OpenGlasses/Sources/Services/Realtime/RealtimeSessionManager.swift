@@ -479,7 +479,14 @@ class RealtimeSessionManager: ObservableObject {
                 let interpreting = self.interpreterRouter != nil
                 // Plan NA: the answer's last sentence is checked, then the turn's owed line and note.
                 self.applyReplyWatch(self.replyWatch?.turnComplete(
-                    question: self.userTranscript, evidence: ReadingEvidenceBoard.shared.current))
+                    question: self.userTranscript, evidence: ReadingEvidenceBoard.shared.current,
+                    noManual: FieldSessionService.shared.noManualEvidence(
+                        question: self.userTranscript, canSee: self.isCameraStreaming)))
+                // Plan NN §5: after the check, so these words and tools were this answer's.
+                if !interpreting {
+                    NoManualEvidenceBoard.shared.noteTurn(words: self.userTranscript,
+                                                          jobId: FieldSessionService.shared.activeSession?.id)
+                }
                 if !interpreting { self.conversationRecorder.completeTurn() }
                 // Plan LC §5: the idle warning is the session talking, not an answer.
                 if !interpreting { self.onAnswerEvent?(.turnComplete(publishes: !self.idleWarningInTurn)) }
@@ -578,7 +585,9 @@ class RealtimeSessionManager: ObservableObject {
                 self.aiTranscript = ScriptAwareJoiner.join(self.aiTranscript, text)
                 self.applyReplyWatch(self.replyWatch?.outputTranscript(
                     self.aiTranscript, question: self.userTranscript,
-                    evidence: ReadingEvidenceBoard.shared.current))
+                    evidence: ReadingEvidenceBoard.shared.current,
+                    noManual: FieldSessionService.shared.noManualEvidence(
+                        question: self.userTranscript, canSee: self.isCameraStreaming)))
                 if self.replyWatch?.isMuted == true { return }
                 if self.interpreterRouter != nil {
                     self.applyInterpreter(self.interpreterRouter?.transcript(text, now: Date()))
@@ -1539,8 +1548,10 @@ extension RealtimeSessionManager: LiveSessionInjecting {
 
     private func makeReplyWatch(interpreting: Bool, model: RealtimeModelConfig) -> LiveReplyWatch? {
         guard !interpreting else { return nil }
-        let scope = BlindReplyScreen.Scope.forTurn(activeModeId: Config.activeLiveAIModeId,
+        var scope = BlindReplyScreen.Scope.forTurn(activeModeId: Config.activeLiveAIModeId,
                                                    enabled: Config.blindReplyCheckEnabled)
+        // Plan NN §5. A job can start mid-session, so whether one needs it is asked as it goes.
+        scope.noManual = Config.fieldAssistActive
         guard !scope.isOff else { return nil }
         return LiveReplyWatch(provider: model.profile == .geminiLiveV1 ? .gemini : .json, scope: scope,
                               appLanguageIsEnglish: BlindReplyScreen.appLanguageIsEnglish)

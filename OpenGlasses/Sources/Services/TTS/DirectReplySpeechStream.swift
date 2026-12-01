@@ -60,6 +60,8 @@ final class DirectReplySpeechStream {
     private var screenTemplate: BlindReplyScreen?
     private var replyScreen: BlindReplyScreen?
     private var readingEvidence: @MainActor () -> ReadingEvidence? = { nil }
+    /// Plan NN §5: what the reply may draw on while the job's vault has no manual. Nil otherwise.
+    private var noManualEvidence: @MainActor () -> NoManualEvidence? = { nil }
 
     init(speaker: any StreamedReplySpeaking, rules: StreamSpeechGate.Rules = .default,
          isCurrent: @escaping @MainActor () -> Bool = { true },
@@ -74,10 +76,12 @@ final class DirectReplySpeechStream {
     /// final reply is screened by the same function (`BlindReplyScreen.screenWhole`), so
     /// `finish(reply:)` reconciles what was said against it exactly.
     func checkReplies(with screen: BlindReplyScreen,
-                      evidence: @escaping @MainActor () -> ReadingEvidence?) {
+                      evidence: @escaping @MainActor () -> ReadingEvidence?,
+                      noManual: @escaping @MainActor () -> NoManualEvidence? = { nil }) {
         screenTemplate = screen
         replyScreen = screen
         readingEvidence = evidence
+        noManualEvidence = noManual
     }
 
     /// Plan LA §4: the final iteration is being held whole for the quiet-ending verdict.
@@ -186,7 +190,8 @@ final class DirectReplySpeechStream {
     private func screened(_ sentences: [String]) -> [String] {
         guard var screen = replyScreen, !sentences.isEmpty else { return sentences }
         let evidence = readingEvidence()
-        let out = sentences.flatMap { screen.screen($0, evidence: evidence).output }
+        let noManual = screen.scope.noManual ? noManualEvidence() : nil
+        let out = sentences.flatMap { screen.screen($0, evidence: evidence, noManual: noManual).output }
         replyScreen = screen
         return out
     }
