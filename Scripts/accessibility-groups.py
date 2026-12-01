@@ -9,21 +9,29 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-# Balanced using the last complete CI run: roughly 14 minutes of tests per group. The Workiz
-# suites take 8-10 minutes each, so they are split across two groups: all four beside the Job
-# tab ran past the 35-minute step limit (run 42343315365) before the light ones started.
+# Balanced on per-class times from the last four runs that reached the audits (8-10 November 2026).
+# A group is expected to take 18-24 minutes of tests, and 20-25 when each class takes its longest
+# time, plus about 2 minutes to start, inside the 35-minute step limit. The Workiz suites take
+# 7-12 minutes each, so no group holds more than two: three together hit the limit (run
+# 42831353943). JobTabAccessibilityTests takes about 19 minutes, plus three newer tests, so it
+# runs alone. Classes added after those runs are estimates; replace them with real times after
+# the next complete run. Unit Tests runs --check on pull requests: add a new class to a group in
+# the PR that adds the class.
 GROUPS = {
-    "jobs": ["JobTabAccessibilityTests", "WorkizLightAccessibilityTests"],
-    "workiz": ["WorkizDarkAccessibilityTests", "WorkizLargestLightAccessibilityTests",
-               "WorkizLargestDarkAccessibilityTests"],
+    "jobs": ["JobTabAccessibilityTests"],
+    "workiz-dark": ["WorkizDarkAccessibilityTests", "WorkizLargestDarkAccessibilityTests"],
+    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests"],
     "signoff-settings": ["JobSignOffScreenshotTests", "SettingsAccessibilityTests",
-                         "DynamicTypeAccessibilityTests"],
+                         "ProcedureStepScreenTests"],
     "day-debrief": ["GoalsActivityAccessibilityTests", "JobDebriefScreenshotTests",
-                    "FieldAssistModeUITests"],
-    "conversation-setup": ["OnboardingAccessibilityTests", "ManagedOnboardingUITests", "SessionSurfaceAccessibilityTests",
-                           "VaultLinkScreenshotTests", "AdaptiveWorkspaceUITests",
-                           "ConversationPageTests", "RealtimeModelSetupUITests",
-                           "PrivateConversationUITests", "VaultSetupUITests"],
+                    "AdaptiveWorkspaceUITests", "PreparedCardUITests"],
+    "conversation-setup": ["OnboardingAccessibilityTests", "ManagedOnboardingUITests",
+                           "SessionSurfaceAccessibilityTests", "ConversationPageTests",
+                           "PrivateConversationUITests", "LiveHintsAccessibilityTests",
+                           "RealtimeModelSetupUITests"],
+    "vaults": ["VaultSetupUITests", "VaultLinkScreenshotTests", "VaultAuthoringUITests",
+               "PublishedVaultRowUITests", "FieldAssistModeUITests",
+               "DynamicTypeAccessibilityTests"],
 }
 
 
