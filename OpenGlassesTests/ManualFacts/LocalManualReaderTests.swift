@@ -225,6 +225,57 @@ final class LocalManualReaderTests: XCTestCase {
         XCTAssertEqual(sizes.last, 3)
     }
 
+    /// What the reader really sends in a 4K window, measured as the app measures it (the owner's
+    /// decision, 2026-12-01): the example vault's own rules, a unit, the most safety text a question
+    /// brings, and two of the longest pieces it can be given. Every safety card is there whole, and
+    /// so are both pieces. If this fails, the numbers go to the owner: no card is cut to pass it.
+    func testTheRealPromptFitsAFourKWindowWithEverySafetyCard() throws {
+        let id = "mlx-community/gemma-4-e2b-it-4bit"
+        XCTAssertEqual(LocalModelBudget.contextWindow(for: id), 4096)
+        let budget = LocalModelBudget.promptBudget(for: id)
+        let (book, gas) = try gasQuestion()
+        let manifest = try JSONDecoder().decode(VaultManifest.self, from: Data(
+            contentsOf: ManualFactSupport.lennoxDirectory.appendingPathComponent("manifest.json")))
+        XCTAssertFalse(manifest.promptRules.isEmpty)
+        func prompt(_ question: String, _ sources: [LocalManualReader.Source]) -> LocalManualReader.Prompt? {
+            LocalManualReader.prompt(question: question, sources: sources, book: book, rules: manifest.promptRules,
+                                     unit: "SLP99UH090XV60CK", budgetTokens: budget)
+        }
+
+        // Gas, beside each other hazard said more often than it, so its closest card comes too.
+        let questions = book.vocabulary.hazards.filter { !book.vocabulary.hazardsBringingEveryCard.contains($0.name) }
+            .flatMap { hazard in hazard.phrases.sorted().map { "Is the \($0) right, the \($0) and the \($0), and the gas?" } }
+        func safety(_ question: String) -> Int {
+            SafetyCards.cards(for: question, in: book.safetyCards, vocabulary: book.vocabulary)
+                .map { LocalManualReader.estimatedTokens($0.text) }.reduce(0, +)
+        }
+        let question = try XCTUnwrap(questions.max { safety($0) < safety($1) })
+        XCTAssertGreaterThan(SafetyCards.cards(for: question, in: book.safetyCards, vocabulary: book.vocabulary).count,
+                             gas.count, "gas's cards, and another hazard's")
+
+        let cards = book.cards.sorted { $0.text.utf8.count > $1.text.utf8.count }
+            .prefix(2).map { LocalManualReader.Source.card($0) }
+        XCTAssertEqual(cards.count, ManualCard.count(contextWindow: 4096))
+        // A stored passage is never longer than the chunker's limit. These name no hazard.
+        let longest = String(String(repeating: "Close the cover and look at the label again. ", count: 40)
+            .prefix(DocumentChunker().maxChars))
+        let passages = [passage(longest, section: "Covers"), passage(longest, section: "Labels")]
+        for (name, sources) in [("two cards", cards), ("a card and a passage", [cards[0], passages[0]]),
+                                ("two passages", passages)] {
+            let sent = try XCTUnwrap(prompt(question, sources), name)
+            for card in gas { XCTAssertTrue(sent.system.contains(card.text), name) }
+            for card in sent.safetyCards { XCTAssertTrue(sent.system.contains(card.text), name) }
+            XCTAssertGreaterThan(sent.safetyCards.count, gas.count, name)
+            print("real reader prompt, \(name): \(sent.tokens) of \(budget), safety "
+                  + "\(LocalManualReader.estimatedTokens(sent.safetyCards.map(\.text).joined(separator: "\n\n"))) in "
+                  + "\(sent.safetyCards.count) cards, pieces kept \(sent.order.count) of \(sources.count)")
+            XCTAssertEqual(sent.order.count, sources.count, name)
+            XCTAssertLessThanOrEqual(sent.tokens, budget, name)
+        }
+        // Any one card the vault has fits beside all of them.
+        for card in book.cards { XCTAssertNotNil(prompt(question, [.card(card)]), card.path.joined(separator: " > ")) }
+    }
+
     /// The very edge: the size it fits in, and one token less.
     func testOneTokenShortIsNoPrompt() throws {
         let (book, gas) = try gasQuestion()

@@ -406,7 +406,10 @@ pressure.
    leaves 744 and 523 of 3,456. The test checks that at least 400 is left, the floor the context
    audit uses. With the job tier at its limit it would be 309. **The owner decided on 2026-12-01 that
    P1 measures the prompt its reader really sends instead**, and that no safety card is cut. P1's
-   reader is written with no persona, job tier or history, and that prompt isn't measured yet.
+   reader is written with no persona, job tier or history.
+   `testTheRealPromptFitsAFourKWindowWithEverySafetyCard` builds that prompt with the example vault's
+   rules, the most safety text a question brings and two of the longest pieces, and needs them all
+   to fit. It's written and not run yet.
 9. **A card keeps a list item or a paragraph whole when it fits.** Cutting every item between its
    sentences would put "They are factory set" on a different card from "Do not attempt to adjust".
 10. **A hazard's section doesn't fit one safety card.** The gas section makes several, so the owner

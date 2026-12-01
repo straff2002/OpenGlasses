@@ -1,6 +1,6 @@
 # Plan MP — Apple Intelligence Answers From the Manuals
 
-**Status:** 📝 Drafted 2026-11-20 · `ManualReadingCheck` built 2026-11-21 under [Plan MQ](MQ-local-model-tool-harness-and-qualification.md) P0 (`Services/FieldAssist/ManualReadingCheck.swift`, with `ManualReading`) · `ManualPassageFitter` built 2026-12-01 (`Services/FieldAssist/ManualPassageFitter.swift`), used by nothing yet; the rest of P0 and P1–P3 not built · 9 decisions below, each with a recommendation
+**Status:** 📝 Drafted 2026-11-20 · `ManualReadingCheck` built 2026-11-21 under [Plan MQ](MQ-local-model-tool-harness-and-qualification.md) P0 (`Services/FieldAssist/ManualReadingCheck.swift`, with `ManualReading`) · `ManualPassageFitter` built 2026-12-01 (`Services/FieldAssist/ManualPassageFitter.swift`), used by MV P1's reader; the rest of P0 and P1–P3 not built · 9 decisions below, each with a recommendation
 
 Apple Intelligence is the model a Field Assist technician should be able to use without a key, a
 download or a third-party processor. Today it cannot answer a manual question, by design. This plan
@@ -134,7 +134,7 @@ otherwise.
 - `AppleManualRoute` (pure) with the table above as tests, including every refusal reason.
 - ✅ *(built under MQ P0, 2026-11-21)* `ManualReadingCheck` (pure): quote containment, number-and-unit containment, `found == false`,
   empty quote, quote from a different passage, near-miss numbers (`4.5` vs `45`), unit variants.
-- *(built 2026-12-01, with `ManualPassageFitterTests`; nothing uses it yet)* `ManualPassageFitter` (pure) over an injected token
+- *(built 2026-12-01, with `ManualPassageFitterTests`; MV P1's reader uses it)* `ManualPassageFitter` (pure) over an injected token
   counter: keeps passages in rank order, trims the last one at a sentence boundary, reports what it
   dropped. It counts the chosen passages together, because their counts don't add up. It stops at the
   first passage that doesn't fit, so a lower-ranked one never takes its place. A passage marked
