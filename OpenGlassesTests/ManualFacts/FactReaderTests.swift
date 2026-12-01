@@ -122,12 +122,45 @@ final class FactReaderTests: XCTestCase {
 
     /// Without the vault's word for it, the table prints no unit and none is made up.
     func testAUnitNobodyPrintsIsNotMadeUp() throws {
-        let plain = ManualFactSet(vaultName: "Lennox", files: try ManualFactSupport.lennoxFiles(), template: .hvacR)
-        let facts = plain.facts.filter { $0.quantity == "manifold pressure" }
+        let plain = try lennoxWithoutItsWords()
+        let facts = plain.facts.filter { $0.quantity == "manifold pressure" && $0.quantityBasis == .known }
         XCTAssertEqual(facts.count, 6)
         XCTAssertTrue(facts.allSatisfy { $0.unit == nil })
         XCTAssertEqual(spoken(facts[4], plain), "High fire, natural gas, all models: manifold pressure 3.0 to 3.8. "
             + "Table 39, service manual page 67.")
+    }
+
+    /// The trade has no word for Delta P, and the table's title names manifold pressure. The Delta P
+    /// column could be a kind of it, so its values are kept, and are never said to be it or given
+    /// as it.
+    func testAColumnTheTradeHasNoWordForIsNotSaidToBeTheTitlesQuantity() throws {
+        let plain = try lennoxWithoutItsWords()
+        let column = "Operating pressure signal (Delta P)"
+        let signal = plain.facts.filter { $0.column == [column] }
+        XCTAssertEqual(signal.count, 4)
+        for fact in signal {
+            XCTAssertEqual(fact.quantityBasis, .partly, fact.printed)
+            XCTAssertNil(fact.unit, fact.printed)
+            let said = try XCTUnwrap(spoken(fact, plain))
+            XCTAssertTrue(said.contains("column \"\(column)\""), said)
+            XCTAssertFalse(said.lowercased().contains("manifold"), said)
+        }
+        for rate in ["", " on low fire", " on high fire"] {
+            for fuel in ["", ", natural gas", ", propane"] {
+                for model in [nil, "090XV60C", "070XV36B"] {
+                    let turn = "What's the manifold pressure\(rate)\(fuel)?"
+                    let unit = try model.map(ManualFactSupport.lennoxUnit)
+                    if case .fact(let fact, _) = plain.resolver.resolve(.init(turn: turn, equipment: unit)) {
+                        XCTAssertEqual(fact.quantityBasis, .known, turn)
+                        XCTAssertNotEqual(fact.column, [column], turn)
+                    }
+                }
+            }
+        }
+    }
+
+    private func lennoxWithoutItsWords() throws -> ManualFactSet {
+        ManualFactSet(vaultName: "Lennox", files: try ManualFactSupport.lennoxFiles(), template: .hvacR)
     }
 
     // MARK: - The other tables

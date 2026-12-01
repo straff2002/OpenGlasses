@@ -230,7 +230,8 @@ struct FactVocabulary: Equatable {
             issues.append(.unusable(layer, phrase: phrase))
             return false
         }
-        if let known = meanings[key] {
+        let known = meanings[key]
+        if let known {
             if known == meaning { return true }
             guard known == .held, layer == .vault else {
                 issues.append(.alreadyMeans(layer, phrase: phrase))
@@ -243,7 +244,9 @@ struct FactVocabulary: Equatable {
             issues.append(.alreadyMeans(layer, phrase: phrase))
             return false
         }
-        guard !swallowsAnotherMeaning(words, meaning, layer: layer) else {
+        // A held phrase already keeps its words from being read one by one ("second" in "second
+        // stage" is never the unit), so giving it a meaning takes nothing more from them.
+        guard known == .held || !swallowsAnotherMeaning(words, meaning, layer: layer) else {
             issues.append(.containsAnotherMeaning(layer, phrase: phrase))
             return false
         }

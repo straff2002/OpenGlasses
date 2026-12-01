@@ -142,6 +142,12 @@ final class FactScopeTests: XCTestCase {
             ("Units other than 090XV60C", .unread, "", false),
             ("LP conversion", .unread, "", false),
             ("Not for, 090XV60C", .unread, "", false),
+            // A part read in full accounts for its own "only"; one beside it doesn't.
+            ("Pressures, 090XV60C only", .only(["090XV60C"]), "", true),
+            ("Pressures, all models except 090XV60C", .allExcept(["090XV60C"]), "", true),
+            ("Pressures other than for, 090XV60C only", .unread, "", false),
+            ("Pressures, only, 090XV60C", .unread, "", false),
+            ("Pressures and settings, LP", .unread, "", false),
             ("Pressures for 090XV60C", .unread, "", false),
             ("Pressures, 090XV60D", .unread, "", false),
             ("Pressures for the 090 models", .unread, "", false),
@@ -160,6 +166,63 @@ final class FactScopeTests: XCTestCase {
     func testAModelsOwnSectionIsForThatModel() throws {
         let heading = try XCTUnwrap(index.models.first { $0.name == "SLP99UH090XV60CK" }?.heading)
         XCTAssertEqual(names(reader.readTitle(heading).scope.covered), ["SLP99UH090XV60CK"])
+    }
+
+    private let invented = VaultModelIndex(vaultName: "Invented",
+                                           files: [("models.md", ManualFactSupport.inventedModels)])
+
+    /// A heading that names a model beside other words is a topic. It isn't another model, so the
+    /// model it names can still be told for certain and gets its own values.
+    func testATopicThatNamesAModelIsNotAnotherModel() throws {
+        let set = try ManualFactSupport.invented(
+            "## Pressures, QX4100A only\n| Firing rate | Manifold pressure, psi |\n|---|---|\n| High | 0.1 |\n")
+        XCTAssertEqual(set.models.models.map(\.name), ["QX4100A", "ZT5200B"])
+        XCTAssertEqual(set.models.model(spelled: "QX-4100A")?.name, "QX4100A")
+        let fact = try XCTUnwrap(set.facts.first)
+        XCTAssertEqual(fact.scope.applies(to: ManualFactSupport.identity("QX4100A", in: invented)), .applies)
+        XCTAssertEqual(fact.scope.applies(to: ManualFactSupport.identity("ZT5200B", in: invented)), .excluded)
+    }
+
+    /// A kit's section names no unit, so its values are never hidden from one: the standard value
+    /// must not be given alone to a unit that may have the kit.
+    func testAKitsSectionHidesNothing() throws {
+        for heading in ["Conversion kit KT2088A", "KT2088A, high altitude kit", "Manifold pressure, kit KT2088A"] {
+            try checkNothingIsHidden(by: heading)
+        }
+    }
+
+    private func checkNothingIsHidden(by heading: String) throws {
+        func table(_ value: String) -> String {
+            "| Firing rate | Manifold pressure, psi |\n|---|---|\n| High | \(value) |\n"
+        }
+        let set = try ManualFactSupport.invented(
+            "## Manifold pressure\n" + table("0.1") + "\n## \(heading)\n" + table("0.2"))
+        XCTAssertEqual(set.models.models.map(\.name), ["QX4100A", "ZT5200B"], heading)
+        XCTAssertEqual(set.facts.map(\.printed), ["0.1", "0.2"], heading)
+        let unit = ManualFactSupport.identity("QX4100A", in: invented)
+        XCTAssertEqual(set.facts.map { $0.scope.applies(to: unit) }, [.applies, .unread], heading)
+        let outcome = set.resolver.resolve(.init(turn: "What's the manifold pressure on high fire?", equipment: unit))
+        if case .fact(let fact, _) = outcome { XCTFail("\(heading): gave \(fact.printed) alone") }
+    }
+
+    /// Two topics that share a spelling leave the model uncertain, and neither limits its tables.
+    func testTopicsThatShareAModelLimitNothing() {
+        func section(_ heading: String, _ value: String) -> String {
+            "## \(heading)\n| Firing rate | Manifold pressure, psi |\n|---|---|\n| High | \(value) |\n"
+        }
+        let files: [(filename: String, contents: String)] = [
+            ("values.md", section("QX4100A furnace", "0.1") + "\n" + section("QX4100A settings", "0.2")),
+        ]
+        let set = ManualFactSet(vaultName: "Invented", files: files, template: .hvacR)
+        XCTAssertEqual(set.facts.count, 2)
+        let unit = ManualFactSupport.identity("QX4100A", in: VaultModelIndex(vaultName: "Invented", files: files))
+        for fact in set.facts { XCTAssertEqual(fact.scope.applies(to: unit), .unread, fact.printed) }
+        // The vault still names machines, so one it doesn't name isn't covered by it.
+        let other = EquipmentRecognition.identity(stated: "58MVB080", resolution: .unmatched, source: .spoken)
+        XCTAssertTrue(set.models.isEmpty)
+        XCTAssertTrue(set.models.isUncovered(other))
+        XCTAssertEqual(set.resolver.resolve(.init(turn: "What's the manifold pressure?", equipment: other)),
+                       .nothing(.unitNotCovered))
     }
 
     // MARK: - The model list

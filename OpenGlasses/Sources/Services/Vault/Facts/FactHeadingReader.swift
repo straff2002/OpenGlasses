@@ -205,7 +205,8 @@ struct FactHeadingReader {
 
     /// Read a table's title, or one of the headings over it.
     ///
-    /// - A model's own heading limits the table to that model.
+    /// - A model's own heading (`FactModelList.isModelsOwn`) limits the table to that model. Any
+    ///   other heading that names one is read as below, so it never limits by that alone.
     /// - A part that is only models or conditions ("Manifold pressure, LP") is read. Two parts that
     ///   both name models, or that disagree about a condition, leave the title unread.
     /// - A part of prose that mentions a model, a condition, or a word such as "except", "only" or
@@ -220,14 +221,16 @@ struct FactHeadingReader {
         let (text, markers) = TableExtractor.withoutMarkers(CoreCitation.read(printed).title)
         title.isRead = markers.isEmpty
         title.units = vocabulary.takingUnits(from: text).units
-        var hasProse = false
+        // The words of the parts that couldn't be read. A part read in full says all it means, its
+        // "only" or "except" included.
+        var prose: [FactText.Word] = []
         for segment in text.components(separatedBy: CharacterSet(charactersIn: ",;:()[]\u{2013}\u{2014}")) {
             let words = FactText.words(segment)
             guard !words.isEmpty else { continue }
             let read = self.read(segment, at: .row(label: nil))
             for name in read.quantities where !title.quantities.contains(name) { title.quantities.append(name) }
             guard read.isRead else {
-                hasProse = true
+                prose += words
                 if mentionsALimit(segment, words: words) { title.isRead = false }
                 continue
             }
@@ -243,7 +246,7 @@ struct FactHeadingReader {
         if Set(names).count != names.count { title.isRead = false }
         // "Not for, QX4260C": a limit read beside prose that turns it round.
         let hasLimit = title.scope.isLimited || !title.conditions.isEmpty
-        if hasProse, hasLimit, FactText.words(text).contains(where: { Self.turningWords.contains($0.key) }) {
+        if hasLimit, prose.contains(where: { Self.turningWords.contains($0.key) }) {
             title.isRead = false
         }
         if !title.isRead {

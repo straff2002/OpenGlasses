@@ -21,11 +21,25 @@ struct FactModelList: Equatable {
     /// aren't all one series.
     let stem: String?
 
+    /// The index lists some machine, a topic or a kit included: enough to say a unit isn't one of
+    /// the vault's, though not to say which of them it is.
+    private let namesMachines: Bool
+
     var isEmpty: Bool { models.isEmpty }
 
+    /// Whether `heading` is a model's own: one model and nothing else before its brackets. The
+    /// index also lists a topic that names one ("Pressures, QX4100A only") and a kit ("Conversion
+    /// kit KT2088A"). Taken for a model, a topic would share its model's spellings, so neither could
+    /// be told for certain, and a kit's values would be hidden from every unit that may have it.
+    static func isModelsOwn(_ heading: String) -> Bool {
+        let name = heading.prefix { $0 != "(" }.trimmingCharacters(in: .whitespaces)
+        return !name.isEmpty && !name.contains(where: \.isWhitespace)
+    }
+
     init(index: VaultModelIndex) {
+        namesMachines = !index.models.isEmpty
         var models: [Model] = []
-        for section in index.models {
+        for section in index.models where Self.isModelsOwn(section.heading) {
             let spellings = Set((section.tokens + [section.name]).map(EquipmentRecognition.normalised))
             let key = EquipmentRecognition.normalised(section.name)
             // The same model under a second heading is one model, not two that share a spelling.
@@ -135,9 +149,9 @@ struct FactModelList: Equatable {
     }
 
     /// Whether the vault can't speak for this unit at all: a machine named that its models and its
-    /// series don't cover. Never, for a vault that lists no models.
+    /// series don't cover. Never, for a vault that names no machines.
     func isUncovered(_ equipment: EquipmentIdentity) -> Bool {
-        !models.isEmpty && equipment.isOutOfVault && model(of: equipment) == nil
+        namesMachines && equipment.isOutOfVault && model(of: equipment) == nil
     }
 }
 
