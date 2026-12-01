@@ -1616,11 +1616,12 @@ final class FieldSessionService: ObservableObject {
 
     // MARK: Evidence attachment
 
-    /// Attach evidence to the active task, or to the job when none is running. Called from the
-    /// existing logging paths so nothing has to be recorded twice.
+    /// Attach evidence to the active task, or to the job when none is running on this unit: a task
+    /// left running on the unit before is not what it was taken for. Called from the existing
+    /// logging paths so nothing has to be recorded twice.
     private func attachEvidence(_ body: (inout FieldSession.Evidence) -> Void) {
         mutateSession { session in
-            if let idx = session.tasks.lastIndex(where: { $0.status == .inProgress }) {
+            if let id = session.activeTask?.id, let idx = session.tasks.firstIndex(where: { $0.id == id }) {
                 body(&session.tasks[idx].evidence)
             } else {
                 body(&session.jobEvidence)
@@ -4343,7 +4344,7 @@ final class FieldSessionService: ObservableObject {
             return nil
         }
         let name = url.lastPathComponent
-        let taskId = activeSession?.tasks.last { $0.status == .inProgress }?.id
+        let taskId = activeSession?.activeTask?.id
         attachEvidence { evidence in
             if !evidence.photos.contains(name) { evidence.photos.append(name) }
         }
@@ -4383,7 +4384,7 @@ final class FieldSessionService: ObservableObject {
                                            durationSeconds: durationSeconds,
                                            cutShort: cutShort) else { return nil }
         let name = url.lastPathComponent
-        let taskId = activeSession?.tasks.last { $0.status == .inProgress }?.id
+        let taskId = activeSession?.activeTask?.id
         mutateSession { session in
             session.media.append(JobMediaItem(
                 id: name, kind: .clip, capturedAt: Date(), origin: .clipRecord,
