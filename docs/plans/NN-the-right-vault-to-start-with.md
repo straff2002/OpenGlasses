@@ -482,7 +482,7 @@ updated purchase text. Do decision 6's review before this ships. Include procedu
 **Owed before the App Store release:** decision 6's review, and a review of every starter's safety
 text by someone in each trade. The website, the vault guide and any App Store Connect text still say "bundled
 vaults", and change with the release. P1's new text is translated
-  in #1312, but nobody who speaks those languages has checked it. **Also owed:** P3's checks.
+in #1312, but nobody who speaks those languages has checked it. **Also owed:** P3's checks.
 
 #### The app checks no-manual replies (2026-12-01)
 
@@ -541,6 +541,11 @@ goes into the repo or a PR.
   or record a password, a key or any other secret. IT has no trade tiles.
 - **Tests:** the licence package's `VaultAuthoringTests`, plus cases in `SoloVaultSetupTests`,
   `VaultAuthoringPureTests` and `NoManualReplyCheckTests`.
+- **Checked after it merged** (2026-12-01, the code on `main` at `25bb21201`): 5,125 focused unit
+  tests passed and 9 were skipped. Two failed, both in `MyManualsStoreKitCatalogTests`, which fail
+  on that Mac and passed in CI for #1311. Also passed: the vault setup and authoring UI tests, the
+  five contract scripts, the licence package's tests and a signed Release build, which wasn't
+  installed. The six largest-text screenshots have no cut-off labels, and all four trades fit.
 
 **Owed before the App Store release:** each trade's review, and a test on real manuals outside the repo.
 
