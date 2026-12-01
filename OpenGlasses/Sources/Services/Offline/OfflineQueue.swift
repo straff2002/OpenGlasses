@@ -181,6 +181,14 @@ final class OfflineQueue: ConflictBaselineStore {
               "WHERE state = 'pending' ORDER BY created_at ASC, seq ASC LIMIT \(limit)")
     }
 
+    /// Every op still on its way, in the same order: pending, and being delivered now. `pending()`
+    /// leaves out an op for as long as its delivery takes, and one that will be offered again until
+    /// the flush ends, so use this to ask what has yet to go.
+    func undelivered() -> [QueuedOp] {
+        query("SELECT id, kind, session_id, payload, created_at, attempts, state, last_wait FROM ops " +
+              "WHERE state IN ('pending', 'inFlight') ORDER BY created_at ASC, seq ASC")
+    }
+
     /// Every op, newest first — for the status UI.
     func all(limit: Int = 500) -> [QueuedOp] {
         query("SELECT id, kind, session_id, payload, created_at, attempts, state, last_wait FROM ops " +
@@ -195,7 +203,8 @@ final class OfflineQueue: ConflictBaselineStore {
 
     /// Every pending op, the ones waiting for something included. This is what there is to try:
     /// use it to decide whether to flush. For what a connection would send, use
-    /// `SyncEngine.sendableCount`.
+    /// `SyncEngine.sendableCount`; for what goes before a job recording,
+    /// `SyncEngine.hasWorkAheadOfRecordings`.
     var pendingCount: Int { count(where: "state = 'pending'") }
 
     /// Includes accepted tombstones: retrying departure must not resubmit an accepted report.

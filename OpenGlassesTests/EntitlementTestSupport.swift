@@ -66,13 +66,32 @@ extension StubEntitlementProvider {
 /// `tearDown` can put it back. Kept explicit rather than automatic so a test that forgets to restore
 /// is obvious in review.
 enum EntitlementTestScope {
+    /// The reference vaults recorded before the first `showReferenceVaults`, to put back.
+    private static var savedReferenceVaults: (ids: [String]?, isSaved: Bool) = (nil, false)
+
+    /// A Solo phone shows no built-in vault until its user adds it (Plan NN). These tests are about
+    /// jobs in one, so the phone has added all three; the list itself has tests of its own.
+    static func showReferenceVaults() {
+        let defaults = UserDefaults.standard
+        if !savedReferenceVaults.isSaved {
+            savedReferenceVaults = (defaults.stringArray(forKey: ReferenceVaults.key), true)
+        }
+        ReferenceVaults.save(["refrigeration", "it_network", "electrical"], defaults)
+    }
+
     static func grant(tier: FieldAssistTier = .enterprise) -> FieldAssistEntitlementProvider {
+        showReferenceVaults()
         let previous = FieldAssistEntitlement.shared.provider
         FieldAssistEntitlement.shared.provider = AlwaysGrantedEntitlementProvider(tier: tier)
         return previous
     }
 
     static func restore(_ provider: FieldAssistEntitlementProvider) {
+        if savedReferenceVaults.isSaved {
+            if let ids = savedReferenceVaults.ids { UserDefaults.standard.set(ids, forKey: ReferenceVaults.key) }
+            else { UserDefaults.standard.removeObject(forKey: ReferenceVaults.key) }
+            savedReferenceVaults = (nil, false)
+        }
         FieldAssistEntitlement.shared.provider = provider
         FieldAssistEntitlement.shared.clock = Date.init
         #if DEBUG
