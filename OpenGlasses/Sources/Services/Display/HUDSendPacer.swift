@@ -83,17 +83,18 @@ struct HUDSendFailureLog: Equatable {
         countsByReason[reason, default: 0] += 1
     }
 
-    /// The support report's lines, oldest first, in local wall-clock time.
-    func reportLines(timeZone: TimeZone = .current) -> [String] {
+    /// The support report's lines, oldest first, in local wall-clock time. `reason` is how each
+    /// recorded reason is written.
+    func reportLines(timeZone: TimeZone = .current, reason: (String) -> String = { $0 }) -> [String] {
         guard !entries.isEmpty else { return ["Display send failures: none since launch"] }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone
         formatter.dateFormat = "yyyy-MM-dd HH:mm:ss"
-        let totals = countsByReason.keys.sorted().map { "\($0) \(countsByReason[$0] ?? 0)" }
+        let totals = countsByReason.keys.sorted().map { "\(reason($0)) \(countsByReason[$0] ?? 0)" }
         return ["Display send failures since launch: " + totals.joined(separator: ", "),
                 "Display send failures (last \(entries.count), oldest first):"]
-            + entries.map { "  \(formatter.string(from: $0.at)): \($0.kind.rawValue), \($0.reason), \($0.outcome.rawValue)" }
+            + entries.map { "  \(formatter.string(from: $0.at)): \($0.kind.rawValue), \(reason($0.reason)), \($0.outcome.rawValue)" }
     }
 }
 

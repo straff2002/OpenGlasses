@@ -406,6 +406,128 @@ final class ShowMeReadoutTests: XCTestCase {
         }
     }
 
+    // MARK: - A reading said in words
+
+    private static let spokenReadings = [
+        "the meter show me one hundred twenty five volts",
+        "I missed voltage on the igniter and the voltage show me one twenty five",
+        "OK the meter show me a hundred and twenty volts AC",
+        "it show me forty seven ohms",
+        "it show me one twenty-five",
+        "the clamp show me about three point two amps",
+        "the voltage at the board show me zero volts",
+        "the pressure test show me point two eight inches of water column",
+        "the capacitor show me forty five microfarads",
+        "the meter show me minus twelve volts on L1",
+        "the voltage show me one twenty five on L1 and one twenty on L2",
+        "the meter show me one amp",
+        "the resistance, show me forty seven ohms",
+        "the meter shows me one hundred twenty five volts",
+        "the manometer showed me zero point two eight",
+        "the meter show me one hundred twenty five volts show me forty seven",
+        "the meter show me 125 volts and L2 show me one hundred twenty volts",
+    ]
+
+    /// With no captured words to go on but these, each opens nothing by any route and takes no photo.
+    @MainActor
+    func testAReadingInWordsTakesNoPhotoAndOpensNoPage() {
+        let pagesOpen = SmartCameraPolicy.Context(citedManualPagesOpen: true, manualPageOnScreen: true, manualsToSearch: true)
+        for turn in Self.spokenReadings {
+            XCTAssertTrue(ShowMeReadout.isReadout(turn), turn)
+            XCTAssertNil(ShowMeReadout.requestAfterReading(in: turn), turn)
+            XCTAssertEqual(ManualTurnClassifier.classify(turn), .reading, turn)
+            XCTAssertEqual(VisionIntentDetector.classify(turn), .textOnly, turn)
+            XCTAssertEqual(SmartCameraPolicy.intent(for: turn, context: pagesOpen), .textOnly, turn)
+            XCTAssertFalse(ShowSourceTool.mayOpen(said: turn), turn)
+            XCTAssertFalse(UnaskedPagePolicy.mayOpen(said: turn, answersQuestion: false), turn)
+            XCTAssertFalse(UnaskedPagePolicy.asksToSee(turn), turn)
+        }
+    }
+
+    /// A number word that names a page, or counts things, is still asked for.
+    @MainActor
+    func testARequestWithANumberInWordsStaysARequest() {
+        let requests = [
+            "show me page forty seven", "show me forty seven", "can you show me forty seven", "please show me forty seven",
+            "show me table eight", "show me the figure on page fifty two", "hey Sam show me forty seven",
+            "Sam, could you show me one more", "show me one", "show me two diagrams", "Sam show me twenty amp fuses",
+            "the meter show me one", "the meter show me one of the wires", "the test show me two examples",
+            "the continuity test show me three photos", "the manual should show me twenty amp breakers",
+            "the voltage table show me forty seven", "the next page show me forty seven volts",
+            "the resistance test, show me forty seven", "for the resistance test show me forty seven",
+            "igniter resistance show me forty seven", "use the meter show me forty seven",
+            "the meter show me twenty amp breakers", "the meter can you show me forty seven",
+            "I need the resistance table show me forty seven", "pull up the chart and show me forty seven",
+            "let me see one", "show me one second",
+        ]
+        for turn in requests {
+            XCTAssertFalse(ShowMeReadout.isReadout(turn), turn)
+            XCTAssertEqual(ManualTurnClassifier.classify(turn), .showMe, turn)
+            XCTAssertTrue(ShowSourceTool.mayOpen(said: turn), turn)
+            XCTAssertTrue(UnaskedPagePolicy.mayOpen(said: turn, answersQuestion: false), turn)
+            XCTAssertTrue(UnaskedPagePolicy.asksToSee(turn), turn)
+            XCTAssertEqual(FigureAutoOpenPolicy.decide(turnKind: .showMe, passageKind: .diagram, tokenHits: []),
+                           .present(reason: .askedForPage), turn)
+            if turn.contains("show me") { XCTAssertEqual(VisionIntentDetector.classify(turn), .vision, turn) }
+        }
+    }
+
+    /// Every request, and a bare number, after a reading in words, as after one in figures.
+    func testARequestAfterAReadingInWordsIsTakenAsItWouldBeAlone() {
+        for reading in ["the meter show me one hundred twenty five volts", "The meter shows me one twenty five volts,",
+                        "it showed me point two eight inches of water column.", "the voltage show me one twenty five"] {
+            for request in Self.requestsAfterAReading {
+                let turn = "\(reading) \(request)"
+                XCTAssertFalse(ShowMeReadout.isReadout(turn), turn)
+                XCTAssertEqual(ShowMeReadout.requestAfterReading(in: turn), request, turn)
+                XCTAssertEqual(ManualTurnClassifier.classify(turn), .showMe, turn)
+                XCTAssertTrue(TechnicianRequest.asksToSee(turn), turn)
+                XCTAssertEqual(VisionIntentDetector.classify(turn), VisionIntentDetector.classify(request), turn)
+            }
+        }
+        for turn in ["the meter reads one hundred twenty five show me forty seven",
+                     "the meter reads 125 show me forty seven", "the meter reads one twenty five volts show me forty seven",
+                     "the voltage is about a hundred and twenty volts, can you show me forty seven"] {
+            XCTAssertFalse(ShowMeReadout.isReadout(turn), turn)
+            XCTAssertEqual(ShowMeReadout.requestAfterReading(in: turn), "show me forty seven", turn)
+            XCTAssertEqual(ManualTurnClassifier.classify(turn), .showMe, turn)
+        }
+    }
+
+    /// "It's forty seven ohms" was a statement, so the model could open a page on it.
+    func testAPlainReadingInWordsIsReadAsOneInFigures() {
+        for turn in ["it's forty seven ohms", "one hundred twenty five volts", "suction is sixty eight psi",
+                     "the voltage across the igniter is one hundred twenty five volts", "it draws one amp",
+                     "forty-seven degrees", "a hundred and twenty volts on L1"] {
+            XCTAssertEqual(ManualTurnClassifier.classify(turn), .reading, turn)
+            XCTAssertFalse(UnaskedPagePolicy.mayOpen(said: turn, answersQuestion: false), turn)
+            XCTAssertEqual(VisionIntentDetector.classify(turn), .textOnly, turn)
+        }
+        let long = "I put my leads across the two terminals on the old igniter and got forty seven ohms which seems right"
+        XCTAssertEqual(ManualTurnClassifier.classify(long), .statement, "too long to be only a reading")
+        XCTAssertFalse(UnaskedPagePolicy.mayOpen(said: long, answersQuestion: false))
+
+        for turn in ["what does forty seven ohms mean", "is one hundred twenty five volts OK"] {
+            XCTAssertEqual(ManualTurnClassifier.classify(turn), .question, turn)
+        }
+        for turn in ["the old one looks fine", "there are two wires on it", "give me one second",
+                     "it needs a twenty amp breaker", "one in the attic", "it took two hours"] {
+            XCTAssertEqual(ManualTurnClassifier.classify(turn), .statement, turn)
+        }
+    }
+
+    func testHowManyWordsANumberTakes() {
+        let counts = [
+            ("one hundred twenty five volts", 4), ("one hundred and twenty five volts", 5), ("one twenty five", 3),
+            ("four oh eight", 3), ("a hundred and twenty volts", 4), ("a hundred and the rest", 2), ("three point two amps", 3),
+            ("point two eight inches", 3), ("zero", 1), ("two thousand three hundred", 4), ("the one", 0),
+            ("point to it", 0), ("a page", 0), ("o l", 0), ("", 0),
+        ]
+        for (said, expected) in counts {
+            XCTAssertEqual(SpokenNumber.wordCount(opening: ManualTurnClassifier.words(said)[...]), expected, said)
+        }
+    }
+
     /// A correction opens no page, so the request in one takes no photo either.
     func testACorrectionStaysACorrection() {
         for turn in ["sorry, the meter show me 125 volts show me the wiring diagram",

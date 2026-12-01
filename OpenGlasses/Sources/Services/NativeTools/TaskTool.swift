@@ -148,10 +148,16 @@ final class TaskTool: NativeTool {
         }
         // The same work already on this unit is that task, not a second one: one repair reported
         // twice put two completed replacements on the report. Another unit's is its own work.
-        if let job = session.activeSession, let existing = job.tasks.last(where: {
-            $0.status != .declined && $0.status != .abandoned && job.belongsToCurrentEquipment($0)
-                && TaskTitleMatch.isSameWork($0.title, title)
-        }) {
+        let existing = session.activeSession.map { job in
+            Self.tasks(naming: title, in: job.tasks.filter {
+                $0.status != .declined && $0.status != .abandoned && job.belongsToCurrentEquipment($0)
+            })
+        } ?? []
+        if existing.count > 1 {
+            return Self.couldBe(existing, title: title) + " Nothing was added or started. Ask the technician which "
+                + "one they mean, then use its title as task_id. If it is none of them, add it with its own number."
+        }
+        if let existing = existing.first {
             if !planned { return sameWork(existing) }
             guard existing.status == .recommended else {
                 return "'\(existing.title)' is already on this job (\(existing.status.rawValue))."
@@ -175,6 +181,17 @@ final class TaskTool: NativeTool {
         } catch {
             return error.localizedDescription
         }
+    }
+
+    /// The task already on the job that `title` names, or each one it could be.
+    static func tasks(naming title: String, in tasks: [FieldSession.Task]) -> [FieldSession.Task] {
+        TaskTitleMatch.matches(title, in: tasks.map(\.title)).map { tasks[$0] }
+    }
+
+    /// "'Replace the zone valve' could be 'Replace the zone 1 valve' (done) or …, already on this job."
+    static func couldBe(_ tasks: [FieldSession.Task], title: String) -> String {
+        "'\(title)' could be " + tasks.map { "'\($0.title)' (\(words($0.status)))" }.joined(separator: " or ")
+            + ", already on this job."
     }
 
     private func decide(verb: String, args: [String: Any]) -> String {
