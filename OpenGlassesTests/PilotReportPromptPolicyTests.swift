@@ -89,7 +89,7 @@ final class PilotReportPromptPolicyTests: XCTestCase {
         XCTAssertEqual(DiagnosticRing.defaultMaxAge, 7 * 24 * 60 * 60)
         XCTAssertEqual(DiagnosticRing.defaultCapacity, 14_000)
         XCTAssertEqual(DiagnosticBreadcrumbStore.maxFileSize, 16_000_000)
-        XCTAssertTrue(DiagnosticExportBuilder.explanation.joined().contains("7 days"))
+        XCTAssertTrue(JobTranscriptExport.noEventsNote.contains("up to 7 days"))
         XCTAssertTrue(SensitiveStore.diagnosticBreadcrumbs.record.retention.rendered.contains("7 days"))
     }
 }

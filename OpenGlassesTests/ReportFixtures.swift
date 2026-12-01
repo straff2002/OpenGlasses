@@ -7,7 +7,7 @@ enum ReportFixtures {
 
     static let support = "help@northbridge.example"
     static let office = "office@northbridge.example"
-    static let developer = DiagnosticsReportBuilder.supportEmail
+    static let developer = DeveloperContact.supportEmail
 
     /// 2027-01-15 08:00 UTC.
     static let now = Date(timeIntervalSince1970: 1_800_000_000)
@@ -41,6 +41,41 @@ enum ReportFixtures {
     static var sources: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("OpenGlasses/Sources")
+    }
+
+    // MARK: - The whole app, for the source guards
+
+    /// Every Swift file in the app, by its path under `sources`, without its comment lines. Read
+    /// once: several guards need it.
+    static let appCode: [String: String] = {
+        var code: [String: String] = [:]
+        let paths = (try? FileManager.default.subpathsOfDirectory(atPath: sources.path)) ?? []
+        for path in paths where path.hasSuffix(".swift") {
+            code[path] = withoutComments((try? source(path)) ?? "")
+        }
+        return code
+    }()
+
+    static func withoutComments(_ source: String) -> String {
+        source.components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+            .joined(separator: "\n")
+    }
+
+    /// How many times `text` is in `source`. It searches the bytes, so a guard can look through the
+    /// whole app for dozens of texts.
+    static func count(of text: String, in source: String) -> Int {
+        let wanted = Array(text.utf8)
+        let found = source.utf8.withContiguousStorageIfAvailable { bytes -> Int in
+            guard let start = bytes.baseAddress, !wanted.isEmpty else { return 0 }
+            var count = 0
+            var offset = 0
+            while let hit = memmem(start + offset, bytes.count - offset, wanted, wanted.count) {
+                count += 1
+                offset = UnsafeRawPointer(start).distance(to: UnsafeRawPointer(hit)) + wanted.count
+            }
+            return count
+        }
+        return found ?? source.components(separatedBy: text).count - 1
     }
 
     // MARK: - Planted content
@@ -272,14 +307,13 @@ enum ReportFixtures {
         details.activity = contents.kind == .day ? [activity] : []
         // A reply and a conversation are given it too, so the test for it can't pass by default.
         details.debugLog = ["[07:59:00] heard \(Planted.wakePhrase)", "[07:59:30] debug line two"]
-        details.crashNotes = [crash]
         gathered.details = details
         gathered.from = Planted.technician
         return gathered
     }
 
-    /// The phone lines today's full report prints, a group for each kind. Written out here, apart
-    /// from `TechnicalReport`.
+    /// The phone lines a full report is given, a group for each kind. Written out here, apart from
+    /// `TechnicalReport`.
     static let phoneGroups: [[String]] = [
         ["App: 2026.12 (809)"],
         ["Source: 9f9f57e28 when the Xcode project was generated"],
@@ -310,6 +344,46 @@ enum ReportFixtures {
 
     static func fullReport(_ entry: ReportEntryPoint, _ contents: ReportContents) throws -> SendableReport {
         try XCTUnwrap(build(try approval(entry, contents), full: try full(contents)))
+    }
+
+    /// A phone with nothing recorded on it.
+    static var quietPhone: TechnicalReport { TechnicalReport(phone: technical.phone) }
+
+    /// A full report made by the report screen's own policy and builder, for a test with its own
+    /// jobs, conversations and turns.
+    static func report(_ scope: JobTranscriptExport.Scope, jobs: [JobTranscriptExport.Job] = [],
+                       conversations: [JobTranscriptExport.Conversation] = [],
+                       details: JobTranscriptExport.Details = .init(),
+                       technical: TechnicalReport = ReportFixtures.quietPhone, app: String? = nil,
+                       answeredBy: String? = nil, secrets: [String] = [],
+                       at now: Date) throws -> SendableReport {
+        let entry: ReportEntryPoint
+        let contents: ReportContents
+        var window = (start: now.addingTimeInterval(-24 * hour), end: now.addingTimeInterval(1))
+        switch scope {
+        case .job(let sessionId):
+            entry = .pastJob(sessionId: sessionId)
+            contents = .job(sessionId: sessionId)
+        case .day(let day):
+            entry = .day(day)
+            contents = .day(day, otherConversations: true)
+            window = JobTranscriptExport.window(of: day, calendar: calendar)
+        case .conversation(let threadId):
+            entry = .settings
+            contents = .conversation(threadId: threadId)
+        case .reply(let threadId, let messageId):
+            entry = .reply(threadId: threadId, messageId: messageId)
+            contents = .reply(threadId: threadId, messageId: messageId)
+        }
+        var gathered = JobTranscriptExporter.Gathered(scope: scope, options: contents.options, window: window)
+        gathered.jobs = jobs
+        gathered.conversations = conversations
+        gathered.details = details
+        gathered.answeredBy = answeredBy
+        let full = ReportFileBuilder.FullReport(gathered: gathered, app: app)
+        let made = ReportFileBuilder.build(try approval(entry, contents), technical: technical, full: full,
+                                           secrets: secrets, now: now, calendar: calendar)
+        return try XCTUnwrap(made)
     }
 
     static func technicalReport(_ policy: ReportPolicy = ReportFixtures.policy()) throws -> SendableReport {

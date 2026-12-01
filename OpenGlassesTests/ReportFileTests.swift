@@ -2,7 +2,7 @@ import XCTest
 @testable import OpenGlasses
 
 /// Plan NO — the one file every report is: the same bytes everywhere (check 5), when it can still be
-/// sent (check 6), and everything today's file has (check 9 and P1).
+/// sent (check 6), and everything each kind of report has to have (check 9 and P3).
 final class ReportFileTests: XCTestCase {
 
     private typealias F = ReportFixtures
@@ -281,7 +281,7 @@ final class ReportFileTests: XCTestCase {
 
     // MARK: - Kept behaviour (check 9)
 
-    func testEachWayInOpensOnWhatItDoesToday() throws {
+    func testEachWayInOpensOnItsOwnReport() throws {
         let policy = F.policy()
         XCTAssertEqual(policy.open(.reply(threadId: "t", messageId: "m"))?.contents,
                        .reply(threadId: "t", messageId: "m"))
@@ -292,20 +292,25 @@ final class ReportFileTests: XCTestCase {
         XCTAssertEqual(policy.open(.settings)?.contents, .technical(.lastDay))
     }
 
-    /// What's read is what today's requests read. Technical details have no scope, so there's
-    /// nothing to read or unlock.
-    func testEachContentsReadsWhatTodaysReportsRead() {
-        for contents in [F.reply, F.conversation, F.day, F.job] {
-            guard let scope = contents.scope else { return XCTFail("\(contents)") }
-            XCTAssertEqual(SupportReportRequest.named(scope).scope, scope)
-            XCTAssertEqual(SupportReportRequest.named(scope).options, contents.options)
+    /// Each kind of report reads its own scope, with its AI turns and records. Only a day can have
+    /// conversations from outside jobs. Technical details have no scope, so there's nothing to read
+    /// or unlock.
+    func testEachContentsReadsOnlyItsOwnScope() {
+        let expected: [(contents: ReportContents, scope: JobTranscriptExport.Scope, others: Bool)] = [
+            (F.reply, .reply(threadId: "thread-2", messageId: "message-2"), false),
+            (F.conversation, .conversation(threadId: "thread-2"), false),
+            (F.day, .day(F.now), true),
+            (.day(F.now, otherConversations: false), .day(F.now), false),
+            (F.job, .job(sessionId: "job-1"), false),
+        ]
+        for (contents, scope, others) in expected {
+            XCTAssertEqual(contents.scope, scope)
+            XCTAssertTrue(contents.options.troubleshooting, "\(contents)")
+            XCTAssertEqual(contents.options.otherConversations, others, "\(contents)")
         }
         for period in [TechnicalPeriod.lastDay, .allKept, .dayOfCrash(F.now)] {
             XCTAssertNil(ReportContents.technical(period).scope)
         }
-        var options = F.day.options
-        options.otherConversations = false
-        XCTAssertEqual(ReportContents.day(F.now, otherConversations: false).options, options)
     }
 
     /// A book's text is left out when a turn is recorded (Plan NI, `FieldToolReportTests`). The
@@ -323,98 +328,104 @@ final class ReportFileTests: XCTestCase {
         XCTAssertTrue(text.contains(JobTranscriptExport.fieldToolsSentence))
     }
 
-    // MARK: - Nothing missing from today's file
+    // MARK: - What each kind of report has (written out in `ReportExpectedText`)
 
-    /// Where the new full report means to differ from today's, and why. Any other missing line
-    /// fails.
-    private static let exceptions: [(prefix: String, reason: String)] = [
-        ("Avenkin — ", "the title: the plan renames every report, and leaves a day's job count out"),
-    ]
-
-    /// Today's file for the same contents, made as `JobTranscriptExporter.document` makes it.
-    private func todaysFile(_ contents: ReportContents) throws -> String {
-        let gathered = try F.gathered(for: contents)
-        var details = try XCTUnwrap(gathered.details)
-        details.phone = F.phoneGroups.flatMap { $0 }
-        details.app = F.identity.summary
-        let events = F.events
-        details.appEvents = DiagnosticRing.timeline(history: events.history, current: events.current,
-                                                    historyProblem: nil, now: F.now)
-            .filter { $0.at >= gathered.window.start && $0.at < gathered.window.end }
-            .map { JobTranscriptExport.AppEvent(at: $0.at, line: $0.line) }
-        details.crashRuns = CrashRunMatcher.runs(history: events.history, lastScreens: [], excluding: events.runID)
-        return JobTranscriptExport.document(
-            scope: gathered.scope, jobs: gathered.jobs, exportedAt: F.now, timeZone: F.calendar.timeZone,
-            conversations: gathered.conversations, details: details, from: gathered.from,
-            answeredBy: gathered.answeredBy).body
-    }
-
-    /// The lines that say something: no blank lines or rules, and none on the exception list.
+    /// The lines that say something: no blank lines or rules.
     private func contentLines(_ text: String) -> [String] {
         text.components(separatedBy: "\n").filter { line in
-            let isRule = line.allSatisfy { $0 == "=" || $0 == "-" }
-            return !isRule && !Self.exceptions.contains { line.hasPrefix($0.prefix) }
+            !line.allSatisfy { $0 == "=" || $0 == "-" }
         }
     }
 
-    /// Each of today's lines the new file has fewer of.
-    private func missing(_ today: String, from new: String) -> [String] {
+    /// Each of the expected lines the report has fewer of.
+    private func missing(_ expected: String, from report: String) -> [String] {
         var left: [String: Int] = [:]
-        for line in new.components(separatedBy: "\n") { left[line, default: 0] += 1 }
-        return contentLines(today).filter { line in
+        for line in report.components(separatedBy: "\n") { left[line, default: 0] += 1 }
+        return contentLines(expected).filter { line in
             let count = left[line, default: 0]
             left[line] = count - 1
             return count <= 0
         }
     }
 
-    func testEveryLineOfTodaysFullReportsIsInTheNewOnes() throws {
+    func testEveryFullReportHasEverythingItShould() throws {
+        XCTAssertEqual(Set(ReportExpectedText.fullReports.keys), Set(F.fullReports.map { $0.name }))
         for (name, entry, contents) in F.fullReports {
-            let today = try todaysFile(contents)
-            XCTAssertGreaterThan(contentLines(today).count, 30, name)
-            XCTAssertEqual(missing(today, from: F.text(try F.fullReport(entry, contents))), [], name)
-        }
-        for exception in Self.exceptions {
-            let isUsed = try F.fullReports.contains { try todaysFile($0.contents).contains(exception.prefix) }
-            XCTAssertTrue(isUsed, "not needed: \(exception.reason)")
+            let expected = try XCTUnwrap(ReportExpectedText.fullReports[name]).text
+            XCTAssertGreaterThan(contentLines(expected).count, 30, name)
+            XCTAssertEqual(missing(expected, from: F.text(try F.fullReport(entry, contents))), [], name)
         }
     }
 
-    /// The comparison fails when any one of those lines is dropped.
-    func testTheComparisonFindsADroppedLine() throws {
+    /// The check fails when any one of those lines is dropped.
+    func testTheCheckFindsADroppedLine() throws {
         for (name, entry, contents) in F.fullReports {
-            let today = try todaysFile(contents)
-            let new = F.text(try F.fullReport(entry, contents)).components(separatedBy: "\n")
-            for line in Set(contentLines(today)) {
-                let without = new.filter { $0 != line }.joined(separator: "\n")
-                XCTAssertTrue(missing(today, from: without).contains(line), "\(name): \(line)")
+            let expected = try XCTUnwrap(ReportExpectedText.fullReports[name]).text
+            let report = F.text(try F.fullReport(entry, contents)).components(separatedBy: "\n")
+            for line in Set(contentLines(expected)) {
+                let without = report.filter { $0 != line }.joined(separator: "\n")
+                XCTAssertTrue(missing(expected, from: without).contains(line), "\(name): \(line)")
             }
             // One of two that are the same counts too.
-            let twice = today + "\nsaid twice\nsaid twice\n"
-            XCTAssertEqual(missing(twice, from: new.joined(separator: "\n") + "\nsaid twice"), ["said twice"], name)
+            let twice = expected + "\nsaid twice\nsaid twice\n"
+            XCTAssertEqual(missing(twice, from: report.joined(separator: "\n") + "\nsaid twice"), ["said twice"], name)
         }
     }
 
-    /// Both files print the jobs, conversations and AI turns from one function, as one block.
-    func testWhatWasAskedForIsTheSameBlockInBoth() throws {
+    /// What the file says about itself, then exactly what was asked for, then the phone. Nothing
+    /// else is between them.
+    func testWhatWasAskedForIsExactlyThat() throws {
+        let rule = String(repeating: "=", count: 60)
         for (name, entry, contents) in F.fullReports {
-            let gathered = try F.gathered(for: contents)
-            let said = JobTranscriptExport.said(
-                scope: gathered.scope, jobs: gathered.jobs, conversations: gathered.conversations,
-                details: gathered.details, exportedAt: F.now, timeZone: F.calendar.timeZone,
-                answeredBy: gathered.answeredBy).lines.joined(separator: "\n")
-            XCTAssertGreaterThan(said.count, 200, name)
-            XCTAssertTrue(try todaysFile(contents).contains(said), name)
-            XCTAssertTrue(F.text(try F.fullReport(entry, contents)).contains(said), name)
+            let expected = try XCTUnwrap(ReportExpectedText.fullReports[name])
+            XCTAssertGreaterThan(expected.asked.count, 200, name)
+            let block = expected.opening + "\n" + expected.asked + "\n\n" + rule + "\nThis phone\n"
+            XCTAssertEqual(F.text(try F.fullReport(entry, contents)).components(separatedBy: block).count, 2, name)
         }
     }
 
-    /// Every line the phone section has today is in a full report, whether or not the technical
-    /// section has it (a source check on what the app hands over).
+    /// Each value left out of one report is in another, so a report that has it would be noticed.
+    func testEveryFullReportLeavesOutWhatItShould() throws {
+        var texts: [String: String] = [:]
+        for (name, entry, contents) in F.fullReports {
+            texts[name] = F.text(try F.fullReport(entry, contents))
+        }
+        for (name, text) in texts {
+            let leavesOut = try XCTUnwrap(ReportExpectedText.fullReports[name]).leavesOut.flatMap { $0 }
+            XCTAssertGreaterThan(leavesOut.count, 4, name)
+            for value in leavesOut {
+                XCTAssertFalse(text.contains(value), "\(name): \(value)")
+                XCTAssertTrue(texts.values.contains { $0.contains(value) }, "nothing was planted: \(value)")
+            }
+            for value in F.Planted.onlyAtTheirSource { XCTAssertFalse(text.contains(value), "\(name): \(value)") }
+        }
+    }
+
+    func testTechnicalDetailsHaveEverythingTheyShouldAndNothingElses() throws {
+        let company = F.policy(company: true)
+        let reports: [(name: String, report: SendableReport?, crash: String)] = [
+            ("last day", F.build(try F.approval(.settings)), ReportExpectedText.crashWithItsDate),
+            ("all kept", F.build(try F.approval(.settings, .technical(.allKept))), ReportExpectedText.crashWithItsDate),
+            ("crash", F.build(try F.approval(.crash(day: F.now), policy: company)), ReportExpectedText.crashOnItsDay),
+        ]
+        let day = F.text(try F.fullReport(.settings, F.day))
+        for (name, made, crash) in reports {
+            let report = try XCTUnwrap(made, name)
+            let expected = ReportExpectedText.technical + [crash]
+            XCTAssertEqual(missing(expected.joined(separator: "\n"), from: F.text(report)), [], name)
+            for value in ReportExpectedText.notInTechnical {
+                XCTAssertFalse(F.text(report).contains(value), "\(name): \(value)")
+                XCTAssertTrue(day.contains(value), "nothing was planted: \(value)")
+            }
+        }
+    }
+
+    /// Every kind of phone line is handed to a full report, whether or not the technical section has
+    /// it (a source check on what the app hands over).
     func testEveryPhoneLineIsHandedToAFullReport() throws {
         let source = try F.source("App/ReportGathering.swift")
         XCTAssertTrue(source.contains("return SupportPhoneLine.allCases.map { line in"))
-        XCTAssertTrue(source.contains("phoneLines(for: line, app: app, storefront: storefront, technicalOnly: false)"))
+        XCTAssertTrue(source.contains("phoneLines(for: line, app: app, storefront: storefront)"))
 
         var full = try F.full(F.day)
         full.phoneGroups.append(["A line added later: yes"])

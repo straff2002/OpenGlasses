@@ -58,6 +58,10 @@ struct ManualTable: Codable, Equatable {
 
         /// The number a reader turns to: the printed one when known.
         var spoken: String { printed ?? String(physical) }
+
+        /// What a table written in a vault's own core file has for a page (Plan MV P0): none. The
+        /// pages it was taken from are in its heading ([[CoreCitation]]).
+        static let unpaged = Page(physical: 0)
     }
 
     /// A value column. `path` runs from the outermost group heading to the column's own heading
@@ -208,6 +212,10 @@ struct ManualTable: Codable, Equatable {
         /// A picture of the table, read on the phone by `reader`, its words recognised with
         /// `meanConfidence` (0–1) on average.
         case recognised(reader: Reader, meanConfidence: Double)
+        /// A pipe table in a vault's own core file ([[CoreTableReader]], Plan MV P0), under
+        /// `headings`, outermost first. Built in memory from the installed text each time and never
+        /// stored: encoding one throws.
+        case vaultCore(file: String, headings: [String])
 
         /// Which recognised reading made the grid.
         enum Reader: String, Codable, Equatable {
@@ -309,8 +317,13 @@ struct ManualTable: Codable, Equatable {
     }
 
     /// `source` is written only for a recognised table, and `pictureAreas` only when there are
-    /// any, so a text-layer table stores exactly the JSON it stored before Plan JN.
+    /// any, so a text-layer table stores exactly the JSON it stored before Plan JN. A table read
+    /// from a vault's core file has no page and is never stored (Plan MV P0), so encoding one throws.
     func encode(to encoder: Encoder) throws {
+        if case .vaultCore = source {
+            throw EncodingError.invalidValue(label, .init(codingPath: encoder.codingPath,
+                                                          debugDescription: "a vault core table is never stored"))
+        }
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(label, forKey: .label)
         try container.encode(title, forKey: .title)
@@ -1974,13 +1987,10 @@ enum TableExtractor {
         return nil
     }
 
-    /// A cell's number, unit and markers. Trailing markers — asterisks, daggers, section signs, superscript
-    /// digits after a number, "(a)" — are taken off before the number is read; the text keeps
-    /// them, as printed. A unit is the cell's own ("30 A") or, for a number, its column's.
-    static func parseCell(_ raw: String, markers given: [String], columnUnit: String?) -> ManualTable.Cell {
-        let printed = (raw + given.map(superscripted).joined()).trimmingCharacters(in: .whitespaces)
+    /// `raw` without its trailing footnote markers — asterisks, daggers, section signs,
+    /// superscript digits after a number, "(a)" — and those markers, in the order printed.
+    static func withoutMarkers(_ raw: String) -> (body: String, markers: [String]) {
         var body = raw.trimmingCharacters(in: .whitespaces)
-        var markers = given
         var trailing: [String] = []
         while true {
             if let range = body.range(of: #"(\*+|"# + footnoteSigns + #")$"#, options: .regularExpression) {
@@ -1999,7 +2009,16 @@ enum TableExtractor {
             }
             body = body.trimmingCharacters(in: .whitespaces)
         }
-        markers = trailing + markers
+        return (body, trailing)
+    }
+
+    /// A cell's number, unit and markers. The markers (`withoutMarkers`) are taken off before the
+    /// number is read; the text keeps them, as printed. A unit is the cell's own ("30 A") or, for a
+    /// number, its column's.
+    static func parseCell(_ raw: String, markers given: [String], columnUnit: String?) -> ManualTable.Cell {
+        let printed = (raw + given.map(superscripted).joined()).trimmingCharacters(in: .whitespaces)
+        let (body, trailing) = withoutMarkers(raw)
+        let markers = trailing + given
         guard let regex = try? NSRegularExpression(pattern: numberPattern),
               let match = regex.firstMatch(in: body, range: NSRange(body.startIndex..., in: body)),
               let numberRange = Range(match.range(at: 1), in: body) else {

@@ -1,13 +1,6 @@
 import Foundation
 
-/// What one build of a support report was for. `attempt` sets apart two builds of the same choices.
-struct SupportReportBuildKey: Equatable {
-    let scope: JobTranscriptExport.Scope
-    let options: JobTranscriptExporter.Options
-    var attempt = 0
-}
-
-/// The report sheet's current result, and the rule for which build may set it. Pure.
+/// The report screen's current result, and the rule for which build may set it. Pure.
 ///
 /// Changing a choice cancels the build under way, but a cancelled build can still finish, and after
 /// the newer one. Its result was made for choices that are no longer on screen, so it's dropped:

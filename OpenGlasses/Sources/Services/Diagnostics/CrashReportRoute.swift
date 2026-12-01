@@ -44,7 +44,7 @@ enum CrashReportRoute: Equatable {
            !(keepsFromDeveloper && DeveloperContact.isDeveloper(trimmed)) {
             return .send(to: trimmed, contents: .normal)
         }
-        return .send(to: DiagnosticsReportBuilder.supportEmail,
+        return .send(to: DeveloperContact.supportEmail,
                      contents: keepsFromDeveloper ? .technicalOnly : .normal)
     }
 }

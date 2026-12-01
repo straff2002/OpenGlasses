@@ -15,12 +15,11 @@ struct StagedExportLease: Identifiable, Equatable {
 
 /// The lease owner every non-clinical export family shares.
 ///
-/// `MedicalExportLeaseCoordinator` and `DiagnosticExportCoordinator` each grew their own copy of
-/// this lifecycle because each also carries policy the other does not — a clinical audit trail on
-/// one, a single format and no compliance revoke on the other. The third, fourth and fifth export
-/// families (agent archive, safety report, field session record) carry no such policy at all, so
-/// they share one coordinator rather than adding three more near-identical siblings. The
-/// *mechanism* under all of them is the same object either way: `ProtectedExportFileStore`.
+/// `MedicalExportLeaseCoordinator` has its own copy of this lifecycle because it also carries a
+/// clinical audit trail. The families here (agent archive, safety report, field session record,
+/// expert's reply, report) carry no such policy in their lease, so they share one coordinator rather
+/// than adding near-identical siblings. The *mechanism* under all of them is the same object either
+/// way: `ProtectedExportFileStore`.
 ///
 /// What a lease buys, and what none of these exports had before:
 /// - the session directory is protected and backup-excluded **before** the first byte is written;

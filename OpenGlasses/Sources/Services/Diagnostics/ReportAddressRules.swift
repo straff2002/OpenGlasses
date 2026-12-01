@@ -1,11 +1,11 @@
 import Foundation
 
-/// Who a support, crash or pilot report from this phone can be addressed to, and what it may carry
+/// Who a full, crash or pilot report from this phone can be addressed to, and what it may carry
 /// when it is (Plan NO P0). Plain values, so every combination is a test.
 ///
-/// A report keeps the `Delivery` it was built for. Before it's emailed or shared, `allows` checks it
-/// against the phone as it is then: a company profile, a licence, the saved addresses or Medical
-/// Compliance can all change while the report is on screen.
+/// `ReportPolicy` gets its addresses here, and asks `allows` before it approves a full report. It's
+/// made again from the phone as it is then for every check: a company profile, a licence, the saved
+/// addresses or Medical Compliance can all change while a report is on screen.
 struct ReportAddressRules: Equatable {
     var companyPhone = false
     var medicalCompliance = false
@@ -71,23 +71,6 @@ struct ReportAddressRules: Equatable {
     }
 
     // MARK: - Words
-
-    /// Said on the sheet whenever it's true.
-    func pilotDeveloperNote(for route: Route, recipients: [String]) -> String? {
-        guard case .pilot = route, companyPhone, !medicalCompliance,
-              recipients.contains(where: DeveloperContact.isDeveloper) else { return nil }
-        return String(localized: "This includes Avenkin's developer, who will receive that day's conversations and jobs.")
-    }
-
-    /// Why a report has no address, and what to do about it.
-    func noAddressNote(for route: Route) -> String {
-        if case .pilot = route {
-            return String(localized: "While Medical Compliance is on, pilot reports can't be emailed to the developer from here, and there are no other pilot contacts. Add one in Settings → Advanced & Support, or share the file below.")
-        }
-        return companyPhone
-            ? String(localized: "This phone has no company address to send this report to. Ask your manager for one and add it in Settings → Advanced & Support, or share the file below.")
-            : String(localized: "Add a support address in Settings → Advanced & Support, or share the file below. While Medical Compliance is on, reports with conversations can't be emailed to the developer from here.")
-    }
 
     /// What Settings says under the support email. Nil when the address saved there is the one used.
     struct SupportEmailNote: Equatable {

@@ -1,0 +1,6584 @@
+{
+  "facts" : [
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § LED status characters",
+      "conditions" : {
+
+      },
+      "display" : ". blinking 1 Hz: Meaning: Idle",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Idle"
+        }
+      ],
+      "key" : ". blinking 1 Hz",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : ". blinking 1 Hz",
+      "quantity" : "code",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : ". blinking 1 Hz: Idle. Error codes, LED status characters.",
+      "table" : 0,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § LED status characters",
+      "conditions" : {
+
+      },
+      "display" : "A: Meaning: Indoor blower cfm setting for the current mode",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Indoor blower cfm setting for the current mode"
+        }
+      ],
+      "key" : "A",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "A",
+      "quantity" : "code",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "A: Indoor blower cfm setting for the current mode. Error codes, LED status characters.",
+      "table" : 0,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § LED status characters",
+      "conditions" : {
+
+      },
+      "display" : "C then 1 or 2: Meaning: Cooling stage, then cfm setting",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Cooling stage, then cfm setting"
+        }
+      ],
+      "key" : "C then 1 or 2",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "C then 1 or 2",
+      "quantity" : "code",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "C then 1 or 2: Cooling stage, then cfm setting. Error codes, LED status characters.",
+      "table" : 0,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § LED status characters",
+      "conditions" : {
+
+      },
+      "display" : "d: Meaning: Dehumidification mode, cfm setting",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Dehumidification mode, cfm setting"
+        }
+      ],
+      "key" : "d",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "d",
+      "quantity" : "code",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "d: Dehumidification mode, cfm setting. Error codes, LED status characters.",
+      "table" : 0,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § LED status characters",
+      "conditions" : {
+
+      },
+      "display" : "h then %: Meaning: Variable-capacity heat, % input rate, then cfm",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Variable-capacity heat, % input rate, then cfm"
+        }
+      ],
+      "key" : "h then %",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "h then %",
+      "quantity" : "code",
+      "row" : 4,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "h then %: Variable-capacity heat, % input rate, then cfm. Error codes, LED status characters.",
+      "table" : 0,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § LED status characters",
+      "conditions" : {
+
+      },
+      "display" : "H then 1 or 2: Meaning: Heat stage, then cfm setting",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Heat stage, then cfm setting"
+        }
+      ],
+      "key" : "H then 1 or 2",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "H then 1 or 2",
+      "quantity" : "code",
+      "row" : 5,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "H then 1 or 2: Heat stage, then cfm setting. Error codes, LED status characters.",
+      "table" : 0,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § LED status characters",
+      "conditions" : {
+
+      },
+      "display" : "df: Meaning: Defrost mode",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Defrost mode"
+        }
+      ],
+      "key" : "df",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "df",
+      "quantity" : "code",
+      "row" : 6,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "df: Defrost mode. Error codes, LED status characters.",
+      "table" : 0,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § LED status characters",
+      "conditions" : {
+
+      },
+      "display" : "U: Meaning: Discharge air temperature",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Discharge air temperature"
+        }
+      ],
+      "key" : "U",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "U",
+      "quantity" : "code",
+      "row" : 7,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "U: Discharge air temperature. Error codes, LED status characters.",
+      "table" : 0,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § LED status characters",
+      "conditions" : {
+
+      },
+      "display" : "- - two horizontal bars: Meaning: Soft disable: the thermostat found a BUS device it does not recognise. Check wiring, cycle power to the displaying control, run thermostat setup, reset / resetAll under system devices (SM p.18)",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Soft disable: the thermostat found a BUS device it does not recognise. Check wiring, cycle power to the displaying control, run thermostat setup, reset / resetAll under system devices (SM p.18)"
+        }
+      ],
+      "key" : "- - two horizontal bars",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "- - two horizontal bars",
+      "quantity" : "code",
+      "row" : 8,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "- - two horizontal bars: Soft disable: the thermostat found a BUS device it does not recognise. Check wiring, cycle power to the displaying control, run thermostat setup, reset / resetAll under system devices (SM p.18). Error codes, LED status characters.",
+      "table" : 0,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § LED status characters",
+      "conditions" : {
+
+      },
+      "display" : "≡ three horizontal bars, then E203: Meaning: Unit size code not recognised; program it (II p.70, procedure slp99_unit_size_code)",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Unit size code not recognised; program it (II p.70, procedure slp99_unit_size_code)"
+        }
+      ],
+      "key" : "≡ three horizontal bars, then E203",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "≡ three horizontal bars, then E203",
+      "quantity" : "code",
+      "row" : 9,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "≡ three horizontal bars, then E203: Unit size code not recognised; program it (II p.70, procedure slp99_unit_size_code). Error codes, LED status characters.",
+      "table" : 0,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E105: Meaning: Device communication problem; no other devices on the BUS · Action: Check for mis-wire, loose connections, and a high-voltage noise source nearby (welder etc.)",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Device communication problem; no other devices on the BUS"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check for mis-wire, loose connections, and a high-voltage noise source nearby (welder etc.)"
+        }
+      ],
+      "key" : "E105",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E105",
+      "quantity" : "code",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E105: Device communication problem; no other devices on the BUS. Action: Check for mis-wire, loose connections, and a high-voltage noise source nearby (welder etc.). Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E110: Meaning: Low line voltage (below nameplate) · Action: Check voltage",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Low line voltage (below nameplate)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check voltage"
+        }
+      ],
+      "key" : "E110",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E110",
+      "quantity" : "code",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E110: Low line voltage (below nameplate). Action: Check voltage. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E111: Meaning: Line voltage polarity reversed · Action: Reverse line wiring; resumes 5 s after recovery",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Line voltage polarity reversed"
+        },
+        {
+          "label" : "Action",
+          "text" : "Reverse line wiring; resumes 5 s after recovery"
+        }
+      ],
+      "key" : "E111",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E111",
+      "quantity" : "code",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E111: Line voltage polarity reversed. Action: Reverse line wiring; resumes 5 s after recovery. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E112: Meaning: Earth ground not detected; system shuts down · Action: Provide proper earth ground; resumes 5 s after recovery",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Earth ground not detected; system shuts down"
+        },
+        {
+          "label" : "Action",
+          "text" : "Provide proper earth ground; resumes 5 s after recovery"
+        }
+      ],
+      "key" : "E112",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E112",
+      "quantity" : "code",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E112: Earth ground not detected; system shuts down. Action: Provide proper earth ground; resumes 5 s after recovery. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E113: Meaning: High line voltage (above nameplate) · Action: Check voltage",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "High line voltage (above nameplate)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check voltage"
+        }
+      ],
+      "key" : "E113",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E113",
+      "quantity" : "code",
+      "row" : 4,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E113: High line voltage (above nameplate). Action: Check voltage. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E114: Meaning: Line frequency out of range; no 60 Hz · Action: Check voltage and frequency",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Line frequency out of range; no 60 Hz"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check voltage and frequency"
+        }
+      ],
+      "key" : "E114",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E114",
+      "quantity" : "code",
+      "row" : 5,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E114: Line frequency out of range; no 60 Hz. Action: Check voltage and frequency. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E115: Meaning: Low 24 V (range 18–30 V); control restarts when recovered · Action: Check 24 V",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Low 24 V (range 18–30 V); control restarts when recovered"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check 24 V"
+        }
+      ],
+      "key" : "E115",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E115",
+      "quantity" : "code",
+      "row" : 6,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E115: Low 24 V (range 18–30 V); control restarts when recovered. Action: Check 24 V. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E117: Meaning: Poor ground detected (warning only) · Action: Provide proper grounding; clears 30 s after recovery",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Poor ground detected (warning only)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Provide proper grounding; clears 30 s after recovery"
+        }
+      ],
+      "key" : "E117",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E117",
+      "quantity" : "code",
+      "row" : 7,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E117: Poor ground detected (warning only). Action: Provide proper grounding; clears 30 s after recovery. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E118: Meaning: Reset limit exceeded, hard lockout: six manual soft-lockout exits within 15 min · Action: Power-cycle to clear",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Reset limit exceeded, hard lockout: six manual soft-lockout exits within 15 min"
+        },
+        {
+          "label" : "Action",
+          "text" : "Power-cycle to clear"
+        }
+      ],
+      "key" : "E118",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E118",
+      "quantity" : "code",
+      "row" : 8,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E118: Reset limit exceeded, hard lockout: six manual soft-lockout exits within 15 min. Action: Power-cycle to clear. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E120: Meaning: Unresponsive device; usually the outdoor unit slow to answer polling · Action: Recycle power, check wiring",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Unresponsive device; usually the outdoor unit slow to answer polling"
+        },
+        {
+          "label" : "Action",
+          "text" : "Recycle power, check wiring"
+        }
+      ],
+      "key" : "E120",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E120",
+      "quantity" : "code",
+      "row" : 9,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E120: Unresponsive device; usually the outdoor unit slow to answer polling. Action: Recycle power, check wiring. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E124: Meaning: Communicating thermostat signal missing more than 3 min · Action: Check connections; cycle power on the thermostat",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Communicating thermostat signal missing more than 3 min"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check connections; cycle power on the thermostat"
+        }
+      ],
+      "key" : "E124",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E124",
+      "quantity" : "code",
+      "row" : 10,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E124: Communicating thermostat signal missing more than 3 min. Action: Check connections; cycle power on the thermostat. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E125: Meaning: Control failed self-check / internal hardware error (flame-sense circuit, pin shorts) · Action: Cycle power; replace control if persistent",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Control failed self-check / internal hardware error (flame-sense circuit, pin shorts)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Cycle power; replace control if persistent"
+        }
+      ],
+      "key" : "E125",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E125",
+      "quantity" : "code",
+      "row" : 11,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E125: Control failed self-check / internal hardware error (flame-sense circuit, pin shorts). Action: Cycle power; replace control if persistent. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E126: Meaning: Failed internal communication between microcontrollers · Action: Cycle power; replace control if persistent",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Failed internal communication between microcontrollers"
+        },
+        {
+          "label" : "Action",
+          "text" : "Cycle power; replace control if persistent"
+        }
+      ],
+      "key" : "E126",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E126",
+      "quantity" : "code",
+      "row" : 12,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E126: Failed internal communication between microcontrollers. Action: Cycle power; replace control if persistent. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Power, ground and communication (E105–E126, E331)",
+      "conditions" : {
+
+      },
+      "display" : "E331: Meaning: Global network connection link problem · Action: For future use",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Global network connection link problem"
+        },
+        {
+          "label" : "Action",
+          "text" : "For future use"
+        }
+      ],
+      "key" : "E331",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E331",
+      "quantity" : "code",
+      "row" : 13,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E331: Global network connection link problem. Action: For future use. Error codes, Power, ground and communication (E105–E126, E331).",
+      "table" : 1,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Sensors, blower configuration and gas valve (E180–E205)",
+      "conditions" : {
+
+      },
+      "display" : "E180: Meaning: Outdoor air sensor failure; only if shorted or out of range (no error if disconnected) · Action: Check sensor",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Outdoor air sensor failure; only if shorted or out of range (no error if disconnected)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check sensor"
+        }
+      ],
+      "key" : "E180",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E180",
+      "quantity" : "code",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E180: Outdoor air sensor failure; only if shorted or out of range (no error if disconnected). Action: Check sensor. Error codes, Sensors, blower configuration and gas valve (E180–E205).",
+      "table" : 2,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Sensors, blower configuration and gas valve (E180–E205)",
+      "conditions" : {
+
+      },
+      "display" : "E200: Meaning: Hard lockout: rollout circuit open or previously open · Action: Correct the cause of the rollout trip or replace the flame rollout switch; test furnace",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Hard lockout: rollout circuit open or previously open"
+        },
+        {
+          "label" : "Action",
+          "text" : "Correct the cause of the rollout trip or replace the flame rollout switch; test furnace"
+        }
+      ],
+      "key" : "E200",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E200",
+      "quantity" : "code",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E200: Hard lockout: rollout circuit open or previously open. Action: Correct the cause of the rollout trip or replace the flame rollout switch; test furnace. Error codes, Sensors, blower configuration and gas valve (E180–E205).",
+      "table" : 2,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Sensors, blower configuration and gas valve (E180–E205)",
+      "conditions" : {
+
+      },
+      "display" : "E201: Meaning: Indoor blower communication failure (includes power outage) · Action: Check blower motor communication",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Indoor blower communication failure (includes power outage)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check blower motor communication"
+        }
+      ],
+      "key" : "E201",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E201",
+      "quantity" : "code",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E201: Indoor blower communication failure (includes power outage). Action: Check blower motor communication. Error codes, Sensors, blower configuration and gas valve (E180–E205).",
+      "table" : 2,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Sensors, blower configuration and gas valve (E180–E205)",
+      "conditions" : {
+
+      },
+      "display" : "E202: Meaning: Indoor blower motor mismatch: motor hp does not match unit capacity · Action: Wrong unit size code; check size codes (II p.70)",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Indoor blower motor mismatch: motor hp does not match unit capacity"
+        },
+        {
+          "label" : "Action",
+          "text" : "Wrong unit size code; check size codes (II p.70)"
+        }
+      ],
+      "key" : "E202",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E202",
+      "quantity" : "code",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E202: Indoor blower motor mismatch: motor hp does not match unit capacity. Action: Wrong unit size code; check size codes (II p.70). Error codes, Sensors, blower configuration and gas valve (E180–E205).",
+      "table" : 2,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Sensors, blower configuration and gas valve (E180–E205)",
+      "conditions" : {
+
+      },
+      "display" : "E203: Meaning: Appliance capacity / size not programmed · Action: Program the unit size code (II p.70)",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Appliance capacity / size not programmed"
+        },
+        {
+          "label" : "Action",
+          "text" : "Program the unit size code (II p.70)"
+        }
+      ],
+      "key" : "E203",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E203",
+      "quantity" : "code",
+      "row" : 4,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E203: Appliance capacity / size not programmed. Action: Program the unit size code (II p.70). Error codes, Sensors, blower configuration and gas valve (E180–E205).",
+      "table" : 2,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Sensors, blower configuration and gas valve (E180–E205)",
+      "conditions" : {
+
+      },
+      "display" : "E204: Meaning: Gas valve mis-wired · Action: Check gas valve operation and wiring",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Gas valve mis-wired"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check gas valve operation and wiring"
+        }
+      ],
+      "key" : "E204",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E204",
+      "quantity" : "code",
+      "row" : 5,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E204: Gas valve mis-wired. Action: Check gas valve operation and wiring. Error codes, Sensors, blower configuration and gas valve (E180–E205).",
+      "table" : 2,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Sensors, blower configuration and gas valve (E180–E205)",
+      "conditions" : {
+
+      },
+      "display" : "E205: Meaning: Gas valve control relay contact shorted · Action: Check gas valve operation",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Gas valve control relay contact shorted"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check gas valve operation"
+        }
+      ],
+      "key" : "E205",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E205",
+      "quantity" : "code",
+      "row" : 6,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E205: Gas valve control relay contact shorted. Action: Check gas valve operation. Error codes, Sensors, blower configuration and gas valve (E180–E205).",
+      "table" : 2,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Ignition, pressure switches, flame and limit (E207–E252)",
+      "conditions" : {
+
+      },
+      "display" : "E207: Meaning: Hot surface ignitor sensed open · Action: Measure ignitor resistance; replace if open or out of specification",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Hot surface ignitor sensed open"
+        },
+        {
+          "label" : "Action",
+          "text" : "Measure ignitor resistance; replace if open or out of specification"
+        }
+      ],
+      "key" : "E207",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E207",
+      "quantity" : "code",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E207: Hot surface ignitor sensed open. Action: Measure ignitor resistance; replace if open or out of specification. Error codes, Ignition, pressure switches, flame and limit (E207–E252).",
+      "table" : 3,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Ignition, pressure switches, flame and limit (E207–E252)",
+      "conditions" : {
+
+      },
+      "display" : "E223: Meaning: Low pressure switch failed open · Action: Measure in. w.c. across the low pressure switch on a heat call; inspect vent and combustion air inducer for restriction",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Low pressure switch failed open"
+        },
+        {
+          "label" : "Action",
+          "text" : "Measure in. w.c. across the low pressure switch on a heat call; inspect vent and combustion air inducer for restriction"
+        }
+      ],
+      "key" : "E223",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E223",
+      "quantity" : "code",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E223: Low pressure switch failed open. Action: Measure in. w.c. across the low pressure switch on a heat call; inspect vent and combustion air inducer for restriction. Error codes, Ignition, pressure switches, flame and limit (E207–E252).",
+      "table" : 3,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Ignition, pressure switches, flame and limit (E207–E252)",
+      "conditions" : {
+
+      },
+      "display" : "E224: Meaning: Low pressure switch failed closed · Action: Check switch for closed contacts; measure operating pressure; inspect vent and inducer",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Low pressure switch failed closed"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check switch for closed contacts; measure operating pressure; inspect vent and inducer"
+        }
+      ],
+      "key" : "E224",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E224",
+      "quantity" : "code",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E224: Low pressure switch failed closed. Action: Check switch for closed contacts; measure operating pressure; inspect vent and inducer. Error codes, Ignition, pressure switches, flame and limit (E207–E252).",
+      "table" : 3,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Ignition, pressure switches, flame and limit (E207–E252)",
+      "conditions" : {
+
+      },
+      "display" : "E225: Meaning: High pressure switch failed open · Action: Measure in. w.c. across the high pressure switch on a heat call; inspect vent and inducer",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "High pressure switch failed open"
+        },
+        {
+          "label" : "Action",
+          "text" : "Measure in. w.c. across the high pressure switch on a heat call; inspect vent and inducer"
+        }
+      ],
+      "key" : "E225",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E225",
+      "quantity" : "code",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E225: High pressure switch failed open. Action: Measure in. w.c. across the high pressure switch on a heat call; inspect vent and inducer. Error codes, Ignition, pressure switches, flame and limit (E207–E252).",
+      "table" : 3,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Ignition, pressure switches, flame and limit (E207–E252)",
+      "conditions" : {
+
+      },
+      "display" : "E226: Meaning: High pressure switch failed closed · Action: Check switch for closed contacts; measure operating pressure; inspect vent and inducer",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "High pressure switch failed closed"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check switch for closed contacts; measure operating pressure; inspect vent and inducer"
+        }
+      ],
+      "key" : "E226",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E226",
+      "quantity" : "code",
+      "row" : 4,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E226: High pressure switch failed closed. Action: Check switch for closed contacts; measure operating pressure; inspect vent and inducer. Error codes, Ignition, pressure switches, flame and limit (E207–E252).",
+      "table" : 3,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Ignition, pressure switches, flame and limit (E207–E252)",
+      "conditions" : {
+
+      },
+      "display" : "E227: Meaning: Low pressure switch opened during trial for ignition or run · Action: As E223",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Low pressure switch opened during trial for ignition or run"
+        },
+        {
+          "label" : "Action",
+          "text" : "As E223"
+        }
+      ],
+      "key" : "E227",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E227",
+      "quantity" : "code",
+      "row" : 5,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E227: Low pressure switch opened during trial for ignition or run. Action: As E223. Error codes, Ignition, pressure switches, flame and limit (E207–E252).",
+      "table" : 3,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Ignition, pressure switches, flame and limit (E207–E252)",
+      "conditions" : {
+
+      },
+      "display" : "E228: Meaning: Unable to complete pressure switch calibration · Action: Retry after 300 s; check vent system and pressure switch wiring",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Unable to complete pressure switch calibration"
+        },
+        {
+          "label" : "Action",
+          "text" : "Retry after 300 s; check vent system and pressure switch wiring"
+        }
+      ],
+      "key" : "E228",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E228",
+      "quantity" : "code",
+      "row" : 6,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E228: Unable to complete pressure switch calibration. Action: Retry after 300 s; check vent system and pressure switch wiring. Error codes, Ignition, pressure switches, flame and limit (E207–E252).",
+      "table" : 3,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Ignition, pressure switches, flame and limit (E207–E252)",
+      "conditions" : {
+
+      },
+      "display" : "E240: Meaning: Low flame current in run mode · Action: Check flame sensor microamps (service_values.md); clean or replace sensor; check neutral-to-ground voltage (TABLE 40 / SM p.68)",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Low flame current in run mode"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check flame sensor microamps (service_values.md); clean or replace sensor; check neutral-to-ground voltage (TABLE 40 / SM p.68)"
+        }
+      ],
+      "key" : "E240",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E240",
+      "quantity" : "code",
+      "row" : 7,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E240: Low flame current in run mode. Action: Check flame sensor microamps (service_values.md); clean or replace sensor; check neutral-to-ground voltage (TABLE 40 / SM p.68). Error codes, Ignition, pressure switches, flame and limit (E207–E252).",
+      "table" : 3,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Ignition, pressure switches, flame and limit (E207–E252)",
+      "conditions" : {
+
+      },
+      "display" : "E241: Meaning: Flame sensed out of sequence; flame still present · Action: Shut off gas; check for a leaking gas valve",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Flame sensed out of sequence; flame still present"
+        },
+        {
+          "label" : "Action",
+          "text" : "Shut off gas; check for a leaking gas valve"
+        }
+      ],
+      "key" : "E241",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E241",
+      "quantity" : "code",
+      "row" : 8,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E241: Flame sensed out of sequence; flame still present. Action: Shut off gas; check for a leaking gas valve. Error codes, Ignition, pressure switches, flame and limit (E207–E252).",
+      "table" : 3,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Ignition, pressure switches, flame and limit (E207–E252)",
+      "conditions" : {
+
+      },
+      "display" : "E250: Meaning: Limit switch circuit open · Action: Find why the limit trips: overfire, low airflow",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Limit switch circuit open"
+        },
+        {
+          "label" : "Action",
+          "text" : "Find why the limit trips: overfire, low airflow"
+        }
+      ],
+      "key" : "E250",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E250",
+      "quantity" : "code",
+      "row" : 9,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E250: Limit switch circuit open. Action: Find why the limit trips: overfire, low airflow. Error codes, Ignition, pressure switches, flame and limit (E207–E252).",
+      "table" : 3,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Ignition, pressure switches, flame and limit (E207–E252)",
+      "conditions" : {
+
+      },
+      "display" : "E252: Meaning: Discharge air temperature too high (gas heat only) · Action: Check temperature rise, airflow and input rate",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Discharge air temperature too high (gas heat only)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check temperature rise, airflow and input rate"
+        }
+      ],
+      "key" : "E252",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E252",
+      "quantity" : "code",
+      "row" : 10,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E252: Discharge air temperature too high (gas heat only). Action: Check temperature rise, airflow and input rate. Error codes, Ignition, pressure switches, flame and limit (E207–E252).",
+      "table" : 3,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Soft lockouts (E270–E276)",
+      "conditions" : {
+
+      },
+      "display" : "E270: Meaning: Maximum ignition retries; no flame current sensed · Action: Check gas flow, ignitor lighting the burner, flame sensor current (procedure slp99_no_ignition)",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Maximum ignition retries; no flame current sensed"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check gas flow, ignitor lighting the burner, flame sensor current (procedure slp99_no_ignition)"
+        }
+      ],
+      "key" : "E270",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E270",
+      "quantity" : "code",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E270: Maximum ignition retries; no flame current sensed. Action: Check gas flow, ignitor lighting the burner, flame sensor current (procedure slp99_no_ignition). Error codes, Soft lockouts (E270–E276).",
+      "table" : 4,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Soft lockouts (E270–E276)",
+      "conditions" : {
+
+      },
+      "display" : "E271: Meaning: Maximum retries; last retry failed on the pressure switch opening · Action: See E223 (procedure slp99_pressure_switch_lockout)",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Maximum retries; last retry failed on the pressure switch opening"
+        },
+        {
+          "label" : "Action",
+          "text" : "See E223 (procedure slp99_pressure_switch_lockout)"
+        }
+      ],
+      "key" : "E271",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E271",
+      "quantity" : "code",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E271: Maximum retries; last retry failed on the pressure switch opening. Action: See E223 (procedure slp99_pressure_switch_lockout). Error codes, Soft lockouts (E270–E276).",
+      "table" : 4,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Soft lockouts (E270–E276)",
+      "conditions" : {
+
+      },
+      "display" : "E272: Meaning: Maximum recycles; last recycle due to the pressure switch opening · Action: See E223 and E225",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Maximum recycles; last recycle due to the pressure switch opening"
+        },
+        {
+          "label" : "Action",
+          "text" : "See E223 and E225"
+        }
+      ],
+      "key" : "E272",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E272",
+      "quantity" : "code",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E272: Maximum recycles; last recycle due to the pressure switch opening. Action: See E223 and E225. Error codes, Soft lockouts (E270–E276).",
+      "table" : 4,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Soft lockouts (E270–E276)",
+      "conditions" : {
+
+      },
+      "display" : "E273: Meaning: Maximum recycles; last recycle due to flame failure · Action: See E240",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Maximum recycles; last recycle due to flame failure"
+        },
+        {
+          "label" : "Action",
+          "text" : "See E240"
+        }
+      ],
+      "key" : "E273",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E273",
+      "quantity" : "code",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E273: Maximum recycles; last recycle due to flame failure. Action: See E240. Error codes, Soft lockouts (E270–E276).",
+      "table" : 4,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Soft lockouts (E270–E276)",
+      "conditions" : {
+
+      },
+      "display" : "E274: Meaning: Maximum recycles; limit circuit opened or stayed open longer than 3 min · Action: See E250",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Maximum recycles; limit circuit opened or stayed open longer than 3 min"
+        },
+        {
+          "label" : "Action",
+          "text" : "See E250"
+        }
+      ],
+      "key" : "E274",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E274",
+      "quantity" : "code",
+      "row" : 4,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E274: Maximum recycles; limit circuit opened or stayed open longer than 3 min. Action: See E250. Error codes, Soft lockouts (E270–E276).",
+      "table" : 4,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Soft lockouts (E270–E276)",
+      "conditions" : {
+
+      },
+      "display" : "E275: Meaning: Flame sensed out of sequence (from E241); flame signal now gone · Action: See E241",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Flame sensed out of sequence (from E241); flame signal now gone"
+        },
+        {
+          "label" : "Action",
+          "text" : "See E241"
+        }
+      ],
+      "key" : "E275",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E275",
+      "quantity" : "code",
+      "row" : 5,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E275: Flame sensed out of sequence (from E241); flame signal now gone. Action: See E241. Error codes, Soft lockouts (E270–E276).",
+      "table" : 4,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Soft lockouts (E270–E276)",
+      "conditions" : {
+
+      },
+      "display" : "E276: Meaning: Maximum pressure-switch calibration retries · Action: See E228",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Maximum pressure-switch calibration retries"
+        },
+        {
+          "label" : "Action",
+          "text" : "See E228"
+        }
+      ],
+      "key" : "E276",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E276",
+      "quantity" : "code",
+      "row" : 6,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E276: Maximum pressure-switch calibration retries. Action: See E228. Error codes, Soft lockouts (E270–E276).",
+      "table" : 4,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Motors and airflow (E290–E313)",
+      "conditions" : {
+
+      },
+      "display" : "E290: Meaning: Ignitor circuit fault: failed ignitor or triggering circuitry · Action: See E207",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Ignitor circuit fault: failed ignitor or triggering circuitry"
+        },
+        {
+          "label" : "Action",
+          "text" : "See E207"
+        }
+      ],
+      "key" : "E290",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E290",
+      "quantity" : "code",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E290: Ignitor circuit fault: failed ignitor or triggering circuitry. Action: See E207. Error codes, Motors and airflow (E290–E313).",
+      "table" : 5,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Motors and airflow (E290–E313)",
+      "conditions" : {
+
+      },
+      "display" : "E291: Meaning: Restricted airflow: cfm below what minimum firing rate needs · Action: Check filter, airflow restriction, blower performance",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Restricted airflow: cfm below what minimum firing rate needs"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check filter, airflow restriction, blower performance"
+        }
+      ],
+      "key" : "E291",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E291",
+      "quantity" : "code",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E291: Restricted airflow: cfm below what minimum firing rate needs. Action: Check filter, airflow restriction, blower performance. Error codes, Motors and airflow (E290–E313).",
+      "table" : 5,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Motors and airflow (E290–E313)",
+      "conditions" : {
+
+      },
+      "display" : "E292: Meaning: Indoor blower motor unable to start (seized bearing, stuck wheel) · Action: Replace motor or wheel if the assembly will not run or perform",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Indoor blower motor unable to start (seized bearing, stuck wheel)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Replace motor or wheel if the assembly will not run or perform"
+        }
+      ],
+      "key" : "E292",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E292",
+      "quantity" : "code",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E292: Indoor blower motor unable to start (seized bearing, stuck wheel). Action: Replace motor or wheel if the assembly will not run or perform. Error codes, Motors and airflow (E290–E313).",
+      "table" : 5,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Motors and airflow (E290–E313)",
+      "conditions" : {
+
+      },
+      "display" : "E294: Meaning: Combustion air inducer amp draw too high · Action: Check inducer bearings, wiring, amps; replace if it does not perform",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Combustion air inducer amp draw too high"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check inducer bearings, wiring, amps; replace if it does not perform"
+        }
+      ],
+      "key" : "E294",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E294",
+      "quantity" : "code",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E294: Combustion air inducer amp draw too high. Action: Check inducer bearings, wiring, amps; replace if it does not perform. Error codes, Motors and airflow (E290–E313).",
+      "table" : 5,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Motors and airflow (E290–E313)",
+      "conditions" : {
+
+      },
+      "display" : "E295: Meaning: Indoor blower motor over temperature (internal protector tripped) · Action: Check motor bearings and amps; replace if necessary",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Indoor blower motor over temperature (internal protector tripped)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check motor bearings and amps; replace if necessary"
+        }
+      ],
+      "key" : "E295",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E295",
+      "quantity" : "code",
+      "row" : 4,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E295: Indoor blower motor over temperature (internal protector tripped). Action: Check motor bearings and amps; replace if necessary. Error codes, Motors and airflow (E290–E313).",
+      "table" : 5,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Motors and airflow (E290–E313)",
+      "conditions" : {
+
+      },
+      "display" : "E310: Meaning: Discharge air temperature sensor (DATS) out of range; only shorted or out of range, shown in Field Test mode · Action: Check DATS location and wiring (SM p.69–70)",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Discharge air temperature sensor (DATS) out of range; only shorted or out of range, shown in Field Test mode"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check DATS location and wiring (SM p.69–70)"
+        }
+      ],
+      "key" : "E310",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E310",
+      "quantity" : "code",
+      "row" : 5,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E310: Discharge air temperature sensor (DATS) out of range; only shorted or out of range, shown in Field Test mode. Action: Check DATS location and wiring (SM p.69–70). Error codes, Motors and airflow (E290–E313).",
+      "table" : 5,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Motors and airflow (E290–E313)",
+      "conditions" : {
+
+      },
+      "display" : "E311: Meaning: Heat rate reduced to match blower airflow (cutback) · Action: Replace filter or repair duct restriction",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Heat rate reduced to match blower airflow (cutback)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Replace filter or repair duct restriction"
+        }
+      ],
+      "key" : "E311",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E311",
+      "quantity" : "code",
+      "row" : 6,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E311: Heat rate reduced to match blower airflow (cutback). Action: Replace filter or repair duct restriction. Error codes, Motors and airflow (E290–E313).",
+      "table" : 5,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Motors and airflow (E290–E313)",
+      "conditions" : {
+
+      },
+      "display" : "E312: Meaning: Restricted airflow in cooling or continuous fan; blower running below cfm setting (cutback, 0–0.8 in. w.c. design range) · Action: Check filter and ductwork",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Restricted airflow in cooling or continuous fan; blower running below cfm setting (cutback, 0–0.8 in. w.c. design range)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check filter and ductwork"
+        }
+      ],
+      "key" : "E312",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E312",
+      "quantity" : "code",
+      "row" : 7,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E312: Restricted airflow in cooling or continuous fan; blower running below cfm setting (cutback, 0–0.8 in. w.c. design range). Action: Check filter and ductwork. Error codes, Motors and airflow (E290–E313).",
+      "table" : 5,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Motors and airflow (E290–E313)",
+      "conditions" : {
+
+      },
+      "display" : "E313: Meaning: Indoor / outdoor capacity code mismatch (warning only; clears when commissioning exits) · Action: Check configuration per installation instructions",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Indoor / outdoor capacity code mismatch (warning only; clears when commissioning exits)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check configuration per installation instructions"
+        }
+      ],
+      "key" : "E313",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E313",
+      "quantity" : "code",
+      "row" : 8,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E313: Indoor / outdoor capacity code mismatch (warning only; clears when commissioning exits). Action: Check configuration per installation instructions. Error codes, Motors and airflow (E290–E313).",
+      "table" : 5,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Relays and interlock (E345–E370)",
+      "conditions" : {
+
+      },
+      "display" : "E345: Meaning: O relay failure · Action: Replace integrated control",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "O relay failure"
+        },
+        {
+          "label" : "Action",
+          "text" : "Replace integrated control"
+        }
+      ],
+      "key" : "E345",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E345",
+      "quantity" : "code",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E345: O relay failure. Action: Replace integrated control. Error codes, Relays and interlock (E345–E370).",
+      "table" : 6,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Relays and interlock (E345–E370)",
+      "conditions" : {
+
+      },
+      "display" : "E347: Meaning: No 24 V on Y1 to C with a non-communicating outdoor unit; Y1 / stage 1 relay failed · Action: Check relay; replace control",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "No 24 V on Y1 to C with a non-communicating outdoor unit; Y1 / stage 1 relay failed"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check relay; replace control"
+        }
+      ],
+      "key" : "E347",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E347",
+      "quantity" : "code",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E347: No 24 V on Y1 to C with a non-communicating outdoor unit; Y1 / stage 1 relay failed. Action: Check relay; replace control. Error codes, Relays and interlock (E345–E370).",
+      "table" : 6,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Relays and interlock (E345–E370)",
+      "conditions" : {
+
+      },
+      "display" : "E348: Meaning: No 24 V on Y2 to C with a non-communicating outdoor unit; Y2 / stage 2 relay failed · Action: Check relay; replace control",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "No 24 V on Y2 to C with a non-communicating outdoor unit; Y2 / stage 2 relay failed"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check relay; replace control"
+        }
+      ],
+      "key" : "E348",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E348",
+      "quantity" : "code",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E348: No 24 V on Y2 to C with a non-communicating outdoor unit; Y2 / stage 2 relay failed. Action: Check relay; replace control. Error codes, Relays and interlock (E345–E370).",
+      "table" : 6,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Relays and interlock (E345–E370)",
+      "conditions" : {
+
+      },
+      "display" : "E370: Meaning: Interlock switch open for 2 min (loss of 24 VAC on DS) · Action: Wait for the interlock to close; clears after 10 s of continuous 24 VAC on DS or a power reset",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Interlock switch open for 2 min (loss of 24 VAC on DS)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Wait for the interlock to close; clears after 10 s of continuous 24 VAC on DS or a power reset"
+        }
+      ],
+      "key" : "E370",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E370",
+      "quantity" : "code",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E370: Interlock switch open for 2 min (loss of 24 VAC on DS). Action: Wait for the interlock to close; clears after 10 s of continuous 24 VAC on DS or a power reset. Error codes, Relays and interlock (E345–E370).",
+      "table" : 6,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Low GWP refrigerant detection, R-454B (E150–E164, E390)",
+      "conditions" : {
+
+      },
+      "display" : "E150: Meaning: Refrigerant leak detected · Action: Blower purges at high speed and 24 V to the thermostat is dropped; repair the leak and verify charge. Cannot be cleared while the sensor reports a leak",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Refrigerant leak detected"
+        },
+        {
+          "label" : "Action",
+          "text" : "Blower purges at high speed and 24 V to the thermostat is dropped; repair the leak and verify charge. Cannot be cleared while the sensor reports a leak"
+        }
+      ],
+      "key" : "E150",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E150",
+      "quantity" : "code",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E150: Refrigerant leak detected. Action: Blower purges at high speed and 24 V to the thermostat is dropped; repair the leak and verify charge. Cannot be cleared while the sensor reports a leak. Error codes, Low GWP refrigerant detection, R-454B (E150–E164, E390).",
+      "table" : 7,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Low GWP refrigerant detection, R-454B (E150–E164, E390)",
+      "conditions" : {
+
+      },
+      "display" : "E151: Meaning: Leak detector sensor #1 fault · Action: Sensor may need replacement; clears when the sensor stops reporting a fault",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Leak detector sensor #1 fault"
+        },
+        {
+          "label" : "Action",
+          "text" : "Sensor may need replacement; clears when the sensor stops reporting a fault"
+        }
+      ],
+      "key" : "E151",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E151",
+      "quantity" : "code",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E151: Leak detector sensor #1 fault. Action: Sensor may need replacement; clears when the sensor stops reporting a fault. Error codes, Low GWP refrigerant detection, R-454B (E150–E164, E390).",
+      "table" : 7,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Low GWP refrigerant detection, R-454B (E150–E164, E390)",
+      "conditions" : {
+
+      },
+      "display" : "E152: Meaning: Leak detector sensor #2 fault · Action: As E151",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Leak detector sensor #2 fault"
+        },
+        {
+          "label" : "Action",
+          "text" : "As E151"
+        }
+      ],
+      "key" : "E152",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E152",
+      "quantity" : "code",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E152: Leak detector sensor #2 fault. Action: As E151. Error codes, Low GWP refrigerant detection, R-454B (E150–E164, E390).",
+      "table" : 7,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Low GWP refrigerant detection, R-454B (E150–E164, E390)",
+      "conditions" : {
+
+      },
+      "display" : "E154: Meaning: Sensor #1 communication lost, or invalid sensor DIP switch (enable/disable) · Action: Check harness, connector and sensor for damage; check Low GWP DIP switches. Blower latches at least 5 min; retest with the LGWP test button",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Sensor #1 communication lost, or invalid sensor DIP switch (enable/disable)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Check harness, connector and sensor for damage; check Low GWP DIP switches. Blower latches at least 5 min; retest with the LGWP test button"
+        }
+      ],
+      "key" : "E154",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E154",
+      "quantity" : "code",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E154: Sensor #1 communication lost, or invalid sensor DIP switch (enable/disable). Action: Check harness, connector and sensor for damage; check Low GWP DIP switches. Blower latches at least 5 min; retest with the LGWP test button. Error codes, Low GWP refrigerant detection, R-454B (E150–E164, E390).",
+      "table" : 7,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Low GWP refrigerant detection, R-454B (E150–E164, E390)",
+      "conditions" : {
+
+      },
+      "display" : "E155: Meaning: Sensor #2 communication lost · Action: As E154",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Sensor #2 communication lost"
+        },
+        {
+          "label" : "Action",
+          "text" : "As E154"
+        }
+      ],
+      "key" : "E155",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E155",
+      "quantity" : "code",
+      "row" : 4,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E155: Sensor #2 communication lost. Action: As E154. Error codes, Low GWP refrigerant detection, R-454B (E150–E164, E390).",
+      "table" : 7,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Low GWP refrigerant detection, R-454B (E150–E164, E390)",
+      "conditions" : {
+
+      },
+      "display" : "E160: Meaning: Sensor #1 type incorrect for this application · Action: Replace with a Lennox-approved sensor; blower latches at least 5 min",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Sensor #1 type incorrect for this application"
+        },
+        {
+          "label" : "Action",
+          "text" : "Replace with a Lennox-approved sensor; blower latches at least 5 min"
+        }
+      ],
+      "key" : "E160",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E160",
+      "quantity" : "code",
+      "row" : 5,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E160: Sensor #1 type incorrect for this application. Action: Replace with a Lennox-approved sensor; blower latches at least 5 min. Error codes, Low GWP refrigerant detection, R-454B (E150–E164, E390).",
+      "table" : 7,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Low GWP refrigerant detection, R-454B (E150–E164, E390)",
+      "conditions" : {
+
+      },
+      "display" : "E161: Meaning: Sensor #2 type incorrect · Action: As E160",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Sensor #2 type incorrect"
+        },
+        {
+          "label" : "Action",
+          "text" : "As E160"
+        }
+      ],
+      "key" : "E161",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E161",
+      "quantity" : "code",
+      "row" : 6,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E161: Sensor #2 type incorrect. Action: As E160. Error codes, Low GWP refrigerant detection, R-454B (E150–E164, E390).",
+      "table" : 7,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Low GWP refrigerant detection, R-454B (E150–E164, E390)",
+      "conditions" : {
+
+      },
+      "display" : "E163: Meaning: Furnace control board failure (Low GWP) · Action: May require control board replacement; clears when the controller operates normally",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Furnace control board failure (Low GWP)"
+        },
+        {
+          "label" : "Action",
+          "text" : "May require control board replacement; clears when the controller operates normally"
+        }
+      ],
+      "key" : "E163",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E163",
+      "quantity" : "code",
+      "row" : 7,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E163: Furnace control board failure (Low GWP). Action: May require control board replacement; clears when the controller operates normally. Error codes, Low GWP refrigerant detection, R-454B (E150–E164, E390).",
+      "table" : 7,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Low GWP refrigerant detection, R-454B (E150–E164, E390)",
+      "conditions" : {
+
+      },
+      "display" : "E164: Meaning: Low GWP test mode (test button pressed) · Action: Normal operation resumes and the code clears after 1 min",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Low GWP test mode (test button pressed)"
+        },
+        {
+          "label" : "Action",
+          "text" : "Normal operation resumes and the code clears after 1 min"
+        }
+      ],
+      "key" : "E164",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E164",
+      "quantity" : "code",
+      "row" : 8,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E164: Low GWP test mode (test button pressed). Action: Normal operation resumes and the code clears after 1 min. Error codes, Low GWP refrigerant detection, R-454B (E150–E164, E390).",
+      "table" : 7,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "error_codes.md § Low GWP refrigerant detection, R-454B (E150–E164, E390)",
+      "conditions" : {
+
+      },
+      "display" : "E390: Meaning: Low GWP relay stuck · Action: May require control board replacement; clears when the relay operates normally",
+      "entries" : [
+        {
+          "label" : "Meaning",
+          "text" : "Low GWP relay stuck"
+        },
+        {
+          "label" : "Action",
+          "text" : "May require control board replacement; clears when the relay operates normally"
+        }
+      ],
+      "key" : "E390",
+      "kind" : "code",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "E390",
+      "quantity" : "code",
+      "row" : 9,
+      "scope" : [
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "E390: Low GWP relay stuck. Action: May require control board replacement; clears when the relay operates normally. Error codes, Low GWP refrigerant detection, R-454B (E150–E164, E390).",
+      "table" : 7,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "II p.70",
+      "column" : 1,
+      "conditions" : {
+
+      },
+      "display" : "SLP99UHXV-070-36B: unit size code A",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK"
+      ],
+      "printed" : "A",
+      "quantity" : "unit size code",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "On the SLP99UHXV-070-36B: unit size code A. Installation instructions page 70.",
+      "table" : 8,
+      "unit_in_cell" : false,
+      "value" : "words A"
+    },
+    {
+      "basis" : "known",
+      "citation" : "II p.70",
+      "column" : 1,
+      "conditions" : {
+
+      },
+      "display" : "SLP99UHXV-090-36C: unit size code b",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV36CK"
+      ],
+      "printed" : "b",
+      "quantity" : "unit size code",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "On the SLP99UHXV-090-36C: unit size code b. Installation instructions page 70.",
+      "table" : 8,
+      "unit_in_cell" : false,
+      "value" : "words b"
+    },
+    {
+      "basis" : "known",
+      "citation" : "II p.70",
+      "column" : 1,
+      "conditions" : {
+
+      },
+      "display" : "SLP99UHXV-090-48C: unit size code C",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV48CK"
+      ],
+      "printed" : "C",
+      "quantity" : "unit size code",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "On the SLP99UHXV-090-48C: unit size code C. Installation instructions page 70.",
+      "table" : 8,
+      "unit_in_cell" : false,
+      "value" : "words C"
+    },
+    {
+      "basis" : "known",
+      "citation" : "II p.70",
+      "column" : 1,
+      "conditions" : {
+
+      },
+      "display" : "SLP99UHXV-090-60C: unit size code d",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "d",
+      "quantity" : "unit size code",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "On the SLP99UHXV-090-60C: unit size code d. Installation instructions page 70.",
+      "table" : 8,
+      "unit_in_cell" : false,
+      "value" : "words d"
+    },
+    {
+      "basis" : "known",
+      "citation" : "II p.70",
+      "column" : 1,
+      "conditions" : {
+
+      },
+      "display" : "SLP99UHXV-110-60C: unit size code E",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH110XV60CK"
+      ],
+      "printed" : "E",
+      "quantity" : "unit size code",
+      "row" : 4,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "On the SLP99UHXV-110-60C: unit size code E. Installation instructions page 70.",
+      "table" : 8,
+      "unit_in_cell" : false,
+      "value" : "words E"
+    },
+    {
+      "basis" : "known",
+      "citation" : "II p.70",
+      "column" : 1,
+      "conditions" : {
+
+      },
+      "display" : "SLP99UHXV-135-60D: unit size code F",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "F",
+      "quantity" : "unit size code",
+      "row" : 5,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "On the SLP99UHXV-135-60D: unit size code F. Installation instructions page 70.",
+      "table" : 8,
+      "unit_in_cell" : false,
+      "value" : "words F"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 34, SM p.64",
+      "column" : 1,
+      "conditions" : {
+        "fuel" : "natural gas"
+      },
+      "display" : "Natural gas: line pressure 4.5 – 10.5 in. w.c.",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "4.5 – 10.5",
+      "quantity" : "line pressure",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "Natural gas: line pressure 4.5 to 10.5 inches of water column. Table 34, service manual page 64.",
+      "table" : 9,
+      "unit" : "in. w.c.",
+      "unit_in_cell" : false,
+      "value" : "range 4.5 to 10.5"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 34, SM p.64",
+      "column" : 1,
+      "conditions" : {
+        "fuel" : "LP"
+      },
+      "display" : "LP: line pressure 11.0 – 13.0 in. w.c.",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "11.0 – 13.0",
+      "quantity" : "line pressure",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unstated",
+        "unstated"
+      ],
+      "spoken" : "LP: line pressure 11.0 to 13.0 inches of water column. Table 34, service manual page 64.",
+      "table" : 9,
+      "unit" : "in. w.c.",
+      "unit_in_cell" : false,
+      "value" : "range 11.0 to 13.0"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 39, SM p.67; Table 35, II p.64",
+      "column" : 1,
+      "conditions" : {
+        "firing rate" : "low fire",
+        "fuel" : "natural gas"
+      },
+      "display" : "Low fire · natural gas · all models except 090XV60C: manifold pressure 0.40 – 0.95 in. w.c.",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "0.40 – 0.95",
+      "quantity" : "manifold pressure",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all_except",
+        "unstated"
+      ],
+      "spoken" : "Low fire, natural gas, all models except the 090XV60C: manifold pressure 0.40 to 0.95 inches of water column. Table 39, service manual page 67.",
+      "table" : 10,
+      "unit" : "in. w.c.",
+      "unit_in_cell" : false,
+      "value" : "range 0.40 to 0.95"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 39, SM p.67; Table 35, II p.64",
+      "column" : 2,
+      "conditions" : {
+        "firing rate" : "low fire",
+        "fuel" : "LP"
+      },
+      "display" : "Low fire · LP · all models except 090XV60C: manifold pressure 1.2 – 2.8 in. w.c.",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "1.2 – 2.8",
+      "quantity" : "manifold pressure",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all_except",
+        "unstated"
+      ],
+      "spoken" : "Low fire, LP, all models except the 090XV60C: manifold pressure 1.2 to 2.8 inches of water column. Table 39, service manual page 67.",
+      "table" : 10,
+      "unit" : "in. w.c.",
+      "unit_in_cell" : false,
+      "value" : "range 1.2 to 2.8"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 39, SM p.67; Table 35, II p.64",
+      "column" : 3,
+      "conditions" : {
+        "firing rate" : "low fire"
+      },
+      "display" : "Low fire · all models except 090XV60C: operating pressure signal 0.20 – 0.40 in. w.c.",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "0.20 – 0.40",
+      "quantity" : "operating pressure signal",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all_except",
+        "unstated"
+      ],
+      "spoken" : "Low fire, all models except the 090XV60C: operating pressure signal 0.20 to 0.40 inches of water column. Table 39, service manual page 67.",
+      "table" : 10,
+      "unit" : "in. w.c.",
+      "unit_in_cell" : false,
+      "value" : "range 0.20 to 0.40"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 39, SM p.67; Table 35, II p.64",
+      "column" : 1,
+      "conditions" : {
+        "firing rate" : "low fire",
+        "fuel" : "natural gas"
+      },
+      "display" : "Low fire · natural gas · 090XV60C: manifold pressure 0.30 – 0.85 in. w.c.",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "0.30 – 0.85",
+      "quantity" : "manifold pressure",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Low fire, natural gas, on the 090XV60C: manifold pressure 0.30 to 0.85 inches of water column. Table 39, service manual page 67.",
+      "table" : 10,
+      "unit" : "in. w.c.",
+      "unit_in_cell" : false,
+      "value" : "range 0.30 to 0.85"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 39, SM p.67; Table 35, II p.64",
+      "column" : 3,
+      "conditions" : {
+        "firing rate" : "low fire",
+        "fuel" : "natural gas"
+      },
+      "display" : "Low fire · natural gas · 090XV60C: operating pressure signal 0.15 – 0.35 in. w.c.",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "0.15 – 0.35",
+      "quantity" : "operating pressure signal",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Low fire, natural gas, on the 090XV60C: operating pressure signal 0.15 to 0.35 inches of water column. Table 39, service manual page 67.",
+      "table" : 10,
+      "unit" : "in. w.c.",
+      "unit_in_cell" : false,
+      "value" : "range 0.15 to 0.35"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 39, SM p.67; Table 35, II p.64",
+      "column" : 2,
+      "conditions" : {
+        "firing rate" : "low fire",
+        "fuel" : "LP"
+      },
+      "display" : "Low fire · LP · 090XV60C: manifold pressure 1.2 – 2.8 in. w.c.",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "1.2 – 2.8",
+      "quantity" : "manifold pressure",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Low fire, LP, on the 090XV60C: manifold pressure 1.2 to 2.8 inches of water column. Table 39, service manual page 67.",
+      "table" : 10,
+      "unit" : "in. w.c.",
+      "unit_in_cell" : false,
+      "value" : "range 1.2 to 2.8"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 39, SM p.67; Table 35, II p.64",
+      "column" : 3,
+      "conditions" : {
+        "firing rate" : "low fire",
+        "fuel" : "LP"
+      },
+      "display" : "Low fire · LP · 090XV60C: operating pressure signal 0.20 – 0.40 in. w.c.",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "0.20 – 0.40",
+      "quantity" : "operating pressure signal",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Low fire, LP, on the 090XV60C: operating pressure signal 0.20 to 0.40 inches of water column. Table 39, service manual page 67.",
+      "table" : 10,
+      "unit" : "in. w.c.",
+      "unit_in_cell" : false,
+      "value" : "range 0.20 to 0.40"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 39, SM p.67; Table 35, II p.64",
+      "column" : 1,
+      "conditions" : {
+        "firing rate" : "high fire",
+        "fuel" : "natural gas"
+      },
+      "display" : "High fire · natural gas · all models: manifold pressure 3.0 – 3.8 in. w.c.",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "3.0 – 3.8",
+      "quantity" : "manifold pressure",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all",
+        "unstated"
+      ],
+      "spoken" : "High fire, natural gas, all models: manifold pressure 3.0 to 3.8 inches of water column. Table 39, service manual page 67.",
+      "table" : 10,
+      "unit" : "in. w.c.",
+      "unit_in_cell" : false,
+      "value" : "range 3.0 to 3.8"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 39, SM p.67; Table 35, II p.64",
+      "column" : 2,
+      "conditions" : {
+        "firing rate" : "high fire",
+        "fuel" : "LP"
+      },
+      "display" : "High fire · LP · all models: manifold pressure 9.1 – 10.5 in. w.c.",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "9.1 – 10.5",
+      "quantity" : "manifold pressure",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all",
+        "unstated"
+      ],
+      "spoken" : "High fire, LP, all models: manifold pressure 9.1 to 10.5 inches of water column. Table 39, service manual page 67.",
+      "table" : 10,
+      "unit" : "in. w.c.",
+      "unit_in_cell" : false,
+      "value" : "range 9.1 to 10.5"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 39, SM p.67; Table 35, II p.64",
+      "column" : 3,
+      "conditions" : {
+        "firing rate" : "high fire"
+      },
+      "display" : "High fire · all models: operating pressure signal 0.95 – 1.25 in. w.c.",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "0.95 – 1.25",
+      "quantity" : "operating pressure signal",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all",
+        "unstated"
+      ],
+      "spoken" : "High fire, all models: operating pressure signal 0.95 to 1.25 inches of water column. Table 39, service manual page 67.",
+      "table" : 10,
+      "unit" : "in. w.c.",
+      "unit_in_cell" : false,
+      "value" : "range 0.95 to 1.25"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 1,
+      "conditions" : {
+        "fuel" : "natural gas",
+        "meter dial" : "1 cubic foot dial"
+      },
+      "display" : "Natural gas · 1 cubic foot dial · 070: meter clocking time 55 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK"
+      ],
+      "printed" : "55 s",
+      "quantity" : "meter clocking time",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Natural gas, 1 cubic foot dial, on the 070: meter clocking time 55 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 55"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 2,
+      "conditions" : {
+        "fuel" : "natural gas",
+        "meter dial" : "2 cubic foot dial"
+      },
+      "display" : "Natural gas · 2 cubic foot dial · 070: meter clocking time 110 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK"
+      ],
+      "printed" : "110 s",
+      "quantity" : "meter clocking time",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Natural gas, 2 cubic foot dial, on the 070: meter clocking time 110 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 110"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 3,
+      "conditions" : {
+        "fuel" : "LP",
+        "meter dial" : "1 cubic foot dial"
+      },
+      "display" : "LP · 1 cubic foot dial · 070: meter clocking time 136 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK"
+      ],
+      "printed" : "136 s",
+      "quantity" : "meter clocking time",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "LP, 1 cubic foot dial, on the 070: meter clocking time 136 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 136"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 4,
+      "conditions" : {
+        "fuel" : "LP",
+        "meter dial" : "2 cubic foot dial"
+      },
+      "display" : "LP · 2 cubic foot dial · 070: meter clocking time 272 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK"
+      ],
+      "printed" : "272 s",
+      "quantity" : "meter clocking time",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "LP, 2 cubic foot dial, on the 070: meter clocking time 272 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 272"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 1,
+      "conditions" : {
+        "fuel" : "natural gas",
+        "meter dial" : "1 cubic foot dial"
+      },
+      "display" : "Natural gas · 1 cubic foot dial · 090: meter clocking time 41 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "41 s",
+      "quantity" : "meter clocking time",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Natural gas, 1 cubic foot dial, on the 090: meter clocking time 41 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 41"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 2,
+      "conditions" : {
+        "fuel" : "natural gas",
+        "meter dial" : "2 cubic foot dial"
+      },
+      "display" : "Natural gas · 2 cubic foot dial · 090: meter clocking time 82 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "82 s",
+      "quantity" : "meter clocking time",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Natural gas, 2 cubic foot dial, on the 090: meter clocking time 82 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 82"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 3,
+      "conditions" : {
+        "fuel" : "LP",
+        "meter dial" : "1 cubic foot dial"
+      },
+      "display" : "LP · 1 cubic foot dial · 090: meter clocking time 102 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "102 s",
+      "quantity" : "meter clocking time",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "LP, 1 cubic foot dial, on the 090: meter clocking time 102 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 102"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 4,
+      "conditions" : {
+        "fuel" : "LP",
+        "meter dial" : "2 cubic foot dial"
+      },
+      "display" : "LP · 2 cubic foot dial · 090: meter clocking time 204 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "204 s",
+      "quantity" : "meter clocking time",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "LP, 2 cubic foot dial, on the 090: meter clocking time 204 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 204"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 1,
+      "conditions" : {
+        "fuel" : "natural gas",
+        "meter dial" : "1 cubic foot dial"
+      },
+      "display" : "Natural gas · 1 cubic foot dial · 110: meter clocking time 33 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH110XV60CK"
+      ],
+      "printed" : "33 s",
+      "quantity" : "meter clocking time",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Natural gas, 1 cubic foot dial, on the 110: meter clocking time 33 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 33"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 2,
+      "conditions" : {
+        "fuel" : "natural gas",
+        "meter dial" : "2 cubic foot dial"
+      },
+      "display" : "Natural gas · 2 cubic foot dial · 110: meter clocking time 66 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH110XV60CK"
+      ],
+      "printed" : "66 s",
+      "quantity" : "meter clocking time",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Natural gas, 2 cubic foot dial, on the 110: meter clocking time 66 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 66"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 3,
+      "conditions" : {
+        "fuel" : "LP",
+        "meter dial" : "1 cubic foot dial"
+      },
+      "display" : "LP · 1 cubic foot dial · 110: meter clocking time 82 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH110XV60CK"
+      ],
+      "printed" : "82 s",
+      "quantity" : "meter clocking time",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "LP, 1 cubic foot dial, on the 110: meter clocking time 82 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 82"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 4,
+      "conditions" : {
+        "fuel" : "LP",
+        "meter dial" : "2 cubic foot dial"
+      },
+      "display" : "LP · 2 cubic foot dial · 110: meter clocking time 164 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH110XV60CK"
+      ],
+      "printed" : "164 s",
+      "quantity" : "meter clocking time",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "LP, 2 cubic foot dial, on the 110: meter clocking time 164 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 164"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 1,
+      "conditions" : {
+        "fuel" : "natural gas",
+        "meter dial" : "1 cubic foot dial"
+      },
+      "display" : "Natural gas · 1 cubic foot dial · 135: meter clocking time 27 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "27 s",
+      "quantity" : "meter clocking time",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Natural gas, 1 cubic foot dial, on the 135: meter clocking time 27 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 27"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 2,
+      "conditions" : {
+        "fuel" : "natural gas",
+        "meter dial" : "2 cubic foot dial"
+      },
+      "display" : "Natural gas · 2 cubic foot dial · 135: meter clocking time 54 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "54 s",
+      "quantity" : "meter clocking time",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Natural gas, 2 cubic foot dial, on the 135: meter clocking time 54 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 54"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 3,
+      "conditions" : {
+        "fuel" : "LP",
+        "meter dial" : "1 cubic foot dial"
+      },
+      "display" : "LP · 1 cubic foot dial · 135: meter clocking time 68 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "68 s",
+      "quantity" : "meter clocking time",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "LP, 1 cubic foot dial, on the 135: meter clocking time 68 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 68"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Table 35, SM p.65; Table 34, II p.62",
+      "column" : 4,
+      "conditions" : {
+        "fuel" : "LP",
+        "meter dial" : "2 cubic foot dial"
+      },
+      "display" : "LP · 2 cubic foot dial · 135: meter clocking time 136 s",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "136 s",
+      "quantity" : "meter clocking time",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "LP, 2 cubic foot dial, on the 135: meter clocking time 136 seconds. Table 35, service manual page 65.",
+      "table" : 11,
+      "unit" : "s",
+      "unit_in_cell" : true,
+      "value" : "number 136"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Tables 36–37, SM p.67",
+      "column" : 1,
+      "conditions" : {
+        "firing rate" : "high fire",
+        "fuel" : "natural gas"
+      },
+      "display" : "High fire · natural gas · 070, 090XV36C, 090XV48C, 110, 135: carbon dioxide 6.5 – 9.0 %",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "6.5 – 9.0",
+      "quantity" : "carbon dioxide",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "High fire, natural gas, on the 070, 090XV36C, 090XV48C, 110 and 135: carbon dioxide 6.5 to 9.0 percent. Tables 36 to 37, service manual page 67.",
+      "table" : 12,
+      "unit" : "%",
+      "unit_in_cell" : false,
+      "value" : "range 6.5 to 9.0"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Tables 36–37, SM p.67",
+      "column" : 2,
+      "conditions" : {
+        "firing rate" : "high fire",
+        "fuel" : "LP"
+      },
+      "display" : "High fire · LP · 070, 090XV36C, 090XV48C, 110, 135: carbon dioxide 7.7 – 10.2 %",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "7.7 – 10.2",
+      "quantity" : "carbon dioxide",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "High fire, LP, on the 070, 090XV36C, 090XV48C, 110 and 135: carbon dioxide 7.7 to 10.2 percent. Tables 36 to 37, service manual page 67.",
+      "table" : 12,
+      "unit" : "%",
+      "unit_in_cell" : false,
+      "value" : "range 7.7 to 10.2"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Tables 36–37, SM p.67",
+      "column" : 3,
+      "conditions" : {
+        "firing rate" : "low fire",
+        "fuel" : "natural gas"
+      },
+      "display" : "Low fire · natural gas · 070, 090XV36C, 090XV48C, 110, 135: carbon dioxide 4.7 – 7.2 %",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "4.7 – 7.2",
+      "quantity" : "carbon dioxide",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Low fire, natural gas, on the 070, 090XV36C, 090XV48C, 110 and 135: carbon dioxide 4.7 to 7.2 percent. Tables 36 to 37, service manual page 67.",
+      "table" : 12,
+      "unit" : "%",
+      "unit_in_cell" : false,
+      "value" : "range 4.7 to 7.2"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Tables 36–37, SM p.67",
+      "column" : 4,
+      "conditions" : {
+        "firing rate" : "low fire",
+        "fuel" : "LP"
+      },
+      "display" : "Low fire · LP · 070, 090XV36C, 090XV48C, 110, 135: carbon dioxide 5.7 – 8.2 %",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "5.7 – 8.2",
+      "quantity" : "carbon dioxide",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Low fire, LP, on the 070, 090XV36C, 090XV48C, 110 and 135: carbon dioxide 5.7 to 8.2 percent. Tables 36 to 37, service manual page 67.",
+      "table" : 12,
+      "unit" : "%",
+      "unit_in_cell" : false,
+      "value" : "range 5.7 to 8.2"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Tables 36–37, SM p.67",
+      "column" : 1,
+      "conditions" : {
+        "firing rate" : "high fire",
+        "fuel" : "natural gas"
+      },
+      "display" : "High fire · natural gas · 090XV60C: carbon dioxide 6.7 – 9.2 %",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "6.7 – 9.2",
+      "quantity" : "carbon dioxide",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "High fire, natural gas, on the 090XV60C: carbon dioxide 6.7 to 9.2 percent. Tables 36 to 37, service manual page 67.",
+      "table" : 12,
+      "unit" : "%",
+      "unit_in_cell" : false,
+      "value" : "range 6.7 to 9.2"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Tables 36–37, SM p.67",
+      "column" : 2,
+      "conditions" : {
+        "firing rate" : "high fire",
+        "fuel" : "LP"
+      },
+      "display" : "High fire · LP · 090XV60C: carbon dioxide 8.0 – 10.5 %",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "8.0 – 10.5",
+      "quantity" : "carbon dioxide",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "High fire, LP, on the 090XV60C: carbon dioxide 8.0 to 10.5 percent. Tables 36 to 37, service manual page 67.",
+      "table" : 12,
+      "unit" : "%",
+      "unit_in_cell" : false,
+      "value" : "range 8.0 to 10.5"
+    },
+    {
+      "basis" : "known",
+      "citation" : "Tables 36–37, SM p.67",
+      "column" : 3,
+      "conditions" : {
+        "firing rate" : "low fire",
+        "fuel" : "natural gas"
+      },
+      "display" : "Low fire · natural gas · 090XV60C: carbon dioxide 5.3 – 7.8 %",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "models" : [
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "5.3 – 7.8",
+      "quantity" : "carbon dioxide",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only",
+        "unstated"
+      ],
+      "spoken" : "Low fire, natural gas, on the 090XV60C: carbon dioxide 5.3 to 7.8 percent. Tables 36 to 37, service manual page 67.",
+      "table" : 12,
+      "unit" : "%",
+      "unit_in_cell" : false,
+      "value" : "range 5.3 to 7.8"
+    },
+    {
+      "basis" : "printed",
+      "citation" : "Table 40, SM p.68",
+      "column" : 1,
+      "conditions" : {
+
+      },
+      "display" : "Row \"Power on, idle\" · column \"Expected VAC\": 0.3 VAC",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "printed" : "0.3",
+      "quantity" : "Expected VAC",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread",
+        "unread"
+      ],
+      "spoken" : "Row \"Power on, idle\", column \"Expected VAC\": 0.3 volts AC. Table 40, service manual page 68.",
+      "table" : 13,
+      "unit" : "VAC",
+      "unit_in_cell" : false,
+      "value" : "number 0.3"
+    },
+    {
+      "basis" : "printed",
+      "citation" : "Table 40, SM p.68",
+      "column" : 2,
+      "conditions" : {
+
+      },
+      "display" : "Row \"Power on, idle\" · column \"Maximum VAC\": 2 VAC",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "printed" : "2",
+      "quantity" : "Maximum VAC",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread",
+        "unread"
+      ],
+      "spoken" : "Row \"Power on, idle\", column \"Maximum VAC\": 2 volts AC. Table 40, service manual page 68.",
+      "table" : 13,
+      "unit" : "VAC",
+      "unit_in_cell" : false,
+      "value" : "number 2"
+    },
+    {
+      "basis" : "printed",
+      "citation" : "Table 40, SM p.68",
+      "column" : 1,
+      "conditions" : {
+
+      },
+      "display" : "Row \"Inducer / ignitor energised\" · column \"Expected VAC\": 0.75 VAC",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "printed" : "0.75",
+      "quantity" : "Expected VAC",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread",
+        "unread"
+      ],
+      "spoken" : "Row \"Inducer / ignitor energised\", column \"Expected VAC\": 0.75 volts AC. Table 40, service manual page 68.",
+      "table" : 13,
+      "unit" : "VAC",
+      "unit_in_cell" : false,
+      "value" : "number 0.75"
+    },
+    {
+      "basis" : "printed",
+      "citation" : "Table 40, SM p.68",
+      "column" : 2,
+      "conditions" : {
+
+      },
+      "display" : "Row \"Inducer / ignitor energised\" · column \"Maximum VAC\": 5 VAC",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "printed" : "5",
+      "quantity" : "Maximum VAC",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread",
+        "unread"
+      ],
+      "spoken" : "Row \"Inducer / ignitor energised\", column \"Maximum VAC\": 5 volts AC. Table 40, service manual page 68.",
+      "table" : 13,
+      "unit" : "VAC",
+      "unit_in_cell" : false,
+      "value" : "number 5"
+    },
+    {
+      "basis" : "printed",
+      "citation" : "Table 40, SM p.68",
+      "column" : 1,
+      "conditions" : {
+
+      },
+      "display" : "Row \"Indoor blower energised\" · column \"Expected VAC\": under 2 VAC",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "printed" : "under 2",
+      "quantity" : "Expected VAC",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread",
+        "unread"
+      ],
+      "spoken" : "Row \"Indoor blower energised\", column \"Expected VAC\": under 2 volts AC. Table 40, service manual page 68.",
+      "table" : 13,
+      "unit" : "VAC",
+      "unit_in_cell" : false,
+      "value" : "words under 2"
+    },
+    {
+      "basis" : "printed",
+      "citation" : "Table 40, SM p.68",
+      "column" : 2,
+      "conditions" : {
+
+      },
+      "display" : "Row \"Indoor blower energised\" · column \"Maximum VAC\": 10 VAC",
+      "entries" : [
+
+      ],
+      "kind" : "value",
+      "printed" : "10",
+      "quantity" : "Maximum VAC",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread",
+        "unread"
+      ],
+      "spoken" : "Row \"Indoor blower energised\", column \"Maximum VAC\": 10 volts AC. Table 40, service manual page 68.",
+      "table" : 13,
+      "unit" : "VAC",
+      "unit_in_cell" : false,
+      "value" : "number 10"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Conversion and high altitude",
+      "conditions" : {
+
+      },
+      "display" : "65W77 · 070, 110, 135: Description: LP/propane changeover kit, 0–10,000 ft · Fits: 070, 110, 135",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "LP/propane changeover kit, 0–10,000 ft"
+        },
+        {
+          "label" : "Fits",
+          "text" : "070, 110, 135"
+        }
+      ],
+      "key" : "65W77",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "65W77",
+      "quantity" : "part",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only"
+      ],
+      "spoken" : "65W77, on the 070, 110 and 135: LP/propane changeover kit, 0–10,000 ft. Fits: 070, 110, 135. Parts, Conversion and high altitude.",
+      "table" : 14,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Conversion and high altitude",
+      "conditions" : {
+
+      },
+      "display" : "20A26 · 090XV36C, 090XV48C, 090XV60C: Description: LP/propane changeover kit, 0–4,500 ft · Fits: 090XV36C, 090XV48C, 090XV60C",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "LP/propane changeover kit, 0–4,500 ft"
+        },
+        {
+          "label" : "Fits",
+          "text" : "090XV36C, 090XV48C, 090XV60C"
+        }
+      ],
+      "key" : "20A26",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "20A26",
+      "quantity" : "part",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only"
+      ],
+      "spoken" : "20A26, on the 090XV36C, 090XV48C and 090XV60C: LP/propane changeover kit, 0–4,500 ft. Fits: 090XV36C, 090XV48C, 090XV60C. Parts, Conversion and high altitude.",
+      "table" : 14,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Conversion and high altitude",
+      "conditions" : {
+
+      },
+      "display" : "20A88 · 090XV36C, 090XV48C, 090XV60C: Description: LP/propane changeover kit, 4,501–10,000 ft · Fits: 090XV36C, 090XV48C, 090XV60C",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "LP/propane changeover kit, 4,501–10,000 ft"
+        },
+        {
+          "label" : "Fits",
+          "text" : "090XV36C, 090XV48C, 090XV60C"
+        }
+      ],
+      "key" : "20A88",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "20A88",
+      "quantity" : "part",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only"
+      ],
+      "spoken" : "20A88, on the 090XV36C, 090XV48C and 090XV60C: LP/propane changeover kit, 4,501–10,000 ft. Fits: 090XV36C, 090XV48C, 090XV60C. Parts, Conversion and high altitude.",
+      "table" : 14,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Conversion and high altitude",
+      "conditions" : {
+
+      },
+      "display" : "20A89 · 090XV60C: Description: Natural burner kit, needed with 20A88 above 4,500 ft · Fits: 090XV60C",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Natural burner kit, needed with 20A88 above 4,500 ft"
+        },
+        {
+          "label" : "Fits",
+          "text" : "090XV60C"
+        }
+      ],
+      "key" : "20A89",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "20A89",
+      "quantity" : "part",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only"
+      ],
+      "spoken" : "20A89, on the 090XV60C: Natural burner kit, needed with 20A88 above 4,500 ft. Fits: 090XV60C. Parts, Conversion and high altitude.",
+      "table" : 14,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Conversion and high altitude",
+      "conditions" : {
+
+      },
+      "display" : "14T65 · 070, 090XV36C, 090XV48C, 110, 135: Description: High-altitude pressure switch, 7,501–10,000 ft · Fits: 070, 090XV36C, 090XV48C, 110, 135",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "High-altitude pressure switch, 7,501–10,000 ft"
+        },
+        {
+          "label" : "Fits",
+          "text" : "070, 090XV36C, 090XV48C, 110, 135"
+        }
+      ],
+      "key" : "14T65",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "14T65",
+      "quantity" : "part",
+      "row" : 4,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only"
+      ],
+      "spoken" : "14T65, on the 070, 090XV36C, 090XV48C, 110 and 135: High-altitude pressure switch, 7,501–10,000 ft. Fits: 070, 090XV36C, 090XV48C, 110, 135. Parts, Conversion and high altitude.",
+      "table" : 14,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Conversion and high altitude",
+      "conditions" : {
+
+      },
+      "display" : "20A87 · 090XV60C: Description: High-altitude pressure switch, 7,501–10,000 ft · Fits: 090XV60C",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "High-altitude pressure switch, 7,501–10,000 ft"
+        },
+        {
+          "label" : "Fits",
+          "text" : "090XV60C"
+        }
+      ],
+      "key" : "20A87",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH090XV60CK"
+      ],
+      "printed" : "20A87",
+      "quantity" : "part",
+      "row" : 5,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "only"
+      ],
+      "spoken" : "20A87, on the 090XV60C: High-altitude pressure switch, 7,501–10,000 ft. Fits: 090XV60C. Parts, Conversion and high altitude.",
+      "table" : 14,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Controls and sensors",
+      "conditions" : {
+
+      },
+      "display" : "22V24 · all models: Description: S40 smart Wi-Fi thermostat · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "S40 smart Wi-Fi thermostat"
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "22V24",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "22V24",
+      "quantity" : "part",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "22V24, all models: S40 smart Wi-Fi thermostat. Fits: All models. Parts, Controls and sensors.",
+      "table" : 15,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Controls and sensors",
+      "conditions" : {
+
+      },
+      "display" : "X2658 · all models: Description: Remote outdoor air temperature sensor · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Remote outdoor air temperature sensor"
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "X2658",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "X2658",
+      "quantity" : "part",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "X2658, all models: Remote outdoor air temperature sensor. Fits: All models. Parts, Controls and sensors.",
+      "table" : 15,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Controls and sensors",
+      "conditions" : {
+
+      },
+      "display" : "27J32 · all models: Description: Transformer kit, 75 VA — for zoning, dual fuel or extra 24 V accessories · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Transformer kit, 75 VA — for zoning, dual fuel or extra 24 V accessories"
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "27J32",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "27J32",
+      "quantity" : "part",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "27J32, all models: Transformer kit, 75 VA — for zoning, dual fuel or extra 24 V accessories. Fits: All models. Parts, Controls and sensors.",
+      "table" : 15,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Controls and sensors",
+      "conditions" : {
+
+      },
+      "display" : "27V53 · all models: Description: Refrigerant Detection System coil sensor kit, for the indoor coil · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Refrigerant Detection System coil sensor kit, for the indoor coil"
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "27V53",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "27V53",
+      "quantity" : "part",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "27V53, all models: Refrigerant Detection System coil sensor kit, for the indoor coil. Fits: All models. Parts, Controls and sensors.",
+      "table" : 15,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Service tools",
+      "conditions" : {
+
+      },
+      "display" : "10L34 · all models: Description: Pressure test adapter kit, for the gas valve taps · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Pressure test adapter kit, for the gas valve taps"
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "10L34",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "10L34",
+      "quantity" : "part",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "10L34, all models: Pressure test adapter kit, for the gas valve taps. Fits: All models. Parts, Service tools.",
+      "table" : 16,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Service tools",
+      "conditions" : {
+
+      },
+      "display" : "31B2001 · all models: Description: Gas leak detector · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Gas leak detector"
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "31B2001",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "31B2001",
+      "quantity" : "part",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "31B2001, all models: Gas leak detector. Fits: All models. Parts, Service tools.",
+      "table" : 16,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Cabinet and condensate",
+      "conditions" : {
+
+      },
+      "display" : "51W10 · all models: Description: Horizontal suspension kit, horizontal installations only · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Horizontal suspension kit, horizontal installations only"
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "51W10",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "51W10",
+      "quantity" : "part",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "51W10, all models: Horizontal suspension kit, horizontal installations only. Fits: All models. Parts, Cabinet and condensate.",
+      "table" : 17,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Cabinet and condensate",
+      "conditions" : {
+
+      },
+      "display" : "50W98: Description: Return air base, upflow only · Fits: 070 (B width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Return air base, upflow only"
+        },
+        {
+          "label" : "Fits",
+          "text" : "070 (B width)"
+        }
+      ],
+      "key" : "50W98",
+      "kind" : "part",
+      "printed" : "50W98",
+      "quantity" : "part",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "50W98: Return air base, upflow only. Fits: 070 (B width). Parts, Cabinet and condensate.",
+      "table" : 17,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Cabinet and condensate",
+      "conditions" : {
+
+      },
+      "display" : "50W99: Description: Return air base, upflow only · Fits: 090XV36C, 090XV48C, 090XV60C, 110 (C width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Return air base, upflow only"
+        },
+        {
+          "label" : "Fits",
+          "text" : "090XV36C, 090XV48C, 090XV60C, 110 (C width)"
+        }
+      ],
+      "key" : "50W99",
+      "kind" : "part",
+      "printed" : "50W99",
+      "quantity" : "part",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "50W99: Return air base, upflow only. Fits: 090XV36C, 090XV48C, 090XV60C, 110 (C width). Parts, Cabinet and condensate.",
+      "table" : 17,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Cabinet and condensate",
+      "conditions" : {
+
+      },
+      "display" : "51W00: Description: Return air base, upflow only · Fits: 135 (D width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Return air base, upflow only"
+        },
+        {
+          "label" : "Fits",
+          "text" : "135 (D width)"
+        }
+      ],
+      "key" : "51W00",
+      "kind" : "part",
+      "printed" : "51W00",
+      "quantity" : "part",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "51W00: Return air base, upflow only. Fits: 135 (D width). Parts, Cabinet and condensate.",
+      "table" : 17,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Cabinet and condensate",
+      "conditions" : {
+
+      },
+      "display" : "10U53 · all models: Description: High performance economizer, commercial only · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "High performance economizer, commercial only"
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "10U53",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "10U53",
+      "quantity" : "part",
+      "row" : 4,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "10U53, all models: High performance economizer, commercial only. Fits: All models. Parts, Cabinet and condensate.",
+      "table" : 17,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Cabinet and condensate",
+      "conditions" : {
+
+      },
+      "display" : "26K68 · all models: Description: Condensate drain heat cable, 6 ft · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Condensate drain heat cable, 6 ft"
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "26K68",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "26K68",
+      "quantity" : "part",
+      "row" : 5,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "26K68, all models: Condensate drain heat cable, 6 ft. Fits: All models. Parts, Cabinet and condensate.",
+      "table" : 17,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Cabinet and condensate",
+      "conditions" : {
+
+      },
+      "display" : "26K69 · all models: Description: Condensate drain heat cable, 24 ft · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Condensate drain heat cable, 24 ft"
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "26K69",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "26K69",
+      "quantity" : "part",
+      "row" : 6,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "26K69, all models: Condensate drain heat cable, 24 ft. Fits: All models. Parts, Cabinet and condensate.",
+      "table" : 17,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Cabinet and condensate",
+      "conditions" : {
+
+      },
+      "display" : "51W18 · all models: Description: Crawl space vent drain kit, US · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Crawl space vent drain kit, US"
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "51W18",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "51W18",
+      "quantity" : "part",
+      "row" : 7,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "51W18, all models: Crawl space vent drain kit, US. Fits: All models. Parts, Cabinet and condensate.",
+      "table" : 17,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Cabinet and condensate",
+      "conditions" : {
+
+      },
+      "display" : "15Z70 · all models: Description: Crawl space vent drain kit, Canada · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Crawl space vent drain kit, Canada"
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "15Z70",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "15Z70",
+      "quantity" : "part",
+      "row" : 8,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "15Z70, all models: Crawl space vent drain kit, Canada. Fits: All models. Parts, Cabinet and condensate.",
+      "table" : 17,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Filter kits",
+      "conditions" : {
+
+      },
+      "display" : "87L96: Description: Air filter and rack kit, horizontal end return, 18 x 25 x 1 in. · Fits: 070 (B width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Air filter and rack kit, horizontal end return, 18 x 25 x 1 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "070 (B width)"
+        }
+      ],
+      "key" : "87L96",
+      "kind" : "part",
+      "printed" : "87L96",
+      "quantity" : "part",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "87L96: Air filter and rack kit, horizontal end return, 18 x 25 x 1 in. Fits: 070 (B width). Parts, Filter kits.",
+      "table" : 18,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Filter kits",
+      "conditions" : {
+
+      },
+      "display" : "87L97: Description: Air filter and rack kit, horizontal end return, 20 x 25 x 1 in. · Fits: 090XV36C, 090XV48C, 090XV60C, 110 (C width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Air filter and rack kit, horizontal end return, 20 x 25 x 1 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "090XV36C, 090XV48C, 090XV60C, 110 (C width)"
+        }
+      ],
+      "key" : "87L97",
+      "kind" : "part",
+      "printed" : "87L97",
+      "quantity" : "part",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "87L97: Air filter and rack kit, horizontal end return, 20 x 25 x 1 in. Fits: 090XV36C, 090XV48C, 090XV60C, 110 (C width). Parts, Filter kits.",
+      "table" : 18,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Filter kits",
+      "conditions" : {
+
+      },
+      "display" : "87L98: Description: Air filter and rack kit, horizontal end return, 25 x 25 x 1 in. · Fits: 135 (D width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Air filter and rack kit, horizontal end return, 25 x 25 x 1 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "135 (D width)"
+        }
+      ],
+      "key" : "87L98",
+      "kind" : "part",
+      "printed" : "87L98",
+      "quantity" : "part",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "87L98: Air filter and rack kit, horizontal end return, 25 x 25 x 1 in. Fits: 135 (D width). Parts, Filter kits.",
+      "table" : 18,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Filter kits",
+      "conditions" : {
+
+      },
+      "display" : "44J22 · all models: Description: Side return filter kit, single, 16 x 25 x 1 in. · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Side return filter kit, single, 16 x 25 x 1 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "44J22",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "44J22",
+      "quantity" : "part",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "44J22, all models: Side return filter kit, single, 16 x 25 x 1 in. Fits: All models. Parts, Filter kits.",
+      "table" : 18,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Filter kits",
+      "conditions" : {
+
+      },
+      "display" : "66K63 · all models: Description: Side return filter kit, ten pack, 16 x 25 x 1 in. · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Side return filter kit, ten pack, 16 x 25 x 1 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "66K63",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "66K63",
+      "quantity" : "part",
+      "row" : 4,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "66K63, all models: Side return filter kit, ten pack, 16 x 25 x 1 in. Fits: All models. Parts, Filter kits.",
+      "table" : 18,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Termination kits",
+      "conditions" : {
+
+      },
+      "display" : "71M80: Description: Direct vent concentric termination, US, 2 in. · Fits: 070 (B width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Direct vent concentric termination, US, 2 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "070 (B width)"
+        }
+      ],
+      "key" : "71M80",
+      "kind" : "part",
+      "printed" : "71M80",
+      "quantity" : "part",
+      "row" : 0,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "71M80: Direct vent concentric termination, US, 2 in. Fits: 070 (B width). Parts, Termination kits.",
+      "table" : 19,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Termination kits",
+      "conditions" : {
+
+      },
+      "display" : "69M29: Description: Direct vent concentric termination, US, 2 in. · Fits: 090XV36C, 090XV48C, 090XV60C, 110 (C width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Direct vent concentric termination, US, 2 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "090XV36C, 090XV48C, 090XV60C, 110 (C width)"
+        }
+      ],
+      "key" : "69M29",
+      "kind" : "part",
+      "printed" : "69M29",
+      "quantity" : "part",
+      "row" : 1,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "69M29: Direct vent concentric termination, US, 2 in. Fits: 090XV36C, 090XV48C, 090XV60C, 110 (C width). Parts, Termination kits.",
+      "table" : 19,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Termination kits",
+      "conditions" : {
+
+      },
+      "display" : "60L46: Description: Direct vent concentric termination, US, 3 in. · Fits: 090XV36C, 090XV48C, 090XV60C, 110, 135 (C and D width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Direct vent concentric termination, US, 3 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "090XV36C, 090XV48C, 090XV60C, 110, 135 (C and D width)"
+        }
+      ],
+      "key" : "60L46",
+      "kind" : "part",
+      "printed" : "60L46",
+      "quantity" : "part",
+      "row" : 2,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "60L46: Direct vent concentric termination, US, 3 in. Fits: 090XV36C, 090XV48C, 090XV60C, 110, 135 (C and D width). Parts, Termination kits.",
+      "table" : 19,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Termination kits",
+      "conditions" : {
+
+      },
+      "display" : "44W92: Description: Direct vent concentric termination, Canada, 2 in. · Fits: 070, 090XV36C, 090XV48C, 090XV60C, 110 (B and C width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Direct vent concentric termination, Canada, 2 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "070, 090XV36C, 090XV48C, 090XV60C, 110 (B and C width)"
+        }
+      ],
+      "key" : "44W92",
+      "kind" : "part",
+      "printed" : "44W92",
+      "quantity" : "part",
+      "row" : 3,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "44W92: Direct vent concentric termination, Canada, 2 in. Fits: 070, 090XV36C, 090XV48C, 090XV60C, 110 (B and C width). Parts, Termination kits.",
+      "table" : 19,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Termination kits",
+      "conditions" : {
+
+      },
+      "display" : "44W93: Description: Direct vent concentric termination, Canada, 3 in. · Fits: 090XV36C, 090XV48C, 090XV60C, 110, 135 (C and D width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Direct vent concentric termination, Canada, 3 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "090XV36C, 090XV48C, 090XV60C, 110, 135 (C and D width)"
+        }
+      ],
+      "key" : "44W93",
+      "kind" : "part",
+      "printed" : "44W93",
+      "quantity" : "part",
+      "row" : 4,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "44W93: Direct vent concentric termination, Canada, 3 in. Fits: 090XV36C, 090XV48C, 090XV60C, 110, 135 (C and D width). Parts, Termination kits.",
+      "table" : 19,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Termination kits",
+      "conditions" : {
+
+      },
+      "display" : "51W11 · all models: Description: Flush-mount termination, US, 2, 2-1/2 or 3 in. · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Flush-mount termination, US, 2, 2-1/2 or 3 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "51W11",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "51W11",
+      "quantity" : "part",
+      "row" : 5,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "51W11, all models: Flush-mount termination, US, 2, 2-1/2 or 3 in. Fits: All models. Parts, Termination kits.",
+      "table" : 19,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Termination kits",
+      "conditions" : {
+
+      },
+      "display" : "51W12 · all models: Description: Flush-mount termination, Canada, 2, 2-1/2 or 3 in. · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Flush-mount termination, Canada, 2, 2-1/2 or 3 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "51W12",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "51W12",
+      "quantity" : "part",
+      "row" : 6,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "51W12, all models: Flush-mount termination, Canada, 2, 2-1/2 or 3 in. Fits: All models. Parts, Termination kits.",
+      "table" : 19,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Termination kits",
+      "conditions" : {
+
+      },
+      "display" : "22G44: Description: Wall close-couple termination, US, 2 in. · Fits: 070 (B width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Wall close-couple termination, US, 2 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "070 (B width)"
+        }
+      ],
+      "key" : "22G44",
+      "kind" : "part",
+      "printed" : "22G44",
+      "quantity" : "part",
+      "row" : 7,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "22G44: Wall close-couple termination, US, 2 in. Fits: 070 (B width). Parts, Termination kits.",
+      "table" : 19,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Termination kits",
+      "conditions" : {
+
+      },
+      "display" : "44J40 · all models: Description: Wall close-couple termination, US, 3 in. · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Wall close-couple termination, US, 3 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "44J40",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "44J40",
+      "quantity" : "part",
+      "row" : 8,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "44J40, all models: Wall close-couple termination, US, 3 in. Fits: All models. Parts, Termination kits.",
+      "table" : 19,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Termination kits",
+      "conditions" : {
+
+      },
+      "display" : "30G28: Description: Wall close-couple termination kit, Canada, 2 in. · Fits: 070 (B width)",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Wall close-couple termination kit, Canada, 2 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "070 (B width)"
+        }
+      ],
+      "key" : "30G28",
+      "kind" : "part",
+      "printed" : "30G28",
+      "quantity" : "part",
+      "row" : 9,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "unread"
+      ],
+      "spoken" : "30G28: Wall close-couple termination kit, Canada, 2 in. Fits: 070 (B width). Parts, Termination kits.",
+      "table" : 19,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    },
+    {
+      "basis" : "known",
+      "citation" : "parts.md § Termination kits",
+      "conditions" : {
+
+      },
+      "display" : "81J20 · all models: Description: Wall close-couple termination kit, Canada, 3 in. · Fits: All models",
+      "entries" : [
+        {
+          "label" : "Description",
+          "text" : "Wall close-couple termination kit, Canada, 3 in."
+        },
+        {
+          "label" : "Fits",
+          "text" : "All models"
+        }
+      ],
+      "key" : "81J20",
+      "kind" : "part",
+      "models" : [
+        "SLP99UH070XV36BK",
+        "SLP99UH090XV36CK",
+        "SLP99UH090XV48CK",
+        "SLP99UH090XV60CK",
+        "SLP99UH110XV60CK",
+        "SLP99UH135XV60DK"
+      ],
+      "printed" : "81J20",
+      "quantity" : "part",
+      "row" : 10,
+      "scope" : [
+        "unstated",
+        "unstated",
+        "all"
+      ],
+      "spoken" : "81J20, all models: Wall close-couple termination kit, Canada, 3 in. Fits: All models. Parts, Termination kits.",
+      "table" : 19,
+      "unit_in_cell" : false,
+      "value" : "entries"
+    }
+  ],
+  "format" : 1,
+  "reader_version" : 1,
+  "tables" : [
+    {
+      "file" : "error_codes.md",
+      "header" : [
+        "Display",
+        "Meaning"
+      ],
+      "headings" : [
+        "Diagnostic codes — SLP99UHVK integrated control",
+        "LED status characters"
+      ],
+      "rows" : [
+        [
+          ". blinking 1 Hz",
+          "Idle"
+        ],
+        [
+          "A",
+          "Indoor blower cfm setting for the current mode"
+        ],
+        [
+          "C then 1 or 2",
+          "Cooling stage, then cfm setting"
+        ],
+        [
+          "d",
+          "Dehumidification mode, cfm setting"
+        ],
+        [
+          "h then %",
+          "Variable-capacity heat, % input rate, then cfm"
+        ],
+        [
+          "H then 1 or 2",
+          "Heat stage, then cfm setting"
+        ],
+        [
+          "df",
+          "Defrost mode"
+        ],
+        [
+          "U",
+          "Discharge air temperature"
+        ],
+        [
+          "- - two horizontal bars",
+          "Soft disable: the thermostat found a BUS device it does not recognise. Check wiring, cycle power to the displaying control, run thermostat setup, reset / resetAll under system devices (SM p.18)"
+        ],
+        [
+          "≡ three horizontal bars, then E203",
+          "Unit size code not recognised; program it (II p.70, procedure slp99_unit_size_code)"
+        ]
+      ]
+    },
+    {
+      "file" : "error_codes.md",
+      "header" : [
+        "Code",
+        "Meaning",
+        "Action"
+      ],
+      "headings" : [
+        "Diagnostic codes — SLP99UHVK integrated control",
+        "Power, ground and communication (E105–E126, E331)"
+      ],
+      "rows" : [
+        [
+          "E105",
+          "Device communication problem; no other devices on the BUS",
+          "Check for mis-wire, loose connections, and a high-voltage noise source nearby (welder etc.)"
+        ],
+        [
+          "E110",
+          "Low line voltage (below nameplate)",
+          "Check voltage"
+        ],
+        [
+          "E111",
+          "Line voltage polarity reversed",
+          "Reverse line wiring; resumes 5 s after recovery"
+        ],
+        [
+          "E112",
+          "Earth ground not detected; system shuts down",
+          "Provide proper earth ground; resumes 5 s after recovery"
+        ],
+        [
+          "E113",
+          "High line voltage (above nameplate)",
+          "Check voltage"
+        ],
+        [
+          "E114",
+          "Line frequency out of range; no 60 Hz",
+          "Check voltage and frequency"
+        ],
+        [
+          "E115",
+          "Low 24 V (range 18–30 V); control restarts when recovered",
+          "Check 24 V"
+        ],
+        [
+          "E117",
+          "Poor ground detected (warning only)",
+          "Provide proper grounding; clears 30 s after recovery"
+        ],
+        [
+          "E118",
+          "Reset limit exceeded, hard lockout: six manual soft-lockout exits within 15 min",
+          "Power-cycle to clear"
+        ],
+        [
+          "E120",
+          "Unresponsive device; usually the outdoor unit slow to answer polling",
+          "Recycle power, check wiring"
+        ],
+        [
+          "E124",
+          "Communicating thermostat signal missing more than 3 min",
+          "Check connections; cycle power on the thermostat"
+        ],
+        [
+          "E125",
+          "Control failed self-check / internal hardware error (flame-sense circuit, pin shorts)",
+          "Cycle power; replace control if persistent"
+        ],
+        [
+          "E126",
+          "Failed internal communication between microcontrollers",
+          "Cycle power; replace control if persistent"
+        ],
+        [
+          "E331",
+          "Global network connection link problem",
+          "For future use"
+        ]
+      ]
+    },
+    {
+      "file" : "error_codes.md",
+      "header" : [
+        "Code",
+        "Meaning",
+        "Action"
+      ],
+      "headings" : [
+        "Diagnostic codes — SLP99UHVK integrated control",
+        "Sensors, blower configuration and gas valve (E180–E205)"
+      ],
+      "rows" : [
+        [
+          "E180",
+          "Outdoor air sensor failure; only if shorted or out of range (no error if disconnected)",
+          "Check sensor"
+        ],
+        [
+          "E200",
+          "Hard lockout: rollout circuit open or previously open",
+          "Correct the cause of the rollout trip or replace the flame rollout switch; test furnace"
+        ],
+        [
+          "E201",
+          "Indoor blower communication failure (includes power outage)",
+          "Check blower motor communication"
+        ],
+        [
+          "E202",
+          "Indoor blower motor mismatch: motor hp does not match unit capacity",
+          "Wrong unit size code; check size codes (II p.70)"
+        ],
+        [
+          "E203",
+          "Appliance capacity / size not programmed",
+          "Program the unit size code (II p.70)"
+        ],
+        [
+          "E204",
+          "Gas valve mis-wired",
+          "Check gas valve operation and wiring"
+        ],
+        [
+          "E205",
+          "Gas valve control relay contact shorted",
+          "Check gas valve operation"
+        ]
+      ]
+    },
+    {
+      "file" : "error_codes.md",
+      "header" : [
+        "Code",
+        "Meaning",
+        "Action"
+      ],
+      "headings" : [
+        "Diagnostic codes — SLP99UHVK integrated control",
+        "Ignition, pressure switches, flame and limit (E207–E252)"
+      ],
+      "rows" : [
+        [
+          "E207",
+          "Hot surface ignitor sensed open",
+          "Measure ignitor resistance; replace if open or out of specification"
+        ],
+        [
+          "E223",
+          "Low pressure switch failed open",
+          "Measure in. w.c. across the low pressure switch on a heat call; inspect vent and combustion air inducer for restriction"
+        ],
+        [
+          "E224",
+          "Low pressure switch failed closed",
+          "Check switch for closed contacts; measure operating pressure; inspect vent and inducer"
+        ],
+        [
+          "E225",
+          "High pressure switch failed open",
+          "Measure in. w.c. across the high pressure switch on a heat call; inspect vent and inducer"
+        ],
+        [
+          "E226",
+          "High pressure switch failed closed",
+          "Check switch for closed contacts; measure operating pressure; inspect vent and inducer"
+        ],
+        [
+          "E227",
+          "Low pressure switch opened during trial for ignition or run",
+          "As E223"
+        ],
+        [
+          "E228",
+          "Unable to complete pressure switch calibration",
+          "Retry after 300 s; check vent system and pressure switch wiring"
+        ],
+        [
+          "E240",
+          "Low flame current in run mode",
+          "Check flame sensor microamps (service_values.md); clean or replace sensor; check neutral-to-ground voltage (TABLE 40 / SM p.68)"
+        ],
+        [
+          "E241",
+          "Flame sensed out of sequence; flame still present",
+          "Shut off gas; check for a leaking gas valve"
+        ],
+        [
+          "E250",
+          "Limit switch circuit open",
+          "Find why the limit trips: overfire, low airflow"
+        ],
+        [
+          "E252",
+          "Discharge air temperature too high (gas heat only)",
+          "Check temperature rise, airflow and input rate"
+        ]
+      ]
+    },
+    {
+      "file" : "error_codes.md",
+      "header" : [
+        "Code",
+        "Meaning",
+        "Action"
+      ],
+      "headings" : [
+        "Diagnostic codes — SLP99UHVK integrated control",
+        "Soft lockouts (E270–E276)"
+      ],
+      "rows" : [
+        [
+          "E270",
+          "Maximum ignition retries; no flame current sensed",
+          "Check gas flow, ignitor lighting the burner, flame sensor current (procedure slp99_no_ignition)"
+        ],
+        [
+          "E271",
+          "Maximum retries; last retry failed on the pressure switch opening",
+          "See E223 (procedure slp99_pressure_switch_lockout)"
+        ],
+        [
+          "E272",
+          "Maximum recycles; last recycle due to the pressure switch opening",
+          "See E223 and E225"
+        ],
+        [
+          "E273",
+          "Maximum recycles; last recycle due to flame failure",
+          "See E240"
+        ],
+        [
+          "E274",
+          "Maximum recycles; limit circuit opened or stayed open longer than 3 min",
+          "See E250"
+        ],
+        [
+          "E275",
+          "Flame sensed out of sequence (from E241); flame signal now gone",
+          "See E241"
+        ],
+        [
+          "E276",
+          "Maximum pressure-switch calibration retries",
+          "See E228"
+        ]
+      ]
+    },
+    {
+      "file" : "error_codes.md",
+      "header" : [
+        "Code",
+        "Meaning",
+        "Action"
+      ],
+      "headings" : [
+        "Diagnostic codes — SLP99UHVK integrated control",
+        "Motors and airflow (E290–E313)"
+      ],
+      "rows" : [
+        [
+          "E290",
+          "Ignitor circuit fault: failed ignitor or triggering circuitry",
+          "See E207"
+        ],
+        [
+          "E291",
+          "Restricted airflow: cfm below what minimum firing rate needs",
+          "Check filter, airflow restriction, blower performance"
+        ],
+        [
+          "E292",
+          "Indoor blower motor unable to start (seized bearing, stuck wheel)",
+          "Replace motor or wheel if the assembly will not run or perform"
+        ],
+        [
+          "E294",
+          "Combustion air inducer amp draw too high",
+          "Check inducer bearings, wiring, amps; replace if it does not perform"
+        ],
+        [
+          "E295",
+          "Indoor blower motor over temperature (internal protector tripped)",
+          "Check motor bearings and amps; replace if necessary"
+        ],
+        [
+          "E310",
+          "Discharge air temperature sensor (DATS) out of range; only shorted or out of range, shown in Field Test mode",
+          "Check DATS location and wiring (SM p.69–70)"
+        ],
+        [
+          "E311",
+          "Heat rate reduced to match blower airflow (cutback)",
+          "Replace filter or repair duct restriction"
+        ],
+        [
+          "E312",
+          "Restricted airflow in cooling or continuous fan; blower running below cfm setting (cutback, 0–0.8 in. w.c. design range)",
+          "Check filter and ductwork"
+        ],
+        [
+          "E313",
+          "Indoor / outdoor capacity code mismatch (warning only; clears when commissioning exits)",
+          "Check configuration per installation instructions"
+        ]
+      ]
+    },
+    {
+      "file" : "error_codes.md",
+      "header" : [
+        "Code",
+        "Meaning",
+        "Action"
+      ],
+      "headings" : [
+        "Diagnostic codes — SLP99UHVK integrated control",
+        "Relays and interlock (E345–E370)"
+      ],
+      "rows" : [
+        [
+          "E345",
+          "O relay failure",
+          "Replace integrated control"
+        ],
+        [
+          "E347",
+          "No 24 V on Y1 to C with a non-communicating outdoor unit; Y1 / stage 1 relay failed",
+          "Check relay; replace control"
+        ],
+        [
+          "E348",
+          "No 24 V on Y2 to C with a non-communicating outdoor unit; Y2 / stage 2 relay failed",
+          "Check relay; replace control"
+        ],
+        [
+          "E370",
+          "Interlock switch open for 2 min (loss of 24 VAC on DS)",
+          "Wait for the interlock to close; clears after 10 s of continuous 24 VAC on DS or a power reset"
+        ]
+      ]
+    },
+    {
+      "file" : "error_codes.md",
+      "header" : [
+        "Code",
+        "Meaning",
+        "Action"
+      ],
+      "headings" : [
+        "Diagnostic codes — SLP99UHVK integrated control",
+        "Low GWP refrigerant detection, R-454B (E150–E164, E390)"
+      ],
+      "rows" : [
+        [
+          "E150",
+          "Refrigerant leak detected",
+          "Blower purges at high speed and 24 V to the thermostat is dropped; repair the leak and verify charge. Cannot be cleared while the sensor reports a leak"
+        ],
+        [
+          "E151",
+          "Leak detector sensor #1 fault",
+          "Sensor may need replacement; clears when the sensor stops reporting a fault"
+        ],
+        [
+          "E152",
+          "Leak detector sensor #2 fault",
+          "As E151"
+        ],
+        [
+          "E154",
+          "Sensor #1 communication lost, or invalid sensor DIP switch (enable/disable)",
+          "Check harness, connector and sensor for damage; check Low GWP DIP switches. Blower latches at least 5 min; retest with the LGWP test button"
+        ],
+        [
+          "E155",
+          "Sensor #2 communication lost",
+          "As E154"
+        ],
+        [
+          "E160",
+          "Sensor #1 type incorrect for this application",
+          "Replace with a Lennox-approved sensor; blower latches at least 5 min"
+        ],
+        [
+          "E161",
+          "Sensor #2 type incorrect",
+          "As E160"
+        ],
+        [
+          "E163",
+          "Furnace control board failure (Low GWP)",
+          "May require control board replacement; clears when the controller operates normally"
+        ],
+        [
+          "E164",
+          "Low GWP test mode (test button pressed)",
+          "Normal operation resumes and the code clears after 1 min"
+        ],
+        [
+          "E390",
+          "Low GWP relay stuck",
+          "May require control board replacement; clears when the relay operates normally"
+        ]
+      ]
+    },
+    {
+      "file" : "models.md",
+      "header" : [
+        "Model",
+        "Code"
+      ],
+      "headings" : [
+        "Models — SLP99UHVK series (Dave Lennox Signature Collection, R-454B units)",
+        "Unit size codes (integrated control, II p.70)"
+      ],
+      "rows" : [
+        [
+          "SLP99UHXV-070-36B",
+          "A"
+        ],
+        [
+          "SLP99UHXV-090-36C",
+          "b"
+        ],
+        [
+          "SLP99UHXV-090-48C",
+          "C"
+        ],
+        [
+          "SLP99UHXV-090-60C",
+          "d"
+        ],
+        [
+          "SLP99UHXV-110-60C",
+          "E"
+        ],
+        [
+          "SLP99UHXV-135-60D",
+          "F"
+        ]
+      ]
+    },
+    {
+      "file" : "service_values.md",
+      "header" : [
+        "Gas",
+        "Line pressure, in. w.c."
+      ],
+      "headings" : [
+        "Service values — SLP99UHVK",
+        "Gas supply (line) pressure — TABLE 34, SM p.64"
+      ],
+      "rows" : [
+        [
+          "Natural",
+          "4.5 – 10.5"
+        ],
+        [
+          "LP/propane",
+          "11.0 – 13.0"
+        ]
+      ]
+    },
+    {
+      "file" : "service_values.md",
+      "header" : [
+        "Firing rate",
+        "Manifold, natural gas",
+        "Manifold, LP/propane",
+        "Operating pressure signal (Delta P)"
+      ],
+      "headings" : [
+        "Service values — SLP99UHVK",
+        "Manifold pressure and operating pressure signal (Delta P) — TABLE 39 SM p.67, TABLE 35 II p.64"
+      ],
+      "rows" : [
+        [
+          "Low, all models except 090XV60C",
+          "0.40 – 0.95",
+          "1.2 – 2.8",
+          "0.20 – 0.40"
+        ],
+        [
+          "Low, 090XV60C natural gas",
+          "0.30 – 0.85",
+          "—",
+          "0.15 – 0.35"
+        ],
+        [
+          "Low, 090XV60C LP",
+          "—",
+          "1.2 – 2.8",
+          "0.20 – 0.40"
+        ],
+        [
+          "High, all models",
+          "3.0 – 3.8",
+          "9.1 – 10.5",
+          "0.95 – 1.25"
+        ]
+      ]
+    },
+    {
+      "file" : "service_values.md",
+      "header" : [
+        "Unit",
+        "Natural, 1 cu ft dial",
+        "Natural, 2 cu ft dial",
+        "LP, 1 cu ft dial",
+        "LP, 2 cu ft dial"
+      ],
+      "headings" : [
+        "Service values — SLP99UHVK",
+        "Gas flow, meter clocking — TABLE 35 SM p.65, TABLE 34 II p.62"
+      ],
+      "rows" : [
+        [
+          "-070",
+          "55 s",
+          "110 s",
+          "136 s",
+          "272 s"
+        ],
+        [
+          "-090",
+          "41 s",
+          "82 s",
+          "102 s",
+          "204 s"
+        ],
+        [
+          "-110",
+          "33 s",
+          "66 s",
+          "82 s",
+          "164 s"
+        ],
+        [
+          "-135",
+          "27 s",
+          "54 s",
+          "68 s",
+          "136 s"
+        ]
+      ]
+    },
+    {
+      "file" : "service_values.md",
+      "header" : [
+        "Unit",
+        "High fire CO2 % natural",
+        "High fire CO2 % LP",
+        "Low fire CO2 % natural",
+        "Low fire CO2 % LP"
+      ],
+      "headings" : [
+        "Service values — SLP99UHVK",
+        "Combustion — TABLES 36–37, SM p.67"
+      ],
+      "rows" : [
+        [
+          "-070, -090XV36C/48C, -110, -135",
+          "6.5 – 9.0",
+          "7.7 – 10.2",
+          "4.7 – 7.2",
+          "5.7 – 8.2"
+        ],
+        [
+          "-090XV60C",
+          "6.7 – 9.2",
+          "8.0 – 10.5",
+          "5.3 – 7.8",
+          "—"
+        ]
+      ]
+    },
+    {
+      "file" : "service_values.md",
+      "header" : [
+        "Furnace state",
+        "Expected VAC",
+        "Maximum VAC"
+      ],
+      "headings" : [
+        "Service values — SLP99UHVK",
+        "Voltage and ground — SM p.68, TABLE 40"
+      ],
+      "rows" : [
+        [
+          "Power on, idle",
+          "0.3",
+          "2"
+        ],
+        [
+          "Inducer / ignitor energised",
+          "0.75",
+          "5"
+        ],
+        [
+          "Indoor blower energised",
+          "under 2",
+          "10"
+        ]
+      ]
+    },
+    {
+      "file" : "parts.md",
+      "header" : [
+        "Part",
+        "Description",
+        "Fits",
+        "Supersedes"
+      ],
+      "headings" : [
+        "Parts — SLP99UHVK series",
+        "Conversion and high altitude"
+      ],
+      "rows" : [
+        [
+          "65W77",
+          "LP/propane changeover kit, 0–10,000 ft",
+          "070, 110, 135",
+          ""
+        ],
+        [
+          "20A26",
+          "LP/propane changeover kit, 0–4,500 ft",
+          "090XV36C, 090XV48C, 090XV60C",
+          ""
+        ],
+        [
+          "20A88",
+          "LP/propane changeover kit, 4,501–10,000 ft",
+          "090XV36C, 090XV48C, 090XV60C",
+          ""
+        ],
+        [
+          "20A89",
+          "Natural burner kit, needed with 20A88 above 4,500 ft",
+          "090XV60C",
+          ""
+        ],
+        [
+          "14T65",
+          "High-altitude pressure switch, 7,501–10,000 ft",
+          "070, 090XV36C, 090XV48C, 110, 135",
+          ""
+        ],
+        [
+          "20A87",
+          "High-altitude pressure switch, 7,501–10,000 ft",
+          "090XV60C",
+          ""
+        ]
+      ]
+    },
+    {
+      "file" : "parts.md",
+      "header" : [
+        "Part",
+        "Description",
+        "Fits",
+        "Supersedes"
+      ],
+      "headings" : [
+        "Parts — SLP99UHVK series",
+        "Controls and sensors"
+      ],
+      "rows" : [
+        [
+          "22V24",
+          "S40 smart Wi-Fi thermostat",
+          "All models",
+          ""
+        ],
+        [
+          "X2658",
+          "Remote outdoor air temperature sensor",
+          "All models",
+          ""
+        ],
+        [
+          "27J32",
+          "Transformer kit, 75 VA — for zoning, dual fuel or extra 24 V accessories",
+          "All models",
+          ""
+        ],
+        [
+          "27V53",
+          "Refrigerant Detection System coil sensor kit, for the indoor coil",
+          "All models",
+          ""
+        ]
+      ]
+    },
+    {
+      "file" : "parts.md",
+      "header" : [
+        "Part",
+        "Description",
+        "Fits",
+        "Supersedes"
+      ],
+      "headings" : [
+        "Parts — SLP99UHVK series",
+        "Service tools"
+      ],
+      "rows" : [
+        [
+          "10L34",
+          "Pressure test adapter kit, for the gas valve taps",
+          "All models",
+          ""
+        ],
+        [
+          "31B2001",
+          "Gas leak detector",
+          "All models",
+          ""
+        ]
+      ]
+    },
+    {
+      "file" : "parts.md",
+      "header" : [
+        "Part",
+        "Description",
+        "Fits",
+        "Supersedes"
+      ],
+      "headings" : [
+        "Parts — SLP99UHVK series",
+        "Cabinet and condensate"
+      ],
+      "rows" : [
+        [
+          "51W10",
+          "Horizontal suspension kit, horizontal installations only",
+          "All models",
+          ""
+        ],
+        [
+          "50W98",
+          "Return air base, upflow only",
+          "070 (B width)",
+          ""
+        ],
+        [
+          "50W99",
+          "Return air base, upflow only",
+          "090XV36C, 090XV48C, 090XV60C, 110 (C width)",
+          ""
+        ],
+        [
+          "51W00",
+          "Return air base, upflow only",
+          "135 (D width)",
+          ""
+        ],
+        [
+          "10U53",
+          "High performance economizer, commercial only",
+          "All models",
+          ""
+        ],
+        [
+          "26K68",
+          "Condensate drain heat cable, 6 ft",
+          "All models",
+          ""
+        ],
+        [
+          "26K69",
+          "Condensate drain heat cable, 24 ft",
+          "All models",
+          ""
+        ],
+        [
+          "51W18",
+          "Crawl space vent drain kit, US",
+          "All models",
+          ""
+        ],
+        [
+          "15Z70",
+          "Crawl space vent drain kit, Canada",
+          "All models",
+          ""
+        ]
+      ]
+    },
+    {
+      "file" : "parts.md",
+      "header" : [
+        "Part",
+        "Description",
+        "Fits",
+        "Supersedes"
+      ],
+      "headings" : [
+        "Parts — SLP99UHVK series",
+        "Filter kits"
+      ],
+      "rows" : [
+        [
+          "87L96",
+          "Air filter and rack kit, horizontal end return, 18 x 25 x 1 in.",
+          "070 (B width)",
+          ""
+        ],
+        [
+          "87L97",
+          "Air filter and rack kit, horizontal end return, 20 x 25 x 1 in.",
+          "090XV36C, 090XV48C, 090XV60C, 110 (C width)",
+          ""
+        ],
+        [
+          "87L98",
+          "Air filter and rack kit, horizontal end return, 25 x 25 x 1 in.",
+          "135 (D width)",
+          ""
+        ],
+        [
+          "44J22",
+          "Side return filter kit, single, 16 x 25 x 1 in.",
+          "All models",
+          ""
+        ],
+        [
+          "66K63",
+          "Side return filter kit, ten pack, 16 x 25 x 1 in.",
+          "All models",
+          ""
+        ]
+      ]
+    },
+    {
+      "file" : "parts.md",
+      "header" : [
+        "Part",
+        "Description",
+        "Fits",
+        "Supersedes"
+      ],
+      "headings" : [
+        "Parts — SLP99UHVK series",
+        "Termination kits"
+      ],
+      "rows" : [
+        [
+          "71M80",
+          "Direct vent concentric termination, US, 2 in.",
+          "070 (B width)",
+          ""
+        ],
+        [
+          "69M29",
+          "Direct vent concentric termination, US, 2 in.",
+          "090XV36C, 090XV48C, 090XV60C, 110 (C width)",
+          ""
+        ],
+        [
+          "60L46",
+          "Direct vent concentric termination, US, 3 in.",
+          "090XV36C, 090XV48C, 090XV60C, 110, 135 (C and D width)",
+          ""
+        ],
+        [
+          "44W92",
+          "Direct vent concentric termination, Canada, 2 in.",
+          "070, 090XV36C, 090XV48C, 090XV60C, 110 (B and C width)",
+          ""
+        ],
+        [
+          "44W93",
+          "Direct vent concentric termination, Canada, 3 in.",
+          "090XV36C, 090XV48C, 090XV60C, 110, 135 (C and D width)",
+          ""
+        ],
+        [
+          "51W11",
+          "Flush-mount termination, US, 2, 2-1/2 or 3 in.",
+          "All models",
+          ""
+        ],
+        [
+          "51W12",
+          "Flush-mount termination, Canada, 2, 2-1/2 or 3 in.",
+          "All models",
+          ""
+        ],
+        [
+          "22G44",
+          "Wall close-couple termination, US, 2 in.",
+          "070 (B width)",
+          ""
+        ],
+        [
+          "44J40",
+          "Wall close-couple termination, US, 3 in.",
+          "All models",
+          ""
+        ],
+        [
+          "30G28",
+          "Wall close-couple termination kit, Canada, 2 in.",
+          "070 (B width)",
+          ""
+        ],
+        [
+          "81J20",
+          "Wall close-couple termination kit, Canada, 3 in.",
+          "All models",
+          ""
+        ]
+      ]
+    }
+  ],
+  "vault" : "lennox-slp99"
+}

@@ -228,27 +228,26 @@ final class KRJobReportTests: XCTestCase {
         XCTAssertTrue(Set(jobs[0].lines.map(\.text)).isDisjoint(with: jobs[1].lines.map(\.text)))
     }
 
-    func testEachJobKeepsItsOwnTurns() {
+    func testEachJobKeepsItsOwnTurns() throws {
         let (jobs, traces) = twoJobsInOneThread()
-        let document = JobTranscriptExport.document(
-            scope: .day(Self.date(0, 0)), jobs: jobs, exportedAt: Self.date(12, 0), timeZone: Self.utc,
-            details: .init(traces: traces))
-        let sections = Self.sections(document.body)
+        let report = try ReportFixtures.report(.day(Self.date(0, 0)), jobs: jobs, details: .init(traces: traces),
+                                               at: Self.date(12, 0))
+        let body = ReportFixtures.text(report)
+        let sections = Self.sections(body)
         let first = sections.first { $0.contains("Job 4410 ·") } ?? ""
         let second = sections.first { $0.contains("Job 4411 ·") } ?? ""
-        XCTAssertFalse(first.isEmpty || second.isEmpty, document.body)
+        XCTAssertFalse(first.isEmpty || second.isEmpty, body)
         XCTAssertFalse(second.contains(JobTranscriptExport.untracedNote), "the second job has its turns")
         XCTAssertFalse(first.contains("Read the suction pressure."))
-        XCTAssertEqual(document.turnCount, 3, "every turn printed once")
-        XCTAssertFalse(document.body.contains("Other AI turns"), "none left over")
+        XCTAssertEqual(report.turnCount, 3, "every turn printed once")
+        XCTAssertFalse(body.contains("Other AI turns"), "none left over")
     }
 
-    func testOneJobOfTheTwoClaimsNoneOfTheOthersTurns() {
+    func testOneJobOfTheTwoClaimsNoneOfTheOthersTurns() throws {
         let (jobs, traces) = twoJobsInOneThread()
-        let document = JobTranscriptExport.document(
-            scope: .job(sessionId: "s1"), jobs: [jobs[0]], exportedAt: Self.date(12, 0), timeZone: Self.utc,
-            details: .init(traces: traces))
-        XCTAssertEqual(document.turnCount, 1, "only the first job's own turn")
+        let report = try ReportFixtures.report(.job(sessionId: "s1"), jobs: [jobs[0]],
+                                               details: .init(traces: traces), at: Self.date(12, 0))
+        XCTAssertEqual(report.turnCount, 1, "only the first job's own turn")
     }
 
     func testAJobAloneInItsThreadKeepsTheWholeThreadAsBefore() {
@@ -290,7 +289,7 @@ final class KRJobReportTests: XCTestCase {
                        "Vault: Acme · Vault-only: off")
     }
 
-    func testTheFigureLineSaysWhereThePageWent() {
+    func testTheFigureLineSaysWhereThePageWent() throws {
         XCTAssertEqual(JobTranscriptExport.presentedPlace("phone"), "on the phone")
         XCTAssertEqual(JobTranscriptExport.presentedPlace("model_only"), "to the model only")
         XCTAssertEqual(JobTranscriptExport.presentedPlace("none"), "nowhere")
@@ -305,15 +304,14 @@ final class KRJobReportTests: XCTestCase {
             .init(timestamp: Self.date(9, 6), kind: .figurePresented, text: "Fixture manual, page 9",
                   payload: ["presented": AnyCodable("phone"), "page": AnyCodable(9)]),
         ]
-        let body = JobTranscriptExport.document(
-            scope: .job(sessionId: "s1"), jobs: [job], exportedAt: Self.date(12, 0), timeZone: Self.utc,
-            details: .init(jobEvents: ["s1": events])).body
+        let body = ReportFixtures.text(try ReportFixtures.report(
+            .job(sessionId: "s1"), jobs: [job], details: .init(jobEvents: ["s1": events]), at: Self.date(12, 0)))
         XCTAssertTrue(body.contains("[job] figure presented — Fixture manual, page 4 · to the model only"), body)
         XCTAssertTrue(body.contains("[job] figure presented — Fixture manual, page 9 · on the phone"), body)
     }
 
     /// Build 799: the line now says why the policy chose the place, and what it took the turn for.
-    func testAFigurePresentedLineCarriesThePolicysReason() {
+    func testAFigurePresentedLineCarriesThePolicysReason() throws {
         XCTAssertEqual(JobTranscriptExport.presentedWhy(reason: "asked_for_page", turnKind: "showMe"),
                        " (why: asked_for_page; turn: showMe)")
         XCTAssertEqual(JobTranscriptExport.presentedWhy(reason: "reading", turnKind: nil), " (why: reading)")
@@ -328,9 +326,8 @@ final class KRJobReportTests: XCTestCase {
                   payload: ["presented": AnyCodable("phone"), "reason": AnyCodable("diagram_for_question"),
                             "turn_kind": AnyCodable("question")]),
         ]
-        let body = JobTranscriptExport.document(
-            scope: .job(sessionId: "s1"), jobs: [job], exportedAt: Self.date(12, 0), timeZone: Self.utc,
-            details: .init(jobEvents: ["s1": events])).body
+        let body = ReportFixtures.text(try ReportFixtures.report(
+            .job(sessionId: "s1"), jobs: [job], details: .init(jobEvents: ["s1": events]), at: Self.date(12, 0)))
         XCTAssertTrue(body.contains("[job] figure presented — Fixture manual, page 17, Table 8 · on the phone"
                                     + " (why: diagram_for_question; turn: question)"), body)
     }

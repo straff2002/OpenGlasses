@@ -224,13 +224,15 @@ jobs:
           python3 -B -m unittest discover -s Scripts/tests -p test_mediapipe_linking.py -v
           xcrun simctl bootstatus "${{ steps.project.outputs.simulator-udid }}" -b
           fixtures="$(mktemp -d)"
-          curl --fail --location --retry 3 --max-time 90 \
+          # `--retry` alone skips some dropped connections, such as curl 35, which failed this job
+          # before it built the app. The checksums below still decide whether a file is used.
+          curl --fail --location --retry 3 --retry-all-errors --max-time 90 \
             https://storage.googleapis.com/mediapipe-models/holistic_landmarker/holistic_landmarker/float16/1/holistic_landmarker.task \
             -o "$fixtures/holistic_landmarker.task"
           # A full-height figure with a visible face and both hands: the smoke asserts the face
           # and hand landmarks too, and a fixture showing only a body silently passes a graph
           # whose face registration has been stripped.
-          curl --fail --location --retry 3 --max-time 90 \
+          curl --fail --location --retry 3 --retry-all-errors --max-time 90 \
             https://storage.googleapis.com/mediapipe-assets/male_full_height_hands.jpg \
             -o "$fixtures/male_full_height_hands.jpg"
           echo "e2dab61191e2dcd0a15f943d8e3ed1dce13c82dfa597b9dd39f562975a50c3f8  $fixtures/holistic_landmarker.task" | shasum -a 256 -c -

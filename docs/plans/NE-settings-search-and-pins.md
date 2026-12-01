@@ -9,7 +9,8 @@
 sync + translation owed as its own PR; P4 deferred. Built on the recommended answers below (still
 the owner's to change). The index holds 172 entries: 87 screens (15 categories' own screens and 72
 screens inside them) and 85 individual settings. See "As built" at the end for where the build
-differs from the design.
+differs from the design. The search field's prompt was too long for the largest text sizes, so it
+was changed on 2026-12-02 (see "The prompt" at the end; a look on a phone is owed).
 
 ## Why
 
@@ -28,7 +29,7 @@ carries no display names, so the index has to be written down.
 
 ## What the person sees
 
-- **A search field at the top of Settings** ("Search Settings"). Typing replaces the hub with
+- **A search field at the top of Settings** (iOS's own prompt, "Search"). Typing replaces the hub with
   results. Each result shows its name, an icon for its category and where it lives ("Assistant ›
   Voice & Triggers"). Tapping a result opens that screen. For a setting, it opens the screen the
   setting is on.
@@ -136,7 +137,7 @@ All of this lives in `OpenGlasses/Sources/Services/SettingsHub/`, beside `Settin
 
 ### P3 — the words (own PR)
 
-Sync the new strings into the catalog (search prompt, Pinned, Pin/Unpin, Move Up/Down, the
+Sync the new strings into the catalog (Pinned, Pin/Unpin, Move Up/Down, the
 no-results line and the keywords), and translate them into the complete languages. Titles reuse
 existing keys, so they are already translated. Until P3, keywords match in English only.
 
@@ -207,3 +208,39 @@ Where it differs from the design above:
   Display & HUD link on the Glasses page (the category's entry). Dynamic rows (per vault, model,
   add-on, handover) are not indexed; their screens are. Things to Try, About and the Organisation
   section are on the hub, not behind it.
+
+## The prompt (2026-12-02)
+
+The field first used its own prompt, "Search Settings". Apple's accessibility audit of the hub
+(`SettingsAccessibilityTests` at the default text size, `DynamicTypeAccessibilityTests` at the
+largest) reported it as text that may be clipped. That went unnoticed because the nightly audit ran
+no tests from 11 to 30 November.
+
+**The audit was right.** iOS keeps a search prompt on one line and shrinks one that doesn't fit.
+Nothing was cut off, but "Search Settings" was drawn smaller than the chosen size at the largest text
+size, and smaller still once the field was tapped. The French, Ukrainian, Hungarian and Arabic prompts
+also shrank at that size. Typed text isn't shrunk. It stays at the chosen size and scrolls.
+
+**It was the wording, not iOS's field.** In one test build, at both text sizes, the audit flagged
+"Search Settings" and nothing for "Search", iOS's own prompt or "S". So there is no audit exception.
+
+**Now** the field sets no prompt, and iOS shows its own translated "Search". The "Settings" title above
+says what it searches. VoiceOver reads the prompt as the field's name. The unused "Search Settings"
+string is gone from the catalog. Both hub audits first check that the field is there, can be tapped
+and has a name, so they can't pass because it's missing.
+
+**Checked** on an iPhone 16e simulator (iOS 26.5): all 8 `SettingsAccessibilityTests` and the
+largest-text hub audit passed. The hub's deferred findings are unchanged (11 at the default size, 2 at
+the largest). In English and all 14 complete languages at the largest size, the prompt was translated,
+was shown in full and had no clipping finding. A search at that size found and opened a result.
+
+Screenshots, all at the largest size on that simulator:
+[before and after](evidence/NE/search-prompt-before-after-largest-text.png) (top row before, bottom
+row after: English, English once tapped, French, Ukrainian, Arabic) and
+[every language after](evidence/NE/search-prompt-every-language-largest-text.png).
+
+**Owed:** a look on a phone at the largest text size, with VoiceOver on. No one has listened to
+VoiceOver here; the field's name was read from the accessibility tree.
+
+**Not changed:** other screens set their own search prompts. The audit also reports "Search memory"
+on the Memory screen, plus three other clipping findings there (see the pull request).

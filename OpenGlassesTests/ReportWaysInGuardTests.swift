@@ -1,109 +1,116 @@
 import XCTest
 @testable import OpenGlasses
 
-/// Plan NO P2 — every way to make a report opens the one screen, nothing uses the old route, and
-/// nothing but a tap on that screen can send one (checks 7 and 11). All of it reads the app's
-/// source, and each scan is also shown to find a planted mistake.
+/// Plan NO — every way to make a report opens the one screen, the old route is gone, and nothing but
+/// a tap on that screen can send one (checks 7 and 11). All of it reads the app's source, and each
+/// scan is also shown to find a planted mistake. `ReportOneRouteGuardTests` keeps a second builder or
+/// sender out.
 final class ReportWaysInGuardTests: XCTestCase {
 
     private typealias F = ReportFixtures
 
-    /// Read once: it's the whole app, and every test here needs it.
-    private static let allCode: [String: String] = {
-        var code: [String: String] = [:]
-        let paths = (try? FileManager.default.subpathsOfDirectory(atPath: ReportFixtures.sources.path)) ?? []
-        for path in paths where path.hasSuffix(".swift") {
-            let lines = ((try? ReportFixtures.source(path)) ?? "").components(separatedBy: "\n")
-            code[path] = lines.filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-                .joined(separator: "\n")
-        }
-        return code
-    }()
-
     /// Every Swift file in the app, by its path under `Sources`, without its comment lines.
     private func appCode() -> [String: String] {
-        XCTAssertGreaterThan(Self.allCode.count, 500, "the guard has lost sight of the sources")
-        return Self.allCode
+        XCTAssertGreaterThan(F.appCode.count, 500, "the guard has lost sight of the sources")
+        return F.appCode
     }
 
     /// Only the files that have any of `texts`. Planting a mistake needs no others, and each planted
     /// one is looked for in everything it's given.
     private func appCode(naming texts: [String]) -> [String: String] {
-        appCode().filter { file in texts.contains { file.value.contains($0) } }
+        appCode().filter { file in texts.contains { F.count(of: $0, in: file.value) > 0 } }
     }
 
     /// Each file that has `text`, as `path: how many times`.
     private func uses(of text: String, in code: [String: String]) -> [String] {
         code.compactMap { path, source -> String? in
-            guard source.contains(text) else { return nil }
-            return "\(path): \(source.components(separatedBy: text).count - 1)"
+            let count = F.count(of: text, in: source)
+            return count > 0 ? "\(path): \(count)" : nil
         }.sorted()
     }
 
+    private static let reporting = "App/SupportReporting.swift"
+
     // MARK: - The old route
 
-    private static let reporting = "App/SupportReporting.swift"
-    private static let oldSheet = "App/Views/SupportReportViews.swift"
-    private static let oldProblemSheet = "App/Views/DiagnosticsSupportView.swift"
-    private static let oldExport = "App/Views/DiagnosticExportView.swift"
-
-    /// Everything that opened, made, emailed, shared or copied a report before the screen. The old
-    /// code is still there until P3 removes it, so each is allowed exactly where it's defined or
-    /// where another unused part of it calls it. One more use, anywhere, fails.
-    ///
-    /// The three screens it all started from are never made, so none of the rest can run.
-    private static let oldRoute: [(text: String, allowed: [String])] = [
-        ("SupportReportSheet(", []),
-        ("DiagnosticsReportSheet(", []),
-        ("DiagnosticExportView(", []),
-        ("supportReportRequest", []),
-        ("openSupportReport", []),
-        ("DiagnosticsReportBuilder.build(", []),
-        ("SupportReportRequest", ["\(reporting): 20", "\(oldSheet): 1"]),
-        ("BuiltSupportReport", ["\(reporting): 4", "\(oldSheet): 6"]),
-        ("buildSupportReport(", ["\(reporting): 1", "\(oldSheet): 1"]),
-        ("SupportReportMailComposer(", ["\(oldSheet): 1"]),
-        ("finishPilotReport(", ["\(reporting): 1", "\(oldSheet): 2"]),
-        ("DiagnosticsReportMailComposer(", ["\(oldProblemSheet): 1"]),
-        ("DiagnosticsEmailDraft(", ["\(oldProblemSheet): 1"]),
-        ("DiagnosticsEmailActivityItem(", ["\(oldProblemSheet): 1"]),
-        ("report.body", ["\(oldProblemSheet): 3", "Services/Diagnostics/DiagnosticsEmailDraft.swift: 1"]),
-        ("DiagnosticExportBuilder.build(", ["\(oldExport): 1"]),
-        ("DiagnosticExportActivityItem(", ["\(oldExport): 1"]),
-        ("DiagnosticExportCoordinator", ["\(oldExport): 1",
-                                         "Services/Diagnostics/DiagnosticExportCoordinator.swift: 2"]),
-        // The first of each is *Transcript*, which isn't a report.
-        ("JobTranscriptExporter.document(", ["App/OpenGlassesApp.swift: 1", "\(reporting): 1"]),
-        ("JobTranscriptExporter.lease(", ["App/OpenGlassesApp.swift: 1", "\(oldSheet): 1"]),
-        ("technicalDocument(", ["Services/FieldAssist/Job/JobTranscriptExport.swift: 2"]),
+    /// Everything that opened, made, emailed, shared or copied a report before the screen, by name.
+    /// All of it has been removed, and none of it may come back.
+    private static let removed: [String] = [
+        // Report a Problem.
+        "DiagnosticsSnapshot", "DiagnosticsReport", "DiagnosticsReportBuilder", "DiagnosticsReportSheet",
+        "DiagnosticsReportMailComposer", "DiagnosticsEmailDraft", "DiagnosticsEmailRoute",
+        "DiagnosticsEmailActivityItem",
+        // Export Diagnostics. `RetiredDiagnosticExports` stays, to empty its old folder.
+        "DiagnosticExportEnvironment", "DiagnosticExportDocument", "DiagnosticExportBuilder",
+        "DiagnosticExportLease", "DiagnosticExportCoordinator", "DiagnosticExportActivityItem",
+        "DiagnosticExportView",
+        // The support report, and its crash and pilot reports.
+        "SupportReportSheet", "SupportReportRequest", "SupportReportBuildKey", "SupportReportMailComposer",
+        "BuiltSupportReport", "ActivityDayMenu", "supportReportRequest", "openSupportReport",
+        "buildSupportReport", "finishPilotReport", "technicalDocument", "technicalPreamble",
+        "pilotDeveloperNote", "noAddressNote", "redactionHits", "appEvents", "crashRuns",
     ]
 
+    /// Parts with ordinary names, each in the one file it was in.
+    private static let removedFrom: [(file: String, text: String)] = [
+        ("Services/FieldAssist/Job/JobTranscriptExport.swift", "technicalOnly"),
+        ("Services/FieldAssist/Job/JobTranscriptExport.swift", "\"support report\""),
+        ("Services/FieldAssist/Job/JobTranscriptExport.swift", "hasConversation"),
+        ("Services/Diagnostics/SubsystemTestRunner.swift", "reportLines"),
+        ("App/SupportPhoneLines.swift", "technicalOnly"),
+        ("App/SupportPhoneLines.swift", "static let technical"),
+        (reporting, "technicalOnly"),
+        (reporting, "maySend"),
+        ("App/Views/SupportReportViews.swift", "MessageUI"),
+        ("App/Views/DiagnosticsSupportView.swift", "report.body"),
+    ]
+
+    private static let removedFiles = [
+        "App/Views/DiagnosticExportView.swift", "App/Views/DiagnosticsReportMailComposer.swift",
+        "Services/Diagnostics/DiagnosticsEmailDraft.swift", "Services/Diagnostics/DiagnosticsReportBuilder.swift",
+        "Services/Diagnostics/DiagnosticExportBuilder.swift", "Services/Diagnostics/DiagnosticExportCoordinator.swift",
+    ]
+
+    private func names(_ name: String, in source: String) -> Bool {
+        F.count(of: name, in: source) > 0
+            && source.range(of: "\\b\(name)\\b", options: .regularExpression) != nil
+    }
+
     private func oldRouteProblems(in code: [String: String]) -> [String] {
-        Self.oldRoute.flatMap { item -> [String] in
-            let found = uses(of: item.text, in: code)
-            return found == item.allowed.sorted() ? [] : ["\(item.text) is in \(found)"]
+        var problems = Self.removedFiles.filter { code[$0] != nil }
+        for name in Self.removed {
+            for (path, source) in code where names(name, in: source) { problems.append("\(name) in \(path)") }
         }
+        for (file, text) in Self.removedFrom where F.count(of: text, in: code[file] ?? "") > 0 {
+            problems.append("\(text) in \(file)")
+        }
+        return problems.sorted()
     }
 
-    func testNothingUsesTheOldRoute() {
+    func testTheOldRouteIsGone() {
         XCTAssertEqual(oldRouteProblems(in: appCode()), [], "open the report screen instead (AppState.openReport)")
+        for (file, _) in Self.removedFrom { XCTAssertNotNil(appCode()[file], "\(file) has moved") }
+        XCTAssertEqual(Set(Self.removed).count, Self.removed.count, "a part is listed twice")
     }
 
-    func testAPlantedUseOfEachOldPartIsFound() {
-        let code = appCode(naming: Self.oldRoute.map { $0.text })
-        for item in Self.oldRoute {
-            var changed = code
-            changed["App/Elsewhere.swift"] = "func planted() { _ = \(item.text)) }"
-            XCTAssertEqual(oldRouteProblems(in: changed).count, 1, item.text)
-            // A second use beside the one that's allowed is found too.
-            guard let home = item.allowed.first?.components(separatedBy: ": ").first else { continue }
-            changed = code
-            changed[home]?.append("\nfunc planted() { _ = \(item.text)) }")
-            XCTAssertEqual(oldRouteProblems(in: changed).count, 1, "\(item.text) again in \(home)")
+    func testEachOldPartWouldBeFoundAgain() {
+        for name in Self.removed {
+            XCTAssertEqual(oldRouteProblems(in: ["App/Elsewhere.swift": "func planted() { _ = \(name)() }"]),
+                           ["\(name) in App/Elsewhere.swift"])
+            XCTAssertEqual(oldRouteProblems(in: ["App/Elsewhere.swift": "func planted() { _ = Other\(name)s() }"]), [],
+                           "another name with it in")
         }
-        var commented = code
-        commented["App/Elsewhere.swift"] = ""
-        XCTAssertEqual(oldRouteProblems(in: commented), [])
+        for (file, text) in Self.removedFrom {
+            XCTAssertEqual(oldRouteProblems(in: [file: "func planted() { _ = \(text) }"]), ["\(text) in \(file)"])
+            XCTAssertEqual(oldRouteProblems(in: ["App/Elsewhere.swift": text]), [], "it's an ordinary word elsewhere")
+        }
+        for file in Self.removedFiles { XCTAssertEqual(oldRouteProblems(in: [file: ""]), [file]) }
+    }
+
+    /// Older builds' files are still removed at launch, so this and its folder's name stay.
+    func testTheOldFolderIsStillEmptied() throws {
+        XCTAssertNotNil(appCode()["Services/Export/RetiredDiagnosticExports.swift"])
+        XCTAssertTrue(try XCTUnwrap(appCode()["App/OpenGlassesApp.swift"]).contains("RetiredDiagnosticExports.removeAll()"))
     }
 
     /// The transcript export is the one that stayed. It isn't a report, so it has no
@@ -335,9 +342,8 @@ final class ReportWaysInGuardTests: XCTestCase {
 
     /// What's shown over Settings, and the old rows that are gone.
     func testSettingsHasOneReportRowAndGetHelpBelowIt() throws {
-        let page = try F.source("App/Views/DiagnosticsSupportView.swift")
-        let end = try XCTUnwrap(page.range(of: "private struct DiagnosticsReportSheet: View"))
-        let settings = String(page[..<end.lowerBound])
+        let settings = try F.source("App/Views/DiagnosticsSupportView.swift")
+        XCTAssertFalse(settings.contains("UIPasteboard"), "nothing is copied before it's been shown")
         XCTAssertEqual(settings.components(separatedBy: "\"Send a Report\"").count, 2)
         for gone in ["Send Last Conversation", "Send Today's Activity", "Send a Day's Activity", "Report a Problem",
                      "Copy Report", "Export Diagnostics"] {

@@ -1,22 +1,14 @@
 import XCTest
 @testable import OpenGlasses
 
-/// Plan NO P0 — what technical details, Export Diagnostics and Report a Problem can hold.
+/// Plan NO — what technical details print, and what they can't: each kind of phone line, the names
+/// in app events, the self-test's messages, and what the file says about itself.
 ///
-/// Every name, part, address and message is invented. Each one is planted in every input a test can
-/// reach. Each also has to show up in a full report, so the technical checks can't pass just
-/// because nothing was planted.
+/// Every name and message is invented. `ReportPlantedContentTests` plants something everywhere else.
 @MainActor
 final class TechnicalDetailsTests: XCTestCase {
 
-    private static let utc = TimeZone(identifier: "UTC")!
-    private static let at = Date(timeIntervalSince1970: 1_800_000_000)
-
-    private static var calendar: Calendar {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = utc
-        return calendar
-    }
+    private typealias F = ReportFixtures
 
     private static func source(_ path: String) throws -> String {
         try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -34,30 +26,138 @@ final class TechnicalDetailsTests: XCTestCase {
 
     // MARK: - Which phone lines are technical
 
-    /// A new line fails here until it's put on one side or the other. `technical` is a written-out
-    /// list, so a line nobody decided about isn't in it.
-    func testEveryPhoneLineHasBeenDecided() {
-        let fullReportsOnly: [SupportPhoneLine] = [.sender, .clinicalStock, .clinicWorkbook, .openJob]
-        let technical = SupportPhoneLine.technical
-        XCTAssertEqual(Set(technical).count, technical.count, "a line is listed twice")
-        XCTAssertTrue(Set(technical).isDisjoint(with: fullReportsOnly))
-        XCTAssertEqual(Set(technical).union(fullReportsOnly), Set(SupportPhoneLine.allCases),
-                       "decide whether each new line belongs in technical details")
-        XCTAssertEqual(technical, SupportPhoneLine.allCases.filter(technical.contains), "same order as a full report")
+    private enum Place {
+        /// How its line starts.
+        case technical(String)
+        /// Technical details have this one too, but only in a glasses build.
+        case glassesBuild(String)
+        /// How it starts in a full report. Technical details never have it.
+        case fullReportsOnly(String)
     }
 
-    /// A source check: the phone section is built from those lists and nothing is added after, and
-    /// the three lines that say less in technical details do.
-    func testThePhoneSectionComesOnlyFromTheLists() throws {
-        let reporting = try Self.source("App/SupportReporting.swift")
-        XCTAssertTrue(reporting.contains("technicalOnly ? SupportPhoneLine.technical : SupportPhoneLine.allCases"))
-        for added in ["phone +=", "phone.append", "var phone"] { XCTAssertFalse(reporting.contains(added), added) }
+    /// Has no default, so a new kind of line doesn't compile here until someone decides about it.
+    /// `TechnicalReport` prints only its own facts, so a kind nobody decided about isn't in it.
+    private func place(of line: SupportPhoneLine) -> Place {
+        switch line {
+        case .app: return .technical("App: ")
+        case .sourceCommit: return .technical("Source: ")
+        case .installedFrom: return .technical("Installed from: ")
+        case .buildVariant: return .technical("Build variant: ")
+        case .experimentalFeatures: return .glassesBuild("Experimental glasses features: ")
+        case .system: return .technical("System: ")
+        case .device: return .technical("Device: ")
+        case .language: return .technical("Language: ")
+        case .phoneLanguages: return .technical("Phone languages: ")
+        case .appStoreRegion: return .technical("App Store region: ")
+        case .mode: return .technical("Mode: ")
+        case .aiModel: return .technical("AI model set now: ")
+        case .transcription: return .technical("Transcription preference: ")
+        // The company, technician, licence and enrolment.
+        case .sender: return .fullReportsOnly("Enrolment: ")
+        case .glasses: return .glassesBuild("Glasses: ")
+        case .displayReadings: return .glassesBuild("Display reading now: ")
+        case .bandCheck: return .glassesBuild("Band check ")
+        case .lensPage: return .glassesBuild("Page on the lens")
+        case .lensFitCheck: return .glassesBuild("Lens fit check ")
+        case .lensAnswers: return .glassesBuild("Answers on the lens: ")
+        case .glassesVideoLink: return .glassesBuild("Glasses video link: ")
+        case .voiceInvocations: return .glassesBuild("Voice invocations: ")
+        case .inputsProbe: return .glassesBuild("Glasses inputs probe: ")
+        case .motionProbe: return .glassesBuild("Glasses motion probe: ")
+        case .replyCheck: return .technical("Reply check: ")
+        case .manualLanguages: return .technical("Document languages: ")
+        // These two say the business is a clinic, and the second can hold its workbook's name.
+        case .clinicalStock: return .fullReportsOnly("Stock list: ")
+        case .clinicWorkbook: return .fullReportsOnly("Clinic workbook: ")
+        case .goals: return .technical("Goals: ")
+        case .cards: return .technical("Cards: ")
+        case .scenarios: return .technical("Things to try: ")
+        // The open job's number.
+        case .openJob: return .fullReportsOnly("Job open: ")
+        }
+    }
 
+    func testEveryPhoneLineHasBeenDecided() {
+        // Everything a phone can have recorded, so each line that's only sometimes there is there.
+        var technical = F.technical
+        technical.counts.replyCheck.noteReplyNotEnglish()
+        technical.counts.cards = TechnicalReport.Cards(
+            isOn: true, kindsOff: [], customerTextsAllowed: true, shownNow: 1,
+            metrics: PreparedCardMetricsSnapshot(counts: [:], draftOrigins: [:], fallbacks: [:]))
+        technical.glasses?.inputsProbe = InputsProbeLedger.Record(
+            totalRuns: 1, runs: [InputsProbeLedger.Run(startedAt: F.now, batteryAtStart: nil)])
+        let lines = technical.phoneLines(now: F.now, timeZone: F.calendar.timeZone)
+
+        var places: [Int] = []
+        for kind in SupportPhoneLine.allCases {
+            let start: String
+            let isExpected: Bool
+            switch place(of: kind) {
+            case .technical(let text):
+                start = text
+                isExpected = true
+            case .glassesBuild(let text):
+                start = text
+                isExpected = AppBuildVariant.current != .phoneOnly
+            case .fullReportsOnly(let text):
+                start = text
+                isExpected = false
+            }
+            let found = lines.firstIndex { $0.hasPrefix(start) }
+            XCTAssertEqual(found != nil, isExpected, start)
+            if let found { places.append(found) }
+        }
+        XCTAssertGreaterThan(places.count, 15)
+        XCTAssertEqual(places, places.sorted(), "the same order as a full report")
+    }
+
+    /// The four that are only in full reports do say those things there.
+    func testTheLinesLeftOutCanHoldANameOrSayWhatTheBusinessIs() {
+        let workbook = ClinicStockWorkbookReportLines.lines(
+            gate: .allowed, workbookName: F.Planted.workbook, lastSentAt: nil, rowsQueued: 0, notice: nil)
+        XCTAssertTrue(workbook.joined().hasPrefix("Clinic workbook: "))
+        XCTAssertTrue(workbook.joined().contains(F.Planted.workbook))
+        let stock = ClinicalStockReportLines.lines(clinical: true, clinicalSetByOrganisation: false, pinnedMode: false,
+                                                   pinnedLocalOnly: false, retentionCeilingDays: nil)
+        XCTAssertTrue(stock.joined().hasPrefix("Stock list: clinical"))
+    }
+
+    /// A source check on a full report's lines: nothing else adds one, and the glasses' own name is
+    /// read in one place, which technical details never use (`TechnicalReportGuardTests`).
+    func testAFullReportsPhoneLinesComeOnlyFromTheKinds() throws {
+        let gathering = try Self.source("App/ReportGathering.swift")
+        XCTAssertTrue(gathering.contains("return SupportPhoneLine.allCases.map { line in"))
         let lines = try Self.source("App/SupportPhoneLines.swift")
-        XCTAssertTrue(lines.contains("if !technicalOnly, let name = glassesService.deviceName"))
         XCTAssertEqual(lines.components(separatedBy: "deviceName").count, 2, "the name is read in one place")
-        XCTAssertTrue(lines.contains(#"? "AI model set now: " + (Config.activeModel.map { $0.llmProvider.displayName } ?? "none")"#))
-        XCTAssertTrue(reporting.contains("technicalOnly ? AppBuildIdentity.current.forTechnicalDetails"))
+        XCTAssertFalse(gathering.contains("deviceName"))
+    }
+
+    /// The AI provider is a name the app defines. The model's name and id are the person's, and
+    /// technical details have neither.
+    func testTheAIModelLineIsOnlyTheProvider() {
+        var technical = F.quietPhone
+        for provider in LLMProvider.allCases {
+            technical.phone.provider = provider
+            XCTAssertTrue(technical.phoneLines(now: F.now, timeZone: F.calendar.timeZone)
+                .contains("AI model set now: \(provider.displayName)"), provider.rawValue)
+        }
+        technical.phone.provider = nil
+        XCTAssertTrue(technical.phoneLines(now: F.now, timeZone: F.calendar.timeZone)
+            .contains("AI model set now: none"))
+    }
+
+    func testGlassesThatArentConnectedSaySo() {
+        var technical = F.quietPhone
+        let reachability = GlassesReachability(registration: .registered, permission: .granted)
+        technical.glasses = TechnicalReport.Glasses(link: .notConnected(reachability))
+        let lines = technical.phoneLines(now: F.now, timeZone: F.calendar.timeZone)
+        #if AVENKIN_PHONE_ONLY
+        XCTAssertFalse(lines.joined().lowercased().contains("glasses"))
+        #else
+        XCTAssertTrue(lines.contains("Glasses: not connected"))
+        XCTAssertTrue(lines.contains(reachability.reportLine))
+        XCTAssertFalse(lines.contains { $0.hasPrefix("Glasses display:") || $0.contains("battery") })
+        #endif
     }
 
     func testABundleIDSomeoneChoseIsNotPrinted() {
@@ -228,26 +328,15 @@ final class TechnicalDetailsTests: XCTestCase {
         }
     }
 
-    // MARK: - Planted content
+    // MARK: - In the file
 
     private enum Planted {
-        static let customer = "Moana Example"
-        static let address = "12 Example Terrace"
-        static let part = "PN-7741-X"
-        static let job = "JOB-90417"
-        static let spoken = "the flue is blocked again"
-        static let document = "Northbridge boiler handbook"
-        static let workbook = "Riverside Clinic stock"
         static let tool = "moana_invoice_tool"
         static let model = "moana-bench-model"
+        static let requestID = "northbridge-req-17"
         static let glasses = "Moana's Wayfarers"
-        static let wakePhrase = "Hey Kererū Boilers"
         static let reply = "The invoice for Moana is ready"
         static let rawError = "Could not reach https://boiler.example/job"
-        static let sender = "Northbridge Mechanical, technician T-5512"
-        static let requestID = "northbridge-req-17"
-        static let all = [customer, address, part, job, spoken, document, workbook, tool, model, glasses, wakePhrase,
-                          reply, rawError, sender, requestID]
     }
 
     private static let eventLines = [
@@ -256,123 +345,102 @@ final class TechnicalDetailsTests: XCTestCase {
         line(.model, .model, [token(.event, "apiError"), token(.request, Planted.requestID)]),
     ]
 
-    private func environment(phone: [String]) -> JobTranscriptExporter.Environment {
-        JobTranscriptExporter.Environment(
-            from: Planted.sender,
-            activity: [ActivityEntry(id: UUID(), at: Self.at, kind: .action, title: "Messaged \(Planted.customer)",
-                                     detail: "at \(Planted.address)", authorisation: .asked, origin: .wearer,
-                                     outcome: .done)],
-            phone: phone, app: "2026.11 (807)",
-            appEvents: Self.eventLines.map { .init(at: Self.at, line: $0) },
-            debugLog: ["[10:00:00] ordered \(Planted.part)", "[10:00:01] heard \(Planted.wakePhrase)",
-                       "[10:00:02] \(Planted.reply)", "[10:00:03] \(Planted.rawError)"],
-            crashNotes: [CrashNoteStoreTests.note(at: Self.at)])
-    }
-
-    /// The same environment goes to both reports. Only the phone lines differ, since a live
-    /// `AppState` builds those and chooses them by the lists above.
-    func testNothingPlantedReachesTechnicalDetailsAndAllOfItReachesAFullReport() {
-        let workbookLines = ClinicStockWorkbookReportLines.lines(
-            gate: .allowed, workbookName: Planted.workbook, lastSentAt: nil, rowsQueued: 0, notice: nil)
-        XCTAssertTrue(workbookLines.joined().contains(Planted.workbook), "the line that can hold its name")
-
-        let technical = JobTranscriptExporter.technicalDocument(
-            .day(Self.at), environment: environment(phone: ["System: iOS 27.0"]), now: Self.at, calendar: Self.calendar)
-        for planted in Planted.all {
-            XCTAssertFalse(technical.body.contains(planted), planted)
-            XCTAssertFalse(technical.title.contains(planted) || technical.displayName.contains(planted), planted)
-        }
-        XCTAssertTrue(technical.body.contains("tool=custom"))
-        XCTAssertTrue(technical.body.contains("model=custom"))
-        XCTAssertTrue(technical.body.contains("Crashes the phone recorded (1)"))
-        XCTAssertTrue(technical.body.contains("System: iOS 27.0"))
-        XCTAssertEqual(technical.jobCount, 0)
-        XCTAssertEqual(technical.lineCount, 0)
-
-        let said = JobTranscriptExport.Line(timestamp: Self.at, speaker: .technician,
-                                            text: "\(Planted.spoken), says \(Planted.customer)", imageAttached: false)
-        let job = JobTranscriptExport.Job(sessionId: "s", jobNumber: "Job \(Planted.job)", vaultName: Planted.document,
-                                          equipment: nil, outcome: "Resolved", startedAt: Self.at, endedAt: Self.at,
-                                          threadId: nil, source: .conversation, lines: [said])
-        let full = environment(phone: ["Glasses: connected — \(Planted.glasses)"] + workbookLines)
-        let document = JobTranscriptExport.document(
-            scope: .day(Self.at), jobs: [job], exportedAt: Self.at, timeZone: Self.utc,
-            details: .init(from: full.from, activity: full.activity, phone: full.phone, app: full.app,
-                           appEvents: full.appEvents, debugLog: full.debugLog, crashNotes: full.crashNotes))
-        for planted in Planted.all {
-            XCTAssertTrue(document.body.contains(planted), "a full report should carry it: \(planted)")
+    private static func entries(_ lines: [String], run: String, secondsAgo: TimeInterval) -> [DiagnosticRing.Entry] {
+        lines.map { line in
+            DiagnosticRing.Entry(timestamp: F.now.addingTimeInterval(-secondsAgo), category: .tools,
+                                 name: .toolRun, line: line, run: run)
         }
     }
 
-    func testNothingPlantedReachesExportDiagnosticsFromThisRunOrAnEarlierOne() {
-        func entries(_ run: String) -> [DiagnosticRing.Entry] {
-            Self.eventLines.map {
-                DiagnosticRing.Entry(timestamp: Self.at, category: .tools, name: .toolRun, line: $0, run: run)
+    /// Both reports with the most events: the last 24 hours, and up to 7 days.
+    private func reports(_ technical: TechnicalReport) throws -> [SendableReport] {
+        try [TechnicalPeriod.lastDay, .allKept].map { period in
+            try XCTUnwrap(F.build(try F.approval(.settings, .technical(period)), technical: technical))
+        }
+    }
+
+    func testNoNameInAnEventReachesTheFileFromThisRunOrAnEarlierOne() throws {
+        var technical = F.quietPhone
+        technical.events.history = Self.entries(Self.eventLines, run: "before", secondsAgo: 60)
+        technical.events.current = Self.entries(Self.eventLines, run: "now", secondsAgo: 30)
+        technical.crashNotes = [CrashNoteStoreTests.note(at: F.now.addingTimeInterval(-45))]
+        for report in try reports(technical) {
+            let text = F.text(report)
+            for planted in [Planted.tool, Planted.model, Planted.requestID] {
+                XCTAssertTrue(Self.eventLines.joined().contains(planted), "nothing was planted: \(planted)")
+                XCTAssertFalse(text.contains(planted), planted)
             }
+            for custom in ["tool=custom", "model=custom", "request=custom"] {
+                XCTAssertEqual(text.components(separatedBy: custom).count - 1, 2, "\(custom): both runs")
+            }
+            XCTAssertTrue(text.contains("Crashes the phone recorded (1)"))
         }
-        let document = DiagnosticExportBuilder.build(
-            entries: entries("now"), environment: .unknown, previousEntries: entries("before"),
-            crashNotes: [CrashNoteStoreTests.note(at: Self.at)], currentRun: "now", now: Self.at, timeZone: Self.utc)
-        for planted in [Planted.tool, Planted.model, Planted.requestID] {
-            XCTAssertTrue(Self.eventLines.joined().contains(planted), "nothing was planted: \(planted)")
-            XCTAssertFalse(document.body.contains(planted), planted)
-            XCTAssertFalse(document.eventLines.joined().contains(planted), planted)
-        }
-        XCTAssertEqual(document.body.components(separatedBy: "tool=custom").count - 1, 2, "both runs")
-        XCTAssertEqual(document.eventCount, Self.eventLines.count * 2)
-        for line in document.eventLines { XCTAssertTrue(document.body.contains(line), "previewed and written alike") }
     }
 
-    func testNothingPlantedReachesReportAProblem() async {
-        let messages: [ProbeResult] = [
-            .pass(Planted.glasses), .pass(Planted.wakePhrase), .pass(Planted.model),
-            .fail(Planted.reply, reason: .unexpectedReply), .fail(Planted.rawError),
+    /// The last check: a token in an event is masked, in this run and in an earlier one. No event's
+    /// field can be an address, so this only matters if one ever gets in.
+    func testATokenThatGotIntoAnEventIsMasked() throws {
+        let line = #"[capture] qrFetchLoaded host=https://x.example.test/a?token=CANARY-7f3a-SECRET"#
+        var technical = F.quietPhone
+        technical.events.history = Self.entries([line], run: "before", secondsAgo: 60)
+        technical.events.current = Self.entries([line], run: "now", secondsAgo: 30)
+        for report in try reports(technical) {
+            XCTAssertFalse(F.text(report).contains("CANARY-7f3a-SECRET"))
+            XCTAssertEqual(F.text(report).components(separatedBy: "token=***").count - 1, 2, "both runs")
+            XCTAssertFalse(report.masked.isEmpty)
+        }
+    }
+
+    func testAPeriodWithNoEventsSaysSo() throws {
+        for report in try reports(F.quietPhone) {
+            XCTAssertTrue(report.rows.contains("App events (0)"))
+            XCTAssertTrue(report.rows.contains { $0.hasPrefix("None in this period — the app keeps its own events for up to 7 days") })
+        }
+    }
+
+    /// The self-test's own screen shows each message. The file has the test's name, pass or fail,
+    /// how long it took and a fixed reason. A test that wasn't run says so.
+    func testNoSelfTestMessageReachesTheFile() async throws {
+        let messages: [(test: TechnicalReport.SelfTest.Test, result: ProbeResult)] = [
+            (.query, .fail(Planted.reply, reason: .unexpectedReply)), (.tts, .fail(Planted.rawError)),
+            (.glasses, .pass(Planted.glasses)), (.camera, .pass(Planted.model)),
         ]
-        let runner = SubsystemTestRunner(tests: messages.enumerated().map { index, result in
-            SubsystemTest(id: "\(index)", name: "Test \(index)", icon: "gear") { result }
-        })
+        let runner = SubsystemTestRunner(tests: messages.map { item in
+            SubsystemTest(id: item.test.rawValue, name: item.test.name, icon: "gear") { item.result }
+        }, now: { F.now })
         await runner.runAll()
         let shown = runner.outcomes.values.map(\.detail)
-        for planted in [Planted.glasses, Planted.wakePhrase, Planted.model, Planted.reply, Planted.rawError] {
-            XCTAssertTrue(shown.contains(planted), "the screen should show it: \(planted)")
+        let planted = [Planted.glasses, Planted.model, Planted.reply, Planted.rawError]
+        for message in planted { XCTAssertTrue(shown.contains(message), "the screen should show it: \(message)") }
+
+        var technical = F.quietPhone
+        technical.selfTest = TechnicalReport.SelfTest.Test.allCases.map { test in
+            TechnicalReport.SelfTest(test: test, outcome: runner.outcomes[test.rawValue])
         }
-
-        let report = DiagnosticsReportBuilder.build(DiagnosticsSnapshot(
-            appVersion: "2026.11", buildNumber: "807", systemName: "iOS", systemVersion: "27.0",
-            deviceModel: "iPhone18,1", localeIdentifier: "en_NZ", glassesConnected: true,
-            glassesBatteryPercent: 82, hasDisplayCapability: true,
-            providerName: LLMProvider.custom.displayName, selfTestSummary: runner.reportLines))
-        XCTAssertTrue(report.body.contains("FAIL — Test 3 (0.0s, unexpectedReply)"))
-        for planted in Planted.all { XCTAssertFalse(report.body.contains(planted), planted) }
+        for report in try reports(technical) {
+            XCTAssertTrue(report.rows.contains("FAIL — AI Query (0.0s, unexpectedReply)"))
+            XCTAssertTrue(report.rows.contains("FAIL — Text to Speech (0.0s, notRecorded)"))
+            XCTAssertTrue(report.rows.contains("NOT RUN — Wake Word"))
+            XCTAssertEqual(report.rows.contains("PASS — Glasses Link (0.0s)"), GlassesSupportPolicy.isSupported)
+            for message in planted { XCTAssertFalse(F.text(report).contains(message), message) }
+        }
     }
 
-    /// Masking is still the last check, over the whole technical file.
-    func testTechnicalDetailsAreStillMasked() {
-        var planted = environment(phone: ["Mode: plain-looking-secret"])
-        planted.secrets = ["plain-looking-secret"]
-        let document = JobTranscriptExporter.technicalDocument(.day(Self.at), environment: planted, now: Self.at,
-                                                               calendar: Self.calendar)
-        XCTAssertFalse(document.body.contains("plain-looking-secret"))
-        XCTAssertEqual(document.redactionHits, ["configured_secret"])
-    }
+    // MARK: - What the file says about itself
 
-    // MARK: - What each file says about itself
-
-    func testTheTechnicalFileSaysWhatItHasAndWhatItLeavesOut() {
-        let text = JobTranscriptExport.technicalPreamble
-        for said in ["no conversations, jobs, transcripts, documents or names", "shown as \"custom\"",
-                     "language and region, App Store country and time zone", "not its location"] {
+    func testTheFileSaysWhatItHasAndWhatItLeavesOut() throws {
+        let text = ReportFileBuilder.technicalOpening
+        for said in ["no conversations, jobs, documents, photos or names", "shown as \"custom\"",
+                     "language and region, App Store country and time zone", "not its location",
+                     "Keys and tokens are masked"] {
             XCTAssertTrue(text.contains(said), said)
         }
-        #if AVENKIN_PHONE_ONLY
-        XCTAssertFalse(text.lowercased().contains("glasses"))
-        XCTAssertFalse(DiagnosticExportBuilder.explanation.joined().lowercased().contains("glasses"))
-        #endif
-        let export = DiagnosticExportBuilder.explanation.joined(separator: " ")
-        for said in ["no names", "shown as \"custom\"", "up to 7 days old", "time zone"] {
-            XCTAssertTrue(export.contains(said), said)
-        }
-        XCTAssertFalse(export.contains("this session"))
+        let made = try reports(F.quietPhone)
+        XCTAssertEqual(made.count, 2)
+        for report in made { XCTAssertTrue(F.text(report).contains("\n\n" + text + "\n")) }
+        XCTAssertTrue(F.text(made[0]).contains("\nCovers: the last 24 hours, from 2027-01-14 08:00 to "))
+        XCTAssertTrue(F.text(made[1]).contains("\nCovers: up to 7 days, from 2027-01-08 08:00 to "))
+        XCTAssertFalse(text.contains("this session"))
     }
 
     /// A source check over the screens, help and public pages: the old claims are gone.
@@ -380,10 +448,12 @@ final class TechnicalDetailsTests: XCTestCase {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         for path in ["OpenGlasses/Sources/App/Views/DiagnosticsSupportView.swift",
                      "OpenGlasses/Sources/App/Views/SupportReportViews.swift",
-                     "OpenGlasses/Sources/App/Views/DiagnosticExportView.swift",
+                     "OpenGlasses/Sources/App/Views/ReportScreen.swift",
                      "OpenGlasses/Sources/App/Views/PilotReportViews.swift",
-                     "OpenGlasses/Sources/Services/Diagnostics/DiagnosticsReportBuilder.swift",
-                     "OpenGlasses/Sources/Services/Diagnostics/DiagnosticExportBuilder.swift",
+                     "OpenGlasses/Sources/Services/Diagnostics/ReportWording.swift",
+                     "OpenGlasses/Sources/Services/Diagnostics/ReportFile.swift",
+                     "OpenGlasses/Sources/Services/Diagnostics/TechnicalReport.swift",
+                     "OpenGlasses/Sources/Services/FieldAssist/Job/JobTranscriptExport.swift",
                      "OpenGlasses/Sources/Services/AppHelp/AppHelpLibrary.swift",
                      "privacy.html", "support.html", "docs/support-reports-guide.md"] {
             let text = try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8).lowercased()

@@ -12,7 +12,6 @@ final class FieldToolReportTests: XCTestCase {
     private var previousEntitlement: FieldAssistEntitlementProvider!
     private static let vaultId = "field_tool_report_test"
     private static let book = "Invented Book A"
-    private static let utc = TimeZone(identifier: "UTC")!
     private let epoch = Date(timeIntervalSince1970: 1_790_000_000)
 
     override func setUp() {
@@ -88,8 +87,8 @@ final class FieldToolReportTests: XCTestCase {
         return (result, entry)
     }
 
-    /// The support report for one job whose single turn made `calls`.
-    private func supportReport(sessionId: String, _ calls: () async throws -> Void) async throws -> String {
+    /// The report for one job whose single turn made `calls`, as the report screen makes it.
+    private func jobReport(sessionId: String, _ calls: () async throws -> Void) async throws -> String {
         var sealed: [TurnTimeline] = []
         TurnRecorder.traceSink = { sealed.append($0) }
         TurnRecorder.beginTurn()
@@ -103,9 +102,9 @@ final class FieldToolReportTests: XCTestCase {
                                    billableSeconds: 0)
         session.jobReference = "1005"
         let job = JobTranscriptExport.job(session: session, vaultName: "Field Tool Report Test", thread: nil, events: [])
-        return JobTranscriptExport.document(scope: .job(sessionId: sessionId), jobs: [job],
-                                            exportedAt: epoch.addingTimeInterval(3_600), timeZone: Self.utc,
-                                            details: .init(traces: [TurnTrace(timeline, sealedAt: epoch)])).body
+        return ReportFixtures.text(try ReportFixtures.report(
+            .job(sessionId: sessionId), jobs: [job], details: .init(traces: [TurnTrace(timeline, sealedAt: epoch)]),
+            at: epoch.addingTimeInterval(3_600)))
     }
 
     /// The build-770 case: every start was refused by the start gate, and the report said
@@ -116,7 +115,7 @@ final class FieldToolReportTests: XCTestCase {
                                  currentUtterance: { "what conductor do I need for this load" },
                                  previousReply: { nil })
         let args: [String: Any] = ["action": "start", "chain": "Size a conductor for a load"]
-        let body = try await supportReport(sessionId: service.activeSession?.id ?? "s1") {
+        let body = try await jobReport(sessionId: service.activeSession?.id ?? "s1") {
             let (result, _) = try await call("rule_chain", args) { try await tool.execute(args: args) }
             XCTAssertEqual(RuleChainFixtures.withoutRunningNow(result), RuleChainTool.notAskedRefusal)
         }
@@ -135,7 +134,7 @@ final class FieldToolReportTests: XCTestCase {
         let tool = TableLookupTool(documentStore: store, sessionService: service, currentUtterance: { nil })
         let args: [String: Any] = ["table": "Table 99", "row": "QXRT three conductors", "column": "Rating group 2"]
         var returned = ""
-        let body = try await supportReport(sessionId: service.activeSession?.id ?? "s1") {
+        let body = try await jobReport(sessionId: service.activeSession?.id ?? "s1") {
             let (result, entry) = try await call("table_lookup", args) { try await tool.execute(args: args) }
             returned = result
             guard case .bookTextLeftOut(_, let leftOut)? = entry else {
@@ -147,7 +146,10 @@ final class FieldToolReportTests: XCTestCase {
         XCTAssertTrue(body.contains("arguments: table: Table 99 · row: QXRT three conductors · column: Rating group 2"), body)
         XCTAssertTrue(body.contains("returned text, with the book's own text left out"), body)
         XCTAssertTrue(body.contains("column Rating group 2: \(TableLookup.leftOutCell)"), body)
-        XCTAssertTrue(body.contains("Source:"), "where it was found stays: \(body)")
+        // Above the phone section, which has a "Source:" line of its own.
+        let asked = body.components(separatedBy: "\nThis phone\n")
+        XCTAssertEqual(asked.count, 2)
+        XCTAssertTrue(asked[0].contains("Source:"), "where it was found stays: \(body)")
         XCTAssertFalse(body.contains("\"35\""), "the cell's text is not in the report: \(body)")
     }
 
@@ -157,7 +159,7 @@ final class FieldToolReportTests: XCTestCase {
         let tool = TableLookupTool(documentStore: store, sessionService: service, currentUtterance: { nil })
         let args: [String: Any] = ["table": "Table 99", "row": "QXRT three conductors", "column": "Rating group 7"]
         var returned = ""
-        let body = try await supportReport(sessionId: service.activeSession?.id ?? "s1") {
+        let body = try await jobReport(sessionId: service.activeSession?.id ?? "s1") {
             let (result, entry) = try await call("table_lookup", args) { try await tool.execute(args: args) }
             returned = result
             XCTAssertEqual(entry, .asReturned)
@@ -171,7 +173,7 @@ final class FieldToolReportTests: XCTestCase {
     /// size only: the policy fails closed.
     func testALookupThatRecordedNothingIsShownBySizeOnly() async throws {
         let args: [String: Any] = ["query": "QX100 fan relay"]
-        let body = try await supportReport(sessionId: "s1") {
+        let body = try await jobReport(sessionId: "s1") {
             _ = await self.call("manual_lookup", args) { "Manual passages for 'QX100 fan relay': invented passage words" }
         }
         XCTAssertTrue(body.contains("arguments: query: QX100 fan relay"), body)

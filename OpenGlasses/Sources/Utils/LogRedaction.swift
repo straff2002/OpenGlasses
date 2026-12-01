@@ -13,10 +13,10 @@ import Foundation
 /// - truncating a prefix bounds volume, not sensitivity.
 ///
 /// The production logging API is `PrivacyLog`, whose types make content structurally impossible
-/// rather than filtered. New logging goes there. **Nothing in production Sources calls this
-/// today**: the four gateway connect-path callers (`OpenClawBridge`, `OpenClawEventClient`) that
-/// pushed URLs and handshake bodies through it were migrated to typed gateway events, which is
-/// the outcome this file's warning was pointing at. It stays for the P3 diagnostics export.
+/// rather than filtered. New logging goes there. **No logging calls this today**: the four gateway
+/// connect-path callers (`OpenClawBridge`, `OpenClawEventClient`) that pushed URLs and handshake
+/// bodies through it were migrated to typed gateway events, which is the outcome this file's
+/// warning was pointing at. `ReportFileBuilder` runs it last over every report.
 enum LogRedaction {
     static let mask = "***"
 

@@ -206,6 +206,34 @@ final class ReportScreenSendingTests: XCTestCase {
         }
     }
 
+    func testMailsOwnResultsAreReadAsWhatHappened() {
+        // MFMailComposeResult: cancelled 0, saved 1, sent 2, failed 3.
+        XCTAssertEqual(DiagnosticsEmailOutcome.mail(result: 0, error: nil), .cancelled)
+        XCTAssertEqual(DiagnosticsEmailOutcome.mail(result: 1, error: nil), .saved)
+        XCTAssertEqual(DiagnosticsEmailOutcome.mail(result: 2, error: nil), .sent)
+        XCTAssertEqual(DiagnosticsEmailOutcome.mail(result: 3, error: nil), .failed)
+        XCTAssertEqual(DiagnosticsEmailOutcome.mail(result: 2, error: URLError(.timedOut)), .failed,
+                       "an error is a failure whatever the result code says")
+    }
+
+    /// What the share sheet is given: the file, with the report's title as the subject. Only a
+    /// destination someone picked counts as taking it.
+    func testTheShareSheetGetsTheFileAndTheTitle() async throws {
+        let model = await harness.opened(.day(Self.day))
+        model.share()
+        let file = try XCTUnwrap(openFile(model))
+        var taken = 0
+        let item = ReportShareItem(file: file, onTaken: { taken += 1 })
+        let controller = UIActivityViewController(activityItems: [], applicationActivities: nil)
+        XCTAssertEqual(item.activityViewControllerPlaceholderItem(controller) as? URL, file.url)
+        XCTAssertEqual(item.activityViewController(controller, subjectForActivityType: .mail), model.report?.title)
+        XCTAssertEqual(item.activityViewController(controller, itemForActivityType: nil) as? URL, file.url)
+        XCTAssertEqual(taken, 0, "a preview takes nothing")
+        XCTAssertEqual(item.activityViewController(controller, itemForActivityType: .mail) as? URL, file.url)
+        XCTAssertEqual(taken, 1)
+        model.fileEnded(file.id, .cancelled)
+    }
+
     /// A swipe can close Mail without its saying so. Nothing can be sent after that.
     func testMailClosedBySwipingWasCancelled() async throws {
         let model = await harness.opened(.day(Self.day))
@@ -606,5 +634,6 @@ final class ReportScreenSendingTests: XCTestCase {
         XCTAssertLessThan(technical.lowerBound, stores.lowerBound, "technical details read no store")
         XCTAssertTrue(parts.contains("sessions: FieldSessionService.shared,"))
         XCTAssertTrue(parts.contains("store: conversationStore,"))
+        XCTAssertTrue(gathering.contains("lastConversation: { JobTranscriptExport.lastConversation(in: store.threads)?.id },"))
     }
 }

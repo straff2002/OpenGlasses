@@ -111,13 +111,8 @@ final class SubsystemTestRunner: ObservableObject {
         log("Self-test: " + Self.reportLine(test, outcome))
     }
 
-    /// One line per completed probe, for a bug report's self-test section.
-    var reportLines: [String] {
-        tests.compactMap { test in outcomes[test.id].map { Self.reportLine(test, $0) } }
-    }
-
     /// The test's fixed name, pass or fail, how long it took and a fixed reason. Never its detail
-    /// or message (`ProbeResult`).
+    /// or message (`ProbeResult`). A report prints the same words (`TechnicalReport.SelfTest.line`).
     private static func reportLine(_ test: SubsystemTest, _ outcome: Outcome) -> String {
         let verdict = outcome.passed ? "PASS" : "FAIL"
         let reason = outcome.reason.map { ", \($0.token)" } ?? ""
