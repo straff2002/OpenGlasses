@@ -71,7 +71,8 @@ public struct TradeTemplate: Equatable, Sendable {
     public let faultCodeSections: [String]
     public let checkQuestions: [CheckQuestion]
     /// The words this trade's tables print and its technicians say (Plan MV). A vault adds its own
-    /// in `facts.json`, and neither it nor a company changes what one of these means.
+    /// in `facts.json`, and neither it nor a company changes what one of these means. A trade with
+    /// none of its own uses `.general`, which names no quantity or condition.
     public let factWords: FactWords
 
     /// Whether `token` looks like a fault code in this trade.
@@ -210,7 +211,8 @@ public struct TradeTemplate: Equatable, Sendable {
             CheckQuestion(text: "What should be checked when the unit trips again after a reset?", answerPage: .troubleshooting),
             CheckQuestion(text: "What routine inspection does the manual list, and how often?", answerPage: .maintenance),
             CheckQuestion(text: "What must be isolated before the cover comes off?", answerPage: .safety)
-        ])
+        ],
+        factWords: .general)
 
     // MARK: - IT
 
@@ -267,7 +269,8 @@ public struct TradeTemplate: Equatable, Sendable {
             CheckQuestion(text: "How are the ports laid out and wired?", answerPage: .wiring),
             CheckQuestion(text: "How is the firmware updated?", answerPage: .maintenance),
             CheckQuestion(text: "Which warnings apply before the cover comes off?", answerPage: .safety)
-        ])
+        ],
+        factWords: .general)
 
     // MARK: - General
 

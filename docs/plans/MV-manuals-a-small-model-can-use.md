@@ -333,6 +333,8 @@ a kind of it. Tests now check that they are said under their own column and neve
 pressure.
 
 **Where it is.** `Services/Vault/Facts/` (new), plus the trade words in `TradeTemplate.FactWords`.
+Only HVAC-R has words of its own. The electrical and IT templates use the general ones: common units
+and hazards, and no quantities or conditions, so they can't mislabel a value.
 
 | Type | What it does |
 |---|---|
