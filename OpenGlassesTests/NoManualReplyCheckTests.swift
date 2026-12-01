@@ -188,6 +188,25 @@ final class NoManualReplyCheckTests: XCTestCase {
         }
     }
 
+    /// Every trade that setup offers: a made-up rating, a code in the trade's own form, and a model.
+    func testEveryOfferedTradeIsChecked() throws {
+        let cases: [(AppTemplate, code: String, figure: String, model: String)] = [
+            (.hvacR, "What does E9 mean?", "It runs at 68 psi.", "How is the ZR-200 driven?"),
+            (.electrical, "What does AL1204 mean?", "It's rated at 400 VAC and 35 kVA.", "How is the QZ-3P-100 wired?"),
+            (.it, "What does 0x80070005 mean?", "It draws 90 watts.", "How is the QZ-48P mounted?"),
+            (.general, "What does P9901 mean?", "Tighten it to 12 N·m.", "How is the ZR-200 driven?"),
+        ]
+        XCTAssertEqual(Set(cases.map(\.0.id)), Set(AppTemplate.ID.allCases), "a new trade needs a case here")
+        for (template, code, figure, model) in cases {
+            let source = try evidence(template)
+            XCTAssertEqual(try problem("The input failed.", asked: code, source), .answer, "\(template.name): \(code)")
+            XCTAssertEqual(try problem(figure, source), .figure, "\(template.name): \(figure)")
+            XCTAssertEqual(try problem("On a bracket.", asked: model, source), .answer, "\(template.name): \(model)")
+        }
+        XCTAssertNil(try problem("Treat it as live.", asked: "Should I treat 400VAC as live?", evidence(.electrical)),
+                     "a rating isn't a model")
+    }
+
     // MARK: - What is heard
 
     private let scope = BlindReplyScreen.Scope(phrases: false, numbers: false, noManual: true)
