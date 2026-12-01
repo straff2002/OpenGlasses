@@ -48,6 +48,7 @@ final class DynamicTypeAccessibilityTests: AccessibilityAuditCase {
         let app = launch([.configured], contentSizeCategory: Self.ax5)
         openTab("Settings", in: app)
         awaitScreen(app.navigationBars["Settings"], named: "The settings hub at AX5")
+        assertNamedSettingsSearchField(in: app)
         audit(app, screen: "Settings hub — AX5",
               deferring: [.secondaryCopyContrast, .contentUnderTheTabBar(of: app)])
     }

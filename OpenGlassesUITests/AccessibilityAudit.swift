@@ -552,6 +552,19 @@ class AccessibilityAuditCase: XCTestCase {
         }
     }
 
+    /// The settings hub's search field is on screen and named, so a clean audit of the hub
+    /// measured it: an audit has nothing to say about a field that is missing.
+    func assertNamedSettingsSearchField(in app: XCUIApplication,
+                                        file: StaticString = #filePath, line: UInt = #line) {
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 20),
+                      "The settings search field is missing", file: file, line: line)
+        XCTAssertTrue(field.isHittable,
+                      "The settings search field cannot be tapped", file: file, line: line)
+        XCTAssertFalse(field.label.isEmpty,
+                       "The settings search field reaches VoiceOver unnamed", file: file, line: line)
+    }
+
     // MARK: Navigation helpers
 
     /// The tab bar's four destinations, by their spoken names.

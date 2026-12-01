@@ -23,6 +23,7 @@ final class SettingsAccessibilityTests: AccessibilityAuditCase {
         openTab("Settings", in: app)
         awaitScreen(app.navigationBars["Settings"], named: "The settings hub")
         XCTAssertFalse(app.staticTexts["Discover"].exists, "the Discover shelf is gone (Plan HA)")
+        assertNamedSettingsSearchField(in: app)
         audit(app, screen: "Settings hub",
               deferring: [.secondaryCopyContrast, .contentUnderTheTabBar(of: app)])
     }
