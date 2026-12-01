@@ -238,6 +238,77 @@ final class QueuedWorkTests: XCTestCase {
         XCTAssertEqual(engine.sendableCount, 1)
     }
 
+    // MARK: - What goes before a job recording
+
+    func testAHeldItemDoesNotGoBeforeRecordingsUntilItsHoldClears() async {
+        XCTAssertFalse(engine.hasWorkAheadOfRecordings, "nothing is queued")
+        enqueue("held")
+        XCTAssertTrue(engine.hasWorkAheadOfRecordings)
+        receiver.holds["held"] = "the service is off"
+        XCTAssertFalse(engine.hasWorkAheadOfRecordings, "from the start, before anything was tried")
+        await engine.flush()
+        XCTAssertFalse(engine.hasWorkAheadOfRecordings)
+        XCTAssertEqual(queue.pendingCount, 1, "it is still queued, and every flush still offers it")
+
+        enqueue("ready")
+        XCTAssertTrue(engine.hasWorkAheadOfRecordings, "one held item doesn't hide another that can go")
+        await engine.flush()
+        XCTAssertFalse(engine.hasWorkAheadOfRecordings)
+
+        receiver.holds = [:]
+        XCTAssertTrue(engine.hasWorkAheadOfRecordings, "it can go again, so it goes first again")
+        await engine.flush()
+        XCTAssertFalse(engine.hasWorkAheadOfRecordings)
+        XCTAssertEqual(queue.pendingCount, 0)
+    }
+
+    /// The wait is kept, so the item isn't sendable. Only a hold lets a recording past.
+    func testAnItemWhoseReceiverHasNotAnsweredStillGoesBeforeRecordings() async {
+        enqueue("away")
+        receiver.outcomes["away"] = .waiting(reason: "waiting for the office")
+        for _ in 0..<3 { await engine.flush() }
+        XCTAssertEqual(engine.sendableCount, 0)
+        XCTAssertTrue(engine.hasWorkAheadOfRecordings)
+        receiver.outcomes = [:]
+        await engine.flush()
+        XCTAssertFalse(engine.hasWorkAheadOfRecordings)
+    }
+
+    /// `pending` leaves out an item being delivered, and a held one no longer stands in for it.
+    func testAnItemBeingDeliveredStillGoesBeforeRecordings() async {
+        receiver.holds["held"] = "the service is off"
+        receiver.outcomes["busy"] = .transient(reason: "busy")
+        for order in [["record", "held"], ["held", "record"], ["busy", "held", "record"]] {
+            queue.deleteAll()
+            for (index, id) in order.enumerated() { enqueue(id, at: Double(index + 1)) }
+            var asked = 0
+            receiver.onDeliver = { [unowned self] op in
+                if op.id == "record" || op.id == "held" {
+                    asked += 1
+                    let recordIsToGo = self.queue.op(id: "record")?.state != .done
+                    XCTAssertEqual(self.engine.hasWorkAheadOfRecordings, recordIsToGo || order.contains("busy"),
+                                   "\(order), while \(op.id) is delivered")
+                }
+                if op.id == order.last { XCTAssertEqual(self.queue.pendingCount, 0, "none of them is pending") }
+            }
+            await engine.flush()
+            XCTAssertEqual(asked, 2)
+            XCTAssertEqual(engine.hasWorkAheadOfRecordings, order.contains("busy"), "one to be tried again still goes first")
+        }
+    }
+
+    func testAKillDuringDeliveryStillGoesBeforeRecordings() {
+        enqueue("record")
+        queue.mark("record", state: .inFlight)
+        XCTAssertTrue(engine.hasWorkAheadOfRecordings)
+        launch()
+        XCTAssertTrue(engine.hasWorkAheadOfRecordings)
+        for state in [OpState.done, .failed, .conflict] {
+            queue.mark("record", state: state)
+            XCTAssertFalse(engine.hasWorkAheadOfRecordings, "\(state) is no longer on its way, as before")
+        }
+    }
+
     // MARK: - Attempts
 
     func testWaitingNeverUsesAnAttemptAndFailuresStillDo() async {
@@ -428,6 +499,9 @@ final class QueuedWorkTests: XCTestCase {
         XCTAssertTrue(main.contains("recordsWaiting: { [weak self] in (self?.offlineQueue.pendingCount ?? 0) > 0 }"))
         XCTAssertTrue(main.contains("if self.reachability.isOnline, self.offlineQueue.pendingCount > 0"))
         XCTAssertFalse(main.contains("sendableCount"))
+        // Recordings ask their own question: neither count is right for them.
+        XCTAssertEqual(main.components(separatedBy: "smallerItemsWaiting:").count, 2)
+        XCTAssertTrue(main.contains("smallerItemsWaiting: syncEngine.hasWorkAheadOfRecordings)"))
     }
 
     // MARK: - The sync screen

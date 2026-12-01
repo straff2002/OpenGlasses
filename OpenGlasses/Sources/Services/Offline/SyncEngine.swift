@@ -110,6 +110,16 @@ final class SyncEngine: ObservableObject {
         queue.pending(limit: .max).filter { standing(of: $0) == .sendable }.count
     }
 
+    /// Whether anything must still go before a job recording does (`SyncEligibility`): an op on its
+    /// way that the phone doesn't know to be held. A held op can't go whatever the connection, so it
+    /// doesn't hold back recordings too.
+    ///
+    /// Not `sendableCount`: an office record the office hasn't answered is waiting, and still goes
+    /// first. An op being delivered counts as well, or a recording could pass a record mid-send.
+    var hasWorkAheadOfRecordings: Bool {
+        queue.undelivered().contains { sink.holdReason(for: $0) == nil }
+    }
+
     /// Keep or forget why `op` is waiting. Only that note changes.
     private func noteWait(_ op: QueuedOp, after outcome: SyncOutcome, connected: Bool) {
         // The sink may have saved what it learned in the payload, so it is asked about the op as it
