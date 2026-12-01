@@ -146,6 +146,10 @@ final class ReportWordingTests: XCTestCase {
         "While Medical Compliance is on, reports with conversations can't be emailed to the developer from here": [
             "ReportPolicyMatrixTests.testNoCompanyOrMedicalPhoneAddressesConversationsOrJobsToTheDeveloper",
         ],
+        "While Medical Compliance is on, pilot reports can't be emailed to the developer from here, and there are no other pilot contacts": [
+            "ReportPolicyMatrixTests.testNoCompanyOrMedicalPhoneAddressesConversationsOrJobsToTheDeveloper",
+            "ReportPolicyMatrixTests.testMedicalComplianceCanLeaveAPilotReportWithNobody",
+        ],
         "This report can't go to the developer, so it now goes to address": [
             "ReportPolicyChangeTests.testEveryPairOfChoicesInBothOrders",
         ],
@@ -163,6 +167,9 @@ final class ReportWordingTests: XCTestCase {
         "Nothing is sent until you tap Send, and you can add to the email first",
         "It hasn't been sent yet", "Not sent", "Mail couldn't send the report",
         "This phone has no Mail account, so the share sheet opened",
+        "Nothing was opened, because the audit record couldn't be saved",
+        "The file could not be written on this phone", "There's no conversation on this phone yet",
+        "There are no saved jobs on this phone", "There's nothing on this phone for that",
     ]
 
     private static let denial = #"(?i)\b(no|not|never|nothing|none|without|excluded|masked)\b|\b(leave|leaves|left) out\b|n't\b"#
@@ -236,8 +243,9 @@ final class ReportWordingTests: XCTestCase {
     func testNoAddressSaysWhyAndWhatToDo() {
         XCTAssertTrue(ReportWording.withoutAddress(.companyPhone).contains("Ask your manager"))
         XCTAssertTrue(ReportWording.withoutAddress(.medicalCompliance).contains("Add a support address"))
-        let pilot = ReportWording.withoutAddress(.pilotContacts)
-        XCTAssertTrue(pilot.contains("pilot contacts") && pilot.contains("Medical Compliance"))
+        // The owner's words, exactly.
+        XCTAssertEqual(ReportWording.withoutAddress(.pilotContacts),
+                       "While Medical Compliance is on, pilot reports can't be emailed to the developer from here, and there are no other pilot contacts. Add one in Settings → Advanced & Support, or share the file.")
     }
 
     func testTheScreenSaysWhenTheDeveloperIsTakenOff() throws {

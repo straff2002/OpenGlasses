@@ -1,8 +1,10 @@
 import Foundation
+import MessageUI
+import SwiftUI
 import UIKit
 
-/// What this phone gives the report screen (Plan NO). Nothing uses it yet: every live report still
-/// comes from `SupportReporting.swift`.
+/// What this phone gives the report screen (Plan NO): the rules, the facts and the stores, and the
+/// live side of everything `ReportScreenModel` needs.
 extension AppState {
 
     /// This phone's rules, read now.
@@ -91,4 +93,87 @@ extension AppState {
             phoneLines(for: line, app: app, storefront: storefront, technicalOnly: false)
         }
     }
+
+    // MARK: - The report screen
+
+    /// What the approved report is made from, read in one go. Technical details read no
+    /// conversation, job or record. Anything else is read exactly as before
+    /// (`JobTranscriptExporter.gather`), so a locked store or a record an organisation has withheld
+    /// is treated the same way.
+    func reportParts(for approval: ReportApproval, storefront: String?)
+        -> Result<ReportScreenModel.Parts, ReportScreenModel.Problem> {
+        let now = Date()
+        let calendar = Calendar.current
+        var parts = ReportScreenModel.Parts(
+            technical: technicalReport(storefront: storefront, selfTest: selfTestOutcomes),
+            secrets: Config.knownSecretValues, now: now, calendar: calendar)
+        guard let scope = approval.contents.scope else { return .success(parts) }
+
+        let gathered = JobTranscriptExporter.gather(
+            scope, options: approval.contents.options, sessions: FieldSessionService.shared,
+            store: conversationStore, environment: supportEnvironment(storefront: storefront),
+            now: now, calendar: calendar)
+        switch gathered {
+        case .success(let gathered):
+            parts.full = ReportFileBuilder.FullReport(
+                gathered: gathered, phoneGroups: fullReportPhoneGroups(storefront: storefront),
+                app: AppBuildIdentity.current.summary)
+            return .success(parts)
+        case .failure(.conversationsLocked):
+            return .failure(.locked)
+        case .failure(.nothingToExport), .failure(.writeFailed):
+            return .failure(.nothing)
+        }
+    }
+
+    /// Finished jobs, newest first, with the words the Jobs list uses for them.
+    var reportJobChoices: [ReportJobChoice] {
+        JobTabModel(host: FieldSessionService.shared, flow: guidedJobFlow).pastJobs.map { row in
+            ReportJobChoice(id: row.id, title: row.jobNumber,
+                            detail: [row.dateLine, row.vaultName].joined(separator: " · "),
+                            searchKey: row.searchKey)
+        }
+    }
+
+    /// The live side of the report screen.
+    func reportSeams(for request: ReportScreenRequest) -> ReportScreenModel.Seams {
+        let store = conversationStore
+        return ReportScreenModel.Seams(
+            policy: { self.reportPolicy },
+            keptTurns: { Set(TurnTraceStore.shared.all.map(\.id)) },
+            isLocked: { store.isLocked },
+            unlock: { await store.unlock() },
+            lastConversation: { JobTranscriptExport.lastConversation(in: store.threads)?.id },
+            days: { self.reportActivityDays },
+            jobs: { self.reportJobChoices },
+            prepare: {
+                let storefront = await StoreKitStorefrontReader().countryCode()
+                // The glasses video link is read thirty seconds into a stream; look again now, so a
+                // report sent later in the same stream says if the link changed since, and one sent
+                // after a stream too short to have been read still has an answer. Local, off the
+                // main thread, and nothing is read when there has been no video. Bounded, because
+                // how long it takes on a long-running phone isn't known.
+                await GlassesTransportProbe.shared.read(waitingAtMost: 3)
+                return storefront
+            },
+            gather: { approval, storefront in self.reportParts(for: approval, storefront: storefront) },
+            canSendMail: { MFMailComposeViewController.canSendMail() },
+            copy: { item in UIPasteboard.general.setItems(item.items, options: item.options) },
+            record: { audit in self.hipaaService.record(audit) },
+            pilotSent: { day in self.pilotReportWasSent(day, enrolment: request.pilotEnrolment) },
+            announce: { words in AccessibilityNotification.Announcement(words).post() })
+    }
+
+    /// An organisation is being left. Every open report closes, and its short-lived file goes, even
+    /// one being shared: either may hold that organisation's conversations and jobs.
+    func closeReports() {
+        reportRequest = nil
+        NotificationCenter.default.post(name: .reportsMustClose, object: nil)
+        StagedExportCoordinator.report.revokeAll()
+    }
+}
+
+extension Notification.Name {
+    /// Every open report screen closes, whichever screen it's over.
+    static let reportsMustClose = Notification.Name("reportsMustClose")
 }

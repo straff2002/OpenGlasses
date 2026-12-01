@@ -57,6 +57,11 @@ final class StagedExportCoordinator {
     static let assistingReply = StagedExportCoordinator(
         channel: .assistingReply, rootDirectoryName: "AssistingReplyExports")
 
+    /// A report being shared or saved from the report screen (Plan NO): the report's own bytes, for
+    /// that one share or save. A family of its own, so leaving an organisation can remove every one.
+    static let report = StagedExportCoordinator(
+        channel: .reportExport, rootDirectoryName: "ReportExports")
+
     private let channel: PrivacyLog.TransferChannel
     private let store: ProtectedExportFileStore
     private let clock: () -> Date
@@ -86,12 +91,17 @@ final class StagedExportCoordinator {
     /// the URL it is given. `write` may also stage intermediate files inside the session directory
     /// — `stagingDirectory(for:)` names it — because that directory is already protected and
     /// backup-excluded, and is removed whole on any failure.
+    ///
+    /// `fileName` is the name on disk, for a name the app made itself (`createSession`). Without it
+    /// the file is named by a UUID.
     func makeLease(fileExtension: String,
                    displayName: String,
                    fallbackName: String,
+                   fileName: String? = nil,
                    write: (URL) throws -> Void) throws -> StagedExportLease {
         let now = clock()
-        let session = try store.createSession(fileExtension: fileExtension, now: now, write: write)
+        let session = try store.createSession(fileExtension: fileExtension, fileName: fileName,
+                                              now: now, write: write)
         let lease = StagedExportLease(
             id: session.id,
             createdAt: session.createdAt,
@@ -109,9 +119,10 @@ final class StagedExportCoordinator {
     func makeLease(data: Data,
                    fileExtension: String,
                    displayName: String,
-                   fallbackName: String) throws -> StagedExportLease {
+                   fallbackName: String,
+                   fileName: String? = nil) throws -> StagedExportLease {
         try makeLease(fileExtension: fileExtension, displayName: displayName,
-                      fallbackName: fallbackName) { url in
+                      fallbackName: fallbackName, fileName: fileName) { url in
             try data.write(to: url, options: .atomic)
         }
     }
@@ -178,8 +189,10 @@ final class StagedExportCoordinator {
         return removed
     }
 
-    /// The four families, in one place so a caller that needs all of them cannot miss one.
-    static var allFamilies: [StagedExportCoordinator] { [agentArchive, safetyReport, fieldSession, assistingReply] }
+    /// The five families, in one place so a caller that needs all of them cannot miss one.
+    static var allFamilies: [StagedExportCoordinator] {
+        [agentArchive, safetyReport, fieldSession, assistingReply, report]
+    }
 
     /// Sweep every staged-export family. Called at launch and on backgrounding.
     @discardableResult

@@ -1543,15 +1543,18 @@ enum SensitiveStore: String, CaseIterable {
                           deleteSubject: .unavailable("an export is a lease, released rather than searched"),
                           owner: "StagedExportCoordinator",
                           ownerPaths: ["OpenGlasses/Sources/Services/Export/StagedExportCoordinator.swift"],
-                          location: "Caches/{Agent,Safety,FieldSession,AssistingReply}Exports/{session}")
+                          location: "Caches/{Agent,Safety,FieldSession,AssistingReply,Report}Exports/{session}")
 
+        // Where an earlier build's Export Diagnostics put its file (Plan NO). Kept only so that
+        // whatever it left is removed.
         case .diagnosticExports:
             return Record(store: self, dataClass: .exportArtifact, subjectLinkage: .wearer,
-                          protection: .complete, backupExcluded: true, retention: .ttl,
-                          deleteAll: .unavailable("released on share, background and launch scavenge"),
+                          protection: .complete, backupExcluded: true,
+                          retention: .policy("nothing is written here now; emptied at every launch"),
+                          deleteAll: .api("RetiredDiagnosticExports.removeAll(store:)"),
                           deleteSubject: .notSubjectLinked,
-                          owner: "DiagnosticExportCoordinator",
-                          ownerPaths: ["OpenGlasses/Sources/Services/Diagnostics/DiagnosticExportCoordinator.swift"],
+                          owner: "RetiredDiagnosticExports",
+                          ownerPaths: ["OpenGlasses/Sources/Services/Export/RetiredDiagnosticExports.swift"],
                           location: "Caches/DiagnosticExports/{session}")
 
         case .pilotReports:

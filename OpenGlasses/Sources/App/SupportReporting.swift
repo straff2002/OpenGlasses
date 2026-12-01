@@ -14,7 +14,9 @@ struct SupportPrompt: Identifiable, Equatable {
     var crashNoteID: String? = nil
 }
 
-/// A support report on its way to the review sheet.
+/// A support report on its way to the review sheet. **Unused:** every way in opens the report
+/// screen (`ReportScreenRequest`, Plan NO). Plan NO P3 removes this, with `BuiltSupportReport`,
+/// `buildSupportReport` and `SupportReportSheet`.
 struct SupportReportRequest: Identifiable {
     let id = UUID()
     var scope: JobTranscriptExport.Scope
@@ -164,11 +166,11 @@ struct BuiltSupportReport {
 }
 
 /// Support reporting (support ask, 2026-09-26): every AI turn is traced, a failed one offers to
-/// send a report, and the report is one review sheet away from any of its entry points — the
-/// banner, Settings → Advanced & Support, and the Job tab.
+/// send a report, and every way in opens the one report screen (Plan NO §2) — the banners, Settings
+/// → Advanced & Support, a reply, the Job tab and pilot reports.
 ///
-/// Nothing is sent without the person pressing Send: the offer opens a sheet showing the whole
-/// file, and Mail or the share sheet does the sending.
+/// Nothing is sent without the person pressing Send: the screen shows the whole file first, and
+/// Mail or the share sheet does the sending.
 extension AppState {
 
     /// How long a dismissed offer stays quiet. A run of failures while the network is out would
@@ -215,27 +217,23 @@ extension AppState {
     /// delivers notes and when the app becomes active; waits while another offer or a report is
     /// up rather than replacing it.
     func offerCrashReportIfDue() {
-        guard supportPrompt == nil, supportReportRequest == nil, !Config.needsOnboarding,
+        guard supportPrompt == nil, reportRequest == nil, !Config.needsOnboarding,
               let note = CrashBannerPolicy.noteToOffer(CrashNoteStore.shared.all) else { return }
         CrashNoteStore.shared.markOffered(note.id)
         supportPrompt = SupportPrompt(at: note.at, reason: CrashBannerPolicy.message(for: note),
                                       crashNoteID: note.id)
     }
 
-    /// Where the crash report goes from this phone, and what it carries (`CrashReportRoute`).
-    var crashReportRoute: CrashReportRoute {
-        reportAddressRules.crashRoute
-    }
-
-    /// This phone's rules for who a report can be addressed to, read now.
+    /// This phone's rules for who a report can be addressed to, read now. The report screen has its
+    /// own (`reportPolicy`), made from the same readings. This one words the note under the support
+    /// email.
     var reportAddressRules: ReportAddressRules {
         ReportAddressRules(companyPhone: isOrganisationPhone, medicalCompliance: Config.hipaaMode,
                            supportEmail: Config.supportReportEmail,
                            officeRecipients: Config.organizationReportRecipients)
     }
 
-    /// Whether a report on screen can still be sent as it was made. Asked again as Email or Share
-    /// is tapped.
+    /// For the old sheet, which nothing opens.
     func maySend(_ report: BuiltSupportReport) -> Bool {
         pilotIsCurrent(report.request)
             && reportAddressRules.allows(report.delivery, for: report.request.route)
@@ -247,58 +245,27 @@ extension AppState {
                                contacts: PilotReportStore.shared.recipients)
     }
 
-    /// From the banner: the conversation the failure happened in, ready to review, with the whole
-    /// day one switch away (`SupportReportRequest.afterFailedTurn`). For a crash, the crash
-    /// report (`SupportReportRequest.afterCrash`).
-    func openSupportReport(from prompt: SupportPrompt) {
+    /// From a banner: the conversation the failed turn was in, or the crash it's about. `ReportPolicy`
+    /// decides what the screen opens on.
+    func openReport(from prompt: SupportPrompt) {
         supportPrompt = nil
-        if prompt.crashNoteID != nil {
-            supportReportRequest = .afterCrash(at: prompt.at, route: crashReportRoute)
-            return
-        }
-        let time = prompt.at.formatted(date: .omitted, time: .shortened)
-        supportReportRequest = .afterFailedTurn(
-            at: prompt.at, threadId: prompt.threadId,
-            reason: "An AI turn failed at \(time): \(prompt.reason).")
+        reportRequest = .from(prompt)
     }
 
-    /// From Settings or the Job tab.
-    func openSupportReport(_ scope: JobTranscriptExport.Scope) {
-        supportReportRequest = .named(scope)
+    /// From Settings, the Job tab, an open job or a past job.
+    func openReport(_ entry: ReportEntryPoint) {
+        reportRequest = ReportScreenRequest(entry: entry)
     }
 
     /// "Report this reply" for a message of a stored thread (Plan MH P1), or nil when the message
     /// does not offer it. Never while a private conversation is open: Plan LU's row for the support
     /// report is `.skip`, and the bubble then shows no Report action at all.
-    func replyReportRequest(threadId: String, message: ConversationMessage) -> SupportReportRequest? {
-        .reportedReply(threadId: threadId, message: message,
-                       isPrivate: privateConversation.isActive || PrivateConversationGate.isActive)
+    func replyReportRequest(threadId: String, message: ConversationMessage) -> ReportScreenRequest? {
+        .reply(threadId: threadId, message: message,
+               isPrivate: privateConversation.isActive || PrivateConversationGate.isActive)
     }
 
-    /// Why "Send Last Conversation" did not open the review sheet.
-    enum LastConversationProblem: Equatable {
-        /// Conversations are encrypted and Face ID did not unlock them.
-        case locked
-        case noConversation
-    }
-
-    /// From Settings: the most recent conversation, and nothing else from the day.
-    ///
-    /// Which conversation is the last one cannot be known while conversations are locked, so they
-    /// are unlocked first (Face ID) — the same unlock the review sheet would ask for a moment
-    /// later. Returns what stopped it, or nil once the sheet is up.
-    func openSupportReportForLastConversation() async -> LastConversationProblem? {
-        if conversationStore.isLocked {
-            guard await conversationStore.unlock() else { return .locked }
-        }
-        guard let request = SupportReportRequest.lastConversation(in: conversationStore.threads) else {
-            return .noConversation
-        }
-        supportReportRequest = request
-        return nil
-    }
-
-    /// Build the report for the review sheet. Unlocks encrypted conversations first (Face ID).
+    /// For the old sheet, which nothing opens. The report screen's are `reportSeams`.
     func buildSupportReport(_ request: SupportReportRequest) async
         -> Result<BuiltSupportReport, JobTranscriptExporter.Failure> {
         guard pilotIsCurrent(request) else { return .failure(.nothingToExport) }
@@ -472,7 +439,7 @@ extension AppState {
         pilotReportDays = PilotReportPromptPolicy.daysToOffer(now: now, activityDays: pilotReportDays,
             sentDays: store.sentDays, lastPromptDay: nil, enabled: store.enabled,
             jobOpen: false, live: false, carPlay: false, calendar: .current)
-        guard !Config.needsOnboarding, mayShowPilotReports, supportReportRequest == nil, supportPrompt == nil else { return }
+        guard !Config.needsOnboarding, mayShowPilotReports, reportRequest == nil, supportPrompt == nil else { return }
         let days = PilotReportPromptPolicy.daysToOffer(now: now, activityDays: reportActivityDays.map(\.day),
             sentDays: store.sentDays, lastPromptDay: store.lastPromptDay, enabled: store.enabled,
             jobOpen: FieldSessionService.shared.activeSession != nil,
@@ -483,13 +450,19 @@ extension AppState {
         store.prompted(at: now, calendar: .current)
     }
     func openPilotReport(_ day: Date) {
-        guard mayShowPilotReports, let recipients = PilotReportStore.shared.recipients else { return }
-        supportReportRequest = .pilot(day: day, enrolment: OrgProfileManager.shared.record?.enrolmentId,
-                                      contacts: recipients, rules: reportAddressRules)
+        guard mayShowPilotReports else { return }
+        reportRequest = ReportScreenRequest(entry: .pilot(day: day),
+                                            pilotEnrolment: OrgProfileManager.shared.record?.enrolmentId)
     }
+    /// For the old sheet, which nothing opens.
     func finishPilotReport(_ request: SupportReportRequest, completed: Bool) {
-        guard completed, let day = request.pilotDay,
-              request.pilotEnrolment == OrgProfileManager.shared.record?.enrolmentId,
+        guard completed, let day = request.pilotDay else { return }
+        pilotReportWasSent(day, enrolment: request.pilotEnrolment)
+    }
+    /// Mail reported a pilot day's report sent, or its share was completed. `enrolment` is the one
+    /// it was opened under: another company's day isn't this one's.
+    func pilotReportWasSent(_ day: Date, enrolment: String?) {
+        guard enrolment == OrgProfileManager.shared.record?.enrolmentId,
               PilotReportStore.shared.enabled else { return }
         PilotReportStore.shared.sent(day: day)
         pilotReportDays.removeAll { Calendar.current.isDate($0, inSameDayAs: day) }

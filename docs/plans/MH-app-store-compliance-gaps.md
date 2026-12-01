@@ -1,5 +1,10 @@
 # Plan MH — App Store Compliance Gaps (a third-party checklist read against the store build)
 
+> **Changed by Plan [NO](NO-one-report-screen.md) P2 (written 2026-12-01, not yet compiled):** *Report
+> this reply* opens the Send a Report screen on that one reply. Its conversation and technical details
+> can be chosen instead, never the day. It's still never offered in a private conversation. The review
+> notes change in NO's P3.
+
 **Status:** 🚧 P0 built 2026-11-18 (headless): the System Boot Time required-reason API is declared,
 with a guard test that reads the sources, and the three paywalls state an eligible introductory
 offer ("1 week free, then $4.99/month"). P1 built 2026-11-19 (headless): **Report this reply** on
