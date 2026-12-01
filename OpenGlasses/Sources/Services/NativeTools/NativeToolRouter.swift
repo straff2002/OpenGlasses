@@ -595,7 +595,8 @@ final class NativeToolRouter: ToolExecutionAuthority {
     /// a call inside a scheduled run as scheduled.
     private func recordActivity(_ call: ResolvedToolCall, gate: ActivityGateRecord?,
                                 outcome: ToolExecutionOutcome) {
-        guard let activityRecorder, let gate else { return }
+        guard let activityRecorder, let gate,
+              !ManualFigureTool.leftClosed(tool: call.name, outcome: outcome) else { return }
         let actionKey = call.arguments.rawValues["action"] as? String
         // Only the plan step itself: a call it composes is recorded as an ordinary action.
         let plannedStep = call.context.depth == 0 ? ActivityScope.plannedStep : nil

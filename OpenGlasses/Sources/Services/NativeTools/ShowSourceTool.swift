@@ -102,7 +102,12 @@ final class ShowSourceTool: NativeTool {
     /// marking what was cited — a table lookup's rows among them. Not gated on the turn's words:
     /// `execute` checks those. `manual_figure` asked for the table a lookup read, and a show-me
     /// that names nothing, come through here too, so all three mark the same rows (Plan KR).
-    func open(which: String?, document: String?, session: FieldSessionService) -> Opened {
+    ///
+    /// `origin` is who opened the pages. This tool and the show-me run only because the technician
+    /// asked; `manual_figure` also opens pages nobody asked for, and those are never logged as a
+    /// voice open (Plan GB P1).
+    func open(which: String?, document: String?, session: FieldSessionService,
+              origin: PageOrigin = .requested) -> Opened {
         let center = session.sourceCenter
         let sources: [ShowSourceResolver.Source]
         switch ShowSourceResolver.resolve(which: which, document: document, memory: center.memory) {
@@ -122,8 +127,7 @@ final class ShowSourceTool: NativeTool {
             case .removed: removed.append(source.citation.label); continue
             case .unknown: notPages.append(source.citation.label); continue
             }
-            // Asked for by the technician: that is the only reason this tool runs.
-            resolved.origin = .requested
+            resolved.origin = origin
             resolved.presentOnPhone = true
             // Plan JW P1a: rows of a table the answer read without a lookup — say so, and how to
             // mark one row.
@@ -136,7 +140,9 @@ final class ShowSourceTool: NativeTool {
             // would say "2 of the passages couldn't be marked" over a page whose marks are the
             // answer's. The reply still names what was not marked.
             resolved.citedPassages = check.kept
-            session.logCitationOpened(resolved.opened(from: source.citation), origin: .voice)
+            if origin == .requested {
+                session.logCitationOpened(resolved.opened(from: source.citation), origin: .voice)
+            }
             pages.append(resolved)
             checked.append(check)
         }
