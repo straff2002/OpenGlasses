@@ -197,8 +197,11 @@ final class ManualCardTests: XCTestCase {
 
     /// The plan's table, with the numbers the app has. The prompts are the ones the app builds for
     /// Gemma 4 E2B with the example vault's job open, from the committed qualification fixture: the
-    /// vault's rules are part of the job tier there, not of the persona. The job tier may take up
-    /// to `jobContextBudget`, and a reader turn offers no tools.
+    /// vault's rules are part of the job tier there, not of the persona. A reader turn offers no
+    /// tools.
+    ///
+    /// It doesn't add the job tier at `jobContextBudget`, its limit: the owner decided on 2026-12-01
+    /// that P1 measures the prompt its reader really sends, which has neither persona nor job tier.
     func testTheReaderTurnFitsAFourKWindow() throws {
         let id = "mlx-community/gemma-4-e2b-it-4bit"
         XCTAssertEqual(LocalModelBudget.contextWindow(for: id), 4096)
@@ -213,7 +216,6 @@ final class ManualCardTests: XCTestCase {
             .appendingPathComponent(LocalModelQualificationFixture.fileName)
         let fixture = try XCTUnwrap(LocalModelQualificationFixture.decode(Data(contentsOf: url)))
         let prompts = try XCTUnwrap(fixture.prompts[id])
-        let persona = LocalJobContext.estimatedTokens(prompts.everyday)
         let withJob = LocalJobContext.estimatedTokens(prompts.job)
         let withLongJob = LocalJobContext.estimatedTokens(prompts.longJob)
 
@@ -226,8 +228,7 @@ final class ManualCardTests: XCTestCase {
         let reading = ManualCard.count(contextWindow: 4096) * ManualCard.maximumTokens + safetyTokens
         // Three exchanges and the turn, which `FieldAssistContextAuditTests` keeps free on every model.
         let floor = 400
-        for (name, prompt) in [("job", withJob), ("long job", withLongJob),
-                               ("job tier at its limit", persona + LocalModelBudget.jobContextBudget(for: id))] {
+        for (name, prompt) in [("job", withJob), ("long job", withLongJob)] {
             let left = budget - prompt - reading
             print("reader turn, \(name): prompt \(prompt), cards \(reading) (safety \(safetyTokens)), left \(left) of \(budget)")
             XCTAssertGreaterThanOrEqual(left, floor, name)
