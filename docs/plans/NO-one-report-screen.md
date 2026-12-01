@@ -420,6 +420,9 @@ English headings, as today.
 Each phase is one PR, with focused tests and a Release build first. Each updates this plan, its
 README row and the plans it changes.
 
+**P2's public pages are written (2026-12-01)** on `docs/report-screen-public-pages`, as their own PR.
+Merge it with the release that has P2, not before, and change its dates to the release date.
+
 ### P0 — stop what's wrong today (before the new screen)
 
 - **Report a Problem and Copy Report:** no debug log. Self-test results have only the name, pass or
