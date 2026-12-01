@@ -25,13 +25,16 @@ final class ReportScreenUITests: AccessibilityAuditCase {
         let target = element(identifier, in: app)
         XCTAssertTrue(target.waitForExistence(timeout: 30), "no \(identifier)")
         for _ in 0..<25 where !target.isHittable {
-            let isAbove = target.frame.midY < app.frame.midY
-            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: isAbove ? 0.45 : 0.7))
-            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: isAbove ? 0.7 : 0.45))
-            from.press(forDuration: 0.05, thenDragTo: to)
+            drag(app, towardsTheEnd: target.frame.midY >= app.frame.midY)
         }
         XCTAssertTrue(target.isHittable, "\(identifier) can't be reached")
         return target
+    }
+
+    private func drag(_ app: XCUIApplication, towardsTheEnd: Bool) {
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: towardsTheEnd ? 0.7 : 0.45))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: towardsTheEnd ? 0.45 : 0.7))
+        from.press(forDuration: 0.05, thenDragTo: to)
     }
 
     /// The order VoiceOver reads in: why, what, when, who, what's in it, the buttons, then the file.
@@ -98,10 +101,15 @@ final class ReportScreenUITests: AccessibilityAuditCase {
             let button = reach(identifier, in: app)
             XCTAssertGreaterThanOrEqual(button.frame.height, 44, identifier)
         }
+        // Found before the next audit. An audit tries every text size, which can leave the screen
+        // further down the file, where the first line has been let go.
+        let firstLine = app.staticTexts
+            .matching(NSPredicate(format: "label BEGINSWITH 'Avenkin — Technical report'")).firstMatch
+        for _ in 0..<12 where !(firstLine.exists && firstLine.isHittable) { drag(app, towardsTheEnd: true) }
+        XCTAssertTrue(firstLine.exists && firstLine.isHittable, "the file can't be read")
+
+        _ = reach("report.copy", in: app)
         auditReport(app, "buttons")
-        let firstLine = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Avenkin — Technical report'"))
-        for _ in 0..<12 where !firstLine.firstMatch.exists { app.swipeUp() }
-        XCTAssertTrue(firstLine.firstMatch.exists, "the file can't be read")
     }
 
     // MARK: - The audit
