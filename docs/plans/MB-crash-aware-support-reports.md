@@ -5,8 +5,12 @@
 > the developer has technical details only. Those are now a fixed list of lines. Section 6 is out of
 > date on these points.
 >
-> **P2 (written 2026-12-01, not yet compiled)** opens the Send a Report screen from the crash banner, whose
+> **P2 (written 2026-12-01, merged 2026-12-02)** opens the Send a Report screen from the crash banner, whose
 > button is now *Send a Report*. A crash is still offered once, and where it goes hasn't changed.
+>
+> **P3 (built 2026-12-02)** removed `DiagnosticExportBuilder` and `technicalOnly`
+> from the exporter. `TechnicalReport` prints the crash section now, and `CrashReportRoute` stays. See
+> NO's *P3 as built*.
 
 **Status:** 🚧 P0–P2 built 2026-11-26 (one branch); P3 device pass owed. All six decisions taken
 (five as recommended, the sixth by the owner). See *Built* at the end.

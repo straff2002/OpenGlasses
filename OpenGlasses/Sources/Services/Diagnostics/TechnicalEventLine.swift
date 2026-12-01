@@ -1,7 +1,7 @@
 import Foundation
 
-/// App events as technical details and Export Diagnostics print them: a name the app doesn't define
-/// itself prints as `custom`.
+/// App events as technical details print them: a name the app doesn't define itself prints as
+/// `custom`.
 ///
 /// `PrivacyToken` checks a value's shape, not what it means, and a few fields can hold a name that a
 /// person, a company, a server or a pack chose: the tool and model someone named, a pack's version,

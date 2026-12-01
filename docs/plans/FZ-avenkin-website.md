@@ -96,7 +96,7 @@ Not on Pages, but also read by shipped builds:
   files stay at that path on the public `main` for as long as a supported build reads them.
 - `github.com/straff2002/OpenGlasses/issues/new` (`DiagnosticsReportBuilder.swift:86`) and the
   OpenRouter `HTTP-Referer` (`LLMService.swift:2056`).
-- The developer support address (`DiagnosticsReportBuilder.supportEmail`), a personal mailbox, is the
+- The developer support address (`DeveloperContact.supportEmail`), a personal mailbox, is the
   Plan FV fallback for personal phones and is also on `support.html`, `privacy.html` and
   `SECURITY.md`.
 
@@ -487,8 +487,9 @@ rollback, not a patch.
 - The stage script publishes `OpenGlasses/Sources/Resources/Translations` at `/translations/`
   (allowlisted explicitly) in the same PR, so the path exists before a build reads it.
 - OpenRouter `HTTP-Referer` → `https://avenkin.com`. `DiagnosticsReportBuilder.issueBaseURL` → the
-  support page, and `supportEmail` → `support@avenkin.com` (after P0 step 7), with
-  `DiagnosticsReportBuilderTests` updated.
+  support page (done: Plan [NO](NO-one-report-screen.md) removed the link and then the builder), and
+  `DeveloperContact.supportEmail` → `support@avenkin.com` (after P0 step 7), with
+  `ReportAddressRulesTests`, `ReportWordingTests` and `ReportOneRouteGuardTests` updated.
 - **Guard test:** no `github.io`, `githubusercontent.com` or `github.com/straff2002` string in
   `OpenGlasses/Sources` (and the extension and watch targets) outside a short, commented allowlist.
   **Pin test:** each derived address equals base + the legacy relative path (`privacy.html`,
@@ -578,7 +579,7 @@ rollback, not a patch.
   fragment, it produces the expected scheme URL; without the auth keys, it does nothing.
 - **404:** the staged `404.html` exists. P0's script checks the live status code.
 
-**App (P1):** the host guard, the path pins, `DiagnosticsReportBuilderTests` updated.
+**App (P1):** the host guard, the path pins, and the report tests that have the support address.
 
 **Licensing contract (P4b):** fixtures of payload input → code under a **test** keypair, produced by
 the issuance core and by any non-Swift signer, all decoded by `LicenseService.decode` in the app

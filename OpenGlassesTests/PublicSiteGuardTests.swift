@@ -60,19 +60,25 @@ final class PublicSiteGuardTests: XCTestCase {
         XCTAssertEqual(Config.vaultPackCatalogURL, "https://vaults.example.org/catalog.json")
     }
 
-    /// The report sheet opens the public support page, which needs no account, and puts nothing from
-    /// the report in its address. A source check: it reads the sheet's code.
-    func testTheReportSheetOpensTheSupportPageWithNoReportAttached() throws {
-        let sheet = try String(contentsOf: Self.repoRoot.appendingPathComponent(
+    /// Settings opens the public support page, which needs no account, and puts nothing from a
+    /// report in its address. A source check: it reads the page's code, and everything that makes or
+    /// sends a report.
+    func testSettingsOpensTheSupportPageWithNoReportAttached() throws {
+        let page = try String(contentsOf: Self.repoRoot.appendingPathComponent(
             "OpenGlasses/Sources/App/Views/DiagnosticsSupportView.swift"), encoding: .utf8)
-        XCTAssertTrue(sheet.contains("UIApplication.shared.open(PublicSite.support)"))
-        let opened = sheet.components(separatedBy: "UIApplication.shared.open(").dropFirst()
+        XCTAssertTrue(page.contains("UIApplication.shared.open(PublicSite.support)"))
+        let opened = page.components(separatedBy: "UIApplication.shared.open(").dropFirst()
             .compactMap { $0.split(separator: ")").first.map(String.init) }
         XCTAssertEqual(Set(opened), ["PublicSite.support", "Self.discordURL"])
         XCTAssertNil(PublicSite.support.query)
-        let builder = try String(contentsOf: Self.repoRoot.appendingPathComponent(
-            "OpenGlasses/Sources/Services/Diagnostics/DiagnosticsReportBuilder.swift"), encoding: .utf8)
-        XCTAssertFalse(builder.contains("URL("), "a report is never turned into a link")
+        for path in ["Services/Diagnostics/ReportFile.swift", "Services/Diagnostics/TechnicalReport.swift",
+                     "Services/Diagnostics/ReportScreenModel.swift", "App/Views/ReportScreen.swift",
+                     "App/Views/ReportSending.swift", "App/ReportGathering.swift"] {
+            let code = try String(contentsOf: Self.repoRoot.appendingPathComponent("OpenGlasses/Sources/" + path),
+                                  encoding: .utf8)
+            XCTAssertFalse(code.contains("URL(") || code.contains("URLComponents"),
+                           "a report is never turned into a link: \(path)")
+        }
     }
 
     // MARK: - The licence host (Plan LS)

@@ -2,10 +2,15 @@ import Foundation
 
 /// Which email addresses reach Avenkin's developer (Plan NO decision 2).
 ///
-/// By domain, not by `DiagnosticsReportBuilder.supportEmail`: the published address changes (Plan
-/// FZ), and a check against only today's would miss the old one or the new one. A personal address,
-/// or one that forwards its mail, can't be recognised.
+/// By domain, not by `supportEmail`: the published address changes (Plan FZ), and a check against
+/// only today's would miss the old one or the new one. A personal address, or one that forwards its
+/// mail, can't be recognised.
 enum DeveloperContact {
+
+    /// Where a report to the developer goes — the published support and privacy address. Defined
+    /// once so the rules, Settings and the tests cannot drift apart. Whether an address is the
+    /// developer's is `isDeveloper`'s question, never a comparison with this one.
+    static let supportEmail = "g@skunkworks.kiwi"
 
     static let domains = ["avenkin.com", "skunkworks.kiwi"]
 

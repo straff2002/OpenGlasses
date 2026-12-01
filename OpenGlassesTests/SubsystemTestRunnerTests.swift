@@ -29,12 +29,11 @@ final class SubsystemTestRunnerTests: XCTestCase {
         XCTAssertEqual(runner.outcomes["a"], .init(passed: true, detail: "fine", seconds: 0.5))
         XCTAssertNil(runner.lastFailure)
         XCTAssertEqual(logged, ["Self-test: PASS — A (0.5s)"])
-        XCTAssertEqual(runner.reportLines, ["PASS — A (0.5s)"])
     }
 
-    /// The screen keeps its messages. The report and the debug log get the test's name, pass or
-    /// fail, how long it took and a fixed reason, whatever the message holds.
-    func testNoMessageReachesTheReportOrTheLog() async {
+    /// The screen keeps its messages. A report and the debug log get the test's name, pass or fail,
+    /// how long it took and a fixed reason, whatever the message holds.
+    func testNoMessageReachesAReportOrTheLog() async {
         let planted = ["Marama's Wayfarers", "Listening for “Hey Kererū”", "Marama's Bench Model",
                        "Unexpected reply: The invoice for Mrs Example is", "Could not reach https://boiler.example/job/1005"]
         struct RawError: LocalizedError { let errorDescription: String? }
@@ -58,15 +57,22 @@ final class SubsystemTestRunnerTests: XCTestCase {
                        [planted[0], planted[1], planted[2], planted[3], planted[4], planted[4], planted[0]],
                        "the screen still shows each message")
         XCTAssertEqual(runner.lastFailure, "T6: " + planted[0])
-        XCTAssertEqual(runner.reportLines, [
+        let expected = [
             "PASS — T0 (0.0s)", "PASS — T1 (0.0s)", "PASS — T2 (0.0s)",
             "FAIL — T3 (0.0s, unexpectedReply)",
             "FAIL — T4 (0.0s, \(SafeErrorSummary(raw)))",
             "FAIL — T5 (0.0s, clientError(custom)#400)",
             "FAIL — T6 (0.0s, notRecorded)",
-        ])
-        XCTAssertEqual(logged, runner.reportLines.map { "Self-test: " + $0 })
-        let text = (runner.reportLines + logged).joined(separator: "\n")
+        ]
+        XCTAssertEqual(logged, expected.map { "Self-test: " + $0 })
+        // A report prints the same words, with its own name for the test.
+        let reported = results.indices.map { index in
+            TechnicalReport.SelfTest(test: .query, outcome: runner.outcomes["t\(index)"]).line
+        }
+        XCTAssertEqual(reported, expected.enumerated().map { index, line in
+            line.replacingOccurrences(of: "T\(index) ", with: "AI Query ")
+        })
+        let text = (reported + logged).joined(separator: "\n")
         for value in planted + ["Marama", "Kererū", "Mrs Example", "boiler.example", "marama_boilers"] {
             XCTAssertFalse(text.contains(value), value)
         }

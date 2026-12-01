@@ -52,8 +52,8 @@ enum BrandRename {
     static let testFiles = [
         "OpenGlassesTests/AIProvenanceTests.swift",
         "OpenGlassesTests/BlindAssistantLaunchPolicyTests.swift",
-        "OpenGlassesTests/DiagnosticExportTests.swift",
-        "OpenGlassesTests/DiagnosticsReportBuilderTests.swift",
+        "OpenGlassesTests/DiagnosticRingTests.swift",
+        "OpenGlassesTests/DiagnosticsRedactorTests.swift",
         "OpenGlassesTests/JobTranscriptExportTests.swift",
         "OpenGlassesTests/OpenClawConnectParamsTests.swift",
         "OpenGlassesTests/RecordingFilerTests.swift",
