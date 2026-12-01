@@ -1,8 +1,10 @@
 # Plan NO — One Report Screen (choose what to send, see who gets it, read it all, then send it)
 
 **Status:** 🚧 P0 built 2026-12-01 (see [P0 as built](#p0-as-built-2026-12-01)); its phone checks and
-translations are owed. P1 built 2026-12-01 (see [P1 as built](#p1-as-built-2026-12-01)); nothing in
-the app uses its policy or file yet. P2–P5 aren't built. Drafted
+translations are owed. P1 built 2026-12-01 (see [P1 as built](#p1-as-built-2026-12-01)). P2 built
+2026-12-01 (see [P2 as built](#p2-as-built-2026-12-01)): the screen, every way in and the audit
+record. **Don't release P2 without its separate public pages PR** (listed there). P2's phone checks
+are owed too. P3–P5 aren't built. Drafted
 2026-11-30; the owner took all ten decisions as recommended the same day.
 **Track:** Diagnostics and support, every build and every channel (store, TestFlight, phone-only).
 **Builds on:**
@@ -246,7 +248,7 @@ of what happened, not what was said.
 | **A job** | Everything said on the job, its job log, how the AI answered, the app's events from five minutes before it started to five minutes after it ended, and recent debug messages. |
 | *(all but technical details, as a second line)* | It also includes details about this phone *(Glasses: and your glasses)*, and crash notes from that time. Your company, name, technician ID, licence and enrolment are included if they're set. It can contain customers' names, addresses and anything else that was said. Text from your manuals' tables and pages is left out of lookup results, but answers and rule chains can still quote it. |
 | *(custom names, under technical details)* | Tools and models you named yourself are shown as "custom". |
-| **Include conversations outside jobs** (a day) | Turn off to leave out conversations that weren't part of a job. |
+| **Include conversations outside jobs** (a day) | Turn off to leave out conversations that weren't part of a job. The activity trail is still included, and can mention things from outside jobs. |
 | **When** (technical details) | **Last 24 hours** · **Up to 7 days**. Includes earlier times the app was open. |
 
 **Send to**
@@ -263,6 +265,7 @@ of what happened, not what was said.
 | Pilot contacts that include the developer, company phone (decision 3) | *As above, then:* This includes Avenkin's developer, who will receive that day's conversations and jobs. |
 | No address, company phone | Your company hasn't added a support address. Ask your manager for it, or share the file with someone at your company. |
 | No address, Medical Compliance on a personal phone | Add a support address in Settings › Advanced & Support, or share the file. While Medical Compliance is on, reports with conversations can't be emailed to the developer from here. |
+| No address, pilot report (owner's choice, 2026-12-01) | While Medical Compliance is on, pilot reports can't be emailed to the developer from here, and there are no other pilot contacts. Add one in Settings → Advanced & Support, or share the file. |
 
 **Buttons and messages**
 
@@ -283,6 +286,24 @@ of what happened, not what was said.
 - **Changed since the preview:** *"Your report settings changed, so the report was made again. Check
   it, then send it."*
 - **The banners' button:** *Send a Report* (today: *Send to support*).
+
+**Added in P2** (the plan had no words for these, so the owner hasn't chosen them yet)
+
+- **The audit record couldn't be saved** (Medical Compliance; the owner chose to stop and explain, and
+  these are the words for it): *"Nothing was opened, because the audit record couldn't be saved. While
+  Medical Compliance is on, reports with conversations need one. You can still send technical details
+  from Settings › Advanced & Support › Send a Report."*
+- **After saving:** *"Saved to Files."*
+- **The short-lived file couldn't be written:** *"The file could not be written on this phone. Try
+  again."*
+- **Conversations are locked, and the unlock was cancelled:** *"Conversations are locked. Unlock
+  them to make this report."*, with an *Unlock* button. When another choice was being made instead:
+  *"Conversations are locked. Unlock them to choose that."*
+- **Nothing to choose, in Settings:** *"There's no conversation on this phone yet."* or *"There are
+  no saved jobs on this phone."*
+- **Nothing to report:** *"There's nothing on this phone for that."*
+- **Pilot settings changed while the report was open:** *"Your pilot report settings changed. Close
+  this report, then open it again."*
 
 ## Privacy checks
 
@@ -466,8 +487,8 @@ Merge it with the release that has P2, not before, and change its dates to the r
   `DiagnosticExportBuilder`, its view and its coordinator, and the old support sheet, each once
   nothing uses it. `DiagnosticsRedactor`, the crash section, the mail outcome type and any other
   shared piece move to their own files first. Keep clearing the old export folder at launch.
-- The support guide, `support.html`, `privacy.html` and the App Store review notes describe the one
-  screen. Plans DC, FV, DM, MB, MH and JQ link here. A source test stops a second report builder or
+- The support guide, `support.html`, `privacy.html` and the App Store review notes have moved to
+  their own PR, merged when the build with P2 is released (see P2 as built). Plans DC, FV, DM, MB, MH and JQ link here. A source test stops a second report builder or
   a second sender being added.
 
 ### P4 — translations (its own PR)
@@ -647,6 +668,178 @@ with today's file uses made-up phone lines, because a test can't run `AppState`.
 
 **Left for P2:** the rest of check 9 (the lock, private conversations, records an organisation
 withholds, marking a pilot day as sent, one offer per crash), and checks 7, 8 and 11.
+
+## P2 as built (2026-12-01)
+
+**266 focused unit test classes passed** (3,716 tests; 2 skipped: one needs iOS 27, and the other needs
+licensed manuals). **All four `ReportScreenUITests` passed** on an iPhone 16e simulator, including
+Apple's accessibility audit at the largest text size, apart from the findings the test defers. Nothing
+has been seen on a phone, and a build with Meta's experimental features wasn't compiled.
+
+`SettingsAccessibilityTests.testSettingsHubPassesAccessibilityAudit` failed in the same run: the text
+in the *Search Settings* box may be clipped at larger text sizes. P2 doesn't change that box. Plan
+[NE](NE-settings-search-and-pins.md) added it on 2026-11-25, while the nightly audit wasn't running any
+tests. It isn't fixed or deferred here.
+
+**The pieces**
+
+- **`ReportScreenModel`** holds the choices, the one report made for them and how it's sent.
+  Everything around it comes in through `Seams`, so a test can drive all of it. The live side is
+  `AppState.reportSeams`, in `ReportGathering.swift`.
+- **Making it:** unlock if needed, wait for everything that has to be waited for, then read the rules
+  and the stores with no pause between them. The file is built off the main thread. That's the last
+  wait, so the rules and the kept AI turns are read again before it's shown. If they've changed, it's
+  made again before anyone sees it. After several in a row, it stops and says there's nothing for that.
+- **`reportToSend()`** is the first thing each tap does. It reads the live rules and the kept AI turns.
+  If either has changed, nothing is presented, written, copied or recorded. The report is made again
+  under `ReportPolicy.updated`, and the screen says so. A pilot report whose settings have changed
+  can't be made or sent again.
+- **`ReportScreen`** draws it. **`ReportSending.swift`** has the only three things that open over it:
+  Mail, the share sheet and the file picker. They're all presented from one value
+  (`ReportScreenModel.Sheet`).
+- **`StagedExportCoordinator.report`** (`Caches/ReportExports`) holds the one short-lived file.
+- **`ReportAudit`** is the audit record. **`RetiredDiagnosticExports`** empties the old folder.
+- **`UITestReportScreen`** is made-up data for the UI tests, in Debug builds only.
+
+**Choosing a job in Settings:** finished jobs only, newest first, with the number, date and vault, and
+a search over the number, vault and machine. These are the Jobs list's own rows
+(`JobTabModel.pastJobs`), so a job an organisation has withheld isn't there. *A day* lists today and
+each of the last 14 days with something on it. Neither is read until that kind is chosen and
+conversations are unlocked.
+
+**Sending**
+
+- **Email** has the file attached as data, so it writes nothing. With no Mail account, the share sheet
+  opens with this report's own address shown. If someone swipes Mail away without its saying how it
+  ended, that counts as *Not sent*, because nothing can be sent after that.
+- **Share and Save** write the file after the tap. It's marked as in use until iOS says it has
+  finished, however that went, and is then removed. Going to the background doesn't remove a file
+  that's in use. Closing the share sheet or the screen removes it only if iOS never asked for it, so a
+  file that's still being copied stays. The file picker can't be swiped away: its own buttons say how
+  it ended. If iOS never says it's finished, the file goes at a launch over an hour later, as for every
+  other export. **Leaving an organisation** closes every report screen and removes every report file,
+  even one being shared.
+- **The file has the report's own name.** Every other export's file is named by a UUID, which would
+  leave someone with a meaningless name in Files. `SendableReport.fileName` can't hold a person's,
+  a customer's or a conversation's name. Any name that isn't plain becomes a UUID.
+- **Copy** is only for technical details: this phone only, for ten minutes.
+- **The old folder:** anything in `Caches/DiagnosticExports` is removed at launch, however new it is.
+
+**The audit record**
+
+- **While Medical Compliance is on**, each email, share or save of anything but technical details has
+  one record as it opens and another when it ends. Copy has none, because only technical details can
+  be copied. With no Mail account, it's recorded as a share. Crash and pilot reports are days.
+- **What it holds:** how (`reportEmail`, `reportShare` or `reportSave`), which kind (`replyReport`,
+  `conversationReport`, `dayReport` or `jobReport`), and how far it got (`started`, then `succeeded`,
+  `draftSaved`, `cancelled` or `failed`). It also has the usual time and policy version, *wearer* as
+  who did it, and *wearerRequest* as why. The fingerprint is of an ID made up for that tap, so a start
+  and its end can be matched. The log has no fingerprint of the report itself.
+- **A start with no end** means how it ended isn't known, for example because the app closed first. A
+  draft's record stays `draftSaved`: Mail can send it later, and the app can't tell.
+- **If the first record can't be saved, nothing opens** (the owner's choice, 2026-12-01): no Mail,
+  share sheet or file picker. The file is removed and the screen says why. The log is left as it was.
+  This is stricter than clinical exports, which go anyway. Technical details, and any report while
+  Medical Compliance is off, need no record and aren't held up. If only the *end* can't be saved, the
+  report has already gone, and the log has its start.
+- **These are new cases, not new fields,** so every digest is worked out as before. Older logs decode
+  and verify, and so does anything that checks an exported log. An *older build* can't read the new
+  cases. It would move the log aside and keep it, as with any new kind of event.
+
+**Where it differs from the design**
+
+- **Cancelling the unlock on a report that opened on conversations** leaves nothing to go back to. The
+  screen says so, with an *Unlock* button, and technical details can still be chosen where the policy
+  allows it.
+- **When one way in has one choice**, such as a pilot day, it's a line of text.
+- **Settings search and pins:** a result or a pin for *Send a Report* opens Advanced & Support with the
+  report screen over it. The six old names still find it, and a pin for an old row becomes a pin for
+  this one.
+- **Self-test results** are kept in memory until the app closes, so a report from any way in has them.
+  P0's Report a Problem only had the ones from its own page.
+- **Every report closes when an organisation is left.** Only pilot reports did before.
+- **`ActivityDayMenu`, the six rows and the functions that opened the old sheet are gone.** The old
+  sheets, builders and coordinator are still there, unused, for P3.
+- **§6 has the owner's words** for a pilot report with nobody to send to. The other new messages are
+  listed there under *Added in P2*, and the owner hasn't chosen them.
+
+**Public text that P2 makes out of date.** The first two are about who receives a report or what it
+has. **The owner's choice (2026-12-01): the changes are their own PR, merged when the build with P2 is
+released, so the pages match the version people have. Don't release P2, to testers or the store,
+without merging it.** It covers `privacy.html`, `support.html`, the guide and the App Store review
+notes, which P3 was going to update. It also says the activity trail is still included when
+conversations outside jobs are left out.
+
+1. **Who it goes to:** `privacy.html` ("Report a Problem is addressed to us, even on an organisation's
+   phone", and "Export Diagnostics has no address filled in"), `support.html` ("an email addressed to
+   us") and `docs/support-reports-guide.md` ("addressed to the developer of Avenkin, even from a
+   company phone", and "The app doesn't suggest who to send it to"). Technical details now go to the
+   support email if there's a usable one, on any phone. Otherwise they go to the developer.
+2. **What it has:** `privacy.html` and `support.html` describe two separate reports. Technical details
+   now have both together. A report to the developer has the app's events, crash notes and last
+   screens, with the App Store country, phone languages, time zone, app mode, recogniser setting and
+   counts, as well as what Report a Problem had. `privacy.html` and the guide don't say that full
+   reports now have the self-test results.
+3. **Names and steps:** Report a Problem, Copy Report, Export Diagnostics, Send Last Conversation,
+   Send Today's Activity, *Email to Support*, *Share the File…* and the banner's *Send to support* in
+   `support.html`, `privacy.html` and the guide, and the App Store review notes.
+
+**What the activity trail has.** The owner's choice (2026-12-01): keep the trail when the switch is off.
+The words beside the switch and in the file say it's still included, and can mention things from
+outside jobs. What follows was found by reading the code.
+
+With *Include conversations outside jobs* off, a day's file says it leaves them out. **Its activity
+trail can still have some of what was asked for or said outside jobs.** Both the old report and this
+one print that day's whole trail (`JobTranscriptExport.swift:1354`, `ReportFile.swift:294`). Its rows
+don't say whether they were part of a job.
+
+- **Approved actions** keep the line the person approved, up to its first quotation mark
+  (`ActivityTitler.swift:50` and `:65`). Some lines have no quotation marks: a Home Assistant command
+  (`PromptInjectionPolicy.swift:98`), a request to the OpenClaw gateway (`:104`), a coding request
+  (`:108`) and other tools' values, which can include what was searched for (`:110`). Names of people
+  messaged or called (`:80`–`:92`) come before the quotation mark, so they're kept too.
+- **Plan steps** keep the plan's goal, which is the model's version of the request or the request
+  itself (`PlanExecutor.swift:102`, `AgentPlanner.swift:34`, `ActivityRecorder.swift:166`).
+- **Scheduled tasks** keep their name and the first 200 characters of the result
+  (`ActivityRecorder.swift:204` and `:214`).
+- **Updates the app spoke** keep their first 200 characters (`:232`).
+- **In Medical Compliance and private conversations**, only titles are kept (`ActivityStore.swift:89`).
+  A scheduled task's name is in its title.
+- **The debug log** has none of this: what was heard is only a length (`OpenGlassesApp.swift:9682`),
+  and `DebugEventGuardTests` checks every message.
+
+**Tests:** `ReportScreenModelTests`, `ReportScreenSendingTests`, `ReportAuditTests` and
+`ReportWaysInGuardTests`, which replaces P1's check that nothing used its code, with the UI tests
+`ReportScreenUITests`. What each way in offers, and every audit record, are written out separately.
+The older log in the audit tests has digests worked out apart from the app.
+
+**Only checked by reading the source:** what the live app gives the model, the order it reads things
+in, how the view is wired, the launch and departure clean-up, and the enrolment check before a pilot
+day is marked sent. Also: every way in, the old route and the ways out, each shown to find a planted
+mistake.
+
+**Phone checks owed for P2** (with P5's)
+
+1. **Share and save:** AirDrop, Save to Files from the share sheet, and *Save to Files…* to the phone,
+   iCloud Drive and another app's folder. The saved file must be whole, with its proper name. Then look
+   in `Caches/ReportExports` after finishing, cancelling, swiping the share sheet away, going to the
+   background in the middle of each, and closing the screen.
+2. **Closing:** does iOS call back when the share sheet is swiped away, and only after it has finished
+   with a file it took? Does the file picker always say how it ended, and only once the copy is there?
+3. **Mail:** sent, draft, cancelled, and swiped away.
+4. **Each way in**, from each tab. Reply reports over a conversation opened from Memory. A report
+   opened while another sheet is up. A Settings search result and an old pin.
+5. **Something changes:** change the support email or turn Medical Compliance on while a report is
+   open, then tap each button.
+6. **Locked conversations:** cancel Face ID from each choice, then unlock. Technical details never ask.
+7. **Medical Compliance:** read the audit log after each action and end, and export it. If there's a
+   safe way to stop the log saving, check that nothing opens and the screen says why.
+8. **Leaving an organisation** with a report open, and with the share sheet up.
+9. **Size and VoiceOver:** the largest 7-day report, how long it takes to make, scrolling it, the
+   largest text size on the smallest iPhone, each spoken message, and the phone-only build.
+
+**Left for later:** P3 removes the old code (`ReportWaysInGuardTests` lists every part). The public text above
+has its own PR, merged with the release. P4 translates the new text. P5's checks are still owed.
 
 ## Risks
 

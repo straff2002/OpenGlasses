@@ -2,7 +2,7 @@ import MessageUI
 import SwiftUI
 import UIKit
 
-/// The offer after a failed AI turn: one line, Send or dismiss. Drawn over the top of every tab, so
+/// The offer after a failed AI turn or a crash: one line, *Send a Report* or dismiss. Drawn over the top of every tab, so
 /// the person does not have to go looking for a report page when something has just gone wrong.
 struct SupportPromptBanner: View {
     let prompt: SupportPrompt
@@ -32,7 +32,10 @@ struct SupportPromptBanner: View {
                 }
             }
             Spacer(minLength: 4)
-            Button("Send to support", action: onSend)
+            Button(action: onSend) {
+                Text(verbatim: ReportWording.bannerButton)
+                    .frame(minHeight: 30)
+            }
                 .font(.footnote.weight(.semibold))
                 .buttonStyle(.borderedProminent)
                 .tint(accent)
@@ -40,7 +43,8 @@ struct SupportPromptBanner: View {
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
                     .font(.footnote.weight(.semibold))
-                    .frame(width: 32, height: 32)
+                    .frame(width: OGMetrics.minTouchTarget, height: OGMetrics.minTouchTarget)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Dismiss")
@@ -54,7 +58,8 @@ struct SupportPromptBanner: View {
     }
 }
 
-/// The support report, in full, before anything leaves the phone.
+/// The support report, in full, before anything leaves the phone. **Unused:** every way in opens
+/// `ReportScreen` (Plan NO). P3 removes this and `SupportReportMailComposer`.
 ///
 /// The same rule as the problem report in Diagnostics & Support: the person reads the actual file,
 /// sees what was masked, and sends it themselves — by Mail, addressed to support with the file
@@ -510,23 +515,22 @@ struct SupportReportSheet: View {
     }
 }
 
-/// Where "Report this reply" opens the support report (Plan MH P1): on the view that showed the
-/// reply, so the sheet comes up over a conversation that is itself in a sheet or pushed page.
+/// Where "Report this reply" opens the report screen (Plan MH P1, Plan NO): on the view that showed
+/// the reply, so it comes up over a conversation that is itself in a sheet or pushed page.
 struct ReplyReportSheetHost: ViewModifier {
-    @Binding var request: SupportReportRequest?
+    @Binding var request: ReportScreenRequest?
     @EnvironmentObject private var appState: AppState
 
     func body(content: Content) -> some View {
         content.sheet(item: $request) { request in
-            SupportReportSheet(request: request)
-                .environmentObject(appState)
+            ReportScreen(request: request, appState: appState)
         }
     }
 }
 
 extension View {
-    /// Present a reported reply's support report from this view.
-    func replyReportSheet(_ request: Binding<SupportReportRequest?>) -> some View {
+    /// Present the report screen on one reply, from this view.
+    func replyReportSheet(_ request: Binding<ReportScreenRequest?>) -> some View {
         modifier(ReplyReportSheetHost(request: request))
     }
 }

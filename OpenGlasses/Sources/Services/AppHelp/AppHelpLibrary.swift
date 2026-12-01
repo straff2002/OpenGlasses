@@ -219,8 +219,8 @@ extension AppHelp {
               String(localized: "Open AI Models and check the selected model. If it requires a provider account or key, confirm its connection. If you are offline, choose a downloaded local model and local speech services."),
               setting: "ai-models"),
         .init("support", .support, String(localized: "Report a problem"),
-              "report a problem|report a reply|contact support|send diagnostics|report a bug",
-              String(localized: "Open Diagnostics & Support and choose Report a Problem. It goes to the app's developer, with no conversations, jobs or names. To report one answer, use Report this reply where offered. That includes what was said, so read the whole report, and check who it's addressed to, before you share it."),
-              setting: "report-a-problem"),
+              "report a problem|report a reply|contact support|send diagnostics|report a bug|send a report to support|send a problem report|send a support report|export diagnostics|copy a diagnostics report|send today's activity|send last conversation",
+              String(localized: "Open Diagnostics & Support and choose Send a Report. It starts with technical details only, which have no conversations, jobs or names. You can choose your last conversation, a day or a job instead, and those include what was said. The screen shows who the report is addressed to and the whole of it before you email, share or save it. To report one answer, use Report this reply where offered."),
+              setting: "send-a-report"),
     ]
 }

@@ -7,7 +7,8 @@ import UIKit
 /// Deliberately a top-level category rather than a page inside Advanced, because
 /// Simple Mode hides Advanced — and the wearers most likely to need diagnostics are
 /// exactly the ones who never see the Developer panel. This is the app's only
-/// self-test, plus a report the wearer reads in full before any of it leaves the device.
+/// self-test, plus the report screen (Plan NO), where the wearer reads the whole report before any
+/// of it leaves the device.
 struct DiagnosticsSupportView: View {
     @ObservedObject var appState: AppState
     /// Plan KH P2: this is the hub's Advanced & Support page, so Advanced is one row at the top.
@@ -16,10 +17,6 @@ struct DiagnosticsSupportView: View {
     @StateObject private var runner: SubsystemTestRunner
     @Environment(\.appAccent) private var accent
 
-    /// The report on screen. The sheet is driven by this value, never by a flag beside it: a
-    /// `sheet(isPresented:)` that unwraps an optional can draw its content before the optional
-    /// reaches it, and the wearer gets an empty black sheet.
-    @State private var presentedReport: PresentedReport?
     @State private var turnRecordsCleared = false
     /// Where support reports go. `ReportAddressRules` decides whether it's used, and what is when
     /// it's empty.
@@ -56,29 +53,25 @@ struct DiagnosticsSupportView: View {
             HandOverSection()
 
             OGSection(
-                header: "Send to Support",
-                footer: GlassesSupportPolicy.isSupported
-                    ? "Send Last Conversation carries only your most recent conversation, with the app's events from five minutes before it to five minutes after — nothing else you said today. Send Today's Activity carries all of today's conversations, in jobs and out of them, with the job logs, the activity trail, the day's app events and recent debug messages. Both add each AI turn's details: which model answered, the manual pages and photos that went with it, how long it took and whether it failed. Plus this phone and any connected glasses. Anything that looks like a key or token is masked, but names aren't. You can read the whole file, and see who it's addressed to, before you send it."
-                    : "Send Last Conversation carries only your most recent conversation, with the app's events from five minutes before it to five minutes after — nothing else you said today. Send Today's Activity carries all of today's conversations, in jobs and out of them, with the job logs, the activity trail, the day's app events and recent debug messages. Both add each AI turn's details: which model answered, the manual pages and photos that went with it, how long it took and whether it failed. Plus this phone. Anything that looks like a key or token is masked, but names aren't. You can read the whole file, and see who it's addressed to, before you send it."
+                header: "Reports",
+                footer: "Choose what to send, see who it goes to, and read the whole report before you send, share or save it."
             ) {
-                supportEmailField
-                OGDivider()
-                LastConversationRow(appState: appState, store: appState.conversationStore)
-                OGDivider()
                 Button {
-                    appState.openSupportReport(.day(Date()))
+                    appState.openReport(.settings)
                 } label: {
                     OGRow(
-                        "Send Today's Activity", icon: "paperplane",
-                        subtitle: "Review it, then email it to support"
+                        "Send a Report", icon: "paperplane",
+                        subtitle: "Technical details, a conversation, a day or a job"
                     )
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("support.sendReport")
+                OGDivider()
+                supportEmailField
             }
 
-            OGSection {
-                ActivityDayMenu(appState: appState, store: appState.conversationStore)
-            }
+            getHelp
+
             PilotReportSettings(appState: appState)
 
             OGSection(
@@ -131,46 +124,7 @@ struct DiagnosticsSupportView: View {
             .buttonStyle(.plain)
             .disabled(runner.isRunning)
 
-            OGSection(
-                header: "Report a Problem",
-                footer: GlassesSupportPolicy.isSupported
-                    ? "For problems with the app itself. This goes to the developer of Avenkin, not to your company's support — for help with a job, use Send to Support above. It carries your app and system versions, device model, language and region, AI provider, glasses connection, battery and Display, and the self-test results: which tests ran, whether each passed, how long it took and a fixed reason. No conversations, jobs, documents, contacts, location, saved memories, debug log or names."
-                    : "For problems with the app itself. This goes to the developer of Avenkin, not to your company's support — for help with a job, use Send to Support above. It carries your app and system versions, device model, language and region, AI provider, and the self-test results: which tests ran, whether each passed, how long it took and a fixed reason. No conversations, jobs, documents, contacts, location, saved memories, debug log or names."
-            ) {
-                Button {
-                    presentReport()
-                } label: {
-                    OGRow(
-                        "Report a Problem", icon: "ladybug",
-                        subtitle: "Goes to the app's developer. No conversations, jobs or names."
-                    )
-                }
-                .buttonStyle(.plain)
-                OGDivider()
-                // Opens the same sheet, whose Copy Report copies what was just read.
-                Button {
-                    presentReport()
-                } label: {
-                    OGRow("Copy Report", icon: "doc.on.doc", mutedIcon: true,
-                          subtitle: "Read it first, then copy it")
-                }
-                .buttonStyle(.plain)
-            }
-
-            OGSection(
-                header: "Diagnostics File",
-                footer: "A list of what the app did — event names, counts, durations and outcomes — with crash notes and the screens last open. It can include earlier runs of the app, up to \(DiagnosticRing.retentionDays) days old. Tools and models you named yourself show as “custom”. You read the whole file before it is written, and the app deletes its copy once you've shared it or cancelled."
-            ) {
-                NavigationLink {
-                    DiagnosticExportView()
-                } label: {
-                    OGRow(
-                        "Export Diagnostics", icon: "doc.text.magnifyingglass",
-                        subtitle: "Preview every line, then share the file"
-                    )
-                }
-                .buttonStyle(.plain)
-                OGDivider()
+            OGSection {
                 Button {
                     TurnTraceStore.shared.removeAll()
                     turnRecordsCleared = true
@@ -183,71 +137,43 @@ struct DiagnosticsSupportView: View {
                 }
                 .buttonStyle(.plain)
             }
-
-            OGSection(footer: "The Discord is the fastest way to ask a question or share what you've built.") {
-                Button {
-                    UIApplication.shared.open(Self.discordURL)
-                } label: {
-                    OGRow("Discord", icon: "bubble.left.and.bubble.right", showsChevron: false) {
-                        Image(systemName: "arrow.up.forward")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .buttonStyle(.plain)
-            }
         }
         .navigationTitle(showsAdvancedLink ? String(localized: "Advanced & Support") : String(localized: "Diagnostics & Support"))
         .tint(accent)
-        .sheet(item: $presentedReport) { presented in
-            DiagnosticsReportSheet(report: presented.report)
+        // A report from any way in has what the self-test last came to.
+        .onReceive(runner.$outcomes) { outcomes in
+            appState.selfTestOutcomes.merge(outcomes) { _, newer in newer }
         }
     }
 
-    /// One presentation of the report sheet. Its own identity, so building the same report twice
-    /// still presents it.
-    private struct PresentedReport: Identifiable {
-        let id = UUID()
-        let report: DiagnosticsReport
-    }
-
-    /// "Send Last Conversation": the narrow report, for the person who wants to show one exchange
-    /// without sending everything else they said today.
-    ///
-    /// Its own view so it follows the conversation store: the row is live as soon as something
-    /// has been said, and off — saying why — while there is nothing to send. With conversations
-    /// locked it stays on, because whether there is one cannot be known until Face ID opens them.
-    private struct LastConversationRow: View {
-        let appState: AppState
-        @ObservedObject var store: ConversationStore
-        @State private var problem: AppState.LastConversationProblem?
-
-        private var available: Bool {
-            store.isLocked || JobTranscriptExport.hasConversation(in: store.threads)
-        }
-
-        var body: some View {
+    /// Neither gets a report attached: the support page can't take one, and Discord is public.
+    private var getHelp: some View {
+        OGSection(header: "Get Help", footer: "Discord is public. Don't post reports there.") {
+            // The support page (Plan FY P0 item 7), not an issue tracker: no account needed.
             Button {
-                Task { problem = await appState.openSupportReportForLastConversation() }
+                UIApplication.shared.open(PublicSite.support)
             } label: {
                 OGRow(
-                    "Send Last Conversation", icon: "bubble.left.and.text.bubble.right",
-                    subtitle: available
-                        ? "Only your most recent conversation. Review it, then email it to support"
-                        : "There's no conversation on this phone yet"
-                )
+                    "Open the Support Page", icon: "questionmark.circle",
+                    subtitle: "Other ways to reach us, no account needed", showsChevron: false
+                ) { leavesTheApp }
             }
             .buttonStyle(.plain)
-            .disabled(!available)
-
-            // Unlocked and found empty needs no line of its own: the row has just gone off and its
-            // subtitle says there is no conversation.
-            if problem == .locked {
-                OGStatusLabel("Conversations are locked. Unlock them with Face ID to send one.", kind: .warn)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 10)
+            OGDivider()
+            Button {
+                UIApplication.shared.open(Self.discordURL)
+            } label: {
+                OGRow("Discord", icon: "bubble.left.and.bubble.right", showsChevron: false) { leavesTheApp }
             }
+            .buttonStyle(.plain)
         }
+    }
+
+    private var leavesTheApp: some View {
+        Image(systemName: "arrow.up.forward")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .accessibilityHidden(true)
     }
 
     /// The support email, typed once and used by every support report on this phone — unless it's
@@ -300,50 +226,29 @@ struct DiagnosticsSupportView: View {
         }
     }
 
-    // MARK: - Report
-
     private static let discordURL = URL(string: "https://discord.gg/8W2qaXJzz9")!
+}
 
-    private func presentReport() {
-        presentedReport = PresentedReport(report: makeReport())
-    }
+/// What finding *Send a Report* in Settings search, or pinning it, opens: the report screen, over
+/// the page its row is on. Coming back to the page doesn't open it again.
+struct SendReportSettingsScreen: View {
+    @ObservedObject var appState: AppState
+    @State private var hasOpened = false
 
-    /// The live edge of the report: read the device facts once, hand them to the
-    /// pure builder. `knownSecretValues` never appears in the output — it is the
-    /// literal-match list the redactor scrubs *with*.
-    private func makeReport() -> DiagnosticsReport {
-        let snapshot = DiagnosticsSnapshot(
-            appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "–",
-            buildNumber: Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "–",
-            systemName: UIDevice.current.systemName,
-            systemVersion: UIDevice.current.systemVersion,
-            deviceModel: Self.hardwareIdentifier,
-            localeIdentifier: Locale.current.identifier,
-            glassesConnected: appState.isConnected,
-            glassesBatteryPercent: appState.glassesService.batteryLevel,
-            hasDisplayCapability: appState.glassesDisplay.hasDisplayCapability,
-            providerName: Config.activeModel?.llmProvider.displayName,
-            selfTestSummary: runner.reportLines
-        )
-        return DiagnosticsReportBuilder.build(snapshot, redacting: Config.knownSecretValues)
-    }
-
-    /// "iPhone17,1" — the hardware model, which is what a crash triage needs.
-    /// `UIDevice.model` only ever says "iPhone".
-    private static var hardwareIdentifier: String {
-        var info = utsname()
-        uname(&info)
-        let identifier = withUnsafeBytes(of: &info.machine) { raw in
-            String(cString: raw.baseAddress!.assumingMemoryBound(to: CChar.self))
-        }
-        return identifier.isEmpty ? "unknown" : identifier
+    var body: some View {
+        DiagnosticsSupportView(appState: appState)
+            .onAppear {
+                guard !hasOpened else { return }
+                hasOpened = true
+                appState.openReport(.settings)
+            }
     }
 }
 
 // MARK: - Report sheet
 
-/// The report, in full, before anything leaves the device. Reading it is the point:
-/// the wearer approves the actual text, not a promise about it.
+/// The report, in full, before anything leaves the device. **Unused:** the report screen replaced it
+/// (Plan NO), and P3 removes it with `DiagnosticsReportBuilder`.
 private struct DiagnosticsReportSheet: View {
     let report: DiagnosticsReport
     @Environment(\.dismiss) private var dismiss

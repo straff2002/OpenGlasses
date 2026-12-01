@@ -73,29 +73,3 @@ struct PilotReportSettings: View {
         }
     }
 }
-
-/// Unlock only after a tap; building the list must not raise Face ID on every Settings visit.
-struct ActivityDayMenu: View {
-    @ObservedObject var appState: AppState
-    @ObservedObject var store: ConversationStore
-    @State private var unlocked = false
-
-    var body: some View {
-        if store.isLocked && !unlocked {
-            Button("Unlock to Send a Day's Activity…") {
-                Task { unlocked = await store.unlock() }
-            }.padding(14)
-        } else {
-            Menu {
-                ForEach(appState.reportActivityDays) { entry in
-                    Button(entry.day.formatted(date: .abbreviated, time: .omitted) + " — " + entry.summary) {
-                        appState.openSupportReport(.day(entry.day))
-                    }
-                }
-                if appState.reportActivityDays.isEmpty { Text("No activity in the last 14 days") }
-            } label: {
-                OGRow("Send a Day's Activity…", icon: "calendar", subtitle: "Choose an earlier day to review")
-            }
-        }
-    }
-}

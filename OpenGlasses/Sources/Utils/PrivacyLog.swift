@@ -2240,6 +2240,9 @@ enum PrivacyLog {
         /// An expert's time reply to a handover (Plan KM P2), by its lease. The reply names a job
         /// and an organisation; only the lifecycle is logged.
         case assistingReply
+        /// A report from the report screen (Plan NO), by its lease, and Mail opening with one. It
+        /// can hold conversations, so only the lifecycle is logged: never who it's addressed to.
+        case reportExport
         /// The company vault pass (Plan LR): why it ran, the list it read, what each vault and
         /// manual waited for, and how each download ended. A vault id and a manual's file name are
         /// the company's own words, so both are fingerprinted; the reason, the hold and the error

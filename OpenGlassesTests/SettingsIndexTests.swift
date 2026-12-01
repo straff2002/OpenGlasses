@@ -272,8 +272,8 @@ final class SettingsIndexTests: XCTestCase {
         "follow-ups-on-display", "answers-on-lens", "highlight-colour", "practise-band", "fit-check",
         "hud-mirror", "teleprompter", "category-advanced", "developer", "prompt-inspector",
         "network-activity", "live-vision", "documents", "capture-flow", "category-diagnostics",
-        "simple-mode", "lock-settings", "support-email", "send-todays-activity", "run-diagnostics",
-        "report-a-problem", "export-diagnostics", "delete-ai-turn-records",
+        "simple-mode", "lock-settings", "send-a-report", "support-email", "run-diagnostics",
+        "delete-ai-turn-records",
     ]
 
     func testIdsAreStableUniqueAndKebabCase() {
@@ -441,7 +441,7 @@ final class SettingsIndexTests: XCTestCase {
         .teleprompter: "TeleprompterSettingsView", .developer: "DeveloperPanelView",
         .promptInspector: "PromptInspectorView", .networkActivity: "NetworkMonitorView",
         .liveVision: "LiveVisionSettingsView", .documents: "DocumentsView", .captureFlow: "CaptureFlowAuthorView",
-        .diagnosticExport: "DiagnosticExportView",
+        .sendReport: "SendReportSettingsScreen",
     ]
 
     func testTheDestinationScreenBuildsEachScreensOwnType() throws {

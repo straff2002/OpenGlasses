@@ -57,6 +57,8 @@ enum LaunchState: String {
     case vaultAuthoring = "-OGUITestVaultAuthoring"
     /// A subscriber's phone with no vault, and the setup it offers (Plan NN P1).
     case vaultSetup = "-OGUITestVaultSetup"
+    /// The report screen on made-up reports (Plan NO P2).
+    case reportScreen = "-OGUITestReportScreen"
     /// Plan ND P2: with `freshInstall`, the managed first run for an invented company.
     case managedOnboarding = "-OGUITestManagedOnboarding"
 }
