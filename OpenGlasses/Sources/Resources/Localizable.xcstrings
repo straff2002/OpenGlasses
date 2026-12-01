@@ -359514,6 +359514,94 @@
         }
       }
     },
+    "Kept on this phone for up to 14 days for support reports: models, timings, manual pages, errors, web search queries and the text or pages the search returned, and what Field Assist lookups and rule chains were asked and what came back. Keys and tokens are masked." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُحفظ على هذا الهاتف لمدة تصل إلى 14 يومًا لتقارير الدعم: النماذج والتوقيتات وصفحات الأدلة والأخطاء واستعلامات البحث على الويب والنص أو الصفحات التي أعادها البحث، وما طُلب في استعلامات Field Assist وسلاسل القواعد وما عاد من نتائج. تُخفى المفاتيح والرموز المميزة."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda en este celular hasta 14 días para los reportes de soporte: modelos, tiempos, páginas de manuales, errores, consultas de búsqueda web y el texto o las páginas que devolvió la búsqueda, y qué se preguntó y qué se devolvió en las consultas de Field Assist y las cadenas de reglas. Las claves y los tokens se enmascaran."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservé sur ce téléphone jusqu’à 14 jours pour les rapports de soutien : modèles, durées, pages de manuels, erreurs, requêtes de recherche Web et texte ou pages renvoyés par la recherche, ainsi que ce qui a été demandé et ce qui a été renvoyé dans les consultations de Field Assist et les chaînes de règles. Les clés et les jetons sont masqués."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legfeljebb 14 napig ezen a telefonon maradnak a támogatási jelentésekhez: modellek, időzítések, kézikönyvoldalak, hibák, webes keresési lekérdezések és a keresés által visszaadott szöveg vagy oldalak, valamint az, hogy a Field Assist lekérdezéseinél és a szabályláncoknál mi volt a kérdés, és mi érkezett vissza. A kulcsok és tokenek maszkolva vannak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservati su questo telefono fino a 14 giorni per i rapporti di supporto: modelli, tempi, pagine dei manuali, errori, query di ricerca web e il testo o le pagine restituiti dalla ricerca, oltre a cosa è stato chiesto e cosa è stato restituito nelle consultazioni di Field Assist e nelle catene di regole. Chiavi e token sono mascherati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サポートレポート用に、このiPhoneに最大14日間保存されます：モデル、所要時間、マニュアルのページ、エラー、ウェブ検索のクエリと検索で返されたテキストやページ、およびField Assistの参照とルールチェーンで尋ねた内容と返ってきた内容。キーとトークンはマスクされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지원 보고서를 위해 이 휴대전화에 최대 14일 동안 보관됩니다: 모델, 소요 시간, 매뉴얼 페이지, 오류, 웹 검색어와 검색에서 돌아온 텍스트나 페이지, 그리고 Field Assist 조회와 규칙 체인에서 질문한 내용과 돌아온 결과. 키와 토큰은 가려집니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tot 14 dagen op deze telefoon bewaard voor ondersteuningsrapporten: modellen, tijden, handleidingpagina’s, fouten, zoekopdrachten op internet en de tekst of pagina’s die de zoekopdracht opleverde, en wat er bij opzoekacties van Field Assist en regelketens is gevraagd en wat er is teruggekomen. Sleutels en tokens worden gemaskeerd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado neste telefone por até 14 dias para relatórios de suporte: modelos, tempos, páginas de manuais, erros, consultas de pesquisa na web e o texto ou as páginas que a pesquisa retornou, além do que foi perguntado e do que foi retornado nas consultas do Field Assist e nas cadeias de regras. Chaves e tokens são mascarados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранится на этом телефоне до 14 дней для отчётов поддержки: модели, время выполнения, страницы руководств, ошибки, запросы веб-поиска и текст или страницы, которые вернул поиск, а также что было запрошено и что было получено в справочных запросах Field Assist и цепочках правил. Ключи и токены скрываются."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберігається на цьому телефоні до 14 днів для звітів у службу підтримки: моделі, час виконання, сторінки посібників, помилки, запити вебпошуку й текст чи сторінки, які повернув пошук, а також що було запитано та що було отримано в довідкових запитах Field Assist і ланцюжках правил. Ключі й токени замасковано."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سپورٹ رپورٹس کے لیے اس فون پر 14 دن تک رکھے جاتے ہیں: ماڈلز، اوقات، مینوئل کے صفحات، خرابیاں، ویب تلاش کے سوالات اور تلاش سے واپس آنے والا متن یا صفحات، نیز Field Assist کے لُک اپس اور قواعد کے سلسلوں میں کیا پوچھا گیا اور کیا جواب آیا۔ کلیدیں اور ٹوکنز چھپا دیے جاتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为支持报告在这部手机上最多保留 14 天：模型、耗时、手册页面、错误、网页搜索查询以及搜索返回的文本或页面，还有 Field Assist 查询和规则链所询问的内容和返回的内容。密钥和令牌会被遮盖。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為支援報告在這支手機上最多保留 14 天：模型、耗時、手冊頁面、錯誤、網頁搜尋查詢以及搜尋傳回的文字或頁面，還有 Field Assist 查詢和規則鏈所詢問的內容和傳回的內容。金鑰和權杖會被遮蓋。"
+          }
+        }
+      }
+    },
     "Kept on this phone until the office confirms it has them." : {
       "localizations" : {
         "ar" : {
@@ -703861,6 +703949,94 @@
         }
       }
     },
+    "The app version, this phone, the app's events, self-test results, crash notes, some settings (such as your AI provider) and counts (such as how many documents you have). No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إصدار التطبيق، وهذا الهاتف، وأحداث التطبيق، ونتائج الاختبار الذاتي، وملاحظات الأعطال، وبعض الإعدادات (مثل مزوّد الذكاء الاصطناعي لديك)، وأعداد (مثل عدد المستندات لديك). لا محادثات ولا مهام ولا مستندات ولا صور ولا أسماء. يتضمن التقرير لغتك ومنطقتك وبلد App Store والمنطقة الزمنية، لكنه لا يتضمن موقعك."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versión de la app, este celular, los eventos de la app, los resultados de la autoprueba, las notas de cierres inesperados, algunas configuraciones (como tu proveedor de IA) y recuentos (como cuántos documentos tienes). Sin conversaciones, trabajos, documentos, fotos ni nombres. El reporte incluye tu idioma, región, país de App Store y zona horaria, pero no tu ubicación."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La version de l’application, ce téléphone, les événements de l’application, les résultats de l’auto-test, les notes de plantage, certains réglages (comme votre fournisseur d’IA) et des décomptes (comme le nombre de documents que vous avez). Aucune conversation, aucun travail, aucun document, aucune photo ni aucun nom. Le rapport comprend votre langue, votre région, le pays de l’App Store et votre fuseau horaire, mais pas votre localisation."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az alkalmazás verziója, ez a telefon, az alkalmazás eseményei, az önteszt eredményei, az összeomlási feljegyzések, néhány beállítás (például az Ön AI-szolgáltatója) és darabszámok (például hány dokumentuma van). Nincsenek benne beszélgetések, munkák, dokumentumok, fényképek vagy nevek. A jelentés tartalmazza a nyelvet, a régiót, az App Store országát és az időzónát, de a tartózkodási helyét nem."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versione dell’app, questo telefono, gli eventi dell’app, i risultati dell’autotest, le note sulle chiusure impreviste, alcune impostazioni (come il tuo fornitore di IA) e alcuni conteggi (come il numero dei tuoi documenti). Nessuna conversazione, lavoro, documento, foto o nome. Il rapporto include la tua lingua, la regione, il paese dell’App Store e il fuso orario, ma non la tua posizione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリのバージョン、このiPhoneの情報、アプリのイベント、自己テストの結果、クラッシュの記録、一部の設定（使用中のAIプロバイダなど）、件数（ドキュメントの数など）。会話、ジョブ、ドキュメント、写真、名前は含まれません。レポートには、言語、地域、App Storeの国、タイムゾーンが含まれますが、位置情報は含まれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 버전, 이 휴대전화 정보, 앱 이벤트, 자가 테스트 결과, 비정상 종료 기록, 일부 설정(예: 사용 중인 AI 제공업체), 개수(예: 보유한 문서 수). 대화, 작업, 문서, 사진, 이름은 포함되지 않습니다. 보고서에는 언어, 지역, App Store 국가, 시간대가 포함되지만 위치는 포함되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De app-versie, deze telefoon, de gebeurtenissen van de app, zelftestresultaten, crashnotities, enkele instellingen (zoals uw AI-provider) en aantallen (zoals hoeveel documenten u hebt). Geen gesprekken, taken, documenten, foto’s of namen. Het rapport bevat uw taal, regio, App Store-land en tijdzone, maar niet uw locatie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A versão do app, este telefone, os eventos do app, os resultados do autoteste, as notas de fechamentos inesperados, algumas configurações (como seu provedor de IA) e contagens (como quantos documentos você tem). Sem conversas, trabalhos, documentos, fotos ou nomes. O relatório inclui seu idioma, região, país da App Store e fuso horário, mas não sua localização."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия приложения, этот телефон, события приложения, результаты самопроверки, записи о сбоях, некоторые настройки (например, ваш провайдер ИИ) и количественные данные (например, сколько у вас документов). Никаких разговоров, заданий, документов, фото или имён. Отчёт включает ваш язык, регион, страну App Store и часовой пояс, но не вашу геопозицию."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версія застосунку, цей телефон, події застосунку, результати самоперевірки, записи про збої, деякі налаштування (наприклад, ваш провайдер ШІ) та кількісні дані (наприклад, скільки у вас документів). Жодних розмов, завдань, документів, фото чи імен. Звіт містить вашу мову, регіон, країну App Store і часовий пояс, але не вашу геопозицію."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایپ کا ورژن، یہ فون، ایپ کے واقعات، خود جانچ کے نتائج، کریش نوٹس، کچھ ترتیبات (جیسے آپ کا AI فراہم کنندہ) اور تعداد کے اعداد و شمار (جیسے آپ کے پاس کتنی دستاویزات ہیں)۔ کوئی گفتگو، جاب، دستاویز، تصویر یا نام نہیں۔ رپورٹ میں آپ کی زبان، خطہ، App Store کا ملک اور ٹائم زون شامل ہیں، لیکن آپ کا مقام نہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用版本、这部手机的信息、应用事件、自测结果、崩溃记录、部分设置（例如你的 AI 提供商）和数量统计（例如你有多少个文档）。不包含对话、作业、文档、照片或名字。报告包括你的语言、地区、App Store 国家/地区和时区，但不包括你的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 版本、這支手機的資訊、App 事件、自我測試結果、當機記錄、部分設定（例如你的 AI 供應商）和數量統計（例如你有多少份文件）。不包含對話、工作、文件、照片或名字。報告包括你的語言、地區、App Store 國家/地區和時區，但不包括你的位置。"
+          }
+        }
+      }
+    },
     "The app version, this phone, your glasses' connection and battery, the app's events, self-test results and crash notes. No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location." : {
       "localizations" : {
         "ar" : {
@@ -703945,6 +704121,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App 版本、這支手機的資訊、你的眼鏡的連接狀態和電量、App 事件、自我測試結果和當機記錄。不包含對話、工作、文件、照片或名字。其中包括你的語言、地區、App Store 國家/地區和時區，但不包括你的位置。"
+          }
+        }
+      }
+    },
+    "The app version, this phone, your glasses' connection, battery and feature results, the app's events, self-test results, crash notes, some settings (such as your AI provider) and counts (such as how many documents you have). No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إصدار التطبيق، وهذا الهاتف، واتصال نظاراتك وبطاريتها ونتائج ميزاتها، وأحداث التطبيق، ونتائج الاختبار الذاتي، وملاحظات الأعطال، وبعض الإعدادات (مثل مزوّد الذكاء الاصطناعي لديك)، وأعداد (مثل عدد المستندات لديك). لا محادثات ولا مهام ولا مستندات ولا صور ولا أسماء. يتضمن التقرير لغتك ومنطقتك وبلد App Store والمنطقة الزمنية، لكنه لا يتضمن موقعك."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versión de la app, este celular, la conexión, la batería y los resultados de las funciones de tus lentes, los eventos de la app, los resultados de la autoprueba, las notas de cierres inesperados, algunas configuraciones (como tu proveedor de IA) y recuentos (como cuántos documentos tienes). Sin conversaciones, trabajos, documentos, fotos ni nombres. El reporte incluye tu idioma, región, país de App Store y zona horaria, pero no tu ubicación."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La version de l’application, ce téléphone, la connexion, la batterie et les résultats des fonctionnalités de vos lunettes, les événements de l’application, les résultats de l’auto-test, les notes de plantage, certains réglages (comme votre fournisseur d’IA) et des décomptes (comme le nombre de documents que vous avez). Aucune conversation, aucun travail, aucun document, aucune photo ni aucun nom. Le rapport comprend votre langue, votre région, le pays de l’App Store et votre fuseau horaire, mais pas votre localisation."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az alkalmazás verziója, ez a telefon, a szemüvege kapcsolata, akkumulátora és funkcióinak eredményei, az alkalmazás eseményei, az önteszt eredményei, az összeomlási feljegyzések, néhány beállítás (például az Ön AI-szolgáltatója) és darabszámok (például hány dokumentuma van). Nincsenek benne beszélgetések, munkák, dokumentumok, fényképek vagy nevek. A jelentés tartalmazza a nyelvet, a régiót, az App Store országát és az időzónát, de a tartózkodási helyét nem."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La versione dell’app, questo telefono, la connessione, la batteria e i risultati delle funzioni dei tuoi occhiali, gli eventi dell’app, i risultati dell’autotest, le note sulle chiusure impreviste, alcune impostazioni (come il tuo fornitore di IA) e alcuni conteggi (come il numero dei tuoi documenti). Nessuna conversazione, lavoro, documento, foto o nome. Il rapporto include la tua lingua, la regione, il paese dell’App Store e il fuso orario, ma non la tua posizione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリのバージョン、このiPhoneの情報、メガネの接続状況・バッテリー・機能の結果、アプリのイベント、自己テストの結果、クラッシュの記録、一部の設定（使用中のAIプロバイダなど）、件数（ドキュメントの数など）。会話、ジョブ、ドキュメント、写真、名前は含まれません。レポートには、言語、地域、App Storeの国、タイムゾーンが含まれますが、位置情報は含まれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 버전, 이 휴대전화 정보, 안경의 연결 상태·배터리·기능 결과, 앱 이벤트, 자가 테스트 결과, 비정상 종료 기록, 일부 설정(예: 사용 중인 AI 제공업체), 개수(예: 보유한 문서 수). 대화, 작업, 문서, 사진, 이름은 포함되지 않습니다. 보고서에는 언어, 지역, App Store 국가, 시간대가 포함되지만 위치는 포함되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De app-versie, deze telefoon, de verbinding, batterij en functieresultaten van uw bril, de gebeurtenissen van de app, zelftestresultaten, crashnotities, enkele instellingen (zoals uw AI-provider) en aantallen (zoals hoeveel documenten u hebt). Geen gesprekken, taken, documenten, foto’s of namen. Het rapport bevat uw taal, regio, App Store-land en tijdzone, maar niet uw locatie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A versão do app, este telefone, a conexão, a bateria e os resultados dos recursos dos seus óculos, os eventos do app, os resultados do autoteste, as notas de fechamentos inesperados, algumas configurações (como seu provedor de IA) e contagens (como quantos documentos você tem). Sem conversas, trabalhos, documentos, fotos ou nomes. O relatório inclui seu idioma, região, país da App Store e fuso horário, mas não sua localização."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия приложения, этот телефон, подключение, заряд и результаты работы функций ваших очков, события приложения, результаты самопроверки, записи о сбоях, некоторые настройки (например, ваш провайдер ИИ) и количественные данные (например, сколько у вас документов). Никаких разговоров, заданий, документов, фото или имён. Отчёт включает ваш язык, регион, страну App Store и часовой пояс, но не вашу геопозицию."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версія застосунку, цей телефон, підключення, заряд і результати роботи функцій ваших окулярів, події застосунку, результати самоперевірки, записи про збої, деякі налаштування (наприклад, ваш провайдер ШІ) та кількісні дані (наприклад, скільки у вас документів). Жодних розмов, завдань, документів, фото чи імен. Звіт містить вашу мову, регіон, країну App Store і часовий пояс, але не вашу геопозицію."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایپ کا ورژن، یہ فون، آپ کی عینک کا کنکشن، بیٹری اور فیچرز کے نتائج، ایپ کے واقعات، خود جانچ کے نتائج، کریش نوٹس، کچھ ترتیبات (جیسے آپ کا AI فراہم کنندہ) اور تعداد کے اعداد و شمار (جیسے آپ کے پاس کتنی دستاویزات ہیں)۔ کوئی گفتگو، جاب، دستاویز، تصویر یا نام نہیں۔ رپورٹ میں آپ کی زبان، خطہ، App Store کا ملک اور ٹائم زون شامل ہیں، لیکن آپ کا مقام نہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用版本、这部手机的信息、你的眼镜的连接状态、电量和功能结果、应用事件、自测结果、崩溃记录、部分设置（例如你的 AI 提供商）和数量统计（例如你有多少个文档）。不包含对话、作业、文档、照片或名字。报告包括你的语言、地区、App Store 国家/地区和时区，但不包括你的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 版本、這支手機的資訊、你的眼鏡的連接狀態、電量和功能結果、App 事件、自我測試結果、當機記錄、部分設定（例如你的 AI 供應商）和數量統計（例如你有多少份文件）。不包含對話、工作、文件、照片或名字。報告包括你的語言、地區、App Store 國家/地區和時區，但不包括你的位置。"
           }
         }
       }
