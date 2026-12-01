@@ -1,11 +1,11 @@
 import Foundation
 import UIKit
 
-/// The kinds of line in a support report's "This phone" section, in the order they're printed.
+/// The kinds of line a full report has about this phone, in the order they're printed.
 ///
-/// A full report prints every one. Technical details print only `technical`, which is written out
-/// in full so that a new line can't join it by itself. `TechnicalDetailsTests` fails until a new
-/// case is put on one side or the other.
+/// Technical details don't use these: `TechnicalReport` prints its own facts, so a new kind can't
+/// join it by itself. `TechnicalDetailsTests` doesn't compile until a new case is put on one side
+/// or the other.
 enum SupportPhoneLine: CaseIterable {
     case app, sourceCommit, installedFrom, buildVariant, experimentalFeatures, system, device
     case language, phoneLanguages, appStoreRegion, mode, aiModel, transcription
@@ -19,18 +19,6 @@ enum SupportPhoneLine: CaseIterable {
     case goals, cards, scenarios
     /// The open job's number.
     case openJob
-
-    /// What technical details may say about this phone. Nothing here can hold a name, a title, an
-    /// account, an address, a file name or anything else a person typed: each line is fixed words,
-    /// case names, numbers, or the system's own identifiers. `aiModel`, `glasses` and the app's
-    /// bundle id print less here than in a full report (`phoneLines`).
-    static let technical: [SupportPhoneLine] = [
-        .app, .sourceCommit, .installedFrom, .buildVariant, .experimentalFeatures, .system, .device,
-        .language, .phoneLanguages, .appStoreRegion, .mode, .aiModel, .transcription,
-        .glasses, .displayReadings, .bandCheck, .lensPage, .lensFitCheck, .lensAnswers, .glassesVideoLink,
-        .voiceInvocations, .inputsProbe, .motionProbe,
-        .replyCheck, .manualLanguages, .goals, .cards, .scenarios,
-    ]
 }
 
 extension AppBuildIdentity {
@@ -44,8 +32,7 @@ extension AppBuildIdentity {
 
 extension AppState {
 
-    func phoneLines(for line: SupportPhoneLine, app: AppBuildIdentity, storefront: String?,
-                    technicalOnly: Bool) -> [String] {
+    func phoneLines(for line: SupportPhoneLine, app: AppBuildIdentity, storefront: String?) -> [String] {
         switch line {
         case .app:
             return ["App: \(app.version) (\(app.build))"]
@@ -77,16 +64,13 @@ extension AppState {
         case .aiModel:
             // The setting when the report was made, not a description of the turns above it: each
             // turn names the model that answered it, and the setting may have changed since.
-            // Technical details name the provider only: people name their own models.
-            return [technicalOnly
-                ? "AI model set now: " + (Config.activeModel.map { $0.llmProvider.displayName } ?? "none")
-                : Self.activeModelReportLine(Config.activeModel)]
+            return [Self.activeModelReportLine(Config.activeModel)]
         case .transcription:
             return ["Transcription preference: \(Config.asrEnginePreference.rawValue)"]
         case .sender:
             return Config.reportSupportLines
         case .glasses:
-            return glassesPhoneLines(technicalOnly: technicalOnly)
+            return glassesPhoneLines()
         case .displayReadings, .bandCheck, .lensPage, .lensFitCheck, .lensAnswers, .glassesVideoLink,
              .voiceInvocations, .inputsProbe, .motionProbe:
             return glassesRecordLines(for: line)
@@ -130,7 +114,7 @@ extension AppState {
         }
     }
 
-    private func glassesPhoneLines(technicalOnly: Bool) -> [String] {
+    private func glassesPhoneLines() -> [String] {
         #if AVENKIN_PHONE_ONLY
         return []
         #else
@@ -140,10 +124,9 @@ extension AppState {
             return ["Glasses: not connected", glassesService.reachability.reportLine]
         }
         var glasses = "Glasses: connected"
-        // A pair the SDK has not named yet reports an empty name, not a missing one.
-        // Left out of technical details: a pair can be named after its wearer.
-        if !technicalOnly, let name = glassesService.deviceName?.trimmingCharacters(in: .whitespaces),
-           !name.isEmpty {
+        // A pair the SDK has not named yet reports an empty name, not a missing one. A pair can be
+        // named after its wearer, so technical details never read it.
+        if let name = glassesService.deviceName?.trimmingCharacters(in: .whitespaces), !name.isEmpty {
             glasses += " — \(name)"
         }
         if let battery = glassesService.batteryLevel { glasses += ", battery \(battery)%" }

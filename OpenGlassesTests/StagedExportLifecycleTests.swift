@@ -71,13 +71,16 @@ final class StagedExportCoordinatorTests: XCTestCase {
     }
 
     func testDisplayNameNeverBecomesTheFilename() throws {
-        let lease = try coordinator.makeLease(data: Data("x".utf8), fileExtension: "zip",
-                                              displayName: "../../etc/passwd",
-                                              fallbackName: "fallback.zip")
-        XCTAssertTrue(ProtectedExportFileStore.isContained(lease.fileURL, within: root))
-        XCTAssertFalse(lease.displayName.contains("/"))
-        XCTAssertFalse(lease.displayName.contains(".."))
-        XCTAssertEqual(lease.fileURL.pathExtension, "zip")
+        for hostile in ["../../etc/passwd", "/etc/passwd", "../"] {
+            let lease = try coordinator.makeLease(data: Data("x".utf8), fileExtension: "zip",
+                                                  displayName: hostile, fallbackName: "fallback.zip")
+            XCTAssertTrue(ProtectedExportFileStore.isContained(lease.fileURL, within: root), hostile)
+            XCTAssertFalse(lease.displayName.contains("/"), hostile)
+            XCTAssertFalse(lease.displayName.contains(".."), hostile)
+            XCTAssertEqual(lease.fileURL.pathExtension, "zip", hostile)
+            let stem = lease.fileURL.deletingPathExtension().lastPathComponent
+            XCTAssertNotNil(UUID(uuidString: stem), hostile)
+        }
     }
 
     func testDirectoryAttributeFailureRemovesSession() {

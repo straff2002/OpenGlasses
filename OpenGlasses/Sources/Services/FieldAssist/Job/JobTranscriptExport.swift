@@ -9,13 +9,14 @@ import Foundation
 /// words — but the only way to read it was one bubble at a time on `JobTranscriptView`. This turns
 /// the same messages into a file, so one tap and the share sheet replace screenshots.
 ///
-/// Two layers, chosen by the person exporting:
-/// - **the transcript** — who said what, and when, for a job or every job on a day;
-/// - **troubleshooting details** on top — for each AI turn, which model answered, what went with
+/// Two files use it:
+/// - **Transcript** — who said what, and when, for a job or every job on a day. `document` makes
+///   it, and it isn't a report;
+/// - **a full report**, which `ReportFileBuilder` makes (Plan NO). It prints the same lines, then
+///   adds the **troubleshooting details**: for each AI turn, which model answered, what went with
 ///   the words (prompt parts by size, manual pages, photos, tools), how long it took and how it
-///   ended (`TurnTrace`); the job's own log; the phone and glasses; and the app's event log.
-///   Keys and tokens are masked across the whole file when this layer is on, because this is the
-///   file that goes to support.
+///   ended (`TurnTrace`); the job's own log; the activity trail and the debug log. The builder adds
+///   the phone and the app's events, and masks keys and tokens across the whole file.
 ///
 /// A day can also carry the conversations held **outside** any job, because a problem does not
 /// wait for a job to be open.
@@ -134,53 +135,27 @@ enum JobTranscriptExport {
         var jobNumber: String? = nil
     }
 
-    /// The troubleshooting layer's inputs, gathered by the caller.
+    /// What only a full report has, gathered by the caller.
     struct Details {
         /// Every AI turn in the scope's window.
         var traces: [TurnTrace] = []
         /// Each job's log events, by session id. Conversation lines are left out when rendering —
         /// they are already in the transcript.
         var jobEvents: [String: [SessionLogger.Event]] = [:]
-        /// The phone, app and glasses, one fact per line.
-        var from: String?
+        /// The activity trail. Only a day's report prints it.
         var activity: [ActivityEntry] = []
-        var phone: [String] = []
-        /// Which copy of the app wrote this (`AppBuildIdentity.summary`), for the header: the
-        /// first thing anyone reading a report needs, and it used to sit below the transcript.
-        var app: String?
-        /// The app's event log (`DiagnosticRing`) within the scope's window.
-        var appEvents: [AppEvent] = []
         /// The newest lines of the in-app debug log. Only a day's or a job's report prints them.
         var debugLog: [String] = []
-        /// Crash notes dated inside the scope's window (Plan MB), the earlier runs they are
-        /// matched against, and those runs' last screens.
-        var crashNotes: [CrashNote] = []
-        var crashRuns: [CrashRunMatcher.Run] = []
-        var lastScreens: [LastScreens] = []
-        /// Technical details only (`CrashReportRoute`): the crash, the phone and the app's events —
-        /// no job, conversation, activity, debug log or name. Custom names in the events print as
-        /// `custom` (`TechnicalEventLine`).
-        var technicalOnly = false
-    }
-
-    struct AppEvent: Equatable {
-        let at: Date
-        let line: String
     }
 
     struct Document: Equatable {
-        /// The first line of the file, and the subject Mail and the share sheet offer.
+        /// The first line of the file, and the subject the share sheet offers.
         let title: String
-        /// The name offered to the share UI and used for a Mail attachment.
+        /// The name offered to the share UI.
         let displayName: String
         let body: String
         let jobCount: Int
         let lineCount: Int
-        /// AI turns in the file, and how many of them failed.
-        var turnCount: Int = 0
-        var failedTurnCount: Int = 0
-        /// What the masking pass found, by kind, for the person to see before sending.
-        var redactionHits: [String] = []
     }
 
     // MARK: - Choosing the jobs
@@ -283,12 +258,6 @@ enum JobTranscriptExport {
             if latest.map({ at > $0.at }) ?? true { latest = (thread, at) }
         }
         return latest?.thread
-    }
-
-    /// Whether there is a conversation to send at all: the question a button asks before it
-    /// offers one. Stops at the first thread with something said in it.
-    static func hasConversation(in threads: [ConversationThread]) -> Bool {
-        threads.contains { !lines(of: $0.messages).isEmpty }
     }
 
     /// What a conversation scope holds.
@@ -509,16 +478,6 @@ enum JobTranscriptExport {
         Long contents are marked as truncated.
         """
 
-    /// The opening of a crash report with technical details only.
-    static let technicalPreamble = """
-        This is a crash report with technical details only: the crash the phone recorded and where \
-        in the app it happened, the screens last opened, the app's event log, the build and this \
-        phone's state. It contains no conversations, jobs, transcripts, documents or names: tools \
-        and models somebody named themselves are shown as "custom". It includes the phone's \
-        language and region, App Store country and time zone, but not its location. Keys and \
-        tokens are masked.
-        """
-
     static let jobLogOnlyNote = """
         The assistant's replies for this job are no longer on the phone. Below are the \
         technician's words from the job log only.
@@ -590,16 +549,12 @@ enum JobTranscriptExport {
         }
     }
 
-    /// Render the file. `jobs` and `conversations` must already be in the order they should appear.
-    /// With `details`, the troubleshooting layer is added and the whole body is masked with
-    /// `secrets` plus the shared patterns.
+    /// Render *Transcript*'s file. `jobs` and `conversations` must already be in the order they
+    /// should appear.
     static func document(scope: Scope, jobs: [Job], exportedAt: Date, timeZone: TimeZone,
-                         conversations: [Conversation] = [], details: Details? = nil,
-                         secrets: [String] = [], from: String? = nil,
+                         conversations: [Conversation] = [], from: String? = nil,
                          answeredBy: String? = nil) -> Document {
         let format = Format(timeZone: timeZone)
-        let troubleshooting = details != nil
-        let kind = troubleshooting ? "support report" : "transcript"
 
         let title: String
         let displayName: String
@@ -608,90 +563,40 @@ enum JobTranscriptExport {
             let job = jobs.first
             let name = job?.jobNumber ?? JobTabModel.noJobNumber
             let date = job.map { format.date($0.startedAt) } ?? format.date(exportedAt)
-            title = "\(name) \(kind) — \(date)"
-            displayName = "\(name) \(kind) \(date).txt"
-        case .day(let day) where details?.technicalOnly == true:
-            let date = format.date(day)
-            title = "Crash report — \(date)"
-            displayName = "Crash report \(date).txt"
+            title = "\(name) transcript — \(date)"
+            displayName = "\(name) transcript \(date).txt"
         case .day(let day):
             let date = format.date(day)
             let count = jobs.count == 1 ? "1 job" : "\(jobs.count) jobs"
-            if troubleshooting {
-                title = "Support report — \(date) (\(count))"
-                displayName = "Support report \(date).txt"
-            } else {
-                title = "Job transcripts — \(date) (\(count))"
-                displayName = "Job transcripts \(date).txt"
-            }
-        case .conversation(let threadId):
+            title = "Job transcripts — \(date) (\(count))"
+            displayName = "Job transcripts \(date).txt"
+        case .conversation:
             // Dated to the minute it began, so two conversations on one day make two files. The
             // thread's own title stays out of the name and the subject line: it is made from the
             // first words said, and a subject line is read by more people than the file is.
-            let began = conversations.first?.lines.first?.timestamp
-                ?? details?.traces.first { $0.threadId == threadId }?.at
-                ?? exportedAt
-            title = "Conversation \(kind) — \(format.dateTime(began))"
-            displayName = "Conversation \(kind) \(format.fileDateTime(began)).txt"
+            let began = conversations.first?.lines.first?.timestamp ?? exportedAt
+            title = "Conversation transcript — \(format.dateTime(began))"
+            displayName = "Conversation transcript \(format.fileDateTime(began)).txt"
         case .reply:
-            // Dated to the reply, the line the report is about.
+            // Dated to the reply.
             let answered = conversations.first?.lines.last?.timestamp ?? exportedAt
-            title = "Reported reply \(kind) — \(format.dateTime(answered))"
-            displayName = "Reported reply \(kind) \(format.fileDateTime(answered)).txt"
+            title = "Reported reply transcript — \(format.dateTime(answered))"
+            displayName = "Reported reply transcript \(format.fileDateTime(answered)).txt"
         }
-        let technicalOnly = details?.technicalOnly == true
-        let opening = openings(for: scope)
 
         var out: [String] = [
             "Avenkin — \(title)",
             "Exported \(format.dateTime(exportedAt)) (\(format.offset(exportedAt)))",
         ]
-        if !technicalOnly, let from = from ?? details?.from { out.append("From: " + from) }
-        if let app = details?.app { out.append("App \(app)") }
-        out += ["", technicalOnly ? technicalPreamble : opening.said]
-        if troubleshooting && !technicalOnly {
-            out += ["", opening.troubleshooting]
-        }
+        if let from { out.append("From: " + from) }
+        out += ["", openings(for: scope).said]
 
-        let asked = said(scope: scope, jobs: jobs, conversations: conversations, details: details,
+        let asked = said(scope: scope, jobs: jobs, conversations: conversations, details: nil,
                          exportedAt: exportedAt, timeZone: timeZone, answeredBy: answeredBy)
         out += asked.lines
 
-        if let details {
-            out += heading("This phone")
-            out += details.phone.isEmpty ? ["(not available)"] : details.phone
-
-            if !details.crashNotes.isEmpty {
-                out += heading("Crashes the phone recorded (\(details.crashNotes.count))")
-                out += CrashReportSection.lines(notes: details.crashNotes, runs: details.crashRuns,
-                                                lastScreens: details.lastScreens,
-                                                time: { format.time($0, seconds: true) })
-            }
-
-            out += heading("App events (\(details.appEvents.count))")
-            if details.appEvents.isEmpty { out.append(noEventsNote) }
-            for event in details.appEvents {
-                let line = technicalOnly ? TechnicalEventLine.safeLine(event.line) : event.line
-                out.append("\(format.time(event.at, seconds: true))  \(line)")
-            }
-
-            if !technicalOnly { out += activitySection(details.activity, timeZone: timeZone) }
-            // Its lines don't say which conversation they belong to, so a report that promises
-            // nothing from outside one conversation or reply can't carry them.
-            if !technicalOnly && !scope.isOneConversation { out += debugLogSection(details.debugLog) }
-        }
-
-        var body = out.joined(separator: "\n") + "\n"
-        var hits: [String] = []
-        if troubleshooting {
-            let masked = DiagnosticsRedactor.redact(body, extraSecrets: secrets)
-            body = masked.redacted
-            hits = masked.hits
-        }
-        return Document(title: title, displayName: displayName, body: body,
-                        jobCount: jobs.count, lineCount: asked.lineCount,
-                        turnCount: asked.turnCount, failedTurnCount: asked.failedTurnCount,
-                        redactionHits: hits)
+        return Document(title: title, displayName: displayName, body: out.joined(separator: "\n") + "\n",
+                        jobCount: jobs.count, lineCount: asked.lineCount)
     }
 
     /// Said under *App events* when there are none.
@@ -720,7 +625,7 @@ enum JobTranscriptExport {
     /// What was asked for, with its AI turns, as it's printed, before any masking.
     struct Said: Equatable {
         var lines: [String] = []
-        /// Transcript lines, as `Document` counts them.
+        /// What was said, line by line.
         var lineCount = 0
         /// The AI turns printed, and how many of them failed.
         var turnIDs: [UUID] = []
@@ -742,7 +647,6 @@ enum JobTranscriptExport {
                      exportedAt: Date, timeZone: TimeZone, answeredBy: String?) -> Said {
         let format = Format(timeZone: timeZone)
         let troubleshooting = details != nil
-        let technicalOnly = details?.technicalOnly == true
         let aboutOneReply = scope.isReply
         // A reported reply is a conversation of one turn, and reads like one below.
         let aboutOneConversation = scope.isOneConversation
@@ -757,7 +661,7 @@ enum JobTranscriptExport {
             return mine
         }
 
-        if jobs.isEmpty && conversations.isEmpty && !technicalOnly {
+        if jobs.isEmpty && conversations.isEmpty {
             out += ["", aboutOneReply ? "This reply is not on the phone any more."
                         : aboutOneConversation ? "Nothing from this conversation is on the phone." : "No jobs."]
         }
@@ -1152,8 +1056,8 @@ enum JobTranscriptExport {
     }
 }
 
-/// Assembles a transcript or a support report from the live stores, and writes it where the share
-/// sheet can take it.
+/// Reads the live stores for a transcript or a full report, and writes a transcript where the share
+/// sheet can take it. `ReportFileBuilder` makes the report.
 ///
 /// The one place the pure builder meets `FieldSessionService`, `ConversationStore`,
 /// `TurnTraceStore` and the disk.
@@ -1161,30 +1065,17 @@ enum JobTranscriptExport {
 enum JobTranscriptExporter {
 
     struct Options: Equatable {
-        /// Add the troubleshooting layer, and mask keys and tokens.
+        /// Read what only a full report has (`JobTranscriptExport.Details`) too.
         var troubleshooting = false
         /// On a day, also include conversations held outside any job.
         var otherConversations = false
-        /// Technical details and nothing else (`CrashReportRoute`). Implies the troubleshooting
-        /// layer.
-        var technicalOnly = false
     }
 
-    /// What only the app can supply: the phone and glasses, the app's event log, the debug log and
-    /// the configured secrets to mask.
+    /// What only the app can supply: who it's from, the activity trail and the debug log.
     struct Environment {
         var from: String?
         var activity: [ActivityEntry] = []
-        var phone: [String] = []
-        var app: String?
-        var appEvents: [JobTranscriptExport.AppEvent] = []
         var debugLog: [String] = []
-        var secrets: [String] = []
-        /// Every crash note on the phone, the earlier runs, and their last screens (Plan MB). The
-        /// export keeps the notes dated inside its window.
-        var crashNotes: [CrashNote] = []
-        var crashRuns: [CrashRunMatcher.Run] = []
-        var lastScreens: [LastScreens] = []
     }
 
     enum Failure: Error, Equatable {
@@ -1207,8 +1098,7 @@ enum JobTranscriptExporter {
     }
 
     /// What one scope's file is made from, read from the stores: its jobs, conversations, AI turns
-    /// and the troubleshooting layer, all limited to its period. Never technical details only,
-    /// which read no store.
+    /// and the troubleshooting layer, all limited to its period. Technical details read no store.
     struct Gathered {
         var scope: JobTranscriptExport.Scope
         var options: Options
@@ -1221,29 +1111,24 @@ enum JobTranscriptExporter {
         var answeredBy: String?
     }
 
+    /// *Transcript*: what was said, and nothing else. It isn't a report.
     static func document(_ scope: JobTranscriptExport.Scope,
-                         options: Options = Options(),
                          sessions: FieldSessionService,
                          store: ConversationStore,
-                         traces: TurnTraceStore? = nil,
                          environment: Environment = Environment(),
                          now: Date = Date(),
                          calendar: Calendar = .current) -> Result<JobTranscriptExport.Document, Failure> {
-        if options.technicalOnly {
-            return .success(technicalDocument(scope, environment: environment, now: now, calendar: calendar))
-        }
-        return gather(scope, options: options, sessions: sessions, store: store, traces: traces,
-                      environment: environment, now: now, calendar: calendar)
+        gather(scope, options: Options(), sessions: sessions, store: store,
+               environment: environment, now: now, calendar: calendar)
             .map { gathered in
                 JobTranscriptExport.document(
                     scope: gathered.scope, jobs: gathered.jobs, exportedAt: now, timeZone: calendar.timeZone,
-                    conversations: gathered.conversations, details: gathered.details,
-                    secrets: environment.secrets, from: gathered.from, answeredBy: gathered.answeredBy)
+                    conversations: gathered.conversations, from: gathered.from, answeredBy: gathered.answeredBy)
             }
     }
 
-    /// Reads everything `scope` covers. Today's reports and `ReportFileBuilder` both start here, so
-    /// they can't choose different jobs, conversations, turns or periods (Plan NO).
+    /// Reads everything `scope` covers. *Transcript* and the report screen both start here, so they
+    /// can't choose different jobs, conversations or periods (Plan NO).
     static func gather(_ scope: JobTranscriptExport.Scope,
                        options: Options,
                        sessions: FieldSessionService,
@@ -1349,17 +1234,10 @@ enum JobTranscriptExporter {
             details = .init(
                 traces: scoped,
                 jobEvents: events,
-                from: environment.from,
                 activity: { if case .day = scope {
                     return environment.activity.filter { $0.at >= window.start && $0.at < window.end }
                 }; return [] }(),
-                phone: environment.phone,
-                app: environment.app,
-                appEvents: environment.appEvents.filter { $0.at >= window.start && $0.at < window.end },
-                debugLog: debugLog,
-                crashNotes: environment.crashNotes.filter { $0.at >= window.start && $0.at < window.end },
-                crashRuns: environment.crashRuns,
-                lastScreens: environment.lastScreens)
+                debugLog: debugLog)
         }
 
         if jobs.isEmpty && conversations.isEmpty && (details?.traces.isEmpty ?? true) {
@@ -1374,27 +1252,6 @@ enum JobTranscriptExporter {
         return .success(Gathered(scope: scope, options: options, window: window, jobs: jobs,
                                  conversations: conversations, details: details,
                                  from: environment.from, answeredBy: answeredBy))
-    }
-
-    /// The crash report with technical details only, for the day of the crash. No store is read —
-    /// no job, conversation or turn can reach it — and the environment it is given has already left
-    /// the names out (`SupportPhoneLine.technical`).
-    static func technicalDocument(_ scope: JobTranscriptExport.Scope, environment: Environment,
-                                  now: Date, calendar: Calendar) -> JobTranscriptExport.Document {
-        let day: Date
-        if case .day(let chosen) = scope { day = chosen } else { day = now }
-        let window = JobTranscriptExport.window(of: day, calendar: calendar)
-        let details = JobTranscriptExport.Details(
-            phone: environment.phone,
-            app: environment.app,
-            appEvents: environment.appEvents.filter { $0.at >= window.start && $0.at < window.end },
-            crashNotes: environment.crashNotes.filter { $0.at >= window.start && $0.at < window.end },
-            crashRuns: environment.crashRuns,
-            lastScreens: environment.lastScreens,
-            technicalOnly: true)
-        return JobTranscriptExport.document(scope: .day(day), jobs: [], exportedAt: now,
-                                            timeZone: calendar.timeZone, details: details,
-                                            secrets: environment.secrets)
     }
 
     /// Write the document to a protected, short-lived file. The lease is released when the share

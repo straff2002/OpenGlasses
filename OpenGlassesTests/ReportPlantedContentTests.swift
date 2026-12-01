@@ -205,10 +205,10 @@ final class ReportPlantedContentTests: XCTestCase {
         XCTAssertEqual(JobTranscriptExport.dayTurns(turns, hasJobs: true, otherConversations: true).count, 1)
     }
 
-    /// Today's reports too, read from real stores. Before this was fixed, turning the switch off on
+    /// Read from real stores, as the app reads them. Before this was fixed, turning the switch off on
     /// a day with no jobs left out what was said, but not its AI turns or what they searched for.
     @MainActor
-    func testTodaysDayReportLeavesOutTurnsOutsideJobsToo() throws {
+    func testADayReadFromTheStoresLeavesOutTurnsOutsideJobsToo() throws {
         let root = FileManager.default.temporaryDirectory
             .appendingPathComponent("ReportPlantedContentTests-" + UUID().uuidString, isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -218,11 +218,20 @@ final class ReportPlantedContentTests: XCTestCase {
         let traces = TurnTraceStore(url: nil, clock: { F.now })
         traces.append(F.conversationTurn)
 
-        func body(otherConversations: Bool) throws -> String {
-            let options = JobTranscriptExporter.Options(troubleshooting: true, otherConversations: otherConversations)
-            return try JobTranscriptExporter.document(.day(F.now), options: options, sessions: sessions, store: store,
-                                                      traces: traces, now: F.now, calendar: F.calendar).get().body
+        func gathered(otherConversations: Bool) throws -> JobTranscriptExporter.Gathered {
+            let contents = ReportContents.day(F.now, otherConversations: otherConversations)
+            return try JobTranscriptExporter.gather(
+                XCTUnwrap(contents.scope), options: contents.options, sessions: sessions, store: store,
+                traces: traces, environment: .init(), now: F.now, calendar: F.calendar).get()
         }
+        func body(otherConversations: Bool) throws -> String {
+            let contents = ReportContents.day(F.now, otherConversations: otherConversations)
+            let full = ReportFileBuilder.FullReport(gathered: try gathered(otherConversations: otherConversations))
+            return F.text(try XCTUnwrap(F.build(try F.approval(.settings, contents), full: full)))
+        }
+        XCTAssertEqual(try gathered(otherConversations: true).details?.traces.count, 1)
+        XCTAssertEqual(try gathered(otherConversations: false).details?.traces.count, 0,
+                       "they're left out when they're read, not only when they're printed")
         let on = try body(otherConversations: true)
         for value in ["Other AI turns", Planted.query, Planted.searchResult] {
             XCTAssertTrue(on.contains(value), "nothing was planted: \(value)")

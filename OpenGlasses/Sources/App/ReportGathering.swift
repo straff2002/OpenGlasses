@@ -90,7 +90,7 @@ extension AppState {
     func fullReportPhoneGroups(storefront: String?) -> [[String]] {
         let app = AppBuildIdentity.current
         return SupportPhoneLine.allCases.map { line in
-            phoneLines(for: line, app: app, storefront: storefront, technicalOnly: false)
+            phoneLines(for: line, app: app, storefront: storefront)
         }
     }
 
@@ -111,7 +111,7 @@ extension AppState {
 
         let gathered = JobTranscriptExporter.gather(
             scope, options: approval.contents.options, sessions: FieldSessionService.shared,
-            store: conversationStore, environment: supportEnvironment(storefront: storefront),
+            store: conversationStore, environment: supportEnvironment(),
             now: now, calendar: calendar)
         switch gathered {
         case .success(let gathered):

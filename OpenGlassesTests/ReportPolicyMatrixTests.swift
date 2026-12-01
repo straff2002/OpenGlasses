@@ -320,11 +320,11 @@ final class ReportPolicyMatrixTests: XCTestCase {
         for period in periods { XCTAssertTrue(isOffered(period)) }
     }
 
-    // MARK: - The same answers as today's reports
+    // MARK: - The same answers as the address rules
 
     /// Where this policy means to differ from `ReportAddressRules`. Any other difference fails.
     private enum IntendedDifference {
-        /// Today, a report cut down to technical details keeps its full report's address. Here they
+        /// There, a report cut down to technical details keeps its full report's address. Here they
         /// go to the support email or the developer, never the office, and never to nobody.
         case technicalDetailsAlwaysHaveAnAddressAndNeverTheOffice
         /// Nothing cuts a pilot report down to technical details: its contents are fixed.
@@ -341,9 +341,9 @@ final class ReportPolicyMatrixTests: XCTestCase {
                            row.rules.delivery(for: .support, technicalOnly: false).recipients, row.name)
 
             let crash = try XCTUnwrap(row.policy.open(.crash(day: day)))
-            let today = row.rules.delivery(for: .crash, technicalOnly: false)
-            XCTAssertEqual(crash.recipient?.addresses, today.recipients, row.name)
-            XCTAssertEqual(crash.contents.isTechnical, today.contents == .technicalOnly, row.name)
+            let rules = row.rules.delivery(for: .crash, technicalOnly: false)
+            XCTAssertEqual(crash.recipient?.addresses, rules.recipients, row.name)
+            XCTAssertEqual(crash.contents.isTechnical, rules.contents == .technicalOnly, row.name)
             let cut = try XCTUnwrap(row.policy.changing(crash, to: .technical(.dayOfCrash(day))))
             XCTAssertEqual(cut.recipient?.addresses,
                            row.rules.delivery(for: .crash, technicalOnly: true).recipients, row.name)
@@ -357,12 +357,12 @@ final class ReportPolicyMatrixTests: XCTestCase {
                 differences.append(.pilotReportsAreNeverTechnical)
             }
 
-            let todays = row.rules.delivery(for: .support, technicalOnly: true).recipients
-            if settings.recipient?.addresses != todays {
+            let cutDown = row.rules.delivery(for: .support, technicalOnly: true).recipients
+            if settings.recipient?.addresses != cutDown {
                 differences.append(.technicalDetailsAlwaysHaveAnAddressAndNeverTheOffice)
                 XCTAssertTrue(row.company || row.medical, row.name)
                 let office: [String] = row.office.map { [$0] } ?? []
-                XCTAssertEqual(todays, row.company ? office : [], row.name)
+                XCTAssertEqual(cutDown, row.company ? office : [], row.name)
                 XCTAssertEqual(settings.recipient, .developer(F.developer), row.name)
             }
         }
@@ -590,7 +590,7 @@ final class ReportPolicyChangeTests: XCTestCase {
         }
     }
 
-    /// The same rule today's pilot reports have (`SupportReportRequest.pilotIsCurrent`).
+    /// Pilot reports on, the same enrolment and the same contacts, or it's void.
     func testAPilotReportIsVoidOnceItsSettingsChange() throws {
         func policy(_ isOn: Bool, _ enrolment: String?, _ contacts: [String]?) -> ReportPolicy {
             ReportPolicy(phone: ReportPhone(hasStoredEnrolment: true), medicalCompliance: false, supportEmail: "",

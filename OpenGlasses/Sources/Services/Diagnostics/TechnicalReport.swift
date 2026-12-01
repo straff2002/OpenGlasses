@@ -282,7 +282,7 @@ extension TechnicalReport.SelfTest {
         }
     }
 
-    /// As `SubsystemTestRunner.reportLines` prints them.
+    /// The same words as `SubsystemTestRunner`'s debug log line.
     var line: String {
         switch result {
         case .notRun:

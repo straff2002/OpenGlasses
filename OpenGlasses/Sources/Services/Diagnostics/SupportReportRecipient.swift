@@ -1,22 +1,5 @@
 import Foundation
 
-/// The email a problem report becomes, before anything is handed to Mail or the share sheet.
-///
-/// A plain value built from an already-redacted `DiagnosticsReport`, so what the wearer read in
-/// the review sheet is exactly what the draft carries.
-struct DiagnosticsEmailDraft: Equatable {
-    let recipients: [String]
-    let subject: String
-    /// The complete report body, as the review sheet showed it.
-    let body: String
-
-    init(report: DiagnosticsReport, recipient: String = DiagnosticsReportBuilder.supportEmail) {
-        self.recipients = [recipient]
-        self.subject = report.title
-        self.body = report.body
-    }
-}
-
 /// Where a support report is emailed. Pure, so each rule is a test.
 ///
 /// 1. The address set in Diagnostics & Support (or by an organisation profile), when it is shaped
@@ -45,7 +28,7 @@ enum SupportReportRecipient {
                 .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                 .first(where: isUsable)
         }
-        return medicalCompliance ? nil : DiagnosticsReportBuilder.supportEmail
+        return medicalCompliance ? nil : DeveloperContact.supportEmail
     }
 
     /// Characters that separate, quote or group addresses in a mail header. None is in an ordinary
@@ -70,28 +53,4 @@ enum SupportReportRecipient {
         return domain.unicodeScalars.allSatisfy(domainCharacters.contains)
             && domain.contains(".") && !domain.hasPrefix(".") && !domain.hasSuffix(".")
     }
-}
-
-/// Where "Email Report" goes on this device.
-///
-/// A phone with no Mail account (and every simulator) cannot show a mail composer, and a button
-/// that does nothing is worse than a detour. So the decision is one pure function: the composer
-/// when Mail can send, otherwise the share sheet carrying the same subject and body — the sheet
-/// then says where to send it, because the share sheet cannot prefill a recipient.
-enum DiagnosticsEmailRoute: Equatable {
-    case mailComposer
-    case shareSheet
-
-    static func resolve(canSendMail: Bool) -> DiagnosticsEmailRoute {
-        canSendMail ? .mailComposer : .shareSheet
-    }
-}
-
-/// How the Mail composer ended, in the terms the review sheet reports back. Only `sent` means the
-/// report left the phone; a draft in the Drafts folder has not reached anybody.
-enum DiagnosticsEmailOutcome: Equatable {
-    case sent
-    case saved
-    case cancelled
-    case failed
 }
