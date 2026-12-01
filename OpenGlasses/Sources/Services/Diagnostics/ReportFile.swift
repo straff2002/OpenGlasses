@@ -241,7 +241,7 @@ enum ReportFileBuilder {
     /// or conversation from outside it.
     private static func holds(_ gathered: JobTranscriptExporter.Gathered, only contents: ReportContents) -> Bool {
         guard let scope = contents.scope, gathered.scope == scope, gathered.options == contents.options,
-              gathered.details?.technicalOnly == false else { return false }
+              gathered.details != nil else { return false }
         switch contents {
         case .technical:
             return false

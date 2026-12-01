@@ -425,7 +425,7 @@ final class ReportFileTests: XCTestCase {
     func testEveryPhoneLineIsHandedToAFullReport() throws {
         let source = try F.source("App/ReportGathering.swift")
         XCTAssertTrue(source.contains("return SupportPhoneLine.allCases.map { line in"))
-        XCTAssertTrue(source.contains("phoneLines(for: line, app: app, storefront: storefront, technicalOnly: false)"))
+        XCTAssertTrue(source.contains("phoneLines(for: line, app: app, storefront: storefront)"))
 
         var full = try F.full(F.day)
         full.phoneGroups.append(["A line added later: yes"])

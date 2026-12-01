@@ -14,157 +14,6 @@ struct SupportPrompt: Identifiable, Equatable {
     var crashNoteID: String? = nil
 }
 
-/// A support report on its way to the review sheet. **Unused:** every way in opens the report
-/// screen (`ReportScreenRequest`, Plan NO). Plan NO P3 removes this, with `BuiltSupportReport`,
-/// `buildSupportReport` and `SupportReportSheet`.
-struct SupportReportRequest: Identifiable {
-    let id = UUID()
-    var scope: JobTranscriptExport.Scope
-    var options: JobTranscriptExporter.Options
-    /// Why the report was started, when an error started it. Shown on the sheet and in the email.
-    let reason: String?
-    /// The day this report can be widened to on the sheet, when it opened on one conversation
-    /// after a failed turn. Nil everywhere else: the other entry points each name their scope.
-    var widerDay: Date? = nil
-    var pilotDay: Date? = nil
-    var pilotEnrolment: String? = nil
-    /// The saved pilot contacts when the report was opened. If they change, the report is void.
-    var pilotContacts: [String]? = nil
-    /// Opened by the banner after a crash, so `CrashReportRoute` decides where it goes.
-    var isCrashReport = false
-    /// Who a crash or pilot report was addressed to when it was opened or last made again. Every
-    /// other report's address is worked out as it's made (`ReportAddressRules`).
-    var recipients: [String]? = nil
-    /// The conversation a reported reply can be widened to on the sheet (Plan MH P1). Nil
-    /// everywhere else.
-    var widerThreadId: String? = nil
-
-    /// From Settings or the Job tab: the scope asked for, with the troubleshooting layer. A day
-    /// carries the conversations outside its jobs unless the person turns that off on the sheet.
-    static func named(_ scope: JobTranscriptExport.Scope) -> SupportReportRequest {
-        let isDay: Bool
-        if case .day = scope { isDay = true } else { isDay = false }
-        return SupportReportRequest(
-            scope: scope,
-            options: .init(troubleshooting: true, otherConversations: isDay),
-            reason: nil)
-    }
-
-    /// After a failed turn: the conversation the turn belonged to, with the whole day one switch
-    /// away on the sheet. A turn recorded against no conversation opens the day, as every failed
-    /// turn did before conversations could be sent alone.
-    ///
-    /// The conversation is the default because the person pressing Send has one failure in mind,
-    /// and the report that answers it should not carry everything else they said that day.
-    /// Widening to the day keeps "everything included", which is what the banner always sent.
-    static func afterFailedTurn(at: Date, threadId: String?, reason: String) -> SupportReportRequest {
-        let everything = JobTranscriptExporter.Options(troubleshooting: true, otherConversations: true)
-        guard let threadId else {
-            return SupportReportRequest(scope: .day(at), options: everything, reason: reason)
-        }
-        return SupportReportRequest(scope: .conversation(threadId: threadId), options: everything,
-                                    reason: reason, widerDay: at)
-    }
-
-    /// "Report this reply" (Plan MH P1): the one turn that produced `message` — the question, the
-    /// reply, and which model and provider answered — with the troubleshooting layer, which carries
-    /// the build and masks keys. The rest of the conversation is one switch away on the sheet, and
-    /// off until the wearer turns it on. Nil for anything `ReportedReplyScope` does not offer: the
-    /// wearer's own message, or any message while a private conversation is open.
-    static func reportedReply(threadId: String, message: ConversationMessage,
-                              isPrivate: Bool) -> SupportReportRequest? {
-        guard ReportedReplyScope.offersReport(role: message.role, isPrivate: isPrivate) else { return nil }
-        let time = message.timestamp.formatted(date: .omitted, time: .shortened)
-        return SupportReportRequest(
-            scope: .reply(threadId: threadId, messageId: message.id),
-            options: .init(troubleshooting: true, otherConversations: false),
-            reason: String(localized: "Reporting the AI reply from \(time). Add what was wrong with it before you send."),
-            widerThreadId: threadId)
-    }
-
-    /// After a crash (Plan MB): the day of the crash with the troubleshooting layer, to the
-    /// address `CrashReportRoute` chose — or the technical layer only, where that's all the
-    /// developer may get, with no way on the sheet to widen it.
-    static func afterCrash(at: Date, route: CrashReportRoute) -> SupportReportRequest {
-        let time = at.formatted(date: .omitted, time: .shortened)
-        let options: JobTranscriptExporter.Options
-        switch route.contents {
-        case .normal: options = .init(troubleshooting: true, otherConversations: true)
-        case .technicalOnly: options = .init(troubleshooting: true, otherConversations: false, technicalOnly: true)
-        }
-        return SupportReportRequest(
-            scope: .day(at), options: options,
-            reason: String(localized: "Avenkin closed unexpectedly at \(time). This report says where."),
-            isCrashReport: true,
-            recipients: [route.recipient])
-    }
-
-    /// Any day's report to the saved pilot contacts. Medical Compliance takes the developer out of
-    /// them, and can leave nobody.
-    static func pilot(day: Date, enrolment: String?, contacts: [String],
-                      rules: ReportAddressRules) -> SupportReportRequest {
-        var request = SupportReportRequest.named(.day(day))
-        request.pilotDay = day
-        request.pilotEnrolment = enrolment
-        request.pilotContacts = contacts
-        request.recipients = contacts
-        return request.under(rules)
-    }
-
-    var route: ReportAddressRules.Route {
-        if pilotDay != nil { return .pilot(contacts: recipients ?? []) }
-        return isCrashReport ? .crash : .support
-    }
-
-    /// This request as today's rules allow it: who it goes to, and technical details only where
-    /// that's all it may carry. Never adds to either.
-    func under(_ rules: ReportAddressRules) -> SupportReportRequest {
-        let delivery = rules.delivery(for: route, technicalOnly: options.technicalOnly)
-        var next = self
-        if route != .support { next.recipients = delivery.recipients }
-        if delivery.contents == .technicalOnly {
-            next.options = .init(troubleshooting: true, otherConversations: false, technicalOnly: true)
-            next.widerDay = nil
-            next.widerThreadId = nil
-        }
-        return next
-    }
-
-    /// Whether a pilot report may still be made: pilot reports are on, for the same enrolment, with
-    /// the contacts it was opened with. Always true for any other report.
-    func pilotIsCurrent(enabled: Bool, enrolment: String?, contacts: [String]?) -> Bool {
-        guard pilotDay != nil else { return true }
-        guard enabled, pilotEnrolment == enrolment, let pilotContacts else { return false }
-        return pilotContacts == contacts
-    }
-
-    /// The most recent conversation on the phone, or nil when nothing has been said yet.
-    static func lastConversation(in threads: [ConversationThread]) -> SupportReportRequest? {
-        JobTranscriptExport.lastConversation(in: threads).map {
-            SupportReportRequest.named(.conversation(threadId: $0.id))
-        }
-    }
-}
-
-/// A finished report: the file, what it was made from and who it's for. The sheet shows, emails and
-/// shares this and nothing else.
-struct BuiltSupportReport {
-    /// As it was made. Its options can be narrower than the ones asked for.
-    let request: SupportReportRequest
-    let document: JobTranscriptExport.Document
-    let delivery: ReportAddressRules.Delivery
-    /// `document.body`, one row per line. Split once, when the report is made.
-    let lines: [String]
-
-    init(request: SupportReportRequest, document: JobTranscriptExport.Document,
-         delivery: ReportAddressRules.Delivery) {
-        self.request = request
-        self.document = document
-        self.delivery = delivery
-        lines = document.body.components(separatedBy: "\n")
-    }
-}
-
 /// Support reporting (support ask, 2026-09-26): every AI turn is traced, a failed one offers to
 /// send a report, and every way in opens the one report screen (Plan NO §2) — the banners, Settings
 /// → Advanced & Support, a reply, the Job tab and pilot reports.
@@ -233,18 +82,6 @@ extension AppState {
                            officeRecipients: Config.organizationReportRecipients)
     }
 
-    /// For the old sheet, which nothing opens.
-    func maySend(_ report: BuiltSupportReport) -> Bool {
-        pilotIsCurrent(report.request)
-            && reportAddressRules.allows(report.delivery, for: report.request.route)
-    }
-
-    private func pilotIsCurrent(_ request: SupportReportRequest) -> Bool {
-        request.pilotIsCurrent(enabled: PilotReportStore.shared.enabled,
-                               enrolment: OrgProfileManager.shared.record?.enrolmentId,
-                               contacts: PilotReportStore.shared.recipients)
-    }
-
     /// From a banner: the conversation the failed turn was in, or the crash it's about. `ReportPolicy`
     /// decides what the screen opens on.
     func openReport(from prompt: SupportPrompt) {
@@ -265,77 +102,15 @@ extension AppState {
                isPrivate: privateConversation.isActive || PrivateConversationGate.isActive)
     }
 
-    /// For the old sheet, which nothing opens. The report screen's are `reportSeams`.
-    func buildSupportReport(_ request: SupportReportRequest) async
-        -> Result<BuiltSupportReport, JobTranscriptExporter.Failure> {
-        guard pilotIsCurrent(request) else { return .failure(.nothingToExport) }
-        if conversationStore.isLocked && !request.under(reportAddressRules).options.technicalOnly {
-            _ = await conversationStore.unlock()
-        }
-        let storefront = await StoreKitStorefrontReader().countryCode()
-        // The glasses video link is read thirty seconds into a stream; look again now, so a
-        // report sent later in the same stream says if the link changed since, and one sent
-        // after a stream too short to have been read still has an answer. Local, off the main
-        // thread, and nothing is read when there has been no video. Bounded: how long the pass
-        // takes on a long-running phone is unmeasured, and past the limit the report goes out
-        // with what was already known.
-        await GlassesTransportProbe.shared.read(waitingAtMost: 3)
-        // Everything from here runs without a pause, so the rules read now are the ones the file
-        // and its address are made under, however long the steps above took.
-        guard !Task.isCancelled, pilotIsCurrent(request) else { return .failure(.nothingToExport) }
-        let rules = reportAddressRules
-        let current = request.under(rules)
-        return JobTranscriptExporter.document(current.scope, options: current.options,
-                                              sessions: FieldSessionService.shared,
-                                              store: conversationStore,
-                                              environment: supportEnvironment(
-                                                storefront: storefront,
-                                                technicalOnly: current.options.technicalOnly))
-            .map { document in
-                BuiltSupportReport(request: current, document: document,
-                                   delivery: rules.delivery(for: current.route,
-                                                            technicalOnly: current.options.technicalOnly))
-            }
-    }
-
     /// Whether reports treat this phone as a company's (`ReportPhone`). Its reports with
     /// conversations or jobs are never addressed to the developer, except to pilot contacts.
     var isOrganisationPhone: Bool { ReportPhone.current.isCompany }
 
-    /// What only the running app knows: the phone, the glasses, the app's event log and the
-    /// debug log, and the configured secrets the report is masked with.
-    ///
-    /// `storefront` is the App Store country as alpha-2 (`StorefrontReader`), read by the caller
-    /// because StoreKit answers asynchronously. A country code, not personal data.
-    ///
-    /// `technicalOnly` (`CrashReportRoute`) prints only `SupportPhoneLine.technical`, with no From
-    /// line, activity trail or debug log.
-    func supportEnvironment(storefront: String? = nil,
-                            technicalOnly: Bool = false) -> JobTranscriptExporter.Environment {
-        let app = technicalOnly ? AppBuildIdentity.current.forTechnicalDetails : AppBuildIdentity.current
-        let phone = (technicalOnly ? SupportPhoneLine.technical : SupportPhoneLine.allCases).flatMap {
-            phoneLines(for: $0, app: app, storefront: storefront, technicalOnly: technicalOnly)
-        }
-        // Earlier runs, then this one, with a line wherever events were not kept and wherever one
-        // run of the app gave way to the next.
-        let events = DiagnosticRing.shared.timeline.map {
-            JobTranscriptExport.AppEvent(at: $0.at, line: $0.line)
-        }
-        // Plan MB: the crash notes, the earlier runs they are matched against and those runs' last
-        // screens. The export keeps the notes dated inside its window.
-        let ring = DiagnosticRing.shared
-        let lastScreens = LastScreensStore.shared.all
-        let runs = CrashRunMatcher.runs(history: ring.previousEntries, lastScreens: lastScreens,
-                                        excluding: ring.runID)
-        if technicalOnly {
-            return .init(phone: phone, app: app.summary, appEvents: events,
-                         secrets: Config.knownSecretValues, crashNotes: CrashNoteStore.shared.notes,
-                         crashRuns: runs, lastScreens: lastScreens)
-        }
-        return .init(from: Config.reportIdentity?.fromLine, activity: ActivityStore.shared.entries,
-                     phone: phone, app: app.summary, appEvents: events, debugLog: Array(debugEvents.suffix(60)),
-                     secrets: Config.knownSecretValues, crashNotes: CrashNoteStore.shared.notes,
-                     crashRuns: runs, lastScreens: lastScreens)
+    /// What only the running app knows, for a full report: who sent it, the activity trail and the
+    /// newest debug log lines.
+    func supportEnvironment() -> JobTranscriptExporter.Environment {
+        .init(from: Config.reportIdentity?.fromLine, activity: ActivityStore.shared.entries,
+              debugLog: Array(debugEvents.suffix(60)))
     }
 
     /// The phone section's model line: what the AI model is set to as the report is made. A field
@@ -453,11 +228,6 @@ extension AppState {
         guard mayShowPilotReports else { return }
         reportRequest = ReportScreenRequest(entry: .pilot(day: day),
                                             pilotEnrolment: OrgProfileManager.shared.record?.enrolmentId)
-    }
-    /// For the old sheet, which nothing opens.
-    func finishPilotReport(_ request: SupportReportRequest, completed: Bool) {
-        guard completed, let day = request.pilotDay else { return }
-        pilotReportWasSent(day, enrolment: request.pilotEnrolment)
     }
     /// Mail reported a pilot day's report sent, or its share was completed. `enrolment` is the one
     /// it was opened under: another company's day isn't this one's.

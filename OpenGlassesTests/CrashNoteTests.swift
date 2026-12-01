@@ -446,41 +446,4 @@ final class CrashReportRouteTests: XCTestCase {
         XCTAssertEqual(SupportReportRecipient.resolve(configured: "a@b.example", organisationPhone: true),
                        "a@b.example")
     }
-
-    func testTheCrashRequestCarriesTheRouteAndTheTechnicalLayerCannotBeWidened() {
-        let at = Date(timeIntervalSince1970: 1_800_000_000)
-        let technical = SupportReportRequest.afterCrash(
-            at: at, route: .send(to: DeveloperContact.supportEmail, contents: .technicalOnly))
-        XCTAssertEqual(technical.recipients, [DeveloperContact.supportEmail])
-        XCTAssertTrue(technical.options.technicalOnly)
-        XCTAssertFalse(technical.options.otherConversations)
-        XCTAssertNil(technical.widerDay)
-        let full = SupportReportRequest.afterCrash(at: at, route: .send(to: "s@acme.example", contents: .normal))
-        XCTAssertFalse(full.options.technicalOnly)
-        XCTAssertTrue(full.options.troubleshooting)
-        XCTAssertEqual(full.scope, .day(at))
-    }
-
-    /// The technical layer, rendered: the crash, the phone and the app's events — and nothing that
-    /// names a job, a conversation or a person, even when the caller holds them.
-    func testTheTechnicalReportCarriesTheCrashAndNoContent() {
-        let crash = Date(timeIntervalSince1970: 1_800_000_000)
-        let note = CrashNoteStoreTests.note(at: crash)
-        let details = JobTranscriptExport.Details(
-            traces: [], from: "Jane Smith, Acme Heating",
-            activity: [], phone: ["App: 1.5 (777)", "System: iOS 26.2"], app: "1.5 (777)",
-            appEvents: [.init(at: crash, line: "[lifecycle] app event=screenAppeared detail=MemoryView.swift")],
-            debugLog: ["user said: fix the boiler at 12 High St"],
-            crashNotes: [note], technicalOnly: true)
-        let document = JobTranscriptExport.document(
-            scope: .day(crash), jobs: [], exportedAt: crash.addingTimeInterval(600),
-            timeZone: TimeZone(identifier: "UTC")!, details: details)
-        XCTAssertTrue(document.title.hasPrefix("Crash report"))
-        XCTAssertTrue(document.body.contains("Crashes the phone recorded (1)"))
-        XCTAssertTrue(document.body.contains("screenAppeared"))
-        XCTAssertTrue(document.body.contains("App: 1.5 (777)"))
-        XCTAssertFalse(document.body.contains("High St"), "the debug log is not in the technical layer")
-        XCTAssertFalse(document.body.contains("Jane Smith"), "no From line in the technical layer")
-        XCTAssertFalse(document.body.contains("Troubleshooting details are included"))
-    }
 }

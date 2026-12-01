@@ -43,7 +43,6 @@ final class ReportWaysInGuardTests: XCTestCase {
     // MARK: - The old route
 
     private static let reporting = "App/SupportReporting.swift"
-    private static let oldSheet = "App/Views/SupportReportViews.swift"
 
     /// Everything that opened, made, emailed, shared or copied a report before the screen. The old
     /// code is still there until P3 removes it, so each is allowed exactly where it's defined or
@@ -57,11 +56,11 @@ final class ReportWaysInGuardTests: XCTestCase {
         ("supportReportRequest", []),
         ("openSupportReport", []),
         ("DiagnosticsReportBuilder.build(", []),
-        ("SupportReportRequest", ["\(reporting): 20", "\(oldSheet): 1"]),
-        ("BuiltSupportReport", ["\(reporting): 4", "\(oldSheet): 6"]),
-        ("buildSupportReport(", ["\(reporting): 1", "\(oldSheet): 1"]),
-        ("SupportReportMailComposer(", ["\(oldSheet): 1"]),
-        ("finishPilotReport(", ["\(reporting): 1", "\(oldSheet): 2"]),
+        ("SupportReportRequest", []),
+        ("BuiltSupportReport", []),
+        ("buildSupportReport(", []),
+        ("SupportReportMailComposer(", []),
+        ("finishPilotReport(", []),
         ("DiagnosticsReportMailComposer(", []),
         ("DiagnosticsEmailDraft(", []),
         ("DiagnosticsEmailActivityItem(", []),
@@ -69,10 +68,10 @@ final class ReportWaysInGuardTests: XCTestCase {
         ("DiagnosticExportBuilder.build(", []),
         ("DiagnosticExportActivityItem(", []),
         ("DiagnosticExportCoordinator", []),
-        // The first of each is *Transcript*, which isn't a report.
-        ("JobTranscriptExporter.document(", ["App/OpenGlassesApp.swift: 1", "\(reporting): 1"]),
-        ("JobTranscriptExporter.lease(", ["App/OpenGlassesApp.swift: 1", "\(oldSheet): 1"]),
-        ("technicalDocument(", ["Services/FieldAssist/Job/JobTranscriptExport.swift: 2"]),
+        // *Transcript*, which isn't a report.
+        ("JobTranscriptExporter.document(", ["App/OpenGlassesApp.swift: 1"]),
+        ("JobTranscriptExporter.lease(", ["App/OpenGlassesApp.swift: 1"]),
+        ("technicalDocument(", []),
     ]
 
     private func oldRouteProblems(in code: [String: String]) -> [String] {

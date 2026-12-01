@@ -156,11 +156,11 @@ struct ReportApproval: Equatable {
 /// **What's sent decides who it can go to**, never the other way round. Changing the contents drops
 /// a recipient they don't allow, and choosing a recipient changes nothing else.
 ///
-/// The addresses come from `ReportAddressRules`, which today's reports use, so the two can't
-/// disagree about one (`ReportPolicyMatrixTests` compares every route they share). This adds what
-/// the report screen needs: technical details as their own choice, with the developer always on
-/// their list and the office never on it, and what each way in may change to. Plain values, so
-/// every combination is a test.
+/// The addresses come from `ReportAddressRules`, so the two can't disagree about one
+/// (`ReportPolicyMatrixTests` compares every route they share). This adds what the report screen
+/// needs: technical details as their own choice, with the developer always on their list and the
+/// office never on it, and what each way in may change to. Plain values, so every combination is a
+/// test.
 struct ReportPolicy: Equatable {
 
     struct PilotSettings: Equatable {
@@ -290,8 +290,8 @@ struct ReportPolicy: Equatable {
         approval.policy == self && approve(approval.selection) == approval
     }
 
-    /// Anything but technical details must also be what `ReportAddressRules` allows today's reports,
-    /// so a mistake above can't address the developer.
+    /// Anything but technical details must also be what `ReportAddressRules` allows, so a mistake
+    /// above can't address the developer.
     private func keepsToAddressRules(_ selection: ReportSelection) -> Bool {
         guard !selection.contents.isTechnical else { return true }
         let route: ReportAddressRules.Route

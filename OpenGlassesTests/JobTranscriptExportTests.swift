@@ -598,16 +598,6 @@ final class JobTranscriptExportTests: XCTestCase {
         ]
         for (name, threads, expected) in cases {
             XCTAssertEqual(JobTranscriptExport.lastConversation(in: threads)?.id, expected, name)
-            XCTAssertEqual(JobTranscriptExport.hasConversation(in: threads), expected != nil, name)
-            // The request Settings opens is that thread's, with the troubleshooting layer and
-            // nothing wider to switch to.
-            let request = SupportReportRequest.lastConversation(in: threads)
-            XCTAssertEqual(request?.scope, expected.map { JobTranscriptExport.Scope.conversation(threadId: $0) }, name)
-            if let request {
-                XCTAssertTrue(request.options.troubleshooting, name)
-                XCTAssertNil(request.widerDay, name)
-                XCTAssertNil(request.reason, name)
-            }
         }
     }
 
@@ -879,38 +869,7 @@ final class JobTranscriptExportTests: XCTestCase {
         XCTAssertFalse(body.contains("Conversation:"))
     }
 
-    // MARK: - Where a report starts
-
-    func testAFailedTurnOpensItsOwnConversationWithTheWholeDayStillReachable() {
-        let at = Self.date(26, 10, 42)
-        let reason = "An AI turn failed at 10:42: the AI service was busy (rate-limited)."
-
-        let inAThread = SupportReportRequest.afterFailedTurn(at: at, threadId: "t", reason: reason)
-        XCTAssertEqual(inAThread.scope, .conversation(threadId: "t"))
-        XCTAssertEqual(inAThread.widerDay, at)
-        XCTAssertEqual(inAThread.reason, reason)
-        // Widened to the day, it includes everything, as the banner's report always did.
-        XCTAssertEqual(inAThread.options, .init(troubleshooting: true, otherConversations: true))
-
-        // A turn recorded against no conversation has nothing narrower to open.
-        let noThread = SupportReportRequest.afterFailedTurn(at: at, threadId: nil, reason: reason)
-        XCTAssertEqual(noThread.scope, .day(at))
-        XCTAssertNil(noThread.widerDay)
-        XCTAssertEqual(noThread.options, .init(troubleshooting: true, otherConversations: true))
-    }
-
-    func testSettingsAndTheJobTabOpenTheScopeTheyName() {
-        let day = SupportReportRequest.named(.day(Self.date(26, 0, 0)))
-        XCTAssertEqual(day.options, .init(troubleshooting: true, otherConversations: true))
-        let job = SupportReportRequest.named(.job(sessionId: "s1"))
-        XCTAssertEqual(job.options, .init(troubleshooting: true, otherConversations: false))
-        let conversation = SupportReportRequest.named(.conversation(threadId: "t"))
-        XCTAssertEqual(conversation.options, .init(troubleshooting: true, otherConversations: false))
-        for request in [day, job, conversation] {
-            XCTAssertNil(request.widerDay)
-            XCTAssertNil(request.reason)
-        }
-    }
+    // MARK: - Transcript's file
 
     /// *Transcript*'s short-lived file is the document's own text, and goes when the share ends.
     @MainActor

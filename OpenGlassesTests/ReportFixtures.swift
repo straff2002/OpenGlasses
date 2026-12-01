@@ -272,14 +272,13 @@ enum ReportFixtures {
         details.activity = contents.kind == .day ? [activity] : []
         // A reply and a conversation are given it too, so the test for it can't pass by default.
         details.debugLog = ["[07:59:00] heard \(Planted.wakePhrase)", "[07:59:30] debug line two"]
-        details.crashNotes = [crash]
         gathered.details = details
         gathered.from = Planted.technician
         return gathered
     }
 
-    /// The phone lines today's full report prints, a group for each kind. Written out here, apart
-    /// from `TechnicalReport`.
+    /// The phone lines a full report is given, a group for each kind. Written out here, apart from
+    /// `TechnicalReport`.
     static let phoneGroups: [[String]] = [
         ["App: 2026.12 (809)"],
         ["Source: 9f9f57e28 when the Xcode project was generated"],
