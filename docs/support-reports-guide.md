@@ -122,7 +122,7 @@ The top of the file says when the report was made, the app version, what it cove
 
 ## What a report doesn't include
 
-- **Recordings, photos and video.** A report is one text file.
+- **Recordings, photos and video.** A report is one text file. The app can save audio recordings, but they aren't added to reports.
 - **Conversations in the live modes** (Gemini Live, OpenAI Realtime and Realtime). The app doesn't save these as conversations yet. But while a job is open and not paused, what the technician says can be saved in that job's log. If the job has no saved conversation, a transcript or report with that job can include those words. Use the normal voice mode for the pilot.
 
 ## Technical details
@@ -163,7 +163,7 @@ If the first record can't be saved, nothing opens and the app says why. Technica
 
 ## Privacy
 
-The app keeps a record of each AI request for up to 14 days, on the phone only, with a storage limit that may remove older records sooner. It contains timings, pages used, errors, and bounded web search queries and returned text. It also has what Field Assist lookups and rule chains were asked and what came back, with the text of your manuals' tables and pages left out of table and manual lookup results, but not rule chain results. Keys and tokens are masked before these contents are saved and again when a support report is made. They can still contain names, locations or other personal information. The records can be deleted in **Settings** → **Advanced & Support** → **Delete AI Turn Records**. Every report except technical details can also contain conversations. Reports are only made when someone asks for one, and only sent when they send it. Technical details have no search, lookup or rule chain contents.
+The app keeps a record of each AI request for up to 14 days, on the phone only, with a storage limit that may remove older records sooner. It contains the AI model, timings, pages used, errors, and bounded web search queries and returned text. It also has what Field Assist lookups and rule chains were asked and what came back, with the text of your manuals' tables and pages left out of table and manual lookup results, but not rule chain results. Keys and tokens are masked before these contents are saved and again when a support report is made. They can still contain names, locations or other personal information. The records can be deleted in **Settings** → **Advanced & Support** → **Delete AI Turn Records**. Every report except technical details can also contain conversations. Reports are only made when someone asks for one, and only sent when they send it. Technical details have no search, lookup or rule chain contents.
 
 ## Quick test (1 minute)
 
