@@ -1,6 +1,6 @@
 # Plan MV — Manuals a Small Model Can Use
 
-**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 built 2026-12-01**: the headless core, its tests, the facts fixture and the regenerated corpus (see [P0 as built](#p0-as-built-2026-12-01)) · **P1 written 2026-12-01, not yet compiled or run**, behind `Config.manualFactsEnabled`, off by default (see [P1 as built](#p1-as-built-2026-12-01)). It has eight questions for the owner · P2 and P3 not built
+**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 built 2026-12-01**: the headless core, its tests, the facts fixture and the regenerated corpus (see [P0 as built](#p0-as-built-2026-12-01)) · **P1 built 2026-12-02** and tested in a simulator, with no phone check yet, behind `Config.manualFactsEnabled`, off by default (see [P1 as built](#p1-as-built-2026-12-01)). It has eight questions for the owner · P2 and P3 not built
 
 The owner wants Field Assist to run on a downloaded model (Gemma 4 E2B, a Qwen-class 1.5–4B, 4K–8K
 windows) so that cloud AI costs fall: "i want local, how can we break down manuals to be easier to
@@ -411,7 +411,11 @@ and hazards, and no quantities or conditions, so they can't mislabel a value.
    reader is written with no persona, job tier or history.
    `testTheRealPromptFitsAFourKWindowWithEverySafetyCard` builds that prompt with the example vault's
    rules, the most safety text a question brings and two of the longest pieces, and needs them all
-   to fit. It's written and not run yet.
+   to fit. **It passed on 2026-12-02.** By the reader's own estimate (bytes ÷ 3, not a model's
+   tokenizer), the prompt is 2,610 tokens with two cards, 2,681 with a card and a passage, and 2,751
+   with two passages, of 3,456. Each has all 8 safety cards (1,179 tokens) and both pieces, so at
+   least 705 is left and nothing is cut. That is for the example vault only: a vault with longer
+   safety sections takes more.
 9. **A card keeps a list item or a paragraph whole when it fits.** Cutting every item between its
    sentences would put "They are factory set" on a different card from "Do not attempt to adjust".
 10. **A hazard's section doesn't fit one safety card.** The gas section makes several, so the owner
@@ -477,8 +481,8 @@ both to use, and its own tests pass.
 
 ## P1 as built (2026-12-01)
 
-**Written and not yet compiled or run**, like P0. Every claim here is from reading the code. It is
-all behind `Config.manualFactsEnabled`, which is off by default. Its switch is in Local
+**Built and tested in a simulator** (results under Tests below). Nothing here has been checked on
+a phone or with a real model's replies. It is all behind `Config.manualFactsEnabled`, which is off by default. Its switch is in Local
 Models, under Field Assist ("Values from the manual"); the owner moved it from the Developer panel. It stays off until P3's unit check is done.
 
 **What each turn does, on a downloaded model with the switch on.** Nothing a local model writes is
@@ -659,7 +663,7 @@ P2's facts from imported PDFs, stored facts and authoring aren't started.
 7. Should lookups by name work in live sessions, which have no captured words? Built: no.
 8. The example vault now names its trade. Anything that filters by trade reads it.
 
-**Tests** (`OpenGlassesTests/ManualFacts/`, written, not run): `ManualFactBookTests`,
+**Tests** (`OpenGlassesTests/ManualFacts/`): `ManualFactBookTests`,
 `ManualFactCacheTests`, `FactConversationTests`, `LocalManualTurnTests`, `LocalManualReaderTests`,
 `LocalManualWiringTests` (the real `sendLocal` on both runtimes), `LocalToolLoopExactReplyTests`,
 `ManualFactSessionTests` (the installed example vault and the real tools), `ReadingComparisonTests`
@@ -670,6 +674,29 @@ in `PublishedVaultServiceTests` (a sealed pack and its layer), `ConnectivityHand
 `AppState`'s own wiring: which message is saved, whether its conversation is open, the streamed turn
 that says it whole, and the turn that takes no picture. No test opens a fact's page in a loaded manual: the
 manuals aren't committed, and it needs a PDF with page labels.
+
+**Results, 2026-12-02:**
+
+- **Debug build and 423 classes** at `b3d188a58` (main `244d434bf`), on a new iOS 26.5 simulator:
+  5,557 passed, 14 skipped, 3 failed. They include the repo's guard tests and CI's
+  security-regression classes. Ten of the skipped tests need manuals or source PDFs that aren't in
+  the repo, one needs a private answer key, one needs iOS 27, and two cover Qwen 3's older tool
+  format. Two failures are in `MyManualsStoreKitCatalogTests`, which P1 doesn't change and which also
+  failed on this Mac with merged main.
+- **The third failure was a wrong test.** `testACompanysWordsAddAndNeverRedefine` had a company name
+  a quantity "duct draft" where the vault gives "draft" a meaning. A company can't put one of the
+  vault's phrases inside a longer one of its own, so that name and its other word are left out. The
+  test now checks that, and that a name without the vault's word is added. At `eaad8cfa7`, which
+  changes only that test, 55 classes (P1's, the fact core's and the guards) ran: 567 passed, with none
+  failed or skipped.
+- **At `eaad8cfa7`:** the simulator Release build, which wasn't installed on a phone; the five
+  contract scripts (16, 72, 9, 221 and 14 tests); `swift test` in `Tools/LicenceIssuance` (202 run,
+  3 skipped, 0 failed); all four eval harness builds; and the corpus check all passed.
+- **Phone-only build** (Debug, from a clean folder) at `a33f54961`: passed, and the app is stamped
+  `phone-only`.
+- **Qualification app** (simulator build, not run on a phone): it had stopped compiling on 2026-11-26,
+  when the local runtimes began logging with `PrivacyToken(modelName:)`, which the app's stub didn't
+  have. CI doesn't build it. `b6fe340b2` adds that to the stub, and the app builds at `a33f54961`.
 
 **The corpus.** §8's new categories are graded by those tests, against the app's own path, and
 **aren't in the corpus yet**. Its cases script a model's calls, and these turns mostly have none. They
