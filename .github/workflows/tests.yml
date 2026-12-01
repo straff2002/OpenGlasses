@@ -65,6 +65,21 @@ permissions:
   contents: read
 
 jobs:
+  # The accessibility audit refuses to start unless every UI test class is in exactly one group.
+  # On a pull request, that audit runs only with the `accessibility` label, so a class added
+  # without a group passed its own PR and stopped the nightly audit. That cost every nightly run
+  # from 11 to 30 November 2026. This needs only Python, and it depends on neither the `scope` job
+  # nor the label. No `paths-ignore` pattern above matches OpenGlassesUITests or the script, so it
+  # runs on every PR that changes either one.
+  accessibility-groups:
+    name: UI test audit groups
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Every UI test class is in exactly one audit group
+        run: python3 Scripts/accessibility-groups.py --check
+
   licence-issuance:
     runs-on: macos-26
     timeout-minutes: 10
