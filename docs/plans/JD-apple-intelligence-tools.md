@@ -1,7 +1,7 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
 **Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes merged
-2026-12-01 (PR 1316), with gaps found on a phone and open · device pass owed · P1 planned
+2026-12-01 (PR 1316), with gaps found on a phone; their fixes are written, not compiled or merged · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -207,7 +207,7 @@ report (iOS 26.5.2) did start one. Whether the app behaves the same on iOS 27 ha
   call wasn't run. It also said "E200" in a reply, and nothing checks for that.
 - None of the 25 E207 turns failed, so what failed on iOS 26.5.2 still isn't known.
 
-**Gaps, open:**
+**Gaps (fixes written 2026-12-02, not compiled, tested or merged):**
 1. **A reading can be changed by a question.** In 3 of 5 runs, "What was my last reading?" drew a
    `reading` call (2 corrections, 1 new reading) with 135, the value from the turn before. `admit` let
    it run, because the value had been said. With a job open, it would have been saved. A question that
@@ -222,6 +222,33 @@ report (iOS 26.5.2) did start one. Whether the app behaves the same on iOS 27 ha
    wasn't asked for.
 4. **It replaced an honest reply.** "…weren't properly recorded. Could you confirm…" was read as a
    claim, because "properly" comes between "weren't" and "recorded".
+
+**The fixes:**
+- **A change needs this turn to ask for it** or give what it would write. A question never runs one,
+  unless it also asks for something to be done ("Is that right? Log it."), and nor does "don't log
+  that" for a reading. Pausing, undoing, choosing photos, calling an expert and other changes with no
+  value to check need a word that asks for them. "Yes" counts only when the last reply asked
+  something. `end` still has its own check.
+- **The turn before's values** count only when this turn asks to save them, accepts an offer or, for a
+  reading, finishes what that turn started ("Log supply air", then "140"). The number and what was
+  measured have to be one reading: after "Supply air is 135", "Log return air" can't save 135 as
+  return air. That gap wasn't in the phone run. It was found while fixing the first one, and so were
+  changes with no value to check.
+- **The strict reply rule holds with no job open**, and asking to start a job counts as something to
+  save. Off a job, a number needs a measurement word. Work said to be going on ("You're recording…")
+  when nothing was done this turn counts as a claim anywhere in Field Assist. The reply says no job
+  was started, or that nothing was saved because no job is open, and keeps the model's question.
+- A number for something else ("Calculate 15 times 4") is no longer something to save. On a job, 1316
+  would have replaced the answer with "Nothing was saved". This was found by reading the code.
+- Only records the turn gave a value for or named are said not to be saved, and never from a call it
+  didn't ask for. "Weren't properly recorded" is read as not recorded. The same request in other
+  words can get the same question again.
+
+In another language these checks stop more: a change with no value to check, and using the turn
+before's values, need an English word, or an English yes to a question.
+
+**Not fixed:** the model still doesn't start jobs on iOS 27. A number said beside two measurements in
+one turn ("supply air 140 and return air 120") isn't matched to either one.
 
 **Also seen:** 4 replies were dropped as repeats. At least one was a question still waiting for an
 answer, asked again after "E207". In one run the model offered a timer instead of setting one, then set
