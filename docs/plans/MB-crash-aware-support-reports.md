@@ -8,7 +8,7 @@
 > **P2 (written 2026-12-01, merged 2026-12-02)** opens the Send a Report screen from the crash banner, whose
 > button is now *Send a Report*. A crash is still offered once, and where it goes hasn't changed.
 >
-> **P3 (written 2026-12-02, not built or tested yet)** removed `DiagnosticExportBuilder` and `technicalOnly`
+> **P3 (built 2026-12-02)** removed `DiagnosticExportBuilder` and `technicalOnly`
 > from the exporter. `TechnicalReport` prints the crash section now, and `CrashReportRoute` stays. See
 > NO's *P3 as built*.
 

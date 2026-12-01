@@ -7,7 +7,7 @@
 > copying aren't offered, and only a sent email or a completed share marks the day sent, as before.
 > *Send a Day's Activity* is now *A day* on that screen.
 >
-> **P3 (written 2026-12-02, not built or tested yet)** removed the old sheet's pilot code. The offer, its
+> **P3 (built 2026-12-02)** removed the old sheet's pilot code. The offer, its
 > settings and the days already sent are unchanged. See NO's *P3 as built*.
 
 **Status:** P0–P3 implemented 2026-10-23 (validation below). P2's 7-day/14,000-event

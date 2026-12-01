@@ -5,7 +5,7 @@
 > can be chosen instead, never the day. It's still never offered in a private conversation. The review
 > notes change in draft PR 1320, merged with the release that has P2.
 >
-> **P3 (written 2026-12-02, not built or tested yet)** removed `SupportReportRequest`.
+> **P3 (built 2026-12-02)** removed `SupportReportRequest`.
 > `ReportScreenRequest.reply` is the request now. See NO's *P3 as built*.
 
 **Status:** 🚧 P0 built 2026-11-18 (headless): the System Boot Time required-reason API is declared,

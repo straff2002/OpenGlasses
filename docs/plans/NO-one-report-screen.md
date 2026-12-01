@@ -3,8 +3,8 @@
 **Status:** 🚧 P0 built 2026-12-01 (see [P0 as built](#p0-as-built-2026-12-01)); its phone checks and
 translations are owed. P1 built 2026-12-01 (see [P1 as built](#p1-as-built-2026-12-01)). P2 built
 2026-12-01 and merged 2026-12-02 as `4919db395` (PR 1319; see [P2 as built](#p2-as-built-2026-12-01)):
-the screen, every way in and the audit record. Its phone checks are owed too. P3 written 2026-12-02,
-**not built or tested yet** (see [P3 as built](#p3-as-built-2026-12-02)): the old report code is gone.
+the screen, every way in and the audit record. Its phone checks are owed too. P3 built 2026-12-02
+(see [P3 as built](#p3-as-built-2026-12-02)): the old report code is gone. Its phone check is owed.
 P4 and P5 aren't done. **No build with P2 goes to testers or the store until the public pages, draft
 PR 1320, are merged with that release.** Drafted 2026-11-30; the owner took all ten decisions as
 recommended the same day.
@@ -482,7 +482,7 @@ README row and the plans it changes.
 
 ### P3 — remove the old reports
 
-Written 2026-12-02: see [P3 as built](#p3-as-built-2026-12-02).
+Built 2026-12-02: see [P3 as built](#p3-as-built-2026-12-02).
 
 - Remove `DiagnosticsReportBuilder` and its link code, the old sheet and email draft types,
   `DiagnosticExportBuilder`, its view and its coordinator, and the old support sheet, each once
@@ -845,10 +845,17 @@ has its own PR, merged with the release. P4 translates the new text. P5's checks
 
 ## P3 as built (2026-12-02)
 
-**Not built or tested yet.** It was written with no compiling. It was checked by reading it, by
-searching for every name, and with Python copies of the source scans. P2 merged as `4919db395`
-(PR 1319). The public pages are draft PR 1320. **No build with P2 goes to testers or the store until
-1320 is merged with that release.** P3 doesn't change that.
+**Tested on `b654e111e`:** it compiled the first time. **All 293 focused unit test classes passed**
+(3,903 tests; 3 skipped: two need iOS 27, and the other needs licensed manuals) on an iPhone 17 Pro
+simulator. On an iPhone 16e simulator, **all four `ReportScreenUITests` passed**. Of the eight
+`SettingsAccessibilityTests`, only `testSettingsHubPassesAccessibilityAudit` failed, and only because
+the *Search Settings* box may clip its text. P3 doesn't change that box; PR 1323 fixes it. The contract
+scripts passed. So did a signed Release build, which is `STORE-SAFE` and wasn't installed. The new
+guard's tests take about 2 seconds in total. The check for old parts takes about half a second; it
+used to take about 12. Nothing has been seen on a phone.
+
+P2 merged as `4919db395` (PR 1319). The public pages are draft PR 1320. **No build with P2 goes to
+testers or the store until 1320 is merged with that release.** P3 doesn't change that.
 
 **This is a removal.** Reports, recipients, privacy rules, audit records, *Transcript* and crash
 handling are meant to work exactly as before. No screen text, stored key, raw value or file location
@@ -938,9 +945,9 @@ was found by reading the code.
 
 Nothing that protects someone was found only on the old route.
 
-**Not tested:** anything that needs a build, including every test above, the phone-only and Release
-builds, and a build with Meta's experimental features. None of the experimental code uses anything
-removed here. That was checked by searching it.
+**Not tested:** on a phone, or in a build with Meta's experimental features. Nothing in the
+experimental code uses anything removed here: it was searched, and its `#if` blocks were read. The
+phone-only build wasn't made locally; CI makes it.
 
 **Left for P4:** remove the text nothing in the app uses any more, along with translating the new
 text. Nothing in `Localizable.xcstrings` has changed. **Left for P5:** every phone check listed for

@@ -7,7 +7,7 @@
 > **P2 (written 2026-12-01, merged 2026-12-02)** replaces Export Diagnostics with *Technical details only* on
 > the Send a Report screen. Anything left in `Caches/DiagnosticExports` is removed at launch.
 >
-> **P3 (written 2026-12-02, not built or tested yet)** removed the diagnostics file's builder, view and
+> **P3 (built 2026-12-02)** removed the diagnostics file's builder, view and
 > coordinator. The event ring is unchanged, and the old folder is still emptied. See NO's *P3 as
 > built*.
 

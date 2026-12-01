@@ -9,7 +9,7 @@
 > to the developer. The self-test stays, and *Get Help* has the support page, then Discord. The old
 > sheet and builder are unused until P3 removes them.
 >
-> **P3 (written 2026-12-02, not built or tested yet)** removed them. `DiagnosticsRedactor` and the Mail
+> **P3 (built 2026-12-02)** removed them. `DiagnosticsRedactor` and the Mail
 > outcome have their own files, and the support address is now `DeveloperContact.supportEmail`. See
 > NO's *P3 as built*.
 

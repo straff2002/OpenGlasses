@@ -7,7 +7,7 @@
 > **P2 (written 2026-12-01, merged 2026-12-02)** replaces the review sheet, the three rows in Settings and
 > *Send to support* with the Send a Report screen. Every way in below opens it.
 >
-> **P3 (written 2026-12-02, not built or tested yet)** removed the old sheet, its requests and its file.
+> **P3 (built 2026-12-02)** removed the old sheet, its requests and its file.
 > `ReportFileBuilder` makes the report now, and *Transcript* is unchanged. See NO's *P3 as built*.
 
 **Status:** 🚧 Implemented 2026-09-26, headless. Not compiled or run on a device in the session that
