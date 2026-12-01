@@ -490,4 +490,111 @@ final class PrintedPageTests: XCTestCase {
         let reply = try await tool.execute(args: ["which": "table"])
         XCTAssertEqual(reply, ShowSourceTool.notAskedReply)
     }
+
+    // MARK: - manual_figure: a page nobody asked for
+
+    private func mayOpen(_ said: String?) -> Bool { UnaskedPagePolicy.mayOpen(said: said, answersQuestion: false) }
+
+    func testManualFigureOpensWhatIsAskedForNamedOrFollowsAQuestion() {
+        let table: [(String, ManualTurnKind)] = [
+            ("what's on page 44", .question), ("what feeds terminal W2?", .question),
+            ("show me the wiring diagram", .showMe),
+            ("Figure 58", .reading), ("Figure number 58", .reading), ("diagram 3", .reading), ("Table 8", .reading),
+            ("page 34 of the service manual", .reading), ("page A-3", .reading),
+            ("it's 47 ohms, the same as Table 8", .reading),
+            ("sorry, I meant Table 8", .correction), ("sorry, show me the wiring diagram", .correction),
+            ("sorry, I meant the wiring diagram", .correction),
+            ("open the wiring diagram for this job", .jobBookkeeping),
+            ("I replaced the igniter in figure 12", .reading),
+            ("I replaced the igniter and then cleaned the burners as in figure 12", .statement),
+            ("yes", .statement), ("go ahead", .statement), ("yes that works", .statement), ("open it", .statement),
+            ("it hums at night", .statement),
+        ]
+        for (said, kind) in table {
+            XCTAssertEqual(ManualTurnClassifier.classify(said), kind, said)
+            XCTAssertTrue(mayOpen(said), said)
+        }
+        XCTAssertTrue(mayOpen(nil), "a live-session turn is not gated")
+    }
+
+    func testManualFigureOpensNothingOnAReadingACorrectionOrAJobUpdate() {
+        let table: [(String, ManualTurnKind)] = [
+            ("the meter show me 125 volts", .reading), ("it's 47 ohms", .reading), ("47", .reading), ("0.28", .reading),
+            ("no, it's 135", .reading), ("the 2021 one", .reading),
+            ("I figure 47", .reading), ("I figure 47 ohms", .reading), ("the compressor is drawing 12", .reading),
+            ("the resistance across the igniter terminals with the plug off is 47 ohms", .statement),
+            ("135 not 140", .correction), ("sorry I meant 0.35", .correction),
+            ("sorry, the wiring is open", .correction), ("sorry, the manual valve is open", .correction),
+            ("sorry, the chart says 135", .correction),
+            ("correct the job number to 1011", .jobBookkeeping), ("close the job", .jobBookkeeping),
+            ("pause the job", .statement), ("log that the filter was dirty", .statement),
+            ("can you log 47 ohms", .question), ("deduct it from stock", .statement),
+            ("I replaced the igniter", .statement), ("yes, I replaced the igniter", .statement),
+            ("I swapped the capacitor", .statement), ("put in a new igniter", .statement),
+            ("that's done", .statement), ("the retest passed", .statement),
+        ]
+        for (said, kind) in table {
+            XCTAssertEqual(ManualTurnClassifier.classify(said), kind, said)
+            XCTAssertFalse(mayOpen(said), said)
+        }
+    }
+
+    func testOnlyAskingToSeeMakesThePageTheTechnicians() {
+        for said in ["show me the wiring diagram", "pull up table 8", "open it", "sorry, show me the wiring diagram",
+                     "open the wiring diagram for this job"] {
+            XCTAssertTrue(UnaskedPagePolicy.asksToSee(said), said)
+        }
+        for said in ["what's on page 44", "Figure 58", "yes", "what feeds terminal W2?", "it hums at night",
+                     "let's see, it hums at night", "it's 47 ohms", "the meter show me 125 volts", "I replaced the igniter"] {
+            XCTAssertFalse(UnaskedPagePolicy.asksToSee(said), said)
+        }
+    }
+
+    func testATableIsNamedByItsTitle() {
+        let said = "it's 135 in the conductor ratings table"
+        XCTAssertFalse(mayOpen(said))
+        XCTAssertTrue(UnaskedPagePolicy.mayOpen(said: said, answersQuestion: false,
+                                                tables: { [.init(label: "Table 99", title: "Conductor ratings")] }))
+    }
+
+    /// Looser than `show_source`, whose own check is unchanged.
+    func testShowSourceStillRefusesWhatManualFigureMayOpen() {
+        for said in ["what's on page 44", "Figure 58", "page 34 of the service manual", "yes", "what feeds terminal W2?"] {
+            XCTAssertTrue(mayOpen(said), said)
+            XCTAssertFalse(ShowSourceTool.mayOpen(said: said), said)
+        }
+    }
+
+    func testOnlyTheAnswerAnswersWhichManual() {
+        let asked = ManualFigureQuestion(asked: .manual(["Example Code 2021", "Example Code 2024"]),
+                                         request: "|3|", turn: 5, scope: "job-1")
+        for said in ["the 2021 one", "2021", "it's the 2021 one", "sorry, the 2021 one", "no, the 2021 edition"] {
+            XCTAssertTrue(asked.isAnswered(by: said, numbers: ["3"]), said)
+        }
+        for said in ["it's 47 ohms", "135", "3", "it's 2021", "it's 2021 ohms", "the supply air is 140",
+                     "correct the job number to 2021", "I replaced the igniter", "yes"] {
+            XCTAssertFalse(asked.isAnswered(by: said, numbers: ["3"]), said)
+        }
+    }
+
+    /// A number answers "which page?" only bare, and only as the number the call opens.
+    func testOnlyABareNumberTheCallUsesAnswersWhichPage() {
+        let asked = ManualFigureQuestion(asked: .number, request: "||", turn: 5, scope: "job-1")
+        for said in ["47", "number 47", "47 please"] {
+            XCTAssertTrue(asked.isAnswered(by: said, numbers: ["47"]), said)
+            XCTAssertFalse(asked.isAnswered(by: said, numbers: ["58"]), said)
+        }
+        for said in ["47 ohms", "it's 47", "no, 47", "47.5", "0.47"] {
+            XCTAssertFalse(asked.isAnswered(by: said, numbers: ["47"]), said)
+        }
+    }
+
+    func testAQuestionLastsItsTurnAndTheNextOnTheSameJob() {
+        let asked = ManualFigureQuestion(asked: .number, request: "||", turn: 5, scope: "job-1")
+        XCTAssertTrue(asked.isOpen(turn: 5, scope: "job-1"))
+        XCTAssertTrue(asked.isOpen(turn: 6, scope: "job-1"))
+        XCTAssertFalse(asked.isOpen(turn: 7, scope: "job-1"))
+        XCTAssertFalse(asked.isOpen(turn: 4, scope: "job-1"))
+        XCTAssertFalse(asked.isOpen(turn: 6, scope: "job-2"))
+    }
 }

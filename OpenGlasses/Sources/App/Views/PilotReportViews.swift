@@ -40,7 +40,7 @@ struct PilotReportSettings: View {
     }
     var body: some View {
         OGSection(header: "Pilot reports",
-                  footer: "On the first open after a day with activity, offers that day's conversations, jobs, AI turn details and app events. Company and technician details are included; keys are masked. You review the file and send it yourself. You can always turn this off.") {
+                  footer: "On the first open after a day with activity, offers that day's conversations, jobs, job logs, AI turn details, activity trail, app events and recent debug messages. Company and technician details are included. Anything that looks like a key or token is masked, but names aren't. You review the file and send it yourself. While Medical Compliance is on, the developer's addresses are left out. You can always turn this off.") {
             Toggle("Pilot reports", isOn: $enabled)
                 .padding(14)
                 .onChange(of: enabled) { _, on in

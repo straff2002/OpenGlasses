@@ -3,9 +3,42 @@ import Foundation
 /// What a probe came back with: a short success detail ("14 KB photo")
 /// or a failure message. Probes never throw, so the runner's bookkeeping
 /// stays uniform.
+///
+/// The detail and the message are for the screen only. They can hold the glasses' name, the wake
+/// phrase, a model's name, the start of an AI reply or an error's own words, so reports and the
+/// debug log get the fixed `reason` instead.
 enum ProbeResult: Equatable {
     case pass(String)
-    case fail(String)
+    case fail(String, reason: ProbeFailureReason = .notRecorded)
+}
+
+/// Why a probe failed, in fixed words.
+enum ProbeFailureReason: Equatable {
+    case glassesNotConnected, noDisplay, noModel, unexpectedReply
+    case telemetryOptOutMissing, telemetryUploadsBlocked
+    case listeningOff, pushToTalk, microphoneMuted, notListening
+    case notRecorded
+    case error(SafeErrorSummary)
+    /// From the AI service, which writes its own error types.
+    case serviceError(SafeErrorSummary)
+
+    var token: String {
+        switch self {
+        case .glassesNotConnected: return "glassesNotConnected"
+        case .noDisplay: return "noDisplay"
+        case .noModel: return "noModel"
+        case .unexpectedReply: return "unexpectedReply"
+        case .telemetryOptOutMissing: return "telemetryOptOutMissing"
+        case .telemetryUploadsBlocked: return "telemetryUploadsBlocked"
+        case .listeningOff: return "listeningOff"
+        case .pushToTalk: return "pushToTalk"
+        case .microphoneMuted: return "microphoneMuted"
+        case .notListening: return "notListening"
+        case .notRecorded: return "notRecorded"
+        case .error(let summary): return summary.description
+        case .serviceError(let summary): return TechnicalEventLine.serviceError(summary)
+        }
+    }
 }
 
 /// One cold-start subsystem check for the self-test (Plan CL P2; Advanced & Support since Plan DC):
@@ -24,8 +57,11 @@ struct SubsystemTest: Identifiable {
 final class SubsystemTestRunner: ObservableObject {
     struct Outcome: Equatable {
         let passed: Bool
+        /// For the screen only (`ProbeResult`).
         let detail: String
         let seconds: Double
+        /// Nil for a pass.
+        var reason: ProbeFailureReason?
     }
 
     @Published private(set) var running: Set<String> = []
@@ -61,17 +97,31 @@ final class SubsystemTestRunner: ObservableObject {
         let result = await test.probe()
         let seconds = now().timeIntervalSince(start)
 
+        let outcome: Outcome
         switch result {
         case .pass(let detail):
-            outcomes[id] = Outcome(passed: true, detail: detail, seconds: seconds)
+            outcome = Outcome(passed: true, detail: detail, seconds: seconds)
             if lastFailureID == id { lastFailure = nil }
-            log("✅ Test \(test.name): \(detail) (\(Self.format(seconds)))")
-        case .fail(let message):
-            outcomes[id] = Outcome(passed: false, detail: message, seconds: seconds)
+        case .fail(let message, let reason):
+            outcome = Outcome(passed: false, detail: message, seconds: seconds, reason: reason)
             lastFailure = "\(test.name): \(message)"
             lastFailureID = id
-            log("❌ Test \(test.name): \(message) (\(Self.format(seconds)))")
         }
+        outcomes[id] = outcome
+        log("Self-test: " + Self.reportLine(test, outcome))
+    }
+
+    /// One line per completed probe, for a bug report's self-test section.
+    var reportLines: [String] {
+        tests.compactMap { test in outcomes[test.id].map { Self.reportLine(test, $0) } }
+    }
+
+    /// The test's fixed name, pass or fail, how long it took and a fixed reason. Never its detail
+    /// or message (`ProbeResult`).
+    private static func reportLine(_ test: SubsystemTest, _ outcome: Outcome) -> String {
+        let verdict = outcome.passed ? "PASS" : "FAIL"
+        let reason = outcome.reason.map { ", \($0.token)" } ?? ""
+        return "\(verdict) — \(test.name) (\(format(outcome.seconds))\(reason))"
     }
 
     /// Sequential by design: the audio, HUD, and camera probes contend for

@@ -6,7 +6,8 @@ import Foundation
 /// The automatic path already stages the drawing a turn's own evidence points at. This tool is the
 /// asked-for path — "show me figure 65", "what's on page 44", "show that figure again" — which is
 /// how a technician gets a diagram they know the number of without phrasing a question that
-/// happens to retrieve it.
+/// happens to retrieve it. The model may also open a page nobody asked for, such as one it cited,
+/// except where `UnaskedPagePolicy` says not.
 @MainActor
 final class ManualFigureTool: NativeTool {
     let name = "manual_figure"
@@ -18,7 +19,8 @@ final class ManualFigureTool: NativeTool {
     one), or 'again' to bring back the last figure or page shown ("show that figure again"). The page opens on the technician's phone (and on glasses with a display) and is \
     attached to your next turn as an image when one is available, so you can read the drawing \
     yourself. Use it when the technician names a figure or asks to see a wiring diagram, and after \
-    citing one. Say the page it reports it opened, PDF and printed, never the one you asked for. A manual imported as extracted text has no page to show — the tool says so, and \
+    citing one. After a reading, a correction or a job update it opens only a page the technician \
+    asks for or names; otherwise offer it. Say the page it reports it opened, PDF and printed, never the one you asked for. A manual imported as extracted text has no page to show — the tool says so, and \
     the citation is still correct. Uses your loaded manuals, or the active Field Assist session. In a personal library, name the manual when several are loaded; camera lookup requires Field Assist.
     """
     let parametersSchema: [String: Any] = [
@@ -55,17 +57,44 @@ final class ManualFigureTool: NativeTool {
     /// the call leaves `document` out, and "printed page 57" is a printed page even when the call
     /// passes `page` (Plan KD P0).
     private let currentUtterance: @MainActor () -> String?
+    /// Which turn is in flight, when it opened with the technician's words: the answer to a
+    /// question this tool asks comes in the turn after it.
+    private let currentTurn: @MainActor () -> Int?
+    /// The question this tool last asked, until it is answered or its turn has passed.
+    private var question: ManualFigureQuestion?
+    /// The turn whose words answered it: the rest of that turn's calls carry the answer too.
+    private var answered: (turn: Int, scope: String?)?
 
     init(documentStore: DocumentStore?, sessionService: FieldSessionService? = nil,
-         currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() }) {
+         currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() },
+         currentTurn: @escaping @MainActor () -> Int? = { TechnicianWords.currentTurn() }) {
         self.documentStore = documentStore
         self.injectedSession = sessionService
         self.currentUtterance = currentUtterance
+        self.currentTurn = currentTurn
+    }
+
+    /// What the model is told when `UnaskedPagePolicy` leaves a page closed. Fixed words.
+    nonisolated static let notOpenedReply = "Not opened — the technician gave a reading, a correction or a job "
+        + "update and didn't ask for a page; offer it."
+
+    /// Whether a call came to `notOpenedReply`. It showed nothing, so the Activity trail has no
+    /// "Showed a figure" row for it.
+    nonisolated static func leftClosed(tool: String, outcome: ToolExecutionOutcome) -> Bool {
+        guard tool == "manual_figure", case .completed(let reply) = outcome else { return false }
+        return reply == notOpenedReply
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        // Before any path opens anything, My Manuals included.
+        let said = currentUtterance()
+        guard UnaskedPagePolicy.mayOpen(said: said, answersQuestion: answersQuestion(said, args: args),
+                                        tables: { self.vaultTables() }) else { return Self.notOpenedReply }
+        // The call settles the question it repeats, unless it has to ask it again below.
+        if let question, question.asked == .number || question.request == Self.request(args) { self.question = nil }
         if !Config.fieldAssistActive {
-            return PersonalManualLibrary.shared.figure(args, documentStore: documentStore)
+            return PersonalManualLibrary.shared.figure(args, documentStore: documentStore,
+                                                       origin: origin(nil), asking: { self.note($0, args: args) })
         }
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
@@ -81,9 +110,8 @@ final class ManualFigureTool: NativeTool {
         // right after a lookup.
         if let reply = openLookedUpTable(args, session: session) { return reply }
         if (args["again"] as? Bool) == true {
-            guard let staged = session.restageLastFigure(
-                origin: session.turnAskedForPage ? .requested : .automatic) else {
-                return "No figure has been shown yet in this session. Name a figure or a page number."
+            guard let staged = session.restageLastFigure(origin: origin(session)) else {
+                return ask(.number, args, "No figure has been shown yet in this session. Name a figure or a page number.")
             }
             return show(staged, session: session, opening: "Back to")
         }
@@ -94,12 +122,13 @@ final class ManualFigureTool: NativeTool {
                 || m.title.localizedCaseInsensitiveContains(chosen!) }
         if chosen?.isEmpty == false || !store.manifest.hasDocuments {
             if captures.count > 1 {
-                return "Choose a photographed manual by its title or capture id before opening a page: "
-                    + captures.map { "\($0.title) (\($0.captureID))" }.joined(separator:"; ")
+                return ask(.manual(captures.map { "\($0.title) \($0.captureID)" }), args,
+                    "Choose a photographed manual by its title or capture id before opening a page: "
+                    + captures.map { "\($0.title) (\($0.captureID))" }.joined(separator:"; "))
             }
             if let m = captures.first {
                 if printedPage(args) != nil {
-                    return "A photographed manual has no printed page numbers to open by: name the photographed page, from 1 to \(m.pageCount). Nothing was opened."
+                    return ask(.number, args, "A photographed manual has no printed page numbers to open by: name the photographed page, from 1 to \(m.pageCount). Nothing was opened.")
                 }
                 var page = Self.integer(args["page"])
                 if page == nil, let figure = args["figure"] as? String, let documentStore {
@@ -108,11 +137,11 @@ final class ManualFigureTool: NativeTool {
                     }.first
                 }
                 guard let page, (1...m.pageCount).contains(page) else {
-                    return "Name a photographed page from 1 to \(m.pageCount). Printed page numbers are supplementary labels."
+                    return ask(.number, args, "Name a photographed page from 1 to \(m.pageCount). Printed page numbers are supplementary labels.")
                 }
                 var staged = FieldSessionService.StagedFigure(documentId:m.documentID,
                     documentTitle:CapturedManualCatalog.citationName(m),page:page,sourceFile:"pages.pdf")
-                staged.origin = session.turnAskedForPage ? .requested : .automatic
+                staged.origin = origin(session)
                 session.stageTurnPage(staged)
                 return show(staged,session:session,opening:"Photographed manual:")
             }
@@ -157,16 +186,16 @@ final class ManualFigureTool: NativeTool {
                 hits += documentStore.passages(onPage: physical, documentIds: [document.id], limit: 1)
             }
             guard !hits.isEmpty else {
-                return Self.printedPageRefusal(requestedPrinted, repeatedIn: repeated)
+                return ask(.number, args, Self.printedPageRefusal(requestedPrinted, repeatedIn: repeated))
             }
             switch ManualDocumentChoice.pick(hits, document: chosen, said: currentUtterance(),
                                              editions: session.documentEditions(of: store)) {
             case .found(let hit): passage = Self.retrieved(hit)
             case .problem(let sentence):
-                return sentence.replacingOccurrences(of: "{what}", with: "Printed page \(requestedPrinted)")
+                return unresolved(sentence, what: "Printed page \(requestedPrinted)", hits: hits, args: args)
             }
         } else if let requestedFigure, !requestedFigure.isEmpty {
-            var lastProblem: String?
+            var lastProblem: (sentence: String, label: String, hits: [DocumentStore.Passage])?
             for label in Self.candidateLabels(for: requestedFigure) {
                 let hits = documentStore.passages(figure: label, namespace: namespace, limit: 40)
                     .filter { isAvailable($0.documentId) }
@@ -174,11 +203,13 @@ final class ManualFigureTool: NativeTool {
                 switch ManualDocumentChoice.pick(hits, document: chosen, said: currentUtterance(),
                                                  editions: session.documentEditions(of: store)) {
                 case .found(let hit): passage = Self.retrieved(hit)
-                case .problem(let sentence): lastProblem = sentence.replacingOccurrences(of: "{what}", with: label)
+                case .problem(let sentence): lastProblem = (sentence, label, hits)
                 }
                 if passage != nil { break }
             }
-            if passage == nil, let lastProblem { return lastProblem }
+            if passage == nil, let problem = lastProblem {
+                return unresolved(problem.sentence, what: problem.label, hits: problem.hits, args: args)
+            }
             guard passage != nil else {
                 return "No \(requestedFigure) in the manuals loaded for this vault. Ask for it by page number, or search the manuals with manual_lookup."
             }
@@ -192,19 +223,16 @@ final class ManualFigureTool: NativeTool {
                                              editions: session.documentEditions(of: store)) {
             case .found(let hit): passage = Self.retrieved(hit)
             case .problem(let sentence):
-                return sentence.replacingOccurrences(of: "{what}", with: "Page \(requestedPage)")
+                return unresolved(sentence, what: "Page \(requestedPage)", hits: hits, args: args)
             }
         } else {
-            return "Name the figure to show (\"Figure 58\"), a page number, or ask for the last one again."
+            return ask(.number, args, "Name the figure to show (\"Figure 58\"), a page number, or ask for the last one again.")
         }
 
         guard var staged = session.makeStagedFigure(for: passage, vaultId: store.manifest.id) else {
             return "That passage has no page number, so there is no page to show."
         }
-        // A voice-originated open cannot tell the technician's request from the model's own
-        // initiative, so the turn decides: a turn that asked for a page makes it the technician's;
-        // anything else is the app putting a page up (Plan GB P1).
-        staged.origin = session.turnAskedForPage ? .requested : .automatic
+        staged.origin = origin(session)
         session.stageTurnPage(staged)
         // A page asked for by number says which page opened, both ways (Plan KD P0): the retest's
         // reply never said, so the model claimed the printed page it had asked for.
@@ -215,6 +243,87 @@ final class ManualFigureTool: NativeTool {
                                   documentTitle: staged.documentTitle)
             : nil
         return show(staged, session: session, opening: "Showing", openedLine: opened)
+    }
+
+    /// Who opens a page (Plan GB P1). The call cannot tell the technician's request from the
+    /// model's own initiative, so the turn decides: one that asked to see something makes it the
+    /// technician's; anything else is the app putting a page up. Read from this turn's words, as a
+    /// tool can run with no new prompt; with none, from the kind this turn's prompt was built for.
+    private func origin(_ session: FieldSessionService?) -> PageOrigin {
+        let asked = currentUtterance().map(UnaskedPagePolicy.asksToSee) ?? session?.turnAskedForPage ?? false
+        return asked ? .requested : .automatic
+    }
+
+    // MARK: - The question a turn may answer
+
+    /// Whether this turn's words answer the question the tool asked. Answering closes it. Without a
+    /// turn number one turn can't be told from the next, so nothing is taken as an answer and the
+    /// question is dropped. A live session has no captured words either, so nothing there is gated
+    /// and no answer is needed.
+    private func answersQuestion(_ said: String?, args: [String: Any]) -> Bool {
+        guard question != nil || answered != nil else { return false }
+        guard let said, let turn = currentTurn() else {
+            (question, answered) = (nil, nil)
+            return false
+        }
+        let scope = questionScope
+        if let answered, answered.turn == turn, answered.scope == scope { return true }
+        answered = nil
+        guard let question, question.isOpen(turn: turn, scope: scope) else {
+            self.question = nil
+            return false
+        }
+        guard question.isAnswered(by: said, numbers: Self.numbers(args)) else { return false }
+        self.question = nil
+        answered = (turn, scope)
+        return true
+    }
+
+    /// `reply`, which asks the technician something, noted so the next turn may answer it.
+    private func ask(_ asked: ManualFigureQuestion.Asked, _ args: [String: Any], _ reply: String) -> String {
+        note(asked, args: args)
+        return reply
+    }
+
+    private func note(_ asked: ManualFigureQuestion.Asked, args: [String: Any]) {
+        question = currentTurn().map {
+            ManualFigureQuestion(asked: asked, request: Self.request(args), turn: $0, scope: questionScope)
+        }
+    }
+
+    /// Why `ManualDocumentChoice` opened nothing. Either way it lists the manuals to choose from.
+    private func unresolved(_ sentence: String, what: String, hits: [DocumentStore.Passage],
+                            args: [String: Any]) -> String {
+        ask(.manual(ManualDocumentChoice.orderedNames(hits)), args,
+            sentence.replacingOccurrences(of: "{what}", with: what))
+    }
+
+    private var questionScope: String? {
+        Config.fieldAssistActive ? (injectedSession ?? FieldSessionService.shared).activeSession?.id
+            : PersonalManualLibrary.shared.sourceScope
+    }
+
+    /// The vault's tables, for one named by its title.
+    private func vaultTables() -> [TableReference.Entry] {
+        guard Config.fieldAssistActive, let documentStore,
+              let vault = (injectedSession ?? FieldSessionService.shared).activeVault else { return [] }
+        return documentStore.storedTables(namespace: DocumentStore.vaultNamespace(vault.manifest.id))
+            .map { TableReference.Entry(table: $0.table, documentName: $0.documentName, termRule: $0.termRule) }
+    }
+
+    private static let placeKeys = ["figure", "page", "printed_page"]
+
+    /// What a call asks for, whichever manual it is in.
+    private static func request(_ args: [String: Any]) -> String {
+        placeKeys.map { args[$0].map { "\($0)".lowercased() } ?? "" }.joined(separator: "|")
+    }
+
+    /// The numbers a call asks for a figure or a page by.
+    private static func numbers(_ args: [String: Any]) -> Set<String> {
+        Set(placeKeys.compactMap { key in
+            let value = args[key].map { "\($0)" } ?? ""
+            return value.range(of: #"\d+"#, options: .regularExpression).map { String(value[$0]) }
+        })
     }
 
     /// The table `table_lookup` last read, presented through the noted lookup with its rows
@@ -237,7 +346,7 @@ final class ManualFigureTool: NativeTool {
         guard asks else { return nil }
         let document = (args["document"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         let opened = ShowSourceTool(documentStore: documentStore, sessionService: session, currentUtterance: { nil })
-            .open(which: looked, document: document, session: session)
+            .open(which: looked, document: document, session: session, origin: origin(session))
         guard let first = opened.pages.first else { return nil }
         session.stageForModelOnly(first)
         var lines = [opened.reply]
@@ -445,7 +554,7 @@ enum ManualDocumentChoice {
         String(words(title).filter { !$0.contains(where: \.isNumber) }.compactMap(\.first)).uppercased()
     }
 
-    private static func orderedNames(_ hits: [DocumentStore.Passage]) -> [String] {
+    static func orderedNames(_ hits: [DocumentStore.Passage]) -> [String] {
         var seen = Set<String>()
         return hits.map(\.documentName).filter { seen.insert($0).inserted }
     }

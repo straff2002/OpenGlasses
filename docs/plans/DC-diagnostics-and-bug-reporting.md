@@ -1,5 +1,9 @@
 # Plan DC — Diagnostics & Bug Reporting
 
+> **Changed 2026-12-01 by Plan [NO](NO-one-report-screen.md) P0:** the report has no debug log, glasses
+> name, or model name or ID. Self-test results carry a fixed reason, never their message. The link
+> builder is gone, and Copy Report opens the preview first.
+
 **Status: ✅ Shipped** — `DiagnosticsReportBuilder` + `DiagnosticsRedactor` (pure, 20 tests),
 `SubsystemProbes` extracted so the six-probe self-test is shared rather than owned by the Developer
 panel, and a top-level **Diagnostics & Support** settings category that survives Simple Mode.

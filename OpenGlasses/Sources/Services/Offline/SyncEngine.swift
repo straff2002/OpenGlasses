@@ -140,11 +140,14 @@ final class SyncEngine: ObservableObject {
         // Transient failures are re-armed to `pending` only *after* the drain completes. During the
         // loop they stay `inFlight` (out of the pending set) so `pending()` strictly shrinks each
         // page and the loop can't spin on a retained op — the whole backlog drains in one flush.
-        var retry: [(id: String, attempts: Int)] = []
+        var retry: [String: Int] = [:]   // id → attempts
         while true {
             let batch = queue.pending(limit: batchSize)
             if batch.isEmpty { break }
-            for op in batch {
+            for queued in batch {
+                // Each delivery waits, so this page can be out of date by now. An op ended or
+                // deleted since it was read must not go, and one changed goes as it now stands.
+                guard let op = queue.op(id: queued.id), op.state == .pending else { continue }
                 queue.mark(op.id, state: .inFlight)
                 let wasConnected = isConnected()
                 let outcome = await sink.deliver(op)
@@ -170,10 +173,10 @@ final class SyncEngine: ObservableObject {
                                             operation: PrivacyToken(op.kind.rawValue),
                                             attempt: attempts)
                     } else {
-                        retry.append((op.id, attempts))   // re-armed below, once the drain is done
+                        retry[op.id] = attempts   // re-armed below, once the drain is done
                     }
                 case .waiting:
-                    retry.append((op.id, op.attempts))   // re-armed below, with nothing counted
+                    retry[op.id] = op.attempts   // re-armed below, with nothing counted
                 case .permanent:
                     queue.mark(op.id, state: .failed)
                     PrivacyLog.transfer(.offlineSync, .permanentlyFailed,
@@ -182,7 +185,11 @@ final class SyncEngine: ObservableObject {
                 }
             }
         }
-        for r in retry { queue.mark(r.id, state: .pending, attempts: r.attempts) }
+        // Only what is still as this flush left it: an op ended or asked for again meanwhile (a
+        // connection removed, a person's retry) keeps what was decided.
+        for (id, attempts) in retry where queue.op(id: id)?.state == .inFlight {
+            queue.mark(id, state: .pending, attempts: attempts)
+        }
 
         lastSyncedCount = delivered
         lastConflictCount = conflicts
