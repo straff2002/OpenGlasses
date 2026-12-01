@@ -23,7 +23,7 @@ GROUPS = {
     "conversation-setup": ["OnboardingAccessibilityTests", "ManagedOnboardingUITests", "SessionSurfaceAccessibilityTests",
                            "VaultLinkScreenshotTests", "AdaptiveWorkspaceUITests",
                            "ConversationPageTests", "RealtimeModelSetupUITests",
-                           "PrivateConversationUITests"],
+                           "PrivateConversationUITests", "VaultSetupUITests"],
 }
 
 

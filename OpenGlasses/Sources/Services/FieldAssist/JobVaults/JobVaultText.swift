@@ -4,15 +4,20 @@ import Foundation
 enum JobVaultAction: String, Identifiable, Sendable {
     case chooseAnother
     case addVault
-    /// Opens New Vault, until the Solo setup replaces it there.
+    /// A licence-only phone's way into the same setup.
     case makeVault
+    case setUpFirstVault
+    case referenceVaults
     case checkForUpdates
 
     var id: String { rawValue }
 
     /// - Parameter managerIsLocked: the organisation locked the settings the vault manager is in.
     ///   A button here must not be a way past that lock.
-    static func actions(for decision: JobVaultPolicy.Decision, managerIsLocked: Bool) -> [JobVaultAction] {
+    /// - Parameter canMakeVault: this phone's access includes vaults of its own. Without it, nothing
+    ///   here leads to a vault it couldn't make or open.
+    static func actions(for decision: JobVaultPolicy.Decision, managerIsLocked: Bool,
+                        canMakeVault: Bool) -> [JobVaultAction] {
         let enrolled = decision.phone == .enrolled
         var actions: [JobVaultAction] = []
         switch decision.selection {
@@ -27,10 +32,20 @@ enum JobVaultAction: String, Identifiable, Sendable {
         case .none:
             break
         }
-        if actions.isEmpty, !managerIsLocked {
-            actions.append(.addVault)
-            // Licence-only could be a customer's test phone or a sole trader's: both ways are there.
-            if !enrolled { actions.append(.makeVault) }
+        if actions.isEmpty {
+            switch decision.phone {
+            case .enrolled:
+                if !managerIsLocked { actions.append(.addVault) }
+            case .licenceOnly:
+                // It could be a customer's test phone or a sole trader's: both ways are there.
+                if !managerIsLocked {
+                    actions.append(.addVault)
+                    if canMakeVault { actions.append(.makeVault) }
+                }
+            case .solo:
+                if canMakeVault, !managerIsLocked { actions += [.setUpFirstVault, .addVault] }
+                actions.append(.referenceVaults)
+            }
         }
         if enrolled { actions.append(.checkForUpdates) }
         return actions

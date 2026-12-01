@@ -56,6 +56,8 @@ final class JobVaultGuardTests: XCTestCase {
             "LearningReviewService.swift",
             // A recording is checked against the vault it was made in.
             "SiteRecordingReview.swift",
+            // A UI test's empty phone, in Debug only: the policy's input without the vaults already here.
+            "UITestVaultSetup.swift",
         ])
     }
 
