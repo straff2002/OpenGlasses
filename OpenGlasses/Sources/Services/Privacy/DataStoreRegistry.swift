@@ -1404,8 +1404,10 @@ enum SensitiveStore: String, CaseIterable {
                           deleteAll: .unavailable("the ring overwrites itself"),
                           deleteSubject: .notSubjectLinked,
                           owner: "AppState",
-                          ownerPaths: ["OpenGlasses/Sources/App/OpenGlassesApp.swift"],
-                          location: "Documents/debug-events.log")
+                          ownerPaths: ["OpenGlasses/Sources/App/OpenGlassesApp.swift",
+                                       "OpenGlasses/Sources/Services/Diagnostics/DebugEventLog.swift"],
+                          // The flag says the lines earlier builds wrote have been removed, once.
+                          location: "Documents/debug-events.log; preferences flag `debugEventLogOldLinesCleared`")
 
         case .turnTraces:
             // Search queries and returned snippets can contain personal information.

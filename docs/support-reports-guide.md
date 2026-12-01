@@ -9,14 +9,29 @@ Do this once on each phone, so reports come to you.
 1. Open **Settings** → **Advanced & Support**.
 2. In **Support email**, type the address reports should go to, for example *support@yourcompany.com*.
 
-On a company phone, reports only ever go to your company. If the support email is empty, they go to the office address that receives job reports. If that's empty too, the email button is hidden and the report can only be shared, so a technician can't send it to the app's makers by mistake. Your company's setup can fill the address in for you.
+On a company phone, reports with conversations or jobs are addressed to your company. If the support email is empty, they're addressed to the first office address that receives job reports. If there isn't one, the email button is hidden and the report can only be shared. Your company's setup can fill the address in for you.
 
-One report is different: the one the app offers after it closes unexpectedly. It goes to your company's support email when one is set. Otherwise it goes to the app's makers, never to the job-report office, and from a company phone it then carries only the technical record: where the app closed, the screens last open, the app's events and the phone's details. No conversations, jobs or names.
+**The developer's addresses aren't used.** On a company phone, a support email or office address at *avenkin.com* or *skunkworks.kiwi* counts as not set, so the next office address is used, or none. **Settings** says this under the support email, and shows where reports go instead.
+
+**What counts as a company phone.** A phone counts if any of these is true:
+
+- It has been set up by a company. This still counts if the setup has lapsed or can no longer be verified.
+- It has a company licence code, even an expired one, and even if its owner has since bought Field Assist. To remove an old code, open **Settings** → **Field Assist** and tap **Remove Licence**. The jobs stay on the phone. If nothing else makes it a company phone, its reports, including ones with those jobs, can then be addressed to the app's developer. The app tells you this and asks before it removes the code.
+- It hasn't finished leaving a company.
+
+**In Medical Compliance**, reports with conversations or jobs are never addressed to the developer, on any phone. A personal phone uses the support email, unless it's the developer's. Otherwise, the report can only be shared.
+
+Two reports are different:
+
+- **The report offered after the app closes unexpectedly** is addressed to the support email if one is set. Otherwise it's addressed to the developer, never to the job-report office. On a company phone, or in Medical Compliance, the developer's own address doesn't count as a support email, and a report addressed to the developer has technical details only: where the app closed, the screens last open, the app's events and details about the phone. It has no conversations, jobs, documents or names. Tools and models somebody named themselves are shown as "custom". It includes the phone's language and region, App Store country and time zone, but not its location.
+- **Pilot reports**, if turned on, go to the pilot contacts saved on the phone. Those can include the developer, who is then sent that day's conversations and jobs. On a company phone, the review screen says so each time. In Medical Compliance, the developer is left out. If there's nobody else, the report can only be shared.
+
+These rules decide which addresses the app fills in. The person sending a report can still change the address in Mail, or share the file with anyone, so check who it's going to before you send it.
 
 ## What's new
 
 1. **Transcripts.** Save everything said on a job, or on every job in a day, as a text file.
-2. **Support reports.** A transcript with extra detail for troubleshooting: which AI answered, how long it took, which manual pages it used, and whether anything went wrong. Passwords and keys are hidden automatically.
+2. **Support reports.** A transcript with extra detail for troubleshooting: which AI answered, how long it took, which manual pages it used, and whether anything went wrong. Anything that looks like a key or token is masked automatically. Names, addresses and what was said are not.
 3. **Send to support after a problem.** When the assistant fails to answer, the app offers to send a report.
 
 Nothing is ever sent on its own. The person always sees the report first and taps Send.
@@ -38,15 +53,18 @@ Nothing is ever sent on its own. The person always sees the report first and tap
 Every support report opens on a review screen first. It shows:
 
 - how many jobs and conversations are in the report, and how many times the assistant failed;
-- anything that was hidden, such as a password;
-- the report itself, to scroll through.
+- what was masked, such as a key or token;
+- who it's addressed to, if it has an address;
+- the whole file, to scroll through. The email and the shared file are exactly this.
 
 Two buttons send it:
 
-- **Email to Support** opens an email to the support email address with the report attached. You can add a note before sending.
+- **Email to Support** opens an email to that address with the report attached. You can add a note before sending.
 - **Share the File…** sends it another way, such as Messages or AirDrop.
 
-For a whole day, a switch lets you include or leave out conversations that weren't part of a job.
+If the phone's report settings change while the review screen is open, for example because the company's setup changed, the app makes the report again when you tap a button, and asks you to check it before you send it.
+
+For a whole day, a switch lets you include or leave out conversations that weren't part of a job. A report about a day or a job also has recent messages from the app's debug log. A report about one reply or one conversation doesn't.
 
 **Send Last Conversation** sends less: the most recent conversation, the details of each of its AI turns, and what the app recorded from five minutes before it to five minutes after. Nothing else said that day is in the report. Use it when one exchange went wrong and the rest of the day isn't support's business. If that conversation was part of a job, the report says which job, but the job's own log isn't in it — send the job from the **Job** tab for that.
 
@@ -82,7 +100,9 @@ Each job starts with its job number, the machine, and when it started and finish
 
 ## Report a Problem is different
 
-**Settings** → **Advanced & Support** → **Report a Problem** is for problems with the app itself. It goes to the developer of Avenkin, not to your company, and it never includes conversations or private data. For anything about a job or a customer, use **Send to Support**.
+**Settings** → **Advanced & Support** → **Report a Problem** is for problems with the app itself. It's addressed to the developer of Avenkin, even from a company phone. It has the app and system versions, the phone model, its language and region, the AI provider, the results of any self-tests, and whether glasses are connected, their battery and whether they have a display. A self-test result has only the test's name, whether it passed, how long it took and a fixed reason. The report has no conversations, jobs, documents, debug log or names. **Copy Report** shows you the report before you copy it. For anything about a job or a customer, use **Send to Support**.
+
+**Export Diagnostics** is a list of what the app did, with crash notes and the screens last open. It can include earlier runs of the app, up to 7 days old. It has no conversations, jobs, documents or names, and tools and models somebody named themselves are shown as "custom". It shows the phone's time zone, but not its location. The app doesn't suggest who to send it to.
 
 ## Privacy
 

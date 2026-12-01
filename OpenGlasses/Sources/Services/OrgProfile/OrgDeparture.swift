@@ -225,6 +225,11 @@ final class OrgDepartureService: ObservableObject {
         return try? ProfileVerification.decoder.decode(OrgDeparture.self, from: data)
     }
 
+    /// A departure is stored but can't be read, so whether it is finished isn't known.
+    nonisolated static var hasUnreadableStored: Bool {
+        UserDefaults.standard.data(forKey: storageKey) != nil && loadStored() == nil
+    }
+
     nonisolated static func saveStored(_ departure: OrgDeparture?) {
         guard let departure, let data = try? ProfileVerification.encoder.encode(departure) else {
             UserDefaults.standard.removeObject(forKey: storageKey)

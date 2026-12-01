@@ -26,7 +26,7 @@ struct DiagnosticExportDocument: Equatable {
     let headerLines: [String]
     let eventLines: [String]
     let body: String
-    /// How many events the document describes.
+    /// How many events the document describes: this run's and earlier runs'.
     let eventCount: Int
     /// Whether the ring was full, so the wearer knows older events fell off rather than never
     /// happening.
@@ -38,16 +38,18 @@ struct DiagnosticExportDocument: Equatable {
 /// Pure, so what gets exported is a unit test rather than a promise, and so the preview and the
 /// file cannot disagree. The last thing it does is run `LogRedaction` over the assembled body:
 /// nothing that reaches here should contain a token — the ring holds encoded `PrivacyLog` lines,
-/// and no field of one can be a URL or a credential — but this is the one place in the app where
-/// text the wearer has chosen to send leaves the device, which is the role that redactor was kept
-/// for. Defence in depth, not the defence.
+/// and no field of one can be a URL or a credential — but this text leaves
+/// the device when the wearer sends it, which is the role that redactor was kept for. Defence in
+/// depth, not the defence. A name someone chose is the one thing a line can hold that shape alone
+/// can't tell, so `TechnicalEventLine` takes those out first.
 enum DiagnosticExportBuilder {
 
     /// The honest description, in the export itself as well as on screen. A file that outlives the
     /// screen it was approved on has to carry its own explanation.
     static let explanation = [
-        "This file is a list of what the app did — one line per structured event, with its category, event name, counts, durations and outcome.",
-        "It contains no conversation content, no transcripts, no tool arguments or results, no photos, no names, no locations, no medical values, no URLs, and no keys or tokens. Those have no way into a log line: the logging API has no parameter that accepts them.",
+        "This file is a list of what the app did — one line per structured event, with its category, event name, counts, durations and outcome. It also has crash notes and the screens last open.",
+        "It contains no conversation content, no transcripts, no tool arguments or results, no photos, no names, no locations, no medical values, no URLs, and no keys or tokens. The logging API has no parameter that accepts any of them except a name chosen for a tool or model, or a few short values written by a server or an add-on. Those are shown as \"\(TechnicalEventLine.custom)\" unless the app itself defines them.",
+        "Times are the phone's own, and the dates show its time zone. That isn't a location.",
         "Identifiers that would name a device, a gateway or a thread appear only as short one-way fingerprints (#a1b2c3d4), which can be compared with each other but not read back.",
         "Recent structured events are saved locally in a bounded buffer, excluded from backup. This export can include earlier runs of the app (up to \(DiagnosticRing.retentionDays) days old), which may have ended normally or unexpectedly. The \(DiagnosticRing.defaultCapacity)-event capacity can be reached before that age. The last events before an abrupt exit may be missing. Nothing is sent automatically.",
         "A note on the system log: marking a log field private tells the operating system to hide it from other readers on the device. It does not make the value safe to send to us, so this app does not put values in log fields and then rely on that. What you are reading is all there is.",
@@ -69,13 +71,17 @@ enum DiagnosticExportBuilder {
             "Avenkin diagnostics",
             "Generated \(generated.string(from: now))",
             "App \(environment.appVersion) (\(environment.buildNumber)) · \(environment.systemName) \(environment.systemVersion) · \(environment.deviceModel)",
-            "\(entries.count) event\(entries.count == 1 ? "" : "s") from this session"
+            "\(entries.count) event\(entries.count == 1 ? "" : "s") from this run of the app"
                 + (entries.count >= capacity ? " (the oldest were dropped — the buffer holds \(capacity))" : ""),
+            "\(previousEntries.count) event\(previousEntries.count == 1 ? "" : "s") from earlier runs",
         ]
         headerLines.append("")
         headerLines.append(contentsOf: explanation)
 
-        let eventLines = entries.map { "\(stamp.string(from: $0.timestamp))  \($0.line)" }
+        // Filtered before anything is put together, so the preview and the file can't differ.
+        let eventLines = entries.map {
+            "\(stamp.string(from: $0.timestamp))  \(TechnicalEventLine.safeLine($0.line))"
+        }
 
         var body = headerLines.joined(separator: "\n")
         body += "\n\n"
@@ -107,8 +113,10 @@ enum DiagnosticExportBuilder {
             } else {
                 body += "\n\nPrevious run (may be a different app build; exit reason unknown)\n"
             }
-            body += group.entries.map { "\(generated.string(from: $0.timestamp))  \($0.line)" }
-                .joined(separator: "\n")
+            body += group.entries.map {
+                "\(generated.string(from: $0.timestamp))  \(TechnicalEventLine.safeLine($0.line))"
+            }
+            .joined(separator: "\n")
         }
         // A matched run whose events the ring no longer holds still gets its crash printed.
         let printedRuns = Set(Self.runGroups(previousEntries).compactMap { $0.run })

@@ -1,5 +1,9 @@
 # Plan FV — Support Reports Without a Backend
 
+> **Changed 2026-12-01 by Plan [NO](NO-one-report-screen.md) P0:** who reports are addressed to, what counts
+> as a company phone, and Medical Compliance. Reply and conversation reports have no debug log.
+> *Where reports go* below is out of date.
+
 **Status:** 🚧 Implemented 2026-09-26, headless. Not compiled or run on a device in the session that
 wrote it: the first build is CI's. Live voice modes are not traced yet (see *Not covered*).
 **Origin:** pilot support (Max, 2026-09-26): *"we need to see what the technician said, how it was
