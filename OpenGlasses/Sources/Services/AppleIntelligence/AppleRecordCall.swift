@@ -1,0 +1,445 @@
+import Foundation
+
+/// A tool call Apple's on-device model made this turn that could change the technician's records,
+/// and what it did to them. Pure.
+///
+/// On build 808, offline, the model opened a job, then called `reading` with nobody having given
+/// one. The tool refused it in an ordinary result ("Say what was measured and the value."), and the
+/// reply said a supply air temperature of 140 had been recorded: the example in the tool's own
+/// description. So a call that completed is not a call that saved something:
+///
+/// - **Saved** is only what the tool's result says in its own words for saving that record
+///   (`saved(_:by:)`). A refusal it is known to give is **not saved**. Any other wording is
+///   **unclear**: the tool's own words are said, or that nobody can tell. `van_stock` words its
+///   results for the place, so its changes are always unclear.
+/// - **Before the call runs** (`admit`), each value it would write has to come from the
+///   technician's own words, this turn's or the one before. Never the assistant's, which may be the
+///   false reply itself, and never a tool's description. Not the request's `user` messages either:
+///   the app writes its own summaries, notes and nudges there.
+struct AppleRecordCall {
+
+    /// The records a claim can be about. `other` is anything a tool with no record of its own here
+    /// changed (a reminder, a calendar event).
+    enum Record: String, CaseIterable {
+        case reading, jobNumber, jobDetails, unit, job, upcomingJob, evidence, part, stock, escalation, memory, other
+    }
+
+    enum State: String { case saved, notSaved, unclear }
+
+    enum Run { case completed, notRun, unknown }
+
+    let name: String
+    let arguments: [String: Any]
+    /// The tool's own result, or why it was not run. Kept for the turn and never logged.
+    let result: String
+    let run: Run
+    /// Arguments the technician never said: taken off, or the reason the call was not run.
+    var unsaid: [String] = []
+    let effects: [Record: State]
+
+    /// - Parameter other: for a tool that changes something else, whether it reported that done
+    ///   (`ActionCompletion`). Nil for one that only reads.
+    init(name: String, arguments: [String: Any], result: String, run: Run = .completed, unsaid: [String] = [],
+         other: Bool? = nil) {
+        self.name = name
+        self.arguments = arguments
+        self.result = result
+        self.run = run
+        self.unsaid = unsaid
+        let records = Self.records(name: name, arguments: arguments)
+        if records.isEmpty, let other {
+            effects = [.other: run == .notRun ? .notSaved : run == .completed && other ? .saved : .unclear]
+            return
+        }
+        effects = Dictionary(uniqueKeysWithValues: records.map { record in
+            switch run {
+            case .notRun: return (record, .notSaved)
+            case .unknown: return (record, .unclear)
+            case .completed:
+                return (record, Self.state(of: record, name: name, arguments: arguments, result: result))
+            }
+        })
+    }
+
+    var action: String { Self.action(arguments) }
+
+    /// The call as `LocalToolLoop`'s pure rules read one.
+    var executed: LocalToolLoop.Executed {
+        .init(call: .init(id: "", name: name, arguments: arguments),
+              result: .init(text: result, isError: run != .completed))
+    }
+
+    private static func action(_ arguments: [String: Any]) -> String {
+        (arguments["action"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+    }
+
+    private static func text(_ value: Any?) -> String {
+        (value.map { "\($0)" } ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    // MARK: - What a call did
+
+    /// The records a call would change. Empty for a call that only reads, or that stages something
+    /// for the technician to send.
+    static func records(name: String, arguments: [String: Any]) -> [Record] {
+        let action = action(arguments)
+        func given(_ key: String) -> Bool { !text(arguments[key]).isEmpty }
+        switch name {
+        case "reading": return [.reading]
+        case "evidence": return [.evidence]
+        case "remember_scene": return [.memory]
+        case "parts_request": return ["send", "order", "email"].contains(action) ? [] : [.part]
+        case "van_stock":
+            let reads = ["", "check", "list", "low", "unrecorded", "report", "top_up", "send_to_base"]
+            return reads.contains(action) ? [] : [.stock]
+        case "field_session":
+            switch action {
+            case "start": return [.job] + (given("job_reference") ? [.jobNumber] : []) + (given("asset_id") ? [.unit] : [])
+            case "set_job_reference": return [.jobNumber]
+            case "set_job_details":
+                let named = given("name") || given("asset_id")
+                return (named || !given("job_reference") ? [.jobDetails] : []) + (given("job_reference") ? [.jobNumber] : [])
+            case "next_unit", "separate_earlier_work": return [.unit]
+            case "pause", "resume", "end": return [.job]
+            case "escalate": return [.escalation]
+            case "add_upcoming_job": return [.upcomingJob]
+            default: return []
+            }
+        default: return []
+        }
+    }
+
+    private static func state(of record: Record, name: String, arguments: [String: Any], result: String) -> State {
+        let result = result.trimmingCharacters(in: .whitespacesAndNewlines)
+        if saved(record, action: action(arguments), arguments: arguments, result: result) { return .saved }
+        // A close held back comes back as its question, in any words.
+        if record == .job, action(arguments) == "end" { return .notSaved }
+        // Stock words its results for the place, and "No …" can open one that recorded something.
+        let refusals = record == .stock ? ["Error:", "Field Assist is disabled"] : refusalOpeners
+        if refusals.contains(where: result.hasPrefix) { return .notSaved }
+        if record == .jobNumber, result.contains("Could not record job reference") { return .notSaved }
+        return .unclear
+    }
+
+    /// Whether `result` is the tool's wording for having saved `record`. `AppleRecordCallTests`
+    /// runs the real tools against these.
+    private static func saved(_ record: Record, action: String, arguments: [String: Any], result: String) -> Bool {
+        func opens(_ openers: String...) -> Bool { openers.contains(where: result.hasPrefix) }
+        let started = opens("Started ") && result.contains(" Field Assist session against ")
+        switch record {
+        case .reading: return opens("Recorded ", "Corrected ")
+        case .jobNumber:
+            let reference = text(arguments["job_reference"])
+            guard !reference.isEmpty else { return false }
+            if action == "start" { return started && result.hasSuffix(" Job \(reference) is recorded.") }
+            return result.contains("Job reference \(reference) is recorded for this active session")
+                || result.contains("Job reference \(reference) is already recorded for this job")
+        case .jobDetails: return opens("The job is now named ", "The job is already named ")
+        case .unit:
+            return action == "start" ? started : opens("Started the next unit on this job", "Separated the earlier work")
+        case .job:
+            switch action {
+            case "start": return started
+            case "pause": return opens("Session paused.")
+            case "resume": return opens("Session resumed.")
+            default: return opens("Session ended.")
+            }
+        case .upcomingJob: return opens("Added ")
+        case .evidence:
+            return result == "The photos and clips go as they are." || result == "Every photo and clip goes with the report."
+                || result == "No photos or clips go with the report."
+                || (opens("That photo ", "That clip ")
+                    && (result.hasSuffix("goes with the report.") || result.hasSuffix("is left out of the report.")))
+        case .part: return opens("Requested ", "Base says, about ")
+        case .escalation: return opens("Escalation logged.", "Escalation recorded,")
+        case .memory: return opens("Remembered ")
+        case .stock, .other: return false
+        }
+    }
+
+    /// How a record tool opens a result that refused the call.
+    private static let refusalOpeners = [
+        "Error:", "Could not ", "Couldn't ", "I couldn't ", "No ", "Nothing ", "Not ended", "Not cancelled",
+        "There is no ", "There are no ", "Say ", "Use record_reading", "Name the part", "Unknown action",
+        "Field Assist is disabled", "Jobs ahead can't", "The job couldn't", "The job stays open as requested",
+        "The close is already pending", "Saved memory is ",
+    ]
+
+    // MARK: - Whether a call may run
+
+    enum Refusal: String { case notAsked, notSaid }
+
+    enum Admission {
+        /// Run with these arguments; `unsaid` were taken off.
+        case run([String: Any], unsaid: [String])
+        case refuse(Refusal, unsaid: [String])
+    }
+
+    /// Whether a call the model made may run. A call that changes no record always does, as made.
+    /// `before` is what the technician said to open the turn before this one: "Supply air is 140."
+    /// and then "Log it."
+    static func admit(name: String, arguments: [String: Any], turn: String, before: String?) -> Admission {
+        guard !records(name: name, arguments: arguments).isEmpty else { return .run(arguments, unsaid: []) }
+        if !isAskedFor(name: name, arguments: arguments, turn: turn) { return .refuse(.notAsked, unsaid: []) }
+
+        let said = Said([turn, before].compactMap { $0 })
+        var arguments = arguments
+        if name == "reading", let unit = arguments["unit"] as? String, !said.holdsUnit(unit),
+           ["°F", "°C"].contains(SpokenReading.normalisedUnit(unit)), said.words.contains("degrees") {
+            // "140 degrees": which scale is the model's guess, so it goes down as it was said.
+            arguments["unit"] = "degrees"
+        }
+        let unsaid = arguments.filter { !said.holds($0.value, key: $0.key, tool: name) }.map(\.key).sorted()
+        let needed = required[name] ?? []
+        // Any stock value is needed: one left off would change a different line, or by a different amount.
+        if name == "van_stock" ? !unsaid.isEmpty : !needed.isDisjoint(with: unsaid) {
+            return .refuse(.notSaid, unsaid: unsaid)
+        }
+        for key in unsaid { arguments.removeValue(forKey: key) }
+        return .run(arguments, unsaid: unsaid)
+    }
+
+    /// The values a call can't go ahead without. Anything else nobody said is left off instead.
+    private static let required: [String: Set<String>] = [
+        "reading": ["quantity", "value"],
+        "parts_request": ["part", "quantity", "answer"],
+        "field_session": [],
+    ]
+
+    /// A reading is screened by the downloaded models' own rule. A new job needs the turn to ask
+    /// for one: "Next step?", "No" and "Error e207" each drew a `start` on build 808, and the
+    /// refusal tells the model to ask about finishing the current job, so it did.
+    private static func isAskedFor(name: String, arguments: [String: Any], turn: String) -> Bool {
+        let call = LocalToolLoop.Call(id: "", name: name, arguments: arguments)
+        switch (name, action(arguments)) {
+        case ("reading", _): return !LocalToolLoop.screened(call, turn: turn, routed: [])
+        case ("field_session", "start"):
+            return agrees(turn) || (asksToStart(turn) && !LocalToolLoop.screened(call, turn: turn, routed: []))
+        default: return true
+        }
+    }
+
+    /// A word for starting, and one for what is started: "Open the panel" starts no job, though
+    /// `LocalToolLoop.jobWords` has "open".
+    static func asksToStart(_ turn: String) -> Bool {
+        let words = Set(Said.words(in: turn))
+        return !words.isDisjoint(with: ["start", "starting", "open", "opening", "begin", "beginning", "create", "new", "another"])
+            && !words.isDisjoint(with: ["job", "jobs", "work", "session", "order", "visit"])
+    }
+
+    /// "Yes", "ok, go ahead": the answer to an offer.
+    private static func agrees(_ turn: String) -> Bool {
+        let words = Said.words(in: turn)
+        guard let first = words.first, words.count <= 5 else { return false }
+        return ["yes", "yeah", "yep", "ok", "okay", "sure", "please"].contains(first)
+            || words.prefix(2) == ["go", "ahead"] || words.prefix(2) == ["do", "it"]
+    }
+
+    /// What the model reads in place of a refused call's result. Never spoken.
+    static func message(for refusal: Refusal, unsaid: [String]) -> String {
+        switch refusal {
+        case .notAsked:
+            return "Not done: the technician did not ask for this, and nothing was saved. Answer what they said."
+        case .notSaid:
+            return "Not done, and nothing was saved: the technician did not say \(names(unsaid)). "
+                + "Ask them. Never use an example or a guess."
+        }
+    }
+
+    /// What the model reads after the result of a call that ran without some of its arguments.
+    static func note(unsaid: [String]) -> String {
+        "Not used, because the technician did not say them: \(names(unsaid)). Do not say they were saved."
+    }
+
+    private static func names(_ unsaid: [String]) -> String {
+        unsaid.prefix(8).map { String($0.prefix(40)) }.joined(separator: ", ")
+    }
+}
+
+// MARK: - What the technician said
+
+extension AppleRecordCall {
+
+    /// The technician's own words, and whether a value came from them. Numbers are read by
+    /// `LocalArgumentGrounding`, as for the downloaded models.
+    struct Said {
+
+        private let messages: [(tokens: Set<String>, joined: Set<String>)]
+        private let numbers: LocalArgumentGrounding.Grounding
+        let words: Set<String>
+        private let units: Set<String>
+
+        init(_ texts: [String]) {
+            messages = texts.map { text in
+                let tokens = Self.words(in: text)
+                // "E 207" and "J B 1005" are said with gaps their values don't have.
+                var joined = Set<String>()
+                for start in tokens.indices {
+                    var run = ""
+                    for token in tokens[start...].prefix(8) {
+                        run += token
+                        joined.insert(run)
+                    }
+                }
+                return (Set(tokens), joined)
+            }
+            numbers = LocalArgumentGrounding.Grounding(texts)
+            words = messages.reduce(into: []) { $0.formUnion($1.tokens) }
+            units = Set(texts.flatMap(Self.unitWords))
+        }
+
+        /// Letters and digits, lowercased and unaccented, split at everything else.
+        static func words(in text: String) -> [String] {
+            text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en"))
+                .split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        }
+
+        /// Choices, switches, ids and things a person never says aloud. Not values of their own:
+        /// each picks something that already exists, or is checked by the tool itself.
+        static let choiceKeys: Set<String> = [
+            "action", "mode", "outcome", "format", "section", "urgency", "vault", "period", "waste_reason",
+            "send_list", "order_amount", "task_id", "request_id", "reading_id", "item", "offset", "limit", "query",
+            "page", "bin", "code", "to", "answered",
+        ]
+
+        /// Switches that say what the technician told it, and change a record on that: a second line
+        /// for "a different part", every short line for "I topped everything up". On, each needs
+        /// one of these words. Off says nothing.
+        static let switchWords: [String: Set<String>] = [
+            "new_line": ["different", "new", "another", "separate"],
+            "to_standard": ["all", "everything", "topped", "restocked", "filled", "full"],
+            "on_van": ["van", "truck", "stock", "shelf", "shop", "store", "have", "got"],
+            "for_van_stock": ["van", "truck", "stock", "restock", "shop", "store", "replace", "replacement"],
+        ]
+
+        /// Free text a model may shorten or reword. One of its own words has to have been said.
+        static let rewordedKeys: Set<String> = ["description", "notes", "note", "reason"]
+
+        /// Whether `value` came from what was said. Text with no rule of its own has to be the
+        /// technician's words.
+        func holds(_ value: Any, key: String, tool: String) -> Bool {
+            if Self.choiceKeys.contains(key) || value is NSNull { return true }
+            // An enum on these two: the reason a part came off, and how a line is counted.
+            if tool == "van_stock", key == "reason" || key == "unit" { return true }
+            if let list = value as? [Any] { return list.allSatisfy { holds($0, key: key, tool: tool) } }
+            if let object = value as? [String: Any] {
+                return object.allSatisfy { holds($0.value, key: $0.key, tool: tool) }
+            }
+            let text = AppleRecordCall.text(value)
+            if let said = Self.switchWords[key] {
+                return !["1", "true", "yes"].contains(text.lowercased()) || !words.isDisjoint(with: said)
+            }
+            if let number = value as? NSNumber, CFGetTypeID(number) == CFBooleanGetTypeID() { return true }
+            if text.isEmpty { return true }
+            switch (tool, key) {
+            case ("reading", "value"): return holdsNumbers(text)
+            case ("reading", "quantity"): return holdsQuantity(text)
+            case ("reading", "unit"): return holdsUnit(text)
+            case (_, "quantity"):
+                // One is said as "a". A parts request for one is what the tool asks for anyway.
+                if Double(text) == 1, tool == "parts_request" || !words.isDisjoint(with: ["a", "an", "one", "another"]) {
+                    return true
+                }
+                return holdsNumbers(text)
+            case (_, let key) where Self.rewordedKeys.contains(key):
+                let content = Self.words(in: text).filter { $0.count > 2 }
+                return (content.isEmpty || content.contains(where: holdsWord))
+                    && LocalArgumentGrounding.numbers(in: text).allSatisfy(numbers.contains)
+            default: return holdsText(text)
+            }
+        }
+
+        private func holdsNumbers(_ text: String) -> Bool {
+            let found = LocalArgumentGrounding.numbers(in: text)
+            return !found.isEmpty && found.allSatisfy(numbers.contains)
+        }
+
+        /// Whether one message says all of `text`, whatever the gaps and punctuation.
+        private func holdsText(_ text: String) -> Bool {
+            let tokens = Self.words(in: text).filter { !["the", "a", "an", "and", "is", "of"].contains($0) }
+            if tokens.isEmpty { return false }
+            if let number = LocalArgumentGrounding.plainNumber(text), numbers.contains(number) { return true }
+            return messages.contains { message in
+                message.joined.contains(tokens.joined()) || tokens.allSatisfy(message.joined.contains)
+            }
+        }
+
+        /// Whether what was measured was said. Every word that says which one ("supply", "return",
+        /// "manifold") has to be there, so a reading can't go down against another. A word for the
+        /// kind of measurement may be the model's ("volts" for voltage).
+        private func holdsQuantity(_ text: String) -> Bool {
+            let tokens = Self.words(in: text).filter { !["the", "a", "at", "in", "of", "on"].contains($0) }
+            let which = tokens.filter { !Self.kinds.contains($0) }
+            if !which.isEmpty { return which.allSatisfy(holdsWord) }
+            return tokens.contains { token in
+                holdsWord(token) || !(Self.kindUnits[token] ?? []).isDisjoint(with: words.union(units))
+            }
+        }
+
+        private static let kinds: Set<String> = [
+            "air", "temperature", "temp", "pressure", "voltage", "current", "amperage", "resistance", "reading",
+            "value", "level", "measurement",
+        ]
+
+        private static let kindUnits: [String: Set<String>] = [
+            "temperature": ["degree", "degrees", "fahrenheit", "celsius", "f", "c"],
+            "temp": ["degree", "degrees", "fahrenheit", "celsius", "f", "c"],
+            "pressure": ["psi", "psig", "kpa", "inwc", "inches", "wc"],
+            "voltage": ["v", "volt", "volts"],
+            "current": ["amp", "amps"],
+            "resistance": ["ohm", "ohms"],
+        ]
+
+        /// The same word, its plural, or one shortened ("temp" for temperature).
+        private func holdsWord(_ word: String) -> Bool {
+            func stem(_ text: String) -> String { text.count > 3 && text.hasSuffix("s") ? String(text.dropLast()) : text }
+            let wanted = stem(word)
+            return words.contains { said in
+                let said = stem(said)
+                return said == wanted || (min(said.count, wanted.count) >= 3
+                                          && (said.hasPrefix(wanted) || wanted.hasPrefix(said)))
+            }
+        }
+
+        // MARK: Units
+
+        func holdsUnit(_ unit: String) -> Bool {
+            let wanted = Self.unitName(unit)
+            return units.contains { Self.unitName($0) == wanted }
+        }
+
+        private static let unitPattern = try! NSRegularExpression(
+            pattern: #"\d\s?([a-z°%µμω]+(?:\s(?:f|c)\b)?)|([a-z°%µμω]{2,}(?:\s?(?:f|c|fahrenheit|celsius)\b)?)"#)
+
+        /// The words that could be a unit: anything straight after a number ("115V"), and any word
+        /// of two letters or more. "A" on its own is an article.
+        private static func unitWords(in text: String) -> [String] {
+            let lowered = text.lowercased().replacingOccurrences(of: ".", with: "")
+            let range = NSRange(lowered.startIndex..., in: lowered)
+            return unitPattern.matches(in: lowered, range: range).flatMap { match in
+                (1...2).compactMap { Range(match.range(at: $0), in: lowered).map { String(lowered[$0]) } }
+            }
+        }
+
+        /// One name for each unit's spellings. A unit not listed is its own.
+        private static func unitName(_ unit: String) -> String {
+            let name = unit.lowercased().filter { $0.isLetter || "°%µμω\"".contains($0) }
+            return unitNames.first { $0.value.contains(name) }?.key ?? name
+        }
+
+        private static let unitNames: [String: Set<String>] = [
+            "degF": ["°f", "f", "degf", "fahrenheit", "degreesf", "degreesfahrenheit"],
+            "degC": ["°c", "c", "degc", "celsius", "degreesc", "degreescelsius"],
+            "degrees": ["°", "degree", "degrees"],
+            "volts": ["v", "volt", "volts", "vac", "vdc"],
+            "amps": ["a", "amp", "amps", "ampere", "amperes"],
+            "ohms": ["ω", "ohm", "ohms"],
+            "inWC": ["inwc", "inch", "inches", "\"wc", "wc", "inh", "inchesofwater", "incheswatercolumn"],
+            "psi": ["psi", "psig", "pound", "pounds"],
+            "microfarads": ["µf", "μf", "uf", "mfd", "microfarad", "microfarads"],
+            "hertz": ["hz", "hertz"],
+            "watts": ["w", "watt", "watts"],
+            "percent": ["%", "percent"],
+        ]
+    }
+}
