@@ -2313,6 +2313,33 @@ final class FieldSessionService: ObservableObject {
             && !retrievableCorpus(store: store, documentStore: documentStore).any
     }
 
+    /// What a reply may draw on while this job's vault has no manual, or nil when the check doesn't
+    /// apply: no job, a paused one, a locked vault, or a vault with something to look things up in.
+    /// - Parameter canSee: the model has a picture this turn.
+    func noManualEvidence(question: String?, canSee: Bool = false,
+                          board: NoManualEvidenceBoard? = nil) -> NoManualEvidence? {
+        guard let session = activeSession, session.isActive, session.pausedAt == nil,
+              let store = activeVault, hasCurrentWorkAccess,
+              VaultRegistry.shared.isUnlocked(store.manifest), hasNoManualYet(store) else { return nil }
+        let board = board ?? .shared
+        let isThisJob = board.jobId == session.id
+        var statements = isThisJob ? board.statements : []
+        // Live, this turn's words arrive as the answer does, and aren't on the board yet.
+        if let question, NoManualEvidenceBoard.tells(question) { statements.append(question) }
+        let superseded = Set(session.spokenReadings.compactMap(\.supersedes))
+        return NoManualEvidence(
+            template: VaultAuthoring.template(for: store.manifest),
+            vaultFiles: store.manifest.files.map { (name: $0, contents: store.read($0) ?? "") },
+            statements: statements,
+            readings: session.spokenReadings.filter { !superseded.contains($0.id) }
+                .map { .init(value: $0.value, unit: $0.unit) },
+            calculations: isThisJob ? board.calculations : [],
+            toolsRun: isThisJob ? board.toolsRun : [],
+            question: question,
+            references: [session.jobReference, session.assetId].compactMap { $0 },
+            canSee: canSee)
+    }
+
     /// What the model is told while the open job is paused.
     static let pausedJobPromptNote = """
         This job is PAUSED. The technician may be talking about something unrelated: answer \

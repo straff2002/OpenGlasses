@@ -144,6 +144,69 @@ final class VaultAuthoringTests: XCTestCase {
         XCTAssertFalse(TradeTemplate.general.isIdentity("E9"))
     }
 
+    func testAnElectricalRatingIsNotAModel() {
+        for model in ["QX-100", "QX100A", "QZ-3P-100", "240VX-2"] {
+            XCTAssertTrue(TradeTemplate.electrical.isIdentity(model), model)
+        }
+        for rating in ["240V", "400VAC", "100A", "1500W", "50HZ", "60hz", "35KVA", "150MM2", "110-240V", "1800RPM"] {
+            XCTAssertFalse(TradeTemplate.electrical.isIdentity(rating), rating)
+        }
+        for code in ["E9", "F-17", "AL1204", "33"] { XCTAssertTrue(TradeTemplate.electrical.isCode(code), code) }
+        for notCode in ["240VAC", "QX-100A", "Trip", ""] { XCTAssertFalse(TradeTemplate.electrical.isCode(notCode), notCode) }
+    }
+
+    func testAHexadecimalErrorIsACodeAndNotAModel() {
+        for code in ["0x1F", "0x80070005", "E-104", "404"] {
+            XCTAssertTrue(TradeTemplate.it.isCode(code), code)
+            XCTAssertFalse(TradeTemplate.it.isIdentity(code) && code.lowercased().hasPrefix("0x"), code)
+        }
+        for model in ["QZ-48P", "QX100", "0XG-200"] { XCTAssertTrue(TradeTemplate.it.isIdentity(model), model) }
+        for neither in ["Router", "0x", ""] {
+            XCTAssertFalse(TradeTemplate.it.isCode(neither), neither)
+            XCTAssertFalse(TradeTemplate.it.isIdentity(neither), neither)
+        }
+    }
+
+    func testEveryIdIsOfferedOnceWithGeneralLast() {
+        XCTAssertEqual(Set(TradeTemplate.all.map(\.id)), Set(TradeTemplate.ID.allCases))
+        XCTAssertEqual(TradeTemplate.all.count, TradeTemplate.ID.allCases.count)
+        XCTAssertEqual(TradeTemplate.all.last?.id, .general)
+        XCTAssertEqual(TradeTemplate.ID(rawValue: "hvac_r"), .hvacR, "a stored id never changes")
+        XCTAssertEqual(TradeTemplate.ID(rawValue: "general"), .general)
+    }
+
+    /// Plan NN P2: what a starter may hold. General reminders that say so, and nothing that belongs
+    /// to one model, one region or one review.
+    func testEveryStarterSaysItsRemindersAreGeneralAndHoldsNoFigures() throws {
+        for template in TradeTemplate.all {
+            let files = try VaultStarter.make(name: "Units", template: template).files
+            let safety = try XCTUnwrap(files.first { $0.name == VaultStarter.safetyFile }).contents
+            XCTAssertTrue(safety.hasPrefix(TradeTemplate.safetyIntroduction), template.name)
+            XCTAssertTrue(safety.contains("They don't replace your site rules"), template.name)
+            XCTAssertFalse(safety.contains(where: \.isNumber), "\(template.name): no limit, distance or rating")
+            XCTAssertGreaterThanOrEqual(safety.components(separatedBy: "\n## ").count, 3, template.name)
+            let text = files.map(\.contents).joined(separator: "\n").lowercased()
+            for word in ["reviewed", "approved by", "complies", "compliant", "certified", "epa 608", "nfpa", "osha", "iec ", "ieee", "bs 7671", "as/nzs"] {
+                XCTAssertFalse(text.contains(word), "\(template.name) says \(word)")
+            }
+            let codes = try XCTUnwrap(files.first { $0.name == VaultStarter.faultCodesFile }).contents
+            let rows = codes.split(separator: "\n").filter { $0.hasPrefix("|") && !$0.hasPrefix("| Code") && !$0.hasPrefix("|--") }
+            XCTAssertEqual(rows.count, 0, "\(template.name): the code table starts empty")
+            XCTAssertEqual(Set(template.checkQuestions.map(\.text)).count, template.checkQuestions.count, template.name)
+            XCTAssertEqual(Set(template.symptomHeadings).count, template.symptomHeadings.count, template.name)
+        }
+    }
+
+    func testEachTradesOwnRules() {
+        let electrical = TradeTemplate.electrical.promptRules.joined(separator: " ")
+        XCTAssertTrue(electrical.contains("Never talk anyone through work on live parts"))
+        XCTAssertTrue(electrical.contains("table, row and column"))
+        let it = TradeTemplate.it.promptRules.joined(separator: " ")
+        XCTAssertTrue(it.contains("Never ask for, repeat or record a password"))
+        XCTAssertEqual(TradeTemplate.electrical.trades, ["electrical"])
+        XCTAssertNil(TradeTemplate.it.trades, "there are no IT tiles, so the technician's own choice decides them")
+    }
+
     func testEveryTemplateHasStarterQuestionsAndATemplateIsFoundById() {
         for id in TradeTemplate.ID.allCases {
             let template = TradeTemplate.template(id: id)

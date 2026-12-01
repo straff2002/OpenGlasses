@@ -168,6 +168,23 @@ final class SoloVaultSetupTests: XCTestCase {
         }, "the code table starts empty")
     }
 
+    func testEveryOfferedTradeMakesAVaultThatSaysItsRemindersAreGeneral() throws {
+        for template in AppTemplate.all {
+            let setup = VaultSetupModel()
+            setup.choose(template.id)
+            setup.name = "NN P2 \(template.name)"
+            for _ in 0..<3 { setup.next() }
+            let vault = try XCTUnwrap(setup.vault, "\(template.name): \(setup.errorMessage ?? "")")
+            made.insert(vault.id)
+            XCTAssertEqual(VaultAuthoring.template(for: vault).id, template.id)
+            XCTAssertEqual(vault.trades, template.trades)
+            XCTAssertNil(vault.proceduresDir, template.name)
+            XCTAssertTrue(NoManualYet.applies(to: vault), template.name)
+            let safety = try XCTUnwrap(VaultRegistry.shared.store(forId: vault.id)?.read(AppStarter.safetyFile))
+            XCTAssertTrue(safety.contains("They don't replace your site rules"), template.name)
+        }
+    }
+
     // MARK: - From no vault to an answered question
 
     func testANewSubscriberGoesFromNoVaultToAnAnswerFromTheirManual() async throws {
