@@ -1,7 +1,7 @@
 import Foundation
 import MessageUI
 
-/// How the Mail composer ended, in the terms the review sheet reports back. Only `sent` means the
+/// How the Mail composer ended, in the terms the report screen reports back. Only `sent` means the
 /// report left the phone; a draft in the Drafts folder has not reached anybody.
 enum DiagnosticsEmailOutcome: Equatable {
     case sent
@@ -11,7 +11,7 @@ enum DiagnosticsEmailOutcome: Equatable {
 }
 
 extension DiagnosticsEmailOutcome {
-    /// Mail's result code mapped onto what the sheet says. Takes the raw value so a test can
+    /// Mail's result code mapped onto what the screen says. Takes the raw value so a test can
     /// assert the mapping without MessageUI on screen; an error wins over whatever the code says.
     static func mail(result: Int, error: Error?) -> DiagnosticsEmailOutcome {
         if error != nil { return .failed }

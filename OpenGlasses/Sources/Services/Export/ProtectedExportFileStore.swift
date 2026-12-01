@@ -48,11 +48,11 @@ enum ProtectedExportFault: Error, Equatable {
 /// ordering is what lets the scavenger tell a crash-abandoned session from a live one without
 /// keeping a ledger of what any file contained.
 ///
-/// This is the mechanism that shipped for clinical exports, lifted out of them unchanged so the
-/// diagnostics export gets the same guarantees rather than a second, slightly different copy of
-/// them. What stays per-domain is the *policy* on top: which formats exist, what the audit trail
+/// This is the mechanism that shipped for clinical exports, lifted out of them unchanged so every
+/// other export gets the same guarantees rather than a second, slightly different copy of them.
+/// What stays per-domain is the *policy* on top: which formats exist, what the audit trail
 /// records, and when a share is considered over. `MedicalExportFileStore` is the clinical
-/// adapter; `DiagnosticExportCoordinator` is the diagnostics one.
+/// adapter; `StagedExportCoordinator` has the rest.
 final class ProtectedExportFileStore {
     /// Crash-recovery window for a completed session whose share never released it.
     static let completedSessionTTL: TimeInterval = 3600

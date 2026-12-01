@@ -44,8 +44,6 @@ final class ReportWaysInGuardTests: XCTestCase {
 
     private static let reporting = "App/SupportReporting.swift"
     private static let oldSheet = "App/Views/SupportReportViews.swift"
-    private static let oldProblemSheet = "App/Views/DiagnosticsSupportView.swift"
-    private static let oldExport = "App/Views/DiagnosticExportView.swift"
 
     /// Everything that opened, made, emailed, shared or copied a report before the screen. The old
     /// code is still there until P3 removes it, so each is allowed exactly where it's defined or
@@ -64,14 +62,13 @@ final class ReportWaysInGuardTests: XCTestCase {
         ("buildSupportReport(", ["\(reporting): 1", "\(oldSheet): 1"]),
         ("SupportReportMailComposer(", ["\(oldSheet): 1"]),
         ("finishPilotReport(", ["\(reporting): 1", "\(oldSheet): 2"]),
-        ("DiagnosticsReportMailComposer(", ["\(oldProblemSheet): 1"]),
-        ("DiagnosticsEmailDraft(", ["\(oldProblemSheet): 1"]),
-        ("DiagnosticsEmailActivityItem(", ["\(oldProblemSheet): 1"]),
-        ("report.body", ["\(oldProblemSheet): 3", "Services/Diagnostics/DiagnosticsEmailDraft.swift: 1"]),
-        ("DiagnosticExportBuilder.build(", ["\(oldExport): 1"]),
-        ("DiagnosticExportActivityItem(", ["\(oldExport): 1"]),
-        ("DiagnosticExportCoordinator", ["\(oldExport): 1",
-                                         "Services/Diagnostics/DiagnosticExportCoordinator.swift: 2"]),
+        ("DiagnosticsReportMailComposer(", []),
+        ("DiagnosticsEmailDraft(", []),
+        ("DiagnosticsEmailActivityItem(", []),
+        ("report.body", []),
+        ("DiagnosticExportBuilder.build(", []),
+        ("DiagnosticExportActivityItem(", []),
+        ("DiagnosticExportCoordinator", []),
         // The first of each is *Transcript*, which isn't a report.
         ("JobTranscriptExporter.document(", ["App/OpenGlassesApp.swift: 1", "\(reporting): 1"]),
         ("JobTranscriptExporter.lease(", ["App/OpenGlassesApp.swift: 1", "\(oldSheet): 1"]),
@@ -335,9 +332,8 @@ final class ReportWaysInGuardTests: XCTestCase {
 
     /// What's shown over Settings, and the old rows that are gone.
     func testSettingsHasOneReportRowAndGetHelpBelowIt() throws {
-        let page = try F.source("App/Views/DiagnosticsSupportView.swift")
-        let end = try XCTUnwrap(page.range(of: "private struct DiagnosticsReportSheet: View"))
-        let settings = String(page[..<end.lowerBound])
+        let settings = try F.source("App/Views/DiagnosticsSupportView.swift")
+        XCTAssertFalse(settings.contains("UIPasteboard"), "nothing is copied before it's been shown")
         XCTAssertEqual(settings.components(separatedBy: "\"Send a Report\"").count, 2)
         for gone in ["Send Last Conversation", "Send Today's Activity", "Send a Day's Activity", "Report a Problem",
                      "Copy Report", "Export Diagnostics"] {
