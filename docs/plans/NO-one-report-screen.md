@@ -263,6 +263,7 @@ of what happened, not what was said.
 | Pilot contacts that include the developer, company phone (decision 3) | *As above, then:* This includes Avenkin's developer, who will receive that day's conversations and jobs. |
 | No address, company phone | Your company hasn't added a support address. Ask your manager for it, or share the file with someone at your company. |
 | No address, Medical Compliance on a personal phone | Add a support address in Settings › Advanced & Support, or share the file. While Medical Compliance is on, reports with conversations can't be emailed to the developer from here. |
+| No address, pilot report (owner's choice, 2026-12-01) | While Medical Compliance is on, pilot reports can't be emailed to the developer from here, and there are no other pilot contacts. Add one in Settings → Advanced & Support, or share the file. |
 
 **Buttons and messages**
 
@@ -283,6 +284,20 @@ of what happened, not what was said.
 - **Changed since the preview:** *"Your report settings changed, so the report was made again. Check
   it, then send it."*
 - **The banners' button:** *Send a Report* (today: *Send to support*).
+
+**Added in P2** (the plan had no words for these, so the owner hasn't chosen them yet)
+
+- **After saving:** *"Saved to Files."*
+- **The short-lived file couldn't be written:** *"The file could not be written on this phone. Try
+  again."*
+- **Conversations are locked, and the unlock was cancelled:** *"Conversations are locked. Unlock
+  them to make this report."*, with an *Unlock* button. When another choice was being made instead:
+  *"Conversations are locked. Unlock them to choose that."*
+- **Nothing to choose, in Settings:** *"There's no conversation on this phone yet."* or *"There are
+  no saved jobs on this phone."*
+- **Nothing to report:** *"There's nothing on this phone for that."*
+- **Pilot settings changed while the report was open:** *"Your pilot report settings changed. Close
+  this report, then open it again."*
 
 ## Privacy checks
 

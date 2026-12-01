@@ -90,8 +90,7 @@ enum ReportWording {
         case .medicalCompliance:
             return String(localized: "Add a support address in Settings › Advanced & Support, or share the file. While Medical Compliance is on, reports with conversations can't be emailed to the developer from here.")
         case .pilotContacts:
-            // The plan has no words of its own for this one, so it keeps today's.
-            return ReportAddressRules(medicalCompliance: true).noAddressNote(for: .pilot(contacts: []))
+            return String(localized: "While Medical Compliance is on, pilot reports can't be emailed to the developer from here, and there are no other pilot contacts. Add one in Settings → Advanced & Support, or share the file.")
         }
     }
 
@@ -151,5 +150,17 @@ enum ReportWording {
         String(localized: "Your report settings changed, so the report was made again. Check it, then send it.")
     }
 
+    static var saved: String { String(localized: "Saved to Files.") }
+    static var fileNotWritten: String { String(localized: "The file could not be written on this phone. Try again.") }
+
     static var bannerButton: String { String(localized: "Send a Report") }
+
+    // MARK: - Nothing to show
+
+    static var locked: String { String(localized: "Conversations are locked. Unlock them to make this report.") }
+    static var lockedChoice: String { String(localized: "Conversations are locked. Unlock them to choose that.") }
+    static var noConversation: String { String(localized: "There's no conversation on this phone yet.") }
+    static var noJobs: String { String(localized: "There are no saved jobs on this phone.") }
+    static var nothing: String { String(localized: "There's nothing on this phone for that.") }
+    static var pilotSettingsChanged: String { String(localized: "Your pilot report settings changed. Close this report, then open it again.") }
 }

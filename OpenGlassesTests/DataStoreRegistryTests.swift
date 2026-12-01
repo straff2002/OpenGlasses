@@ -42,7 +42,7 @@ final class DataStoreRegistryTests: XCTestCase {
         "OpenGlasses/Sources/Services/Persistence/JSONStore.swift":
             "the shared JSON write mechanism; its callers are registered individually",
         "OpenGlasses/Sources/Services/Export/ProtectedExportFileStore.swift":
-            "the shared protected-export mechanism; its three families are registered",
+            "the shared protected-export mechanism; its families are registered",
         "OpenGlasses/Sources/Services/KeychainService.swift":
             "the Keychain wrapper itself; its item families are registered separately",
         "OpenGlasses/Sources/Services/Siri/SiriContentAdapters.swift":
