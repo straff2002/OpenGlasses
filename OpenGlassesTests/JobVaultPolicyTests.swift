@@ -13,10 +13,12 @@ final class JobVaultPolicyTests: XCTestCase {
 
     private func decide(_ phone: Policy.Phone, added: [Policy.Vault] = [], locked: Set<String> = ["health"],
                         stored: String? = nil, held: Policy.HeldDefault? = nil, company: String? = nil,
-                        kept: String? = nil, choiceIsLocked: Bool = false) -> Policy.Decision {
+                        kept: String? = nil, reference: Set<String> = Set(JobVaultPolicyTests.trades),
+                        choiceIsLocked: Bool = false) -> Policy.Decision {
         let builtIn = Self.builtIns.map { Policy.Vault(id: $0, source: .builtIn, isUnlocked: !locked.contains($0)) }
         return Policy.decide(.init(vaults: builtIn + added, phone: phone, storedChoice: stored, heldDefault: held,
-                                   companyDefault: company, keptFallback: kept, choiceIsLocked: choiceIsLocked))
+                                   companyDefault: company, keptFallback: kept, referenceVaults: reference,
+                                   choiceIsLocked: choiceIsLocked))
     }
 
     private func vault(_ id: String, _ source: Policy.Source = .imported, unlocked: Bool = true) -> Policy.Vault {
@@ -40,7 +42,7 @@ final class JobVaultPolicyTests: XCTestCase {
         }
     }
 
-    func testASoloPhoneKeepsItsTradeVaultsAndHasNoDefault() {
+    func testASoloPhoneThatAddedTheReferenceVaultsHasNoDefault() {
         let decision = decide(.solo)
         XCTAssertEqual(decision.usable, Self.trades)
         XCTAssertEqual(decision.selection, .choose(Self.trades))
@@ -152,24 +154,71 @@ final class JobVaultPolicyTests: XCTestCase {
         }
     }
 
+    // MARK: - Reference vaults (§6)
+
+    func testANewSoloPhoneShowsNoBuiltInVaultAndItsOwnIsWorkedOut() {
+        XCTAssertEqual(decide(.solo, reference: []).selection, .none)
+        let own = decide(.solo, added: [vault("my_rooftops")], reference: [])
+        XCTAssertEqual(own.listed, ["my_rooftops"])
+        XCTAssertEqual(own.selection, .use("my_rooftops"))
+        XCTAssertNil(own.choice, "used because it is the only one, never stored")
+    }
+
+    func testOnlyTheAddedReferenceVaultsAreShownAndNeverHealthOrNotes() {
+        let decision = decide(.solo, locked: [], reference: ["electrical", "health", "notes"])
+        XCTAssertEqual(decision.listed, ["electrical"])
+        XCTAssertEqual(decision.selection, .use("electrical"))
+    }
+
+    func testAStoredChoiceOrKeptFallbackIsShownWhateverTheListSays() {
+        XCTAssertEqual(decide(.solo, stored: "it_network", reference: []).selection, .use("it_network"))
+        XCTAssertEqual(decide(.solo, kept: "refrigeration", reference: []).selection, .use("refrigeration"))
+        XCTAssertEqual(decide(.solo, stored: "it_network", kept: "refrigeration", reference: []).selection,
+                       .use("it_network"))
+    }
+
+    func testACompanyPhoneIgnoresTheReferenceList() {
+        for phone in [Policy.Phone.enrolled, .licenceOnly] {
+            XCTAssertEqual(decide(phone, reference: Set(Self.trades)).listed, [])
+        }
+    }
+
+    func testOnlyAPhoneThatWasUsingFieldAssistStartsWithThemAll() {
+        let all = Set(Self.trades)
+        XCTAssertEqual(ReferenceVaults.initial(previous: nil, fieldAssistOn: true, builtIn: all), all)
+        XCTAssertEqual(ReferenceVaults.initial(previous: nil, fieldAssistOn: false, builtIn: all), [])
+        XCTAssertEqual(ReferenceVaults.initial(previous: [], fieldAssistOn: true, builtIn: all), [],
+                       "recorded once: hiding them all isn't undone by the next launch")
+    }
+
+    func testSetupIsOfferedOnlyWhereAVaultCanBeMade() {
+        let empty = decide(.solo, reference: [])
+        XCTAssertEqual(JobVaultAction.actions(for: empty, managerIsLocked: false, canMakeVault: true),
+                       [.setUpFirstVault, .addVault, .referenceVaults])
+        XCTAssertEqual(JobVaultAction.actions(for: empty, managerIsLocked: false, canMakeVault: false),
+                       [.referenceVaults], "the one-time unlock is never sent to a starter it can't make")
+        XCTAssertEqual(JobVaultAction.actions(for: decide(.licenceOnly), managerIsLocked: false, canMakeVault: false),
+                       [.addVault])
+    }
+
     // MARK: - Actions
 
     func testALicenceOnlyPhoneOffersBothWaysToStart() {
-        XCTAssertEqual(JobVaultAction.actions(for: decide(.licenceOnly), managerIsLocked: false), [.addVault, .makeVault])
-        XCTAssertEqual(JobVaultAction.actions(for: decide(.enrolled), managerIsLocked: false), [.addVault, .checkForUpdates])
-        XCTAssertEqual(JobVaultAction.actions(for: decide(.enrolled), managerIsLocked: true), [.checkForUpdates],
+        XCTAssertEqual(JobVaultAction.actions(for: decide(.licenceOnly), managerIsLocked: false, canMakeVault: true), [.addVault, .makeVault])
+        XCTAssertEqual(JobVaultAction.actions(for: decide(.enrolled), managerIsLocked: false, canMakeVault: true), [.addVault, .checkForUpdates])
+        XCTAssertEqual(JobVaultAction.actions(for: decide(.enrolled), managerIsLocked: true, canMakeVault: true), [.checkForUpdates],
                        "never a way past the organisation's lock on the vault manager")
     }
 
     func testWaitingAndUnavailableOfferAnotherVaultOnlyWhereThatIsAllowed() {
         let held = Policy.HeldDefault(vaultId: "plant_a", isExpected: true)
-        XCTAssertEqual(JobVaultAction.actions(for: decide(.enrolled, held: held), managerIsLocked: false), [.checkForUpdates])
+        XCTAssertEqual(JobVaultAction.actions(for: decide(.enrolled, held: held), managerIsLocked: false, canMakeVault: true), [.checkForUpdates])
         XCTAssertEqual(JobVaultAction.actions(for: decide(.enrolled, added: [vault("plant_b")], held: held),
-                                              managerIsLocked: false), [.chooseAnother, .checkForUpdates])
+                                              managerIsLocked: false, canMakeVault: true), [.chooseAnother, .checkForUpdates])
         XCTAssertEqual(JobVaultAction.actions(for: decide(.enrolled, added: [vault("plant_b")], stored: "plant_a",
-                                                          choiceIsLocked: true), managerIsLocked: true), [.checkForUpdates])
-        XCTAssertEqual(JobVaultAction.actions(for: decide(.solo, stored: "plant_a"), managerIsLocked: false), [.chooseAnother])
-        XCTAssertEqual(JobVaultAction.actions(for: decide(.solo), managerIsLocked: false), [])
+                                                          choiceIsLocked: true), managerIsLocked: true, canMakeVault: true), [.checkForUpdates])
+        XCTAssertEqual(JobVaultAction.actions(for: decide(.solo, stored: "plant_a"), managerIsLocked: false, canMakeVault: true), [.chooseAnother])
+        XCTAssertEqual(JobVaultAction.actions(for: decide(.solo), managerIsLocked: false, canMakeVault: true), [])
     }
 
     // MARK: - Which rules the phone uses (§2)

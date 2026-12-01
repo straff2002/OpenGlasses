@@ -683,11 +683,12 @@ final class GlassesDisplayService: ObservableObject {
     var heldScreenRenderKey: String? { isInteractive ? currentScreen?.renderKey : nil }
 
     /// The support report's lines about the reading.
-    var availabilityReportLines: [String] {
-        var lines = ["Display reading now: \(displayAvailability.reportName) (\(sessionReading.reportName))"]
-        if lensDismissed { lines.append("Display dismissed by the wearer (not reopened for ambient frames)") }
-        if let lastSend { lines.append(lastSend.reportLine) }
-        return lines + sendFailures.reportLines() + availabilityLog.reportLines()
+    var availabilityReportLines: [String] { reportRecord.lines() }
+
+    var reportRecord: DisplayReportRecord {
+        DisplayReportRecord(availability: displayAvailability, session: sessionReading,
+                            dismissed: lensDismissed, lastSend: lastSend, failures: sendFailures,
+                            readings: availabilityLog)
     }
 
     // MARK: - Pacing and send records (Plan LC §2.4)

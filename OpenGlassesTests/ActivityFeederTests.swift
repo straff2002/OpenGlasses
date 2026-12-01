@@ -29,6 +29,7 @@ final class ActivityFeederTests: XCTestCase {
 
     private final class FakeTool: NativeTool {
         let name: String
+        let report: ActivityToolReport?
         let description = "activity feeder fixture"
         var parametersSchema: [String: Any] { ["type": "object"] }
         let executionSemantics: ToolExecutionSemantics
@@ -36,8 +37,10 @@ final class ActivityFeederTests: XCTestCase {
         let reply: String
         private(set) var runs = 0
 
-        init(_ name: String, _ semantics: ToolExecutionSemantics, delay: UInt64 = 0, reply: String = "done") {
+        init(_ name: String, _ semantics: ToolExecutionSemantics, delay: UInt64 = 0, reply: String = "done",
+             report: ActivityToolReport? = nil) {
             self.name = name
+            self.report = report
             self.executionSemantics = semantics
             self.delay = delay
             self.reply = reply
@@ -45,8 +48,20 @@ final class ActivityFeederTests: XCTestCase {
 
         func execute(args: [String: Any]) async throws -> String {
             runs += 1
+            if let report { ActivityToolReporting.record(report) }
             if delay > 0 { try? await Task.sleep(nanoseconds: delay) }
             return reply
+        }
+    }
+
+    /// Field tools, `van_stock` among them, are offered only with it on. Returns what puts it back.
+    private func turnOnFieldAssist() -> () -> Void {
+        let entitlement = EntitlementTestScope.grant(tier: .team)
+        let enabled = UserDefaults.standard.object(forKey: "fieldAssistEnabled")
+        UserDefaults.standard.set(true, forKey: "fieldAssistEnabled")
+        return {
+            EntitlementTestScope.restore(entitlement)
+            UserDefaults.standard.set(enabled, forKey: "fieldAssistEnabled")
         }
     }
 
@@ -116,15 +131,36 @@ final class ActivityFeederTests: XCTestCase {
         XCTAssertTrue(recorder.entries.isEmpty)
     }
 
-    /// "Showed a figure from a manual" is written only when one was.
-    func testAPageManualFigureLeftClosedMakesNoEntry() async {
-        let (refusing, none) = router([FakeTool("manual_figure", .local(), reply: ManualFigureTool.notOpenedReply)])
-        _ = await refusing.executeRoot(name: "manual_figure", args: ["page": 2])
-        XCTAssertTrue(none.entries.isEmpty)
+    /// A tool's own word on its call titles the row, or leaves it out. Each call has its own, and
+    /// one that said nothing gets a title that claims nothing.
+    func testAToolsReportTitlesItsOwnCallAlone() async {
+        let (router, recorder) = router([FakeTool("manual_figure", .local(), report: .titled("Showed a page")),
+                                         FakeTool("show_source", .local(), report: .unlisted),
+                                         FakeTool("calendar", .local())])
+        _ = await router.executeRoot(name: "manual_figure", args: ["page": 2])
+        _ = await router.executeRoot(name: "show_source", args: [:])
+        _ = await router.executeRoot(name: "calendar", args: ["action": "create"])
+        XCTAssertEqual(recorder.entries.map(\.title), ["Showed a page", "Added an event to your calendar"])
+        ActivityToolReporting.record(.titled("Nobody's call"))
+        XCTAssertNil(ActivityToolReporting.slot)
+    }
 
-        let (showing, one) = router([FakeTool("manual_figure", .local())])
-        _ = await showing.executeRoot(name: "manual_figure", args: ["page": 2])
-        XCTAssertEqual(one.entries.map(\.title), ["Showed a figure from a manual"])
+    /// What a tool said before it was given up on is not evidence, and the row's title stays when
+    /// the answer arrives late.
+    func testAReportFromACallThatTimedOutIsNotUsed() async throws {
+        let restoreFieldAssist = turnOnFieldAssist()
+        defer { restoreFieldAssist() }
+        let (router, recorder) = router([FakeTool("van_stock", .local(), delay: 400_000_000,
+                                                  report: .titled("Loaded parts onto your van"))])
+        router.toolTimeoutSeconds = 0.05
+        _ = await router.executeRoot(name: "van_stock", args: ["action": "load"], invocationID: "call-9")
+        XCTAssertEqual(recorder.entries.map(\.title), ["Tried to update your stock"])
+        XCTAssertEqual(recorder.entries.first?.outcome, .uncertain)
+        for _ in 0..<100 where recorder.entries.first?.outcome != .done {
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        XCTAssertEqual(recorder.entries.first?.outcome, .done)
+        XCTAssertEqual(recorder.entries.map(\.title), ["Tried to update your stock"])
     }
 
     func testADeclinedCallIsRecordedAsRefused() async {
@@ -183,14 +219,10 @@ final class ActivityFeederTests: XCTestCase {
     }
 
     func testAJobsActionLinksToTheJobsThread() async {
-        let previousEntitlement = EntitlementTestScope.grant(tier: .team)
-        let previousEnabled = UserDefaults.standard.object(forKey: "fieldAssistEnabled")
-        defer {
-            EntitlementTestScope.restore(previousEntitlement)
-            UserDefaults.standard.set(previousEnabled, forKey: "fieldAssistEnabled")
-        }
-        UserDefaults.standard.set(true, forKey: "fieldAssistEnabled")
-        let (router, recorder) = router([FakeTool("van_stock", .local())])
+        let restoreFieldAssist = turnOnFieldAssist()
+        defer { restoreFieldAssist() }
+        let (router, recorder) = router([FakeTool("van_stock", .local(),
+                                                  report: .titled("Recorded a part used from your van"))])
         router.activityJobThread = { "thread-1017" }
         _ = await router.executeRoot(name: "van_stock", args: ["action": "use"], invocationID: "call-2")
         XCTAssertEqual(recorder.entries.first?.refs, [.operation("call-2"), .thread("thread-1017")])

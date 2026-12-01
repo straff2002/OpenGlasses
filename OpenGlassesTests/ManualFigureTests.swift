@@ -515,6 +515,41 @@ final class ManualFigureTests: XCTestCase {
         XCTAssertTrue(result.contains("import the PDF"), result)
     }
 
+    /// "Showed a figure from a manual" is written only when one was: not for a refusal, a question,
+    /// or a document with no page to show.
+    func testTheActivityRowIsWrittenOnlyWhenAPageOpens() async throws {
+        let probe = TrailProbe()
+        defer { probe.cleanUp() }
+        let store = makeStore()
+        let service = try await startSession(store: store)
+        service.sourceCenter = ShowSourceCenter()
+        service.sourceCenter.isAppActive = { true }
+        service.sourceCenter.announce = { _ in }
+        func show(_ args: [String: Any], said: String? = nil, _ session: FieldSessionService? = nil) async -> String? {
+            let tool = ManualFigureTool(documentStore: store, sessionService: session ?? service,
+                                        currentUtterance: { said })
+            return await probe.run(tool, args).title
+        }
+        let idle = FieldSessionService(sessionsRoot: tempRoot.appendingPathComponent("idle", isDirectory: true))
+        let noSession = await show(["figure": "3"], idle)
+        XCTAssertNil(noSession)
+        for args in [[:], ["again": true], ["figure": "Figure 404"], ["page": 404], ["printed_page": "404"],
+                     ["figure": "Figure 9"], ["page": 2, "document": "A book that is not loaded"]] as [[String: Any]] {
+            let title = await show(args)
+            XCTAssertNil(title, "\(args)")
+        }
+        let onAReading = await show(["figure": "3"], said: "it's 47 ohms")
+        XCTAssertNil(onAReading)
+
+        for args in [["figure": "3"], ["page": 2], ["again": true]] as [[String: Any]] {
+            let title = await show(args)
+            XCTAssertEqual(title, "Showed a figure from a manual", "\(args)")
+        }
+        service.sourceCenter.isAppActive = { false }
+        let locked = await show(["figure": "3"])
+        XCTAssertEqual(locked, "Left a manual page ready on your phone", "the phone is locked: nothing is showing")
+    }
+
     func testTheToolNeedsASession() async throws {
         let store = makeStore()
         let idle = FieldSessionService(sessionsRoot: tempRoot.appendingPathComponent("idle", isDirectory: true))

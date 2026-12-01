@@ -138,7 +138,7 @@ Try “Start a refrigeration session,” report a reading, then use “Next step
 
 | Access tier | Capability |
 |---|---|
-| Solo | Bundled vaults, guided procedures, domain calculators, session log, expert escalation |
+| Solo | Reference vaults and, with a subscription, starter vaults with your own manuals; guided procedures, domain calculators, session log, expert escalation |
 | Team | Solo capabilities plus custom vaults and manuals, and audited export |
 | Enterprise | Team capabilities with separately agreed commercial terms |
 

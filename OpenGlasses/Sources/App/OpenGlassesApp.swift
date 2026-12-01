@@ -339,6 +339,7 @@ struct OpenGlassesApp: App {
         // before anything is shown. After the enrolment and the licence above, which it reads.
         MainActor.assumeIsolated {
             JobVaults.shared.recordKeptFallback(purchasesRead: StoreKitService.shared.hasCheckedEntitlements)
+            JobVaults.shared.recordReferenceVaults()
         }
     }
 
@@ -352,6 +353,9 @@ struct OpenGlassesApp: App {
                 // and, on some launches, the screen.
                 if UITestSupport.isSet(.vaultAuthoring) {
                     UITestVaultAuthoring()
+                        .environmentObject(appState)
+                } else if UITestSupport.isSet(.vaultSetup) {
+                    UITestVaultSetup()
                         .environmentObject(appState)
                 } else if UITestSupport.isSet(.procedureRules) {
                     UITestProcedureRules()

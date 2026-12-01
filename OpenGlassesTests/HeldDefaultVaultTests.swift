@@ -97,6 +97,8 @@ final class HeldDefaultVaultTests: XCTestCase {
         seams.loadFallback = { [unowned self] in self.fallback }
         seams.saveFallback = { [unowned self] in self.fallback = $0 }
         seams.fieldAssistOn = { true }
+        seams.loadReferenceVaults = { ["refrigeration", "electrical"] }
+        seams.saveReferenceVaults = { _ in }
         return JobVaults(seams: seams)
     }
 

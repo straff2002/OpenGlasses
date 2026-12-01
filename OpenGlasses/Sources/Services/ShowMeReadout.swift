@@ -13,6 +13,10 @@ import Foundation
 /// asking ("can you show me 47", "show me 47") stays a request, as does one followed by a word
 /// ("show me page 47", "show me the table").
 ///
+/// The number may be in words: "the meter show me one hundred twenty five volts". A number word is
+/// also how many of something ("show me two diagrams"), or which one ("show me one"), so it has to
+/// have a unit or a measurement before it, and end there (`isSpokenReading`).
+///
 /// A request can follow the reading: "the meter show me 125 volts show me the wiring diagram"
 /// (build 802). It counts only where its words could not be more of the reading
 /// (`requestAfterReading`), and so does a bare "show me 47" (`asksForNumber`). Anything less clear
@@ -55,11 +59,109 @@ enum ShowMeReadout {
             guard before.contains(where: { !askingWords.contains($0) }) else { continue }
             var next = start + phrase.count
             if next < words.count, hedges.contains(words[next]) { next += 1 }
-            if next < words.count, isNumberWithUnit(words[next]),
-               !asksForNumber(text, words: words, phraseAt: start) { end = next + 1 }
+            let length = numberLength(words[next...])
+            guard length > 0, isNumberWithUnit(words[next])
+                    || isSpokenReading(text, words: words, phrase: phrase, at: start, value: next..<(next + length))
+            else { continue }
+            if !asksForNumber(text, words: words, phraseAt: start) { end = next + length }
         }
         return end
     }
+
+    // MARK: - A number in words
+
+    /// How many of the words `words` opens with are one number: 1 for "125" or "3.2a", 4 for "one
+    /// hundred twenty five", 0 for none.
+    private static func numberLength(_ words: ArraySlice<String>) -> Int {
+        guard let first = words.first else { return 0 }
+        return isNumberWithUnit(first) ? 1 : SpokenNumber.wordCount(opening: words)
+    }
+
+    /// Whether a number said in words after `phrase` is a reading. What shows it, the clause just
+    /// before the phrase, is never a page, and either:
+    /// - the number has a unit, and what shows it is a measurement, "it" or a named thing ("the
+    ///   capacitor show me forty five microfarads"); or
+    /// - it has none, ends there, and what shows it is "it" or nothing but a measurement ("the
+    ///   voltage show me one twenty five"), with no pause between them and more than "one" said.
+    ///
+    /// "It shows me" and "it showed me", heard right, are never a request, so anything may show it.
+    private static func isSpokenReading(_ text: String, words: [String], phrase: [String], at start: Int,
+                                        value: Range<Int>) -> Bool {
+        let before = words[..<start]
+        let clause = before[(before.lastIndex(where: clauseJoiners.contains).map { $0 + 1 } ?? 0)...]
+        let subject = Array(clause.drop(while: askingWords.union(openers).contains))
+        guard !subject.contains(where: pageWords.contains) else { return false }
+        let mayAsk = phrase == ["show", "me"]
+        let isIt = subject == ["it"]
+
+        if value.upperBound < words.count, isSpokenUnit(words[value.upperBound]) {
+            return endsValue(words, unitAt: value.upperBound)
+                && (!mayAsk || isIt || subject.contains(where: measurementNouns.contains)
+                    || subject.first.map(determiners.contains) == true)
+        }
+        guard Array(words[value]) != ["one"], endsValue(words, at: value.upperBound) else { return false }
+        return !mayAsk || isIt && !hasPause(in: text, before: start)
+            || isMeasurementSubject(subject, needsDeterminer: true) && !hasPause(in: text, before: start)
+    }
+
+    /// Where `words` gives a value in words with its unit, outside a "show me": "it's forty seven
+    /// ohms". The range is the number's. Nil for "replace the twenty amp breaker".
+    static func spokenMeasurement(in words: [String]) -> Range<Int>? {
+        var start = 0
+        while start < words.count {
+            let length = SpokenNumber.wordCount(opening: words[start...])
+            let end = start + length
+            if length > 0, end < words.count, isSpokenUnit(words[end]), endsValue(words, unitAt: end) {
+                return start..<end
+            }
+            start += max(length, 1)
+        }
+        return nil
+    }
+
+    /// A unit a reading is said in. "In" and "a" are words first, and a time is as likely a wait
+    /// ("give me one second").
+    private static func isSpokenUnit(_ word: String) -> Bool {
+        if ["degree", "degrees", "microns", "kilohms", "megohms"].contains(word) { return true }
+        guard word.count > 1, word != "in", let unit = ManualReadingCheck.canonicalUnit(word) else { return false }
+        return !["s", "min", "h"].contains(unit)
+    }
+
+    /// Whether the value ends with the unit there. A plural does ("volts"); "amp" may go on to a
+    /// part's name ("twenty amp breaker").
+    private static func endsValue(_ words: [String], unitAt index: Int) -> Bool {
+        let singular = ["degree", "volt", "millivolt", "amp", "ampere", "milliamp", "microamp", "ohm",
+                        "microfarad", "watt", "inch", "pound"]
+        return !singular.contains(words[index]) || endsValue(words, at: index + 1)
+    }
+
+    /// Whether what comes next can't be a thing the number counts ("diagrams").
+    private static func endsValue(_ words: [String], at index: Int) -> Bool {
+        index >= words.count || afterValue.contains(words[index])
+            || ManualTurnClassifier.requestOpening(words[index...]) != nil
+    }
+
+    /// Whether a pause comes straight before word `index`.
+    private static func hasPause(in text: String, before index: Int) -> Bool {
+        var count = 0
+        var paused = false
+        for piece in text.split(whereSeparator: \.isWhitespace) {
+            if count == index { return paused }
+            count += ManualTurnClassifier.words(String(piece)).count
+            paused = endsInPause(piece)
+        }
+        return false
+    }
+
+    private static let clauseJoiners: Set<String> = ["and", "but", "so", "then", "now", "because", "or"]
+
+    /// What may follow a value, besides a request: where or when it was taken, or the start of
+    /// something else said.
+    private static let afterValue: Set<String> = [
+        "on", "at", "across", "between", "and", "but", "so", "or", "then", "now", "because", "when", "which",
+        "after", "before", "while", "again", "here", "there", "too", "ac", "dc", "i", "it", "the", "that",
+        "this", "is", "was", "we", "not", "can", "could", "would", "what", "whats", "where", "how", "why",
+    ]
 
     // MARK: - A request in the same turn
 
@@ -114,11 +216,14 @@ enum ShowMeReadout {
     private static func asksForNumber(_ text: String, words: [String], phraseAt start: Int) -> Bool {
         guard matches(["show", "me"], in: words, at: start), start + 2 < words.count,
               !ManualTurnClassifier.isBookkeepingOrCorrection(text, words: words) else { return false }
-        let before = words[..<start], number = words[start + 2]
-        guard isNumberWithUnit(number) else { return false }
+        let before = words[..<start], rest = words[(start + 2)...]
+        let length = numberLength(rest), number = rest.prefix(length)
+        guard length > 0, number.first != "a" else { return false }
         if isAskedOutright(before) { return true }
-        guard CodeTokenizer.isNumber(number), !CodeTokenizer.isDecimal(number),
-              words[(start + 3)...].allSatisfy({ $0 == "please" }) else { return false }
+        let isWhole = number.allSatisfy { $0.contains(where: \.isNumber) }
+            ? number.allSatisfy { CodeTokenizer.isNumber($0) && !CodeTokenizer.isDecimal($0) }
+            : !number.contains("point")
+        guard isWhole, rest.dropFirst(length).allSatisfy({ $0 == "please" }) else { return false }
         // "Reads 125 and show me 120" may be a second reading, so nothing may join the two.
         let joined = before.last.map(askingWords.contains) == true
         return !joined && isFinishedReading(before) || isRequestForPage(before)
@@ -156,7 +261,9 @@ enum ShowMeReadout {
     private static func isFinishedReading(_ words: ArraySlice<String>) -> Bool {
         var said = trimmingAsking(words)
         if let unit = said.last, unit == "degrees" || ManualReadingCheck.canonicalUnit(unit) != nil { said.removeLast() }
-        guard let value = said.popLast(), isNumberWithUnit(value) else { return false }
+        guard let length = (1..<(min(said.count, 10) + 1)).last(where: { numberLength(said.suffix($0)) == $0 })
+        else { return false }
+        said.removeLast(length)
         if let hedge = said.last, hedges.contains(hedge) { said.removeLast() }
         guard let verb = said.popLast(), ["reads", "says", "is"].contains(verb) else { return false }
         return isMeasurementSubject(Array(said.drop(while: openers.contains)), needsDeterminer: false)
