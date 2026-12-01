@@ -3,6 +3,9 @@
 > **Changed 2026-12-01 by Plan [NO](NO-one-report-screen.md) P0:** Export Diagnostics prints custom tool and
 > model names, and words written by servers or packs, as `custom`. The debug log follows the same
 > rules, and a source test checks it.
+>
+> **P2 (written 2026-12-01, not yet compiled)** replaces Export Diagnostics with *Technical details only* on
+> the Send a Report screen. Anything left in `Caches/DiagnosticExports` is removed at launch.
 
 **Status:** ✅ **Complete** — P0, P1 (the ledger reads zero), P2.1–P2.5 and P3 all shipped
 (2026-09-01 / 2026-09-02).

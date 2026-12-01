@@ -315,12 +315,12 @@ final class ReportScreenModel: ObservableObject {
             }
         }
         if request.entry.kind == .settings { readSettingsChoices(for: kind) }
-        guard let contents = contents(for: kind) else {
+        guard let chosen = contents(for: kind) else {
             let words = kind == .job ? ReportWording.noJobs : ReportWording.noConversation
             tellAboutChoice(Message(text: words, kind: .warn))
             return
         }
-        change(to: contents)
+        change(to: chosen)
     }
 
     func choosePeriod(_ period: TechnicalPeriod) {
