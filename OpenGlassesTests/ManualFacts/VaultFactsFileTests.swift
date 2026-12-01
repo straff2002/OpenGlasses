@@ -103,14 +103,20 @@ final class VaultFactsFileTests: XCTestCase {
         let vault = try ManualFactSupport.words("""
         {"schema_version": "1.0", "quantities": [{"name": "flue draft", "words": ["draft"]}]}
         """)
+        // "duct draft" holds the vault's "draft", so the company can't name a quantity that.
         let company = try ManualFactSupport.words("""
-        {"schema_version": "1.0", "quantities": [{"name": "duct draft", "words": ["draft", "duct pull"]}]}
+        {"schema_version": "1.0", "quantities": [{"name": "trunk pull", "words": ["draft", "duct pull"]},
+                                                 {"name": "duct draft", "words": ["boot pull"]}]}
         """)
         let book = ManualFactBook(vaultName: "V", files: files, template: .hvacR, vaultWords: vault, companyWords: company)
         func heard(_ text: String) -> [String] {
             FactGrounding.hear(text, vocabulary: book.vocabulary, models: book.models).quantities
         }
         XCTAssertEqual(heard("draft"), ["flue draft"])
-        XCTAssertEqual(heard("duct pull"), ["duct draft"])
+        XCTAssertEqual(heard("duct pull"), ["trunk pull"])
+        XCTAssertEqual(heard("duct draft"), ["flue draft"])
+        XCTAssertEqual(heard("boot pull"), [])
+        XCTAssertEqual(book.vocabulary.issues, [.alreadyMeans(.company, phrase: "draft"),
+                                                .containsAnotherMeaning(.company, phrase: "duct draft")])
     }
 }
