@@ -33,18 +33,20 @@ final class ActivityFeederTests: XCTestCase {
         var parametersSchema: [String: Any] { ["type": "object"] }
         let executionSemantics: ToolExecutionSemantics
         let delay: UInt64
+        let reply: String
         private(set) var runs = 0
 
-        init(_ name: String, _ semantics: ToolExecutionSemantics, delay: UInt64 = 0) {
+        init(_ name: String, _ semantics: ToolExecutionSemantics, delay: UInt64 = 0, reply: String = "done") {
             self.name = name
             self.executionSemantics = semantics
             self.delay = delay
+            self.reply = reply
         }
 
         func execute(args: [String: Any]) async throws -> String {
             runs += 1
             if delay > 0 { try? await Task.sleep(nanoseconds: delay) }
-            return "done"
+            return reply
         }
     }
 
@@ -112,6 +114,17 @@ final class ActivityFeederTests: XCTestCase {
         _ = await router.executeRoot(name: "calendar", args: ["action": "today"])
         _ = await router.executeRoot(name: "get_weather", args: [:])
         XCTAssertTrue(recorder.entries.isEmpty)
+    }
+
+    /// "Showed a figure from a manual" is written only when one was.
+    func testAPageManualFigureLeftClosedMakesNoEntry() async {
+        let (refusing, none) = router([FakeTool("manual_figure", .local(), reply: ManualFigureTool.notOpenedReply)])
+        _ = await refusing.executeRoot(name: "manual_figure", args: ["page": 2])
+        XCTAssertTrue(none.entries.isEmpty)
+
+        let (showing, one) = router([FakeTool("manual_figure", .local())])
+        _ = await showing.executeRoot(name: "manual_figure", args: ["page": 2])
+        XCTAssertEqual(one.entries.map(\.title), ["Showed a figure from a manual"])
     }
 
     func testADeclinedCallIsRecordedAsRefused() async {

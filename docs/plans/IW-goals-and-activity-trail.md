@@ -279,6 +279,10 @@ inputs.
   native tool, sharpened by the action key; read actions of a writing tool and every read return
   nil; the approval line the wearer saw becomes the detail ("You approved: Send a message to Sam"),
   cut before any quoted body. Tools with no template (MCP, user-authored) get "Used the … tool".
+  The template does not see the tool's reply. Two actions are retitled from it
+  (`RuleChainTool.trailTitle`, `VanStockTool.trailTitle`): a rule chain that did not start, and
+  since 2026-11-30 van stock's `send_to_base`, which is prepared or not prepared, and never sent
+  (Plan [IH](IH-van-stock.md)).
 - `ActivityPhraser`: today / this morning / since a time, in the wearer's zone; counts by kind,
   then up to five entries in time order (failures first in the pick), then what is waiting on the
   wearer — last and always said; inside `MyDaySpeechPolicy`'s 35 s, dropping entries before the

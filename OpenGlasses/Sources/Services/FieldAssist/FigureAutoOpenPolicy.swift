@@ -34,7 +34,8 @@ enum ManualTurnClassifier {
         if ManualTurnScope.isJobManagement(turn) { return .jobBookkeeping }
         if isCorrection(words) { return .correction }
         // Build 799: "the voltage show me 125 V" is a meter's reading, not a page request. So is
-        // "the igniter resistance show me an open circuit" (build 802). Its punctuation counts.
+        // "the igniter resistance show me an open circuit" (build 802). Its punctuation counts. A
+        // request after the reading ("… show me the wiring diagram") is still one.
         if ShowMeReadout.isReadout(turn) { return .reading }
         if isShowMe(words) { return .showMe }
         let asks = isQuestion(turn, words: words)
@@ -70,6 +71,24 @@ enum ManualTurnClassifier {
         return CodeTokenizer.words(in: lowered)
     }
 
+    /// Whether a turn is one that opens no page whatever else it says: the job's bookkeeping, or a
+    /// correction.
+    static func isBookkeepingOrCorrection(_ turn: String, words: [String]) -> Bool {
+        ManualTurnScope.isJobManagement(turn) || isCorrection(words)
+    }
+
+    /// The show phrase ("pull up") or page verb ("open", "go to") `words` opens with, and how many
+    /// words it is. Nil when it opens with neither: "go" and "turn" need their "to" ("go figure").
+    /// A verb asks for a page only with one named (`isShowMe`).
+    static func requestOpening(_ words: ArraySlice<String>) -> (words: Int, isPhrase: Bool)? {
+        let phrases = showPhrases.map { $0.split(separator: " ").map(String.init) }
+        if let phrase = phrases.first(where: { words.starts(with: $0) }) { return (phrase.count, true) }
+        guard let verb = words.first, pageVerbs.contains(verb) else { return nil }
+        let hasTo = words.dropFirst().first == "to"
+        if !hasTo, verb == "go" || verb == "turn" { return nil }
+        return (hasTo ? 2 : 1, false)
+    }
+
     // MARK: - Rules
 
     private static func isCorrection(_ words: [String]) -> Bool {
@@ -84,7 +103,7 @@ enum ManualTurnClassifier {
         return false
     }
 
-    private static func isShowMe(_ words: [String]) -> Bool {
+    static func isShowMe(_ words: [String]) -> Bool {
         let text = " " + words.joined(separator: " ") + " "
         if showPhrases.contains(where: { text.contains(" \($0) ") }) { return true }
         // "open page 30", "go to figure 58": a verb, then the thing a page is.
