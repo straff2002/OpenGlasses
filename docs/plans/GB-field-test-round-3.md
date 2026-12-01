@@ -424,7 +424,7 @@ OpenAI model on the API, confirming no 400 and a non-empty completion.
   request, because nothing says where the request ends. Corrections and job bookkeeping still open no
   page. **Can be misread:** "… but the app show me the wrong diagram" counts as a request. **Not
   covered:** a value written in words ("the meter show me one hundred twenty five volts") is still a
-  request, as before. **Owed:** a phone check with the glasses on: say
+  request, as before (fixed below). **Owed:** a phone check with the glasses on: say
   each of the four turns, then "the meter shows me 125 volts", and check the photo and the page.
 
 Invariants: EJ/FQ ranking unchanged (the calibration harness must report identical `recall@4`, MRR
@@ -507,6 +507,32 @@ single-unit legacy record is byte-identical; a legacy identity decodes; the dige
   tasks added and then closed with two unnamed calls now need one more call that names the first. The
   turn is `TechnicianWords.currentTurn()`, never the clock. A live session has none, so an older task
   must be named there too, but nothing calls the close a repeat, because it may be from a later turn.
+- **A reading said in words** (2026-12-01). Reproduced first: "the meter show me one hundred twenty
+  five volts" took a photo, opened a page, and let `show_source` and `manual_figure` open one. "It's
+  forty seven ohms" let `manual_figure` open one, where "it's 47 ohms" does not.
+  - `ShowMeReadout` uses the app's spoken-number reader (`SpokenNumber`), for values ("three point
+    two"), digit groups ("one twenty five") and "a hundred and twenty".
+  - A number word is also a count ("show me two diagrams") or an item ("show me one"), so it takes
+    more than a figure does. What shows it is never a page. With a unit, what shows it must be a
+    measurement, "it" or something named ("the capacitor show me forty five microfarads"). A singular
+    unit must end there, so "twenty amp breakers" is not a reading. Without a unit, it must be "it" or
+    nothing but a measurement, with no pause before "show me", and the number has to end there and be
+    more than "one".
+  - Requests are unchanged: "show me forty seven", "show me page forty seven", "hey Sam show me forty
+    seven", "the resistance test, show me forty seven". After a reading in words, a request is taken by
+    its own words, as it is after figures. "The meter reads one hundred twenty five show me forty
+    seven" asks for 47.
+  - Outside a "show me", a short remark with a number in words and its unit is a reading for
+    `ManualTurnClassifier`. `UnaskedPagePolicy` counts it in a longer one too. A time is not a unit
+    here ("give me one second").
+  - **Still a request:** a value with no unit after a bare name ("igniter resistance show me forty
+    seven") or a name outside the measurement words ("the gauge show me sixty"). **Still a statement:**
+    a plain number in words with no unit ("it's forty seven"), so `manual_figure` may open a page on
+    it. English only.
+  - **Phone check owed, with the glasses on:** say "the meter shows me one hundred twenty five volts"
+    and "it's forty seven ohms": no photo, and no page opens. Then "show me page forty seven" and
+    "show me the wiring diagram": each opens its page. Check which form speech recognition writes,
+    since it may turn the words into figures.
 - **The right task** (2026-12-01, found while fixing the repeated close). One `done` could still
   close the wrong task, and every case below was reproduced first:
   - With nothing in progress, "I replaced the igniter" closed a recommended or planned "Replace the
@@ -560,7 +586,8 @@ single-unit legacy record is byte-identical; a legacy identity decodes; the dige
   names pass ("the sensor" for "flame sensor"). A yes to a question worded any other way isn't
   taken, so the technician has to name the part or say it's done. A bare part answer isn't checked
   against the question's wording. English only, like the gate. Starting an older task on the Job tab isn't seen, and readings and photos
-  still go on the newest running task.
+  still go on the newest running task on the unit (the owner's choice, Plan
+  [EM](EM-work-record-and-parts.md), "Whose evidence it is").
 
   **Phone checks owed:**
   - With only "Replace the flame sensor" recommended, say "I replaced the igniter": the flame sensor

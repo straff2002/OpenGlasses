@@ -204,7 +204,7 @@ final class VanStockService {
             "\($0.part ?? "")~\($0.description ?? "")~\($0.quantity.map { String($0.scaled) } ?? "")~\($0.unit ?? "")~\($0.code ?? "")"
         }.joined(separator: "|")
         if let last = lastWrite, last.signature == signature, at.timeIntervalSince(last.at) < Self.duplicateWindow {
-            return "Already noted a moment ago, not noted twice. " + last.answer
+            return Self.alreadyNoted + last.answer
         }
         let result = run()
         let answer = Self.saying(result.answer, result.done)
@@ -998,7 +998,7 @@ final class VanStockService {
         }.joined(separator: "|")
         if let last = lastWrite, last.signature == signature,
            at.timeIntervalSince(last.at) < Self.duplicateWindow {
-            return "Already recorded a moment ago, not recorded twice. " + last.answer
+            return Self.alreadyRecorded + last.answer
         }
 
         let batch = makeID()
@@ -1020,8 +1020,29 @@ final class VanStockService {
     /// Nothing changed, nothing to say: `answer` unchanged.
     static func saying(_ answer: String, _ done: [String]) -> String {
         guard !done.isEmpty else { return answer }
-        return answer + "\n" + sayPrefix + done.joined(separator: "; ")
-            + ". Put this in the reply, whatever else the technician asked this turn."
+        return answer + "\n" + sayPrefix + done.joined(separator: "; ") + sayTail
+    }
+
+    /// Closes the same line.
+    private static let sayTail = ". Put this in the reply, whatever else the technician asked this turn."
+    /// How the reply opens when a model's retry was not written twice.
+    private static let alreadyRecorded = "Already recorded a moment ago, not recorded twice. "
+    private static let alreadyNoted = "Already noted a moment ago, not noted twice. "
+
+    /// What one spoken call came to, for the Activity trail.
+    enum CallChange: Equatable {
+        case made
+        /// The same call a moment ago made the change; this one did not make it again.
+        case alreadyMade
+        case none
+    }
+
+    /// Read from how the app's own sentence opens and closes the reply, and never from what is in
+    /// between, so nothing dictated can match. A call with several lines made a change if one of
+    /// them did.
+    static func change(in reply: String) -> CallChange {
+        guard reply.hasSuffix(sayTail) else { return .none }
+        return reply.hasPrefix(alreadyRecorded) || reply.hasPrefix(alreadyNoted) ? .alreadyMade : .made
     }
 
     // MARK: - Finding or making the line

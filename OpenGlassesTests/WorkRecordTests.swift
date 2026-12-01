@@ -386,6 +386,45 @@ final class WorkRecordTests: XCTestCase {
                        "the job's own reading did not move")
     }
 
+    /// On the next unit, nothing goes on a task left running on the one before: a reading, a page, a
+    /// photo and a clip go on the job until that unit has a task of its own.
+    func testEvidenceFromTheNextUnitStaysOffThePreviousUnitsTask() async throws {
+        let service = try lennoxSession()
+        let first = try service.addOperatorTask(title: "Replace the filter")
+        service.recordReading(quantity: "Supply voltage", value: "24.1", unit: "V")
+        XCTAssertEqual(service.task(id: first.id)?.evidence.readings.count, 1)
+        let before = try XCTUnwrap(service.task(id: first.id)?.evidence)
+
+        service.startNextUnit(nil)
+        func recordEach(_ number: Int) throws -> [String?] {
+            let reading = try XCTUnwrap(service.recordReading(quantity: "Coil resistance", value: "\(number)", unit: "ohms"))
+            service.logPageVerified(title: "Test Unit Service Manual", page: number, source: .manufacturerPDF)
+            service.logCitationOpened(Citation(kind: .manual, title: "Test Unit Service Manual", page: number + 50),
+                                      origin: .voice)
+            let photo = service.attachPhoto(Data("photo \(number)".utf8), caption: nil)?.lastPathComponent
+            let clip = service.attachClip(Data("clip \(number)".utf8), posterJPEG: nil, caption: nil,
+                                          durationSeconds: 1, filterWasOn: false, cutShort: false)
+            let media = try [photo, clip].map { id in
+                try XCTUnwrap(service.activeSession?.media.first { $0.id == id }, "kept on the job").taskId
+            }
+            return [reading.taskId] + media
+        }
+        let withNoTask = try recordEach(1)
+        XCTAssertEqual(withNoTask, [nil, nil, nil])
+        XCTAssertEqual(service.task(id: first.id)?.evidence, before, "the first unit's task is as it was")
+        let onTheJob = try XCTUnwrap(service.activeSession?.jobEvidence)
+        XCTAssertEqual([onTheJob.readings.count, onTheJob.pagesVerified.count, onTheJob.citationsOpened.count,
+                        onTheJob.photos.count], [1, 1, 1, 1])
+
+        let second = try service.addOperatorTask(title: "Replace the fan motor")
+        let withATask = try recordEach(2)
+        XCTAssertEqual(withATask, [second.id, second.id, second.id])
+        XCTAssertEqual(service.task(id: first.id)?.evidence, before)
+        XCTAssertEqual(service.activeSession?.jobEvidence, onTheJob)
+        XCTAssertEqual(service.task(id: second.id)?.evidence.readings.count, 1)
+        XCTAssertEqual(service.task(id: second.id)?.evidence.photos.count, 1)
+    }
+
     // MARK: - Parts requests
 
     func testAPartsRequestStandsWithoutATaskAndBasesAnswerChangesNothing() async throws {

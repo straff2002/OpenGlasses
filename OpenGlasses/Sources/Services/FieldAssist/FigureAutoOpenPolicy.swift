@@ -118,9 +118,14 @@ enum ManualTurnClassifier {
         return askingPhrases.contains { text.contains(" \($0) ") }
     }
 
-    /// A short remark carrying a plain number, which is how a reading is said aloud.
+    /// A short remark carrying a plain number, which is how a reading is said aloud. A number in
+    /// words ("forty seven") counts as one word, and needs its unit: on its own it is as often a
+    /// count or just a word ("the old one").
     private static func isReading(_ words: [String]) -> Bool {
-        words.count <= maximumReadingWords && words.contains(where: CodeTokenizer.isNumber)
+        if let spoken = ShowMeReadout.spokenMeasurement(in: words) {
+            return words.count - spoken.count + 1 <= maximumReadingWords
+        }
+        return words.count <= maximumReadingWords && words.contains(where: CodeTokenizer.isNumber)
     }
 
     // MARK: - Vocabulary
