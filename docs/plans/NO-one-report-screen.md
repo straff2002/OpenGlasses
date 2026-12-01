@@ -1,10 +1,10 @@
 # Plan NO — One Report Screen (choose what to send, see who gets it, read it all, then send it)
 
 **Status:** 🚧 P0 built 2026-12-01 (see [P0 as built](#p0-as-built-2026-12-01)); its phone checks and
-translations are owed. P1 built 2026-12-01 (see [P1 as built](#p1-as-built-2026-12-01)). P2 written
+translations are owed. P1 built 2026-12-01 (see [P1 as built](#p1-as-built-2026-12-01)). P2 built
 2026-12-01 (see [P2 as built](#p2-as-built-2026-12-01)): the screen, every way in and the audit
-record. **P2 hasn't been compiled and none of its tests have been run.** Until P3, some public text is
-out of date, including who some reports are addressed to (listed there). P3–P5 aren't built. Drafted
+record. **Don't release P2 without its separate public pages PR** (listed there). P2's phone checks
+are owed too. P3–P5 aren't built. Drafted
 2026-11-30; the owner took all ten decisions as recommended the same day.
 **Track:** Diagnostics and support, every build and every channel (store, TestFlight, phone-only).
 **Builds on:**
@@ -668,9 +668,15 @@ withholds, marking a pilot day as sent, one offer per crash), and checks 7, 8 an
 
 ## P2 as built (2026-12-01)
 
-**Nothing here has been compiled, run or seen on a phone.** The Mac's build slot was in use. The code
-was checked by reading it. The searches in `ReportWaysInGuardTests` and the wording comparison were
-also run as a script, without their planted mistakes.
+**266 focused unit test classes passed** (3,716 tests; 2 skipped: one needs iOS 27, and the other needs
+licensed manuals). **All four `ReportScreenUITests` passed** on an iPhone 16e simulator, including
+Apple's accessibility audit at the largest text size, apart from the findings the test defers. Nothing
+has been seen on a phone, and a build with Meta's experimental features wasn't compiled.
+
+`SettingsAccessibilityTests.testSettingsHubPassesAccessibilityAudit` failed in the same run: the text
+in the *Search Settings* box may be clipped at larger text sizes. P2 doesn't change that box. Plan
+[NE](NE-settings-search-and-pins.md) added it on 2026-11-25, while the nightly audit wasn't running any
+tests. It isn't fixed or deferred here.
 
 **The pieces**
 
