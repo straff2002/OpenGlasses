@@ -89,7 +89,124 @@ final class TaskCompletionGateTests: XCTestCase {
         XCTAssertFalse(TaskTitleMatch.isSameWork(replace, "Replace the flame sensor"))
     }
 
+    /// Titles alike but for what they number are different work, in figures or in words.
+    func testTitlesThatNumberDifferentThingsAreDifferentWork() {
+        let different = [
+            ("Replace the zone 1 valve", "Replace the zone 2 valve"), ("Replace zone one valve", "Replace the zone 2 valve"),
+            ("Replace valve one", "Replace valve 2"), ("Replace contactor K1", "Replace contactor K2"),
+            ("Service RTU-1", "Service RTU-2"), ("Check zone 1", "Check zone 2"),
+            ("Replace the zone 1 valve on unit 2", "Replace the zone 2 valve on unit 1"),
+            ("Replace valve 1", "Replace valves 1 and 2"), ("Replace the zone 1 valve", "Replace the zone 1 and zone 2 valves"),
+            ("Replace the 45/5 capacitor", "Replace the 35/5 capacitor"),
+            ("Replace the first-stage gas valve solenoid coil", "Replace the second-stage gas valve solenoid coil"),
+        ]
+        for (a, b) in different {
+            XCTAssertFalse(TaskTitleMatch.isSameWork(a, b), "\(a) / \(b)")
+            XCTAssertFalse(TaskTitleMatch.isSameWork(b, a), "\(b) / \(a)")
+        }
+    }
+
+    /// The same number said another way, a number only one title gives, a spelling and a part's
+    /// condition all still match.
+    func testTheSameWorkSaidAnotherWayStillMatches() {
+        let same = [
+            ("Replace the zone two valve", "Replace the faulty zone 2 valve"), ("Replace zone one valve", "Replace the zone 1 valve"),
+            ("Replace the zone twelve valve", "Replace the zone 12 valve"), ("Replace contactor K1", "Replace the K1 contactor"),
+            ("Replace the zone 1 valve on unit 2", "Replace the unit 2 zone 1 valve"),
+            ("Replace the 45/5 capacitor", "Replace the capacitor 45/5"), ("Replace the 45/5 capacitor", "Replace the capacitor"),
+            ("Replace the 24V transformer", "Replace the 24 V transformer"), ("Replace filter 01", "Replace filter 1"),
+            ("Replace one valve", "Replace the valve"), ("Replace the open ignitor", "Replace the igniter"),
+            ("Replace the faulty flame sensor", "Replaced the flame sensor"),
+        ]
+        for (a, b) in same {
+            XCTAssertTrue(TaskTitleMatch.isSameWork(a, b), "\(a) / \(b)")
+            XCTAssertTrue(TaskTitleMatch.isSameWork(b, a), "\(b) / \(a)")
+        }
+    }
+
+    func testATitleThatCouldBeEitherNumberedTaskMatchesBoth() {
+        let zones = ["Replace the zone 1 valve", "Replace the zone 2 valve"]
+        XCTAssertEqual(TaskTitleMatch.matches("Replace the zone valve", in: zones), [0, 1])
+        XCTAssertEqual(TaskTitleMatch.matches("Replace the zone one valve", in: zones), [0])
+        XCTAssertEqual(TaskTitleMatch.matches("Replace the zone 3 valve", in: zones), [])
+        XCTAssertEqual(TaskTitleMatch.matches("Replace the zone valve", in: [zones[0], "Replace the faulty zone valve", zones[1]]),
+                       [1], "one with no number either is the one meant")
+        XCTAssertEqual(TaskTitleMatch.matches("Replace the zone 1 valve", in: [zones[0], "Replace the zone valve"]), [0])
+        XCTAssertEqual(TaskTitleMatch.matches("Replace igniter", in: ["Replace the ignitor", "Replace the open igniter"]), [1])
+    }
+
     // MARK: - The task tool
+
+    func testASecondNumberedTaskIsAddedBesideTheFirst() async throws {
+        let service = try liveSession()
+        let tool = TaskTool(sessionService: service, currentUtterance: { nil })
+        for verb in ["add", "plan"] {
+            for zone in ["1", "2"] {
+                let title = "\(verb == "add" ? "Replace" : "Clean") the zone \(zone) valve"
+                let reply = try await tool.execute(args: ["verb": verb, "title": title])
+                XCTAssertTrue(reply.hasPrefix("Added \(title)"), reply)
+            }
+        }
+        let titles = ["Replace the zone 1 valve", "Replace the zone 2 valve", "Clean the zone 1 valve", "Clean the zone 2 valve"]
+        XCTAssertEqual(service.activeSession?.tasks.map(\.title), titles)
+
+        // Each is still itself when it is said again, and its status is its own.
+        let again = try await tool.execute(args: ["verb": "add", "title": "Replace the faulty zone two valve"])
+        XCTAssertTrue(again.hasPrefix("'Replace the zone 2 valve' is already on this job"), again)
+        _ = try await tool.execute(args: ["verb": "done", "task_id": titles[0]])
+        let finished = try await tool.execute(args: ["verb": "add", "title": "Replace the zone 1 valve"])
+        XCTAssertTrue(finished.contains("already on this job as done"), finished)
+        XCTAssertEqual(service.activeSession?.tasks.map(\.status), [.done, .inProgress, .accepted, .accepted])
+        XCTAssertEqual(service.activeSession?.tasks.map(\.title), titles)
+    }
+
+    /// "The zone valve" could be either one, so it starts, adds and recommends nothing.
+    func testATitleThatCouldBeEitherTaskAsksAndChangesNothing() async throws {
+        let service = try liveSession()
+        let tool = TaskTool(sessionService: service, currentUtterance: { nil })
+        for zone in ["1", "2"] {
+            _ = try await tool.execute(args: ["verb": "plan", "title": "Replace the zone \(zone) valve"])
+        }
+        let before = service.activeSession?.tasks
+        let both = "'Replace the zone valve' could be 'Replace the zone 1 valve' (accepted) or "
+            + "'Replace the zone 2 valve' (accepted), already on this job."
+        for verb in ["add", "plan"] {
+            let reply = try await tool.execute(args: ["verb": verb, "title": "Replace the zone valve"])
+            XCTAssertTrue(reply.hasPrefix(both), reply)
+        }
+        let proposed = try await ProposeTaskTool(sessionService: service)
+            .execute(args: ["title": "Replace the zone valve", "citation": "Service Manual p. 1"])
+        XCTAssertTrue(proposed.hasPrefix(both), proposed)
+        XCTAssertEqual(service.activeSession?.tasks, before)
+    }
+
+    func testASecondNumberedRecommendationIsRecorded() async throws {
+        let service = try liveSession()
+        let propose = ProposeTaskTool(sessionService: service)
+        for zone in ["1", "2"] {
+            let reply = try await propose.execute(args: ["title": "Replace the zone \(zone) valve", "citation": "Service Manual p. 1"])
+            XCTAssertTrue(reply.contains("I recommend Replace the zone \(zone) valve"), reply)
+        }
+        let repeated = try await propose.execute(args: ["title": "Replace the faulty zone 2 valve", "citation": "Service Manual p. 1"])
+        XCTAssertTrue(repeated.contains("not recommended again"), repeated)
+        XCTAssertEqual(service.activeSession?.tasks.map(\.title), ["Replace the zone 1 valve", "Replace the zone 2 valve"])
+    }
+
+    /// Closing a task that isn't on the job was told it was "already done" when only its number
+    /// differed from the one just closed.
+    func testClosingAnotherNumberedTaskIsNotARepeatOfTheLastClose() async throws {
+        let service = try liveSession()
+        let tool = TaskTool(sessionService: service, currentUtterance: { "I replaced the zone 1 valve" }, currentTurn: { 1 })
+        _ = try await tool.execute(args: ["verb": "add", "title": "Replace the zone 1 valve"])
+        _ = try await tool.execute(args: ["verb": "done", "task_id": "Replace the zone 1 valve"])
+        XCTAssertEqual(service.activeSession?.tasks.map(\.status), [.done])
+
+        let repeated = try await tool.execute(args: ["verb": "done", "task_id": "Replace zone 1 valve"])
+        XCTAssertTrue(repeated.contains("closed earlier this turn"), repeated)
+        let other = try await tool.execute(args: ["verb": "done", "task_id": "Replace the zone 2 valve"])
+        XCTAssertFalse(other.contains("already done"), other)
+        XCTAssertEqual(service.activeSession?.tasks.map(\.status), [.done])
+    }
 
     func testAConfirmedPlanIsQueuedOnceWithoutStartingWork() async throws {
         let service = try liveSession()
