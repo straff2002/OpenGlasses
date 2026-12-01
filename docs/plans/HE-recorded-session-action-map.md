@@ -23,7 +23,9 @@ asked, with any pass that is preparing it stopped first; and the job's log is wr
 the office's verified receipt is taken in, when the media is trimmed, and when a recording is
 deleted (see "Outside the job's page, as built"). Still unbuilt: starting, stopping and marking a
 recording by voice (left out on purpose — see that section), a setting to allow mobile data, the
-rest of P3, and P4. No bundle has left a physical phone. Drafted 2026-10-02 and
+rest of P3, and P4. No bundle is known to have left a physical phone. **Held items
+(2026-12-01):** an item the phone knows can't be sent no longer holds recordings back; everything
+else still does (Plan [T](T-offline-field-queue-and-sync.md)). Drafted 2026-10-02 and
 **revised the same day:**
 Greig moved the video analysis and the review surface to Avenkin Office. This plan is now the
 phone half — record, timeline, bundle, sync; the office half is specified in
@@ -207,8 +209,10 @@ a finished chunk is never sent twice and progress is countable.
   the organisation does not forbid), power (charging, or battery above a floor and posture
   normal — a new `PowerPosture` flag `defersBulkTransfer`), policy (profile, lease and binding
   current), medical mode, and "job reports and receipts first" — a bundle never starves small
-  traffic. Returns a reason in plain words when not eligible. `evaluateMedia` asks one thing
-  more of the video alone: a connection straight to the office, never a relay (decision 8).
+  traffic, and since 2026-12-01 one the phone knows to be held no longer stops a bundle (Plan
+  [T](T-offline-field-queue-and-sync.md), "What goes before a job recording"). Returns a reason
+  in plain words when not eligible. `evaluateMedia` asks one thing more of the video alone: a
+  connection straight to the office, never a relay (decision 8).
 - **`BundleSyncState`** (pure state machine):
   `recording → preparing (transcript, blur pass if required) → sealed → waiting(reason) →
   transferring(sent/total) → delivered (all chunks served) → acknowledged → trimmed`, with
@@ -366,7 +370,10 @@ are also in the fixtures' `rules` blocks.
   a refused one to `sealed` with nothing counted as sent.
 - *`SyncEligibility`.* Battery floor 50 % when not charging; when several things are in the way
   the one named is the first of: medical mode, the organisation's blur rule (added in P1),
-  profile, licence, pairing, network, power, office reachable, smaller traffic first.
+  profile, licence, pairing, network, power, office reachable, smaller traffic first. *Smaller
+  traffic (changed 2026-12-01):* it was anything pending in the offline queue, so one item that
+  could never be sent held every recording. It is now any item pending or being delivered that
+  the phone doesn't know to be held. A record the office hasn't answered still goes first.
 - *`RetentionDecision`.* A gigabyte is 10⁹ bytes. Trimming removes media only — the transcript
   stays with the timeline, manifest and receipt (the plan did not say). Choosing to keep waiting
   starts the 30 days again.

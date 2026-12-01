@@ -103,12 +103,12 @@ enum FieldAssistPaywallCopy {
     static let licenseHeader = String(localized: "Organisation Licence")
     static let licenseFooter = String(localized: "Enter the activation key or licence code your organisation issued. Licence codes are signed and checked on the phone; an activation key needs the internet once, to look it up.")
     static let purchaseHeader = String(localized: "Solo — In-App Purchase")
-    static let purchaseFooter = String(localized: "Subscription on this Apple ID. It covers the bundled vaults, vaults of your own with your manuals indexed on this phone, guided procedures, domain calculators, session log, and expert escalation.")
+    static let purchaseFooter = String(localized: "Subscription on this Apple ID. It covers starter vaults you make your own, with your manuals indexed on this phone, plus the reference vaults, guided procedures, domain calculators, session log, and expert escalation.")
     static let purchased = String(localized: "Unlocked with a legacy purchase")
     /// For someone holding the retired one-time unlock, or a solo-tier code: honest about what it
     /// bought, and about what the subscription adds. It never says "upgrade", because nothing they
     /// were sold has been taken away.
-    static let bundledVaultsOnly = String(localized: "Your purchase covers the bundled vaults. A subscription adds vaults of your own, with your manuals indexed on this phone; a team licence adds audited PDF export and organisation-issued configuration.")
+    static let bundledVaultsOnly = String(localized: "Your purchase covers the reference vaults. Choose which to show under Settings → Field Assist. A subscription adds starter vaults and vaults of your own, with your manuals indexed on this phone; a team licence adds audited PDF export and organisation-issued configuration.")
     /// A lapsed subscription is not a locked app: the vaults already installed stay readable, and a
     /// manual can still be taken off the phone. Only new manuals stop.
     static let ownVaultsLapsed = String(localized: "Your manual access has lapsed. Files stay on this phone and you can still remove them; reading and importing manuals need an active subscription.")

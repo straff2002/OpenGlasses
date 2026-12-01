@@ -339,6 +339,7 @@ struct OpenGlassesApp: App {
         // before anything is shown. After the enrolment and the licence above, which it reads.
         MainActor.assumeIsolated {
             JobVaults.shared.recordKeptFallback(purchasesRead: StoreKitService.shared.hasCheckedEntitlements)
+            JobVaults.shared.recordReferenceVaults()
         }
     }
 
@@ -352,6 +353,9 @@ struct OpenGlassesApp: App {
                 // and, on some launches, the screen.
                 if UITestSupport.isSet(.vaultAuthoring) {
                     UITestVaultAuthoring()
+                        .environmentObject(appState)
+                } else if UITestSupport.isSet(.vaultSetup) {
+                    UITestVaultSetup()
                         .environmentObject(appState)
                 } else if UITestSupport.isSet(.procedureRules) {
                     UITestProcedureRules()
@@ -2100,8 +2104,9 @@ class AppState: ObservableObject, AppStateProtocol {
             // Through a relay the recording's manifest, timeline and transcript go and its video
             // waits for a connection straight to the office.
             officeIsThroughRelay: pairing.officeIsThroughRelay,
-            // Job reports and receipts go first.
-            smallerItemsWaiting: offlineQueue.pendingCount > 0)
+            // Job reports and receipts go first, except one that can't go at all: it would hold
+            // every recording for as long as it is held itself.
+            smallerItemsWaiting: syncEngine.hasWorkAheadOfRecordings)
     }
 
     /// The conditions when the app itself has gone: nothing may be sent.

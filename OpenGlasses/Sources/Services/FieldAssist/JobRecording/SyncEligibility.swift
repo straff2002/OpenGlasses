@@ -5,8 +5,8 @@ import Foundation
 /// A recording is large and never urgent, so it waits for the right moment: no medical privacy
 /// mode, no organisation rule it does not meet, a current profile, licence and pairing, Wi-Fi
 /// (mobile data only when the person allows it and the organisation does not forbid it), power or
-/// a well-charged battery, an office that can be reached, and nothing smaller waiting — job
-/// reports and receipts always go first.
+/// a well-charged battery, an office that can be reached, and nothing smaller still to go — job
+/// reports and receipts go first, except one the phone knows to be held.
 ///
 /// One more rule is about the video alone (`evaluateMedia`): it goes only on a connection straight
 /// to the office, never through a relay. A relay is somebody else's server; it sees no content,
@@ -50,7 +50,8 @@ enum SyncEligibility {
         /// The route to the office is a relay, not a connection straight to it. That holds the
         /// video and nothing else (`evaluateMedia`).
         var officeIsThroughRelay = false
-        /// Job reports or receipts are still waiting to go.
+        /// Job reports or receipts have yet to go. One the phone knows to be held doesn't count
+        /// (`SyncEngine.hasWorkAheadOfRecordings`).
         var smallerItemsWaiting = false
     }
 

@@ -28,6 +28,10 @@ final class JobVaults: ObservableObject {
         var loadFallback: @MainActor () -> KeptFallbackVault.State? = { KeptFallbackVault.load() }
         var saveFallback: @MainActor (KeptFallbackVault.State) -> Void = { KeptFallbackVault.save($0) }
         var fieldAssistOn: @MainActor () -> Bool = { Config.fieldAssistEnabled }
+        var loadReferenceVaults: @MainActor () -> Set<String>? = { ReferenceVaults.load() }
+        var saveReferenceVaults: @MainActor (Set<String>) -> Void = { ReferenceVaults.save($0) }
+        /// Whether this phone's access includes vaults of its own, so it can make one.
+        var canMakeVault: @MainActor () -> Bool = { CustomVaultGateState.current().allowsImport }
     }
 
     static let shared = JobVaults()
@@ -57,6 +61,7 @@ final class JobVaults: ObservableObject {
             heldDefault: manager.heldDefaultTakingPriority,
             companyDefault: manager.companyDefaultVaultId,
             keptFallback: seams.loadFallback() == .kept ? KeptFallbackVault.vaultId : nil,
+            referenceVaults: seams.loadReferenceVaults() ?? [],
             choiceIsLocked: seams.choiceIsLocked()))
         if self === Self.shared { Self.lastSettled.set(decision.selection.vaultId) }
         return decision
@@ -120,6 +125,59 @@ final class JobVaults: ObservableObject {
         guard next != previous else { return }
         objectWillChange.send()
         seams.saveFallback(next)
+    }
+
+    // MARK: - Reference vaults (Plan NN §6)
+
+    /// Whether this phone can make a vault of its own. Without that, setup never offers one.
+    var canMakeVault: Bool { seams.canMakeVault() }
+
+    /// Whether this phone's access opens `manifest`: what `setReferenceVault` checks, for its screen.
+    func isUnlocked(_ manifest: VaultManifest) -> Bool { seams.isUnlocked(manifest) }
+
+    /// The built-in vaults that can be used for jobs, shown or not, in the registry's order.
+    func referenceManifests() -> [VaultManifest] {
+        seams.manifests().filter {
+            seams.source($0.id) == .builtIn && !JobVaultPolicy.neverJobVaults.contains($0.id)
+        }
+    }
+
+    /// What the locked preview lists: the vaults this phone shows and, on a Solo phone, the
+    /// reference vaults a purchase would let it add.
+    func previewManifests() -> [VaultManifest] {
+        let decision = decision()
+        let listed = manifests(decision.listed)
+        guard decision.phone == .solo else { return listed }
+        return referenceManifests().filter { !decision.listed.contains($0.id) } + listed
+    }
+
+    /// Show or hide a built-in vault on a Solo phone. Refused for one its access doesn't cover, and
+    /// for hiding the one new jobs use: another is chosen first, never by the app. Hiding changes
+    /// only the list, so the vault's files and the jobs done in it are untouched.
+    @discardableResult
+    func setReferenceVault(_ vaultId: String, shown: Bool) -> Bool {
+        let current = decision()
+        guard current.phone == .solo,
+              let manifest = referenceManifests().first(where: { $0.id == vaultId }) else { return false }
+        if shown {
+            guard seams.isUnlocked(manifest) else { return false }
+        } else {
+            guard current.choice != vaultId else { return false }
+        }
+        var ids = seams.loadReferenceVaults() ?? []
+        if shown { ids.insert(vaultId) } else { ids.remove(vaultId) }
+        objectWillChange.send()
+        seams.saveReferenceVaults(ids)
+        return true
+    }
+
+    /// Record once which built-in vaults this phone shows, before anything is drawn.
+    func recordReferenceVaults() {
+        let previous = seams.loadReferenceVaults()
+        guard previous == nil else { return }
+        objectWillChange.send()
+        seams.saveReferenceVaults(ReferenceVaults.initial(previous: previous, fieldAssistOn: seams.fieldAssistOn(),
+                                                          builtIn: Set(referenceManifests().map(\.id))))
     }
 
     // MARK: - Starts with no screen of their own
