@@ -157,7 +157,10 @@ enum ReportFileBuilder {
         location. Keys and tokens are masked.
         """
 
-    static let outsideJobsLeftOut = "conversations that weren't part of a job."
+    /// The activity trail doesn't say which of its rows were part of a job, so it stays in whole
+    /// and the file says so (the owner's choice).
+    static let outsideJobsLeftOut = "conversations that weren't part of a job. "
+        + "The activity trail is still included, and can mention things from outside jobs."
 
     private static func covers(_ contents: ReportContents, from start: Date, to end: Date,
                                format: JobTranscriptExport.Format) -> String {

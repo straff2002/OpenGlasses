@@ -48,7 +48,7 @@ struct UITestReportScreen: View {
             gather: { approval, _ in .success(parts(for: approval, now: now)) },
             canSendMail: { false },
             copy: { _ in },
-            record: { _ in },
+            record: { _ in true },
             pilotSent: { _ in },
             announce: { words in AccessibilityNotification.Announcement(words).post() })
         let folder = FileManager.default.temporaryDirectory

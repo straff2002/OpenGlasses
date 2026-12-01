@@ -186,6 +186,11 @@ final class ReportPlantedContentTests: XCTestCase {
             }
             XCTAssertEqual(report.turnCount, hasJob ? 1 : 0)
             XCTAssertTrue(text.contains("Leaves out: \(ReportFileBuilder.outsideJobsLeftOut)"))
+            // The trail stays in whole, and both the file and the switch say so.
+            XCTAssertTrue(text.contains(Planted.activity), "has a job: \(hasJob), the trail")
+            let trail = "The activity trail is still included, and can mention things from outside jobs."
+            XCTAssertTrue(ReportFileBuilder.outsideJobsLeftOut.hasSuffix(trail))
+            XCTAssertTrue(ReportWording.otherConversationsNote.hasSuffix(trail))
         }
         let on = F.text(try F.fullReport(.settings, F.day))
         XCTAssertTrue(on.contains(Planted.threadTitle) && on.contains("It's in the van."), "nothing was planted")

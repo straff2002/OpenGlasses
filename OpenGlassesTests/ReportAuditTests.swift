@@ -264,33 +264,139 @@ final class ReportAuditTests: XCTestCase {
 
     // MARK: - When it can't be saved
 
-    /// Like a clinical export, a record that can't be saved doesn't stop the report. The log is left
-    /// as it was, and says it wasn't saved.
-    func testARecordThatCantBeSavedDoesntStopTheReport() async throws {
-        struct Locked: Error {}
+    private struct Locked: Error {}
+
+    /// A log with one record already in it, which can't save any more.
+    private func brokenLog() -> (service: HIPAAComplianceService, store: MemoryAuditLogStore) {
+        let store = MemoryAuditLogStore()
+        let service = log(store)
+        XCTAssertTrue(service.record(.appLaunched, target: .complianceMode))
+        store.saveError = Locked()
+        return (service, store)
+    }
+
+    private func tap(_ route: ReportAudit.Route, on model: ReportScreenModel) {
+        switch route {
+        case .email: model.email()
+        case .share: model.share()
+        case .save: model.save()
+        }
+    }
+
+    /// With no first record, nothing opens, no file is left, and the screen says why. The log is
+    /// left as it was. Once it can save again, the same tap works.
+    func testNothingOpensWhenItsFirstRecordCantBeSaved() async throws {
+        Config.hipaaMode = true
+        for report in Self.reports where report.target != nil {
+            for route in ReportAudit.Route.allCases {
+                let label = "\(report.kind), \(route)"
+                let harness = ReportScreenHarness(F.policy(medical: true, email: F.support))
+                defer { harness.removeFiles() }
+                let (service, store) = brokenLog()
+                let before = store.stored
+                harness.auditLog = service
+                let model = await harness.opened(report.entry)
+                tap(route, on: model)
+
+                XCTAssertNil(model.sheet, label)
+                XCTAssertEqual(model.status?.text, ReportWording.auditNotSaved, label)
+                XCTAssertEqual(model.status?.kind, .error, label)
+                XCTAssertEqual(harness.said.last, ReportWording.auditNotSaved, label)
+                XCTAssertTrue(harness.filesOnDisk.isEmpty, label)
+                XCTAssertEqual(harness.audits.map { $0.result }, [.started], "\(label): nothing ended")
+                XCTAssertNotNil(model.report, "\(label): the report is still there to read")
+                XCTAssertEqual(service.auditLog.map { $0.kind }, [.appLaunched], label)
+                XCTAssertEqual(store.stored, before, label)
+                XCTAssertEqual(service.lastPersistenceFailure, .save, label)
+                XCTAssertEqual(AuditChain.verify(events: service.chain, checkpoint: nil), .intact, label)
+
+                store.saveError = nil
+                tap(route, on: model)
+                XCTAssertNotNil(model.sheet, label)
+                XCTAssertNil(model.status, label)
+                XCTAssertEqual(service.auditLog.map { $0.result }.last, .started, label)
+                model.close()
+            }
+        }
+    }
+
+    /// With no Mail account, Email opens the share sheet. It needs the record too, and the screen
+    /// doesn't say the share sheet opened when it didn't.
+    func testAnEmailThatWouldBecomeAShareNeedsItsRecordToo() async {
+        Config.hipaaMode = true
+        let harness = ReportScreenHarness(F.policy(medical: true, email: F.support))
+        defer { harness.removeFiles() }
+        harness.canSendMail = false
+        harness.auditLog = brokenLog().service
+        let model = await harness.opened(.day(F.now))
+        model.email()
+        XCTAssertNil(model.sheet)
+        XCTAssertEqual(model.status?.text, ReportWording.auditNotSaved)
+        XCTAssertEqual(harness.audits.map { $0.kind }, [.reportShare])
+        XCTAssertTrue(harness.filesOnDisk.isEmpty)
+    }
+
+    /// A broken log doesn't hold up what needs no record: technical details, and any report while
+    /// Medical Compliance is off.
+    func testABrokenLogOnlyStopsWhatNeedsARecord() async throws {
+        for medical in [true, false] {
+            Config.hipaaMode = true
+            let (service, store) = brokenLog()
+            let before = store.stored
+            Config.hipaaMode = medical
+            for report in Self.reports where !medical || report.target == nil {
+                for end in [End.sent, .shared, .saved] {
+                    let label = "\(report.kind), \(end), medical \(medical)"
+                    let harness = ReportScreenHarness(F.policy(medical: medical, email: F.support))
+                    defer { harness.removeFiles() }
+                    harness.auditLog = service
+                    let model = await harness.opened(report.entry)
+                    try send(model, end)
+                    XCTAssertNotEqual(model.status?.text, ReportWording.auditNotSaved, label)
+                    XCTAssertTrue(harness.filesOnDisk.isEmpty, label)
+                }
+            }
+            XCTAssertEqual(store.stored, before, "medical \(medical)")
+            XCTAssertEqual(service.auditLog.map { $0.kind }, [.appLaunched], "medical \(medical)")
+        }
+    }
+
+    /// A pilot day that couldn't be recorded wasn't sent.
+    func testAPilotDayThatCouldntBeRecordedIsntMarkedSent() async {
+        Config.hipaaMode = true
+        let policy = F.policy(medical: true, contacts: ["lead@northbridge.example"])
+        for route in [ReportAudit.Route.email, .share] {
+            let harness = ReportScreenHarness(policy)
+            defer { harness.removeFiles() }
+            harness.auditLog = brokenLog().service
+            let model = await harness.opened(.pilot(day: F.now))
+            XCTAssertNotNil(model.report, "\(route)")
+            tap(route, on: model)
+            XCTAssertNil(model.sheet, "\(route)")
+            XCTAssertEqual(model.status?.text, ReportWording.auditNotSaved, "\(route)")
+            XCTAssertTrue(harness.pilotDays.isEmpty, "\(route)")
+        }
+    }
+
+    /// If only the end can't be saved, the report has already gone. It ends as usual, its file is
+    /// removed, and the log has its start.
+    func testAnEndThatCantBeSavedDoesntUndoWhatWasSent() async throws {
         Config.hipaaMode = true
         for end in [End.sent, .shared, .saved] {
             let harness = ReportScreenHarness(F.policy(medical: true, email: F.support))
             defer { harness.removeFiles() }
             let store = MemoryAuditLogStore()
             let service = log(store)
-            XCTAssertTrue(service.record(.appLaunched, target: .complianceMode))
-            let before = store.stored
-            store.saveError = Locked()
             harness.auditLog = service
             let model = await harness.opened(.day(F.now))
-            try send(model, end)
-
-            XCTAssertEqual(harness.audits.map { $0.result }, [.started, .succeeded], "both were tried")
-            XCTAssertEqual(service.auditLog.map { $0.kind }, [.appLaunched], "a record that wasn't saved isn't shown")
-            XCTAssertEqual(store.stored, before)
-            XCTAssertEqual(service.lastPersistenceFailure, .save)
-            XCTAssertEqual(AuditChain.verify(events: service.chain, checkpoint: nil), .intact)
-            XCTAssertTrue(harness.filesOnDisk.isEmpty)
+            try send(model, end) { store.saveError = Locked() }
+            XCTAssertNil(model.sheet, "\(end)")
+            XCTAssertNotEqual(model.status?.text, ReportWording.auditNotSaved, "\(end)")
+            XCTAssertEqual(harness.audits.map { $0.result }, [.started, .succeeded], "\(end): both were tried")
+            XCTAssertEqual(service.auditLog.map { $0.result }, [.started], "\(end)")
+            XCTAssertEqual(AuditChain.verify(events: service.chain, checkpoint: nil), .intact, "\(end)")
+            XCTAssertTrue(harness.filesOnDisk.isEmpty, "\(end)")
         }
-        // The clinical export path this follows ignores the result too (a source check).
-        XCTAssertTrue(try F.source("Services/MedicalExportService.swift").contains(
-            "self?.hipaaService?.log(action: event.action, detail: event.detail)"))
     }
 
     // MARK: - Logs from before this change

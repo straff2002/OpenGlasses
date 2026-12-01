@@ -167,6 +167,7 @@ final class ReportWordingTests: XCTestCase {
         "Nothing is sent until you tap Send, and you can add to the email first",
         "It hasn't been sent yet", "Not sent", "Mail couldn't send the report",
         "This phone has no Mail account, so the share sheet opened",
+        "Nothing was opened, because the audit record couldn't be saved",
         "The file could not be written on this phone", "There's no conversation on this phone yet",
         "There are no saved jobs on this phone", "There's nothing on this phone for that",
     ]

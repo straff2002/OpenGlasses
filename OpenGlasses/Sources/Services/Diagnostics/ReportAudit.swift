@@ -41,12 +41,12 @@ struct ReportAudit: Equatable {
 
 extension HIPAAComplianceService {
 
-    /// Records it while Medical Compliance is on, and nothing while it's off. Like a clinical
-    /// export's records, one that can't be saved doesn't stop the report: the log is left as it
-    /// was, and `lastPersistenceFailure` says so.
-    @discardableResult
+    /// Records it while Medical Compliance is on, and nothing while it's off. **False only when a
+    /// record was needed and couldn't be saved**, so a report isn't held up where none is needed.
+    /// The log is then left as it was. `ReportScreenModel` opens nothing without the first record.
     func record(_ audit: ReportAudit) -> Bool {
-        record(audit.kind, actor: .wearer, target: audit.target, purpose: .wearerRequest,
-               result: audit.result, correlation: audit.attempt.uuidString)
+        guard Config.hipaaMode else { return true }
+        return record(audit.kind, actor: .wearer, target: audit.target, purpose: .wearerRequest,
+                      result: audit.result, correlation: audit.attempt.uuidString)
     }
 }

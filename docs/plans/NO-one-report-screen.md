@@ -248,7 +248,7 @@ of what happened, not what was said.
 | **A job** | Everything said on the job, its job log, how the AI answered, the app's events from five minutes before it started to five minutes after it ended, and recent debug messages. |
 | *(all but technical details, as a second line)* | It also includes details about this phone *(Glasses: and your glasses)*, and crash notes from that time. Your company, name, technician ID, licence and enrolment are included if they're set. It can contain customers' names, addresses and anything else that was said. Text from your manuals' tables and pages is left out of lookup results, but answers and rule chains can still quote it. |
 | *(custom names, under technical details)* | Tools and models you named yourself are shown as "custom". |
-| **Include conversations outside jobs** (a day) | Turn off to leave out conversations that weren't part of a job. |
+| **Include conversations outside jobs** (a day) | Turn off to leave out conversations that weren't part of a job. The activity trail is still included, and can mention things from outside jobs. |
 | **When** (technical details) | **Last 24 hours** · **Up to 7 days**. Includes earlier times the app was open. |
 
 **Send to**
@@ -289,6 +289,10 @@ of what happened, not what was said.
 
 **Added in P2** (the plan had no words for these, so the owner hasn't chosen them yet)
 
+- **The audit record couldn't be saved** (Medical Compliance; the owner chose to stop and explain, and
+  these are the words for it): *"Nothing was opened, because the audit record couldn't be saved. While
+  Medical Compliance is on, reports with conversations need one. You can still send technical details
+  from Settings › Advanced & Support › Send a Report."*
 - **After saving:** *"Saved to Files."*
 - **The short-lived file couldn't be written:** *"The file could not be written on this phone. Try
   again."*
@@ -480,8 +484,8 @@ README row and the plans it changes.
   `DiagnosticExportBuilder`, its view and its coordinator, and the old support sheet, each once
   nothing uses it. `DiagnosticsRedactor`, the crash section, the mail outcome type and any other
   shared piece move to their own files first. Keep clearing the old export folder at launch.
-- The support guide, `support.html`, `privacy.html` and the App Store review notes describe the one
-  screen. Plans DC, FV, DM, MB, MH and JQ link here. A source test stops a second report builder or
+- The support guide, `support.html`, `privacy.html` and the App Store review notes have moved to
+  their own PR, merged when the build with P2 is released (see P2 as built). Plans DC, FV, DM, MB, MH and JQ link here. A source test stops a second report builder or
   a second sender being added.
 
 ### P4 — translations (its own PR)
@@ -724,8 +728,11 @@ conversations are unlocked.
   and its end can be matched. The log has no fingerprint of the report itself.
 - **A start with no end** means how it ended isn't known, for example because the app closed first. A
   draft's record stays `draftSaved`: Mail can send it later, and the app can't tell.
-- **If a record can't be saved, the report still goes**, as clinical exports do. The log is left as it
-  was, and `lastPersistenceFailure` says so. No screen shows that today.
+- **If the first record can't be saved, nothing opens** (the owner's choice, 2026-12-01): no Mail,
+  share sheet or file picker. The file is removed and the screen says why. The log is left as it was.
+  This is stricter than clinical exports, which go anyway. Technical details, and any report while
+  Medical Compliance is off, need no record and aren't held up. If only the *end* can't be saved, the
+  report has already gone, and the log has its start.
 - **These are new cases, not new fields,** so every digest is worked out as before. Older logs decode
   and verify, and so does anything that checks an exported log. An *older build* can't read the new
   cases. It would move the log aside and keep it, as with any new kind of event.
@@ -747,8 +754,12 @@ conversations are unlocked.
 - **§6 has the owner's words** for a pilot report with nobody to send to. The other new messages are
   listed there under *Added in P2*, and the owner hasn't chosen them.
 
-**Public text that's out of date until P3.** The first two are about who receives a report or what it
-has. Don't release P2 before they're fixed.
+**Public text that P2 makes out of date.** The first two are about who receives a report or what it
+has. **The owner's choice (2026-12-01): the changes are their own PR, merged when the build with P2 is
+released, so the pages match the version people have. Don't release P2, to testers or the store,
+without merging it.** It covers `privacy.html`, `support.html`, the guide and the App Store review
+notes, which P3 was going to update. It also says the activity trail is still included when
+conversations outside jobs are left out.
 
 1. **Who it goes to:** `privacy.html` ("Report a Problem is addressed to us, even on an organisation's
    phone", and "Export Diagnostics has no address filled in"), `support.html` ("an email addressed to
@@ -764,7 +775,9 @@ has. Don't release P2 before they're fixed.
    Send Today's Activity, *Email to Support*, *Share the File…* and the banner's *Send to support* in
    `support.html`, `privacy.html` and the guide, and the App Store review notes.
 
-**For the owner: what the activity trail has** (found by reading the code; nothing was changed)
+**What the activity trail has.** The owner's choice (2026-12-01): keep the trail when the switch is off.
+The words beside the switch and in the file say it's still included, and can mention things from
+outside jobs. What follows was found by reading the code.
 
 With *Include conversations outside jobs* off, a day's file says it leaves them out. **Its activity
 trail can still have some of what was asked for or said outside jobs.** Both the old report and this
@@ -810,14 +823,14 @@ mistake.
 5. **Something changes:** change the support email or turn Medical Compliance on while a report is
    open, then tap each button.
 6. **Locked conversations:** cancel Face ID from each choice, then unlock. Technical details never ask.
-7. **Medical Compliance:** read the audit log after each action and end, and export it.
+7. **Medical Compliance:** read the audit log after each action and end, and export it. If there's a
+   safe way to stop the log saving, check that nothing opens and the screen says why.
 8. **Leaving an organisation** with a report open, and with the share sheet up.
 9. **Size and VoiceOver:** the largest 7-day report, how long it takes to make, scrolling it, the
    largest text size on the smallest iPhone, each spoken message, and the phone-only build.
 
-**Left for later:** P3 removes the old code (`ReportWaysInGuardTests` lists every part) and updates the
-public text above. P4 translates the new text. P5's checks are still owed. Nobody has chosen what to do
-about the activity trail.
+**Left for later:** P3 removes the old code (`ReportWaysInGuardTests` lists every part). The public text above
+has its own PR, merged with the release. P4 translates the new text. P5's checks are still owed.
 
 ## Risks
 

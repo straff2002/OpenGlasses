@@ -150,7 +150,8 @@ final class ReportScreenModel: ObservableObject {
             = ReportScreenModel.makeFile
         var canSendMail: @MainActor () -> Bool
         var copy: @MainActor (ReportClipboardItem) -> Void
-        var record: @MainActor (ReportAudit) -> Void
+        /// False when the audit log needed this and couldn't save it.
+        var record: @MainActor (ReportAudit) -> Bool
         /// Mail said a pilot day was sent, or its share was completed.
         var pilotSent: @MainActor (Date) -> Void
         var announce: @MainActor (String) -> Void
@@ -654,7 +655,7 @@ final class ReportScreenModel: ObservableObject {
             return
         }
         let id = UUID()
-        begin(id, report, by: .email, lease: nil)
+        guard begin(id, report, by: .email, lease: nil) else { return }
         PrivacyLog.transfer(.reportExport, .shareStarted)
         sheet = .mail(ReportEmail(id: id, report: report, reason: request.reason))
     }
@@ -692,20 +693,27 @@ final class ReportScreenModel: ObservableObject {
         PrivacyLog.transfer(.reportExport, .exported)
         files.beginShare(lease)
         let id = UUID()
-        begin(id, report, by: route, lease: lease)
+        guard begin(id, report, by: route, lease: lease) else { return false }
         let file = ReportFileToSend(id: id, url: lease.fileURL, title: report.title)
         sheet = route == .save ? .save(file) : .share(file)
         return true
     }
 
+    /// Records that it's about to open. If the audit log needs that record and can't save it, the
+    /// file goes, the screen says why, and nothing may open.
     private func begin(_ id: UUID, _ report: SendableReport, by route: ReportAudit.Route,
-                       lease: StagedExportLease?) {
+                       lease: StagedExportLease?) -> Bool {
         var pilotDay: Date?
         if case .pilot(let day) = report.approval.selection.entry { pilotDay = day }
         let sending = Sending(contents: report.contents.kind, route: route, pilotDay: pilotDay, lease: lease)
+        guard record(sending, .started, attempt: id) else {
+            if let lease { files.finishShare(lease, outcome: .failed) }
+            tellAboutTap(Message(text: ReportWording.auditNotSaved, kind: .error))
+            return false
+        }
         unfinished[id] = sending
         presented = id
-        record(sending, .started, attempt: id)
+        return true
     }
 
     /// How Mail ended. Only `sent` means it left the phone.
@@ -773,7 +781,9 @@ final class ReportScreenModel: ObservableObject {
             presented = nil
             sheet = nil
         }
-        record(sending, result, attempt: id)
+        // It has already ended, so a record that can't be saved now can't stop it. The first one is
+        // in the log.
+        _ = record(sending, result, attempt: id)
         if let lease = sending.lease {
             let outcome: StagedExportCoordinator.ShareOutcome
             switch result {
@@ -789,10 +799,11 @@ final class ReportScreenModel: ObservableObject {
         return true
     }
 
-    private func record(_ sending: Sending, _ result: AuditResult, attempt: UUID) {
+    /// True when it's saved, or when no record is needed, as for technical details.
+    private func record(_ sending: Sending, _ result: AuditResult, attempt: UUID) -> Bool {
         guard let audit = ReportAudit(sending.contents, by: sending.route, result: result, attempt: attempt)
-        else { return }
-        seams.record(audit)
+        else { return true }
+        return seams.record(audit)
     }
 }
 

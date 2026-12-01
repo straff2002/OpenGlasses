@@ -48,7 +48,7 @@ enum ReportWording {
 
     static var otherConversations: String { String(localized: "Include conversations outside jobs") }
     static var otherConversationsNote: String {
-        String(localized: "Turn off to leave out conversations that weren't part of a job.")
+        String(localized: "Turn off to leave out conversations that weren't part of a job. The activity trail is still included, and can mention things from outside jobs.")
     }
 
     static var when: String { String(localized: "When") }
@@ -151,6 +151,9 @@ enum ReportWording {
     }
 
     static var saved: String { String(localized: "Saved to Files.") }
+    static var auditNotSaved: String {
+        String(localized: "Nothing was opened, because the audit record couldn't be saved. While Medical Compliance is on, reports with conversations need one. You can still send technical details from Settings › Advanced & Support › Send a Report.")
+    }
     static var fileNotWritten: String { String(localized: "The file could not be written on this phone. Try again.") }
 
     static var bannerButton: String { String(localized: "Send a Report") }

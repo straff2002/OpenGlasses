@@ -122,7 +122,7 @@ final class ReportScreenHarness {
             copy: { self.copied.append($0) },
             record: { audit in
                 self.audits.append(audit)
-                self.auditLog?.record(audit)
+                return self.auditLog?.record(audit) ?? true
             },
             pilotSent: { self.pilotDays.append($0) },
             announce: { self.said.append($0) },
