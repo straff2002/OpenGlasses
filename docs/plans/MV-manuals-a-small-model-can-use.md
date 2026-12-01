@@ -697,6 +697,13 @@ manuals aren't committed, and it needs a PDF with page labels.
 - **Qualification app** (simulator build, not run on a phone): it had stopped compiling on 2026-11-26,
   when the local runtimes began logging with `PrivacyToken(modelName:)`, which the app's stub didn't
   have. CI doesn't build it. `b6fe340b2` adds that to the stub, and the app builds at `a33f54961`.
+- **Again on merged main**, at `274e6db6c` (main `5f00b429c`, with P0 and PRs 1319 and 1321 to 1324),
+  on another new iOS 26.5 simulator: the Debug build and 447 classes, the earlier list and main's new
+  tests. 5,900 passed, 15 skipped and 2 failed. The failures are the same two
+  `MyManualsStoreKitCatalogTests` tests. The extra skip is another test that needs iOS 27. The
+  `Tools/LicenceIssuance` tests, the eval harness builds, the corpus check, the qualification app
+  build, the simulator Release build (not installed) and the contract scripts passed, with the same
+  counts as above. The phone-only build wasn't repeated here. CI builds it on the pull request.
 
 **The corpus.** §8's new categories are graded by those tests, against the app's own path, and
 **aren't in the corpus yet**. Its cases script a model's calls, and these turns mostly have none. They
