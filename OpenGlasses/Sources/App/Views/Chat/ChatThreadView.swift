@@ -28,8 +28,8 @@ struct ChatThreadView: View {
     @State private var attachNotice: String?
     /// Raised when making this thread the live one would take the technician out of an open job.
     @State private var pendingLeaveJob: JobThreadQuestion?
-    /// A reply's support report, asked for from its bubble (Plan MH P1).
-    @State private var replyReport: SupportReportRequest?
+    /// The report screen for one reply, asked for from its bubble (Plan MH P1).
+    @State private var replyReport: ReportScreenRequest?
 
     @ObservedObject private var weatherThreads = WeatherAttributionThreads.shared
 

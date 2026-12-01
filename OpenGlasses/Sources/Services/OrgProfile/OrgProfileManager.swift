@@ -332,9 +332,7 @@ final class OrgProfileManager: ObservableObject {
                 OrgCredentialSync.shared.forget()
                 PilotReportStore.shared.clear()
                 AppStateProvider.shared?.pilotReportDays = []
-                if AppStateProvider.shared?.supportReportRequest?.pilotDay != nil {
-                    AppStateProvider.shared?.supportReportRequest = nil
-                }
+                AppStateProvider.shared?.closeReports()
                 Task { @MainActor in
                     await OrgDepartureService.shared.begin(
                         reason, organizationName: profile?.organizationName ?? "your organisation",

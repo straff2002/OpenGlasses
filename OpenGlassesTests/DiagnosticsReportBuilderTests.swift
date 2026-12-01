@@ -204,7 +204,8 @@ final class DiagnosticsReportBuilderTests: XCTestCase {
 
     // MARK: - Copying it (a source check: it reads the screen's code)
 
-    /// Copy Report in Settings opens the report; the only copying is inside the sheet that shows it.
+    /// Nothing in Settings copies a report. The old sheet's copying is still inside the sheet that
+    /// shows it, which nothing opens (`ReportWaysInGuardTests`). P3 removes both.
     func testTheOnlyCopyIsFromThePreview() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("OpenGlasses/Sources/App/Views/DiagnosticsSupportView.swift")
@@ -213,9 +214,7 @@ final class DiagnosticsReportBuilderTests: XCTestCase {
         let settings = source[..<sheet.lowerBound]
         XCTAssertFalse(settings.contains("UIPasteboard"), "nothing is copied before it's been shown")
         XCTAssertEqual(source[sheet.lowerBound...].components(separatedBy: "UIPasteboard.general.string = report.body").count, 2)
-        let row = try XCTUnwrap(settings.range(of: #"OGRow("Copy Report""#))
-        let button = try XCTUnwrap(settings.range(of: "Button {", options: .backwards,
-                                                  range: settings.startIndex..<row.lowerBound))
-        XCTAssertTrue(settings[button.lowerBound..<row.lowerBound].contains("presentReport()"))
+        XCTAssertFalse(settings.contains("Copy Report"))
+        XCTAssertFalse(settings.contains("DiagnosticsReportSheet("))
     }
 }

@@ -78,7 +78,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // Advanced
     case developer, promptInspector, networkActivity, liveVision, documents, captureFlow
     // Diagnostics & Support
-    case diagnosticExport
+    case sendReport
 
     /// The screen this one is reached through, below its category's own screen, where there is one.
     /// For the "where it lives" line.
@@ -828,6 +828,30 @@ enum SettingsIndex {
 
     // MARK: Diagnostics & Support
 
+    /// What replaced an entry, by the id it had (Plan NO). A pin for the old one opens the new one.
+    static let replacements: [String: String] = [
+        "send-todays-activity": "send-a-report",
+        "report-a-problem": "send-a-report",
+        "export-diagnostics": "send-a-report",
+    ]
+
+    /// The names of the six rows *Send a Report* replaced (Plan NO), so they still find it, and the
+    /// words that found those rows.
+    private static var reportKeywords: String {
+        let words: [String] = [
+            String(localized: "Send Last Conversation"),
+            String(localized: "Send Today's Activity"),
+            String(localized: "Send a Day's Activity…"),
+            String(localized: "Report a Problem"),
+            String(localized: "Copy Report"),
+            String(localized: "Export Diagnostics"),
+            String(localized: "Send to Support"),
+            String(localized: "bug, problem", comment: "Settings search keywords, comma-separated"),
+            String(localized: "diagnostics file, log", comment: "Settings search keywords, comma-separated"),
+        ]
+        return words.joined(separator: ", ")
+    }
+
     private static var diagnostics: [SettingsIndexEntry] {
         let ownerControls: [SettingsIndexGate] = [.managed(.area(.ownerControls)), .notSimpleMode]
         return [
@@ -838,17 +862,12 @@ enum SettingsIndex {
             setting("lock-settings", String(localized: "Lock Settings"),
                     String(localized: "Face ID, passcode", comment: "Settings search keywords, comma-separated"),
                     in: .diagnostics, gate: ownerControls),
+            screen("send-a-report", String(localized: "Send a Report"), reportKeywords,
+                   in: .diagnostics, opens: .screen(.sendReport)),
             setting("support-email", String(localized: "Support email"), in: .diagnostics),
-            setting("send-todays-activity", String(localized: "Send Today's Activity"), in: .diagnostics),
             setting("run-diagnostics", String(localized: "Run Diagnostics"),
                     String(localized: "self-test, test", comment: "Settings search keywords, comma-separated"),
                     in: .diagnostics),
-            setting("report-a-problem", String(localized: "Report a Problem"),
-                    String(localized: "bug, problem", comment: "Settings search keywords, comma-separated"),
-                    in: .diagnostics),
-            screen("export-diagnostics", String(localized: "Export Diagnostics"),
-                   String(localized: "diagnostics file, log", comment: "Settings search keywords, comma-separated"),
-                   in: .diagnostics, opens: .screen(.diagnosticExport)),
             setting("delete-ai-turn-records", String(localized: "Delete AI Turn Records"),
                     String(localized: "turn records, traces", comment: "Settings search keywords, comma-separated"),
                     in: .diagnostics),

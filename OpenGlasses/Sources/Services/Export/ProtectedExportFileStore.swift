@@ -89,7 +89,11 @@ final class ProtectedExportFileStore {
     /// the URL it is given. Any failure — writing, or setting a security attribute — removes the
     /// whole session directory before throwing, so a partially protected file never survives the
     /// call.
+    ///
+    /// The file is named by a UUID unless the caller gives `fileName`, which is for a name the app
+    /// made itself and that can't hold anybody's words (`SendableReport.fileName`).
     func createSession(fileExtension: String,
+                       fileName: String? = nil,
                        now: Date = Date(),
                        write: (URL) throws -> Void) throws -> ProtectedExportSession {
         let sessionID = UUID()
@@ -105,7 +109,8 @@ final class ProtectedExportFileStore {
             throw ProtectedExportFault.setupFailed
         }
 
-        let fileURL = directory.appendingPathComponent("\(UUID().uuidString).\(fileExtension)")
+        let fileURL = directory.appendingPathComponent(
+            fileName.flatMap(Self.usableFileName) ?? "\(UUID().uuidString).\(fileExtension)")
         guard Self.isContained(fileURL, within: root) else {
             try? fileManager.removeItem(at: directory)
             throw ProtectedExportFault.setupFailed
@@ -198,6 +203,13 @@ final class ProtectedExportFileStore {
         let rootPath = root.standardizedFileURL.resolvingSymlinksInPath().path
         let candidate = url.standardizedFileURL.resolvingSymlinksInPath().path
         return candidate.hasPrefix(rootPath.hasSuffix("/") ? rootPath : rootPath + "/")
+    }
+
+    /// `name` as it is, or nil when it can't be a plain file name: nothing in it may need changing,
+    /// and it can't be hidden, which is what the completion marker is.
+    static func usableFileName(_ name: String) -> String? {
+        let isPlain = sanitizedDisplayName(name, fallback: "") == name
+        return isPlain && !name.isEmpty && !name.hasPrefix(".") && name.utf8.count <= 120 ? name : nil
     }
 
     /// Display names come from outside this type — a tool argument, a wearer-typed title. They

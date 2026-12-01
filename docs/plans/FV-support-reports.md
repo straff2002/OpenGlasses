@@ -3,6 +3,9 @@
 > **Changed 2026-12-01 by Plan [NO](NO-one-report-screen.md) P0:** who reports are addressed to, what counts
 > as a company phone, and Medical Compliance. Reply and conversation reports have no debug log.
 > *Where reports go* below is out of date.
+>
+> **P2 (written 2026-12-01, not yet compiled)** replaces the review sheet, the three rows in Settings and
+> *Send to support* with the Send a Report screen. Every way in below opens it.
 
 **Status:** 🚧 Implemented 2026-09-26, headless. Not compiled or run on a device in the session that
 wrote it: the first build is CI's. Live voice modes are not traced yet (see *Not covered*).

@@ -216,7 +216,7 @@ struct PastJobView: View {
                                         titleVisibility: .visible) {
                         Button("Transcript") { exportTranscript() }
                         Button("Support report with troubleshooting details") {
-                            appState.openSupportReport(.job(sessionId: sessionId))
+                            appState.openReport(.pastJob(sessionId: sessionId))
                         }
                         Button("Cancel", role: .cancel) {}
                     } message: {

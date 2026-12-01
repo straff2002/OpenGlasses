@@ -126,6 +126,9 @@ enum UITestSupport {
         /// author's own AI already read, so a suggested rule shows beside its sentence. Drawn in
         /// place of the app's screens; nothing is saved (there is no vault behind it).
         case procedureRules = "-OGUITestProcedureRules"
+        /// Plan NO P2: the report screen on made-up reports, opened by a button in place of the
+        /// app's screens. Nothing is read, and nothing can be sent (`UITestReportScreen`).
+        case reportScreen = "-OGUITestReportScreen"
         /// Plan ND P2: with `freshInstall`, the first run walks the managed route for an invented
         /// company that offers ChatGPT and the on-device model and pins no model. A profile is signed
         /// by a key this build cannot hold, so no enrolment is faked: only the route's inputs are the
