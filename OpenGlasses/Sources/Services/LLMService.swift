@@ -574,8 +574,7 @@ class LLMService: ObservableObject {
         // Gemma-style templates have no separate system channel — this whole prompt is merged
         // into the model's first *user* turn, and a small model can flip roles and reply to
         // "OpenGlasses" instead of the wearer. Pin the speaker identity explicitly.
-        let speaker = device == .glasses ? "the user wearing the glasses" : "the user"
-        return prompt + "\n\nThe person speaking to you is \(speaker). Address them directly as \"you\". Never address \(Config.assistantName) — that is your own name."
+        return prompt + "\n\n" + SpeakerLine.current(device: device, route: .onDevice)
     }
 
     /// The instructions for Apple's on-device model, built to fit its 4,096-token window
@@ -585,7 +584,6 @@ class LLMService: ObservableObject {
     static func appleOnDevicePrompt(locationContext: String?, memoryContext: String?,
                                     weatherContext: String? = nil,
                                     device: AssistantIdentity.Device = .phone) -> String {
-        let speaker = device == .glasses ? "the user wearing the glasses" : "the user"
         let built = AppleOnDeviceInstructions.build(.init(
             persona: Config.systemPrompt(device: device),
             appGuide: SystemPromptBuilder.onDeviceAppGuide(appName: RegistrationFlow.appName),
@@ -599,7 +597,7 @@ class LLMService: ObservableObject {
             job: Config.fieldAssistActive ? FieldSessionService.shared.activeSession.map(AppleOnDeviceInstructions.JobSummary.init(session:)) : nil,
             fieldAssistActive: Config.fieldAssistActive,
             modelSettingsPath: "Settings > \(SettingsHub.path(to: .intelligence))",
-            speakerLine: "The person speaking to you is \(speaker). Address them directly as \"you\". Never address \(Config.assistantName) — that is your own name."))
+            speakerLine: SpeakerLine.current(device: device, route: .onDevice)))
         if built.memoryDroppedCharacters > 0, let memory = memoryContext {
             MemoryContextRecorder.noteClip(renderedCharacters: max(memory.count - built.memoryDroppedCharacters, 0),
                                            droppedCharacters: built.memoryDroppedCharacters)
@@ -648,7 +646,6 @@ class LLMService: ObservableObject {
     static func condensedCloudPrompt(locationContext: String?, memoryContext: String?, hasImage: Bool,
                                      toolGuide: String, device: AssistantIdentity.Device = .phone)
         -> (text: String, blocks: [TurnTimeline.PromptBlock]) {
-        let speaker = device == .glasses ? "the user wearing the glasses" : "the user"
         let built = AppleOnDeviceInstructions.build(.init(
             persona: Config.systemPrompt(device: device),
             appGuide: SystemPromptBuilder.onDeviceAppGuide(appName: RegistrationFlow.appName),
@@ -662,7 +659,7 @@ class LLMService: ObservableObject {
             job: Config.fieldAssistActive ? FieldSessionService.shared.activeSession.map(AppleOnDeviceInstructions.JobSummary.init(session:)) : nil,
             fieldAssistActive: Config.fieldAssistActive,
             modelSettingsPath: "Settings > \(SettingsHub.path(to: .intelligence))",
-            speakerLine: "The person speaking to you is \(speaker). Address them directly as \"you\". Never address \(Config.assistantName) — that is your own name.",
+            speakerLine: SpeakerLine.current(device: device, route: .cloud),
             includesManualsNote: false))
         var text = built.text
         var blocks = built.blocks
