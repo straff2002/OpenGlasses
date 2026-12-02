@@ -94,6 +94,8 @@ enum ReportFixtures {
         static let searchResult = "Two burners were recalled in May"
         static let argument = "the Tui Street freezer"
         static let toolResult = "Use the larger breaker for Tui Street"
+        static let lookup = "Kōwhai chiller ratings"
+        static let lookupResult = "Found in row 3, under Full load"
         static let document = "Northbridge boiler handbook"
         static let vault = "Northbridge private manuals"
         static let workbook = "Riverside Clinic stock"
@@ -108,7 +110,7 @@ enum ReportFixtures {
         /// A day's full report is meant to carry every one of these.
         static let inADayReport = [
             technician, customer, address, part, jobNumber, jobName, spoken, threadTitle, query, searchResult,
-            argument, toolResult, document, vault, workbook, tool, model, modelName, glasses, wakePhrase,
+            argument, toolResult, lookup, lookupResult, document, vault, workbook, tool, model, modelName, glasses, wakePhrase,
             activity, requestID, bundleID,
         ]
 
@@ -246,11 +248,15 @@ enum ReportFixtures {
         timeline.manualPassages = ["\(Planted.document), page 12"]
         let evidence = TurnTimeline.ToolEvidence(arguments: [(name: "where", value: Planted.argument)],
                                                  returned: .asReturned(Planted.toolResult))
+        // A lookup's record has no text from the book itself, only how much was left out.
+        let lookup = TurnTimeline.ToolEvidence(arguments: [(name: "table", value: Planted.lookup)],
+                                               returned: .bookTextLeftOut(Planted.lookupResult, leftOut: 41))
         timeline.toolCalls = [
             .init(name: Planted.tool, outcome: "completed"),
             .init(name: "web_search", outcome: "completed",
                   search: .init(query: Planted.query, result: Planted.searchResult)),
             .init(name: "rule_chain", outcome: "completed", detail: evidence),
+            .init(name: "table_lookup", outcome: "completed", detail: lookup),
         ]
         return TurnTrace(timeline, sealedAt: date.addingTimeInterval(3))
     }

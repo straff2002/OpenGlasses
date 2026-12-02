@@ -1,12 +1,18 @@
 # Plan NO — One Report Screen (choose what to send, see who gets it, read it all, then send it)
 
-**Status:** 🚧 P0 built 2026-12-01 (see [P0 as built](#p0-as-built-2026-12-01)); its phone checks and
-translations are owed. P1 built 2026-12-01 (see [P1 as built](#p1-as-built-2026-12-01)). P2 built
+**Status:** 🚧 P0 built 2026-12-01 (see [P0 as built](#p0-as-built-2026-12-01)); its phone checks are
+owed. P1 built 2026-12-01 (see [P1 as built](#p1-as-built-2026-12-01)). P2 built
 2026-12-01 and merged 2026-12-02 as `4919db395` (PR 1319; see [P2 as built](#p2-as-built-2026-12-01)):
-the screen, every way in and the audit record. Its phone checks are owed too. P3 built 2026-12-02
-(see [P3 as built](#p3-as-built-2026-12-02)): the old report code is gone. Its phone check is owed.
-P4 and P5 aren't done. **No build with P2 goes to testers or the store until the public pages, draft
-PR 1320, are merged with that release.** Drafted 2026-11-30; the owner took all ten decisions as
+the screen, every way in and the audit record. Its phone checks are owed too. P3 built 2026-12-02 and
+merged the same day as `2289d9289` (PR 1324; see [P3 as built](#p3-as-built-2026-12-02)): the old
+report code is gone. Its phone check is owed. P4 written 2026-12-02 (see
+[P4 as built](#p4-as-built-2026-12-02)): the new text is in all 14 languages, the old text is gone, and
+the owner has chosen four wording changes and a sentence about pilot reports. An independent reviewer
+found 51 important and 94 minor translation problems. All 145 are resolved, and the same reviewer
+rechecked the fixes. **Nothing has been built or tested, and no native speaker has checked the
+translations.** P5 isn't done.
+The public pages (PR 1320) merged on 2026-12-02 as `540337fc1`, with the release that has P2 and P3, and
+are live. That release doesn't have P4's translations. Drafted 2026-11-30; the owner took all ten decisions as
 recommended the same day.
 **Track:** Diagnostics and support, every build and every channel (store, TestFlight, phone-only).
 **Builds on:**
@@ -243,11 +249,11 @@ of what happened, not what was said.
 
 | Choice | Under it |
 |---|---|
-| **Technical details only** | The app version, this phone, *(Glasses: your glasses' connection and battery,)* the app's events, self-test results and crash notes. No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location. |
+| **Technical details only** | The app version, this phone, *(Glasses: your glasses' connection, battery and feature results,)* the app's events, self-test results, crash notes, some settings (such as your AI provider) and counts (such as how many documents you have). No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location. *(First sentence: the owner's choice, 2026-12-02.)* |
 | **This reply** | Your question and this reply, how the AI answered, and the app's events from a minute before to a minute after. For web searches, Field Assist lookups and rule chains, what was asked and what came back. |
 | **This conversation** (from Settings: **Last conversation**) | Everything said in it, how the AI answered, and the app's events from five minutes before to five minutes after. For web searches, Field Assist lookups and rule chains, what was asked and what came back. |
-| **A day** | That day's conversations, jobs and job logs, how the AI answered, the activity trail, the app's events and recent debug messages. |
-| **A job** | Everything said on the job, its job log, how the AI answered, the app's events from five minutes before it started to five minutes after it ended, and recent debug messages. |
+| **A day** | That day's conversations, jobs and job logs, how the AI answered, the activity trail, the app's events and recent debug messages. For web searches, Field Assist lookups and rule chains, what was asked and what came back. *(Last sentence: the owner's choice, 2026-12-02.)* |
+| **A job** | Everything said on the job, its job log, how the AI answered, the app's events from five minutes before it started to five minutes after it ended, and recent debug messages. For web searches, Field Assist lookups and rule chains, what was asked and what came back. *(Last sentence: the owner's choice, 2026-12-02.)* |
 | *(all but technical details, as a second line)* | It also includes details about this phone *(Glasses: and your glasses)*, and crash notes from that time. Your company, name, technician ID, licence and enrolment are included if they're set. It can contain customers' names, addresses and anything else that was said. Text from your manuals' tables and pages is left out of lookup results, but answers and rule chains can still quote it. |
 | *(custom names, under technical details)* | Tools and models you named yourself are shown as "custom". |
 | **Include conversations outside jobs** (a day) | Turn off to leave out conversations that weren't part of a job. The activity trail is still included, and can mention things from outside jobs. |
@@ -268,6 +274,34 @@ of what happened, not what was said.
 | No address, company phone | Your company hasn't added a support address. Ask your manager for it, or share the file with someone at your company. |
 | No address, Medical Compliance on a personal phone | Add a support address in Settings › Advanced & Support, or share the file. While Medical Compliance is on, reports with conversations can't be emailed to the developer from here. |
 | No address, pilot report (owner's choice, 2026-12-01) | While Medical Compliance is on, pilot reports can't be emailed to the developer from here, and there are no other pilot contacts. Add one in Settings → Advanced & Support, or share the file. |
+
+**Under the support email, in Settings** (the owner's choice, 2026-12-02, in two steps). There's no
+note when the saved address is the one used.
+
+| When | What it says |
+|---|---|
+| Empty, and reports go to the developer (a personal phone) | Empty: reports go to *address*. |
+| Empty, and they go to the office | Empty: reports with conversations or jobs go to *address*. |
+| Empty, on a company phone with nobody to send them to | Empty: this is a company phone, so reports with conversations or jobs can only be shared or saved until its support address is added. |
+| Empty, in Medical Compliance on a personal phone | Empty: while Medical Compliance is on, reports with conversations or jobs can only be shared or saved until a support address is added. |
+| Mistyped, and reports go to the developer (a personal phone) | That doesn't look like an email address, so reports will go to *address* until it's fixed. |
+| Mistyped, and they go to the office | That doesn't look like an email address, so reports with conversations or jobs will go to *address* until it's fixed. |
+| Mistyped, with nobody to send them to | That doesn't look like an email address. Reports with conversations or jobs can only be shared or saved until it's fixed. |
+| The developer's address, on a company phone | That's an address of Avenkin's developer. A company phone doesn't use it for reports with conversations or jobs. |
+| The developer's address, in Medical Compliance on a personal phone | That's an address of Avenkin's developer. While Medical Compliance is on, it isn't used for reports with conversations or jobs. |
+| *After either of those, with an office* | Those reports go to *address*. |
+| *After either of those, with nobody to send them to* | Those reports can only be shared or saved until another address is added. |
+| *Next, when the developer is the only one technical details can go to* | Technical details go to Avenkin's developer, including after a crash. |
+| *Last, in every note, while pilot reports are on* | Pilot reports follow their own settings instead. |
+
+Pilot reports have conversations and jobs. They go to their own contacts and can't be saved, so without
+the last sentence the note would be wrong while they're on. It depends only on the pilot switch, not on
+the contacts, and nothing that decides who a report goes to uses it.
+
+**Under *Delete AI Turn Records*, in Settings** (the owner's choice, 2026-12-02): *"Kept on this phone
+for up to 14 days for support reports: models, timings, manual pages, errors, web search queries and the
+text or pages the search returned, and what Field Assist lookups and rule chains were asked and what came
+back. Keys and tokens are masked."*
 
 **Buttons and messages**
 
@@ -443,8 +477,8 @@ English headings, as today.
 Each phase is one PR, with focused tests and a Release build first. Each updates this plan, its
 README row and the plans it changes.
 
-**P2's public pages are written (2026-12-01)** on `docs/report-screen-public-pages`, as their own PR.
-Merge it with the release that has P2, not before, and change its dates to the release date.
+**P2's public pages** were their own PR (1320), merged on 2026-12-02 as `540337fc1` with the release
+that has P2. The privacy policy takes effect that day.
 
 ### P0 — stop what's wrong today (before the new screen)
 
@@ -497,6 +531,9 @@ Built 2026-12-02: see [P3 as built](#p3-as-built-2026-12-02).
   being added.
 
 ### P4 — translations (its own PR)
+
+Written 2026-12-02: see [P4 as built](#p4-as-built-2026-12-02). The second check and the
+reviewer's recheck are done.
 
 - The new text in every complete language, and the old text removed. Text telling people what's
   included or who receives it gets a second check.
@@ -956,6 +993,348 @@ phone-only build wasn't made locally; CI makes it.
 text. Nothing in `Localizable.xcstrings` has changed. **Left for P5:** every phone check listed for
 P0, P2 and P5. P3 adds one: update over a build that used Export Diagnostics, and check that
 `Caches/DiagnosticExports` is empty.
+
+## P4 as built (2026-12-02)
+
+**Nothing has been built or tested, and no native speaker has checked the translations.** P4 changes the app's string catalog and the plans. It also makes the four
+wording changes below and adds a sentence about pilot reports, with their tests.
+**Who any report goes to hasn't changed.**
+
+**The owner hasn't chosen the wording in §6's *Added in P2*.** If any of it changes, its translations
+have to change too. PR 1320 (the public pages) merged on 2026-12-02 for the release that has P2 and P3. That release went
+out without P4.
+
+### The four wording changes (the owner's choice, 2026-12-02)
+
+The first two came from problems found while translating, the last two from the review. §6 has the
+words.
+
+1. **A day and a job** now say they include what was asked and what came back for web searches, Field
+   Assist lookups and rule chains. They always did, but only a reply and a conversation said so. A pilot
+   day shows the same description.
+2. **The note under the support email** says *reports with conversations or jobs* where it used to say
+   only *reports*, says they can be saved as well as shared, and says *Technical details go to Avenkin's
+   developer, including after a crash.* It used to say only that a crash report could go to the
+   developer, with technical details only. The new sentence has the same condition as the old one. In
+   `ReportPolicy`, whenever that's true, the developer is the default and only choice for technical
+   details, and crash reports have nothing else.
+3. **Technical details** also names results from the glasses' features, some settings (such as the AI
+   provider) and counts (such as how many documents there are). The second and third sentences haven't
+   changed.
+4. **The text under *Delete AI Turn Records*** now says the records also have what Field Assist lookups
+   and rule chains were asked and what came back.
+
+**Pilot reports needed a decision of their own.** The first approved note would have been wrong while
+they were on. They have conversations and jobs, go to their own contacts and can't be saved. If Medical
+Compliance leaves nobody to send one to, it can only be shared, whatever the support email is. In a
+model of 192 combinations, those sentences were used in 108 and wrong in 81, every one with pilot
+reports on. The owner chose to add one last sentence to the note: *Pilot reports follow their own
+settings instead.*
+
+- **When it's there:** in every note while the pilot switch is on, even with no valid contacts. If
+  there's no note, it doesn't add one.
+- **The switch:** `DiagnosticsSupportView` watches the same saved value as the *Pilot reports* toggle on
+  that page, so the note changes with it. `PilotReportStore.enabled`, which offers and reports use,
+  reads that value too. It's passed to `supportEmailNote(pilotReportsAreOn:)` as a plain value. The
+  rules don't store it, and the policy doesn't use it.
+- **Whether it's the office** comes from the rules' own recipient: it's the office unless
+  `DeveloperContact` says the address is the developer's. Displayed text isn't compared.
+
+**Tests for all four**
+
+- **`SupportEmailNoteTests` is new.** It has 288 combinations, which include the 192 plus a switch
+  that's off with saved contacts and one that's on without any. The expected notes, recipients and
+  technical details recipients are written out. Each note is also compared with `ReportPolicy` without
+  using those rows. It also checks:
+  - pilot reports go only to their own contacts
+  - neither the note nor the pilot settings change who any other report goes to
+  - what the screen lets someone email, share and save
+  - the live switch, by reading the source
+  - planted mistakes in the words, against the policy and in the source are found
+- **`ReportAddressRulesTests`** runs all its old cases with pilot reports off and on. No case has gone.
+- **`ReportPlantedContentTests.testEveryFullReportHasWhatWasAskedAndWhatCameBack`** is new. It looks for a
+  web search, a rule chain and a lookup in every kind of full report. `ReportWordingTests` checks the
+  sentence in all four descriptions, and that it isn't in technical details'. It names the tests that
+  prove it.
+- **Shared test data:** the made-up AI turns had no lookup, so they now have a table lookup. Its name,
+  what was asked and the answer are planted too, so technical details mustn't have them. In
+  `ReportExpectedText`, `jobAsked` and `talk` changed: the *tools* line has one more tool, with four new
+  lines after the rule chain. That covers every full report: a reply, conversation, day, job and crash.
+  **The new lines were written by hand** from the code that prints a tool's details, which is the same
+  now as before P0. The dropped-line check covers every one.
+- **Technical details:** `TechnicalDetailsTests` checks that everything the sentence names is in the
+  file. It uses a real document store to show that the count is the library's, and that nothing inside
+  the documents is printed. `ReportWordingTests` names these tests, so a claim can't lose its proof.
+- **AI turn records:** `TurnTraceTests` checks that a lookup's and a rule chain's question and answer are
+  kept with keys masked, that *Delete AI Turn Records* deletes them, and that the row uses the approved
+  words.
+- **The exact counts in `ReportOneRouteGuardTests` haven't changed.** In Python copies, its count, type
+  and live rules checks pass, with none of 231 planted uses missed. `ReportWaysInGuardTests`' source
+  checks of the old route, ways in, ways out and Settings page pass too, and so do the live switch's,
+  which caught all 15 planted mistakes.
+
+### The catalog
+
+**Added: 84 keys in all 14 languages.** The report screen, its email and the banner's button have 61 of
+them. *Send a Report* is also the row in Settings. Of the rest, 11 are in the note under the support
+email, seven are on the rest of the Advanced & Support page, four are about licence codes and one is the
+description of pilot reports.
+
+- **Finding them:** Apple's extraction tool, on every Swift file the four PRs changed. Its usual mode
+  misses text passed through a `LocalizedStringKey` parameter, such as a section's heading, so every
+  possible key in those files was listed too. Each file that draws or words a report was also read.
+- **`%lld lines`** has plurals, with each language's own forms. English never shows *1 lines*:
+  technical details are always longer. Other languages use their *one* form for other numbers too. For
+  example, Russian uses it for 21.
+- **Every other key is plain text with at most one value,** always text: one or more addresses, or the
+  file's name. None needs an English entry.
+- **Two keys go into the email:** *The report is attached (…)* and *Anything else you noticed:*. They
+  were already marked for translation, so they're translated.
+
+**Left out on purpose**
+
+- **`Open the report`:** Debug-only UI test data.
+- **Report files, email subjects, file names, self-test lines and event lines** stay in English, so
+  support can read them. *custom* stays in English in every language because that's what the file
+  prints.
+- **Ask Avenkin's help:** almost none of it is translated (111 of its 112 strings aren't in the
+  catalog), so it needs its own work.
+- **`Job number, vault or machine`:** that prompt is being changed separately.
+
+**Removed: 56 old entries.** Plan NO P4 calls for this, although a catalog sync normally only adds.
+
+| From | Entries | What they were |
+|---|---|---|
+| P0 (PR 1305) | 16 | Wording about reports in Settings, Report a Problem, Export Diagnostics and the old sheet, which P0 changed. P3's list of 38 doesn't include them |
+| P1 (PR 1314) | 0 | It replaced no text |
+| P2 (PR 1319) | 11 | The old Settings rows and their messages, the Discord row's old description and the banner's old button |
+| P3 (PR 1324) | 27 | The old sheet, its email and the Export Diagnostics view |
+| P4 | 2 | The old note for a mistyped support email with nobody to send reports to, and the old text under *Delete AI Turn Records* |
+
+Earlier P4 commits also added eight keys that the wording changes replaced. They've been removed, so
+they're in neither total.
+
+- **Finding them:** each PR's Swift text was extracted before and after it, both ways. Every key that
+  went was checked again on this branch, and all 38 on P3's list could go. The ten that P4 replaced
+  were checked the same way.
+- **Checking them:** every Swift file was searched, including tests, extensions and the watch, and code
+  in any `#if`. So was every plist, script and JSON file. That included interpolated and joined strings,
+  and keys that differ only in case or punctuation. The few places that look up a key from a variable
+  were read: none can be given one of these.
+- **Two are still in Swift, but never looked up:** *The file* is part of an add-on error. A test's list
+  of sentences has *There's no conversation on this phone yet*; the screen's sentence has a full stop
+  and its own key.
+- **Kept:** Settings search's seven old names, and text these PRs didn't replace. That includes some
+  older report text nothing uses, such as two notes that name *Settings → Diagnostics & Support*.
+
+**Fixed before the review: 29 older translations in 5 keys.** The review changed nine of them
+again. Before the review, each older key used by the report screen, its messages,
+*Reports* and *Get Help*, the pilot settings and the banners was read in every language. So were the
+text at the top of the page and the *Delete AI Turn Records* row. Only real mistakes were fixed, not
+style:
+
+| English | Languages | What was wrong |
+|---|---|---|
+| Nothing is ever sent on its own… | ar, fr-CA, ja, ko, zh-Hant | It could be read as nothing being sent alone, or by itself. Arabic also said you *record* every line, not see it |
+| | zh-Hans | It said nothing had been sent separately, and didn't say who sees every line |
+| | it, pt-BR | It said a report is made only when you ask for it and see every line |
+| Include conversations outside jobs | ar, fr-CA, hu, it, ja, ko, nl, pt-BR, zh-Hans | The word meant employment, work, the workplace or tasks, not the app's word for jobs. The Dutch verb can also mean *record* |
+| Email Report | ar, it, ja, ko, nl, zh-Hans, zh-Hant | It named a report about email, or an email report, not what the button does |
+| Discord | it, ko, nl, pt-BR | The app's name had been translated as the word for strife |
+| Masked before you saw it: … | hu | It used the word for someone wearing a mask |
+
+**The catalog edits**
+
+- **Each kind of change has its own commit:** three of additions, three of removals and three of fixes.
+  With `git diff --minimal`, the additions remove no lines (7,168, 880 and 264 added) and the removals
+  add none (4,782, 616 and 264 removed). The fixes change 29 lines, then 240, then 23, one for each value. A
+  script checked that the 240 are only translation values, in the languages and keys listed.
+- **Nothing else changed:** against `main`, there are 9,774 keys instead of 9,746, and 172 older values
+  in 34 keys are different. The other 9,656 entries are byte for byte the same. Keys are
+  still in Xcode's order, with no duplicates and no new stale keys. The scripts that prove this
+  caught every planted mistake.
+- **The widget, watch and watch widget catalogs have none of these keys,** so nothing in them changed.
+- **The phone-only build's copy of the catalog** leaves out entries with certain words in any language.
+  It keeps all 84 new keys and 32 of the 33 fixed
+  older ones. The other is about the band check, and `main`'s copy leaves it out too.
+
+**How the translations were checked**
+
+- **By script, for the 84 new keys in all 14 languages:**
+  - nothing missing, empty or left in English
+  - placeholders, numbers, separators, final punctuation, quotation marks, product names and *custom*
+  - the wrong script or language, such as Russian letters in Ukrainian or Simplified characters in
+    Traditional Chinese, and lengths that stand out
+  - every Settings path, *Medical Compliance* and *Field Assist*, exactly as each is translated in the
+    catalog. *Files* is written as the catalog writes Apple's app, which in Hungarian takes an ending
+  - brackets in pairs, and the same ones as the English where it has any
+  - 36 phrases and terms, each written one way. They include a pilot, an AI turn, who a report goes to,
+    an empty field, who sends a report, and the report as the subject of *but not your
+    location*. The two long paragraphs match after their first sentence
+  - counts of negations, limits (*only*, *until*, *while*, *still*, *can*) and *developer* and *company*.
+    The differences were read: each was only how that language says it
+- **Planted mistakes:** the scripts caught all 43. The catalog guard allows up to 5% of a language to be
+  missing, so the exact count has to show a missing translation, and it does.
+- **By looking them up:** a compiled copy had no warnings. Foundation looked up all 84 keys in every
+  language, with sample values and line counts of 0, 1, 2, 3, 5, 11, 21 and 100. It also looked up the
+  161 older values that had changed by then. All 1,435 results were right. That was before the last 23
+  fixes. The final catalog compiles with no warnings. Foundation puts direction
+  marks around addresses and file names in Arabic and Urdu.
+- **By running the extraction again:** the only report text still missing is what was left out on
+  purpose, and the failed-turn reason below. Each of the 84 keys was taken out in turn. The mode that
+  lists every possible key reported all of them, and the usual mode reported 76.
+- **By Python copies of the guards:** the tests that read the catalogs, except
+  `testCompleteLanguagesAreOfferedAsBundled` and `LensButtonRowLanguageTests`, which need the app. No
+  lens button uses any of these keys. Every language still has all its translations: 9,689 of 9,689
+  before, and 9,717 of 9,717 now.
+- **By reading them:** the translator checked each translation against the English, language by
+  language, and then its negations, limits and recipients. The review below is separate.
+
+### The independent review
+
+A reviewer who hadn't made the translations read 65 of the new keys and 38 older ones, in all 14
+languages. These say what's in a report, who receives it, or how it's sent, kept or recorded. The
+reviewer also read `%lld lines`. The reviewer isn't a native speaker.
+
+| | Found | Correction used | Fixed with different words | Rejected |
+|---|---|---|---|---|
+| Critical | 0 | 0 | 0 | 0 |
+| Important | 51 | 47 | 4 | 0 |
+| Minor | 94 | 70 | 24 | 0 |
+
+- **Each finding** was checked against the English, the code and the rest of the catalog before it was
+  decided. For 21 minor findings, the reviewer was unsure: 13 of those suggestions were used, and eight
+  were fixed with different words. A script checked that all 145 have a decision, and that each final
+  text is the one in the catalog.
+- **Six were in keys the new English replaced:** four important ones (Chinese technical details, where
+  *it includes* could be about what's left out) and two minor ones (in the text under *Delete AI Turn
+  Records*). They're fixed in the new keys, and all 14 languages now say it's the report that includes
+  those details.
+- **The same mistakes elsewhere:** another 101 values had the same problem as a finding, or used a term
+  that changed. Altogether 240 values changed in 54 keys: 22 new keys and 32 older ones. That includes
+  three descriptions of support reports on the Jobs tab, three French ones on the glasses pages, the hint
+  under *Report this reply* and the name of *Delete AI Turn Records*. Where *Pilot reports* has a new
+  name, every sentence about them uses it. No other sentence names *Delete AI Turn Records* or *Include
+  conversations outside jobs*. No extension's catalog has any of these keys.
+
+| What | How it's written now |
+|---|---|
+| A pilot (a trial) | ar المشروع التجريبي · es-MX programa piloto · fr-CA projet pilote · hu pilot- · it progetto pilota · ja 試験運用 · ko 시범 운영 · nl pilot · pt-BR programa piloto · ru пилотный проект · uk пілотний проєкт · ur پائلٹ پروجیکٹ · zh-Hans 试点 · zh-Hant 試用 |
+| An AI turn | ar تفاعل مع الذكاء الاصطناعي · es-MX turno de la IA · fr-CA échange avec l’IA · hu AI-forduló · it turno dell’IA · ja AIターン · ko AI 턴 · nl AI-beurt · pt-BR interação da IA · ru обращение к ИИ · uk звернення до ШІ · ur AI ٹرن · zh-Hans and zh-Hant AI 回合 |
+| Who a report goes to | ru, ja, ko and Chinese name the recipient or address. uk says who it's addressed to. The others use an ordinary word for *go* |
+| *Empty:* | ja, zh-Hans and zh-Hant now say the field is empty, not *if it's empty* or *leave it empty* |
+| A support report | In all the text the app uses, it's now *rapport de soutien* in fr-CA and *rapporto di supporto* in it |
+| *This report says where* | Every language now says it's where in the app |
+| *Nothing is sent until you send it* | ar, hu, it, ja, ko and ru now say that the person is the one who sends it |
+| *That day's* | In the pilot description, the debug messages are now separate in every language. *These*, under the pilot contacts, is clearly the addresses, and only the offer of a report depends on them |
+| A job | One job, or something that isn't part of any job, never being at work |
+
+- **For a native speaker to check first:**
+  - the word for a pilot in ar, es-MX, hu, ja, nl (for the Netherlands and Belgium), pt-BR, ru and ur.
+    zh-Hant 試用 is also the word for *try*
+  - who a report goes to, in ru and uk
+  - an AI turn in ar, and *Empty:* in both kinds of Chinese
+  - Hungarian *Bejelentés* for reporting a reply, and *a job* in Urdu
+
+**The reviewer's recheck (2026-12-02).** The same reviewer read 296 final values again: the 42 new ones,
+the 240 that changed, and *%lld lines* in every language. They also read the support email note's
+sentences together in the app's order in every language. They weren't shown how each finding had been
+decided.
+
+- **Of the first 145 findings,** 139 are fixed (47 important and 92 minor). The other six were in text
+  the new English replaced, and the new text doesn't have those problems. Nothing was lost in the fixes.
+- **No critical problems.** There were 11 new important ones and 18 minor ones, some in text outside the
+  296. All 11 were in three older strings about exporting a job or a day on the Jobs tab. *Manual pages*
+  had become pages made by hand, and a transcript had become a record of the work. None of the 11 was on
+  the report screen, in the support email note or under *Delete AI Turn Records*.
+- **All 21 definite corrections were used:** the 11 important ones and 10 minor ones. Four of those make
+  it clear in both kinds of Chinese that the whole report can have customers' names, not just the company
+  details. The other eight minor findings are low confidence, so they're left for a native speaker.
+- **Two more, on the *Export a day…* button, weren't from the review.** In Korean it used the word for
+  exporting goods, and the Hungarian wasn't grammatical. Both now match *Export transcript…* in their
+  language. So 23 values changed in seven keys, and nothing else. **The reviewer hasn't seen these 23 in
+  the catalog.** 21 are the reviewer's own words.
+- **Limits:** 104 of the final values are exactly what the reviewer first suggested, so the recheck was
+  partly of their own words. One of their scripts also loaded a list they'd been told not to read. They
+  say they didn't use anything from it, and replaced the script straight away. The reviewer isn't a
+  native speaker, so no language is fully verified.
+
+**Found, and not changed.** The owner hasn't decided about any of these. The reviewer raised most of the
+English ones, and each was checked against the code.
+
+- **What's in a report**
+  - The note under *Include conversations outside jobs* only says the activity trail is still included.
+    A day's report still has the app's events and the newest debug messages too. Neither is limited to
+    jobs.
+  - The descriptions say *what was asked and what came back* and *everything said*, but some of that can
+    be cut or missing:
+    - Searches, lookups and rule chains: long questions and results are cut. A lookup's result leaves
+      out the book's text, or only its size is kept. If the AI provider ran a search itself, only the
+      pages and passages it cited are kept.
+    - Live voice modes don't record AI turns, and private conversations don't keep these words. AI turn
+      records are removed after 14 days, or sooner if they reach their storage limit. The app keeps 200
+      conversations, so an older job's AI replies may be gone.
+    - The text under *Delete AI Turn Records* has the same limits.
+  - Full reports also have the region, App Store country, time zone and self-test results. *Details
+    about this phone* doesn't name them.
+  - The pilot reports description doesn't say that:
+    - the debug messages are the newest 60 lines when the report is made
+    - nothing is offered without valid contacts, or while a job, a live session or CarPlay is open
+    - days from the last week can be offered
+  - *This report includes what was said* is shown for every full report to the developer, even a day with
+    nothing said.
+- **Who it goes to**
+  - *Send a report so we can fix it?* is shown even if the report goes to a support email, which can be
+    the company's.
+  - When a licence code is removed, the message says reports *can be addressed to the app's developer*.
+    They can't while another usable support email is saved, because full reports only go to that.
+  - *You can't choose the developer*, on a company phone, isn't true of its pilot contacts. The note
+    about the developer's own address on a company phone doesn't cover them either. It only says pilot
+    reports follow their own settings while they're on.
+  - *Who will receive that day's conversations and jobs* (pilot contacts) sounds certain, but nobody has
+    received anything until it's sent and delivered.
+- **The support email**
+  - *Your company hasn't added a support address* is also shown when one was added but can't be used,
+    because it's mistyped or the developer's, and there's no usable office address.
+  - The notes say reports can only be shared or saved until the support email is added or fixed. There
+    are other ways that can change: on a company phone, adding an office address the app can use, and on
+    a personal phone, turning Medical Compliance off. *Will go to … until it's fixed* can also change
+    before then, if the office address changes.
+  - The field's hint says it's where reports are emailed, but the saved address isn't always used. The
+    note under the field says so.
+- **Sending**
+  - *Mail couldn't send the report. Share or save it instead.* and *Email, share and save all use this
+    file* both say a pilot report can be saved, but it can't. The second also mentions email when there's
+    no address, and so no **Email Report** button.
+  - The note under **Email Report** says it opens an email. If the phone can't send mail, the share
+    sheet opens instead. The app only knows that mail can't be sent (`canSendMail()` is false), which may
+    not mean there's no account.
+  - Two *This phone has no Mail account* messages, the ones without an address, can't appear, because
+    there's no **Email Report** button without an address.
+  - The pilot report's no-address sentence uses *→* in its Settings path. The other new text uses *›*.
+- **Text on the screen that's always English:**
+  - The reason for a report from a failed turn (*An AI turn failed at …*), which also goes into the
+    email. The reasons for crash and reply reports are translated.
+  - *No job number*, where a job has none.
+  - What's on each day in the day menu, such as *2 jobs, 1 conversation*. It can also say *1 AI turns*
+    or *1 activities*.
+  - What was masked, which shows the app's own names, such as `labelled_secret`.
+- **Older translations outside the report screen:** *Jobs* as a title means recruitment or employment in
+  Korean, Hungarian and Portuguese. In the Jobs tab's description of a support report, *manual pages*
+  can mean pages done by hand in Arabic, French and Hungarian.
+
+**Public pages:** PR 1320's pages, guide and review notes, merged and live since 2026-12-02, were read against the new words. They
+already say a day's or job's AI turns include searches, lookups and rule chains, that these reports can
+be shared or saved when there's no address, that technical details go to the developer when there's no
+usable support address, and that pilot reports go to their own contacts. They also already list what
+the new technical details and AI turn record text adds: the mode, AI provider, speech setting, counts,
+glasses results, lookups and rule chains. Nothing in them needs to change. One optional change: the
+support guide says Settings *shows where reports go instead*. With no address to use, it says they can
+only be shared or saved. Nothing on that branch was edited.
+
+**Still to do:** the focused tests and a Release build. P5's phone checks include
+a right-to-left language. In P5, also turn pilot reports on and off in Settings and check that the note
+changes. A native speaker hasn't read any of these translations.
 
 ## Risks
 
