@@ -87,7 +87,11 @@ final class AppleOnDeviceInstructionsTests: XCTestCase {
         XCTAssertTrue(built.text.contains("Job: JOB-1005-B. Unit: SLP99UH070."))
         XCTAssertTrue(built.text.contains("Last reading: manifold pressure 3.5 inches water column."))
         XCTAssertTrue(built.text.contains("(and 5 earlier)"), "four tasks shown, the rest counted")
-        XCTAssertTrue(built.text.contains("Waiting on the technician: the job number; ask for it."))
+        XCTAssertFalse(built.text.contains("Waiting on the technician"), "it can't save what it would ask for")
+        var cloud = inputs(job: busyJob)
+        cloud.includesManualsNote = false
+        XCTAssertTrue(AppleOnDeviceInstructions.build(cloud).text.contains("Waiting on the technician: the job number; ask for it."),
+                      "a cloud model given these instructions doesn't change")
         XCTAssertTrue(built.text.contains("PAUSED"))
         XCTAssertTrue(built.text.contains("manual answers need a cloud model on this phone"))
         XCTAssertFalse(built.text.contains("<field_assist_context>"), "no vault or manual passages")
@@ -99,6 +103,17 @@ final class AppleOnDeviceInstructionsTests: XCTestCase {
         let fieldOn = AppleOnDeviceInstructions.build(inputs(fieldAssistActive: true))
         XCTAssertTrue(fieldOn.blocks.map(\.name).contains("field assist: manuals note"),
                       "said before a job opens, so a first question gets the honest answer")
+    }
+
+    /// Owner decision, 2026-12-02: this model saves nothing to the job, and says so.
+    func testTheModelIsToldItCantSaveToTheJob() {
+        let note = AppleOnDeviceInstructions.readOnlyNote(settingsPath: "Settings > Intelligence")
+        XCTAssertTrue(AppleOnDeviceInstructions.build(inputs(fieldAssistActive: true)).text.contains(note))
+        XCTAssertTrue(AppleOnDeviceInstructions.build(inputs(job: busyJob, fieldAssistActive: true)).text.contains(note))
+        XCTAssertFalse(AppleOnDeviceInstructions.build(inputs()).text.contains(note), "Field Assist off")
+        var cloud = inputs(job: busyJob, fieldAssistActive: true)
+        cloud.includesManualsNote = false
+        XCTAssertFalse(AppleOnDeviceInstructions.build(cloud).text.contains(note))
     }
 
     /// On iOS 27.3 "Start a new job" was always answered with a question, and no job started.

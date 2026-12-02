@@ -491,7 +491,7 @@ final class VoltageDropTests: XCTestCase {
 
     func testTheOnDeviceSetIsUnchanged() {
         XCTAssertEqual(AppleOnDeviceToolSet.fieldAssistPriority,
-                       ["field_session", "reading", "evidence", "deliver_report", "parts_request", "van_stock", "table_lookup"])
+                       ["field_session", "deliver_report", "table_lookup"], "read-only on a job (owner decision, 2026-12-02)")
         let registered = ["field_session", "reading", "table_lookup", "rule_chain", "propose_chain", "domain_calc", "get_datetime"]
         for offline in [false, true] {
             let names = AppleOnDeviceToolSet.priorityNames(registered: registered, fieldAssistActive: true,

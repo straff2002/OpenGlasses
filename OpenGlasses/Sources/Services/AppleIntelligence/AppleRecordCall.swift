@@ -172,7 +172,11 @@ struct AppleRecordCall {
 
     // MARK: - Whether a call may run
 
-    enum Refusal: String { case notAsked, notSaid, noReading }
+    enum Refusal: String { case notAsked, notSaid, noReading, readOnly }
+
+    /// What this model may change on a job while it is read-only: the job's own state, a request
+    /// for an expert, and the wearer's memory, which isn't the job's. Nothing that goes on the record.
+    static let changesWhenReadOnly: Set<Record> = [.job, .escalation, .memory]
 
     enum Admission {
         /// Run with these arguments; `unsaid` were taken off.
@@ -189,9 +193,18 @@ struct AppleRecordCall {
     ///   - offered: whether the last reply asked something, so "yes" answers it.
     ///   - readings: what each of this unit's readings measured, oldest first. Nil with no job open,
     ///     which the tool says itself.
+    ///   - readOnly: nothing that goes on the job record is saved (owner decision, 2026-12-02). A
+    ///     new job starts with only its mode and vault; what the technician said about it isn't kept.
     static func admit(name: String, arguments: [String: Any], turn: String, before: String?,
-                      offered: Bool = false, readings: [String]? = nil) -> Admission {
+                      offered: Bool = false, readings: [String]? = nil, readOnly: Bool = false) -> Admission {
+        var arguments = arguments
+        if readOnly, name == "field_session", action(arguments) == "start" {
+            arguments = arguments.filter { Said.choiceKeys.contains($0.key) }
+        }
         guard !records(name: name, arguments: arguments).isEmpty else { return .run(arguments, unsaid: []) }
+        if readOnly, !Set(records(name: name, arguments: arguments)).isSubset(of: changesWhenReadOnly) {
+            return .refuse(.readOnly, unsaid: [])
+        }
         let accepts = offered && agrees(turn)
         if !accepts, !isAskedFor(name: name, arguments: arguments, turn: turn, before: before) {
             return .refuse(.notAsked, unsaid: [])
@@ -211,7 +224,6 @@ struct AppleRecordCall {
         let usesBefore = accepts || asksToSave(turn) || name == "reading"
             || (name == "field_session" && action(arguments) == "start")
         let said = Said([turn, usesBefore ? before : nil].compactMap { $0 })
-        var arguments = arguments
         if name == "reading", let unit = arguments["unit"] as? String, !said.holdsUnit(unit),
            ["°F", "°C"].contains(SpokenReading.normalisedUnit(unit)), said.words.contains("degrees") {
             // "140 degrees": which scale is the model's guess, so it goes down as it was said.
@@ -484,6 +496,9 @@ struct AppleRecordCall {
         case .noReading:
             return "Not done, and nothing was changed: the job has no reading of that to correct. If the technician "
                 + "gave a new one, save it with record_reading. If not, ask which reading they mean."
+        case .readOnly:
+            return "Not done, and nothing was saved: this model can't save to the job. Tell the technician so, and "
+                + "that a downloaded model can. Don't ask for it again."
         }
     }
 

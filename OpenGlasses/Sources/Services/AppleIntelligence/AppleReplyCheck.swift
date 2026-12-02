@@ -41,6 +41,14 @@ enum AppleReplyCheck {
         var job: AppleOnDeviceInstructions.JobSummary?
         var fieldAssistActive = true
         var assistantName: String = Config.assistantName
+        /// Set when this model can't save to the job (`AppleRecordCall`, `readOnly`): what to say
+        /// when a save was asked for, in place of "Please say it again".
+        var cantSaveLine: String?
+    }
+
+    /// The line `cantSaveLine` is, with where a downloaded model is set up.
+    static func cantSave(settingsPath: String) -> String {
+        "This phone's built-in model can't save to the job. A downloaded model can, in \(settingsPath)."
     }
 
     enum Verdict: String {
@@ -101,9 +109,9 @@ enum AppleReplyCheck {
             return Outcome(text: facts(input, missing: failed), verdict: .unclearSave)
         }
         guard !failed.isEmpty else {
-            return isUnsaidMiss(input)
-                ? Outcome(text: "No reading was saved. " + input.reply, verdict: .refusedSave)
-                : Outcome(text: input.reply, verdict: .kept)
+            guard isUnsaidMiss(input) else { return Outcome(text: input.reply, verdict: .kept) }
+            let why = input.cantSaveLine.map { $0 + " " } ?? ""
+            return Outcome(text: "No reading was saved. " + why + input.reply, verdict: .refusedSave)
         }
         return Outcome(text: facts(input, missing: failed) + " " + input.reply, verdict: .refusedSave)
     }
@@ -698,6 +706,11 @@ enum AppleReplyCheck {
             if found.isEmpty, lines.isEmpty { continue }
             add(notSavedLine(record, someSaved: found.contains(.saved), input: input))
         }
+        if let line = input.cantSaveLine,
+           input.calls.contains(where: { $0.refusal == .readOnly }) || (askedToSave(input) && !onlyStarts(input.turn)) {
+            if lines.isEmpty { add(nothingSavedShort) }
+            add(line)
+        }
         if !lines.isEmpty { return joined(lines.joined(separator: " ")) }
         guard askedToSave(input) else { return joined(nothingSavedShort) }
         if input.job == nil, AppleRecordCall.asksToStart(input.turn) {
@@ -705,6 +718,12 @@ enum AppleReplyCheck {
         }
         if input.job == nil, input.fieldAssistActive { return joined(noJobOpen) }
         return rest.isEmpty ? nothingSaved : joined(nothingSavedShort)
+    }
+
+    /// "Start a new job": nothing in it to save beyond the job itself.
+    private static func onlyStarts(_ turn: String) -> Bool {
+        AppleRecordCall.asksToStart(turn) && !AppleRecordCall.asksToSave(turn) && !matches(namesRecord, turn)
+            && valueFigures(turn).isEmpty
     }
 
     private static func savedLine(_ record: AppleRecordCall.Record, call: AppleRecordCall) -> String {

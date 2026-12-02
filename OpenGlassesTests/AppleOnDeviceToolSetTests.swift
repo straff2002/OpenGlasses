@@ -13,7 +13,8 @@ final class AppleOnDeviceToolSetTests: XCTestCase {
         let names = AppleOnDeviceToolSet.priorityNames(registered: registered, fieldAssistActive: true,
                                                        offlineHandoff: false)
         XCTAssertEqual(names.first, "field_session", "\"open a new job\" is the first thing said")
-        XCTAssertEqual(names.prefix(2).map { $0 }, ["field_session", "reading"])
+        XCTAssertFalse(names.contains("reading"), "nothing that saves to the job (owner decision, 2026-12-02)")
+        XCTAssertTrue(AppleOnDeviceToolSet.jobRecordIsReadOnly)
         XCTAssertEqual(names.last, "web_search", "the network tool comes last")
         XCTAssertFalse(names.contains("capture_photo"), "not on any priority list — never offered here")
     }
