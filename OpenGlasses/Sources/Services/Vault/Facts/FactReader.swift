@@ -20,20 +20,105 @@ struct FactReader {
 
     let vocabulary: FactVocabulary
     let models: FactModelList
+    /// The vault's annotations of its manuals' rows (Plan MV P2), used only where a row's own words
+    /// can't be read ([[FactAnnotations]]).
+    var annotations: [VaultFactWords.Annotation] = []
+    /// A company layer's: they annotate only rows the vault's own don't, and never change one.
+    var companyAnnotations: [VaultFactWords.Annotation] = []
 
     private var headings: FactHeadingReader { FactHeadingReader(vocabulary: vocabulary, models: models) }
 
     /// Every fact in `sources`, in order. `parts` are the rows the vault's parts tables list.
     func facts(in sources: [TableLookup.Source], parts: [VaultPartsIndex.Part] = []) -> [ManualFact] {
+        read(sources, parts: parts).facts
+    }
+
+    /// What became of each annotation over `sources` (Plan MV P2): the vault's in order, then the
+    /// company layer's.
+    func annotationOutcomes(in sources: [TableLookup.Source],
+                            parts: [VaultPartsIndex.Part] = []) -> [FactAnnotations.Outcome] {
+        read(sources, parts: parts).outcomes
+    }
+
+    private func read(_ sources: [TableLookup.Source],
+                      parts: [VaultPartsIndex.Part]) -> (facts: [ManualFact], outcomes: [FactAnnotations.Outcome]) {
         func name(_ source: TableLookup.Source) -> String { "\(source.documentId)#\(source.table.label.lowercased())" }
         let missingPieces = Set(sources.filter { !$0.table.isExtracted }.map(name))
+        let placed = annotate(sources)
+        var outcomes = placed.outcomes
         var numbers: [String: Int] = [:]
-        return sources.flatMap { source -> [ManualFact] in
+        var facts: [ManualFact] = []
+        for (index, source) in sources.enumerated() {
             let number = numbers[source.documentId, default: 0]
             numbers[source.documentId] = number + 1
-            return facts(in: source, id: .init(document: source.documentId, number: number),
-                         hasMissingPiece: missingPieces.contains(name(source)), parts: parts)
+            let made = self.facts(in: source, id: .init(document: source.documentId, number: number),
+                                  hasMissingPiece: missingPieces.contains(name(source)), parts: parts,
+                                  notes: placed.notes[index] ?? [:])
+            facts += made.facts
+            for (row, outcome) in made.outcomes {
+                for annotation in placed.byRow[RowPlace(source: index, row: row)] ?? [] { outcomes[annotation] = outcome }
+            }
         }
+        return (facts, outcomes)
+    }
+
+    // MARK: - Annotations (Plan MV P2)
+
+    private struct RowPlace: Hashable {
+        let source: Int
+        let row: Int
+    }
+
+    /// Where each annotation lands and what it says. A row two of one layer's annotations disagree
+    /// about gets neither; one that two say the same of gets it once. A company's annotation of a
+    /// row the vault's own annotate is used only through the vault's: the same, it shares its
+    /// outcome; different, it is contradicted.
+    private func annotate(_ sources: [TableLookup.Source]) -> (notes: [Int: [Int: FactAnnotations.Reading]],
+                                                              byRow: [RowPlace: [Int]],
+                                                              outcomes: [FactAnnotations.Outcome]) {
+        let all = annotations + companyAnnotations
+        var outcomes = [FactAnnotations.Outcome](repeating: .noTable, count: all.count)
+        guard !all.isEmpty else { return ([:], [:], outcomes) }
+        var placed: [(index: Int, key: RowPlace, reading: FactAnnotations.Reading)] = []
+        for (index, place) in FactAnnotations.places(of: all, in: sources).enumerated() {
+            switch place {
+            case .nowhere(let outcome):
+                outcomes[index] = outcome
+            case .row(let source, let row):
+                guard let reading = FactAnnotations.reading(all[index], headings: headings) else {
+                    outcomes[index] = .unreadable
+                    continue
+                }
+                placed.append((index: index, key: RowPlace(source: source, row: row), reading: reading))
+                // Until its row is read; a row that gives no facts leaves it here.
+                outcomes[index] = .differs
+            }
+        }
+        var byRow: [RowPlace: [Int]] = [:]
+        var notes: [Int: [Int: FactAnnotations.Reading]] = [:]
+        let companyStart = annotations.count
+        // Rows the vault's own annotate, used or not: a company's never settles one.
+        var vaultRows = Set<RowPlace>()
+        for layer in [placed.filter { $0.index < companyStart }, placed.filter { $0.index >= companyStart }] {
+            let rows = Dictionary(grouping: layer, by: { $0.key })
+            for (key, said) in rows {
+                let readings = said.map { $0.reading }
+                if vaultRows.contains(key) {
+                    let taken = notes[key.source]?[key.row]
+                    for entry in said where entry.reading != taken { outcomes[entry.index] = .contradicted }
+                    byRow[key, default: []] += said.filter { $0.reading == taken }.map { $0.index }
+                    continue
+                }
+                if said.contains(where: { $0.index < companyStart }) { vaultRows.insert(key) }
+                guard let first = readings.first, readings.allSatisfy({ $0 == first }) else {
+                    for entry in said { outcomes[entry.index] = .contradicted }
+                    continue
+                }
+                notes[key.source, default: [:]][key.row] = first
+                byRow[key, default: []] += said.map { $0.index }
+            }
+        }
+        return (notes, byRow, outcomes)
     }
 
     // MARK: - One table
@@ -63,12 +148,18 @@ struct FactReader {
         var scope: [FactScope.Part] = []
         var unit: String?
         var isRead = true
+        /// Its models and conditions are an annotation's (Plan MV P2).
+        var byAnnotation = false
     }
 
+    /// A table's facts, and what became of the annotations of its rows (`notes`, by row number).
     private func facts(in source: TableLookup.Source, id: ManualFact.TableID, hasMissingPiece: Bool,
-                       parts: [VaultPartsIndex.Part]) -> [ManualFact] {
+                       parts: [VaultPartsIndex.Part], notes: [Int: FactAnnotations.Reading])
+        -> (facts: [ManualFact], outcomes: [Int: FactAnnotations.Outcome]) {
         let table = source.table
-        guard table.isExtracted, !table.uncheckedWithheld, !table.rows.isEmpty, !table.columns.isEmpty else { return [] }
+        guard table.isExtracted, !table.uncheckedWithheld, !table.rows.isEmpty, !table.columns.isEmpty else {
+            return ([], notes.mapValues { _ in .tableUnclear })
+        }
 
         var printedTitles = table.title.isEmpty ? [] : [table.title]
         var citation: FactCitation?
@@ -92,20 +183,83 @@ struct FactReader {
 
         let isCodeTable = table.rowHeaders.first.map { vocabulary.codeHeadings.contains(FactText.phraseKey($0)) } == true
         let columns = table.columns.map { read($0) }
-        return table.rows.enumerated().flatMap { rowNumber, row -> [ManualFact] in
+        let valueColumns = table.columns.indices.filter { !context.sideColumns.contains($0) }
+        var outcomes: [Int: FactAnnotations.Outcome] = [:]
+        var facts: [ManualFact] = []
+        for (rowNumber, row) in table.rows.enumerated() {
+            let note = notes[rowNumber]
             let number = key(of: row, in: table)
             if let number, context.partNumbers.contains(number) {
-                return keyedFact(.part, key: number, row: row, number: rowNumber, in: context).map { [$0] } ?? []
+                if note != nil { outcomes[rowNumber] = .notAValueRow }
+                facts += keyedFact(.part, key: number, row: row, number: rowNumber, in: context).map { [$0] } ?? []
+                continue
             }
             if isCodeTable, let number {
-                return keyedFact(.code, key: number, row: row, number: rowNumber, in: context).map { [$0] } ?? []
+                if note != nil { outcomes[rowNumber] = .notAValueRow }
+                facts += keyedFact(.code, key: number, row: row, number: rowNumber, in: context).map { [$0] } ?? []
+                continue
             }
-            let reading = read(row, in: context)
-            return table.columns.indices.filter { !context.sideColumns.contains($0) }.compactMap { index in
-                valueFact(row: row, number: rowNumber, reading: reading, column: index,
-                          columnReading: columns[index], in: context)
+            let own = read(row, in: context)
+            func values(_ reading: RowReading) -> [ManualFact] {
+                valueColumns.compactMap { index in
+                    valueFact(row: row, number: rowNumber, reading: reading, column: index,
+                              columnReading: columns[index], in: context)
+                }
+            }
+            guard let note else {
+                facts += values(own)
+                continue
+            }
+            let byNote = annotated(own, by: note)
+            if context.isUnclear {
+                outcomes[rowNumber] = .tableUnclear
+                facts += values(own)
+            } else if own.isRead {
+                let made = values(own)
+                outcomes[rowNumber] = FactAnnotations.agrees(note, with: made) ? .agrees : .differs
+                facts += made
+            } else if let byNote,
+                      !clashes(byNote, note: note, columns: valueColumns.map { columns[$0] }, in: context) {
+                outcomes[rowNumber] = .used
+                facts += values(byNote)
+            } else {
+                outcomes[rowNumber] = .differs
+                facts += values(own)
             }
         }
+        return (facts, outcomes)
+    }
+
+    /// The row as an annotation reads it, keeping what the row prints, or nil when the row names
+    /// more than one quantity or nothing at all, which an annotation can't settle.
+    private func annotated(_ own: RowReading, by note: FactAnnotations.Reading) -> RowReading? {
+        guard own.quantities.count <= 1, !own.printed.isEmpty else { return nil }
+        var reading = own
+        reading.isRead = true
+        reading.scope = [note.scope]
+        reading.conditions = note.conditions
+        reading.byAnnotation = true
+        return reading
+    }
+
+    /// Whether an annotated row says something its column or its table's headings, read for
+    /// certain, contradict: another value of a condition, or models they leave out. Then the
+    /// annotation isn't used, and the reader's own reading stands.
+    private func clashes(_ annotated: RowReading, note: FactAnnotations.Reading, columns: [FactHeadingReader.Result],
+                         in context: Context) -> Bool {
+        let titleScopes: [FactScope.Part] = context.titles.map(\.read.scope)
+        for column in columns {
+            let merged = conditions(annotated, column, titles: context.titles)
+            if merged.rowsAndColumnsDisagree { return true }
+            let without = conditions(RowReading(), column, titles: context.titles)
+            if merged.unreadTitles.count > without.unreadTitles.count { return true }
+            guard note.scope.isLimited else { continue }
+            let covered = Set(note.scope.covered)
+            for part in titleScopes + [column.scope] where part.isLimited {
+                if !covered.isSubset(of: Set(part.covered)) { return true }
+            }
+        }
+        return false
     }
 
     /// The columns that say which row it is rather than give a value: one headed "Models" or
@@ -238,7 +392,8 @@ struct FactReader {
             notes: notes(row, columns: [index], in: context),
             hasMissingNote: hasMissingNote(row, columns: [index], in: context),
             pictureNote: pictureNote(row, in: context), hasUnclearHeadings: context.isUnclear,
-            citation: citation(row, in: context), table: context.id, rowNumber: rowNumber, columnNumber: index)
+            citation: citation(row, in: context), table: context.id, rowNumber: rowNumber, columnNumber: index,
+            isAnnotated: reading.byAnnotation)
     }
 
     /// A code's or a part's row, as one fact.
@@ -383,9 +538,12 @@ struct FactReader {
     private func citation(_ row: ManualTable.Row, in context: Context) -> FactCitation {
         if let citation = context.citation { return citation }
         let table = context.table
+        // The row's own page: the number printed on it when the manual prints one, and the PDF's
+        // own beside it, so the page that opens is this one (Plan MV P2).
         let place = FactCitation.Reference(table: table.label.isEmpty ? nil : table.label,
                                            book: context.source.documentName, page: row.page.spoken,
-                                           isPDFPage: row.page.printed == nil)
+                                           isPDFPage: row.page.printed == nil,
+                                           documentId: context.source.documentId, physicalPage: row.page.physical)
         return FactCitation(references: [place], source: context.source.documentName, heading: table.title)
     }
 }

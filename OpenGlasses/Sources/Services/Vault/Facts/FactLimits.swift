@@ -13,18 +13,30 @@ struct FactLimits: Equatable {
     let sentences: [String]
     /// The section says something else as well.
     let hasMore: Bool
+    /// Whether the prose round the table was read at all (Plan MV P2). A table in an imported
+    /// manual has none read: its page's extracted text runs the table's own cells into the prose,
+    /// so no sentence there can be told for certain to be about it. Its values then say so,
+    /// rather than seem to have no limits.
+    var wasRead = true
 
     static let nothing = FactLimits(sentences: [], hasMore: false)
+    /// A manual's table, whose prose wasn't read (Plan MV P2).
+    static let unread = FactLimits(sentences: [], hasMore: false, wasRead: false)
 
-    var isEmpty: Bool { sentences.isEmpty && !hasMore }
+    var isEmpty: Bool { sentences.isEmpty && !hasMore && wasRead }
 
     /// What is said after the value, or nil when the prose says nothing.
     var spoken: String? {
+        guard wasRead else { return Self.unreadLine }
         var parts: [String] = []
         if !sentences.isEmpty { parts.append("The manual also says: " + sentences.joined(separator: " ")) }
         if hasMore { parts.append(sentences.isEmpty ? "That section has notes I haven't read out." : "It has other notes there too.") }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
+
+    /// Said after a value whose table's prose wasn't read: never "no limits", only that nobody
+    /// looked.
+    static let unreadLine = "I haven't read the manual's text round that table, so check its page for any limits."
 
     /// The limits in `sections`' prose, outermost first: the section a table is in, and those round
     /// it, since a limit at the top of a file covers everything under it.

@@ -237,3 +237,86 @@ enum SymptomProposals {
         return out
     }
 }
+
+// MARK: - Fact annotations (Plan MV P2)
+
+/// The rows of a manual's tables of values whose models or conditions the app couldn't read from
+/// their own words, one card per table → *"Table 39: 3 rows I couldn't read. Check their models and
+/// conditions?"*. Read by the same [[FactReader]], words and models a job reads the table with, so a row
+/// the app already reads is never proposed.
+///
+/// Each row is prefilled from its own words: the vault's model spellings it prints, and the
+/// conditions the vault's words name in it. That is a guess, never a reading, so a proposal is
+/// marked *check it* (`DraftRowCheck.Outcome.Mark.needsAuthor`) and kept only once the author has
+/// edited it, whatever *Keep all checked* would otherwise take. A row whose words say "all", "except"
+/// or "only" gets no models prefilled, since the models it prints may be the ones it leaves out.
+/// Nothing here holds a value: a proposal is the table's label, the row as printed, its words and its
+/// page.
+enum FactAnnotationProposals {
+
+    struct Card: Equatable {
+        /// The table's label as printed.
+        let table: String
+        let title: String
+        let rows: [ProposedRow]
+    }
+
+    /// Words that make a row's models anything but the ones it prints.
+    static let scopeWords: Set<String> = ["all", "except", "excluding", "only", "other", "not", "than", "without"]
+
+    static func propose(tables: [ManualTable], manualTitle: String, vocabulary: FactVocabulary,
+                        models: FactModelList) -> [Card] {
+        // Annotations aren't read here: the card is for rows nothing reads yet.
+        let reader = FactReader(vocabulary: vocabulary, models: models)
+        var cards: [Card] = []
+        for (number, table) in tables.enumerated() where !table.label.isEmpty && table.failure == nil {
+            let source = TableLookup.Source(documentId: "proposal-\(number)", documentName: manualTitle, table: table)
+            let unread = reader.facts(in: [source]).filter { $0.kind == .value && $0.unreadRow && !$0.hasUnclearHeadings }
+            var seen = Set<Int>()
+            var rows: [ProposedRow] = []
+            for fact in unread where seen.insert(fact.rowNumber).inserted {
+                guard fact.rowNumber < table.rows.count else { continue }
+                let row = table.rows[fact.rowNumber]
+                let printed = row.path.joined(separator: ", ")
+                guard !printed.isEmpty else { continue }
+                let guess = prefill(printed, label: table.rowHeaders.last, vocabulary: vocabulary, models: models)
+                let page = DraftPage(cited: row.page.printed ?? String(row.page.physical), physical: row.page.physical)
+                rows.append(ProposedRow(row: .factAnnotation(FactAnnotationRow(
+                    table: table.label, row: printed, models: guess.models, conditions: guess.conditions, page: page)),
+                                        copiedFromManual: false))
+            }
+            guard !rows.isEmpty else { continue }
+            cards.append(Card(table: table.label, title: table.title, rows: rows))
+        }
+        return cards
+    }
+
+    /// The models and conditions a row's own words name, as far as they go: the vault's model
+    /// spellings in it, and the conditions its words name, a condition's short words ("Low") only
+    /// under its own heading (`label`). Nil for either it doesn't name.
+    static func prefill(_ printed: String, label: String? = nil, vocabulary: FactVocabulary,
+                        models: FactModelList) -> (models: String?, conditions: String?) {
+        let words = FactText.words(printed)
+        let headed = label.flatMap { vocabulary.condition(headedBy: $0) }
+        var named: [String] = []
+        var values: [String] = []
+        var index = 0
+        while index < words.count {
+            if let (meaning, length) = vocabulary.meaning(in: words, at: index) {
+                if case .value(_, let value) = meaning, !values.contains(value) { values.append(value) }
+                index += length
+                continue
+            }
+            let word = words[index]
+            if let value = headed?.values.first(where: { $0.keyedWords.contains(word.key) }), !values.contains(value.name) {
+                values.append(value.name)
+            } else if word.hasDigit, models.model(spelled: word.raw) != nil, !named.contains(word.raw) {
+                named.append(word.raw)
+            }
+            index += 1
+        }
+        let limited = words.contains { scopeWords.contains($0.key) }
+        return (limited || named.isEmpty ? nil : named.joined(separator: ", "),
+                values.isEmpty ? nil : values.joined(separator: ", "))
+    }
+}

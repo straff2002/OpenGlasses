@@ -34,11 +34,26 @@ enum LocalManualReader {
         /// Where it is, in words.
         func place(_ vocabulary: FactVocabulary) -> String {
             switch self {
-            case .card(let card): return card.citation.spoken(vocabulary)
+            case .card(let card):
+                guard let passage = card.passage else { return card.citation.spoken(vocabulary) }
+                return Self.place(of: passage)
             case .passage(let passage):
-                return passage.page == nil && passage.printedPage == nil ? passage.documentName
-                    : passage.documentName + ", "
-                        + (passage.printedPage.map { "page \($0)" } ?? passage.page.map { "PDF page \($0)" } ?? "")
+                return Self.place(of: passage)
+            }
+        }
+
+        private static func place(of passage: VaultRetriever.Passage) -> String {
+            passage.page == nil && passage.printedPage == nil ? passage.documentName
+                : passage.documentName + ", "
+                    + (passage.printedPage.map { "page \($0)" } ?? passage.page.map { "PDF page \($0)" } ?? "")
+        }
+
+        /// Whether its edges are where the chunker cut a page (Plan MV P2): a passage, or a card
+        /// made from one. Its first and last sentences may then not be whole.
+        var hasCutEdges: Bool {
+            switch self {
+            case .card(let card): return card.passage != nil
+            case .passage: return true
             }
         }
     }
@@ -93,22 +108,28 @@ enum LocalManualReader {
 
     /// Cards and passages in turn. One that is for other models is left out, and so is one that
     /// names a model the vault doesn't list. `unit` is the one model it can be for, when certain.
+    ///
+    /// With `vocabulary`, a passage that is a card by itself is offered as one, with its section in
+    /// front and the vault's words written out (Plan MV P2, [[ManualCard.card(from:vocabulary:)]]).
+    /// Any other stays a passage.
     static func candidates(cards: [ManualCard], passages: [VaultRetriever.Passage], unit: FactModelList.Model?,
-                           models list: FactModelList) -> Candidates {
+                           models list: FactModelList, vocabulary: FactVocabulary? = nil) -> Candidates {
+        func offered(_ passage: VaultRetriever.Passage) -> Source {
+            guard let vocabulary, let whole = ManualCard.card(from: passage, vocabulary: vocabulary) else {
+                return .passage(passage)
+            }
+            return .card(whole)
+        }
         var sources: [Source] = []
         for index in 0..<max(cards.count, passages.count) {
             if index < cards.count { sources.append(.card(cards[index])) }
-            if index < passages.count { sources.append(.passage(passages[index])) }
+            if index < passages.count { sources.append(offered(passages[index])) }
         }
         var kept: [Source] = []
         for source in sources {
-            let naming: String
-            switch source {
-            // A card's path has every heading over it, and its text says which model it means.
-            case .card: naming = source.heading
-            // A passage can be from the middle of a section, so all of it counts.
-            case .passage: naming = source.text
-            }
+            // A card's path has every heading over it, and its text says which model it means. A
+            // passage, or a card made from one, can be from the middle of a section, so all of it counts.
+            let naming = source.hasCutEdges ? source.text : source.heading
             guard let named = models(named: naming, in: list) else { continue }
             if named.isEmpty || unit.map(named.contains) == true {
                 kept.append(source)
@@ -263,8 +284,8 @@ enum LocalManualReader {
         }
         for (index, block) in blocks.enumerated() {
             guard let found = sentences(holding: quoted, in: block) else { continue }
-            if case .passage = source {
-                // A passage starts and ends wherever the chunker cut the page.
+            if source.hasCutEdges {
+                // A passage, and a card made from one, starts and ends wherever the chunker cut the page.
                 let isCutBefore = index == 0 && found.isFirst && block.first { $0.isLetter }?.isUppercase != true
                 guard !isCutBefore, !isItem(block) || index > 0, ".!?".contains(found.text.last ?? " ") else { return nil }
             }

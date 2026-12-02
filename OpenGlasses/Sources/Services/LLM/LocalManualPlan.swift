@@ -19,6 +19,9 @@ enum LocalManualPlan: Equatable {
     /// 5. Any other question is today's.
     @MainActor
     static func make(for said: String, turn: Int?, source: LocalManualTurnSource, contextWindow: Int) -> LocalManualPlan {
+        // The answer to "Which one should I use?" comes first, whatever the turn looks like (owner,
+        // 2026-12-02). Any other turn goes on as it would have.
+        if let chosen = source.choose(said, turn) { return .say(chosen.reply) }
         let kind = LocalManualTurn.kind(of: said, routing: source.routing)
         guard kind != .other, let found = source.lookUp(said, turn) else { return .today }
         guard case .nothing = found.outcome else { return .say(found.reply) }
@@ -39,7 +42,10 @@ enum LocalManualPlan: Equatable {
             return .say(.init(book.miss(.unitNotCovered)))
         }
         let unit = heard.models.first ?? source.equipment.flatMap(book.models.model(of:))
-        switch LocalManualReader.candidates(cards: cards, passages: passages, unit: unit, models: book.models) {
+        // A manual's chunk that is whole by itself is read as a card (Plan MV P2).
+        let offered = LocalManualReader.candidates(cards: cards, passages: passages, unit: unit, models: book.models,
+                                                   vocabulary: book.vocabulary)
+        switch offered {
         case .needsModel:
             return .say(.init("That depends on the model. Tell me which unit you're working on, then ask me again."))
         case .sources(let sources):

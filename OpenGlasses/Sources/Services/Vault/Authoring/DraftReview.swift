@@ -30,7 +30,7 @@ struct DraftReviewItem: Identifiable, Equatable {
     var keepPage: Int? {
         switch outcome.mark {
         case .checked, .sectionChecked, .pageTextUnclear: return outcome.page
-        case .foundOnAnotherPage, .foundOnPages, .notFound: return nil
+        case .foundOnAnotherPage, .foundOnPages, .notFound, .needsAuthor, .wordsNotKnown: return nil
         }
     }
 
@@ -40,11 +40,29 @@ struct DraftReviewItem: Identifiable, Equatable {
 /// The review screen's logic, pure over the manual's page text.
 enum DraftReview {
 
+    /// Whether a fact annotation's models and conditions are words and models the vault reads (Plan
+    /// MV P2). The check against the page can't tell: it has the manual, not the vault.
+    typealias AnnotationWords = (FactAnnotationRow) -> Bool
+
+    /// A row checked against `manual`. A fact annotation the phone proposed waits for the author
+    /// (`needsAuthor`); one whose words the vault can't read says so (`wordsNotKnown`).
+    static func outcome(_ row: DraftRow, copied: Bool, origin: DraftReviewItem.Origin, in manual: ManualPageText,
+                        words: AnnotationWords? = nil) -> DraftRowCheck.Outcome {
+        var outcome = DraftRowCheck.check(row, copiedFromManual: copied, in: manual)
+        guard case .factAnnotation(let annotation) = row else { return outcome }
+        if let words, !words(annotation), outcome.mark == .checked || outcome.mark == .pageTextUnclear {
+            outcome.mark = .wordsNotKnown
+        } else if origin == .proposal, outcome.mark != .notFound {
+            outcome.mark = .needsAuthor
+        }
+        return outcome
+    }
+
     /// Each row checked against `manual`.
     static func items(_ rows: [(row: DraftRow, copied: Bool)], origin: DraftReviewItem.Origin,
-                      in manual: ManualPageText) -> [DraftReviewItem] {
+                      in manual: ManualPageText, words: AnnotationWords? = nil) -> [DraftReviewItem] {
         rows.map { DraftReviewItem(row: $0.row, copiedFromManual: $0.copied,
-                                   outcome: DraftRowCheck.check($0.row, copiedFromManual: $0.copied, in: manual),
+                                   outcome: outcome($0.row, copied: $0.copied, origin: origin, in: manual, words: words),
                                    origin: origin) }
     }
 
@@ -53,28 +71,44 @@ enum DraftReview {
         var faultCodes: FaultCodeProposals.Result
         var models: [ProposedRow]
         var symptoms: [ProposedRow]
+        /// One card per table of values with rows the app can't read (Plan MV P2).
+        var annotationCards: [FactAnnotationProposals.Card] = []
 
         func rows(_ layer: DraftLayer) -> [ProposedRow] {
             switch layer {
             case .faultCodes: return faultCodes.rows
             case .modelMap: return models
             case .symptoms: return symptoms
+            case .factAnnotations: return annotationCards.flatMap(\.rows)
             }
         }
     }
 
-    static func proposals(text: ManualPageText, tables: [ManualTable], template: TradeTemplate) -> Proposals {
+    /// The vault's words and models, which a table's rows are read with (Plan MV P2).
+    struct FactWords {
+        let vocabulary: FactVocabulary
+        let models: FactModelList
+    }
+
+    /// `facts`: the vault's words and models, for the fact-annotation cards; none without them.
+    static func proposals(text: ManualPageText, tables: [ManualTable], template: TradeTemplate,
+                          manualTitle: String = "", facts: FactWords? = nil) -> Proposals {
         let pages = text.pageNumbers.compactMap { page in text.text(onPage: page).map { (page: page, text: $0) } }
-        return Proposals(faultCodes: FaultCodeProposals.propose(tables: tables, template: template),
-                         models: ModelMapProposals.propose(pages: pages, tables: tables, template: template),
-                         symptoms: SymptomProposals.propose(tables: tables, pages: pages))
+        var made = Proposals(faultCodes: FaultCodeProposals.propose(tables: tables, template: template),
+                             models: ModelMapProposals.propose(pages: pages, tables: tables, template: template),
+                             symptoms: SymptomProposals.propose(tables: tables, pages: pages))
+        if let facts {
+            made.annotationCards = FactAnnotationProposals.propose(tables: tables, manualTitle: manualTitle,
+                                                                   vocabulary: facts.vocabulary, models: facts.models)
+        }
+        return made
     }
 
     /// A pasted reply, read and checked: its rows, and its lines that do not fit, shown as they are.
-    static func pasted(_ text: String, layer: DraftLayer, in manual: ManualPageText)
+    static func pasted(_ text: String, layer: DraftLayer, in manual: ManualPageText, words: AnnotationWords? = nil)
         -> (items: [DraftReviewItem], unparsed: [ParsedDraft.Unparsed]) {
         let parsed = PastedDraftParser.parse(text, layer: layer)
-        return (items(parsed.rows.map { ($0, false) }, origin: .pasted, in: manual), parsed.unparsed)
+        return (items(parsed.rows.map { ($0, false) }, origin: .pasted, in: manual, words: words), parsed.unparsed)
     }
 
     /// `row` moved to PDF page `physical`: what *Use page N* does with a row found on another page.
@@ -84,24 +118,28 @@ enum DraftReview {
         case .faultCode(var faultCode): faultCode.page = page; return .faultCode(faultCode)
         case .model(var model): model.page = page; return .model(model)
         case .symptom(var symptom): symptom.page = page; return .symptom(symptom)
+        case .factAnnotation(var annotation): annotation.page = page; return .factAnnotation(annotation)
         }
     }
 
     /// The item with the page it was found on taken, and checked again.
-    static func takingFoundPage(_ item: DraftReviewItem, in manual: ManualPageText) -> DraftReviewItem {
+    static func takingFoundPage(_ item: DraftReviewItem, in manual: ManualPageText,
+                                words: AnnotationWords? = nil) -> DraftReviewItem {
         guard case .foundOnAnotherPage(let page) = item.outcome.mark else { return item }
         var out = item
         out.row = row(item.row, onPage: page, labels: manual.labels)
-        out.outcome = DraftRowCheck.check(out.row, copiedFromManual: out.copiedFromManual, in: manual)
+        out.outcome = outcome(out.row, copied: out.copiedFromManual, origin: out.origin, in: manual, words: words)
         return out
     }
 
     /// The item as the author edited it: no longer the manual's words by proposal, and checked again.
-    static func editing(_ item: DraftReviewItem, to row: DraftRow, in manual: ManualPageText) -> DraftReviewItem {
+    /// An edited proposal is the author's own, so it no longer waits for them.
+    static func editing(_ item: DraftReviewItem, to row: DraftRow, in manual: ManualPageText,
+                        words: AnnotationWords? = nil) -> DraftReviewItem {
         var out = item
         out.row = row
         out.copiedFromManual = false
-        out.outcome = DraftRowCheck.check(row, copiedFromManual: false, in: manual)
+        out.outcome = outcome(row, copied: false, origin: .pasted, in: manual, words: words)
         return out
     }
 

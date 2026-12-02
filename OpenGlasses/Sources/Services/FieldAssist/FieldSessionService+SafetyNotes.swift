@@ -17,6 +17,8 @@ extension FieldSessionService {
     func forgetSafetyReadings() {
         safetyReadings = ManualSafetyReadings()
         safetyRound &+= 1
+        // Which of two places the technician chose goes at the same moments (owner, 2026-12-02).
+        factConversation.forgetChoices()
     }
 
     /// Where a reply to `said` that gives `facts` is for, or where the job is now with neither. It

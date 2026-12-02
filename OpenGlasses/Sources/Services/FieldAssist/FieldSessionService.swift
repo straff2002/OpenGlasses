@@ -87,6 +87,8 @@ final class FieldSessionService: ObservableObject {
     }
     /// The book of the active vault's facts, built when its text or words change.
     let manualFactCache = ManualFactCache()
+    /// The active vault's manuals' stored tables, read again only when they may have changed (Plan MV P2).
+    let manualTableCache = ManualTableCache()
     /// A lookup's question, for the next turn's answer to it.
     var factConversation = FactConversation()
     /// Where the last fact is printed, when its page can't be opened on this phone.

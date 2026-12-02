@@ -1,6 +1,6 @@
 # Plan MV — Manuals a Small Model Can Use
 
-**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 built 2026-12-01, merged 2026-12-02** ([#1317](https://github.com/straff2002/OpenGlasses/pull/1317)): the headless core, its tests, the facts fixture and the regenerated corpus (see [P0 as built](#p0-as-built-2026-12-01)) · **P1 built and merged 2026-12-02** ([#1325](https://github.com/straff2002/OpenGlasses/pull/1325)), tested in a simulator and on CI, with no phone check yet, behind `Config.manualFactsEnabled`, off by default (see [P1 as built](#p1-as-built-2026-12-01)). It has eight questions for the owner · P2 and P3 not built
+**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 built 2026-12-01, merged 2026-12-02** ([#1317](https://github.com/straff2002/OpenGlasses/pull/1317)): the headless core, its tests, the facts fixture and the regenerated corpus (see [P0 as built](#p0-as-built-2026-12-01)) · **P1 built and merged 2026-12-02** ([#1325](https://github.com/straff2002/OpenGlasses/pull/1325)), tested in a simulator and on CI, with no phone check yet, behind `Config.manualFactsEnabled`, off by default (see [P1 as built](#p1-as-built-2026-12-01)). It has eight questions for the owner · **P2 built 2026-12-02** and tested in a simulator, with no phone check yet, behind the same switch (see [P2 as built](#p2-as-built)): facts and cards from a vault's imported manuals, a table cache, "which one should I use?" when sources disagree (owner, 2026-12-02), and `facts.json` annotations with their authoring · **P3** has a checklist for the next TestFlight build (see [P3 checklist](#p3-checklist-for-the-next-testflight-build)); the device pass is owed
 
 The owner wants Field Assist to run on a downloaded model (Gemma 4 E2B, a Qwen-class 1.5–4B, 4K–8K
 windows) so that cloud AI costs fall: "i want local, how can we break down manuals to be easier to
@@ -725,6 +725,389 @@ manuals aren't committed, and it needs a PDF with page labels.
 need a case kind for a turn the app settles, written by `generate-corpus.py` from the facts fixture,
 which isn't written. With the switch off no prompt or schema changes, so the qualification fixture
 shouldn't either.
+
+## P2 as built
+
+Part A: facts and cards from a vault's imported manuals. Part B: `facts.json` annotations and
+LW's authoring, and a cache so a turn reads no table (below, after part A's questions). Written
+2026-12-02. Not yet compiled or run, and not checked on a phone. All of it is behind
+`Config.manualFactsEnabled`, still off by default.
+
+**What each turn now does with manuals.** The same as P1, with more to find:
+
+- A lookup by `what` and `condition`, the no-signal route and a reading's comparison all go through
+  the one resolver, which now holds the facts of the vault's own files and of its imported
+  manuals' stored tables.
+- `table_lookup` by `table` and `row` is unchanged: a manual's table is tried first, and the
+  vault's own tables only when no manual's table is the one named.
+- A reader turn offers a manual's retrieved chunk as a card when it is whole by itself, and as a
+  passage, as before, when it isn't.
+
+**Where the facts come from.** `FieldSessionService.manualFactTables` reads what `table_lookup`
+reads: the tables stored in `doc_tables` for each manual in the vault's document ledger. It leaves
+out a manual that is pending removal or no longer in the store, any photographed manual, and every
+edition but the newest of a manual the vault holds in several. The vault's checks of tables read
+from a picture are applied, and a table the organisation wants checked first gives nothing.
+`FactReader` reads them with the vault's words and models, by the same rules as the core's tables.
+Their facts come after the core's, so a vault with no manuals has exactly P1's facts, in P1's order.
+
+**Nothing is stored.** The plan said facts would be made at import and on the stored manuals'
+migration, and stored beside the document. They are derived instead each time the book is built,
+from what is stored. The tables are already beside each document, so there is no import step and no
+migration, and no new thing that an export, a pack or a link could pick up. The cache key now holds
+every stored table as encoded, and whether it is withheld, beside the files, the words and
+`FactReader.version`. So a table extracted again, a manual imported again, or a check that changes
+a cell builds a new book. The book is in memory only, as in P1. I found no reason to persist.
+
+**It never leaves the phone.** `VaultExporter`, the pack, link, archive and publisher paths, the
+company layer and layer merge, `VaultDocumentCarry`, every exporter and the support report name
+none of the fact types, and none of them can be encoded. A test holds both. A fact's reply in a
+support report is still its size only, and the local path still logs counts.
+
+**The page.** A manual's fact cites its row's printed page, as `FactReader` already did: "Table 7,
+Service Manual page 67", or "PDF page 72" when the page prints no number. Its citation now also
+carries the document and the PDF's own page of the row. `show_source` opens that document at that
+page, found by its id and never by a page label taken as a page number, and the `Source:` line says
+both: "Service Manual, page 71 (printed 67), Table 7". If the document has left the vault, or its
+title now opens another document, the place is read out instead, as in P1.
+
+**Limits.** P1 reads the prose round a core table. A manual's table has nothing equivalent that can
+be read reliably: a page's extracted text runs the table's own cells into its prose, and a page can
+hold several tables and sections. So no sentence there can be told for certain to belong to this
+table. P2 doesn't try. Every value from a manual's table is said with "I haven't read the manual's
+text round that table, so check its page for any limits." It never sounds as if it had none.
+`FactLimits.wasRead` is false for it, and `isEmpty` is false.
+
+**Printed in two places.** When the vault's own file and an imported manual, or two manuals, print
+the same thing, the resolver compares them after a unit's excluded facts have gone:
+
+- *The same question* is the same quantity named in full under the same conditions, or the same code
+  or part. With a unit, both are for it. With no unit, their models have to overlap.
+- *The same value* is equal as numbers in the same unit, so "3.0 – 3.8" and "3.00–3.80" are the same
+  and "0.30" and "0.35" aren't. Words are the same when every word is. Nothing is rounded or
+  converted. One of them must also say everything the other does: its notes, a missing note and a
+  picture note. Then they are one fact. The one kept is the one read in full, then the manual's,
+  whose page opens, then the first.
+- Anything else is a *dispute*: a new outcome, `FactResolver.Outcome.disputed`. The reply says "This
+  is printed in more than one place, and they don't say the same thing, so I can't give you one
+  answer." Then it gives each value with its conditions and its place, saying which is the vault's
+  own notes and which the manual. Then come each limit and safety card once, and "Check the printed
+  pages before you go by either." It has no `Source:` line. "Show me" reads out both places and opens
+  neither.
+- The no-signal route and a reading's comparison need one certain fact, so a dispute gives neither.
+  A dispute in which either value can't be read clearly is `unclear`.
+- With no unit and facts that differ by model, the model is asked first, as in P1. The dispute is
+  the next turn's.
+- Two of the vault's own files are never a dispute: they were written together, and P1 reads them
+  as it did.
+
+**A value read from a picture** of an imported manual's table is a fact, with its picture note said.
+It is never said without a model, and never compared (`ManualFactBook.isCertain` now needs no
+picture note; a core fact never has one).
+
+**Cards from a manual's chunks.** P1's reader already gave each passage its section in front, and
+already left out table rows, charts, scanned pages, older editions, other models, photographed
+manuals and team learnings. What was missing is the rest of §5. `ManualCard.card(from:vocabulary:)`
+makes a retrieved chunk a card when it is whole by itself:
+
+- with the vault's words written out, it is no longer than a card's 200 tokens, by the local path's
+  estimate;
+- it starts with a capital letter, so not inside a sentence or at a list item;
+- it ends with a full stop, a question mark or an exclamation mark;
+- it holds no ellipsis and doesn't run over a page break;
+- it is a manual's prose.
+
+Anything else stays a passage, read as in P1. A card from a chunk keeps the chunk. The reader checks
+it as it checks a passage, since its edges are still where the page was cut (`hasCutEdges`), and
+"show me" opens and marks the chunk. No answer check is weaker: the card's text is longer only by
+the words written out, and every number, limit and word is checked against that text.
+
+**Captured manuals and My Manuals** are out. Photographed manuals reach the job's vault by other
+paths, even one reviewed into a vault's ledger, and none of their tables become facts. My Manuals
+are outside Field Assist, where the switch does nothing.
+
+**The switch.** Off, `manualFacts` is nil before any manual is read, and nothing else changed:
+`FactReader`'s only caller is the book, and the reader offers cards from chunks only through the
+plan P1 already gates. On, with no manuals, the book, its facts, its cards and every resolution are
+P1's. A test compares them.
+
+**Tests** (`OpenGlassesTests/ManualFacts/`): `ManualTableFactsTests` (facts and scope, the printed
+page beside the PDF's own, limits, the same value, a dispute, no unit, an unclear value, nothing
+changed with no manuals), `ManualTableFactCacheTests`, `ManualPassageCardTests` (heading, words
+written out, size, what stays a passage, the reader's checks), `ManualFactsStayOnThePhoneTests`, and
+`ManualTableFactsSessionTests` (the installed example vault with one made-up manual: its stored table
+read on the job, its page opened by the PDF's page, a dispute with no value said and none without a
+model, the switch off). Every imported table and chunk in them is made up. `FactResolverTests` and
+`ManualFactSupport` handle the new outcome.
+
+**Known limits.**
+
+- A dispute needs both facts' quantity named in full and their conditions read. A manual heading
+  that can't be read gives an unread fact, which is asked about by its printed heading as before.
+  The technician can then pick one place's value without hearing that the other prints another.
+- A code's meaning worded differently in two places is a dispute, so both are said in full.
+- The same quantity printed in two units is a dispute, since nothing is converted.
+- A manual's limits aren't read, so its value always carries the line about them.
+- Only the newest edition's tables are facts. An older edition is still read by `table_lookup` by
+  table and row.
+- The book's key encoded every stored table each time the book was asked for. The table cache below
+  replaces that.
+- A chunk can run from one section into the next on the same page under the first one's name. The
+  chunker does this, and a card from it keeps that name. The passage checks still apply.
+- Opening a page needs the document's title to open that document. Two manuals with one title are
+  read out, not opened.
+
+**Questions for the owner.** Each has the cautious answer built.
+
+1. Is "the same value" equal as numbers ("3.0" and "3.00")? Built: yes, in the same unit, and only
+   when one of them says everything the other does.
+2. When the vault's notes and its manual agree, which is cited? Built: the one read in full, then
+   the manual's, whose page opens.
+3. Should a dispute ask the technician which to use, rather than give both? Built: both are given,
+   with where each is printed, and neither as the answer.
+4. Should a code's or a part's text worded differently be a dispute? Built: yes, both said.
+5. Should P2 try to read the prose round a manual's table? Built: no, and every value says so.
+6. May a reading be compared against a manual's range whose limits weren't read? Built: yes, with
+   that line after it, as P1 does with limits.
+7. Should a value read from a picture of an imported manual's table be given at all? Built: yes,
+   with its picture note, never without a model and never compared.
+
+**Owner, 2026-12-02.** The other six questions were agreed as built. On question 3 the dispute
+stays as built (both values, where each is printed, neither as certain), and the owner wants a
+follow-up asking which one to use. That is built below.
+
+### Which one to use (owner, 2026-12-02)
+
+- **The question.** A dispute's reply ends with one short question, after its limits and safety
+  notes: "Which one should I use: the Invented Service Manual, or the vault's own notes?" Each place
+  is named as the reply names it; two with the same name are "the first" and "the second". It is a
+  plain-words piece after the notes piece, so the notes are said and counted as before, and the
+  reminder replaces only them.
+- **The answer is the very next turn** (`FactConversation.askedWhich` / `choose`), with P1's rules:
+  the same job and book, and the same unit or the first one set. It is read before anything else on
+  that turn (`LocalManualPlan` asks the source's `choose` first; `lookUpFact` does too). Accepted:
+  the value's numbers; "the first", "the second", "the last"; "the manual" or "the vault" when only
+  one place is that; or words of one place's name ("the service manual", its whole title, "the
+  vault's own notes"). Anything else, or anything that fits two, is no choice: the question is gone,
+  the turn goes where it would have, and the dispute stands.
+- **A choice holds for the rest of that job only**, for that question (quantity and conditions, or
+  code or part) and that unit. It is in memory. It goes when the job ends, pauses or resumes, the
+  unit changes or the vault is loaded again (`forgetSafetyReadings`, P1's round), when the book
+  changes (its key is in the place), and with `forgetManualFacts`. It is never written to the vault,
+  disk, a report or a log, and nothing new is logged.
+- **After a choice** the chosen value is given as a fact, with its limits, safety notes and
+  `Source:` line, after one line: "You chose the value from Invented Service Manual." The other place
+  isn't said again.
+
+**Questions for the owner.** Each has the cautious answer built.
+
+1. May a chosen value be compared with a reading? Built: yes, "That's below the range you chose",
+   with the choice line.
+2. Is a chosen value given on the no-signal route? Built: no. A dispute gets no answer there, since
+   nobody can be asked.
+3. On a cloud model? Built: the same reply and question. The choice is kept when the next turn's
+   `table_lookup` carries the technician's own words. If the model answers without calling it, no
+   choice is made.
+
+**Tests** (`ManualTableFactsSessionTests`): the question on the end and after the notes; each
+accepted answer; an unclear or other answer, and one a turn late; the choice used later in the job and
+forgotten on a unit change, a book change and the job's facts forgotten; a comparison with the chosen
+value and the no-signal route refusing; the switch off.
+
+**Known limits.** The value's numbers are matched as written, so "3.80in." reads as 3. A choice made
+on one job isn't offered on the next, even for the same unit and book.
+
+### The table cache (part A's cost on every turn)
+
+`manualFacts` is read several times a turn, on the main actor. Part A queried SQLite, decoded every
+stored table and encoded and hashed them all again for the key each time. Now
+`FieldSessionService.manualFactTables` keeps them in a `ManualTableCache` under a
+`ManualTableSignal`. When the signal is the same, nothing is queried, decoded, encoded or hashed.
+
+- **The signal** is cheap to read and holds no table: the document store's new `tableGeneration`
+  and which store it is, the vault's ledger as decoded, the ids of its manuals still there (not
+  pending removal, still in the store, not photographed), its table checks, the organisation's
+  `organizationRequiresTableChecks` and the manifest's documents (its editions).
+- **`tableGeneration`** moves on every `setTables`, every document written (`insertDocument`, so a
+  reimport or a rename), every language profile written and every `refresh()`, which every delete of
+  a table or a document ends with. It never goes back.
+- **The book's key** holds the cache's read number in place of the tables. The number never repeats
+  in a cache, even after `forgetManualFacts`. A caller with no number (the tests) still has every
+  table encoded, as before.
+- **A vault with no manual** reads no checks and no table at all.
+- **Still read every time:** the ledger, the removal journal, the checks' files (the vault's, the
+  receipt, the pack and the office ledger that place them) and the core files, which P1 hashes. All
+  are small files. `availabilityCheck` reads the ledger again for each manual. None of it is a table.
+- **What it might miss:** a second `DocumentStore` writing the same database. The app has one.
+- **Where it's read:** all on the main actor (`FieldSessionService` is `@MainActor`). Several times a
+  turn (the lookup, its safety place, the job tier's counts, the no-signal route, `isStillOpen`), and
+  never in a loop over rows or tokens.
+
+### Part B: annotations
+
+**The format.** `facts.json` gains `annotations`, version 1.1. Each is a table's label, the row as
+printed, `models` (as the manual spells them, or "all models except …"), `conditions` (in the vault's
+words), `page` and an optional `document` (the manual's title). An older build ignores the key. A
+newer major version is refused whole, with a warning, and the vault installs, as before.
+
+- **No value, ever.** An entry with a field that could hold one (`value`, `cells`, `range`, `min`,
+  `max` and the like, `VaultFactWords.valueFields`) is dropped whole when the file is read, on every
+  phone. The `Annotation` type has nowhere to keep one. An entry that can't be read is dropped too,
+  and an `annotations` that isn't a list drops only the annotations. Each is counted, never kept.
+- **Dropped with a warning, not an error.** Nothing in such an entry is ever read, so it can't make a
+  fact wrong. Refusing the vault would stop a company's phones for one line an author can take out.
+  The export's publishing check names it again before a vault is shared.
+
+**How they are used** (`FactAnnotations`, in `FactReader`). An annotation's models and conditions are
+read by the same `FactHeadingReader` as a row's own headings, so it can say only what a heading can.
+
+- It lands on a table of an imported manual by its label (`TableChecks.sameLabel`) and on a row by its
+  headings, compared as `table_lookup` compares rows (`TableLookup.normalised`), whole or after a
+  group heading. Only one table and one row may fit; `document` narrows it. A core file's tables are
+  never annotated.
+- It is used only for a row the reader couldn't read. A row read in full keeps its reading.
+- A column or table heading that says another condition or leaves the annotation's models out wins,
+  and the row stays unread. So an annotation can never hide a value.
+- Two annotations of one row that differ give neither. A company layer's annotation is used only for a
+  row the vault's own don't annotate.
+- A fact read through one is marked `isAnnotated`. It is given as any fact is, but never without a
+  model and never compared (`ManualFactBook.isCertain`).
+
+**The proposal card.** On LW's review screen, a fourth layer, **Table rows**, with the values switch on.
+`FactAnnotationProposals` reads the manual's tables with the vault's words and models, as a job does,
+and makes one card per table with rows it can't read: "Table 7: 3 rows I couldn't read. Check their
+models and conditions?". Each row is prefilled from its own words: the vault's model spellings in it
+(none when it says "all", "except" or "only") and the conditions its words name. That is a guess, so a
+proposal is marked `needsAuthor` and can be kept only after **Edit**. *Keep all checked* never takes
+one.
+
+**The kit.** `PromptKit` has the layer, with the format `table | row as printed | models | conditions |
+page` and a rule never to give a value. `PastedDraftParser` reads it; a row that names neither models
+nor conditions is shown as unparsed. `DraftRowCheck` checks the table's label and every word of the
+row on the cited page (printed page first, as LW does), and every model spelling it names in the
+manual. The review then checks its words are the vault's (`wordsNotKnown` otherwise). These are in
+`Tools/LicenceIssuance` (`VaultDrafts.swift`): `DraftLayer.factAnnotations`, `FactAnnotationRow`.
+
+**Keeping.** `VaultAuthoring.keepAnnotations` writes the kept rows into the vault's `facts.json`
+(`DraftKeeper.keepingAnnotations`), naming it in the manifest when it has none, and re-lays the vault
+as *Add file* does, off the main thread and under its lock. The file is read only from the baseline
+(P1), so the overlay can't hold it. One re-lay for every row kept together. An entry replaces one
+for the same table, row and manual. A file of a newer major version, or one that isn't JSON, is never
+written into.
+
+**The validator** reads each annotation against the manuals' tables as an import extracts them, with
+the vault's words and models, and warns of each that isn't used: no table, no row, more than one,
+words it can't read, a row or heading that says otherwise, a code or part row, an unclear table, or
+two that disagree. One that names nothing is kept, and used once a manual that prints it is loaded,
+as JJ treats chains. Warnings name the table and row, never a value.
+
+**The vault check** has a **Values** section with the switch on. An author asks for a value as a
+technician would, with a model and the manual and PDF page that print it (`VaultAuthoringRecord.
+factQuestions`, optional so an older record still reads). The check answers it as a job would
+(`VaultFactCheckRunner`) and shows the value beside its page, so the author can see if it's the right
+one for that model. It is right when it gives one value from that page. It also lists each manual
+table with rows the app can't read, and how many annotations change nothing.
+
+**The guide.** `docs/field-assist-vault-guide.md` has a section on `facts.json`: words and annotations
+only, never values, the fields, and the three ways to write them; and its import warnings.
+
+**Exits.** Annotations live in `facts.json`, which import, export, the company layer, packs and every
+manifest copy already carry (P1's tests). They hold no value, and nothing derived from a manual was
+added to any exit. `ManualFactsStayOnThePhoneTests` still holds.
+
+**Tests:** `ManualTableCacheTests` and new cases in `ManualTableFactsSessionTests` (job 1);
+`FactAnnotationsTests` (reading, using, never over a reading, clashes, layers, the file, the
+validator) and `FactAnnotationAuthoringTests` (kit, parser, row check, review, cards, keeping, the
+publishing check, the vault check). All made up, beside the example vault's core files.
+
+**Known limits.**
+
+- An annotated row's facts never reach the no-signal route or a comparison.
+- A proposal's prefill reads only the row's own words, not its side columns.
+- The vault check's value questions aren't exported, as its other questions aren't.
+- A kept annotation names the manual's current title. A renamed manual's annotations land nowhere
+  until the title is put back or the annotation edited.
+- `facts.json` is still capped at 256 KB, about 1,700 annotations.
+- The package's tests (`Tools/LicenceIssuance`) cover the new layer only through their loops over every
+  layer. They haven't been run.
+
+**Questions for the owner.** Each has the cautious answer built.
+
+1. Should a value read through an annotation be given without a model, or compared? Built: no.
+2. Is an annotation with a value an error that stops the import? Built: no, dropped with a warning,
+   and named again by the publishing check.
+3. Should the review show the Table rows layer with the values switch off? Built: no.
+4. Should a company layer's annotation replace the vault's? Built: no, it only adds.
+
+### Results, 2026-12-02
+
+- **Debug build and the whole unit test target** at `347972c42` (main `d99a00d19`), on a new iOS
+  26.5 simulator: 22,185 tests, 22,162 passed, 20 skipped and 3 failed. Two failures are the
+  `MyManualsStoreKitCatalogTests` tests that fail on this Mac without P2. The third was a wrong test:
+  `FactAnnotationsTests.testTheValidatorWarnsAndTheVaultInstalls` copied the example vault, whose
+  manuals aren't in the repository, so the validator refused the copy before reaching the
+  annotations. `ea24e3d15` makes the copy list no manuals.
+- **At `ea24e3d15`:** P2's 30 classes (359 tests) all passed, after an incremental build. `swift test`
+  in `Tools/LicenceIssuance` ran 202 tests, with 3 skipped and none failed. The four eval harnesses
+  and the qualification app build, and the tool corpus is up to date. The simulator Release build
+  (not installed) and the five contract scripts (16, 72, 9, 221 and 14 tests) passed.
+- **Not built here:** the phone-only variant, which CI builds. Nothing has run on a phone.
+- **No string catalog changed.** P2's new screen text needs translating separately.
+
+## P3 checklist (for the next TestFlight build)
+
+P3 can't be run headless. This is what to do on a phone with the TestFlight build that has P1 and
+P2. Send a support report after each group, and note pass or fail with the turn's words.
+
+**Set up.**
+
+1. Pick a downloaded model MQ qualified: Gemma 4 E2B (either kind) or Qwen 3.5 4B (GGUF). Keep
+   Native tool calls on.
+2. Turn on **Local Models › Field Assist › Values from the manual**. It is off by default.
+3. Install the updated example vault: copy `examples/vaults/lennox-slp99` from main, with your own
+   two extracted manuals in `documents/`, to the phone, and import it from **Settings › Custom
+   Vaults**. If the phone keeps the old copy, remove it first. The old copy has no `facts.json`,
+   `facts` key or `trades`, so manifold pressure and Delta P would have no unit and no quantity.
+4. Start a job on that vault and set the unit to 090XV60C.
+
+**Before the switch can be on by default** (the unit check):
+
+- Ask for the manifold pressure on low fire, then on high fire, then Delta P. Check the unit said
+  against the service manual's Table 39 and the line under it (`in. w.c.` or `in. w.g.`). If it's
+  wrong, the fix is one line in the vault's `facts.json`.
+
+**Values, with signal and then in airplane mode, on each RAM tier MQ qualifies:**
+
+- A value with the unit set. Clear the unit and ask again: the app asks for the model.
+- A value whose firing rate isn't said: the app asks low or high.
+- A reading ("manifold reads 0.6 on low fire"): inside, below or above, with the limits after it.
+- A question the cards answer, such as checking the flame signal, and one the manuals don't, such
+  as the blower wheel set screw torque: the second is declined with the nearest place.
+- With the phone locked, by the glasses' wake word: one certain value is said with no model, and a
+  question that needs thinking is held.
+
+**Safety notes:**
+
+- The job's first gas value reads every gas card in full. The next value gives the short reminder.
+- Take a call, or turn the volume to nothing, during a full reading: the next value reads them in
+  full again. "Read the safety notes" reads them all.
+
+**Manuals (P2):**
+
+- A value from a table in an imported manual names the manual and its printed page, and "show me"
+  opens that page.
+- Where the vault's notes and a manual print different values, both are said with where each is
+  printed, then "Which one should I use?". Answer "the manual": later asks on the same job give
+  that value, with "You chose…". On a new job, it asks again.
+
+**Authoring (P2):** in the vault editor's review screen, the Table rows layer shows only with the
+switch on. A proposal can be kept only after Edit, and Keep all checked never takes one. The prompt
+kit's paste is checked row by row against the page. The vault check's Values section answers as a
+job would.
+
+**Switch off:** the same questions behave as before P1.
+
+**Record** the Field Assist group with facts on and off through MQ P3's runner.
 
 ## Decisions
 
