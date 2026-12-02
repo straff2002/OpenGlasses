@@ -227,6 +227,13 @@ final class FactAnnotationsTests: XCTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("FactAnnotations-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
         try FileManager.default.copyItem(at: ManualFactSupport.lennoxDirectory, to: folder)
+        // The example vault's manuals aren't in the repository, so its copy lists none: the validator
+        // refuses a listed manual that isn't there, which is not what this test is about.
+        let manifestURL = folder.appendingPathComponent("manifest.json")
+        var manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: manifestURL)) as? [String: Any])
+        manifest.removeValue(forKey: "documents")
+        manifest.removeValue(forKey: "documents_dir")
+        try JSONSerialization.data(withJSONObject: manifest).write(to: manifestURL)
         let url = folder.appendingPathComponent(VaultFactWords.fileName)
         var object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
         object["schema_version"] = "1.1"
