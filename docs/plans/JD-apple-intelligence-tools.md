@@ -352,9 +352,12 @@ that repeats both wrong saves. The job was still a stand-in.
 1. **Jobs start on iOS 27.3.** In every run the model answered "Start a new job" with a question
    about the site or the fault, and then called `start` on the answer ("Supply air is 140 degrees",
    "Error e207"). That was refused 9 times in runs 2 and 3, because the answer doesn't ask for a job.
-   A `start` now runs on the answer when the turn before asked for a job and the reply asked a
-   question, unless the answer turns it down ("no", "never mind", "not now"). The tool refuses a
-   second job, so this can't open one beside another. The instructions on the device (never a cloud
+   A `start` now runs on the answer when the turn before asked for a job, unless the answer is a
+   question or turns it down ("no", "never mind", "not now"). What the reply said isn't read: this
+   check had replaced the model's question with "No job was started" before 6 of the 9. The tool
+   refuses a second job, so this can't open one beside another. Replayed, all 9 now run. A detail
+   is still only checked as said, not as said *for that field*: "Job number Elm Street 14" also
+   went in as the address. The instructions on the device (never a cloud
    model's) also say to start at once with what was said, and ask for details after.
 2. **The full window is retried.** `GenerativeError` 4050000 is read as a full window, only to retry
    with less history. If nothing is left to drop, it is reported by its own name, not as a full
