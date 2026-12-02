@@ -55,6 +55,7 @@ struct VanStockView: View {
     /// here loads, counts, adjusts, imports or takes over: the system holds the count.
     private func heldScreen(_ stockSystem: StockSystemService) -> some View {
         List {
+            SearchHelpLine("Search by part number or description", query: search)
             StockSystemStatusSection(service: stockSystem)
             StockSystemHeldSections(service: stockSystem, search: search, kind: store.resolvedPlace.kind,
                                     job: FieldSessionService.shared.activeSession.map { ($0.id, $0.jobReference) })
@@ -64,7 +65,7 @@ struct VanStockView: View {
         }
         .ogFormStyle()
         .modifier(StockSystemPull(service: stockSystem))
-        .searchable(text: $search, prompt: Text("Part number or description"))
+        .searchable(text: $search)
         .navigationTitle(store.screenTitle)
         .toolbar {
             ToolbarItem(placement: .secondaryAction) {
@@ -100,6 +101,7 @@ struct VanStockView: View {
 
     private var phoneScreen: some View {
         List {
+            SearchHelpLine("Search by part number or description", query: search)
             if let stockSystem {
                 StockSystemStatusSection(service: stockSystem)
             }
@@ -134,7 +136,7 @@ struct VanStockView: View {
         }
         .ogFormStyle()
         .modifier(StockSystemPull(service: stockSystem))
-        .searchable(text: $search, prompt: Text("Part number or description"))
+        .searchable(text: $search)
         .navigationTitle(store.screenTitle)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {

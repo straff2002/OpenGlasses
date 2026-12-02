@@ -33,9 +33,10 @@ extension SettingsSearchConditions {
 
 /// `.searchable` on the hub, only while the Lock Settings cover is not up.
 ///
-/// No prompt of its own: iOS's translated "Search" fits at every text size. iOS keeps a prompt on
-/// one line and shrinks one that doesn't fit, so "Search Settings", and longer translations of it
-/// even more, was drawn smaller than the text size asked for. The title above says what it searches.
+/// No prompt of its own (`SearchPromptGuardTests`): iOS keeps a prompt on one line and shrinks one
+/// that doesn't fit, so "Search Settings", and longer translations of it even more, was drawn smaller
+/// than the text size asked for. iOS's translated "Search" is the shortest there is. The title above
+/// says what it searches.
 struct SettingsSearchField: ViewModifier {
     @Binding var query: String
     let isActive: Bool

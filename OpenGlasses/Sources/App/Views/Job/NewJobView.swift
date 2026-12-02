@@ -295,6 +295,7 @@ struct NewJobSitePicker: View {
         NavigationStack {
             let shown = NewJobSiteChoices.filter(choices, query: query)
             List {
+                SearchHelpLine("Search by customer, address or site", query: query)
                 section(shown, .scheduledJob, header: "Today's jobs")
                 section(shown, .documentedSite, header: "Documented sites")
                 section(shown, .recentSite, header: "Recent sites")
@@ -321,7 +322,7 @@ struct NewJobSitePicker: View {
                 }
             }
             .ogFormStyle()
-            .searchable(text: $query, prompt: Text("Customer, address or site"))
+            .searchable(text: $query)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

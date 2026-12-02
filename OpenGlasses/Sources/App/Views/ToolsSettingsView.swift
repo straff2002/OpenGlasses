@@ -275,7 +275,7 @@ struct ToolsSettingsView: View {
         }
         .navigationTitle("Tools")
         .ogFormStyle()
-        .searchable(text: $searchText, prompt: "Search tools")
+        .searchable(text: $searchText)
         .alert("Permission Denied", isPresented: Binding(
             get: { permissionDeniedTool != nil },
             set: { if !$0 { permissionDeniedTool = nil } }
