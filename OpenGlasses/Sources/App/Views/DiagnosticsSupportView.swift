@@ -21,6 +21,9 @@ struct DiagnosticsSupportView: View {
     /// Where support reports go. `ReportAddressRules` decides whether it's used, and what is when
     /// it's empty.
     @AppStorage("supportReportEmail") private var supportEmail: String = ""
+    /// The pilot switch lower down this page (`PilotReportStore.enabled`), so the note under the
+    /// support email changes with it.
+    @AppStorage("pilotReportsEnabled") private var pilotReportsAreOn = false
 
     init(appState: AppState, showsAdvancedLink: Bool = false) {
         self.appState = appState
@@ -130,7 +133,7 @@ struct DiagnosticsSupportView: View {
                     turnRecordsCleared = true
                 } label: {
                     OGRow("Delete AI Turn Records", icon: "trash", mutedIcon: true,
-                          subtitle: "Kept on this phone for up to 14 days for support reports: models, timings, manual pages, errors, and web search queries, and the text or pages the search returned. Keys and tokens are masked.",
+                          subtitle: "Kept on this phone for up to 14 days for support reports: models, timings, manual pages, errors, web search queries and the text or pages the search returned, and what Field Assist lookups and rule chains were asked and what came back. Keys and tokens are masked.",
                           showsChevron: false) {
                         OGRowValue(value: turnRecordsCleared ? "Deleted" : nil)
                     }
@@ -194,7 +197,7 @@ struct DiagnosticsSupportView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .accessibilityHint("Where support reports from this phone are emailed.")
-            if let note = rules.supportEmailNote {
+            if let note = rules.supportEmailNote(pilotReportsAreOn: pilotReportsAreOn) {
                 Text(verbatim: note.text)
                     .font(.caption)
                     .foregroundStyle(note.isWarning ? AnyShapeStyle(OGTheme.warnLabel) : AnyShapeStyle(Color.secondary))

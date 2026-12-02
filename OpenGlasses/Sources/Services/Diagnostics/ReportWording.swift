@@ -23,16 +23,16 @@ enum ReportWording {
         switch kind {
         case .technical:
             return GlassesSupportPolicy.isSupported
-                ? String(localized: "The app version, this phone, your glasses' connection and battery, the app's events, self-test results and crash notes. No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location.")
-                : String(localized: "The app version, this phone, the app's events, self-test results and crash notes. No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location.")
+                ? String(localized: "The app version, this phone, your glasses' connection, battery and feature results, the app's events, self-test results, crash notes, some settings (such as your AI provider) and counts (such as how many documents you have). No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location.")
+                : String(localized: "The app version, this phone, the app's events, self-test results, crash notes, some settings (such as your AI provider) and counts (such as how many documents you have). No conversations, jobs, documents, photos or names. It includes your language, region, App Store country and time zone, but not your location.")
         case .reply:
             return String(localized: "Your question and this reply, how the AI answered, and the app's events from a minute before to a minute after. For web searches, Field Assist lookups and rule chains, what was asked and what came back.")
         case .conversation:
             return String(localized: "Everything said in it, how the AI answered, and the app's events from five minutes before to five minutes after. For web searches, Field Assist lookups and rule chains, what was asked and what came back.")
         case .day:
-            return String(localized: "That day's conversations, jobs and job logs, how the AI answered, the activity trail, the app's events and recent debug messages.")
+            return String(localized: "That day's conversations, jobs and job logs, how the AI answered, the activity trail, the app's events and recent debug messages. For web searches, Field Assist lookups and rule chains, what was asked and what came back.")
         case .job:
-            return String(localized: "Everything said on the job, its job log, how the AI answered, the app's events from five minutes before it started to five minutes after it ended, and recent debug messages.")
+            return String(localized: "Everything said on the job, its job log, how the AI answered, the app's events from five minutes before it started to five minutes after it ended, and recent debug messages. For web searches, Field Assist lookups and rule chains, what was asked and what came back.")
         }
     }
 
