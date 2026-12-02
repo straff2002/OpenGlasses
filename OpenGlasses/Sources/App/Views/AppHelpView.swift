@@ -27,7 +27,7 @@ struct AppHelpView: View {
         }
         .ogFormStyle()
         .navigationTitle("Help")
-        .searchable(text: $query, prompt: "Search Help")
+        .searchable(text: $query)
     }
 
     private func topicLink(_ topic: AppHelpTopic) -> some View {

@@ -15,6 +15,11 @@ import Foundation
 /// - **Symptom:** only partly checkable. The cited page must share key words with the row's cause
 ///   and check, and any code or part number in the row must be printed in the manual: *section
 ///   checked*, never a full tick.
+/// - **Fact annotation** (Plan MV P2, `table · row as printed · models · conditions · page`): the
+///   table's label and every word of the row must be printed on the cited page (read as above), and
+///   every model spelling it names printed somewhere in the manual, as a model row's are. Not there
+///   but on one other page: *found on page N*. Whether its words are the vault's is the review's to
+///   say (`wordsNotKnown`), since this check has the page and not the vault.
 /// - A cited page whose text is unclear: *page text unclear*, neither pass nor fail.
 /// - Any row with six or more consecutive words matching the page, or prefilled from the manual by a
 ///   proposal: *in the manual's words*.
@@ -33,6 +38,13 @@ enum DraftRowCheck {
             case sectionChecked
             /// The cited page's text cannot be trusted either way.
             case pageTextUnclear
+            /// A fact annotation the phone proposed (Plan MV P2): its models and conditions are the
+            /// phone's guess from the row's own words, so it is kept only once the author has edited
+            /// it.
+            case needsAuthor
+            /// A fact annotation whose models or conditions this vault's words and models can't read
+            /// (Plan MV P2), so it would change nothing.
+            case wordsNotKnown
         }
 
         var mark: Mark
@@ -71,6 +83,7 @@ enum DraftRowCheck {
         case .faultCode(let faultCode): outcome = check(faultCode, in: manual)
         case .model(let model): outcome = check(model, in: manual)
         case .symptom(let symptom): outcome = check(symptom, in: manual)
+        case .factAnnotation(let annotation): outcome = check(annotation, in: manual)
         }
         if copiedFromManual { outcome.inManualsWords = true }
         return outcome
@@ -181,6 +194,61 @@ enum DraftRowCheck {
             outcome.missingCodes = missingCodes
         }
         return outcome
+    }
+
+    /// A fact annotation (Plan MV P2): its table and row on the cited page, and its models in the
+    /// manual. The row as printed is the manual's heading by definition, so it is never *in the
+    /// manual's words*: it holds no sentence of the manual and no value.
+    static func check(_ row: FactAnnotationRow, in manual: any DraftPageText) -> Outcome {
+        let cited = resolve(row.page, in: manual)
+        let wanted = rowKeys(row.table) + rowKeys(row.row)
+        func printed(_ page: Int) -> Bool {
+            guard !wanted.isEmpty, let text = manual.text(onPage: page) else { return false }
+            let folding = manual.isRecognised(page: page)
+            let onPage = Set(tokens(of: text).map { codeKey($0, folding: folding) })
+            return wanted.allSatisfy { onPage.contains(codeKey($0, folding: folding)) }
+        }
+        let spellings = modelSpellings(in: row.models ?? "")
+        let missing = spellings.filter { spelling in
+            !manual.pageNumbers.contains { page in
+                manual.text(onPage: page).map {
+                    !codePositions(spelling, in: tokens(of: $0), folding: manual.isRecognised(page: page)).isEmpty
+                } ?? false
+            }
+        }
+        var outcome: Outcome
+        if let page = cited.first(where: printed) {
+            outcome = Outcome(mark: .checked, page: page)
+        } else if let unclear = cited.first(where: { manual.isUnclear(page: $0) }) {
+            outcome = Outcome(mark: .pageTextUnclear, page: unclear)
+        } else {
+            let elsewhere = manual.pageNumbers.filter { !cited.contains($0) && printed($0) }
+            switch elsewhere.count {
+            case 0: outcome = Outcome(mark: .notFound)
+            case 1: outcome = Outcome(mark: .foundOnAnotherPage(elsewhere[0]), page: elsewhere[0])
+            default: outcome = Outcome(mark: .foundOnPages(elsewhere))
+            }
+        }
+        if !missing.isEmpty {
+            outcome.mark = .notFound
+            outcome.missingSpellings = missing
+        }
+        return outcome
+    }
+
+    /// The words of a table's label or a row as printed, each compared as a code is, so case,
+    /// dashes and spacing aside.
+    static func rowKeys(_ text: String) -> [String] {
+        tokens(of: text).filter { !codeKey($0, folding: false).isEmpty }
+    }
+
+    /// The model spellings an annotation names: every word of it with a digit, since "all models
+    /// except" and "and" are words of the heading reader's and a model number has one.
+    static func modelSpellings(in models: String) -> [String] {
+        var seen = Set<String>()
+        return tokens(of: models).filter { token in
+            token.contains(where: \.isNumber) && seen.insert(codeKey(token, folding: false)).inserted
+        }
     }
 
     // MARK: - Pages

@@ -81,6 +81,12 @@ final class DocumentStore: ObservableObject {
 
     @Published private(set) var documents: [DocumentRef] = []
 
+    /// Moves on every write that can change what `storedTables` returns (Plan MV P2): a table
+    /// stored, replaced or deleted, a document written, re-read or removed. It never goes back, so
+    /// a cache that keeps what it read under this number can't be served a changed table. In memory
+    /// only: it starts again with the store, as every cache that reads it does.
+    private(set) var tableGeneration = 0
+
     // MARK: - Private
 
     private var db: OpaquePointer?
@@ -1010,6 +1016,8 @@ final class DocumentStore: ObservableObject {
     }
 
     private func writeLanguageProfile(_ profile: DocumentLanguageProfile, documentId: String) {
+        // A stored table is read with its document's rule.
+        tableGeneration &+= 1
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         guard let json = try? encoder.encode(profile), let text = String(data: json, encoding: .utf8) else { return }
@@ -2034,6 +2042,7 @@ final class DocumentStore: ObservableObject {
 
     /// Replace the tables recorded for a document. The row passages are written by the caller.
     private func setTables(_ tables: [ManualTable], documentId: String) {
+        tableGeneration &+= 1
         exec("DELETE FROM doc_tables WHERE document_id = '\(escapedSQL(documentId))'")
         let sql = "INSERT OR REPLACE INTO doc_tables (document_id, table_index, label, pages, json) VALUES (?, ?, ?, ?, ?)"
         let encoder = JSONEncoder()
@@ -2257,6 +2266,8 @@ final class DocumentStore: ObservableObject {
 
     private func insertDocument(id: String, name: String, sourceType: String, namespace: String,
                                 createdAt: Double, chunkCount: Int, charCount: Int) {
+        // A stored table is read with its document's name.
+        tableGeneration &+= 1
         let sql = "INSERT OR REPLACE INTO documents (id, name, source_type, namespace, created_at, chunk_count, char_count) VALUES (?, ?, ?, ?, ?, ?, ?)"
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return }
@@ -2421,8 +2432,10 @@ final class DocumentStore: ObservableObject {
     }
 
     private func refresh() {
-        // Every write ends here, so a document replaced, re-indexed or removed is read afresh.
+        // Every write ends here, so a document replaced, re-indexed or removed is read afresh. Its
+        // tables are among what may have changed: every delete of them ends here too.
         languageProfileCache.removeAll()
+        tableGeneration &+= 1
         var refs: [DocumentRef] = []
         var stmt: OpaquePointer?
         let sql = "SELECT id, name, source_type, namespace, created_at, chunk_count, char_count FROM documents ORDER BY created_at DESC"

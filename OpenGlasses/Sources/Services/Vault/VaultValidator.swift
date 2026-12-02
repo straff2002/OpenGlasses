@@ -158,6 +158,8 @@ enum VaultValidator {
 
         // Fact words (Plan MV P1): a warning only. The vault works without them.
         if let warning = factsWarning(manifest: manifest, directory: directory) { warnings.append(warning) }
+        // Its annotations of the manuals' rows (Plan MV P2): warnings only, and each is kept.
+        warnings.append(contentsOf: factAnnotationWarnings(manifest: manifest, directory: directory))
 
         // Site documents (Plan HV). Only a manifest that lists them reaches this, so every vault
         // without them validates exactly as it did.
@@ -267,6 +269,96 @@ enum VaultValidator {
                 + "\(VaultFactWords.supportedMajor); its words are not used until the app is updated"
         case .failure(.tooLarge), .failure(.unreadable):
             return "\(file) can't be read as fact words; its words are not used"
+        }
+    }
+
+    /// What an import says about the annotations in a vault's fact words (Plan MV P2). Warnings only:
+    /// the vault installs, and its words are used either way.
+    ///
+    /// - **A value.** An annotation with a field that could hold one (`VaultFactWords.valueFields`)
+    ///   is dropped when the file is read, on every phone, and said here. Dropped rather than refused:
+    ///   nothing in it is ever read, so it can't make a fact wrong, and refusing the vault would stop
+    ///   a company's phones for one line an author can take out. The export's publishing check says
+    ///   so again before a vault is shared.
+    /// - **An entry that can't be read**, or an `annotations` that isn't a list: dropped, and said.
+    /// - **Against the vault's manuals**, read as an import stores their tables and with the vault's
+    ///   own words and models: an annotation that names no table or row they print is kept, and
+    ///   applies once a manual that prints it is loaded, as a chain that names a missing table is
+    ///   (JJ). One whose words the vault can't read, one its row or headings contradict, one that two
+    ///   say differently, and one on a code's or a part's row change nothing, and are said.
+    ///
+    /// Never a value: a warning names the table and the row as printed, which are headings.
+    static func factAnnotationWarnings(manifest: VaultManifest, directory: URL) -> [String] {
+        guard let file = manifest.factsFile else { return [] }
+        let url = directory.appendingPathComponent(file)
+        // A file that can't be read at all is `factsWarning`'s.
+        guard VaultFactWords.isReadableFile(url), let data = try? Data(contentsOf: url),
+              case .success(let words) = VaultFactWords.decode(data) else { return [] }
+        var warnings: [String] = []
+        let dropped = words.droppedAnnotations
+        if dropped.withValue > 0 {
+            warnings.append("\(file): \(dropped.withValue) annotation(s) have a field that could hold a value, "
+                + "and annotations never carry values, so they are not used; take them out before you share the vault")
+        }
+        if dropped.unreadable > 0 {
+            warnings.append("\(file): \(dropped.unreadable) annotation(s) can't be read; each needs a table and a row "
+                + "in words, and they are not used")
+        }
+        if dropped.listUnreadable {
+            warnings.append("\(file): 'annotations' isn't a list, so none of them is used; the rest of its words are")
+        }
+        guard !words.annotations.isEmpty else { return warnings }
+        let core = manifest.files.compactMap { name -> (filename: String, contents: String)? in
+            (try? String(contentsOf: directory.appendingPathComponent(name), encoding: .utf8)).map { (name, $0) }
+        }
+        let set = ManualFactSet(vaultName: manifest.name, files: core,
+                                template: VaultAuthoring.inferredTemplate(trades: manifest.trades), vaultWords: words)
+        let reader = FactReader(vocabulary: set.vocabulary, models: set.models, annotations: words.annotations)
+        let outcomes = reader.annotationOutcomes(in: manualTableSources(manifest: manifest, directory: directory))
+        for (annotation, outcome) in zip(words.annotations, outcomes) {
+            if let warning = annotationWarning(annotation, outcome, file: file) { warnings.append(warning) }
+        }
+        return warnings
+    }
+
+    /// What is said of one annotation, or nil when it is used or says what its row already does.
+    static func annotationWarning(_ annotation: VaultFactWords.Annotation, _ outcome: FactAnnotations.Outcome,
+                                  file: String) -> String? {
+        let named = "\(file): the annotation of \(annotation.table), row '\(annotation.row)'"
+        switch outcome {
+        case .used, .agrees: return nil
+        case .noTable:
+            return "\(named) names a table no manual in this vault prints as a table the app could read; "
+                + "it is kept, and used once a manual that prints it is loaded"
+        case .noRow:
+            return "\(named) names a row that table doesn't print; it is kept, and used once a manual that prints it is loaded"
+        case .ambiguous:
+            return "\(named) fits more than one table or row; name the manual with 'document', or it is not used"
+        case .unreadable:
+            return "\(named) has models or conditions this vault's words and models don't read, so it changes nothing"
+        case .differs:
+            return "\(named) isn't used: the app reads that row, or its column or table headings, differently, "
+                + "and its own reading stands"
+        case .notAValueRow:
+            return "\(named) is on a code's or a part's row, which annotations don't change"
+        case .tableUnclear:
+            return "\(named) isn't used: that table couldn't be read clearly enough to tell its rows apart"
+        case .contradicted:
+            return "\(named) is contradicted by another annotation of the same row, so neither is used"
+        }
+    }
+
+    /// Every table the vault's manuals print, read or not, as an import stores them, by the
+    /// manual's title. Read only when the vault's words carry annotations.
+    static func manualTableSources(manifest: VaultManifest, directory: URL) -> [TableLookup.Source] {
+        manifest.documents.flatMap { document -> [TableLookup.Source] in
+            let url = directory.appendingPathComponent(manifest.documentRelativePath(document))
+            let original = manifest.documentSourceRelativePath(document).map { directory.appendingPathComponent($0) }
+            guard let pdf = VaultDocumentExtractor.tablesSource(document: url, original: original),
+                  let result = VaultDocumentExtractor.tables(from: pdf) else { return [] }
+            return result.stored.map {
+                TableLookup.Source(documentId: document.file, documentName: document.title, table: $0)
+            }
         }
     }
 

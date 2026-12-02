@@ -4,10 +4,14 @@ import Foundation
 /// words they are read by, its tables as `table_lookup` searches them, the limits printed round
 /// them, its prose as cards, and its safety cards. Pure over the files; built once for each vault
 /// version, text and words ([[ManualFactCache]]).
+///
+/// Since Plan MV P2 its facts also hold those of the vault's imported manuals' stored tables, read
+/// by the same rules. They are derived here, in memory, and never stored, packed or sent.
 struct ManualFactBook {
 
     let facts: ManualFactSet
-    /// The core's tables, in the order [[ManualFact]]'s `TableID` numbers them.
+    /// The core's tables, in the order [[ManualFact]]'s `TableID` numbers them. A manual's tables
+    /// aren't here: `table_lookup` by table and row reads them itself, before these.
     let tables: [TableLookup.Source]
     /// Cards of everything but the safety files, each whole by itself (`isWhole`).
     let cards: [ManualCard]
@@ -17,10 +21,11 @@ struct ManualFactBook {
     var vocabulary: FactVocabulary { facts.vocabulary }
     var models: FactModelList { facts.models }
 
+    /// `manuals` are the stored tables of the vault's imported manuals (Plan MV P2).
     init(vaultName: String, files: [(filename: String, contents: String)], template: TradeTemplate,
-         vaultWords: VaultFactWords? = nil, companyWords: VaultFactWords? = nil) {
+         vaultWords: VaultFactWords? = nil, companyWords: VaultFactWords? = nil, manuals: [TableLookup.Source] = []) {
         facts = ManualFactSet(vaultName: vaultName, files: files, template: template, vaultWords: vaultWords,
-                              companyWords: companyWords)
+                              companyWords: companyWords, manualTables: manuals)
         let vocabulary = facts.vocabulary, models = facts.models
         let core = files.filter { !VaultChains.isChainsFile($0.filename) && !TableChecksFile.isChecksFile($0.filename) }
         var tables: [TableLookup.Source] = []
@@ -92,9 +97,80 @@ struct ManualFactBook {
         return ManualReply(notes: .init(cards: cards, hazards: hazards))
     }
 
+    /// A manual's table has no prose read round it (Plan MV P2), so its values say so.
     func limits(for fact: ManualFact) -> FactLimits {
         guard fact.kind == .value else { return .nothing }
+        guard ManualFactSet.isCore(document: fact.table.document) else { return .unread }
         return limits[fact.table] ?? FactLimits.nothing
+    }
+
+    // MARK: - Printed in more than one place (Plan MV P2)
+
+    /// What is said when the same thing is printed differently in two places: that they differ,
+    /// then each as printed with where it is, then each limit and safety card once. No value is
+    /// given as the answer.
+    func disputed(_ facts: [ManualFact]) -> ManualReply {
+        var said = ["This is printed in more than one place, and they don't say the same thing, "
+                    + "so I can't give you one answer."]
+        var safety: [ManualCard] = []
+        var limitsSaid: [String] = []
+        for fact in facts {
+            guard let answer = FactAnswer(fact, vocabulary: vocabulary) else {
+                said.append("One of them can't be read clearly enough to give.")
+                continue
+            }
+            said.append(FactText.sentence("From \(origin(of: fact)): " + answer.spoken))
+            if let limit = limits(for: fact).spoken, !limitsSaid.contains(limit) { limitsSaid.append(limit) }
+            for card in SafetyCards.cards(for: fact, in: safetyCards, vocabulary: vocabulary) where !safety.contains(card) {
+                safety.append(card)
+            }
+        }
+        said += limitsSaid
+        said.append("Check the printed pages before you go by either.")
+        // The owner, 2026-12-02: then ask which to use, after the limits and safety notes.
+        return .joined([ManualReply(said.joined(separator: " ")), notes(safety), ManualReply(whichQuestion(facts))],
+                       separator: " ")
+    }
+
+    /// "Which one should I use: the Invented Service Manual, or the vault's own notes?" Each place
+    /// by the name a dispute says it by; by order when two have the same name.
+    func whichQuestion(_ facts: [ManualFact]) -> String {
+        let names = facts.map { fact in
+            ManualFactSet.isCore(document: fact.table.document) ? "the vault's own notes" : "the " + fact.citation.source
+        }
+        let ordinals = ["the first", "the second", "the third", "the fourth"]
+        let said = Set(names).count == names.count || names.count > ordinals.count ? names
+            : Array(ordinals.prefix(names.count))
+        let joined: String = said.dropLast().joined(separator: ", ") + ", or " + (said.last ?? "")
+        return "Which one should I use: " + joined + "?"
+    }
+
+    /// The line a chosen value is said with (owner, 2026-12-02): where it is printed, and that the
+    /// technician chose it.
+    func choiceLine(_ fact: ManualFact) -> String {
+        "You chose the value from \(origin(of: fact))."
+    }
+
+    /// Where a fact is from, in words: the imported manual's title, or the vault's own file.
+    func origin(of fact: ManualFact) -> String {
+        guard ManualFactSet.isCore(document: fact.table.document) else { return fact.citation.source }
+        let file = (fact.citation.source as NSString).deletingPathExtension.replacingOccurrences(of: "_", with: " ")
+        return "this vault's own notes, \(file)"
+    }
+
+    /// Every place the facts are printed, as said, each once. A manual's place names its book; the
+    /// vault's own notes are named before the place they cite.
+    func places(of facts: [ManualFact]) -> String {
+        var places: [String] = []
+        for fact in facts {
+            var place: String = fact.citation.spoken(vocabulary)
+            if ManualFactSet.isCore(document: fact.table.document) {
+                let own: String = origin(of: fact)
+                place = own + ", citing " + place
+            }
+            if !places.contains(place) { places.append(place) }
+        }
+        return places.joined(separator: "; ")
     }
 
     /// Safety cards read out: each section's heading once, then every word of its cards. Only the
@@ -121,8 +197,11 @@ struct ManualFactBook {
     /// Whether `fact` is certainly what `said` asks of this unit: printed for it, read in full, and
     /// with every condition it depends on in the technician's own words.
     func isCertain(_ fact: ManualFact, said: String, equipment: EquipmentIdentity) -> Bool {
-        guard let unit = models.model(of: equipment), fact.isRead, fact.quantityBasis == .known,
-              fact.scope.applies(to: equipment) == .applies else { return false }
+        // A value read from a picture of a manual's table is never given without a model to say so
+        // and a page to check (Plan MV P2). A vault's own text has none.
+        // Nor is one whose row was read through an annotation: what the author wrote is the reading.
+        guard let unit = models.model(of: equipment), fact.isRead, fact.quantityBasis == .known, fact.pictureNote == nil,
+              !fact.isAnnotated, fact.scope.applies(to: equipment) == .applies else { return false }
         let heard = FactGrounding.hear(said, vocabulary: vocabulary, models: models)
         // A model named in the turn has to be the unit's own.
         guard heard.models.allSatisfy({ $0 == unit }) else { return false }
@@ -198,6 +277,12 @@ final class ManualFactCache {
         let files: [(filename: String, contents: String)]
         let vaultWords: Data?
         let companyWords: Data?
+        /// The stored tables of the vault's imported manuals, checks applied (Plan MV P2).
+        var manuals: [TableLookup.Source] = []
+        /// What [[ManualTableCache]] numbered `manuals` when it read them. With it, the key holds
+        /// this number and not the tables, so a turn encodes and hashes none of them. Without it,
+        /// every table is encoded into the key, as before.
+        var manualsRevision: Int?
     }
 
     /// The book, and what identifies it: a conversation about one book never carries into another.
@@ -218,7 +303,8 @@ final class ManualFactCache {
         func words(_ data: Data?) -> VaultFactWords? { data.flatMap { try? VaultFactWords.decode($0).get() } }
         let made = Entry(key: key, book: ManualFactBook(vaultName: input.vaultName, files: input.files,
                                                         template: input.template, vaultWords: words(input.vaultWords),
-                                                        companyWords: words(input.companyWords)))
+                                                        companyWords: words(input.companyWords),
+                                                        manuals: input.manuals))
         entry = made
         return made
     }
@@ -241,6 +327,79 @@ final class ManualFactCache {
         }
         add(input.vaultWords)
         add(input.companyWords)
+        // Each manual table as stored, so a table extracted again, reimported or checked differently
+        // builds a new book (Plan MV P2). Whether it is withheld isn't stored, so it is added. The
+        // table cache's number stands for them when there is one: it moves whenever they may have.
+        add(Data("manuals \(input.manuals.count)".utf8))
+        if let revision = input.manualsRevision {
+            add(Data("revision \(revision)".utf8))
+            return VaultDocumentLedger.hash(of: all)
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        for source in input.manuals {
+            add(Data(source.documentId.utf8))
+            add(Data(source.documentName.utf8))
+            add(try? encoder.encode(source.table))
+            add(Data((source.table.uncheckedWithheld ? "withheld" : "given").utf8))
+        }
         return VaultDocumentLedger.hash(of: all)
+    }
+}
+
+/// Everything a vault's manual tables for its facts depend on (Plan MV P2), each cheap to read and
+/// none of it a table: when it is the same, the tables are. The store's number moves on every
+/// write of a table or a document, the ledger and the list of documents still there move with
+/// every manual added, removed, pending removal or re-read, and the checks, the organisation's
+/// switch and the manifest's documents (its editions) are all here as they are.
+struct ManualTableSignal: Equatable {
+    let vaultID: String
+    /// Which store the number is from.
+    let store: ObjectIdentifier
+    let tableGeneration: Int
+    let ledger: VaultDocumentLedger
+    /// The ledger's manuals still in the vault and the store, not photographed, sorted.
+    let documentIds: [String]
+    let checks: [TableCheck]
+    let requireChecked: Bool
+    let documents: [VaultDocument]
+}
+
+/// Keeps the active vault's manual tables as last read (Plan MV P2), so a turn neither queries the
+/// store nor decodes, encodes or hashes a table when nothing they depend on has changed. When
+/// anything in [[ManualTableSignal]] differs, they are read again. In memory only.
+@MainActor
+final class ManualTableCache {
+
+    struct Entry: Equatable {
+        let sources: [TableLookup.Source]
+        /// Moves with every read, and never repeats in this cache, so [[ManualFactCache]]'s key can
+        /// hold it in place of the tables. Zero is no manuals at all, which needs no read.
+        let revision: Int
+
+        static let noManuals = Entry(sources: [], revision: 0)
+    }
+
+    private var signal: ManualTableSignal?
+    private var entry: Entry?
+    private var revision = 0
+    /// How many times the tables have been read, for the tests.
+    private(set) var builds = 0
+
+    /// The tables for `signal`: the last ones read when it is the same, otherwise `read()`'s.
+    func entry(for signal: ManualTableSignal, read: () -> [TableLookup.Source]) -> Entry {
+        if let entry, self.signal == signal { return entry }
+        builds += 1
+        revision += 1
+        let made = Entry(sources: read(), revision: revision)
+        self.signal = signal
+        entry = made
+        return made
+    }
+
+    /// The revision keeps counting, so no later read is mistaken for an earlier one.
+    func removeAll() {
+        signal = nil
+        entry = nil
     }
 }

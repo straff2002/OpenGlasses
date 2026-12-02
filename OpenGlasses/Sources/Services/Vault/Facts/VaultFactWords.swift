@@ -16,7 +16,11 @@ import Foundation
 ///   ],
 ///   "terms": [{ "name": "integrated control", "words": ["the ignition board"] }],
 ///   "abbreviations": [{ "short": "SM", "long": "Service Manual" }],
-///   "hazards": [{ "name": "gas", "words": ["burner box"] }]
+///   "hazards": [{ "name": "gas", "words": ["burner box"] }],
+///   "annotations": [
+///     { "table": "Table 39", "row": "Low, 090XV60C natural gas", "models": "090XV60C",
+///       "conditions": "low fire, natural gas", "page": "67" }
+///   ]
 /// }
 /// ```
 ///
@@ -29,8 +33,15 @@ import Foundation
 ///   ignores any key it does not know, so a later minor version reads here. A newer major version
 ///   is refused as a whole, and the vault works without its words.
 ///
-/// No manifest names the file yet. The manifest's `facts` key and installing the file are the next
-/// phase's; nothing here opens a vault.
+/// - `annotations` (Plan MV P2, version 1.1) say what one row of an imported manual's table means
+///   where the app can't read it from the row's own words: its models and its conditions, in the
+///   vault's words. They name the table by its label and the row as printed, and carry **no
+///   value**: every value is still read from the company's own copy of the manual, on its phone.
+///   An annotation with a field that could hold one (`value`, `cells`, `range` and the like) is
+///   dropped whole, and so is one that can't be read; the rest of the file is used. A build before
+///   1.1 ignores the key. See [[FactAnnotations]] for how they are used.
+///
+/// The manifest's optional `facts` key names the file (Plan MV P1).
 struct VaultFactWords: Decodable, Equatable {
 
     struct Version: Equatable {
@@ -66,6 +77,54 @@ struct VaultFactWords: Decodable, Equatable {
         var long: String
     }
 
+    /// What one row of a manual's table means (Plan MV P2). Words only: which table, the row as
+    /// printed, its models and its conditions, and where. Never a value.
+    struct Annotation: Equatable {
+        /// The table's label as printed ("Table 39").
+        var table: String
+        /// The row's headings as printed, joined ("Low, 090XV60C natural gas").
+        var row: String
+        /// The models the row is for, as the manual spells them ("090XV60C", "all models except
+        /// 090XV60C"). Nil when the annotation says nothing about models.
+        var models: String?
+        /// The row's conditions in the vault's words ("low fire, natural gas"). Nil for none.
+        var conditions: String?
+        /// The page it is printed on: the number printed there, or the PDF's page when none is.
+        var page: String?
+        /// The manual's title, when more than one of the vault's manuals prints a table by that label.
+        var document: String?
+
+        init(table: String, row: String, models: String? = nil, conditions: String? = nil, page: String? = nil,
+             document: String? = nil) {
+            self.table = table
+            self.row = row
+            self.models = models
+            self.conditions = conditions
+            self.page = page
+            self.document = document
+        }
+    }
+
+    /// What the file's annotations held that isn't used, counted. Nothing of their text is kept.
+    struct DroppedAnnotations: Equatable {
+        /// Entries with a field that could hold a value.
+        var withValue = 0
+        /// Entries that aren't an object with a table and a row in words.
+        var unreadable = 0
+        /// `annotations` is there and isn't a list.
+        var listUnreadable = false
+
+        var isEmpty: Bool { withValue == 0 && unreadable == 0 && !listUnreadable }
+    }
+
+    /// Fields an annotation never has, because they hold a value. An entry with one is dropped
+    /// whole, so nothing in it can be read as what the manual prints.
+    static let valueFields: Set<String> = [
+        "value", "values", "cell", "cells", "reading", "readings", "range", "ranges", "min", "max", "minimum",
+        "maximum", "low", "high", "number", "numbers", "setting", "settings", "specification", "specifications",
+        "spec", "specs", "answer", "result", "amount", "limit", "limits", "nominal", "target", "printed", "text",
+    ]
+
     /// Why a file's words are not used. Nothing from the file is in it.
     enum Refusal: Error, Equatable {
         /// Not JSON of this shape, or no readable `schema_version`.
@@ -87,6 +146,9 @@ struct VaultFactWords: Decodable, Equatable {
     var terms: [Named] = []
     var abbreviations: [Abbreviation] = []
     var hazards: [Named] = []
+    /// Annotations of manual tables' rows (Plan MV P2), in the file's order.
+    var annotations: [Annotation] = []
+    var droppedAnnotations = DroppedAnnotations()
 
     init(version: Version = Version(major: VaultFactWords.supportedMajor, minor: 0)) {
         self.version = version
@@ -114,7 +176,7 @@ struct VaultFactWords: Decodable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case version = "schema_version"
-        case quantities, conditions, terms, abbreviations, hazards
+        case quantities, conditions, terms, abbreviations, hazards, annotations
     }
 
     init(from decoder: Decoder) throws {
@@ -125,6 +187,85 @@ struct VaultFactWords: Decodable, Equatable {
         terms = try c.decodeIfPresent([Named].self, forKey: .terms) ?? []
         abbreviations = try c.decodeIfPresent([Abbreviation].self, forKey: .abbreviations) ?? []
         hazards = try c.decodeIfPresent([Named].self, forKey: .hazards) ?? []
+        // Annotations never stop the words being used: what can't be read is dropped and counted.
+        if c.contains(.annotations), (try? c.decodeNil(forKey: .annotations)) != true {
+            if let entries = try? c.decode([AnnotationEntry].self, forKey: .annotations) {
+                for entry in entries {
+                    switch entry {
+                    case .read(let annotation): annotations.append(annotation)
+                    case .withValue: droppedAnnotations.withValue += 1
+                    case .unreadable: droppedAnnotations.unreadable += 1
+                    }
+                }
+            } else {
+                droppedAnnotations.listUnreadable = true
+            }
+        }
+    }
+
+    /// One entry of `annotations`, read without ever failing the list.
+    private enum AnnotationEntry: Decodable {
+        case read(Annotation)
+        case withValue
+        case unreadable
+
+        private struct Key: CodingKey {
+            let stringValue: String
+            var intValue: Int? { nil }
+            init?(stringValue: String) { self.stringValue = stringValue }
+            init?(intValue: Int) { nil }
+        }
+
+        init(from decoder: Decoder) throws {
+            guard let c = try? decoder.container(keyedBy: Key.self) else {
+                self = .unreadable
+                return
+            }
+            let fields = Set(c.allKeys.map { $0.stringValue.lowercased() })
+            guard fields.isDisjoint(with: VaultFactWords.valueFields) else {
+                self = .withValue
+                return
+            }
+            var read: [String: String] = [:]
+            for name in ["table", "row", "models", "conditions", "page", "document"] {
+                switch Self.field(name, in: c) {
+                case .absent: continue
+                case .words(let words): read[name] = words
+                case .unreadable:
+                    self = .unreadable
+                    return
+                }
+            }
+            guard let table = read["table"], let row = read["row"] else {
+                self = .unreadable
+                return
+            }
+            self = .read(Annotation(table: table, row: row, models: read["models"], conditions: read["conditions"],
+                                    page: read["page"], document: read["document"]))
+        }
+
+        private enum Field {
+            case absent
+            case words(String)
+            case unreadable
+        }
+
+        /// A field in words: a string, or a list of strings joined as a heading would print them. A
+        /// page may be a whole number. Empty or "-" is nothing said.
+        private static func field(_ name: String, in c: KeyedDecodingContainer<Key>) -> Field {
+            guard let key = Key(stringValue: name), c.contains(key) else { return .absent }
+            if (try? c.decodeNil(forKey: key)) == true { return .absent }
+            if let one = try? c.decode(String.self, forKey: key) {
+                let trimmed = one.trimmingCharacters(in: .whitespacesAndNewlines)
+                return trimmed.isEmpty || trimmed == "-" ? .absent : .words(trimmed)
+            }
+            if let many = try? c.decode([String].self, forKey: key) {
+                let kept = many.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+                return kept.isEmpty ? .absent : .words(kept.joined(separator: ", "))
+            }
+            if name == "page", let number = try? c.decode(Int.self, forKey: key) { return .words(String(number)) }
+            return .unreadable
+        }
     }
 }
 

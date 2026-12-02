@@ -29,6 +29,10 @@ struct FactResolver {
         case fact(ManualFact, FactAnswer)
         case question(Question)
         case nothing(Reason)
+        /// The same thing printed in two places that don't say the same (Plan MV P2): a vault's own
+        /// file and an imported manual, or two manuals. Neither is the answer, so each is given as
+        /// printed with where it is, and nothing treats either as certain.
+        case disputed([ManualFact])
     }
 
     /// What would tell the facts apart, and only that.
@@ -40,6 +44,11 @@ struct FactResolver {
             case condition(String, values: [String])
             /// Which heading as printed, when nothing else tells the facts apart.
             case heading([String])
+
+            var isHeading: Bool {
+                if case .heading = self { return true }
+                return false
+            }
         }
 
         let parts: [Part]
@@ -186,6 +195,8 @@ struct FactResolver {
             }
         }
         left = withoutRepeats(left)
+        left = withoutAgreeing(left, unit: unit)
+        if let disputed = dispute(among: left, unit: unit) { return disputed }
 
         guard left.count == 1, let fact = left.first else { return question(between: left, unit: unit) }
         guard fact.value != .unclear else { return .nothing(.unclear) }
@@ -247,6 +258,120 @@ struct FactResolver {
             if !isRepeat { kept.append(fact) }
         }
         return kept
+    }
+
+    // MARK: - Printed in more than one place (Plan MV P2)
+
+    /// Whether two facts answer the same question, wherever they are printed: the same code or
+    /// part, or the same quantity named in full under the same conditions, for models that can be
+    /// the same. With the unit known, both are for it, since a fact it excludes is gone by now.
+    private func isSameQuestion(_ one: ManualFact, _ other: ManualFact, unit: Unit) -> Bool {
+        guard one.kind == other.kind else { return false }
+        switch one.kind {
+        case .value:
+            guard one.quantityBasis == .known, other.quantityBasis == .known,
+                  FactText.phraseKey(one.quantity) == FactText.phraseKey(other.quantity),
+                  Set(one.conditions) == Set(other.conditions) else { return false }
+        case .code, .part:
+            guard let first = one.key, let second = other.key,
+                  EquipmentRecognition.normalised(first) == EquipmentRecognition.normalised(second) else { return false }
+        }
+        if unit.isKnown { return true }
+        guard let first = one.scope.coveredModels, let second = other.scope.coveredModels,
+              !first.isEmpty, !second.isEmpty else { return true }
+        return !Set(first).isDisjoint(with: second)
+    }
+
+    /// Whether two facts say the same thing: the same value ([[FactValue.isSame(as:)]]) in the
+    /// same unit, or both with none.
+    private func saysSameValue(_ one: ManualFact, _ other: ManualFact) -> Bool {
+        guard one.value.isSame(as: other.value) else { return false }
+        switch (one.unit, other.unit) {
+        case (nil, nil): return true
+        case (let first?, let second?): return vocabulary.isSameUnit(first, second)
+        default: return false
+        }
+    }
+
+    /// Whether `kept` says everything `dropped` adds to its value: each of its notes, a note that
+    /// is missing, and that it was read from a picture.
+    private func says(everythingOf dropped: ManualFact, in kept: ManualFact) -> Bool {
+        let notes = Set(kept.notes.map(FactText.phraseKey))
+        guard dropped.notes.allSatisfy({ notes.contains(FactText.phraseKey($0)) }) else { return false }
+        if dropped.hasMissingNote, !kept.hasMissingNote { return false }
+        return dropped.pictureNote == nil || dropped.pictureNote == kept.pictureNote
+    }
+
+    /// The same value printed in two documents, one of them an imported manual, is one fact when
+    /// one of them says everything the other does. The one kept is the one read in full, then the
+    /// imported manual's, whose page opens on the phone, then the first. Two that differ in value,
+    /// unit or anything said with them stay two, for [[dispute(among:unit:)]].
+    private func withoutAgreeing(_ facts: [ManualFact], unit: Unit) -> [ManualFact] {
+        var kept: [ManualFact] = []
+        for fact in facts {
+            let match = kept.firstIndex { other in
+                Self.areFromDifferentSources(other, fact) && isSameQuestion(other, fact, unit: unit)
+                    && saysSameValue(other, fact)
+            }
+            guard let index = match else {
+                kept.append(fact)
+                continue
+            }
+            let other = kept[index]
+            let otherSaysAll = says(everythingOf: fact, in: other)
+            let factSaysAll = says(everythingOf: other, in: fact)
+            if otherSaysAll, factSaysAll {
+                if rank(fact) > rank(other) { kept[index] = fact }
+            } else if otherSaysAll {
+                continue
+            } else if factSaysAll {
+                kept[index] = fact
+            } else {
+                kept.append(fact)
+            }
+        }
+        return kept
+    }
+
+    /// Two documents, one of them an imported manual. A vault's own files were written together,
+    /// so two of them are read as they always were.
+    private static func areFromDifferentSources(_ one: ManualFact, _ other: ManualFact) -> Bool {
+        let oneIsCore = ManualFactSet.isCore(document: one.table.document)
+        let otherIsCore = ManualFactSet.isCore(document: other.table.document)
+        return one.table.document != other.table.document && !(oneIsCore && otherIsCore)
+    }
+
+    private func rank(_ fact: ManualFact) -> Int {
+        let read = fact.isRead ? 2 : 0
+        let manual = ManualFactSet.isCore(document: fact.table.document) ? 0 : 1
+        return read + manual
+    }
+
+    /// The facts left when some of them are the same question printed differently in two
+    /// documents, one of them an imported manual, or nil when none are. Nothing picks between
+    /// them. When the rest can be told apart by the model or a condition, that is asked first, so
+    /// the dispute is the next turn's.
+    private func dispute(among facts: [ManualFact], unit: Unit) -> Outcome? {
+        var groups: [[ManualFact]] = []
+        for fact in facts {
+            if let index = groups.firstIndex(where: { isSameQuestion($0[0], fact, unit: unit) }) {
+                groups[index].append(fact)
+            } else {
+                groups.append([fact])
+            }
+        }
+        let isDisputed = groups.contains { group in
+            group.contains { one in group.contains { Self.areFromDifferentSources(one, $0) } }
+        }
+        guard isDisputed else { return nil }
+        // One of them can't be read, and it may be the one that was wanted.
+        if facts.contains(where: { $0.value == .unclear }) { return .nothing(.unclear) }
+        guard groups.count > 1 else { return .disputed(facts) }
+        if case .question(let asked) = question(between: groups.map { $0[0] }, unit: unit),
+           !asked.parts.contains(where: \.isHeading) {
+            return .question(asked)
+        }
+        return .disputed(facts)
     }
 
     // MARK: - Asking
