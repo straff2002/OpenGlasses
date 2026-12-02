@@ -445,8 +445,8 @@ Build 808, a job offline, answered by Apple's model.
   ("the service manual", "the spec sheet") or a place in one ("page 55", "item 4.4.6",
   "section 3.2"). It doesn't when it's a correction, the job's bookkeeping, a reading (unless each of
   its numbers is a cited place, as in "Check Manual 4.4.6"), or a page asked for by number. The
-  reply disclaims the manual when it says it can't access, read or provide the manual, documents or
-  instructions, or sends the technician to the manual or to "an external device".
+  reply disclaims the manual when it says it can't access, read or provide the manual or documents, or
+  sends the technician to the manual or to "an external device".
 - `AppleReplyCheck` checks this first, on a Field Assist turn. When the turn asks the manual or the
   reply disclaims it, the model didn't say the honest thing itself, no `table_lookup` answered it and
   nothing was saved, the reply becomes "This phone's built-in model can't read the equipment

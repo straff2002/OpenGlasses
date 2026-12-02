@@ -87,9 +87,12 @@ enum AppleManualAsk {
         #"\b(?:manuals?|handbook|page|section|chapter|paragraph|item|clause|figure|fig|table)\.?\s+"#
         + #"(?:number\s+|no\.?\s*)?\d+(?:[.,]\d+)*"#)
 
-    private static let documents = #"(?:manuals?|documents?|documentation|instructions|handbooks?|datasheets?|spec sheets?)"#
+    /// Not a bare "instructions": "I can't provide instructions on how to set a timer" is an everyday
+    /// refusal, not one about the manual. The field reply with that opening is caught by its "user
+    /// manual" instead.
+    private static let documents = #"(?:manuals?|documents?|handbooks?|datasheets?|spec sheets?|installation instructions)"#
 
-    /// "I cannot access external manuals or documents", "I can't provide instructions on how to …".
+    /// "I cannot access external manuals or documents", "I'm unable to read the service manual".
     private static let cannotReach = regex(
         #"\b(?:can't|cannot|can not|unable to|not able to)\s+(?:\w+\s+){0,2}?"#
         + #"(?:access|read|view|open|provide|retrieve|see|look up|check)\b[^.!?]*\b"# + documents + #"\b"#)
