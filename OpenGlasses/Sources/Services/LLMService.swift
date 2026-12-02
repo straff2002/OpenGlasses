@@ -6046,9 +6046,16 @@ class LLMService: ObservableObject {
                     throw failure
                 }
                 guard case .contextOverflow = known else { throw known }
+                let unnamed = AppleModelFailure.isUnnamedFullWindow(error)
+                if unnamed {
+                    // Read as a full window, but not one of Apple's own: the report keeps its name.
+                    PrivacyLog.model(.requestFailed, provider: PrivacyToken("appleOnDevice"),
+                                     detail: PrivacyToken("cause"), error: AppleModelFailure(error).summary)
+                }
                 guard let shorter = AppleSessionPolicy.carryAfterOverflow(carry, available: history.count) else {
                     PrivacyLog.model(.contextRecovery, provider: PrivacyToken("appleOnDevice"),
                                      count: 0, total: carry, success: false)
+                    if unnamed { throw AppleModelFailure(error) }
                     throw LLMError.contextOverflow(provider: "Apple Intelligence",
                                                    toolsRan: !appleToolResults.isEmpty)
                 }

@@ -65,6 +65,22 @@ final class AppleModelFailureTests: XCTestCase {
         XCTAssertEqual(ModelFallbackChain.classify(AppleModelFailure(error("A.B", -1))), .retryOtherModel)
     }
 
+    /// iOS 27.3 failed the two turns that filled the window with this, at once.
+    func testAnUnnamedFullWindowIsRetried() throws {
+        XCTAssertTrue(AppleModelFailure.isUnnamedFullWindow(error("com.apple.GenerativeFunctionsFoundation.GenerativeError", 4_050_000)))
+        XCTAssertTrue(AppleModelFailure.isUnnamedFullWindow(error("Outer.Error", -1, [
+            error("com.apple.GenerativeFunctionsFoundation.GenerativeError", 4_050_000),
+        ])))
+        // A request that hung for minutes on a Mac: not a full window.
+        XCTAssertFalse(AppleModelFailure.isUnnamedFullWindow(error("com.apple.GenerativeFunctionsFoundation.GenerativeError", 5_040_000)))
+        XCTAssertFalse(AppleModelFailure.isUnnamedFullWindow(error("Other.Error", 4_050_000)))
+        #if canImport(FoundationModels)
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Foundation Models needs iOS 26") }
+        guard case .contextOverflow? = AppleModelFailure.known(error("GenerativeError", 4_050_000)) else { return XCTFail() }
+        XCTAssertNil(AppleModelFailure.known(error("GenerativeError", 5_040_000)))
+        #endif
+    }
+
     #if canImport(FoundationModels)
     func testAnErrorOfApplesOwnInsideIsHandledAsItself() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("Foundation Models needs iOS 26") }

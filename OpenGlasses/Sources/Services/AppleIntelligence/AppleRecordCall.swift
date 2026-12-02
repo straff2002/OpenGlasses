@@ -193,7 +193,9 @@ struct AppleRecordCall {
                       offered: Bool = false, readings: [String]? = nil) -> Admission {
         guard !records(name: name, arguments: arguments).isEmpty else { return .run(arguments, unsaid: []) }
         let accepts = offered && agrees(turn)
-        if !accepts, !isAskedFor(name: name, arguments: arguments, turn: turn) { return .refuse(.notAsked, unsaid: []) }
+        if !accepts, !isAskedFor(name: name, arguments: arguments, turn: turn, before: before, offered: offered) {
+            return .refuse(.notAsked, unsaid: [])
+        }
 
         // With the number or what was measured missing, nothing would be saved: the tool asks for it.
         let hasReading = !text(arguments["value"]).isEmpty
@@ -332,14 +334,22 @@ struct AppleRecordCall {
     /// build 808, and the refusal tells the model to ask about finishing the current job, so it did.
     /// A change with no value to check needs a word for it. The rest are held by their values, and
     /// `field_session`'s `end` by the tool itself.
-    private static func isAskedFor(name: String, arguments: [String: Any], turn: String) -> Bool {
+    ///
+    /// A new job can also be asked for the turn before, when the model asked for details and this
+    /// turn gives them. On iOS 27.3 it never started one on "Start a new job": it asked for the
+    /// site or the fault, and called `start` on the answer, 9 times in two runs, each refused. The
+    /// tool refuses a second job, so this can't open one beside another.
+    private static func isAskedFor(name: String, arguments: [String: Any], turn: String,
+                                   before: String? = nil, offered: Bool = false) -> Bool {
         if AppleReplyCheck.isQuestion(turn), !AppleReplyCheck.isRequest(turn) { return false }
         let call = LocalToolLoop.Call(id: "", name: name, arguments: arguments)
         let action = action(arguments)
         switch (name, action) {
         case ("reading", _): return !saysNotToSave(turn) && !LocalToolLoop.screened(call, turn: turn, routed: [])
         case ("field_session", "start"):
-            return asksToStart(turn) && !LocalToolLoop.screened(call, turn: turn, routed: [])
+            if asksToStart(turn) { return !LocalToolLoop.screened(call, turn: turn, routed: []) }
+            guard offered, let before, asksToStart(before), !declines(turn) else { return false }
+            return !LocalToolLoop.screened(call, turn: before, routed: [])
         default:
             guard let words = actionWords["\(name).\(action)"] ?? actionWords[name] else { return true }
             return !words.isDisjoint(with: Said.words(in: turn))
@@ -428,6 +438,15 @@ struct AppleRecordCall {
             + #"|\b(?:new|another)\s+(?:[\w'\u2019-]+\s+)?(?:job|session|work\s+order|visit)\b"#
             + #"|\b(?:start|starting|begin|beginning)\s+work\s+on\b"#,
         options: [.caseInsensitive])
+
+    /// "No", "never mind", "not now": the answer to a question that turns it down.
+    private static func declines(_ turn: String) -> Bool {
+        let words = Said.words(in: turn)
+        guard let first = words.first else { return true }
+        let spoken = " " + words.joined(separator: " ") + " "
+        return ["no", "nope", "nah", "cancel", "stop", "wait", "forget", "don", "never", "hold", "later"].contains(first)
+            || [" never mind ", " not now ", " don t ", " do not ", " no job ", " not a job ", " no new "].contains { spoken.contains($0) }
+    }
 
     /// "Yes", "ok, go ahead": the answer to an offer, when the last reply made one.
     private static func agrees(_ turn: String) -> Bool {

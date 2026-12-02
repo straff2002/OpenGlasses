@@ -224,6 +224,25 @@ final class AppleRecordCallTests: XCTestCase {
         }
     }
 
+    /// On iOS 27.3 the model asked for details after "Start a new job" and called `start` on the
+    /// answer, 9 times in two runs.
+    func testANewJobCanBeAskedForTheTurnBefore() {
+        for turn in ["Supply air is 140 degrees", "Job number \u{201C}Elm Street 14\u{201D}", "Unit QX200T36BK",
+                     "Error e207", "It's the Elm Street furnace, no heat"] {
+            XCTAssertNotNil(admitted("field_session", ["action": "start"], turn: turn, before: "Start a new job", offered: true), turn)
+            // Not when the last reply asked nothing, or the request was something else.
+            XCTAssertNil(admitted("field_session", ["action": "start"], turn: turn, before: "Start a new job"), turn)
+            XCTAssertNil(admitted("field_session", ["action": "start"], turn: turn, before: "Next step?", offered: true), turn)
+        }
+        for turn in ["No", "Never mind", "Not now", "Don't start it yet", "Cancel that", "What do you need?"] {
+            XCTAssertNil(admitted("field_session", ["action": "start"], turn: turn, before: "Start a new job", offered: true), turn)
+        }
+        let start: [String: Any] = ["action": "start", "job_reference": "Elm Street 14", "customer": "Smith Heating"]
+        XCTAssertEqual(admitted("field_session", start, turn: "Job number \u{201C}Elm Street 14\u{201D}",
+                                before: "Start a new job", offered: true),
+                       ["action": "start", "job_reference": "Elm Street 14"], "only what was said")
+    }
+
     func testAJobsDetailsAreTheTechniciansWords() {
         let start: [String: Any] = ["action": "start", "job_reference": "1005", "asset_id": "Unit 47B"]
         XCTAssertEqual(admitted("field_session", start, turn: "Start a new job"), ["action": "start"],
