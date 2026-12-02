@@ -101,6 +101,19 @@ final class AppleOnDeviceInstructionsTests: XCTestCase {
                       "said before a job opens, so a first question gets the honest answer")
     }
 
+    /// On iOS 27.3 "Start a new job" was always answered with a question, and no job started.
+    func testWithNoJobOpenTheModelIsToldToStartOneAtOnce() {
+        XCTAssertTrue(AppleOnDeviceInstructions.build(inputs(fieldAssistActive: true)).text
+            .contains(AppleOnDeviceInstructions.startingNote))
+        XCTAssertFalse(AppleOnDeviceInstructions.build(inputs(job: busyJob, fieldAssistActive: true)).text
+            .contains(AppleOnDeviceInstructions.startingNote), "a job is already open")
+        XCTAssertFalse(AppleOnDeviceInstructions.build(inputs()).text.contains(AppleOnDeviceInstructions.startingNote))
+        var cloud = inputs(fieldAssistActive: true)
+        cloud.includesManualsNote = false
+        XCTAssertFalse(AppleOnDeviceInstructions.build(cloud).text.contains(AppleOnDeviceInstructions.startingNote),
+                       "a cloud model given these instructions doesn't change")
+    }
+
     func testMemoryIsClippedAndTheClipIsReported() {
         let memory = String(repeating: "m", count: 1_000)
         let built = AppleOnDeviceInstructions.build(inputs(memory: memory))

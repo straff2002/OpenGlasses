@@ -12,10 +12,12 @@ import Foundation
 ///   (`saved(_:by:)`). A refusal it is known to give is **not saved**. Any other wording is
 ///   **unclear**: the tool's own words are said, or that nobody can tell. `van_stock` words its
 ///   results for the place, so its changes are always unclear.
-/// - **Before the call runs** (`admit`), each value it would write has to come from the
-///   technician's own words, this turn's or the one before. Never the assistant's, which may be the
-///   false reply itself, and never a tool's description. Not the request's `user` messages either:
-///   the app writes its own summaries, notes and nudges there.
+/// - **Before the call runs** (`admit`), this turn has to ask for the change or give what it would
+///   write, and each value has to be the technician's own words. Never the assistant's, which may be
+///   the false reply itself, and never a tool's description. Not the request's `user` messages
+///   either: the app writes its own summaries, notes and nudges there. **Having said a value is not
+///   asking to save it:** on iOS 27.3, "What was my last reading?" drew a `reading` call with the
+///   turn before's value in 3 of 5 runs.
 struct AppleRecordCall {
 
     /// The records a claim can be about. `other` is anything a tool with no record of its own here
@@ -35,17 +37,20 @@ struct AppleRecordCall {
     let run: Run
     /// Arguments the technician never said: taken off, or the reason the call was not run.
     var unsaid: [String] = []
+    /// Why it was not run, when `admit` refused it.
+    var refusal: Refusal?
     let effects: [Record: State]
 
     /// - Parameter other: for a tool that changes something else, whether it reported that done
     ///   (`ActionCompletion`). Nil for one that only reads.
     init(name: String, arguments: [String: Any], result: String, run: Run = .completed, unsaid: [String] = [],
-         other: Bool? = nil) {
+         refusal: Refusal? = nil, other: Bool? = nil) {
         self.name = name
         self.arguments = arguments
         self.result = result
         self.run = run
         self.unsaid = unsaid
+        self.refusal = refusal
         let records = Self.records(name: name, arguments: arguments)
         if records.isEmpty, let other {
             effects = [.other: run == .notRun ? .notSaved : run == .completed && other ? .saved : .unclear]
@@ -167,7 +172,7 @@ struct AppleRecordCall {
 
     // MARK: - Whether a call may run
 
-    enum Refusal: String { case notAsked, notSaid }
+    enum Refusal: String { case notAsked, notSaid, noReading }
 
     enum Admission {
         /// Run with these arguments; `unsaid` were taken off.
@@ -176,27 +181,155 @@ struct AppleRecordCall {
     }
 
     /// Whether a call the model made may run. A call that changes no record always does, as made.
-    /// `before` is what the technician said to open the turn before this one: "Supply air is 140."
-    /// and then "Log it."
-    static func admit(name: String, arguments: [String: Any], turn: String, before: String?) -> Admission {
+    ///
+    /// - Parameters:
+    ///   - before: what the technician said to open the turn before this one. Its values count only
+    ///     when this turn asks to save them ("Supply air is 140." and then "Log it."), accepts an
+    ///     offer, or finishes what that one started ("Log supply air", then "140").
+    ///   - offered: whether the last reply asked something, so "yes" answers it.
+    ///   - readings: what each of this unit's readings measured, oldest first. Nil with no job open,
+    ///     which the tool says itself.
+    static func admit(name: String, arguments: [String: Any], turn: String, before: String?,
+                      offered: Bool = false, readings: [String]? = nil) -> Admission {
         guard !records(name: name, arguments: arguments).isEmpty else { return .run(arguments, unsaid: []) }
-        if !isAskedFor(name: name, arguments: arguments, turn: turn) { return .refuse(.notAsked, unsaid: []) }
+        let accepts = offered && agrees(turn)
+        if !accepts, !isAskedFor(name: name, arguments: arguments, turn: turn, before: before) {
+            return .refuse(.notAsked, unsaid: [])
+        }
 
-        let said = Said([turn, before].compactMap { $0 })
+        // With the number or what was measured missing, nothing would be saved: the tool asks for it.
+        let hasReading = !text(arguments["value"]).isEmpty
+            && (!text(arguments["quantity"]).isEmpty || action(arguments) == "correct_reading")
+        if name == "reading", hasReading, !isOneReading(arguments, turn: turn, before: before, accepts: accepts) {
+            return .refuse(.notSaid, unsaid: ["quantity", "value"].filter { !text(arguments[$0]).isEmpty })
+        }
+        var corrected: String?
+        if name == "reading", action(arguments) == "correct_reading", let readings {
+            corrected = readingToCorrect(text(arguments["quantity"]), in: readings, turn: turn)
+            if corrected == nil { return .refuse(.noReading, unsaid: []) }
+        }
+        let usesBefore = accepts || asksToSave(turn) || name == "reading"
+            || (name == "field_session" && action(arguments) == "start")
+        let said = Said([turn, usesBefore ? before : nil].compactMap { $0 })
         var arguments = arguments
         if name == "reading", let unit = arguments["unit"] as? String, !said.holdsUnit(unit),
            ["°F", "°C"].contains(SpokenReading.normalisedUnit(unit)), said.words.contains("degrees") {
             // "140 degrees": which scale is the model's guess, so it goes down as it was said.
             arguments["unit"] = "degrees"
         }
-        let unsaid = arguments.filter { !said.holds($0.value, key: $0.key, tool: name) }.map(\.key).sorted()
+        // Only to refuse: what the turn before said a value was ("Error e207", then "E207").
+        let heard = [turn, before].compactMap { $0 }
+        let unsaid = arguments.filter { key, value in
+            !said.holds(value, key: key, tool: name)
+                || (namesTheJob(key, name: name, arguments: arguments) && isSaidAsSomethingElse(text(value), in: heard))
+        }.map(\.key).sorted()
         let needed = required[name] ?? []
         // Any stock value is needed: one left off would change a different line, or by a different amount.
         if name == "van_stock" ? !unsaid.isEmpty : !needed.isDisjoint(with: unsaid) {
             return .refuse(.notSaid, unsaid: unsaid)
         }
         for key in unsaid { arguments.removeValue(forKey: key) }
+        if let corrected {
+            // The tool matches the whole name, and corrects the latest reading when none matches.
+            if arguments["quantity"] != nil { arguments["quantity"] = corrected }
+            arguments.removeValue(forKey: "reading_id")   // The model is never shown one.
+        }
         return .run(arguments, unsaid: unsaid)
+    }
+
+    /// The reading a correction is for, by the name it has on the job, or nil when there isn't one.
+    /// On iOS 27.3, "Log return air" and then "120" drew a correction of a return air reading nobody
+    /// had given. The tool corrects the latest reading when no name matches, so it would have put
+    /// 120 on supply air.
+    private static func readingToCorrect(_ quantity: String, in readings: [String], turn: String) -> String? {
+        // "Change the last reading to 130" names none of them.
+        if Said.words(in: quantity).allSatisfy(["the", "that", "my", "last", "latest", "reading", "value"].contains) {
+            guard let latest = readings.last else { return nil }
+            let places = Set(Said.words(in: turn)).intersection(measuredPlaces)
+            let named = places.union(measuredKinds(Said.words(in: turn)).subtracting(["temperature"]))
+            let found = readings.filter {
+                named.isSubset(of: Set(Said.words(in: $0)).union(measuredKinds(Said.words(in: $0))))
+            }
+            return found.last == latest && (places.isEmpty || areOne(found)) ? latest : nil
+        }
+        if let exact = readings.last(where: { $0.lowercased() == quantity.lowercased() }) { return exact }
+        let wanted = Said.words(in: quantity)
+        let matches = readings.filter { reading in
+            let words = Said.words(in: reading)
+            let kinds = (measuredKinds(wanted), measuredKinds(words))
+            let sameKind = kinds.0.isEmpty || kinds.1.isEmpty || !kinds.0.isDisjoint(with: kinds.1)
+            return sameKind && (place(wanted).isEmpty || place(wanted) == place(words))
+        }
+        // "The temperature", or "suction" with its pressure and temperature both on the job, could be
+        // either, so neither is changed.
+        return areOne(matches) ? matches.last : nil
+    }
+
+    private static func place(_ words: [String]) -> Set<String> {
+        Set(words.filter { !Said.kinds.contains($0) && !["the", "of", "at"].contains($0) })
+    }
+
+    /// Whether `readings` all measured one thing, however it was named each time.
+    private static func areOne(_ readings: [String]) -> Bool {
+        Set(readings.map { reading -> [Set<String>] in
+            let words = Said.words(in: reading)
+            return [place(words), measuredKinds(words)]
+        }).count <= 1
+    }
+
+    private static let measuredPlaces: Set<String> = [
+        "supply", "return", "suction", "discharge", "liquid", "manifold", "inducer", "static", "outdoor", "indoor",
+        "ambient", "inlet", "outlet", "superheat", "subcooling", "flame", "capacitor",
+    ]
+
+    private static func measuredKinds(_ words: [String]) -> Set<String> {
+        let kinds: [String: Set<String>] = [
+            "pressure": ["pressure", "psi", "psig", "inwc"], "voltage": ["voltage", "volts", "volt"],
+            "current": ["current", "amperage", "amps", "amp"], "resistance": ["resistance", "ohms", "ohm"],
+        ]
+        let found = Set(kinds.filter { !$0.value.isDisjoint(with: words) }.keys)
+        return found.isEmpty && !["air", "temperature", "temp"].allSatisfy({ !words.contains($0) }) ? ["temperature"] : found
+    }
+
+    /// Whether `key` is the job's number or name. `set_job_details` names the job with `asset_id` too;
+    /// `start`'s is the unit.
+    private static func namesTheJob(_ key: String, name: String, arguments: [String: Any]) -> Bool {
+        guard name == "field_session" else { return false }
+        return key == "job_reference" || key == "name" || (key == "asset_id" && action(arguments) == "set_job_details")
+    }
+
+    /// Whether `value` was said as something other than the job's number or name, the unit, its
+    /// model or serial, or an error, and never as the job's. On iOS 27.3 "Unit QX200T36BK" became
+    /// the job number and then its name, and "E207" after "Error e207" the job number.
+    private static func isSaidAsSomethingElse(_ value: String, in heard: [String]) -> Bool {
+        let others: Set<String> = ["unit", "model", "serial", "equipment", "error", "fault", "code", "part", "asset"]
+        let fillers: Set<String> = ["is", "s", "number", "no", "the", "it", "a", "id", "as", "of", "called"]
+        let theJobs: Set<String> = ["job", "reference", "ref", "order", "ticket", "call", "name", "named"]
+        var wanted = Said.words(in: value)
+        let label = wanted.first.flatMap { others.contains($0) ? $0 : nil }
+        if label != nil { wanted = Array(wanted.dropFirst().drop(while: fillers.contains)) }
+        let name = wanted.joined()
+        guard !name.isEmpty else { return label != nil }
+        var found = false, saidAsOther = false
+        for text in heard {
+            let words = Said.words(in: text)
+            for start in words.indices {
+                var run = ""
+                for word in words[start...] {
+                    run += word
+                    guard name.hasPrefix(run) else { break }
+                    guard run == name else { continue }
+                    found = true
+                    var earlier = words[..<start].reversed().drop(while: fillers.contains)
+                    if label != nil, earlier.first == label { earlier = earlier.dropFirst().drop(while: fillers.contains) }
+                    let nearest = earlier.first
+                    if let nearest, theJobs.contains(nearest) { return false }
+                    if let nearest, others.contains(nearest) { saidAsOther = true }
+                }
+            }
+        }
+        // Said without a word for what it is ("E207", "1005"), it is whatever the call says.
+        return label != nil ? found : saidAsOther
     }
 
     /// The values a call can't go ahead without. Anything else nobody said is left off instead.
@@ -206,28 +339,133 @@ struct AppleRecordCall {
         "field_session": [],
     ]
 
-    /// A reading is screened by the downloaded models' own rule. A new job needs the turn to ask
-    /// for one: "Next step?", "No" and "Error e207" each drew a `start` on build 808, and the
-    /// refusal tells the model to ask about finishing the current job, so it did.
-    private static func isAskedFor(name: String, arguments: [String: Any], turn: String) -> Bool {
+    /// Whether this turn asks for the change. A question never does, unless it also asks for
+    /// something to be done. A reading is screened by the downloaded models' own rule too. A new job
+    /// needs the turn to ask for one: "Next step?", "No" and "Error e207" each drew a `start` on
+    /// build 808, and the refusal tells the model to ask about finishing the current job, so it did.
+    /// A change with no value to check needs a word for it. The rest are held by their values, and
+    /// `field_session`'s `end` by the tool itself.
+    ///
+    /// A new job can also be asked for the turn before, when this turn gives what the model asked
+    /// for. On iOS 27.3 it never started one on "Start a new job": it asked for the site or the
+    /// fault, and called `start` on the answer, 9 times in two runs, each refused. Whether that
+    /// reply still asked anything isn't read: this check often replaces it with "No job was
+    /// started." A question or a "no" isn't an answer, and the tool refuses a second job, so this
+    /// can't open one beside another.
+    private static func isAskedFor(name: String, arguments: [String: Any], turn: String, before: String? = nil) -> Bool {
+        if AppleReplyCheck.isQuestion(turn), !AppleReplyCheck.isRequest(turn) { return false }
         let call = LocalToolLoop.Call(id: "", name: name, arguments: arguments)
-        switch (name, action(arguments)) {
-        case ("reading", _): return !LocalToolLoop.screened(call, turn: turn, routed: [])
+        let action = action(arguments)
+        switch (name, action) {
+        case ("reading", _): return !saysNotToSave(turn) && !LocalToolLoop.screened(call, turn: turn, routed: [])
         case ("field_session", "start"):
-            return agrees(turn) || (asksToStart(turn) && !LocalToolLoop.screened(call, turn: turn, routed: []))
-        default: return true
+            if asksToStart(turn) { return !LocalToolLoop.screened(call, turn: turn, routed: []) }
+            guard let before, asksToStart(before), !AppleReplyCheck.isQuestion(turn), !declines(turn) else {
+                return false
+            }
+            return !LocalToolLoop.screened(call, turn: before, routed: [])
+        default:
+            guard let words = actionWords["\(name).\(action)"] ?? actionWords[name] else { return true }
+            return !words.isDisjoint(with: Said.words(in: turn))
         }
     }
 
-    /// A word for starting, and one for what is started: "Open the panel" starts no job, though
-    /// `LocalToolLoop.jobWords` has "open".
-    static func asksToStart(_ turn: String) -> Bool {
-        let words = Set(Said.words(in: turn))
-        return !words.isDisjoint(with: ["start", "starting", "open", "opening", "begin", "beginning", "create", "new", "another"])
-            && !words.isDisjoint(with: ["job", "jobs", "work", "session", "order", "visit"])
+    /// Words that ask for a change that writes nothing the technician would have said.
+    private static let actionWords: [String: Set<String>] = [
+        "field_session.pause": ["pause", "break", "lunch", "stop", "hold"],
+        "field_session.resume": ["resume", "back", "continue", "carry", "restart"],
+        "field_session.next_unit": ["next", "another", "second", "third", "other", "unit", "now", "moving"],
+        "field_session.separate_earlier_work": ["different", "separate", "another", "other", "wrong"],
+        "field_session.escalate": ["escalate", "expert", "person", "human", "someone", "somebody", "supervisor",
+                                   "boss", "help", "support"],
+        "van_stock.undo": ["undo", "mistake", "wrong", "cancel", "back"],
+        "evidence": ["photo", "photos", "picture", "pictures", "clip", "clips", "video", "evidence", "keep", "include",
+                     "exclude", "leave", "send", "all", "none"],
+        "remember_scene": ["remember", "save", "memory", "note"],
+    ]
+
+    /// Whether the number and what was measured are one reading. Each can be in this turn or the one
+    /// before, but together: after "Supply air is 135", "Log return air" is not 135 return air. Apart
+    /// only when one turn leaves out what the other gives: "Log supply air" then "140", or "It's 140"
+    /// then "Log it as supply air".
+    private static func isOneReading(_ arguments: [String: Any], turn: String, before: String?, accepts: Bool) -> Bool {
+        let now = Said([turn])
+        let earlier = before.map { Said([$0]) }
+        func holds(_ said: Said?, _ key: String) -> Bool {
+            guard let said, let value = arguments[key], !text(value).isEmpty else { return false }
+            return said.holds(value, key: key, tool: "reading")
+        }
+        let mayUseBefore = accepts || asksToSave(turn)
+        let isCorrection = action(arguments) == "correct_reading"
+        if isCorrection, text(arguments["quantity"]).isEmpty {
+            return holds(now, "value") || (mayUseBefore && holds(earlier, "value"))
+        }
+        if holds(now, "value") {
+            if holds(now, "quantity") { return true }
+            return holds(earlier, "quantity") && (isCorrection || LocalArgumentGrounding.numbers(in: before ?? "").isEmpty)
+        }
+        guard mayUseBefore, holds(earlier, "value") else { return false }
+        return holds(earlier, "quantity") || (holds(now, "quantity") && isBareValue(before ?? ""))
     }
 
-    /// "Yes", "ok, go ahead": the answer to an offer.
+    /// "It's 140 degrees": a number and nothing that says what was measured.
+    private static func isBareValue(_ text: String) -> Bool {
+        let filler: Set<String> = ["it", "s", "is", "that", "reads", "reading", "says", "shows", "got", "i", "ve", "now",
+                                   "at", "about", "a", "degrees", "degree", "fahrenheit", "celsius", "f", "c", "volts",
+                                   "v", "amps", "ohms", "psi", "inches", "wc", "inwc"]
+        return Said.words(in: text).allSatisfy {
+            filler.contains($0) || $0.contains(where: \.isNumber) || LocalToolLoop.numberWords.contains($0)
+        }
+    }
+
+    /// A word to save something, as a verb: not "the record" or "my last log".
+    static func asksToSave(_ turn: String) -> Bool {
+        !saysNotToSave(turn) && matches(saveVerb, turn)
+    }
+
+    static func saysNotToSave(_ turn: String) -> Bool {
+        matches(notToSave, turn.replacingOccurrences(of: "\u{2019}", with: "'"))
+    }
+
+    private static let saveVerb = try! NSRegularExpression(
+        pattern: #"(?<!\bthe )(?<!\bmy )(?<!\byour )(?<!\ba )(?<!\blast )(?<!\bthis )(?<!\bthat )(?<!\bon )(?<!\bof )(?<!\bin )"#
+            + #"\b(?:record|log(?!\s+(?:in|into|on|out)\b)|save(?!\s+(?:me|us|time|money|energy|power|battery)\b)|"#
+            + #"enter(?![^.!?]*\b(?:mode|menu|setup)\b)|note|write(?=\s+(?:it|that|this|them|(?:[^\s.!?]+\s+){0,8}?down)\b))"#
+            + #"\b(?!\s+(?:for|of|says|shows)\b)"#
+            + #"|\bmake a (?:note|record)\b|\bput\s+(?:it|that|this|them)\s+(?:down|on the (?:job|record))\b"#,
+        options: [.caseInsensitive])
+    private static let notToSave = try! NSRegularExpression(
+        pattern: #"\b(?:don't|do not|never|no need to|not)\s+(?:\w+\s+)?(?:record|log|save|enter|note|write)\b"#,
+        options: [.caseInsensitive])
+
+    private static func matches(_ pattern: NSRegularExpression, _ text: String) -> Bool {
+        pattern.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+    }
+
+    /// A word for starting, then what is started: "Open the panel on this job" and "The new igniter
+    /// didn't work" ask for no job, though they have the words for it.
+    static func asksToStart(_ turn: String) -> Bool { matches(startsJob, turn) }
+
+    private static let startsJob = try! NSRegularExpression(
+        pattern: #"\b(?:start|starting|open|opening|begin|beginning|create|creating)"#
+            + #"(?:\s+(?!(?:on|in|at|with|from|of|to)\b)[\w'\u2019-]+){0,5}?\s+(?:jobs?|sessions?|work\s+orders?|visits?)\b"#
+            + #"|\b(?:new|another)\s+(?:[\w'\u2019-]+\s+)?(?:job|session|work\s+order|visit)\b"#
+            + #"|\b(?:start|starting|begin|beginning)\s+work\s+on\b"#,
+        options: [.caseInsensitive])
+
+    /// "No", "never mind", "not now": the answer to a question that turns it down. Not "No heat,
+    /// E200", which is the fault.
+    private static func declines(_ turn: String) -> Bool {
+        let words = Said.words(in: turn)
+        guard let first = words.first else { return true }
+        let spoken = " " + words.joined(separator: " ") + " "
+        return (["no", "nope", "nah"].contains(first) && (words.count <= 2 || words.dropFirst().first == "thanks"))
+            || ["cancel", "stop", "wait", "forget", "don", "never", "hold", "later"].contains(first)
+            || [" never mind ", " not now ", " don t ", " do not ", " no job ", " not a job ", " no new ", " just a question "]
+                .contains { spoken.contains($0) }
+    }
+
+    /// "Yes", "ok, go ahead": the answer to an offer, when the last reply made one.
     private static func agrees(_ turn: String) -> Bool {
         let words = Said.words(in: turn)
         guard let first = words.first, words.count <= 5 else { return false }
@@ -243,6 +481,9 @@ struct AppleRecordCall {
         case .notSaid:
             return "Not done, and nothing was saved: the technician did not say \(names(unsaid)). "
                 + "Ask them. Never use an example or a guess."
+        case .noReading:
+            return "Not done, and nothing was changed: the job has no reading of that to correct. If the technician "
+                + "gave a new one, save it with record_reading. If not, ask which reading they mean."
         }
     }
 
@@ -376,7 +617,7 @@ extension AppleRecordCall {
             }
         }
 
-        private static let kinds: Set<String> = [
+        static let kinds: Set<String> = [
             "air", "temperature", "temp", "pressure", "voltage", "current", "amperage", "resistance", "reading",
             "value", "level", "measurement",
         ]

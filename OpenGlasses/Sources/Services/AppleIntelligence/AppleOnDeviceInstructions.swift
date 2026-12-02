@@ -131,6 +131,9 @@ enum AppleOnDeviceInstructions {
         if inputs.includesManualsNote, inputs.job != nil || inputs.fieldAssistActive {
             parts.append(("field assist: manuals note", manualsNote(settingsPath: inputs.modelSettingsPath), nil))
         }
+        if inputs.includesManualsNote, inputs.job == nil, inputs.fieldAssistActive {
+            parts.append(("field assist: starting a job", startingNote, nil))
+        }
         if let memory { parts.append(("memory", memory, 1)) }
         parts.append(("date and time", "CURRENT DATE & TIME: \(inputs.dateTime)", nil))
         if let location = nonEmpty(inputs.location) {
@@ -176,6 +179,11 @@ enum AppleOnDeviceInstructions {
             + "answers (a specification, wiring, a fault code, a procedure), say plainly that manual answers need a "
             + "cloud model on this phone, chosen in \(settingsPath), and do not answer from memory."
     }
+
+    /// On iOS 27.3 "Start a new job" was answered with a question about the site or the fault in
+    /// every run, and no job started.
+    static let startingNote = "NEW JOB: when the technician asks to start a job, call field_session with action "
+        + "'start' at once, with only what they said. Ask for the job number or anything else after it has started."
 
     /// The persona without its camera section: this model is never sent a photo, and the section
     /// insists it can see one.

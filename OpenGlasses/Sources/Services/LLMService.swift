@@ -352,11 +352,14 @@ class LLMService: ObservableObject {
     private final class AppleTurn {
         let words: String
         let before: String?
+        /// The last reply asked something, so "yes" answers it.
+        let offered: Bool
         var calls: [AppleRecordCall] = []
 
-        init(words: String, before: String?) {
+        init(words: String, before: String?, offered: Bool) {
             self.words = words
             self.before = before
+            self.offered = offered
         }
     }
     private var appleTurn: AppleTurn?
@@ -5949,7 +5952,8 @@ class LLMService: ObservableObject {
         // scheduled run isn't the turn those are kept for, so it has only its own text.
         let isWearersTurn = carryHistory && !OffConversationScope.isActive
         let turn = AppleTurn(words: (isWearersTurn ? TechnicianWords.current() : nil) ?? text,
-                             before: isWearersTurn ? TechnicianWords.previousUtterance() : nil)
+                             before: isWearersTurn ? TechnicianWords.previousUtterance() : nil,
+                             offered: isWearersTurn && TechnicianWords.previousReply()?.contains("?") == true)
         if includeTools { appleTurn = turn }
         defer { if appleTurn === turn { appleTurn = nil } }
         if carryHistory { lastLocalTurnMissed = false }
@@ -6049,9 +6053,16 @@ class LLMService: ObservableObject {
                     throw failure
                 }
                 guard case .contextOverflow = known else { throw known }
+                let unnamed = AppleModelFailure.isUnnamedFullWindow(error)
+                if unnamed {
+                    // Read as a full window, but not one of Apple's own: the report keeps its name.
+                    PrivacyLog.model(.requestFailed, provider: PrivacyToken("appleOnDevice"),
+                                     detail: PrivacyToken("cause"), error: AppleModelFailure(error).summary)
+                }
                 guard let shorter = AppleSessionPolicy.carryAfterOverflow(carry, available: history.count) else {
                     PrivacyLog.model(.contextRecovery, provider: PrivacyToken("appleOnDevice"),
                                      count: 0, total: carry, success: false)
+                    if unnamed { throw AppleModelFailure(error) }
                     throw LLMError.contextOverflow(provider: "Apple Intelligence",
                                                    toolsRan: !appleToolResults.isEmpty)
                 }
@@ -6120,7 +6131,11 @@ class LLMService: ObservableObject {
             // what the technician said. One left over from a turn that has ended has no words.
             let args: [String: Any]
             let unsaid: [String]
-            switch AppleRecordCall.admit(name: name, arguments: made, turn: turn?.words ?? "", before: turn?.before) {
+            let readings = FieldSessionService.shared.activeSession.map { job in
+                job.spokenReadings.filter { !$0.isRuleChain && $0.unitScope == job.continuityScope }.map(\.quantity)
+            }
+            switch AppleRecordCall.admit(name: name, arguments: made, turn: turn?.words ?? "", before: turn?.before,
+                                         offered: turn?.offered ?? false, readings: readings) {
             case .run(let admitted, let dropped):
                 args = admitted
                 unsaid = dropped
@@ -6129,7 +6144,7 @@ class LLMService: ObservableObject {
                 PrivacyLog.model(.appleCallRefused, provider: PrivacyToken("appleOnDevice"), count: dropped.count,
                                  detail: PrivacyToken(name), reason: PrivacyToken(refusal.rawValue))
                 turn?.calls.append(AppleRecordCall(name: name, arguments: made, result: message, run: .notRun,
-                                                   unsaid: dropped))
+                                                   unsaid: dropped, refusal: refusal))
                 return message
             }
             // Plan KL P2: only a call that runs is entered; a replay above ran nothing new.

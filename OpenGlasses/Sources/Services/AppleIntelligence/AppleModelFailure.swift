@@ -61,6 +61,7 @@ struct AppleModelFailure: LocalizedError {
     /// none. iOS 27 replaces `GenerationError` with the types below, so both are read.
     @available(iOS 26.0, *)
     static func known(_ error: Error) -> LLMError? {
+        if isUnnamedFullWindow(error) { return .contextOverflow(provider: "Apple Intelligence", toolsRan: false) }
         for cause in chain(error) {
             if let generation = cause as? LanguageModelSession.GenerationError {
                 return LLMService.appleGenerationFailure(generation)
@@ -70,6 +71,14 @@ struct AppleModelFailure: LocalizedError {
             #endif
         }
         return nil
+    }
+
+    /// On iOS 27.3 the two turns where the window filled failed at once with a private
+    /// `GenerativeError` 4050000, where the run before had recovered with a shorter history. It
+    /// isn't in the SDK, so it is read as a full window only to retry with less history: if nothing
+    /// is left to drop, `LLMService.appleRespond` throws it as itself, so the report names it.
+    static func isUnnamedFullWindow(_ error: Error) -> Bool {
+        chain(error).map(Cause.init).contains { $0.domain.description == "GenerativeError" && $0.code == 4_050_000 }
     }
 
     #if compiler(>=6.4)

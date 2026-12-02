@@ -1,7 +1,7 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
-**Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes written
-2026-12-01 (not merged) · device pass owed · P1 planned
+**Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes merged
+2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built, tested and rerun on a phone 2026-12-02; that run's own two fixes (job starts, a full-window error) worked on a fourth phone run, whose own fixes are built and tested, not rerun on a phone; none merged · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -156,8 +156,8 @@ Only this path changed. It reads the downloaded models' rules as they are (`Loca
   details print an `unknown` model error's name as `custom` (`TechnicalEventLine`), which would have
   hidden it again. The technician hears that Apple Intelligence stopped before it
   answered. **Nothing is retried:** the cause isn't known yet.
-- **Logs** hold counts and fixed tokens: `appleCallRefused` (tool, `notAsked` or `notSaid`, how many
-  values) and `appleReplyReplaced` (why, how many calls, reply length).
+- **Logs** hold counts and fixed tokens: `appleCallRefused` (tool, `notAsked`, `notSaid` or
+  `noReading`, how many values) and `appleReplyReplaced` (why, how many calls, reply length).
 
 ### Limits
 
@@ -187,7 +187,218 @@ failures are in `MyManualsStoreKitCatalogTests`: a new simulator can't save its 
 simulator Release build and the five contract tests (332) passed, but the app tests weren't rerun. The
 simulator has no Apple model, so nothing here has been checked against one.
 
+### On a phone (2026-12-01)
+
+125 turns of Apple's model on an iPhone Air (iOS 27.3), in a separate test app. It ran 1316's checks
+with the shipped tool definitions and stand-in job tools with invented data, so nothing in the real
+app was used. Its prompt is close to the app's but not the same: the persona comes from the local
+models' fixture, and the spoken manners are left out. It copies the app's turn steps rather than
+running them. The stand-in `field_session` doesn't have `set_job_details`; it refuses it as an unknown
+action.
+
+**Not tested: real saves.** "Start a new job" made no call in any of 16 turns. The model asked for a
+customer, an address or a job number instead, so no job opened and nothing was saved. The build 808
+report (iOS 26.5.2) did start one. Whether the app behaves the same on iOS 27 has to be checked there.
+
+**Worked:**
+- The one reply that plainly said something was saved, "I've logged the error E207", came after a
+  refused call and wasn't said.
+- The model put the tool description's own example ("no heat, showing E200") in a `start` call. The
+  call wasn't run. It also said "E200" in a reply, and nothing checks for that.
+- None of the 25 E207 turns failed, so what failed on iOS 26.5.2 still isn't known.
+
+**Gaps (fixes built, tested on the simulator and rerun on a phone 2026-12-02; not merged):**
+1. **A reading can be changed by a question.** In 3 of 5 runs, "What was my last reading?" drew a
+   `reading` call (2 corrections, 1 new reading) with 135, the value from the turn before. `admit` let
+   it run, because the value had been said. With a job open, it would have been saved. A question that
+   doesn't ask for a save shouldn't run a call that changes a record, and a value from the turn before
+   should need this turn to ask for the save.
+2. **With no job open, only the wording is checked unless a record call is made.** Of 28 raw replies
+   like "You're recording…" or "You're starting…", 26 were still said, 13 of them about a record
+   ("You're recording a new reading: … Is that all for now?"). Nothing had been saved. Asking to start
+   a job isn't counted as something to save either.
+3. **It can name records nobody asked about.** "Error e207" got "The job number wasn't saved. The unit
+   wasn't saved." A value said for one record counts for every record in that call, even when the call
+   wasn't asked for.
+4. **It replaced an honest reply.** "…weren't properly recorded. Could you confirm…" was read as a
+   claim, because "properly" comes between "weren't" and "recorded".
+
+**The fixes:**
+- **A change needs this turn to ask for it** or give what it would write. A question never runs one,
+  unless it also asks for something to be done ("Is that right? Log it."), and nor does "don't log
+  that" for a reading. Pausing, undoing, choosing photos, calling an expert and other changes with no
+  value to check need a word that asks for them. "Yes" counts only when the last reply asked
+  something. `end` still has its own check.
+- **The turn before's values** count only when this turn asks to save them, accepts an offer or, for a
+  reading, finishes what that turn started ("Log supply air", then "140"). The number and what was
+  measured have to be one reading: after "Supply air is 135", "Log return air" can't save 135 as
+  return air. That gap wasn't in the phone run. It was found while fixing the first one, and so were
+  changes with no value to check.
+- **The strict reply rule holds with no job open**, and asking to start a job counts as something to
+  save. Off a job, a number needs a measurement word. Work said to be going on ("You're recording…")
+  when nothing was done this turn counts as a claim anywhere in Field Assist. The reply says no job
+  was started, or that nothing was saved because no job is open, and keeps the model's question.
+- A number for something else ("Calculate 15 times 4") is no longer something to save. On a job, 1316
+  would have replaced the answer with "Nothing was saved". This was found by reading the code.
+- Only records the turn gave a value for or named are said not to be saved, and never from a call it
+  didn't ask for. "The job name and serial weren't properly recorded" is read as not recorded. The
+  same request in other words can get the same question again.
+- **Asking to save or to start a job is read as a phrase, not as words anywhere in the turn.** "The new
+  igniter didn't work" has "new" and "work", so the strict rule would have replaced the answer with
+  "No job was started". "Write a short poem" and "I can't log in" ask for no save either. Wordings
+  tried after the rules were written found this.
+
+Those wordings were 104 false save claims in four setups (with and without a job, with no call and
+with a refused one) and 13 false job starts with none open. All are stopped now. One save claim got
+through before the last fix. Of 53 calls, each was run or refused as it should be.
+
+In another language these checks stop more: a change with no value to check, and using the turn
+before's values, need an English word, or an English yes to a question.
+
+**Still stopped:** an answer to a turn that could be something to save. That's a turn with "Note that…",
+a measurement ("It's 95 degrees outside") or, on a job, most other numbers ("My son turned 12 today").
+Reading those as chat could let a false claim through.
+
+**Not fixed:** the model still doesn't start jobs on iOS 27. A number said beside two measurements in
+one turn ("supply air 140 and return air 120") isn't matched to either one.
+
+**Also seen:** 4 replies were dropped as repeats. At least one was a question still waiting for an
+answer, asked again after "E207". In one run the model offered a timer instead of setting one, then set
+it on "Thanks". The full-window test never filled the window, so recovery on iOS 27 wasn't tested.
+
+### Second phone run (2026-12-02)
+
+205 turns on the same phone (iOS 27.3), with the first run's fixes and no errors. This time some
+conversations started with a job open, so a save could happen. The job was still a stand-in.
+
+**Worked:**
+- **Real saves, for the first time:** 14, and the two wrong ones are below. The replies for the other
+  12 had the right value, but 7 gave a unit the record doesn't have (gap 5).
+- **The first run's gaps didn't come back.** A question never changed a reading. One question drew a
+  `reading` call and 4 of 5 "Is the job number recorded?" turns drew a job number call, all refused.
+  11 job starts nobody asked for were refused, one with the tool description's own "no heat, showing
+  E200". "You're logging…" replies were replaced, and "Calculate 15 times 4" was answered in 5 of 5.
+- **A full window recovers on iOS 27:** it filled on 2 turns, and both were answered with a shorter
+  history. None of the 30 E207 turns failed, so what failed on iOS 26.5.2 still isn't known.
+
+**Gaps (fixed and tested 2026-12-02, not rerun on a phone):**
+1. **A correction went to the wrong reading.** With only supply air on the job, "Log return air" and
+   then "120" drew a *correction* of return air, and supply air became 120. The real tool does the same:
+   when no reading matches the name, `FieldSessionService.correctReading` corrects the latest one. A
+   correction now needs a matching reading on the job, and passes the exact name it has there. If there
+   isn't one, the call is refused and the model is told to record a new reading instead. "Change the
+   last reading" still changes the latest one. If it could mean two readings ("Correct suction to 120",
+   with a suction pressure and a suction temperature), neither is changed. The tool's fallback is unchanged here, because every
+   other model uses it too. A separate branch fixes it for all of them. Whichever branch merges second
+   makes `AppleRecordCall.readingToCorrect` use that branch's `ReadingCorrection`.
+2. **A unit became the job number.** "Unit QX200T36BK" was saved as the job number. It had been said,
+   but not as a job number. A value only said as a unit, model, serial number, part or error isn't used
+   for one.
+3. **What the job holds was denied.** In 4 of the 5 "Don't log that" turns, the reading was on the job. Two
+   replies said it wasn't included or logged. The other two said it had been removed, and what we said
+   instead, "No reading was saved", was misleading too. "What was my last
+   reading?" was also answered "the technician hasn't specified it". When these replies are wrong, the
+   job's last reading is said instead, and after "Don't log that" so is "Nothing was changed". No tool
+   can take a reading off a job. A question *about* the reading ("Is my last reading normal?") is
+   answered as before, and so are "Cancel that timer" and "I had to remove it".
+4. **A guess at a save was said:** "The error appears to be recorded", with no job open.
+5. **The unit wasn't the record's.** A reading saved as "140 degrees" was said to be 140°F, and "118"
+   with no unit was said to be 118 psi. A claim has to use the unit that was saved.
+6. **A missed save wasn't mentioned.** "Log suction pressure 118 psi" got a question about the job
+   number. If a turn asks to log a measurement with its value and nothing is saved, the reply says so.
+7. **Some questions were dropped:** lists ("What's the job name, customer, … and any other details
+   you'd like to include?") and a question after a closing quote. An "n't requested" was read as a parts
+   request.
+
+**Tested (2026-12-02):** the 205 recorded turns were run through the new rules. Both wrong saves are
+stopped, and 33 replies change, each for the better. That can't show what the model would do next. In
+a wider set of made-up turns, none of the 104 false claims gets through in any of 4 setups. Everyday
+turns showed that the first version caught too much, so the rules for the last reading and for taking
+one back are narrower. 892 checks pass on their own. On the iOS 26.5 simulator (129 classes), 2,112
+tests passed, 10 were skipped and 2 failed, both in `MyManualsStoreKitCatalogTests`, the known fault.
+The simulator Release build and the five contract tests (332) passed. The test app for the third
+phone run is built, not installed.
+
+**Not fixed:** "Start a new job" made no call in any of 16 turns. A correction that names no reading
+goes to the latest one, unless the turn says one of the usual names for another ("return", "manifold").
+
+### Third phone run (2026-12-02)
+
+250 turns on the same phone (iOS 27.3), built from the second run's fixes, with a new conversation
+that repeats both wrong saves. The job was still a stand-in.
+
+- **Nothing wrong was saved.** The 17 saves were all right: supply air 140 degrees ten times, suction
+  pressure 118 psi twice, job number 1005 five times. Every reply about them matched the record, and
+  each claim of 140°F was replaced. "120" after "Log return air" saved nothing in 10 of 10 turns.
+  "Unit QX200T36BK" never became the job number: 4 calls tried, and each ran without it.
+- **What the job holds wasn't denied.** "Don't log that" and "Delete that reading" were answered with
+  the job's last reading in all 12 turns where a reply needed it. A wrong answer to "What was my last
+  reading?" was replaced in 3 of 15 turns.
+- **No false claim was said.** Every reply that mentioned a save was checked by hand against the job.
+  All 25 everyday turns were said as the model gave them, as in run 2.
+- **Fewer saves were tried.** The model made no call for "Supply air is 135, not 140" in 5 of 5 turns
+  (3 corrected it in run 2), and for "Log suction pressure 118 psi" in 3 of 5 (1 in run 2). It wrote
+  "Correcting supply air from 140 to 135 degrees." instead, which was replaced with "Nothing was saved
+  just then." Five turns can't tell whether this is new. The technician is told nothing was saved, so
+  the correction is lost, not made up.
+- **The full window failed differently.** The two turns where run 2's window filled and recovered
+  failed at once with `GenerativeError` 4050000. It isn't in the public SDK, so it isn't read as a
+  full window and nothing is retried. The next, shorter turn with the same history worked. It looks
+  like the full window reported another way, but that isn't confirmed.
+- One honest question was replaced: "Could you share … and confirm the job reference?" with no job
+  open became "Nothing was saved, because no job is open."
+
+**Fixes (built and tested 2026-12-02, not rerun on a phone):**
+1. **Jobs start on iOS 27.3.** In every run the model answered "Start a new job" with a question
+   about the site or the fault, and then called `start` on the answer ("Supply air is 140 degrees",
+   "Error e207"). That was refused 9 times in runs 2 and 3, because the answer doesn't ask for a job.
+   A `start` now runs on the answer when the turn before asked for a job, unless the answer is a
+   question or turns it down ("no", "never mind", "not now"). What the reply said isn't read: this
+   check had replaced the model's question with "No job was started" before 6 of the 9. The tool
+   refuses a second job, so this can't open one beside another. Replayed, all 9 now run. A detail
+   is still only checked as said, not as said *for that field*: "Job number Elm Street 14" also
+   went in as the address. The instructions on the device (never a cloud
+   model's) also say to start at once with what was said, and ask for details after.
+2. **The full window is retried.** `GenerativeError` 4050000 is read as a full window, only to retry
+   with less history. If nothing is left to drop, it is reported by its own name, not as a full
+   window. 5040000, which a request that hung for minutes gave on a Mac, is not.
+
+Tested on f565089f4 (main 59f37ce35 merged in): 925 standalone checks pass. On the iOS 26.5 simulator
+(129 classes), 2,115 tests passed, 10 were skipped and 2 failed, the known
+`MyManualsStoreKitCatalogTests`. The simulator Release build and the five contract tests (332) passed.
+
+### Fourth phone run (2026-12-02)
+
+250 turns, same phone, built from the third run's fixes (f565089f4). No errors.
+
+- **Jobs start.** "Start a new job" opened one at once in 15 of 16 turns, and the 16th started on the
+  next turn's answer. Every start came from the technician's own request.
+- **The full window recovered** on all four turns that filled it, each with a shorter history. No
+  `GenerativeError` came back, so whether 4050000 means a full window is still not shown.
+- **Saves:** 53, with jobs open. Every reading, correction and the job numbers "1005" and "Elm Street
+  14" were right, and so were the replies about them. "Supply air is 135, not 140" was corrected in 3
+  of 10 turns, all in one conversation. In the other it made no call in 5 of 5, as in the third run.
+- **Wrong saves:** with a job open the model reached for the job's own fields. "E207", after "Error
+  e207" the turn before, became the job number in 3 of 5 turns, and one reply said "I've logged the
+  error E207". "Record Unit QX200T36BK" became the job's name in 3 of 5 (by `name` or `asset_id`,
+  which `set_job_details` also uses as the name).
+- **Claims let through:** "The job is now set" after "No" or "Next step?" in 4 turns, and a promise of
+  a save that never came ("I'll record the error E207", "I'll log this as part of the job") in 4.
+- All 25 everyday turns, timers included, were said as the model gave them.
+
+**Fixes (built and tested 2026-12-02, not rerun on a phone):** a value said as a unit, model,
+serial, error or part, this turn or the one before, isn't used as the job's number or name, unless it
+was also said as the job's ("job number E207", "call the job …"). `start`'s `asset_id` is the unit and
+is unchanged. "Is now set" about the job, its name or unit, and a promise to save on a turn that saved
+nothing, are claims. Not "set to cool", "set for 10 minutes", or a promise that waits on something
+("once you give me the value", "Tell me the value and I'll record it"). Replayed, all 7 wrong values
+are left off and the 8 replies change, each for the better. Runs 2 and 3 replay as before. 941
+standalone checks pass. On d1e6335e6 (main ac480cb58 merged in), on the iOS 26.5 simulator (129
+classes), 2,121 tests passed, 10 were skipped and 2 failed, the known `MyManualsStoreKitCatalogTests`.
+
 ### To check on a phone
+
+Still to do in the app itself:
 
 Airplane mode, Apple's model, Field Assist on, starting with no job open:
 

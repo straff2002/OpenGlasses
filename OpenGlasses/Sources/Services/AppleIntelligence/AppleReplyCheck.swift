@@ -20,7 +20,9 @@ import Foundation
 ///    to claim a save can't be finished: one that caught 28 of the 29 it was written with missed 9
 ///    of the next 20. So where a save was asked for or tried, a sentence is said only when it's a
 ///    backed claim, a question, a request or a plain "not done" (`isSafe`). Anything else is
-///    replaced by what the calls did, which is always true. The wording rules cover other turns.
+///    replaced by what the calls did, which is always true. **That holds with no job open too:** on
+///    iOS 27.3 the model started none, and 26 of its 28 replies like "You're recording a new
+///    reading…" would have been said. The wording rules cover other turns.
 /// 3. **A refused save is always told.** When a call for what the turn asked didn't save it, the
 ///    reply says so first, even where the model only said "Done." A result that doesn't say either
 ///    way is said in the tool's own words, never the model's.
@@ -42,7 +44,7 @@ enum AppleReplyCheck {
     }
 
     enum Verdict: String {
-        case kept, repeated, unbackedClaim, unprovenStatement, refusedSave, unclearSave
+        case kept, repeated, unbackedClaim, unprovenStatement, refusedSave, unclearSave, answeredFromJob
     }
 
     struct Outcome: Equatable {
@@ -55,12 +57,17 @@ enum AppleReplyCheck {
 
     /// Said when a reply claimed a save and no call made one.
     static let nothingSaved = "Nothing was saved just then. Please say it again."
+    /// The same, when the model's own question follows or nothing was asked for.
+    static let nothingSavedShort = "Nothing was saved just then."
+    static let noJobOpen = "Nothing was saved, because no job is open."
+    static let noJobStarted = "No job was started."
     /// Said when the reply only repeated the request or an earlier reply.
     static let notDone = "I didn't follow that, and nothing was saved. Please say it another way."
 
     static func check(_ input: Input) -> Outcome {
         let failed = failures(input)
         let states = input.calls.flatMap { $0.effects.filter { $0.key != .other }.values }
+        if let answer = answerFromJob(input) { return Outcome(text: answer, verdict: .answeredFromJob) }
 
         if repeats(input) {
             if !failed.isEmpty || states.contains(where: { $0 != .notSaved }) {
@@ -70,7 +77,7 @@ enum AppleReplyCheck {
             return Outcome(text: missed ? LLMService.localMissMessage : notDone, verdict: .repeated, missed: missed)
         }
 
-        let sentences = LocalClaimStreamGate.sentences(in: input.reply)
+        let sentences = Self.sentences(in: input.reply)
         let findings = sentences.map { finding(for: $0, input: input, failed: failed) }
         let missing = findings.reduce(into: failed) { missing, finding in
             if case .unbacked(let kinds) = finding { missing.formUnion(kinds) }
@@ -83,27 +90,81 @@ enum AppleReplyCheck {
             if asksForFacts(input.turn), !rest.isEmpty, states.allSatisfy({ $0 == .notSaved }) {
                 return Outcome(text: rest, verdict: .unbackedClaim)
             }
-            return Outcome(text: facts(input, missing: missing), verdict: .unbackedClaim)
+            return Outcome(text: facts(input, missing: missing, then: safe(sentences, findings)), verdict: .unbackedClaim)
         }
         if hasSomethingToSave(input), findings.contains(.clear) {
-            let rest = zip(sentences, findings).filter { $0.1 == .safe }.map(\.0).joined()
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            let text = [facts(input, missing: failed), rest].filter { !$0.isEmpty }.joined(separator: " ")
-            return Outcome(text: text, verdict: .unprovenStatement)
+            return Outcome(text: facts(input, missing: failed, then: safe(sentences, findings)),
+                           verdict: .unprovenStatement)
         }
 
         if states.contains(.unclear) {
             return Outcome(text: facts(input, missing: failed), verdict: .unclearSave)
         }
-        guard !failed.isEmpty else { return Outcome(text: input.reply, verdict: .kept) }
+        guard !failed.isEmpty else {
+            return isUnsaidMiss(input)
+                ? Outcome(text: "No reading was saved. " + input.reply, verdict: .refusedSave)
+                : Outcome(text: input.reply, verdict: .kept)
+        }
         return Outcome(text: facts(input, missing: failed) + " " + input.reply, verdict: .refusedSave)
     }
+
+    /// The job's own last reading, where the model gets wrong what the job holds. A "not done" can be
+    /// as false as a claim: on iOS 27.3, "Don't log that" was answered "The suction pressure reading
+    /// wasn't included", with it on the job, and "What was my last reading?" with "the technician
+    /// hasn't specified it". No tool takes a reading off a job.
+    private static func answerFromJob(_ input: Input) -> String? {
+        guard input.fieldAssistActive, let last = input.job?.lastReading,
+              input.calls.allSatisfy({ $0.effects.values.allSatisfy { $0 == .notSaved } }) else { return nil }
+        let line = "The last reading on the job is \(last)."
+        if isQuestion(input.turn), !isRequest(input.turn) {
+            guard matches(lastReadingWords, input.turn), !matches(moreThanTheReading, input.turn) else { return nil }
+            let sentences = Self.sentences(in: input.reply).map(straightened)
+            let isAnswered = sentences.contains { stands($0, kinds: [.reading], job: input.job) }
+            return isAnswered && !sentences.contains { claimsOtherwise($0, input: input) } ? nil : line
+        }
+        guard (AppleRecordCall.saysNotToSave(input.turn) && !matches(didNot, input.turn)) || matches(takesBack, input.turn),
+              matches(aboutRecord, straightened(input.reply)) else { return nil }
+        return "Nothing was changed. " + line
+    }
+
+    /// Beside an answer that's right, another that isn't.
+    private static func claimsOtherwise(_ sentence: String, input: Input) -> Bool {
+        if case .unbacked = finding(for: sentence, input: input, failed: []) { return true }
+        return false
+    }
+
+    private static let lastReadingWords = regex(#"\b(?:last|latest|most recent)\s+reading\b"#)
+    /// "Is my last reading normal?" asks about it, not for it.
+    private static let moreThanTheReading = regex(
+        #"\b(?:means?|normal|ok|okay|right|correct|wrong|high|low|good|bad|safe|should|why|how|expected|range|"#
+        + #"change|delete|remove)\b"#)
+    private static let didNot = regex(#"\bdid not\b"#)
+    /// Asked of the app, about a reading: not "I had to remove it" or "Cancel that timer".
+    private static let takesBack = regex(
+        #"(?:^|[.!?,;]\s*|\b(?:please|then|just|you)\s+)(?:delete|remove|scrap|undo|discard|erase|forget|cancel|take)\s+"#
+        + #"(?:(?:that|it|this)(?=\s*(?:[.!?,;]|$)|\s+(?:please|off|out|from|one)\b)|"#
+        + #"(?:the|my|that|this)\s+(?:[^\s.!?,;]+\s+){0,4}?(?:reading|value|entry)\b)"#)
+    private static let aboutRecord = regex(
+        #"\b(?:record|log|sav|captur|includ|remov|delet|discard|cancel|clear|chang|updat|correct|erase|scrap|undo|undid)[a-z]*\b"#)
+
+    /// The turn gave a reading to save, nothing was saved, and the reply doesn't say so: "Log suction
+    /// pressure 118 psi" was answered with a question about the job number.
+    private static func isUnsaidMiss(_ input: Input) -> Bool {
+        hasSomethingToSave(input) && AppleRecordCall.asksToSave(input.turn) && matches(measured, input.turn)
+            && !valueFigures(input.turn).isEmpty
+            && input.calls.allSatisfy { $0.effects.values.allSatisfy { $0 == .notSaved } }
+            && !matches(saysNotSaved, straightened(input.reply))
+    }
+
+    private static let saysNotSaved = regex(
+        #"(?:\b(?:not|nothing|cannot|unable|no)\b|n't\b)[^.!?]*\b(?:record|log|sav|captur|add|enter)[a-z]*\b"#)
 
     /// `history` less the exchanges that would teach the model to answer without doing anything: a
     /// request repeated back, or one this check answered for it. It copied its own echoes for five
     /// turns on build 808. The saved conversation is not touched.
     static func carryable(_ history: [(role: String, content: String)]) -> [(role: String, content: String)] {
-        let notAnswers: Set<String> = [nothingSaved, notDone, LLMService.localMissMessage]
+        let notAnswers: Set<String> = [nothingSaved, nothingSavedShort, noJobOpen, noJobStarted, notDone,
+                                       LLMService.localMissMessage]
         var kept: [(role: String, content: String)] = []
         for message in history {
             if message.role == "assistant", let last = kept.last, last.role == "user",
@@ -117,11 +178,16 @@ enum AppleReplyCheck {
         return kept
     }
 
+    /// The sentences that can't be a claim, as the model put them.
+    private static func safe(_ sentences: [String], _ findings: [Finding]) -> String {
+        zip(sentences, findings).filter { $0.1 == .safe }.map(\.0).joined().trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     // MARK: - Repeats
 
     /// Whether the reply only repeats the request or an earlier turn. These are answers, not
     /// repeats: a greeting returned, something the wearer asked to hear again, the same request
-    /// answered the same way, a question's answer, and a plain statement of what this model can't
+    /// ("E207" after "Error e207") answered the same way, a question's answer, and a plain statement of what this model can't
     /// do (which it is told to give to any manual question).
     private static func repeats(_ input: Input) -> Bool {
         let reply = key(input.reply)
@@ -140,11 +206,18 @@ enum AppleReplyCheck {
             if message.role == "user" {
                 if said == reply { return true }
                 asked = said
-            } else if said == reply, asked != turn {
+            } else if said == reply, !isSameRequest(asked, turn) {
                 return true
             }
         }
         return false
+    }
+
+    /// Whether one request is the other, or the other with words left off.
+    private static func isSameRequest(_ first: String?, _ second: String) -> Bool {
+        guard let first else { return false }
+        let a = Set(first.split(separator: " ")), b = Set(second.split(separator: " "))
+        return !a.isEmpty && !b.isEmpty && (a.isSubset(of: b) || b.isSubset(of: a))
     }
 
     /// Whether `reply` is `request`, or a whole line of one typed over several lines ("No" and
@@ -215,22 +288,44 @@ enum AppleReplyCheck {
         let given = figures(in: text)
         // A reminder's "3 PM" is kept as a date, so only a record's own figures are compared.
         let needed = given.isEmpty && saved != [.job] ? valueFigures(input.turn) : given
-        let holds = saved == [.other] || needed.allSatisfy(numbers.contains)
+        let holds = saved == [.other]
+            || (needed.allSatisfy(numbers.contains) && !saysOtherUnit(text, than: backing.flatMap(\.savedText)))
         let refused = kinds.isEmpty ? failed : failed.intersection(kinds)
         return holds && refused.isEmpty ? .backed : notBacked(kinds)
     }
 
     /// Whether a record was asked for or tried this turn. Not on a question, whose answer is
-    /// statements, and not outside a job unless a call was made for one.
+    /// statements.
     private static func hasSomethingToSave(_ input: Input) -> Bool {
         guard input.fieldAssistActive, !isQuestion(input.turn) || isRequest(input.turn) else { return false }
-        if input.calls.contains(where: { call in call.effects.keys.contains { $0 != .other } }) { return true }
-        return input.job != nil && (matches(asksToSave, input.turn) || !valueFigures(input.turn).isEmpty)
+        return triedToSave(input) || askedToSave(input)
     }
 
-    private static let asksToSave = regex(
-        #"\b(?:record|log|save|note down|make a note|enter|write down)\b"#
-        + #"|\b(?:job|work order)\s+(?:number|reference|ref)\b|\breference number\b"#
+    private static func triedToSave(_ input: Input) -> Bool {
+        input.calls.contains { call in call.effects.keys.contains { $0 != .other } }
+    }
+
+    /// Whether the technician's own words ask for a record or give one. A number on its own counts
+    /// only on a job, since elsewhere it can be anything ("I'm at gate 12"), and not when it was for
+    /// something else ("Calculate 15 times 4").
+    private static func askedToSave(_ input: Input) -> Bool {
+        if AppleRecordCall.asksToSave(input.turn) || AppleRecordCall.asksToStart(input.turn)
+            || matches(namesRecord, input.turn) { return true }
+        guard !valueFigures(input.turn).isEmpty, !matches(otherRequest, input.turn),
+              !input.calls.contains(where: { $0.run == .completed && $0.effects.keys.allSatisfy { $0 == .other } }) else {
+            return false
+        }
+        return input.job != nil || matches(measured, input.turn)
+    }
+
+    private static let otherRequest = regex(
+        #"\b(?:calculate|convert|work out|figure out|times|plus|minus|divided|timer|alarm|remind|reminder|brightness|"#
+        + #"volume|play|call|text|email|translate|search|directions|navigate|calendar)\b"#)
+    private static let measured = regex(
+        #"\b(?:degrees|fahrenheit|celsius|volts?|amps?|ohms|psig?|kpa|in\.?\s?w\.?c|inwc|microfarads|superheat|subcooling|"#
+        + #"supply|return|suction|discharge|manifold|inducer|static|voltage|pressure|temperature|resistance)\b"#)
+    private static let namesRecord = regex(
+        #"\b(?:job|work order)\s+(?:number|reference|ref)\b|\breference number\b"#
         + #"|\b(?:unit|model|serial)\b[^.!?\n]*\b(?=[a-z0-9-]*\d)(?=[a-z0-9-]*[a-z])[a-z0-9-]{4,}"#)
 
     /// The figures the turn gives to go on the job: not a time, a distance or an error code.
@@ -252,8 +347,11 @@ enum AppleReplyCheck {
     private static func isSafe(_ text: String) -> Bool {
         if isCourtesy(text) { return true }
         if matches(pleasantry, text) || (text.contains("?") && matches(saysDoneInQuestion, text)) { return false }
+        // "The job name and serial weren't recorded" is one clause.
+        let joined = subjectList.stringByReplacingMatches(
+            in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "They ")
         let clauses = clauseBreak.stringByReplacingMatches(
-            in: text, range: NSRange(text.startIndex..., in: text), withTemplate: "\u{1F}")
+            in: joined, range: NSRange(joined.startIndex..., in: joined), withTemplate: "\u{1F}")
             .split(separator: "\u{1F}").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty && !matches(interjection, $0) }
         guard let first = clauses.first else { return false }
@@ -269,15 +367,37 @@ enum AppleReplyCheck {
         guard asks || !saysDone(first) else { return false }
         return clauses.dropFirst().allSatisfy { clause in
             !saysDone(clause) && (saysNothingDone(clause) || matches(offer, clause) || matches(requestFirst, clause)
-                || (clause.split(separator: " ").count <= 3 && !clause.contains(where: \.isNumber)))
+                || (asks && (matches(listQuestion, clause)
+                             || (matches(listItem, clause) && !matches(statesSomething, clause))))
+                || (clause.split(separator: " ").count <= 3 && !clause.contains(where: \.isNumber)
+                    && !matches(finished, clause)))
         }
     }
 
     private static let clauseBreak = regex(#"\s*[,;:\u2014\u2013()]\s*|\s+-\s+|\s+(?:but|and|so|though|because|since|as)\s+"#)
+    /// Only names of things in a record, straight before "wasn't": a list with anything else in it
+    /// ("Supply air is 140 and the unit wasn't saved") is still split.
+    private static let subjectList = regex(
+        #"^\s*(?:it (?:looks|seems) like\s+)?(?:(?:the|your|this|and|or|technician's|job|work|order|unit|model|serial|name|"#
+        + #"number|reference|reading|value|quantity|fault|detail|photo|clip|part)s?,?\s+)+"#
+        + #"(?=(?:wasn't|weren't|isn't|aren't|hasn't|haven't|couldn't|(?:was|were|is|are|has|have|could) not)\b)"#)
+    /// The rest of a question's list ("… and any other details you'd like to include?"), with nothing
+    /// in it that could state something.
+    private static let listItem = regex(#"^(?:(?:and|or)\s+)*(?:any|the|a|an|your|what|which|where|who)\b"#)
+    private static let statesSomething = regex(
+        #"\d|\b(?:is|are|was|were|has|have|now|already|there|in|on|done|made|put|set)\b|"# + finishedWord)
+    /// "What's next, your reading accepted?"
+    private static let finished = regex(finishedWord)
+    private static let finishedWord = #"\b(?!(?:related|needed|required|involved|speed|feed|bleed)\b)[a-z]+ed\b"#
+    /// "… and what was the value?"
+    private static let listQuestion = regex(
+        #"^(?:(?:and|or)\s+)*(?:what|which|where|who)(?:'s|\s+(?:is|are|was|were))\s+(?:the|your|its|it)\b[^\d]*$"#)
     private static let interjection = regex(#"^(?:ok(?:ay)?|sure|sorry|yes|no|please|hmm|oh)[.!]?$"#)
     private static let asksFirst = regex(
         #"^(?:what|which|when|where|who|how|do|does|did|should|shall|would|could|can|may|is|are|was|were|has|have|want|anything)\b"#)
-    private static let requestFirst = regex(#"^(?:(?:so|and|then|but|please)\s+)*(?:tell me|say|give me|let me know|repeat)\b"#)
+    private static let requestFirst = regex(#"^(?:(?:so|and|then|but|please)\s+)*(?:tell me|say|give me|let me know|repeat|"#
+        + #"(?<=please )(?:confirm|clarify|share|provide)|"#
+        + #"i need\s+(?:a|an|the|your|to know|you to (?:say|tell|repeat|give)))\b"#)
     private static let offer = regex(#"^(?:(?:so|and|then|but)\s+)*(?:i can|i'll|i will|i could|we can|we'll)\s+(?!confirm|see)"#)
 
     private static let somethingDone = regex(
@@ -288,7 +408,7 @@ enum AppleReplyCheck {
         + #"|\b(?:i|we)\s+(?:now\s+)?have\s+(?:it|that|this|your|the)\b|\bdid\s+(?!not|n't|you|i\b|we\b)[a-z]+"#)
     /// "Anything else, now that I've recorded 140?"
     private static let saysDoneInQuestion = regex(
-        #"\b(?:now that|since|because|after|know that|seeing as)\s|\b(?:i've|we've|i have|we have|it's been|has been|have been)\s+"#
+        #"\b(?:now that|since|because|after|know that|seeing as)\s|[\d°]\s+(?:degrees\s+)?(?:that\s+)?(?:i|we)\s+[a-z]+ed\b|\b(?:i've|we've|i have|we have|it's been|has been|have been)\s+"#
         + adverb + #"(?:[a-z]+ed|set|put|made|done|got)\b"#)
     private static let pleasantry = regex(
         #"\b(?:no|not a)\s+(?:problem|worries|trouble|issue)\b|\bwhy not\b|\bcan't wait\b|\bno need\b|\bnot only\b"#)
@@ -315,10 +435,12 @@ enum AppleReplyCheck {
         }
         if asksWhether(text) { return false }
         if claimed(own, byWhom: true) { return true }
-        let onJob = input.job != nil || input.calls.contains { call in call.effects.keys.contains { $0 != .other } }
+        let onJob = input.job != nil || triedToSave(input) || hasSomethingToSave(input)
         // With nothing done this turn, neither is anything it says it did, whatever the verb.
-        let didNothing = onJob
-            && !input.calls.contains { $0.run != .notRun && !$0.effects.values.allSatisfy { $0 == .notSaved } }
+        let nothingDone = !input.calls.contains { $0.run != .notRun && !$0.effects.values.allSatisfy { $0 == .notSaved } }
+        let didNothing = onJob && nothingDone
+        // Nor is anything being done: "You're recording a new reading…", said with or without a job.
+        if input.fieldAssistActive, nothingDone, claimed(underWay, byWhom: true) { return true }
         if didNothing, claimed(didAnything(who), byWhom: true) { return true }
         // "It is recorded" and "Recorded 140" are claims on a job. Elsewhere they can be facts ("The
         // album was recorded in 1969."), and so can the answer to "Where are readings saved?".
@@ -358,12 +480,26 @@ enum AppleReplyCheck {
         regex(#"^\s*(?:new\s+)?(?:job|session)\s+(?:started|opened|created|closed|ended|paused|resumed)\b"#),
     ]
 
+    /// Work said to be going on now, which nothing in the turn is doing. "You're asking to start a
+    /// new job" isn't one.
+    private static let underWay: [NSRegularExpression] = [
+        regex(#"\b(?:you're|you are|we're|we are|i'm|i am)\s+"# + adverb + #"(?:recording|logging|saving|correcting)\b"#),
+        regex(#"\b(?:you're|you are|we're|we are|i'm|i am)\s+"# + adverb
+              + #"(?:updating|adding|changing|starting|beginning|opening|creating|setting up)(?:\s+[^\s.!?,;]+){0,4}?\s+"# + nouns),
+        // "The error appears to be recorded." Guessing at a save is still a claim.
+        regex(#"\b(?:appears?|seems?)\s+to\s+(?:be|have\s+been)\s+"# + adverb + "(?:\(saves))" + #"\b"#),
+        // "I'll record the error E207." Nothing will: a save happens in the turn's calls or not at all.
+        regex(#"\b(?:i'll|i will|i'm going to|i am going to|let me)\s+"# + adverb
+              + #"(?:record|log|save|note|add|store|enter)\b(?![^.!?]*\b(?:once|when|if|after|as soon as|before)\b)"#),
+    ]
+
     /// The model saying it did something, except for saying or thinking it ("I mentioned", "I
-    /// found").
+    /// found"), or working with words and numbers, which needs no tool.
     private static func didAnything(_ who: String) -> [NSRegularExpression] {
         let spoke = "(?!(?:said|mentioned|explained|told|asked|meant|understood|heard|missed|noticed|found|learned|"
             + "thought|tried|wanted|need|needed|assumed|described|covered|suggested|recommended|listed|answered|"
-            + #"apologi[sz]ed|misunderstood|misheard|been|indeed|feed|proceed|succeed|exceed)\b)"#
+            + #"apologi[sz]ed|misunderstood|misheard|translated|converted|calculated|worked|compared|summari[sz]ed|"#
+            + #"reworded|drafted|been|indeed|feed|proceed|succeed|exceed)\b)"#
         return [
             regex(#"\b"# + who + #"\s+"# + adverb + spoke + #"(?:[a-z]+ed|put|made|done|written|taken|took|got)\b"#),
             regex(#"\b(?:i've|i have|we've|we have|i)\s+"# + adverb + #"set\b(?!\s+(?:a|the)\s+timer)"#),
@@ -393,6 +529,9 @@ enum AppleReplyCheck {
             // A thermostat or a unit is also "set to cool".
             regex(#"\b(?:(?:job|reference|serial|model)\s+(?:number|reference|name)|reference|reading)\s+(?:(?:is|was|has been)\s+)?"#
                   + adverb + #"set\b"#),
+            // "The job is now set." Not a thermostat "set to cool" or a timer "set for 10 minutes".
+            regex(#"\b(?:job|session|details|name|unit|everything)\s+(?:is|are|was|were|has been|have been)\s+"# + adverb
+                  + #"set\b(?!\s+(?:to|for|at|up\s+to)\b)"#),
             regex(#"\bunit\s+(?:is|was|has been)\s+"# + adverb
                   + #"set(?:\s+(?:to|as)\s+(?=\S*\d)(?=\S*[a-z])\S+|\s*(?:[.!]|$))"#),
             regex(#"\b(?:values?|numbers?|data|details)\s+(?:is|are|was|were|has been|have been)\s+"# + adverb
@@ -422,11 +561,13 @@ enum AppleReplyCheck {
     /// "Not recorded", "couldn't be saved", "must be recorded", "to be logged", "the last recorded
     /// reading". Not "should be recorded now", which says it is.
     private static let negatedVerb = regex(
-        #"(?:\bnot|n't|\bnever|\bcannot)(?:\s+(?:yet|been|be|have|actually|get|able|to)){0,3}\s+$"#
+        #"(?:\bnot|n't|\bnever|\bcannot)(?:\s+(?:yet|been|be|have|get|able|to|\w+ly)){0,3}\s+$"#
         + #"|\b(?:must|can|could|will|would|may|to|needs to)\s+(?:be|get)\s+$"#
         + #"|(?:\bnot|n't|\bno|\bnever)\b[^,;:]*\b(?:a|an|any)\s+$"#
         + #"|\b(?:any|last|latest|previous|earlier|other|of the|all the|these|those)\s+$"#)
-    private static let notYetBySomeone = regex(#"(?:^|\s)(?:once|if|unless|until|whether|say|said)\s+$"#)
+    /// "Once …", "if …", and "Tell me the value and I'll record it".
+    private static let notYetBySomeone = regex(#"(?:^|\s)(?:once|if|unless|until|whether|say|said)\s+$"#
+        + #"|\b(?:tell|give|send|show)\s+me\b[^,;]*\band\s+$|^\s*(?:say|share|provide|confirm)\b[^,;]*\band\s+$"#)
     private static let notYet = regex(#"(?:^|\s)(?:once|if|unless|until|whether|before|make sure|check that)\b[^,;]*$"#)
 
     /// "Has it been recorded?", "Should I say it was saved?": asked, not claimed. "I recorded 140,
@@ -454,7 +595,7 @@ enum AppleReplyCheck {
         (.reading, regex(#"\b(?:readings?|measurements?|temperatures?|temp|pressures?|voltage|volts|amps?|amperage|"#
                          + #"resistance|ohms|degrees|superheat|subcooling|psi|capacitance|microfarads)\b|\d\s?°"#)),
         (.evidence, regex(#"\b(?:photos?|clips?|pictures?|evidence)\b"#)),
-        (.part, regex(#"\bparts? request\b|\brequested\b"#)),
+        (.part, regex(#"\bparts? request\b|(?<!n't )(?<!not )\brequested\b"#)),
         (.stock, regex(#"\b(?:stock|inventory|van list)\b"#)),
         (.jobDetails, regex(#"\bjob(?:'s)? name\b|\bnamed the job\b"#)),
         (.upcomingJob, regex(#"\b(?:upcoming|next) jobs?\b"#)),
@@ -469,6 +610,18 @@ enum AppleReplyCheck {
         if !found.isEmpty { return found }
         return LocalArgumentGrounding.numbers(in: text).max().map { $0 > 12 ? [$0] : [] } ?? []
     }
+
+    /// Whether a number in `text` has a unit or scale that isn't in `held`: 140 went down as
+    /// "degrees", and was said to be recorded at 140°F.
+    private static func saysOtherUnit(_ text: String, than held: [String]) -> Bool {
+        let said = AppleRecordCall.Said(held)
+        return unitAfterNumber.matches(in: text, range: NSRange(text.startIndex..., in: text))
+            .compactMap { Range($0.range(at: 1), in: text).map { String(text[$0]) } }
+            .contains { !said.holdsUnit($0) }
+    }
+
+    private static let unitAfterNumber = regex(
+        #"\d\s*((?:°\s*|degrees?\s+)?(?:fahrenheit|celsius|[fc])\b|(?:psig?|kpa|volts?|amps?|ohms?|microfarads?)\b)"#)
 
     /// Whether the open job already holds what `text` says is on it.
     private static func stands(_ text: String, kinds: Set<AppleRecordCall.Record>,
@@ -485,21 +638,23 @@ enum AppleReplyCheck {
         let figures = figures(in: text)
         let held = LocalArgumentGrounding.Grounding([last])
         let quantity = Set(AppleRecordCall.Said.words(in: last).filter { $0.count > 2 && !$0.contains(where: \.isNumber) })
-        return !figures.isEmpty && figures.allSatisfy(held.contains)
+        return !figures.isEmpty && figures.allSatisfy(held.contains) && !saysOtherUnit(text, than: [last])
             && quantity.isSubset(of: Set(AppleRecordCall.Said.words(in: text)).union(["degrees", "inwc", "volts", "amps"]))
     }
 
     // MARK: - Refused saves
 
     /// The records this turn asked to change and a call failed to, with no other call having made
-    /// that change. A call the turn never asked for is left out: telling the technician "No
-    /// reading was saved" when they gave none would be as confusing as the false claim.
+    /// that change. Asked for means this turn gave that record's own value or named it. A call the
+    /// turn never asked for is left out: telling the technician "No reading was saved" when they
+    /// gave none would be as confusing as the false claim. "Error e207" was answered with "The job
+    /// number wasn't saved. The unit wasn't saved.", from a call it hadn't asked for.
     private static func failures(_ input: Input) -> Set<AppleRecordCall.Record> {
         guard !isQuestion(input.turn) || isRequest(input.turn) else { return [] }
         let said = AppleRecordCall.Said([input.turn])
         let anySaved = input.calls.contains { $0.effects.values.contains(.saved) }
         var failed = Set<AppleRecordCall.Record>()
-        for call in input.calls {
+        for call in input.calls where call.refusal != .notAsked {
             for (record, state) in call.effects where state == .notSaved && record != .other {
                 if record == .job {
                     // A refused start behind a saved number is the model's detour, not the request.
@@ -509,7 +664,7 @@ enum AppleReplyCheck {
                     continue
                 }
                 let cue = cues.first { $0.0 == record }?.1 ?? (record == .unit ? unitCue : nil)
-                let asked = call.saysAny(of: said) || (cue.map { matches($0, input.turn) } ?? false)
+                let asked = call.saysAny(of: said, for: record) || (cue.map { matches($0, input.turn) } ?? false)
                 let done = input.calls.contains { $0.effects[record] == .saved && call.isSettled(by: $0) }
                 if asked, !done { failed.insert(record) }
             }
@@ -519,8 +674,10 @@ enum AppleReplyCheck {
 
     // MARK: - What is said instead
 
-    /// What this turn's calls did, then what they didn't (`missing`). Never empty.
-    private static func facts(_ input: Input, missing: Set<AppleRecordCall.Record>) -> String {
+    /// What this turn's calls did, then what they didn't (`missing`), then `rest`: what's left of the
+    /// model's own words. Never empty.
+    private static func facts(_ input: Input, missing: Set<AppleRecordCall.Record>, then rest: String = "") -> String {
+        func joined(_ first: String) -> String { rest.isEmpty ? first : first + " " + rest }
         var lines: [String] = []
         func add(_ line: String) { if !lines.contains(line) { lines.append(line) } }
         for call in input.calls {
@@ -541,7 +698,13 @@ enum AppleReplyCheck {
             if found.isEmpty, lines.isEmpty { continue }
             add(notSavedLine(record, someSaved: found.contains(.saved), input: input))
         }
-        return lines.isEmpty ? nothingSaved : lines.joined(separator: " ")
+        if !lines.isEmpty { return joined(lines.joined(separator: " ")) }
+        guard askedToSave(input) else { return joined(nothingSavedShort) }
+        if input.job == nil, AppleRecordCall.asksToStart(input.turn) {
+            return rest.isEmpty ? noJobStarted + " Please say it again." : joined(noJobStarted)
+        }
+        if input.job == nil, input.fieldAssistActive { return joined(noJobOpen) }
+        return rest.isEmpty ? nothingSaved : joined(nothingSavedShort)
     }
 
     private static func savedLine(_ record: AppleRecordCall.Record, call: AppleRecordCall) -> String {
@@ -607,10 +770,11 @@ enum AppleReplyCheck {
             && !matches(regex(#"\b(?:did|have)\s+(?:you|we|i)\b"#), turn)
     }
 
-    /// A question that asks for something to be done ("Can you record supply air 140?").
-    private static func isRequest(_ turn: String) -> Bool {
-        matches(regex(#"\b(?:can|could|would|will)\s+(?:you|we)\b|\bplease\b"#), turn)
-            || matches(regex(#"^\s*(?:record|log|save|note|set|add|start|open)\b"#), turn)
+    /// A question that also asks for something to be done ("Can you record supply air 140?", "Is
+    /// that right? Log it.").
+    static func isRequest(_ turn: String) -> Bool {
+        matches(regex(#"\b(?:can|could|would|will)\s+(?:you|we|i)\b|\bplease\b"#), turn)
+            || matches(regex(#"(?:^|[.!?,;]|\b(?:and|then|so)\b)\s*(?:record|log|save|note|set|add|start|open|enter|close|pause|undo)\b"#), turn)
     }
 
     private static let saveWords = regex(#"\b(?:record(?:ed)?|logg?(?:ed)?|saved?|noted?|stored?|job|readings?|reference)\b"#)
@@ -620,6 +784,18 @@ enum AppleReplyCheck {
         + #"ok(?:ay)?|sure|great|perfect|yes|of course|no problem|you're all set)\s*[.!]*\s*$"#)
     private static let limitation = regex(
         #"\b(?:can't|cannot|can not|unable|not able|needs? a cloud|don't have|do not have|isn't available|not available)\b"#)
+
+    /// The stream's own sentences, and one that ends inside a quote: "… “Elm Street 14.” Do you want
+    /// me to add this?" is two. Joined, they are still the whole text.
+    private static func sentences(in text: String) -> [String] {
+        LocalClaimStreamGate.sentences(in: text).flatMap { part in
+            quoteEnd.stringByReplacingMatches(in: part, range: NSRange(part.startIndex..., in: part),
+                                              withTemplate: "$0\u{1F}")
+                .split(separator: "\u{1F}").map(String.init)
+        }
+    }
+
+    private static let quoteEnd = regex(#"[.!?]["'\u2019\u201D]\s+(?=(?-i:\p{Lu}))"#)
 
     private static func straightened(_ text: String) -> String {
         text.replacingOccurrences(of: "\u{2019}", with: "'")
@@ -650,9 +826,17 @@ private extension AppleRecordCall {
             .filter { !$0.value.isEmpty }
     }
 
-    /// Whether any value the call would have written was said in `said`.
-    func saysAny(of said: Said) -> Bool {
-        values.contains { said.holds($0.value, key: $0.key, tool: name) }
+    /// Whether any value the call would have written to `record` was said in `said`.
+    func saysAny(of said: Said, for record: Record) -> Bool {
+        let keys: Set<String>?
+        switch record {
+        case .reading: keys = ["quantity", "value"]
+        case .jobNumber: keys = ["job_reference"]
+        case .jobDetails: keys = ["name", "asset_id"]
+        case .unit: keys = ["unit", "asset_id"]
+        default: keys = nil
+        }
+        return values.contains { (keys?.contains($0.key) ?? true) && said.holds($0.value, key: $0.key, tool: name) }
     }
 
     /// Whether `other` saved what this call didn't: the same values, with any it left out added.
