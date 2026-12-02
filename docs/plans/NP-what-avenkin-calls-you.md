@@ -1,8 +1,9 @@
 # Plan NP — What Avenkin Calls You (a name you choose, changed only when you say yes, and no more "you" used as a name)
 
-**Status:** 📝 Drafted 2026-12-02. Nothing built. Eight decisions below, each with a recommendation,
-are the owner's to take. Decision 3's wording waits on the phone comparison of three speaker lines on
-Apple's on-device model, which another session is running now.
+**Status:** 📝 Drafted 2026-12-02. Nothing built. The owner took all eight decisions as recommended
+the same day. For decision 3 he chose plain second person: the no-name line asks for the second person
+and doesn't mention the word "you" at all. The phone comparison of speaker lines on Apple's on-device
+model checks that line (decision 3).
 **Track:** Assistant, every build and every channel (store, TestFlight, phone-only). Personal and
 Field Assist alike.
 **Builds on:**
@@ -133,7 +134,7 @@ decision 2).
 - **Named:** a line in the shape the phone test calls "named". It says who is speaking, gives the name
   as a quoted value ("whose name is "Sam""), says to use it only now and then, and keeps the "never
   address {assistant name}" clause.
-- **No name:** decision 3's wording, which never puts "you" in quotation marks as a form of address.
+- **No name:** decision 3's plain second-person line, which doesn't mention the word "you" at all.
 
 The wording is two constants in one file, so the phone test's result is a one-line change. A guard
 test (`SpeakerLineGuardTests`) scrapes `OpenGlasses/Sources` and fails if any file other than
@@ -242,7 +243,7 @@ Subject to decision 2 (recommended: every route except Medical Compliance cloud)
 
 ---
 
-## Decisions (the owner's; a recommendation each)
+## Decisions (all eight taken as recommended, 2026-12-02; decision 3 as plain second person)
 
 ### 1 · One name, or reuse the technician's?
 
@@ -276,14 +277,18 @@ Candidates, from the phone test:
 
 - **Current:** *Address them directly as "you".* This is the bug.
 - **Wording-only fix:** *… "you" is not a name, so never use it as one.*
-- **Recommended starting point, to be replaced by the test's winner:** *The person speaking to you
-  is the user (wearing the glasses). Speak to them in the second person. "You" is not their name: never
-  use it as a name, in a greeting or at the end of a sentence. Never address {assistant name} — that is
-  your own name.*
+- **Plain second person (taken):** *The person speaking to you is the user (wearing the glasses).
+  Speak to them in the second person. Never address {assistant name} — that is your own name.*
 
-**Recommendation:** P0 ships whichever line wins the phone comparison on Apple's model, and the
-recommended line if the test hasn't finished. `SpeakerLine` keeps it as one constant. The named line
-likewise follows the test's "named" variant (*… is Sam … use their name only now and then*).
+**Taken 2026-12-02: plain second person.** The line asks for the second person and never mentions
+the word "you", not even to forbid it. Both the current line and the wording-only fix put the quoted
+word in front of a small model. A small model can drop the "never" and keep the word, so a line
+without it gives that failure nothing to work with.
+
+**The check:** the phone comparison adds this line as a fourth variant on Apple's model. If it still
+uses "you" as a name in a greeting or at the end of a sentence, P0 falls back to the wording-only fix
+and the plan records why. `SpeakerLine` keeps the line as one constant, so either is a one-line change.
+The named line follows the test's "named" variant (*… is Sam … use their name only now and then*).
 
 ### 4 · Memory store or a plain setting?
 
