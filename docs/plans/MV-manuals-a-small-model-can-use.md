@@ -1,6 +1,6 @@
 # Plan MV — Manuals a Small Model Can Use
 
-**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 built 2026-12-01, merged 2026-12-02** ([#1317](https://github.com/straff2002/OpenGlasses/pull/1317)): the headless core, its tests, the facts fixture and the regenerated corpus (see [P0 as built](#p0-as-built-2026-12-01)) · **P1 built and merged 2026-12-02** ([#1325](https://github.com/straff2002/OpenGlasses/pull/1325)), tested in a simulator and on CI, with no phone check yet, behind `Config.manualFactsEnabled`, off by default (see [P1 as built](#p1-as-built-2026-12-01)). It has eight questions for the owner · **P2 built 2026-12-02** and tested in a simulator, with no phone check yet, behind the same switch (see [P2 as built](#p2-as-built)): facts and cards from a vault's imported manuals, a table cache, "which one should I use?" when sources disagree (owner, 2026-12-02), and `facts.json` annotations with their authoring · **P3** has a checklist for the next TestFlight build (see [P3 checklist](#p3-checklist-for-the-next-testflight-build)); the device pass is owed
+**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 built 2026-12-01, merged 2026-12-02** ([#1317](https://github.com/straff2002/OpenGlasses/pull/1317)): the headless core, its tests, the facts fixture and the regenerated corpus (see [P0 as built](#p0-as-built-2026-12-01)) · **P1 built and merged 2026-12-02** ([#1325](https://github.com/straff2002/OpenGlasses/pull/1325)), tested in a simulator and on CI, with no phone check yet, behind `Config.manualFactsEnabled`, off by default (see [P1 as built](#p1-as-built-2026-12-01)). It has eight questions for the owner · **P2 built and merged 2026-12-02** ([#1332](https://github.com/straff2002/OpenGlasses/pull/1332)), tested in a simulator and on CI, with no phone check yet, behind the same switch (see [P2 as built](#p2-as-built)): facts and cards from a vault's imported manuals, a table cache, "which one should I use?" when sources disagree (owner, 2026-12-02), and `facts.json` annotations with their authoring · **P3** has a checklist for the next TestFlight build (see [P3 checklist](#p3-checklist-for-the-next-testflight-build)); the device pass is owed
 
 The owner wants Field Assist to run on a downloaded model (Gemma 4 E2B, a Qwen-class 1.5–4B, 4K–8K
 windows) so that cloud AI costs fall: "i want local, how can we break down manuals to be easier to
@@ -1053,6 +1053,10 @@ publishing check, the vault check). All made up, beside the example vault's core
   (not installed) and the five contract scripts (16, 72, 9, 221 and 14 tests) passed.
 - **Not built here:** the phone-only variant, which CI builds. Nothing has run on a phone.
 - **No string catalog changed.** P2's new screen text needs translating separately.
+- **On CI**, the first push failed only the Pages check: the vault guide's page and PDF hadn't been
+  rebuilt for its new `facts.json` section. `Scripts/build-vault-guide-page.py --pdf` rebuilt them,
+  and every check passed at `3c5cd8870`. It merged on 2026-12-02 as `9741f28c7`, with the owner's
+  OK, and build 811 followed.
 
 ## P3 checklist (for the next TestFlight build)
 
