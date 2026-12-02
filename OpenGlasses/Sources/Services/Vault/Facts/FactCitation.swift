@@ -13,6 +13,11 @@ struct FactCitation: Equatable {
         var page: String?
         /// `page` is the PDF's own number, because none is printed.
         var isPDFPage = false
+        /// For a table in a manual imported into the vault (Plan MV P2): the stored document it is
+        /// in and the PDF's own page of its row, so the page opens by them and never by a page
+        /// label read as a PDF page. Nil for a vault's own file, whose places are in its headings.
+        var documentId: String? = nil
+        var physicalPage: Int? = nil
 
         fileprivate var isWhole: Bool { table != nil && book != nil && page != nil }
 

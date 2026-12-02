@@ -383,9 +383,12 @@ struct FactReader {
     private func citation(_ row: ManualTable.Row, in context: Context) -> FactCitation {
         if let citation = context.citation { return citation }
         let table = context.table
+        // The row's own page: the number printed on it when the manual prints one, and the PDF's
+        // own beside it, so the page that opens is this one (Plan MV P2).
         let place = FactCitation.Reference(table: table.label.isEmpty ? nil : table.label,
                                            book: context.source.documentName, page: row.page.spoken,
-                                           isPDFPage: row.page.printed == nil)
+                                           isPDFPage: row.page.printed == nil,
+                                           documentId: context.source.documentId, physicalPage: row.page.physical)
         return FactCitation(references: [place], source: context.source.documentName, heading: table.title)
     }
 }

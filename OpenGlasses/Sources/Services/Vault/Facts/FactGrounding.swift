@@ -186,7 +186,7 @@ struct FactConversation: Equatable {
             together.condition = conditions.joined(separator: ", ")
             let outcome = resolved(together, said: asked.said)
             switch outcome {
-            case .fact:
+            case .fact, .disputed:
                 return outcome
             case .question where tells:
                 pending = wait(outcome, said: asked.said, arguments: asked.arguments, replies: replies)

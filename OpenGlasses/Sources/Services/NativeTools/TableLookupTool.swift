@@ -176,7 +176,7 @@ final class TableLookupTool: NativeTool {
         guard let reading = session.readCoreTable(request, said: said, turn: currentTurn()) else { return nil }
         if let found = session.lookUpFact(said: said, turn: currentTurn()) {
             switch found.outcome {
-            case .fact, .question: return give(found.reply)
+            case .fact, .question, .disputed: return give(found.reply)
             case .nothing: break
             }
         }

@@ -24,7 +24,7 @@ final class FactResolverTests: XCTestCase {
         switch outcome {
         case .fact(_, let answer): return answer.spoken
         case .question(let question): return question.spoken
-        case .nothing: return nil
+        case .nothing, .disputed: return nil
         }
     }
 

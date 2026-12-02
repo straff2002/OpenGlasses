@@ -5,8 +5,9 @@ import Foundation
 extension FieldSessionService {
 
     /// The active vault's book and what identifies it, or nil when the switch is off, there's no
-    /// job, or its vault can't be read now. Its files are read each time, so an edit is seen at
-    /// once. The book itself is built only when they, its words or its version change.
+    /// job, or its vault can't be read now. Its files and its manuals' stored tables are read each
+    /// time, so an edit or a manual imported again is seen at once. The book itself is built only
+    /// when they, its words or its version change.
     var manualFacts: ManualFactCache.Entry? {
         guard Config.manualFactsEnabled, Config.fieldAssistActive, mayReadActiveVault, let store = activeVault else {
             return nil
@@ -15,7 +16,38 @@ extension FieldSessionService {
         return manualFactCache.entry(for: .init(
             vaultID: store.manifest.id, vaultName: store.manifest.name, version: store.manifest.version,
             template: VaultAuthoring.template(for: store.manifest), files: store.readAll(),
-            vaultWords: words.vault, companyWords: words.company))
+            vaultWords: words.vault, companyWords: words.company, manuals: manualFactTables(store: store)))
+    }
+
+    /// The tables a vault's facts are read from beside its own files (Plan MV P2): those stored for
+    /// each manual imported into it, as `table_lookup` reads them. Only a manual still in the
+    /// vault, never a photographed one, and only the newest edition of a manual the vault holds in
+    /// several. The vault's checks of tables read from a picture are applied, and a table the
+    /// organisation wants checked first gives nothing. Nothing is written: the facts are derived
+    /// from these each time the book is built, and kept in memory only.
+    func manualFactTables(store: VaultStore) -> [TableLookup.Source] {
+        guard let documentStore else { return [] }
+        let vaultId = store.manifest.id
+        let ledger = VaultImporter.documentLedger(for: vaultId)
+        let imported = ledger.entries.filter { $0.capturedManual == nil }.map(\.documentId)
+        guard !imported.isEmpty else { return [] }
+        let available = VaultManualRemoval.availabilityCheck(forVault: vaultId, documentStore: documentStore,
+                                                             capturedCatalog: capturedManuals)
+        let ids = Array(Set(imported.filter(available))).sorted()
+        guard !ids.isEmpty else { return [] }
+        let stored = documentStore.storedTables(namespace: DocumentStore.vaultNamespace(vaultId), documentIds: ids)
+        guard !stored.isEmpty else { return [] }
+        var checked = VaultTableChecks.applied(stored, checks: VaultTableChecks.checks(vaultId: vaultId),
+                                               hashes: VaultTableChecks.documentHashes(ledger),
+                                               requireChecked: Config.organizationRequiresTableChecks)
+        let titles = Array(Set(checked.map(\.documentName)))
+        if let newest = documentEditions(of: store).searchableTitles(for: .newest, among: titles) {
+            checked = checked.filter { newest.contains($0.documentName) }
+        }
+        return checked.map {
+            TableLookup.Source(documentId: $0.documentId, documentName: $0.documentName, table: $0.table,
+                               termRule: $0.termRule)
+        }
     }
 
     /// Nothing of a job's facts outlives it: its book, a question still waiting, or a place to read
@@ -65,6 +97,10 @@ extension FieldSessionService {
             return FactLookup(outcome: outcome, reply: reply.at(safetyPlace(for: [fact], said: said)))
         case .question(let question):
             return FactLookup(outcome: outcome, reply: ManualReply(question.spoken))
+        case .disputed(let facts):
+            // Neither page is the answer's, so "show me" reads out where both are.
+            unopenedFact = turn.map { UnopenedFact(turn: $0, sessionID: session.id, place: book.places(of: facts)) }
+            return FactLookup(outcome: outcome, reply: book.disputed(facts).at(safetyPlace(for: facts, said: said)))
         case .nothing(let reason):
             return FactLookup(outcome: outcome, reply: ManualReply(
                 book.miss(reason, quantity: book.quantitiesWithValues(in: said).first)))
@@ -102,6 +138,7 @@ extension FieldSessionService {
 
     private func factPage(_ reference: FactCitation.Reference,
                           book: ManualFactBook) -> (citation: Citation, line: String)? {
+        if let documentId = reference.documentId { return manualTablePage(reference, documentId: documentId) }
         guard !reference.isPDFPage, let store = activeVault, let documentStore, let name = reference.book,
               let printed = reference.page?.split(whereSeparator: { $0 == "-" || $0 == "\u{2013}" }).first.map(String.init)
         else { return nil }
@@ -118,6 +155,25 @@ extension FieldSessionService {
             return nil
         }
         let line = "\(manual.title), page \(page) (printed \(printed))" + (reference.table.map { ", \($0)" } ?? "")
+        return (citation, line)
+    }
+
+    /// The page of a row in an imported manual's table (Plan MV P2): that document's own page, by
+    /// the PDF's number the row was read on. Its printed label is only said beside it, never looked
+    /// up as a page number. Nil when the manual is no longer in the vault, or its title now opens
+    /// another document.
+    private func manualTablePage(_ reference: FactCitation.Reference,
+                                 documentId: String) -> (citation: Citation, line: String)? {
+        guard let store = activeVault, let physical = reference.physicalPage, physical >= 1 else { return nil }
+        let entries = VaultImporter.documentLedger(for: store.manifest.id).entries
+        guard let manual = entries.first(where: { $0.documentId == documentId }), manual.capturedManual == nil else {
+            return nil
+        }
+        let citation = Citation(kind: .manual, title: manual.title, page: physical, figure: reference.table)
+        guard case .figure(let figure) = resolveCitation(citation), figure.documentId == documentId else { return nil }
+        let printed = reference.isPDFPage ? nil : reference.page
+        let line = "\(manual.title), page \(physical)" + (printed.map { " (printed \($0))" } ?? "")
+            + (reference.table.map { ", \($0)" } ?? "")
         return (citation, line)
     }
 
@@ -211,6 +267,12 @@ extension FieldSessionService {
                                   sessionID: String) -> String? {
         switch source {
         case .card(let card):
+            // A card from a retrieved chunk opens and marks the chunk, as the passage would (Plan MV P2).
+            if let passage = card.passage {
+                unopenedFact = nil
+                sourceCenter.noteLookup([passage], sessionId: sessionID)
+                return "Source: " + passage.citation
+            }
             return noteSource(card.citation, book: book, turn: turn, sessionID: sessionID)
         case .passage(let passage):
             unopenedFact = nil

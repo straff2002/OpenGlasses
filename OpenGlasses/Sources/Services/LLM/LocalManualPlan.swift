@@ -39,7 +39,10 @@ enum LocalManualPlan: Equatable {
             return .say(.init(book.miss(.unitNotCovered)))
         }
         let unit = heard.models.first ?? source.equipment.flatMap(book.models.model(of:))
-        switch LocalManualReader.candidates(cards: cards, passages: passages, unit: unit, models: book.models) {
+        // A manual's chunk that is whole by itself is read as a card (Plan MV P2).
+        let offered = LocalManualReader.candidates(cards: cards, passages: passages, unit: unit, models: book.models,
+                                                   vocabulary: book.vocabulary)
+        switch offered {
         case .needsModel:
             return .say(.init("That depends on the model. Tell me which unit you're working on, then ask me again."))
         case .sources(let sources):
