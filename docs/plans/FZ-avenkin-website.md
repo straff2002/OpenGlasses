@@ -489,7 +489,8 @@ rollback, not a patch.
 - OpenRouter `HTTP-Referer` → `https://avenkin.com`. `DiagnosticsReportBuilder.issueBaseURL` → the
   support page (done: Plan [NO](NO-one-report-screen.md) removed the link and then the builder), and
   `DeveloperContact.supportEmail` → `support@avenkin.com` (after P0 step 7), with
-  `ReportAddressRulesTests`, `ReportWordingTests` and `ReportOneRouteGuardTests` updated.
+  `ReportAddressRulesTests`, `ReportWordingTests`, `ReportOneRouteGuardTests` and
+  `SupportEmailNoteTests` updated.
 - **Guard test:** no `github.io`, `githubusercontent.com` or `github.com/straff2002` string in
   `OpenGlasses/Sources` (and the extension and watch targets) outside a short, commented allowlist.
   **Pin test:** each derived address equals base + the legacy relative path (`privacy.html`,

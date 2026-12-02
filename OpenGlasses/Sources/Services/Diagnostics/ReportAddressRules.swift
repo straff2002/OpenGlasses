@@ -78,26 +78,38 @@ struct ReportAddressRules: Equatable {
         var isWarning: Bool
     }
 
-    var supportEmailNote: SupportEmailNote? {
+    /// `pilotReportsAreOn` is the pilot switch, whoever the contacts are. It adds a sentence, and
+    /// nothing else here reads it: pilot reports never use these addresses, and can't be saved.
+    func supportEmailNote(pilotReportsAreOn: Bool) -> SupportEmailNote? {
         let saved = supportEmail.trimmingCharacters(in: .whitespacesAndNewlines)
         let recipient = supportRecipient
         if let recipient, recipient == saved { return nil }
+        // It's the office or the developer. Technical details never go to the office, so its
+        // sentences say which reports do.
+        let isOffice = recipient.map { !DeveloperContact.isDeveloper($0) } ?? false
 
         var sentences: [String]
         let isWarning: Bool
         if saved.isEmpty {
             isWarning = false
             if let recipient {
-                sentences = [String(localized: "Empty: reports go to \(recipient).")]
+                sentences = [isOffice
+                    ? String(localized: "Empty: reports with conversations or jobs go to \(recipient).")
+                    : String(localized: "Empty: reports go to \(recipient).")]
             } else if companyPhone {
-                sentences = [String(localized: "Empty: this is a company phone, so reports can only be shared until its support address is added.")]
+                sentences = [String(localized: "Empty: this is a company phone, so reports with conversations or jobs can only be shared or saved until its support address is added.")]
             } else {
-                sentences = [String(localized: "Empty: while Medical Compliance is on, reports can only be shared until a support address is added.")]
+                sentences = [String(localized: "Empty: while Medical Compliance is on, reports with conversations or jobs can only be shared or saved until a support address is added.")]
             }
         } else if !SupportReportRecipient.isPlausible(saved) {
             isWarning = true
-            sentences = [recipient.map { String(localized: "That doesn't look like an email address, so reports will go to \($0) until it's fixed.") }
-                ?? String(localized: "That doesn't look like an email address. Reports can only be shared until it's fixed.")]
+            if let recipient {
+                sentences = [isOffice
+                    ? String(localized: "That doesn't look like an email address, so reports with conversations or jobs will go to \(recipient) until it's fixed.")
+                    : String(localized: "That doesn't look like an email address, so reports will go to \(recipient) until it's fixed.")]
+            } else {
+                sentences = [String(localized: "That doesn't look like an email address. Reports with conversations or jobs can only be shared or saved until it's fixed.")]
+            }
         } else {
             // Only the developer's own address is plausible and not used.
             isWarning = true
@@ -105,10 +117,14 @@ struct ReportAddressRules: Equatable {
                 ? String(localized: "That's an address of Avenkin's developer. A company phone doesn't use it for reports with conversations or jobs.")
                 : String(localized: "That's an address of Avenkin's developer. While Medical Compliance is on, it isn't used for reports with conversations or jobs.")]
             sentences.append(recipient.map { String(localized: "Those reports go to \($0).") }
-                ?? String(localized: "Those reports can only be shared until another address is added."))
+                ?? String(localized: "Those reports can only be shared or saved until another address is added."))
         }
+        // Then the developer is the only one technical details can go to.
         if crashRoute.contents == .technicalOnly {
-            sentences.append(String(localized: "After a crash, a report can still go to the developer, with technical details only."))
+            sentences.append(String(localized: "Technical details go to Avenkin's developer, including after a crash."))
+        }
+        if pilotReportsAreOn {
+            sentences.append(String(localized: "Pilot reports follow their own settings instead."))
         }
         return SupportEmailNote(text: sentences.joined(separator: " "), isWarning: isWarning)
     }

@@ -146,6 +146,66 @@ final class TechnicalDetailsTests: XCTestCase {
             .contains("AI model set now: none"))
     }
 
+    /// The facts the screen names as examples are in the file. Each one is changed, and the file
+    /// changes with it.
+    func testEachFactTheScreenNamesIsInTheFile() throws {
+        func lines(_ technical: TechnicalReport) throws -> [String] {
+            try XCTUnwrap(F.build(try F.approval(.settings), technical: technical)).rows
+        }
+        var technical = F.technical
+        XCTAssertTrue(try lines(technical).contains("AI model set now: \(LLMProvider.custom.displayName)"))
+        technical.phone.provider = .anthropic
+        XCTAssertTrue(try lines(technical).contains("AI model set now: \(LLMProvider.anthropic.displayName)"))
+        XCTAssertFalse(try lines(technical).contains("AI model set now: \(LLMProvider.custom.displayName)"))
+
+        XCTAssertTrue(try lines(technical).contains { $0.hasPrefix("Document languages: 1 documents (") })
+        technical.counts.documents.documents = 7
+        XCTAssertTrue(try lines(technical).contains { $0.hasPrefix("Document languages: 7 documents (") })
+
+        #if !AVENKIN_PHONE_ONLY
+        XCTAssertTrue(try lines(technical).contains("Glasses: connected, battery 82%"))
+        let results = ["picture, custom, failed", "Band check (last run ", "Lens fit check (custom): ",
+                       "outcome custom, delivered", "Glasses video link: "]
+        for result in results {
+            XCTAssertTrue(try lines(technical).contains { $0.contains(result) }, result)
+        }
+        technical.glasses?.link = .connected(battery: 47, hasDisplay: false)
+        technical.glasses?.bandCheck = nil
+        let changed = try lines(technical)
+        XCTAssertTrue(changed.contains("Glasses: connected, battery 47%"))
+        XCTAssertFalse(changed.contains { $0.contains("Band check (last run ") })
+        #endif
+    }
+
+    /// A real library's documents are counted. Their titles and text aren't in the file.
+    @MainActor
+    func testTheDocumentCountIsTheLibrarysAndNothingInsideIsPrinted() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("TechnicalDetailsTests-" + UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let library = DocumentStore(directory: directory)
+        func rows() throws -> [String] {
+            var technical = F.quietPhone
+            technical.counts.documents = ManualLanguageReport.currentCounts(store: library)
+            return try XCTUnwrap(F.build(try F.approval(.settings), technical: technical)).rows
+        }
+        XCTAssertTrue(try rows().contains("Document languages: none"))
+        let documents = [
+            (title: "Kahurangi pump handbook", text: "Tighten the gland nut on the Wharepapa pump by a quarter turn."),
+            (title: "Moonlight boiler notes", text: "Bleed the Tapuwae boiler before the first winter start."),
+        ]
+        for (index, document) in documents.enumerated() {
+            let added = await library.ingest(name: document.title, text: document.text)
+            XCTAssertNotNil(added, document.title)
+            XCTAssertTrue(try rows().contains { $0.hasPrefix("Document languages: \(index + 1) documents (") })
+        }
+        let file = try rows().joined(separator: "\n")
+        for hidden in ["Kahurangi", "handbook", "gland nut", "Wharepapa", "Moonlight", "Tapuwae"] {
+            XCTAssertFalse(file.contains(hidden), hidden)
+        }
+    }
+
     func testGlassesThatArentConnectedSaySo() {
         var technical = F.quietPhone
         let reachability = GlassesReachability(registration: .registered, permission: .granted)
