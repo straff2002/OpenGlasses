@@ -280,9 +280,16 @@ final class ReportAddressRulesTests: XCTestCase {
     // MARK: - Words
 
     /// Under the support email, Settings names the address reports go to or says there's none, says
-    /// when a saved one isn't used, and never leaves out where a crash report goes.
+    /// when a saved one isn't used, never leaves out where technical details and crash reports go,
+    /// and says pilot reports are different while they're on. `SupportEmailNoteTests` has every
+    /// note's exact words.
     func testTheSettingsNoteIsTrueInEveryCase() {
-        everyCase { name, rules, company, medical, saved, office in
+        for pilotReportsAreOn in [false, true] { checkTheSettingsNote(pilotReportsAreOn) }
+    }
+
+    private func checkTheSettingsNote(_ pilotReportsAreOn: Bool) {
+        everyCase { phone, rules, company, medical, saved, office in
+            let name = "\(phone), pilot reports \(pilotReportsAreOn)"
             let recipients = expectedOrdinary(company: company, medical: medical, saved: saved, office: office)
             let isUsed: Bool
             switch saved {
@@ -291,21 +298,26 @@ final class ReportAddressRulesTests: XCTestCase {
             case .unusable: isUsed = false
             }
             guard !isUsed else {
-                XCTAssertNil(rules.supportEmailNote, name)
+                XCTAssertNil(rules.supportEmailNote(pilotReportsAreOn: pilotReportsAreOn), name)
                 return
             }
-            guard let note = rules.supportEmailNote else { return XCTFail("no note: \(name)") }
+            guard let note = rules.supportEmailNote(pilotReportsAreOn: pilotReportsAreOn) else {
+                return XCTFail("no note: \(name)")
+            }
             if let recipient = recipients.first {
                 XCTAssertTrue(note.text.contains(recipient), "\(name): \(note.text)")
                 XCTAssertFalse(note.text.contains("only be shared"), "\(name): \(note.text)")
             } else {
-                XCTAssertTrue(note.text.contains("only be shared"), "\(name): \(note.text)")
+                XCTAssertTrue(note.text.contains("can only be shared or saved until"), "\(name): \(note.text)")
             }
             if case .developer = saved {
-                XCTAssertTrue(note.text.contains("Avenkin's developer"), name)
+                XCTAssertTrue(note.text.hasPrefix("That's an address of Avenkin's developer. "), name)
                 XCTAssertTrue(note.text.contains(company ? "company phone" : "Medical Compliance"), name)
             }
-            XCTAssertEqual(note.text.contains("After a crash"), company || medical, "\(name): \(note.text)")
+            XCTAssertEqual(note.text.contains("Technical details go to Avenkin's developer, including after a crash."),
+                           company || medical, "\(name): \(note.text)")
+            XCTAssertEqual(note.text.hasSuffix(" Pilot reports follow their own settings instead."),
+                           pilotReportsAreOn, "\(name): \(note.text)")
             XCTAssertEqual(note.isWarning, !rules.supportEmail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, name)
         }
     }

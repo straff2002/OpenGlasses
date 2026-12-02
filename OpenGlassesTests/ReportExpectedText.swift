@@ -6,7 +6,9 @@ import Foundation
 /// printed for the same fixtures before the report screen replaced it. They were worked out by
 /// reading that code before it was removed, then written out here in full. Technical details are
 /// what the crash report's technical details, Report a Problem and Export Diagnostics printed.
-/// Change a line only when what a report holds is meant to change.
+/// Change a line only when what a report holds is meant to change. The lookup was added to the
+/// fixtures after that (Plan NO P4). Its lines were written out by reading the old and new code,
+/// which print a lookup the same way.
 ///
 /// Titles aren't here: they were renamed (Plan NO §5), and `ReportFileTests` writes out the new ones.
 enum ReportExpectedText {
@@ -146,7 +148,7 @@ enum ReportExpectedText {
         07:45  · AI turn answered
                  model: custom / moana-bench-model
                  manual pages: Northbridge boiler handbook, page 12
-                 tools: moana_invoice_tool (completed), web_search (completed), rule_chain (completed)
+                 tools: moana_invoice_tool (completed), web_search (completed), rule_chain (completed), table_lookup (completed)
                  web search (tool call 2, completed):
                    query:
                      Kererū burner recall
@@ -156,6 +158,10 @@ enum ReportExpectedText {
                    arguments: where: the Tui Street freezer
                    returned text:
                      Use the larger breaker for Tui Street
+                 table_lookup (tool call 4, completed):
+                   arguments: table: Kōwhai chiller ratings
+                   returned text, with the book's own text left out (41 characters of table cells, notes and passages):
+                     Found in row 3, under Full load
         07:45  Assistant: Order PN-7741-X.
         07:45  [job] task started — Fit PN-7741-X
         """
@@ -191,7 +197,7 @@ enum ReportExpectedText {
         07:55  · AI turn answered
                  model: custom / moana-bench-model
                  manual pages: Northbridge boiler handbook, page 12
-                 tools: moana_invoice_tool (completed), web_search (completed), rule_chain (completed)
+                 tools: moana_invoice_tool (completed), web_search (completed), rule_chain (completed), table_lookup (completed)
                  web search (tool call 2, completed):
                    query:
                      Kererū burner recall
@@ -201,6 +207,10 @@ enum ReportExpectedText {
                    arguments: where: the Tui Street freezer
                    returned text:
                      Use the larger breaker for Tui Street
+                 table_lookup (tool call 4, completed):
+                   arguments: table: Kōwhai chiller ratings
+                   returned text, with the book's own text left out (41 characters of table cells, notes and passages):
+                     Found in row 3, under Full load
         07:55  Assistant: It's in the van.
         """
 
