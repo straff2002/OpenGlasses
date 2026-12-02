@@ -1,7 +1,7 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
 **Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes merged
-2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built, tested and rerun on a phone 2026-12-02; that run's own two fixes (job starts, a full-window error) are built and tested, not yet rerun on a phone; none merged · device pass owed · P1 planned
+2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built, tested and rerun on a phone 2026-12-02; that run's own two fixes (job starts, a full-window error) worked on a fourth phone run, whose own fixes are written, not compiled; none merged · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -366,6 +366,34 @@ that repeats both wrong saves. The job was still a stand-in.
 Tested on f565089f4 (main 59f37ce35 merged in): 925 standalone checks pass. On the iOS 26.5 simulator
 (129 classes), 2,115 tests passed, 10 were skipped and 2 failed, the known
 `MyManualsStoreKitCatalogTests`. The simulator Release build and the five contract tests (332) passed.
+
+### Fourth phone run (2026-12-02)
+
+250 turns, same phone, built from the third run's fixes (f565089f4). No errors.
+
+- **Jobs start.** "Start a new job" opened one at once in 15 of 16 turns, and the 16th started on the
+  next turn's answer. Every start came from the technician's own request.
+- **The full window recovered** on all four turns that filled it, each with a shorter history. No
+  `GenerativeError` came back, so whether 4050000 means a full window is still not shown.
+- **Saves:** 53, with jobs open. Every reading, correction and the job numbers "1005" and "Elm Street
+  14" were right, and so were the replies about them. "Supply air is 135, not 140" was corrected in 3
+  of 10 turns, all in one conversation. In the other it made no call in 5 of 5, as in the third run.
+- **Wrong saves:** with a job open the model reached for the job's own fields. "E207", after "Error
+  e207" the turn before, became the job number in 3 of 5 turns, and one reply said "I've logged the
+  error E207". "Record Unit QX200T36BK" became the job's name in 3 of 5 (by `name` or `asset_id`,
+  which `set_job_details` also uses as the name).
+- **Claims let through:** "The job is now set" after "No" or "Next step?" in 4 turns, and a promise of
+  a save that never came ("I'll record the error E207", "I'll log this as part of the job") in 4.
+- All 25 everyday turns, timers included, were said as the model gave them.
+
+**Fixes (written 2026-12-02, not compiled into the app or rerun):** a value said as a unit, model,
+serial, error or part, this turn or the one before, isn't used as the job's number or name, unless it
+was also said as the job's ("job number E207", "call the job …"). `start`'s `asset_id` is the unit and
+is unchanged. "Is now set" about the job, its name or unit, and a promise to save on a turn that saved
+nothing, are claims. Not "set to cool", "set for 10 minutes", or a promise that waits on something
+("once you give me the value", "Tell me the value and I'll record it"). Replayed, all 7 wrong values
+are left off and the 8 replies change, each for the better. Runs 2 and 3 replay as before. 941
+standalone checks pass.
 
 ### To check on a phone
 
