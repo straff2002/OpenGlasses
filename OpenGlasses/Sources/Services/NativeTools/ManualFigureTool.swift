@@ -383,8 +383,9 @@ final class ManualFigureTool: NativeTool {
     }
 
     /// "printed page 57", "printed page number iv", "page 57 printed", "printed page four
-    /// twenty-seven" → the label ("427" for words, Plan KR P1). Pure.
-    static func printedPage(in said: String) -> String? {
+    /// twenty-seven" → the label ("427" for words, Plan KR P1). Pure, and nonisolated so
+    /// `ApplePageRoute` reads it off the main actor.
+    nonisolated static func printedPage(in said: String) -> String? {
         let ns = said as NSString
         for pattern in [#"(?i)\bprinted\s+page\s+(?:number\s+|no\.?\s*)?([A-Za-z0-9][A-Za-z0-9-]*)"#,
                         #"(?i)\bpage\s+([A-Za-z0-9][A-Za-z0-9-]*)\s+(?:as\s+)?printed\b"#] {

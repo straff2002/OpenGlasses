@@ -26,6 +26,8 @@ import Foundation
 /// 3. **A refused save is always told.** When a call for what the turn asked didn't save it, the
 ///    reply says so first, even where the model only said "Done." A result that doesn't say either
 ///    way is said in the tool's own words, never the model's.
+/// 4. **A manual question gets the honest line** (`AppleManualAsk`), checked first: this model
+///    reads no manual, and on build 808 it said the glasses had none instead.
 ///
 /// What is said instead is made here from the calls, never by the model.
 enum AppleReplyCheck {
@@ -44,6 +46,9 @@ enum AppleReplyCheck {
         /// Set when this model can't save to the job (`AppleRecordCall`, `readOnly`): what to say
         /// when a save was asked for, in place of "Please say it again".
         var cantSaveLine: String?
+        /// Set on a Field Assist turn: what to say when the turn asks the manual, or the reply
+        /// disclaims it, and the model didn't say this itself (`AppleManualAsk`). Nil = rule off.
+        var manualLine: String?
     }
 
     /// The line `cantSaveLine` is, with where a downloaded model is set up.
@@ -52,7 +57,8 @@ enum AppleReplyCheck {
     }
 
     enum Verdict: String {
-        case kept, repeated, unbackedClaim, unprovenStatement, refusedSave, unclearSave, answeredFromJob
+        case kept, repeated, unbackedClaim, unprovenStatement, refusedSave, unclearSave, answeredFromJob,
+             manualAnswerNeeded
     }
 
     struct Outcome: Equatable {
@@ -73,6 +79,7 @@ enum AppleReplyCheck {
     static let notDone = "I didn't follow that, and nothing was saved. Please say it another way."
 
     static func check(_ input: Input) -> Outcome {
+        if let line = manualAnswer(input) { return Outcome(text: line, verdict: .manualAnswerNeeded, missed: true) }
         let failed = failures(input)
         let states = input.calls.flatMap { $0.effects.filter { $0.key != .other }.values }
         if let answer = answerFromJob(input) { return Outcome(text: answer, verdict: .answeredFromJob) }
@@ -114,6 +121,18 @@ enum AppleReplyCheck {
             return Outcome(text: "No reading was saved. " + why + input.reply, verdict: .refusedSave)
         }
         return Outcome(text: facts(input, missing: failed) + " " + input.reply, verdict: .refusedSave)
+    }
+
+    /// The honest line, for a manual question this model can't answer (`AppleManualAsk`). The
+    /// question is held for the cloud (`missed`), so not when a call saved something, which the
+    /// cloud would save again; nor when a table lookup answered it or the model said the line.
+    private static func manualAnswer(_ input: Input) -> String? {
+        guard let line = input.manualLine, input.fieldAssistActive,
+              !input.calls.contains(where: { $0.name == "table_lookup" && $0.run == .completed && !$0.result.hasPrefix("Error") }),
+              input.calls.allSatisfy({ !$0.effects.values.contains(.saved) }),
+              AppleManualAsk.asksTheManual(input.turn) || AppleManualAsk.disclaimsTheManual(input.reply),
+              !AppleManualAsk.givesTheLine(input.reply) else { return nil }
+        return line
     }
 
     /// The job's own last reading, where the model gets wrong what the job holds. A "not done" can be
@@ -176,7 +195,7 @@ enum AppleReplyCheck {
         var kept: [(role: String, content: String)] = []
         for message in history {
             if message.role == "assistant", let last = kept.last, last.role == "user",
-               notAnswers.contains(message.content)
+               notAnswers.contains(message.content) || message.content.hasPrefix(AppleManualAsk.lineOpening)
                 || (echoes(message.content, of: last.content) && !isCourtesy(message.content)) {
                 kept.removeLast()
             } else {
