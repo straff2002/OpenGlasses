@@ -1,7 +1,7 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
 **Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes merged
-2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are written, not compiled; none merged · device pass owed · P1 planned
+2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built and tested but not rerun on a phone; none merged · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -156,8 +156,8 @@ Only this path changed. It reads the downloaded models' rules as they are (`Loca
   details print an `unknown` model error's name as `custom` (`TechnicalEventLine`), which would have
   hidden it again. The technician hears that Apple Intelligence stopped before it
   answered. **Nothing is retried:** the cause isn't known yet.
-- **Logs** hold counts and fixed tokens: `appleCallRefused` (tool, `notAsked` or `notSaid`, how many
-  values) and `appleReplyReplaced` (why, how many calls, reply length).
+- **Logs** hold counts and fixed tokens: `appleCallRefused` (tool, `notAsked`, `notSaid` or
+  `noReading`, how many values) and `appleReplyReplaced` (why, how many calls, reply length).
 
 ### Limits
 
@@ -281,13 +281,16 @@ conversations started with a job open, so a save could happen. The job was still
 - **A full window recovers on iOS 27:** it filled on 2 turns, and both were answered with a shorter
   history. None of the 30 E207 turns failed, so what failed on iOS 26.5.2 still isn't known.
 
-**Gaps (fixes written 2026-12-02; not compiled, tested or rerun):**
+**Gaps (fixed and tested 2026-12-02, not rerun on a phone):**
 1. **A correction went to the wrong reading.** With only supply air on the job, "Log return air" and
    then "120" drew a *correction* of return air, and supply air became 120. The real tool does the same:
    when no reading matches the name, `FieldSessionService.correctReading` corrects the latest one. A
    correction now needs a matching reading on the job, and passes the exact name it has there. If there
-   isn't one, the call is refused and the model is told to record a new reading instead. The fallback
-   itself is unchanged, because every other model uses it too. It needs its own decision.
+   isn't one, the call is refused and the model is told to record a new reading instead. "Change the
+   last reading" still changes the latest one. If it could mean two readings ("Correct suction to 120",
+   with a suction pressure and a suction temperature), neither is changed. The tool's fallback is unchanged here, because every
+   other model uses it too. A separate branch fixes it for all of them. Whichever branch merges second
+   makes `AppleRecordCall.readingToCorrect` use that branch's `ReadingCorrection`.
 2. **A unit became the job number.** "Unit QX200T36BK" was saved as the job number. It had been said,
    but not as a job number. A value only said as a unit, model, serial number, part or error isn't used
    for one.
@@ -296,7 +299,8 @@ conversations started with a job open, so a save could happen. The job was still
    instead, "No reading was saved", was misleading too. "What was my last
    reading?" was also answered "the technician hasn't specified it". When these replies are wrong, the
    job's last reading is said instead, and after "Don't log that" so is "Nothing was changed". No tool
-   can take a reading off a job.
+   can take a reading off a job. A question *about* the reading ("Is my last reading normal?") is
+   answered as before, and so are "Cancel that timer" and "I had to remove it".
 4. **A guess at a save was said:** "The error appears to be recorded", with no job open.
 5. **The unit wasn't the record's.** A reading saved as "140 degrees" was said to be 140°F, and "118"
    with no unit was said to be 118 psi. A claim has to use the unit that was saved.
@@ -305,6 +309,15 @@ conversations started with a job open, so a save could happen. The job was still
 7. **Some questions were dropped:** lists ("What's the job name, customer, … and any other details
    you'd like to include?") and a question after a closing quote. An "n't requested" was read as a parts
    request.
+
+**Tested (2026-12-02):** the 205 recorded turns were run through the new rules. Both wrong saves are
+stopped, and 33 replies change, each for the better. That can't show what the model would do next. In
+a wider set of made-up turns, none of the 104 false claims gets through in any of 4 setups. Everyday
+turns showed that the first version caught too much, so the rules for the last reading and for taking
+one back are narrower. 892 checks pass on their own. On the iOS 26.5 simulator (129 classes), 2,112
+tests passed, 10 were skipped and 2 failed, both in `MyManualsStoreKitCatalogTests`, the known fault.
+The simulator Release build and the five contract tests (332) passed. The test app for the third
+phone run is built, not installed.
 
 **Not fixed:** "Start a new job" made no call in any of 16 turns. A correction that names no reading
 goes to the latest one, unless the turn says one of the usual names for another ("return", "manifold").
