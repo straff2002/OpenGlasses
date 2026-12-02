@@ -62,17 +62,27 @@ enum AppleOnDeviceToolSet {
         let estimatedTokens: Int
     }
 
-    /// The priority order for a turn: Field Assist tools first when the feature is on (whether or
-    /// not a job is open — opening one is the point), then the everyday set, then the network set.
-    /// Only names in `registered` survive. An offline-handoff turn drops what needs the network.
+    /// The priority order for a turn: the tools the turn's own words point at (`hinted`,
+    /// `AppleEverydayAction.hintedTools`), then the Field Assist tools when the feature is on
+    /// (whether or not a job is open — opening one is the point), then the everyday set, then the
+    /// network set. Only names in `registered` survive. An offline-handoff turn drops what needs
+    /// the network.
+    ///
+    /// The hinted tools lead because the budget cuts from the end: on an iOS 27.3 phone run
+    /// `web_search`, last, was never offered, and every news, price and opening-hours question was
+    /// answered "I can't access that".
     static func priorityNames(registered: [String], fieldAssistActive: Bool,
-                              offlineHandoff: Bool, libraryHasManuals: Bool = false) -> [String] {
+                              offlineHandoff: Bool, libraryHasManuals: Bool = false,
+                              hinted: [String] = []) -> [String] {
         let available = Set(registered)
         var ordered: [String] = []
         if fieldAssistActive { ordered += fieldAssistPriority }
         if !fieldAssistActive && libraryHasManuals { ordered += ["table_lookup", "manual_figure", "show_source"] }
         ordered += everydayPriority
         ordered += networkPriority
+        // Only a tool this path offers anyway is moved up, never one it leaves out on purpose.
+        let lead = hinted.filter(ordered.contains)
+        ordered = lead + ordered.filter { !lead.contains($0) }
         let present = ordered.filter(available.contains)
         return offlineHandoff ? OfflineToolPolicy.offlineNames(present) : present
     }
