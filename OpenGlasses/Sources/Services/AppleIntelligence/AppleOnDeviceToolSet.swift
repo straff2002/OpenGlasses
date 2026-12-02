@@ -25,6 +25,10 @@ enum AppleOnDeviceToolSet {
     /// `table_lookup` is (Plan JJ P1, decision 7): one cell with its headers, notes and page is a
     /// few hundred characters, which the window holds.
     ///
+    /// `manual_figure` is not offered either (budget): a page, figure or table asked for by number
+    /// is opened in code before the model runs (`ApplePageRoute`), and any other manual question
+    /// is answered with the app's own line (`AppleManualAsk`).
+    ///
     /// **Nothing that saves to the job is offered** (owner decision, 2026-12-02): on four phone runs
     /// this model saved wrong values in every one. Readings, photos, parts and stock are saved by a
     /// downloaded or cloud model. `field_session` stays to start, pause, resume and end a job; its

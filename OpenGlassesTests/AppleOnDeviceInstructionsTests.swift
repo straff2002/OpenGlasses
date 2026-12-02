@@ -93,7 +93,8 @@ final class AppleOnDeviceInstructionsTests: XCTestCase {
         XCTAssertTrue(AppleOnDeviceInstructions.build(cloud).text.contains("Waiting on the technician: the job number; ask for it."),
                       "a cloud model given these instructions doesn't change")
         XCTAssertTrue(built.text.contains("PAUSED"))
-        XCTAssertTrue(built.text.contains("manual answers need a cloud model on this phone"))
+        XCTAssertTrue(built.text.contains("manual answers need a cloud or downloaded model"))
+        XCTAssertTrue(built.text.contains("\"show page 61\""), "a page is asked for by number")
         XCTAssertFalse(built.text.contains("<field_assist_context>"), "no vault or manual passages")
     }
 

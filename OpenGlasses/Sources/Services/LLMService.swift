@@ -5958,6 +5958,26 @@ class LLMService: ObservableObject {
         defer { if appleTurn === turn { appleTurn = nil } }
         if carryHistory { lastLocalTurnMissed = false }
 
+        // A page, figure or table asked for by number opens in code: with Field Assist on this model
+        // is offered no page tool (`ApplePageRoute`). The model isn't called and its reply check
+        // doesn't run: the answer is the app's own words for what the tool did.
+        if includeTools, carryHistory, Config.fieldAssistActive,
+           FieldSessionService.shared.activeVault != nil,
+           nativeToolRouter?.registry.tool(named: "manual_figure") != nil,
+           let arguments = ApplePageRoute.arguments(for: turn.words),
+           let data = try? JSONSerialization.data(withJSONObject: arguments),
+           let json = String(data: data, encoding: .utf8) {
+            let result = await runAppleTool(name: "manual_figure", argumentsJSON: json)
+            let answer = ApplePageRoute.spoken(result: result)
+            PrivacyLog.localModel(.toolLoop, model: PrivacyToken(modelName: "appleOnDevice"), count: 1,
+                                  tool: PrivacyToken("manual_figure"), detail: PrivacyToken("routed"))
+            conversationHistory.append(["role": "user", "content": text])
+            conversationHistory.append(["role": "assistant", "content": answer])
+            trimHistory()
+            lastLocalTurnMissed = false
+            return answer
+        }
+
         // Respond, shrinking the carried history when the window is full. The retry rebuilds the
         // session — a session that has thrown for size holds the oversize transcript. The carry
         // starts at what the history actually holds, so a new conversation never "retries".
@@ -5998,7 +6018,9 @@ class LLMService: ObservableObject {
                 job: FieldSessionService.shared.activeSession.map(AppleOnDeviceInstructions.JobSummary.init(session:)),
                 fieldAssistActive: Config.fieldAssistActive,
                 cantSaveLine: AppleOnDeviceToolSet.jobRecordIsReadOnly
-                    ? AppleReplyCheck.cantSave(settingsPath: "Settings > \(SettingsHub.path(to: .intelligence))") : nil))
+                    ? AppleReplyCheck.cantSave(settingsPath: "Settings > \(SettingsHub.path(to: .intelligence))") : nil,
+                manualLine: Config.fieldAssistActive
+                    ? AppleManualAsk.line(settingsPath: "Settings > \(SettingsHub.path(to: .intelligence))") : nil))
             if checked.verdict != .kept {
                 PrivacyLog.model(.appleReplyReplaced, provider: PrivacyToken("appleOnDevice"),
                                  count: turn.calls.count, characters: answer.count,
