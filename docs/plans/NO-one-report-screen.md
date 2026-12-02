@@ -11,8 +11,8 @@ the owner has chosen four wording changes and a sentence about pilot reports. An
 found 51 important and 94 minor translation problems. All 145 are resolved, and the same reviewer
 rechecked the fixes. **Nothing has been built or tested, and no native speaker has checked the
 translations.** P5 isn't done.
-**No build with P2 goes to testers or the store until the public pages, draft
-PR 1320, are merged with that release.** Drafted 2026-11-30; the owner took all ten decisions as
+The public pages (PR 1320) merged on 2026-12-02 as `540337fc1`, with the release that has P2 and P3, and
+are live. That release doesn't have P4's translations. Drafted 2026-11-30; the owner took all ten decisions as
 recommended the same day.
 **Track:** Diagnostics and support, every build and every channel (store, TestFlight, phone-only).
 **Builds on:**
@@ -477,8 +477,8 @@ English headings, as today.
 Each phase is one PR, with focused tests and a Release build first. Each updates this plan, its
 README row and the plans it changes.
 
-**P2's public pages are written (2026-12-01)** on `docs/report-screen-public-pages`, as their own PR.
-Merge it with the release that has P2, not before, and change its dates to the release date.
+**P2's public pages** were their own PR (1320), merged on 2026-12-02 as `540337fc1` with the release
+that has P2. The privacy policy takes effect that day.
 
 ### P0 — stop what's wrong today (before the new screen)
 
@@ -1001,8 +1001,8 @@ wording changes below and adds a sentence about pilot reports, with their tests.
 **Who any report goes to hasn't changed.**
 
 **The owner hasn't chosen the wording in §6's *Added in P2*.** If any of it changes, its translations
-have to change too. **No build with P2 goes to testers or the store until draft PR 1320 is merged with
-that release.** P4 doesn't change that.
+have to change too. PR 1320 (the public pages) merged on 2026-12-02 for the release that has P2 and P3. That release went
+out without P4.
 
 ### The four wording changes (the owner's choice, 2026-12-02)
 
@@ -1323,7 +1323,7 @@ English ones, and each was checked against the code.
   Korean, Hungarian and Portuguese. In the Jobs tab's description of a support report, *manual pages*
   can mean pages done by hand in Arabic, French and Hungarian.
 
-**Public pages:** draft PR 1320's pages, guide and review notes were read against the new words. They
+**Public pages:** PR 1320's pages, guide and review notes, merged and live since 2026-12-02, were read against the new words. They
 already say a day's or job's AI turns include searches, lookups and rule chains, that these reports can
 be shared or saved when there's no address, that technical details go to the developer when there's no
 usable support address, and that pilot reports go to their own contacts. They also already list what
