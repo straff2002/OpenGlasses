@@ -52,6 +52,9 @@ enum ConversationTurnRunner {
         /// Plan KP P2: the spine took a follow-ups tail off the reply; these are its questions
         /// (possibly none). Not called when the reply had no tail.
         var onFollowUps: @MainActor ([String]) -> Void = { _ in }
+        /// Plan MV P1: where `send` leaves the pieces of a reply the app wrote with safety notes in
+        /// it. No tail is looked for in that reply. Nil for a turn that says none apart.
+        var manualReply: ManualReplyScope.Box? = nil
     }
 
     @MainActor
@@ -65,7 +68,9 @@ enum ConversationTurnRunner {
             try Task.checkCancellation()
             TurnRecorder.mark(.commit)
             let sent = try await TurnUtteranceScope.$current.withValue(deps.utterance) {
-                try await deps.send()
+                try await ManualReplyScope.$current.withValue(deps.manualReply) {
+                    try await deps.send()
+                }
             }
             TurnRecorder.mark(.generationDone)
             // `postProcess` can persist memory and inject prompt state, so a response cancelled
@@ -73,8 +78,12 @@ enum ConversationTurnRunner {
             try Task.checkCancellation()
             // Plan KP P2: the tail comes off before memory sees the reply, and again after, for
             // one that a memory tag written after it kept from the end.
-            let tail = FollowUpTail.parse(sent)
-            let processed = FollowUpTail.parse(await deps.postProcess(tail.answer))
+            let isKeptWhole = deps.manualReply?.holds(sent) == true
+            func withoutTail(_ reply: String) -> FollowUpTail {
+                isKeptWhole ? FollowUpTail(answer: reply, followUps: [], removedTail: false) : FollowUpTail.parse(reply)
+            }
+            let tail = withoutTail(sent)
+            let processed = withoutTail(await deps.postProcess(tail.answer))
             if tail.removedTail || processed.removedTail {
                 deps.onFollowUps(tail.removedTail ? tail.followUps : processed.followUps)
             }

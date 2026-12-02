@@ -7,7 +7,16 @@ import Foundation
 @MainActor
 final class TableLookupTool: NativeTool {
     let name = "table_lookup"
-    let description = """
+    /// With the facts switch off, both are exactly what they were (Plan MV P1).
+    var description: String {
+        Self.takesFacts ? Self.factsDescription + "\n" + Self.baseDescription : Self.baseDescription
+    }
+    var parametersSchema: [String: Any] { Self.takesFacts ? Self.factsSchema : Self.baseSchema }
+
+    /// Whether a lookup can name a value, which needs an open job's vault.
+    static var takesFacts: Bool { Config.manualFactsEnabled && Config.fieldAssistActive }
+
+    static let baseDescription = """
     Read one value from a table printed in the manuals or code books loaded on this phone: the cell at a row and a column, with its row and column headings, units, the \
     notes it refers to, and the page it is printed on. Pass 'table' (its number as printed, e.g. \
     "Table 99", or words of its title), 'row' (the row's heading, e.g. a size, a type or a range, \
@@ -21,7 +30,15 @@ final class TableLookupTool: NativeTool {
     to check, and offer the page, and a cell the picture did not show clearly is never given, so \
     never supply it yourself. Uses your loaded manuals, or the active Field Assist session. In a personal library, name the manual when several are loaded; camera lookup requires Field Assist.
     """
-    let parametersSchema: [String: Any] = [
+    /// What comes first with the facts switch on. A small model is sent only the start of it all.
+    static let factsDescription = """
+    Look up a specification, a code or a part number printed in the open job's vault: pass 'what' \
+    (its name, as the technician said it) and 'condition' (what it depends on, such as a firing \
+    rate or a fuel, only as they said it), and leave out 'table' and 'row'. The app finds the value for the unit on the job. Give \
+    its reply word for word, with its conditions, limits and safety notes. If it asks a question, \
+    ask the technician that question and don't answer it yourself. If it gives no value, give none.
+    """
+    private static let baseSchema: [String: Any] = [
         "type": "object",
         "properties": [
             "table": [
@@ -43,17 +60,38 @@ final class TableLookupTool: NativeTool {
         ],
         "required": ["table", "row"]
     ]
+    private static let factsSchema: [String: Any] = {
+        var schema = baseSchema
+        var properties = schema["properties"] as? [String: Any] ?? [:]
+        let what: [String: Any] = [
+            "type": "string",
+            "description": "The value, code or part number to look up, as the technician said it. Use it instead of table and row."
+        ]
+        let condition: [String: Any] = [
+            "type": "string",
+            "description": "With what: what it depends on, such as a firing rate or a fuel, only as the technician said it."
+        ]
+        properties["what"] = what
+        properties["condition"] = condition
+        schema["properties"] = properties
+        schema["required"] = [String]()
+        return schema
+    }()
 
     private let documentStore: DocumentStore?
     private let injectedSession: FieldSessionService?
     /// The technician's words this turn, for the edition a lookup reads (Plan IV P2).
     private let currentUtterance: @MainActor () -> String?
+    /// That turn's number, for a question asked back about a value (Plan MV P1).
+    private let currentTurn: @MainActor () -> Int?
 
     init(documentStore: DocumentStore?, sessionService: FieldSessionService? = nil,
-         currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() }) {
+         currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() },
+         currentTurn: @escaping @MainActor () -> Int? = { TechnicianWords.currentTurn() }) {
         self.documentStore = documentStore
         self.injectedSession = sessionService
         self.currentUtterance = currentUtterance
+        self.currentTurn = currentTurn
     }
 
     func execute(args: [String: Any]) async throws -> String {
@@ -77,6 +115,7 @@ final class TableLookupTool: NativeTool {
             return "No active Field Assist session. Start a session to look up a table in its manuals."
         }
         guard VaultRegistry.shared.isUnlocked(store.manifest) else { return MyManualsPaywallCopy.locked }
+        if let reply = lookUpFact(args, session: session) { return reply }
         guard let documentStore else { return "Table lookup is unavailable in this context." }
         let table = (args["table"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let row = (args["row"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -92,9 +131,68 @@ final class TableLookupTool: NativeTool {
                                    said: [table, row, column, document, currentUtterance()].compactMap { $0 }.joined(separator: " "))
         let outcome = TableLookup.resolve(.init(table: table, row: row, column: column?.isEmpty == true ? nil : column,
                                                 document: document), in: sources)
+        if let reply = readCoreTable(.init(table: table, row: row, column: column?.isEmpty == true ? nil : column,
+                                           document: document?.isEmpty == true ? nil : document),
+                                     after: outcome, session: session) { return reply }
         noteForShowing(outcome, session: session, documentStore: documentStore)
         ToolReportText.record(Self.reportEntry(outcome))
         return TableLookup.render(outcome)
+    }
+
+    // MARK: - Facts (Plan MV P1)
+
+    /// A lookup that names a value, or nil for one that names a table. The technician's own turn
+    /// decides what it finds; the arguments only explain it. The reply is the app's own words, so a
+    /// local model's turn ends with it.
+    ///
+    /// When it finds nothing and the call names a table and a row as well, those are tried.
+    private func lookUpFact(_ args: [String: Any], session: FieldSessionService) -> String? {
+        func text(_ name: String) -> String? {
+            let given = (args[name] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+            return given?.isEmpty == false ? given : nil
+        }
+        guard Self.takesFacts, text("what") != nil || text("condition") != nil else { return nil }
+        let namesTable = text("table") != nil && text("row") != nil
+        guard let said = currentUtterance() else {
+            return namesTable ? nil : "Nothing was looked up. Looking a value up by name needs the technician's own "
+                + "words, and this session doesn't have them. Use 'table' and 'row', or manual_lookup."
+        }
+        guard let found = session.lookUpFact(what: text("what"), condition: text("condition"), said: said,
+                                             turn: currentTurn()) else { return nil }
+        if case .nothing = found.outcome, namesTable { return nil }
+        return give(found.reply)
+    }
+
+    /// The vault's own tables, when none of its manuals' is the one asked for: what a manual's table
+    /// says never changes. The technician's turn by itself comes first, as it may be enough to find
+    /// the value for the unit on the job. Nil when this isn't about them.
+    private func readCoreTable(_ request: TableLookup.Request, after outcome: TableLookup.Outcome,
+                               session: FieldSessionService) -> String? {
+        guard Self.takesFacts, let said = currentUtterance() else { return nil }
+        switch outcome {
+        case .noTables, .notFound(.table, _, _): break
+        case .found, .ambiguous, .notFound, .notExtracted, .unclear: return nil
+        }
+        guard let reading = session.readCoreTable(request, said: said, turn: currentTurn()) else { return nil }
+        if let found = session.lookUpFact(said: said, turn: currentTurn()) {
+            switch found.outcome {
+            case .fact, .question: return give(found.reply)
+            case .nothing: break
+            }
+        }
+        guard reading.isForTechnician else {
+            ToolReportText.record(.sizeOnly)
+            return reading.text
+        }
+        return give(reading.reply)
+    }
+
+    /// The reply, which a local model's turn ends with and a support report shows the size of: it
+    /// has the manual's own words in it.
+    private func give(_ reply: ManualReply) -> String {
+        ExactToolReply.record(reply, isRequired: true)
+        ToolReportText.record(.sizeOnly)
+        return reply.text
     }
 
     /// What a support report may show of this lookup's result (Plan NI): the cell's version with
@@ -193,8 +291,10 @@ final class TableLookupTool: NativeTool {
         switch outcome {
         case .found(let found): session.noteLookedUpTable(found.source.table.label)
         case .notExtracted(let source), .unclear(let source, _, _): session.noteLookedUpTable(source.table.label)
-        case .ambiguous, .notFound, .noTables: break
+        case .ambiguous, .notFound, .noTables: return
         }
+        // This page is what "show me" means now (Plan MV P1).
+        session.unopenedFact = nil
         switch outcome {
         case .found(let found):
             let table = found.source.table

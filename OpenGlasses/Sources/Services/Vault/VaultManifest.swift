@@ -69,6 +69,13 @@ struct VaultManifest: Codable, Equatable {
     /// encodes exactly as it did. A malformed list refuses the manifest (`VaultPackRules`), as
     /// `sites` does: it bounds what answers.
     let equipmentTypes: [String]?
+    /// Plan MV P1: the vault's fact words (`VaultFactWords`), a file of its own beside `files`. It is
+    /// read by the app to understand the vault's tables and what a technician says, and is never
+    /// core: it is taken out of `files` if a manifest lists it there too, so it can't reach a
+    /// prompt. Baseline only, as `sites` is. Nil, and absent from the JSON, on every vault that does
+    /// not name one, so such a manifest encodes exactly as it did. A malformed value, or a path
+    /// `factsFile` won't read, means no words and never a refused manifest.
+    let facts: String?
 
     struct Gating: Codable, Equatable {
         /// IAP product identifier required to unlock this vault. Nil = free.
@@ -98,7 +105,7 @@ struct VaultManifest: Codable, Equatable {
                       gating: gating, promptRules: promptRules,
                       sourceAttributionFormat: sourceAttributionFormat,
                       sourceAttributionRequired: sourceAttributionRequired, trades: trades,
-                      sites: sites, vaultOnly: vaultOnly, equipmentTypes: equipmentTypes)
+                      sites: sites, vaultOnly: vaultOnly, equipmentTypes: equipmentTypes, facts: facts)
     }
 
     /// Location of a document relative to the vault root.
@@ -127,6 +134,7 @@ struct VaultManifest: Codable, Equatable {
         case sites
         case vaultOnly = "vault_only"
         case equipmentTypes = "equipment_types"
+        case facts
     }
 
     init(
@@ -145,12 +153,13 @@ struct VaultManifest: Codable, Equatable {
         trades: [String]? = nil,
         sites: [String]? = nil,
         vaultOnly: Bool? = nil,
-        equipmentTypes: [String]? = nil
+        equipmentTypes: [String]? = nil,
+        facts: String? = nil
     ) {
         self.id = id
         self.name = name
         self.version = version
-        self.files = files
+        self.files = Self.coreFiles(files, facts: facts)
         self.proceduresDir = proceduresDir
         self.documentsDir = documentsDir
         self.documents = documents
@@ -163,6 +172,7 @@ struct VaultManifest: Codable, Equatable {
         self.sites = sites
         self.vaultOnly = vaultOnly
         self.equipmentTypes = equipmentTypes
+        self.facts = facts
     }
 
     /// Hand-written so every manifest authored before the reference tier existed — and every
@@ -172,7 +182,9 @@ struct VaultManifest: Codable, Equatable {
         id = try c.decode(String.self, forKey: .id)
         name = try c.decode(String.self, forKey: .name)
         version = try c.decode(String.self, forKey: .version)
-        files = try c.decodeIfPresent([String].self, forKey: .files) ?? []
+        // Ignored when malformed, like `trades`: without its words the vault still works.
+        facts = (try? c.decodeIfPresent(String.self, forKey: .facts)) ?? nil
+        files = Self.coreFiles(try c.decodeIfPresent([String].self, forKey: .files) ?? [], facts: facts)
         proceduresDir = try c.decodeIfPresent(String.self, forKey: .proceduresDir)
         documentsDir = try c.decodeIfPresent(String.self, forKey: .documentsDir)
         documents = try c.decodeIfPresent([VaultDocument].self, forKey: .documents) ?? []
@@ -199,6 +211,30 @@ struct VaultManifest: Codable, Equatable {
 
     /// The site documents this vault lists; empty for every vault without them.
     var siteFiles: [String] { sites ?? [] }
+
+    /// Where the vault's fact words are, when `facts` names a file the app will read: a JSON file at
+    /// the vault's own root, and none of the app's own records. Anything else is read as no file, so
+    /// nothing outside the vault's folder, and no other file in it, is ever read or copied for this.
+    var factsFile: String? { Self.readableFactsFile(facts) }
+
+    private static func readableFactsFile(_ facts: String?) -> String? {
+        guard let facts, !facts.hasPrefix("."), !facts.hasPrefix("_"), !facts.contains("/"), !facts.contains("\\"),
+              (facts as NSString).pathExtension.lowercased() == "json", facts.count <= 100,
+              !reservedFiles.contains(facts.lowercased()) else { return nil }
+        return facts
+    }
+
+    /// The app's own JSON records at a vault's root. Its others begin with "_" or ".".
+    private static let reservedFiles: Set<String> = ["manifest.json", "pack.json", "table-checks.json",
+                                                     "vault-archive.json", "vault-received.json"]
+
+    /// `files` without the fact words, however either is spelled. A `facts` value the app won't
+    /// read takes nothing out: it must never be a way to drop a core file such as `safety.md`.
+    private static func coreFiles(_ files: [String], facts: String?) -> [String] {
+        guard let facts = readableFactsFile(facts) else { return files }
+        let key = VaultPackRules.layerFileKey(facts)
+        return files.filter { VaultPackRules.layerFileKey($0) != key }
+    }
 
     /// Whether a job on this vault is sealed to it (Plan KE). Absent and false read the same.
     var isVaultOnly: Bool { vaultOnly == true }

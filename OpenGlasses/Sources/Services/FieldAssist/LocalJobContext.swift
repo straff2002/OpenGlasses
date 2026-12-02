@@ -46,6 +46,17 @@ enum LocalJobContext {
         var fieldToolsOffered: Bool
         /// Where the AI model is chosen, for the manuals line ("Settings > Assistant").
         var modelSettingsPath: String
+        /// What the vault's core holds for the app to answer from itself, with the facts switch on
+        /// (Plan MV P1). Nil leaves the manuals line as it is.
+        var held: Held? = nil
+    }
+
+    /// How much there is, and none of its text.
+    struct Held: Equatable {
+        var values: Int
+        var codes: Int
+        var parts: Int
+        var cards: Int
     }
 
     static func render(_ inputs: Inputs, budgetTokens: Int) -> String {
@@ -71,8 +82,12 @@ enum LocalJobContext {
             }
             if let procedure, !procedure.isEmpty { parts.append(procedure) }
             if let ruleChain, !ruleChain.isEmpty { parts.append(ruleChain) }
-            parts.append(manualsLine(fieldToolsOffered: inputs.fieldToolsOffered,
-                                     settingsPath: inputs.modelSettingsPath))
+            if let held = inputs.held {
+                parts.append(heldLine(held, fieldToolsOffered: inputs.fieldToolsOffered))
+            } else {
+                parts.append(manualsLine(fieldToolsOffered: inputs.fieldToolsOffered,
+                                         settingsPath: inputs.modelSettingsPath))
+            }
             return parts.joined(separator: "\n\n")
         }
 
@@ -112,6 +127,22 @@ enum LocalJobContext {
         return AppleOnDeviceInstructions.manualsNote(settingsPath: settingsPath)
             + " Before any step that opens a panel, the gas train or the burner box, tell the technician to "
             + "follow the vault's safety notes."
+    }
+
+    /// The manuals line with the facts switch on (Plan MV P1): what there is, that the app answers
+    /// from it before the model does, and what to do with a question that reaches the model anyway.
+    static func heldLine(_ held: Held, fieldToolsOffered: Bool) -> String {
+        let counts = "\(held.values) table values, \(held.codes) codes, \(held.parts) parts, \(held.cards) text cards"
+        let start = "MANUALS: the vault's text is not in this prompt. The app holds it (\(counts)) and answers most "
+            + "manual questions before they reach you. For one that reaches you, never give a specification, a "
+            + "code's meaning or a procedure from memory"
+        if fieldToolsOffered {
+            return start + ": use table_lookup with 'what' for a value, show_source for a cited page, and "
+                + "equipment_lookup for a vault file (safety.md before any step that opens a panel, the gas train or "
+                + "the burner box). If they don't give it, say you can't find it in the manual."
+        }
+        return start + ": say you can't find it in the manual. Before any step that opens a panel, the gas train or "
+            + "the burner box, tell the technician to follow the vault's safety notes."
     }
 
     /// The estimate the local path budgets with (four characters a token).

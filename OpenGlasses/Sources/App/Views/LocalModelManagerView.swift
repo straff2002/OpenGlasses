@@ -43,6 +43,8 @@ struct LocalModelManagerView: View {
 
     /// Plan MQ P1 — `Config.localNativeToolCallsEnabled`, the same key and default (on).
     @AppStorage("localNativeToolCallsEnabled") private var localNativeToolCallsEnabled = true
+    /// Plan MV P1 — `Config.manualFactsEnabled`, the same key and default (off).
+    @AppStorage("manualFactsEnabled") private var manualFactsEnabled = false
 
     @ScaledMetric(relativeTo: .body) private var loadTapTarget: CGFloat = 44
 
@@ -217,10 +219,13 @@ struct LocalModelManagerView: View {
             Toggle(isOn: $localNativeToolCallsEnabled) {
                 Label("Native tool calls", systemImage: "cpu")
             }
+            Toggle(isOn: $manualFactsEnabled) {
+                Label("Values from the manual", systemImage: "text.book.closed")
+            }
         } header: {
             Text("Field Assist")
         } footer: {
-            Text("Keep Native tool calls on to use a downloaded model for Field Assist jobs. It lets Gemma 4 E2B (both kinds) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the job tools. Other downloaded models don't have the job tools yet. Applies from the next question.")
+            Text("Keep Native tool calls on to use a downloaded model for Field Assist jobs. It lets Gemma 4 E2B (both kinds) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the job tools. Other downloaded models don't have the job tools yet.\n\nValues from the manual is for testing: on a downloaded model's job, the app reads out the vault's printed values itself, with any limits and safety notes printed with them, and answers other manual questions only from text it can check. Looking up a table also reads the vault's own tables, on every model. Check each value against the manual.\n\nBoth apply from the next question.")
         }
     }
 

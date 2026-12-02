@@ -33,6 +33,10 @@ extension AppState {
                     guard let self else { return false }
                     return self.geminiLiveSession.isActive || self.openAIRealtimeSession.isActive
                 },
+                manualFact: { [weak self] utterance in
+                    guard Config.manualFactsEnabled, let self else { return nil }
+                    return FieldSessionService.shared.factReplyWithoutModel(utterance, turn: self.turnSerial)
+                },
                 speak: { [weak self] line in await self?.speechService.speak(line, source: .statusNotice) },
                 showStatus: { [weak self] text in
                     self?.glassesDisplay.showNotification(title: nil, body: text, icon: .info, duration: 5)
@@ -162,6 +166,13 @@ extension AppState {
             connectivityHandoff.recordOnDeviceAnswer(question: query, answer: result)
             PrivacyLog.model(.offlineTurn, detail: PrivacyToken("deterministic"))
             return result
+        case .manualFact(let manual):
+            let reply = manual.text
+            llmService.recordExternalExchange(user: query, assistant: reply)
+            connectivityHandoff.recordOnDeviceAnswer(question: query, answer: reply)
+            FieldSessionService.shared.noteGiven(manual)
+            PrivacyLog.model(.offlineTurn, detail: PrivacyToken("manualFact"))
+            return reply
         case .hold:
             PrivacyLog.model(.offlineTurn, detail: PrivacyToken("held"))
             return connectivityHandoff.hold(query)

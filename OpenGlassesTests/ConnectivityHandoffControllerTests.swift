@@ -25,6 +25,9 @@ final class ConnectivityHandoffControllerTests: XCTestCase {
         var notifications: [String] = []
         var conversation = "thread-1"
         var returns: [ConnectivityHandoffController.ReturnContext] = []
+        /// What a printed value's reply would be (Plan MV P1), and the turns it was asked for.
+        var fact: ManualReply?
+        var factsAsked: [String] = []
     }
 
     private var world: World!
@@ -44,6 +47,7 @@ final class ConnectivityHandoffControllerTests: XCTestCase {
             isBusy: { world.busy },
             isMicOpen: { world.micOpen },
             liveSessionActive: { world.liveActive },
+            manualFact: { world.factsAsked.append($0); return world.fact },
             speak: { world.spoken.append($0) },
             showStatus: { world.statuses.append($0) },
             showSyncing: { world.syncing.append($0) },
@@ -130,6 +134,29 @@ final class ConnectivityHandoffControllerTests: XCTestCase {
         await controller.pathChanged(online: false)
         XCTAssertEqual(controller.planTurn("set a timer for 5 minutes"),
                        .deterministic(.init(toolName: "set_timer", seconds: 300)))
+    }
+
+    /// Plan MV P1: one certain printed value is said with no model, locked or not. Anything else
+    /// goes where it did, and a request the keyword router knows is still its own.
+    func testACertainPrintedValueNeedsNoModel() async {
+        world.fact = ManualReply("Manifold pressure 0.30 to 0.85.")
+        XCTAssertEqual(controller.planTurn("low fire manifold"), .cloud)
+        XCTAssertTrue(world.factsAsked.isEmpty, "never asked on the cloud route")
+        await controller.pathChanged(online: false)
+        world.appActive = false
+        let plan = controller.planTurn("low fire manifold")
+        XCTAssertEqual(plan, .manualFact(ManualReply("Manifold pressure 0.30 to 0.85.")))
+        XCTAssertEqual(plan.manualReply, world.fact)
+        XCTAssertNil(ConnectivityHandoffController.TurnPlan.hold.manualReply)
+        XCTAssertTrue(plan.answersWithoutModel)
+        XCTAssertEqual(controller.planTurn("set a timer for 5 minutes"),
+                       .deterministic(.init(toolName: "set_timer", seconds: 300)))
+        XCTAssertEqual(world.factsAsked, ["low fire manifold"])
+        world.fact = nil
+        XCTAssertEqual(controller.planTurn("low fire manifold"), .hold)
+        XCTAssertFalse(ConnectivityHandoffController.TurnPlan.hold.answersWithoutModel)
+        XCTAssertFalse(ConnectivityHandoffController.TurnPlan.cloud.answersWithoutModel)
+        XCTAssertFalse(ConnectivityHandoffController.TurnPlan.phoneModel(configId: "local").answersWithoutModel)
     }
 
     func testInTheForegroundTheOnDeviceModelAnswers() async {
