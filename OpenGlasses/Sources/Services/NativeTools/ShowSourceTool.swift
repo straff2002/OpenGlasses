@@ -62,12 +62,16 @@ final class ShowSourceTool: NativeTool {
     private let injectedSession: FieldSessionService?
     /// The technician's words this turn: a page opens only when they asked to see one (Plan KD P0).
     private let currentUtterance: @MainActor () -> String?
+    /// That turn's number, for a value given in it or the one before (Plan MV P1).
+    private let currentTurn: @MainActor () -> Int?
 
     init(documentStore: DocumentStore?, sessionService: FieldSessionService? = nil,
-         currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() }) {
+         currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() },
+         currentTurn: @escaping @MainActor () -> Int? = { TechnicianWords.currentTurn() }) {
         self.documentStore = documentStore
         self.injectedSession = sessionService
         self.currentUtterance = currentUtterance
+        self.currentTurn = currentTurn
     }
 
     /// What the model is told when the turn asked to see nothing (Plan KD P0).
@@ -104,7 +108,16 @@ final class ShowSourceTool: NativeTool {
             return "No active Field Assist session. Start a session to show a page from its manuals."
         }
         guard VaultRegistry.shared.isUnlocked(store.manifest) else { return MyManualsPaywallCopy.locked }
-        let opened = open(which: args["which"] as? String, document: args["document"] as? String, session: session)
+        let which = args["which"] as? String, document = args["document"] as? String
+        // A value whose page can't be opened here: say where it is printed, rather than open what an
+        // earlier answer cited. Asked for by a number or a book, it may be another page.
+        if document?.isEmpty != false, which?.contains(where: \.isNumber) != true,
+           let place = session.unopenedFactReply(turn: currentTurn()) {
+            ExactToolReply.record(.init(place), isRequired: true)
+            ToolReportText.record(.sizeOnly)
+            return place
+        }
+        let opened = open(which: which, document: document, session: session)
         ActivityToolReporting.record(Self.trailReport(opened.opening))
         return opened.reply
     }

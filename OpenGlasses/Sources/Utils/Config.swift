@@ -2419,6 +2419,15 @@ struct Config {
     @UserDefaultsBacked("localNativeToolCallsEnabled", default: true)
     static var localNativeToolCallsEnabled: Bool
 
+    /// Plan MV P1: Field Assist answers from a vault's printed values (`ManualFactBook`).
+    /// `table_lookup` also reads the vault's own tables and takes `what` and `condition`. On a
+    /// downloaded model the app says a value itself, answers a manual question from checked
+    /// passages, and compares a reading with its printed range; without signal it says a value with
+    /// no model at all. Off by default (Local Models) until its values have been checked in a
+    /// TestFlight build: with it off, every prompt, tool, result and route is as it was.
+    @UserDefaultsBacked("manualFactsEnabled", default: false)
+    static var manualFactsEnabled: Bool
+
     /// Offer, install and load GGUF models. On, with no switch, since 2026-12-01 (owner). Nothing in
     /// the app turns it off; it stays so the runtime can refuse to load, and for tests. Its key is
     /// new on purpose: the old one (`ggufModelsEnabled`) was a Developer switch, and an "off" saved

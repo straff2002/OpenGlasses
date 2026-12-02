@@ -117,6 +117,14 @@ enum VaultExporter {
                 try fm.copyItem(at: source, to: dest)
             }
 
+            // The fact words (Plan MV P1), from the baseline: they have no overlay. Words only, never
+            // a value from a manual. A company's are in its layer, which an export doesn't carry.
+            if let facts = manifest.factsFile, let source = store.bundleRoot?.appendingPathComponent(facts),
+               VaultFactWords.isReadableFile(source) {
+                let dest = root.appendingPathComponent(facts)
+                if !fm.fileExists(atPath: dest.path) { try fm.copyItem(at: source, to: dest) }
+            }
+
             // procedures/ — the bundle's files, with each one the overlay holds in its place (the
             // overlay wins file by file, as `ProcedureLibrary` reads them). An edited procedure
             // (Plan MN P3) is one file in the overlay; the vault's other procedures stay in the export.

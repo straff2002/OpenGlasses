@@ -51,6 +51,7 @@ enum Config {
 
 struct PrivacyToken {
     init(_ raw: String) {}
+    init(modelName raw: String) {}
 }
 
 struct SafeErrorSummary: CustomStringConvertible {

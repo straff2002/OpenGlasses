@@ -12,8 +12,8 @@ lennox-slp99/
 ├── models.md                core: the six models, nameplate spellings, unit size codes, field accessories
 ├── service_values.md        core: line/manifold pressures, Delta P, meter clocking, CO2, flame signal, timings
 ├── facts.json               words for reading the tables, not values: the unit the manifold table leaves
-│                            out, "delta p", "low heat". No manifest names it and the app doesn't install
-│                            it yet (Plan MV)
+│                            out, "delta p", "low heat". The manifest names it as `facts`. It is never in a
+│                            prompt, and the app uses it only with its facts switch on (Plan MV)
 ├── documents/               reference: the extracted manuals — NOT in the repository, see documents/README.md
 └── procedures/              three voice-walked diagnostics: pressure-switch lockout, size code, no ignition
 ```

@@ -1,6 +1,6 @@
 # Plan MV — Manuals a Small Model Can Use
 
-**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 built 2026-12-01**: the headless core, its tests, the facts fixture and the regenerated corpus (see [P0 as built](#p0-as-built-2026-12-01)). Nothing in the app calls it · P1–P3 not built
+**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 built 2026-12-01, merged 2026-12-02** ([#1317](https://github.com/straff2002/OpenGlasses/pull/1317)): the headless core, its tests, the facts fixture and the regenerated corpus (see [P0 as built](#p0-as-built-2026-12-01)) · **P1 built 2026-12-02** and tested in a simulator, with no phone check yet, behind `Config.manualFactsEnabled`, off by default (see [P1 as built](#p1-as-built-2026-12-01)). It has eight questions for the owner · P2 and P3 not built
 
 The owner wants Field Assist to run on a downloaded model (Gemma 4 E2B, a Qwen-class 1.5–4B, 4K–8K
 windows) so that cloud AI costs fall: "i want local, how can we break down manuals to be easier to
@@ -408,7 +408,14 @@ and hazards, and no quantities or conditions, so they can't mislabel a value.
    leaves 744 and 523 of 3,456. The test checks that at least 400 is left, the floor the context
    audit uses. With the job tier at its limit it would be 309. **The owner decided on 2026-12-01 that
    P1 measures the prompt its reader really sends instead**, and that no safety card is cut. P1's
-   reader is written with no persona, job tier or history, and that prompt isn't measured yet.
+   reader is written with no persona, job tier or history.
+   `testTheRealPromptFitsAFourKWindowWithEverySafetyCard` builds that prompt with the example vault's
+   rules, the most safety text a question brings and two of the longest pieces, and needs them all
+   to fit. **It passed on 2026-12-02.** By the reader's own estimate (bytes ÷ 3, not a model's
+   tokenizer), the prompt is 2,610 tokens with two cards, 2,681 with a card and a passage, and 2,751
+   with two passages, of 3,456. Each has all 8 safety cards (1,179 tokens) and both pieces, so at
+   least 705 is left and nothing is cut. That is for the example vault only: a vault with longer
+   safety sections takes more.
 9. **A card keeps a list item or a paragraph whole when it fits.** Cutting every item between its
    sentences would put "They are factory set" on a different card from "Do not attempt to adjust".
 10. **A hazard's section doesn't fit one safety card.** The gas section makes several, so the owner
@@ -444,7 +451,7 @@ corpus header's `inputs-sha256` changed: all 719 cases and `body-sha256` are the
 results and the qualification fixture, which are keyed to the cases, still hold. §8's new case
 categories are P1's, since what they grade isn't built.
 
-**Known limits, for P1 to weigh.**
+**Known limits, for P1 to weigh.** P1 closes the first and third.
 
 - A heading that is only a kit's number ("KT2088A (conversion kit)") still counts as a model's own,
   so it can still hide that section's values. P2's authoring checks should look for one.
@@ -471,6 +478,250 @@ categories are P1's, since what they grade isn't built.
 `ManualFactFixtureTests`, and one in the licence core's `VaultAuthoringTests`. Between them they cover
 every test P0 lists. `TableExtractor.parseCell` had its marker rule moved out as `withoutMarkers`, for
 both to use, and its own tests pass.
+
+## P1 as built (2026-12-01)
+
+**Built and tested in a simulator** (results under Tests below). Nothing here has been checked on
+a phone or with a real model's replies. It is all behind `Config.manualFactsEnabled`, which is off by default. Its switch is in Local
+Models, under Field Assist ("Values from the manual"); the owner moved it from the Developer panel. It stays off until P3's unit check is done.
+
+**What each turn does, on a downloaded model with the switch on.** Nothing a local model writes is
+heard before the turn ends while a job's facts are in use. `LocalManualPlan` settles the turn before
+any model runs:
+
+1. `LocalManualTurn` leaves actions and everything else on today's path. Every other use of the
+   words comes first: anything `LocalTurnRouter` would run whatever the turn offers (a code or a
+   model by itself aside), the offline keyword router, the turn classifier's readings, corrections,
+   show-me and job turns, and any request to do something. While a procedure or a rule chain runs,
+   only a question counts.
+2. A fact, or the question that would tell two apart, is said by the app. No model is loaded.
+3. A question that names something the vault prints values of, with no one fact, is told why and
+   where the manual prints it. It never goes to the reader. The nameplate's 3.5 and 0.5 are in the
+   same section's prose as the manifold table.
+4. Another question about the manuals is one generation over two cards or passages (three on 8K),
+   with no tools, history or stream (`LocalManualReader`). A question that names a quantity reads
+   cards only, because a manual's extracted text can have its tables run together. Its other passages
+   leave out table rows, charts, scanned pages, older editions, other models, photographed manuals
+   and team learnings.
+5. Any other turn is today's. A `table_lookup` the model makes there can still end it.
+
+**How a lookup's reply ends a turn.** The tool writes its reply with `ExactToolReply.record` into a
+task-local slot that is opened round that one call, the way `ToolReportText` is. The local path reads
+the slot when the call returns and puts the reply on that call's `ExecutionResult`. The loop then
+ends with it (`.exactAnswer`), generates nothing more and drops the model's words beside the call.
+The single-shot path does the same. **A stale one can't be spoken.** No service, tool or turn holds
+it, so there is nothing to clear. A call that fails or is cancelled gives none, one that times out
+writes to a slot nobody reads, and only `table_lookup`, `reading` and `show_source` can give one. No
+cloud path opens a slot. `noteLookedUpTable`'s pattern wasn't used, because it keeps state between
+calls. A reply that is a fact, a question or a miss is always said. A reading's comparison is said
+only when every other call can be too. Otherwise the model goes on and never sees it.
+
+**The technician's words choose the fact** (P0's main risk). `FactGrounding` lets an argument explain
+what the turn says ("low" in "on low") and stops the lookup when the two disagree. It can't add a
+quantity, a condition, a model or a code, so what it left out is asked for. `FactConversation` keeps
+the question, so the app and not the model remembers it. It waits for the very next turn, on the same
+job and the same book (files, words and version), and for the same unit or the first one to be set.
+A live session has no captured words, so a lookup by name declines there.
+
+**The rest.**
+
+- **`facts.json`:** the manifest's optional `facts` key names a `.json` file at the vault's own root,
+  and nothing else is ever read for it. It is taken out of `files`, so it can't reach a prompt, and a
+  name it won't read takes nothing out. Import, export, the company layer and every copy of a manifest
+  keep it. A company's words are read from its own layer and added to the vault's. A missing, broken
+  or newer-major file is a warning, and the vault installs. The example vault now names its file and
+  its trade: without `trades` its tables are read with the General words, which have no quantities.
+- **`ManualFactBook`** holds a vault's facts, tables, limits and cards. It is built once for each
+  version, text and words, kept in memory, and dropped when the job ends. The files are read and
+  hashed every time, so an edit is seen at once.
+- **`table_lookup`:** `what` and `condition` go through the one resolver for every provider. By
+  `table` and `row`, the vault's own tables are tried only when no manual's table is the one named, so
+  a manual's answer never changes. Every word of the table, row and column must be the technician's.
+  The cell is said as a fact, for the unit, and never as page 0.
+- **Limits:** every sentence round the table with a number or a limiting word is said with the value,
+  word for word, and anything else there is mentioned. Nothing decides whether a limit applies.
+- **Safety cards:** every card that applies is in every fact's or answer's reply, whole, after the
+  value. What is read aloud is below. In a reader turn
+  they are chosen for the question and everything offered, and none is ever dropped. History is never
+  there to give up, so the last cards and passages go first. If they and one whole source don't fit,
+  no model is run and the technician is told.
+- **Fitting:** `ManualPassageFitter` keeps every source whole. **Neither runtime counts tokens before
+  it generates**, so the count is an estimate of one token for every three bytes. If it comes out low,
+  both runtimes refuse the prompt before decoding (`promptTooLong`) and the technician is told. They
+  can only cut history, and there is none.
+- **An accepted answer** passes `ManualReadingCheck` and more. The quote is one unbroken run of the
+  source's body that appears there once. Each number and unit is in the quote. Every other word of the
+  answer, a few joining words aside, is in the quote's own sentences or its heading. "Not", "only",
+  "before" and the like are the same in the answer as in those sentences and what introduces their
+  list. A passage's cut edges aren't trusted, and a card that could mean something else by itself is
+  never offered. Conditions, models and quantities agree. Anything else gets "I can't find that in
+  this job's manuals", with the nearest place. The instructions and the JSON reader are copies of the
+  corpus's, and a test holds them equal.
+- **A reading** gets "inside", "below" or "above" (both ends are inside), then the range with its
+  limits and safety notes, and nothing more. Every word of the turn has to be understood, every
+  condition and the unit of measure said, and the unit certain. What the tool records and returns is
+  the same either way, so no model sees the comparison.
+- **No signal:** one certain, fully read fact for a certain unit, with every condition said, is a new
+  `TurnPlan` (`manualFact`). The check is `FieldSessionService.factReplyWithoutModel`, reached through
+  a seam, and runs after `OfflineKeywordRouter`. That file is also compiled into the qualification
+  app, so the check isn't in it. Nothing is asked back or kept, and anything else goes where it did.
+- **`show_source`:** the book's title has to match exactly one manual, and its page labels exactly one
+  page. The reply then has a `Source:` line. Otherwise, in that turn and the next, "show me" reads out
+  where it is printed and opens no older page.
+- **Job tier:** one line of counts replaces the manuals line, with the rules it needs. No core text.
+- **Reports and logs:** `what` and `condition` aren't reported, a fact's result shows only its size,
+  and the local path logs counts and a fixed word for what happened.
+
+**Safety notes are read in full once a job** (owner, 2026-12-01). Every card that applies is read
+aloud with a job's first value. After that they are still in the chat each time, and what is said is:
+"Gas safety notes still apply. They're in the chat, or say "read the safety notes" to hear them." It
+names the hazards the cards' headings name. The rule is the same for every hazard: another value's
+electrical or refrigerant card is a different card, and one card not heard means all of them are read.
+
+- **How it's kept apart.** `ManualReply` is a reply in pieces, and `ManualSafetyNotes` is the piece
+  with the cards, their hazards and the place. Nothing looks for the cards in the text. The pieces go
+  from the tool's slot, the plan, the reader or the no-signal route to the turn's own
+  `ManualReplyScope.Box`, which `ConversationTurnRunner` opens round `send`. `ManualReplySpeech.plan`
+  uses them only when their text is exactly the reply that was saved. If anything was added, taken out
+  or lost, the whole reply is said and nothing counts. A reply with notes in it isn't collapsed, cut at
+  a follow-up tail, read for memory commands or put through the reply check, and never ends with the
+  done tone. The glasses' card shows the whole reply when a reminder is said.
+- **What counts as heard.** `speakReporting` has to return `.completed`. For a long reply in parts,
+  every part has to have played. `UnbrokenPlaybackWatch` also has to see no call or alarm, no
+  audio reset, no output that went away, and a volume above nothing at the start and the end. The turn
+  can't have been cancelled, and speech can't leave a word of the reply out. Anything else is not
+  heard, and they are read in full next time.
+- **What it's for.** `ManualSafetyNotes.Place` is the job, the job's own id for the unit, the unit
+  when it is certain, the book and a round. The round goes up when the job changes, pauses or resumes,
+  when the unit changes, and when the vault is loaded again. The place is taken when the reply is made and
+  checked when it is said and again when playback ends, so a late result counts for nothing. It is all
+  in memory.
+- **The reminder is said only when** every card was heard there, each has a hazard name, and the whole
+  reply is saved in the conversation that is open. A private turn, or one that isn't saved, is read
+  in full.
+- **Always in full, and never counted:** no certain unit, or a value for another model than the
+  job's; a reply that changed on the way (a job closed in the same turn, a team-learning lead-in or a
+  model-change notice in front); a reply whose turn had already begun to stream, which reports no
+  outcome; cards with a web address, which speech leaves out; and Siri, a Shortcut, the watch or a
+  read-aloud button saying it. A photo answer has no pieces. Its turn opens no box.
+- **"Read the safety notes"** as a whole turn, in a few plain forms, reads every card of the job's
+  last reply that had any, with no model (`ManualSafetyRequest`). It works on a downloaded model's
+  turns and without signal, takes no picture, and reads nothing once the vault's text changes. "Read
+  them" and "read the notes" go where they did. With a cloud model selected the words go to it, as
+  before.
+- **Cloud turns are unchanged.** The tool result has every card every time, and the model is asked to
+  give it word for word. The app can't tell what it read out, so it counts nothing and shortens
+  nothing. The technician may hear them each time, or less than all of them.
+
+**Where it stops.** `onDeviceDescription` doesn't exist, so `what` and `condition` are described
+first in the tool's ordinary description. Apple's reader and Private Cloud Compute are Plan MP's.
+P2's facts from imported PDFs, stored facts and authoring aren't started.
+
+**Known limits.**
+
+- A job's first spoken gas value is long: its section's limits and every gas card, several minutes
+  in the example vault. After that it is the value, its limits and the reminder.
+- "Heard" means it played to its end. Nobody can tell whether the technician was listening, had the
+  glasses on or could hear it over the plant. A voice service that returns shortened audio as if it
+  were whole would count, since the player finishes it.
+- On glasses, a reply that moves from the call link to the music link mustn't look like a lost output.
+  The two are matched by the headset's address, which hasn't been checked on real glasses. If that's
+  wrong the notes are read in full every time.
+- The reminder stands for the notes in the chat that is open on the phone. A technician with only the
+  glasses on sees them there too when the answer card can show, and otherwise has to ask.
+- A card that isn't heard is read again with the whole set, so a unit with several hazards can hear a
+  long reading more than once.
+- Outside the vault, or past the words above, a question still goes to today's model, which can
+  answer from memory. "How do I…" turns whose words share too little with a card are among them.
+- The reader's checks compare words, not meaning. Words from one sentence put in a new order can pass,
+  and so can a true sentence that doesn't answer the question. A limit two sentences away isn't seen.
+- A safety card is found by the hazard words in its heading, and a hazard by words in the text. A
+  hazard named in other words brings no card. `prompt_rules` are still in every reader prompt.
+- A comparison says where a reading falls even when the section has limits, such as altitude, that
+  nobody has confirmed. They are said straight after it.
+- A follow-up that names only a condition ("and on high fire?") isn't joined to the last value. It is
+  a question about the manuals, so it goes to the reader and mostly declines.
+- `FactGrounding` reads words with its own pass beside `FactResolver.understand`, which is private.
+  One shared pass would be safer.
+- A lookup by name with a persona's name at the front of the turn finds an unknown word and declines.
+  Turns the app settles itself have it taken off.
+- A scheduled agent's lookup that runs during a technician's turn is held to that turn's words, as
+  every gate that reads `TechnicianWords` is.
+- A fact said without signal is in the note the cloud model gets on return, as every phone answer is.
+
+**Questions for the owner.** Each has the cautious answer built.
+
+1. How much of a section's prose should be said? Built: every sentence with a number or a limiting
+   word. That includes the nameplate's reference values, named as that.
+2. Should a "how" or "why" question that names a printed quantity get only its place? Built: yes.
+3. Should a question with nothing to find in the vault go to today's model during a job? Built: yes.
+4. Should an accepted answer be said, or the manual's own sentence? Built: the answer, in almost the
+   sentence's own words.
+5. May a reading be compared when its section has limits? Built: yes, with the limits after it.
+6. A vault that names no trade is read with the General words. Should the technician's own trade be
+   used instead? Built: no.
+7. Should lookups by name work in live sessions, which have no captured words? Built: no.
+8. The example vault now names its trade. Anything that filters by trade reads it.
+
+**Tests** (`OpenGlassesTests/ManualFacts/`): `ManualFactBookTests`,
+`ManualFactCacheTests`, `FactConversationTests`, `LocalManualTurnTests`, `LocalManualReaderTests`,
+`LocalManualWiringTests` (the real `sendLocal` on both runtimes), `LocalToolLoopExactReplyTests`,
+`ManualFactSessionTests` (the installed example vault and the real tools), `ReadingComparisonTests`
+and `VaultFactsFileTests`; for what is read aloud, `ManualReplySpeechTests` and
+`ManualSafetyReadingTests` (a real job and a player that ends as the test says). There is a case each
+in `PublishedVaultServiceTests` (a sealed pack and its layer), `ConnectivityHandoffControllerTests`,
+`ConversationTurnRunnerTests` and `HUDAnswerQuestionTests`. No test plays real speech, or runs
+`AppState`'s own wiring: which message is saved, whether its conversation is open, the streamed turn
+that says it whole, and the turn that takes no picture. No test opens a fact's page in a loaded manual: the
+manuals aren't committed, and it needs a PDF with page labels.
+
+**Results, 2026-12-02:**
+
+- **Debug build and 423 classes** at `b3d188a58` (main `244d434bf`), on a new iOS 26.5 simulator:
+  5,557 passed, 14 skipped, 3 failed. They include the repo's guard tests and CI's
+  security-regression classes. Ten of the skipped tests need manuals or source PDFs that aren't in
+  the repo, one needs a private answer key, one needs iOS 27, and two cover Qwen 3's older tool
+  format. Two failures are in `MyManualsStoreKitCatalogTests`, which P1 doesn't change and which also
+  failed on this Mac with merged main.
+- **The third failure was a wrong test.** `testACompanysWordsAddAndNeverRedefine` had a company name
+  a quantity "duct draft" where the vault gives "draft" a meaning. A company can't put one of the
+  vault's phrases inside a longer one of its own, so that name and its other word are left out. The
+  test now checks that, and that a name without the vault's word is added. At `eaad8cfa7`, which
+  changes only that test, 55 classes (P1's, the fact core's and the guards) ran: 567 passed, with none
+  failed or skipped.
+- **At `eaad8cfa7`:** the simulator Release build, which wasn't installed on a phone; the five
+  contract scripts (16, 72, 9, 221 and 14 tests); `swift test` in `Tools/LicenceIssuance` (202 run,
+  3 skipped, 0 failed); all four eval harness builds; and the corpus check all passed.
+- **Phone-only build** (Debug, from a clean folder) at `a33f54961`: passed, and the app is stamped
+  `phone-only`.
+- **Qualification app** (simulator build, not run on a phone): it had stopped compiling on 2026-11-26,
+  when the local runtimes began logging with `PrivacyToken(modelName:)`, which the app's stub didn't
+  have. CI doesn't build it. `b6fe340b2` adds that to the stub, and the app builds at `a33f54961`.
+- **Again on merged main**, at `274e6db6c` (main `5f00b429c`, with P0 and PRs 1319 and 1321 to 1324),
+  on another new iOS 26.5 simulator: the Debug build and 447 classes, the earlier list and main's new
+  tests. 5,900 passed, 15 skipped and 2 failed. The failures are the same two
+  `MyManualsStoreKitCatalogTests` tests. The extra skip is another test that needs iOS 27. The
+  `Tools/LicenceIssuance` tests, the eval harness builds, the corpus check, the qualification app
+  build, the simulator Release build (not installed) and the contract scripts passed, with the same
+  counts as above. The phone-only build wasn't repeated here. CI builds it on the pull request.
+- **CI's Xcode 26.6 couldn't compile that commit; this Mac's Xcode 27.2 could.** In
+  `ManualFactBook.miss`, a constant called `place` was set by a closure that calls `place(of:)`. The
+  constant has been renamed and nothing else in the code changed. It hasn't been built on this Mac
+  since. Only CI builds with Xcode 26.6.
+- **CI then compiled it at `b6a5b3268` and ran every test: 22,113, with 19 skipped and one failed.**
+  The phone-only build and the security-regression tests passed. The failure was
+  `SpeechSourceTests.testTheVoiceTurnAnnouncesTheCueAndItsSpeakersWait`, which wasn't in the 447
+  classes run here. It counts `speechService.speak(` calls in the app's source, and
+  `finishPhoneTurnWithoutModel` now calls `sayReply(`, which says the reply through the same service.
+  The wait for the spoken cue is still there, before the reply. The test now counts both calls. The
+  same count fails if a wait is taken out of either method, checked with a script because the new
+  test hasn't been compiled or run here.
+
+**The corpus.** §8's new categories are graded by those tests, against the app's own path, and
+**aren't in the corpus yet**. Its cases script a model's calls, and these turns mostly have none. They
+need a case kind for a turn the app settles, written by `generate-corpus.py` from the facts fixture,
+which isn't written. With the switch off no prompt or schema changes, so the qualification fixture
+shouldn't either.
 
 ## Decisions
 
@@ -499,7 +750,10 @@ All ten taken as recommended by the owner on 2026-11-21.
      `apple_cloud`).
 6. **Card size.** **Decided 2026-11-21: at most 200 tokens (800 characters), two cards plus one safety card a
    turn on a 4K window, three on 8K.** **Changed by the owner 2026-12-01: when gas is touched, every gas
-   card that applies goes with it.** Other hazards still bring one. P0 measures how many of today's chunks already fit before any
+   card that applies goes with it.** Other hazards still bring one. **Also decided 2026-12-01:** read
+   aloud in full with a job's first value, then shown in the chat each time with a short spoken
+   reminder. They are read in full again if the unit or the cards change, if the first reading was
+   interrupted, or if the technician asks. P0 measures how many of today's chunks already fit before any
    re-chunking. The chunker's 700/900 targets are left alone unless P2's retrieval eval says
    otherwise.
 7. **Who owns the vocabulary.** **Decided 2026-11-21:**

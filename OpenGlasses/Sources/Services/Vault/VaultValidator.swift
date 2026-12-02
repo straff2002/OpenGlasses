@@ -156,6 +156,9 @@ enum VaultValidator {
             warnings.append(contentsOf: tableCheckWarnings(checksURL, manifest: manifest, directory: directory))
         }
 
+        // Fact words (Plan MV P1): a warning only. The vault works without them.
+        if let warning = factsWarning(manifest: manifest, directory: directory) { warnings.append(warning) }
+
         // Site documents (Plan HV). Only a manifest that lists them reaches this, so every vault
         // without them validates exactly as it did.
         if let sites = manifest.sites {
@@ -241,6 +244,30 @@ enum VaultValidator {
         guard !parsed.checks.isEmpty else { return parsed.problems }
         return parsed.problems
             + TableChecksFile.unknownDocumentWarnings(parsed.checks, known: tablePDFHashes(manifest: manifest, directory: directory))
+    }
+
+    /// Why a vault's fact words won't be used (Plan MV P1), or nil when they will or it names none.
+    /// Words one layer may not add are named when the vault is read, not here.
+    static func factsWarning(manifest: VaultManifest, directory: URL) -> String? {
+        guard let named = manifest.facts else { return nil }
+        guard let file = manifest.factsFile else {
+            return "'facts' must name a .json file in the vault's own folder; its words are not used"
+        }
+        let url = directory.appendingPathComponent(file)
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            return "\(named) is named by 'facts' and isn't there; its words are not used"
+        }
+        guard VaultFactWords.isReadableFile(url), let data = try? Data(contentsOf: url) else {
+            return "\(file) is too large or isn't an ordinary file; its words are not used"
+        }
+        switch VaultFactWords.decode(data) {
+        case .success: return nil
+        case .failure(.newerVersion(let major)):
+            return "\(file) is written for version \(major) of the format and this app reads version "
+                + "\(VaultFactWords.supportedMajor); its words are not used until the app is updated"
+        case .failure(.tooLarge), .failure(.unreadable):
+            return "\(file) can't be read as fact words; its words are not used"
+        }
     }
 
     /// The SHA-256 of every PDF the vault's tables are read from, as the import keys them.

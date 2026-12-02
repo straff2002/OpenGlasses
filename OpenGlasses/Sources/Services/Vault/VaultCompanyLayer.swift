@@ -125,6 +125,12 @@ enum VaultCompanyLayer {
             }
             laid.append((path, data ?? Data()))
         }
+        // The company's own fact words (Plan MV P1), in its layer beside its manifest. Missing,
+        // too large or unreadable, they are left out and the layer still installs.
+        if let facts = manifest.factsFile, let data = files[facts], case .success = VaultFactWords.decode(data),
+           !laid.contains(where: { VaultPackRules.layerFileKey($0.path) == VaultPackRules.layerFileKey(facts) }) {
+            laid.append((facts, data))
+        }
 
         let fm = FileManager.default
         let target = directory(baseId: baseId)
