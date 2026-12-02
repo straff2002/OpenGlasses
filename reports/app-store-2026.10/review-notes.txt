@@ -24,7 +24,7 @@ Settings > Devices & Privacy > Medical Compliance offers com.openglasses.medical
 The app also includes first-aid coaching, advisory camera triage, medication tools and a clinical persona. AI answers need checking and never replace emergency services or professional judgement. Tool actions keep permission/confirmation checks. Listening has stop controls. Calendar, Reminders, Contacts, Home, Music and Shortcuts use Apple frameworks; tool support varies by model.
 
 REPORTING AND CONNECTIONS
-Long-press an AI reply > Report this reply: the user reviews the question, reply, model and version, then emails support (also on support.html).
+Long-press an AI reply > Report this reply opens Send a Report: read the whole file, then email support, share or save it (see support.html).
 Providers' own content filters also apply.
 ATS exception *.ts.net (plus local networking): plain HTTP in Tailscale's WireGuard tunnel to user's own servers.
 Gateways, MCP servers, skill packs and workflows are user-configured (Connections, Tools & Actions). Packs are text/data and MCP tools run on servers the user adds; neither is executable app code.

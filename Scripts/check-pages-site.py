@@ -19,6 +19,7 @@ the site's promises:
                    inline script it carries, so the sign-in hand-off is never silently blocked
   404, security    404.html and a well-formed .well-known/security.txt exist
   vault guide      the guide page was converted from the Markdown as it stands now
+  support guide    its PDF was printed from the Markdown as it stands now
 
 Standard library only. Exit status is nonzero on any failure, which stops the deploy.
 """
@@ -238,6 +239,17 @@ def main():
         if not recorded or recorded.group(1) != current:
             fail("field-assist/vault-guide/index.html",
                  "is not the current docs/field-assist-vault-guide.md; run Scripts/build-vault-guide-page.py and commit the page")
+
+    # --- the support guide's PDF is the current Markdown ------------------------------------------
+    # Scripts/build-support-guide-pdf.py puts this in the PDF's keywords, which aren't compressed.
+    # If either file isn't staged, this fails too.
+    guide = {ext: site / "docs" / f"support-reports-guide.{ext}" for ext in ("md", "pdf")}
+    pdf, source = (guide[ext].read_bytes() if guide[ext].is_file() else b"" for ext in ("pdf", "md"))
+    recorded = re.findall(rb"/Keywords \(source-sha256: ([0-9a-f]{64})\)", pdf)
+    if recorded != [hashlib.sha256(source).hexdigest().encode()]:
+        fail("docs/support-reports-guide.pdf",
+             "is not the current docs/support-reports-guide.md; run Scripts/build-support-guide-pdf.py, "
+             "read the PDF and commit it")
 
     if failures:
         for line in failures:
