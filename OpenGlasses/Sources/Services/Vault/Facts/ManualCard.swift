@@ -9,6 +9,10 @@ struct ManualCard: Equatable {
     let path: [String]
     let body: String
     let citation: FactCitation
+    /// For a card made from an imported manual's retrieved chunk (Plan MV P2): that chunk. Its
+    /// edges are where the chunker cut the page, so a reader checks it as it checks a passage, and
+    /// "show me" opens and marks it. Nil for a card cut from the vault's own text.
+    var passage: VaultRetriever.Passage? = nil
 
     /// What the model reads: the headings on a line, then the text.
     var text: String { path.isEmpty ? body : Self.line(path) + "\n" + body }
@@ -23,6 +27,40 @@ struct ManualCard: Equatable {
 
     /// Cards a reader turn takes beside its safety cards: two on a 4K window, three on 8K.
     static func count(contextWindow: Int) -> Int { contextWindow >= 8192 ? 3 : 2 }
+}
+
+// MARK: - From an imported manual (Plan MV P2)
+
+extension ManualCard {
+
+    /// A retrieved chunk of an imported manual as a card (§5): its section in front, the
+    /// vocabulary's expansions applied, and nothing else changed. Nil when the chunk isn't a card by
+    /// itself, and then it stays a passage, read as it was:
+    /// - it is longer than a card once written out, by the estimate the local path budgets with;
+    /// - it runs over a page break, so its place is a range;
+    /// - it doesn't start at a capital letter, so it may start in a sentence or a list (a list mark
+    ///   or a number first is a list item, whose list may be introduced before it);
+    /// - it doesn't end at a full stop, a question or an exclamation mark;
+    /// - it holds an ellipsis, as a cut does;
+    /// - it isn't a manual's prose.
+    static func card(from passage: VaultRetriever.Passage, vocabulary: FactVocabulary) -> ManualCard? {
+        guard passage.source == .manual, passage.kind == .prose, passage.pageBreaks.isEmpty else { return nil }
+        let trimmed = passage.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let body = vocabulary.spelledOut(trimmed)
+        guard let first = body.first, first.isUppercase, let last = body.last, ".!?".contains(last),
+              !body.contains("\u{2026}") else { return nil }
+        let section = passage.section?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let path = section.isEmpty ? [] : [vocabulary.spelledOut(section)]
+        let printed = passage.printedPage.map { String($0) }
+        let page = printed ?? passage.page.map { String($0) }
+        let place = FactCitation.Reference(table: nil, book: passage.documentName, page: page,
+                                           isPDFPage: printed == nil && page != nil,
+                                           documentId: passage.documentId, physicalPage: passage.page)
+        let citation = FactCitation(references: [place], source: passage.documentName, heading: section)
+        let made = ManualCard(file: passage.documentName, path: path, body: body, citation: citation, passage: passage)
+        guard made.tokens <= maximumTokens else { return nil }
+        return made
+    }
 }
 
 /// Cuts a core file's prose into [[ManualCard]]s (Plan MV P0). Pure.

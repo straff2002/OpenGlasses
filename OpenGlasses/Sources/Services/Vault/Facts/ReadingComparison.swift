@@ -11,8 +11,11 @@ enum ReadingComparison {
 
     /// `said` is the turn the reading was given in. `quantity`, `value` and `unit` are the model's
     /// arguments, which have to agree with it.
+    /// `chosen` gives the value the technician chose where places print it differently (owner,
+    /// 2026-12-02): it is compared as the one printed, and the reply says it was their choice.
     static func comparison(said: String, quantity: String, value: String, unit: String?,
-                           equipment: EquipmentIdentity, book: ManualFactBook) -> ManualReply? {
+                           equipment: EquipmentIdentity, book: ManualFactBook,
+                           chosen: ([ManualFact]) -> ManualFact? = { _ in nil }) -> ManualReply? {
         let vocabulary = book.vocabulary
         // One number, and the one that was recorded.
         let stated = LocalTurnRouter.statedValues(in: said)
@@ -23,7 +26,21 @@ enum ReadingComparison {
         guard !rest.contains(where: { approximate.contains($0.key) }) else { return nil }
         let turn = rest.filter { !readingWords.contains($0.key) }.map(\.raw).joined(separator: " ")
 
-        guard case .fact(let fact, let answer) = book.facts.resolver.resolve(.init(turn: turn, equipment: equipment)),
+        let outcome = book.facts.resolver.resolve(.init(turn: turn, equipment: equipment))
+        var found: (fact: ManualFact, answer: FactAnswer)?
+        var isChoice = false
+        switch outcome {
+        case .fact(let fact, let answer):
+            found = (fact, answer)
+        case .disputed(let facts):
+            if let fact = chosen(facts), let answer = FactAnswer(fact, vocabulary: vocabulary) {
+                found = (fact, answer)
+                isChoice = true
+            }
+        case .question, .nothing:
+            break
+        }
+        guard case let (fact, answer)? = found,
               fact.kind == .value, book.isCertain(fact, said: turn, equipment: equipment),
               fact.notes.isEmpty, !fact.hasMissingNote, fact.pictureNote == nil,
               case .range(let lowest, let highest) = fact.value,
@@ -41,7 +58,9 @@ enum ReadingComparison {
               recorded.models.allSatisfy({ $0 == book.models.model(of: equipment) }) else { return nil }
 
         let place = read < low ? "below" : (read > high ? "above" : "inside")
-        return .joined([ManualReply("That's \(place) the manual's printed range."), book.reply(for: fact, answer)],
+        let range = isChoice ? "the range you chose" : "the manual's printed range"
+        let choice = isChoice ? ManualReply(book.choiceLine(fact)) : nil
+        return .joined([ManualReply("That's \(place) \(range)."), choice, book.reply(for: fact, answer)],
                        separator: " ")
     }
 

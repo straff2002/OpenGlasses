@@ -736,3 +736,9 @@ top-up, one extra returned and one extra kept.
    record, or needs a change before P4 ships.
 9. **Returned extras.** Does base want to be told what came back at the end of a shift, as a
    line in the handover message, or is the level enough?
+
+## Search box (2026-12-02)
+
+The Stock search box, in both versions of the list, now shows iOS's own "Search". "Search by part
+number or description" is a line that wraps, shown from when the box is tapped until something is
+typed. See [Plan NE, "The other search boxes"](NE-settings-search-and-pins.md#the-other-search-boxes-2026-12-02). A look on a phone, with VoiceOver, is owed.

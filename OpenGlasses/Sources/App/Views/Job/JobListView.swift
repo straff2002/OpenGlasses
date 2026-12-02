@@ -41,6 +41,7 @@ struct JobListView: View {
 
     var body: some View {
         List {
+            SearchHelpLine("Search by job number, customer or machine", query: search)
             if let workizStatus { Section { workizStatus } }
             if let notice { noticeSection(notice) }
             sendCard
@@ -80,8 +81,7 @@ struct JobListView: View {
             toolsSection
         }
         .ogFormStyle()
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .automatic),
-                    prompt: Text("Search by job number, customer or machine"))
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .automatic))
         .confirmationDialog(openJobPrompt?.title ?? "",
                             isPresented: Binding(get: { openJobPrompt != nil },
                                                  set: { if !$0 { openJobPrompt = nil } }),

@@ -124,6 +124,7 @@ extension ManualFactSupport {
                 case .fact(let fact, let answer):
                     return .init(outcome: outcome, reply: book.reply(for: fact, answer).at(state.place))
                 case .question(let question): return .init(outcome: outcome, reply: .init(question.spoken))
+                case .disputed(let facts): return .init(outcome: outcome, reply: book.disputed(facts).at(state.place))
                 case .nothing(let reason):
                     return .init(outcome: outcome, reply: .init(
                         book.miss(reason, quantity: book.quantitiesWithValues(in: said).first)))

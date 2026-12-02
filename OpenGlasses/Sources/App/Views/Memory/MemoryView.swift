@@ -95,7 +95,7 @@ struct MemoryView: View {
             }
         }
         .navigationTitle("Memory")
-        .searchable(text: $model.query, prompt: Text("Search memory"))
+        .searchable(text: $model.query)
         .ogFormStyle()
         .onAppear { model.reload() }
         .refreshable { model.reload() }

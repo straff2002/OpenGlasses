@@ -76,6 +76,9 @@ struct ManualFact: Equatable {
     /// Its row and its value column there. A code's or a part's is the whole row.
     let rowNumber: Int
     let columnNumber: Int?
+    /// Its row's models and conditions are a `facts.json` annotation's, because the row's own words
+    /// couldn't be read (Plan MV P2). It is given as any fact is, but never without a model.
+    var isAnnotated = false
 
     /// A document, and which of its tables, in the order they were given.
     struct TableID: Equatable, Hashable {
@@ -163,6 +166,32 @@ extension FactValue {
             return Self.measured.firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)) != nil
         case .entries, .unclear: return false
         }
+    }
+
+    /// Whether two printed values are the same value (Plan MV P2), for telling a value printed in
+    /// two places from two values. Numbers are the same when they are equal as numbers, so "3.0"
+    /// and "3" are, and "3.0" and "3.05" aren't. Words are the same when every word is. A value that
+    /// isn't clear is never the same as anything. Nothing is rounded or converted.
+    func isSame(as other: FactValue) -> Bool {
+        switch (self, other) {
+        case (.number(let one), .number(let two)):
+            return Self.isSameNumber(one, two)
+        case (.range(let low, let high), .range(let otherLow, let otherHigh)):
+            return Self.isSameNumber(low, otherLow) && Self.isSameNumber(high, otherHigh)
+        case (.words(let one), .words(let two)):
+            return FactText.phraseKey(one) == FactText.phraseKey(two)
+        case (.entries(let one), .entries(let two)):
+            let first = one.map { FactText.phraseKey($0.text) }
+            let second = two.map { FactText.phraseKey($0.text) }
+            return first == second
+        default:
+            return false
+        }
+    }
+
+    private static func isSameNumber(_ one: String, _ two: String) -> Bool {
+        guard let first = decimal(one), let second = decimal(two) else { return one == two }
+        return first == second
     }
 
     /// For telling which of two numbers is larger, and nothing else.

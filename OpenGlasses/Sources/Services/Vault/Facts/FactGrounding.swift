@@ -156,7 +156,152 @@ struct FactConversation: Equatable {
     /// Whether a question is waiting for the next turn.
     var isWaiting: Bool { pending != nil }
 
-    mutating func forget() { pending = nil }
+    /// Everything: the question waiting, the one asked about a dispute, and every choice made.
+    mutating func forget() {
+        pending = nil
+        pendingChoice = nil
+        choices = []
+    }
+
+    // MARK: - Which one to use (owner, 2026-12-02)
+
+    /// What a choice between places is about: one value's quantity and conditions, or one code or
+    /// part, for the unit in its place.
+    struct Question: Equatable {
+        let kind: ManualFact.Kind
+        let quantity: String
+        let conditions: Set<FactCondition>
+        let key: String?
+
+        init(_ fact: ManualFact) {
+            kind = fact.kind
+            quantity = FactText.phraseKey(fact.quantity)
+            conditions = Set(fact.conditions)
+            key = fact.key.map(EquipmentRecognition.normalised)
+        }
+    }
+
+    /// The value the technician chose where places print it differently. In memory, for that job,
+    /// book and unit only.
+    private struct Choice: Equatable {
+        let place: Place
+        let question: Question
+        let chosen: ManualFact
+    }
+
+    /// A dispute said with "Which one should I use?", for the very next turn's answer.
+    private struct PendingChoice: Equatable {
+        let place: Place
+        let turn: Int
+        let facts: [ManualFact]
+    }
+
+    private var pendingChoice: PendingChoice?
+    private var choices: [Choice] = []
+
+    /// Whether "Which one should I use?" waits for the next turn.
+    var isWaitingForChoice: Bool { pendingChoice != nil }
+
+    /// Every choice and the question about one are forgotten: the job paused or resumed, another
+    /// unit or another vault text.
+    mutating func forgetChoices() {
+        pendingChoice = nil
+        choices = []
+    }
+
+    /// A dispute was said, ending with the question, in turn `turn`. With no turn nothing waits.
+    mutating func askedWhich(_ facts: [ManualFact], place: Place, turn: Int?) {
+        guard let turn, facts.count >= 2 else { return }
+        pendingChoice = PendingChoice(place: place, turn: turn, facts: facts)
+    }
+
+    /// The fact `said` chooses, when it is the very next turn after the question, at the same job
+    /// and book and the same unit or the first one set, and it names one of them plainly. It is then
+    /// kept for that question. The question is gone either way: an answer that names none is no
+    /// choice, and the turn goes where it would have.
+    mutating func choose(_ said: String, turn: Int?, place: Place, vocabulary: FactVocabulary) -> ManualFact? {
+        guard let asked = pendingChoice, let turn else { return nil }
+        pendingChoice = nil
+        guard turn == asked.turn &+ 1, place.follows(asked.place),
+              let index = Self.pick(said, among: asked.facts, vocabulary: vocabulary) else { return nil }
+        let chosen = asked.facts[index]
+        let question = Question(chosen)
+        choices.removeAll { $0.place == place && $0.question == question }
+        choices.append(Choice(place: place, question: question, chosen: chosen))
+        return chosen
+    }
+
+    /// The fact chosen earlier on this job for the question `facts` answer, when it is still one
+    /// of them: the same job, book and unit.
+    func choice(among facts: [ManualFact], place: Place) -> ManualFact? {
+        guard let first = facts.first else { return nil }
+        let question = Question(first)
+        guard let made = choices.last(where: { $0.place == place && $0.question == question }),
+              facts.contains(made.chosen) else { return nil }
+        return made.chosen
+    }
+
+    // MARK: Reading an answer
+
+    /// Which of `facts` a plain answer names, or nil for anything else or anything that fits more
+    /// than one: its value's numbers; "the first", "the second" or "the last"; "the manual" or "the
+    /// vault" when only one is; or words of one manual's title, or the vault's own file.
+    static func pick(_ said: String, among facts: [ManualFact], vocabulary: FactVocabulary) -> Int? {
+        guard facts.count >= 2 else { return nil }
+        func unique(_ hits: [Int]) -> Int? { hits.count == 1 ? hits[0] : nil }
+        let stated = numbers(in: said)
+        if !stated.isEmpty {
+            return unique(facts.indices.filter { stated.isSubset(of: numbers(in: facts[$0].printed)) })
+        }
+        let content = FactText.turnWords(said).map(\.key).filter { !choiceFiller.contains($0) }
+        guard !content.isEmpty else { return nil }
+        if content.count == 1, let index = ordinal(content[0], count: facts.count) { return index }
+        let isCore = facts.map { ManualFactSet.isCore(document: $0.table.document) }
+        if content.allSatisfy(manualWords.contains) { return unique(facts.indices.filter { !isCore[$0] }) }
+        if content.allSatisfy(vaultWords.contains) { return unique(facts.indices.filter { isCore[$0] }) }
+        let named = facts.indices.filter { index in
+            let source = facts[index].citation.source
+            let name = isCore[index] ? (source as NSString).deletingPathExtension.replacingOccurrences(of: "_", with: " ")
+                : source
+            let words = Set(FactText.turnWords(name).map(\.key)).union(isCore[index] ? vaultWords : manualWords)
+            return Set(content).isSubset(of: words)
+        }
+        return unique(named)
+    }
+
+    private static func ordinal(_ word: String, count: Int) -> Int? {
+        let index: Int
+        switch word {
+        case "first", "1st": index = 0
+        case "second", "2nd": index = 1
+        case "third", "3rd": index = 2
+        case "last": index = count - 1
+        default: return nil
+        }
+        return index < count ? index : nil
+    }
+
+    /// Every number written by itself in `text`, as numbers, so "3.0" and "3.00" are one. Digits in
+    /// a word ("1st", a model) aren't one.
+    private static func numbers(in text: String) -> Set<Decimal> {
+        guard let regex = try? NSRegularExpression(pattern: #"(?<![\p{L}\p{N}.])\d+(?:\.\d+)?(?![\p{L}\p{N}])"#) else {
+            return []
+        }
+        let ns = text as NSString
+        return Set(regex.matches(in: text, range: NSRange(location: 0, length: ns.length)).compactMap {
+            Decimal(string: ns.substring(with: $0.range), locale: Locale(identifier: "en_US_POSIX"))
+        })
+    }
+
+    private static func keys(_ words: [String]) -> Set<String> { Set(words.map(FactText.phraseKey)) }
+    /// Words an answer is said with that name none of them.
+    private static let choiceFiller = keys([
+        "the", "one", "use", "that", "this", "value", "please", "i", "we", "want", "go", "with", "from", "take",
+        "pick", "choose", "its", "it", "in", "of", "a", "an", "say", "ok", "okay", "yes", "version", "number",
+        "figure", "lets", "let", "us", "for", "by", "s", "ill", "id", "do", "says", "said", "prints", "printed",
+    ])
+    private static let manualWords = keys(["manual", "book", "pdf", "manufacturer"])
+    private static let vaultWords = keys(["vault", "note", "own", "file", "our"])
 
     /// Resolve a lookup. `said` is the technician's own turn and `turn` its number; with no number
     /// nothing is carried over. The arguments are a model's, or nil.
@@ -186,7 +331,7 @@ struct FactConversation: Equatable {
             together.condition = conditions.joined(separator: ", ")
             let outcome = resolved(together, said: asked.said)
             switch outcome {
-            case .fact:
+            case .fact, .disputed:
                 return outcome
             case .question where tells:
                 pending = wait(outcome, said: asked.said, arguments: asked.arguments, replies: replies)

@@ -361,6 +361,7 @@ private struct StockScanLinePicker: View {
     var body: some View {
         let rows = VanStockRows.rows(store.log, query: search)
         List {
+            SearchHelpLine("Search by part number or description", query: search)
             ForEach(rows) { row in
                 Button {
                     onPick(row.id)
@@ -383,7 +384,7 @@ private struct StockScanLinePicker: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .searchable(text: $search, prompt: Text("Part number or description"))
+        .searchable(text: $search)
         .navigationTitle("Which line is this?")
         .navigationBarTitleDisplayMode(.inline)
     }

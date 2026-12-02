@@ -570,3 +570,9 @@ a company vault, and it needs setup, not a build:
 
 If the pilot shows a gap here (a screen-name vocabulary, or answers that point at a menu path), it
 gets its own plan then.
+
+## Search box (2026-12-02)
+
+"Which line is this?" now shows iOS's own "Search"; its old prompt was cut off at the largest text
+size. "Search by part number or description" is a line that wraps, shown from when the box is tapped
+until something is typed. See [Plan NE, "The other search boxes"](NE-settings-search-and-pins.md#the-other-search-boxes-2026-12-02). A look on a phone, with VoiceOver, is owed.
