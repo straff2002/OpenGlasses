@@ -1039,6 +1039,61 @@ publishing check, the vault check). All made up, beside the example vault's core
 3. Should the review show the Table rows layer with the values switch off? Built: no.
 4. Should a company layer's annotation replace the vault's? Built: no, it only adds.
 
+## P3 checklist (for the next TestFlight build)
+
+P3 can't be run headless. This is what to do on a phone with the TestFlight build that has P1 and
+P2. Send a support report after each group, and note pass or fail with the turn's words.
+
+**Set up.**
+
+1. Pick a downloaded model MQ qualified: Gemma 4 E2B (either kind) or Qwen 3.5 4B (GGUF). Keep
+   Native tool calls on.
+2. Turn on **Local Models › Field Assist › Values from the manual**. It is off by default.
+3. Install the updated example vault: copy `examples/vaults/lennox-slp99` from main, with your own
+   two extracted manuals in `documents/`, to the phone, and import it from **Settings › Custom
+   Vaults**. If the phone keeps the old copy, remove it first. The old copy has no `facts.json`,
+   `facts` key or `trades`, so manifold pressure and Delta P would have no unit and no quantity.
+4. Start a job on that vault and set the unit to 090XV60C.
+
+**Before the switch can be on by default** (the unit check):
+
+- Ask for the manifold pressure on low fire, then on high fire, then Delta P. Check the unit said
+  against the service manual's Table 39 and the line under it (`in. w.c.` or `in. w.g.`). If it's
+  wrong, the fix is one line in the vault's `facts.json`.
+
+**Values, with signal and then in airplane mode, on each RAM tier MQ qualifies:**
+
+- A value with the unit set. Clear the unit and ask again: the app asks for the model.
+- A value whose firing rate isn't said: the app asks low or high.
+- A reading ("manifold reads 0.6 on low fire"): inside, below or above, with the limits after it.
+- A question the cards answer, such as checking the flame signal, and one the manuals don't, such
+  as the blower wheel set screw torque: the second is declined with the nearest place.
+- With the phone locked, by the glasses' wake word: one certain value is said with no model, and a
+  question that needs thinking is held.
+
+**Safety notes:**
+
+- The job's first gas value reads every gas card in full. The next value gives the short reminder.
+- Take a call, or turn the volume to nothing, during a full reading: the next value reads them in
+  full again. "Read the safety notes" reads them all.
+
+**Manuals (P2):**
+
+- A value from a table in an imported manual names the manual and its printed page, and "show me"
+  opens that page.
+- Where the vault's notes and a manual print different values, both are said with where each is
+  printed, then "Which one should I use?". Answer "the manual": later asks on the same job give
+  that value, with "You chose…". On a new job, it asks again.
+
+**Authoring (P2):** in the vault editor's review screen, the Table rows layer shows only with the
+switch on. A proposal can be kept only after Edit, and Keep all checked never takes one. The prompt
+kit's paste is checked row by row against the page. The vault check's Values section answers as a
+job would.
+
+**Switch off:** the same questions behave as before P1.
+
+**Record** the Field Assist group with facts on and off through MQ P3's runner.
+
 ## Decisions
 
 All ten taken as recommended by the owner on 2026-11-21.
