@@ -1,6 +1,6 @@
 # Plan MV — Manuals a Small Model Can Use
 
-**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 built 2026-12-01, merged 2026-12-02** ([#1317](https://github.com/straff2002/OpenGlasses/pull/1317)): the headless core, its tests, the facts fixture and the regenerated corpus (see [P0 as built](#p0-as-built-2026-12-01)) · **P1 built and merged 2026-12-02** ([#1325](https://github.com/straff2002/OpenGlasses/pull/1325)), tested in a simulator and on CI, with no phone check yet, behind `Config.manualFactsEnabled`, off by default (see [P1 as built](#p1-as-built-2026-12-01)). It has eight questions for the owner · P2 and P3 not built
+**Status:** 🚧 Drafted 2026-11-21 · all 10 decisions taken as recommended by the owner, 2026-11-21 · **P0 built 2026-12-01, merged 2026-12-02** ([#1317](https://github.com/straff2002/OpenGlasses/pull/1317)): the headless core, its tests, the facts fixture and the regenerated corpus (see [P0 as built](#p0-as-built-2026-12-01)) · **P1 built and merged 2026-12-02** ([#1325](https://github.com/straff2002/OpenGlasses/pull/1325)), tested in a simulator and on CI, with no phone check yet, behind `Config.manualFactsEnabled`, off by default (see [P1 as built](#p1-as-built-2026-12-01)). It has eight questions for the owner · **P2 built 2026-12-02** and tested in a simulator, with no phone check yet, behind the same switch (see [P2 as built](#p2-as-built)): facts and cards from a vault's imported manuals, a table cache, "which one should I use?" when sources disagree (owner, 2026-12-02), and `facts.json` annotations with their authoring · **P3** has a checklist for the next TestFlight build (see [P3 checklist](#p3-checklist-for-the-next-testflight-build)); the device pass is owed
 
 The owner wants Field Assist to run on a downloaded model (Gemma 4 E2B, a Qwen-class 1.5–4B, 4K–8K
 windows) so that cloud AI costs fall: "i want local, how can we break down manuals to be easier to
@@ -1038,6 +1038,21 @@ publishing check, the vault check). All made up, beside the example vault's core
    and named again by the publishing check.
 3. Should the review show the Table rows layer with the values switch off? Built: no.
 4. Should a company layer's annotation replace the vault's? Built: no, it only adds.
+
+### Results, 2026-12-02
+
+- **Debug build and the whole unit test target** at `347972c42` (main `d99a00d19`), on a new iOS
+  26.5 simulator: 22,185 tests, 22,162 passed, 20 skipped and 3 failed. Two failures are the
+  `MyManualsStoreKitCatalogTests` tests that fail on this Mac without P2. The third was a wrong test:
+  `FactAnnotationsTests.testTheValidatorWarnsAndTheVaultInstalls` copied the example vault, whose
+  manuals aren't in the repository, so the validator refused the copy before reaching the
+  annotations. `ea24e3d15` makes the copy list no manuals.
+- **At `ea24e3d15`:** P2's 30 classes (359 tests) all passed, after an incremental build. `swift test`
+  in `Tools/LicenceIssuance` ran 202 tests, with 3 skipped and none failed. The four eval harnesses
+  and the qualification app build, and the tool corpus is up to date. The simulator Release build
+  (not installed) and the five contract scripts (16, 72, 9, 221 and 14 tests) passed.
+- **Not built here:** the phone-only variant, which CI builds. Nothing has run on a phone.
+- **No string catalog changed.** P2's new screen text needs translating separately.
 
 ## P3 checklist (for the next TestFlight build)
 
