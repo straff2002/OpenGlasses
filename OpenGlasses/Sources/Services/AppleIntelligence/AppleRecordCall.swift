@@ -172,7 +172,9 @@ struct AppleRecordCall {
 
     // MARK: - Whether a call may run
 
-    enum Refusal: String { case notAsked, notSaid, noReading, readOnly }
+    /// `notAskedAction`: an everyday change (an alarm, a timer, the calendar) the turn didn't ask
+    /// for (`AppleEverydayAction.isAsked`).
+    enum Refusal: String { case notAsked, notSaid, noReading, readOnly, notAskedAction }
 
     /// What this model may change on a job while it is read-only: the job's own state, a request
     /// for an expert, and the wearer's memory, which isn't the job's. Nothing that goes on the record.
@@ -499,6 +501,8 @@ struct AppleRecordCall {
         case .readOnly:
             return "Not done, and nothing was saved: this model can't save to the job. Tell the technician so, and "
                 + "that a downloaded model can. Don't ask for it again."
+        case .notAskedAction:
+            return AppleEverydayAction.notAskedResult
         }
     }
 

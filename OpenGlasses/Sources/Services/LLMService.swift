@@ -5931,7 +5931,6 @@ class LLMService: ObservableObject {
             }
         }
 
-        let tools = includeTools ? appleTools() : []
         let history = carryHistory
             ? recentTupleHistory(AppleSessionPolicy.carriedEntryLimit, stripToolMarkup: false)
                 .filter { !$0.content.isEmpty }
@@ -5956,6 +5955,9 @@ class LLMService: ObservableObject {
                              offered: isWearersTurn && TechnicianWords.previousReply()?.contains("?") == true)
         if includeTools { appleTurn = turn }
         defer { if appleTurn === turn { appleTurn = nil } }
+        // The turn's own words pick its tools first, so the budget drops what nobody asked for.
+        let tools = includeTools
+            ? appleTools(hinted: AppleEverydayAction.hintedTools(turn: turn.words, before: turn.before)) : []
         if carryHistory { lastLocalTurnMissed = false }
 
         // A page, figure or table asked for by number opens in code: with Field Assist on this model
@@ -6028,6 +6030,16 @@ class LLMService: ObservableObject {
             }
             answer = checked.text
             lastLocalTurnMissed = checked.missed
+            // Nor a change to the phone, or a reading of it, that no call made.
+            let acted = AppleEverydayAction.check(
+                reply: answer, turn: turn.words, before: turn.before,
+                calls: turn.calls.map { .init(name: $0.name, completed: $0.run == .completed && $0.refusal == nil) })
+            if !acted.replaced.isEmpty {
+                PrivacyLog.model(.appleReplyReplaced, provider: PrivacyToken("appleOnDevice"),
+                                 count: turn.calls.count, characters: answer.count,
+                                 detail: PrivacyToken("everydayAction"))
+                answer = acted.text
+            }
 
             // The turn joins the app's history — the record the next session is built from, and
             // what a follow-up ("what about tomorrow?") reads. The first design never wrote here,
@@ -6100,7 +6112,7 @@ class LLMService: ObservableObject {
     /// The Apple adapters for this turn's tool names, rebuilt only when the names change. A tool
     /// whose schema the framework rejects is dropped and logged, never fatal.
     @available(iOS 26.0, *)
-    private func appleTools() -> [any Tool] {
+    private func appleTools(hinted: [String] = []) -> [any Tool] {
         guard let router = nativeToolRouter else { return [] }
         let registry = router.registry
         // This path picks from the registry itself, so the seal is applied here (Plan KE).
@@ -6108,7 +6120,8 @@ class LLMService: ObservableObject {
             registered: VaultOnlyPolicy.jobIsSealed ? VaultOnlyPolicy.unsealed(registry.toolNames) : registry.toolNames,
             fieldAssistActive: Config.fieldAssistActive,
             offlineHandoff: offlineHandoffTurn,
-            libraryHasManuals: PersonalManualLibrary.permitted && !PersonalManualLibrary.shared.manuals.isEmpty)
+            libraryHasManuals: PersonalManualLibrary.permitted && !PersonalManualLibrary.shared.manuals.isEmpty,
+            hinted: hinted)
         let signature = registry.definitionSignature(for: names)
         if let cache = appleToolCache, cache.names == names, cache.signature == signature { return cache.tools }
 
@@ -6155,6 +6168,19 @@ class LLMService: ObservableObject {
             // what the technician said. One left over from a turn that has ended has no words.
             let args: [String: Any]
             let unsaid: [String]
+            // An everyday change (an alarm, a timer, the calendar) runs only when the turn asked for it:
+            // on iOS 27.3 "Good morning" set a 7:00 AM alarm.
+            let isRead = self?.callEffect(ofTool: name, args: made) == .readOnly
+            if !AppleEverydayAction.isAsked(tool: name, isRead: isRead, turn: turn?.words ?? "",
+                                            before: turn?.before, offered: turn?.offered ?? false) {
+                let refusal = AppleRecordCall.Refusal.notAskedAction
+                let message = AppleRecordCall.message(for: refusal, unsaid: [])
+                PrivacyLog.model(.appleCallRefused, provider: PrivacyToken("appleOnDevice"), count: 0,
+                                 detail: PrivacyToken(name), reason: PrivacyToken(refusal.rawValue))
+                turn?.calls.append(AppleRecordCall(name: name, arguments: made, result: message, run: .notRun,
+                                                   unsaid: [], refusal: refusal))
+                return message
+            }
             let readings = FieldSessionService.shared.activeSession.map { job in
                 job.spokenReadings.filter { !$0.isRuleChain && $0.unitScope == job.continuityScope }.map(\.quantity)
             }

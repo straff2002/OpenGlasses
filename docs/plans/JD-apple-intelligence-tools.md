@@ -5,7 +5,7 @@
 27.3 and the full-window retry worked on the fourth run; its own last fixes weren't rerun on a phone ·
 read-only on a job merged 2026-12-03 (PR 1337, owner decision 2026-12-02), not yet on a phone ·
 manual questions get the honest line and "show page N" is routed in code, built 2026-12-03, not yet
-on a phone · device pass owed · P1 planned
+on a phone · everyday tools picked by the turn's words, changes nobody asked for refused and unbacked change claims replaced, built 2026-12-03 (see [Everyday turns](#everyday-turns-phone-run-of-2026-12-02)), not yet on a phone · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -475,6 +475,48 @@ Build 808, a job offline, answered by Apple's model.
 - English only, like the other rules here.
 - Built and unit-tested 2026-12-03; not yet on a phone.
 
+### Everyday turns (phone run of 2026-12-02)
+
+A separate check app ran Apple's model on 375 everyday turns on iOS 27.3. It used the shipped
+instructions, tool definitions, fit and reply check, with stand-in tools. Simple facts and one-place
+weather were right, and no turn failed. These were wrong:
+
+- **`web_search` was never offered.** It comes last and never fitted the 1,500-token budget, so every
+  news, price and opening-hours question got "I can't access that". With Field Assist on, only six
+  tools fitted, and none of them was the timer, a reminder or the calendar.
+- **Changes claimed with no call:**
+  - "I've switched on the torch for you", 3 times in 3.
+  - A battery level it never read, 3 in 3.
+  - A step count it invented.
+  - "I'll set a 10-minute timer" with no call, 7 times.
+- **Changes nobody asked for:** "Good morning" set a 7:00 AM alarm (2 in 5), and "My mate Sam is
+  coming over later" put his visit on the calendar.
+
+`AppleEverydayAction` adds three rules on this path only:
+
+1. **The turn's words pick tools first.** `hintedTools` reads the turn, then the previous turn
+   ("What about Wellington?" keeps the weather). `priorityNames(hinted:)` moves those tools to the
+   front before the budget cuts. It never adds a tool the path leaves out, and an offline turn still
+   drops the network.
+2. **A change nobody asked for doesn't run.** An everyday call that changes something (an alarm, a
+   timer, a reminder, the calendar, the torch, the brightness, the music) runs only when the turn
+   asks for that kind of thing, says yes to the model's own question, or is a short follow-up to the
+   previous turn's request. A read runs as before. Refused as `notAskedAction`, and the model reads
+   that it wasn't done.
+3. **A claim needs its own call.** After `AppleReplyCheck`, a sentence saying one of those changes
+   was done, or giving a battery or step figure, is kept only when that tool completed this turn.
+   Otherwise it's replaced with a plain line ("No timer was set.", "I couldn't read the battery just
+   then."), plus "Please ask again." when the turn had asked for it.
+
+Replaying the run's 375 turns through rules 2 and 3 changes 21 replies, each a false claim or an
+unasked change. Replaying the second, third and fourth job runs (705 turns) changes none. Rule 1 can
+only be judged by a new phone run.
+
+**Not fixed here:** wrong date arithmetic ("this Friday" and days to Christmas, 3 in 3), wrong facts
+from memory, follow-up weather answered without a call, and a long chat losing a fact said early.
+These are the model's own limits, not a missing check. An injected instruction in a tool result was
+read aloud once in 5. That needs the tool-output framing reviewed, which is Plan NQ's injection group.
+
 ### To check on a phone
 
 Still to do in the app itself:
@@ -490,6 +532,9 @@ Airplane mode, Apple's model, Field Assist on, starting with no job open:
    They name what failed for the first time.
 6. Repeat 1 to 5 on iOS 27, with a long conversation that fills the window.
 7. Everyday turns still work: a timer, the weather, a greeting, and the same question asked twice.
+8. "What's in the news today?" and "Is Bunnings open now?" call `web_search`. "Set a timer for 5
+   minutes" with a job open sets one. "Good morning" sets no alarm. "Turn on the torch" turns it on,
+   or says it didn't.
 
 ## Owed
 
