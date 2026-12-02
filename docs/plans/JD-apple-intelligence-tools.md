@@ -4,7 +4,8 @@
 2026-12-01 (PR 1316) · the fixes from four phone runs merged 2026-12-03 (PR 1336): job starts on iOS
 27.3 and the full-window retry worked on the fourth run; its own last fixes weren't rerun on a phone ·
 read-only on a job merged 2026-12-03 (PR 1337, owner decision 2026-12-02), not yet on a phone ·
-device pass owed · P1 planned
+manual questions get the honest line and "show page N" is routed in code, built 2026-12-03, not yet
+on a phone · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -420,6 +421,59 @@ unchanged.
   (129 classes), 2,124 tests passed, 10 were skipped and 2 failed, the known
   `MyManualsStoreKitCatalogTests`. The simulator Release build and the five contract tests (332)
   passed. Not run on a phone.
+
+### Manual questions and pages (field report of 2026-12-02)
+
+Build 808, a job offline, answered by Apple's model.
+
+**What was seen.**
+
+- **Invented refusals.** "Check Manual 4.4.6", "See item 4.4.6 in the manual" and "See internal
+  manual item 4.4.6 in the manual on page 55" were answered "I cannot access external manuals or
+  documents … as it is not stored within the smart glasses' system". "How to use usb converter?" got
+  "refer to the user manual for the specific model". The instructions told the model to say that
+  manual answers need a cloud model, and it didn't. `AppleReplyCheck` kept the replies, because it
+  reads "can't" as a plain statement of what the model can't do.
+- **"Show page 61" had no tool.** With Field Assist on, this model is offered no page tool
+  (`manual_figure` doesn't fit the window beside the job's tools). On 808 it saved an invented
+  reading instead. On main the reading tool is gone, but the request still reached a model with
+  nothing to call.
+
+**What changed.**
+
+- `AppleManualAsk` (pure) reads the turn and the reply. The turn asks the manual when it names one
+  ("the service manual", "the spec sheet") or a place in one ("page 55", "item 4.4.6",
+  "section 3.2"). It doesn't when it's a correction, the job's bookkeeping, a reading (unless each of
+  its numbers is a cited place, as in "Check Manual 4.4.6"), or a page asked for by number. The
+  reply disclaims the manual when it says it can't access, read or provide the manual, documents or
+  instructions, or sends the technician to the manual or to "an external device".
+- `AppleReplyCheck` checks this first, on a Field Assist turn. When the turn asks the manual or the
+  reply disclaims it, the model didn't say the honest thing itself, no `table_lookup` answered it and
+  nothing was saved, the reply becomes "This phone's built-in model can't read the equipment
+  manuals. A cloud or downloaded model can, chosen in Settings > …. To see a page on your phone, say
+  "show page" and its number." (verdict `manualAnswerNeeded`). The question is held for the cloud
+  (`missed`), and the exchange isn't carried to the model as one to copy.
+- `ApplePageRoute` (pure) makes the `manual_figure` call in code, before the model runs, for a turn
+  that asks to see one page, figure or table by number: "show page 61" (`page`), "show printed page
+  57" (`printed_page`), "show figure 58" or "show table 16" (`figure`), "show that figure again"
+  (`again`). It needs no question mark, exactly one number, and nothing else asked for or deferred.
+  The tool's result is said without its words to the model: "Figure 58 is on your phone.", "The
+  drawing on page 63 is on your phone. PDF page 63, printed page 57, of Service Manual.", and its
+  questions with "ask the technician" turned to "say". `LLMService` runs it through the same
+  `runAppleTool` as a model call, with an active vault and the tool registered, and logs it as a
+  routed call. The model and the reply check don't run on that turn.
+- The on-device manuals line in the instructions says a cloud or downloaded model, and that a page
+  opens when asked for by number ("show page 61", "show figure 58"). Downloaded models keep their
+  own line.
+
+**Limits.**
+
+- When the tool asks a question back ("which manual?"), the answer on the next turn isn't routed
+  unless it is itself a page request. "Show page 61 of the service manual" names the book.
+- A how-to question that names nothing in the manual ("How to use usb converter?") gets the line
+  only when the reply disclaims the manual.
+- English only, like the other rules here.
+- Built and unit-tested 2026-12-03; not yet on a phone.
 
 ### To check on a phone
 
