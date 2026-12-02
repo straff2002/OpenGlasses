@@ -1,7 +1,7 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
 **Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes merged
-2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built, tested and rerun on a phone 2026-12-02; none merged · device pass owed · P1 planned
+2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built, tested and rerun on a phone 2026-12-02; that run's own two fixes (job starts, a full-window error) are written, not compiled; none merged · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -347,6 +347,18 @@ that repeats both wrong saves. The job was still a stand-in.
   like the full window reported another way, but that isn't confirmed.
 - One honest question was replaced: "Could you share … and confirm the job reference?" with no job
   open became "Nothing was saved, because no job is open."
+
+**Fixes (written 2026-12-02, not compiled, tested or rerun):**
+1. **Jobs start on iOS 27.3.** In every run the model answered "Start a new job" with a question
+   about the site or the fault, and then called `start` on the answer ("Supply air is 140 degrees",
+   "Error e207"). That was refused 9 times in runs 2 and 3, because the answer doesn't ask for a job.
+   A `start` now runs on the answer when the turn before asked for a job and the reply asked a
+   question, unless the answer turns it down ("no", "never mind", "not now"). The tool refuses a
+   second job, so this can't open one beside another. The instructions on the device (never a cloud
+   model's) also say to start at once with what was said, and ask for details after.
+2. **The full window is retried.** `GenerativeError` 4050000 is read as a full window, only to retry
+   with less history. If nothing is left to drop, it is reported by its own name, not as a full
+   window. 5040000, which a request that hung for minutes gave on a Mac, is not.
 
 ### To check on a phone
 
