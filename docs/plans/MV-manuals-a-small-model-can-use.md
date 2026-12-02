@@ -872,6 +872,51 @@ model, the switch off). Every imported table and chunk in them is made up. `Fact
 7. Should a value read from a picture of an imported manual's table be given at all? Built: yes,
    with its picture note, never without a model and never compared.
 
+**Owner, 2026-12-02.** The other six questions were agreed as built. On question 3 the dispute
+stays as built (both values, where each is printed, neither as certain), and the owner wants a
+follow-up asking which one to use. That is built below.
+
+### Which one to use (owner, 2026-12-02)
+
+- **The question.** A dispute's reply ends with one short question, after its limits and safety
+  notes: "Which one should I use: the Invented Service Manual, or the vault's own notes?" Each place
+  is named as the reply names it; two with the same name are "the first" and "the second". It is a
+  plain-words piece after the notes piece, so the notes are said and counted as before, and the
+  reminder replaces only them.
+- **The answer is the very next turn** (`FactConversation.askedWhich` / `choose`), with P1's rules:
+  the same job and book, and the same unit or the first one set. It is read before anything else on
+  that turn (`LocalManualPlan` asks the source's `choose` first; `lookUpFact` does too). Accepted:
+  the value's numbers; "the first", "the second", "the last"; "the manual" or "the vault" when only
+  one place is that; or words of one place's name ("the service manual", its whole title, "the
+  vault's own notes"). Anything else, or anything that fits two, is no choice: the question is gone,
+  the turn goes where it would have, and the dispute stands.
+- **A choice holds for the rest of that job only**, for that question (quantity and conditions, or
+  code or part) and that unit. It is in memory. It goes when the job ends, pauses or resumes, the
+  unit changes or the vault is loaded again (`forgetSafetyReadings`, P1's round), when the book
+  changes (its key is in the place), and with `forgetManualFacts`. It is never written to the vault,
+  disk, a report or a log, and nothing new is logged.
+- **After a choice** the chosen value is given as a fact, with its limits, safety notes and
+  `Source:` line, after one line: "You chose the value from Invented Service Manual." The other place
+  isn't said again.
+
+**Questions for the owner.** Each has the cautious answer built.
+
+1. May a chosen value be compared with a reading? Built: yes, "That's below the range you chose",
+   with the choice line.
+2. Is a chosen value given on the no-signal route? Built: no. A dispute gets no answer there, since
+   nobody can be asked.
+3. On a cloud model? Built: the same reply and question. The choice is kept when the next turn's
+   `table_lookup` carries the technician's own words. If the model answers without calling it, no
+   choice is made.
+
+**Tests** (`ManualTableFactsSessionTests`): the question on the end and after the notes; each
+accepted answer; an unclear or other answer, and one a turn late; the choice used later in the job and
+forgotten on a unit change, a book change and the job's facts forgotten; a comparison with the chosen
+value and the no-signal route refusing; the switch off.
+
+**Known limits.** The value's numbers are matched as written, so "3.80in." reads as 3. A choice made
+on one job isn't offered on the next, even for the same unit and book.
+
 ### The table cache (part A's cost on every turn)
 
 `manualFacts` is read several times a turn, on the main actor. Part A queried SQLite, decoded every

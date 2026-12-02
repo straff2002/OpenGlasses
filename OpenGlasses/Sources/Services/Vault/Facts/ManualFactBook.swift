@@ -127,7 +127,28 @@ struct ManualFactBook {
         }
         said += limitsSaid
         said.append("Check the printed pages before you go by either.")
-        return .joined([ManualReply(said.joined(separator: " ")), notes(safety)], separator: " ")
+        // The owner, 2026-12-02: then ask which to use, after the limits and safety notes.
+        return .joined([ManualReply(said.joined(separator: " ")), notes(safety), ManualReply(whichQuestion(facts))],
+                       separator: " ")
+    }
+
+    /// "Which one should I use: the Invented Service Manual, or the vault's own notes?" Each place
+    /// by the name a dispute says it by; by order when two have the same name.
+    func whichQuestion(_ facts: [ManualFact]) -> String {
+        let names = facts.map { fact in
+            ManualFactSet.isCore(document: fact.table.document) ? "the vault's own notes" : "the " + fact.citation.source
+        }
+        let ordinals = ["the first", "the second", "the third", "the fourth"]
+        let said = Set(names).count == names.count || names.count > ordinals.count ? names
+            : Array(ordinals.prefix(names.count))
+        let joined: String = said.dropLast().joined(separator: ", ") + ", or " + (said.last ?? "")
+        return "Which one should I use: " + joined + "?"
+    }
+
+    /// The line a chosen value is said with (owner, 2026-12-02): where it is printed, and that the
+    /// technician chose it.
+    func choiceLine(_ fact: ManualFact) -> String {
+        "You chose the value from \(origin(of: fact))."
     }
 
     /// Where a fact is from, in words: the imported manual's title, or the vault's own file.

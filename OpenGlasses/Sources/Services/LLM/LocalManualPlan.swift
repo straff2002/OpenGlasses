@@ -19,6 +19,9 @@ enum LocalManualPlan: Equatable {
     /// 5. Any other question is today's.
     @MainActor
     static func make(for said: String, turn: Int?, source: LocalManualTurnSource, contextWindow: Int) -> LocalManualPlan {
+        // The answer to "Which one should I use?" comes first, whatever the turn looks like (owner,
+        // 2026-12-02). Any other turn goes on as it would have.
+        if let chosen = source.choose(said, turn) { return .say(chosen.reply) }
         let kind = LocalManualTurn.kind(of: said, routing: source.routing)
         guard kind != .other, let found = source.lookUp(said, turn) else { return .today }
         guard case .nothing = found.outcome else { return .say(found.reply) }

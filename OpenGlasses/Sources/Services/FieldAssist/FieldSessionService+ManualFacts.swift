@@ -100,6 +100,9 @@ extension FieldSessionService {
         /// question back, or why there's nothing. Its last line is a `Source:` line when the page
         /// can be opened.
         let reply: ManualReply
+        /// The fact is the one the technician chose where places print it differently (owner,
+        /// 2026-12-02).
+        var isChoice = false
         var text: String { reply.text }
 
         /// The one fact, when there is one.
@@ -113,6 +116,17 @@ extension FieldSessionService {
         }
     }
 
+    /// The value the turn chooses when it answers "Which one should I use?", whatever else the turn
+    /// looks like: "the first", the manual's title or the value itself. Nil for any other turn,
+    /// which goes where it would have.
+    func chosenFact(said: String, turn: Int?) -> FactLookup? {
+        guard factConversation.isWaitingForChoice, let entry = manualFacts, let session = activeSession else { return nil }
+        let place = FactConversation.Place(job: session.id, book: entry.key, unit: activeEquipment?.unitKey)
+        guard let chosen = factConversation.choose(said, turn: turn, place: place, vocabulary: entry.book.vocabulary)
+        else { return nil }
+        return chosenLookup(chosen, book: entry.book, said: said, turn: turn, sessionID: session.id)
+    }
+
     /// Look up a printed value for the open job. `said` is the technician's own turn, always, and
     /// `turn` its number. `what` and `condition` are a model's, and only explain it
     /// ([[FactGrounding]]). Nil when there are no facts to look in.
@@ -120,8 +134,18 @@ extension FieldSessionService {
         guard let entry = manualFacts, let session = activeSession else { return nil }
         let book = entry.book
         let place = FactConversation.Place(job: session.id, book: entry.key, unit: activeEquipment?.unitKey)
+        // The answer to "Which one should I use?", when this turn is it.
+        if let chosen = factConversation.choose(said, turn: turn, place: place, vocabulary: book.vocabulary),
+           let found = chosenLookup(chosen, book: book, said: said, turn: turn, sessionID: session.id) {
+            return found
+        }
         let outcome = factConversation.resolve(what: what, condition: condition, said: said, turn: turn, place: place,
                                                equipment: activeEquipment, in: book.facts)
+        // A value printed in more than one place that the technician chose earlier on this job.
+        if case .disputed(let facts) = outcome, let chosen = factConversation.choice(among: facts, place: place),
+           let found = chosenLookup(chosen, book: book, said: said, turn: turn, sessionID: session.id) {
+            return found
+        }
         switch outcome {
         case .fact(let fact, let answer):
             let source = noteSource(fact.citation, book: book, turn: turn, sessionID: session.id)
@@ -131,13 +155,27 @@ extension FieldSessionService {
         case .question(let question):
             return FactLookup(outcome: outcome, reply: ManualReply(question.spoken))
         case .disputed(let facts):
-            // Neither page is the answer's, so "show me" reads out where both are.
+            // Neither page is the answer's, so "show me" reads out where both are. The reply ends
+            // by asking which to use, and the next turn may answer it.
             unopenedFact = turn.map { UnopenedFact(turn: $0, sessionID: session.id, place: book.places(of: facts)) }
+            factConversation.askedWhich(facts, place: place, turn: turn)
             return FactLookup(outcome: outcome, reply: book.disputed(facts).at(safetyPlace(for: facts, said: said)))
         case .nothing(let reason):
             return FactLookup(outcome: outcome, reply: ManualReply(
                 book.miss(reason, quantity: book.quantitiesWithValues(in: said).first)))
         }
+    }
+
+    /// A chosen fact said as any fact is, with its limits, safety cards and `Source:` line, after a
+    /// line saying the technician chose it and where it is printed. The other place isn't said again.
+    private func chosenLookup(_ fact: ManualFact, book: ManualFactBook, said: String, turn: Int?,
+                              sessionID: String) -> FactLookup? {
+        guard let answer = FactAnswer(fact, vocabulary: book.vocabulary) else { return nil }
+        let source = noteSource(fact.citation, book: book, turn: turn, sessionID: sessionID)
+        let reply = ManualReply.joined([ManualReply(book.choiceLine(fact)), book.reply(for: fact, answer),
+                                        source.map { ManualReply($0) }], separator: "\n\n")
+        return FactLookup(outcome: .fact(fact, answer), reply: reply.at(safetyPlace(for: [fact], said: said)),
+                          isChoice: true)
     }
 
     // MARK: - The page a fact is printed on
@@ -240,9 +278,15 @@ extension FieldSessionService {
     /// Where a recorded reading falls against the one range printed for it, or nil when that isn't
     /// certain ([[ReadingComparison]]). Changes nothing.
     func readingComparison(said: String, quantity: String, value: String, unit: String?) -> ManualReply? {
-        guard mayAnswerManualTurns, let book = manualFacts?.book, let equipment = activeEquipment else { return nil }
+        guard mayAnswerManualTurns, let entry = manualFacts, let session = activeSession,
+              let equipment = activeEquipment else { return nil }
+        // A value the technician chose between places may be compared, and the reply says so.
+        let place = FactConversation.Place(job: session.id, book: entry.key, unit: equipment.unitKey)
+        let conversation = factConversation
         return ReadingComparison.comparison(said: said, quantity: quantity, value: value, unit: unit,
-                                            equipment: equipment, book: book)?.at(safetyPlace(for: [], said: said))
+                                            equipment: equipment, book: entry.book,
+                                            chosen: { conversation.choice(among: $0, place: place) })?
+            .at(safetyPlace(for: [], said: said))
     }
 
     // MARK: - A local turn
@@ -292,7 +336,8 @@ extension FieldSessionService {
             },
             place: { [weak self] said in self?.safetyPlace(for: [], said: said) },
             safetyNotes: { [weak self] said in self?.safetyNotesReply(to: said) },
-            gave: { [weak self] reply in self?.noteGiven(reply) })
+            gave: { [weak self] reply in self?.noteGiven(reply) },
+            choose: { [weak self] said, turn in self?.chosenFact(said: said, turn: turn) })
     }
 
     /// Make where an accepted answer came from what "show me" opens, and return its `Source:` line.
@@ -357,4 +402,6 @@ struct LocalManualTurnSource {
     let safetyNotes: (_ said: String) -> ManualReply?
     /// The reply the turn ends with.
     let gave: (_ reply: ManualReply) -> Void
+    /// The answer to "Which one should I use?", when the turn is it (owner, 2026-12-02).
+    var choose: (_ said: String, _ turn: Int?) -> FieldSessionService.FactLookup? = { _, _ in nil }
 }

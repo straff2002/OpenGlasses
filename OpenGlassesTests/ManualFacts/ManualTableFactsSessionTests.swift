@@ -252,4 +252,134 @@ final class ManualTableFactsSessionTests: XCTestCase {
         XCTAssertEqual(job.service.manualTableCache.builds, tableReads)
         XCTAssertEqual(job.service.manualFactCache.builds, books)
     }
+
+    // MARK: - Which one to use (owner, 2026-12-02)
+
+    private static let lowFire = "What should the manifold be on low fire, natural gas?"
+
+    /// The dispute, asked in turn `turn`, and its two facts.
+    private func dispute(_ job: Job, turn: Int = 1) throws -> (reply: FieldSessionService.FactLookup, facts: [ManualFact]) {
+        let found = try XCTUnwrap(job.service.lookUpFact(said: Self.lowFire, turn: turn))
+        guard case .disputed(let facts) = found.outcome else {
+            XCTFail("a dispute: \(found.text)")
+            return (found, [])
+        }
+        return (found, facts)
+    }
+
+    private func isManual(_ fact: ManualFact?, _ job: Job) -> Bool { fact?.table.document == job.documentId }
+
+    func testTheDisputeEndsByAskingWhichToUse() async throws {
+        let job = try await startJob()
+        let (found, facts) = try dispute(job)
+        let book = try XCTUnwrap(job.service.manualFacts).book
+        let question = book.whichQuestion(facts)
+        XCTAssertTrue(found.text.hasSuffix(question), found.text)
+        XCTAssertTrue(question.contains("the Invented Service Manual"), question)
+        XCTAssertTrue(question.contains("the vault's own notes"), question)
+        // After the values, the limits and the safety notes; the notes stay a piece of their own.
+        XCTAssertLessThan(try XCTUnwrap(found.text.range(of: "Safety notes.")).lowerBound,
+                          try XCTUnwrap(found.text.range(of: question)).lowerBound)
+        XCTAssertFalse(found.reply.notes.isEmpty)
+        guard case .words(let last)? = found.reply.pieces.last else { return XCTFail("the question is words") }
+        XCTAssertEqual(last, question)
+    }
+
+    func testEachPlainAnswerPicksItsValue() async throws {
+        let job = try await startJob()
+        let answers: [(said: String, manual: Bool)] = [
+            ("the service manual", true), ("Invented Service Manual", true), ("the manual's", true),
+            ("the vault", false), ("the vault's own notes", false), ("0.35 to 0.85", true), ("use 0.30-0.85", false),
+        ]
+        for (said, manual) in answers {
+            job.service.forgetManualFacts()
+            _ = try dispute(job, turn: 10)
+            let chosen = job.service.lookUpFact(said: said, turn: 11)
+            XCTAssertEqual(chosen?.isChoice, true, said)
+            XCTAssertEqual(isManual(chosen?.fact, job), manual, said)
+            XCTAssertTrue(chosen?.text.hasPrefix("You chose the value from ") == true, said)
+            XCTAssertFalse(chosen?.text.contains("This is printed in more than one place") == true, said)
+        }
+        for (index, said) in ["the first", "the second"].enumerated() {
+            job.service.forgetManualFacts()
+            let facts = try dispute(job, turn: 20).facts
+            let chosen = job.service.chosenFact(said: said, turn: 21)
+            XCTAssertEqual(chosen?.fact, facts[index], said)
+        }
+    }
+
+    func testAnUnclearOrOtherAnswerPicksNothingAndTheTurnGoesOn() async throws {
+        let job = try await startJob()
+        for said in ["both", "the one", "0.85", "what's the temperature rise", "the first manual and the vault"] {
+            job.service.forgetManualFacts()
+            _ = try dispute(job, turn: 1)
+            XCTAssertNil(job.service.chosenFact(said: said, turn: 2), said)
+            // The question is gone: the next turn is no answer to it.
+            XCTAssertNil(job.service.chosenFact(said: "the manual", turn: 3), said)
+            XCTAssertNotEqual(job.service.lookUpFact(said: "the manual", turn: 3)?.isChoice, true, said)
+        }
+        // Only the very next turn answers it.
+        job.service.forgetManualFacts()
+        _ = try dispute(job, turn: 1)
+        XCTAssertNil(job.service.chosenFact(said: "the manual", turn: 3))
+    }
+
+    func testTheChoiceHoldsForTheJobAndIsForgotten() async throws {
+        let job = try await startJob()
+        _ = try dispute(job, turn: 1)
+        XCTAssertNotNil(job.service.chosenFact(said: "the manual", turn: 2))
+        // Later in the same job, the chosen value is given with the line, and the other isn't said.
+        let later = try XCTUnwrap(job.service.lookUpFact(said: Self.lowFire, turn: 7))
+        XCTAssertTrue(later.isChoice)
+        XCTAssertTrue(later.text.contains("You chose the value from Invented Service Manual."), later.text)
+        XCTAssertTrue(later.text.contains("0.35 to 0.85"), later.text)
+        XCTAssertFalse(later.text.contains("0.30 to 0.85"), later.text)
+        XCTAssertTrue(later.text.contains("Source:"), later.text)
+
+        // Another unit and back: forgotten.
+        job.service.setEquipment(try ManualFactSupport.lennoxUnit("070XV36B"))
+        job.service.setEquipment(try ManualFactSupport.lennoxUnit("090XV60C"))
+        XCTAssertNotEqual(try XCTUnwrap(job.service.lookUpFact(said: Self.lowFire, turn: 8)).isChoice, true)
+
+        // The book changing: forgotten.
+        _ = try dispute(job, turn: 10)
+        XCTAssertNotNil(job.service.chosenFact(said: "the vault", turn: 11))
+        _ = await job.store.replaceTables([Self.table()], documentId: job.documentId)
+        guard case .disputed = try XCTUnwrap(job.service.lookUpFact(said: Self.lowFire, turn: 12)).outcome else {
+            return XCTFail("a new book has no choice")
+        }
+
+        // The job's facts forgotten, as at its end: forgotten.
+        XCTAssertNotNil(job.service.chosenFact(said: "the vault", turn: 13))
+        job.service.forgetManualFacts()
+        guard case .disputed = try XCTUnwrap(job.service.lookUpFact(said: Self.lowFire, turn: 14)).outcome else {
+            return XCTFail("forgotten with the job")
+        }
+    }
+
+    func testAChosenValueIsComparedAndNeverGivenWithoutAModel() async throws {
+        let job = try await startJob()
+        let reading = "log manifold pressure 0.32 inches of water column on low fire, natural gas"
+        func compare() -> ManualReply? {
+            job.service.readingComparison(said: reading, quantity: "manifold pressure", value: "0.32", unit: "in. w.c.")
+        }
+        XCTAssertNil(compare(), "a dispute isn't compared")
+        _ = try dispute(job, turn: 1)
+        XCTAssertNotNil(job.service.chosenFact(said: "the service manual", turn: 2))
+        let compared = try XCTUnwrap(compare()).text
+        XCTAssertTrue(compared.hasPrefix("That's below the range you chose."), compared)
+        XCTAssertTrue(compared.contains("You chose the value from Invented Service Manual."), compared)
+        // Nobody can be asked without signal, so a chosen value isn't said there either.
+        XCTAssertNil(job.service.factReplyWithoutModel(Self.lowFire, turn: 3))
+    }
+
+    func testWithTheSwitchOffNoChoiceIsAskedOrMade() async throws {
+        let job = try await startJob()
+        _ = try dispute(job, turn: 1)
+        Config.manualFactsEnabled = false
+        XCTAssertNil(job.service.chosenFact(said: "the manual", turn: 2))
+        XCTAssertNil(job.service.lookUpFact(said: "the manual", turn: 2))
+        XCTAssertNil(job.service.readingComparison(said: "log manifold pressure 0.32 inches of water column on low fire, natural gas",
+                                                   quantity: "manifold pressure", value: "0.32", unit: "in. w.c."))
+    }
 }
