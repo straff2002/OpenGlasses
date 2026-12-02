@@ -1,7 +1,7 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
 **Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes merged
-2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built, tested and rerun on a phone 2026-12-02; that run's own two fixes (job starts, a full-window error) worked on a fourth phone run, whose own fixes are written, not compiled; none merged · device pass owed · P1 planned
+2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built, tested and rerun on a phone 2026-12-02; that run's own two fixes (job starts, a full-window error) worked on a fourth phone run, whose own fixes are written, not compiled; then made read-only on a job (owner decision, 2026-12-02, own PR, not compiled); none merged · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -394,6 +394,24 @@ nothing, are claims. Not "set to cool", "set for 10 minutes", or a promise that 
 ("once you give me the value", "Tell me the value and I'll record it"). Replayed, all 7 wrong values
 are left off and the 8 replies change, each for the better. Runs 2 and 3 replay as before. 941
 standalone checks pass.
+
+### Read-only on a job (owner decision, 2026-12-02)
+
+After four phone runs, each finding new ways this model got the record wrong, **it saves nothing to
+the job.** It can still start, pause, resume and end one, and ask for an expert. Everyday tools are
+unchanged.
+
+- **Offered:** `field_session`, `deliver_report` and `table_lookup`. `reading`, `evidence`,
+  `parts_request` and `van_stock` are not (`AppleOnDeviceToolSet.jobRecordIsReadOnly`).
+- **Refused:** any other `field_session` change (job number, name, unit, a job ahead), as `readOnly`.
+  A new job starts with only its mode and vault; what was said about it isn't kept.
+- **Said:** when a save was asked for, "This phone's built-in model can't save to the job. A
+  downloaded model can, in Settings > …", in place of "Please say it again". The instructions on the
+  device say the same, and an open job's summary no longer asks for the job number.
+- **Not changed:** cloud and downloaded models, and a cloud model given these instructions.
+- Replaying the fourth run as read-only, 111 of 250 replies change. Every save request gets the line,
+  and no job start, everyday turn or plain question does. The record checks above stay, as a second
+  line of defence and for a later decision to allow saving again.
 
 ### To check on a phone
 

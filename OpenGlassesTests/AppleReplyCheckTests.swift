@@ -622,6 +622,29 @@ final class AppleReplyCheckTests: XCTestCase {
         }
     }
 
+    /// Owner decision, 2026-12-02: asked to save, a read-only model says it can't, and where it can.
+    func testAReadOnlyJobSaysWhereSavingIsDone() {
+        let line = AppleReplyCheck.cantSave(settingsPath: "Settings > Intelligence")
+        func readOnly(_ reply: String, turn: String, calls: [Call] = [], job: AppleOnDeviceInstructions.JobSummary? = nil) -> String {
+            AppleReplyCheck.check(.init(reply: reply, turn: turn, calls: calls, job: job, fieldAssistActive: true,
+                                        assistantName: "Avenkin", cantSaveLine: line)).text
+        }
+        XCTAssertEqual(readOnly("I\u{2019}ve recorded supply air at 140 degrees.", turn: "Supply air is 140 degrees", job: job()),
+                       "Nothing was saved just then. " + line)
+        let refused = Call(name: "reading", arguments: ["action": "record_reading", "quantity": "supply air", "value": "140"],
+                           result: Call.message(for: .readOnly, unsaid: []), run: .notRun, refusal: .readOnly)
+        XCTAssertEqual(readOnly("Done.", turn: "Log supply air 140", calls: [refused], job: job()),
+                       "No reading was saved. " + line)
+        XCTAssertFalse(readOnly("What was measured?", turn: "Log suction pressure 118 psi", job: job()).contains("Please say it again"))
+        // Nothing to save: nothing added.
+        let started = Call(name: "field_session", arguments: ["action": "start"],
+                           result: "Started AI-only Field Assist session against the Plant A vault. Session id: 7E140BC2.")
+        XCTAssertFalse(readOnly("The job is started.", turn: "Start a new job", calls: [started]).contains(line))
+        XCTAssertEqual(readOnly("It\u{2019}s sunny.", turn: "What\u{2019}s the weather?", job: job()), "It\u{2019}s sunny.")
+        XCTAssertEqual(readOnly("I can\u{2019}t save to the job on this model.", turn: "Log supply air 140", job: job()),
+                       "I can\u{2019}t save to the job on this model.")
+    }
+
     func testAGuessAtASaveIsAClaim() {
         let question = "Do you want me to open a new session for this issue?"
         XCTAssertEqual(check("The error appears to be recorded. " + question, turn: "E207").text,

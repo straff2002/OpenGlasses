@@ -5999,7 +5999,9 @@ class LLMService: ObservableObject {
             let checked = AppleReplyCheck.check(.init(
                 reply: answer, turn: turn.words, history: history, calls: turn.calls,
                 job: FieldSessionService.shared.activeSession.map(AppleOnDeviceInstructions.JobSummary.init(session:)),
-                fieldAssistActive: Config.fieldAssistActive))
+                fieldAssistActive: Config.fieldAssistActive,
+                cantSaveLine: AppleOnDeviceToolSet.jobRecordIsReadOnly
+                    ? AppleReplyCheck.cantSave(settingsPath: "Settings > \(SettingsHub.path(to: .intelligence))") : nil))
             if checked.verdict != .kept {
                 PrivacyLog.model(.appleReplyReplaced, provider: PrivacyToken("appleOnDevice"),
                                  count: turn.calls.count, characters: answer.count,
@@ -6138,7 +6140,8 @@ class LLMService: ObservableObject {
                 job.spokenReadings.filter { !$0.isRuleChain && $0.unitScope == job.continuityScope }.map(\.quantity)
             }
             switch AppleRecordCall.admit(name: name, arguments: made, turn: turn?.words ?? "", before: turn?.before,
-                                         offered: turn?.offered ?? false, readings: readings) {
+                                         offered: turn?.offered ?? false, readings: readings,
+                                         readOnly: AppleOnDeviceToolSet.jobRecordIsReadOnly) {
             case .run(let admitted, let dropped):
                 args = admitted
                 unsaid = dropped

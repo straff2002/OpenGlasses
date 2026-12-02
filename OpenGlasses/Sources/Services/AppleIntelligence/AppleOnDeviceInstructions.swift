@@ -125,11 +125,16 @@ enum AppleOnDeviceInstructions {
         if !inputs.spokenManners.isEmpty {
             parts.append(("spoken manners (on-device)", inputs.spokenManners, nil))
         }
-        if let job = inputs.job {
+        if var job = inputs.job {
+            // On the device nothing is saved to the job, so it never asks for what it can't keep.
+            if inputs.includesManualsNote { job.questions = [] }
             parts.append(("field assist: job summary", job.render(), nil))
         }
         if inputs.includesManualsNote, inputs.job != nil || inputs.fieldAssistActive {
             parts.append(("field assist: manuals note", manualsNote(settingsPath: inputs.modelSettingsPath), nil))
+        }
+        if inputs.includesManualsNote, inputs.job != nil || inputs.fieldAssistActive {
+            parts.append(("field assist: read only", readOnlyNote(settingsPath: inputs.modelSettingsPath), nil))
         }
         if inputs.includesManualsNote, inputs.job == nil, inputs.fieldAssistActive {
             parts.append(("field assist: starting a job", startingNote, nil))
@@ -183,7 +188,15 @@ enum AppleOnDeviceInstructions {
     /// On iOS 27.3 "Start a new job" was answered with a question about the site or the fault in
     /// every run, and no job started.
     static let startingNote = "NEW JOB: when the technician asks to start a job, call field_session with action "
-        + "'start' at once, with only what they said. Ask for the job number or anything else after it has started."
+        + "'start' at once. Ask nothing first."
+
+    /// Owner decision, 2026-12-02: this model saves nothing to the job (`AppleOnDeviceToolSet`).
+    static func readOnlyNote(settingsPath: String) -> String {
+        "JOB RECORD: you can start, pause, resume or end a job, and nothing else. You cannot save readings, a job "
+            + "number, a job name, a unit, photos, parts or stock. When asked to, say plainly that this phone's "
+            + "built-in model can't save to the job and that a downloaded model in \(settingsPath) can. Never say "
+            + "something was saved."
+    }
 
     /// The persona without its camera section: this model is never sent a photo, and the section
     /// insists it can see one.

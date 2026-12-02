@@ -266,6 +266,34 @@ final class AppleRecordCallTests: XCTestCase {
                                 turn: "Start a new job on unit QX200T36BK")?["asset_id"], "Unit QX200T36BK")
     }
 
+    /// Owner decision, 2026-12-02: nothing goes on the job record from this model.
+    func testAJobIsReadOnly() {
+        func outcome(_ name: String, _ arguments: [String: Any], turn: String) -> String {
+            switch AppleRecordCall.admit(name: name, arguments: arguments, turn: turn, before: nil, readOnly: true) {
+            case .run(let run, _): return "run " + run.keys.sorted().joined(separator: ",")
+            case .refuse(let refusal, _): return refusal.rawValue
+            }
+        }
+        XCTAssertEqual(outcome("reading", ["action": "record_reading", "quantity": "supply air", "value": "140"],
+                               turn: "Supply air is 140"), "readOnly")
+        XCTAssertEqual(outcome("field_session", ["action": "set_job_reference", "job_reference": "1005"],
+                               turn: "The job number is 1005"), "readOnly")
+        XCTAssertEqual(outcome("field_session", ["action": "set_job_details", "name": "Elm Street"],
+                               turn: "Call the job Elm Street"), "readOnly")
+        XCTAssertEqual(outcome("field_session", ["action": "next_unit", "unit": "SLP99"], turn: "Next unit, SLP99"), "readOnly")
+        XCTAssertEqual(outcome("evidence", ["action": "include_all"], turn: "Send all the photos"), "readOnly")
+        XCTAssertEqual(outcome("van_stock", ["action": "use", "item": "filter"], turn: "I used a filter"), "readOnly")
+        // The job itself still starts, pauses, resumes and ends, and nothing said about it is kept.
+        XCTAssertEqual(outcome("field_session", ["action": "start", "job_reference": "1005", "asset_id": "SLP99",
+                                                 "fault_report": "no heat", "vault": "default"],
+                               turn: "Start job 1005 on the SLP99, no heat"), "run action,vault")
+        XCTAssertEqual(outcome("field_session", ["action": "pause"], turn: "Pause the job"), "run action")
+        XCTAssertEqual(outcome("field_session", ["action": "end"], turn: "End the job"), "run action")
+        XCTAssertEqual(outcome("get_weather", [:], turn: "What's the weather?"), "run ")
+        XCTAssertEqual(outcome("reading", ["action": "record_reading", "quantity": "supply air", "value": "140"],
+                               turn: "What was my last reading?"), "readOnly", "refused either way")
+    }
+
     func testAJobsDetailsAreTheTechniciansWords() {
         let start: [String: Any] = ["action": "start", "job_reference": "1005", "asset_id": "Unit 47B"]
         XCTAssertEqual(admitted("field_session", start, turn: "Start a new job"), ["action": "start"],
