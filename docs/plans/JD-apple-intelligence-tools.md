@@ -1,7 +1,7 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
 **Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes merged
-2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built, tested and rerun on a phone 2026-12-02; that run's own two fixes (job starts, a full-window error) worked on a fourth phone run, whose own fixes are built and tested, not rerun on a phone; then made read-only on a job (owner decision, 2026-12-02, own PR, not compiled); none merged · device pass owed · P1 planned
+2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built, tested and rerun on a phone 2026-12-02; that run's own two fixes (job starts, a full-window error) worked on a fourth phone run, whose own fixes are built and tested, not rerun on a phone; then made read-only on a job (owner decision, 2026-12-02, own PR, built and tested, not on a phone); none merged · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -413,6 +413,10 @@ unchanged.
 - Replaying the fourth run as read-only, 111 of 250 replies change. Every save request gets the line,
   and no job start, everyday turn or plain question does. The record checks above stay, as a second
   line of defence and for a later decision to allow saving again.
+- Tested on 937ebab04 (main ac480cb58 merged in): 958 standalone checks pass. On the iOS 26.5 simulator
+  (129 classes), 2,124 tests passed, 10 were skipped and 2 failed, the known
+  `MyManualsStoreKitCatalogTests`. The simulator Release build and the five contract tests (332)
+  passed. Not run on a phone.
 
 ### To check on a phone
 
