@@ -1,7 +1,10 @@
 # Plan NQ — One Conversation Suite for Every Model (the same scripted conversations, graded the same way, on Apple's model, downloaded models and the cloud)
 
-**Status:** 📝 Drafted 2026-12-02. Nothing built. 13 decisions for the owner, each with a
-recommendation. Docs only.
+**Status:** 📝 Drafted 2026-12-02. Nothing built. Docs only. On 2026-12-02 the owner settled how
+often it runs and in what order. Live runs are manual only, every so often, with no schedule and no
+run required by a pull request. The on-device runners (Apple's model and downloaded models) come
+first. The cloud runner comes last, and the owner runs it by hand when he chooses, to keep costs
+down. The owner picks the provider for each cloud run, so he doesn't pay to cover all of them. Decisions 6, 7 and 8 are taken. The other 10 are open, each with a recommendation.
 **Track:** Quality and safety of answers, every model the app can use.
 **Builds on:**
 - Plan [MQ](MQ-local-model-tool-harness-and-qualification.md): the local tool corpus v2, its graders and the device
@@ -54,7 +57,7 @@ results. The same graders run on every runner:
 1. CI, with a scripted model playing each case's reference replies (no model called).
 2. Apple's on-device model, on a phone.
 3. Downloaded GGUF and MLX models, on a phone.
-4. Cloud providers (Anthropic, OpenAI, Gemini), from the Mac, with the app's real prompts and tool
+4. A cloud provider (Anthropic, OpenAI or Gemini), one chosen per run, from the Mac, with the app's real prompts and tool
    schemas.
 
 Every run writes one results file in one format. A report puts runs side by side: cases down the
@@ -242,15 +245,17 @@ fixture for the prompts and tool schemas.
   sends and never has its own copy. Without this step the runner would drift from the app.
 - **The tool loop.** Each turn: send, run any tool calls against `ModelSuiteWorld`, send the results
   back framed the way the app frames them, and repeat up to the app's own call limit.
-- **Models.** The app's default model for each provider, plus any model named on the command line
-  (decision 6).
+- **Providers and models: the owner picks.** Each run names one provider (`--provider anthropic`,
+  `openai` or `gemini`) and, optionally, a model (`--model <id>`; default: the app's current default
+  for that provider). A run never covers every provider by default. To compare two, run each and put
+  both results files in one report. A provider without a key is refused before anything is sent.
 - **Keys.** Read at run time from the Mac's login keychain (`security find-generic-password`), never
   from the repository, an environment file or the command line. They are never written to a results
-  file or a log. A provider with no key is skipped and the report says so.
+  file or a log. With no key for the chosen provider, the run stops before sending anything.
 - **Budget.** Before a run, the runner estimates the cost from the fixture's token counts, the number
   of turns and rounds, and a price table in `cloud/prices.json` (dated, edited by hand). It refuses to
   start above the cap. During the run it adds up the reported token usage and stops cleanly, writing
-  what it has, when the cap is reached. Proposed cap: US$10 for one run across all providers
+  what it has, when the cap is reached. Proposed cap: US$10 for one run
   (decision 7). Each results file records tokens in and out and the estimated cost.
 - **Rate limits.** One request at a time per provider. It honours `retry-after`, backs off
   exponentially, and gives up after three tries. A turn that gave up is `providerError`, not a model
@@ -263,7 +268,7 @@ fixture for the prompts and tool schemas.
   a user's phone is ever used.
 - **Never in ordinary CI.** The runner is not a test target and is not in any workflow that runs on
   a pull request. It refuses to run when `CI` is set unless `MODEL_SUITE_ALLOW_CI=1` is also set,
-  which only a manually started workflow would ever set (decision 8).
+  which only a manually started workflow would ever set. None is planned (decision 8).
 
 ---
 
@@ -302,20 +307,23 @@ pull request.
 
 | When | Which runners |
 |---|---|
-| Every pull request | CI (scripted) only, as part of the ordinary unit tests |
-| A change to a prompt, a tool description, the tool fitting or routing, a default model, or a provider request body | The fixture test fails and names what moved. The pull request then carries a report from the runners whose path changed: cloud for a cloud prompt or request change, Apple for the Apple path, a phone local run for the on-device prompt |
-| Adopting or changing a downloaded model | Apple and local on a phone, as qualification does today |
-| A provider's new default model | That provider's cloud run, before the app's default moves |
-| On demand | Any runner |
-| Nightly or weekly | Not at first (decision 8) |
+**Owner's decision, 2026-12-02: live runs are manual, every so often.** No scheduled run, no
+nightly or weekly job, and no pull request has to wait for a live run.
 
-A reviewer cannot tell from the diff alone whether a run was done, so the PR template gets a line:
-"Model suite: not affected / report attached / owed (why)".
+| When | Which runners |
+|---|---|
+| Every pull request | CI (scripted) only, as part of the ordinary unit tests. It costs nothing and calls no model |
+| A change to a prompt, a tool description, the tool fitting or routing | The fixture test fails and names what moved, and the fixture is regenerated in that pull request. No live run is required. The next manual run's report shows it ran against the new fixture, and marks a comparison with an older run whose digests differ |
+| Every so often, when the owner chooses | On-device first: Apple's model and the qualified downloaded models on a phone. Both cost nothing to run |
+| Adopting or changing a downloaded model | Apple and local on a phone, as qualification does today |
+| When the owner wants a cloud comparison (for example, before moving a provider's default model) | The cloud runner, run by hand from the Mac, within its budget cap |
+
+No workflow runs a live runner, scheduled or otherwise.
 
 ## How this relates to the safety corpus and the v2 corpus
 
 - **The safety corpus** stays as it is. It tests the app's handling of fixed vision responses, which
-  is a different layer with a different metric set. NQ is model-side, for conversation turns. P5
+  is a different layer with a different metric set. NQ is model-side, for conversation turns. P3
   amends its README's "Model-side evaluation" bullet to say that model-side evaluation of
   conversation turns is done by this suite, and that it is still not done for vision. It doesn't
   claim more than that.
@@ -337,16 +345,17 @@ A reviewer cannot tell from the diff alone whether a run was done, so the PR tem
   reproduces the private apps' last findings. Then retire them (decision 11).
 - **P2, downloaded models on a phone.** The same argument on `LocalToolLoop`. One run each for the
   models qualified today, reported beside Apple's.
-- **P3, the cloud runner.** P3a moves the provider request body builders out of `LLMService`, with
-  byte-for-byte tests, as its own pull request. P3b is the Mac runner: keys, budget, rate limits.
-  First runs on the three providers' default models.
-- **P4, the report and baselines.** The side-by-side report with every runner, committed baseline
-  summaries, and the comparison with the last baseline.
-- **P5, when it runs.** The PR template line, the safety corpus README change, and, if the owner
-  chooses, a scheduled or manually started workflow.
+- **P3, the on-device report and baselines.** The side-by-side report for Apple and downloaded
+  models, committed baseline summaries, the comparison with the last baseline, and the safety
+  corpus README change. With this phase done, the on-device side is complete.
+- **P4, the cloud runner (last; the owner runs it by hand).** P4a moves the provider request body
+  builders out of `LLMService`, with byte-for-byte tests, as its own pull request. P4b is the Mac
+  runner: keys, the budget cap, rate limits, and cloud columns in the same report. It is built only
+  when the owner wants a cloud comparison, and each run is started by hand.
 
 Each phase is its own pull request. P0 is useful alone: it turns the hand-run conversations into
-checked, versioned cases.
+checked, versioned cases. P0 to P3 cover the on-device models. P4 can wait without holding any of
+them back.
 
 ## What this does not cover
 
@@ -370,9 +379,9 @@ checked, versioned cases.
 | 3 | Where tool results come from | A stateful `ModelSuiteWorld` in Swift for the job and the name, and plain text results in each case's `world` table |
 | 4 | Which grade decides whether a model passes | The model's own grade. The app's grade is always shown beside it, so a check that hides a fault is visible |
 | 5 | How the cloud runner sends requests | A Mac command-line runner that compiles the app's request body builders, after P3a moves them out of `LLMService`. Not a simulator test: keys stay in one Mac process, and it doesn't add a second simulator build |
-| 6 | Which cloud models | Each of Anthropic, OpenAI and Gemini at the app's current default model, plus any model named for a run. Other providers later |
-| 7 | Budget | US$10 per run across all providers, a hard stop, 3 rounds per case for the cloud (5 for Apple and local, which cost nothing to run) |
-| 8 | Cadence | Before any change to a prompt, tool description, routing or default model (the fixture test forces the question), on demand, and at model adoption. No nightly run at first. Look again after a month of runs |
+| 6 | Which cloud models | **Taken 2026-12-02:** the owner picks one provider per run (Anthropic, OpenAI or Gemini), and optionally a model, defaulting to the app's current default for that provider. Nothing runs every provider by default. Other providers later |
+| 7 | Budget | **Taken 2026-12-02:** the cloud runs only when the owner starts it, to keep costs down. Proposed safeguard: a US$10 hard stop per run (one provider per run), and 3 rounds per case for the cloud (5 for Apple and local, which cost nothing to run) |
+| 8 | Cadence | **Taken 2026-12-02:** manual only, every so often. No nightly, weekly or scheduled run, and no pull request needs a live run. On-device runners first; cloud by hand when the owner chooses. CI's scripted run stays on every pull request, since it calls no model |
 | 9 | The bar | No critical failure in any round, high under 5 %, as proposed and not approved, the way the safety corpus states its thresholds. Live runs never block a pull request. Only CI's scripted run does |
 | 10 | Where results are kept | Raw results stay outside the repository. Committed summary baselines (counts only, no replies) live in `Scripts/model-behaviour-suite/baselines/`, one per runner and model |
 | 11 | The private Apple check apps | Retire them once P1 reproduces their last findings. Their stand-in tools and conversations are ported into the suite, not copied wholesale |
