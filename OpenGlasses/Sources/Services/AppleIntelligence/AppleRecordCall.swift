@@ -193,7 +193,7 @@ struct AppleRecordCall {
                       offered: Bool = false, readings: [String]? = nil) -> Admission {
         guard !records(name: name, arguments: arguments).isEmpty else { return .run(arguments, unsaid: []) }
         let accepts = offered && agrees(turn)
-        if !accepts, !isAskedFor(name: name, arguments: arguments, turn: turn, before: before, offered: offered) {
+        if !accepts, !isAskedFor(name: name, arguments: arguments, turn: turn, before: before) {
             return .refuse(.notAsked, unsaid: [])
         }
 
@@ -335,12 +335,13 @@ struct AppleRecordCall {
     /// A change with no value to check needs a word for it. The rest are held by their values, and
     /// `field_session`'s `end` by the tool itself.
     ///
-    /// A new job can also be asked for the turn before, when the model asked for details and this
-    /// turn gives them. On iOS 27.3 it never started one on "Start a new job": it asked for the
-    /// site or the fault, and called `start` on the answer, 9 times in two runs, each refused. The
-    /// tool refuses a second job, so this can't open one beside another.
-    private static func isAskedFor(name: String, arguments: [String: Any], turn: String,
-                                   before: String? = nil, offered: Bool = false) -> Bool {
+    /// A new job can also be asked for the turn before, when this turn gives what the model asked
+    /// for. On iOS 27.3 it never started one on "Start a new job": it asked for the site or the
+    /// fault, and called `start` on the answer, 9 times in two runs, each refused. Whether that
+    /// reply still asked anything isn't read: this check often replaces it with "No job was
+    /// started." A question or a "no" isn't an answer, and the tool refuses a second job, so this
+    /// can't open one beside another.
+    private static func isAskedFor(name: String, arguments: [String: Any], turn: String, before: String? = nil) -> Bool {
         if AppleReplyCheck.isQuestion(turn), !AppleReplyCheck.isRequest(turn) { return false }
         let call = LocalToolLoop.Call(id: "", name: name, arguments: arguments)
         let action = action(arguments)
@@ -348,7 +349,9 @@ struct AppleRecordCall {
         case ("reading", _): return !saysNotToSave(turn) && !LocalToolLoop.screened(call, turn: turn, routed: [])
         case ("field_session", "start"):
             if asksToStart(turn) { return !LocalToolLoop.screened(call, turn: turn, routed: []) }
-            guard offered, let before, asksToStart(before), !declines(turn) else { return false }
+            guard let before, asksToStart(before), !AppleReplyCheck.isQuestion(turn), !declines(turn) else {
+                return false
+            }
             return !LocalToolLoop.screened(call, turn: before, routed: [])
         default:
             guard let words = actionWords["\(name).\(action)"] ?? actionWords[name] else { return true }
@@ -439,13 +442,16 @@ struct AppleRecordCall {
             + #"|\b(?:start|starting|begin|beginning)\s+work\s+on\b"#,
         options: [.caseInsensitive])
 
-    /// "No", "never mind", "not now": the answer to a question that turns it down.
+    /// "No", "never mind", "not now": the answer to a question that turns it down. Not "No heat,
+    /// E200", which is the fault.
     private static func declines(_ turn: String) -> Bool {
         let words = Said.words(in: turn)
         guard let first = words.first else { return true }
         let spoken = " " + words.joined(separator: " ") + " "
-        return ["no", "nope", "nah", "cancel", "stop", "wait", "forget", "don", "never", "hold", "later"].contains(first)
-            || [" never mind ", " not now ", " don t ", " do not ", " no job ", " not a job ", " no new "].contains { spoken.contains($0) }
+        return (["no", "nope", "nah"].contains(first) && (words.count <= 2 || words.dropFirst().first == "thanks"))
+            || ["cancel", "stop", "wait", "forget", "don", "never", "hold", "later"].contains(first)
+            || [" never mind ", " not now ", " don t ", " do not ", " no job ", " not a job ", " no new ", " just a question "]
+                .contains { spoken.contains($0) }
     }
 
     /// "Yes", "ok, go ahead": the answer to an offer, when the last reply made one.

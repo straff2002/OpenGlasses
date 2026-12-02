@@ -228,13 +228,16 @@ final class AppleRecordCallTests: XCTestCase {
     /// answer, 9 times in two runs.
     func testANewJobCanBeAskedForTheTurnBefore() {
         for turn in ["Supply air is 140 degrees", "Job number \u{201C}Elm Street 14\u{201D}", "Unit QX200T36BK",
-                     "Error e207", "It's the Elm Street furnace, no heat"] {
+                     "Error e207", "It's the Elm Street furnace, no heat", "No heat, E200"] {
+            // Whatever the reply said: this check often replaces it with "No job was started."
+            XCTAssertNotNil(admitted("field_session", ["action": "start"], turn: turn, before: "Start a new job"), turn)
             XCTAssertNotNil(admitted("field_session", ["action": "start"], turn: turn, before: "Start a new job", offered: true), turn)
-            // Not when the last reply asked nothing, or the request was something else.
-            XCTAssertNil(admitted("field_session", ["action": "start"], turn: turn, before: "Start a new job"), turn)
+            // Not when the request was something else.
             XCTAssertNil(admitted("field_session", ["action": "start"], turn: turn, before: "Next step?", offered: true), turn)
+            XCTAssertNil(admitted("field_session", ["action": "start"], turn: turn, before: "The new igniter didn't work"), turn)
         }
-        for turn in ["No", "Never mind", "Not now", "Don't start it yet", "Cancel that", "What do you need?"] {
+        for turn in ["No", "No thanks", "Never mind", "Not now", "Don't start it yet", "Cancel that", "What do you need?",
+                     "Can you tell me the weather?"] {
             XCTAssertNil(admitted("field_session", ["action": "start"], turn: turn, before: "Start a new job", offered: true), turn)
         }
         let start: [String: Any] = ["action": "start", "job_reference": "Elm Street 14", "customer": "Smith Heating"]
