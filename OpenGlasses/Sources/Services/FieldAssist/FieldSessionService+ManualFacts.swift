@@ -35,28 +35,37 @@ extension FieldSessionService {
     /// its manuals are still there, its checks, the organisation's switch and its editions. Each of
     /// those is cheap to read; none of them is a table.
     func manualFactTables(store: VaultStore) -> ManualTableCache.Entry {
-        guard let documentStore else { return .noManuals }
-        let vaultId = store.manifest.id
-        let ledger = VaultImporter.documentLedger(for: vaultId)
-        let imported = ledger.entries.filter { $0.capturedManual == nil }.map(\.documentId)
-        guard !imported.isEmpty else { return .noManuals }
-        let available = VaultManualRemoval.availabilityCheck(forVault: vaultId, documentStore: documentStore,
-                                                             capturedCatalog: capturedManuals)
-        let ids = Array(Set(imported.filter(available))).sorted()
-        guard !ids.isEmpty else { return .noManuals }
-        let signal = ManualTableSignal(
-            vaultID: vaultId, store: ObjectIdentifier(documentStore), tableGeneration: documentStore.tableGeneration,
-            ledger: ledger, documentIds: ids, checks: VaultTableChecks.checks(vaultId: vaultId),
-            requireChecked: Config.organizationRequiresTableChecks, documents: store.manifest.documents)
+        guard let documentStore,
+              let signal = Self.manualTableSignal(store: store, documentStore: documentStore,
+                                                  capturedCatalog: capturedManuals) else { return .noManuals }
         let editions = documentEditions(of: store)
         return manualTableCache.entry(for: signal) {
             Self.manualTables(signal, documentStore: documentStore, editions: editions)
         }
     }
 
-    /// The tables `signal` stands for, read from the store. Only ever called through the cache.
-    private static func manualTables(_ signal: ManualTableSignal, documentStore: DocumentStore,
-                                     editions: DocumentEditions) -> [TableLookup.Source] {
+    /// What a vault's manual tables depend on, read without a table, or nil when it has no manual
+    /// they could come from: none imported, none still there, or every one photographed. Also what
+    /// the vault check reads them by (Plan MV P2).
+    static func manualTableSignal(store: VaultStore, documentStore: DocumentStore,
+                                  capturedCatalog: CapturedManualCatalog?) -> ManualTableSignal? {
+        let vaultId = store.manifest.id
+        let ledger = VaultImporter.documentLedger(for: vaultId)
+        let imported = ledger.entries.filter { $0.capturedManual == nil }.map(\.documentId)
+        guard !imported.isEmpty else { return nil }
+        let available = VaultManualRemoval.availabilityCheck(forVault: vaultId, documentStore: documentStore,
+                                                             capturedCatalog: capturedCatalog)
+        let ids = Array(Set(imported.filter(available))).sorted()
+        guard !ids.isEmpty else { return nil }
+        return ManualTableSignal(
+            vaultID: vaultId, store: ObjectIdentifier(documentStore), tableGeneration: documentStore.tableGeneration,
+            ledger: ledger, documentIds: ids, checks: VaultTableChecks.checks(vaultId: vaultId),
+            requireChecked: Config.organizationRequiresTableChecks, documents: store.manifest.documents)
+    }
+
+    /// The tables `signal` stands for, read from the store: a job reads them through its cache.
+    static func manualTables(_ signal: ManualTableSignal, documentStore: DocumentStore,
+                             editions: DocumentEditions) -> [TableLookup.Source] {
         let stored = documentStore.storedTables(namespace: DocumentStore.vaultNamespace(signal.vaultID),
                                                 documentIds: signal.documentIds)
         guard !stored.isEmpty else { return [] }

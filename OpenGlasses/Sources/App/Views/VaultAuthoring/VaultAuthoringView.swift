@@ -188,7 +188,7 @@ struct VaultAuthoringView: View {
         var files: [String: String] = [:]
         for file in manifest.files { files[file] = store.read(file) ?? "" }
         let warnings = PublishingCheck.warnings(files: files, record: VaultAuthoringRecord.load(vaultId: vaultId),
-                                                privateExport: false)
+                                                privateExport: false, factWords: store.factWordsData().vault)
         if warnings.isEmpty { export() } else { exportWarnings = ExportWarnings(warnings: warnings) }
     }
 

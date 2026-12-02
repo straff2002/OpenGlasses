@@ -178,8 +178,9 @@ struct ManualFactBook {
     func isCertain(_ fact: ManualFact, said: String, equipment: EquipmentIdentity) -> Bool {
         // A value read from a picture of a manual's table is never given without a model to say so
         // and a page to check (Plan MV P2). A vault's own text has none.
+        // Nor is one whose row was read through an annotation: what the author wrote is the reading.
         guard let unit = models.model(of: equipment), fact.isRead, fact.quantityBasis == .known, fact.pictureNote == nil,
-              fact.scope.applies(to: equipment) == .applies else { return false }
+              !fact.isAnnotated, fact.scope.applies(to: equipment) == .applies else { return false }
         let heard = FactGrounding.hear(said, vocabulary: vocabulary, models: models)
         // A model named in the turn has to be the unit's own.
         guard heard.models.allSatisfy({ $0 == unit }) else { return false }

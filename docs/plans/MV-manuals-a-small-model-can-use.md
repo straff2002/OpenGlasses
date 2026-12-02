@@ -728,9 +728,10 @@ shouldn't either.
 
 ## P2 as built
 
-Part A only: facts and cards from a vault's imported manuals. Part B (`facts.json` annotations
-and LW's authoring) isn't started. Written 2026-12-02. Not yet compiled or run, and not checked on
-a phone. All of it is behind `Config.manualFactsEnabled`, still off by default.
+Part A: facts and cards from a vault's imported manuals. Part B: `facts.json` annotations and
+LW's authoring, and a cache so a turn reads no table (below, after part A's questions). Written
+2026-12-02. Not yet compiled or run, and not checked on a phone. All of it is behind
+`Config.manualFactsEnabled`, still off by default.
 
 **What each turn now does with manuals.** The same as P1, with more to find:
 
@@ -849,8 +850,8 @@ model, the switch off). Every imported table and chunk in them is made up. `Fact
 - A manual's limits aren't read, so its value always carries the line about them.
 - Only the newest edition's tables are facts. An older edition is still read by `table_lookup` by
   table and row.
-- The book's key encodes every stored table each time the book is asked for. A vault with many large
-  manuals costs time on each turn. It hasn't been measured.
+- The book's key encoded every stored table each time the book was asked for. The table cache below
+  replaces that.
 - A chunk can run from one section into the next on the same page under the first one's name. The
   chunker does this, and a card from it keeps that name. The passage checks still apply.
 - Opening a page needs the document's title to open that document. Two manuals with one title are
@@ -870,6 +871,128 @@ model, the switch off). Every imported table and chunk in them is made up. `Fact
    that line after it, as P1 does with limits.
 7. Should a value read from a picture of an imported manual's table be given at all? Built: yes,
    with its picture note, never without a model and never compared.
+
+### The table cache (part A's cost on every turn)
+
+`manualFacts` is read several times a turn, on the main actor. Part A queried SQLite, decoded every
+stored table and encoded and hashed them all again for the key each time. Now
+`FieldSessionService.manualFactTables` keeps them in a `ManualTableCache` under a
+`ManualTableSignal`. When the signal is the same, nothing is queried, decoded, encoded or hashed.
+
+- **The signal** is cheap to read and holds no table: the document store's new `tableGeneration`
+  and which store it is, the vault's ledger as decoded, the ids of its manuals still there (not
+  pending removal, still in the store, not photographed), its table checks, the organisation's
+  `organizationRequiresTableChecks` and the manifest's documents (its editions).
+- **`tableGeneration`** moves on every `setTables`, every document written (`insertDocument`, so a
+  reimport or a rename), every language profile written and every `refresh()`, which every delete of
+  a table or a document ends with. It never goes back.
+- **The book's key** holds the cache's read number in place of the tables. The number never repeats
+  in a cache, even after `forgetManualFacts`. A caller with no number (the tests) still has every
+  table encoded, as before.
+- **A vault with no manual** reads no checks and no table at all.
+- **Still read every time:** the ledger, the removal journal, the checks' files (the vault's, the
+  receipt, the pack and the office ledger that place them) and the core files, which P1 hashes. All
+  are small files. `availabilityCheck` reads the ledger again for each manual. None of it is a table.
+- **What it might miss:** a second `DocumentStore` writing the same database. The app has one.
+- **Where it's read:** all on the main actor (`FieldSessionService` is `@MainActor`). Several times a
+  turn (the lookup, its safety place, the job tier's counts, the no-signal route, `isStillOpen`), and
+  never in a loop over rows or tokens.
+
+### Part B: annotations
+
+**The format.** `facts.json` gains `annotations`, version 1.1. Each is a table's label, the row as
+printed, `models` (as the manual spells them, or "all models except …"), `conditions` (in the vault's
+words), `page` and an optional `document` (the manual's title). An older build ignores the key. A
+newer major version is refused whole, with a warning, and the vault installs, as before.
+
+- **No value, ever.** An entry with a field that could hold one (`value`, `cells`, `range`, `min`,
+  `max` and the like, `VaultFactWords.valueFields`) is dropped whole when the file is read, on every
+  phone. The `Annotation` type has nowhere to keep one. An entry that can't be read is dropped too,
+  and an `annotations` that isn't a list drops only the annotations. Each is counted, never kept.
+- **Dropped with a warning, not an error.** Nothing in such an entry is ever read, so it can't make a
+  fact wrong. Refusing the vault would stop a company's phones for one line an author can take out.
+  The export's publishing check names it again before a vault is shared.
+
+**How they are used** (`FactAnnotations`, in `FactReader`). An annotation's models and conditions are
+read by the same `FactHeadingReader` as a row's own headings, so it can say only what a heading can.
+
+- It lands on a table of an imported manual by its label (`TableChecks.sameLabel`) and on a row by its
+  headings, compared as `table_lookup` compares rows (`TableLookup.normalised`), whole or after a
+  group heading. Only one table and one row may fit; `document` narrows it. A core file's tables are
+  never annotated.
+- It is used only for a row the reader couldn't read. A row read in full keeps its reading.
+- A column or table heading that says another condition or leaves the annotation's models out wins,
+  and the row stays unread. So an annotation can never hide a value.
+- Two annotations of one row that differ give neither. A company layer's annotation is used only for a
+  row the vault's own don't annotate.
+- A fact read through one is marked `isAnnotated`. It is given as any fact is, but never without a
+  model and never compared (`ManualFactBook.isCertain`).
+
+**The proposal card.** On LW's review screen, a fourth layer, **Table rows**, with the values switch on.
+`FactAnnotationProposals` reads the manual's tables with the vault's words and models, as a job does,
+and makes one card per table with rows it can't read: "Table 7: 3 rows I couldn't read. Check their
+models and conditions?". Each row is prefilled from its own words: the vault's model spellings in it
+(none when it says "all", "except" or "only") and the conditions its words name. That is a guess, so a
+proposal is marked `needsAuthor` and can be kept only after **Edit**. *Keep all checked* never takes
+one.
+
+**The kit.** `PromptKit` has the layer, with the format `table | row as printed | models | conditions |
+page` and a rule never to give a value. `PastedDraftParser` reads it; a row that names neither models
+nor conditions is shown as unparsed. `DraftRowCheck` checks the table's label and every word of the
+row on the cited page (printed page first, as LW does), and every model spelling it names in the
+manual. The review then checks its words are the vault's (`wordsNotKnown` otherwise). These are in
+`Tools/LicenceIssuance` (`VaultDrafts.swift`): `DraftLayer.factAnnotations`, `FactAnnotationRow`.
+
+**Keeping.** `VaultAuthoring.keepAnnotations` writes the kept rows into the vault's `facts.json`
+(`DraftKeeper.keepingAnnotations`), naming it in the manifest when it has none, and re-lays the vault
+as *Add file* does, off the main thread and under its lock. The file is read only from the baseline
+(P1), so the overlay can't hold it. One re-lay for every row kept together. An entry replaces one
+for the same table, row and manual. A file of a newer major version, or one that isn't JSON, is never
+written into.
+
+**The validator** reads each annotation against the manuals' tables as an import extracts them, with
+the vault's words and models, and warns of each that isn't used: no table, no row, more than one,
+words it can't read, a row or heading that says otherwise, a code or part row, an unclear table, or
+two that disagree. One that names nothing is kept, and used once a manual that prints it is loaded,
+as JJ treats chains. Warnings name the table and row, never a value.
+
+**The vault check** has a **Values** section with the switch on. An author asks for a value as a
+technician would, with a model and the manual and PDF page that print it (`VaultAuthoringRecord.
+factQuestions`, optional so an older record still reads). The check answers it as a job would
+(`VaultFactCheckRunner`) and shows the value beside its page, so the author can see if it's the right
+one for that model. It is right when it gives one value from that page. It also lists each manual
+table with rows the app can't read, and how many annotations change nothing.
+
+**The guide.** `docs/field-assist-vault-guide.md` has a section on `facts.json`: words and annotations
+only, never values, the fields, and the three ways to write them; and its import warnings.
+
+**Exits.** Annotations live in `facts.json`, which import, export, the company layer, packs and every
+manifest copy already carry (P1's tests). They hold no value, and nothing derived from a manual was
+added to any exit. `ManualFactsStayOnThePhoneTests` still holds.
+
+**Tests:** `ManualTableCacheTests` and new cases in `ManualTableFactsSessionTests` (job 1);
+`FactAnnotationsTests` (reading, using, never over a reading, clashes, layers, the file, the
+validator) and `FactAnnotationAuthoringTests` (kit, parser, row check, review, cards, keeping, the
+publishing check, the vault check). All made up, beside the example vault's core files.
+
+**Known limits.**
+
+- An annotated row's facts never reach the no-signal route or a comparison.
+- A proposal's prefill reads only the row's own words, not its side columns.
+- The vault check's value questions aren't exported, as its other questions aren't.
+- A kept annotation names the manual's current title. A renamed manual's annotations land nowhere
+  until the title is put back or the annotation edited.
+- `facts.json` is still capped at 256 KB, about 1,700 annotations.
+- The package's tests (`Tools/LicenceIssuance`) cover the new layer only through their loops over every
+  layer. They haven't been run.
+
+**Questions for the owner.** Each has the cautious answer built.
+
+1. Should a value read through an annotation be given without a model, or compared? Built: no.
+2. Is an annotation with a value an error that stops the import? Built: no, dropped with a warning,
+   and named again by the publishing check.
+3. Should the review show the Table rows layer with the values switch off? Built: no.
+4. Should a company layer's annotation replace the vault's? Built: no, it only adds.
 
 ## Decisions
 

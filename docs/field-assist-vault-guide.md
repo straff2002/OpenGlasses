@@ -651,6 +651,45 @@ A checked value is still said to be read from a picture, with who checked it and
 
 An entry that does not read is skipped with a warning, and the rest of the file is kept. A check for a PDF the vault does not hold is kept, with a warning, and applies if that PDF is loaded.
 
+### Words and table rows for values: `facts.json` (optional)
+
+A downloaded model on the phone can give a value from a table itself, word for word, when it is switched on (**Values from the manual**). It reads the vault's tables with the trade's words and the vault's own. `facts.json` adds the vault's words, and says what a manual's row means where the row's own words don't. **It never holds a value.** Every value is read on each phone from that company's own copy of the manual, so a vault you publish carries no table content.
+
+Name the file in the manifest: `"facts": "facts.json"`. It sits at the top of the folder, beside `manifest.json`, and is never sent to the model.
+
+```json
+{
+  "schema_version": "1.1",
+  "quantities": [{ "name": "manifold pressure", "unit": "in. w.c." }],
+  "conditions": [{ "name": "firing rate", "values": [{ "name": "low fire", "words": ["low heat"] }] }],
+  "annotations": [
+    { "table": "Table 39", "row": "Low, 090XV60C natural gas", "models": "090XV60C",
+      "conditions": "low fire, natural gas", "page": "67", "document": "Service Manual" }
+  ]
+}
+```
+
+**Annotations** say, for one row of a manual's table, the models it is for and its conditions:
+
+| Field | What it holds |
+|---|---|
+| `table` | The table's label as printed ("Table 39"). |
+| `row` | The row's headings exactly as printed. |
+| `models` | The models it is for, spelled as the manual does, or `all models except` and the ones it leaves out. Leave it out when the row names none. |
+| `conditions` | What it applies under, in this vault's words ("low fire, natural gas"). Leave it out when there are none. |
+| `page` | The page it is printed on: the number printed there, or the PDF page when none is. |
+| `document` | The manual's title, when another manual prints a table with the same label. |
+
+- An annotation is used only for a row the phone can't read from its own words. A row it reads keeps its own reading, and so do the table's and the column's headings: an annotation that says otherwise is reported at import and changes nothing.
+- Its models and conditions have to be words the vault knows: the trade's, `facts.json`'s own, and the models in the vault's model sections.
+- An annotation with a field that could hold a value (`value`, `cells`, `range`, `min`, `max` and the like) is never read, and the import says so. Take it out before you share the vault.
+- One that names a table or row no manual in the vault prints is kept, and is used once a manual that prints it is loaded.
+- A value read through an annotation is given with its page as any other, but never without a model and never compared with a reading.
+
+**Three ways to write them.** In **Build this vault › Review drafts**, the **Table rows** layer shows a card for each table with rows the phone couldn't read: *"Table 39: 3 rows I couldn't read. Check their models and conditions?"* Each row is the phone's guess, so tap **Edit**, put its models and conditions right, and **Save**; then **Keep**. Or **Copy prompt**, run it with your own AI and your own copy of the manual, and paste its answer (`table | row as printed | models | conditions | page`): each row is checked against the page on the phone, and **Keep all checked** keeps only the rows that pass. Or write them by hand. A kept row is written into the vault's `facts.json`.
+
+**Checking the values.** With values switched on, the vault check has a **Values** section. Ask for a value as a technician would, pick the model and say which manual and page print it. The check answers it as a job would, and shows the value beside the page it came from, so you can see whether it is the right one for that model. It also lists the tables with rows the phone can't read.
+
 ## Describing a site system (optional)
 
 A manual describes one unit on its own. Nobody writes down how the units at one site work together, and that is where the hard faults live: the heat pump shows a communication fault because the furnace board dropped off the bus, and a technician who reads only the heat pump's manual replaces the wrong board. A **site document** is the overlay that joins them: which units are at the site, how they are connected, which controller commands which, the systems outside the site they talk to, the settings someone set on site, and the faults your crew has seen come from the link between two of them.
@@ -888,6 +927,9 @@ Removing a manual is only offered for vaults you imported yourself. A signed pac
 | `table-checks.json entry N: …; skipped` | Warning only. That check does not read and is left out; the message says why. The rest of the file is kept. |
 | `table-checks.json: N checks are for a PDF this vault does not hold (…)` | Warning only. The checks were made on another copy of the book. They are kept and apply if that copy is loaded. |
 | `table-checks.json has version N; this app reads version 1, so it was not read` | Warning only. The file was written for another version of the app; no check in it is used. |
+| `facts.json: N annotation(s) have a field that could hold a value …` | Warning only. Annotations never carry values; those entries are not used. Take them out before you share the vault. |
+| `facts.json: the annotation of Table N, row '…' names a table no manual in this vault prints …` (or `a row that table doesn't print`) | Warning only. It is kept, and used once a manual that prints it is loaded. Check the label and row as the book prints them. |
+| `facts.json: the annotation of …` `has models or conditions this vault's words and models don't read` / `isn't used` / `fits more than one table or row` / `is contradicted by another annotation` | Warning only. That annotation changes nothing; the message says why. Name the manual with `document` when two manuals print the same label. |
 | `sites/…: unit '…' model '…' is not a model this vault has a section for` | Spell the model as its section's heading does, or mark a unit the vault does not cover `"covered": false`. |
 | `sites/…: … names '…', which is not a declared unit` | A connection, control, setting or fault names a unit id the file does not declare. |
 | `sites/…: serial '…' is also listed in sites/…` | One serial is one unit in one place; a reusable system type has no serials. |

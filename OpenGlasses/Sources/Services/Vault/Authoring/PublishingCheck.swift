@@ -8,17 +8,26 @@ import Foundation
 /// - **Models with no manual:** a `##` section of `models.md` whose `Manuals:` line cites none
 ///   (`key p. N`).
 /// - **The vault check below the author's threshold**, as it last ran.
+/// - **Annotations with a value** (Plan MV P2): entries of `facts.json` with a field that could hold
+///   one. No phone reads them, but the file would carry them to every company the vault goes to.
 enum PublishingCheck {
 
     enum Warning: Equatable {
         case rowsInManualsWords(Int)
         case modelsWithoutManual([String])
         case checkBelowThreshold(found: Int, asked: Int, threshold: Double)
+        case annotationsWithValues(Int)
     }
 
-    static func warnings(files: [String: String], record: VaultAuthoringRecord?, privateExport: Bool) -> [Warning] {
+    /// `factWords`: the vault's own `facts.json`, when it names one.
+    static func warnings(files: [String: String], record: VaultAuthoringRecord?, privateExport: Bool,
+                         factWords: Data? = nil) -> [Warning] {
         guard !privateExport else { return [] }
         var out: [Warning] = []
+        if let factWords, case .success(let words) = VaultFactWords.decode(factWords),
+           words.droppedAnnotations.withValue > 0 {
+            out.append(.annotationsWithValues(words.droppedAnnotations.withValue))
+        }
         let copied = (record?.copiedLines ?? []).filter { copied in
             DraftKeeper.splitLines(files[copied.file] ?? "").contains { $0.trimmingCharacters(in: .whitespaces) == copied.line }
         }
@@ -66,6 +75,8 @@ enum PublishingCheck {
         case .checkBelowThreshold(let found, let asked, let threshold):
             let percent = Int((threshold * 100).rounded())
             return String(localized: "The vault check found the right page for \(found) of \(asked) questions, below your \(percent)%.")
+        case .annotationsWithValues(let count):
+            return String(localized: "\(count) annotations in the vault's fact words have a value in them. No phone reads them, but take them out before you publish.")
         }
     }
 }

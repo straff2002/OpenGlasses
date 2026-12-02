@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Plan LW §4 and §4a — one screen for both ways a vault's three layers get drafted, per manual:
+/// Plan LW §4 and §4a — one screen for both ways a vault's layers get drafted, per manual:
 /// the phone's own proposals (cards, *Keep / Edit / Skip*, *Keep all checked* per card) and a reply
 /// pasted from the author's own AI (*Copy prompt*, paste, check). Every row shows its check against
 /// the manual and the page; nothing is written to the vault without a tap.
@@ -39,6 +39,10 @@ struct DraftReviewView: View {
                         Text("Fault codes").tag(DraftLayer.faultCodes)
                         Text("Equipment models").tag(DraftLayer.modelMap)
                         Text("Symptoms").tag(DraftLayer.symptoms)
+                        // Plan MV P2: only with the values switch on.
+                        if model.layers.contains(.factAnnotations) {
+                            Text("Table rows").tag(DraftLayer.factAnnotations)
+                        }
                     }
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("draftReview.layer")
@@ -48,7 +52,11 @@ struct DraftReviewView: View {
                 if let message = model.message {
                     Section { OGStatusLabel(message, kind: .error) }
                 }
-                DraftProposalSection(model: model, layer: layer, editing: $editing)
+                if layer == .factAnnotations {
+                    AnnotationCardsSection(model: model, editing: $editing)
+                } else {
+                    DraftProposalSection(model: model, layer: layer, editing: $editing)
+                }
                 DraftPasteSection(model: model, layer: layer, editing: $editing)
             }
         }
@@ -104,6 +112,41 @@ private struct DraftProposalSection: View {
             }
         } header: {
             Text("Found in this manual")
+        }
+    }
+}
+
+/// Plan MV P2 — the rows of the manual's tables of values the phone can't read, one card per table.
+/// Each row is the phone's guess from its own words, so it is kept only once it has been edited.
+@MainActor
+private struct AnnotationCardsSection: View {
+    @ObservedObject var model: DraftReviewModel
+    @Binding var editing: DraftReviewView.EditTarget?
+
+    var body: some View {
+        if model.annotationCards.isEmpty {
+            Section {
+                Text("The phone reads every row of this manual's tables of values, or found none. You can paste rows from your own AI below.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            } header: {
+                Text("Found in this manual")
+            }
+        } else {
+            ForEach(Array(model.annotationCards.enumerated()), id: \.offset) { _, card in
+                let items = model.items(of: card)
+                Section {
+                    Text(model.summary(card.card)).font(.subheadline)
+                    KeepAllCheckedButton(items: items) { model.keepAllChecked(card) }
+                        .disabled(model.isKeepingAnnotations)
+                    ForEach(items) { item in
+                        DraftItemRow(model: model, item: item, layer: .factAnnotations, editing: $editing)
+                    }
+                } header: {
+                    Text(verbatim: card.card.title.isEmpty ? card.card.table : "\(card.card.table) · \(card.card.title)")
+                } footer: {
+                    Text("Only the row, its models and its conditions are kept, never a value. Each phone reads the values from its own copy of the manual.")
+                }
+            }
         }
     }
 }
@@ -270,8 +313,8 @@ private struct DraftMarkLabel: View {
     private var kind: OGStatusLabel.Kind {
         switch item.outcome.mark {
         case .checked: return .ok
-        case .sectionChecked, .foundOnAnotherPage, .foundOnPages, .pageTextUnclear: return .warn
-        case .notFound: return .error
+        case .sectionChecked, .foundOnAnotherPage, .foundOnPages, .pageTextUnclear, .needsAuthor: return .warn
+        case .notFound, .wordsNotKnown: return .error
         }
     }
 }
@@ -288,6 +331,9 @@ enum DraftRowText {
             return model.model + aliases + (model.page.map { " · p. \($0.cited)" } ?? "")
         case .symptom(let symptom):
             return "\(symptom.symptom) · \(symptom.cause) · \(symptom.check) · p. \(symptom.page.cited)"
+        case .factAnnotation(let annotation):
+            let said = [annotation.models, annotation.conditions].compactMap { $0 }.joined(separator: " · ")
+            return "\(annotation.table) · \(annotation.row) → \(said.isEmpty ? "-" : said) · p. \(annotation.page.cited)"
         }
     }
 
@@ -298,6 +344,7 @@ enum DraftRowText {
         case .faultCode(let code): text = code.code
         case .model(let model): text = model.model
         case .symptom(let symptom): text = symptom.symptom
+        case .factAnnotation(let annotation): text = annotation.table + " " + annotation.row
         }
         return VaultExpects.slug(text)
     }
@@ -325,6 +372,11 @@ enum DraftRowText {
         case .pageTextUnclear:
             return page.map { String(localized: "Page text unclear · \($0) · check it yourself") }
                 ?? String(localized: "Page text unclear · check it yourself")
+        case .needsAuthor:
+            return page.map { String(localized: "The phone's guess · \($0) · tap Edit to check it") }
+                ?? String(localized: "The phone's guess · tap Edit to check it")
+        case .wordsNotKnown:
+            return String(localized: "Models or conditions this vault doesn't know · edit them")
         }
     }
 }
@@ -340,6 +392,7 @@ private struct DraftRowEditor: View {
     @State private var second = ""
     @State private var third = ""
     @State private var page = ""
+    @State private var table = ""
 
     var body: some View {
         NavigationStack {
@@ -355,6 +408,11 @@ private struct DraftRowEditor: View {
                     TextField("What the technician says", text: $first, axis: .vertical)
                     TextField("Likely cause", text: $second, axis: .vertical)
                     TextField("First check", text: $third, axis: .vertical)
+                case .factAnnotation:
+                    TextField("Table", text: $table)
+                    TextField("Row, as printed", text: $first, axis: .vertical)
+                    TextField("Models, as the manual spells them", text: $second)
+                    TextField("Conditions, in this vault's words", text: $third)
                 }
                 TextField("Page", text: $page)
                     .keyboardType(.numbersAndPunctuation)
@@ -380,6 +438,9 @@ private struct DraftRowEditor: View {
         case .faultCode(let code): first = code.code; second = code.label; page = code.page.cited
         case .model(let model): first = model.model; second = model.aliases.joined(separator: ", "); page = model.page?.cited ?? ""
         case .symptom(let symptom): first = symptom.symptom; second = symptom.cause; third = symptom.check; page = symptom.page.cited
+        case .factAnnotation(let annotation):
+            table = annotation.table; first = annotation.row; second = annotation.models ?? ""
+            third = annotation.conditions ?? ""; page = annotation.page.cited
         }
     }
 
@@ -400,6 +461,12 @@ private struct DraftRowEditor: View {
         case .symptom:
             guard !one.isEmpty, !two.isEmpty, !three.isEmpty, let parsedPage else { return nil }
             return .symptom(SymptomRow(symptom: one, cause: two, check: three, page: parsedPage))
+        case .factAnnotation:
+            let label = table.trimmingCharacters(in: .whitespacesAndNewlines)
+            // It has to say one or the other, or it is no annotation.
+            guard !label.isEmpty, !one.isEmpty, !two.isEmpty || !three.isEmpty, let parsedPage else { return nil }
+            return .factAnnotation(FactAnnotationRow(table: label, row: one, models: two.isEmpty ? nil : two,
+                                                     conditions: three.isEmpty ? nil : three, page: parsedPage))
         }
     }
 }

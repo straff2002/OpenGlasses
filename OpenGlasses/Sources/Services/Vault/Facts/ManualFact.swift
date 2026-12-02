@@ -76,6 +76,9 @@ struct ManualFact: Equatable {
     /// Its row and its value column there. A code's or a part's is the whole row.
     let rowNumber: Int
     let columnNumber: Int?
+    /// Its row's models and conditions are a `facts.json` annotation's, because the row's own words
+    /// couldn't be read (Plan MV P2). It is given as any fact is, but never without a model.
+    var isAnnotated = false
 
     /// A document, and which of its tables, in the order they were given.
     struct TableID: Equatable, Hashable {

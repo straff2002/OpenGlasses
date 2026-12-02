@@ -18,6 +18,8 @@ enum VaultAuthoring {
         case fileExists(String)
         case noFileForLayer(String)
         case noManual
+        /// Plan MV P2: the vault's `facts.json` can't be read, or is for a newer version.
+        case factsFileUnreadable(String)
 
         var errorDescription: String? {
             switch self {
@@ -31,6 +33,8 @@ enum VaultAuthoring {
                 return String(localized: "This vault has no \(name). Add it with Add file, then keep the row again.")
             case .noManual:
                 return String(localized: "That manual is no longer in this vault.")
+            case .factsFileUnreadable(let name):
+                return String(localized: "\(name) can't be read here, so nothing was added to it. Fix it in a copy of the vault's folder and import that.")
             }
         }
     }
@@ -287,6 +291,49 @@ enum VaultAuthoring {
         return KeptRow(file: file, line: result.line, citation: citation)
     }
 
+    // MARK: - Keeping fact annotations (Plan MV P2)
+
+    /// Write kept fact annotations into the owned vault's `facts.json`, naming it in the manifest
+    /// when the vault has none, and return where each went. `document` is the manual's title, so an
+    /// annotation never lands on another manual's table of the same label.
+    ///
+    /// The file is read from the baseline only, never a technician's overlay (Plan MV P1), so this
+    /// re-lays the vault as *Add file* does: a staging copy of the baseline with the file changed,
+    /// validated off the main thread and installed over it, under the vault's lock. One re-lay for
+    /// every row kept together. Only the annotations' words are written; nothing of a table's values.
+    @discardableResult
+    static func keepAnnotations(_ rows: [FactAnnotationRow], document: String,
+                                vaultId: String) async throws -> [KeptRow] {
+        guard !rows.isEmpty else { return [] }
+        return try await VaultOperationLock.withLock(vaultId) {
+            try await keepAnnotationsLocked(rows, document: document, vaultId: vaultId)
+        }
+    }
+
+    private static func keepAnnotationsLocked(_ rows: [FactAnnotationRow], document: String,
+                                              vaultId: String) async throws -> [KeptRow] {
+        guard isOwned(vaultId), let manifest = VaultImporter.installedManifest(id: vaultId) else { throw Failure.notOwned }
+        let file = manifest.factsFile ?? VaultFactWords.fileName
+        guard manifest.facts == nil || manifest.factsFile != nil else { throw Failure.noFileForLayer(VaultFactWords.fileName) }
+        let fm = FileManager.default
+        let staging = fm.temporaryDirectory.appendingPathComponent("VaultFacts-\(UUID().uuidString.prefix(8))", isDirectory: true)
+        defer { try? fm.removeItem(at: staging) }
+        try fm.copyItem(at: VaultImporter.baselineDirectory(for: vaultId), to: staging)
+        let url = staging.appendingPathComponent(file)
+        let current = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+        guard let kept = DraftKeeper.keepingAnnotations(rows, document: document, in: current) else {
+            throw Failure.factsFileUnreadable(file)
+        }
+        try kept.text.write(to: url, atomically: true, encoding: .utf8)
+        if manifest.facts == nil {
+            try JSONEncoder().encode(manifest.withFacts(file)).write(to: staging.appendingPathComponent("manifest.json"))
+        }
+        _ = try await VaultImporter.installReportingOffMain(from: staging)
+        VaultRegistry.shared.reloadUserManifests()
+        VaultRegistry.shared.resetCache()
+        return rows.map { KeptRow(file: file, line: "\($0.table) · \($0.row)", citation: $0.page.cited) }
+    }
+
     /// The key a document's index rows cite in `manifest` (`VaultExpects`).
     static func key(for document: VaultDocument, in manifest: VaultManifest) -> String {
         VaultExpects.key(forFile: document.file, among: manifest.documents.map(\.file)) ?? VaultExpects.slug(document.file)
@@ -294,6 +341,15 @@ enum VaultAuthoring {
 }
 
 extension VaultManifest {
+    /// This manifest naming `facts` as its fact words (Plan MV P2), and everything else as it is.
+    func withFacts(_ facts: String) -> VaultManifest {
+        VaultManifest(id: id, name: name, version: version, files: files, proceduresDir: proceduresDir,
+                      documentsDir: documentsDir, documents: documents, documentsIncluded: documentsIncluded,
+                      gating: gating, promptRules: promptRules, sourceAttributionFormat: sourceAttributionFormat,
+                      sourceAttributionRequired: sourceAttributionRequired, trades: trades, sites: sites,
+                      vaultOnly: vaultOnly, equipmentTypes: equipmentTypes, facts: facts)
+    }
+
     /// This manifest with another core-file list, and everything else as it is.
     func withFiles(_ files: [String]) -> VaultManifest {
         VaultManifest(id: id, name: name, version: version, files: files, proceduresDir: proceduresDir,
@@ -327,6 +383,16 @@ struct VaultAuthoringRecord: Codable, Equatable {
         var line: String
     }
 
+    /// A value question for the vault check (Plan MV P2): the words, the model, and the manual and
+    /// PDF page that print it. Never the value.
+    struct FactQuestion: Codable, Equatable, Identifiable {
+        var id = UUID()
+        var text: String
+        var model: String?
+        var key: String
+        var page: Int
+    }
+
     struct LastCheck: Codable, Equatable {
         var asked: Int
         var found: Int
@@ -341,6 +407,8 @@ struct VaultAuthoringRecord: Codable, Equatable {
     var questions: [Question] = []
     var copiedLines: [CopiedLine] = []
     var lastCheck: LastCheck?
+    /// Optional, so a record written before Plan MV P2 reads as it did.
+    var factQuestions: [FactQuestion]?
 
     static let fileName = ".vault-authoring.json"
 

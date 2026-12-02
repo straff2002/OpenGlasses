@@ -35,7 +35,10 @@ struct ManualFactSet: Equatable {
         let parts = core.flatMap { VaultPartsIndex.parts(in: $0.contents, file: $0.filename) }
         // A stored manual's id can't be taken for a core file's.
         let manuals = manualTables.filter { !Self.isCore(document: $0.documentId) }
-        facts = FactReader(vocabulary: vocabulary, models: models).facts(in: sources + manuals, parts: parts)
+        // The vault's annotations, and its company layer's, which add and never change one (Plan MV P2).
+        let reader = FactReader(vocabulary: vocabulary, models: models, annotations: vaultWords?.annotations ?? [],
+                                companyAnnotations: companyWords?.annotations ?? [])
+        facts = reader.facts(in: sources + manuals, parts: parts)
     }
 
     private static let corePrefix = "vault-core:"
