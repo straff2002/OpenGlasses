@@ -943,6 +943,34 @@ struct Config {
         UserDefaults.standard.removeObject(forKey: assistantDisplayNameKey)
     }
 
+    // MARK: - What the assistant calls the user (Plan NP)
+
+    static let preferredNameKey = "preferredName"
+
+    /// What the assistant calls the person using it, or `nil` when they haven't chosen a name. A
+    /// per-person setting: an organisation profile can neither set nor lock it, and it never falls
+    /// back to the technician names. Re-validated on every read (against the assistant's current
+    /// name too), so a hand-edited preference, or an assistant renamed to the stored name, can't put
+    /// anything into a prompt that `PreferredName.validate` refuses.
+    static var preferredName: String? {
+        PreferredName.sanitized(UserDefaults.standard.string(forKey: preferredNameKey),
+                                assistantName: assistantName)
+    }
+
+    /// Store a name the person agreed to. Blank clears it; a name that breaks a rule is refused and
+    /// the stored value is left as it was. Callers that change the name on someone's behalf must go
+    /// through `PreferredNameChange`, which saves only on an approved confirmation.
+    @discardableResult
+    static func setPreferredName(_ raw: String) -> Result<String?, PreferredName.Problem> {
+        let result = PreferredName.validate(raw, assistantName: assistantName)
+        switch result {
+        case .success(let name?): UserDefaults.standard.set(name, forKey: preferredNameKey)
+        case .success(nil): UserDefaults.standard.removeObject(forKey: preferredNameKey)
+        case .failure: break
+        }
+        return result
+    }
+
     /// The id of the persona the app is currently routed to, mirrored here by `AppState` so the
     /// static prompt assembly can honour a persona's own identity without reaching into the view
     /// layer. Empty when no persona is selected.

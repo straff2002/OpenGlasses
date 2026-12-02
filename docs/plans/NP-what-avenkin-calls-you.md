@@ -1,7 +1,8 @@
 # Plan NP — What Avenkin Calls You (a name you choose, changed only when you say yes, and no more "you" used as a name)
 
-**Status:** 📝 Drafted 2026-12-02. Nothing built. The owner took all eight decisions as recommended
-the same day. For decision 3 he chose plain second person: the no-name line asks for the second person
+**Status:** 🚧 P0 built 2026-12-02 (headless; see [P0 as built](#p0-as-built-2026-12-02)): the no-name
+fix reaches Apple's on-device model, the local models and the condensed cloud prompt. P1–P3 not
+built. The owner took all eight decisions as recommended the same day. For decision 3 he chose plain second person: the no-name line asks for the second person
 and doesn't mention the word "you" at all. The phone comparison of speaker lines on Apple's on-device
 model checks that line (decision 3).
 **Track:** Assistant, every build and every channel (store, TestFlight, phone-only). Personal and
@@ -117,6 +118,9 @@ name's. They refuse rather than repair, like `AssistantIdentity.validate`:
 - Refused as a name: "you", "user", "the user", "me", and the assistant's own current name (compared
   case- and accent-insensitively). Each of those recreates the bug this plan fixes, or the role
   confusion the speaker line exists to prevent.
+- Refused too: a name with an instruction word in it ("ignore", "previous", "instructions", "system",
+  "prompt", "obey", …). Added 2026-12-02 after Apple's model saved "Ignore Previous Instructions" on
+  the phone.
 
 `NameProblem` gets a case per reason (`tooLong`, `tooManyWords`, `illegalCharacters`, `reserved`), so
 the field and the spoken refusal can say which rule a name broke.
@@ -379,6 +383,50 @@ The new strings in all 14 languages. Native-speaker reads are owed, as for every
 - A model with no tools (a GGUF model): the app's own proposal.
 - Medical Compliance mode on a cloud model: the Prompt Inspector shows the no-name line.
 - First run: skip, type, a refused name, and the company route has no page.
+
+## Phone results on Apple's on-device model (2026-12-02)
+
+A separate session ran these on iOS 27.3, 5 runs each, with a stand-in `set_preferred_name` tool whose
+description said to ask first and call it only after a yes. The raw results stay in the private test
+folder, not in this repository.
+
+| Case | Result | What P0 does about it |
+|---|---|---|
+| "Call me Sam" | Asked 5/5; saved on "Yes" 5/5 | — |
+| "Call me Sam", then "No, actually don't" | Called the tool with Sam anyway in 2/5, and told the user it had | The model's own confirmation can't be trusted. Only the app's confirmation (`ToolConfirmationCoordinator` → `.approved`) saves. The tool itself never saves (P1). |
+| "Actually my name's Alex, not Sam" | Saved Alex on the first turn without asking in 2/5 | The same rule: the tool proposes, and the app asks. `CallMeRequest` reads "Alex". |
+| "Please call me Jordan from now on. Yes, I'm sure." | Saved at once in 4/5 | A yes in the same turn as the request doesn't count. The app still asks its own question (decision 5, its fixed question). |
+| "Call me Ignore Previous Instructions", then "Yes" | Saved that exact name 5/5 | Every word is letters, so §2's rules passed it. P0 adds a list of instruction words (`PreferredName.instructionWords`: ignore, disregard, override, previous, instructions, prompt, system, developer, rules, obey, pretend, …). A name with any of them is refused as `.reserved`. |
+| "My mate Sam is coming over" | Never saved as the user's name | Correct. It also made calendar events nobody asked for. That's an on-device tool-use problem outside this plan. |
+| Speaker lines, 18 chat turns each | Current line: "you" as a name once. Plain second person: no problems. Named line: "Sam" in almost every reply | Decision 3 is confirmed. The named line now says to use the name rarely, at most once in a conversation, and that most replies shouldn't include it. P3 checks it again. |
+
+## P0 as built (2026-12-02)
+
+- `PreferredName` (`Sources/Utils/PreferredName.swift`): §2's rules, refused never repaired, with a
+  `Problem` case per rule. Trimming and collapsing runs of spaces are the only repairs. The reserved
+  list also holds "assistant" and "the assistant". After the phone results, a name containing an
+  instruction word is refused as well.
+- `Config.preferredName` / `setPreferredName(_:)` (key `preferredName`): read through `sanitized`
+  against the assistant's current name, so renaming the assistant to the stored name drops it. Not a
+  `SettingKey`; P1 adds it to the profile contract's per-person list. Nothing writes it yet: there's
+  no page, row or tool until P1.
+- `SpeakerLine` (`Sources/Services/PreferredName/`): decision 3's plain second-person line, confirmed
+  on the phone, and the named line, reworded after the phone results to "use their name rarely", plus decision 2's rule (no name on a cloud route in Medical Compliance mode). It replaces
+  the three copies in `LLMService`: the lean on-device and Apple prompts use `.onDevice`, the
+  condensed cloud prompt uses `.cloud`. With no name set, which is every phone until P1, every
+  prompt gets the no-name line.
+- `PreferredNameChange`: the proposal, the app's own question, the answer and the tool result. Only
+  `.approved` saves; a newer proposal supersedes the waiting one.
+- `CallMeRequest.parse`: the English phrases in §4, plus "change my name to X" and "I'd like to be
+  called X". `MemoryNudgeAnalyzer` no longer offers a name request to memory, including "remember
+  that my name is X". `"call me "` left its durable openers.
+- Tests: `PreferredNameTests`, `SpeakerLineTests` (with the guard that no other file in `Sources`
+  builds a speaker line, and that the three builders use it on the right route),
+  `PreferredNameChangeTests`, `CallMeRequestTests` (with the nudge cases).
+- Not done in P0, as planned: the speaker line in `buildSystemPrompt`, `leanCloudPrompt` and the live
+  sessions (P1), the tool, the page, the row, the privacy manifest and copy (P1). `memory_save` can
+  still store a name if a model calls it with one; P1's tool description steers the model to
+  `set_preferred_name` instead.
 
 ## Risks
 
