@@ -88,3 +88,75 @@ extension FactScope {
         return parts.contains { $0.reading == .all } ? "all" : "unstated"
     }
 }
+
+// MARK: - Books and turns (Plan MV P1)
+
+extension ManualFactSupport {
+
+    /// The example vault, as a job has it.
+    static func lennoxBook() throws -> ManualFactBook {
+        ManualFactBook(vaultName: "Lennox SLP99 Furnace Service", files: try lennoxFiles(), template: .hvacR,
+                       vaultWords: try lennoxWords())
+    }
+
+    static func book(_ files: [(filename: String, contents: String)], words: String? = nil) throws -> ManualFactBook {
+        ManualFactBook(vaultName: "Invented", files: files, template: .hvacR,
+                       vaultWords: try words.map { try Self.words($0) })
+    }
+
+    /// Every Field Assist tool, as a manual question is told apart from a job action.
+    static func routing(procedure: Bool = false) -> LocalTurnRouter.Context {
+        LocalTurnRouter.Context(offered: Set(FieldAssistLocalToolSet.priority), procedureActive: procedure,
+                                procedureAwaitsConfirmation: false, procedures: [], stepReplies: [])
+    }
+
+    /// A turn's source over `book`, with a conversation of its own kept in `state`.
+    @MainActor
+    static func source(_ book: ManualFactBook, equipment: EquipmentIdentity? = nil, state: TurnState,
+                       passages: [VaultRetriever.Passage] = []) -> LocalManualTurnSource {
+        LocalManualTurnSource(
+            book: book, rules: ["Never fabricate.", "Cite the source."], equipment: equipment, routing: routing(),
+            lookUp: { said, turn in
+                let place = FactConversation.Place(job: state.job, book: state.book, unit: equipment?.modelToken)
+                let outcome = state.conversation.resolve(said: said, turn: turn, place: place, equipment: equipment,
+                                                         in: book.facts)
+                switch outcome {
+                case .fact(let fact, let answer):
+                    return .init(outcome: outcome, reply: book.reply(for: fact, answer).at(state.place))
+                case .question(let question): return .init(outcome: outcome, reply: .init(question.spoken))
+                case .nothing(let reason):
+                    return .init(outcome: outcome, reply: .init(
+                        book.miss(reason, quantity: book.quantitiesWithValues(in: said).first)))
+                }
+            },
+            refusal: { _ in state.refusal }, search: { _ in passages }, isStillOpen: { state.isOpen },
+            noteSource: { source, _ in
+                state.noted = source
+                return nil
+            },
+            place: { _ in state.place }, safetyNotes: { state.asked == $0 ? state.notes : nil },
+            gave: { state.given.append($0) })
+    }
+
+    /// What a test changes between turns.
+    final class TurnState {
+        var conversation = FactConversation()
+        var job = "job"
+        var book = "book"
+        var refusal: String?
+        var isOpen = true
+        var noted: LocalManualReader.Source?
+        var place: ManualSafetyNotes.Place?
+        /// The turn that asks for the safety notes, and what they are.
+        var asked: String?
+        var notes: ManualReply?
+        var given: [ManualReply] = []
+    }
+
+    /// A reader's reply.
+    static func reading(_ answer: String, quote: String, passage: String = "p1", found: Bool = true) -> String {
+        let object: [String: Any] = ["found": found, "answer": answer, "passage": passage, "quote": quote]
+        let data = (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])) ?? Data()
+        return String(decoding: data, as: UTF8.self)
+    }
+}

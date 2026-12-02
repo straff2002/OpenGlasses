@@ -1,0 +1,246 @@
+import Foundation
+
+/// Everything a vault's core gives the app to answer from itself (Plan MV P1): its facts and the
+/// words they are read by, its tables as `table_lookup` searches them, the limits printed round
+/// them, its prose as cards, and its safety cards. Pure over the files; built once for each vault
+/// version, text and words ([[ManualFactCache]]).
+struct ManualFactBook {
+
+    let facts: ManualFactSet
+    /// The core's tables, in the order [[ManualFact]]'s `TableID` numbers them.
+    let tables: [TableLookup.Source]
+    /// Cards of everything but the safety files, each whole by itself (`isWhole`).
+    let cards: [ManualCard]
+    let safetyCards: [ManualCard]
+    private let limits: [ManualFact.TableID: FactLimits]
+
+    var vocabulary: FactVocabulary { facts.vocabulary }
+    var models: FactModelList { facts.models }
+
+    init(vaultName: String, files: [(filename: String, contents: String)], template: TradeTemplate,
+         vaultWords: VaultFactWords? = nil, companyWords: VaultFactWords? = nil) {
+        facts = ManualFactSet(vaultName: vaultName, files: files, template: template, vaultWords: vaultWords,
+                              companyWords: companyWords)
+        let vocabulary = facts.vocabulary, models = facts.models
+        let core = files.filter { !VaultChains.isChainsFile($0.filename) && !TableChecksFile.isChecksFile($0.filename) }
+        var tables: [TableLookup.Source] = []
+        var limits: [ManualFact.TableID: FactLimits] = [:]
+        for file in core {
+            let sections = CoreMarkdown.sections(in: file.contents)
+            let document = ManualFactSet.documentID(file: file.filename)
+            for (number, table) in CoreTableReader.tables(in: file.contents, file: file.filename).enumerated() {
+                tables.append(.init(documentId: document, documentName: file.filename, table: table))
+                guard case .vaultCore(_, let headings) = table.source else { continue }
+                let round = sections.filter { headings.starts(with: $0.headings) }
+                limits[.init(document: document, number: number)] = FactLimits.reading(round, vocabulary: vocabulary)
+            }
+        }
+        self.tables = tables
+        self.limits = limits
+        let cut = CardBuilder.cards(in: core.filter { !$0.filename.lowercased().contains("safety") },
+                                    vocabulary: vocabulary, models: models)
+        cards = cut.enumerated().filter { Self.isWhole($0.element, after: cut[..<$0.offset]) }.map(\.element)
+        safetyCards = SafetyCards.cards(in: core, vocabulary: vocabulary, models: models)
+    }
+
+    /// Whether a card means the same read by itself. Not one that is part of a sentence, nor one
+    /// after a line in its own section that introduces a list: the list can run on into it, and
+    /// "Never do these:" would be on the card before.
+    static func isWhole(_ card: ManualCard, after earlier: ArraySlice<ManualCard>) -> Bool {
+        guard !card.body.contains("\u{2026}") else { return false }
+        return !earlier.contains { other in
+            other.file == card.file && other.path == card.path && introducesList(other.body)
+        }
+    }
+
+    /// Whether a line of `text` ends by introducing what comes next.
+    static func introducesList(_ text: String) -> Bool {
+        text.split(separator: "\n").contains { $0.trimmingCharacters(in: .whitespaces).hasSuffix(":") }
+    }
+
+    // MARK: - Saying a fact
+
+    /// What is said for one fact: the answer, then what the prose round its table says that could
+    /// limit it, then every safety card that goes with it. A code's or a part's row is whole by
+    /// itself, so only a value has limits.
+    func reply(for fact: ManualFact, _ answer: FactAnswer) -> ManualReply {
+        reply(for: [(fact: fact, answer: answer)])
+    }
+
+    /// The same for several, with each limit and each safety card said once.
+    func reply(for facts: [(fact: ManualFact, answer: FactAnswer)]) -> ManualReply {
+        var said = facts.map(\.answer.spoken)
+        var safety: [ManualCard] = []
+        for (fact, _) in facts {
+            if let limit = limits(for: fact).spoken, !said.contains(limit) { said.append(limit) }
+            for card in SafetyCards.cards(for: fact, in: safetyCards, vocabulary: vocabulary) where !safety.contains(card) {
+                safety.append(card)
+            }
+        }
+        return .joined([ManualReply(said.joined(separator: " ")), notes(safety)], separator: " ")
+    }
+
+    /// Safety cards as a reply has them, or nil when there are none. Their hazards are the ones
+    /// their headings name, and none when a heading names nothing.
+    func notes(_ cards: [ManualCard]) -> ManualReply? {
+        guard !cards.isEmpty else { return nil }
+        let named = cards.map { vocabulary.hazards(in: $0.path.last ?? "") }
+        var hazards: [String] = []
+        if !named.contains(where: \.isEmpty) {
+            for hazard in named.joined() where !hazards.contains(hazard) { hazards.append(hazard) }
+        }
+        return ManualReply(notes: .init(cards: cards, hazards: hazards))
+    }
+
+    func limits(for fact: ManualFact) -> FactLimits {
+        guard fact.kind == .value else { return .nothing }
+        return limits[fact.table] ?? FactLimits.nothing
+    }
+
+    /// Safety cards read out: each section's heading once, then every word of its cards. Only the
+    /// marks that start a list item are left out.
+    static func spokenSafety(_ cards: [ManualCard]) -> String? {
+        guard !cards.isEmpty else { return nil }
+        var said: [String] = []
+        var path: [String] = []
+        for card in cards {
+            let lines = card.body.split(separator: "\n").map { line -> String in
+                line.hasPrefix("- ") ? String(line.dropFirst(2)) : String(line)
+            }
+            let body = lines.map(FactText.sentence).joined(separator: " ")
+            if card.path != path, let heading = card.path.last {
+                said.append(FactText.sentence(heading) + " " + body)
+                path = card.path
+            } else {
+                said.append(body)
+            }
+        }
+        return "Safety notes. " + said.joined(separator: " ")
+    }
+
+    /// Whether `fact` is certainly what `said` asks of this unit: printed for it, read in full, and
+    /// with every condition it depends on in the technician's own words.
+    func isCertain(_ fact: ManualFact, said: String, equipment: EquipmentIdentity) -> Bool {
+        guard let unit = models.model(of: equipment), fact.isRead, fact.quantityBasis == .known,
+              fact.scope.applies(to: equipment) == .applies else { return false }
+        let heard = FactGrounding.hear(said, vocabulary: vocabulary, models: models)
+        // A model named in the turn has to be the unit's own.
+        guard heard.models.allSatisfy({ $0 == unit }) else { return false }
+        return fact.conditions.allSatisfy { heard.values[$0.name] == [$0.value] }
+    }
+
+    /// Why a fact can't be given, in words for the technician, with where the manual prints what
+    /// was asked for when it prints it.
+    func miss(_ reason: FactResolver.Reason, quantity: String? = nil) -> String {
+        // Not called `place`: Xcode 26 then can't compile the closure's call to `place(of:)`.
+        let printedPlace = quantity.flatMap { place(of: $0) }
+        let pointer = printedPlace.map { " The manual prints \($0.name) here: \($0.place)." } ?? ""
+        switch reason {
+        case .notForThisUnit: return "The manual prints that for other models, not this unit." + pointer
+        case .conditionNotInManual: return "The manual doesn't print that value for those conditions." + pointer
+        case .otherUnit: return "The manual doesn't print it in that unit, and I don't convert it." + pointer
+        case .unclear: return "I can't read that value clearly enough to give it." + pointer
+        case .unitNotCovered: return "This vault's manuals don't cover the unit on this job, so I can't give you its values."
+        case .severalModels: return "That names more than one model. Ask me about one at a time."
+        case .severalThings: return "That asks for more than one value. Ask me for one at a time."
+        case .contradiction: return "I can't tell which conditions you mean. Say the value and its conditions again."
+        case .noQuantity: return "I can't tell which value you want. Say its name, as the manual has it."
+        case .notInManual: return "I can't find that value in the tables I can read."
+        case .unknownWords:
+            return "I can't match all of that to one printed value. Ask for one thing at a time, by its name." + pointer
+        case .conflicting: return "I can't match that to one printed value." + pointer
+        }
+    }
+
+    /// Where the first value of a quantity is printed, when the vault has one.
+    private func place(of quantity: String) -> (name: String, place: String)? {
+        let key = FactText.phraseKey(quantity)
+        guard let fact = facts.facts.first(where: { $0.kind == .value && FactText.phraseKey($0.quantity) == key }) else {
+            return nil
+        }
+        return (fact.quantity, fact.citation.spoken(vocabulary))
+    }
+
+    /// The quantities `text` names that the vault has values of.
+    func quantitiesWithValues(in text: String) -> [String] {
+        let heard = FactGrounding.hear(text, vocabulary: vocabulary, models: models).quantities
+        let known = Set(facts.facts.filter { $0.kind == .value }.map { FactText.phraseKey($0.quantity) })
+        return heard.filter { known.contains(FactText.phraseKey($0)) }
+    }
+
+    // MARK: - What it holds
+
+    /// Counts for the job tier's line. Nothing from the vault's text.
+    struct Holdings: Equatable {
+        var values = 0
+        var codes = 0
+        var parts = 0
+        var cards = 0
+    }
+
+    var holdings: Holdings {
+        Holdings(values: facts.facts.filter { $0.kind == .value }.count,
+                 codes: facts.facts.filter { $0.kind == .code }.count,
+                 parts: facts.facts.filter { $0.kind == .part }.count, cards: cards.count)
+    }
+}
+
+/// Keeps the book of the last vault text it was asked for (Plan MV P1), so it is read once for each
+/// vault version, text, words and reader version, and not on every turn. In memory only.
+@MainActor
+final class ManualFactCache {
+
+    struct Input {
+        let vaultID: String
+        let vaultName: String
+        let version: String
+        let template: TradeTemplate
+        let files: [(filename: String, contents: String)]
+        let vaultWords: Data?
+        let companyWords: Data?
+    }
+
+    /// The book, and what identifies it: a conversation about one book never carries into another.
+    struct Entry {
+        let key: String
+        let book: ManualFactBook
+    }
+
+    private var entry: Entry?
+    /// How many books have been built, for the tests.
+    private(set) var builds = 0
+
+    func entry(for input: Input) -> Entry {
+        let key = Self.key(input)
+        if let entry, entry.key == key { return entry }
+        builds += 1
+        // A file that can't be read as fact words, or is written for a newer version, is no words.
+        func words(_ data: Data?) -> VaultFactWords? { data.flatMap { try? VaultFactWords.decode($0).get() } }
+        let made = Entry(key: key, book: ManualFactBook(vaultName: input.vaultName, files: input.files,
+                                                        template: input.template, vaultWords: words(input.vaultWords),
+                                                        companyWords: words(input.companyWords)))
+        entry = made
+        return made
+    }
+
+    func removeAll() { entry = nil }
+
+    private static func key(_ input: Input) -> String {
+        var all = Data()
+        func add(_ data: Data?) {
+            // Each part's length goes first, so no two inputs run together into one.
+            all.append(Data("\(data?.count ?? -1):".utf8))
+            all.append(data ?? Data())
+        }
+        for text in [input.vaultID, input.vaultName, input.version, input.template.id.rawValue, "\(FactReader.version)"] {
+            add(Data(text.utf8))
+        }
+        for file in input.files {
+            add(Data(file.filename.utf8))
+            add(Data(file.contents.utf8))
+        }
+        add(input.vaultWords)
+        add(input.companyWords)
+        return VaultDocumentLedger.hash(of: all)
+    }
+}

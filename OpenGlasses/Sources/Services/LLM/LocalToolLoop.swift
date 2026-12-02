@@ -63,6 +63,13 @@ import Foundation
 /// call.
 /// Without routing the loop is as it was.
 ///
+/// ### Exact replies
+/// A call's result can carry a reply its tool wrote for the technician (`ExactReply`, Plan MV P1):
+/// a printed value with its limits, the question that would tell two apart, or why there is none.
+/// The turn ends there with that reply, word for word, and nothing is generated after it. The
+/// model's own words beside the calls are dropped, so they can't add to a value or get round the
+/// checks below. Only the app attaches one, and only with the facts switch on.
+///
 /// ### Numbers nobody said
 /// A model-made call loses every plain-number argument the conversation does not hold
 /// (`LocalArgumentGrounding`): Gemma 4 E2B made up conductor figures for a voltage drop the tool
@@ -160,11 +167,22 @@ enum LocalToolLoop {
     struct ExecutionResult: Equatable {
         let text: String
         let isError: Bool
+        /// What to say for this call, word for word, when its tool wrote it.
+        let exact: ExactReply?
 
-        init(text: String, isError: Bool = false) {
+        init(text: String, isError: Bool = false, exact: ExactReply? = nil) {
             self.text = text
             self.isError = isError
+            self.exact = exact
         }
+    }
+
+    /// A reply a tool wrote for the technician (Plan MV P1). The model never reads it.
+    struct ExactReply: Equatable {
+        let text: String
+        /// Always said. One that isn't is said only when every other call's result can be too;
+        /// otherwise the model answers from the results, without it.
+        let isRequired: Bool
     }
 
     struct Configuration {
@@ -209,6 +227,8 @@ enum LocalToolLoop {
         case toolResult
         /// A routed procedure step's result was said as the runner wrote it; nothing was generated.
         case routedResult
+        /// A call's own reply was said word for word (`ExactReply`), and nothing generated after it.
+        case exactAnswer
         /// The last reply said an action was done that no call this turn did (`unbackedClaim`), so
         /// the miss line was spoken instead of it.
         case unbackedClaim
@@ -388,6 +408,18 @@ enum LocalToolLoop {
             return parsed
         }
 
+        func ended(_ text: String, _ reason: EndReason) -> Outcome {
+            transcript.append(.assistant(text))
+            var outcome = Outcome(text: text, endReason: reason, transcript: transcript, executed: executed,
+                                  generations: generations, usedCorrection: usedCorrection,
+                                  callsFromReasoning: fromReasoning, callsNotRun: notRun, routedCalls: routed)
+            outcome.multiCallGenerations = multiCall
+            outcome.argumentsDropped = dropped
+            outcome.argumentsCompleted = completedArguments
+            outcome.callsScreened = screenedCalls
+            return outcome
+        }
+
         func finish(_ parsed: Parsed, _ reason: EndReason) -> Outcome {
             var reason = reason
             var text = LocalToolLoop.withoutLeadingName(parsed.text, name: configuration.assistantName)
@@ -415,15 +447,7 @@ enum LocalToolLoop {
                 text = configuration.missText
                 reason = .unbackedPromise
             }
-            transcript.append(.assistant(text))
-            var outcome = Outcome(text: text, endReason: reason, transcript: transcript, executed: executed,
-                                  generations: generations, usedCorrection: usedCorrection,
-                                  callsFromReasoning: fromReasoning, callsNotRun: notRun, routedCalls: routed)
-            outcome.multiCallGenerations = multiCall
-            outcome.argumentsDropped = dropped
-            outcome.argumentsCompleted = completedArguments
-            outcome.callsScreened = screenedCalls
-            return outcome
+            return ended(text, reason)
         }
 
         // Routed calls run first, in order, through the same dispatcher a model's call goes through.
@@ -453,6 +477,8 @@ enum LocalToolLoop {
                 }
             }
         }
+
+        if let exact = LocalToolLoop.exactReply(for: executed) { return ended(exact, .exactAnswer) }
 
         let atCapAlready = executed.count >= cap
         var parsed = try await generation(routed > 0 ? (atCapAlready ? .final : .afterTools) : .initial,
@@ -548,6 +574,8 @@ enum LocalToolLoop {
                 executed.append(Executed(call: call, result: result))
                 ran += 1
             }
+
+            if let exact = LocalToolLoop.exactReply(for: executed) { return ended(exact, .exactAnswer) }
 
             if ran == 0 {
                 if executed.count >= cap { return finish(parsed, .roundCap) }
@@ -695,6 +723,46 @@ enum LocalToolLoop {
         guard classification.kind == .prose, classification.text == text else { return nil }
         return text
     }
+
+    /// The reply that ends the turn, or nil when the model goes on: every call's own, in the order
+    /// they ran. A call that gave none is said by its short result, and one that can't be said at
+    /// all is told to the technician rather than left out. With only replies that needn't be said,
+    /// one such call leaves the turn to the model.
+    static func exactReply(for executed: [Executed]) -> String? {
+        exactPieces(for: executed)?.map(\.text).joined(separator: exactSeparator)
+    }
+
+    /// One thing an exact reply says.
+    struct ExactPiece: Equatable {
+        let text: String
+        /// The call whose own reply it is. Nil for a short result and the app's own line.
+        let callID: String?
+    }
+
+    static let exactSeparator = "\n\n"
+
+    /// What `exactReply(for:)` is made of, in order.
+    static func exactPieces(for executed: [Executed]) -> [ExactPiece]? {
+        let exact = executed.compactMap { $0.result.isError ? nil : $0.result.exact }
+        guard !exact.isEmpty else { return nil }
+        var said: [ExactPiece] = []
+        var isWhole = true
+        for call in executed {
+            let reply = call.result.isError ? nil : call.result.exact?.text
+            guard let text = reply ?? spokenResult(of: call) else {
+                isWhole = false
+                continue
+            }
+            if !said.contains(where: { $0.text == text }) {
+                said.append(ExactPiece(text: text, callID: reply == nil ? nil : call.call.id))
+            }
+        }
+        guard isWhole || exact.contains(where: \.isRequired) else { return nil }
+        return said + (isWhole ? [] : [ExactPiece(text: restNotSaid, callID: nil)])
+    }
+
+    /// Said after an exact reply when another of the turn's calls has nothing that can be said.
+    static let restNotSaid = "That isn't all you asked for. Check the rest with me."
 
     /// What the model reads when it calls a tool the turn did not offer. Shared by
     /// `LLMService.sendLocalNative` and the qualification runners, so a model is told the same

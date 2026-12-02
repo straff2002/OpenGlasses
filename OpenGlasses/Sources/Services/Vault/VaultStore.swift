@@ -22,10 +22,13 @@ final class VaultStore {
     struct CompanyLayer {
         let root: URL
         let merged: VaultLayerMerge.Merged
+        /// The layer's own fact words (Plan MV P1), by its own manifest's `facts`.
+        let factsFile: String?
 
-        init(root: URL, merged: VaultLayerMerge.Merged) {
+        init(root: URL, merged: VaultLayerMerge.Merged, factsFile: String? = nil) {
             self.root = root
             self.merged = merged
+            self.factsFile = factsFile
             companyKeys = Set(merged.companyFiles.map(VaultPackRules.layerFileKey))
         }
 
@@ -142,6 +145,19 @@ final class VaultStore {
         manifest.files.contains { (read($0)?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false) }
     }
 
+    // MARK: - Fact words (Plan MV P1)
+
+    /// The fact words' bytes as installed: the publisher's, and a company layer's own, each read
+    /// from its own place so neither can stand in for the other. Baseline only: the technician's
+    /// overlay has none. Nil when the vault, or the layer, names none or it isn't there.
+    func factWordsData() -> (vault: Data?, company: Data?) {
+        func read(_ file: String?, in root: URL?) -> Data? {
+            guard let file, let url = root?.appendingPathComponent(file), VaultFactWords.isReadableFile(url) else { return nil }
+            return try? Data(contentsOf: url)
+        }
+        return (read(manifest.factsFile, in: bundleRoot), read(companyLayer?.factsFile, in: companyLayer?.root))
+    }
+
     // MARK: - Site documents (Plan HV)
 
     /// The vault's site documents, in `sites` order. Read from the baseline only: site documents
@@ -207,6 +223,7 @@ final class VaultStore {
               case .success = VaultLayerMerge.manifest(publisher: publisher, company: layer.manifest),
               case .success(let merged) = VaultLayerMerge.merge(publisher: .init(publisher), company: .init(layer.manifest))
         else { return nil }
-        return CompanyLayer(root: VaultCompanyLayer.directory(baseId: id), merged: merged)
+        return CompanyLayer(root: VaultCompanyLayer.directory(baseId: id), merged: merged,
+                            factsFile: layer.manifest.factsFile)
     }
 }

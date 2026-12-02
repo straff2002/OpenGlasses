@@ -1,0 +1,265 @@
+import Foundation
+
+/// The open job's printed values (Plan MV P1). Everything here is behind
+/// `Config.manualFactsEnabled`: with it off, `manualFacts` is nil and nothing else runs.
+extension FieldSessionService {
+
+    /// The active vault's book and what identifies it, or nil when the switch is off, there's no
+    /// job, or its vault can't be read now. Its files are read each time, so an edit is seen at
+    /// once. The book itself is built only when they, its words or its version change.
+    var manualFacts: ManualFactCache.Entry? {
+        guard Config.manualFactsEnabled, Config.fieldAssistActive, mayReadActiveVault, let store = activeVault else {
+            return nil
+        }
+        let words = store.factWordsData()
+        return manualFactCache.entry(for: .init(
+            vaultID: store.manifest.id, vaultName: store.manifest.name, version: store.manifest.version,
+            template: VaultAuthoring.template(for: store.manifest), files: store.readAll(),
+            vaultWords: words.vault, companyWords: words.company))
+    }
+
+    /// Nothing of a job's facts outlives it: its book, a question still waiting, or a place to read
+    /// out.
+    func forgetManualFacts() {
+        manualFactCache.removeAll()
+        factConversation.forget()
+        unopenedFact = nil
+        lastSafetyNotes = nil
+        forgetSafetyReadings()
+    }
+
+    /// What a lookup came to, and the words for it.
+    struct FactLookup: Equatable {
+        let outcome: FactResolver.Outcome
+        /// The whole reply for the technician: the value with its limits and safety cards, the
+        /// question back, or why there's nothing. Its last line is a `Source:` line when the page
+        /// can be opened.
+        let reply: ManualReply
+        var text: String { reply.text }
+
+        /// The one fact, when there is one.
+        var fact: ManualFact? {
+            if case .fact(let fact, _) = outcome { return fact }
+            return nil
+        }
+        var isQuestion: Bool {
+            if case .question = outcome { return true }
+            return false
+        }
+    }
+
+    /// Look up a printed value for the open job. `said` is the technician's own turn, always, and
+    /// `turn` its number. `what` and `condition` are a model's, and only explain it
+    /// ([[FactGrounding]]). Nil when there are no facts to look in.
+    func lookUpFact(what: String? = nil, condition: String? = nil, said: String, turn: Int?) -> FactLookup? {
+        guard let entry = manualFacts, let session = activeSession else { return nil }
+        let book = entry.book
+        let place = FactConversation.Place(job: session.id, book: entry.key, unit: activeEquipment?.unitKey)
+        let outcome = factConversation.resolve(what: what, condition: condition, said: said, turn: turn, place: place,
+                                               equipment: activeEquipment, in: book.facts)
+        switch outcome {
+        case .fact(let fact, let answer):
+            let source = noteSource(fact.citation, book: book, turn: turn, sessionID: session.id)
+            let reply = ManualReply.joined([book.reply(for: fact, answer), source.map { ManualReply($0) }],
+                                           separator: "\n\n")
+            return FactLookup(outcome: outcome, reply: reply.at(safetyPlace(for: [fact], said: said)))
+        case .question(let question):
+            return FactLookup(outcome: outcome, reply: ManualReply(question.spoken))
+        case .nothing(let reason):
+            return FactLookup(outcome: outcome, reply: ManualReply(
+                book.miss(reason, quantity: book.quantitiesWithValues(in: said).first)))
+        }
+    }
+
+    // MARK: - The page a fact is printed on
+
+    /// Where a fact or a card is printed, when its page can't be opened here: for the turn it was
+    /// given in and the next.
+    struct UnopenedFact: Equatable {
+        let turn: Int
+        let sessionID: String
+        let place: String
+    }
+
+    /// Make the printed pages of `citation` what "show me" opens, and return the `Source:` line the
+    /// reply carries for them, so the answer's own citation is the one that opens. Each is found by
+    /// its book's title and its printed page number, through the manual's own page labels, never as
+    /// the PDF page of the same number. With none to open, the place is kept for `show_source` to
+    /// read out.
+    func noteSource(_ citation: FactCitation, book: ManualFactBook, turn: Int?, sessionID: String) -> String? {
+        let pages = citation.references.compactMap { factPage($0, book: book) }
+        guard !pages.isEmpty else {
+            unopenedFact = turn.map {
+                UnopenedFact(turn: $0, sessionID: sessionID, place: citation.spoken(book.vocabulary))
+            }
+            return nil
+        }
+        unopenedFact = nil
+        if let table = pages.lazy.compactMap(\.citation.figure).first { noteLookedUpTable(table) }
+        sourceCenter.noteTableLookup(rows: [], citations: pages.map(\.citation), sessionId: sessionID)
+        return "Source: " + pages.map(\.line).joined(separator: "; ")
+    }
+
+    private func factPage(_ reference: FactCitation.Reference,
+                          book: ManualFactBook) -> (citation: Citation, line: String)? {
+        guard !reference.isPDFPage, let store = activeVault, let documentStore, let name = reference.book,
+              let printed = reference.page?.split(whereSeparator: { $0 == "-" || $0 == "\u{2013}" }).first.map(String.init)
+        else { return nil }
+        let title = " " + FactText.phraseKey(book.vocabulary.abbreviations[name] ?? name) + " "
+        let named = VaultImporter.documentLedger(for: store.manifest.id).entries.filter {
+            (" " + FactText.phraseKey($0.title) + " ").contains(title)
+        }
+        // Two manuals by that name: neither is a guess worth opening.
+        guard named.count == 1, let manual = named.first,
+              let page = documentStore.pageLabels(documentId: manual.documentId)
+                  .physical(forPrinted: printed.trimmingCharacters(in: .whitespaces)) else { return nil }
+        let citation = Citation(kind: .manual, title: manual.title, page: page, figure: reference.table)
+        guard case .figure(let figure) = resolveCitation(citation), figure.documentId == manual.documentId else {
+            return nil
+        }
+        let line = "\(manual.title), page \(page) (printed \(printed))" + (reference.table.map { ", \($0)" } ?? "")
+        return (citation, line)
+    }
+
+    /// What `show_source` says when the last answer was a fact whose page can't be opened here: where
+    /// it is printed. Only in the turn the fact was given in and the next, on the same job.
+    func unopenedFactReply(turn: Int?) -> String? {
+        guard Config.manualFactsEnabled, let unopenedFact, let turn, unopenedFact.sessionID == activeSession?.id,
+              turn == unopenedFact.turn || turn == unopenedFact.turn &+ 1 else { return nil }
+        return "It's printed here: \(unopenedFact.place). I can't open that page on this phone."
+    }
+
+    // MARK: - Without a model
+
+    /// The reply to a turn that can be answered with no model at all (decision 10), or nil for
+    /// anything less certain. The unit has to be one the vault lists for certain, the fact's
+    /// headings all read, and every one of its conditions said. Nothing here keeps or answers a
+    /// question, so a turn without signal is whole by itself.
+    func factReplyWithoutModel(_ said: String, turn: Int?) -> ManualReply? {
+        if let asked = safetyNotesReply(to: said) { return asked }
+        guard mayAnswerManualTurns, activeProcedurePresentation == nil, activeChain == nil,
+              let entry = manualFacts, let equipment = activeEquipment,
+              LocalManualTurn.kind(of: said, routing: manualTurnRouting()) != .other,
+              case .fact(let fact, let answer) = entry.book.facts.resolver.resolve(.init(turn: said, equipment: equipment)),
+              entry.book.isCertain(fact, said: said, equipment: equipment) else { return nil }
+        let source = noteSource(fact.citation, book: entry.book, turn: turn, sessionID: activeSession?.id ?? "")
+        return ManualReply.joined([entry.book.reply(for: fact, answer), source.map { ManualReply($0) }],
+                                  separator: "\n\n")
+            .at(safetyPlace(for: [fact], said: said))
+    }
+
+    /// Where a recorded reading falls against the one range printed for it, or nil when that isn't
+    /// certain ([[ReadingComparison]]). Changes nothing.
+    func readingComparison(said: String, quantity: String, value: String, unit: String?) -> ManualReply? {
+        guard mayAnswerManualTurns, let book = manualFacts?.book, let equipment = activeEquipment else { return nil }
+        return ReadingComparison.comparison(said: said, quantity: quantity, value: value, unit: unit,
+                                            equipment: equipment, book: book)?.at(safetyPlace(for: [], said: said))
+    }
+
+    // MARK: - A local turn
+
+    /// Whether the open job's turns may be answered from its manuals: a job, and not a paused one,
+    /// whose turns may be about something else.
+    var mayAnswerManualTurns: Bool {
+        guard let session = activeSession else { return false }
+        return session.isActive && session.pausedAt == nil
+    }
+
+    /// Counts for the local model's job context, when its turns may be answered from the vault.
+    var heldForLocalModel: LocalJobContext.Held? {
+        guard mayAnswerManualTurns, let held = manualFacts?.book.holdings else { return nil }
+        return .init(values: held.values, codes: held.codes, parts: held.parts, cards: held.cards)
+    }
+
+    /// What tells a manual question from a job action, whatever tools the turn offers. A running
+    /// rule chain takes short answers as a procedure's step does.
+    func manualTurnRouting() -> LocalTurnRouter.Context {
+        var routing = LLMService.localTurnRouting(offered: Set(FieldAssistLocalToolSet.priority), service: self)
+        if activeChain != nil { routing.procedureActive = true }
+        return routing
+    }
+
+    /// What a downloaded model's turn needs to answer from the open job's manuals, or nil for
+    /// today's path. Taken afresh for each turn, so the next one sees a change of job, vault or
+    /// unit. The closures check the job again when they are called.
+    func localManualTurn() -> LocalManualTurnSource? {
+        guard mayAnswerManualTurns, let entry = manualFacts, let store = activeVault,
+              let session = activeSession else { return nil }
+        let unit = activeEquipment?.unitKey
+        return LocalManualTurnSource(
+            book: entry.book, rules: store.manifest.promptRules, equipment: activeEquipment,
+            routing: manualTurnRouting(),
+            lookUp: { [weak self] said, turn in self?.lookUpFact(said: said, turn: turn) },
+            refusal: { [weak self] said in
+                self?.equipmentScope(turn: ManualTurnScope.removingJobReferences(from: said)).refusalSentence
+            },
+            search: { [weak self] said in self?.passagesForReader(said) ?? [] },
+            isStillOpen: { [weak self] in
+                self?.mayAnswerManualTurns == true && self?.activeSession?.id == session.id
+                    && self?.activeEquipment?.unitKey == unit && self?.manualFacts?.key == entry.key
+            },
+            noteSource: { [weak self] source, turn in
+                self?.noteReaderSource(source, book: entry.book, turn: turn, sessionID: session.id)
+            },
+            place: { [weak self] said in self?.safetyPlace(for: [], said: said) },
+            safetyNotes: { [weak self] said in self?.safetyNotesReply(to: said) },
+            gave: { [weak self] reply in self?.noteGiven(reply) })
+    }
+
+    /// Make where an accepted answer came from what "show me" opens, and return its `Source:` line.
+    private func noteReaderSource(_ source: LocalManualReader.Source, book: ManualFactBook, turn: Int?,
+                                  sessionID: String) -> String? {
+        switch source {
+        case .card(let card):
+            return noteSource(card.citation, book: book, turn: turn, sessionID: sessionID)
+        case .passage(let passage):
+            unopenedFact = nil
+            sourceCenter.noteLookup([passage], sessionId: sessionID)
+            return "Source: " + passage.citation
+        }
+    }
+
+    /// The job's manuals searched for a question a small model will read, as `manual_lookup` starts:
+    /// the job's number taken out, the equipment checked, its edition, every language, in this vault
+    /// and nowhere else. It changes nothing.
+    ///
+    /// Less is kept than a cloud model is given. A row or a chart the app wrote out, a page read by
+    /// recognition, an older edition, a passage about another model, a photographed manual and a
+    /// team learning are all left out: each needs something said with it that only a larger model is
+    /// asked to say, and a small one can read the wrong row with every number right.
+    private func passagesForReader(_ said: String) -> [VaultRetriever.Passage] {
+        guard let store = activeVault, let documentStore, mayReadActiveVault,
+              retrievableCorpus(store: store, documentStore: documentStore).manuals,
+              case .searched(let search) = searchManuals(turn: said, store: store, procedureStep: nil),
+              search.scopeNote == nil, case .sufficient(let passages) = search.outcome else { return [] }
+        return passages.filter {
+            $0.source == .manual && $0.kind == .prose && $0.modelPenalty == 0 && !$0.recognisedFromScan
+                && $0.editionLabel == nil
+        }
+    }
+}
+
+/// What a downloaded model's turn is given to answer from the open job's manuals (Plan MV P1).
+@MainActor
+struct LocalManualTurnSource {
+    let book: ManualFactBook
+    /// The manifest's `prompt_rules`.
+    let rules: [String]
+    let equipment: EquipmentIdentity?
+    let routing: LocalTurnRouter.Context
+    let lookUp: (_ said: String, _ turn: Int?) -> FieldSessionService.FactLookup?
+    /// What to say when the vault isn't for the machine the turn names.
+    let refusal: (_ said: String) -> String?
+    /// Manual passages that cleared the search's own gate, best first.
+    let search: (_ said: String) -> [VaultRetriever.Passage]
+    /// Whether the job, its unit, its vault and its words are still the ones this was made from.
+    let isStillOpen: () -> Bool
+    /// Notes where an accepted answer came from, and returns its `Source:` line.
+    let noteSource: (_ source: LocalManualReader.Source, _ turn: Int?) -> String?
+    /// What a reply to this turn is for, when its safety notes are read out.
+    let place: (_ said: String) -> ManualSafetyNotes.Place?
+    /// The last safety notes, when the turn asks for them.
+    let safetyNotes: (_ said: String) -> ManualReply?
+    /// The reply the turn ends with.
+    let gave: (_ reply: ManualReply) -> Void
+}

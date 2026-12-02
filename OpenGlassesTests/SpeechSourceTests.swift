@@ -169,7 +169,10 @@ final class SpeechSourceTests: XCTestCase {
         for signature in ["private func finishPhoneTurnWithoutModel(",
                           "func runAgentTurn(_ query: String, threadId: String? = nil, admissionID: UUID) async {"] {
             let function = try body(of: signature)
-            let speaks = function.components(separatedBy: "await speechService.speak(").count - 1
+            // `sayReply` says a reply through the speech service, so it has to wait too.
+            let calls: [String] = ["await speechService.speak(", "await sayReply("]
+            let counts: [Int] = calls.map { call in function.components(separatedBy: call).count - 1 }
+            let speaks = counts.reduce(0, +)
             let waits = function.components(separatedBy: "await turnAnnouncement.waitUntilSpoken()").count - 1
             XCTAssertGreaterThan(speaks, 0, signature)
             XCTAssertEqual(waits, speaks, "\(signature): every line waits for the announcement")

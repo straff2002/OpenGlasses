@@ -35,8 +35,25 @@ final class ConnectivityHandoffController: ObservableObject {
         case phoneModel(configId: String)
         /// On the phone, by a native tool with no model (``OfflineKeywordRouter``).
         case deterministic(OfflineKeywordRouter.Route)
+        /// On the phone, by this reply: a value the open job's vault prints, found with no model
+        /// (Plan MV P1).
+        case manualFact(ManualReply)
         /// Nothing on the phone can think it through: hold it for the cloud.
         case hold
+
+        /// It may be answered on the phone with no model.
+        var answersWithoutModel: Bool {
+            switch self {
+            case .deterministic, .manualFact: return true
+            case .cloud, .phoneModel, .hold: return false
+            }
+        }
+
+        /// The reply in pieces, for whoever says it.
+        var manualReply: ManualReply? {
+            if case .manualFact(let reply) = self { return reply }
+            return nil
+        }
     }
 
     struct Seams {
@@ -60,6 +77,9 @@ final class ConnectivityHandoffController: ObservableObject {
         /// A live session is up. Its own recovery cues speak for the connection while it retries,
         /// so the handoff does not announce on top of them (Plan GE P3).
         var liveSessionActive: () -> Bool
+        /// The reply to a turn that is certainly one printed value, or nil. Asked only on the phone
+        /// route, and it answers nothing with the facts switch off (Plan MV P1).
+        var manualFact: (String) -> ManualReply?
         var speak: (String) async -> Void
         /// Show a short HUD status line.
         var showStatus: (String) -> Void
@@ -83,6 +103,7 @@ final class ConnectivityHandoffController: ObservableObject {
              isBusy: @escaping () -> Bool = { false },
              isMicOpen: @escaping () -> Bool = { false },
              liveSessionActive: @escaping () -> Bool = { false },
+             manualFact: @escaping (String) -> ManualReply? = { _ in nil },
              speak: @escaping (String) async -> Void,
              showStatus: @escaping (String) -> Void = { _ in },
              showSyncing: @escaping (Int) -> Void = { _ in },
@@ -102,6 +123,7 @@ final class ConnectivityHandoffController: ObservableObject {
             self.isBusy = isBusy
             self.isMicOpen = isMicOpen
             self.liveSessionActive = liveSessionActive
+            self.manualFact = manualFact
             self.speak = speak
             self.showStatus = showStatus
             self.showSyncing = showSyncing
@@ -226,6 +248,7 @@ final class ConnectivityHandoffController: ObservableObject {
            OfflineToolPolicy.availability(of: deterministic.toolName) == .local {
             return .deterministic(deterministic)
         }
+        if let reply = seams.manualFact(utterance) { return .manualFact(reply) }
         return modelPlan()
     }
 

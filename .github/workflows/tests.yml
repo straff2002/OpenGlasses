@@ -501,7 +501,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.security == 'true'
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 85
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -514,7 +514,11 @@ jobs:
         uses: ./.github/actions/xcode-project
 
       - name: Run the security regression suite
-        timeout-minutes: 45
+        # This builds the app before its tests start. Of 16 finished runs listed on 2026-12-02, 13
+        # passed in 19 to 44 minutes, and 3 hit the old 45-minute limit. The timeout logs checked
+        # showed no test starting. The job's limit is higher than this one, so it still has time to
+        # check out the code, prepare the project and upload its results.
+        timeout-minutes: 70
         run: |
           set -o pipefail
           xcodebuild test \

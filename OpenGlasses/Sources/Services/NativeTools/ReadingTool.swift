@@ -38,8 +38,13 @@ final class ReadingTool: NativeTool {
 
     private let injectedSession: FieldSessionService?
 
-    init(sessionService: FieldSessionService? = nil) {
+    /// The technician's words this turn, which a reading is compared from (Plan MV P1).
+    private let currentUtterance: @MainActor () -> String?
+
+    init(sessionService: FieldSessionService? = nil,
+         currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() }) {
         self.injectedSession = sessionService
+        self.currentUtterance = currentUtterance
     }
 
     private var session: FieldSessionService { injectedSession ?? .shared }
@@ -60,8 +65,15 @@ final class ReadingTool: NativeTool {
                   let reading = session.recordReading(quantity: quantity, value: value, unit: unit, page: page) else {
                 return "Say what was measured and the value."
             }
-            return "Recorded \(reading.quantity) \(reading.valueWithUnit), as the technician reported it."
+            let recorded = "Recorded \(reading.quantity) \(reading.valueWithUnit), as the technician reported it."
                 + citationNote(asked: page, kept: reading.citation)
+            // Plan MV P1: where it falls in the one range printed for it. The app says it, so no
+            // model gets to judge the reading. The record and this result are the same either way.
+            if let said = currentUtterance(),
+               let compared = session.readingComparison(said: said, quantity: quantity, value: value, unit: unit) {
+                ExactToolReply.record(.joined([ManualReply(recorded), compared], separator: " "), isRequired: false)
+            }
+            return recorded
         case "correct_reading":
             guard let corrected = session.correctReading(id: args["reading_id"] as? String,
                                                          quantity: args["quantity"] as? String,
