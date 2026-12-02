@@ -726,6 +726,151 @@ need a case kind for a turn the app settles, written by `generate-corpus.py` fro
 which isn't written. With the switch off no prompt or schema changes, so the qualification fixture
 shouldn't either.
 
+## P2 as built
+
+Part A only: facts and cards from a vault's imported manuals. Part B (`facts.json` annotations
+and LW's authoring) isn't started. Written 2026-12-02. Not yet compiled or run, and not checked on
+a phone. All of it is behind `Config.manualFactsEnabled`, still off by default.
+
+**What each turn now does with manuals.** The same as P1, with more to find:
+
+- A lookup by `what` and `condition`, the no-signal route and a reading's comparison all go through
+  the one resolver, which now holds the facts of the vault's own files and of its imported
+  manuals' stored tables.
+- `table_lookup` by `table` and `row` is unchanged: a manual's table is tried first, and the
+  vault's own tables only when no manual's table is the one named.
+- A reader turn offers a manual's retrieved chunk as a card when it is whole by itself, and as a
+  passage, as before, when it isn't.
+
+**Where the facts come from.** `FieldSessionService.manualFactTables` reads what `table_lookup`
+reads: the tables stored in `doc_tables` for each manual in the vault's document ledger. It leaves
+out a manual that is pending removal or no longer in the store, any photographed manual, and every
+edition but the newest of a manual the vault holds in several. The vault's checks of tables read
+from a picture are applied, and a table the organisation wants checked first gives nothing.
+`FactReader` reads them with the vault's words and models, by the same rules as the core's tables.
+Their facts come after the core's, so a vault with no manuals has exactly P1's facts, in P1's order.
+
+**Nothing is stored.** The plan said facts would be made at import and on the stored manuals'
+migration, and stored beside the document. They are derived instead each time the book is built,
+from what is stored. The tables are already beside each document, so there is no import step and no
+migration, and no new thing that an export, a pack or a link could pick up. The cache key now holds
+every stored table as encoded, and whether it is withheld, beside the files, the words and
+`FactReader.version`. So a table extracted again, a manual imported again, or a check that changes
+a cell builds a new book. The book is in memory only, as in P1. I found no reason to persist.
+
+**It never leaves the phone.** `VaultExporter`, the pack, link, archive and publisher paths, the
+company layer and layer merge, `VaultDocumentCarry`, every exporter and the support report name
+none of the fact types, and none of them can be encoded. A test holds both. A fact's reply in a
+support report is still its size only, and the local path still logs counts.
+
+**The page.** A manual's fact cites its row's printed page, as `FactReader` already did: "Table 7,
+Service Manual page 67", or "PDF page 72" when the page prints no number. Its citation now also
+carries the document and the PDF's own page of the row. `show_source` opens that document at that
+page, found by its id and never by a page label taken as a page number, and the `Source:` line says
+both: "Service Manual, page 71 (printed 67), Table 7". If the document has left the vault, or its
+title now opens another document, the place is read out instead, as in P1.
+
+**Limits.** P1 reads the prose round a core table. A manual's table has nothing equivalent that can
+be read reliably: a page's extracted text runs the table's own cells into its prose, and a page can
+hold several tables and sections. So no sentence there can be told for certain to belong to this
+table. P2 doesn't try. Every value from a manual's table is said with "I haven't read the manual's
+text round that table, so check its page for any limits." It never sounds as if it had none.
+`FactLimits.wasRead` is false for it, and `isEmpty` is false.
+
+**Printed in two places.** When the vault's own file and an imported manual, or two manuals, print
+the same thing, the resolver compares them after a unit's excluded facts have gone:
+
+- *The same question* is the same quantity named in full under the same conditions, or the same code
+  or part. With a unit, both are for it. With no unit, their models have to overlap.
+- *The same value* is equal as numbers in the same unit, so "3.0 – 3.8" and "3.00–3.80" are the same
+  and "0.30" and "0.35" aren't. Words are the same when every word is. Nothing is rounded or
+  converted. One of them must also say everything the other does: its notes, a missing note and a
+  picture note. Then they are one fact. The one kept is the one read in full, then the manual's,
+  whose page opens, then the first.
+- Anything else is a *dispute*: a new outcome, `FactResolver.Outcome.disputed`. The reply says "This
+  is printed in more than one place, and they don't say the same thing, so I can't give you one
+  answer." Then it gives each value with its conditions and its place, saying which is the vault's
+  own notes and which the manual. Then come each limit and safety card once, and "Check the printed
+  pages before you go by either." It has no `Source:` line. "Show me" reads out both places and opens
+  neither.
+- The no-signal route and a reading's comparison need one certain fact, so a dispute gives neither.
+  A dispute in which either value can't be read clearly is `unclear`.
+- With no unit and facts that differ by model, the model is asked first, as in P1. The dispute is
+  the next turn's.
+- Two of the vault's own files are never a dispute: they were written together, and P1 reads them
+  as it did.
+
+**A value read from a picture** of an imported manual's table is a fact, with its picture note said.
+It is never said without a model, and never compared (`ManualFactBook.isCertain` now needs no
+picture note; a core fact never has one).
+
+**Cards from a manual's chunks.** P1's reader already gave each passage its section in front, and
+already left out table rows, charts, scanned pages, older editions, other models, photographed
+manuals and team learnings. What was missing is the rest of §5. `ManualCard.card(from:vocabulary:)`
+makes a retrieved chunk a card when it is whole by itself:
+
+- with the vault's words written out, it is no longer than a card's 200 tokens, by the local path's
+  estimate;
+- it starts with a capital letter, so not inside a sentence or at a list item;
+- it ends with a full stop, a question mark or an exclamation mark;
+- it holds no ellipsis and doesn't run over a page break;
+- it is a manual's prose.
+
+Anything else stays a passage, read as in P1. A card from a chunk keeps the chunk. The reader checks
+it as it checks a passage, since its edges are still where the page was cut (`hasCutEdges`), and
+"show me" opens and marks the chunk. No answer check is weaker: the card's text is longer only by
+the words written out, and every number, limit and word is checked against that text.
+
+**Captured manuals and My Manuals** are out. Photographed manuals reach the job's vault by other
+paths, even one reviewed into a vault's ledger, and none of their tables become facts. My Manuals
+are outside Field Assist, where the switch does nothing.
+
+**The switch.** Off, `manualFacts` is nil before any manual is read, and nothing else changed:
+`FactReader`'s only caller is the book, and the reader offers cards from chunks only through the
+plan P1 already gates. On, with no manuals, the book, its facts, its cards and every resolution are
+P1's. A test compares them.
+
+**Tests** (`OpenGlassesTests/ManualFacts/`): `ManualTableFactsTests` (facts and scope, the printed
+page beside the PDF's own, limits, the same value, a dispute, no unit, an unclear value, nothing
+changed with no manuals), `ManualTableFactCacheTests`, `ManualPassageCardTests` (heading, words
+written out, size, what stays a passage, the reader's checks), `ManualFactsStayOnThePhoneTests`, and
+`ManualTableFactsSessionTests` (the installed example vault with one made-up manual: its stored table
+read on the job, its page opened by the PDF's page, a dispute with no value said and none without a
+model, the switch off). Every imported table and chunk in them is made up. `FactResolverTests` and
+`ManualFactSupport` handle the new outcome.
+
+**Known limits.**
+
+- A dispute needs both facts' quantity named in full and their conditions read. A manual heading
+  that can't be read gives an unread fact, which is asked about by its printed heading as before.
+  The technician can then pick one place's value without hearing that the other prints another.
+- A code's meaning worded differently in two places is a dispute, so both are said in full.
+- The same quantity printed in two units is a dispute, since nothing is converted.
+- A manual's limits aren't read, so its value always carries the line about them.
+- Only the newest edition's tables are facts. An older edition is still read by `table_lookup` by
+  table and row.
+- The book's key encodes every stored table each time the book is asked for. A vault with many large
+  manuals costs time on each turn. It hasn't been measured.
+- A chunk can run from one section into the next on the same page under the first one's name. The
+  chunker does this, and a card from it keeps that name. The passage checks still apply.
+- Opening a page needs the document's title to open that document. Two manuals with one title are
+  read out, not opened.
+
+**Questions for the owner.** Each has the cautious answer built.
+
+1. Is "the same value" equal as numbers ("3.0" and "3.00")? Built: yes, in the same unit, and only
+   when one of them says everything the other does.
+2. When the vault's notes and its manual agree, which is cited? Built: the one read in full, then
+   the manual's, whose page opens.
+3. Should a dispute ask the technician which to use, rather than give both? Built: both are given,
+   with where each is printed, and neither as the answer.
+4. Should a code's or a part's text worded differently be a dispute? Built: yes, both said.
+5. Should P2 try to read the prose round a manual's table? Built: no, and every value says so.
+6. May a reading be compared against a manual's range whose limits weren't read? Built: yes, with
+   that line after it, as P1 does with limits.
+7. Should a value read from a picture of an imported manual's table be given at all? Built: yes,
+   with its picture note, never without a model and never compared.
+
 ## Decisions
 
 All ten taken as recommended by the owner on 2026-11-21.
