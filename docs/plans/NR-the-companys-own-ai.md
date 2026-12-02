@@ -1,7 +1,7 @@
 # Plan NR — The Company's Own AI (Field Assist on the AI a company's IT has approved, signed in with Microsoft Entra, and nothing sent to an AI service the company didn't approve)
 
-**Status:** 📝 Drafted 2026-12-02. Nothing built. Docs only. The 10 decisions below are open, each with
-a recommendation.
+**Status:** 📝 Drafted 2026-12-02. Nothing built. Docs only. The owner took all 10 decisions as
+recommended the same day.
 **Track:** Field Assist for companies.
 **Builds on:**
 - Plan [CT](CT-org-configuration-profiles.md): the signed company profile, its `aiModel`, the review
@@ -275,6 +275,8 @@ rather than hiding it.
 - **Live voice modes on a company's realtime endpoint.**
 
 ## Decisions for the owner
+
+All 10 were taken as recommended by the owner on 2026-12-02.
 
 1. **What the rule covers.** *Recommended:* AI processing only, with company infrastructure routes
    listed in the review sheet, not refused. The alternative, refusing every route not approved, would
