@@ -19,9 +19,17 @@ final class FieldSessionService: ObservableObject {
     static let shared = FieldSessionService()
 
     /// The active session (nil when no session is in progress).
-    @Published private(set) var activeSession: FieldSession?
+    @Published private(set) var activeSession: FieldSession? {
+        didSet {
+            // Another job, one paused or resumed, or the next unit (Plan MV P1).
+            if oldValue?.id != activeSession?.id || oldValue?.pausedAt != activeSession?.pausedAt
+                || oldValue?.continuityScope != activeSession?.continuityScope { forgetSafetyReadings() }
+        }
+    }
     /// The vault store associated with the active session.
-    @Published private(set) var activeVault: VaultStore?
+    @Published private(set) var activeVault: VaultStore? {
+        didSet { forgetSafetyReadings() }
+    }
     /// All sessions ever created (most recent first).
     @Published private(set) var history: [FieldSession] = []
 
@@ -70,6 +78,28 @@ final class FieldSessionService: ObservableObject {
         FieldAssistEntitlement.shared.has(.fieldWork) && !OrgProfileManager.shared.contentLocked
     }
 
+    // Plan MV P1 (`FieldSessionService+ManualFacts.swift`).
+
+    /// Whether the open job's vault may be read now: the same gate its prompt stands behind.
+    var mayReadActiveVault: Bool {
+        guard let store = activeVault, activeSession != nil else { return false }
+        return hasCurrentWorkAccess && VaultRegistry.shared.isUnlocked(store.manifest)
+    }
+    /// The book of the active vault's facts, built when its text or words change.
+    let manualFactCache = ManualFactCache()
+    /// A lookup's question, for the next turn's answer to it.
+    var factConversation = FactConversation()
+    /// Where the last fact is printed, when its page can't be opened on this phone.
+    var unopenedFact: UnopenedFact?
+
+    // Plan MV P1 (`FieldSessionService+SafetyNotes.swift`). In memory only.
+
+    /// The safety notes read out in full, and how many times that has been forgotten.
+    var safetyReadings = ManualSafetyReadings()
+    var safetyRound = 0
+    /// The notes in the job's last reply that had any, for "read the safety notes".
+    var lastSafetyNotes: LastSafetyNotes?
+
     /// Procedures available in the active session's vault.
     private var library: ProcedureLibrary?
     /// The currently running procedure, if any.
@@ -110,7 +140,11 @@ final class FieldSessionService: ObservableObject {
 
     /// The machine the session believes is in front of the technician (Plan EL). Published so the
     /// phone and the lens can say which model the answers are for.
-    @Published private(set) var activeEquipment: EquipmentIdentity?
+    @Published private(set) var activeEquipment: EquipmentIdentity? {
+        didSet {
+            if oldValue?.unitKey != activeEquipment?.unitKey { forgetSafetyReadings() }
+        }
+    }
 
     /// The active vault's model index, derived once per session from its core headings. Empty for a
     /// vault that names no models, which makes every identity feature a no-op there.
@@ -429,6 +463,7 @@ final class FieldSessionService: ObservableObject {
         accessExpiryTask?.cancel()
         accessExpiryTask = nil
         activeVault = nil
+        forgetManualFacts()
         activeEquipment = nil
         modelIndex = VaultModelIndex(vaultName: "", files: [])
         partsIndex = VaultPartsIndex(files: [])
@@ -2267,7 +2302,8 @@ final class FieldSessionService: ObservableObject {
             procedure: procedure?.isEmpty == false ? procedure : nil,
             ruleChain: chain,
             fieldToolsOffered: fieldToolsOffered,
-            modelSettingsPath: modelSettingsPath), budgetTokens: budgetTokens)
+            modelSettingsPath: modelSettingsPath,
+            held: heldForLocalModel), budgetTokens: budgetTokens)
     }
 
     /// A vault made on this phone with nothing to look a model up in (Plan NN §5): no manual,
@@ -3399,6 +3435,12 @@ final class FieldSessionService: ObservableObject {
     /// "Show me", "show me the", "show me that": put back the last source this job showed or
     /// cited, else stage nothing. Returns what the model is told.
     private func reopenForObjectlessShowMe() -> String {
+        // Plan MV P1: the last answer was a printed value whose page can't be opened here, so an
+        // older page isn't what was asked for.
+        if let place = unopenedFactReply(turn: TechnicianWords.currentTurn()) {
+            stageFigure(nil)
+            return "SHOW ME: nothing was opened. Tell the technician: " + place
+        }
         guard let reopened = reopenLastSource() else {
             stageFigure(nil)
             return Self.nothingToReopenNote
