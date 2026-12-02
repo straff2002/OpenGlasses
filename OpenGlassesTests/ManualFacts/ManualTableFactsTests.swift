@@ -249,6 +249,89 @@ final class ManualTableFactCacheTests: XCTestCase {
     }
 }
 
+/// Plan MV P2: a vault's manual tables are read again only when something they depend on changes,
+/// and the book's key then holds the read's number, not the tables.
+@MainActor
+final class ManualTableCacheTests: XCTestCase {
+
+    /// Stands for the document store the number is from.
+    private let store = NSObject()
+
+    private func signal(generation: Int = 1, ledger: VaultDocumentLedger = .init(), ids: [String] = ["doc-a"],
+                        checks: [TableCheck] = [], required: Bool = false,
+                        documents: [VaultDocument] = [.init(file: "a.pdf", title: "Invented Manual")],
+                        vault: String = "v") -> ManualTableSignal {
+        ManualTableSignal(vaultID: vault, store: ObjectIdentifier(store), tableGeneration: generation, ledger: ledger,
+                          documentIds: ids, checks: checks, requireChecked: required, documents: documents)
+    }
+
+    func testTheSameSignalReadsNothing() {
+        let cache = ManualTableCache()
+        var reads = 0
+        let table = ManualTableFactsTests.manifoldTable()
+        let first = cache.entry(for: signal()) { reads += 1; return [table] }
+        for _ in 0..<5 {
+            XCTAssertEqual(cache.entry(for: signal()) { reads += 1; return [] }, first)
+        }
+        XCTAssertEqual(reads, 1)
+        XCTAssertEqual(cache.builds, 1)
+        XCTAssertEqual(first.sources, [table])
+    }
+
+    func testAnyChangeReadsAgainWithANewNumber() {
+        let cache = ManualTableCache()
+        let check = TableCheck(documentHash: "abc", table: "Table 7", row: ["Low"], column: ["Natural gas"],
+                               kind: .confirmed, value: "1", by: "Vault author", at: Date(timeIntervalSince1970: 0),
+                               origin: .phone)
+        let changes = [
+            signal(generation: 2),
+            signal(generation: 2, ledger: .init(entries: [])),
+            signal(generation: 2, ids: ["doc-a", "doc-b"]),
+            signal(generation: 2, ids: ["doc-a", "doc-b"], checks: [check]),
+            signal(generation: 2, ids: ["doc-a", "doc-b"], checks: [check], required: true),
+            signal(generation: 2, ids: ["doc-a", "doc-b"], checks: [check], required: true,
+                   documents: [.init(file: "a.pdf", title: "Invented Manual", edition: "2025")]),
+            signal(generation: 2, ids: ["doc-a", "doc-b"], checks: [check], required: true, vault: "w"),
+        ]
+        var numbers: Set<Int> = [cache.entry(for: signal()) { [] }.revision]
+        for (count, change) in changes.enumerated() {
+            let entry = cache.entry(for: change) { [] }
+            if count == 1 {
+                // An empty ledger is what `.init()` is: the same signal, nothing read.
+                XCTAssertFalse(numbers.insert(entry.revision).inserted)
+                continue
+            }
+            XCTAssertTrue(numbers.insert(entry.revision).inserted, "\(count)")
+        }
+        XCTAssertEqual(cache.builds, changes.count)
+        // Forgotten, the next read never reuses a number.
+        cache.removeAll()
+        XCTAssertTrue(numbers.insert(cache.entry(for: signal()) { [] }.revision).inserted)
+        XCTAssertFalse(numbers.contains(ManualTableCache.Entry.noManuals.revision))
+    }
+
+    /// With the read's number, the book's key holds it and not the tables: the same number is the same
+    /// book, and a new one builds a new book.
+    func testTheBooksKeyHoldsTheNumber() {
+        let cache = ManualFactCache()
+        func input(_ manuals: [TableLookup.Source], revision: Int) -> ManualFactCache.Input {
+            var input = ManualFactCache.Input(vaultID: "v", vaultName: "V", version: "1", template: .hvacR,
+                                              files: [("a.md", "## A\nText.\n")], vaultWords: nil, companyWords: nil,
+                                              manuals: manuals)
+            input.manualsRevision = revision
+            return input
+        }
+        let table = ManualTableFactsTests.manifoldTable()
+        let first = cache.entry(for: input([table], revision: 1))
+        XCTAssertEqual(cache.entry(for: input([table], revision: 1)).key, first.key)
+        XCTAssertEqual(cache.builds, 1)
+        let next = cache.entry(for: input([ManualTableFactsTests.manifoldTable(low: "0.36\u{2013}0.85")], revision: 2))
+        XCTAssertNotEqual(next.key, first.key)
+        XCTAssertEqual(cache.builds, 2)
+        XCTAssertTrue(next.book.facts.facts.contains { $0.value.isSame(as: .range(low: "0.36", high: "0.85")) })
+    }
+}
+
 // MARK: - Cards from a manual's chunks
 
 /// Plan MV P2: a retrieved chunk that is whole by itself is read as a card.

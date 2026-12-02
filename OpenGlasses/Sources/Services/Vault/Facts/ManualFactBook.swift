@@ -257,6 +257,10 @@ final class ManualFactCache {
         let companyWords: Data?
         /// The stored tables of the vault's imported manuals, checks applied (Plan MV P2).
         var manuals: [TableLookup.Source] = []
+        /// What [[ManualTableCache]] numbered `manuals` when it read them. With it, the key holds
+        /// this number and not the tables, so a turn encodes and hashes none of them. Without it,
+        /// every table is encoded into the key, as before.
+        var manualsRevision: Int?
     }
 
     /// The book, and what identifies it: a conversation about one book never carries into another.
@@ -302,8 +306,13 @@ final class ManualFactCache {
         add(input.vaultWords)
         add(input.companyWords)
         // Each manual table as stored, so a table extracted again, reimported or checked differently
-        // builds a new book (Plan MV P2). Whether it is withheld isn't stored, so it is added.
+        // builds a new book (Plan MV P2). Whether it is withheld isn't stored, so it is added. The
+        // table cache's number stands for them when there is one: it moves whenever they may have.
         add(Data("manuals \(input.manuals.count)".utf8))
+        if let revision = input.manualsRevision {
+            add(Data("revision \(revision)".utf8))
+            return VaultDocumentLedger.hash(of: all)
+        }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         for source in input.manuals {
@@ -313,5 +322,62 @@ final class ManualFactCache {
             add(Data((source.table.uncheckedWithheld ? "withheld" : "given").utf8))
         }
         return VaultDocumentLedger.hash(of: all)
+    }
+}
+
+/// Everything a vault's manual tables for its facts depend on (Plan MV P2), each cheap to read and
+/// none of it a table: when it is the same, the tables are. The store's number moves on every
+/// write of a table or a document, the ledger and the list of documents still there move with
+/// every manual added, removed, pending removal or re-read, and the checks, the organisation's
+/// switch and the manifest's documents (its editions) are all here as they are.
+struct ManualTableSignal: Equatable {
+    let vaultID: String
+    /// Which store the number is from.
+    let store: ObjectIdentifier
+    let tableGeneration: Int
+    let ledger: VaultDocumentLedger
+    /// The ledger's manuals still in the vault and the store, not photographed, sorted.
+    let documentIds: [String]
+    let checks: [TableCheck]
+    let requireChecked: Bool
+    let documents: [VaultDocument]
+}
+
+/// Keeps the active vault's manual tables as last read (Plan MV P2), so a turn neither queries the
+/// store nor decodes, encodes or hashes a table when nothing they depend on has changed. When
+/// anything in [[ManualTableSignal]] differs, they are read again. In memory only.
+@MainActor
+final class ManualTableCache {
+
+    struct Entry: Equatable {
+        let sources: [TableLookup.Source]
+        /// Moves with every read, and never repeats in this cache, so [[ManualFactCache]]'s key can
+        /// hold it in place of the tables. Zero is no manuals at all, which needs no read.
+        let revision: Int
+
+        static let noManuals = Entry(sources: [], revision: 0)
+    }
+
+    private var signal: ManualTableSignal?
+    private var entry: Entry?
+    private var revision = 0
+    /// How many times the tables have been read, for the tests.
+    private(set) var builds = 0
+
+    /// The tables for `signal`: the last ones read when it is the same, otherwise `read()`'s.
+    func entry(for signal: ManualTableSignal, read: () -> [TableLookup.Source]) -> Entry {
+        if let entry, self.signal == signal { return entry }
+        builds += 1
+        revision += 1
+        let made = Entry(sources: read(), revision: revision)
+        self.signal = signal
+        entry = made
+        return made
+    }
+
+    /// The revision keeps counting, so no later read is mistaken for an earlier one.
+    func removeAll() {
+        signal = nil
+        entry = nil
     }
 }

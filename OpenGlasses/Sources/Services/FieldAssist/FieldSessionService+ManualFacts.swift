@@ -5,18 +5,22 @@ import Foundation
 extension FieldSessionService {
 
     /// The active vault's book and what identifies it, or nil when the switch is off, there's no
-    /// job, or its vault can't be read now. Its files and its manuals' stored tables are read each
-    /// time, so an edit or a manual imported again is seen at once. The book itself is built only
-    /// when they, its words or its version change.
+    /// job, or its vault can't be read now. Its files are read each time, so an edit is seen at
+    /// once. Its manuals' tables are read again only when something they depend on has changed
+    /// ([[ManualTableCache]]). The book itself is built only when they, its words or its version
+    /// change.
     var manualFacts: ManualFactCache.Entry? {
         guard Config.manualFactsEnabled, Config.fieldAssistActive, mayReadActiveVault, let store = activeVault else {
             return nil
         }
         let words = store.factWordsData()
-        return manualFactCache.entry(for: .init(
+        let manuals = manualFactTables(store: store)
+        var input = ManualFactCache.Input(
             vaultID: store.manifest.id, vaultName: store.manifest.name, version: store.manifest.version,
             template: VaultAuthoring.template(for: store.manifest), files: store.readAll(),
-            vaultWords: words.vault, companyWords: words.company, manuals: manualFactTables(store: store)))
+            vaultWords: words.vault, companyWords: words.company, manuals: manuals.sources)
+        input.manualsRevision = manuals.revision
+        return manualFactCache.entry(for: input)
     }
 
     /// The tables a vault's facts are read from beside its own files (Plan MV P2): those stored for
@@ -25,23 +29,42 @@ extension FieldSessionService {
     /// several. The vault's checks of tables read from a picture are applied, and a table the
     /// organisation wants checked first gives nothing. Nothing is written: the facts are derived
     /// from these each time the book is built, and kept in memory only.
-    func manualFactTables(store: VaultStore) -> [TableLookup.Source] {
-        guard let documentStore else { return [] }
+    ///
+    /// Read on the main actor several times a turn, so the stored tables are queried and decoded
+    /// only when what they depend on has changed: the store's tables, the vault's ledger, which of
+    /// its manuals are still there, its checks, the organisation's switch and its editions. Each of
+    /// those is cheap to read; none of them is a table.
+    func manualFactTables(store: VaultStore) -> ManualTableCache.Entry {
+        guard let documentStore else { return .noManuals }
         let vaultId = store.manifest.id
         let ledger = VaultImporter.documentLedger(for: vaultId)
         let imported = ledger.entries.filter { $0.capturedManual == nil }.map(\.documentId)
-        guard !imported.isEmpty else { return [] }
+        guard !imported.isEmpty else { return .noManuals }
         let available = VaultManualRemoval.availabilityCheck(forVault: vaultId, documentStore: documentStore,
                                                              capturedCatalog: capturedManuals)
         let ids = Array(Set(imported.filter(available))).sorted()
-        guard !ids.isEmpty else { return [] }
-        let stored = documentStore.storedTables(namespace: DocumentStore.vaultNamespace(vaultId), documentIds: ids)
+        guard !ids.isEmpty else { return .noManuals }
+        let signal = ManualTableSignal(
+            vaultID: vaultId, store: ObjectIdentifier(documentStore), tableGeneration: documentStore.tableGeneration,
+            ledger: ledger, documentIds: ids, checks: VaultTableChecks.checks(vaultId: vaultId),
+            requireChecked: Config.organizationRequiresTableChecks, documents: store.manifest.documents)
+        let editions = documentEditions(of: store)
+        return manualTableCache.entry(for: signal) {
+            Self.manualTables(signal, documentStore: documentStore, editions: editions)
+        }
+    }
+
+    /// The tables `signal` stands for, read from the store. Only ever called through the cache.
+    private static func manualTables(_ signal: ManualTableSignal, documentStore: DocumentStore,
+                                     editions: DocumentEditions) -> [TableLookup.Source] {
+        let stored = documentStore.storedTables(namespace: DocumentStore.vaultNamespace(signal.vaultID),
+                                                documentIds: signal.documentIds)
         guard !stored.isEmpty else { return [] }
-        var checked = VaultTableChecks.applied(stored, checks: VaultTableChecks.checks(vaultId: vaultId),
-                                               hashes: VaultTableChecks.documentHashes(ledger),
-                                               requireChecked: Config.organizationRequiresTableChecks)
+        var checked = VaultTableChecks.applied(stored, checks: signal.checks,
+                                               hashes: VaultTableChecks.documentHashes(signal.ledger),
+                                               requireChecked: signal.requireChecked)
         let titles = Array(Set(checked.map(\.documentName)))
-        if let newest = documentEditions(of: store).searchableTitles(for: .newest, among: titles) {
+        if let newest = editions.searchableTitles(for: .newest, among: titles) {
             checked = checked.filter { newest.contains($0.documentName) }
         }
         return checked.map {
@@ -54,6 +77,7 @@ extension FieldSessionService {
     /// out.
     func forgetManualFacts() {
         manualFactCache.removeAll()
+        manualTableCache.removeAll()
         factConversation.forget()
         unopenedFact = nil
         lastSafetyNotes = nil

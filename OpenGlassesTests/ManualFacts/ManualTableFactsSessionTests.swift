@@ -43,12 +43,13 @@ final class ManualTableFactsSessionTests: XCTestCase {
     }
 
     /// The made-up manual's table: on its first PDF page, which prints "67".
-    private static func table() -> ManualTable {
+    private static func table(label: String = "Table 7", title: String = "Manifold pressure",
+                              low: String = "0.35\u{2013}0.85") -> ManualTable {
         let page = ManualTable.Page(physical: 1, printed: "67")
         return ManualTable(
-            label: "Table 7", title: "Manifold pressure", page: page, rowHeaders: ["Firing rate"],
+            label: label, title: title, page: page, rowHeaders: ["Firing rate"],
             columns: [.init(path: ["Natural gas"])],
-            rows: [.init(path: ["Low"], cells: [.init(text: "0.35\u{2013}0.85")], page: page),
+            rows: [.init(path: ["Low"], cells: [.init(text: low)], page: page),
                    .init(path: ["High"], cells: [.init(text: "3.00\u{2013}3.80")], page: page)])
     }
 
@@ -93,7 +94,7 @@ final class ManualTableFactsSessionTests: XCTestCase {
 
     func testAnImportedManualsStoredTableIsReadIntoTheJobsFacts() async throws {
         let job = try await startJob()
-        XCTAssertEqual(job.service.manualFactTables(store: try XCTUnwrap(job.service.activeVault)).count, 1)
+        XCTAssertEqual(job.service.manualFactTables(store: try XCTUnwrap(job.service.activeVault)).sources.count, 1)
         let book = try XCTUnwrap(job.service.manualFacts).book
         let facts = book.facts.facts.filter { $0.table.document == job.documentId }
         XCTAssertEqual(facts.map(\.conditionText), ["firing rate=low fire fuel=natural gas",
@@ -141,5 +142,114 @@ final class ManualTableFactsSessionTests: XCTestCase {
         XCTAssertNil(job.service.manualFacts)
         XCTAssertNil(job.service.lookUpFact(said: "What should the manifold be on low fire, natural gas?", turn: 1))
         XCTAssertNil(job.service.factReplyWithoutModel("What should the manifold be on high fire, natural gas?", turn: 2))
+    }
+
+    // MARK: - Read once, until something they depend on changes (Plan MV P2)
+
+    private static let highFire = "What should the manifold be on high fire, natural gas?"
+
+    /// Every way a turn reads the facts, several times over.
+    private func turns(_ job: Job, count: Int = 3) {
+        for turn in 1...count {
+            _ = job.service.manualFacts
+            _ = job.service.lookUpFact(said: Self.highFire, turn: turn)
+            _ = job.service.factReplyWithoutModel(Self.highFire, turn: turn)
+            _ = job.service.heldForLocalModel
+            _ = job.service.safetyPlace(said: Self.highFire)
+        }
+    }
+
+    func testWhileNothingChangesNoTableIsReadAgain() async throws {
+        let job = try await startJob()
+        let first = try XCTUnwrap(job.service.manualFacts)
+        let tableReads = job.service.manualTableCache.builds
+        let books = job.service.manualFactCache.builds
+        XCTAssertGreaterThan(tableReads, 0)
+        turns(job)
+        XCTAssertEqual(job.service.manualTableCache.builds, tableReads, "no table read again")
+        XCTAssertEqual(job.service.manualFactCache.builds, books, "no book built again")
+        XCTAssertEqual(job.service.manualFacts?.key, first.key)
+    }
+
+    func testTheTablesAreReadAgainWhenAnythingTheyDependOnChanges() async throws {
+        let job = try await startJob()
+        let service = job.service
+        let vault = try XCTUnwrap(service.activeVault)
+        let overlay = VaultImporter.overlayDirectory(for: vault.manifest.id)
+        let wasRequired = UserDefaults.standard.object(forKey: "organizationRequiresTableChecks")
+        defer {
+            if let wasRequired {
+                UserDefaults.standard.set(wasRequired, forKey: "organizationRequiresTableChecks")
+            } else {
+                UserDefaults.standard.removeObject(forKey: "organizationRequiresTableChecks")
+            }
+        }
+        var keys: Set<String> = [try XCTUnwrap(service.manualFacts).key]
+        var reads = service.manualTableCache.builds
+        func expectReadAgain(_ what: String, line: UInt = #line) {
+            turns(job, count: 2)
+            reads += 1
+            XCTAssertEqual(service.manualTableCache.builds, reads, what, line: line)
+            XCTAssertTrue(keys.insert(service.manualFacts?.key ?? "").inserted, "a new book: \(what)", line: line)
+        }
+
+        // A stored table replaced: the new value is the one read.
+        _ = await job.store.replaceTables([Self.table(low: "0.36\u{2013}0.85")], documentId: job.documentId)
+        expectReadAgain("a table replaced")
+        let replaced = try XCTUnwrap(service.manualFacts).book.facts.facts.filter { $0.table.document == job.documentId }
+        XCTAssertTrue(replaced.contains { $0.value.isSame(as: .range(low: "0.36", high: "0.85")) })
+
+        // The vault's ledger.
+        let ledger = VaultImporter.documentLedger(for: vault.manifest.id)
+        try VaultDocumentLedger(entries: ledger.entries + ledger.entries).save(to: overlay)
+        expectReadAgain("the ledger changed")
+        try ledger.save(to: overlay)
+        expectReadAgain("the ledger changed back")
+
+        // A check of the table.
+        let hash = try XCTUnwrap(VaultTableChecks.documentHashes(ledger)[job.documentId])
+        let check = TableCheck(documentHash: hash, table: "Table 7", row: ["Low"], column: ["Natural gas"],
+                               kind: .confirmed, value: "0.36\u{2013}0.85", by: "Vault author",
+                               at: Date(timeIntervalSince1970: 0), origin: .phone)
+        try VaultTableChecks.record([check], vaultId: vault.manifest.id)
+        expectReadAgain("a check made")
+
+        // The organisation's switch.
+        UserDefaults.standard.set(true, forKey: "organizationRequiresTableChecks")
+        expectReadAgain("checks required")
+
+        // A removal in flight leaves no manual to read, and needs no read to know it.
+        let pending = VaultRemovalJournal.Pending(file: "invented.pdf", title: Self.title, documentId: job.documentId,
+                                                  startedAt: Date(timeIntervalSince1970: 0))
+        try VaultRemovalJournal.record(pending, in: overlay)
+        turns(job, count: 2)
+        XCTAssertEqual(service.manualTableCache.builds, reads, "nothing to read")
+        XCTAssertEqual(service.manualFactTables(store: vault), .noManuals)
+        XCTAssertFalse(try XCTUnwrap(service.manualFacts).book.facts.facts.contains { $0.table.document == job.documentId })
+        // Cleared, the tables are what they were before it, and aren't read again.
+        try VaultRemovalJournal.clear(file: "invented.pdf", in: overlay)
+        turns(job, count: 2)
+        XCTAssertEqual(service.manualTableCache.builds, reads, "the same tables")
+        XCTAssertTrue(try XCTUnwrap(service.manualFacts).book.facts.facts.contains { $0.table.document == job.documentId })
+
+        // The document taken out of the store.
+        _ = try job.store.forget(documentId: job.documentId, inNamespace: DocumentStore.vaultNamespace(vault.manifest.id))
+        XCTAssertEqual(service.manualFactTables(store: vault), .noManuals)
+        XCTAssertFalse(try XCTUnwrap(service.manualFacts).book.facts.facts.contains { $0.table.document == job.documentId })
+    }
+
+    /// A manual with two hundred stored tables is read once, and a turn after that reads none of them.
+    func testTwoHundredTablesAreReadOnceAndNotOnEveryTurn() async throws {
+        let job = try await startJob()
+        let tables = (1...200).map { Self.table(label: "Table \($0)", title: "Invented reading \($0)") }
+        _ = await job.store.replaceTables(tables, documentId: job.documentId)
+        let vault = try XCTUnwrap(job.service.activeVault)
+        XCTAssertEqual(job.service.manualFactTables(store: vault).sources.count, 200)
+        _ = try XCTUnwrap(job.service.manualFacts)
+        let tableReads = job.service.manualTableCache.builds
+        let books = job.service.manualFactCache.builds
+        turns(job, count: 10)
+        XCTAssertEqual(job.service.manualTableCache.builds, tableReads)
+        XCTAssertEqual(job.service.manualFactCache.builds, books)
     }
 }
