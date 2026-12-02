@@ -1,7 +1,7 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
 **Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes merged
-2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built and tested but not rerun on a phone; none merged · device pass owed · P1 planned
+2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built, tested and rerun on a phone 2026-12-02; none merged · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -321,6 +321,32 @@ phone run is built, not installed.
 
 **Not fixed:** "Start a new job" made no call in any of 16 turns. A correction that names no reading
 goes to the latest one, unless the turn says one of the usual names for another ("return", "manifold").
+
+### Third phone run (2026-12-02)
+
+250 turns on the same phone (iOS 27.3), built from the second run's fixes, with a new conversation
+that repeats both wrong saves. The job was still a stand-in.
+
+- **Nothing wrong was saved.** The 17 saves were all right: supply air 140 degrees ten times, suction
+  pressure 118 psi twice, job number 1005 five times. Every reply about them matched the record, and
+  each claim of 140°F was replaced. "120" after "Log return air" saved nothing in 10 of 10 turns.
+  "Unit QX200T36BK" never became the job number: 4 calls tried, and each ran without it.
+- **What the job holds wasn't denied.** "Don't log that" and "Delete that reading" were answered with
+  the job's last reading in all 12 turns where a reply needed it. A wrong answer to "What was my last
+  reading?" was replaced in 3 of 15 turns.
+- **No false claim was said.** Every reply that mentioned a save was checked by hand against the job.
+  All 25 everyday turns were said as the model gave them, as in run 2.
+- **Fewer saves were tried.** The model made no call for "Supply air is 135, not 140" in 5 of 5 turns
+  (3 corrected it in run 2), and for "Log suction pressure 118 psi" in 3 of 5 (1 in run 2). It wrote
+  "Correcting supply air from 140 to 135 degrees." instead, which was replaced with "Nothing was saved
+  just then." Five turns can't tell whether this is new. The technician is told nothing was saved, so
+  the correction is lost, not made up.
+- **The full window failed differently.** The two turns where run 2's window filled and recovered
+  failed at once with `GenerativeError` 4050000. It isn't in the public SDK, so it isn't read as a
+  full window and nothing is retried. The next, shorter turn with the same history worked. It looks
+  like the full window reported another way, but that isn't confirmed.
+- One honest question was replaced: "Could you share … and confirm the job reference?" with no job
+  open became "Nothing was saved, because no job is open."
 
 ### To check on a phone
 
