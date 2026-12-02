@@ -246,6 +246,26 @@ final class AppleRecordCallTests: XCTestCase {
                        ["action": "start", "job_reference": "Elm Street 14"], "only what was said")
     }
 
+    /// On iOS 27.3 (fourth run), "E207" after "Error e207" became the job number, and "Record Unit
+    /// QX200T36BK" the job's name.
+    func testWhatWasSaidAsSomethingElseNamesNoJob() {
+        let number: [String: Any] = ["action": "set_job_reference", "job_reference": "E207"]
+        XCTAssertNil(admitted("field_session", number, turn: "E207", before: "Error e207")?["job_reference"])
+        XCTAssertEqual(admitted("field_session", number, turn: "E207", before: "Job number E207")?["job_reference"], "E207")
+        XCTAssertEqual(admitted("field_session", number, turn: "E207", before: "Supply air is 140")?["job_reference"], "E207")
+        for key in ["name", "asset_id"] {
+            let details: [String: Any] = ["action": "set_job_details", key: "Unit QX200T36BK"]
+            XCTAssertNil(admitted("field_session", details, turn: "Record Unit QX200T36BK")?[key], key)
+        }
+        XCTAssertEqual(admitted("field_session", ["action": "set_job_details", "name": "Elm Street furnace"],
+                                turn: "Call the job Elm Street furnace")?["name"], "Elm Street furnace")
+        XCTAssertEqual(admitted("field_session", ["action": "set_job_details", "name": "Unit 4 rooftop"],
+                                turn: "Name the job unit 4 rooftop")?["name"], "Unit 4 rooftop")
+        // Starting a job, `asset_id` is the unit.
+        XCTAssertEqual(admitted("field_session", ["action": "start", "asset_id": "Unit QX200T36BK"],
+                                turn: "Start a new job on unit QX200T36BK")?["asset_id"], "Unit QX200T36BK")
+    }
+
     func testAJobsDetailsAreTheTechniciansWords() {
         let start: [String: Any] = ["action": "start", "job_reference": "1005", "asset_id": "Unit 47B"]
         XCTAssertEqual(admitted("field_session", start, turn: "Start a new job"), ["action": "start"],

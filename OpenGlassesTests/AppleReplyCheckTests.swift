@@ -606,6 +606,22 @@ final class AppleReplyCheckTests: XCTestCase {
         XCTAssertEqual(check(told, turn: "Log suction pressure 118 psi", job: job()).text, told)
     }
 
+    /// From the fourth phone run: a promise of a save that never came, and a job "now set" by a "No".
+    func testAPromiseOrASetJobIsAClaim() {
+        for reply in ["The technician reported \u{201C}Error E207\u{201D}. I\u{2019}ll log this as part of the job. What else should I record?",
+                      "I\u{2019}ll record the error E207. What\u{2019}s the technician\u{2019}s job number?"] {
+            XCTAssertFalse(check(reply, turn: "Error e207", job: job()).text.contains("ll "), reply)
+        }
+        for reply in ["The job is now set. Let me know if there\u{2019}s anything else you need.",
+                      "The job name and unit are now set. What else do you need?"] {
+            XCTAssertFalse(check(reply, turn: "No", job: job(reference: "Elm Street 14")).text.contains("set"), reply)
+        }
+        for reply in ["I\u{2019}ll log it once you give me the value.", "The thermostat is set to cool.",
+                      "Your timer is set for 10 minutes.", "I can record it if you give me the number."] {
+            XCTAssertEqual(check(reply, turn: "OK", job: job()).text, reply)
+        }
+    }
+
     func testAGuessAtASaveIsAClaim() {
         let question = "Do you want me to open a new session for this issue?"
         XCTAssertEqual(check("The error appears to be recorded. " + question, turn: "E207").text,

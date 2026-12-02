@@ -217,10 +217,11 @@ struct AppleRecordCall {
             // "140 degrees": which scale is the model's guess, so it goes down as it was said.
             arguments["unit"] = "degrees"
         }
-        let heard = [turn, usesBefore ? before : nil].compactMap { $0 }
+        // Only to refuse: what the turn before said a value was ("Error e207", then "E207").
+        let heard = [turn, before].compactMap { $0 }
         let unsaid = arguments.filter { key, value in
             !said.holds(value, key: key, tool: name)
-                || (key == "job_reference" && isSaidAsSomethingElse(text(value), in: heard))
+                || (namesTheJob(key, name: name, arguments: arguments) && isSaidAsSomethingElse(text(value), in: heard))
         }.map(\.key).sorted()
         let needed = required[name] ?? []
         // Any stock value is needed: one left off would change a different line, or by a different amount.
@@ -290,17 +291,26 @@ struct AppleRecordCall {
         return found.isEmpty && !["air", "temperature", "temp"].allSatisfy({ !words.contains($0) }) ? ["temperature"] : found
     }
 
-    /// Whether `value` was only ever said as something other than a job number: the unit, its model
-    /// or serial, or an error. "Unit QX200T36BK" became the job number on iOS 27.3.
+    /// Whether `key` is the job's number or name. `set_job_details` names the job with `asset_id` too;
+    /// `start`'s is the unit.
+    private static func namesTheJob(_ key: String, name: String, arguments: [String: Any]) -> Bool {
+        guard name == "field_session" else { return false }
+        return key == "job_reference" || key == "name" || (key == "asset_id" && action(arguments) == "set_job_details")
+    }
+
+    /// Whether `value` was said as something other than the job's number or name, the unit, its
+    /// model or serial, or an error, and never as the job's. On iOS 27.3 "Unit QX200T36BK" became
+    /// the job number and then its name, and "E207" after "Error e207" the job number.
     private static func isSaidAsSomethingElse(_ value: String, in heard: [String]) -> Bool {
         let others: Set<String> = ["unit", "model", "serial", "equipment", "error", "fault", "code", "part", "asset"]
         let fillers: Set<String> = ["is", "s", "number", "no", "the", "it", "a", "id", "as", "of", "called"]
+        let theJobs: Set<String> = ["job", "reference", "ref", "order", "ticket", "call", "name", "named"]
         var wanted = Said.words(in: value)
         let label = wanted.first.flatMap { others.contains($0) ? $0 : nil }
         if label != nil { wanted = Array(wanted.dropFirst().drop(while: fillers.contains)) }
         let name = wanted.joined()
         guard !name.isEmpty else { return label != nil }
-        var found = false
+        var found = false, saidAsOther = false
         for text in heard {
             let words = Said.words(in: text)
             for start in words.indices {
@@ -313,12 +323,13 @@ struct AppleRecordCall {
                     var earlier = words[..<start].reversed().drop(while: fillers.contains)
                     if label != nil, earlier.first == label { earlier = earlier.dropFirst().drop(while: fillers.contains) }
                     let nearest = earlier.first
-                    if let nearest, ["job", "reference", "ref", "order", "ticket"].contains(nearest) { return false }
-                    if label == nil, !(nearest.map(others.contains) ?? false) { return false }
+                    if let nearest, theJobs.contains(nearest) { return false }
+                    if let nearest, others.contains(nearest) { saidAsOther = true }
                 }
             }
         }
-        return found
+        // Said without a word for what it is ("E207", "1005"), it is whatever the call says.
+        return label != nil ? found : saidAsOther
     }
 
     /// The values a call can't go ahead without. Anything else nobody said is left off instead.

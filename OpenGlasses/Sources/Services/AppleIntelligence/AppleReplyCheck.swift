@@ -488,6 +488,9 @@ enum AppleReplyCheck {
               + #"(?:updating|adding|changing|starting|beginning|opening|creating|setting up)(?:\s+[^\s.!?,;]+){0,4}?\s+"# + nouns),
         // "The error appears to be recorded." Guessing at a save is still a claim.
         regex(#"\b(?:appears?|seems?)\s+to\s+(?:be|have\s+been)\s+"# + adverb + "(?:\(saves))" + #"\b"#),
+        // "I'll record the error E207." Nothing will: a save happens in the turn's calls or not at all.
+        regex(#"\b(?:i'll|i will|i'm going to|i am going to|let me)\s+"# + adverb
+              + #"(?:record|log|save|note|add|store|enter)\b(?![^.!?]*\b(?:once|when|if|after|as soon as|before)\b)"#),
     ]
 
     /// The model saying it did something, except for saying or thinking it ("I mentioned", "I
@@ -526,6 +529,9 @@ enum AppleReplyCheck {
             // A thermostat or a unit is also "set to cool".
             regex(#"\b(?:(?:job|reference|serial|model)\s+(?:number|reference|name)|reference|reading)\s+(?:(?:is|was|has been)\s+)?"#
                   + adverb + #"set\b"#),
+            // "The job is now set." Not a thermostat "set to cool" or a timer "set for 10 minutes".
+            regex(#"\b(?:job|session|details|name|unit|everything)\s+(?:is|are|was|were|has been|have been)\s+"# + adverb
+                  + #"set\b(?!\s+(?:to|for|at|up\s+to)\b)"#),
             regex(#"\bunit\s+(?:is|was|has been)\s+"# + adverb
                   + #"set(?:\s+(?:to|as)\s+(?=\S*\d)(?=\S*[a-z])\S+|\s*(?:[.!]|$))"#),
             regex(#"\b(?:values?|numbers?|data|details)\s+(?:is|are|was|were|has been|have been)\s+"# + adverb
@@ -559,7 +565,9 @@ enum AppleReplyCheck {
         + #"|\b(?:must|can|could|will|would|may|to|needs to)\s+(?:be|get)\s+$"#
         + #"|(?:\bnot|n't|\bno|\bnever)\b[^,;:]*\b(?:a|an|any)\s+$"#
         + #"|\b(?:any|last|latest|previous|earlier|other|of the|all the|these|those)\s+$"#)
-    private static let notYetBySomeone = regex(#"(?:^|\s)(?:once|if|unless|until|whether|say|said)\s+$"#)
+    /// "Once …", "if …", and "Tell me the value and I'll record it".
+    private static let notYetBySomeone = regex(#"(?:^|\s)(?:once|if|unless|until|whether|say|said)\s+$"#
+        + #"|\b(?:tell|give|send|show)\s+me\b[^,;]*\band\s+$|^\s*(?:say|share|provide|confirm)\b[^,;]*\band\s+$"#)
     private static let notYet = regex(#"(?:^|\s)(?:once|if|unless|until|whether|before|make sure|check that)\b[^,;]*$"#)
 
     /// "Has it been recorded?", "Should I say it was saved?": asked, not claimed. "I recorded 140,
