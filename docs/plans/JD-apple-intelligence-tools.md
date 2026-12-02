@@ -1,7 +1,7 @@
 # Plan JD — Apple Intelligence Gets the App's Tools
 
 **Status:** 🚧 P0 built 2026-10-18 · window follow-up built 2026-10-20 · false-claim fixes merged
-2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built, tested and rerun on a phone 2026-12-02; that run's own two fixes (job starts, a full-window error) worked on a fourth phone run, whose own fixes are written, not compiled; then made read-only on a job (owner decision, 2026-12-02, own PR, not compiled); none merged · device pass owed · P1 planned
+2026-12-01 (PR 1316), with gaps found on a phone; their fixes built and rerun on a phone 2026-12-02; that run found more, whose fixes are built, tested and rerun on a phone 2026-12-02; that run's own two fixes (job starts, a full-window error) worked on a fourth phone run, whose own fixes are built and tested, not rerun on a phone; then made read-only on a job (owner decision, 2026-12-02, own PR, not compiled); none merged · device pass owed · P1 planned
 
 **Field report (2026-11-30, build 808, iOS 26.5.2).** A Field Assist job with no signal ran on this
 model. See [False claims](#false-claims-field-report-of-2026-11-30).
@@ -386,14 +386,15 @@ Tested on f565089f4 (main 59f37ce35 merged in): 925 standalone checks pass. On t
   a save that never came ("I'll record the error E207", "I'll log this as part of the job") in 4.
 - All 25 everyday turns, timers included, were said as the model gave them.
 
-**Fixes (written 2026-12-02, not compiled into the app or rerun):** a value said as a unit, model,
+**Fixes (built and tested 2026-12-02, not rerun on a phone):** a value said as a unit, model,
 serial, error or part, this turn or the one before, isn't used as the job's number or name, unless it
 was also said as the job's ("job number E207", "call the job …"). `start`'s `asset_id` is the unit and
 is unchanged. "Is now set" about the job, its name or unit, and a promise to save on a turn that saved
 nothing, are claims. Not "set to cool", "set for 10 minutes", or a promise that waits on something
 ("once you give me the value", "Tell me the value and I'll record it"). Replayed, all 7 wrong values
 are left off and the 8 replies change, each for the better. Runs 2 and 3 replay as before. 941
-standalone checks pass.
+standalone checks pass. On d1e6335e6 (main ac480cb58 merged in), on the iOS 26.5 simulator (129
+classes), 2,121 tests passed, 10 were skipped and 2 failed, the known `MyManualsStoreKitCatalogTests`.
 
 ### Read-only on a job (owner decision, 2026-12-02)
 
