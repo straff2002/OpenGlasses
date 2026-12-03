@@ -599,6 +599,7 @@ class LLMService: ObservableObject {
             weather: weatherContext,
             job: Config.fieldAssistActive ? FieldSessionService.shared.activeSession.map(AppleOnDeviceInstructions.JobSummary.init(session:)) : nil,
             fieldAssistActive: Config.fieldAssistActive,
+            personalLibraryInUse: !ManualAuthority.isWork && PersonalManualLibrary.permitted,
             modelSettingsPath: "Settings > \(SettingsHub.path(to: .intelligence))",
             speakerLine: SpeakerLine.current(device: device, route: .onDevice)))
         if built.memoryDroppedCharacters > 0, let memory = memoryContext {
@@ -1508,7 +1509,7 @@ class LLMService: ObservableObject {
         // sentence announcing the page is appended only once the page has actually rendered, so
         // the prompt can never promise a picture the model did not get.
         var turnImage = imageData
-        let stagedFigure = Config.fieldAssistActive ? FieldSessionService.shared.stagedFigure : PersonalManualLibrary.shared.takeStagedFigure()
+        let stagedFigure = ManualAuthority.isWork ? FieldSessionService.shared.stagedFigure : PersonalManualLibrary.shared.takeStagedFigure()
         if let stagedFigure {
             let decision = ManualFigureAttachment.decide(
                 staged: stagedFigure,
@@ -1524,7 +1525,7 @@ class LLMService: ObservableObject {
                 } else {
                     fullPrompt += "\n\n" + ManualFigureAttachment.promptLine(for: stagedFigure)
                 }
-                if Config.fieldAssistActive { FieldSessionService.shared.logFigureSent(stagedFigure) }
+                if ManualAuthority.isWork { FieldSessionService.shared.logFigureSent(stagedFigure) }
             }
         }
 

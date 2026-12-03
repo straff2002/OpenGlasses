@@ -96,7 +96,7 @@ final class ShowSourceTool: NativeTool {
     func execute(args: [String: Any]) async throws -> String {
         ActivityToolReporting.record(.unlisted)
         guard Self.mayOpen(said: currentUtterance()) else { return Self.notAskedReply }
-        if !Config.fieldAssistActive {
+        if !ManualAuthority.isWork {
             return PersonalManualLibrary.shared.show(args, documentStore: documentStore,
                                                      opened: { ActivityToolReporting.record(Self.trailReport($0)) })
         }

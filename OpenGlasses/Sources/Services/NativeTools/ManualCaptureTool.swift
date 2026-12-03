@@ -8,7 +8,7 @@ final class ManualCaptureTool: NativeTool {
         "action":["type":"string","enum":["start","status","list","discard"]],
         "title":["type":"string"],"id":["type":"string"]],"required":["action"]]
     func execute(args:[String:Any]) async throws -> String {
-        if !Config.fieldAssistActive {
+        if !ManualAuthority.isWork {
             let action = args["action"] as? String ?? "status"
             if action == "start" { return await PersonalManualCapture.shared.start(title: args["title"] as? String ?? "Photographed manual") }
             if action == "discard", let id = args["id"] as? String,

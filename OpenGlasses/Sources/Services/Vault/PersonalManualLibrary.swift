@@ -48,7 +48,7 @@ final class PersonalManualLibrary: ObservableObject {
     static var canManage: Bool {
         !AdminGate.shared.isRestricted && !Config.hipaaMode && FieldAssistEntitlement.shared.has(.personalManuals)
     }
-    static var permitted: Bool { !Config.fieldAssistActive && canManage && Config.myManualsEnabled }
+    static var permitted: Bool { !ManualAuthority.isWork && canManage && Config.myManualsEnabled }
 
     var manuals: [Manual] {
         let installed = VaultImporter.installedManifests().filter {
@@ -162,7 +162,7 @@ final class PersonalManualLibrary: ObservableObject {
 
     func accessRefusal() -> String? {
         if Self.canManage && !Config.myManualsEnabled { return "Manual answers are switched off in Settings > \(SettingsHub.path(to: .myManuals, on: .current))." }
-        switch ManualSource.resolve(fieldActive: Config.fieldAssistActive, restricted: AdminGate.shared.isRestricted,
+        switch ManualSource.resolve(fieldActive: ManualAuthority.isWork, restricted: AdminGate.shared.isRestricted,
             medical: Config.hipaaMode, sessionAvailable: FieldSessionService.shared.activeVault != nil,
             ownManuals: FieldAssistEntitlement.shared.has(.personalManuals), libraryAvailable: !available.isEmpty) {
         case .library: return nil

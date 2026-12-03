@@ -1,5 +1,11 @@
 # Plan JK — My Manuals (a personal tier: your own manuals, asked by voice, without Field Assist)
 
+> **Owner rule — 2026-12-03:** someone holding both subscriptions can use both, but My Manuals is
+> for home (or the vintage car) and never reaches a job. Until now My Manuals was off whenever Field
+> Assist was switched on. `ManualAuthority` now decides which library answers: the job's while a
+> field session is open, and My Manuals when both are held and no job is open. A job opening switches
+> straight back. Every manual tool routes through it (`ManualAuthorityTests`).
+>
 > **Owner revision — 2026-10-25:** My Manuals and Field Assist are separate services, with
 > separate subscriptions and access. My Manuals grants `personalManuals`; Field Assist grants
 > `fieldWork`/`ownVaults` and retains its own manual management. A Field Assist subscriber normally

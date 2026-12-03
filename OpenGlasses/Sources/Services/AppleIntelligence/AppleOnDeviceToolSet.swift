@@ -77,7 +77,9 @@ enum AppleOnDeviceToolSet {
         let available = Set(registered)
         var ordered: [String] = []
         if fieldAssistActive { ordered += fieldAssistPriority }
-        if !fieldAssistActive && libraryHasManuals { ordered += ["table_lookup", "manual_figure", "show_source"] }
+        // `libraryHasManuals` is only true while My Manuals answers (`ManualAuthority`): never in a
+        // job, and with Field Assist on only when no job is open.
+        if libraryHasManuals { ordered += ["table_lookup", "manual_figure", "show_source"].filter { !ordered.contains($0) } }
         ordered += everydayPriority
         ordered += networkPriority
         // Only a tool this path offers anyway is moved up, never one it leaves out on purpose.

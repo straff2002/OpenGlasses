@@ -307,6 +307,12 @@ private struct MyManualsPlanButtons: View {
     var onPurchased: (() -> Void)? = nil
     var body: some View {
         if store.isLoadingProducts { ProgressView("Loading in-app plans…") }
+        if FieldAssistEntitlement.shared.has(.fieldWork) {
+            // Owner rule 2026-12-03: both can be held; My Manuals never reaches a job.
+            Text("This is separate from Field Assist, which keeps its own manuals for your jobs. My Manuals is for your own things, like home appliances or a car, and answers only when no job is open.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
         ForEach(store.myManualsProducts, id: \.id) { product in
             Button {
                 Task {

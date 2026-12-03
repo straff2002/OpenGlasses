@@ -92,7 +92,7 @@ final class ManualFigureTool: NativeTool {
                                         tables: { self.vaultTables() }) else { return Self.notOpenedReply }
         // The call settles the question it repeats, unless it has to ask it again below.
         if let question, question.asked == .number || question.request == Self.request(args) { self.question = nil }
-        if !Config.fieldAssistActive {
+        if !ManualAuthority.isWork {
             return PersonalManualLibrary.shared.figure(args, documentStore: documentStore,
                                                        origin: origin(nil), asking: { self.note($0, args: args) },
                                                        opened: { self.reportOpened($0) })
@@ -300,13 +300,13 @@ final class ManualFigureTool: NativeTool {
     }
 
     private var questionScope: String? {
-        Config.fieldAssistActive ? (injectedSession ?? FieldSessionService.shared).activeSession?.id
+        ManualAuthority.isWork ? (injectedSession ?? FieldSessionService.shared).activeSession?.id
             : PersonalManualLibrary.shared.sourceScope
     }
 
     /// The vault's tables, for one named by its title.
     private func vaultTables() -> [TableReference.Entry] {
-        guard Config.fieldAssistActive, let documentStore,
+        guard ManualAuthority.isWork, let documentStore,
               let vault = (injectedSession ?? FieldSessionService.shared).activeVault else { return [] }
         return documentStore.storedTables(namespace: DocumentStore.vaultNamespace(vault.manifest.id))
             .map { TableReference.Entry(table: $0.table, documentName: $0.documentName, termRule: $0.termRule) }

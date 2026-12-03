@@ -3646,7 +3646,7 @@ final class FieldSessionService: ObservableObject {
     /// otherwise the original bundled beside the extracted text (`source`). Nil when the vault
     /// holds neither — which is what "Original not bundled in this vault" is telling the reader.
     func manufacturerPDFURL(for figure: StagedFigure) -> URL? {
-        if !Config.fieldAssistActive { return PersonalManualLibrary.shared.sourceURL(for: figure) }
+        if !ManualAuthority.isWork { return PersonalManualLibrary.shared.sourceURL(for: figure) }
         guard let vault = activeVault, VaultRegistry.shared.isUnlocked(vault.manifest) else { return nil }
         if figure.documentId.hasPrefix("captured:") {
             guard let m = capturedManuals.historical(citation: figure.documentTitle) else { return nil }
