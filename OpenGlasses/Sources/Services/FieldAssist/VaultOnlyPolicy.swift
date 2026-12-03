@@ -27,7 +27,7 @@ enum VaultOnlyPolicy {
     nonisolated static let keptJobTools: Set<String> = [
         "field_session", "manual_lookup", "manual_figure", "show_source", "table_lookup", "equipment_lookup",
         "procedure_runner", "rule_chain", "propose_chain", "playbook",
-        "reading", "evidence", "parts_request", "van_stock", "deliver_report", "escalate_to_expert",
+        "reading", "evidence", "parts_request", "van_stock", "supplier_stock", "deliver_report", "escalate_to_expert",
         "team_learning", "service_history", "task", "propose_task",
         "capture_photo", "record_clip", "photo_log", "pin_frame", "smart_capture", "vision_assess",
         "look_closely", "scan_document", "scan_code", "scan_badge", "domain_calc", "refrigerant_gauges",

@@ -184,6 +184,14 @@ struct FieldAssistSettingsView: View {
                         Text("Read stock from the business's own system, where it keeps its count.")
                     }
                 }
+                // Plan NS: what a supplier's branch has, read from the supplier's own sheet.
+                Section {
+                    NavigationLink("Supplier stock") {
+                        SupplierStockSettingsView(service: SupplierStockService.shared)
+                    }.accessibilityIdentifier("supplierStock.settings")
+                } footer: {
+                    Text("Read what a supplier's branch has from the stock list the supplier keeps.")
+                }
             } else {
                 entitlementPaywall
             }

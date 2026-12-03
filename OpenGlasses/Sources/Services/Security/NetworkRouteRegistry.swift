@@ -192,6 +192,12 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     /// Plan MM P2: the business's own Square account as its stock system. One route per stock
     /// system; every one rides the common stock transport (`URLSessionStockSystemTransport`).
     case squareStockAPI
+    /// Plan NS: a supplier's stock sheet, read by the link the company was given (the tab's CSV
+    /// export, with one redirect allowed to Google's content host).
+    case supplierSheetLink
+    /// Plan NS: a supplier's stock sheet, read through the Sheets API with an hour-long read-only
+    /// token. Rides the same transport as `supplierSheetLink` (`URLSessionSupplierSheetTransport`).
+    case supplierSheetAPI
     case webRTCBrowserStreaming
     case twitchChatSocket
     /// A recorded job's bundle sent to the organisation's office over the managed connection
@@ -234,6 +240,9 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     /// portal over the seat channel, and the administrator's decisions fetched back. Rides the seat
     /// client's transport (`licenceSeatLease`) under its own medical guard call.
     case teamLearningPortal
+    /// Plan NS: an hour-long read-only token for a supplier's sheet, asked of the licence service over
+    /// the seat channel. Rides the seat client's transport (`licenceSeatLease`) under its own guard.
+    case supplierSheetToken
 
     // MARK: Account linking
     case claudeOAuthToken
@@ -299,6 +308,9 @@ extension NetworkRoute {
         case .licenceSeatLease: return "Claim, renew or release this phone's seat on a seat-checked organisation licence with the vendor's licence service, about once a day: the enrolment id, a public key made for this phone, the app build and the profile id, and on a renewal the ids and versions of the organisation's own vaults installed here, and nothing else."
         case .workizAPI: return "Read assigned jobs and write a confirmed work report to the technician’s Workiz account."
         case .squareStockAPI: return "Read stock, items and locations from the business's own Square account, and write the parts-used adjustments a person confirmed, with the key pasted on this phone."
+        case .supplierSheetLink: return "Read a supplier's stock list, by part, branch and quantity, from the Google Sheet the supplier shares by link: the sheet's address is sent to Google and nothing else; no prompt text, person or job."
+        case .supplierSheetAPI: return "Read a supplier's stock list, by part, branch and quantity, from the Google Sheet the supplier shares with its service account, through the Sheets API with a read-only token: the sheet's id and the token are sent to Google and nothing else; no prompt text, person or job."
+        case .supplierSheetToken: return "Ask the vendor's licence service, signed by this phone's seat, for an hour-long read-only token for a supplier's stock sheet: the seat's lease and the supplier's id, and nothing else."
         case .offlineEndpointSync: return "Flush queued offline records to the configured sync endpoint."
         case .twitchChatSocket: return "Read and post broadcast chat messages."
         case .jobRecordingOfficeSync: return "Send a recorded job — its video, sound, timeline and transcript — to the organisation's own office, the one this phone is paired with."
@@ -392,6 +404,9 @@ extension NetworkRoute {
         // Part numbers, quantities, the chosen locations and the step keys. Business data, filed as
         // prompt text because a line's description may have been dictated. No customer details.
         case .squareStockAPI: return [.promptText, .credential]
+        // The sheet's address (as good as a key for a link-shared sheet) or a token; no user content.
+        case .supplierSheetLink, .supplierSheetAPI: return [.credential]
+        case .supplierSheetToken: return [.deviceIdentifier]
         case .licenceSeatLease: return [.deviceIdentifier]
         // The technician's own words about a machine, and the seat that signs them.
         case .teamLearningPortal: return [.transcript, .deviceIdentifier]
@@ -428,13 +443,15 @@ extension NetworkRoute {
              .cloudTranslationCaptions, .llmCompletion, .intentClassification,
              .providerModelCatalog, .conversationRecallSummary, .connectivityProbe,
              .customAgentHarness, .expertBridgeWebhook, .expertSignaling,
-             .offlineEndpointSync, .workizAPI, .squareStockAPI, .webRTCBrowserStreaming,
+             .offlineEndpointSync, .workizAPI, .squareStockAPI, .supplierSheetLink, .supplierSheetAPI,
+             .webRTCBrowserStreaming,
              .fhirExport, .fhirConnectionTest, .clinicStockRecord:
             return .userConfiguredCloud
         case .claudeOAuthToken, .chatGPTOAuthToken, .googleOAuthToken, .xaiOAuthToken,
              .localModelRepositoryMetadata, .localModelDownload, .ttsVoiceModelDownload,
              .asrModelDownload, .fingerspellingModelDownload, .searchModelDownload, .localizationCatalogDownload,
-             .clawHubCatalog, .vaultPackCatalog, .weatherAttributionMark, .licenceSeatLease, .teamLearningPortal:
+             .clawHubCatalog, .vaultPackCatalog, .weatherAttributionMark, .licenceSeatLease, .teamLearningPortal,
+             .supplierSheetToken:
             return .firstPartyCloud
         case .webSearch, .newsHeadlines, .podcastDirectory, .currencyRates,
              .aircraftOverhead, .aedDirectory, .twitchChatSocket, .playbookHTTPStep, .recipeAddOn,
@@ -486,6 +503,7 @@ extension NetworkRoute {
         case .openAICompatibleRealtimeSession: return .openAIRealtimeSession
         case .conversationRecallSummary: return .llmCompletion
         case .teamLearningPortal: return .licenceSeatLease
+        case .supplierSheetToken: return .licenceSeatLease
         case .openClawEventStream: return .openClawGatewaySocket
         default: return nil
         }
@@ -563,6 +581,8 @@ extension NetworkRoute {
         case .expertSignaling: return ["ExpertSignalingClient"]
         case .workizAPI: return ["URLSessionWorkizTransport"]
         case .squareStockAPI: return ["URLSessionStockSystemTransport"]
+        case .supplierSheetLink, .supplierSheetAPI: return ["URLSessionSupplierSheetTransport"]
+        case .supplierSheetToken: return []
         case .licenceSeatLease: return ["DeviceSeatHTTPClient"]
         case .teamLearningPortal: return []
         case .offlineEndpointSync: return ["EndpointSyncSink"]

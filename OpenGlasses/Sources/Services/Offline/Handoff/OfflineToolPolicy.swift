@@ -114,6 +114,7 @@ enum OfflineToolPolicy {
         "daily_briefing": .degraded,       // calendar and reminders, no weather
         "goals": .degraded,                // kept on the phone; suggesting steps needs a model
         "golf_mode": .degraded,
+        "supplier_stock": .degraded,       // answers from the supplier's last copy, with its time
         "identify_color": .degraded,
         "live_translate": .degraded,
         "look_closely": .degraded,
