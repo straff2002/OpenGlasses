@@ -1749,6 +1749,10 @@ enum PrivacyLog {
         // A turn made the same call with the same input and got the same answer twice over, so
         // the loop stopped offering rounds and went to the wrap-up. Count and provider label only.
         case toolRepeatsStopped
+        // A tool round's own words ended on a question to the technician, so the turn ended there
+        // with that question as the reply (`RoundQuestion`). The round's call count and the
+        // provider label only.
+        case roundEndedOnQuestion
         // After a tool had answered, the model replied with a promise to look it up instead of
         // the answer (`StallReplyPolicy`); it was asked once more with the results still in
         // history. The character count of the stalled reply only.
