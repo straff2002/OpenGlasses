@@ -138,7 +138,7 @@ final class FieldSessionTool: NativeTool {
             ],
             "outcome": [
                 "type": "string",
-                "description": "On 'end': 'resolved' (default), 'escalated', 'deferred', or 'cancelled'."
+                "description": "On 'end': 'resolved' (default) — fixed; 'unresolved' — the technician says the job failed, wasn't or couldn't be fixed, and closes it with no return visit and no handover; 'deferred' — not fixed, someone is coming back; 'escalated' — not fixed, handed on to someone else; or 'cancelled'. Use the outcome the technician said."
             ],
             "test_result": [
                 "type": "string",
@@ -441,13 +441,16 @@ final class FieldSessionTool: NativeTool {
     }
 
     private func endSession(args: [String: Any], service: FieldSessionService) async -> String {
-        let outcomeRaw = (args["outcome"] as? String) ?? "resolved"
-        let outcome = FieldSession.Outcome(rawValue: outcomeRaw) ?? .resolved
         let said = currentUtterance()
         let prior = previousReply()
         if let said, TechnicianRequest.asksToKeepJobOpen(said) {
             flow?.cancelPendingVoiceClose()
             return "The job stays open as requested."
+        }
+        let outcome: FieldSession.Outcome
+        switch Self.closingOutcome(argument: args["outcome"] as? String, said: said) {
+        case .close(let decided): outcome = decided
+        case .refuse(let why): return why
         }
         let refusal = Self.endRefusal(outcome: outcome, said: said, previousReply: prior)
         // Before anything is recorded: a refused end writes no passed check either.
@@ -482,6 +485,32 @@ final class FieldSessionTool: NativeTool {
         } catch {
             return "Could not end session: \(error.localizedDescription)"
         }
+    }
+
+    /// The outcome a close records, or why it is refused (Plan KR follow-up, build 808).
+    enum ClosingOutcome: Equatable {
+        case close(FieldSession.Outcome)
+        case refuse(String)
+    }
+
+    /// The outcome a close records. **The technician's own words win**: an outcome they named in
+    /// the closing request (`TechnicianRequest.statedOutcome`) is recorded whatever the model
+    /// passed — "close the job as failed" was recorded as the model's `deferred`. Otherwise the
+    /// model's argument, read by `FieldSession.Outcome.closing` (so `failed`, `not_fixed` and
+    /// `unsuccessful` are `unresolved`); no argument is `resolved`, as before. A value that names
+    /// no closing outcome is refused with the valid ones listed — it was recorded as `resolved`,
+    /// which said a job was fixed that nobody had said was. Pure.
+    static func closingOutcome(argument: String?, said: String?) -> ClosingOutcome {
+        if let said, let stated = TechnicianRequest.statedOutcome(said) { return .close(stated) }
+        guard let argument = argument?.trimmingCharacters(in: .whitespacesAndNewlines), !argument.isEmpty else {
+            return .close(.resolved)
+        }
+        guard let outcome = FieldSession.Outcome.closing(argument) else {
+            let valid = FieldSession.Outcome.closingOutcomes.map { "'\($0.rawValue)'" }.joined(separator: ", ")
+            return .refuse("Not ended — '\(argument)' is not an outcome. The job stays open. Call field_session "
+                + "'end' again with outcome one of \(valid): the one the technician said.")
+        }
+        return .close(outcome)
     }
 
     /// What a close returns (Plan KR P5). The job is closed, not its report: `deliver_report` still

@@ -223,7 +223,8 @@ final class OpenLoopReadersTests: XCTestCase {
         let broken = JobLoopReader(fieldAssistOn: { true }, facts: { nil })
         let brokenReading = await broken.readOpenLoops(now: F.now, calendar: F.calendar)
         XCTAssertEqual(brokenReading, .unavailable)
-        XCTAssertEqual(broken.sources, [.jobReport, .jobCloseHeld, .partsRequest, .deferredTask, .expertOrEscalation])
+        XCTAssertEqual(broken.sources, [.jobReport, .jobCloseHeld, .partsRequest, .deferredTask, .expertOrEscalation,
+                                        .unresolvedJob])
     }
 
     // MARK: The service reads fresh

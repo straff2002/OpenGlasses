@@ -129,8 +129,10 @@ final class DirectReplySpeechStream {
         iterationStart = queue?.sentenceCount ?? 0
     }
 
-    /// `speak:` — the reply is final.
-    func finish(reply raw: String) async {
+    /// `speak:` — the reply is final. `pageCorrections` are the `Source:` lines the cited-page check
+    /// changed after the model wrote them (Plan KR follow-up): a line already said as written is
+    /// recognised as said, and what is left is said as corrected, rather than the whole reply again.
+    func finish(reply raw: String, pageCorrections: [CitedPageCheck.Replacement] = []) async {
         guard let speaker else { return }
         // Reconciled against what can be spoken: the reply with its citation markup taken out,
         // exactly as the streamed sentences had it.
@@ -142,7 +144,15 @@ final class DirectReplySpeechStream {
         }
         guard !wasStopped else { return }
         let said = spokenThisIteration
-        let reconciliation = StreamSpeechGate.reconcile(reply: reply, spoken: said)
+        var reconciliation = StreamSpeechGate.reconcile(reply: reply, spoken: said)
+        if !reconciliation.spokenIsPartOfReply, !pageCorrections.isEmpty {
+            let written = CitationMarkupStripper.strip(CitedPageCheck.undo(pageCorrections, in: raw))
+            let asWritten = StreamSpeechGate.reconcile(reply: written, spoken: said)
+            if asWritten.spokenIsPartOfReply {
+                reconciliation = .init(remainder: CitedPageCheck.apply(pageCorrections, to: asWritten.remainder),
+                                       spokenIsPartOfReply: true)
+            }
+        }
         if !reconciliation.spokenIsPartOfReply {
             // The reply that came back is not the text that was streamed (a yield, a wrap-up):
             // what was said stands as its own line, and the reply is said in full after it.
