@@ -100,13 +100,17 @@ public enum ProfileContract {
         /// Plan ND: what a person may choose when `aiModel` names none (`knownAssistantChoices`).
         /// Absent means the phone's full provider list, as before ND.
         public var aiChoices: [String]?
+        /// Plan NS: up to three suppliers whose stock sheet the phones read. Names only; each one's
+        /// sheet link is sealed in `credentials` (`SupplierContract.credentialName(slot:)`).
+        public var suppliers: [SupplierContract.Entry]?
         public init(profileId: String, organizationName: String, leaseDays: Int, policyExpiry: String? = nil,
                     eraseAfterLapseDays: Int? = nil, undeliveredEraseDays: Int? = nil, licenceCode: String? = nil,
                     vaultPack: VaultPack? = nil, skillPacks: [String]? = nil, revokedEnrolmentIds: [String]? = nil,
                     settings: [String: Setting]? = nil, aiModel: AIModel? = nil, edition: String? = nil,
                     adminCard: String? = nil, lockdown: Lockdown? = nil, officeAuthority: OfficeAuthority? = nil,
                     credentials: [String: String]? = nil, companyVaults: CompanyVaults? = nil,
-                    profileGeneration: Int? = nil, aiChoices: [String]? = nil) {
+                    profileGeneration: Int? = nil, aiChoices: [String]? = nil,
+                    suppliers: [SupplierContract.Entry]? = nil) {
             self.profileId = profileId; self.organizationName = organizationName; self.leaseDays = leaseDays
             self.policyExpiry = policyExpiry; self.eraseAfterLapseDays = eraseAfterLapseDays
             self.undeliveredEraseDays = undeliveredEraseDays; self.licenceCode = licenceCode; self.vaultPack = vaultPack
@@ -115,6 +119,7 @@ public enum ProfileContract {
             self.officeAuthority = officeAuthority; self.credentials = credentials
             self.companyVaults = companyVaults
             self.profileGeneration = profileGeneration; self.aiChoices = aiChoices
+            self.suppliers = suppliers
         }
     }
 
@@ -147,6 +152,8 @@ public enum ProfileContract {
         public let profileGeneration: Int?
         /// Plan ND. Optional and omitted when nil.
         public let aiChoices: [String]?
+        /// Plan NS. Optional and omitted when nil, so a profile without suppliers is the bytes it was.
+        public let suppliers: [SupplierContract.Entry]?
         public let settings: [String: Setting]
     }
 
@@ -275,7 +282,8 @@ public enum ProfileContract {
 
     /// The top-level profile fields an administrator's edit may change, besides `settings` (checked key by key
     /// against `administratorEditableSettings`). Everything else is the vendor's or the signer's.
-    public static let administratorEditableFields: Set<String> = ["aiModel", "aiChoices", "lockdown.open", "lockdown.lock"]
+    public static let administratorEditableFields: Set<String> = ["aiModel", "aiChoices", "lockdown.open", "lockdown.lock",
+                                                                  "suppliers.defaultBranch"]
 
     /// What a person may pick when the profile pins no model: their own ChatGPT sign-in, or a model that runs
     /// on the phone. `LLMProvider` raw values; never a provider that needs a key typed.
@@ -310,6 +318,12 @@ public enum ProfileContract {
         if before.profileGeneration != after.profileGeneration { throw vendorOnly("profileGeneration") }
         if (before.lockdown == nil) != (after.lockdown == nil) { throw vendorOnly("lockdown") }
         if before.lockdown?.closedTools != after.lockdown?.closedTools { throw vendorOnly("lockdown.closedTools") }
+        // Plan NS: the partner sets a company's suppliers; the company's administrator may change
+        // only which of its branches is the company's own (decision 5).
+        func withoutDefaultBranch(_ suppliers: [SupplierContract.Entry]?) -> [SupplierContract.Entry]? {
+            suppliers?.map { var entry = $0; entry.defaultBranch = nil; return entry }
+        }
+        if withoutDefaultBranch(before.suppliers) != withoutDefaultBranch(after.suppliers) { throw vendorOnly("suppliers") }
         let old = before.settings ?? [:], new = after.settings ?? [:]
         for key in Set(old.keys).union(new.keys).sorted() where old[key] != new[key] {
             guard administratorEditableSettings.contains(key) else {
@@ -546,8 +560,18 @@ public enum ProfileContract {
             try Credential.checkBoxes(boxes)
             if boxes["aiModel"] != nil { try checkSealedModelKey(pinned: input.aiModel) }
         }
+        try checkSuppliers(input.suppliers, sealedNames: Set((input.credentials ?? [:]).keys))
         if let vaults = input.companyVaults { try checkCompanyVaults(vaults) }
         for (key, setting) in input.settings ?? [:] { try checkSetting(key, setting) }
+    }
+
+    /// Plan NS: the suppliers and their sealed sheet links, by `SupplierContract`'s rules.
+    public static func checkSuppliers(_ suppliers: [SupplierContract.Entry]?, sealedNames: Set<String>) throws {
+        if let suppliers {
+            if let problem = SupplierContract.problem(suppliers, sealedNames: sealedNames) { throw Invalid(message: problem) }
+        } else if let problem = SupplierContract.strayLinkProblem(sealedNames: sealedNames) {
+            throw Invalid(message: problem)
+        }
     }
 
     /// The company vault pointer: an HTTPS catalog address, a generation of 1 or more, and a
@@ -577,6 +601,6 @@ public enum ProfileContract {
                  adminCard: input.adminCard?.lowercased(), lockdown: input.lockdown,
                  officeAuthority: input.officeAuthority, credentials: input.credentials,
                  companyVaults: input.companyVaults, profileGeneration: input.profileGeneration,
-                 aiChoices: input.aiChoices, settings: input.settings ?? [:])
+                 aiChoices: input.aiChoices, suppliers: input.suppliers, settings: input.settings ?? [:])
     }
 }
