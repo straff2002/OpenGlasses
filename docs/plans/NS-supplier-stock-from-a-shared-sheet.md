@@ -1,8 +1,12 @@
-# Plan NS — Supplier Stock from a Shared Sheet (what the distributor's branch has, read from the Google Sheet the distributor keeps, with one Google connection per company account)
+# Plan NS — Supplier Stock from a Shared Sheet (what the distributor's branch has, read from the Google Sheet the distributor keeps, set up once by the partner for every company it supplies)
 
-**Status:** 📝 Drafted 2026-12-03. Nothing built. Docs only. Decision 0 (one Google connection per
-company account) was taken by the owner on 2026-12-03. Decisions 1–9 have recommendations and are not
-yet taken; decision 8's is a live read of the sheet on every question (§4).
+**Status:** 📝 Drafted 2026-12-03. Nothing built. Docs only. Decision 0 (a company's own Google
+connection is per company account) was taken by the owner on 2026-12-03. The same day the owner
+suggested that the partner be able to offer one distributor's sheet to several companies without them
+seeing its key or link, set up in the partner's own Google Cloud: that is decision 10 and §0–§2.
+Decisions 1–10 have recommendations and are not yet taken. Decision 8's is a live read of the sheet on
+every question (§4); decision 9's is that service account keys stay on the licence service and phones
+get hour-long tokens through the seat channel (§2).
 **Track:** Field Assist stock.
 **Builds on:**
 - Plan [IH](IH-van-stock.md): `VanStockMatcher`, `SpokenPartNumber`, `CSVReader` and the header words
@@ -48,7 +52,11 @@ the supplier's figure at a time, never as the technician's own count and never a
   company secret; `OrgCredentialSeal` opens them on the phone and `OrgCredentialSync` writes them to the
   Keychain. The names are `workiz` and `aiModel`. The licence core's `Credentials.names` mirrors them and
   bounds a value to **8–256 printable characters with no spaces**, which a Google service account key
-  (a JSON file of about 2 KB, with a PEM private key and newlines) does not fit.
+  (a JSON file of about 2 KB, with a PEM private key and newlines) does not fit. A sheet link (about
+  100 printable characters, no spaces) does.
+- **A signed phone channel to the licence service.** `POST /seats/:action` takes requests signed by
+  the phone's own seat key and checked by the signer (seat check, team learning candidates). No
+  session and no Cloudflare Access in front of it.
 - **Typed portal settings** (licence PR 33, app PR 1341): `ProfilePreset.SettingOption.typed` lets the
   portal take a company's own value for a setting, checked by `ProfileContract`. Today only the two
   report addresses are typed.
@@ -64,37 +72,55 @@ the supplier's figure at a time, never as the technician's own count and never a
   and hears the branch's figure, read from the sheet when they ask: "Northside's Eastgate branch list
   shows 6. That's their list, not a hold." When the sheet can't be reached, the answer comes from the
   last copy and says when that was: "…showed 6 as of 9:40 this morning."
-- Nothing is set up on the phone. The company's sheet, branch and Google connection come from the
-  portal with the profile.
-- One company's Google connection never reads another company's sheets (decision 0).
+- Nothing is set up on the phone. The supplier, branch and Google connection come from the portal with
+  the profile.
+- The partner sets a distributor up once and offers it to every company that buys from it (decision
+  10). Neither those companies nor their technicians ever see the sheet's link or key.
+- Taking a company off a supplier stops its reads within the hour, without touching other companies.
+- One company's own Google connection never reads another company's sheets (decision 0).
 - No data passes through a server of ours. The phone reads Google directly.
 - Every question reads the sheet live. Offline, or when Google is slow, the answer comes from the last
   copy, with its time.
 
 ## Design
 
-### 0 · Per company account (decision 0, taken 2026-12-03)
+### 0 · Whose connection: one per sheet owner
 
-Every Google connection belongs to one company account in the portal. There is no partner-level
-connection shared by several companies. A Google service account reads everything shared with it, so a
-shared one would let one company's phones read a sheet another company shared for itself.
+A Google service account reads everything shared with it. So each account belongs to exactly one owner
+of sheets, and nobody else's sheet is ever shared with it:
 
-The distributor shares its sheet with each contractor's own address, view only, and can stop one
-contractor without touching the others. That also suits a distributor who wants to watch one pilot
-before letting more contractors in.
+- **A supplier connection** (decision 10) belongs to one distributor. The partner makes it, in his own
+  Google Cloud (decision 3), and the distributor shares its stock tab with that one address. In the
+  portal the partner assigns the supplier to any number of his companies. Every assigned company reads
+  the same tab, which is what the distributor meant to share. A distributor serving several contractors
+  shares once, and gains a list that its customers check before they drive to the counter.
+- **A company's own connection** (decision 0, taken 2026-12-03) belongs to one company account, for a
+  sheet that company keeps or that a supplier shares with that company alone. It is never assigned to
+  another company.
+
+Never one account for two owners: a supplier connection with a company's private sheet shared to it
+would let every other assigned company read that sheet. The portal shows each connection's address
+with whom it is for ("Northside Supply's stock tab only").
 
 ### 1 · Two ways to reach a sheet
 
 | | **Link** | **Service account** |
 |---|---|---|
-| The distributor does | Sets the tab "anyone with the link can view" | Shares the sheet, view only, with the company's service account address |
-| The portal holds | The link (a typed setting) | The link, and the account's key sealed as `supplierSheet` |
-| The phone reads | The tab's CSV export | `spreadsheets.values.get` with an hour-long token |
+| The distributor does | Sets the tab "anyone with the link can view" | Shares the tab, view only, with the connection's address |
+| The portal holds | The link | The link, and the account's key (never sent to a phone) |
+| The phone gets | The link, sealed as the `supplierSheetLink` credential | An hour-long read-only token from the licence service (§2) |
+| The phone reads | The tab's CSV export | `spreadsheets.values.get` with the token |
 | Google review | None | None: a service account has no consent screen |
-| Exposure | Anyone with the link | Only the company's phones |
+| Exposure | Anyone who has the link | Only phones of assigned companies, for an hour after removal at most |
+| Taking one company off | Its phones drop the link at the next profile refresh; a copied link works until the distributor changes the sharing | Its phones get no new token |
 
-**Link** is the pilot's way, and the recommended starting point (decision 2). **Service account** is for
-a distributor who won't share by link.
+**Link** is the pilot's way (decision 2): one company, nothing to set up in Google Cloud. A supplier
+offered to several companies should use a **service account**, because a link, once on a phone, can't
+be taken back from one company alone.
+
+The link travels sealed, not as a typed setting, because the profile is public and a link to a
+link-shared sheet is as good as the key. It fits the existing credential rule (8–256 printable
+characters). The phone never shows it: screens name the supplier only.
 
 Either way, the distributor is asked to keep a tab for this purpose: part number, description, branch
 and quantity, filled from its master sheet by a formula. Prices and anything else private then never
@@ -104,19 +130,26 @@ leave the distributor's master sheet.
 Google host. The transport refuses redirects today. If it redirects, the link adapter pins the
 destination host pattern and allows that one hop only.
 
-### 2 · The service account on the phone
+### 2 · The key stays on the licence service (decision 9)
 
-- The portal takes the key file once, when the company's administrator or the vendor pastes or uploads
-  it. It keeps the account's address in clear (it is not a secret, and the portal shows it so the
-  company can give it to the distributor) and seals the key as the `supplierSheet` credential.
-- `supplierSheet` gets its own value rule in both copies of the seal: a service account JSON of at most
-  4096 bytes, with `type: service_account`, a `client_email` and a `private_key`. The 8–256 rule for the
-  other names does not change.
-- The phone opens the box, keeps only the address and the private key in the Keychain (device-only), and
-  mints a token by signing a short JWT (RS256, scope `spreadsheets.readonly`, one hour) and exchanging it
-  at Google's token endpoint. The token lives in memory only.
-- Who makes the account (decision 3): the vendor, one per company in our Google Cloud project, by hand
-  for the pilot and from the portal later. A company with its own Google Cloud may bring its own.
+- **Who makes the account (decision 3):** the partner, in his own Google Cloud project: one account per
+  distributor, and one per company that needs its own. He uploads the key file once to the portal. A
+  company with its own Google Cloud may bring its own for its own connection.
+- **Where the key lives:** in the licence service's protected state, encrypted at rest like the company
+  secrets. The portal shows the account's address (not a secret; it is what the distributor shares the
+  tab with) and the last four characters of the key's id, never the key. No phone, company administrator
+  or technician ever receives it.
+- **How a phone reads:** it asks the licence service for a token over the existing seat channel, a new
+  action `POST /seats/supplier-token`, signed by its seat key. The signer checks that the seat is active
+  and that its company is assigned the supplier (or owns the connection), signs a short JWT with the
+  key (RS256, scope `spreadsheets.readonly`, one hour), exchanges it at Google's token endpoint and
+  returns the token and its expiry. The phone keeps the token in memory and reads Google directly with
+  it. No sheet data passes through the licence service.
+- **Taking a company off** a supplier stops new tokens at once; a token already issued lasts its hour.
+- **When the licence service is unreachable** a phone with no token answers from its saved copy with
+  the copy's time, as for any failed read. A phone asks at most once an hour per connection.
+- **Rotating a key:** the partner uploads a new key and deletes the old one in Google Cloud; no phone
+  changes.
 
 ### 3 · The snapshot
 
@@ -156,9 +189,11 @@ destination host pattern and allows that one hop only.
 
 ### 6 · Setup and what the person is told
 
-- **Portal, per company:** a "Supplier stock" card with the supplier's name, the sheet link, the default
-  branch, optional column names, and optionally the service account key. With a key, the card shows the
-  address to give the distributor.
+- **Portal, partner level:** a "Suppliers" page. Each supplier has a name, the sheet link, its branches,
+  optional column names, optionally its service account key (showing the address to give the
+  distributor), and the list of companies it is offered to.
+- **Portal, per company:** the suppliers offered to it, each with the company's default branch, and
+  optionally the company's own connection. Names only: no link or key is shown on a company's page.
 - **Phone:** Settings › Field Assist › Supplier stock shows the supplier, the branch, the last read and
   its result, and a Test button that reads once and shows the columns it found. Nothing there is
   editable on a company phone. A phone with no company may paste a link (decision 6).
@@ -177,8 +212,8 @@ Nothing in this plan waits for that.
 |---|---|---|
 | **P0** | Pure core: snapshot, column finder (CSV and Sheets JSON), figure reading, matcher join, sentences, the freshness policy; invented fixtures only | app, headless |
 | **P1** | Link reading: the route, the link adapter on the common transport, the snapshot store and triggers, `supplier_stock`, the settings screen and Test, the profile keys | app |
-| **P2** | Service accounts: `supplierSheet` in both copies of the seal with its own value rule, the JWT signer, the token exchange route, the Sheets API adapter | app + licence core |
-| **P3** | Portal card and contract checks; catalog sync of the new strings | licence service + app |
+| **P2** | Service accounts: key storage and the `supplier-token` seat action in the licence service (assignment check, JWT, token exchange); the phone's token client and Sheets API adapter; `supplierSheetLink` in both copies of the seal | licence service + app |
+| **P3** | The portal's Suppliers page, assignment to companies and the company page's list; contract checks; catalog sync of the new strings | licence service + app |
 | **P4** | Live checks: a link-shared test sheet (and the redirect question), a service account on a privately shared sheet, the distributor's own tab, then a week of the pilot's questions | phone |
 
 ## Not in this plan
@@ -192,6 +227,9 @@ Nothing in this plan waits for that.
 
 ## Questions for the partner (before P1)
 
+0. Does he have a Google Cloud project, and is he happy to make the service accounts there? (Only
+   needed for a distributor that won't share by link.)
+
 1. Is the sheet shared by link today, or only with named accounts? Would the distributor share a tab
    for this, by link or with an address we give them?
 2. Is branch a column, or does each branch have its own tab?
@@ -200,18 +238,20 @@ Nothing in this plan waits for that.
 
 ## Decisions for the owner
 
-Decision 0 was taken by the owner on 2026-12-03. Decisions 1–9 are recommendations awaiting the owner.
+Decision 0 was taken by the owner on 2026-12-03. Decisions 1–10 are recommendations awaiting the owner.
 
-0. **Whose connection.** *Taken 2026-12-03:* one per company account, never shared across companies.
+0. **A company's own connection.** *Taken 2026-12-03:* one per company account, never assigned to
+   another company.
 1. **A new tool or a `van_stock` action.** *Recommended:* a new `supplier_stock`, registered only when a
    sheet is set. It keeps the supplier's figure apart from the technician's count in both wording and
    code, and adds no tool to a phone without a supplier.
 2. **Where the pilot starts.** *Recommended:* the link, on a tab made for it. The service account follows
    in the same plan for a distributor who won't share by link.
-3. **Who makes a company's service account.** *Recommended:* the vendor, in our Google Cloud project,
-   one per company; bring-your-own allowed. A Google Cloud project holds 100 service accounts unless a
-   higher limit is asked for, and new Google Cloud organisations block key creation by a default policy
-   the project would need lifted.
+3. **Who makes the service accounts.** *Recommended, as the owner expects (2026-12-03):* the partner, in
+   his own Google Cloud project, one per distributor and one per company that needs its own; a company
+   may bring its own for its own connection. Each partner's reads then count against his own Google
+   quotas, not ours. A project holds 100 service accounts unless more are asked for, and new Google Cloud
+   organisations block key creation by a default policy the partner would need to lift.
 4. **How many suppliers per company.** *Recommended:* up to three.
 5. **Branch.** *Recommended:* a default branch per company, with other branches named when it has none.
 6. **A phone with no company.** *Recommended:* may paste a link (the link way only). No service account
@@ -221,10 +261,16 @@ Decision 0 was taken by the owner on 2026-12-03. Decisions 1–9 are recommendat
    saved copy with its time; a follow-up within a minute reuses the read. The alternative reads on a
    question only when the copy is over 15 minutes old, which saves reads but can answer from a copy up
    to 15 minutes old without the technician knowing it isn't live.
-9. **The private key on phones.** *Recommended:* accept it, as the sealed company AI key is accepted: one
-   account per company, view-only shares, rotated from the portal and revocable in Google Cloud. The
-   alternative, a portal that mints tokens for phones, keeps the key off phones but adds an endpoint to
-   the licence service; it can follow if a customer asks.
+9. **Where the key lives.** *Recommended:* on the licence service only, with phones given hour-long
+   tokens through the seat channel (§2). A key shared by several companies can't be taken back from one
+   company once it is on that company's phones, and the owner wants it out of companies' and users'
+   sight. The cost is one seat action and a dependency on the licence service once an hour per phone;
+   no sheet data passes through it. (The first draft recommended sealing the key to phones.)
+10. **A supplier the partner offers to several companies.** *Recommended, as the owner suggested
+   (2026-12-03):* yes. The partner sets a distributor up once on a Suppliers page and assigns it to any
+   of his companies, by link (one company, or a pilot) or by service account (several companies). The
+   connection is used for that distributor's tab only (§0). Companies and technicians see the
+   supplier's name, never its link or key.
 
 ## Risks
 
@@ -233,8 +279,15 @@ Decision 0 was taken by the owner on 2026-12-03. Decisions 1–9 are recommendat
 - **A stale figure taken as current.** Only a read from the last minute is answered as live; anything
   older carries its time, and a copy older than a day says so before the figure.
 - **Read volume.** A live read per question is one request per question per phone. The Sheets API
-  limits reads per minute for a whole Google project and for each account in it (300 and 60 when
-  last published; check before P2), and every company's service account shares our project. A pilot
-  is far below that; P4 counts a pilot day's reads before more companies are added, and a refused read
-  answers from the saved copy like any other failed read.
-- **A key copied off a phone.** It reads only what was shared with that company's account, view only.
+  limits reads per minute for a whole Google project and for each account in it (300 and 60 when last
+  published; check before P2). A supplier's one account serves every assigned company's phones, so its
+  per-account limit is shared by all of them. A pilot is far below it. P4 counts a pilot day's reads
+  before more companies are assigned; if the limit nears, the partner asks Google for more or splits
+  the supplier across two accounts. A refused read answers from the saved copy like any other failed
+  read.
+- **A token copied off a phone.** It reads only the tabs shared with that connection, view only, and
+  expires within the hour. A copied link (link way) lasts until the distributor changes the sharing,
+  which is why several companies use a service account.
+- **The wrong sheet shared with a supplier's account.** Every assigned company could read it. The
+  portal names each address's single purpose, and the questions to the partner ask the distributor to
+  share only the stock tab.
