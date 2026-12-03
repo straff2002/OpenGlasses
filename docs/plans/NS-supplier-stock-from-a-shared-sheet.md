@@ -4,9 +4,14 @@
 core, link reading, the `supplier_stock` tool, Settings › Field Assist › Supplier stock, the token
 client and Sheets API adapter, and in the licence core the profile's `suppliers` section with its
 checks, the per-company resolution, the sealed sheet links and the `supplier-token` seat contract.
-Owed: the licence service's `supplier-token` action and key storage (P2, licence side), the portal's
-Suppliers page and the catalog sync (P3), the live checks (P4), and the in-store QR (P5, decisions 12
-and 13, the next PR). Built with the owner's changes of 2026-12-03 below.
+**P5's app side built 2026-12-03** (branch `feat/plan-ns-p5-store-qr`, §8 "As built"): the supplier card
+contract in the licence core (`SupplierCard.swift`, its signature, addresses, endpoint statuses and the
+anonymous daily count's shape, with golden fixtures), the scan, review and add flow, the on-phone
+supplier store, the daily refresh and withdrawal, the company's `organizationAllowsSupplierCards`, the
+`supplierCard` route and the privacy copy. Owed: the licence service's `supplier-token` action and key
+storage (P2, licence side), the portal's Suppliers page and the catalog sync (P3), the live checks (P4),
+and P5's licence side (the card endpoint and its daily count, the card's page, the portal's "In-store
+QR" button) and its catalog sync. Built with the owner's changes of 2026-12-03 below.
 **The owner's changes of 2026-12-03, after the decisions were taken:** up to **ten** suppliers per
 company (decision 4), each with a short "supplies" line the tool's description gives; with no supplier
 named every supplier's list is read at once and the answer names only those that list the part (§5);
@@ -281,7 +286,7 @@ A company whose office (desktop or hosted) reads the sheet itself and sends stoc
 HF's snapshot sets the office route, and the phone stops reading the sheet directly, as with Workiz.
 Nothing in this plan waits for that.
 
-### 8 · The in-store QR (decision 12; P5, not built yet)
+### 8 · The in-store QR (decision 12; P5: app side built 2026-12-03, licence side owed)
 
 The owner's addition of 2026-12-03, for solo users and for company phones unless the company turns it
 off. The partner arranges it with the distributor.
@@ -309,6 +314,59 @@ off. The partner arranges it with the distributor.
 - **A plain link.** A Google Sheet link pasted or scanned without a signed card stays allowed, with the
   unverified warning, named by the sheet's own title, never by a name it claims.
 
+**As built (app side, 2026-12-03).**
+
+- **The contract** (`Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierCard.swift`, Foundation only,
+  compiled by the app): `SupplierCard` — `format` `openglasses.supplier-card`, `version` 1, `keyId`, a
+  `cardId` of 26 lower-case base32 characters (130 random bits, `SupplierCardContract.newCardId`), name,
+  supplies, branches (`SupplierContract.Branch`, same rules, at most 50), 1–20 sheets (a link
+  `SupplierSheetReference` reads, at most 256 printable characters, a tab, the branches covered), columns,
+  `issuedAt` (whole seconds) and `withdrawn` (no sheets). Decoded strictly: an unknown field is refused.
+  The licence service signs it with the profile-signing key under the domain
+  `openglasses.supplier-card.v1\n`, as `{"payload": base64(card JSON), "signature": base64(Ed25519 over
+  domain + payload)}`, at most 64 KiB. The addresses: the code `https://<licence host>/s/<cardId>`, the
+  card `…/s/<cardId>/card`, the page's `avenkin://add-supplier?card=<cardId>`. The endpoint serves 200
+  with the document (a withdrawal is a signed card with `withdrawn: true`), 404 for an unknown id and
+  410 for a withdrawn card it no longer signs, never a redirect; it keeps an anonymous count per card per
+  UTC day (`SupplierCardEndpoint.DailyCount`: card, day, number) and nothing about the request. Golden
+  fixtures in `Contracts/fixtures/supplier-card-v1/`, signed by a fixture key with no authority.
+- **The phone.** Settings › Field Assist › Supplier stock › "Scan a supplier's code" (or a pasted
+  address), and the app's link, raise one review: the card is fetched on the `supplierCard` route (one
+  GET through the hardened client, no redirect, no cookie, nothing about the person or phone; the medical
+  guard first), verified against the profile keys the app pins, and shown as checked with its supplies
+  line and branches (region labelled by country) to choose, all to start with, nearest first where the
+  phone knows where it is (up to ten unplaced addresses are placed first). A card that fails verification
+  is refused outright and never named. Added suppliers live on the phone (`SupplierCardStore`: what is
+  kept of each card in the protected container, excluded from backup; their links in one device-only
+  Keychain item), count toward the ten with the company's (the company's first), read like the company's,
+  and are marked "Added on this phone" with Remove. A company phone may add them unless the profile's
+  `organizationAllowsSupplierCards` (owned, administrator-editable, absent = allowed) is false, which
+  hides the row, refuses the link and stops reading those already added (kept, so turning it back on
+  restores them). Each card is fetched again at most daily on launch or foreground, never in the
+  background; a newer card replaces the one held and its links, a withdrawn or gone (404/410) card removes
+  the supplier, its links and copy and is said once by the tool or Settings, and one that won't verify,
+  or is older, keeps the old card and is logged by reason only.
+- **One or two taps, or none (the owner's change of 2026-12-03).** A solo operator may not be technical,
+  so a supplier is added in one tap or by voice: (a) the printed code's address is a universal link —
+  the app claims `applinks:<licence host>` (Associated Domains; the App ID must carry the capability),
+  the host serves `SupplierCardContract.appSiteAssociation` at `/.well-known/apple-app-site-association`
+  claiming `/s/*` only (`/s/*/card` excluded), and the iPhone Camera opens the review directly;
+  `avenkin://add-supplier` stays for the page's button; (b) "add this supplier" with the glasses:
+  `qr_context` reads the code from an on-device still, and a supplier card's address is never loaded as
+  context but fetched, verified and asked about by voice ("Add Northside Supply's stock list, with
+  branches in Lakeland? Say yes to add it."); only a spoken yes within two minutes adds it, every
+  branch, and a company phone with cards turned off is refused; (c) "Scan a supplier's code" sits on
+  the Stock screen and first in an empty Supplier stock, one tap to the scanner.
+- **Deviations.** (1) A plain sheet link is named by what the person types, not by the sheet's own title:
+  the CSV export a link reads carries no title. (2) After a failed sheet read the card is fetched again at
+  once (once per run of failures, and only for a failure a changed card could mend: link, sharing or
+  layout, not the network), beside that read rather than before its answer; the next read uses the new
+  card. (3) The voice yes is read from the person's own words for the turn when the turn carries
+them (Direct mode); in a live session, where it doesn't, the model's second call is taken as the yes it
+heard. (4) The review places up to ten branch addresses before it opens, so a card with more lists the
+  rest in the card's order. (5) On a company phone with cards turned off, suppliers already added are
+  kept but not read.
+
 ## Phases
 
 | Phase | What | Where |
@@ -318,7 +376,7 @@ off. The partner arranges it with the distributor.
 | **P2** 🚧 | Service accounts: key storage and the `supplier-token` seat action in the licence service (assignment check, JWT, token exchange) — **owed**; the phone's token client and Sheets API adapter, the seat contract, the token-source seam and `supplierSheet1`…`20` in both copies of the seal — built | licence service + app |
 | **P3** | The portal's Suppliers page, assignment to companies and the company page's list; contract checks; catalog sync of the new strings | licence service + app |
 | **P4** | Live checks: a link-shared test sheet (and the redirect question), a service account on a privately shared sheet, the distributor's own tab, then a week of the pilot's questions | phone |
-| **P5** | The in-store QR (decisions 12 and 13, §8; next PR, after P0–P2 and the licence side land): the supplier card's format and signature in Tools/LicenceIssuance; the licence host's card endpoint (with its anonymous daily fetch count), its small page and the portal's "In-store QR" button; the app's scan, review and add flow and its on-phone supplier store; catalog | licence service + app |
+| **P5** 🚧 | The in-store QR (decisions 12 and 13, §8): the supplier card's format and signature in Tools/LicenceIssuance — **built**; the app's scan, review and add flow, its on-phone supplier store, the daily refresh and withdrawal, the company's switch, the `supplierCard` route and privacy copy — **built** (app side, 2026-12-03); the licence host's card endpoint (with its anonymous daily fetch count), its small page and the portal's "In-store QR" button, and the catalog — **owed** | licence service + app |
 
 ## Not in this plan
 
