@@ -119,10 +119,14 @@ final class StandaloneMicTapService: ObservableObject, CaptureAudioEngineProvidi
         let inputNode = engine.inputNode
         let format = inputNode.outputFormat(forBus: 0)
 
-        // Validate before installing — a stale/absent Bluetooth route reports a zero format and
-        // installing a tap with it crashes rather than failing.
-        guard format.sampleRate > 0, format.channelCount > 0 else {
-            PrivacyLog.audio(.captureTap, .formatInvalid, hertz: Int(format.sampleRate),
+        // Validate before installing — a stale/absent Bluetooth route reports a zero format, or a
+        // rate left over from the previous route, and installing a tap with either crashes rather
+        // than failing.
+        if let refusal = AudioFormatFactory.inputTapRefusal(tap: format,
+                                                            hardware: inputNode.inputFormat(forBus: 0)) {
+            PrivacyLog.audio(.captureTap, .formatInvalid,
+                             detail: refusal == .staleRate ? PrivacyToken(refusal.token) : nil,
+                             hertz: Int(format.sampleRate),
                              channels: Int(format.channelCount))
             throw StandaloneMicTapError.invalidInputFormat(
                 sampleRate: format.sampleRate, channels: format.channelCount)

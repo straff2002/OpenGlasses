@@ -149,10 +149,13 @@ final class LiveTranslationService: ObservableObject {
         let recordingFormat = inputNode.outputFormat(forBus: 0)
 
         // Validate the live hardware format before installing the tap (CJ item 5): a mid-route
-        // Bluetooth transition can briefly report a zero format, and installing then crashes.
-        // Same guard as WakeWordService; retry via the normal restart path.
-        guard recordingFormat.sampleRate > 0, recordingFormat.channelCount > 0 else {
-            PrivacyLog.audio(.translation, .formatInvalid)
+        // Bluetooth transition can briefly report a zero format, or one still at the previous
+        // route's rate, and installing then crashes. Same guard as WakeWordService; retry via the
+        // normal restart path.
+        if let refusal = AudioFormatFactory.inputTapRefusal(tap: recordingFormat,
+                                                            hardware: inputNode.inputFormat(forBus: 0)) {
+            PrivacyLog.audio(.translation, .formatInvalid,
+                             detail: refusal == .staleRate ? PrivacyToken(refusal.token) : nil)
             if isActive { restartListening() }
             return
         }

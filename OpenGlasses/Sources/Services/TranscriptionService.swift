@@ -563,7 +563,10 @@ class TranscriptionService: ObservableObject {
             }
             let inputNode = audioEngine.inputNode
             let recordingFormat = inputNode.outputFormat(forBus: 0)
-            try Self.requireUsableTapFormat(recordingFormat, channel: .dictation)
+            try Self.requireUsableTapFormat(
+                recordingFormat,
+                hardware: fallbackVoiceProcessing ? nil : inputNode.inputFormat(forBus: 0),
+                channel: .dictation)
 
             // The tap runs on the Core Audio render thread. Capture the request, as the shared path
             // above does: reading `self.recognitionRequest` there raced the main actor's writes to
@@ -609,12 +612,15 @@ class TranscriptionService: ObservableObject {
     /// The dedicated-engine guard. The microphone is unavailable — backgrounded behind another
     /// app that holds it (the "in background with Meta AI open" crash in TestFlight build 463),
     /// or a route mid-change — exactly when the input node reports an empty format, and
-    /// `installTap` on an empty format raises an Objective-C exception that no `catch` sees.
-    /// Refuse here instead, with the error `startRecording()` already logs and rolls back on.
-    private static func requireUsableTapFormat(_ format: AVAudioFormat,
+    /// `installTap` on an empty format raises an Objective-C exception that no `catch` sees. The
+    /// same exception follows a format left at the previous route's rate (builds 770/802/808, in
+    /// the wake-word listener). Refuse here instead, with the error `startRecording()` already
+    /// logs and rolls back on. `hardware` is the input node's `inputFormat(forBus: 0)`, or nil
+    /// with voice processing on, whose IO unit runs at its own rate.
+    private static func requireUsableTapFormat(_ format: AVAudioFormat, hardware: AVAudioFormat?,
                                                channel: PrivacyLog.SpeechChannel) throws {
-        guard AudioFormatFactory.isUsableTapFormat(format) else {
-            PrivacyLog.speech(channel, .engineFailed, detail: PrivacyToken("formatInvalid"))
+        if let refusal = AudioFormatFactory.inputTapRefusal(tap: format, hardware: hardware) {
+            PrivacyLog.speech(channel, .engineFailed, detail: PrivacyToken(refusal.token))
             throw TranscriptionError.setupFailed("Microphone unavailable")
         }
     }
@@ -654,7 +660,8 @@ class TranscriptionService: ObservableObject {
             let audioEngine = AVAudioEngine()
             let inputNode = audioEngine.inputNode
             let format = inputNode.outputFormat(forBus: 0)
-            try Self.requireUsableTapFormat(format, channel: channel)
+            try Self.requireUsableTapFormat(format, hardware: inputNode.inputFormat(forBus: 0),
+                                            channel: channel)
             inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
                 forward(buffer)
                 vad?(buffer)

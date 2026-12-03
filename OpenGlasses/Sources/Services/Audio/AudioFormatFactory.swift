@@ -62,4 +62,47 @@ enum AudioFormatFactory {
         guard hardwareSampleRate > 0 else { return true }
         return tapSampleRate == hardwareSampleRate
     }
+
+    /// Why an input node's tap format would make `installTap` raise.
+    enum InputTapRefusal: Equatable {
+        /// 0 Hz or 0 channels: the input is unavailable (`isUsableTapFormat`).
+        case unavailable
+        /// The node still reports the rate of the route before the last change
+        /// (`tapFormatMatchesHardware`).
+        case staleRate
+
+        /// A log token for the refusal.
+        var token: String {
+            switch self {
+            case .unavailable: return "formatInvalid"
+            case .staleRate: return "staleInputFormat"
+            }
+        }
+    }
+
+    /// Both tap checks in the order AVFAudio makes them, or nil when the tap is safe to install.
+    ///
+    /// A freshly built `AVAudioEngine` is not proof against the stale rate: right after a route
+    /// change its input node can report the old route's rate while the hardware has moved, and the
+    /// wake-word listener's rebuild after a configuration change crashed exactly so (TestFlight
+    /// builds 770, 802 and 808, `AVAudioEngineGraph::InstallTapOnNode`). Every plain input-node tap
+    /// asks this, with the hardware format from `inputNode.inputFormat(forBus: 0)`. Pass `nil` for
+    /// the hardware format to skip the rate check, as a voice-processing input does: its IO unit
+    /// runs at its own rate.
+    static func inputTapRefusal(tapSampleRate: Double, tapChannelCount: AVAudioChannelCount,
+                                hardwareSampleRate: Double?) -> InputTapRefusal? {
+        guard isUsableTapFormat(sampleRate: tapSampleRate, channelCount: tapChannelCount) else {
+            return .unavailable
+        }
+        if let hardwareSampleRate,
+           !tapFormatMatchesHardware(tapSampleRate: tapSampleRate, hardwareSampleRate: hardwareSampleRate) {
+            return .staleRate
+        }
+        return nil
+    }
+
+    static func inputTapRefusal(tap: AVAudioFormat, hardware: AVAudioFormat?) -> InputTapRefusal? {
+        inputTapRefusal(tapSampleRate: tap.sampleRate, tapChannelCount: tap.channelCount,
+                        hardwareSampleRate: hardware?.sampleRate)
+    }
 }
