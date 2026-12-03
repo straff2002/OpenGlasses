@@ -233,9 +233,9 @@ final class SupplierCardContractTests: XCTestCase {
         XCTAssertTrue(withdrawn.withdrawn)
         XCTAssertTrue(withdrawn.sheets.isEmpty)
         XCTAssertGreaterThan(withdrawn.issuedAt, opened.issuedAt)
-        XCTAssertEqual(SupplierCardWire.open(fixture("card-profile-domain-v1.json"), expectedCardId: cardId, verifier: check),
+        XCTAssertEqual(SupplierCardWire.open(try fixture("card-profile-domain-v1.json"), expectedCardId: cardId, verifier: check),
                        .failure(.badSignature))
-        XCTAssertEqual(SupplierCardWire.open(fixture("card-unknown-field-v1.json"), expectedCardId: cardId, verifier: check),
+        XCTAssertEqual(SupplierCardWire.open(try fixture("card-unknown-field-v1.json"), expectedCardId: cardId, verifier: check),
                        .failure(.malformed))
     }
 
