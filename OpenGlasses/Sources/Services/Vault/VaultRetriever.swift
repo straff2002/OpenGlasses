@@ -537,13 +537,42 @@ struct VaultRetriever {
     /// one- or two-word heading ("Wiring", "Gas Piping") is said in passing.
     static let sectionHeadingTerms = 3
 
-    /// Whether the turn's words hold every content word of `section`, a heading of at least
-    /// `sectionHeadingTerms` of them.
+    /// A two-word heading ("Startup checks") counts when the turn is little more than the heading:
+    /// at most this many content words beside it.
+    static let shortHeadingExtraTerms = 2
+
+    /// Whether the turn names `section`: by its number ("§7.3", "section 7.3"), or by every content
+    /// word of its heading, when the heading has at least `sectionHeadingTerms` of them or has two
+    /// and the turn says little else.
+    ///
+    /// A field report (2026-12-02) asked for a checklist section by its two-word heading. The list
+    /// ran over three chunks, nothing was carried on, and the answer stopped part way down it. The
+    /// model's own lookup named the section by number and heading, and the number now carries it
+    /// on whatever the heading's length.
     static func turnNamesSection(_ section: String?, turn: String, rule: TermRule = .english) -> Bool {
         guard let section, !section.isEmpty else { return false }
+        if turnNamesSectionNumber(section, turn: turn) { return true }
         let heading = LexicalSupport.contentTerms(section, rule: rule)
-        guard heading.count >= sectionHeadingTerms else { return false }
-        return heading.isSubset(of: LexicalSupport.contentTerms(turn, rule: rule))
+        guard heading.count >= 2 else { return false }
+        let said = LexicalSupport.contentTerms(turn, rule: rule)
+        guard heading.isSubset(of: said) else { return false }
+        return heading.count >= sectionHeadingTerms || said.subtracting(heading).count <= shortHeadingExtraTerms
+    }
+
+    /// The number a heading opens with ("7.3" in "7.3 Startup checks"), or nil.
+    static func sectionNumber(of section: String) -> String? {
+        guard let range = section.range(of: #"^\s*§?\s*\d+(?:\.\d+)*(?=\s|$)"#, options: .regularExpression) else { return nil }
+        return section[range].trimmingCharacters(in: CharacterSet(charactersIn: "§").union(.whitespaces))
+    }
+
+    /// Whether the turn names the heading's number as a section: after "§" or "section"/"sec.",
+    /// and not as the start of a longer number ("§7.31", "§7.3.2" do not name 7.3). A bare "7.3"
+    /// is a value as often as a section, so it names nothing.
+    static func turnNamesSectionNumber(_ section: String, turn: String) -> Bool {
+        guard let number = sectionNumber(of: section) else { return false }
+        let escaped = NSRegularExpression.escapedPattern(for: number)
+        let pattern = #"(?:§\s*|\bsec(?:tion|t\.|\.)?\s*)"# + escaped + #"(?!\d|\.\d)"#
+        return turn.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// Whether a chunk is mostly a table of contents (Plan KR P3): at least three lines, and most

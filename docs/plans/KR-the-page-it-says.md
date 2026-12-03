@@ -351,6 +351,35 @@ read "Started a rule chain" three times although nothing had run.
   request, with no question in between, after a plain question, or turning it down, does not; the
   wrong material or task does not; and the trail title.
 
+### Follow-up — a question ends the round, and a short heading is a section (build 808 report, 2026-12-02)
+
+A commissioning job on build 808 (gpt-6-luna over Chat Completions, phone only) was worked step by
+step. The technician expected one step, a wait for their answer, then the next.
+
+- **What happened:** one request to start the sequence was answered six times in one turn. In each
+  round of the tool loop the model wrote a whole reply ending on a question beside another tool call;
+  each round's words were spoken as they streamed, and a tool having answered was enough for the loop
+  to ask for another round. Later the first round asked whether a checklist was done and the next
+  three went on to the following step without the answer. Separately, a checklist section asked for
+  by its two-word heading stopped part way down the list: P3's carry-on needs three heading words, so
+  only the top passages reached the model.
+- **Built:** `RoundQuestion` — once a round's words end on a question to the technician (follow-up
+  tail and trailing "Source:" lines taken off), its calls run, and that round is the turn's reply; no
+  further round is asked for. Only when every call of the round completed: a refused or failed call
+  still gets its next round to be corrected. Set for every cloud path through `notingStalls`
+  (`ProviderLoopAdapter.endsOnQuestion`); `yield_to_human` and P2/P5's turn-ending results come first
+  as before. Logged as `roundEndedOnQuestion` (call count and provider label). In the retriever, a
+  section is named by its number after "§" or "section" whatever its heading's length, and a
+  two-word heading counts when the turn says at most two other content words.
+- **Unchanged:** a question in the middle of a round's words ends nothing; a model that asks twice in
+  one reply with no tool call is still said as written (`RepeatedReplyCollapse` only takes exact
+  repeats). The wrong page cited on one answer was the model's choice among the pages it was given,
+  and is not addressed here.
+- Tests: `RoundQuestionTests` (what counts as a question, citations and tails, the loop ending after
+  the round's calls run, a failed call going on, the flag off, a yield still winning) and
+  `SectionNamedByNumberTests` (numbers, longer numbers, two-word headings, a section carried on by
+  number).
+
 ### P8 — Device re-run (owed)
 
 The partner's turns from the 2026-11-06 report, on the phone and then with glasses connected: a printed

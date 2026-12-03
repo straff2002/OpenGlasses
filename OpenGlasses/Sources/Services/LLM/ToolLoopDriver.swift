@@ -184,6 +184,10 @@ struct ProviderLoopAdapter {
     /// tool declared by its write. A read is not something done, so the words a turn ends in when
     /// the model has none of its own leave it out. Nil counts every call as a change.
     var readsOnly: ((ToolInvocation) -> Bool)? = nil
+    /// A round whose words end on a question to the technician ends the turn once its calls have
+    /// run (`RoundQuestion`): the question is the reply, and the answer comes next turn. Off means
+    /// the loop asks for another round whatever the round's words say, as before.
+    var endsOnQuestion = false
 }
 
 /// Whether the request being built is the loop's wrap-up, which offers the model no tool.
@@ -395,6 +399,15 @@ func runToolLoop(
         adapter.appendToolResults(outcomes)
         turnOutcomes += outcomes
         toolsHaveAnswered = true
+        // The round's own words asked the technician something: that is the reply, and their
+        // answer comes in their next turn. Another round would only ask again or go on without
+        // them (`RoundQuestion`). The words were streamed as they came, so they are said once.
+        if adapter.endsOnQuestion, RoundQuestion.endsTurn(text: turn.text, outcomes: outcomes) {
+            PrivacyLog.model(.roundEndedOnQuestion, count: outcomes.count,
+                             detail: PrivacyToken(adapter.label))
+            setStatus(.idle)
+            return try adapter.finalize(AssistantTurn(text: turn.text))
+        }
         // The same call, the same answer, twice over: another round will only repeat it. Every
         // call of this round has its answer, so the history is whole; go straight to the words.
         if identicalRepeats >= ToolLoopBudget.repeatsBeforeWrapUp {

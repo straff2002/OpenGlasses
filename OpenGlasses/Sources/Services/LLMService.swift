@@ -5875,6 +5875,8 @@ class LLMService: ObservableObject {
         noting.readsOnly = { [weak self] call in
             self?.callEffect(ofTool: call.name, args: call.arguments ?? [:]) == .readOnly
         }
+        // A round that ends on a question to the technician is the turn's reply (`RoundQuestion`).
+        noting.endsOnQuestion = true
         return noting
     }
 
