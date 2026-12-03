@@ -85,7 +85,7 @@ final class ManualLookupTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
-        if !Config.fieldAssistActive {
+        if !ManualAuthority.isWork {
             // Records nothing for a support report, so the report shows its size only (Plan NI).
             return PersonalManualLibrary.shared.lookup(args, documentStore: documentStore)
         }

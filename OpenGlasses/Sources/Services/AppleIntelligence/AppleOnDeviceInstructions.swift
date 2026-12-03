@@ -84,6 +84,9 @@ enum AppleOnDeviceInstructions {
         var job: JobSummary?
         /// Field Assist is on, so the manuals line is said even before a job opens.
         var fieldAssistActive: Bool
+        /// No job is open and the wearer's own My Manuals answer manual questions (`ManualAuthority`),
+        /// so the job's manuals line is left out, as it is for anyone without Field Assist.
+        var personalLibraryInUse: Bool = false
         /// Where the AI model is chosen, for the manuals line ("Settings > Assistant").
         var modelSettingsPath: String
         var speakerLine: String
@@ -130,7 +133,7 @@ enum AppleOnDeviceInstructions {
             if inputs.includesManualsNote { job.questions = [] }
             parts.append(("field assist: job summary", job.render(), nil))
         }
-        if inputs.includesManualsNote, inputs.job != nil || inputs.fieldAssistActive {
+        if inputs.includesManualsNote, inputs.job != nil || (inputs.fieldAssistActive && !inputs.personalLibraryInUse) {
             parts.append(("field assist: manuals note", onDeviceManualsNote(settingsPath: inputs.modelSettingsPath), nil))
         }
         if inputs.includesManualsNote, inputs.job != nil || inputs.fieldAssistActive {
