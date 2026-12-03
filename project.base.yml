@@ -176,6 +176,9 @@ targets:
       # Plan NG: the team-learning seat actions' shapes, checks, paging and route rule, so the phone
       # sends and reads exactly what the portal holds them to. Foundation only.
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SeatLearning.swift
+      # Plan NS: the profile's suppliers, the sheet link's reading and the supplier-token seat
+      # action's shapes, so the phone reads exactly what the portal checks. Foundation only.
+      - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierStock.swift
     configFiles:
       Debug: Vendor/MediaPipeTasks/Frameworks/holistic-linker-flags.xcconfig
       Release: Vendor/MediaPipeTasks/Frameworks/holistic-linker-flags.xcconfig

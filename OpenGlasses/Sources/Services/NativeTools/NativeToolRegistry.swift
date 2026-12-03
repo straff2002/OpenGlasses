@@ -275,6 +275,9 @@ final class NativeToolRegistry {
             // The technician's own van stock (Plan IH): loaded at the shop with no job open, so
             // it needs Field Assist and nothing else.
             register(VanStockTool())
+            // What a supplier's branch has (Plan NS): read from the supplier's own sheet, offered
+            // only while a supplier is set (`ConditionallyOfferedTool`).
+            register(SupplierStockTool(location: { [weak locationService] in locationService?.currentLocation }))
             // "Note this for the team" (Plan FP P1): a finding filed for a supervisor's review. The
             // tool checks Field Assist; the team-learning capability is checked by its service.
             register(TeamLearningTool())

@@ -11,6 +11,8 @@ SOURCES = [
     "OpenGlasses/Sources/Services/LicenseService.swift",
     "OpenGlasses/Sources/Services/Entitlement/FieldAssistTier.swift",
     "OpenGlasses/Sources/Services/OrgProfile/ConfigProfile.swift",
+    # ConfigProfile's suppliers section (Plan NS) is the licence core's shared, Foundation-only file.
+    "Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierStock.swift",
     "OpenGlasses/Sources/Services/OrgProfile/ProfileVerification.swift",
     "OpenGlasses/Sources/Services/OfficeSync/OfficeManualAssignment.swift",
     "OpenGlasses/Sources/Services/OfficeSync/OfficePeerBinding.swift",

@@ -1,6 +1,20 @@
 # Plan NS — Supplier Stock from a Shared Sheet (what the distributor's branch has, read from the Google Sheet the distributor keeps, set up once by the partner for every company it supplies)
 
-**Status:** 📝 Drafted 2026-12-03. Nothing built. Docs only. Decision 0 (a company's own Google
+**Status:** 🚧 P0–P2 built on the app side 2026-12-03 (branch `feat/plan-ns-supplier-stock`): the pure
+core, link reading, the `supplier_stock` tool, Settings › Field Assist › Supplier stock, the token
+client and Sheets API adapter, and in the licence core the profile's `suppliers` section with its
+checks, the per-company resolution, the sealed sheet links and the `supplier-token` seat contract.
+Owed: the licence service's `supplier-token` action and key storage (P2, licence side), the portal's
+Suppliers page and the catalog sync (P3), the live checks (P4), and the in-store QR (P5, decisions 12
+and 13, the next PR). Built with the owner's changes of 2026-12-03 below.
+**The owner's changes of 2026-12-03, after the decisions were taken:** up to **ten** suppliers per
+company (decision 4), each with a short "supplies" line the tool's description gives; with no supplier
+named every supplier's list is read at once and the answer names only those that list the part (§5);
+answers ordered by straight-line distance from the technician (§5); branches with an address, city,
+region, country and tags, assigned to companies by region, tag or one by one (§3, §6); and a supplier
+may keep as many sheets as branches, a company receiving only the sheets that cover its branches (§0,
+§1, §6).
+**Drafted** 2026-12-03. Decision 0 (a company's own Google
 connection is per company account) was taken by the owner on 2026-12-03. The same day the owner
 suggested that the partner be able to offer one distributor's sheet to several companies without them
 seeing its key or link, set up in the partner's own Google Cloud: that is decision 10 and §0–§2.
@@ -103,13 +117,21 @@ Never one account for two owners: a supplier connection with a company's private
 would let every other assigned company read that sheet. The portal shows each connection's address
 with whom it is for ("Northside Supply's stock tab only").
 
+**Several sheets per supplier (the owner's change of 2026-12-03).** A distributor spanning several
+provinces or states may keep one sheet per region (or per branch): up to as many sheets as branches.
+Each sheet says which branch names it covers (all, or some). A company's profile carries **only the
+sheets that cover at least one of the branches it was given** — the licence core resolves this
+(`SupplierContract.resolve`), and the phone reads what it is given. Each sheet has its own sealed link
+and, for a service account, may name its own connection, so a distributor can use one account per
+regional file.
+
 ### 1 · Two ways to reach a sheet
 
 | | **Link** | **Service account** |
 |---|---|---|
 | The distributor does | Sets the tab "anyone with the link can view" | Shares the tab, view only, with the connection's address |
 | The portal holds | The link | The link, and the account's key (never sent to a phone) |
-| The phone gets | The link, sealed as the `supplierSheetLink` credential | An hour-long read-only token from the licence service (§2) |
+| The phone gets | Each sheet's link, sealed as a `supplierSheetN` credential | An hour-long read-only token from the licence service (§2) |
 | The phone reads | The tab's CSV export | `spreadsheets.values.get` with the token |
 | Google review | None | None: a service account has no consent screen |
 | Exposure | Anyone who has the link | Only phones of assigned companies, for an hour after removal at most |
@@ -119,9 +141,17 @@ with whom it is for ("Northside Supply's stock tab only").
 offered to several companies should use a **service account**, because a link, once on a phone, can't
 be taken back from one company alone.
 
+**What restricts what.** Choosing a company's branches controls what its phones *say*: the phone keeps
+only the rows for those branches. It is not by itself a restriction on what can be *read*. A real
+per-region restriction needs separate spreadsheets, shared separately: with links, a company is
+restricted by which sheets it receives (it never gets another region's link); with service accounts,
+one account per regional file, assigned only to the companies given that region.
+
 The link travels sealed, not as a typed setting, because the profile is public and a link to a
 link-shared sheet is as good as the key. It fits the existing credential rule (8–256 printable
-characters). The phone never shows it: screens name the supplier only.
+characters). Each sheet's link is its own credential, `supplierSheet1`…`supplierSheet20` by the slot
+the profile's sheet names: at most **20 sealed supplier links per company profile**, across all its
+suppliers. The phone never shows a link: screens name the supplier only.
 
 Either way, the distributor is asked to keep a tab for this purpose: part number, description, branch
 and quantity, filled from its master sheet by a formula. Prices and anything else private then never
@@ -149,8 +179,14 @@ destination host pattern and allows that one hop only.
 - **Taking a company off** a supplier stops new tokens at once; a token already issued lasts its hour.
 - **When the licence service is unreachable** a phone with no token answers from its saved copy with
   the copy's time, as for any failed read. A phone asks at most once an hour per connection.
-- **Rotating a key:** the partner uploads a new key and deletes the old one in Google Cloud; no phone
-  changes.
+- **Rotating a key:** the partner uploads a new key once, on the supplier's page, and deletes the old
+  one in Google Cloud; it applies to every company assigned the supplier, and no phone changes.
+- **Assignment:** the partner assigns a supplier to several companies in one save (licence side).
+- **A connection per regional file:** a sheet may name one of the supplier's connections; the token
+  request then names it, and the service mints only for companies assigned that connection.
+- **Per technician, later.** Choosing branches per technician is not built: there is no per-seat
+  settings channel yet. When there is (Plan FP P4), it can ride the signed seat channel — the
+  `supplier-token` reply could carry a seat's branch list.
 - **Later, without key files (decision 11):** the partner could instead let our own Google identity
   act as his service account (the Service Account Token Creator role on that one account), and the
   licence service would ask Google's IAM Credentials API for the token. He would never download a key
@@ -161,12 +197,20 @@ destination host pattern and allows that one hop only.
 
 ### 3 · The snapshot
 
-- `SupplierStockSnapshot` (pure): the supplier's name, the sheet's identity, the time it was read, and
-  lines of part number, description, branch and a figure. A figure is a whole number, "in stock" or "out"
+- `SupplierStockSnapshot` (pure): the supplier's name, the sheets' identity (a digest, never a link),
+  the time it was read, and lines of part number, description, branch and a figure. A figure is a whole number, "in stock" or "out"
   where the sheet says only that, or unknown ("TBD", "-", blank).
 - Columns are found by header words (IH's synonyms plus "branch", "location", "store", "available",
   "on hand", "qty"). A typed setting may name the columns outright when the words don't find them.
 - **Price columns are never read** (decision 7). The snapshot has no member for them.
+- **Branches (the owner's change of 2026-12-03).** A supplier's branches each have a name (as the
+  sheet's branch column gives it, matched without regard to case or spacing), and optionally an address,
+  a city, a region (province, state or region: the field is `region` whatever it is called), a country
+  (ISO 3166-1 alpha-2) and up to five short tags (a district, a city). Up to 50 per supplier. The
+  profile carries only the branches the company was given; **the phone ignores every row for another
+  branch** and keeps none of them. A row with no branch (one list, or one tab per branch) is kept.
+- **Branch places.** Each branch address is placed once with Apple's geocoder and kept by its text;
+  only the address is sent, and it is placed again only when it changes.
 - The copy is kept in the app's protected container and deleted when the company removes the sheet or
   the profile is forgotten.
 
@@ -185,24 +229,47 @@ destination host pattern and allows that one hop only.
 ### 5 · The answer
 
 - A new tool, `supplier_stock` (decision 1), registered only when the profile names a sheet. Its
-  description names the supplier. Actions: `check` (a part, by number or words) and `list` (what matches
-  some words, eight lines at most).
+  description names each supplier with its "supplies" line ("Southgate Parts (Furnaces and furnace
+  parts)"), so the model can pick the right distributor; for the on-device model with more than five
+  suppliers, names only. Actions: `check` (a part, by number or words) and `list` (what matches some
+  words, eight lines at most).
 - Matching uses `VanStockMatcher` and `SpokenPartNumber` over the snapshot.
 - The company's default branch comes first (decision 5). Other branches are named when the default has
   none.
 - Every sentence names the supplier and says it is the supplier's list. An answer from the saved copy,
   not a live read, also says when the copy was read. A figure is never added to or compared with the
   technician's own count.
-- Up to three suppliers per company (decision 4); the tool asks which when the question doesn't say.
+- Up to ten suppliers per company (decision 4). **When the technician names no supplier** (the owner's
+  change of 2026-12-03, replacing "the tool asks which"), every supplier's list is read live at once,
+  within the same three seconds overall, each falling back to its own saved copy with its time; the
+  answer names only the suppliers whose list has the part, and when none does, says none of them lists
+  it, naming them. A named supplier: only its list is read. All of it within the company's branches.
+- **Nearest first (the owner's change of 2026-12-03).** At question time the phone reads its own last
+  location through the app's location service (when in use; never asked for in the background; never
+  sent anywhere; not logged). Branches with the part in stock go nearest first, across every supplier
+  read; at most three are named, then "and N more"; nearer branches with none are not named; a branch
+  with no address or no place goes after those with a distance, the company's own branch first among
+  them. With no location (denied, unavailable, or older than ten minutes) the answer falls back to the
+  company's branch first. Distances are straight-line, rounded ("about 5 km", "140 km"), in the phone's
+  measurement system (miles where miles are used), and never imply a driving distance or time.
+- Spoken answers name a branch and its city, never its region.
 
 ### 6 · Setup and what the person is told
 
-- **Portal, partner level:** a "Suppliers" page. Each supplier has a name, the sheet link, its branches,
-  optional column names, optionally its service account key (showing the address to give the
-  distributor), and the list of companies it is offered to.
-- **Portal, per company:** the suppliers offered to it, each with the company's default branch, and
-  optionally the company's own connection. Names only: no link or key is shown on a company's page.
-- **Phone:** Settings › Field Assist › Supplier stock shows the supplier, the branch, the last read and
+- **Portal, partner level:** a "Suppliers" page. Each supplier has a name, a short "supplies" line, its
+  sheets (each with its link, the branches it covers and, for a service account, its connection), its
+  branches (name, address, city, region, country, tags), optional column names, optionally its service
+  account keys (showing each address to give the distributor; a key replaced once there applies to every
+  assigned company), and the companies it is offered to — several at once in one save.
+- **Region label.** Wherever a branch's region is shown, its label follows the branch's country: CA
+  "Province", US and AU "State", NZ "Region", anything else or none "State or region"
+  (`SupplierContract.RegionLabel.forCountry`, which the portal uses as is). The stored field is `region`.
+- **Portal, per company:** the suppliers offered to it, each with the branches the company gets —
+  selected all at once, by region, by tag or one by one; the profile carries the resolved list — the
+  company's default branch, and optionally the company's own connection. Names only: no link or key is
+  shown on a company's page.
+- **Phone:** Settings › Field Assist › Supplier stock shows each supplier, what it supplies, the
+  company's branches of it (with city and region under its label), the default branch, the last read and
   its result, and a Test button that reads once and shows the columns it found. Nothing there is
   editable on a company phone. A phone with no company may paste a link (decision 6).
 - **Privacy copy:** the route's description says what is fetched and from where; no prompt text, no
@@ -214,15 +281,44 @@ A company whose office (desktop or hosted) reads the sheet itself and sends stoc
 HF's snapshot sets the office route, and the phone stops reading the sheet directly, as with Workiz.
 Nothing in this plan waits for that.
 
+### 8 · The in-store QR (decision 12; P5, not built yet)
+
+The owner's addition of 2026-12-03, for solo users and for company phones unless the company turns it
+off. The partner arranges it with the distributor.
+
+- **The code.** On a link-shared supplier (never a service-account one: a service-account supplier can
+  never be in a QR), the partner presses "In-store QR" in the portal. The code is an HTTPS address on the
+  licence host for the **supplier card**, addressed by a stable card id, never by the sheet, so a printed
+  code never changes. The card is signed by the licence service (vendor-rooted, like profiles) and holds
+  the supplier's name, its supplies line, its branches (name, address, city, region, country, tags) and
+  its sheets (link and branches covered). A browser gets a small page with "Open in Avenkin" (the
+  `avenkin://` scheme) and the App Store link.
+- **Editing.** The partner's edits in the portal (a new link, branches, the supplies line) re-sign the
+  card at the same address.
+- **Adding.** The app scans it with the vault-link scan and review pattern (`VaultLinkScannerSheet`,
+  `VaultLinkSheet`, verified or unverified with `VaultLinkWarningBlock`), shows "Add <supplier>'s stock
+  list?" with its branches, and keeps it on the phone, its links in the Keychain, device-only. Answers
+  then work as on a company phone, nearest branch first. On a company phone such a supplier is marked
+  "added on this phone".
+- **Staying current.** A phone that added a supplier from a card fetches the card again daily, and at
+  once when a sheet read fails, before reporting the supplier unreachable. The partner can withdraw a
+  card; phones then remove that supplier at the next check and say so once.
+- **Nothing about the user.** Card users hold no account or seat and send nothing about themselves. The
+  card endpoint keeps only an anonymous daily count of fetches per card, shown to the partner and
+  disclosed in the privacy copy (decision 13).
+- **A plain link.** A Google Sheet link pasted or scanned without a signed card stays allowed, with the
+  unverified warning, named by the sheet's own title, never by a name it claims.
+
 ## Phases
 
 | Phase | What | Where |
 |---|---|---|
-| **P0** | Pure core: snapshot, column finder (CSV and Sheets JSON), figure reading, matcher join, sentences, the freshness policy; invented fixtures only | app, headless |
-| **P1** | Link reading: the route, the link adapter on the common transport, the snapshot store and triggers, `supplier_stock`, the settings screen and Test, the profile keys | app |
-| **P2** | Service accounts: key storage and the `supplier-token` seat action in the licence service (assignment check, JWT, token exchange); the phone's token client and Sheets API adapter; `supplierSheetLink` in both copies of the seal | licence service + app |
+| **P0** ✅ | Pure core: snapshot, column finder (CSV and Sheets JSON), figure reading, matcher join, sentences, the freshness policy, company branch filter, nearest-first ordering; invented fixtures only | app, headless |
+| **P1** ✅ | Link reading: the routes, the link adapter on a pinned transport, the snapshot store and triggers, branch places, `supplier_stock`, the settings screen and Test, the profile's `suppliers` section | app |
+| **P2** 🚧 | Service accounts: key storage and the `supplier-token` seat action in the licence service (assignment check, JWT, token exchange) — **owed**; the phone's token client and Sheets API adapter, the seat contract, the token-source seam and `supplierSheet1`…`20` in both copies of the seal — built | licence service + app |
 | **P3** | The portal's Suppliers page, assignment to companies and the company page's list; contract checks; catalog sync of the new strings | licence service + app |
 | **P4** | Live checks: a link-shared test sheet (and the redirect question), a service account on a privately shared sheet, the distributor's own tab, then a week of the pilot's questions | phone |
+| **P5** | The in-store QR (decisions 12 and 13, §8; next PR, after P0–P2 and the licence side land): the supplier card's format and signature in Tools/LicenceIssuance; the licence host's card endpoint (with its anonymous daily fetch count), its small page and the portal's "In-store QR" button; the app's scan, review and add flow and its on-phone supplier store; catalog | licence service + app |
 
 ## Not in this plan
 
@@ -246,7 +342,9 @@ Nothing in this plan waits for that.
 
 ## Decisions for the owner
 
-All taken by the owner on 2026-12-03: decision 0 first, 1–10 as recommended, and 11 as a seam only.
+All taken by the owner on 2026-12-03: decision 0 first, 1–10 as recommended, and 11 as a seam only;
+then the owner's changes of the same day (Status), decision 4 changed to ten suppliers, and decision 12
+(the in-store QR) and 13 (an anonymous daily count of card fetches) taken.
 
 0. **A company's own connection.** *Taken 2026-12-03:* one per company account, never assigned to
    another company.
@@ -260,7 +358,9 @@ All taken by the owner on 2026-12-03: decision 0 first, 1–10 as recommended, a
    may bring its own for its own connection. Each partner's reads then count against his own Google
    quotas, not ours. A project holds 100 service accounts unless more are asked for, and new Google Cloud
    organisations block key creation by a default policy the partner would need to lift.
-4. **How many suppliers per company.** *Taken as recommended 2026-12-03:* up to three.
+4. **How many suppliers per company.** *Taken as recommended 2026-12-03:* up to three. *Changed by the
+   owner the same day:* up to ten, so a company can name each specialised distributor it buys from,
+   with at most 20 sealed sheet links per company profile.
 5. **Branch.** *Taken as recommended 2026-12-03:* a default branch per company, with other branches named when it has none.
 6. **A phone with no company.** *Taken as recommended 2026-12-03:* may paste a link (the link way only). No service account
    without a company account.
@@ -282,6 +382,13 @@ All taken by the owner on 2026-12-03: decision 0 first, 1–10 as recommended, a
 11. **A sign-in without key files.** *Taken 2026-12-03:* not now; build the seam (§2) so it can be added
    if suppliers multiply.
 
+12. **An in-store QR for a supplier.** *Taken by the owner 2026-12-03:* yes, as §8 and P5: a signed
+   supplier card at a stable address on the licence host, for link-shared suppliers only, added on the
+   phone with the vault-link review, kept device-only.
+13. **A count of card fetches.** *Taken by the owner 2026-12-03:* the card endpoint keeps an anonymous
+   daily count of fetches per card — counts only, no device id, no IP kept — shown to the partner so he
+   can show a distributor rough usage, and disclosed in the privacy copy. Part of P5.
+
 ## Risks
 
 - **The distributor's layout changes.** A renamed column stops the read; the Test button and the last
@@ -301,3 +408,5 @@ All taken by the owner on 2026-12-03: decision 0 first, 1–10 as recommended, a
 - **The wrong sheet shared with a supplier's account.** Every assigned company could read it. The
   portal names each address's single purpose, and the questions to the partner ask the distributor to
   share only the stock tab.
+- **A printed QR is a printed link.** A link-shared tab printed as a QR is readable by anyone who scans
+  it; the distributor must accept that before the partner makes one (decision 12).

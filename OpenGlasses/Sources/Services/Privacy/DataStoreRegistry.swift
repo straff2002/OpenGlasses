@@ -113,6 +113,10 @@ enum SensitiveStore: String, CaseIterable {
     /// The clinic workbook connection (Plan NK P1): its sign-in, the workbook chosen, what this
     /// phone has sent to it by row key, and the seat its row keys are made from.
     case clinicStockWorkbook
+    /// The last copy of each supplier's stock list (Plan NS §3).
+    case supplierStockSnapshot
+    /// The supplier a phone with no company pasted (Plan NS decision 6): its name, link and branch.
+    case supplierStockPersonalLink
     case learningCandidates
     /// Experience recordings (Plan IM P1): what a technician recorded of what they already know,
     /// with its audio for 30 days.
@@ -968,6 +972,32 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "StockSystemSnapshotStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/StockSystem/StockSystemSnapshotStore.swift"],
                           location: "Application Support/FieldAssist/stock-system/<system>.json and <system>-previous.json")
+
+        case .supplierStockSnapshot:
+            // A supplier's figures (Plan NS §3): part numbers, descriptions, branches and figures, the
+            // supplier's name and when it was read, and a digest of the sheet — never its link, never a
+            // price; and where each supplier branch's address was placed. Nothing about a person (the
+            // technician's location is never kept here). Protected, and excluded from backup: a restored phone reads
+            // fresh figures rather than trusting old ones. Each read replaces the last; deleted when the
+            // supplier leaves the profile or the profile is forgotten.
+            return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .none,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("replaced by each read; deleted when the supplier leaves the profile"),
+                          deleteAll: .api("SupplierStockSnapshotStore.retireAll()"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "SupplierStockSnapshotStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/SupplierStock/SupplierStockStore.swift"],
+                          location: "Application Support/FieldAssist/supplier-stock/<supplier>.json, and branch-places.v1.json (each branch address placed, by its text)")
+        case .supplierStockPersonalLink:
+            // On a phone with no company only (decision 6): the supplier's name, the sheet's link and
+            // the branch its owner typed. A link to a link-shared sheet is as good as a key, so it is
+            // one device-only Keychain item that reaches no backup. Removed with Remove supplier.
+            return Record(store: self, dataClass: .credential, subjectLinkage: .wearer,
+                          protection: .keychainAfterFirstUnlockThisDeviceOnly, backupExcluded: true,
+                          retention: .none, deleteAll: .api("SupplierPersonalLinkStore.removeAll()"),
+                          deleteSubject: .notSubjectLinked, owner: "SupplierPersonalLinkStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/SupplierStock/SupplierStockStore.swift"],
+                          location: "Keychain supplierStock.personal: the supplier's name, link and branch")
 
         case .stagedStockUse:
             // Parts noted as used where a business's own system holds the count (Plan MM P3): the

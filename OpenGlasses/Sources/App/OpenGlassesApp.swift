@@ -488,6 +488,9 @@ struct OpenGlassesApp: App {
                 appState.enforceWorkizRoute()
                 if scenePhase != .background { appState.officeField.appBecameActive(); await appState.workiz.refresh(); if appState.workizConnection.isRunning { await appState.syncEngine.flush() } }
                 if scenePhase != .background { await appState.stockSystem.appBecameActive() }
+                // Plan NS: the suppliers in force, and a read of any copy over an hour old.
+                SupplierStockService.shared.start()
+                if scenePhase != .background { await SupplierStockService.shared.appBecameActive() }
             }
             .onReceive(NotificationCenter.default.publisher(for: .orgPolicyDidChange)) { _ in appState.enforceWorkizRoute() }
             .onAppear {
@@ -780,6 +783,8 @@ struct OpenGlassesApp: App {
             if newPhase == .active { Task { await appState.workiz.refresh(); if appState.workizConnection.isRunning { await appState.syncEngine.flush() } } }
             // Plan MM P2: the business's stock system, at most every 10 minutes; no background fetch.
             if newPhase == .active { Task { await appState.stockSystem.appBecameActive() } }
+            // Plan NS: a supplier's copy over an hour old is read once on foreground, never in the background.
+            if newPhase == .active { Task { await SupplierStockService.shared.appBecameActive() } }
             // Plan W: feed foreground state into the presence throttle (background ⇒ away ⇒ paused).
             appState.notePresenceForeground(newPhase == .active)
             // W04.1: the blur pass is unavailable while backgrounded and through the lock-screen

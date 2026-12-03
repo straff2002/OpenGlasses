@@ -20,6 +20,18 @@ enum OrgCredentialSeal {
     /// Plan ND decision 9: the key for the provider the profile's `aiModel` pins
     /// (`OrgProfileManager.reconcileModel` opens it; nobody types it).
     static let aiModel = "aiModel"
+    /// Plan NS: a supplier's sheet link, by the slot the profile's supplier names
+    /// (`SupplierContract.credentialName(slot:)`, shared with the licence core).
+    static func supplierSheet(slot: Int) -> String { SupplierContract.credentialName(slot: slot) }
+
+    /// The sheet link sealed for a supplier's slot, opened with this phone's company secret. Nil when
+    /// the profile carries none, or this phone cannot open it. Opened when it is needed and never kept
+    /// or shown: screens name the supplier only.
+    static func supplierLink(slot: Int, in profile: ConfigProfile, secrets: CompanySecretStore = .device) -> String? {
+        let name = supplierSheet(slot: slot)
+        guard let box = profile.credentials?.boxes[name], let secret = secrets.read() else { return nil }
+        return open(box, name: name, profileId: profile.profileId, companySecret: secret)
+    }
 
     /// The profile's sealed `aiModel` key, opened with this phone's company secret. Nil when the
     /// profile carries none, or this phone cannot open it (no secret, or another company's).

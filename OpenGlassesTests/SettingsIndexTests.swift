@@ -259,7 +259,7 @@ final class SettingsIndexTests: XCTestCase {
         "health-fitness-devices", "medical-compliance", "cloud-ai-sharing", "requests-processed",
         "category-accessibility", "reading-accessibility", "scene-narration", "blind-assistant-on-open",
         "readiness-check", "requests-processed-accessibility", "spoken-cues", "scan-assist",
-        "fingerspelling", "category-field-assist", "enable-field-assist", "workiz", "stock-system",
+        "fingerspelling", "category-field-assist", "enable-field-assist", "workiz", "stock-system", "supplier-stock",
         "default-vault", "reference-files", "manual-search", "field-sync", "default-session-mode",
         "time-billing", "experts", "expert-stream-transport", "category-assisting",
         "category-look-and-feel", "theme", "accent-colour", "languages", "category-tools", "quick-actions",

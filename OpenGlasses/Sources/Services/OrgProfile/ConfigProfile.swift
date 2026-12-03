@@ -88,6 +88,11 @@ struct ConfigProfile: Codable, Equatable, Sendable {
     /// Plan ND — the assistants a person may choose when `aiModel` names none (`chatgpt`, `local`,
     /// `appleOnDevice`). Absent means the full provider list, as before ND. Decoded without failing.
     var aiChoices: AIChoices?
+    /// Plan NS — up to five suppliers whose stock sheet this phone reads. Names only: each one's
+    /// sheet link is sealed in `credentials` under its slot. Decoded without failing; an entry the
+    /// shared rules (`SupplierContract.entryProblem`) refuse is dropped by `SupplierStockSetup`.
+    /// Mirrors `ProfileContract.Document.suppliers` in Tools/LicenceIssuance.
+    var suppliers: Suppliers?
     /// The settings, keyed by the raw `SettingKey` name. Raw on purpose: see `RawSetting`.
     var settings: [String: RawSetting]
 
@@ -237,6 +242,28 @@ struct ConfigProfile: Codable, Equatable, Sendable {
         }
     }
 
+    /// `[{id, name, supplies?, slot, access, branches?, defaultBranch?, tab?, columns?}]`, decoded without
+    /// failing: anything but a list reads as none, and an entry that is not one reads as nil (a named
+    /// drop), so a malformed supplier never refuses the profile.
+    struct Suppliers: Codable, Equatable, Sendable {
+        var entries: [SupplierContract.Entry?]
+
+        init(_ entries: [SupplierContract.Entry]) { self.entries = entries }
+
+        init(from decoder: Decoder) throws {
+            struct Lossy: Decodable {
+                let entry: SupplierContract.Entry?
+                init(from decoder: Decoder) throws { entry = try? SupplierContract.Entry(from: decoder) }
+            }
+            entries = ((try? decoder.singleValueContainer().decode([Lossy].self)) ?? []).map(\.entry)
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(entries.compactMap { $0 })
+        }
+    }
+
     struct VaultPackReference: Codable, Equatable, Sendable {
         let packId: String
         /// An organisation-hosted location for its own documents. A pointer, never bytes.
@@ -255,6 +282,7 @@ struct ConfigProfile: Codable, Equatable, Sendable {
          companyVaults: CompanyVaultsReference? = nil,
          profileGeneration: Int? = nil,
          aiChoices: AIChoices? = nil,
+         suppliers: Suppliers? = nil,
          settings: [String: RawSetting] = [:],
          format: String = ConfigProfile.formatId,
          schemaVersion: Int = 1) {
@@ -282,6 +310,7 @@ struct ConfigProfile: Codable, Equatable, Sendable {
         self.companyVaults = companyVaults
         self.profileGeneration = profileGeneration
         self.aiChoices = aiChoices
+        self.suppliers = suppliers
         self.settings = settings
     }
 }
