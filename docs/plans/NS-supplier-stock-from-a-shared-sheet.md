@@ -1,7 +1,8 @@
 # Plan NS — Supplier Stock from a Shared Sheet (what the distributor's branch has, read from the Google Sheet the distributor keeps, with one Google connection per company account)
 
-**Status:** 📝 Drafted 2026-12-03. Nothing built. Docs only. Decision 0 (one Google connection per
-company account) was taken by the owner on 2026-12-03; decisions 1–9 have recommendations.
+**Status:** 📝 Drafted 2026-12-03. Nothing built. Docs only. The owner took every decision on
+2026-12-03: decision 0 (one Google connection per company account), decisions 1–7 and 9 as
+recommended, and decision 8 as **a live read of the sheet on every question** (§4).
 **Track:** Field Assist stock.
 **Builds on:**
 - Plan [IH](IH-van-stock.md): `VanStockMatcher`, `SpokenPartNumber`, `CSVReader` and the header words
@@ -60,13 +61,15 @@ the supplier's figure at a time, never as the technician's own count and never a
 ## Goal
 
 - A technician asks "does Northside have QMX90-12?" or "what's at the supplier for a 45/5 capacitor?"
-  and hears the branch's figure with its time: "Northside's Eastgate branch list showed 6 as of 9:40 this
-  morning. That's their list, not a hold."
+  and hears the branch's figure, read from the sheet when they ask: "Northside's Eastgate branch list
+  shows 6. That's their list, not a hold." When the sheet can't be reached, the answer comes from the
+  last copy and says when that was: "…showed 6 as of 9:40 this morning."
 - Nothing is set up on the phone. The company's sheet, branch and Google connection come from the
   portal with the profile.
 - One company's Google connection never reads another company's sheets (decision 0).
 - No data passes through a server of ours. The phone reads Google directly.
-- Offline, the answer comes from the last copy, with its time.
+- Every question reads the sheet live. Offline, or when Google is slow, the answer comes from the last
+  copy, with its time.
 
 ## Design
 
@@ -126,12 +129,17 @@ destination host pattern and allows that one hop only.
 - The copy is kept in the app's protected container and deleted when the company removes the sheet or
   the profile is forgotten.
 
-### 4 · When the phone reads
+### 4 · When the phone reads (decision 8, taken 2026-12-03: live on request)
 
-- At launch and on foreground when the copy is older than an hour.
-- On a question when the copy is older than 15 minutes, waiting at most 3 seconds, then answering from
-  the copy with its time.
-- Never in the background. Never more than once a minute.
+- **On every question** that needs the supplier's list, the phone reads the sheet live, waiting at most
+  3 seconds. That read becomes the saved copy.
+- If the read fails or takes longer, the answer comes from the saved copy and says how old it is. The
+  read that was too slow still finishes and replaces the copy for the next question.
+- A follow-up within a minute of a read reuses it, so a back-and-forth about the same part doesn't read
+  the sheet again. Nothing older than a minute is answered as live.
+- At launch and on foreground, when the copy is older than an hour, the phone reads once so an offline
+  answer has a recent copy to fall back on.
+- Never in the background.
 
 ### 5 · The answer
 
@@ -141,8 +149,9 @@ destination host pattern and allows that one hop only.
 - Matching uses `VanStockMatcher` and `SpokenPartNumber` over the snapshot.
 - The company's default branch comes first (decision 5). Other branches are named when the default has
   none.
-- Every sentence names the supplier and the time and says it is the supplier's list. A figure is never
-  added to or compared with the technician's own count.
+- Every sentence names the supplier and says it is the supplier's list. An answer from the saved copy,
+  not a live read, also says when the copy was read. A figure is never added to or compared with the
+  technician's own count.
 - Up to three suppliers per company (decision 4); the tool asks which when the question doesn't say.
 
 ### 6 · Setup and what the person is told
@@ -191,6 +200,9 @@ Nothing in this plan waits for that.
 
 ## Decisions for the owner
 
+All taken by the owner on 2026-12-03: 0 first, 1–7 and 9 as recommended, and 8 as a live read on every
+question.
+
 0. **Whose connection.** *Taken 2026-12-03:* one per company account, never shared across companies.
 1. **A new tool or a `van_stock` action.** *Recommended:* a new `supplier_stock`, registered only when a
    sheet is set. It keeps the supplier's figure apart from the technician's count in both wording and
@@ -206,7 +218,9 @@ Nothing in this plan waits for that.
 6. **A phone with no company.** *Recommended:* may paste a link (the link way only). No service account
    without a company account.
 7. **Prices.** *Recommended:* never read, even when the sheet has them.
-8. **Freshness.** *Recommended:* §4's hour on foreground, 15 minutes on a question, 3 seconds' wait.
+8. **Freshness.** *Taken 2026-12-03:* a live read on every question, waiting at most 3 seconds, else
+   the saved copy with its time; a follow-up within a minute reuses the read. (The draft had recommended
+   reading on a question only when the copy was over 15 minutes old.)
 9. **The private key on phones.** *Recommended:* accept it, as the sealed company AI key is accepted: one
    account per company, view-only shares, rotated from the portal and revocable in Google Cloud. The
    alternative, a portal that mints tokens for phones, keeps the key off phones but adds an endpoint to
@@ -216,6 +230,11 @@ Nothing in this plan waits for that.
 
 - **The distributor's layout changes.** A renamed column stops the read; the Test button and the last
   read's result say so, and answers fall back to the old copy with its time.
-- **A stale figure taken as current.** Every sentence carries the time, and a copy older than a day
-  says so before the figure.
+- **A stale figure taken as current.** Only a read from the last minute is answered as live; anything
+  older carries its time, and a copy older than a day says so before the figure.
+- **Read volume.** A live read per question is one request per question per phone. The Sheets API
+  limits reads per minute for a whole Google project and for each account in it (300 and 60 when
+  last published; check before P2), and every company's service account shares our project. A pilot
+  is far below that; P4 counts a pilot day's reads before more companies are added, and a refused read
+  answers from the saved copy like any other failed read.
 - **A key copied off a phone.** It reads only what was shared with that company's account, view only.
