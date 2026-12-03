@@ -1,17 +1,13 @@
 # Plan NS — Supplier Stock from a Shared Sheet (what the distributor's branch has, read from the Google Sheet the distributor keeps, set up once by the partner for every company it supplies)
 
-**Status:** 🚧 P0–P2 built on the app side 2026-12-03 (branch `feat/plan-ns-supplier-stock`): the pure
-core, link reading, the `supplier_stock` tool, Settings › Field Assist › Supplier stock, the token
-client and Sheets API adapter, and in the licence core the profile's `suppliers` section with its
-checks, the per-company resolution, the sealed sheet links and the `supplier-token` seat contract.
-**P5's app side built 2026-12-03** (branch `feat/plan-ns-p5-store-qr`, §8 "As built"): the supplier card
-contract in the licence core (`SupplierCard.swift`, its signature, addresses, endpoint statuses and the
-anonymous daily count's shape, with golden fixtures), the scan, review and add flow, the on-phone
-supplier store, the daily refresh and withdrawal, the company's `organizationAllowsSupplierCards`, the
-`supplierCard` route and the privacy copy. Owed: the licence service's `supplier-token` action and key
-storage (P2, licence side), the portal's Suppliers page and the catalog sync (P3), the live checks (P4),
-and P5's licence side (the card endpoint and its daily count, the card's page, the portal's "In-store
-QR" button) and its catalog sync. Built with the owner's changes of 2026-12-03 below.
+**Status:** 🚧 Built 2026-12-03/04 except the catalog sync (P3) and the live checks (P4). App:
+P0–P2 in PR 1347 (build 819) and P5's app side in PR 1352 (build 821). Licence service: the Suppliers
+page, assignment, sealed links, key storage and `/seats/supplier-token` in avenkin-licence PR 34, and
+P5's supplier cards (In-store QR, the card page and signed card, the app-site association, the
+anonymous daily count) in PR 35; deploying them is the remote deploy agent's (DEPLOY.md step 5c). The
+partner guide is `docs/supplier-stock-guide.md` with its PDF (PRs 1348, 1353). Owed: the catalog sync
+of the new strings, and P4 on a phone (a link-shared sheet and the redirect question, a service
+account, the Camera universal link, glasses QR, the deployed card endpoint).
 **The owner's changes of 2026-12-03, after the decisions were taken:** up to **ten** suppliers per
 company (decision 4), each with a short "supplies" line the tool's description gives; with no supplier
 named every supplier's list is read at once and the answer names only those that list the part (§5);
@@ -286,7 +282,7 @@ A company whose office (desktop or hosted) reads the sheet itself and sends stoc
 HF's snapshot sets the office route, and the phone stops reading the sheet directly, as with Workiz.
 Nothing in this plan waits for that.
 
-### 8 · The in-store QR (decision 12; P5: app side built 2026-12-03, licence side owed)
+### 8 · The in-store QR (decision 12; P5 built 2026-12-03/04)
 
 The owner's addition of 2026-12-03, for solo users and for company phones unless the company turns it
 off. The partner arranges it with the distributor.
@@ -373,10 +369,10 @@ heard. (4) The review places up to ten branch addresses before it opens, so a ca
 |---|---|---|
 | **P0** ✅ | Pure core: snapshot, column finder (CSV and Sheets JSON), figure reading, matcher join, sentences, the freshness policy, company branch filter, nearest-first ordering; invented fixtures only | app, headless |
 | **P1** ✅ | Link reading: the routes, the link adapter on a pinned transport, the snapshot store and triggers, branch places, `supplier_stock`, the settings screen and Test, the profile's `suppliers` section | app |
-| **P2** 🚧 | Service accounts: key storage and the `supplier-token` seat action in the licence service (assignment check, JWT, token exchange) — **owed**; the phone's token client and Sheets API adapter, the seat contract, the token-source seam and `supplierSheet1`…`20` in both copies of the seal — built | licence service + app |
-| **P3** | The portal's Suppliers page, assignment to companies and the company page's list; contract checks; catalog sync of the new strings | licence service + app |
+| **P2** ✅ | Service accounts: key storage and the `supplier-token` seat action in the licence service (assignment check, JWT signed in the signer, token exchange in the portal; licence PR 34); the phone's token client and Sheets API adapter, the seat contract, the token-source seam and `supplierSheet1`…`20` in both copies of the seal (app PR 1347) | licence service + app |
+| **P3** 🚧 | The portal's Suppliers page, assignment to companies and the company page's list; contract checks — **built** (licence PR 34); catalog sync of the new strings — **owed** | licence service + app |
 | **P4** | Live checks: a link-shared test sheet (and the redirect question), a service account on a privately shared sheet, the distributor's own tab, then a week of the pilot's questions | phone |
-| **P5** 🚧 | The in-store QR (decisions 12 and 13, §8): the supplier card's format and signature in Tools/LicenceIssuance — **built**; the app's scan, review and add flow, its on-phone supplier store, the daily refresh and withdrawal, the company's switch, the `supplierCard` route and privacy copy — **built** (app side, 2026-12-03); the licence host's card endpoint (with its anonymous daily fetch count), its small page and the portal's "In-store QR" button, and the catalog — **owed** | licence service + app |
+| **P5** ✅ | The in-store QR (decisions 12 and 13, §8): the supplier card's format and signature in Tools/LicenceIssuance, the app's scan/review/add (Camera universal link, voice, Stock screen), on-phone store, daily refresh and withdrawal, the company's switch (app PR 1352); the card page, signed card, app-site association, In-store QR section and anonymous daily count (licence PR 35). Device checks in P4; strings in P3's catalog sync | licence service + app |
 
 ## Not in this plan
 
