@@ -9,8 +9,8 @@ import Foundation
 enum CustomVaultGateState: Equatable {
     /// Import is available.
     case allowed
-    /// Entitled, but this entitlement does not include vaults of your own: a solo-tier licence
-    /// code, the only one that grants Field Assist without them.
+    /// Field Assist without vaults of your own: a solo-tier licence. A shipped licence code is never
+    /// below team (`LicenseService`), so this is reachable only from a test's solo evidence today.
     case bundledOnly
     /// Every piece of evidence has lapsed. Installed vaults stay readable and removable.
     case lapsed(Date)
@@ -25,7 +25,9 @@ enum CustomVaultGateState: Equatable {
     static func resolve(_ check: FieldAssistCapabilityCheck) -> CustomVaultGateState {
         switch check {
         case .granted: return .allowed
-        case .notIncluded: return .bundledOnly
+        // Holding something without Field Assist — My Manuals alone — is not "bundled only": that
+        // person has no reference vaults either, so they see the plain Field Assist line.
+        case .notIncluded(let held): return held.contains(.fieldWork) ? .bundledOnly : .locked
         case .denied(.expired(let date)): return .lapsed(date)
         case .denied(.unverifiableLicense): return .unverifiableLicence
         case .denied(.seatUnavailable(let hold)): return .seatUnavailable(hold)

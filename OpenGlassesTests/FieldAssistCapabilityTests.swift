@@ -151,6 +151,13 @@ final class FieldAssistCapabilityTests: XCTestCase {
         XCTAssertEqual(CustomVaultGateState.current().explanation, FieldAssistPaywallCopy.bundledVaultsOnly)
         XCTAssertFalse(CustomVaultGateState.current().allowsImport)
 
+        // My Manuals alone is not Field Assist: the plain "needs Field Assist" line, never "your
+        // licence covers the reference vaults".
+        use(StubEntitlementProvider(.init(evidence: [.verifiedStoreProduct(
+            productID: StoreKitService.myManualsMonthlyId, expiration: future)])))
+        XCTAssertEqual(CustomVaultGateState.current(), .locked)
+        XCTAssertEqual(CustomVaultGateState.current().explanation, FieldAssistPaywallCopy.ownVaultsLocked)
+
         use(StubEntitlementProvider.subscriber(expiring: past))
         XCTAssertEqual(CustomVaultGateState.current(), .lapsed(past))
         XCTAssertEqual(CustomVaultGateState.current().explanation, FieldAssistPaywallCopy.ownVaultsLapsed)
