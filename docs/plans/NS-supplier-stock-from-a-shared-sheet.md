@@ -1,8 +1,8 @@
 # Plan NS — Supplier Stock from a Shared Sheet (what the distributor's branch has, read from the Google Sheet the distributor keeps, with one Google connection per company account)
 
-**Status:** 📝 Drafted 2026-12-03. Nothing built. Docs only. The owner took every decision on
-2026-12-03: decision 0 (one Google connection per company account), decisions 1–7 and 9 as
-recommended, and decision 8 as **a live read of the sheet on every question** (§4).
+**Status:** 📝 Drafted 2026-12-03. Nothing built. Docs only. Decision 0 (one Google connection per
+company account) was taken by the owner on 2026-12-03. Decisions 1–9 have recommendations and are not
+yet taken; decision 8's is a live read of the sheet on every question (§4).
 **Track:** Field Assist stock.
 **Builds on:**
 - Plan [IH](IH-van-stock.md): `VanStockMatcher`, `SpokenPartNumber`, `CSVReader` and the header words
@@ -129,7 +129,7 @@ destination host pattern and allows that one hop only.
 - The copy is kept in the app's protected container and deleted when the company removes the sheet or
   the profile is forgotten.
 
-### 4 · When the phone reads (decision 8, taken 2026-12-03: live on request)
+### 4 · When the phone reads (decision 8, recommended: live on every question)
 
 - **On every question** that needs the supplier's list, the phone reads the sheet live, waiting at most
   3 seconds. That read becomes the saved copy.
@@ -200,8 +200,7 @@ Nothing in this plan waits for that.
 
 ## Decisions for the owner
 
-All taken by the owner on 2026-12-03: 0 first, 1–7 and 9 as recommended, and 8 as a live read on every
-question.
+Decision 0 was taken by the owner on 2026-12-03. Decisions 1–9 are recommendations awaiting the owner.
 
 0. **Whose connection.** *Taken 2026-12-03:* one per company account, never shared across companies.
 1. **A new tool or a `van_stock` action.** *Recommended:* a new `supplier_stock`, registered only when a
@@ -218,9 +217,10 @@ question.
 6. **A phone with no company.** *Recommended:* may paste a link (the link way only). No service account
    without a company account.
 7. **Prices.** *Recommended:* never read, even when the sheet has them.
-8. **Freshness.** *Taken 2026-12-03:* a live read on every question, waiting at most 3 seconds, else
-   the saved copy with its time; a follow-up within a minute reuses the read. (The draft had recommended
-   reading on a question only when the copy was over 15 minutes old.)
+8. **Freshness.** *Recommended:* a live read on every question, waiting at most 3 seconds, else the
+   saved copy with its time; a follow-up within a minute reuses the read. The alternative reads on a
+   question only when the copy is over 15 minutes old, which saves reads but can answer from a copy up
+   to 15 minutes old without the technician knowing it isn't live.
 9. **The private key on phones.** *Recommended:* accept it, as the sealed company AI key is accepted: one
    account per company, view-only shares, rotated from the portal and revocable in Google Cloud. The
    alternative, a portal that mints tokens for phones, keeps the key off phones but adds an endpoint to
