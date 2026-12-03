@@ -81,7 +81,26 @@ Technicians set nothing up. The company's suppliers arrive with its settings.
 - Answers name the distributor and say it's their list, not a hold. Branches that have the part come nearest first, with the distance. Without a distributor's name, every distributor is checked at once, and only the ones that list the part are mentioned.
 - If the sheet can't be reached, the answer comes from the last copy and says when it was read.
 
-A phone without a company can add one distributor itself, by link only: **Supplier stock** → **Supplier's name**, **Link to the sheet**, **Your branch**.
+A phone without a company adds distributors from their in-store QR code (next section). It can also take a pasted link: **Supplier stock** → **Supplier's name**, **Link to the sheet**, **Your branch**. A pasted link is marked as not checked.
+
+## An in-store QR code for walk-in technicians
+
+A distributor can put a QR code on its counter. Any technician with Avenkin scans it and has the distributor's stock list on their phone, with no company account and nothing to set up. It works only for a supplier read by its link, since anyone who scans the code can read the stock tab.
+
+**Make the code.** On the supplier's page, under **In-store QR**, tick **accepts that anyone who scans the code can read its stock tab** and press **Make the in-store QR**. Then open the printable page: it shows the distributor's name, the code and the line "Scan with your iPhone camera to add Northside Supply's stock list to Avenkin". Print it for the counter.
+
+**What the technician does.** They point the iPhone camera at the code and tap the banner. Avenkin opens on **Add Northside Supply's stock list?** with its branches. They can keep only the regions they work in, then tap **Add stock list**. Two other ways in:
+
+- With the glasses: look at the code and say "Add this supplier", then say yes when asked.
+- In the app: **Scan a supplier's code** on the Stock screen or in **Settings** → **Field Assist** → **Supplier stock**.
+
+Without Avenkin installed, the code opens a small page with the App Store link. After installing, they scan again.
+
+**Keeping it up to date.** The printed code never changes. When you edit the supplier (a new link, a new branch, its supplies line), phones pick up the change by themselves within a day. **Withdraw** removes the distributor from every phone that added it, at their next check, and tells the technician once. Take the printed code down too. You can make the code again later at the same address.
+
+**Counts.** The section shows how many times phones fetched the list each day, for the last 30 days. It counts adding the list and the daily check a phone makes while it keeps it. Only the number per day is kept, nothing about the phone or the person, so you can tell the distributor roughly how much its list is used.
+
+If a company doesn't want its technicians adding distributors from codes, ask us: it's a company setting we can switch off. Suppliers its technicians already added from a code then stop being read until it's switched back on.
 
 ## Good to know
 
