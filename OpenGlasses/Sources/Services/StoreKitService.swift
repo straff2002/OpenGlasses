@@ -25,9 +25,6 @@ class StoreKitService: ObservableObject {
     nonisolated static let medicalMonthlyId = "com.openglasses.medical_compliance_monthly"
     nonisolated static let medicalAnnualId = "com.openglasses.medical_compliance_annual"
 
-    /// Legacy Field Assist non-consumable. It is no longer offered, but verified purchases remain
-    /// valid so removing the product does not revoke access from existing customers.
-    nonisolated static let fieldAssistId = "com.openglasses.field_assist"
     /// Field Assist (solo) monthly and annual auto-renewing subscriptions.
     nonisolated static let fieldAssistMonthlyId = "com.openglasses.field_assist_monthly"
     nonisolated static let fieldAssistAnnualId = "com.openglasses.field_assist_annual"
@@ -45,12 +42,12 @@ class StoreKitService: ObservableObject {
     nonisolated static let standardSubscriptionIds: Set<String> = [standardMonthlyId, standardAnnualId]
     nonisolated static let standardCatalogProductIds: Set<String> = standardSubscriptionIds
 
-    /// Every store product that grants the solo tier, including the retired non-consumable so
-    /// existing owners continue to pass receipt validation. Teams use signed licences.
-    nonisolated static let fieldAssistProductIds: Set<String> = [fieldAssistId, fieldAssistMonthlyId, fieldAssistAnnualId]
+    /// Every store product that grants Field Assist: the solo subscriptions. Teams use signed
+    /// licences. There is no one-time unlock: one was set up before release, never sold and retired
+    /// (2026-12-03), so a receipt carrying its id grants nothing.
     nonisolated static let fieldAssistSubscriptionIds: Set<String> = [fieldAssistMonthlyId, fieldAssistAnnualId]
-    /// Only monthly is offered for new purchases. Annual and the legacy non-consumable remain
-    /// valid entitlement sources, but are excluded from the catalog and paywall.
+    /// Only monthly is offered for new purchases. Annual remains a valid entitlement source, but is
+    /// excluded from the catalog and paywall.
     nonisolated static let fieldAssistCatalogProductIds: Set<String> = [fieldAssistMonthlyId]
 
     /// Medical Compliance subscription products.
@@ -84,8 +81,7 @@ class StoreKitService: ObservableObject {
     /// Whether the user has an active Medical Compliance subscription.
     @Published private(set) var isMedicalComplianceActive = false
 
-    /// Whether any store product entitles Field Assist (a live subscription or a grandfathered
-    /// legacy non-consumable).
+    /// Whether a live Field Assist subscription entitles Field Assist.
     @Published private(set) var isFieldAssistPurchased = false
 
     /// The Field Assist subscription's renewal state, when the entitlement comes from one.
@@ -236,8 +232,8 @@ class StoreKitService: ObservableObject {
 
     // MARK: - Purchase
 
-    /// Purchase any product in the catalog (a Medical Compliance subscription, or a Field Assist
-    /// unlock or subscription); entitlement is re-derived from the receipt afterwards.
+    /// Purchase any product in the catalog (a Medical Compliance, Field Assist, My Manuals or
+    /// Standard subscription, or a vault pack); entitlement is re-derived from the receipt afterwards.
     func purchase(_ product: Product) async {
         guard !isPurchasing && !isRestoring else { return }
         isPurchasing = true
@@ -288,7 +284,7 @@ class StoreKitService: ObservableObject {
         let entitlements = await entitlementLoader()
         // A slower, older read must not overwrite the result of a purchase or restore.
         guard generation == entitlementGeneration else { return }
-        let field = entitlements.filter { Self.fieldAssistProductIds.contains($0.productID) }
+        let field = entitlements.filter { Self.fieldAssistSubscriptionIds.contains($0.productID) }
         let personal = entitlements.filter { Self.myManualsSubscriptionIds.contains($0.productID) }
         let standard = entitlements.filter { Self.standardSubscriptionIds.contains($0.productID) }
         let medical = entitlements.first { Self.medicalProductIds.contains($0.productID) }
@@ -304,7 +300,7 @@ class StoreKitService: ObservableObject {
         isFieldAssistPurchased = !field.isEmpty
         isMedicalComplianceActive = medical != nil
         subscriptionStatus = medical.map { subscriptionInfo(for: $0) }
-        fieldAssistSubscription = field.filter { Self.fieldAssistSubscriptionIds.contains($0.productID) }
+        fieldAssistSubscription = field
             .max { ($0.expiration ?? .distantFuture) < ($1.expiration ?? .distantFuture) }
             .map { subscriptionInfo(for: $0) }
         myManualsSubscription = personal
@@ -436,14 +432,6 @@ class StoreKitService: ObservableObject {
     /// The Field Assist monthly subscription product.
     var fieldAssistMonthlyProduct: Product? {
         products.first { $0.id == Self.fieldAssistMonthlyId }
-    }
-
-    /// Whether the retired perpetual unlock is owned. Kept for grandfathered receipt handling.
-    var ownsFieldAssistUnlock: Bool {
-        VerifiedStorePurchaseRecorder.shared.allEvidence.contains {
-            if case .verifiedStoreProduct(let id, _) = $0 { return id == Self.fieldAssistId }
-            return false
-        }
     }
 
     /// Whether the user can access Medical Compliance features.

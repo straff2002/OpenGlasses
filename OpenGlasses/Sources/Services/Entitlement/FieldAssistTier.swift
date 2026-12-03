@@ -6,8 +6,8 @@ import Foundation
 ///
 /// Ordered so the evaluator can prefer the strongest live evidence, and so the entitlement screen
 /// can name what a licence is. Raw values are what a signed licence payload carries. **A tier is
-/// not a gate**: what the code may do is a `FieldAssistCapability`, because a subscription and the
-/// retired one-time unlock are both `solo` and only one of them includes vaults of your own.
+/// not a gate**: what the code may do is a `FieldAssistCapability`, because a subscription and a
+/// solo-tier licence code are both `solo` and only one of them includes vaults of your own.
 enum FieldAssistTier: String, Codable, Comparable, Sendable, CaseIterable {
     case personal
     case solo

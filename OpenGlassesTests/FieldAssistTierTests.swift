@@ -76,26 +76,26 @@ final class FieldAssistTierTests: XCTestCase {
 
     func testLiveTeamCodeOutranksSoloPurchaseAndReportsItsOwnExpiry() throws {
         let recorder = VerifiedStorePurchaseRecorder()
-        recorder.record(productID: StoreKitService.fieldAssistId, expiration: nil)
+        recorder.record(productID: StoreKitService.fieldAssistMonthlyId, expiration: Date(timeIntervalSince1970: 9_000))
         let p = provider(code: try code(expires: Date(timeIntervalSince1970: 5_000), tier: "team"), recorder: recorder)
 
         let live = decide(p, at: 100)
         XCTAssertEqual(live.tier, .team)
-        XCTAssertEqual(live.expiresAt, Date(timeIntervalSince1970: 5_000), "the granted tier's lapse, not the perpetual solo's")
+        XCTAssertEqual(live.expiresAt, Date(timeIntervalSince1970: 5_000), "the granted tier's lapse, not the subscription's")
         guard case .organizationLicense? = live.source else { return XCTFail("\(String(describing: live.source))") }
         XCTAssertTrue(live.satisfies(.team))
         XCTAssertFalse(live.satisfies(.enterprise))
     }
 
-    func testLapsedTeamCodeLeavesSoloPerpetual() throws {
+    func testLapsedTeamCodeLeavesSoloSubscription() throws {
         let recorder = VerifiedStorePurchaseRecorder()
-        recorder.record(productID: StoreKitService.fieldAssistId, expiration: nil)
+        recorder.record(productID: StoreKitService.fieldAssistMonthlyId, expiration: Date(timeIntervalSince1970: 9_000))
         let p = provider(code: try code(expires: Date(timeIntervalSince1970: 5_000), tier: "team"), recorder: recorder)
 
         let later = decide(p, at: 6_000)
         XCTAssertTrue(later.isGranted)
         XCTAssertEqual(later.tier, .solo)
-        XCTAssertNil(later.expiresAt)
+        XCTAssertEqual(later.expiresAt, Date(timeIntervalSince1970: 9_000))
         XCTAssertFalse(later.satisfies(.team))
     }
 
@@ -154,19 +154,19 @@ final class FieldAssistTierTests: XCTestCase {
 
     // MARK: - Subscription evidence
 
-    func testRecorderKeepsEveryProductAndPerpetualOutlastsLapsedSubscription() {
+    func testRecorderKeepsEveryProductAndTheLaterSubscriptionOutlastsALapsedOne() {
         let recorder = VerifiedStorePurchaseRecorder()
         recorder.record(products: [
             (StoreKitService.fieldAssistMonthlyId, Date(timeIntervalSince1970: 100)),
-            (StoreKitService.fieldAssistId, nil)
+            (StoreKitService.fieldAssistAnnualId, Date(timeIntervalSince1970: 1_000))
         ])
         XCTAssertEqual(recorder.allEvidence.count, 2)
         let p = provider(code: nil, recorder: recorder)
         let before = decide(p, at: 50)
-        XCTAssertNil(before.expiresAt, "perpetual unlock wins over a dated subscription at equal tier")
+        XCTAssertEqual(before.expiresAt, Date(timeIntervalSince1970: 1_000), "the later subscription wins at equal tier")
         let after = decide(p, at: 500)
         XCTAssertTrue(after.isGranted)
-        XCTAssertEqual(after.source, .storeProduct(productID: StoreKitService.fieldAssistId))
+        XCTAssertEqual(after.source, .storeProduct(productID: StoreKitService.fieldAssistAnnualId))
 
         recorder.record(products: [(StoreKitService.fieldAssistMonthlyId, Date(timeIntervalSince1970: 100))])
         let lapsed = decide(p, at: 500)

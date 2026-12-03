@@ -3,7 +3,8 @@ import Foundation
 
 /// Grants Field Assist unconditionally at `tier` (enterprise by default, so "feature on" means every
 /// capability). Feature tests that need the feature *on* say so with this, instead of writing a
-/// global preference and relying on a gate to read it back. Pass `.solo` to state the solo condition.
+/// global preference and relying on a gate to read it back. Pass `.solo` to state the solo condition
+/// without vaults of your own: a solo-tier licence code (`StubEntitlementProvider.soloLicence()`).
 struct AlwaysGrantedEntitlementProvider: FieldAssistEntitlementProvider {
     var tier: FieldAssistTier = .enterprise
     var expiration: Date?
@@ -14,11 +15,7 @@ struct AlwaysGrantedEntitlementProvider: FieldAssistEntitlementProvider {
             return FieldAssistEntitlementEvidenceSet(evidence: [
                 .verifiedStoreProduct(productID: StoreKitService.myManualsMonthlyId, expiration: expiration)
             ])
-        case .solo:
-            return FieldAssistEntitlementEvidenceSet(evidence: [
-                .verifiedStoreProduct(productID: "com.openglasses.field_assist", expiration: expiration)
-            ])
-        case .team, .enterprise:
+        case .solo, .team, .enterprise:
             return FieldAssistEntitlementEvidenceSet(evidence: [
                 .verifiedOrganizationLicense(licenseIDHash: "test-grant", expiration: expiration, tier: tier)
             ])
@@ -53,11 +50,11 @@ extension StubEntitlementProvider {
         ]))
     }
 
-    /// The *other* solo condition: the retired one-time unlock, which grants the bundled vaults and
+    /// The *other* solo condition: a solo-tier licence code, which grants the bundled vaults and
     /// nothing else. This is what `AlwaysGrantedEntitlementProvider(tier: .solo)` also produces.
-    static func retiredUnlock() -> StubEntitlementProvider {
+    static func soloLicence(expiring: Date? = nil) -> StubEntitlementProvider {
         StubEntitlementProvider(FieldAssistEntitlementEvidenceSet(evidence: [
-            .verifiedStoreProduct(productID: StoreKitService.fieldAssistId, expiration: nil)
+            .verifiedOrganizationLicense(licenseIDHash: "solo-licence", expiration: expiring, tier: .solo)
         ]))
     }
 }
