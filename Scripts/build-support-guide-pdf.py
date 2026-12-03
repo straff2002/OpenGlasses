@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Prints docs/support-reports-guide.md as docs/support-reports-guide.pdf.
+"""Prints docs/support-reports-guide.md as docs/support-reports-guide.pdf, or another guide in docs/.
 
 The Markdown is the source. After changing it, run this, read every page of the PDF and commit both:
 
     python3 Scripts/build-support-guide-pdf.py
+    python3 Scripts/build-support-guide-pdf.py docs/supplier-stock-guide.md
 
 It needs Google Chrome or Chromium, and nothing else. The PDF's keywords hold the SHA-256 of the
 Markdown it was printed from. Scripts/check-pages-site.py fails when the two disagree, so the PDF
@@ -24,7 +25,11 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCE = REPO / "docs" / "support-reports-guide.md"
-PDF = REPO / "docs" / "support-reports-guide.pdf"
+if len(sys.argv) > 1:
+    SOURCE = (Path.cwd() / sys.argv[1]).resolve()
+    if SOURCE.parent != REPO / "docs" or SOURCE.suffix != ".md":
+        sys.exit("build-support-guide-pdf: give a guide in docs/, such as docs/supplier-stock-guide.md")
+PDF = SOURCE.with_suffix(".pdf")
 
 CHROME_CANDIDATES = (
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -49,6 +54,7 @@ td:first-child { width: 32%; }
 p:has(+ ul), p:has(+ ol) { break-after: avoid; }
 tr, blockquote, pre { break-inside: avoid; }
 blockquote { margin: 0 0 10pt; padding: 5pt 8pt; border-left: 2.25pt solid #d08a00; background: #fff7e6; }
+code { font: 8.5pt "DejaVu Sans Mono", Menlo, monospace; background: #f2f4f6; padding: 0 2pt; border-radius: 2pt; }
 pre { margin: 0 0 10pt; padding: 7pt; border: 0.75pt solid #dde3e8; border-radius: 3pt; background: #f2f4f6;
       font: 8pt/1.4 "DejaVu Sans Mono", Menlo, monospace; white-space: pre-wrap; }
 """
@@ -59,12 +65,17 @@ def stop(message):
 
 
 def inline(text):
-    """**bold** and *italic*. Anything else that looks like Markdown stops the build."""
+    """**bold**, *italic* and `code`. Anything else that looks like Markdown stops the build."""
+    codes = []
+    def keep(match):
+        codes.append(f"<code>{html.escape(match[1], quote=False)}</code>")
+        return f"\x00{len(codes) - 1}\x00"
+    text = re.sub(r"`([^`]+)`", keep, text)
     out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(text, quote=False))
     out = re.sub(r"\*(.+?)\*", r"<em>\1</em>", out)
     if re.search(r"[*`_]|\]\(|!\[", out):
         stop(f"doesn't know this Markdown: {text}")
-    return out
+    return re.sub("\x00(\\d+)\x00", lambda match: codes[int(match[1])], out)
 
 
 def blocks(markdown):
