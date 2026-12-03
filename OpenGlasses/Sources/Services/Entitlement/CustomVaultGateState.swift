@@ -9,8 +9,8 @@ import Foundation
 enum CustomVaultGateState: Equatable {
     /// Import is available.
     case allowed
-    /// Entitled, but this entitlement does not include vaults of your own — the retired one-time
-    /// unlock, or a solo-tier code.
+    /// Entitled, but this entitlement does not include vaults of your own: a solo-tier licence
+    /// code, the only one that grants Field Assist without them.
     case bundledOnly
     /// Every piece of evidence has lapsed. Installed vaults stay readable and removable.
     case lapsed(Date)

@@ -19,7 +19,7 @@ struct JobVaultPhone: Equatable, Sendable {
     /// An enrolment that hasn't ended: in force, lapsed, or stored but unreadable just now.
     var isEnrolled: Bool
     var licence: Licence
-    /// A Field Assist subscription or the one-time unlock, in force. My Manuals isn't one.
+    /// A Field Assist subscription in force. My Manuals isn't one.
     var hasPersonalPurchase: Bool
 
     var kind: JobVaultPolicy.Phone {

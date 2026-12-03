@@ -196,7 +196,7 @@ final class JobVaultPolicyTests: XCTestCase {
         XCTAssertEqual(JobVaultAction.actions(for: empty, managerIsLocked: false, canMakeVault: true),
                        [.setUpFirstVault, .addVault, .referenceVaults])
         XCTAssertEqual(JobVaultAction.actions(for: empty, managerIsLocked: false, canMakeVault: false),
-                       [.referenceVaults], "the one-time unlock is never sent to a starter it can't make")
+                       [.referenceVaults], "a solo phone that can't make a vault is never sent to a starter")
         XCTAssertEqual(JobVaultAction.actions(for: decide(.licenceOnly), managerIsLocked: false, canMakeVault: false),
                        [.addVault])
     }
@@ -270,7 +270,7 @@ final class JobVaultPolicyTests: XCTestCase {
         func purchase(_ id: String, _ expiration: Date?) -> Bool {
             JobVaultPhone.hasPersonalPurchase([.verifiedStoreProduct(productID: id, expiration: expiration)], now: now)
         }
-        XCTAssertTrue(purchase(StoreKitService.fieldAssistId, nil), "the one-time unlock")
+        XCTAssertFalse(purchase("com.openglasses.field_assist", nil), "the one-time unlock retired before release")
         let subscription = StoreKitService.fieldAssistSubscriptionIds.first!
         XCTAssertTrue(purchase(subscription, now.addingTimeInterval(60)))
         XCTAssertFalse(purchase(subscription, now))

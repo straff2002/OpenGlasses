@@ -14,6 +14,12 @@ footers; guide updated. PR2 shipped §2–§4: the archive format's read side, t
 receive flow behind two confirmations, the unverified-source path with its badge, and the
 off-phone builder. See the PR2 bullet under **Phases** for what was built and what was found
 wrong on the way.
+**2026-12-03 (owner decision):** the one-time unlock (`com.openglasses.field_assist`) was retired
+before release and never sold — it was set up in App Store Connect but never submitted, and the app
+was TestFlight-only — so nothing is grandfathered. The app no longer knows the product: a receipt
+carrying its id grants no tier and no capability, and no store product other than a Field Assist
+or My Manuals subscription is entitlement evidence (vault packs are recorded apart). Where this plan says the retired unlock keeps the bundled
+vaults, read it as history.
 **Priority:** next after the FO chain, ahead of [FR](FR-fictional-example-vault.md) (owner decision 2026-09-22). Two PRs.
 **Surfaces:** entitlement policy, Custom Vaults UI, the vault import path, one URL scheme / universal
 link route and the QR scanner. No new backend; nothing is hosted by the vendor.

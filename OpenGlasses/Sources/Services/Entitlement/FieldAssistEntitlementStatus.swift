@@ -17,7 +17,7 @@ struct FieldAssistEntitlementStatus: Equatable {
         let source: FieldAssistEntitlementDecision.Source
         let expiresAt: Date?
         /// Whether the App Store subscription that grants will renew; nil when the grant is not a
-        /// subscription (a licence code, the retired one-time unlock).
+        /// subscription (a licence code).
         let renews: Bool?
         let warning: Warning?
 
@@ -33,9 +33,8 @@ struct FieldAssistEntitlementStatus: Equatable {
 
         var sourceLabel: String {
             switch source {
-            case .storeProduct(let productID):
-                return StoreKitService.fieldAssistSubscriptionIds.union(StoreKitService.myManualsSubscriptionIds)
-                    .contains(productID) ? String(localized: "App Store subscription") : String(localized: "In-app purchase")
+            // Every store product that can grant is a subscription (`isRecognised`).
+            case .storeProduct: return String(localized: "App Store subscription")
             case .organizationLicense: return String(localized: "Organisation licence")
             #if DEBUG
             case .internalDeveloper: return String(localized: "Internal build")
@@ -104,11 +103,10 @@ enum FieldAssistPaywallCopy {
     static let licenseFooter = String(localized: "Enter the activation key or licence code your organisation issued. Licence codes are signed and checked on the phone; an activation key needs the internet once, to look it up.")
     static let purchaseHeader = String(localized: "Solo — In-App Purchase")
     static let purchaseFooter = String(localized: "Subscription on this Apple ID. It covers starter vaults you make your own, with your manuals indexed on this phone, plus the reference vaults, guided procedures, domain calculators, session log, and expert escalation.")
-    static let purchased = String(localized: "Unlocked with a legacy purchase")
-    /// For someone holding the retired one-time unlock, or a solo-tier code: honest about what it
-    /// bought, and about what the subscription adds. It never says "upgrade", because nothing they
-    /// were sold has been taken away.
-    static let bundledVaultsOnly = String(localized: "Your purchase covers the reference vaults. Choose which to show under Settings → Field Assist. A subscription adds starter vaults and vaults of your own, with your manuals indexed on this phone; a team licence adds audited PDF export and organisation-issued configuration.")
+    /// For someone holding a solo-tier licence code, the one entitlement without vaults of your own:
+    /// what the licence covers, and where the rest comes from. They bought nothing, so it never
+    /// says "purchase" or "upgrade".
+    static let bundledVaultsOnly = String(localized: "Your licence covers the reference vaults. Choose which to show under Settings → Field Assist. Starter vaults and vaults of your own, with your manuals indexed on this phone, come with a Field Assist subscription or a team licence.")
     /// A lapsed subscription is not a locked app: the vaults already installed stay readable, and a
     /// manual can still be taken off the phone. Only new manuals stop.
     static let ownVaultsLapsed = String(localized: "Your manual access has lapsed. Files stay on this phone and you can still remove them; reading and importing manuals need an active subscription.")
@@ -155,7 +153,7 @@ enum FieldAssistPaywallCopy {
 
     /// Every static string, for the copy guard test.
     static var all: [String] {
-        [poweredBy, locked, lockedDetail, licenseHeader, licenseFooter, purchaseHeader, purchaseFooter, purchased,
+        [poweredBy, locked, lockedDetail, licenseHeader, licenseFooter, purchaseHeader, purchaseFooter,
          bundledVaultsOnly, ownVaultsLapsed, ownVaultsLocked,
          teamLearningsNotIncluded, teamLearningsLapsed, teamLearningsLocked,
          teamLearningsReviewNotIncluded, teamLearningsReviewLapsed, teamLearningsReviewLocked,

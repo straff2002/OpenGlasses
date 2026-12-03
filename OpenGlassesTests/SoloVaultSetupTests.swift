@@ -250,8 +250,8 @@ final class SoloVaultSetupTests: XCTestCase {
 
     // MARK: - Reference vaults
 
-    func testTheOneTimeUnlockCanAddAndUseEachReferenceVaultAndNothingElse() throws {
-        FieldAssistEntitlement.shared.provider = StubEntitlementProvider.retiredUnlock()
+    func testASoloLicenceCanAddAndUseEachReferenceVaultAndNothingElse() throws {
+        FieldAssistEntitlement.shared.provider = StubEntitlementProvider.soloLicence()
         let vaults = jobVaults()
         XCTAssertFalse(vaults.canMakeVault)
         XCTAssertEqual(JobVaultAction.actions(for: vaults.decision(), managerIsLocked: false,

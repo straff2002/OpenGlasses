@@ -28,7 +28,7 @@ enum VaultImporter {
             switch self {
             case .invalid(let issues): return String(localized: "Vault failed validation:\n• \(issues.joined(separator: "\n• "))")
             case .ioError(let message): return String(localized: "Install failed: \(message)")
-            case .notEntitled: return String(localized: "Importing manuals into a vault needs a Field Assist subscription, or a team licence from your organisation. A one-time unlock covers the reference vaults only.")
+            case .notEntitled: return String(localized: "Importing manuals into a vault needs a Field Assist subscription, or a team licence from your organisation.")
             case .documentFailed(let message): return String(localized: "Manual import failed: \(message)")
             }
         }

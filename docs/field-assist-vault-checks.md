@@ -43,7 +43,7 @@ Company and licence-only tests need a **clean phone with no vault chosen**. A bu
 | B4 | Choose **Not now** on the manual step. | Keep the vault, use it for new jobs if it's the only one, and show **Add your first manual**. |
 | B5 | Add a manual that can't be read, then one that can. | Leave the vault as it was after the first. Answer from the second, and name its page. |
 | B6 | Update a Solo phone that had Field Assist on. Include one that was using the old Refrigeration fallback. | Keep all three built-in vaults. The second phone keeps using Refrigeration. |
-| B7 | On a phone with the one-time unlock and no vault, look for what's offered. Then add each Reference vault and start a job in it. | Offer only **Reference vaults**, and never a starter. Each job starts. |
+| B7 | Retired 2026-12-03: the one-time unlock was never sold, so no tester's phone has Field Assist without vaults of its own. | — |
 | B8 | Edit a Reference vault, hide it, then add it back. Try to hide the one used for new jobs. | Keep the edits. Refuse to hide the one in use. |
 | B9 | Turn off a trade's tiles in settings, then set up a vault for that trade. | Leave the tiles off. |
 

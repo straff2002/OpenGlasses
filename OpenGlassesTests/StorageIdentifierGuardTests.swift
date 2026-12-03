@@ -174,7 +174,6 @@ final class StorageIdentifierGuardTests: XCTestCase {
         let expected: [(String, String)] = [
             (StoreKitService.medicalMonthlyId, "com.\(Self.slug).medical_compliance_monthly"),
             (StoreKitService.medicalAnnualId, "com.\(Self.slug).medical_compliance_annual"),
-            (StoreKitService.fieldAssistId, "com.\(Self.slug).field_assist"),
             (StoreKitService.fieldAssistMonthlyId, "com.\(Self.slug).field_assist_monthly"),
             (StoreKitService.fieldAssistAnnualId, "com.\(Self.slug).field_assist_annual"),
             (StoreKitService.standardMonthlyId, "com.\(Self.slug).standard_monthly"),

@@ -218,7 +218,7 @@ final class VaultRegistry {
             return FieldAssistEntitlement.shared.has(.bundledVaults)
         case "enterprise":
             // A vault of the reader's own (Plan H). Gated on the capability, not a tier: a
-            // subscription and a team licence both include it, the retired one-time unlock does not.
+            // subscription and a team licence both include it, a solo-tier licence code does not.
             return FieldAssistEntitlement.shared.has(.ownVaults)
         default:
             // A vault pack (Plan EG): its own store product, a licence that lists it, or enterprise.
