@@ -239,3 +239,40 @@ struct SupplierCardIntakeHost: View {
             }
     }
 }
+
+/// "Scan a supplier's code": one tap to the scanner, wherever a technician looks for stock —
+/// Settings › Field Assist › Supplier stock (first, while it is empty) and the Stock screen. Hidden
+/// where the company turns adding suppliers off.
+@MainActor
+struct SupplierCodeSection: View {
+    @ObservedObject var service: SupplierStockService
+    /// Nothing is set up yet: say what the code is for.
+    var emptyState = false
+    @StateObject private var intake = SupplierCardIntake()
+    @State private var adding = false
+
+    var body: some View {
+        if service.cardsAllowedHere {
+            Section {
+                Button {
+                    adding = true
+                } label: {
+                    Label("Scan a supplier's code", systemImage: "qrcode.viewfinder")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                }
+                .accessibilityIdentifier("supplierStock.scan")
+            } header: {
+                if emptyState { Text("Supplier's stock list") }
+            } footer: {
+                if emptyState {
+                    Text("Scan the code at your supplier's counter to see what its branches have, from here or by asking. Fetching the card sends nothing about you or this phone; Avenkin's licence service keeps only a count of how often each card is fetched each day.")
+                } else {
+                    Text("A supplier's in-store code adds its stock list to this phone, after you review it. Fetching the card sends nothing about you or this phone; Avenkin's licence service keeps only a count of how often each card is fetched each day.")
+                }
+            }
+            .sheet(isPresented: $adding, onDismiss: { intake.dismiss() }) {
+                SupplierCardReviewSheet(intake: intake, startsScanning: true, plainLinksAllowed: !service.isCompanyPhone)
+            }
+        }
+    }
+}

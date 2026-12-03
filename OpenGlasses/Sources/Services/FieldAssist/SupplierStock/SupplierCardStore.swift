@@ -129,7 +129,7 @@ struct SupplierCardStore {
                     return
                 }
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
-                                                        attributes: [.protectionKey: fileProtection])
+                                                        attributes: [.protectionKey: SupplierCardStore.fileProtection])
                 try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
                 for target in [folder, url] {
                     var values = URLResourceValues()
@@ -138,13 +138,13 @@ struct SupplierCardStore {
                     try? item.setResourceValues(values)
                 }
             },
-            readLinks: { try? KeychainService.readData(for: keychainAccount) },
+            readLinks: { try? KeychainService.readData(for: SupplierCardStore.keychainAccount) },
             writeLinks: { data in
                 guard let data else {
-                    try? KeychainService.deleteItem(keychainAccount)
+                    try? KeychainService.deleteItem(SupplierCardStore.keychainAccount)
                     return
                 }
-                try KeychainService.upsertDataAtomically(data, for: keychainAccount, accessibility: .afterFirstUnlockThisDeviceOnly)
+                try KeychainService.upsertDataAtomically(data, for: SupplierCardStore.keychainAccount, accessibility: .afterFirstUnlockThisDeviceOnly)
             })
     }
 

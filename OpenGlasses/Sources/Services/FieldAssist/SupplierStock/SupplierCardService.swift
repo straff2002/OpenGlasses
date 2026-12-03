@@ -19,6 +19,20 @@ enum SupplierCardAddress {
         SupplierCardContract.cardId(from: text, host: host)
     }
 
+    /// The card id a universal link names: exactly the printed code's address on the licence host
+    /// (`https://<licence host>/s/<card>`), which the host's apple-app-site-association claims for
+    /// this app. Any other https link is not a card's and is left to the rest of the app.
+    static func cardId(fromUniversalLink url: URL) -> String? {
+        guard url.scheme?.lowercased() == "https" else { return nil }
+        return SupplierCardContract.cardId(fromPage: url.absoluteString, host: host)
+    }
+
+    /// What the licence host serves at `/.well-known/apple-app-site-association` so the iPhone
+    /// Camera opens a printed code in this app: the app's id (team id + bundle id) and `/s/*` only.
+    static func appSiteAssociation(appID: String) -> Data {
+        SupplierCardContract.appSiteAssociation(appIDs: [appID])
+    }
+
     /// Where the signed card is read.
     static func cardURL(_ cardId: String) -> URL? {
         SupplierCardContract.cardURL(host: host, cardId: cardId)
@@ -338,5 +352,98 @@ enum SupplierCardBranchOrder {
             }
         }
         return groups
+    }
+}
+
+// MARK: - By voice, with the glasses (the owner's change of 2026-12-03)
+
+/// "Add this supplier" while looking at the code on the counter: `qr_context` reads the code on the
+/// phone (an on-device still, never sent anywhere), and a supplier card's address comes here instead
+/// of being loaded as context. The card is fetched and verified, and the person is asked by voice;
+/// only a spoken yes adds it (every branch). A second call for the same card within two minutes is
+/// the confirmation, and it adds only when the person's words for that turn read as a yes (when the
+/// turn carries them; a live session's model hears the person itself). Refused on a company phone
+/// whose profile turns adding suppliers off.
+@MainActor
+final class SupplierCardVoiceAdd {
+    static let shared = SupplierCardVoiceAdd()
+
+    /// How long an offer waits for its yes.
+    static let confirmWindow: TimeInterval = 120
+
+    private let service: () -> SupplierStockService
+    var now: () -> Date = Date.init
+    private(set) var pending: (card: SupplierCard, offeredAt: Date)?
+
+    init(service: @escaping () -> SupplierStockService = { .shared }) {
+        self.service = service
+    }
+
+    /// What to say back when `text` (a scanned code, or a `url` the model passed) is a supplier
+    /// card's address; nil when it isn't one, so the QR tool carries on as before. `utterance` is
+    /// the person's own words for this turn, when known.
+    func handle(_ text: String, utterance: String?) async -> String? {
+        guard let cardId = SupplierCardAddress.cardId(from: text) else { return nil }
+        let stock = service()
+        guard stock.cardsAllowedHere else {
+            pending = nil
+            return "This code adds a supplier's stock list, but the company has turned off adding suppliers on this phone. Say so; nothing was added."
+        }
+        if let held = pending, held.card.cardId == cardId, now().timeIntervalSince(held.offeredAt) <= Self.confirmWindow {
+            guard utterance.map(Self.isYes) ?? true else {
+                return "Nothing was added. Ask the person \"\(Self.question(held.card, branches: held.card.branches))\" and add it only if they say yes."
+            }
+            pending = nil
+            do {
+                try stock.addCard(held.card, chosenBranches: nil)
+                return "Added \(held.card.name)'s stock list to this phone. Tell them they can now ask what its branches have."
+            } catch let error as SupplierCardAddError {
+                return "Not added: \(error.message)"
+            } catch {
+                return "Not added: \(SupplierCardAddError.notSaved.message)"
+            }
+        }
+        pending = nil
+        switch await stock.fetchCardForReview(cardId) {
+        case .failure(let failure):
+            return "Nothing was added. \(failure.text)"
+        case .success(let review):
+            if !review.alreadyAdded, stock.suppliers.count >= SupplierContract.maximumSuppliers {
+                return "Nothing was added. \(SupplierCardAddError.tooMany.message)"
+            }
+            pending = (review.card, now())
+            let address = SupplierCardContract.pageURL(host: SupplierCardAddress.host, cardId: cardId)?.absoluteString ?? text
+            return "This code is \(review.card.name)'s stock list, checked. Ask the person exactly: \"\(Self.question(review.card, branches: review.branches))\" "
+                + "Only if they say yes, call qr_context again with url '\(address)' to add it. If they say anything else, add nothing."
+        }
+    }
+
+    /// "Add Northside Supply's stock list, with branches in Lakeland and Prairie North? Say yes to add."
+    static func question(_ card: SupplierCard, branches: [SupplierContract.Branch]) -> String {
+        var regions: [String] = []
+        for branch in branches where !regions.contains(where: { SupplierContract.branchKey($0) == SupplierContract.branchKey(branch.region) }) {
+            regions.append(branch.region)
+        }
+        let where_: String
+        switch regions.count {
+        case 0: where_ = ""
+        case 1: where_ = ", with branches in \(regions[0])"
+        default: where_ = ", with branches in " + regions.dropLast().joined(separator: ", ") + " and " + regions[regions.count - 1]
+        }
+        return "Add \(card.name)'s stock list\(where_)? Say yes to add it."
+    }
+
+    /// Whether the person's words are a yes: a yes word, and no word that takes it back. Pure.
+    static func isYes(_ utterance: String) -> Bool {
+        let words = utterance.lowercased()
+            .components(separatedBy: CharacterSet.letters.inverted)
+            .filter { !$0.isEmpty }
+        guard !words.isEmpty else { return false }
+        let no: Set<String> = ["no", "nope", "not", "don't", "dont", "cancel", "stop", "wait", "never", "nah"]
+        if words.contains(where: no.contains) || utterance.lowercased().contains("don't") { return false }
+        let yes: Set<String> = ["yes", "yeah", "yep", "yup", "sure", "ok", "okay", "absolutely", "please", "confirm", "correct"]
+        if words.contains(where: yes.contains) { return true }
+        let text = " " + words.joined(separator: " ") + " "
+        return [" go ahead ", " do it ", " add it ", " add them ", " sounds good "].contains { text.contains($0) }
     }
 }

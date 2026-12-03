@@ -198,6 +198,13 @@ final class SupplierCardContractTests: XCTestCase {
         XCTAssertEqual(SupplierCardContract.cardId(from: "https://licence.fixture.invalid/s/northsidefixturecard234567", host: host), cardId)
     }
 
+    func testTheAppSiteAssociationClaimsOnlyThePrintedCodesPath() throws {
+        let data = SupplierCardContract.appSiteAssociation(appIDs: ["TEAMID1234.com.example.fixture"])
+        XCTAssertEqual(String(decoding: data, as: UTF8.self),
+                       #"{"applinks":{"details":[{"appIDs":["TEAMID1234.com.example.fixture"],"components":[{"/":"/s/*/card","comment":"The signed card is for the app to read, not to open","exclude":true},{"/":"/s/*","comment":"A supplier's in-store code"}]}]}}"#)
+        XCTAssertEqual(SupplierCardContract.appSiteAssociationPath, "/.well-known/apple-app-site-association")
+    }
+
     // MARK: - The golden fixtures
 
     private static var fixtures: URL {

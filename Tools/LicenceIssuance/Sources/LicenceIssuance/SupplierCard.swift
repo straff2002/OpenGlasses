@@ -271,6 +271,27 @@ public enum SupplierCardContract {
         cardId(fromPage: text, host: host) ?? cardId(fromDeepLink: text)
     }
 
+    /// Where the licence host serves its apple-app-site-association (no redirect, `application/json`).
+    public static let appSiteAssociationPath = "/.well-known/apple-app-site-association"
+
+    /// The apple-app-site-association the licence host serves, so the iPhone Camera opens a printed
+    /// code in the app in one tap (a universal link): `appIDs` are "<team id>.<bundle id>", and only
+    /// `/s/<card>` is claimed — never the signed card's `/s/<card>/card`, never any other path.
+    public static func appSiteAssociation(appIDs: [String]) -> Data {
+        let object: [String: Any] = [
+            "applinks": [
+                "details": [[
+                    "appIDs": appIDs,
+                    "components": [
+                        ["/": "/s/*/card", "exclude": true, "comment": "The signed card is for the app to read, not to open"],
+                        ["/": "/s/*", "comment": "A supplier's in-store code"],
+                    ],
+                ]],
+            ],
+        ]
+        return (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes])) ?? Data()
+    }
+
     /// A host name as the app pins one: lower-case letters, digits, dots and hyphens.
     static func isPlainHost(_ host: String) -> Bool {
         !host.isEmpty && host.utf8.count <= 253 && !host.hasPrefix(".") && !host.hasSuffix(".")

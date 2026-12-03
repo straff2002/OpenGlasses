@@ -2,6 +2,7 @@ import XCTest
 import Combine
 import CoreLocation
 import CryptoKit
+import UIKit
 @testable import OpenGlasses
 
 /// Plan NS P5 — a supplier added from its in-store card: the card read at its address and verified
@@ -497,6 +498,167 @@ final class SupplierCardTests: XCTestCase {
         XCTAssertTrue(app.contains("url.host == SupplierCardContract.deepLinkHost"))
         XCTAssertTrue(app.contains("SupplierCardIntake.shared.open("))
         XCTAssertTrue(app.contains("SupplierCardIntakeHost(intake: SupplierCardIntake.shared)"))
+    }
+
+    // MARK: - One tap from the iPhone Camera: the universal link
+
+    func testTheUniversalLinkIsThePrintedCodesAddressOnly() throws {
+        let host = LicenceHost.baseURL.host ?? ""
+        XCTAssertEqual(SupplierCardAddress.cardId(fromUniversalLink: try XCTUnwrap(URL(string: "https://\(host)/s/\(cardId)"))), cardId)
+        for other in ["https://\(host)/s/\(cardId)/card", "https://\(host)/p/fixture-co", "https://\(host)/a/abc",
+                      "http://\(host)/s/\(cardId)", "https://evil.invalid/s/\(cardId)", "avenkin://add-supplier?card=\(cardId)"] {
+            XCTAssertNil(SupplierCardAddress.cardId(fromUniversalLink: try XCTUnwrap(URL(string: other))), other)
+        }
+        let app = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("OpenGlasses/Sources/App/OpenGlassesApp.swift"), encoding: .utf8)
+        XCTAssertTrue(app.contains(".onContinueUserActivity(NSUserActivityTypeBrowsingWeb)"))
+        XCTAssertEqual(app.components(separatedBy: "SupplierCardAddress.cardId(fromUniversalLink:").count - 1, 2,
+                       "both the browsing activity and onOpenURL route a card's address to its review")
+    }
+
+    func testTheAppSiteAssociationClaimsTheCodesPathsOnly() throws {
+        let data = SupplierCardAddress.appSiteAssociation(appID: "B9L8ANZQZX.com.openglasses.app")
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let details = try XCTUnwrap((object["applinks"] as? [String: Any])?["details"] as? [[String: Any]])
+        XCTAssertEqual(details.count, 1)
+        XCTAssertEqual(details[0]["appIDs"] as? [String], ["B9L8ANZQZX.com.openglasses.app"])
+        let components = try XCTUnwrap(details[0]["components"] as? [[String: Any]])
+        XCTAssertEqual(components.map { $0["/"] as? String }, ["/s/*/card", "/s/*"])
+        XCTAssertEqual(components[0]["exclude"] as? Bool, true, "the signed card is never opened as a link")
+        XCTAssertEqual(SupplierCardContract.appSiteAssociationPath, "/.well-known/apple-app-site-association")
+    }
+
+    func testTheAppClaimsTheLicenceHostAsAnAppLinkInEverySpec() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let host = LicenceHost.baseURL.host ?? ""
+        for path in ["OpenGlasses/OpenGlasses.entitlements", "Config/Entitlements/Personal/OpenGlasses.entitlements.example"] {
+            let data = try Data(contentsOf: root.appendingPathComponent(path))
+            let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+            XCTAssertEqual(plist["com.apple.developer.associated-domains"] as? [String], ["applinks:\(host)"], path)
+        }
+        let spec = try String(contentsOf: root.appendingPathComponent("project.base.yml"), encoding: .utf8)
+        XCTAssertTrue(spec.contains("- applinks:\(host)"))
+        let setup = try String(contentsOf: root.appendingPathComponent("Scripts/setup-local-dev.sh"), encoding: .utf8)
+        XCTAssertTrue(setup.contains("applinks:\(host)"), "an existing personal copy gets the app link too")
+    }
+
+    // MARK: - By voice with the glasses
+
+    private final class StillCamera: FilteredStillProviding {
+        var scopes: [PrivacyFilterScope] = []
+        func filteredStill(for scope: PrivacyFilterScope, source: FilteredStillSource) async -> FilteredStillResult {
+            scopes.append(scope)
+            let image = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { context in
+                UIColor.white.setFill()
+                context.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+            }
+            return .still(FilteredStill(image: image, scope: scope))
+        }
+    }
+
+    private func qrTool(_ voice: SupplierCardVoiceAdd, camera: StillCamera, code: String?,
+                        fetched: @escaping () -> Void = {}) -> QRContextTool {
+        QRContextTool(cameraService: camera,
+                      supplierCard: { text, utterance in await voice.handle(text, utterance: utterance) },
+                      detectQR: { _ in code },
+                      networkDecision: .allowHardenedFetch,
+                      fetch: { url in
+                          fetched()
+                          return (Data("venue".utf8), HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+                      })
+    }
+
+    func testAddThisSupplierAsksThenAddsOnlyOnASpokenYes() async throws {
+        let stock = service()
+        stock.start()
+        let voice = SupplierCardVoiceAdd(service: { stock })
+        voice.now = { self.clock }
+        let camera = StillCamera()
+        let page = "https://\(LicenceHost.baseURL.host ?? "")/s/\(cardId)"
+        let tool = qrTool(voice, camera: camera, code: page)
+        fetcher.replies = [.document(try document(card()))]
+
+        let offer = try await TurnUtteranceScope.$current.withValue("add this supplier") {
+            try await tool.execute(args: [:])
+        }
+        XCTAssertEqual(camera.scopes, [.onDeviceVision], "the code is read from an on-device still only")
+        XCTAssertTrue(offer.contains("Add Northside Supply's stock list, with branches in Lakeland and Prairie North? Say yes to add it."), offer)
+        XCTAssertTrue(stock.cardSuppliers.isEmpty, "nothing is added by the scan")
+
+        // Not a yes: nothing added, and the offer waits.
+        let notYet = try await TurnUtteranceScope.$current.withValue("no, not that one") {
+            try await tool.execute(args: ["url": page])
+        }
+        XCTAssertTrue(notYet.hasPrefix("Nothing was added."), notYet)
+        XCTAssertTrue(stock.cardSuppliers.isEmpty)
+
+        let added = try await TurnUtteranceScope.$current.withValue("yes please") {
+            try await tool.execute(args: ["url": page])
+        }
+        XCTAssertTrue(added.hasPrefix("Added Northside Supply's stock list"), added)
+        XCTAssertEqual(stock.cardSuppliers.map(\.cardId), [cardId])
+        XCTAssertNil(stock.cardSuppliers.first?.chosenBranches, "every branch")
+        XCTAssertNil(voice.pending)
+    }
+
+    func testAnOfferLapsesAndACompanyThatTurnsCardsOffIsRefusedByVoice() async throws {
+        let stock = service()
+        stock.start()
+        let voice = SupplierCardVoiceAdd(service: { stock })
+        voice.now = { self.clock }
+        let page = "https://\(LicenceHost.baseURL.host ?? "")/s/\(cardId)"
+        fetcher.replies = [.document(try document(card()))]
+        _ = await voice.handle(page, utterance: "add the supplier from this code")
+        clock = clock.addingTimeInterval(SupplierCardVoiceAdd.confirmWindow + 1)
+        let late = await voice.handle(page, utterance: "yes")
+        XCTAssertTrue(late?.contains("Ask the person exactly") == true, "a lapsed offer is asked again, not added")
+        XCTAssertTrue(stock.cardSuppliers.isEmpty)
+
+        profile = try companyProfile(count: 1)
+        allowed = false
+        stock.reconcile()
+        let refused = await voice.handle(page, utterance: "yes")
+        XCTAssertTrue(refused?.contains("turned off adding suppliers") == true)
+        XCTAssertTrue(stock.cardSuppliers.isEmpty)
+    }
+
+    func testAnyOtherCodeKeepsTodaysBehaviour() async throws {
+        let stock = service()
+        let voice = SupplierCardVoiceAdd(service: { stock })
+        var fetched = 0
+        let tool = qrTool(voice, camera: StillCamera(), code: "https://museum.example/hall", fetched: { fetched += 1 })
+        let reply = try await tool.execute(args: [:])
+        XCTAssertTrue(reply.contains("CONTEXT_LOADED"), reply)
+        XCTAssertEqual(fetched, 1)
+        XCTAssertEqual(fetcher.count, 0, "no supplier card is fetched for another code")
+        XCTAssertNil(voice.pending)
+    }
+
+    func testWhatCountsAsAYes() {
+        for yes in ["yes", "Yes please", "yeah add it", "ok", "go ahead", "sure", "yep do it"] {
+            XCTAssertTrue(SupplierCardVoiceAdd.isYes(yes), yes)
+        }
+        for no in ["no", "don't", "not now", "cancel that", "add this supplier", "what is it", "", "yes, wait no"] {
+            XCTAssertFalse(SupplierCardVoiceAdd.isYes(no), no)
+        }
+    }
+
+    // MARK: - Where the scan is offered
+
+    func testTheScanIsOfferedOnTheStockScreenAndFirstInAnEmptySupplierStock() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        func source(_ path: String) throws -> String {
+            try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
+        }
+        let stockScreen = try source("OpenGlasses/Sources/App/Views/Job/VanStockViews.swift")
+        XCTAssertEqual(stockScreen.components(separatedBy: "SupplierCodeSection(service: .shared)").count - 1, 2,
+                       "the Stock screen offers it whether the phone or the business's system holds the count")
+        let settings = try source("OpenGlasses/Sources/App/Views/SupplierStockSettingsView.swift")
+        XCTAssertTrue(settings.contains("SupplierCodeSection(service: service, emptyState: true)"))
+        let section = try source("OpenGlasses/Sources/App/Views/SupplierCardViews.swift")
+        XCTAssertTrue(section.contains("SupplierCardReviewSheet(intake: intake, startsScanning: true"),
+                      "one tap opens the scanner")
+        XCTAssertTrue(section.contains("if service.cardsAllowedHere"))
     }
 
     // MARK: - The route

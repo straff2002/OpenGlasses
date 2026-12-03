@@ -559,7 +559,22 @@ struct OpenGlassesApp: App {
                     // Plan GI: Health just became readable — refresh the locked-phone summary.
                     Task { await appState.refreshHealthSummaryCache() }
                 }
+                // A supplier's in-store code opened from the iPhone Camera (Plan NS P5): the code's
+                // address on the licence host is a universal link, which reaches the app as a
+                // browsing activity. Only `/s/<card>` raises anything, and only the card's review.
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    guard let url = activity.webpageURL, let cardId = SupplierCardAddress.cardId(fromUniversalLink: url) else { return }
+                    PrivacyLog.deepLink(route: .addSupplier, source: PrivacyToken("UniversalLink"), verdict: .received)
+                    Task { @MainActor in SupplierCardIntake.shared.start(cardId) }
+                }
                 .onOpenURL { url in
+                    // A supplier's in-store code as a universal link delivered here rather than as
+                    // an activity (Plan NS P5): the same review as the app's own link.
+                    if let cardId = SupplierCardAddress.cardId(fromUniversalLink: url) {
+                        PrivacyLog.deepLink(route: .addSupplier, source: PrivacyToken("UniversalLink"), verdict: .received)
+                        Task { @MainActor in SupplierCardIntake.shared.start(cardId) }
+                        return
+                    }
                     // A job file (Plan FO P3c). Files only — there is deliberately no
                     // `openglasses://job` link, because a link in an email that proposes a job is
                     // the shape of a phishing message.

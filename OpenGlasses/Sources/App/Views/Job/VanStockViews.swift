@@ -62,6 +62,9 @@ struct VanStockView: View {
             if !store.isUnreadable, !store.log.isEmpty {
                 PreviousListSection(store: store)
             }
+            if !store.resolvedClinical.clinical {
+                SupplierCodeSection(service: .shared)
+            }
         }
         .ogFormStyle()
         .modifier(StockSystemPull(service: stockSystem))
@@ -125,6 +128,10 @@ struct VanStockView: View {
             }
             if store.resolvedClinical.clinical, !store.isUnreadable, let clinicWorkbook {
                 ClinicWorkbookStockSection(service: clinicWorkbook) { workbookSettings = true }
+            }
+            // Plan NS P5: a supplier's code, one tap to the scanner, where a technician looks for stock.
+            if !store.resolvedClinical.clinical {
+                SupplierCodeSection(service: .shared)
             }
             if store.resolvedClinical.clinical, !store.isUnreadable {
                 Section {

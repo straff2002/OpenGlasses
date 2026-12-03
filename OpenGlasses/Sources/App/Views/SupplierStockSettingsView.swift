@@ -9,8 +9,6 @@ import SwiftUI
 /// phone" and can be removed here.
 struct SupplierStockSettingsView: View {
     @ObservedObject var service: SupplierStockService
-    @StateObject private var cardIntake = SupplierCardIntake()
-    @State private var addingFromCode = false
     /// Withdrawals said here, once.
     @State private var notices: [String] = []
     @State private var testing: Set<String> = []
@@ -36,6 +34,10 @@ struct SupplierStockSettingsView: View {
                 }
                 .accessibilityIdentifier("supplierStock.withdrawn")
             }
+            // Nothing here yet: the code at the supplier's counter comes first, one tap to the scanner.
+            if service.suppliers.isEmpty {
+                SupplierCodeSection(service: service, emptyState: true)
+            }
             if service.isCompanyPhone {
                 if service.suppliers.isEmpty, service.cardSuppliers.isEmpty {
                     Section {
@@ -47,21 +49,11 @@ struct SupplierStockSettingsView: View {
             } else if service.personalSupplier == nil {
                 pasteSection
             }
-            if service.cardsAllowedHere {
-                Section {
-                    Button {
-                        addingFromCode = true
-                    } label: {
-                        Label("Scan a supplier's code", systemImage: "qrcode.viewfinder")
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    }
-                    .accessibilityIdentifier("supplierStock.scan")
-                } footer: {
-                    Text("A supplier's in-store code adds its stock list to this phone, after you review it. Fetching the card sends nothing about you or this phone; Avenkin's licence service keeps only a count of how often each card is fetched each day.")
-                }
-            }
             ForEach(service.suppliers) { supplier in
                 supplierSection(supplier)
+            }
+            if !service.suppliers.isEmpty {
+                SupplierCodeSection(service: service)
             }
             if !service.dropped.isEmpty {
                 Section {
@@ -78,9 +70,6 @@ struct SupplierStockSettingsView: View {
             notices += service.takeWithdrawalNotices()
         }
         .onDisappear { link = "" }
-        .sheet(isPresented: $addingFromCode, onDismiss: { cardIntake.dismiss() }) {
-            SupplierCardReviewSheet(intake: cardIntake, startsScanning: true, plainLinksAllowed: !service.isCompanyPhone)
-        }
     }
 
     // MARK: - One supplier
