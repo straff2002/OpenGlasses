@@ -728,9 +728,8 @@ struct OpenGlassesApp: App {
                     // same control: the link never acts. It fetches the card by its id and raises a
                     // review; only the review's Add keeps anything.
                     if DeepLinkScheme.isApp(url), url.host == SupplierCardContract.deepLinkHost {
-                        let text = url.absoluteString
                         Task { @MainActor in
-                            let opened = SupplierCardIntake.shared.open(text)
+                            let opened = SupplierCardIntake.shared.open(link: url)
                             PrivacyLog.deepLink(route: .addSupplier, source: PrivacyToken("SwiftUI"),
                                                 verdict: opened ? .received : .malformed)
                         }

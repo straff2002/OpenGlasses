@@ -221,10 +221,10 @@ final class SupplierCardIntake: ObservableObject {
     /// The branches chosen, by name; every branch to start with.
     @Published var chosen: Set<String> = []
 
-    private let service: () -> SupplierStockService
+    private let service: @MainActor () -> SupplierStockService
     private var fetchTask: Task<Void, Never>?
 
-    init(service: @escaping () -> SupplierStockService = { .shared }) {
+    init(service: @escaping @MainActor () -> SupplierStockService = { SupplierStockService.shared }) {
         self.service = service
     }
 
@@ -239,6 +239,10 @@ final class SupplierCardIntake: ObservableObject {
         start(cardId)
         return true
     }
+
+    /// The app's own link (`avenkin://add-supplier?card=…`), or a card's address as a URL.
+    @discardableResult
+    func open(link url: URL) -> Bool { open(url.absoluteString) }
 
     func start(_ cardId: String) {
         fetchTask?.cancel()
@@ -371,11 +375,11 @@ final class SupplierCardVoiceAdd {
     /// How long an offer waits for its yes.
     static let confirmWindow: TimeInterval = 120
 
-    private let service: () -> SupplierStockService
+    private let service: @MainActor () -> SupplierStockService
     var now: () -> Date = Date.init
     private(set) var pending: (card: SupplierCard, offeredAt: Date)?
 
-    init(service: @escaping () -> SupplierStockService = { .shared }) {
+    init(service: @escaping @MainActor () -> SupplierStockService = { SupplierStockService.shared }) {
         self.service = service
     }
 

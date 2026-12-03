@@ -28,7 +28,7 @@ struct SupplierStockSettingsView: View {
         Form {
             if !notices.isEmpty {
                 Section {
-                    ForEach(notices, id: \.self) { notice in
+                    ForEach(Array(notices.enumerated()), id: \.offset) { _, notice in
                         OGStatusLabel(notice, kind: .warn)
                     }
                 }
@@ -93,7 +93,7 @@ struct SupplierStockSettingsView: View {
             if !supplier.branches.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Your company's branches of this supplier")
-                    Text(verbatim: supplier.branches.map(Self.branchLine).joined(separator: "\n"))
+                    Text(verbatim: supplier.branches.map { Self.branchLine($0) }.joined(separator: "\n"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

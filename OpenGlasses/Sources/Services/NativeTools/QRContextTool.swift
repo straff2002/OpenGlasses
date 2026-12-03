@@ -50,7 +50,7 @@ struct QRContextTool: NativeTool {
     }
 
     /// The first QR code's text in `image`, read with Vision on the phone; nil for none.
-    static func visionQRPayload(_ image: CGImage) -> String? {
+    nonisolated static func visionQRPayload(_ image: CGImage) -> String? {
         let request = VNDetectBarcodesRequest()
         request.symbologies = [.qr]
         let handler = VNImageRequestHandler(cgImage: image, options: [:])

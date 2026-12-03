@@ -204,6 +204,8 @@ enum RowIdentityRoster {
             .init(.menuOptionsMayRepeat, #"select Picker options from a skill pack manifest; SkillPackValidator does not check options for repeats"#),
         #"SkillPacksSettingsView.swift|declarations|\.key"#:
             .init(.deduplicated, #"SkillPackManifest drops a setting key declared twice while decoding (SkillPackManifest.swift:242)"#),
+        #"SupplierCardViews.swift|review.branches|\.name"#:
+            .init(.distinct, #"a card's branch names are refused twice (SupplierCard.problem, branchKey), so a verified card's branches are distinct"#),
         #"StockReportView.swift|line.lots|\.lotID"#:
             .init(.distinct, #"lot ids minted fresh per lot by addLot (UUID or makeID) and listed once per lot (VanStockLedger.swift:98)"#),
         #"StockReportView.swift|report.wastedByReason|\.reason"#:
