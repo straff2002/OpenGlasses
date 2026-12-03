@@ -36,6 +36,15 @@ final class CompanySettingsContractTests: XCTestCase {
         XCTAssertThrowsError(try ProfileContract.checkSetting("refrigerationUnits", .init(value: .string("atm,C,kg"), disposition: "default")))
         XCTAssertThrowsError(try ProfileContract.checkSetting("organizationReportRecipients", .init(value: .strings([]), disposition: "default")))
         XCTAssertThrowsError(try ProfileContract.checkSetting("accentColorName", .init(value: .string("coral"), disposition: "default")))
+        // The two addresses a preset may offer typed: the shape of an address, as the app checks it.
+        XCTAssertNoThrow(try ProfileContract.checkSetting("supportReportEmail", .init(value: .string(" help@fixture.invalid "), disposition: "default")))
+        for bad in ["", "help", "help@", "@fixture.invalid", "help@fixture", "help@.invalid", "help @fixture.invalid", String(repeating: "a", count: 250) + "@b.cd"] {
+            XCTAssertThrowsError(try ProfileContract.checkSetting("supportReportEmail", .init(value: .string(bad), disposition: "default")), bad)
+        }
+        XCTAssertNoThrow(try ProfileContract.checkSetting("pilotReportRecipients", .init(value: .strings(["a@b.cd", "c@d.ef", "e@f.gh"]), disposition: "default")))
+        XCTAssertThrowsError(try ProfileContract.checkSetting("pilotReportRecipients", .init(value: .strings([]), disposition: "default")))
+        XCTAssertThrowsError(try ProfileContract.checkSetting("pilotReportRecipients", .init(value: .strings(["a@b.cd", "c@d.ef", "e@f.gh", "g@h.ij"]), disposition: "default")))
+        XCTAssertThrowsError(try ProfileContract.checkSetting("pilotReportRecipients", .init(value: .strings(["a@b.cd", "nope"]), disposition: "default")))
         XCTAssertThrowsError(try ProfileContract.checkSetting("organizationFieldServiceRoute", .init(value: .string("direct"), disposition: "ceiling")))
         XCTAssertNoThrow(try ProfileContract.checkSetting("organizationFieldServiceRoute", .init(value: .string("office"), disposition: "ceiling")))
     }

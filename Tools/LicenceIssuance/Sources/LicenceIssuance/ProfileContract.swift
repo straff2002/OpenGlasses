@@ -319,12 +319,30 @@ public enum ProfileContract {
     }
 
     /// Keys whose value only the phone can judge: it depends on what is installed there (a vault id) or on
-    /// rules the contract does not repeat (the expert list's codec, a technician's name and ID, address
-    /// plausibility). The signer checks their type and direction; the phone names a value it cannot use.
+    /// rules the contract does not repeat (the expert list's codec, a technician's name and ID). The signer
+    /// checks their type and direction, and for the two addresses in `typedWhenPhoneChecked` the shape of an
+    /// address as well; the phone names a value it cannot use.
     public static let phoneCheckedSettings: Set<String> = [
         "organizationExperts", "technicianFullName", "technicianDisplayName", "technicianID",
         "fieldAssistDefaultVaultId", "supportReportEmail", "pilotReportRecipients",
     ]
+
+    /// The phone-checked settings a preset may still offer typed (`ProfilePreset.SettingOption.typed`): the
+    /// contract checks these for the shape of an address (`plausibleEmail`, the app's
+    /// `SupportReportRecipient.isPlausible`), so the portal refuses an obvious typo; the phone's own check decides
+    /// the rest. Every other phone-checked key depends on what a phone has installed, so nothing typed here could be
+    /// checked, and a typed option for it is refused.
+    public static let typedWhenPhoneChecked: Set<String> = ["supportReportEmail", "pilotReportRecipients"]
+
+    /// One `@`, something before it, a dotted domain after it, no whitespace, at most 254 characters. Deliberately
+    /// loose, like the app: Mail is the real check, and this only stops an obvious typo becoming the recipient.
+    public static func plausibleEmail(_ address: String) -> Bool {
+        guard !address.isEmpty, address.count <= 254, address.rangeOfCharacter(from: .whitespacesAndNewlines) == nil else { return false }
+        let parts = address.split(separator: "@", omittingEmptySubsequences: false)
+        guard parts.count == 2, !parts[0].isEmpty else { return false }
+        let domain = parts[1]
+        return domain.contains(".") && !domain.hasPrefix(".") && !domain.hasSuffix(".")
+    }
 
     /// The values the app's enumerations accept, mirrored. Each is checked against the app's own type in
     /// `ProfileContractParityTests`.
@@ -367,6 +385,12 @@ public enum ProfileContract {
         case ("expertHandoverRetentionDays", .string(let raw)):
             guard !raw.isEmpty, raw.count <= 2, raw.unicodeScalars.allSatisfy({ (48...57).contains($0.value) }),
                   let days = Int(raw), (1...30).contains(days) else { return "\(key) must be a whole number of days from 1 to 30" }
+            return nil
+        case ("supportReportEmail", .string(let address)):
+            return plausibleEmail(address.trimmingCharacters(in: .whitespacesAndNewlines)) ? nil : "\(key) is not an email address"
+        case ("pilotReportRecipients", .strings(let addresses)):
+            let trimmed = addresses.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            guard (1...3).contains(trimmed.count), trimmed.allSatisfy(plausibleEmail) else { return "\(key) needs one to three email addresses" }
             return nil
         case ("organizationReportRecipients", .strings(let recipients)):
             if recipients.isEmpty || recipients.count > 20 { return "\(key) needs 1–20 recipients" }

@@ -36,6 +36,15 @@ them (fewer keys, fewer values) and never widen them. The partner edits the same
 `ProfileContract.checkAdministratorEdit(from:to:)` refuses an edit that changes anything else, naming
 the field.
 
+**Typed values.** A preset offers a setting either as a list (`values`, one of which is chosen) or
+**typed** (`ProfilePreset.SettingOption.typed`): any value of the setting's type that passes
+`ProfileContract.checkSetting`, for what no preset can list in advance, such as the company's own report
+recipients or support address. A typed option may list values as suggestions, and an absent `typed` is
+false, so a preset written before it keeps its digest. A switch cannot be typed, nor can a setting the
+contract cannot check (`phoneCheckedSettings`) except the two addresses in `typedWhenPhoneChecked`,
+whose shape the contract checks (`plausibleEmail`, one `@`, a dotted domain, no whitespace). A typed
+value the contract refuses is `PresetRefusal.invalidValue(key, message)`, with the contract's words.
+
 ## Before signing
 
 The signer runs, in order: `checkAdministratorEdit` against the input in force, `check` on the
