@@ -31,9 +31,17 @@ public struct ProfilePreset: Codable, Equatable {
             self.packId = packId; self.documentsSource = documentsSource; self.licensePack = licensePack
         }
     }
+    /// What a partner or administrator may set for one setting: one of `values`, or, when `typed`, any value of
+    /// the setting's type that passes `ProfileContract.checkSetting` (an address of the company's own, which no
+    /// preset can list in advance). A typed option may list values as well, as suggestions. Absent `typed` is
+    /// false, so a preset written before it keeps its digest.
     public struct SettingOption: Codable, Equatable {
         public let disposition: String; public let values: [ProfileContract.Value]
-        public init(disposition: String, values: [ProfileContract.Value]) { self.disposition = disposition; self.values = values }
+        public let typed: Bool?
+        public init(disposition: String, values: [ProfileContract.Value], typed: Bool? = nil) {
+            self.disposition = disposition; self.values = values; self.typed = typed
+        }
+        public var isTyped: Bool { typed == true }
     }
     public init(id: String, version: Int, edition: String? = nil, leaseDays: Int, eraseAfterLapseDays: Int? = nil,
                 lockdown: ProfileContract.Lockdown? = nil, settings: [String: ProfileContract.Setting] = [:], choices: Choices = Choices()) {
@@ -52,8 +60,18 @@ public struct ProfilePreset: Codable, Equatable {
             for (key, setting) in settings { try ProfileContract.checkSetting(key, setting) }
             for (key, option) in choices.settings {
                 guard settings[key] == nil else { throw invalid("\(key) is both fixed and a choice") }
-                guard !option.values.isEmpty, option.values.indices.allSatisfy({ i in !option.values[..<i].contains(option.values[i]) }) else {
-                    throw invalid("\(key) needs one or more distinct values")
+                guard option.values.indices.allSatisfy({ i in !option.values[..<i].contains(option.values[i]) }) else {
+                    throw invalid("\(key) lists a value twice")
+                }
+                if option.isTyped {
+                    // A typed bool has nothing to type, and a value the person types still has to be one the phone keeps.
+                    guard let kind = ProfileContract.allowList[key] else { throw invalid("\(key) is not a setting a profile may set (see SettingKey)") }
+                    guard !kind.hasSuffix(":bool") else { throw invalid("\(key) is a switch, so it cannot be typed") }
+                    guard !ProfileContract.phoneCheckedSettings.contains(key) || ProfileContract.typedWhenPhoneChecked.contains(key) else {
+                        throw invalid("\(key) is checked only on the phone, so it cannot be typed here")
+                    }
+                } else {
+                    guard !option.values.isEmpty else { throw invalid("\(key) needs one or more distinct values") }
                 }
                 for value in option.values { try ProfileContract.checkSetting(key, .init(value: value, disposition: option.disposition)) }
             }
@@ -89,8 +107,13 @@ public struct ProfilePreset: Codable, Equatable {
         var chosen = settings
         for (key, value) in selection.settings {
             guard let option = choices.settings[key] else { throw PresetRefusal.settingNotOffered(key) }
-            guard option.values.contains(value) else { throw PresetRefusal.valueNotOffered(key) }
-            chosen[key] = .init(value: value, disposition: option.disposition)
+            let setting = ProfileContract.Setting(value: value, disposition: option.disposition)
+            if !option.values.contains(value) {
+                guard option.isTyped else { throw PresetRefusal.valueNotOffered(key) }
+                do { try ProfileContract.checkSetting(key, setting) }
+                catch let invalid as ProfileContract.Invalid { throw PresetRefusal.invalidValue(key, invalid.message) }
+            }
+            chosen[key] = setting
         }
         var vaultPack: ProfileContract.VaultPack?
         if let packId = selection.vaultPack {
@@ -164,6 +187,8 @@ public enum PresetRefusal: Error, Equatable {
     case invalidPreset(String), unknownPreset, presetChanged
     case settingNotOffered(String), valueNotOffered(String), packNotOffered(String), packNotInGrant(String)
     case aiModelNotOffered, aiModelCarriesKey, invalidVerifier, sectionNotOffered(String)
+    /// A typed value (`SettingOption.typed`) the contract refuses: the key, and the contract's words.
+    case invalidValue(String, String)
 }
 
 extension ProfileContract {

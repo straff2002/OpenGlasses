@@ -203,6 +203,58 @@ final class CustomerTests: XCTestCase {
         XCTAssertFalse(ProfilePreset.carriesKey(.init(provider: "openrouter", model: "meta-llama/llama-3.1-405b-instruct", baseURL: "https://openrouter.ai/api/v1")))
     }
 
+    /// A typed option takes any value of the setting's type the contract accepts (an address no preset can list), and
+    /// still lists suggestions; a refused value names the key and the contract's words.
+    func testATypedOptionTakesAnyValueTheContractAccepts() throws {
+        var p = preset
+        p.choices.settings["organizationReportRecipients"] = .init(disposition: "owned", values: [], typed: true)
+        p.choices.settings["supportReportEmail"] = .init(disposition: "default", values: [.string("support@fixture.invalid")], typed: true)
+        XCTAssertNoThrow(try p.validate())
+        var c = newCustomer
+        c.selection.settings["organizationReportRecipients"] = .strings(["office@fixture.invalid", "boss@fixture.invalid"])
+        c.selection.settings["supportReportEmail"] = .string("help@fixture.invalid")
+        var book = try SalesBook()
+        let signed = try signUp(&book, c, preset: p)
+        let input = try book.profileInput(customerId: c.customerId, code: signed.code.code, preset: p, grant: grant)
+        XCTAssertEqual(input.settings?["organizationReportRecipients"], .init(value: .strings(["office@fixture.invalid", "boss@fixture.invalid"]), disposition: "owned"))
+        XCTAssertEqual(input.settings?["supportReportEmail"], .init(value: .string("help@fixture.invalid"), disposition: "default"))
+        // The listed value still works, and a typed value the contract refuses is refused with its words.
+        func refused(_ change: (inout NewCustomer) -> Void, preset q: ProfilePreset = p, _ expected: PresetRefusal, line: UInt = #line) {
+            var book = try! SalesBook(); var c = newCustomer; change(&c)
+            XCTAssertThrowsError(try signUp(&book, c, preset: q), line: line) { XCTAssertEqual($0 as? PresetRefusal, expected, line: line) }
+        }
+        var listed = try SalesBook(); var l = newCustomer; l.selection.settings["supportReportEmail"] = .string("support@fixture.invalid")
+        XCTAssertNoThrow(try signUp(&listed, l, preset: p))
+        refused({ $0.selection.settings["supportReportEmail"] = .string("not an address") }, .invalidValue("supportReportEmail", "supportReportEmail is not an email address"))
+        refused({ $0.selection.settings["organizationReportRecipients"] = .strings([]) }, .invalidValue("organizationReportRecipients", "organizationReportRecipients needs 1–20 recipients"))
+        refused({ $0.selection.settings["organizationReportRecipients"] = .string("office@fixture.invalid") },
+                .invalidValue("organizationReportRecipients", "organizationReportRecipients takes a strings"))
+        // Not typed: only the list, as before.
+        refused({ $0.selection.settings["refrigerationUnits"] = .string("bar,C,kg") }, .valueNotOffered("refrigerationUnits"))
+        // A preset cannot type a switch, a setting only the phone can check, or an unknown key; a typed option may list nothing,
+        // a listed option may not.
+        var q = preset; q.choices.settings["pilotReportsEnabled"] = .init(disposition: "default", values: [], typed: true)
+        refused({ _ in }, preset: q, .invalidPreset("pilotReportsEnabled is a switch, so it cannot be typed"))
+        q = preset; q.choices.settings["fieldAssistDefaultVaultId"] = .init(disposition: "default", values: [], typed: true)
+        refused({ _ in }, preset: q, .invalidPreset("fieldAssistDefaultVaultId is checked only on the phone, so it cannot be typed here"))
+        q = preset; q.choices.settings["pilotReportRecipients"] = .init(disposition: "default", values: [], typed: true)
+        XCTAssertNoThrow(try q.validate(), "an address the contract can check may be typed")
+        q = preset; q.choices.settings["organizationReportRecipients"] = .init(disposition: "owned", values: [])
+        refused({ _ in }, preset: q, .invalidPreset("organizationReportRecipients needs one or more distinct values"))
+        q = preset; q.choices.settings["supportReportEmail"] = .init(disposition: "default", values: [.string("a@b.cd"), .string("a@b.cd")], typed: true)
+        refused({ _ in }, preset: q, .invalidPreset("supportReportEmail lists a value twice"))
+        // The flag is omitted when absent, so a preset from before it keeps its digest.
+        let before = ProfilePreset(id: "field-assist", version: 1, edition: "fieldAssist", leaseDays: 365,
+                                   settings: ["privacyFilterEnabled": .init(value: .bool(true), disposition: "ceiling")],
+                                   choices: .init(vaultPacks: [.init(packId: "fixture.hvac", licensePack: "hvac"), .init(packId: "fixture.other", licensePack: "other")],
+                                                  aiModels: [.init(provider: "anthropic", model: "claude-sonnet-5-5")],
+                                                  settings: ["refrigerationUnits": .init(disposition: "default", values: [.string("kPa,C,kg"), .string("psi,F,lb")], typed: nil)]))
+        XCTAssertEqual(try before.digest(), try preset.digest())
+        XCTAssertFalse(String(decoding: try IssuanceWire.encoder(profile: true).encode(preset), as: UTF8.self).contains("typed"))
+        let decoded = try IssuanceWire.decoder().decode(ProfilePreset.self, from: IssuanceWire.encoder(profile: true).encode(p))
+        XCTAssertEqual(decoded, p); XCTAssertTrue(decoded.choices.settings["supportReportEmail"]!.isTyped)
+    }
+
     func testPresetSectionsOpenOrCloseOnlyWhatThePresetOffers() throws {
         var p = preset
         p.lockdown = .init(open: ["voice"], lock: ["tools"])
