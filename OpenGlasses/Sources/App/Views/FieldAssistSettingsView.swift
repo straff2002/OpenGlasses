@@ -701,18 +701,17 @@ struct FieldAssistSettingsView: View {
             messageRecipientsText = delivery.messageRecipients.joined(separator: ", ")
             refreshUnsentCount()
             license.loadStored()
-            // Defensive: a lapsed entitlement (expired license, revoked purchase) disables the toggle.
-            if store.hasCheckedEntitlements && enabled && !Config.fieldAssistUnlocked { enabled = false }
+            // The switch is the wearer's choice and is never written from an entitlement read. A
+            // lapse already locks Field Assist through `Config.fieldAssistActive` (switched on AND
+            // entitled); writing `false` here turned one empty StoreKit read after a new install
+            // into a switch that stayed off once the subscription came back.
+            // `FieldAssistSwitchGuardTests` fails on any such write.
         }
         .task {
             if store.hasCheckedEntitlements { await store.checkSubscriptionStatus() }
             await store.loadProducts()
         }
-        .onChange(of: store.hasCheckedEntitlements) { _, checked in
-            if checked && enabled && !Config.fieldAssistUnlocked { enabled = false }
-        }
         .onChange(of: store.isFieldAssistPurchased) { _, _ in
-            if store.hasCheckedEntitlements && enabled && !Config.fieldAssistUnlocked { enabled = false }
             ScriptModelAssets.shared.prepareForManualsIfInUse()
         }
         .onChange(of: sessionService.lastDeliveryCancelled) { _, _ in refreshUnsentCount() }
@@ -1539,7 +1538,6 @@ struct FieldAssistSettingsView: View {
                     license.clear()
                     licenseCode = ""
                     licenseMessage = nil
-                    if store.hasCheckedEntitlements && enabled && !Config.fieldAssistUnlocked { enabled = false }
                 } label: {
                     Text("Remove Licence")
                 }
