@@ -334,7 +334,7 @@
             "type" : "integer"
           },
           "outcome" : {
-            "description" : "On 'end': 'resolved' (default), 'escalated', 'deferred', or 'cancelled'.",
+            "description" : "On 'end': 'resolved' (default) — fixed; 'unresolved' — the technician says the job failed, wasn't or couldn't be fixed, and closes it with no return visit and no handover; 'deferred' — not fixed, someone is coming back; 'escalated' — not fixed, handed on to someone else; or 'cancelled'. Use the outcome the technician said.",
             "type" : "string"
           },
           "query" : {
