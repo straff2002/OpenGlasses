@@ -206,6 +206,8 @@ public enum ProfileContract {
         "customerReportShowsExpertTime": "owned:bool",
         // Plan NG decision 9: a portal company's team learnings go to the portal unless this is false.
         "organizationTeamLearningsInPortal": "owned:bool",
+        // Plan NS P5: a company phone may add a supplier from an in-store code unless this is false.
+        "organizationAllowsSupplierCards": "owned:bool",
         // Organisation policy — tighten only
         "organizationAllowsUnsignedVaults": "ceiling:false",
         "organizationRequiresSignedJobFiles": "ceiling:true",
@@ -277,7 +279,7 @@ public enum ProfileContract {
         "customerReportShowsExpertTime", "capturedManualsPolicy", "organizationManualSearchModel",
         "organizationStockPlace", "organizationStockClinical", "stockSystemEnabled", "stockSystemConnector",
         "stockSystemSendBack", "stockSystemAdjustmentReason", "workizEnabled", "workizReportFieldName",
-        "workizClientNotes", "organizationTeamLearningsInPortal",
+        "workizClientNotes", "organizationTeamLearningsInPortal", "organizationAllowsSupplierCards",
     ]
 
     /// The top-level profile fields an administrator's edit may change, besides `settings` (checked key by key

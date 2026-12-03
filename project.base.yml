@@ -179,6 +179,10 @@ targets:
       # Plan NS: the profile's suppliers, the sheet link's reading and the supplier-token seat
       # action's shapes, so the phone reads exactly what the portal checks. Foundation only.
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierStock.swift
+      # Plan NS P5: the in-store supplier card, its addresses and its signed document, so the phone
+      # reads exactly what the licence service signs. Foundation only; the phone verifies with the
+      # profile keys it pins.
+      - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierCard.swift
     configFiles:
       Debug: Vendor/MediaPipeTasks/Frameworks/holistic-linker-flags.xcconfig
       Release: Vendor/MediaPipeTasks/Frameworks/holistic-linker-flags.xcconfig
