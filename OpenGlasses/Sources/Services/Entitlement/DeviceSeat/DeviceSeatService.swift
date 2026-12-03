@@ -394,9 +394,10 @@ final class DeviceSeatService: ObservableObject {
     /// One `/seats/supplier-token` request for `supplierId`, under the lease and seat key in force:
     /// nonce, sign, send; a stale nonce is asked for once more. The same seat rule as a team
     /// learning: no live lease of this phone's own on a seat-checked licence, nothing is sent.
-    func supplierTokenExchange(supplierId: String) async -> LearningExchange {
+    func supplierTokenExchange(supplierId: String, connection: String? = nil) async -> LearningExchange {
         guard let (origin, seat, key) = learningSender(),
-              let body = try? SeatSupplierWire.encoder().encode(SeatSupplierTokenRequest(lease: seat.lease, supplierId: supplierId))
+              let body = try? SeatSupplierWire.encoder().encode(SeatSupplierTokenRequest(lease: seat.lease, supplierId: supplierId,
+                                                                                         connection: connection))
         else { return .noSeat }
         let server = seams.server
         for _ in 0..<2 {

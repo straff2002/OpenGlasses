@@ -976,7 +976,8 @@ enum SensitiveStore: String, CaseIterable {
         case .supplierStockSnapshot:
             // A supplier's figures (Plan NS §3): part numbers, descriptions, branches and figures, the
             // supplier's name and when it was read, and a digest of the sheet — never its link, never a
-            // price. Nothing about a person. Protected, and excluded from backup: a restored phone reads
+            // price; and where each supplier branch's address was placed. Nothing about a person (the
+            // technician's location is never kept here). Protected, and excluded from backup: a restored phone reads
             // fresh figures rather than trusting old ones. Each read replaces the last; deleted when the
             // supplier leaves the profile or the profile is forgotten.
             return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .none,
@@ -986,7 +987,7 @@ enum SensitiveStore: String, CaseIterable {
                           deleteSubject: .notSubjectLinked,
                           owner: "SupplierStockSnapshotStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/SupplierStock/SupplierStockStore.swift"],
-                          location: "Application Support/FieldAssist/supplier-stock/<supplier>.json")
+                          location: "Application Support/FieldAssist/supplier-stock/<supplier>.json, and branch-places.v1.json (each branch address placed, by its text)")
         case .supplierStockPersonalLink:
             // On a phone with no company only (decision 6): the supplier's name, the sheet's link and
             // the branch its owner typed. A link to a link-shared sheet is as good as a key, so it is

@@ -100,8 +100,8 @@ public enum ProfileContract {
         /// Plan ND: what a person may choose when `aiModel` names none (`knownAssistantChoices`).
         /// Absent means the phone's full provider list, as before ND.
         public var aiChoices: [String]?
-        /// Plan NS: up to three suppliers whose stock sheet the phones read. Names only; each one's
-        /// sheet link is sealed in `credentials` (`SupplierContract.credentialName(slot:)`).
+        /// Plan NS: up to ten suppliers whose stock sheets the phones read. Names only; each sheet's
+        /// link is sealed in `credentials` (`SupplierContract.credentialName(slot:)`).
         public var suppliers: [SupplierContract.Entry]?
         public init(profileId: String, organizationName: String, leaseDays: Int, policyExpiry: String? = nil,
                     eraseAfterLapseDays: Int? = nil, undeliveredEraseDays: Int? = nil, licenceCode: String? = nil,

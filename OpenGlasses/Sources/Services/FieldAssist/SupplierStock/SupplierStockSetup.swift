@@ -4,19 +4,25 @@ import Foundation
 /// no company (decision 6) — the one link its owner pasted.
 struct SupplierDefinition: Equatable, Sendable, Identifiable {
     enum Origin: Equatable, Sendable {
-        /// The company's profile; the link is sealed under `slot`.
-        case company(slot: Int)
+        /// The company's profile; each sheet's link is sealed under its slot.
+        case company
         /// Pasted on this phone, kept device-only in the Keychain. Link way only.
         case personal
     }
 
     let id: String
     let name: String
+    /// What it supplies, in the partner's words, for the tool's description. Nil when not given.
+    var supplies: String? = nil
     let access: SupplierContract.Access
-    let branches: [String]
-    /// The company's own branch, answered first (decision 5).
+    /// The sheets this phone reads for the supplier: one per sealed link (the owner's change of
+    /// 2026-12-03). A pasted supplier has one, in slot 0.
+    let sheets: [SupplierContract.Sheet]
+    /// The branches the company was given, each with what the partner gave of it. The phone ignores
+    /// every row for another branch. Empty: every row.
+    let branches: [SupplierContract.Branch]
+    /// The company's own branch, answered first when there is no location (decision 5).
     let defaultBranch: String?
-    let tab: String?
     let columns: SupplierColumnNames
     let origin: Origin
 
@@ -58,15 +64,15 @@ enum SupplierStockSetup {
     }
 
     /// The suppliers in force. A phone in a company reads only the company's (the profile's valid
-    /// entries, at most three, each id and slot once); a phone with no company reads the one it
+    /// entries, at most ten, each id and sheet slot once); a phone with no company reads the one it
     /// pasted, by link.
     static func resolve(profile: ConfigProfile?, personal: PersonalSupplier?) -> Resolved {
         guard let profile else {
             guard let personal, personal.problem == nil else { return Resolved(suppliers: [], dropped: []) }
             let branch = personal.branch.flatMap { $0.isEmpty ? nil : $0 }
             return Resolved(suppliers: [SupplierDefinition(id: PersonalSupplier.id, name: personal.name, access: .link,
-                                                          branches: branch.map { [$0] } ?? [], defaultBranch: branch,
-                                                          tab: nil, columns: SupplierColumnNames(), origin: .personal)],
+                                                          sheets: [.init(slot: 0)], branches: [], defaultBranch: branch,
+                                                          columns: SupplierColumnNames(), origin: .personal)],
                             dropped: [])
         }
         var kept: [SupplierDefinition] = []
@@ -85,18 +91,23 @@ enum SupplierStockSetup {
                 dropped.append("suppliers.\(entry.id): more than \(SupplierContract.maximumSuppliers) suppliers")
                 continue
             }
-            guard ids.insert(entry.id).inserted, slots.insert(entry.slot).inserted else {
-                dropped.append("suppliers.\(entry.id): its id or slot is used twice")
+            let entrySlots = entry.sheets.map(\.slot)
+            guard !ids.contains(entry.id), slots.isDisjoint(with: entrySlots), Set(entrySlots).count == entrySlots.count else {
+                dropped.append("suppliers.\(entry.id): its id or a sheet's slot is used twice")
                 continue
             }
-            kept.append(SupplierDefinition(id: entry.id, name: entry.name, access: entry.access, branches: entry.branches ?? [],
-                                           defaultBranch: entry.defaultBranch, tab: entry.tab,
-                                           columns: SupplierColumnNames(entry.columns), origin: .company(slot: entry.slot)))
+            ids.insert(entry.id)
+            slots.formUnion(entrySlots)
+            kept.append(SupplierDefinition(id: entry.id, name: entry.name, supplies: entry.supplies, access: entry.access,
+                                           sheets: entry.sheets, branches: entry.branches ?? [],
+                                           defaultBranch: entry.defaultBranch,
+                                           columns: SupplierColumnNames(entry.columns), origin: .company))
         }
         return Resolved(suppliers: kept, dropped: dropped)
     }
 
-    /// Which supplier a question means: the one it names, the only one, or nil to ask.
+    /// Which supplier a question means: the one it names (or the words mention), the only one, or
+    /// nil, when every supplier is read (the owner's change of 2026-12-03).
     static func pick(_ suppliers: [SupplierDefinition], named: String?, words: String) -> SupplierDefinition? {
         if let named = named?.trimmingCharacters(in: .whitespacesAndNewlines), !named.isEmpty {
             let wanted = named.lowercased()
@@ -117,4 +128,37 @@ enum SupplierStockSetup {
     private static func firstWord(_ name: String) -> String? {
         name.lowercased().split(separator: " ").first.map(String.init).flatMap { $0.count >= 4 ? $0 : nil }
     }
+}
+
+extension SupplierDefinition {
+    /// What the partner gave of `branch`, matched without regard to case or spacing.
+    func branch(named name: String) -> SupplierContract.Branch? {
+        let key = SupplierContract.branchKey(name)
+        return branches.first { SupplierContract.branchKey($0.name) == key }
+    }
+
+    /// The address the partner gave for `branch`.
+    func address(of branch: String) -> String? { self.branch(named: branch)?.address }
+
+    /// The city of `branch`, when the partner gave one that isn't the branch's own name.
+    func city(of branch: String) -> String? {
+        guard let city = self.branch(named: branch)?.city,
+              SupplierContract.branchKey(city) != SupplierContract.branchKey(branch) else { return nil }
+        return city
+    }
+
+    /// Each branch's city by `SupplierContract.branchKey`, for the sentences.
+    var cities: [String: String] {
+        var cities: [String: String] = [:]
+        for branch in branches { if let city = city(of: branch.name) { cities[SupplierContract.branchKey(branch.name)] = city } }
+        return cities
+    }
+
+    /// Only the rows for the company's branches (the owner's change of 2026-12-03). Pure.
+    func companyRows(_ lines: [SupplierStockSnapshot.Line]) -> [SupplierStockSnapshot.Line] {
+        lines.filter { SupplierContract.isCompanyBranch($0.branch, branches: branches) }
+    }
+
+    /// Every address this supplier's branches give.
+    var addresses: [String] { branches.compactMap(\.address) }
 }

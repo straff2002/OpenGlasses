@@ -1,9 +1,10 @@
 import Foundation
 import Combine
+import CoreLocation
 
 /// Plan NS — the suppliers this phone reads, their sheets, and the copies kept of them.
 ///
-/// The suppliers come from the company's profile (at most three; the link of each sealed under the
+/// The suppliers come from the company's profile (at most ten; each sheet's link sealed under the
 /// company secret and opened only when read) or, on a phone with no company, the one link its owner
 /// pasted. A link supplier's tab is read as CSV; a service-account supplier's through the Sheets API
 /// with a token from the licence service. The phone reads Google directly: no sheet data passes
@@ -24,6 +25,8 @@ final class SupplierStockService: ObservableObject {
         var now: () -> Date = Date.init
         /// Where the copies are kept; nil for the app's own folder.
         var directory: URL? = nil
+        /// Places a branch's address (the owner's change of 2026-12-03).
+        var geocoder: SupplierBranchGeocoding = AppleSupplierBranchGeocoder()
     }
 
     static let shared = SupplierStockService()
@@ -63,7 +66,10 @@ final class SupplierStockService: ObservableObject {
         guard watching == nil else { return }
         watching = seams.profileChanges()
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.reconcile() }
+            .sink { [weak self] _ in
+                self?.reconcile()
+                Task { await self?.placeBranches() }
+            }
         reconcile()
     }
 
@@ -84,23 +90,48 @@ final class SupplierStockService: ObservableObject {
             reads.forget(gone)
             tokens.forget(gone)
             outcomes[gone] = nil
-            tabTitles[gone] = nil
+            tabTitles = tabTitles.filter { !$0.key.hasPrefix(gone + "/") }
         }
         store.retain(only: ids)
         sheetDigests = [:]
         for supplier in resolved.suppliers {
-            guard let reference = link(for: supplier).flatMap(SupplierSheetReference.init(link:)) else { continue }
-            let digest = SupplierSheetIdentity.digest(reference, tab: supplier.tab)
+            guard let digest = digest(for: supplier) else { continue }
             sheetDigests[supplier.id] = digest
-            // The link now names another sheet: its old copy is not this one's.
+            // The links now name other sheets, or the company's branches changed: the old copy is
+            // not this one's.
             if let copy = store.snapshot(for: supplier.id), copy.sheet != digest {
                 store.retire(supplier.id)
                 reads.forget(supplier.id)
-                tabTitles[supplier.id] = nil
+                tabTitles = tabTitles.filter { !$0.key.hasPrefix(supplier.id + "/") }
             }
         }
         if resolved.suppliers != suppliers { suppliers = resolved.suppliers }
         if resolved.dropped != dropped { dropped = resolved.dropped }
+        store.retainPlaces(Set(resolved.suppliers.flatMap(\.addresses)))
+    }
+
+    // MARK: - Branch places (the owner's change of 2026-12-03)
+
+    private var placing = false
+
+    /// Place every branch address not yet placed, once; an address placed before is never sent
+    /// again. Only the address goes to Apple's geocoder. Launch and foreground only.
+    func placeBranches() async {
+        guard !placing else { return }
+        placing = true
+        defer { placing = false }
+        let wanted = Set(suppliers.flatMap(\.addresses)).subtracting(store.places.keys)
+        for address in wanted.sorted() {
+            guard let coordinate = await seams.geocoder.coordinate(of: address), CLLocationCoordinate2DIsValid(coordinate),
+                  suppliers.contains(where: { $0.addresses.contains(address) }) else { continue }
+            store.setPlace(.init(latitude: coordinate.latitude, longitude: coordinate.longitude), for: address)
+        }
+    }
+
+    /// Where a supplier's branch is, when its address was given and placed.
+    func location(of branch: String, of supplier: SupplierDefinition) -> CLLocation? {
+        guard let address = supplier.address(of: branch), let place = store.place(of: address) else { return nil }
+        return CLLocation(latitude: place.latitude, longitude: place.longitude)
     }
 
     /// The supplier `named`, the only one, or the one the words mention; nil to ask which.
@@ -130,6 +161,7 @@ final class SupplierStockService: ObservableObject {
     /// hour old is read once.
     func appBecameActive() async {
         reconcile()
+        await placeBranches()
         for supplier in suppliers {
             _ = await reads.refreshIfStale(supplier.id) { [weak self] in
                 guard let self else { return .failure(.unreachable) }
@@ -140,60 +172,89 @@ final class SupplierStockService: ObservableObject {
 
     func copy(for supplierId: String) -> SupplierStockSnapshot? { savedCopy(supplierId) }
 
-    /// One read of the supplier's sheet, by its way in.
+    /// One read of the supplier: every sheet it has, at once, merged, and only the rows for the
+    /// company's branches kept. Every sheet must read, or the copy stays as it was: a list missing
+    /// one region's file would say "none" where the part is.
     func read(_ supplier: SupplierDefinition) async -> Result<SupplierStockSnapshot, SupplierStockReadFailure> {
-        guard suppliers.contains(supplier), let link = link(for: supplier) else { return .failure(.noLink) }
-        guard let reference = SupplierSheetReference(link: link) else { return .failure(.badLink) }
-        let digest = SupplierSheetIdentity.digest(reference, tab: supplier.tab)
-        let parsed: Result<SupplierStockSheetReader.Read, SupplierStockReadFailure>
+        guard suppliers.contains(supplier) else { return .failure(.noLink) }
+        let linked = links(for: supplier)
+        guard linked.count == supplier.sheets.count, !linked.isEmpty else { return .failure(.noLink) }
+        var references: [(SupplierContract.Sheet, SupplierSheetReference)] = []
+        for (sheet, link) in linked {
+            guard let reference = SupplierSheetReference(link: link) else { return .failure(.badLink) }
+            references.append((sheet, reference))
+        }
+        let results = await withTaskGroup(of: (Int, Result<SupplierStockSheetReader.Read, SupplierStockReadFailure>).self) { group in
+            for (index, (sheet, reference)) in references.enumerated() {
+                group.addTask { @MainActor in (index, await self.readSheet(sheet, reference, of: supplier)) }
+            }
+            var collected: [Int: Result<SupplierStockSheetReader.Read, SupplierStockReadFailure>] = [:]
+            for await (index, result) in group { collected[index] = result }
+            return collected
+        }
+        var lines: [SupplierStockSnapshot.Line] = []
+        var columns: SupplierStockSnapshot.Columns?
+        for index in references.indices {
+            switch results[index] ?? .failure(.unreachable) {
+            case .failure(let failure): return .failure(failure)
+            case .success(let read):
+                lines += supplier.companyRows(read.lines)
+                columns = columns ?? read.columns
+            }
+        }
+        // The supplier left while the read was out: keep nothing.
+        guard suppliers.contains(where: { $0.id == supplier.id }), let columns,
+              let digest = SupplierSheetIdentity.digest(references.map { ($0.1, $0.0.tab) }, branches: supplier.branches)
+        else { return .failure(.noLink) }
+        return .success(SupplierStockSnapshot(supplierId: supplier.id, supplierName: supplier.name, sheet: digest,
+                                              readAt: seams.now(), lines: lines, columns: columns))
+    }
+
+    /// One sheet, by the supplier's way in.
+    private func readSheet(_ sheet: SupplierContract.Sheet, _ reference: SupplierSheetReference,
+                           of supplier: SupplierDefinition) async -> Result<SupplierStockSheetReader.Read, SupplierStockReadFailure> {
         switch supplier.access {
         case .link:
             guard let request = SupplierSheetRequest.csv(reference) else { return .failure(.badLink) }
             switch await seams.transport.get(request) {
             case .failure(let failure): return .failure(failure)
             case .success(let data):
-                parsed = SupplierStockSheetReader.read(csv: data, names: supplier.columns).mapError(SupplierStockReadFailure.init)
+                return SupplierStockSheetReader.read(csv: data, names: supplier.columns).mapError(SupplierStockReadFailure.init)
             }
         case .serviceAccount:
             guard reference.readableByAPI else { return .failure(.badLink) }
             let token: String
-            switch await tokens.token(for: supplier.id) {
+            switch await tokens.token(for: supplier.id, connection: sheet.connection) {
             case .failure(let failure): return .failure(failure)
             case .success(let held): token = held
             }
+            let titleKey = "\(supplier.id)/\(sheet.slot)"
             let tab: String
-            if let named = supplier.tab ?? tabTitles[supplier.id] {
+            if let named = sheet.tab ?? tabTitles[titleKey] {
                 tab = named
             } else {
                 guard let request = SupplierSheetRequest.tabs(reference, token: token) else { return .failure(.badLink) }
                 switch await seams.transport.get(request) {
                 case .failure(let failure):
-                    if failure == .refused { tokens.discard(supplier.id) }
+                    if failure == .refused { tokens.discard(supplier.id, connection: sheet.connection) }
                     return .failure(failure)
                 case .success(let data):
                     guard let title = SupplierSheetRequest.tabTitle(fromTabs: data, gid: reference.gid) else {
                         return .failure(.notFound)
                     }
-                    tabTitles[supplier.id] = title
+                    tabTitles[titleKey] = title
                     tab = title
                 }
             }
             guard let request = SupplierSheetRequest.values(reference, tab: tab, token: token) else { return .failure(.badLink) }
             switch await seams.transport.get(request) {
             case .failure(let failure):
-                if failure == .refused { tokens.discard(supplier.id) }
-                if failure == .notFound { tabTitles[supplier.id] = nil }
+                if failure == .refused { tokens.discard(supplier.id, connection: sheet.connection) }
+                if failure == .notFound { tabTitles[titleKey] = nil }
                 return .failure(failure)
             case .success(let data):
-                parsed = SupplierStockSheetReader.read(sheetsValues: data, names: supplier.columns)
-                    .mapError(SupplierStockReadFailure.init)
+                return SupplierStockSheetReader.read(sheetsValues: data, names: supplier.columns).mapError(SupplierStockReadFailure.init)
             }
-        }
-        // The supplier left while the read was out: keep nothing.
-        guard suppliers.contains(where: { $0.id == supplier.id }) else { return .failure(.noLink) }
-        return parsed.map { read in
-            SupplierStockSnapshot(supplierId: supplier.id, supplierName: supplier.name, sheet: digest, readAt: seams.now(),
-                                  lines: read.lines, columns: read.columns)
         }
     }
 
@@ -218,15 +279,27 @@ final class SupplierStockService: ObservableObject {
 
     // MARK: - Private
 
-    /// The supplier's link: sealed in the profile under its slot, or pasted. Never shown or logged.
-    private func link(for supplier: SupplierDefinition) -> String? {
+    /// Each of the supplier's sheets with its link: sealed in the profile under the sheet's slot, or
+    /// pasted. A sheet whose link this phone can't open is left out. Never shown or logged.
+    private func links(for supplier: SupplierDefinition) -> [(SupplierContract.Sheet, String)] {
         switch supplier.origin {
-        case .company(let slot):
-            guard let profile = seams.profile() else { return nil }
-            return OrgCredentialSeal.supplierLink(slot: slot, in: profile, secrets: seams.secrets)
+        case .company:
+            guard let profile = seams.profile() else { return [] }
+            return supplier.sheets.compactMap { sheet in
+                OrgCredentialSeal.supplierLink(slot: sheet.slot, in: profile, secrets: seams.secrets).map { (sheet, $0) }
+            }
         case .personal:
-            return seams.personal.load()?.link
+            return seams.personal.load().map { [(supplier.sheets.first ?? .init(slot: 0), $0.link)] } ?? []
         }
+    }
+
+    /// Which sheets, tabs and branches a copy is of, without the links.
+    private func digest(for supplier: SupplierDefinition) -> String? {
+        let linked = links(for: supplier)
+        guard linked.count == supplier.sheets.count else { return nil }
+        let references = linked.compactMap { sheet, link in SupplierSheetReference(link: link).map { ($0, sheet.tab) } }
+        guard references.count == linked.count else { return nil }
+        return SupplierSheetIdentity.digest(references, branches: supplier.branches)
     }
 
     private func savedCopy(_ supplierId: String) -> SupplierStockSnapshot? {

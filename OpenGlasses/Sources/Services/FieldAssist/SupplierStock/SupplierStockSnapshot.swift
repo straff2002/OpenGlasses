@@ -65,7 +65,17 @@ struct SupplierStockSnapshot: Codable, Equatable, Sendable {
 /// the sheet's kind, id and tab. A copy whose digest is not the configured sheet's is not used.
 enum SupplierSheetIdentity {
     static func digest(_ reference: SupplierSheetReference, tab: String? = nil) -> String {
-        let input = [reference.kind.rawValue, reference.key, reference.gid ?? "", tab ?? ""].joined(separator: "\n")
+        digest([(reference, tab)], branches: []) ?? ""
+    }
+
+    /// Every sheet a supplier is read from, and the company's branches (a copy filtered to other
+    /// branches is not this one's). Nil for no sheet.
+    static func digest(_ sheets: [(SupplierSheetReference, String?)], branches: [SupplierContract.Branch]) -> String? {
+        guard !sheets.isEmpty else { return nil }
+        let parts = sheets.map { reference, tab in
+            [reference.kind.rawValue, reference.key, reference.gid ?? "", tab ?? ""].joined(separator: "\n")
+        } + [branches.map { SupplierContract.branchKey($0.name) }.sorted().joined(separator: "\n")]
+        let input = parts.joined(separator: "\n--\n")
         return SHA256.hash(data: Data(input.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined()
     }
 }

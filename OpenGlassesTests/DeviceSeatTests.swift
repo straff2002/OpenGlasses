@@ -202,7 +202,8 @@ actor StubSeatService: DeviceSeatServer {
                                                                                   request: body))
         else { return refuse(.freed) }
         supplierRequests.append(body)
-        switch SupplierTokenGrant.decide(supplierId: request.supplierId, profileId: profileId, connections: supplierConnections) {
+        switch SupplierTokenGrant.decide(supplierId: request.supplierId, connection: request.connection, profileId: profileId,
+                                         connections: supplierConnections) {
         case .refuse(let code): return refuse(code)
         case .mint:
             return try encoder.encode(SeatSupplierTokenReply(accessToken: "ya29.fixture-token",

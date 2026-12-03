@@ -104,7 +104,7 @@ final class SupplierTokenClientTests: XCTestCase {
     private func client(_ reply: @escaping () -> SupplierTokenClient.Exchange) -> SupplierTokenClient {
         let client = SupplierTokenClient()
         client.now = { self.clock }
-        client.exchange = { _ in self.asked += 1; return reply() }
+        client.exchange = { _, _ in self.asked += 1; return reply() }
         return client
     }
 

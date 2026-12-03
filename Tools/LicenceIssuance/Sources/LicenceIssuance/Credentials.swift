@@ -20,8 +20,8 @@ extension ProfileContract {
     public enum Credential {
         /// The credentials a profile may carry, by name. The app ignores any other. `aiModel` (Plan ND
         /// decision 9) is the key for the provider `aiModel` pins, so no one types it on the phone.
-        /// `supplierSheet1`…`supplierSheet3` (Plan NS) are the sheet links of the profile's suppliers,
-        /// by slot (`SupplierContract.credentialName(slot:)`): a link to a link-shared sheet is as good
+        /// `supplierSheet1`…`supplierSheet20` (Plan NS) are the sheet links of the profile's suppliers'
+        /// sheets, by slot (`SupplierContract.credentialName(slot:)`): a link to a link-shared sheet is as good
         /// as a key, and the profile is public.
         public static let names: Set<String> = Set(["workiz", "aiModel"]).union(SupplierContract.credentialNames)
         public static let secretLength = 32

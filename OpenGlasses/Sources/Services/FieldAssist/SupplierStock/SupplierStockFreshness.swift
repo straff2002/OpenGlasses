@@ -132,7 +132,7 @@ final class SupplierStockReadCoordinator {
     typealias Reader = @MainActor () async -> Result<SupplierStockSnapshot, SupplierStockReadFailure>
 
     /// What a question is answered from.
-    struct Answerable: Equatable {
+    struct Answerable: Equatable, Sendable {
         let snapshot: SupplierStockSnapshot?
         let source: SupplierStockAnswer.Source?
         /// Why there is no live read, when there isn't.

@@ -1,5 +1,6 @@
 import XCTest
 import Combine
+import CoreLocation
 @testable import OpenGlasses
 
 /// Plan NS P1/P2: the suppliers come from the company's profile with their links sealed (or, on a
@@ -18,11 +19,13 @@ final class SupplierStockServiceTests: XCTestCase {
     private var directory: URL!
     private var clock = Date(timeIntervalSince1970: 1_800_000_000)
     private let transport = FixtureSupplierTransport()
+    private let geocoder = FixtureGeocoder()
 
     private let csv = """
     Part #,Description,Branch,Qty,Price
     QMX90-12,Condenser fan motor,Eastgate,6,189.50
     QMX90-12,Condenser fan motor,Westfield,2,189.50
+    QMX90-12,Condenser fan motor,Summit,40,189.50
     """
 
     override func setUp() async throws {
@@ -48,14 +51,20 @@ final class SupplierStockServiceTests: XCTestCase {
 
     /// The app's copy of the entry (the profile the phone decodes).
     private var northside: OpenGlasses.SupplierContract.Entry {
-        OpenGlasses.SupplierContract.Entry(id: "northside", name: "Northside Supply", slot: 1, access: .link,
-                                           branches: ["Eastgate", "Westfield"], defaultBranch: "Eastgate")
+        OpenGlasses.SupplierContract.Entry(id: "northside", name: "Northside Supply", access: .link, sheets: [.init(slot: 1)],
+                                           branches: [.init(name: "Eastgate", address: "12 Fixture Road, Eastgate", region: "Lakeland",
+                                                            country: "CA"),
+                                                      .init(name: "Westfield", region: "Lakeland", country: "CA")],
+                                           defaultBranch: "Eastgate")
     }
 
     /// The licence core's copy, compiled into this bundle (the profile the signer writes).
     private var coreNorthside: SupplierContract.Entry {
-        SupplierContract.Entry(id: "northside", name: "Northside Supply", slot: 1, access: .link,
-                               branches: ["Eastgate", "Westfield"], defaultBranch: "Eastgate")
+        SupplierContract.Entry(id: "northside", name: "Northside Supply", access: .link, sheets: [.init(slot: 1)],
+                               branches: [.init(name: "Eastgate", address: "12 Fixture Road, Eastgate", region: "Lakeland",
+                                                country: "CA"),
+                                          .init(name: "Westfield", region: "Lakeland", country: "CA")],
+                               defaultBranch: "Eastgate")
     }
 
     private func service() -> SupplierStockService {
@@ -68,6 +77,7 @@ final class SupplierStockServiceTests: XCTestCase {
         seams.transport = transport
         seams.now = { self.clock }
         seams.directory = directory
+        seams.geocoder = geocoder
         return SupplierStockService(seams: seams)
     }
 
@@ -94,13 +104,14 @@ final class SupplierStockServiceTests: XCTestCase {
         let app = try JSONDecoder().decode(ConfigProfile.self, from: JSONEncoder().encode(document))
         let resolved = SupplierStockSetup.resolve(profile: app, personal: nil)
         XCTAssertEqual(resolved.suppliers.map(\.id), ["northside"])
-        XCTAssertEqual(resolved.suppliers.first?.origin, .company(slot: 1))
+        XCTAssertEqual(resolved.suppliers.first?.origin, .company)
+        XCTAssertEqual(resolved.suppliers.first?.sheets.map(\.slot), [1])
         XCTAssertEqual(resolved.suppliers.first?.defaultBranch, "Eastgate")
         XCTAssertEqual(OrgCredentialSeal.supplierSheet(slot: 3), "supplierSheet3")
     }
 
     func testAMalformedSupplierIsDroppedWithoutRefusingTheProfile() throws {
-        let json = #"{"format":"openglasses.org-profile","schemaVersion":1,"keyId":"k","profileId":"p","organizationName":"P","issued":0,"leaseDays":30,"settings":{},"suppliers":[{"id":"northside","name":"Northside Supply","slot":1,"access":"link"},{"id":"bad id","name":"X","slot":2,"access":"link"},{"nope":1},{"id":"third","name":"Third","slot":1,"access":"link"}]}"#
+        let json = #"{"format":"openglasses.org-profile","schemaVersion":1,"keyId":"k","profileId":"p","organizationName":"P","issued":0,"leaseDays":30,"settings":{},"suppliers":[{"id":"northside","name":"Northside Supply","sheets":[{"slot":1}],"access":"link"},{"id":"bad id","name":"X","sheets":[{"slot":2}],"access":"link"},{"nope":1},{"id":"third","name":"Third","sheets":[{"slot":1}],"access":"link"}]}"#
         let decoded = try JSONDecoder().decode(ConfigProfile.self, from: Data(json.utf8))
         let resolved = SupplierStockSetup.resolve(profile: decoded, personal: nil)
         XCTAssertEqual(resolved.suppliers.map(\.id), ["northside"])
@@ -119,10 +130,12 @@ final class SupplierStockServiceTests: XCTestCase {
         XCTAssertEqual(stock.suppliers.map(\.name), ["Northside Supply"])
         let answer = await stock.forQuestion(stock.suppliers[0])
         XCTAssertEqual(answer.source, .live)
-        XCTAssertEqual(answer.snapshot?.lines.count, 2)
+        XCTAssertEqual(answer.snapshot?.lines.count, 2, "the row for a branch the company wasn't given is ignored")
+        XCTAssertFalse(answer.snapshot?.lines.contains { $0.branch == "Summit" } ?? true)
         XCTAssertEqual(transport.sent.map(\.route), [.supplierSheetLink])
         XCTAssertEqual(transport.sent.first?.url.path, "/spreadsheets/d/1FixtureSheetNorthsideStock000001/export")
         let file = try String(contentsOf: stock.store.fileURL("northside"), encoding: .utf8)
+        XCTAssertFalse(file.contains("Summit"), "another branch's row is never kept")
         XCTAssertFalse(file.contains("docs.google.com"))
         XCTAssertFalse(file.contains("1FixtureSheet"))
         XCTAssertFalse(file.contains("189.50"))
@@ -136,7 +149,7 @@ final class SupplierStockServiceTests: XCTestCase {
         transport.replies["sheets.googleapis.com/values"] = .success(Data(#"{"range":"x","majorDimension":"ROWS","values":[["Part #","Description","Branch","Qty"],["QMX90-12","Condenser fan motor","Eastgate","6"]]}"#.utf8))
         let stock = service()
         var asked: [String] = []
-        stock.tokens.exchange = { id in
+        stock.tokens.exchange = { id, _ in
             asked.append(id)
             return .reply(try! SeatSupplierWire.encoder().encode(OpenGlasses.SeatSupplierTokenReply(
                 accessToken: "ya29.fixture-token", expiresAt: Int64(self.clock.timeIntervalSince1970) + 3_600)))
@@ -197,7 +210,8 @@ final class SupplierStockServiceTests: XCTestCase {
         XCTAssertEqual(stock.suppliers.first?.access, .link)
         XCTAssertNotNil(personalData)
         transport.replies["docs.google.com"] = .success(Data(csv.utf8))
-        XCTAssertNotNil(try? await stock.test(stock.suppliers[0]).get())
+        let pasted = await stock.test(stock.suppliers[0])
+        XCTAssertNotNil(try? pasted.get())
         stock.removePersonal()
         XCTAssertNil(personalData)
         XCTAssertTrue(stock.suppliers.isEmpty)
@@ -227,13 +241,47 @@ final class SupplierStockServiceTests: XCTestCase {
         XCTAssertNil((tool.parametersSchema["properties"] as? [String: Any])?["supplier"])
 
         var second = northside
-        second.id = "southgate"; second.name = "Southgate Parts"; second.slot = 2
+        second.id = "southgate"; second.name = "Southgate Parts"; second.sheets = [.init(slot: 2)]; second.supplies = "Furnaces and furnace parts"
         profile = try companyProfile(suppliers: [northside, second], sealed: [1: link, 2: link])
         stock.reconcile()
         let supplierProperty = (tool.parametersSchema["properties"] as? [String: Any])?["supplier"] as? [String: Any]
         XCTAssertEqual(supplierProperty?["enum"] as? [String], ["Northside Supply", "Southgate Parts"])
-        let which = try await tool.execute(args: ["action": "check", "part": "QMX90-12"])
-        XCTAssertEqual(which, "Which supplier: Northside Supply or Southgate Parts?")
+        XCTAssertTrue(tool.description.contains("Southgate Parts (Furnaces and furnace parts)"), tool.description)
+    }
+
+    /// The owner's change of 2026-12-03: with no supplier named, every list is read at once and only
+    /// the suppliers whose list has the part are named; when none has it, the answer names them all.
+    func testWithNoSupplierNamedEveryListIsReadAndOnlyThoseWithThePartAreNamed() async throws {
+        var second = northside
+        second.id = "southgate"; second.name = "Southgate Parts"; second.sheets = [.init(slot: 2)]; second.defaultBranch = nil
+        second.branches = nil
+        let other = "https://docs.google.com/spreadsheets/d/1FixtureSheetSouthgateStock0000002/edit"
+        profile = try companyProfile(suppliers: [northside, second], sealed: [1: link, 2: other])
+        transport.byPath["/spreadsheets/d/1FixtureSheetNorthsideStock000001/export"] = .success(Data(csv.utf8))
+        transport.byPath["/spreadsheets/d/1FixtureSheetSouthgateStock0000002/export"] =
+            .success(Data("Part,Description,Qty\nFRN-80,Furnace igniter,3\n".utf8))
+        let stock = service()
+        stock.start()
+        let tool = SupplierStockTool(service: stock)
+
+        let motor = try await tool.execute(args: ["action": "check", "part": "QMX90-12"])
+        XCTAssertTrue(motor.hasPrefix("Northside Supply's Eastgate branch list shows 6"), motor)
+        XCTAssertFalse(motor.contains("Southgate"), "a supplier whose list doesn't have it isn't named")
+        XCTAssertEqual(transport.sent.count, 2, "both lists were read")
+
+        let igniter = try await tool.execute(args: ["action": "check", "part": "FRN-80"])
+        XCTAssertTrue(igniter.hasPrefix("Southgate Parts' list shows 3 of FRN-80"), igniter)
+        XCTAssertFalse(igniter.contains("Northside"))
+
+        let none = try await tool.execute(args: ["action": "check", "part": "ZZT77-01"])
+        XCTAssertTrue(none.hasPrefix("None of your suppliers lists ZZT77-01"), none)
+        XCTAssertTrue(none.contains("Northside Supply") && none.contains("Southgate Parts"), none)
+
+        let sentBefore = transport.sent.count
+        clock += 120
+        let named = try await tool.execute(args: ["action": "check", "part": "FRN-80", "supplier": "Southgate Parts"])
+        XCTAssertTrue(named.contains("Southgate Parts"))
+        XCTAssertEqual(transport.sent.count, sentBefore + 1, "a named supplier's list alone is read")
     }
 
     func testTheToolAnswersLiveThenFromTheCopyWithItsTime() async throws {
@@ -254,6 +302,70 @@ final class SupplierStockServiceTests: XCTestCase {
         XCTAssertTrue(saved.contains("couldn't be read just now"))
     }
 
+    /// The owner's change of 2026-12-03: with a recent location, branches with the part go nearest
+    /// first; each address is placed once.
+    func testWithARecentLocationTheNearestBranchWithThePartComesFirst() async throws {
+        profile = try companyProfile(suppliers: [northside], sealed: [1: link])
+        transport.replies["docs.google.com"] = .success(Data(csv.utf8))
+        geocoder.places["12 Fixture Road, Eastgate"] = .init(latitude: -36.90, longitude: 174.80)
+        let stock = service()
+        stock.start()
+        await stock.placeBranches()
+        await stock.placeBranches()
+        XCTAssertEqual(geocoder.asked, ["12 Fixture Road, Eastgate"], "an address is placed once")
+        let here = CLLocation(coordinate: .init(latitude: -36.85, longitude: 174.76), altitude: 0, horizontalAccuracy: 30,
+                              verticalAccuracy: 10, timestamp: Date())
+        let tool = SupplierStockTool(service: stock, location: { here })
+        let said = try await tool.execute(args: ["action": "check", "part": "QMX90-12"])
+        XCTAssertTrue(said.hasPrefix("QMX90-12, Condenser fan motor, nearest in stock: Northside Supply's Eastgate branch, about"), said)
+        XCTAssertTrue(said.contains("; Northside Supply's Westfield branch shows 2."), "a branch with no place comes after")
+        XCTAssertTrue(said.contains("Straight-line distances."))
+
+        let stale = CLLocation(coordinate: here.coordinate, altitude: 0, horizontalAccuracy: 30, verticalAccuracy: 10,
+                               timestamp: Date().addingTimeInterval(-3_600))
+        let fallback = try await SupplierStockTool(service: stock, location: { stale }).execute(args: ["action": "check", "part": "QMX90-12"])
+        XCTAssertTrue(fallback.hasPrefix("Northside Supply's Eastgate branch list shows 6"), fallback)
+    }
+
+    /// The owner's change of 2026-12-03: ten suppliers, read at once within one three-second wait,
+    /// the slow ones falling back to their own copies.
+    func testTenSuppliersAreReadAtOnceWithinOneWait() async throws {
+        var entries: [OpenGlasses.SupplierContract.Entry] = []
+        var sealed: [Int: String] = [:]
+        for index in 1...10 {
+            let key = "1FixtureSheetSupplier\(String(format: "%02d", index))Stock00"
+            sealed[index] = "https://docs.google.com/spreadsheets/d/\(key)/edit"
+            entries.append(.init(id: "s\(index)", name: "Supplier \(index)", access: .link, sheets: [.init(slot: index)]))
+            let path = "/spreadsheets/d/\(key)/export"
+            let part = index == 3 ? "FRN-80" : "OTH-\(index)0"
+            transport.byPath[path] = .success(Data("Part,Description,Qty\n\(part),Thing \(index),\(index)\n".utf8))
+            if [5, 8, 9].contains(index) { transport.slowPaths.insert(path) }
+        }
+        profile = try companyProfile(suppliers: entries, sealed: sealed)
+        let stock = service()
+        stock.start()
+        XCTAssertEqual(stock.suppliers.count, 10)
+        stock.reads.sleep = { _ in try? await Task.sleep(nanoseconds: 400_000_000) }
+        let tool = SupplierStockTool(service: stock)
+        let started = Date()
+        let said = try await tool.execute(args: ["action": "check", "part": "FRN-80"])
+        let took = Date().timeIntervalSince(started)
+        XCTAssertLessThan(took, 1.5, "one wait for all ten, not ten waits")
+        XCTAssertTrue(said.hasPrefix("Supplier 3's list shows 3 of FRN-80"), said)
+        XCTAssertFalse(said.contains("Supplier 1's"), "a supplier whose list doesn't have it isn't named")
+        XCTAssertTrue(said.contains("Supplier 5's list couldn't be read"), said)
+    }
+
+    func testTheOnDeviceModelGetsNamesOnlyBeyondFiveSuppliers() {
+        let six = (1...6).map { index in
+            SupplierDefinition(id: "s\(index)", name: "Supplier \(index)", supplies: "Furnaces \(index)", access: .link,
+                               sheets: [.init(slot: index)], branches: [], defaultBranch: nil, columns: .init(), origin: .company)
+        }
+        XCTAssertTrue(SupplierStockTool.description(for: six, compact: false).contains("Supplier 6 (Furnaces 6)"))
+        XCTAssertFalse(SupplierStockTool.description(for: six, compact: true).contains("Furnaces"))
+        XCTAssertTrue(SupplierStockTool.description(for: Array(six.prefix(5)), compact: true).contains("(Furnaces 5)"))
+    }
+
     func testTheToolIsAReadAndRegisteredAsAFieldTool() {
         XCTAssertEqual(OfflineToolPolicy.table["supplier_stock"], .degraded)
         XCTAssertTrue(FieldToolProfile.names.contains("supplier_stock"))
@@ -265,19 +377,31 @@ final class SupplierStockServiceTests: XCTestCase {
 final class FixtureSupplierTransport: SupplierSheetTransport, @unchecked Sendable {
     private let lock = NSLock()
     private var storedReplies: [String: Result<Data, SupplierStockReadFailure>] = [:]
+    private var storedByPath: [String: Result<Data, SupplierStockReadFailure>] = [:]
     private var storedSent: [SupplierSheetRequest] = []
 
     var replies: [String: Result<Data, SupplierStockReadFailure>] {
         get { lock.withLock { storedReplies } }
         set { lock.withLock { storedReplies = newValue } }
     }
+    var byPath: [String: Result<Data, SupplierStockReadFailure>] {
+        get { lock.withLock { storedByPath } }
+        set { lock.withLock { storedByPath = newValue } }
+    }
     var sent: [SupplierSheetRequest] { lock.withLock { storedSent } }
+    private var storedSlow: Set<String> = []
+    var slowPaths: Set<String> {
+        get { lock.withLock { storedSlow } }
+        set { lock.withLock { storedSlow = newValue } }
+    }
 
     func get(_ request: SupplierSheetRequest) async -> Result<Data, SupplierStockReadFailure> {
         guard URLSessionSupplierSheetTransport.urlRequest(request) != nil else { return .failure(.badLink) }
         lock.withLock { storedSent.append(request) }
         let host = request.url.host ?? ""
         let key = host == SupplierSheetHosts.apiHost ? host + (request.url.path.contains("/values/") ? "/values" : "/tabs") : host
+        if slowPaths.contains(request.url.path) { try? await Task.sleep(nanoseconds: 2_000_000_000) }
+        if let reply = byPath[request.url.path] { return reply }
         return replies[key] ?? .failure(.unreachable)
     }
 }
@@ -286,5 +410,19 @@ private extension Result {
     var failureValue: Failure? {
         if case .failure(let failure) = self { return failure }
         return nil
+    }
+}
+
+final class FixtureGeocoder: SupplierBranchGeocoding, @unchecked Sendable {
+    private let lock = NSLock()
+    private var storedPlaces: [String: CLLocationCoordinate2D] = [:]
+    private var storedAsked: [String] = []
+    var places: [String: CLLocationCoordinate2D] {
+        get { lock.withLock { storedPlaces } }
+        set { lock.withLock { storedPlaces = newValue } }
+    }
+    var asked: [String] { lock.withLock { storedAsked } }
+    func coordinate(of address: String) async -> CLLocationCoordinate2D? {
+        lock.withLock { storedAsked.append(address); return storedPlaces[address] }
     }
 }

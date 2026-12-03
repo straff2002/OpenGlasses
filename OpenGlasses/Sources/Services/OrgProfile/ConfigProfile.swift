@@ -88,7 +88,7 @@ struct ConfigProfile: Codable, Equatable, Sendable {
     /// Plan ND — the assistants a person may choose when `aiModel` names none (`chatgpt`, `local`,
     /// `appleOnDevice`). Absent means the full provider list, as before ND. Decoded without failing.
     var aiChoices: AIChoices?
-    /// Plan NS — up to three suppliers whose stock sheet this phone reads. Names only: each one's
+    /// Plan NS — up to five suppliers whose stock sheet this phone reads. Names only: each one's
     /// sheet link is sealed in `credentials` under its slot. Decoded without failing; an entry the
     /// shared rules (`SupplierContract.entryProblem`) refuse is dropped by `SupplierStockSetup`.
     /// Mirrors `ProfileContract.Document.suppliers` in Tools/LicenceIssuance.
@@ -242,7 +242,7 @@ struct ConfigProfile: Codable, Equatable, Sendable {
         }
     }
 
-    /// `[{id, name, slot, access, branches?, defaultBranch?, tab?, columns?}]`, decoded without
+    /// `[{id, name, supplies?, slot, access, branches?, defaultBranch?, tab?, columns?}]`, decoded without
     /// failing: anything but a list reads as none, and an entry that is not one reads as nil (a named
     /// drop), so a malformed supplier never refuses the profile.
     struct Suppliers: Codable, Equatable, Sendable {

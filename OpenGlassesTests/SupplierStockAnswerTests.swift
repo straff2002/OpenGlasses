@@ -121,6 +121,16 @@ final class SupplierStockAnswerTests: XCTestCase {
                        "Northside Supply's list shows CAP-455, Run capacitor 45/5 at Westfield 4, Harbour in stock. That's their list, not a hold.")
     }
 
+    func testABranchIsNamedWithItsCityNeverItsRegion() {
+        guard case .one(let part) = SupplierStockMatch.find(number: "CAP-455", description: nil, in: parts) else {
+            return XCTFail("one part")
+        }
+        var said = answer(.live)
+        said.cities = ["eastgate": "Harbourton", "westfield": "Lakeside"]
+        XCTAssertEqual(said.figures(for: part),
+                       "Northside Supply's list for the Eastgate branch in Harbourton shows none of CAP-455, Run capacitor 45/5. Their Westfield branch in Lakeside shows 4, Harbour in stock. That's their list, not a hold.")
+    }
+
     func testOneListWithNoBranchColumnIsTheCompanysBranch() {
         let part = SupplierStockPart(key: "#A", number: "QMX90-12", description: "Fan motor",
                                      figures: [.init(branch: nil, figure: .count(3))])

@@ -89,12 +89,24 @@ struct SupplierStockAnswer {
     static let notAHold = "That's their list, not a hold."
 
     let supplierName: String
+    /// "Northside Supply's", "Southgate Parts'".
+    var whose: String { Self.possessive(supplierName) }
+
+    static func possessive(_ name: String) -> String { name.hasSuffix("s") ? name + "'" : name + "'s" }
     /// The company's own branch (decision 5), answered first.
     let defaultBranch: String?
     let source: Source
     let now: Date
     var calendar: Calendar = .current
     var locale = Locale(identifier: "en_US_POSIX")
+    /// Each branch's city, by `SupplierContract.branchKey`, when the partner gave one: answers name
+    /// the branch and its city, never its region.
+    var cities: [String: String] = [:]
+
+    private func city(_ branch: String?) -> String? { branch.flatMap { cities[SupplierContract.branchKey($0)] } }
+
+    /// "Eastgate", or "Eastgate in Harbourton".
+    private func place(_ branch: String) -> String { city(branch).map { "\(branch) in \($0)" } ?? branch }
 
     // MARK: check
 
@@ -105,14 +117,14 @@ struct SupplierStockAnswer {
         case .one(let part):
             said = figures(for: part)
         case .several(let parts):
-            said = "\(supplierName)'s list has \(parts.count) that fit: "
+            said = "\(whose) list has \(parts.count) that fit: "
                 + parts.prefix(Self.listLimit).map(\.label).joined(separator: "; ") + ". Which one?"
         case .near(let parts):
-            said = "Nothing on \(supplierName)'s list is exactly that. Did you mean "
+            said = "Nothing on \(whose) list is exactly that. Did you mean "
                 + parts.prefix(Self.listLimit).map(\.label).joined(separator: ", or ") + "?"
         case .notFound(let suggestions):
             let spelled = Self.spelled(asked)
-            var line = "\(asked)\(spelled) isn't on \(supplierName)'s list."
+            var line = "\(asked)\(spelled) isn't on \(whose) list."
             if !suggestions.isEmpty {
                 line += " The closest there: " + suggestions.prefix(3).map(\.label).joined(separator: "; ") + ". Is it one of those?"
             }
@@ -123,15 +135,15 @@ struct SupplierStockAnswer {
 
     // MARK: list
 
-    /// Up to eight parts with their figure at the default branch (or every branch with some).
-    func list(_ parts: [SupplierStockPart], words: String) -> String {
+    /// Up to eight parts (or `limit`) with their figure at the default branch (or every branch with some).
+    func list(_ parts: [SupplierStockPart], words: String, limit: Int = SupplierStockAnswer.listLimit) -> String {
         guard !parts.isEmpty else {
-            return prefixForAge() + "Nothing on \(supplierName)'s list matches \(words)."
+            return prefixForAge() + "Nothing on \(whose) list matches \(words)."
         }
-        let shown = parts.prefix(Self.listLimit)
+        let shown = parts.prefix(max(1, limit))
         var lines = shown.map { part in "\(part.label): \(shortFigures(part))" }
         if parts.count > shown.count { lines.append("and \(parts.count - shown.count) more; say which") }
-        let opening = source == .live ? "\(supplierName)'s list shows" : "\(supplierName)'s list showed, \(asOf()),"
+        let opening = source == .live ? "\(whose) list shows" : "\(whose) list showed, \(asOf()),"
         return prefixForAge() + "\(opening) " + lines.joined(separator: "; ") + ". " + Self.notAHold
     }
 
@@ -154,20 +166,21 @@ struct SupplierStockAnswer {
         }
         if let branch = defaultBranch {
             let others = part.figures.filter { $0.figure.hasSome }
-            var sentence = "\(supplierName)'s list \(source == .live ? "doesn't list" : "didn't list") \(part.label) at their \(branch) branch\(timeSuffix())."
+            var sentence = "\(whose) list \(source == .live ? "doesn't list" : "didn't list") \(part.label) at their \(place(branch)) branch\(timeSuffix())."
             if !others.isEmpty { sentence += " " + otherBranches(others) }
             return sentence + " " + Self.notAHold
         }
         let some = part.figures.filter { $0.figure.hasSome }
         let named = (some.isEmpty ? part.figures : some).prefix(Self.otherBranchesLimit)
         let verb = source == .live ? "shows" : "showed"
-        let each = named.map { "\($0.branch ?? "one branch") \(Self.short($0.figure))" }.joined(separator: ", ")
-        return "\(supplierName)'s list \(verb) \(part.label) at \(each)\(timeSuffix()). " + Self.notAHold
+        let each = named.map { "\($0.branch.map(place) ?? "one branch") \(Self.short($0.figure))" }.joined(separator: ", ")
+        return "\(whose) list \(verb) \(part.label) at \(each)\(timeSuffix()). " + Self.notAHold
     }
 
     private func who(branch: String?) -> String {
-        guard let branch else { return "\(supplierName)'s list" }
-        return "\(supplierName)'s \(branch) branch list"
+        guard let branch else { return "\(whose) list" }
+        if let city = city(branch) { return "\(whose) list for the \(branch) branch in \(city)" }
+        return "\(whose) \(branch) branch list"
     }
 
     private func sentence(who: String, _ figure: SupplierStockSnapshot.Figure, part: SupplierStockPart) -> String {
@@ -189,8 +202,8 @@ struct SupplierStockAnswer {
         let named = others.prefix(Self.otherBranchesLimit)
         let verb = source == .live ? "shows" : "showed"
         guard let first = named.first else { return "" }
-        let rest = named.dropFirst().map { "\($0.branch ?? "") \(Self.short($0.figure))" }
-        let head = "Their \(first.branch ?? "") branch \(verb) \(Self.short(first.figure))"
+        let rest = named.dropFirst().map { "\(place($0.branch ?? "")) \(Self.short($0.figure))" }
+        let head = "Their \(first.branch ?? "") branch\(city(first.branch).map { " in \($0)" } ?? "") \(verb) \(Self.short(first.figure))"
         return ([head] + rest).joined(separator: ", ") + "."
     }
 
@@ -224,7 +237,7 @@ struct SupplierStockAnswer {
     /// Said before anything from a copy older than a day (§ Risks): the technician hears its age first.
     func prefixForAge() -> String {
         guard case .saved(let readAt) = source, now.timeIntervalSince(readAt) > SupplierStockFreshness.oldCopyAge else { return "" }
-        return "The copy of \(supplierName)'s list on this phone is more than a day old: it was read \(when(readAt)). "
+        return "The copy of \(whose) list on this phone is more than a day old: it was read \(when(readAt)). "
     }
 
     private func timeSuffix() -> String {
@@ -268,5 +281,64 @@ struct SupplierStockAnswer {
         guard asked.contains(where: \.isNumber), asked.count <= 24, !asked.contains(" ") else { return "" }
         let spoken = SpokenPartNumber.spoken(asked)
         return spoken.isEmpty ? "" : " (\(spoken))"
+    }
+}
+
+// MARK: - Every supplier at once (the owner's change of 2026-12-03)
+
+/// When the technician names no supplier, every supplier's list is read at once and the answer
+/// names only those whose list has the part; when none does, it says so, naming them all.
+enum SupplierStockRoundUp {
+
+    /// One supplier's part of the answer.
+    struct Reply: Equatable, Sendable {
+        let supplierName: String
+        /// Nil when the list couldn't be read and there is no copy.
+        let source: SupplierStockAnswer.Source?
+        /// What this supplier's list says about the part: nil when it doesn't list it.
+        let said: String?
+        /// Why its list couldn't be read, when it couldn't and there is no copy.
+        let unreadable: String?
+    }
+
+    /// The answer across suppliers to a `check`.
+    static func check(_ replies: [Reply], asked: String, now: Date, calendar: Calendar = .current) -> String {
+        let found = replies.compactMap(\.said)
+        let unread = replies.filter { $0.source == nil }
+        var lines: [String] = found
+        if found.isEmpty {
+            let checked = replies.filter { $0.source != nil }
+            if !checked.isEmpty {
+                let names = checked.map { reply -> String in
+                    guard case .saved(let readAt) = reply.source else { return reply.supplierName }
+                    let answer = SupplierStockAnswer(supplierName: reply.supplierName, defaultBranch: nil, source: .saved(readAt: readAt),
+                                                     now: now, calendar: calendar)
+                    return "\(reply.supplierName) (\(answer.asOf()))"
+                }
+                lines.append("None of your suppliers lists \(asked)\(SupplierStockAnswer.spelled(asked)): "
+                             + names.joined(separator: ", ") + ".")
+            }
+        }
+        for reply in unread {
+            lines.append("\(SupplierStockAnswer.possessive(reply.supplierName)) list couldn't be read (\(reply.unreadable ?? SupplierStockReadFailure.unreachable.reason)), and there's no copy of it on this phone yet.")
+        }
+        return lines.joined(separator: " ")
+    }
+
+    /// How many of `limit` lines each supplier's list gets, in turn, so the whole answer stays at most
+    /// `limit` lines.
+    static func shares(_ counts: [Int], limit: Int = SupplierStockAnswer.listLimit) -> [Int] {
+        var shares = Array(repeating: 0, count: counts.count)
+        var left = limit
+        while left > 0 {
+            var gave = false
+            for index in counts.indices where shares[index] < counts[index] && left > 0 {
+                shares[index] += 1
+                left -= 1
+                gave = true
+            }
+            if !gave { break }
+        }
+        return shares
     }
 }

@@ -57,8 +57,20 @@ struct SupplierStockSettingsView: View {
         let copy = service.copy(for: supplier.id)
         Section {
             LabeledContent("Supplier") { Text(verbatim: supplier.name) }
+            if let supplies = supplier.supplies {
+                LabeledContent("Supplies") { Text(verbatim: supplies) }
+            }
             LabeledContent("Branch") {
                 if let branch = supplier.defaultBranch { Text(verbatim: branch) } else { Text("Not set") }
+            }
+            if !supplier.branches.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Your company's branches of this supplier")
+                    Text(verbatim: supplier.branches.map(Self.branchLine).joined(separator: "\n"))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .accessibilityElement(children: .combine)
             }
             LabeledContent("Read by") {
                 supplier.access == .link ? Text("The sheet's link") : Text("The supplier's Google account")
@@ -100,10 +112,26 @@ struct SupplierStockSettingsView: View {
             Text(verbatim: supplier.name)
         } footer: {
             if supplier.isCompany {
-                Text("Set by your company. Every question reads the supplier's list live; without signal, the answer comes from the copy on this phone and says when it was read. Their figures are never a hold.")
+                Text("Set by your company. Every question reads the supplier's list live; without signal, the answer comes from the copy on this phone and says when it was read. Their figures are never a hold. When this phone knows where you are, branches with the part are named nearest first, by straight-line distance; your location stays on this phone, and only the branches' addresses are looked up with Apple Maps.")
             } else {
                 Text("Every question reads the supplier's list live; without signal, the answer comes from the copy on this phone and says when it was read. Remove supplier erases the link and the copy.")
             }
+        }
+    }
+
+    /// "Eastgate · Harbourton · Province: Lakeland": the region under the label its country takes.
+    static func branchLine(_ branch: SupplierContract.Branch) -> String {
+        let label = regionLabel(SupplierContract.RegionLabel.forCountry(branch.country))
+        return ([branch.name] + [branch.city].compactMap { $0 } + ["\(label): \(branch.region)"]).joined(separator: " · ")
+    }
+
+    /// The region's label in the phone's language.
+    static func regionLabel(_ label: SupplierContract.RegionLabel) -> String {
+        switch label {
+        case .province: return String(localized: "Province", comment: "Supplier stock settings: what a branch's region is called in Canada.")
+        case .state: return String(localized: "State", comment: "Supplier stock settings: what a branch's region is called in the US and Australia.")
+        case .region: return String(localized: "Region", comment: "Supplier stock settings: what a branch's region is called in New Zealand.")
+        case .stateOrRegion: return String(localized: "State or region", comment: "Supplier stock settings: a branch's region where the country is not known.")
         }
     }
 

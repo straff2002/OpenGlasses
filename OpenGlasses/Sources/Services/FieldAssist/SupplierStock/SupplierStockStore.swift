@@ -5,8 +5,10 @@ import Foundation
 /// **excluded from backup** (a restored phone reads fresh figures rather than trusting old ones).
 /// Written beside the current one and checked before it takes its place. Deleted when the supplier
 /// leaves the profile or the profile is forgotten. Holds part numbers, descriptions, branches and
-/// figures, and a digest of the sheet — never its link. Registered in `DataStoreRegistry` as
-/// `supplierStockSnapshot`.
+/// figures, and a digest of the sheet — never its link. Beside them, `branch-places.v1.json` keeps
+/// where each branch address the profile gives was placed by Apple's geocoder, keyed by the address
+/// text, so an address is placed once and again only when it changes (the owner's change of
+/// 2026-12-03). Registered in `DataStoreRegistry` as `supplierStockSnapshot`.
 @MainActor
 final class SupplierStockSnapshotStore: ObservableObject {
 
@@ -14,6 +16,15 @@ final class SupplierStockSnapshotStore: ObservableObject {
     nonisolated static let folderName = "supplier-stock"
 
     @Published private(set) var snapshots: [String: SupplierStockSnapshot] = [:]
+    /// Branch addresses, placed: address text → coordinate.
+    @Published private(set) var places: [String: Place] = [:]
+
+    struct Place: Codable, Equatable, Sendable {
+        let latitude: Double
+        let longitude: Double
+    }
+
+    nonisolated static let placesFileName = "branch-places.v1.json"
 
     let folder: URL
 
@@ -28,6 +39,40 @@ final class SupplierStockSnapshotStore: ObservableObject {
                   snapshot.supplierId == id else { continue }
             snapshots[id] = snapshot
         }
+        if let data = try? Data(contentsOf: folder.appendingPathComponent(Self.placesFileName)),
+           let stored = try? JSONDecoder().decode([String: Place].self, from: data) {
+            places = stored
+        }
+    }
+
+    // MARK: - Branch places
+
+    func place(of address: String) -> Place? { places[address] }
+
+    /// Keep where `address` was placed.
+    func setPlace(_ place: Place, for address: String) {
+        places[address] = place
+        writePlaces()
+    }
+
+    /// Forget every placed address but `addresses`: an address changed or its branch left.
+    func retainPlaces(_ addresses: Set<String>) {
+        let kept = places.filter { addresses.contains($0.key) }
+        guard kept.count != places.count else { return }
+        places = kept
+        writePlaces()
+    }
+
+    private func writePlaces() {
+        prepareFolder()
+        let url = folder.appendingPathComponent(Self.placesFileName)
+        guard !places.isEmpty else {
+            try? FileManager.default.removeItem(at: url)
+            return
+        }
+        guard let data = try? JSONEncoder().encode(places) else { return }
+        try? data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        Self.excludeFromBackup(url)
     }
 
     func snapshot(for supplierId: String) -> SupplierStockSnapshot? { snapshots[supplierId] }
@@ -72,7 +117,7 @@ final class SupplierStockSnapshotStore: ObservableObject {
     func retain(only ids: Set<String>) {
         for id in Set(snapshots.keys).subtracting(ids) { retire(id) }
         let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
-        for name in names {
+        for name in names where name != Self.placesFileName {
             let id = name.replacingOccurrences(of: ".incoming.json", with: "").replacingOccurrences(of: ".json", with: "")
             if !ids.contains(id) { try? FileManager.default.removeItem(at: folder.appendingPathComponent(name)) }
         }
@@ -81,6 +126,7 @@ final class SupplierStockSnapshotStore: ObservableObject {
     /// Delete every copy and the folder.
     func retireAll() {
         snapshots = [:]
+        places = [:]
         try? FileManager.default.removeItem(at: folder)
     }
 
