@@ -379,6 +379,54 @@ step. The technician expected one step, a wait for their answer, then the next.
   the round's calls run, a failed call going on, the flag off, a yield still winning) and
   `SectionNamedByNumberTests` (numbers, longer numbers, two-word headings, a section carried on by
   number).
+### Follow-up — a job closed as failed, and the page a citation names (build 808 report, 2026-12-03)
+
+Two findings from one field report on build 808, phone only, a cloud model.
+
+**A job closed as failed was recorded as deferred.** The technician said to close the job as failed;
+the model passed `deferred`, the record said Deferred, and the spoken confirmation said "failed". The
+app had no outcome for a job closed without the fault fixed and with no return visit or handover, and
+an outcome the tool did not know was recorded as resolved.
+
+- **Built:** `FieldSession.Outcome.unresolved` ("Unresolved"): the job is closed, the fault is not
+  fixed, and nobody is coming back or has it in hand (`deferred` is a return visit, `escalated` a
+  handover). It is closed like `resolved` — billing, the close sequence, the job lists — and never
+  counted as fixed: a check still owed does not hold it, as it holds `resolved`.
+- `field_session end` offers it and says when to use it; `failed`, `not_fixed`, `unsuccessful` (any
+  case, spaces or hyphens) mean it. Any other value is refused with the valid outcomes listed, never
+  recorded as resolved (`FieldSession.Outcome.closing`, `FieldSessionTool.closingOutcome`).
+- **The technician's word wins:** an outcome named in the closing request ("as failed", "couldn't fix
+  it", "not fixed", "I'll come back tomorrow", "escalated", "it's fixed") is recorded whatever the
+  model passed (`TechnicianRequest.statedOutcome`). Narrow and English; words that cancel name
+  nothing, so cancelling stays with the cancel rules; "the test failed" and "the fault keeps coming
+  back" name nothing.
+- An unknown outcome value now decodes as `unresolved` (it claims neither a fix, a return nor a
+  handover) rather than failing the whole record. A build before this one still fails to read a
+  record that says `unresolved`.
+- The evening check-in lists a job closed unresolved today ("the Smith job was closed unresolved";
+  My Day: "Closed unresolved"), opening the finished job.
+
+**The page a citation named was not the page that held the words.** Viewing one page of a manual, the
+technician asked how to change one of the unit's settings. The turn's search gave the model passages
+from several pages of the manual, the instruction on one of them; the answer was right, but its
+`Source:` line named two of the other given pages, so the chip, the job's record and "show me the
+page" opened a page without the instruction.
+
+- **Built:** `CitedPageCheck`, run on a Direct turn's final reply before it is logged, shown, kept or
+  spoken. Each manual page the reply cites is scored against the passages the model was given that
+  turn — the turn's own block and every lookup's result, filed by turn in `ShowSourceCenter` — split
+  page by page on their page breaks or `[page N]` marks. The score is the cited text's content words
+  and codes found on the page, each worth less the more given pages print it (a code twice a word).
+- A page of the **same document**, among those given, replaces the cited page only when it scores at
+  least 2, at least twice the cited page and at least 1.5 more, and the next best page scores at most
+  three quarters of it; a cited page that was never given is replaced only by one scoring at least 3.
+  Anything in doubt is left as written. Never a page that was not given, never another document,
+  never a table, a range or a drawing, never a core file or a team learning.
+- The corrected line is what the transcript, the job's record, the model's history and "show me the
+  page" read. A `Source:` line already spoken as written is recognised by the speech stream, so the
+  reply is not said again. Logged as a count (`citationPageCorrected`).
+- Tests: `UnresolvedOutcomeTests`, `CitedPageCheckTests`, `CitedPageCheckSessionTests` — an invented
+  manual and invented closing phrases.
 
 ### P8 — Device re-run (owed)
 

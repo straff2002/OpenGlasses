@@ -1248,8 +1248,9 @@ class LLMService: ObservableObject {
     }
 
     func sendMessage(_ text: String, locationContext: String? = nil, imageData: Data? = nil, memoryContext: String? = nil, agentContext: String? = nil, playbookContext: String? = nil, nowPlayingContext: String? = nil, shortcutsContext: String? = nil, promptSections: ConversationClassifier.PromptSections? = nil, onToken: ((String) -> Void)? = nil, onStreamReset: (() -> Void)? = nil) async throws -> String {
-        // An earlier attempt's reply is never this one's (Plan MV P1).
+        // An earlier attempt's reply is never this one's (Plan MV P1), nor its corrected pages.
         ManualReplyScope.set(nil)
+        citedPageReplacements = []
         // A scheduled run going on its own timer stops for this turn (`sendOffConversation`).
         await yieldOffConversationRun()
         // Plan NH: the daily allowance, before anything reads the model or sends a byte. An
@@ -1659,7 +1660,8 @@ class LLMService: ObservableObject {
         if provider == .local, let localThink = localLLMService?.lastReasoning {
             lastReasoning = localThink
             // An answer resting on a team learning alone opens with the fixed lead-in (Plan FP P2).
-            let disclosed = FieldSessionService.shared.applyTeamLearningDisclosure(to: rawResponse)
+            let disclosed = checkingCitedPages(FieldSessionService.shared.applyTeamLearningDisclosure(to: rawResponse),
+                                               keptWhole: isKeptWhole)
             recordFieldAssistantReply(disclosed)
             return withJobRouteNotice(jobRouteNotice, disclosed)
         }
@@ -1667,7 +1669,10 @@ class LLMService: ObservableObject {
         let (stripped, reasoning) = Self.stripThinkTags(rawResponse)
         // An answer resting on a team learning alone opens with the fixed lead-in (Plan FP P2):
         // composed by the app, not left to the model's phrasing, and logged as it was spoken.
-        let spoken = FieldSessionService.shared.applyTeamLearningDisclosure(to: stripped)
+        // The pages its Source lines name, checked against the passages it was given (Plan KR
+        // follow-up), before the job's log, the transcript or speech has it.
+        let spoken = checkingCitedPages(FieldSessionService.shared.applyTeamLearningDisclosure(to: stripped),
+                                        keptWhole: isKeptWhole)
         lastReasoning = reasoning
         if let reasoning {
             // A reasoning trace is the model thinking about what the wearer just said — the same
@@ -1895,6 +1900,24 @@ class LLMService: ObservableObject {
         }
         history[index] = message
         return history
+    }
+
+    /// The `Source:` lines the last reply's cited-page check corrected (Plan KR follow-up), as the
+    /// model wrote them and as they are kept. The speech stream reads them: a line already said with
+    /// the page the model wrote is recognised as said, so the reply is not said again in full.
+    private(set) var citedPageReplacements: [CitedPageCheck.Replacement] = []
+
+    /// The reply with its cited manual pages checked (`FieldSessionService.checkCitedPages`). A
+    /// corrected line is also put into the model's history, so the next turn reads the page that
+    /// was kept. A reply the app wrote and keeps word for word (Plan MV P1) is left alone.
+    private func checkingCitedPages(_ reply: String, keptWhole: Bool) -> String {
+        guard !keptWhole else { return reply }
+        let result = FieldSessionService.shared.checkCitedPages(in: reply)
+        guard !result.replacements.isEmpty else { return reply }
+        citedPageReplacements = result.replacements
+        conversationHistory = Self.replacingSentencesInLastAssistant(
+            conversationHistory, replacements: result.replacements.map { (original: $0.original, replacement: $0.corrected) })
+        return result.text
     }
 
     /// The final reply joins the job's log beside the turn that asked for it (Plan GB P0), so a

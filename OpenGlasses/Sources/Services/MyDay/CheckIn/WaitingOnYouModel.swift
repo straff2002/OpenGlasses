@@ -217,6 +217,8 @@ enum WaitingOnYouText {
                 return String(localized: "No answer yet from \(expert)", comment: "My Day, Waiting on you: an expert hand-off still unanswered.")
             }
             return String(localized: "Escalation not answered", comment: "My Day, Waiting on you: an escalation still unanswered.")
+        case .unresolvedJob:
+            return String(localized: "Closed unresolved", comment: "My Day, Waiting on you: a job closed without the fault fixed, and with no return visit or handover.")
         default:
             return loop.title
         }
@@ -239,7 +241,7 @@ enum WaitingOnYouText {
             return [jobLabel(loop.job), needs].compactMap { $0 }.joined(separator: " · ")
         case .expertOrEscalation where loop.subject == nil:
             return [jobLabel(loop.job), loop.title.isEmpty ? nil : loop.title].compactMap { $0 }.joined(separator: " · ")
-        case .jobReport, .partsRequest, .deferredTask, .expertOrEscalation:
+        case .jobReport, .partsRequest, .deferredTask, .expertOrEscalation, .unresolvedJob:
             return jobLabel(loop.job)
         case .draft, .waitingOnOthers, .watcherFinding, .askAgain:
             return loop.subject
@@ -271,6 +273,7 @@ enum WaitingOnYouText {
         case .partsRequest: return "shippingbox"
         case .deferredTask: return "clock.arrow.circlepath"
         case .expertOrEscalation: return "person.wave.2"
+        case .unresolvedJob: return "exclamationmark.circle"
         }
     }
 

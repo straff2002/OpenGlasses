@@ -173,6 +173,10 @@ enum OpenLoopPhraser {
             }
             return String(localized: "the escalation on \(job) has no answer yet",
                           comment: "Spoken list item: an escalation still unanswered.")
+        case .unresolvedJob:
+            let job = jobNoun(loop.job)
+            return String(localized: "\(job) was closed unresolved",
+                          comment: "Spoken list item: a job closed today without the fault fixed, and with no return visit or handover; the job is e.g. the Smith job.")
         }
     }
 

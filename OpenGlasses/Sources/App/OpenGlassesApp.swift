@@ -10255,7 +10255,7 @@ class AppState: ObservableObject, AppStateProtocol {
                     if let replyStream, replyStream.didStream {
                         // Plan KP P1: the reply is final, so the whole card can show now.
                         hudAnswerCard.finishTurn(reply: response)
-                        await replyStream.finish(reply: response)
+                        await replyStream.finish(reply: response, pageCorrections: llmService.citedPageReplacements)
                         releaseReplyStreamStopListener(replyStream)
                         // A streamed reply reports no outcome: away from the screen on the
                         // phone's own speaker, it counts as unheard, and the conversation holds it.
@@ -10615,7 +10615,7 @@ class AppState: ObservableObject, AppStateProtocol {
                     guard speakResponse, conversationReset.isCurrent(turnGeneration) else { return }
                     if let replyStream, replyStream.didStream {
                         hudAnswerCard.finishTurn(reply: response)
-                        await replyStream.finish(reply: response)
+                        await replyStream.finish(reply: response, pageCorrections: llmService.citedPageReplacements)
                         releaseReplyStreamStopListener(replyStream)
                         return
                     }

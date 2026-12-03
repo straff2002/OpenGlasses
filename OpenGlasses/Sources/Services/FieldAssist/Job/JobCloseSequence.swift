@@ -77,7 +77,8 @@ enum JobCloseSequence {
                 return .ask("Not closed yet: \(owed) is still open, so this job cannot be recorded as "
                             + "resolved. Ask the technician whether the check passed — if it did, close "
                             + "that task with verified true, then close the job — or close the job now "
-                            + "with outcome 'deferred' and the check stays on the record as open.")
+                            + "with outcome 'deferred' (or 'unresolved' if they say it was not fixed and nobody "
+                            + "is coming back) and the check stays on the record as open.")
             case .screen:
                 outcome = .deferred
             }

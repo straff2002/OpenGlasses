@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - The job's loose ends, as open loops (Plan LE §10, P1)
 //
-// The five §10 rows, read from the records the P0 As built table names: the field sessions and
+// The five §10 rows, and a job closed unresolved (Plan KR follow-up), read from the records the P0 As built table names: the field sessions and
 // the send queue, together, the way `JobDayFeed` reads them. Pure — the sessions (with whether
 // each one's report went, which is a disk read the reader makes), the queue entries and the
 // organisation's sign-off rule all come in as values.
@@ -50,6 +50,7 @@ enum OpenLoopJobLoops {
         loops += parts(today)
         loops += deferredTasks(today)
         loops += handOffs(today)
+        loops += unresolvedJobs(today)
         return loops
     }
 
@@ -176,6 +177,21 @@ enum OpenLoopJobLoops {
                          action: .open(.job(route(session))))
             }
             return loops
+        }
+    }
+
+    // MARK: Closed unresolved
+
+    /// A job closed today as `unresolved` (Plan KR follow-up): the fault is still there and nobody
+    /// is booked to come back or has it in hand. One row a job; a job closed as deferred or
+    /// escalated is not one — a return visit or a handover is already its follow-up.
+    static func unresolvedJobs(_ today: [OpenLoopJobSession]) -> [OpenLoop] {
+        today.compactMap { item in
+            let session = item.session
+            guard let ended = session.endedAt, session.outcome == .unresolved else { return nil }
+            return OpenLoop(id: "unresolved:\(session.id)", source: .unresolvedJob, title: "",
+                            job: name(of: session), since: ended,
+                            action: .open(.job(.pastJob(sessionId: session.id))))
         }
     }
 

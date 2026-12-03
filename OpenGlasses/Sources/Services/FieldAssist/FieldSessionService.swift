@@ -4074,7 +4074,11 @@ final class FieldSessionService: ObservableObject {
     /// Read when a team learning is filed, so the turn that filed it can be withheld from the
     /// model's view of the job exactly — see `TeamLearningTurnWithholding`.
     var turnSourceID: String? {
-        didSet { turnSourceChanged() }
+        didSet {
+            // What each turn is given is filed under its id, for the cited-page check.
+            sourceCenter.enterTurn(turnSourceID)
+            turnSourceChanged()
+        }
     }
 
     /// `manual_lookup` searches that found nothing, in the turn in flight — keyed like a
@@ -4208,6 +4212,21 @@ final class FieldSessionService: ObservableObject {
         guard let session = activeSession else { return "No active Field Assist session." }
         return FieldSessionContextSnapshot.recall(session: session, events: logger?.readEvents() ?? [],
                                                   query: query, offset: offset)
+    }
+
+    /// The reply with each manual page it cites checked against the passages the model was given
+    /// in the turn in flight (Plan KR follow-up, build 808): a page of the same document, among
+    /// those given, that holds the cited words clearly better takes the cited page's place. Called
+    /// on the final reply of a Direct turn, before it is logged, shown, kept or spoken, so the
+    /// transcript, the job's record and "show me the page" all name the corrected page.
+    func checkCitedPages(in reply: String) -> CitedPageCheck.Result {
+        let given = sourceCenter.passagesGiven(inTurn: turnSourceID)
+        guard !given.isEmpty else { return .unchanged(reply) }
+        let result = CitedPageCheck.check(reply: reply, given: given)
+        if !result.corrections.isEmpty {
+            PrivacyLog.store(.ragDocuments, .citationPageCorrected, count: result.corrections.count, total: result.checked)
+        }
+        return result
     }
 
     func logAssistantMessage(_ text: String, citations: [String]? = nil) {

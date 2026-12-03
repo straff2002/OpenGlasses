@@ -2180,6 +2180,10 @@ enum PrivacyLog {
         /// (Plan JY P2): how many languages, how many rewrites, whether it answered. Never a
         /// question or a passage.
         case searchedByLanguage
+        /// A reply's cited manual page replaced with the page of the same manual, among the
+        /// passages the model was given, that holds the cited words (Plan KR follow-up): how many
+        /// pages changed, of how many citations weighed. Never a title, a page or a word.
+        case citationPageCorrected
         /// A distillation pass over the knowledge graph: how many rows it changed, of how many
         /// considered. Counts only — which fact was promoted or retired is the wearer's content.
         case distilled

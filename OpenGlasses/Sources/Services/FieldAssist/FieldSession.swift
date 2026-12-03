@@ -211,6 +211,12 @@ struct FieldSession: Codable, Identifiable, Equatable {
         }
     }
 
+    /// How the visit stands, and once it is closed, how it ended.
+    ///
+    /// The four closing outcomes say different things about the fault: `resolved` — fixed;
+    /// `deferred` — not fixed, and someone is coming back; `escalated` — not fixed, and it has been
+    /// handed on; `unresolved` — not fixed, and the job is closed with neither (the technician said
+    /// it failed, or could not be fixed). `cancelled` drops the job's record from delivery.
     enum Outcome: String, Codable {
         case inProgress = "in_progress"
         case paused
@@ -218,6 +224,7 @@ struct FieldSession: Codable, Identifiable, Equatable {
         case escalated
         case deferred
         case cancelled
+        case unresolved
 
         var displayName: String {
             switch self {
@@ -227,7 +234,41 @@ struct FieldSession: Codable, Identifiable, Equatable {
             case .escalated: return "Escalated"
             case .deferred: return "Deferred"
             case .cancelled: return "Cancelled"
+            case .unresolved: return "Unresolved"
             }
+        }
+
+        /// What a value nobody here knows decodes to: a record written by a later build, with an
+        /// outcome this one has no case for, still loads rather than taking the whole job with it.
+        /// `unresolved` claims the least — not fixed, no return visit, no handover — so nothing
+        /// counts the job as fixed, no return is promised, and the job stays among those worth
+        /// following up. A job that is still open keeps reading as open: openness is `endedAt`.
+        static let unknownValueFallback: Outcome = .unresolved
+
+        init(from decoder: Decoder) throws {
+            let raw = try decoder.singleValueContainer().decode(String.self)
+            self = Outcome(rawValue: raw) ?? Self.unknownValueFallback
+        }
+
+        /// The outcomes a job may be closed with, in the order a model is offered them.
+        static let closingOutcomes: [Outcome] = [.resolved, .unresolved, .deferred, .escalated, .cancelled]
+
+        /// Words a model has passed for `unresolved` (Plan KR follow-up).
+        static let unresolvedAliases: Set<String> = [
+            "failed", "fail", "failure", "not_fixed", "notfixed", "unfixed", "unsuccessful", "not_resolved",
+        ]
+
+        /// The closing outcome a model's `outcome` argument names, or nil when it names none.
+        /// Case, spaces and hyphens do not matter; `failed`, `not_fixed` and `unsuccessful` mean
+        /// `unresolved`, and `canceled` means `cancelled`. An open state (`in_progress`, `paused`)
+        /// is not a way to close a job, so it names none. Pure.
+        static func closing(_ raw: String) -> Outcome? {
+            let key = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                .replacingOccurrences(of: " ", with: "_").replacingOccurrences(of: "-", with: "_")
+            if unresolvedAliases.contains(key) { return .unresolved }
+            if key == "canceled" { return .cancelled }
+            guard let outcome = Outcome(rawValue: key), closingOutcomes.contains(outcome) else { return nil }
+            return outcome
         }
     }
 

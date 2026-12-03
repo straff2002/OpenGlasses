@@ -78,6 +78,89 @@ enum TechnicianRequest {
         ["wrapping", "up"], ["wrapup"],
     ]
 
+    // MARK: - The outcome the technician named
+
+    /// The outcome the technician named in their own closing words, or nil when they named none
+    /// (Plan KR follow-up, build 808): "close the job as failed" said `unresolved`, the model passed
+    /// `deferred`, and the record kept the model's word. Read so the technician's word wins.
+    ///
+    /// Narrow and English, like the other command words here:
+    /// - **escalated** — "escalate", "escalated", "escalating" (not negated);
+    /// - **deferred** — "defer", "deferred", "return visit", and a return the technician says they
+    ///   will make ("I'm coming back", "I'll come back", "come back tomorrow"), not negated. "The
+    ///   fault keeps coming back" and "I'm not coming back" name nothing;
+    /// - **unresolved** — "unresolved", "unsuccessful", "unfixed"; "failed" or "failure" after "as"
+    ///   or after "job" ("close the job as failed", "the job has failed"); "fix", "fixed",
+    ///   "resolve" or "resolved" with a negating word just before ("not fixed", "couldn't fix it",
+    ///   "wasn't fully resolved", "unable to fix");
+    /// - **resolved** — "fixed" or "resolved", not negated.
+    ///
+    /// When more than one is named the more specific wins: a handover, then a return visit, then
+    /// not fixed, then fixed — "not fixed, I'll come back tomorrow" is deferred. Words that cancel
+    /// name nothing: cancelling stays with the cancel rules (`FieldSessionTool.endRefusal`).
+    /// A test that failed is not a job that failed ("the pressure test failed") and names nothing.
+    /// Pure.
+    static func statedOutcome(_ said: String) -> FieldSession.Outcome? {
+        let words = self.words(said)
+        guard !words.isEmpty, !words.contains(where: cancelWords.contains) else { return nil }
+        // A negating word just before (one word may stand between: "wasn't fully fixed").
+        func negated(at index: Int) -> Bool {
+            words[max(0, index - 2)..<index].contains(where: negatingWords.contains)
+        }
+        var named: Set<FieldSession.Outcome> = []
+        for (index, word) in words.enumerated() {
+            let previous = index >= 1 ? words[index - 1] : ""
+            let twoBack = index >= 2 ? words[index - 2] : ""
+            if escalatedWords.contains(word), !negated(at: index) { named.insert(.escalated) }
+            if deferWords.contains(word), !negated(at: index) { named.insert(.deferred) }
+            if unresolvedWords.contains(word) { named.insert(.unresolved) }
+            // "as failed", "as a failure", "the job failed", "the job has failed".
+            if failWords.contains(word),
+               previous == "as" || jobWords.contains(previous) || (twoBack == "as" && previous == "a")
+                || (jobWords.contains(twoBack) && ["has", "had", "was", "is"].contains(previous)) {
+                named.insert(.unresolved)
+            }
+            if fixWords.contains(word) {
+                if negated(at: index) {
+                    named.insert(.unresolved)
+                } else if word == "fixed" || word == "resolved" {
+                    named.insert(.resolved)
+                }
+            }
+        }
+        for phrase in deferPhrases {
+            for start in words.indices where start + phrase.count <= words.count
+                && Array(words[start..<(start + phrase.count)]) == phrase && !negated(at: start) {
+                named.insert(.deferred)
+            }
+        }
+        for outcome in [FieldSession.Outcome.escalated, .deferred, .unresolved, .resolved] where named.contains(outcome) {
+            return outcome
+        }
+        return nil
+    }
+
+    private static let cancelWords: Set<String> = [
+        "cancel", "cancelling", "canceling", "cancelled", "canceled",
+    ]
+    private static let negatingWords: Set<String> = [
+        "not", "never", "couldnt", "cant", "cannot", "didnt", "wasnt", "isnt", "hasnt", "havent",
+        "arent", "werent", "wont", "unable", "dont", "doesnt",
+    ]
+    private static let escalatedWords: Set<String> = ["escalate", "escalated", "escalating"]
+    private static let deferWords: Set<String> = ["defer", "deferred", "deferring"]
+    /// A return the technician said they will make — never "the fault keeps coming back".
+    private static let deferPhrases: [[String]] = [
+        ["return", "visit"], ["im", "coming", "back"], ["am", "coming", "back"], ["were", "coming", "back"],
+        ["ill", "come", "back"], ["well", "come", "back"], ["coming", "back", "tomorrow"],
+        ["coming", "back", "later"], ["coming", "back", "next"], ["come", "back", "tomorrow"],
+        ["come", "back", "later"], ["come", "back", "next"],
+    ]
+    private static let unresolvedWords: Set<String> = ["unresolved", "unsuccessful", "unfixed"]
+    private static let failWords: Set<String> = ["failed", "failure", "fail"]
+    private static let jobWords: Set<String> = ["job", "jobs"]
+    private static let fixWords: Set<String> = ["fix", "fixed", "resolve", "resolved"]
+
     // MARK: - Asking for a person
 
     /// Whether the words ask for a person (Plan KE P1): "escalate", or someone to reach with a word
