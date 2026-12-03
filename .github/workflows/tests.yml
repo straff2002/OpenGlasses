@@ -191,8 +191,8 @@ jobs:
 
   test:
     runs-on: macos-26
-    # Setup before the build (~7 min) + the build's 60 + the tests' 50, with a little to spare.
-    timeout-minutes: 120
+    # Setup before the build (~7 min) + the build's 60 + the tests' 75, plus the uploads after them.
+    timeout-minutes: 150
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -318,8 +318,10 @@ jobs:
         # 2026, but a slow hosted runner runs every suite two to three times slower: run
         # 43355721534 was still passing tests when a 35-minute limit stopped it. Leave room for
         # that and for Xcode's result finalization while keeping this phase and the whole job
-        # bounded; a success line alone is not a pass.
-        timeout-minutes: 50
+        # bounded; a success line alone is not a pass. By early December 2026 green runs took
+        # 38-49 minutes, and runs 46951850883 (main) and 47010510209 (attempt 1: every test had
+        # passed) were stopped by a 50-minute limit, so it is 75.
+        timeout-minutes: 75
         run: |
           set -o pipefail
           # -skipPackagePluginValidation/-skipMacroValidation: a fresh runner has trusted no
