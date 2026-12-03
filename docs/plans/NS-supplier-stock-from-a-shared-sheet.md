@@ -4,9 +4,10 @@
 connection is per company account) was taken by the owner on 2026-12-03. The same day the owner
 suggested that the partner be able to offer one distributor's sheet to several companies without them
 seeing its key or link, set up in the partner's own Google Cloud: that is decision 10 and §0–§2.
-Decisions 1–10 have recommendations and are not yet taken. Decision 8's is a live read of the sheet on
-every question (§4); decision 9's is that service account keys stay on the licence service and phones
-get hour-long tokens through the seat channel (§2).
+The owner took decisions 1–10 as recommended on 2026-12-03: among them a live read of the sheet on
+every question (8, §4), and service account keys kept on the licence service, with phones given
+hour-long tokens through the seat channel (9, §2). Decision 11, the same day: build a seam for a
+later sign-in without key files, not the sign-in itself (§2).
 **Track:** Field Assist stock.
 **Builds on:**
 - Plan [IH](IH-van-stock.md): `VanStockMatcher`, `SpokenPartNumber`, `CSVReader` and the header words
@@ -150,6 +151,13 @@ destination host pattern and allows that one hop only.
   the copy's time, as for any failed read. A phone asks at most once an hour per connection.
 - **Rotating a key:** the partner uploads a new key and deletes the old one in Google Cloud; no phone
   changes.
+- **Later, without key files (decision 11):** the partner could instead let our own Google identity
+  act as his service account (the Service Account Token Creator role on that one account), and the
+  licence service would ask Google's IAM Credentials API for the token. He would never download a key
+  and could withdraw it in one click. It needs a Google identity of our own for the licence service,
+  so it is not built now. The token minting sits behind one seam with two sources, `keyFile` (built)
+  and `impersonation` (a stub that refuses), so it can be added without touching phones or the
+  portal's assignment.
 
 ### 3 · The snapshot
 
@@ -238,39 +246,41 @@ Nothing in this plan waits for that.
 
 ## Decisions for the owner
 
-Decision 0 was taken by the owner on 2026-12-03. Decisions 1–10 are recommendations awaiting the owner.
+All taken by the owner on 2026-12-03: decision 0 first, 1–10 as recommended, and 11 as a seam only.
 
 0. **A company's own connection.** *Taken 2026-12-03:* one per company account, never assigned to
    another company.
-1. **A new tool or a `van_stock` action.** *Recommended:* a new `supplier_stock`, registered only when a
+1. **A new tool or a `van_stock` action.** *Taken as recommended 2026-12-03:* a new `supplier_stock`, registered only when a
    sheet is set. It keeps the supplier's figure apart from the technician's count in both wording and
    code, and adds no tool to a phone without a supplier.
-2. **Where the pilot starts.** *Recommended:* the link, on a tab made for it. The service account follows
+2. **Where the pilot starts.** *Taken as recommended 2026-12-03:* the link, on a tab made for it. The service account follows
    in the same plan for a distributor who won't share by link.
-3. **Who makes the service accounts.** *Recommended, as the owner expects (2026-12-03):* the partner, in
+3. **Who makes the service accounts.** *Taken 2026-12-03:* the partner, in
    his own Google Cloud project, one per distributor and one per company that needs its own; a company
    may bring its own for its own connection. Each partner's reads then count against his own Google
    quotas, not ours. A project holds 100 service accounts unless more are asked for, and new Google Cloud
    organisations block key creation by a default policy the partner would need to lift.
-4. **How many suppliers per company.** *Recommended:* up to three.
-5. **Branch.** *Recommended:* a default branch per company, with other branches named when it has none.
-6. **A phone with no company.** *Recommended:* may paste a link (the link way only). No service account
+4. **How many suppliers per company.** *Taken as recommended 2026-12-03:* up to three.
+5. **Branch.** *Taken as recommended 2026-12-03:* a default branch per company, with other branches named when it has none.
+6. **A phone with no company.** *Taken as recommended 2026-12-03:* may paste a link (the link way only). No service account
    without a company account.
-7. **Prices.** *Recommended:* never read, even when the sheet has them.
-8. **Freshness.** *Recommended:* a live read on every question, waiting at most 3 seconds, else the
+7. **Prices.** *Taken as recommended 2026-12-03:* never read, even when the sheet has them.
+8. **Freshness.** *Taken as recommended 2026-12-03:* a live read on every question, waiting at most 3 seconds, else the
    saved copy with its time; a follow-up within a minute reuses the read. The alternative reads on a
    question only when the copy is over 15 minutes old, which saves reads but can answer from a copy up
    to 15 minutes old without the technician knowing it isn't live.
-9. **Where the key lives.** *Recommended:* on the licence service only, with phones given hour-long
+9. **Where the key lives.** *Taken as recommended 2026-12-03:* on the licence service only, with phones given hour-long
    tokens through the seat channel (§2). A key shared by several companies can't be taken back from one
    company once it is on that company's phones, and the owner wants it out of companies' and users'
    sight. The cost is one seat action and a dependency on the licence service once an hour per phone;
    no sheet data passes through it. (The first draft recommended sealing the key to phones.)
-10. **A supplier the partner offers to several companies.** *Recommended, as the owner suggested
-   (2026-12-03):* yes. The partner sets a distributor up once on a Suppliers page and assigns it to any
+10. **A supplier the partner offers to several companies.** *Taken as recommended 2026-12-03:* yes. The partner sets a distributor up once on a Suppliers page and assigns it to any
    of his companies, by link (one company, or a pilot) or by service account (several companies). The
    connection is used for that distributor's tab only (§0). Companies and technicians see the
    supplier's name, never its link or key.
+
+11. **A sign-in without key files.** *Taken 2026-12-03:* not now; build the seam (§2) so it can be added
+   if suppliers multiply.
 
 ## Risks
 
