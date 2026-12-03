@@ -8,6 +8,9 @@ struct SupplierDefinition: Equatable, Sendable, Identifiable {
         case company
         /// Pasted on this phone, kept device-only in the Keychain. Link way only.
         case personal
+        /// Added on this phone from the supplier's in-store card (Plan NS P5), by the card's id; its
+        /// links are kept device-only in the Keychain. Link way only.
+        case card(String)
     }
 
     let id: String
@@ -27,6 +30,9 @@ struct SupplierDefinition: Equatable, Sendable, Identifiable {
     let origin: Origin
 
     var isCompany: Bool { if case .company = origin { return true } else { return false } }
+
+    /// The card it was added from, for a supplier added on this phone from an in-store code.
+    var cardId: String? { if case .card(let id) = origin { return id } else { return nil } }
 }
 
 /// The supplier a phone with no company pasted (decision 6): a name, the link, and a branch.
@@ -63,10 +69,42 @@ enum SupplierStockSetup {
         var dropped: [String]
     }
 
-    /// The suppliers in force. A phone in a company reads only the company's (the profile's valid
+    /// The suppliers in force. A phone in a company reads the company's (the profile's valid
     /// entries, at most ten, each id and sheet slot once); a phone with no company reads the one it
-    /// pasted, by link.
-    static func resolve(profile: ConfigProfile?, personal: PersonalSupplier?) -> Resolved {
+    /// pasted, by link. Then, on either (Plan NS P5), the suppliers added on this phone from their
+    /// in-store cards, in the order they were added, while the whole stays within ten and, on a
+    /// company phone, while the company allows them.
+    static func resolve(profile: ConfigProfile?, personal: PersonalSupplier?, cards: [CardSupplier] = [],
+                        cardsAllowed: Bool = true) -> Resolved {
+        var resolved = resolveOwn(profile: profile, personal: personal)
+        guard !cards.isEmpty else { return resolved }
+        guard profile == nil || cardsAllowed else {
+            resolved.dropped += cards.map { notUsed($0.name, String(localized: "your company has turned off suppliers added on this phone",
+                                                                     comment: "Supplier stock settings: why a supplier added from its code is not read. Lower case, part of a sentence.")) }
+            return resolved
+        }
+        var ids = Set(resolved.suppliers.map(\.id))
+        for card in cards {
+            guard let definition = card.definition(), ids.insert(definition.id).inserted else {
+                resolved.dropped.append(notUsed(card.name, String(localized: "its card names no sheet for the branches chosen",
+                                                                  comment: "Supplier stock settings: why a supplier added from its code is not read. Lower case, part of a sentence.")))
+                continue
+            }
+            guard resolved.suppliers.count < SupplierContract.maximumSuppliers else {
+                resolved.dropped.append(notUsed(card.name, String(localized: "this phone already reads ten suppliers' lists",
+                                                                  comment: "Supplier stock settings: why a supplier added from its code is not read. Lower case, part of a sentence.")))
+                continue
+            }
+            resolved.suppliers.append(definition)
+        }
+        return resolved
+    }
+
+    /// "Northside Supply: <why>", for Settings' "Not used on this phone".
+    private static func notUsed(_ name: String, _ why: String) -> String { "\(name): \(why)" }
+
+    /// The company's suppliers, or the pasted one.
+    private static func resolveOwn(profile: ConfigProfile?, personal: PersonalSupplier?) -> Resolved {
         guard let profile else {
             guard let personal, personal.problem == nil else { return Resolved(suppliers: [], dropped: []) }
             let branch = personal.branch.flatMap { $0.isEmpty ? nil : $0 }

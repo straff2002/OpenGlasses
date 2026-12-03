@@ -78,6 +78,14 @@ final class SupplierStockTool: NativeTool, ConditionallyOfferedTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        // A supplier added from its card and since withdrawn by its publisher is said once, first
+        // (Plan NS P5), whatever the question.
+        let withdrawn = service.takeWithdrawalNotices()
+        let reply = await answer(args)
+        return withdrawn.isEmpty ? reply : (withdrawn + [reply]).joined(separator: " ")
+    }
+
+    private func answer(_ args: [String: Any]) async -> String {
         let action = (args["action"] as? String)?.lowercased() ?? "check"
         let part = (args["part"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
         let words = (args["description"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty

@@ -182,6 +182,29 @@ final class TelemetryOptOutGuardTests: XCTestCase {
         XCTAssertTrue(NetworkRouteRegistry.requiredPrivacyManifestTypes.contains("NSPrivacyCollectedDataTypeDeviceID"))
     }
 
+    /// Plan NS P5 — new egress: a supplier's in-store card is fetched from the vendor's licence
+    /// service by its id. Nothing about the person or the phone goes, and the service keeps only an
+    /// anonymous daily count per card (decision 13); the manifest's header, both Privacy footers and
+    /// the route say so, in the same change as the fetch.
+    func testSupplierCardFetchesAreDisclosedInTheManifestAndThePrivacyCopy() throws {
+        let manifest = normalisedWhitespace(try sourceText(Self.privacyManifest))
+        XCTAssertTrue(manifest.contains("fetches the supplier's signed stock-list card from the same service by the card's id alone"),
+                      "PrivacyInfo.xcprivacy's header no longer names the supplier card fetch")
+        XCTAssertTrue(manifest.contains("the service keeps only an anonymous count of fetches per card per day"))
+
+        let privacyCopy = normalisedWhitespace(try sourceText("OpenGlasses/Sources/App/Views/SettingsView.swift"))
+        let sentence = "A supplier's in-store code you scan fetches the supplier's stock-list card from Avenkin's licence service by the code alone, sending nothing about you or this phone, about once a day while the supplier is on this phone; the service keeps only an anonymous count of fetches per card each day."
+        XCTAssertEqual(privacyCopy.components(separatedBy: sentence).count - 1, 2,
+                       "both Privacy footers (phone-only and glasses builds) disclose the supplier card fetch")
+
+        XCTAssertEqual(NetworkRoute.supplierCard.dataClasses, [.telemetryFree])
+        XCTAssertEqual(NetworkRoute.supplierCard.endpointClass, .firstPartyCloud)
+        XCTAssertTrue(NetworkRoute.supplierCard.purpose.contains("anonymous count of fetches per card per day"))
+        let sender = try sourceText("OpenGlasses/Sources/Services/FieldAssist/SupplierStock/SupplierCardService.swift")
+        XCTAssertTrue(sender.contains("MedicalEgressGuard.check(.supplierCard)"),
+                      "the card fetcher sends without asking the medical guard for its route")
+    }
+
     /// Plan NG — new egress: a team learning a technician files in a portal company goes to the
     /// vendor's licence service for the company's administrator. The manifest's header names what it
     /// sends, user content is declared, both Privacy footers say so in decision 10's words, and the

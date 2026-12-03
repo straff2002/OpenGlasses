@@ -243,6 +243,9 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     /// Plan NS: an hour-long read-only token for a supplier's sheet, asked of the licence service over
     /// the seat channel. Rides the seat client's transport (`licenceSeatLease`) under its own guard.
     case supplierSheetToken
+    /// Plan NS P5: a supplier's signed in-store card, read from the licence host by the card's id when
+    /// a person scans the supplier's code or opens its link, and about once a day after.
+    case supplierCard
 
     // MARK: Account linking
     case claudeOAuthToken
@@ -311,6 +314,7 @@ extension NetworkRoute {
         case .supplierSheetLink: return "Read a supplier's stock list, by part, branch and quantity, from the Google Sheet the supplier shares by link: the sheet's address is sent to Google and nothing else; no prompt text, person or job. Each branch address the company's profile gives is placed once with Apple's geocoder (only the address is sent), and the technician's location orders the answer on the phone and is never sent."
         case .supplierSheetAPI: return "Read a supplier's stock list, by part, branch and quantity, from the Google Sheet the supplier shares with its service account, through the Sheets API with a read-only token: the sheet's id and the token are sent to Google and nothing else; no prompt text, person or job. Each branch address the company's profile gives is placed once with Apple's geocoder (only the address is sent), and the technician's location orders the answer on the phone and is never sent."
         case .supplierSheetToken: return "Ask the vendor's licence service, signed by this phone's seat, for an hour-long read-only token for a supplier's stock sheet: the seat's lease and the supplier's id, and nothing else."
+        case .supplierCard: return "Fetch a supplier's signed stock-list card from the vendor's licence service, by the card's id from the supplier's code the person scanned or the link they opened, when it is added and about once a day after: one GET with no cookie, account, seat or identifier of this phone, and nothing about the person. The service keeps only an anonymous count of fetches per card per day."
         case .offlineEndpointSync: return "Flush queued offline records to the configured sync endpoint."
         case .twitchChatSocket: return "Read and post broadcast chat messages."
         case .jobRecordingOfficeSync: return "Send a recorded job — its video, sound, timeline and transcript — to the organisation's own office, the one this phone is paired with."
@@ -407,6 +411,8 @@ extension NetworkRoute {
         // The sheet's address (as good as a key for a link-shared sheet) or a token; no user content.
         case .supplierSheetLink, .supplierSheetAPI: return [.credential]
         case .supplierSheetToken: return [.deviceIdentifier]
+        // The card's id, printed in the supplier's store: nothing about the person or the phone.
+        case .supplierCard: return [.telemetryFree]
         case .licenceSeatLease: return [.deviceIdentifier]
         // The technician's own words about a machine, and the seat that signs them.
         case .teamLearningPortal: return [.transcript, .deviceIdentifier]
@@ -451,7 +457,7 @@ extension NetworkRoute {
              .localModelRepositoryMetadata, .localModelDownload, .ttsVoiceModelDownload,
              .asrModelDownload, .fingerspellingModelDownload, .searchModelDownload, .localizationCatalogDownload,
              .clawHubCatalog, .vaultPackCatalog, .weatherAttributionMark, .licenceSeatLease, .teamLearningPortal,
-             .supplierSheetToken:
+             .supplierSheetToken, .supplierCard:
             return .firstPartyCloud
         case .webSearch, .newsHeadlines, .podcastDirectory, .currencyRates,
              .aircraftOverhead, .aedDirectory, .twitchChatSocket, .playbookHTTPStep, .recipeAddOn,
@@ -530,6 +536,7 @@ extension NetworkRoute {
         switch self {
         case .recipeAddOn: return "BoundedAddOnHTTPTransport"
         case .addOnAuthoringDocs: return "BoundedAddOnDocsFetcher"
+        case .supplierCard: return "BoundedSupplierCardFetcher"
         default: return nil
         }
     }
@@ -583,6 +590,7 @@ extension NetworkRoute {
         case .squareStockAPI: return ["URLSessionStockSystemTransport"]
         case .supplierSheetLink, .supplierSheetAPI: return ["URLSessionSupplierSheetTransport"]
         case .supplierSheetToken: return []
+        case .supplierCard: return []
         case .licenceSeatLease: return ["DeviceSeatHTTPClient"]
         case .teamLearningPortal: return []
         case .offlineEndpointSync: return ["EndpointSyncSink"]

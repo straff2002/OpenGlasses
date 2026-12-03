@@ -32,7 +32,12 @@
   photos and readings by count; never a photo, reading, customer or site. The
   phone then fetches the administrator's decisions. Declared below as
   OtherUserContent (linked to the seat) beside the seat's DeviceID; never under
-  HIPAA mode or Medical Local Only. Every other transmission is user-directed app functionality sent under
+  HIPAA mode or Medical Local Only. A supplier's in-store code the person scans
+  fetches the supplier's signed stock-list card from the same service by the
+  card's id alone, when it is added and about once a day after (Plan NS P5): no
+  cookie, account, seat or identifier of the phone, and nothing about the person,
+  so nothing is collected; the service keeps only an anonymous count of fetches
+  per card per day. Every other transmission is user-directed app functionality sent under
   the user's own API keys to third-party providers (Anthropic / OpenAI / Gemini / Groq / OpenRouter
   / etc. for LLM + vision, ElevenLabs / OpenAI / xAI / Gemini for TTS, Deepgram for diarized
   captions, Deepgram or OpenAI for dictation when the wearer chooses a cloud

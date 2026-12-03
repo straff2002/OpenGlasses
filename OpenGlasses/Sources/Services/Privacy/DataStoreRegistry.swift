@@ -117,6 +117,11 @@ enum SensitiveStore: String, CaseIterable {
     case supplierStockSnapshot
     /// The supplier a phone with no company pasted (Plan NS decision 6): its name, link and branch.
     case supplierStockPersonalLink
+    /// Suppliers added on this phone from their in-store cards (Plan NS P5): what is kept of each
+    /// card, without its links.
+    case supplierCardSuppliers
+    /// Those suppliers' sheet links, by card (Plan NS P5): one device-only Keychain item.
+    case supplierCardLinks
     case learningCandidates
     /// Experience recordings (Plan IM P1): what a technician recorded of what they already know,
     /// with its audio for 30 days.
@@ -998,6 +1003,31 @@ enum SensitiveStore: String, CaseIterable {
                           deleteSubject: .notSubjectLinked, owner: "SupplierPersonalLinkStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/SupplierStock/SupplierStockStore.swift"],
                           location: "Keychain supplierStock.personal: the supplier's name, link and branch")
+        case .supplierCardSuppliers:
+            // A supplier added from its in-store card (Plan NS P5): the card's id, the supplier's
+            // name, supplies line, branches (with the addresses the supplier published), sheets'
+            // tabs and branches covered, columns, when the card was signed, added and last checked,
+            // and the branches the person chose; withdrawals not yet said, by name. Never a link.
+            // The choice of branches says roughly where the person works, so it is the wearer's.
+            // Protected and excluded from backup, like the links it goes with. Removed with Remove
+            // supplier, or when the supplier withdraws the card.
+            return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("kept until removed or withdrawn by the supplier"),
+                          deleteAll: .api("SupplierCardStore.removeAll()"),
+                          deleteSubject: .notSubjectLinked, owner: "SupplierCardStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/SupplierStock/SupplierCardStore.swift"],
+                          location: "Application Support/FieldAssist/supplier-cards/cards.v1.json")
+        case .supplierCardLinks:
+            // The sheet links of the suppliers added from cards (Plan NS P5). A link to a link-shared
+            // sheet is as good as a key, so they are one device-only Keychain item that reaches no
+            // backup; never shown, never logged. Removed with the supplier.
+            return Record(store: self, dataClass: .credential, subjectLinkage: .wearer,
+                          protection: .keychainAfterFirstUnlockThisDeviceOnly, backupExcluded: true,
+                          retention: .none, deleteAll: .api("SupplierCardStore.removeAll()"),
+                          deleteSubject: .notSubjectLinked, owner: "SupplierCardStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/SupplierStock/SupplierCardStore.swift"],
+                          location: "Keychain supplierStock.cards: each card's sheet links")
 
         case .stagedStockUse:
             // Parts noted as used where a business's own system holds the count (Plan MM P3): the

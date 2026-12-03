@@ -122,6 +122,16 @@ final class StorageIdentifierGuardTests: XCTestCase {
                            + "revocation, so a revoked profile would be honoured again.")
     }
 
+    /// Plan NS P5: a supplier's in-store card is signed under its own domain by the profile key. A
+    /// printed code never changes, so neither may the domain or the format its card is signed under.
+    func testSupplierCardSigningDomainIsPinned() {
+        XCTAssertEqual(OpenGlasses.SupplierCardContract.signingDomain, "\(Self.slug).supplier-card.v1\n",
+                       "SupplierCardContract.signingDomain changed. Every printed supplier code would "
+                           + "stop adding its supplier, and every added supplier would stop refreshing.")
+        XCTAssertEqual(OpenGlasses.SupplierCardContract.format, "\(Self.slug).supplier-card")
+        XCTAssertNotEqual(OpenGlasses.SupplierCardContract.signingDomain, text(ProfileVerification.profileSigningDomain))
+    }
+
     func testAdminCardSigningDomainIsPinned() {
         XCTAssertEqual(AdminSecrets.cardSigningDomain, "\(Self.slug).admin-card.v1\n",
                        "AdminSecrets.cardSigningDomain changed. Every issued admin card would stop "

@@ -1012,6 +1012,8 @@ enum PrivacyLog {
         case wearablesCallback, enrol, other
         /// `install-addon` (Plan GF): offers an add-on file for review. Never the link's address.
         case addOn
+        /// `add-supplier` (Plan NS P5): offers a supplier's in-store card for review. Never the card id.
+        case addSupplier
     }
 
     enum DeepLinkVerdict: String {
@@ -2135,6 +2137,10 @@ enum PrivacyLog {
         /// The handovers an expert was sent (Plan KM P2): whether one was added or replaced, how
         /// many photos, how many clocks a relaunch recovered. Never an organisation, a job or a name.
         case assistingHandovers
+        /// Suppliers added from their in-store cards (Plan NS P5): a card refused or kept on a
+        /// refresh, by the failure's name (`declined` with a detail like `badSignature`). Never a
+        /// card id, a supplier's name or a link.
+        case supplierCards
         /// The expert's own ledger of the time replies they sent (Plan KM P4): how many rows, and
         /// failures. Never an organisation, a job or a minute figure.
         case expertLedger

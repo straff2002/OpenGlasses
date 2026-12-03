@@ -6,7 +6,8 @@ import CoreLocation
 ///
 /// The suppliers come from the company's profile (at most ten; each sheet's link sealed under the
 /// company secret and opened only when read) or, on a phone with no company, the one link its owner
-/// pasted. A link supplier's tab is read as CSV; a service-account supplier's through the Sheets API
+/// pasted; and, on either, the suppliers added on this phone from their in-store cards (Plan NS P5),
+/// unless the company turns that off, within the same ten. A link supplier's tab is read as CSV; a service-account supplier's through the Sheets API
 /// with a token from the licence service. The phone reads Google directly: no sheet data passes
 /// through a server of ours. Reads follow §4 (`SupplierStockReadCoordinator`): live on every
 /// question within three seconds, else the saved copy with its time; at launch and on foreground
@@ -27,6 +28,14 @@ final class SupplierStockService: ObservableObject {
         var directory: URL? = nil
         /// Places a branch's address (the owner's change of 2026-12-03).
         var geocoder: SupplierBranchGeocoding = AppleSupplierBranchGeocoder()
+        /// The suppliers added from in-store cards (Plan NS P5): what is kept of each, and its links.
+        var cards: SupplierCardStore = .device()
+        /// Reads a card from the licence host (`supplierCard`).
+        var cardFetcher: SupplierCardFetching = BoundedSupplierCardFetcher()
+        /// The keys a card must be signed with: the profile-signing keys this app pins.
+        var cardKeys: [String: String] = ProfileVerification.productionKeys
+        /// Whether the company lets this phone add suppliers from their cards (asked only on a company phone).
+        var cardsAllowed: @MainActor () -> Bool = { Config.organizationAllowsSupplierCards }
     }
 
     static let shared = SupplierStockService()
@@ -37,6 +46,14 @@ final class SupplierStockService: ObservableObject {
     @Published private(set) var dropped: [String] = []
     /// How the last read of each supplier went, this run of the app.
     @Published private(set) var outcomes: [String: SupplierReadOutcome] = [:]
+    /// The suppliers added on this phone from their in-store cards, in the order they were added.
+    @Published private(set) var cardSuppliers: [CardSupplier] = []
+    /// Withdrawals not yet said: each supplier's name.
+    @Published private(set) var withdrawnNames: [String] = []
+
+    /// The phone's last location, for ordering a card's branches nearest first in its review. Read,
+    /// never asked for, never sent. Set by the app at launch.
+    var location: @MainActor () -> CLLocation? = { nil }
 
     let store: SupplierStockSnapshotStore
     let tokens = SupplierTokenClient()
@@ -54,11 +71,18 @@ final class SupplierStockService: ObservableObject {
     /// A service-account tab's title, found once per sheet.
     private var tabTitles: [String: String] = [:]
     private var watching: AnyCancellable?
+    /// Cards fetched again after a failed read, until a read of theirs succeeds: once per streak.
+    private var refetchedAfterFailure: Set<String> = []
+    /// Cards being fetched again right now.
+    private var refreshing: Set<String> = []
 
     init(seams: Seams = Seams()) {
         self.seams = seams
         self.store = SupplierStockSnapshotStore(directory: seams.directory)
         tokens.now = seams.now
+        let file = seams.cards.load()
+        cardSuppliers = file.suppliers
+        withdrawnNames = file.withdrawnNames
     }
 
     /// Follow the profile from now on, and settle what is in force. Called once at launch.
@@ -79,12 +103,17 @@ final class SupplierStockService: ObservableObject {
     /// Whether this phone is in a company (and so reads only the company's suppliers).
     var isCompanyPhone: Bool { seams.profile() != nil }
 
+    /// Whether a supplier may be added here from its in-store card: always with no company, and on a
+    /// company phone unless the company's profile turns it off.
+    var cardsAllowedHere: Bool { !isCompanyPhone || seams.cardsAllowed() }
+
     // MARK: - What is in force
 
     /// Work out the suppliers from the profile (or the pasted link), and delete the copy, read time
     /// and token of any supplier no longer among them.
     func reconcile() {
-        let resolved = SupplierStockSetup.resolve(profile: seams.profile(), personal: seams.personal.load())
+        let resolved = SupplierStockSetup.resolve(profile: seams.profile(), personal: seams.personal.load(),
+                                                  cards: cardSuppliers, cardsAllowed: seams.cardsAllowed())
         let ids = Set(resolved.suppliers.map(\.id))
         for gone in Set(suppliers.map(\.id)).union(store.snapshots.keys).subtracting(ids) {
             reads.forget(gone)
@@ -157,10 +186,11 @@ final class SupplierStockService: ObservableObject {
         }
     }
 
-    /// Launch and foreground (never the background): each supplier whose copy is missing or over an
-    /// hour old is read once.
+    /// Launch and foreground (never the background): each card due its daily check is fetched again,
+    /// then each supplier whose copy is missing or over an hour old is read once.
     func appBecameActive() async {
         reconcile()
+        await refreshDueCards()
         await placeBranches()
         for supplier in suppliers {
             _ = await reads.refreshIfStale(supplier.id) { [weak self] in
@@ -176,6 +206,23 @@ final class SupplierStockService: ObservableObject {
     /// company's branches kept. Every sheet must read, or the copy stays as it was: a list missing
     /// one region's file would say "none" where the part is.
     func read(_ supplier: SupplierDefinition) async -> Result<SupplierStockSnapshot, SupplierStockReadFailure> {
+        let result = await readSheets(supplier)
+        if let cardId = supplier.cardId {
+            switch result {
+            case .success:
+                refetchedAfterFailure.remove(cardId)
+            case .failure(let failure):
+                // A card supplier's read failed in a way a changed card could mend: fetch the card
+                // again now, once per streak of failures, apart from this read (whose answer stands).
+                if SupplierCardRefresh.refetchesCard(after: failure), refetchedAfterFailure.insert(cardId).inserted {
+                    Task { @MainActor [weak self] in await self?.refreshCard(cardId) }
+                }
+            }
+        }
+        return result
+    }
+
+    private func readSheets(_ supplier: SupplierDefinition) async -> Result<SupplierStockSnapshot, SupplierStockReadFailure> {
         guard suppliers.contains(supplier) else { return .failure(.noLink) }
         let linked = links(for: supplier)
         guard linked.count == supplier.sheets.count, !linked.isEmpty else { return .failure(.noLink) }
@@ -277,6 +324,162 @@ final class SupplierStockService: ObservableObject {
         reconcile()
     }
 
+    // MARK: - Suppliers added from in-store cards (Plan NS P5)
+
+    /// Fetch and verify a card for its review, and order its branches nearest first. A card that
+    /// fails verification is refused outright, never shown under the name it claims.
+    func fetchCardForReview(_ cardId: String) async -> Result<SupplierCardIntake.Review, SupplierCardReviewFailure> {
+        guard cardsAllowedHere else { return .failure(.init(text: SupplierCardAddError.notAllowed.message)) }
+        switch await seams.cardFetcher.fetch(cardId: cardId) {
+        case .blockedLocalOnly:
+            return .failure(.init(text: String(localized: "Medical Compliance keeps this phone local-only, so a supplier's card can't be fetched.",
+                                               comment: "Supplier card review: the medical guard refused the fetch.")))
+        case .unreachable:
+            return .failure(.init(text: String(localized: "Couldn't reach the supplier's card. Check the connection and scan it again.",
+                                               comment: "Supplier card review: the licence host did not answer.")))
+        case .gone:
+            return .failure(.init(text: String(localized: "This code doesn't name a supplier's card any more. Ask the supplier for a new one.",
+                                               comment: "Supplier card review: the card is unknown or withdrawn (404 or 410).")))
+        case .document(let data):
+            switch SupplierCardVerifier.open(data, expectedCardId: cardId, keys: seams.cardKeys) {
+            case .failure(let failure):
+                PrivacyLog.store(.supplierCards, .declined, detail: PrivacyToken(SupplierCardVerifier.reason(failure)))
+                return .failure(.init(text: SupplierCardVerifier.refusal(failure)))
+            case .success(let card):
+                if card.withdrawn { return .failure(.init(text: SupplierCardAddError.withdrawn.message)) }
+                await placeForReview(card)
+                let here = SupplierStockNearest.usable(location(), now: seams.now())
+                let places = store.places
+                let ordered = SupplierCardBranchOrder.nearestFirst(card.branches, here: here) { address in
+                    places[address].map { CLLocation(latitude: $0.latitude, longitude: $0.longitude) }
+                }
+                return .success(.init(card: card, branches: ordered,
+                                      alreadyAdded: cardSuppliers.contains { $0.cardId == cardId }))
+            }
+        }
+    }
+
+    /// Place a card's first few unplaced branch addresses before its review, so it can list them
+    /// nearest first, only when the phone knows where it is. Only the addresses are sent (to Apple's
+    /// geocoder), as for a company's branches; nothing about the person.
+    private func placeForReview(_ card: SupplierCard) async {
+        guard SupplierStockNearest.usable(location(), now: seams.now()) != nil else { return }
+        let unplaced = card.branches.compactMap(\.address).filter { store.place(of: $0) == nil }
+        for address in unplaced.prefix(Self.reviewPlacingLimit) {
+            guard let coordinate = await seams.geocoder.coordinate(of: address), CLLocationCoordinate2DIsValid(coordinate) else { continue }
+            store.setPlace(.init(latitude: coordinate.latitude, longitude: coordinate.longitude), for: address)
+        }
+    }
+
+    /// At most this many addresses are placed before a review (Apple limits how often a phone may ask).
+    static let reviewPlacingLimit = 10
+
+    /// Keep a verified card's supplier on this phone, with the branches the person chose (nil: all).
+    /// Its links go to the Keychain, device-only. Adding a card already here updates it in place.
+    func addCard(_ card: SupplierCard, chosenBranches: [String]?) throws {
+        guard cardsAllowedHere else { throw SupplierCardAddError.notAllowed }
+        guard !card.withdrawn, card.problem == nil else { throw SupplierCardAddError.withdrawn }
+        let existing = cardSuppliers.firstIndex { $0.cardId == card.cardId }
+        if existing == nil, suppliers.count >= SupplierContract.maximumSuppliers { throw SupplierCardAddError.tooMany }
+        var file = seams.cards.load()
+        var links = seams.cards.links()
+        let kept = CardSupplier(card: card, chosenBranches: chosenBranches, addedAt: seams.now())
+        if let index = file.suppliers.firstIndex(where: { $0.cardId == card.cardId }) {
+            file.suppliers[index] = CardSupplier(replacing: file.suppliers[index], with: card, chosenBranches: kept.chosenBranches,
+                                                 now: seams.now())
+        } else {
+            file.suppliers.append(kept)
+        }
+        links[card.cardId] = card.sheets.map(\.link)
+        do {
+            try seams.cards.save(file, links: links)
+        } catch {
+            throw SupplierCardAddError.notSaved
+        }
+        apply(file)
+    }
+
+    /// Remove a supplier added from a card: its links, what was kept of it, and its copy.
+    func removeCard(_ cardId: String) {
+        var file = seams.cards.load()
+        file.suppliers.removeAll { $0.cardId == cardId }
+        var links = seams.cards.links()
+        links[cardId] = nil
+        try? seams.cards.save(file, links: links)
+        store.retire(CardSupplier.supplierId(cardId: cardId))
+        refetchedAfterFailure.remove(cardId)
+        apply(file)
+    }
+
+    /// Fetch each card due its daily check. Launch and foreground only, never the background.
+    func refreshDueCards() async {
+        for card in cardSuppliers where SupplierCardRefresh.isDue(card, now: seams.now()) {
+            await refreshCard(card.cardId)
+        }
+    }
+
+    /// Fetch one card again and act on the answer (§8): a newer card replaces it, a withdrawn or gone
+    /// card removes the supplier (said once), one that won't verify keeps the old one and is logged
+    /// without its link, and no answer waits for the next launch or foreground.
+    @discardableResult
+    func refreshCard(_ cardId: String) async -> SupplierCardRefresh? {
+        guard let held = cardSuppliers.first(where: { $0.cardId == cardId }), refreshing.insert(cardId).inserted else { return nil }
+        defer { refreshing.remove(cardId) }
+        let fetched = await seams.cardFetcher.fetch(cardId: cardId)
+        let decision = SupplierCardRefresh.decide(fetched, held: held, keys: seams.cardKeys)
+        var file = seams.cards.load()
+        guard let index = file.suppliers.firstIndex(where: { $0.cardId == cardId }) else { return decision }
+        var links = seams.cards.links()
+        switch decision {
+        case .retryLater:
+            return decision
+        case .unchanged:
+            file.suppliers[index].checkedAt = seams.now()
+        case .keep(let reason):
+            PrivacyLog.store(.supplierCards, .declined, detail: PrivacyToken(reason))
+            file.suppliers[index].checkedAt = seams.now()
+        case .replace(let card):
+            file.suppliers[index] = CardSupplier(replacing: file.suppliers[index], with: card,
+                                                 chosenBranches: file.suppliers[index].chosenBranches, now: seams.now())
+            links[cardId] = card.sheets.map(\.link)
+        case .remove:
+            let name = file.suppliers[index].name
+            file.suppliers.remove(at: index)
+            links[cardId] = nil
+            if !file.withdrawnNames.contains(name) { file.withdrawnNames.append(name) }
+            store.retire(CardSupplier.supplierId(cardId: cardId))
+            refetchedAfterFailure.remove(cardId)
+        }
+        try? seams.cards.save(file, links: links)
+        apply(file)
+        return decision
+    }
+
+    /// The withdrawals not yet said, as sentences, said once: the next use of the tool or Settings.
+    func takeWithdrawalNotices() -> [String] {
+        guard !withdrawnNames.isEmpty else { return [] }
+        let sentences = withdrawnNames.map(SupplierCardRefresh.withdrawnSentence)
+        var file = seams.cards.load()
+        file.withdrawnNames = []
+        try? seams.cards.save(file, links: seams.cards.links())
+        withdrawnNames = []
+        return sentences
+    }
+
+    /// Delete every supplier added from a card, and their copies (the store's erase).
+    func removeAllCards() {
+        for card in cardSuppliers { store.retire(card.supplierId) }
+        seams.cards.removeEverything()
+        refetchedAfterFailure = []
+        apply(SupplierCardFile())
+    }
+
+    private func apply(_ file: SupplierCardFile) {
+        if file.suppliers != cardSuppliers { cardSuppliers = file.suppliers }
+        if file.withdrawnNames != withdrawnNames { withdrawnNames = file.withdrawnNames }
+        reconcile()
+    }
+
     // MARK: - Private
 
     /// Each of the supplier's sheets with its link: sealed in the profile under the sheet's slot, or
@@ -290,6 +493,11 @@ final class SupplierStockService: ObservableObject {
             }
         case .personal:
             return seams.personal.load().map { [(supplier.sheets.first ?? .init(slot: 0), $0.link)] } ?? []
+        case .card(let cardId):
+            let links = seams.cards.links()[cardId] ?? []
+            return supplier.sheets.compactMap { sheet in
+                links.indices.contains(sheet.slot - 1) ? (sheet, links[sheet.slot - 1]) : nil
+            }
         }
     }
 

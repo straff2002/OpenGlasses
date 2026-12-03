@@ -32,6 +32,7 @@ func privacyRoute(for url: URL) -> PrivacyLog.DeepLinkRoute {
     case "quickaction": return .quickAction
     case "enrol": return .enrol
     case "install-addon": return .addOn
+    case "add-supplier": return .addSupplier
     default: return .other
     }
 }
@@ -402,6 +403,10 @@ struct OpenGlassesApp: App {
                             .environmentObject(appState)
                     }
 
+                // A supplier's in-store card opened by its link (Plan NS P5). Nothing is kept from the
+                // link itself: this raises the card's review, and only its Add keeps the supplier.
+                SupplierCardIntakeHost(intake: SupplierCardIntake.shared)
+
                 #if DEBUG
                 // Plan LV: a published vault's managed row, drawn over the app, for the UI test that
                 // photographs it.
@@ -488,7 +493,11 @@ struct OpenGlassesApp: App {
                 appState.enforceWorkizRoute()
                 if scenePhase != .background { appState.officeField.appBecameActive(); await appState.workiz.refresh(); if appState.workizConnection.isRunning { await appState.syncEngine.flush() } }
                 if scenePhase != .background { await appState.stockSystem.appBecameActive() }
-                // Plan NS: the suppliers in force, and a read of any copy over an hour old.
+                // Plan NS: the suppliers in force, and a read of any copy over an hour old. The phone's
+                // last location (read, never asked for) orders a supplier card's branches in its review.
+                SupplierStockService.shared.location = { [weak locationService = appState.locationService] in
+                    locationService?.currentLocation
+                }
                 SupplierStockService.shared.start()
                 if scenePhase != .background { await SupplierStockService.shared.appBecameActive() }
             }
@@ -550,7 +559,22 @@ struct OpenGlassesApp: App {
                     // Plan GI: Health just became readable — refresh the locked-phone summary.
                     Task { await appState.refreshHealthSummaryCache() }
                 }
+                // A supplier's in-store code opened from the iPhone Camera (Plan NS P5): the code's
+                // address on the licence host is a universal link, which reaches the app as a
+                // browsing activity. Only `/s/<card>` raises anything, and only the card's review.
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    guard let url = activity.webpageURL, let cardId = SupplierCardAddress.cardId(fromUniversalLink: url) else { return }
+                    PrivacyLog.deepLink(route: .addSupplier, source: PrivacyToken("UniversalLink"), verdict: .received)
+                    Task { @MainActor in SupplierCardIntake.shared.start(cardId) }
+                }
                 .onOpenURL { url in
+                    // A supplier's in-store code as a universal link delivered here rather than as
+                    // an activity (Plan NS P5): the same review as the app's own link.
+                    if let cardId = SupplierCardAddress.cardId(fromUniversalLink: url) {
+                        PrivacyLog.deepLink(route: .addSupplier, source: PrivacyToken("UniversalLink"), verdict: .received)
+                        Task { @MainActor in SupplierCardIntake.shared.start(cardId) }
+                        return
+                    }
                     // A job file (Plan FO P3c). Files only — there is deliberately no
                     // `openglasses://job` link, because a link in an email that proposes a job is
                     // the shape of a phishing message.
@@ -696,6 +720,19 @@ struct OpenGlassesApp: App {
                     if DeepLinkScheme.isApp(url), url.host == "enrol" {
                         PrivacyLog.deepLink(route: .enrol, source: PrivacyToken("SwiftUI"), verdict: .received)
                         Task { @MainActor in appState.orgEnrolment.open(url) }
+                        return
+                    }
+
+                    // A supplier's in-store card (Plan NS P5), from its page's "Open in Avenkin". Outside
+                    // the DeepLinkTrust gate for the reason the vault and enrol routes are, with the
+                    // same control: the link never acts. It fetches the card by its id and raises a
+                    // review; only the review's Add keeps anything.
+                    if DeepLinkScheme.isApp(url), url.host == SupplierCardContract.deepLinkHost {
+                        Task { @MainActor in
+                            let opened = SupplierCardIntake.shared.open(link: url)
+                            PrivacyLog.deepLink(route: .addSupplier, source: PrivacyToken("SwiftUI"),
+                                                verdict: opened ? .received : .malformed)
+                        }
                         return
                     }
 

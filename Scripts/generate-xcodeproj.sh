@@ -45,6 +45,11 @@ if [[ -f project.local.yml ]] && [[ -f "$personal_entitlements" ]] \
   echo "warning: $personal_entitlements lacks com.apple.developer.weatherkit — weather" >&2
   echo "         requests will fail on device. Run ./Scripts/setup-local-dev.sh to add it." >&2
 fi
+if [[ -f project.local.yml ]] && [[ -f "$personal_entitlements" ]] \
+  && ! grep -q "com.apple.developer.associated-domains" "$personal_entitlements"; then
+  echo "warning: $personal_entitlements lacks com.apple.developer.associated-domains — a" >&2
+  echo "         supplier's code won't open the app from the Camera. Run ./Scripts/setup-local-dev.sh to add it." >&2
+fi
 
 # The commit this project is generated at, for support reports (AppBuildIdentity). Xcode Cloud
 # names it; anywhere else git does. "unknown" outside a checkout, which the app reads as unstamped.

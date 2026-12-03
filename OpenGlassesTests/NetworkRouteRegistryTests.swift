@@ -205,7 +205,7 @@ final class NetworkRouteRegistryTests: XCTestCase {
     /// type exists once, uses the hardened client, and asks the medical guard for this very route.
     func testARouteOverTheHardenedClientNamesASenderThatGuardsIt() throws {
         let overClient = NetworkRoute.allCases.filter { $0.boundedClientSender != nil }
-        XCTAssertEqual(overClient, [.recipeAddOn, .addOnAuthoringDocs])
+        XCTAssertEqual(overClient, [.recipeAddOn, .addOnAuthoringDocs, .supplierCard])
         for route in overClient {
             let sender = try XCTUnwrap(route.boundedClientSender)
             XCTAssertTrue(route.owningTypes.isEmpty && route.transportDelegatedTo == nil

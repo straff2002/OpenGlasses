@@ -11,14 +11,24 @@ import UIKit
 /// Inspired by BLISST's QR-triggered procedural guidance pattern.
 struct QRContextTool: NativeTool {
     let name = "qr_context"
-    let description = "Scan a QR code and load its content as context. For museum/venue QR codes, loads exhibit info, floor maps, and guides. For procedure QR codes, creates a step-by-step playbook. Use when user says 'scan that QR code' or 'load context' at a museum, venue, or workplace."
+    let description = "Scan a QR code and load its content as context. For museum/venue QR codes, loads exhibit info, floor maps, and guides. For procedure QR codes, creates a step-by-step playbook. Use when user says 'scan that QR code' or 'load context' at a museum, venue, or workplace. Also when they say 'add this supplier' or 'add the supplier from this code' at a supplier's counter: a supplier's code is never loaded as context; read back the question it returns and add only on their yes."
 
     let cameraService: any FilteredStillProviding
     private let networkDecision: UntrustedNetworkFeaturePolicy.Decision
     private let fetch: (URL) async throws -> (Data, HTTPURLResponse)
+    /// Plan NS P5: a supplier's in-store code ("add this supplier"). Given the scanned text (or a
+    /// `url`) and the person's words for the turn, it answers when the text is a supplier card's
+    /// address — the offer, or the add after a spoken yes — and nil for anything else.
+    private let supplierCard: (String, String?) async -> String?
+    /// The QR code in a still, read on the phone (Vision). Injected so a test needs no camera.
+    private let detectQR: (CGImage) -> String?
 
     init(
         cameraService: any FilteredStillProviding,
+        supplierCard: @escaping (String, String?) async -> String? = { text, utterance in
+            await SupplierCardVoiceAdd.shared.handle(text, utterance: utterance)
+        },
+        detectQR: @escaping (CGImage) -> String? = QRContextTool.visionQRPayload,
         networkDecision: UntrustedNetworkFeaturePolicy.Decision =
             UntrustedNetworkFeaturePolicy.currentDecision(for: .qrContextFetch),
         fetch: @escaping (URL) async throws -> (Data, HTTPURLResponse) = { url in
@@ -33,8 +43,23 @@ struct QRContextTool: NativeTool {
         }
     ) {
         self.cameraService = cameraService
+        self.supplierCard = supplierCard
+        self.detectQR = detectQR
         self.networkDecision = networkDecision
         self.fetch = fetch
+    }
+
+    /// The first QR code's text in `image`, read with Vision on the phone; nil for none.
+    nonisolated static func visionQRPayload(_ image: CGImage) -> String? {
+        let request = VNDetectBarcodesRequest()
+        request.symbologies = [.qr]
+        let handler = VNImageRequestHandler(cgImage: image, options: [:])
+        do {
+            try handler.perform([request])
+        } catch {
+            return nil
+        }
+        return request.results?.first?.payloadStringValue
     }
 
     let parametersSchema: [String: Any] = [
@@ -55,8 +80,10 @@ struct QRContextTool: NativeTool {
     func execute(args: [String: Any]) async throws -> String {
         let createPlaybook = (args["create_playbook"] as? Bool) ?? false
 
-        // If URL is provided directly, skip QR scanning
+        // If URL is provided directly, skip QR scanning. A supplier card's address is never
+        // loaded as context: it is the supplier offer, or its confirmation (Plan NS P5).
         if let urlString = args["url"] as? String, !urlString.isEmpty {
+            if let reply = await supplierCard(urlString, TurnUtteranceScope.current) { return reply }
             return await loadContext(from: urlString, createPlaybook: createPlaybook)
         }
 
@@ -66,19 +93,7 @@ struct QRContextTool: NativeTool {
             return "No picture from the camera. Point it at the QR code and try again."
         }
 
-        let request = VNDetectBarcodesRequest()
-        request.symbologies = [.qr]
-
-        let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-        do {
-            try handler.perform([request])
-        } catch {
-            return "QR detection failed: \(error.localizedDescription)"
-        }
-
-        guard let results = request.results,
-              let firstQR = results.first,
-              let payload = firstQR.payloadStringValue else {
+        guard let payload = detectQR(cgImage) else {
             return "No QR code detected. Point the camera directly at the QR code and try again."
         }
 
@@ -88,6 +103,11 @@ struct QRContextTool: NativeTool {
         let isJSON = payload.hasPrefix("{") || payload.hasPrefix("[")
         PrivacyLog.qrScanned(payload: isURL ? .url : (isJSON ? .json : .text),
                              bytes: payload.utf8.count)
+
+        // A supplier's in-store code (Plan NS P5): offered by voice, added only on a yes.
+        if isURL, let reply = await supplierCard(payload, TurnUtteranceScope.current) {
+            return reply
+        }
 
         // Check if it's a URL
         if isURL {

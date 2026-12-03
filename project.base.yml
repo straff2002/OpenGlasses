@@ -179,6 +179,10 @@ targets:
       # Plan NS: the profile's suppliers, the sheet link's reading and the supplier-token seat
       # action's shapes, so the phone reads exactly what the portal checks. Foundation only.
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierStock.swift
+      # Plan NS P5: the in-store supplier card, its addresses and its signed document, so the phone
+      # reads exactly what the licence service signs. Foundation only; the phone verifies with the
+      # profile keys it pins.
+      - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierCard.swift
     configFiles:
       Debug: Vendor/MediaPipeTasks/Frameworks/holistic-linker-flags.xcconfig
       Release: Vendor/MediaPipeTasks/Frameworks/holistic-linker-flags.xcconfig
@@ -202,6 +206,12 @@ targets:
         # (key-value storage) before an archive signs. Without it the store stays local-only and
         # the keychain copy carries the history alone.
         com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)$(CFBundleIdentifier)"
+        # Plan NS P5: a supplier's in-store code is https://<licence host>/s/<card>, and the
+        # iPhone Camera opens it in the app in one tap as a universal link (the licence host serves
+        # /.well-known/apple-app-site-association for /s/* only). The App ID must carry the
+        # Associated Domains capability before an archive signs. Must match LicenceHost.baseURL.
+        com.apple.developer.associated-domains:
+          - applinks:licence.avenkin.com
         com.apple.security.application-groups:
           - group.com.openglasses.app
     settings:

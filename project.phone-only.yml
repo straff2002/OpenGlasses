@@ -43,6 +43,7 @@ targets:
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/CrewExperience.swift
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SeatLearning.swift
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierStock.swift
+      - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierCard.swift
       - path: .generated/Localizable.xcstrings
       - path: .generated/InfoPlist.xcstrings
     settings:
