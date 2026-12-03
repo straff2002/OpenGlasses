@@ -234,6 +234,8 @@ struct VaultLinkWarningBlock: View {
 @MainActor
 struct VaultLinkScannerSheet: View {
 
+    /// The sheet's title: a publisher's code by default; a supplier's code from Supplier stock.
+    var title: LocalizedStringKey = "Scan a publisher code"
     let onCode: (String) -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -258,7 +260,7 @@ struct VaultLinkScannerSheet: View {
                     .padding()
                 }
             }
-            .navigationTitle("Scan a publisher code")
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

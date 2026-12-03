@@ -2941,6 +2941,15 @@ struct Config {
                                    stored: UserDefaults.standard.object(forKey: "organizationTeamLearningsInPortal") as? Bool ?? true)
     }
 
+    /// Whether a company phone may add a supplier's stock list from the supplier's in-store code
+    /// (Plan NS P5, decision 12): true unless the organisation's profile says false. A phone with no
+    /// company always may. Written only by a profile; there is no setter on purpose.
+    static var organizationAllowsSupplierCards: Bool {
+        guard PolicyEnvelope.isLocked(.organizationAllowsSupplierCards) else { return true }
+        return PolicyEnvelope.bool(.organizationAllowsSupplierCards,
+                                   stored: UserDefaults.standard.object(forKey: "organizationAllowsSupplierCards") as? Bool ?? true)
+    }
+
     /// Whether the organisation's profile says the stock list is a clinic's (Plan MY §9): doses
     /// given and wasted, by lot. Nil with no profile, or one that does not say; the list's own
     /// choice then stands. Written only by a profile; there is no setter on purpose.

@@ -66,6 +66,11 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
     /// administrator in the portal; false, it takes the reviewer-device route. Written only by a
     /// profile; the administrator may set it in the portal.
     case organizationTeamLearningsInPortal
+    /// Whether a person on a company phone may add a supplier's stock list from the supplier's
+    /// in-store code (Plan NS P5, decision 12): absent or true, they may; false, the Scan row is
+    /// hidden, the code's link is refused and suppliers already added on the phone are not read.
+    /// Written only by a profile; the administrator may set it in the portal.
+    case organizationAllowsSupplierCards
 
     // Organisation policy — tighten only.
     case organizationAllowsUnsignedVaults
@@ -219,7 +224,7 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
              .expertHandoverTranscript, .expertHandoverRetentionDays, .organizationStockPlace:
             return .profileOwned(.string)
         case .expertHandoverIncludesAddress, .customerReportShowsExpertTime, .organizationStockClinical,
-             .organizationTeamLearningsInPortal:
+             .organizationTeamLearningsInPortal, .organizationAllowsSupplierCards:
             return .profileOwned(.bool)
         case .organizationReportRecipients:
             return .profileOwned(.strings)

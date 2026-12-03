@@ -4,9 +4,15 @@ import SwiftUI
 /// the last read and how it went, and a Test that reads once and shows the columns it found. On a
 /// company phone nothing here is editable: the suppliers, branches and the link come with the
 /// company's profile, and no link is ever shown. A phone with no company may paste one supplier's
-/// link (decision 6), kept device-only.
+/// link (decision 6), kept device-only, under the unverified warning. Either may add a supplier from
+/// its in-store code (Plan NS P5), unless a company turns that off; those are marked "Added on this
+/// phone" and can be removed here.
 struct SupplierStockSettingsView: View {
     @ObservedObject var service: SupplierStockService
+    @StateObject private var cardIntake = SupplierCardIntake()
+    @State private var addingFromCode = false
+    /// Withdrawals said here, once.
+    @State private var notices: [String] = []
     @State private var testing: Set<String> = []
     @State private var tested: [String: TestResult] = [:]
     @State private var name = ""
@@ -22,8 +28,16 @@ struct SupplierStockSettingsView: View {
 
     var body: some View {
         Form {
+            if !notices.isEmpty {
+                Section {
+                    ForEach(notices, id: \.self) { notice in
+                        OGStatusLabel(notice, kind: .warn)
+                    }
+                }
+                .accessibilityIdentifier("supplierStock.withdrawn")
+            }
             if service.isCompanyPhone {
-                if service.suppliers.isEmpty {
+                if service.suppliers.isEmpty, service.cardSuppliers.isEmpty {
                     Section {
                         Text("Your company hasn't set up a supplier's stock list.")
                     } footer: {
@@ -32,6 +46,19 @@ struct SupplierStockSettingsView: View {
                 }
             } else if service.personalSupplier == nil {
                 pasteSection
+            }
+            if service.cardsAllowedHere {
+                Section {
+                    Button {
+                        addingFromCode = true
+                    } label: {
+                        Label("Scan a supplier's code", systemImage: "qrcode.viewfinder")
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    }
+                    .accessibilityIdentifier("supplierStock.scan")
+                } footer: {
+                    Text("A supplier's in-store code adds its stock list to this phone, after you review it. Fetching the card sends nothing about you or this phone; Avenkin's licence service keeps only a count of how often each card is fetched each day.")
+                }
             }
             ForEach(service.suppliers) { supplier in
                 supplierSection(supplier)
@@ -46,8 +73,14 @@ struct SupplierStockSettingsView: View {
         }
         .ogFormStyle()
         .navigationTitle("Supplier stock")
-        .onAppear { service.reconcile() }
+        .onAppear {
+            service.reconcile()
+            notices += service.takeWithdrawalNotices()
+        }
         .onDisappear { link = "" }
+        .sheet(isPresented: $addingFromCode, onDismiss: { cardIntake.dismiss() }) {
+            SupplierCardReviewSheet(intake: cardIntake, startsScanning: true, plainLinksAllowed: !service.isCompanyPhone)
+        }
     }
 
     // MARK: - One supplier
@@ -57,6 +90,11 @@ struct SupplierStockSettingsView: View {
         let copy = service.copy(for: supplier.id)
         Section {
             LabeledContent("Supplier") { Text(verbatim: supplier.name) }
+            if supplier.cardId != nil {
+                OGStatusLabel(String(localized: "Added on this phone", comment: "Supplier stock settings: a supplier added from its in-store code."),
+                              kind: .ok, systemImage: "qrcode")
+                    .accessibilityIdentifier("supplierStock.addedOnPhone")
+            }
             if let supplies = supplier.supplies {
                 LabeledContent("Supplies") { Text(verbatim: supplies) }
             }
@@ -99,7 +137,11 @@ struct SupplierStockSettingsView: View {
             if let result = tested[supplier.id] { testResult(result) }
             if !supplier.isCompany {
                 Button(role: .destructive) {
-                    service.removePersonal()
+                    if let cardId = supplier.cardId {
+                        service.removeCard(cardId)
+                    } else {
+                        service.removePersonal()
+                    }
                     tested[supplier.id] = nil
                 } label: {
                     Text("Remove supplier").frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -111,7 +153,9 @@ struct SupplierStockSettingsView: View {
         } header: {
             Text(verbatim: supplier.name)
         } footer: {
-            if supplier.isCompany {
+            if supplier.cardId != nil {
+                Text("Added from the supplier's code. Every question reads the supplier's list live; without signal, the answer comes from the copy on this phone and says when it was read. Their figures are never a hold. The card is checked again about once a day, and if the supplier withdraws it this phone removes the list and says so once. Remove supplier erases its links and the copy.")
+            } else if supplier.isCompany {
                 Text("Set by your company. Every question reads the supplier's list live; without signal, the answer comes from the copy on this phone and says when it was read. Their figures are never a hold. When this phone knows where you are, branches with the part are named nearest first, by straight-line distance; your location stays on this phone, and only the branches' addresses are looked up with Apple Maps.")
             } else {
                 Text("Every question reads the supplier's list live; without signal, the answer comes from the copy on this phone and says when it was read. Remove supplier erases the link and the copy.")
@@ -120,9 +164,10 @@ struct SupplierStockSettingsView: View {
     }
 
     /// "Eastgate · Harbourton · Province: Lakeland": the region under the label its country takes.
-    static func branchLine(_ branch: SupplierContract.Branch) -> String {
+    static func branchLine(_ branch: SupplierContract.Branch, includingName: Bool = true) -> String {
         let label = regionLabel(SupplierContract.RegionLabel.forCountry(branch.country))
-        return ([branch.name] + [branch.city].compactMap { $0 } + ["\(label): \(branch.region)"]).joined(separator: " · ")
+        return ((includingName ? [branch.name] : []) + [branch.city].compactMap { $0 } + ["\(label): \(branch.region)"])
+            .joined(separator: " · ")
     }
 
     /// The region's label in the phone's language.
@@ -177,6 +222,11 @@ struct SupplierStockSettingsView: View {
             TextField("Your branch (optional)", text: $branch)
                 .textInputAutocapitalization(.words)
                 .accessibilityIdentifier("supplierStock.branch")
+            if !link.trimmingCharacters(in: .whitespaces).isEmpty {
+                VaultLinkWarningBlock(lines: SupplierCardViews.plainLinkWarning)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+                    .accessibilityIdentifier("supplierStock.unverified")
+            }
             Button("Save") { save() }
                 .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || link.trimmingCharacters(in: .whitespaces).isEmpty)
                 .accessibilityIdentifier("supplierStock.save")
@@ -186,7 +236,7 @@ struct SupplierStockSettingsView: View {
         } header: {
             Text("Your supplier")
         } footer: {
-            Text("Paste the link to the supplier's stock tab, shared so anyone with the link can view it. The link stays on this phone, and only the supplier's name is shown after it's saved.")
+            Text("Paste the link to the supplier's stock tab, shared so anyone with the link can view it. A plain link isn't checked, so the supplier goes by the name you type. The link stays on this phone, and only that name is shown after it's saved.")
         }
     }
 

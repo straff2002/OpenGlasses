@@ -78,6 +78,7 @@ final class SupplierStockServiceTests: XCTestCase {
         seams.now = { self.clock }
         seams.directory = directory
         seams.geocoder = geocoder
+        seams.cards = SupplierCardStore.inMemory(MemoryCardStorage())
         return SupplierStockService(seams: seams)
     }
 
