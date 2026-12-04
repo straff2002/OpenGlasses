@@ -29,8 +29,13 @@ enum WorkizWriteBack {
             fieldName: fieldName, clientNote: clientNote)
     }
     static func field(_ fields: [WorkizCustomField], named name: String) throws -> WorkizCustomField {
-        let matches = fields.filter { $0.name == name && $0.type == "Large Text" && $0.entityType == "JOB" }
-        guard matches.count == 1, let field = matches.first else { throw WorkizFailure.reportField }; return field
+        let named = fields.filter { $0.name == name }
+        guard let first = named.first else { throw WorkizFailure.reportFieldMissing(name) }
+        let matches = named.filter { $0.type == "Large Text" && $0.entityType == "JOB" }
+        if matches.count == 1, let field = matches.first { return field }
+        if matches.count > 1 { throw WorkizFailure.reportFieldDuplicate(name) }
+        let kind = first.entityType == "JOB" ? "a \(first.type) field" : "a \(first.type) field on \(first.entityType.lowercased())s"
+        throw WorkizFailure.reportFieldWrongKind(name: name, kind: kind)
     }
     static func isMarker(_ line: String) -> Bool {
         guard line.hasPrefix("Avenkin ref ") else { return false }
