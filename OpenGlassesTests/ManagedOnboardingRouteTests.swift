@@ -10,6 +10,13 @@ final class ManagedOnboardingRouteTests: XCTestCase {
         .init(organisationChoseModel: chose, aiChoices: choices, editionUsesGlasses: glasses)
     }
 
+    func testTheReadyPageSaysWorkizIsConnectedOnlyForARunningManagedKey() {
+        XCTAssertNotNil(ManagedOnboardingPlan.workizReadyLine(managedKeyRunning: true))
+        XCTAssertNil(ManagedOnboardingPlan.workizReadyLine(managedKeyRunning: false))
+        // One line of status: the route has no extra page for it.
+        XCTAssertEqual(OnboardingFlow.route(managed: inputs()).count, 7)
+    }
+
     // MARK: - The route
 
     func testAManagedPhoneSkipsTheServicesAndAssistantNamePages() {

@@ -461,6 +461,7 @@ final class FieldSessionService: ObservableObject {
                                     .recordLine(vaultName: endedVaultName),
                                 usage: jobUsage(sessionId: session.id),capturedManuals:capturedManualReferences(for:session))
         offlineQueue?.enqueue(QueuedOp.make(workRecord: record))
+        if outcome != .cancelled, outcome != .deferred { onRecordEnded?(record) }
         activeSession = nil
         accessExpiryTask?.cancel()
         accessExpiryTask = nil
@@ -4410,6 +4411,9 @@ final class FieldSessionService: ObservableObject {
     /// disk durably by the logger; we additionally enqueue an upload op so the evidence syncs to a
     /// backend when one exists — best-effort, never blocking the capture.
     var offlineQueue: OfflineQueue?
+    /// Told once with each record `endSession` queues. The app uses it to queue the Workiz report
+    /// for a Workiz job; the sink decides whether anything is written.
+    var onRecordEnded: ((WorkRecord) -> Void)?
 
     /// Whether a job is open enough to take evidence. **Paused counts**: the billing clock has
     /// stopped, not the visit, and the same `endedAt` rule the rest of the guided flow keys on

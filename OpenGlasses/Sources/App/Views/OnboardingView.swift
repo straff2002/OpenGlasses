@@ -1881,6 +1881,14 @@ struct OnboardingView: View {
                         .padding(.horizontal, 20)
                 }
 
+                if let line = ManagedOnboardingPlan.workizReadyLine(
+                    managedKeyRunning: appState.workizConnection.isRunning && appState.workizConnection.isManagedKey) {
+                    Text(line)
+                        .font(.subheadline)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
+                }
+
                 readyChoice
 
                 // AI disclosure reminder

@@ -156,7 +156,7 @@ private struct JobTabContent: View {
                             var lines: [String] = []
                             switch route {
                             case .pastJob(let id):
-                                if let status = workizDeliveries.status(sessionID: id) { lines.append(status) }
+                                if let status = workizDeliveries.deliveryLine(sessionID: id) { lines.append(status) }
                                 lines += stockParts.rowLines(for: .job(id))
                             case .currentJob:
                                 if let id = sessions.activeSession?.id { lines += stockParts.rowLines(for: .job(id)) }
