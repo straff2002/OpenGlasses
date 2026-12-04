@@ -1921,6 +1921,22 @@ class AppState: ObservableObject, AppStateProtocol {
         guard workizSink.sendAgain(sessionID: sessionID) else { return }
         Task { await syncEngine.flush() }
     }
+    /// A finished job from Workiz that this phone could send to Workiz now.
+    func workizReportEligible(sessionID: String) -> Bool {
+        guard workizConnection.isRunning,
+              let record = FieldSessionService.shared.workRecord(sessionId: sessionID) else { return false }
+        return WorkizWriteBack.report(record) != nil
+    }
+    /// The send sheet's Workiz choice: the report goes through the same sink queue as every other
+    /// Workiz write (its dedupe, retry and removal rules). Nothing but the deterministic report text.
+    @discardableResult
+    func sendReportToWorkiz(sessionID: String) -> Bool {
+        guard workizConnection.isRunning,
+              let record = FieldSessionService.shared.workRecord(sessionId: sessionID) else { return false }
+        workizSink.enqueue(record)
+        Task { await syncEngine.flush() }
+        return true
+    }
     func queueWorkizReport(_ request: DeliveryRequest) {
         guard case .workRecord(let record, _) = request.payload else { return }
         workizSink.enqueue(record)
@@ -3757,6 +3773,12 @@ class AppState: ObservableObject, AppStateProtocol {
         // Offline field queue (Plan T): feed captured photos into the durable queue, surface the
         // offline/reconnect state hands-free, and flush on the rising edge of connectivity.
         FieldSessionService.shared.offlineQueue = offlineQueue
+        // A closed Workiz job queues its report on its own; no share is needed (the sink guards it).
+        FieldSessionService.shared.onRecordEnded = { [weak self] record in
+            guard let self else { return }
+            self.workizSink.enqueue(record)
+            Task { await self.syncEngine.flush() }
+        }
         _ = connectivityHandoff   // built before the first path edge, so it starts from the real state
         // Plan GE: every announcement the network causes belongs to the handoff, the sync line
         // included. It speaks only when someone is likely to hear it (`HandoffAudience`). The flush

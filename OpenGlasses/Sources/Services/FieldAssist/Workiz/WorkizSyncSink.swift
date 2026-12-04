@@ -70,6 +70,13 @@ final class WorkizSyncSink: SyncSink, ObservableObject {
     func enqueue(_ record: WorkRecord) {
         guard connection.isRunning, let report = WorkizWriteBack.report(record, fieldName: connection.fieldName, clientNote: connection.clientNotes) else { return }
         let id = "workiz:" + record.sessionId + ":" + report.marker
+        // One report per job in flight or already sent. The marker hashes the record's bytes, and a
+        // record rebuilt later (the send path) can differ from the one built at close, so the id
+        // alone would let one job write twice. A failed one (ended, refused) is not "in flight".
+        if queue.all(limit: 100_000).contains(where: {
+            $0.kind == .workizReport && $0.sessionId == record.sessionId && $0.id != id
+                && ($0.state == .pending || $0.state == .inFlight || $0.state == .done)
+        }) { return }
         if let existing = queue.all(limit: 100_000).first(where: { $0.id == id }) {
             guard existing.state == .failed, let delivery = try? JSONDecoder().decode(WorkizDelivery.self, from: existing.payload), !delivery.endedForOffice else { return }
             requeue(delivery, op: existing)
@@ -152,6 +159,18 @@ final class WorkizSyncSink: SyncSink, ObservableObject {
         guard let latest = queue.op(id: op.id), let delivery = try? JSONDecoder().decode(WorkizDelivery.self, from: latest.payload),
               delivery.endedByRemoval == true else { return nil }
         return delivery
+    }
+    /// What a job's page says about its Workiz report, in plain words: sent, queued, or why it is
+    /// held. Nil when the job has no Workiz report, so a job that never went to Workiz says nothing.
+    func deliveryLine(sessionID: String) -> String? {
+        guard let op = queue.all(limit: 100_000).first(where: { $0.kind == .workizReport && $0.sessionId == sessionID }),
+              let delivery = try? JSONDecoder().decode(WorkizDelivery.self, from: op.payload) else { return nil }
+        if op.state == .done || delivery.status == "Sent to Workiz" {
+            return String(localized: "Report sent to Workiz.", comment: "A job's Workiz report was delivered.")
+        }
+        if let reason = holdReason(for: op) { return reason }
+        return String(localized: "Report queued for Workiz. It goes when there is a connection.",
+                      comment: "A job's Workiz report is waiting to be sent.")
     }
     func status(sessionID: String) -> String? {
         statuses[sessionID]

@@ -83,7 +83,12 @@ struct PastJobView: View {
                     chosenSend = (plan, choice)
                     sendPlan = nil
                 },
-                onCancel: { sendPlan = nil })
+                onCancel: { sendPlan = nil },
+                workizAvailable: appState.workizReportEligible(sessionID: sessionId),
+                onWorkiz: {
+                    sendPlan = nil
+                    appState.sendReportToWorkiz(sessionID: sessionId)
+                })
         }
         .sheet(item: $signOffStep) { step in
             JobSignOffStepView(

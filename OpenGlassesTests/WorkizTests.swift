@@ -281,6 +281,100 @@ final class WorkizSyncSinkTests: XCTestCase {
         queue.enqueue(op)
         return (queue, connection, spy, sink, op)
     }
+    // MARK: - A closed Workiz job sends its own report (the sink is the only writer)
+    private func bare() throws -> (OfflineQueue, WorkizConnection, WorkizSpy, WorkizSyncSink) {
+        let connection = try WorkizMemory().connection()
+        let spy = WorkizSpy()
+        let client = WorkizAPIClient(connection: connection, transport: { spy })
+        let queue = OfflineQueue(path: directory.appendingPathComponent("queue.sqlite"))
+        let sink = WorkizSyncSink(queue: queue, connection: connection, client: client, fallback: LocalSyncSink(), now: { WorkizFixtures.now })
+        return (queue, connection, spy, sink)
+    }
+    private func puts(_ spy: WorkizSpy) -> Int { spy.requests.filter { $0.httpMethod == "PUT" }.count }
+    func testAClosedWorkizJobWithWorkizRunningWritesOnce() async throws {
+        let (queue, _, spy, sink) = try bare()
+        spy.replies = [(try WorkizFixtures.data("customfields"), 200), (try WorkizFixtures.data("job"), 200), (Data(), 200)]
+        let record = try WorkizFixtures.record()
+        sink.enqueue(record); sink.enqueue(record)
+        XCTAssertEqual(sink.queuedReportIDs.count, 1)
+        let engine = SyncEngine(queue: queue, sink: sink)
+        for _ in 0..<3 { await engine.flush() }
+        XCTAssertEqual(puts(spy), 1)
+        XCTAssertEqual(sink.deliveryLine(sessionID: record.sessionId), "Report sent to Workiz.")
+    }
+    func testAShareSendConfirmedAfterTheAutoQueueDoesNotQueueASecondReport() async throws {
+        let (_, _, _, sink) = try bare()
+        let closed = try WorkizFixtures.record()
+        sink.enqueue(closed)
+        // The send path rebuilds the record without what close added, so its bytes (and marker) differ.
+        var session = FieldSession(id: closed.sessionId, vaultId: "test", assetId: nil, mode: .aiOnly,
+            startedAt: WorkizFixtures.now, outcome: .resolved, escalations: [], billableSeconds: 60)
+        session.endedAt = closed.endedAt; session.jobReference = closed.jobReference; session.jobFile = closed.jobFile
+        session.reportedBy = closed.reportedBy
+        let rebuilt = WorkRecord(session: session, vaultName: "Other vault")
+        XCTAssertNotEqual(WorkizWriteBack.report(rebuilt)?.marker, WorkizWriteBack.report(closed)?.marker)
+        sink.enqueue(rebuilt)
+        XCTAssertEqual(sink.queuedReportIDs.count, 1, "one report per job, whatever the marker")
+    }
+    func testAnAlreadySentReportIsNotQueuedAgainByALaterSend() async throws {
+        let (queue, _, spy, sink) = try bare()
+        spy.replies = [(try WorkizFixtures.data("customfields"), 200), (try WorkizFixtures.data("job"), 200), (Data(), 200)]
+        let closed = try WorkizFixtures.record()
+        sink.enqueue(closed)
+        let engine = SyncEngine(queue: queue, sink: sink)
+        for _ in 0..<3 { await engine.flush() }
+        var session = FieldSession(id: closed.sessionId, vaultId: "test", assetId: nil, mode: .aiOnly,
+            startedAt: WorkizFixtures.now, outcome: .resolved, escalations: [], billableSeconds: 60)
+        session.endedAt = closed.endedAt; session.jobFile = closed.jobFile
+        sink.enqueue(WorkRecord(session: session, vaultName: "Other vault"))
+        for _ in 0..<3 { await engine.flush() }
+        XCTAssertEqual(puts(spy), 1)
+    }
+    func testAClosedJobWithWorkizNotRunningWritesNothing() async throws {
+        let (queue, _, spy, sink) = try bare()
+        UserDefaults.standard.set(false, forKey: "workizEnabled")
+        defer { UserDefaults.standard.removeObject(forKey: "workizEnabled") }
+        sink.enqueue(try WorkizFixtures.record())
+        XCTAssertTrue(sink.queuedReportIDs.isEmpty)
+        await SyncEngine(queue: queue, sink: sink).flush()
+        XCTAssertTrue(spy.requests.isEmpty)
+    }
+    func testAClosedJobAfterTheKeyWasRemovedWritesNothing() async throws {
+        let (queue, connection, spy, sink) = try bare()
+        try connection.remove()
+        XCTAssertFalse(connection.isRunning)
+        sink.enqueue(try WorkizFixtures.record())
+        XCTAssertTrue(sink.queuedReportIDs.isEmpty)
+        await SyncEngine(queue: queue, sink: sink).flush()
+        XCTAssertTrue(spy.requests.isEmpty)
+    }
+    func testAClosedJobOnTheOfficeRouteWritesNothing() async throws {
+        let (queue, _, spy, sink) = try bare()
+        var result = ProfileApplier.Result(); result.ceilings[.organizationFieldServiceRoute] = .string("office")
+        PolicyEnvelope.install(result, organizationName: "Office firm")
+        sink.enqueue(try WorkizFixtures.record())
+        XCTAssertTrue(sink.queuedReportIDs.isEmpty)
+        await SyncEngine(queue: queue, sink: sink).flush()
+        XCTAssertTrue(spy.requests.isEmpty)
+    }
+    func testAJobWithoutAWorkizSourceIsNotQueued() throws {
+        let (_, _, _, sink) = try bare()
+        var session = FieldSession(id: "typed", vaultId: "test", assetId: nil, mode: .aiOnly,
+            startedAt: WorkizFixtures.now, outcome: .resolved, escalations: [], billableSeconds: 60)
+        session.endedAt = WorkizFixtures.now
+        sink.enqueue(WorkRecord(session: session, vaultName: "Fixture"))
+        XCTAssertTrue(sink.queuedReportIDs.isEmpty)
+        XCTAssertNil(sink.deliveryLine(sessionID: "typed"))
+    }
+    func testTheJobLineSaysQueuedThenWhyItIsHeld() throws {
+        let (_, _, _, sink) = try bare()
+        let record = try WorkizFixtures.record()
+        sink.enqueue(record)
+        XCTAssertEqual(sink.deliveryLine(sessionID: record.sessionId), "Report queued for Workiz. It goes when there is a connection.")
+        sink.endForOffice()
+        XCTAssertEqual(sink.deliveryLine(sessionID: record.sessionId), WorkizSyncSink.officeHandover)
+    }
+
     func testAmbiguousOrTruncatedCustomFieldsNeverProduceAPUT() async throws {
         let tooMany: [[String: Any]] = (0..<100).map { ["id": "CF-other\($0)", "value": "Other field"] }
             + [["id": "CF-report", "value": "Existing report must stay"]]

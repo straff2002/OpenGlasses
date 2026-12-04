@@ -42,8 +42,14 @@ struct ReportSendSheet: View {
     let plan: ReportSendPlan
     let onContinue: (ReportTranscriptPolicy.Choice) -> Void
     let onCancel: () -> Void
+    /// Workiz is offered only for a finished Workiz job on a phone connected to Workiz, and is the
+    /// starting choice then. It carries the report text alone: no transcript, photos or files.
+    var workizAvailable = false
+    var onWorkiz: (() -> Void)? = nil
 
     @State private var choice = ReportTranscriptPolicy.Choice.standard
+    @State private var toWorkiz: Bool?
+    private var sendingToWorkiz: Bool { workizAvailable && (toWorkiz ?? true) }
 
     private var decision: ReportTranscriptPolicy.Decision {
         ReportTranscriptPolicy.decide(channel: plan.channel, recipients: plan.recipients,
@@ -55,8 +61,21 @@ struct ReportSendSheet: View {
         let decision = decision
         NavigationStack {
             Form {
+                if sendingToWorkiz {
+                    Section {
+                        if workizAvailable { destinationPicker }
+                        Text("The report goes into the job's Field Assist report field in Workiz. No transcript, photos or files go to Workiz.")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } header: {
+                        Text("Sending")
+                    }
+                } else {
                 Section {
-                    LabeledContent("By", value: plan.channel.label)
+                    if workizAvailable { destinationPicker } else {
+                        LabeledContent("By", value: plan.channel.label)
+                    }
                     if !plan.recipients.isEmpty {
                         LabeledContent("To", value: plan.recipients.joined(separator: ", "))
                     }
@@ -94,6 +113,7 @@ struct ReportSendSheet: View {
                         }
                     }
                 }
+                }
             }
             .ogFormStyle()
             .navigationTitle("Send report")
@@ -103,8 +123,12 @@ struct ReportSendSheet: View {
                     Button("Cancel", action: onCancel)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Continue") { onContinue(choice) }
-                        .accessibilityHint("Opens the report in \(plan.channel.label). Nothing leaves the phone until you tap Send.")
+                    Button(sendingToWorkiz ? "Send" : "Continue") {
+                        if sendingToWorkiz { onWorkiz?() } else { onContinue(choice) }
+                    }
+                        .accessibilityHint(sendingToWorkiz
+                            ? "Sends the report to Workiz."
+                            : "Opens the report in \(plan.channel.label). Nothing leaves the phone until you tap Send.")
                 }
             }
             // Taking back "going to my office" takes the transcript with it, so turning it on
@@ -112,6 +136,13 @@ struct ReportSendSheet: View {
             .onChange(of: choice.markedAsOffice) { _, marked in
                 if !marked { choice.attachTranscript = false }
             }
+        }
+    }
+
+    private var destinationPicker: some View {
+        Picker("By", selection: Binding(get: { sendingToWorkiz }, set: { toWorkiz = $0 })) {
+            Text("Workiz").tag(true)
+            Text(plan.channel.label).tag(false)
         }
     }
 }

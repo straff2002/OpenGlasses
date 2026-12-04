@@ -299,7 +299,12 @@ struct MainView: View {
         .sheet(item: $appState.closedJobReportReview, onDismiss: appState.presentApprovedClosedJobReport) { review in
             ReportSendSheet(plan: review.plan,
                             onContinue: { appState.approveClosedJobReport(review, choice: $0) },
-                            onCancel: { appState.closedJobReportReview = nil })
+                            onCancel: { appState.closedJobReportReview = nil },
+                            workizAvailable: appState.workizReportEligible(sessionID: review.sessionID),
+                            onWorkiz: {
+                                appState.closedJobReportReview = nil
+                                appState.sendReportToWorkiz(sessionID: review.sessionID)
+                            })
         }
         // The job report, filled in and waiting for the operator's thumb (Plan EM P2). Presented
         // from here because "send the job report" can be said on any tab, and a report nobody can
