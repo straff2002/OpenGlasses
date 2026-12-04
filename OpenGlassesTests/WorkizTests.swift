@@ -228,6 +228,23 @@ final class WorkizWriteBackTests: XCTestCase {
         XCTAssertThrowsError(try WorkizWriteBack.field(fields + fields, named: "Field Assist report"))
         XCTAssertThrowsError(try WorkizWriteBack.field(WorkizAPI.page(WorkizFixtures.data("customfields-missing"), decode: WorkizAPI.field).data, named: "Field Assist report"))
     }
+    func testAMissingOrWrongReportFieldNamesTheFieldAndWhatToChange() throws {
+        let fields = try WorkizAPI.page(WorkizFixtures.data("customfields"), decode: WorkizAPI.field).data
+        func failure(_ list: [WorkizCustomField], _ name: String) -> WorkizFailure? {
+            do { _ = try WorkizWriteBack.field(list, named: name); return nil } catch { return error as? WorkizFailure }
+        }
+        XCTAssertEqual(failure(fields, "Site notes"), .reportFieldMissing("Site notes"))
+        XCTAssertTrue(try XCTUnwrap(failure(fields, "Site notes")?.errorDescription).contains("\u{201C}Site notes\u{201D}"))
+        XCTAssertEqual(failure(fields + fields, "Field Assist report"), .reportFieldDuplicate("Field Assist report"))
+        let wrong = [WorkizCustomField(id: "CF-x", name: "Field Assist report", type: "Text", entityType: "JOB")]
+        XCTAssertEqual(failure(wrong, "Field Assist report"), .reportFieldWrongKind(name: "Field Assist report", kind: "a Text field"))
+        let onClients = [WorkizCustomField(id: "CF-y", name: "Field Assist report", type: "Large Text", entityType: "CLIENT")]
+        XCTAssertEqual(failure(onClients, "Field Assist report"), .reportFieldWrongKind(name: "Field Assist report", kind: "a Large Text field on clients"))
+        XCTAssertTrue(try XCTUnwrap(WorkizFailure.reportFieldNotText("Field Assist report").errorDescription).contains("left it alone"))
+        for f in [WorkizFailure.reportFieldMissing("k"), .reportFieldDuplicate("k"), .reportFieldWrongKind(name: "k", kind: "x")] {
+            XCTAssertFalse(try XCTUnwrap(f.errorDescription).contains("Bearer"))
+        }
+    }
 }
 
 @MainActor

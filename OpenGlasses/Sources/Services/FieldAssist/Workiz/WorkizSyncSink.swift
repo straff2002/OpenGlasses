@@ -215,7 +215,7 @@ final class WorkizSyncSink: SyncSink, ObservableObject {
                 let raw = try await client.get(.job(delivery.report.jobID))
                 let object = try WorkizAPI.object(raw)
                 if let existing = WorkizAPI.objects(object["customFields"]).first(where: { $0["id"] as? String == field.id }), !(existing["value"] is String) {
-                    throw WorkizFailure.malformed
+                    throw WorkizFailure.reportFieldNotText(delivery.report.fieldName)
                 }
                 let job = try WorkizAPI.job(raw)
                 let value = try WorkizWriteBack.merging(existing: job.customFields[field.id] ?? "", report: delivery.report)
