@@ -45,6 +45,28 @@ struct WorkizSettingsView: View {
             }
         }
     }
+    /// The readiness line and one pass/fail row per check.
+    @ViewBuilder private var readinessRows: some View {
+        if let readiness = controller.readiness {
+            Text(readiness.statusLine).font(.subheadline.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("workiz.readiness")
+            ForEach(readiness.checks) { check in
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: check.state == .pass ? "checkmark.circle.fill" : check.state == .fail ? "xmark.octagon.fill" : "questionmark.circle")
+                        .foregroundStyle(check.state == .fail ? OGTheme.errorLabel : .secondary)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(check.title).font(.footnote.weight(.semibold))
+                        Text(check.line).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityValue(check.state == .pass ? String(localized: "Passed") : check.state == .fail ? String(localized: "Failed") : String(localized: "Not checked"))
+            }
+        } else if controller.checkingReadiness {
+            ProgressView()
+        }
+    }
     private func removalMessage(_ count: Int) -> String {
         let waiting = count == 1
             ? String(localized: "1 report hasn't been sent to Workiz.", comment: "Shown before the Workiz key is removed.")
@@ -104,6 +126,7 @@ struct WorkizSettingsView: View {
                             .disabled(!connection.isRunning || controller.testing)
                             .accessibilityIdentifier("workiz.test")
                         if let line = problem ?? connection.problem ?? controller.message ?? controller.connectionMessage { Text(line).accessibilityIdentifier("workiz.message") }
+                        if connection.isRunning { readinessRows }
                     } header: { Text("Workiz API key") } footer: {
                         Text("In Workiz, open Feature center → Developer API, then Settings → Developer → v2 → Create New API Key. Allow Jobs: Read & Write, Users: Read, Custom fields: Read. Allow Clients: Read & Write only for client notes. Set an expiry. The key stays in this phone's device-only Keychain.")
                     }
@@ -189,6 +212,8 @@ struct WorkizSettingsView: View {
         } message: { _ in
             Text("This sets your name and technician ID from Workiz. It's set once; ask your administrator to change it.")
         }
+        .task { await controller.checkReadiness() }
+        .onChange(of: timeZone) { _, _ in Task { await controller.checkReadiness() } }
         .onChange(of: enabled) { _, _ in controller.client.cancel() }
         .onReceive(NotificationCenter.default.publisher(for: .orgPolicyDidChange)) { _ in
             key = ""; controller.enforceRoute()
@@ -285,9 +310,13 @@ struct WorkizDeliveryStatus: View {
         sink = appState.workizSink; connection = appState.workizConnection
     }
     var body: some View {
-        if let status = sink.status(sessionID: sessionID) {
+        if let status = sink.statusLine(sessionID: sessionID) {
             Section("Workiz") {
                 Text(status).accessibilityIdentifier("workiz.delivery")
+                if sink.canRetry(sessionID: sessionID), connection.isRunning, !sink.endedByRemoval.contains(sessionID) {
+                    Button("Retry sending to Workiz") { appState.retryWorkizReport(sessionID: sessionID) }
+                        .accessibilityIdentifier("workiz.retry")
+                }
                 if sink.endedByRemoval.contains(sessionID), !connection.officeRoute {
                     if connection.isRunning {
                         Button("Send to Workiz again") { appState.sendWorkizReportAgain(sessionID: sessionID) }

@@ -937,3 +937,191 @@ final class WorkizRouteTests: XCTestCase {
         }
     }
 }
+
+// MARK: - Job end queues the Workiz report; destinations; readiness; plain approval card
+
+@MainActor
+final class WorkizJobEndWriteBackTests: XCTestCase {
+    private var directory: URL!
+    override func setUp() async throws {
+        PolicyEnvelope.clear()
+        UserDefaults.standard.removeObject(forKey: "workizEnabled")
+        UserDefaults.standard.removeObject(forKey: "workizClientNotes")
+        UserDefaults.standard.removeObject(forKey: "workizReportFieldName")
+        directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+    override func tearDown() async throws { PolicyEnvelope.clear(); try? FileManager.default.removeItem(at: directory) }
+    private func make() throws -> (OfflineQueue, WorkizSpy, WorkizSyncSink) {
+        let connection = try WorkizMemory().connection()
+        let spy = WorkizSpy()
+        let queue = OfflineQueue(path: directory.appendingPathComponent("queue.sqlite"))
+        let sink = WorkizSyncSink(queue: queue, connection: connection, client: WorkizAPIClient(connection: connection, transport: { spy }),
+                                  fallback: LocalSyncSink(), now: { WorkizFixtures.now })
+        return (queue, spy, sink)
+    }
+    private func reports(_ queue: OfflineQueue) -> [QueuedOp] { queue.all(limit: 1000).filter { $0.kind == .workizReport } }
+
+    func testClosingAJobWithAReferenceQueuesExactlyOneReport() throws {
+        let (queue, _, sink) = try make()
+        let record = try WorkizFixtures.record()
+        sink.enqueue(record)
+        sink.enqueue(record)   // the close, then a confirmed send of the same record
+        XCTAssertEqual(reports(queue).count, 1)
+        XCTAssertEqual(sink.statusLine(sessionID: record.sessionId), "Waiting to send to Workiz")
+    }
+    func testAJobWithoutAReferenceQueuesNothing() throws {
+        let (queue, _, sink) = try make()
+        var session = FieldSession(id: "no-ref", vaultId: "test", assetId: nil, mode: .aiOnly, startedAt: WorkizFixtures.now,
+                                   outcome: .resolved, escalations: [], billableSeconds: 60)
+        session.endedAt = WorkizFixtures.now.addingTimeInterval(60)
+        sink.enqueue(WorkRecord(session: session, vaultName: "Fixture"))
+        XCTAssertTrue(reports(queue).isEmpty)
+        XCTAssertNil(sink.statusLine(sessionID: "no-ref"))
+    }
+    func testARecordRebuiltLaterForTheSameJobDoesNotWriteTwice() throws {
+        let (queue, _, sink) = try make()
+        let record = try WorkizFixtures.record()
+        sink.enqueue(record)
+        var session = FieldSession(id: record.sessionId, vaultId: "test", assetId: nil, mode: .aiOnly, startedAt: WorkizFixtures.now,
+                                   outcome: .resolved, escalations: [], billableSeconds: 61)
+        session.endedAt = WorkizFixtures.now.addingTimeInterval(61)
+        session.jobReference = "1234"
+        session.jobFile = record.jobFile
+        sink.enqueue(WorkRecord(session: session, vaultName: "Fixture"))
+        XCTAssertEqual(reports(queue).count, 1, "one report per job end, even if the record's bytes differ")
+    }
+    func testSentOnceThenNoDuplicateAndTheLineSaysWhen() async throws {
+        let (queue, spy, sink) = try make()
+        let record = try WorkizFixtures.record()
+        sink.enqueue(record)
+        spy.replies = [(try WorkizFixtures.data("customfields"), 200), (try WorkizFixtures.data("job"), 200), (Data(), 200)]
+        let op = try XCTUnwrap(reports(queue).first)
+        let first = await sink.deliver(op)
+        XCTAssertEqual(first, .done)
+        queue.mark(op.id, state: .done)
+        sink.enqueue(record)
+        XCTAssertEqual(reports(queue).count, 1)
+        XCTAssertEqual(spy.requests.filter { $0.httpMethod == "PUT" }.count, 1)
+        let line = try XCTUnwrap(sink.statusLine(sessionID: record.sessionId))
+        XCTAssertTrue(line.hasPrefix("Sent to Workiz at "), line)
+        XCTAssertEqual(line.count, "Sent to Workiz at 00:00".count)
+    }
+    func testATransientFailureKeepsItQueuedAndTheNextTryWritesOnce() async throws {
+        let (queue, spy, sink) = try make()
+        sink.enqueue(try WorkizFixtures.record())
+        let op = try XCTUnwrap(reports(queue).first)
+        spy.failAfter = 1
+        let first = await sink.deliver(op)
+        XCTAssertEqual(first, .transient(reason: "Waiting for a connection"))
+        XCTAssertEqual(sink.statusLine(sessionID: op.sessionId), "Waiting to send to Workiz")
+        spy.failAfter = nil; spy.requests = []
+        spy.replies = [(try WorkizFixtures.data("customfields"), 200), (try WorkizFixtures.data("job"), 200), (Data(), 200)]
+        var kept = try XCTUnwrap(queue.op(id: op.id))
+        var progress = try JSONDecoder().decode(WorkizDelivery.self, from: kept.payload)
+        progress.retryAfter = nil; kept.payload = try JSONEncoder().encode(progress)
+        let second = await sink.deliver(kept)
+        XCTAssertEqual(second, .done)
+        XCTAssertEqual(spy.requests.filter { $0.httpMethod == "PUT" }.count, 1)
+    }
+    func testAMissingFieldSaysWhyStaysQueuedAndRetryPutsItBack() async throws {
+        let (queue, spy, sink) = try make()
+        sink.enqueue(try WorkizFixtures.record())
+        let op = try XCTUnwrap(reports(queue).first)
+        spy.replies = [(Data(#"{"hasMore":false,"data":[]}"#.utf8), 200)]
+        let outcome = await sink.deliver(op)
+        guard case .permanent = outcome else { return XCTFail("a missing field is not a success") }
+        queue.mark(op.id, state: .failed)
+        let line = try XCTUnwrap(sink.statusLine(sessionID: op.sessionId))
+        XCTAssertTrue(line.hasPrefix("Not sent: "), line)
+        XCTAssertTrue(line.hasSuffix("Tap to retry"), line)
+        XCTAssertFalse(line.contains("Needs attention"))
+        XCTAssertTrue(sink.canRetry(sessionID: op.sessionId))
+        XCTAssertTrue(sink.retry(sessionID: op.sessionId))
+        XCTAssertEqual(queue.op(id: op.id)?.state, .pending)
+        XCTAssertEqual(reports(queue).count, 1)
+    }
+
+    // MARK: Readiness
+
+    func testReadinessPassesAndFailsPlainly() {
+        var facts = WorkizReadiness.Facts()
+        facts.accountZoneChosen = true
+        let good = WorkizReadiness.evaluate(facts)
+        XCTAssertTrue(good.isReady)
+        XCTAssertEqual(good.checks.map(\.id), ["key", "permissions", "field", "timeZone", "reference"])
+        facts.fieldFailure = .reportField
+        let noField = WorkizReadiness.evaluate(facts)
+        XCTAssertFalse(noField.isReady)
+        XCTAssertEqual(noField.checks.first { $0.id == "field" }?.state, .fail)
+        facts.fieldFailure = nil; facts.keyFailure = .badKey
+        let badKey = WorkizReadiness.evaluate(facts)
+        XCTAssertFalse(badKey.isReady)
+        XCTAssertTrue(badKey.statusLine.hasPrefix("Not ready: key."))
+        facts.keyFailure = nil; facts.permissionFailure = .permission("Jobs")
+        XCTAssertFalse(WorkizReadiness.evaluate(facts).isReady)
+    }
+    func testAnUnchosenTimeZoneIsFlaggedNotBlocking() {
+        var facts = WorkizReadiness.Facts()
+        facts.accountZoneChosen = false
+        let readiness = WorkizReadiness.evaluate(facts)
+        XCTAssertTrue(readiness.isReady)
+        XCTAssertEqual(readiness.checks.first { $0.id == "timeZone" }?.state, .unchecked)
+        XCTAssertTrue(readiness.hasWarning)
+    }
+    func testAJobWithoutItsReferenceFailsTheReferenceCheck() {
+        var facts = WorkizReadiness.Facts()
+        facts.accountZoneChosen = true; facts.jobsFromWorkiz = 3; facts.jobsWithReference = 2
+        XCTAssertEqual(WorkizReadiness.evaluate(facts).checks.first { $0.id == "reference" }?.state, .fail)
+    }
+
+    // MARK: Approval card
+
+    private let internalNames = ["deliver_report", "field_session", "parts_request", "escalate_to_expert", "procedure_runner",
+                                 "send_message", "send_via", "phone_call", "smart_home", "home_assistant", "run_shortcut",
+                                 "medical_export", "execute", "code_agent", "record_clip", "some_new_internal_tool"]
+
+    func testNoApprovalSummaryShowsAnInternalIdentifier() {
+        for name in internalNames {
+            let summary = PromptInjectionPolicy.actionSummary(toolName: name, args: ["channel": "email", "to": "Sam"])
+            XCTAssertFalse(summary.contains(name), "\(name) leaked: \(summary)")
+            XCTAssertFalse(summary.contains("_"), "an identifier leaked: \(summary)")
+        }
+    }
+    func testPlainNamesNeverCarryAnIdentifier() {
+        for name in internalNames {
+            XCTAssertFalse(ToolPlainName.label(for: name).contains("_"))
+            XCTAssertNotEqual(ToolPlainName.label(for: name), name)
+        }
+    }
+    func testTheJobReportCardNamesTheActionDestinationAndPreview() {
+        var job = ApprovalCardBuilder.Job()
+        job.number = "6"; job.customer = "TEST Dana Morrow"; job.address = "200 Test Ave"
+        job.workizAvailable = true; job.previewLines = ["Work: replaced igniter", "Finding: cracked", "Parts: igniter", "extra"]
+        job.photos = 0; job.readings = 2; job.parts = 1
+        let card = ApprovalCardBuilder.deliverReport(args: [:], job: job, defaultChannel: .shareSheet)
+        XCTAssertEqual(card.title, "Send the report for Job 6?")
+        XCTAssertEqual(card.primary, "Send to Workiz")
+        XCTAssertEqual(card.alternative, "Choose another way…")
+        XCTAssertEqual(card.decline, "Not now")
+        XCTAssertEqual(card.preview.count, 3)
+        XCTAssertTrue(card.lines.contains { $0.contains("TEST Dana Morrow") && $0.contains("200 Test Ave") })
+        XCTAssertTrue(card.lines.contains { $0.contains("Workiz") && $0.contains("Field Assist report") })
+        XCTAssertTrue(card.lines.contains { $0.contains("Photos 0") && $0.contains("Readings 2") && $0.contains("Parts 1") })
+        for text in card.allText {
+            XCTAssertFalse(text.contains("deliver_report"), text)
+            XCTAssertFalse(text.contains("_"), text)
+        }
+        XCTAssertTrue(card.spoken.contains("Workiz"))
+    }
+    func testTheCardNeverOffersWorkizWhenTheJobCannotGoThere() {
+        var job = ApprovalCardBuilder.Job()
+        let card = ApprovalCardBuilder.deliverReport(args: [:], job: job, defaultChannel: .email)
+        XCTAssertEqual(card.primary, "Send report")
+        XCTAssertNil(card.alternative)
+        XCTAssertFalse(card.allText.joined().contains("Workiz"))
+        job.workizAvailable = true
+        let email = ApprovalCardBuilder.deliverReport(args: ["channel": "email"], job: job, defaultChannel: .shareSheet)
+        XCTAssertEqual(email.primary, "Send report", "a named channel is honoured")
+    }
+}

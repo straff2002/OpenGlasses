@@ -27,6 +27,11 @@ final class NativeToolRouter: ToolExecutionAuthority {
     /// When agent mode is on, destructive actions are confirmed by the user before running —
     /// the backstop against a prompt-injected instruction driving the model to act unprompted.
     var confirmationCoordinator: ToolConfirmationCoordinator?
+    /// The plain-language card for a call that has one (the job report's), built by the app from
+    /// what it knows of the job. Nil for every other call, which keeps the shared card.
+    var approvalCardProvider: ((_ tool: String, _ args: [String: Any], _ summary: String) -> ApprovalCard?)?
+    /// "Choose another way…" was picked on a card: the app opens where-it-goes and says what it did.
+    var onChooseAnotherWay: ((_ tool: String) -> String)?
 
     /// Builds the live `SafetyContext` for the deterministic supervisor (Plan S). Injected by
     /// AppState from current location + clock + persisted rules. When nil, the router falls back
@@ -465,9 +470,16 @@ final class NativeToolRouter: ToolExecutionAuthority {
             let asked = coordinator.approvalGrants.binding(
                 seam: profile.seam, toolName: name, definitionDigest: profile.definitionDigest,
                 args: args)
-            let decision = await coordinator.requestApproval(toolName: name, summary: summary,
-                                                             binding: asked)
+            let decision = await coordinator.requestApproval(
+                toolName: name, summary: summary, binding: asked,
+                card: approvalCardProvider?(name, args, summary))
             switch decision {
+            case .chooseAnother:
+                PrivacyLog.toolGate(.declinedByUser, tool: name)
+                gate = stopped(.declined)
+                answerHold(holdKey, .declined)
+                let said = onChooseAnotherWay?(name) ?? "The technician chose another way."
+                return .rejected(reason: said + " Nothing was sent by this call. Do not retry it.")
             case .consentWithdrawn:
                 gate = stopped(.refused(code: ActivityFeed.RefusalCode.consentWithdrawn))
                 return .rejected(reason: RemoteActionConsentGate.withdrawnMessage(tool: name))

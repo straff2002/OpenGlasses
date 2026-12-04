@@ -15,6 +15,26 @@ struct WorkizDelivery: Codable {
     var fieldAttempted: Bool?
     /// The person removed Workiz without sending this. It goes again only if they ask.
     var endedByRemoval: Bool?
+    /// When Workiz confirmed the report. Optional, so a report queued by an earlier build decodes.
+    var sentAt: Date?
+
+    /// The one line a job shows for this report: waiting, sent at a time, or not sent and why.
+    /// `timeZone` is the phone's, because the time is the technician's own clock.
+    func jobLine(timeZone: TimeZone = .current) -> String {
+        if endedForOffice || endedByRemoval == true { return status }
+        if status == "Sent to Workiz" || sentAt != nil {
+            guard let sentAt else { return String(localized: "Sent to Workiz", comment: "A job's report reached Workiz.") }
+            let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = timeZone; f.dateFormat = "HH:mm"
+            return String(localized: "Sent to Workiz at \(f.string(from: sentAt))", comment: "A job's report reached Workiz, with the time.")
+        }
+        let prefix = "Needs attention — "
+        if status.hasPrefix(prefix) {
+            var reason = String(status.dropFirst(prefix.count)).trimmingCharacters(in: .whitespacesAndNewlines)
+            while reason.hasSuffix(".") { reason.removeLast() }
+            return String(localized: "Not sent: \(reason). Tap to retry", comment: "A job's report did not reach Workiz; the reason is plain words.")
+        }
+        return String(localized: "Waiting to send to Workiz", comment: "A job's report is queued for Workiz.")
+    }
 
     /// What is true of a report ended by removal: part of it may have arrived already.
     var removalStatus: String {
@@ -175,6 +195,36 @@ final class WorkizSyncSink: SyncSink, ObservableObject {
     func status(sessionID: String) -> String? {
         statuses[sessionID]
     }
+    /// The job's latest report, whatever state it is in.
+    private func latestOp(sessionID: String) -> (op: QueuedOp, delivery: WorkizDelivery)? {
+        guard let op = queue.all(limit: 100_000).first(where: { $0.kind == .workizReport && $0.sessionId == sessionID }),
+              let delivery = try? JSONDecoder().decode(WorkizDelivery.self, from: op.payload) else { return nil }
+        return (op, delivery)
+    }
+    /// "Waiting to send to Workiz", "Sent to Workiz at 00:31", or "Not sent: <reason>. Tap to retry".
+    /// Nil when no report was queued for this job.
+    func statusLine(sessionID: String, timeZone: TimeZone = .current) -> String? {
+        _ = statuses[sessionID]   // views observing `statuses` redraw when this changes
+        return latestOp(sessionID: sessionID)?.delivery.jobLine(timeZone: timeZone)
+    }
+    /// Whether the line above ends in "Tap to retry": the report is held and a person can ask again.
+    func canRetry(sessionID: String) -> Bool {
+        guard let latest = latestOp(sessionID: sessionID), latest.op.state != .done,
+              !latest.delivery.endedForOffice, latest.delivery.endedByRemoval != true else { return false }
+        return latest.delivery.status.hasPrefix("Needs attention — ") || latest.op.state == .failed
+    }
+    /// A person tapped "Tap to retry": the report stays what it was and goes again now, with no
+    /// back-off and with a refused key tried once more (it may have been fixed in Workiz).
+    @discardableResult
+    func retry(sessionID: String) -> Bool {
+        guard connection.isRunning, canRetry(sessionID: sessionID), var latest = latestOp(sessionID: sessionID) else { return false }
+        latest.delivery.retryAfter = nil; latest.delivery.blockedGeneration = nil
+        latest.delivery.status = "Waiting for a connection"
+        guard save(latest.delivery, op: latest.op) else { return false }
+        queue.mark(latest.op.id, state: .pending, attempts: 0)
+        reloadStatuses()
+        return true
+    }
     @discardableResult
     private func save(_ value: WorkizDelivery, op: QueuedOp) -> Bool {
         guard let data = try? JSONEncoder().encode(value), queue.replacePayload(op.id, data: data) else { return false }
@@ -261,6 +311,8 @@ final class WorkizSyncSink: SyncSink, ObservableObject {
                 }
             }
             delivery.status = "Sent to Workiz"; delivery.retryAfter = nil; delivery.blockedGeneration = nil
+            delivery.sentAt = now()
+            connection.noteWriteConfirmed()
             save(delivery, op: op); return .done
         } catch {
             let failure = error as? WorkizFailure ?? .offline

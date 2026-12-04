@@ -1942,6 +1942,40 @@ class AppState: ObservableObject, AppStateProtocol {
         workizSink.enqueue(record)
         Task { await syncEngine.flush() }
     }
+    /// The record an approval card is about: the job that is open, else the one just closed.
+    private func approvalRecord() -> WorkRecord? {
+        let service = FieldSessionService.shared
+        if let open = service.workRecord() { return open }
+        return service.recentlyEndedJobs().first.flatMap { service.workRecord(sessionId: $0.sessionId) }
+    }
+    /// The plain-language approval card for a call, or nil to keep the shared card.
+    func approvalCard(tool: String, args: [String: Any], summary: String) -> ApprovalCard? {
+        guard tool == "deliver_report" else { return nil }
+        var job = ApprovalCardBuilder.Job()
+        if let record = approvalRecord() {
+            job.number = record.jobReference ?? record.jobFile?.external?.jobNumber
+            job.customer = record.site?.customer
+            job.address = record.site?.address
+            job.workizAvailable = workizReportEligible(sessionID: record.sessionId)
+            job.previewLines = Array(record.customerSummaryLines.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.prefix(3))
+            job.photos = record.media.filter { $0.kind == .photo }.count
+            job.readings = record.readings.count
+            job.parts = record.partsUsed.count
+        }
+        return ApprovalCardBuilder.card(tool: tool, args: args, summary: summary, job: job,
+                                        defaultChannel: DeliveryPolicy(settings: Config.deliverySettings).defaultChannel)
+    }
+    /// "Choose another way…": open the Send report sheet for the job, Workiz first, Share… beside it.
+    func chooseAnotherWay(for tool: String) -> String {
+        guard tool == "deliver_report", let record = approvalRecord() else { return "The technician chose another way." }
+        let said = prepareClosedJobReport(record.sessionId)
+        return "The technician chose to pick where the report goes. " + said
+    }
+    /// A person tapped "Tap to retry" on a job's Workiz line.
+    func retryWorkizReport(sessionID: String) {
+        guard workizSink.retry(sessionID: sessionID) else { return }
+        Task { await syncEngine.flush() }
+    }
 
     /// A phone that joined an office by its code sends job records and stock checks there, over
     /// the managed folders, and waits for the office's receipt. Any other phone, and any build
@@ -3379,6 +3413,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Wire the high-impact action confirmation gate (prompt-injection backstop) and have it
         // speak the prompt aloud so the user hears what they're approving while wearing the glasses.
         nativeToolRouter.confirmationCoordinator = toolConfirmationCoordinator
+        nativeToolRouter.approvalCardProvider = { [weak self] tool, args, summary in self?.approvalCard(tool: tool, args: args, summary: summary) }
+        nativeToolRouter.onChooseAnotherWay = { [weak self] tool in self?.chooseAnotherWay(for: tool) ?? "" }
         // Plan GV: with the glasses away a camera tool may wait on a phone photo; its budget grows.
         nativeToolRouter.glassesCameraConnected = { [weak self] in self?.isConnected ?? false }
         // Plan LT §2: the private-span rule reads the Direct-mode turn's ledger.
@@ -3778,6 +3814,11 @@ class AppState: ObservableObject, AppStateProtocol {
             guard let self else { return }
             self.workizSink.enqueue(record)
             Task { await self.syncEngine.flush() }
+        }
+        FieldSessionService.shared.sendReportToPlatform = { [weak self] record in
+            guard let self, self.workizReportEligible(sessionID: record.sessionId) else { return nil }
+            self.sendReportToWorkiz(sessionID: record.sessionId)
+            return self.workizSink.statusLine(sessionID: record.sessionId)
         }
         _ = connectivityHandoff   // built before the first path edge, so it starts from the real state
         // Plan GE: every announcement the network causes belongs to the handoff, the sync line

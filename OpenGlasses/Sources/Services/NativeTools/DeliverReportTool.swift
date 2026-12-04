@@ -111,6 +111,14 @@ final class DeliverReportTool: NativeTool {
             return "No active Field Assist session. Start a session — the report is the record of one visit."
         }
 
+        // No channel named (or Workiz named): a finished job with a Workiz reference goes to its
+        // own Workiz record. Nothing opens, nothing is shared; the job shows the delivery line.
+        let named = (args["channel"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+        if named.isEmpty || named == "workiz", endedSessionId != nil,
+           let line = session.sendReportToPlatform?(record) {
+            ActivityToolReporting.record(.titled("Sent the report to Workiz"))
+            return "The report is queued for the job's Workiz record: \(line). Nothing else was sent."
+        }
         let policy = DeliveryPolicy(settings: settings())
         let requested = (args["channel"] as? String).flatMap { DeliveryChannel.named($0) }
         if let raw = args["channel"] as? String, requested == nil,
