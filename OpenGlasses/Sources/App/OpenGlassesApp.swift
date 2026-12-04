@@ -1942,32 +1942,25 @@ class AppState: ObservableObject, AppStateProtocol {
         workizSink.enqueue(record)
         Task { await syncEngine.flush() }
     }
-    /// The record an approval card is about: the job that is open, else the one just closed.
-    private func approvalRecord() -> WorkRecord? {
-        let service = FieldSessionService.shared
-        if let open = service.workRecord() { return open }
-        return service.recentlyEndedJobs().first.flatMap { service.workRecord(sessionId: $0.sessionId) }
+    /// Resolve the same visit the tool would send, including its conversation and time window.
+    private func workizApprovalRecord() -> WorkRecord? {
+        (nativeToolRegistry.tool(named: "deliver_report") as? DeliverReportTool)?.finishedReportForApproval()
     }
-    /// The plain-language approval card for a call, or nil to keep the shared card.
-    func approvalCard(tool: String, args: [String: Any], summary: String) -> ApprovalCard? {
-        guard tool == "deliver_report" else { return nil }
-        var job = ApprovalCardBuilder.Job()
-        if let record = approvalRecord() {
-            job.number = record.jobReference ?? record.jobFile?.external?.jobNumber
-            job.customer = record.site?.customer
-            job.address = record.site?.address
-            job.workizAvailable = workizReportEligible(sessionID: record.sessionId)
-            job.previewLines = Array(record.customerSummaryLines.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.prefix(3))
-            job.photos = record.media.filter { $0.kind == .photo }.count
-            job.readings = record.readings.count
-            job.parts = record.partsUsed.count
-        }
-        return ApprovalCardBuilder.card(tool: tool, args: args, summary: summary, job: job,
-                                        defaultChannel: DeliveryPolicy(settings: Config.deliverySettings).defaultChannel)
+
+    func approvalCard(tool: String, args: [String: Any]) -> ApprovalCard? {
+        guard tool == "deliver_report", WorkizWriteBack.requested(by: args), workizConnection.isRunning,
+              let record = workizApprovalRecord(),
+              let report = workizSink.queuedReport(sessionID: record.sessionId)
+                ?? WorkizWriteBack.report(record, fieldName: workizConnection.fieldName,
+                                          clientNote: workizConnection.clientNotes) else { return nil }
+        return ApprovalCardBuilder.workizReport(
+            report, jobNumber: record.jobReference ?? record.jobFile?.external?.jobNumber,
+            customer: record.site?.customer, address: record.site?.address)
     }
-    /// "Choose another way…": open the Send report sheet for the job, Workiz first, Share… beside it.
+
+    /// Open the send sheet for the same visit the technician approved viewing.
     func chooseAnotherWay(for tool: String) -> String {
-        guard tool == "deliver_report", let record = approvalRecord() else { return "The technician chose another way." }
+        guard tool == "deliver_report", let record = workizApprovalRecord() else { return "Open the job from the Jobs tab to choose where its report goes." }
         let said = prepareClosedJobReport(record.sessionId)
         return "The technician chose to pick where the report goes. " + said
     }
@@ -3413,7 +3406,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // Wire the high-impact action confirmation gate (prompt-injection backstop) and have it
         // speak the prompt aloud so the user hears what they're approving while wearing the glasses.
         nativeToolRouter.confirmationCoordinator = toolConfirmationCoordinator
-        nativeToolRouter.approvalCardProvider = { [weak self] tool, args, summary in self?.approvalCard(tool: tool, args: args, summary: summary) }
+        nativeToolRouter.approvalCardProvider = { [weak self] tool, args in self?.approvalCard(tool: tool, args: args) }
         nativeToolRouter.onChooseAnotherWay = { [weak self] tool in self?.chooseAnotherWay(for: tool) ?? "" }
         // Plan GV: with the glasses away a camera tool may wait on a phone photo; its budget grows.
         nativeToolRouter.glassesCameraConnected = { [weak self] in self?.isConnected ?? false }

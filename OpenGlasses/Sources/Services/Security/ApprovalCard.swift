@@ -15,6 +15,8 @@ struct ApprovalCard: Equatable {
     var decline: String
     /// What is read aloud: the same sentence the tap answers.
     var spoken: String
+    /// Keep the whole payload for the dispatch-time comparison, including what the preview omits.
+    var workizReport: WorkizWriteBack.Report? = nil
 
     /// Every string the card shows, for checks that no internal name leaks through.
     var allText: [String] { [title, primary, decline, spoken] + lines + preview + [alternative].compactMap { $0 } }
@@ -54,82 +56,29 @@ enum ToolPlainName {
     }
 }
 
-/// Builds the plain-language card for an approval. Pure: the app supplies what it knows about the
-/// job; nothing here reads a store.
+/// The approval card for the deterministic text written to Workiz.
 enum ApprovalCardBuilder {
-    struct Job: Equatable {
-        var number: String?
-        var customer: String?
-        var address: String?
-        /// The job has a Workiz reference, the connection is on and the job has ended, so the
-        /// report can be written to its Workiz record.
-        var workizAvailable = false
-        /// Up to three lines of the report, as it would be sent.
-        var previewLines: [String] = []
-        var photos = 0
-        var readings = 0
-        var parts = 0
-        /// Something the report will not carry, said plainly ("Workiz equipment fields were not available on this phone.").
-        var missingNote: String?
-    }
-
-    enum Destination: Equatable {
-        case workiz
-        case named(String)   // "Email", "Messages", "Share…" — already a person's word
-    }
-
-    /// Where `deliver_report` goes for these arguments: the channel the technician named, or
-    /// Workiz when the job can go there, or the organisation's default.
-    static func destination(args: [String: Any], job: Job, defaultChannel: DeliveryChannel?) -> Destination {
-        let raw = (args["channel"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-        if raw == "workiz" { return .workiz }
-        if raw.isEmpty {
-            if job.workizAvailable { return .workiz }
-            return .named(defaultChannel?.label ?? "Share…")
-        }
-        return .named(DeliveryChannel.named(raw)?.label ?? "Share…")
-    }
-
-    static func deliverReport(args: [String: Any], job: Job, defaultChannel: DeliveryChannel?) -> ApprovalCard {
-        let ref = job.number.map { "Job \($0)" } ?? "this job"
-        let dest = destination(args: args, job: job, defaultChannel: defaultChannel)
+    static func workizReport(_ report: WorkizWriteBack.Report, jobNumber: String?,
+                             customer: String?, address: String?) -> ApprovalCard {
+        let ref = "Job \(jobNumber ?? report.jobID)"
+        let who = [customer, address].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
         var lines: [String] = []
-        let who = [job.customer, job.address].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
-        if !who.isEmpty { lines.append(String(localized: "For: \(who)", comment: "Approval card: who the report is about.")) }
-        let primary: String
-        let where_: String
-        switch dest {
-        case .workiz:
-            where_ = String(localized: "Workiz, into the Field Assist report on \(ref)")
-            primary = String(localized: "Send to Workiz")
-        case .named(let name):
-            where_ = name
-            primary = String(localized: "Send report")
+        if !who.isEmpty { lines.append(String(localized: "For: \(who)")) }
+        lines.append(String(localized: "Goes to: \(report.fieldName) on \(ref) in Workiz"))
+        lines.append(String(localized: "Includes: Report text"))
+        if report.clientNote, report.clientID != nil {
+            lines.append(String(localized: "A copy also goes to the client's notes in Workiz."))
         }
-        lines.append(String(localized: "Goes to: \(where_)", comment: "Approval card: where the report goes."))
-        lines.append(String(localized: "Attached: Photos \(job.photos) · Readings \(job.readings) · Parts \(job.parts)", comment: "Approval card: what rides with the report."))
-        if let note = job.missingNote { lines.append(note) }
-        let title = String(localized: "Send the report for \(ref)?", comment: "Approval card title.")
-        let spoken: String
-        switch dest {
-        case .workiz: spoken = String(localized: "Send the report for \(ref) to Workiz? Say yes to send it, or no.")
-        case .named(let name): spoken = String(localized: "Send the report for \(ref) by \(name)? Say yes to send it, or no.")
-        }
+        let preview = report.text.components(separatedBy: "\n").dropFirst()
+            .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.prefix(3)
         return ApprovalCard(
-            title: title, lines: lines, preview: Array(job.previewLines.prefix(3)),
-            primary: primary,
-            alternative: dest == .workiz ? String(localized: "Choose another way…") : nil,
-            decline: String(localized: "Not now"), spoken: spoken)
-    }
-
-    /// The card for a call. Only the job report has a rich card today; every other action keeps the
-    /// shared Approve/Deny card, now with a plain sentence as its title.
-    static func card(tool: String, args: [String: Any], summary: String, job: Job?, defaultChannel: DeliveryChannel?) -> ApprovalCard? {
-        switch tool {
-        case "deliver_report":
-            return deliverReport(args: args, job: job ?? Job(), defaultChannel: defaultChannel)
-        default:
-            return nil
-        }
+            title: String(localized: "Send the report for \(ref)?"),
+            lines: lines,
+            preview: Array(preview),
+            primary: String(localized: "Send to Workiz"),
+            alternative: String(localized: "Choose another way…"),
+            decline: String(localized: "Not now"),
+            spoken: String(localized: "Send the report for \(ref) to Workiz? Say yes to send it, or no."),
+            workizReport: report)
     }
 }

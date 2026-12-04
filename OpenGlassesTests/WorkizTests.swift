@@ -1094,34 +1094,35 @@ final class WorkizJobEndWriteBackTests: XCTestCase {
             XCTAssertNotEqual(ToolPlainName.label(for: name), name)
         }
     }
-    func testTheJobReportCardNamesTheActionDestinationAndPreview() {
-        var job = ApprovalCardBuilder.Job()
-        job.number = "6"; job.customer = "TEST Dana Morrow"; job.address = "200 Test Ave"
-        job.workizAvailable = true; job.previewLines = ["Work: replaced igniter", "Finding: cracked", "Parts: igniter", "extra"]
-        job.photos = 0; job.readings = 2; job.parts = 1
-        let card = ApprovalCardBuilder.deliverReport(args: [:], job: job, defaultChannel: .shareSheet)
+    func testTheJobReportCardShowsTheTextAndFieldActuallySentToWorkiz() {
+        let report = WorkizWriteBack.Report(
+            jobID: "JOB-123", clientID: "CLI-456", marker: "Avenkin ref 01234567",
+            text: "Avenkin ref 01234567\nWork: replaced igniter\nFinding: cracked\nParts: igniter\nExtra line",
+            noteHeading: "Job 6", fieldName: "Service findings", clientNote: true)
+        let card = ApprovalCardBuilder.workizReport(
+            report, jobNumber: "6", customer: "TEST Dana Morrow", address: "200 Test Ave")
         XCTAssertEqual(card.title, "Send the report for Job 6?")
         XCTAssertEqual(card.primary, "Send to Workiz")
         XCTAssertEqual(card.alternative, "Choose another way…")
         XCTAssertEqual(card.decline, "Not now")
-        XCTAssertEqual(card.preview.count, 3)
+        XCTAssertEqual(card.preview, ["Work: replaced igniter", "Finding: cracked", "Parts: igniter"])
         XCTAssertTrue(card.lines.contains { $0.contains("TEST Dana Morrow") && $0.contains("200 Test Ave") })
-        XCTAssertTrue(card.lines.contains { $0.contains("Workiz") && $0.contains("Field Assist report") })
-        XCTAssertTrue(card.lines.contains { $0.contains("Photos 0") && $0.contains("Readings 2") && $0.contains("Parts 1") })
+        XCTAssertTrue(card.lines.contains { $0.contains("Workiz") && $0.contains("Service findings") })
+        XCTAssertTrue(card.lines.contains("Includes: Report text"))
+        XCTAssertTrue(card.lines.contains { $0.contains("client's notes") })
+        XCTAssertFalse(card.allText.joined().contains("Attached"))
+        XCTAssertEqual(card.workizReport, report)
         for text in card.allText {
             XCTAssertFalse(text.contains("deliver_report"), text)
-            XCTAssertFalse(text.contains("_"), text)
         }
         XCTAssertTrue(card.spoken.contains("Workiz"))
     }
-    func testTheCardNeverOffersWorkizWhenTheJobCannotGoThere() {
-        var job = ApprovalCardBuilder.Job()
-        let card = ApprovalCardBuilder.deliverReport(args: [:], job: job, defaultChannel: .email)
-        XCTAssertEqual(card.primary, "Send report")
-        XCTAssertNil(card.alternative)
-        XCTAssertFalse(card.allText.joined().contains("Workiz"))
-        job.workizAvailable = true
-        let email = ApprovalCardBuilder.deliverReport(args: ["channel": "email"], job: job, defaultChannel: .shareSheet)
-        XCTAssertEqual(email.primary, "Send report", "a named channel is honoured")
+
+    func testWorkizDoesNotReplaceAnExplicitRecipientOrOtherChannel() {
+        XCTAssertTrue(WorkizWriteBack.requested(by: [:]))
+        XCTAssertTrue(WorkizWriteBack.requested(by: ["channel": " Workiz "]))
+        XCTAssertFalse(WorkizWriteBack.requested(by: ["to": "Dana"]))
+        XCTAssertFalse(WorkizWriteBack.requested(by: ["channel": "workiz", "to": "Dana"]))
+        XCTAssertFalse(WorkizWriteBack.requested(by: ["channel": "email"]))
     }
 }

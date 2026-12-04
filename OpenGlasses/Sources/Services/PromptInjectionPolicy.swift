@@ -109,9 +109,12 @@ enum PromptInjectionPolicy {
         case "deliver_report":
             // Plain words, with the destination: the card never shows the tool's name.
             let channel = str("channel")?.lowercased()
-            let place = channel == nil || channel == "workiz" || channel == "endpoint"
-                ? (channel == "endpoint" ? "the office" : "Workiz or your usual channel")
-                : (DeliveryChannel.named(channel ?? "")?.spokenName ?? "your chosen channel")
+            let place = switch channel {
+            case "workiz": "Workiz"
+            case "endpoint": "the office"
+            case nil: "your report channel"
+            default: DeliveryChannel.named(channel ?? "")?.spokenName ?? "your chosen channel"
+            }
             return "Send the job report to \(place)\(to.map { " (\($0))" } ?? "")"
         default:
             // An external tool (an MCP server's, "server__tool") keeps its own name: that is the

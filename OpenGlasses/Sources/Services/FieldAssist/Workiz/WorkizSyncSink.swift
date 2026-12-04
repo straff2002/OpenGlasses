@@ -201,6 +201,9 @@ final class WorkizSyncSink: SyncSink, ObservableObject {
               let delivery = try? JSONDecoder().decode(WorkizDelivery.self, from: op.payload) else { return nil }
         return (op, delivery)
     }
+    func queuedReport(sessionID: String) -> WorkizWriteBack.Report? {
+        latestOp(sessionID: sessionID)?.delivery.report
+    }
     /// "Waiting to send to Workiz", "Sent to Workiz at 00:31", or "Not sent: <reason>. Tap to retry".
     /// Nil when no report was queued for this job.
     func statusLine(sessionID: String, timeZone: TimeZone = .current) -> String? {
@@ -261,7 +264,7 @@ final class WorkizSyncSink: SyncSink, ObservableObject {
         do {
             if !delivery.fieldWritten {
                 let fields = try await client.pages(.customFields, decode: WorkizAPI.field)
-                let field = try WorkizWriteBack.field(fields, named: connection.fieldName)
+                let field = try WorkizWriteBack.field(fields, named: delivery.report.fieldName)
                 let raw = try await client.get(.job(delivery.report.jobID))
                 let object = try WorkizAPI.object(raw)
                 if let existing = WorkizAPI.objects(object["customFields"]).first(where: { $0["id"] as? String == field.id }), !(existing["value"] is String) {

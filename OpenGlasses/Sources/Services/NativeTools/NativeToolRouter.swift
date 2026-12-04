@@ -29,7 +29,7 @@ final class NativeToolRouter: ToolExecutionAuthority {
     var confirmationCoordinator: ToolConfirmationCoordinator?
     /// The plain-language card for a call that has one (the job report's), built by the app from
     /// what it knows of the job. Nil for every other call, which keeps the shared card.
-    var approvalCardProvider: ((_ tool: String, _ args: [String: Any], _ summary: String) -> ApprovalCard?)?
+    var approvalCardProvider: ((_ tool: String, _ args: [String: Any]) -> ApprovalCard?)?
     /// "Choose another way…" was picked on a card: the app opens where-it-goes and says what it did.
     var onChooseAnotherWay: ((_ tool: String) -> String)?
 
@@ -470,14 +470,16 @@ final class NativeToolRouter: ToolExecutionAuthority {
             let asked = coordinator.approvalGrants.binding(
                 seam: profile.seam, toolName: name, definitionDigest: profile.definitionDigest,
                 args: args)
-            let decision = await coordinator.requestApproval(
-                toolName: name, summary: summary, binding: asked,
-                card: approvalCardProvider?(name, args, summary))
+            let card = approvalCardProvider?(name, args)
+            let decision = await coordinator.requestApproval(toolName: name, summary: summary, binding: asked, card: card)
             switch decision {
             case .chooseAnother:
                 PrivacyLog.toolGate(.declinedByUser, tool: name)
                 gate = stopped(.declined)
                 answerHold(holdKey, .declined)
+                guard card == approvalCardProvider?(name, args) else {
+                    return .rejected(reason: "The job report changed. Open the current job to choose how to send it.")
+                }
                 let said = onChooseAnotherWay?(name) ?? "The technician chose another way."
                 return .rejected(reason: said + " Nothing was sent by this call. Do not retry it.")
             case .consentWithdrawn:
@@ -513,6 +515,10 @@ final class NativeToolRouter: ToolExecutionAuthority {
                     PrivacyLog.toolGate(.approvalNotBound, tool: name)
                     gate = stopped(.refused(code: refusal.rawValue))
                     return .rejected(reason: ApprovalGrantStore.refusalMessage(refusal, tool: name))
+                }
+                guard card == approvalCardProvider?(name, args) else {
+                    gate = stopped(.refused(code: ActivityFeed.RefusalCode.noConfirmation))
+                    return .rejected(reason: "The job report or its destination changed. Confirm the current report before sending.")
                 }
                 dispatchGate.gate = .ran(approvalSummary: summary)
                 answerHold(holdKey, .approved)
