@@ -16,6 +16,12 @@ from before ND ignore both.
 | `profileGeneration` | integer ≥ 1 | Rises by at least one with **every** re-sign of a `profileId`, whoever made the change (partner, administrator, vendor, a new licence code). Never reused. The signer sets it with `ProfileContract.nextGeneration(after:)`; an edit never carries its own. |
 | `aiChoices` | list of `chatgpt`, `local`, `appleOnDevice` | What a person may pick on a managed phone when `aiModel` names no model. Non-empty, no repeats, and refused beside `aiModel`. Absent means the phone's full provider list. |
 
+**Plan [NU](../docs/plans/NU-office-edition-in-the-signed-profile.md)** adds one more, on the same terms:
+
+| Field | Type | Rule |
+|---|---|---|
+| `officeEdition` | one of `connect`, `knowledge`, `complete` (`ProfileContract.officeEditions`) | The Avenkin Office edition the company bought. Set only for a company on an office preset (`ProfilePreset.office`), from the partner's pick (`PresetSelection.officeEdition`). Absent means `complete` to an Office; any other value is refused by `check` and by Office. Phones ignore it. |
+
 ## What an administrator may edit
 
 `ProfileContract.administratorEditableSettings` and `administratorEditableFields`. A preset may narrow
@@ -30,7 +36,7 @@ them (fewer keys, fewer values) and never widen them. The partner edits the same
 - **Never:** any ceiling; `organizationJobSigningKey`; `organizationToolDefinitionsMode`; the
   per-person `technicianFullName`, `technicianDisplayName` and `technicianID`; `lockdown.closedTools`;
   and every other top-level field (`edition`, the lease and erasure windows, `licenceCode`,
-  `officeAuthority`, `credentials`, `companyVaults`, `vaultPack`, `skillPacks`,
+  `officeAuthority`, `officeEdition`, `credentials`, `companyVaults`, `vaultPack`, `skillPacks`,
   `revokedEnrolmentIds`, `profileId`, `organizationName`, `profileGeneration`).
 
 `ProfileContract.checkAdministratorEdit(from:to:)` refuses an edit that changes anything else, naming
