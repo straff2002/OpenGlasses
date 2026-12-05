@@ -53,6 +53,9 @@ public enum ProfileContract {
     }
     public struct OfficeAuthority: Codable, Equatable {
         public let organizationID: String; public let administratorPublicKey: String; public let transportPolicy: String
+        public init(organizationID: String, administratorPublicKey: String, transportPolicy: String) {
+            self.organizationID = organizationID; self.administratorPublicKey = administratorPublicKey; self.transportPolicy = transportPolicy
+        }
     }
     /// Plan LR — where the company's own vaults are listed: a pointer, never content. Mirrors
     /// `ConfigProfile.CompanyVaultsReference`. `generation` rises with every change the partner

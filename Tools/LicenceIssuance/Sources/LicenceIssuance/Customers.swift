@@ -251,6 +251,9 @@ public struct Customer: Codable, Equatable {
     /// which lives only in the file and the service's protected state. Nil for a customer signed up before
     /// sealed credentials: its file is version 1, and its first key rotation makes a secret.
     public var companySecretId: String?
+    /// Plan NU P0c: the Avenkin Office bound to this company by its online activation (`activateOffice`); nil until one
+    /// activates, and never encoded then, so every record written before it keeps its bytes.
+    public var office: OfficeBinding?
     /// Plan NU: a company with an Avenkin Office (signed up on an office preset). Its codes are desktop licences.
     public var hasOffice: Bool { selection.officeEdition != nil }
     /// The identifiers a desktop licence names; nil for every other company.
@@ -267,6 +270,8 @@ public struct CustomerChange: Codable, Equatable {
     public let kind: Kind
     public enum Kind: Codable, Equatable {
         case preset, adminPasscode, partner
+        /// Plan NU P0c: an Avenkin Office was bound (`Customer.office`), or the same office sent new settings.
+        case officeActivated
         /// The old file must be deleted from the public site; phones already enrolled renew from the profile.
         case keyRotated(retiredFile: String)
     }
@@ -596,6 +601,12 @@ extension SalesBook {
             do { try ProfileContract.checkCompanyVaults(companyVaults) }
             catch let invalid as ProfileContract.Invalid { throw PresetRefusal.invalidPreset(invalid.message) }
             input.companyVaults = companyVaults
+        }
+        // Plan NU P0c: the office bound to the company, on every profile it is issued.
+        if c.office != nil {
+            Self.bind(c, into: &input)
+            do { try ProfileContract.check(input, adminPasscode: c.adminPasscode != nil, now: .distantPast) }
+            catch let invalid as ProfileContract.Invalid { throw PresetRefusal.invalidPreset(invalid.message) }
         }
         return input
     }
