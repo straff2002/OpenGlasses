@@ -20,7 +20,7 @@ membership to an Organization for the company; requested, not yet complete); 4 d
 **Track:** the phone-only App Store build (`OPENGLASSES_PHONE_ONLY=1`). Every change also reaches the
 glasses build, where it does no harm.
 **Builds on:**
-- [`reports/app-store-2026.10/submission-checklist.md`](../../reports/app-store-2026.10/submission-checklist.md),
+- `reports/app-store-2026.10/submission-checklist.md` (private),
   the evidence still owed against the exact archive. This plan adds to that list and does not
   replace it.
 - Roadmap W04.5 `PrivacyManifestReconciliationTests`, which now also checks required-reason APIs.

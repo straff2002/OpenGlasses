@@ -4,7 +4,7 @@
 
 Offline Field Assist depends on the downloaded models (MLX and GGUF) when Apple Intelligence is
 missing or can't hold the turn. The research of 2026-11-20
-([report](../../reports/iOS%20local%20model%20tool%20calling.md), notes in
+(private report `reports/iOS local model tool calling.md`, notes in
 `research_notes/iOS local model tool calling/`) found that small on-device models fail tool calls
 mostly because of the **harness around them**: a parser that doesn't match the model's own format,
 the model's tool-call turn never written back into the history, and chat-template traps. In the one
