@@ -1067,7 +1067,9 @@ final class WorkizJobEndWriteBackTests: XCTestCase {
         let good = WorkizReadiness.evaluate(facts)
         XCTAssertTrue(good.isReady)
         XCTAssertEqual(good.checks.map(\.id), ["key", "permissions", "field", "timeZone", "reference"])
-        facts.fieldFailure = .reportField
+        XCTAssertThrowsError(try WorkizWriteBack.field([], named: facts.fieldName)) {
+            facts.fieldFailure = $0 as? WorkizFailure
+        }
         let noField = WorkizReadiness.evaluate(facts)
         XCTAssertFalse(noField.isReady)
         XCTAssertEqual(noField.checks.first { $0.id == "field" }?.state, .fail)
