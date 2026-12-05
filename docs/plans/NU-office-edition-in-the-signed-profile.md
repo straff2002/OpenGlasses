@@ -1,6 +1,6 @@
 # Plan NU — Office Edition in the Signed Profile (which edition of Avenkin Office a company has bought, carried where nobody at the company can change it)
 
-**Status:** 📝 Drafted 2026-12-06; nothing built in this repository. The Avenkin Office side (private plan FX34, step ED) is being built to read the field, and treats a profile without it as the full edition.
+**Status:** 🟡 P0 built 2026-12-06, with the office customers below (presets, the partner's switch, desktop licences); P1 and P2 open. Avenkin Office reads the field (private plan FX34, step ED) and treats a profile without it as the full edition.
 **Track:** Field Assist — fleet and commercial. The organisation profile, the licence issuer, Avenkin Office.
 **Builds on:** Plan [CT](CT-org-configuration-profiles.md) (the vendor-signed organisation profile), Plan [ND](ND-company-settings-from-the-portal.md) (optional top-level fields that older builds ignore; what an administrator may and may never edit), Plan [EE](EE-field-assist-commercial-licensing.md) (the phone's own tiers, which this does not change), Plan [JS](JS-licence-sales-and-device-seats.md) (one customer, one profile; every change re-signs it).
 **Service side:** the portal and the signer live in the private service repository. This plan carries only the field, its rules and a one-line outline of each service step.
@@ -34,14 +34,23 @@ Office has to know which edition a company bought. That must come from something
 
 | Phase | What | Where | Done when |
 |---|---|---|---|
-| P0 | The field in `Contracts/company-settings.md` and `ProfileContract.swift`: the value list, absent means `complete`, on the never-editable list; fixtures for a profile with each value, without it, and with an unknown value | This repository | The contract tests pass, and an administrator edit that changes `officeEdition` is refused by name |
+| ✅ P0 | The field in `Contracts/company-settings.md` and `ProfileContract.swift`: the value list, absent means `complete`, on the never-editable list; contract tests for each value, without it, and an unknown value | This repository | The contract tests pass, and an administrator edit that changes `officeEdition` is refused by name |
+| ✅ P0b | Office customers in `LicenceIssuance` (below) | This repository | `OfficeCustomerTests` pass, and every existing ledger, grant, preset and profile keeps its bytes |
 | P1 | The profile issuer script takes an optional `--office-edition` and emits the field only when given | This repository | A profile issued without the flag is byte-identical to today's |
 | P2 | The portal sets the edition from the customer's purchase; changing it re-signs | Private service repository | A test customer moved between editions gets a new generation each time |
 
 Office (private) will read the field from the verified profile and gate its pages and commands by it; it needs only P0's fixtures to pin its reader.
 
+## Office customers (P0b)
+
+The service signs an Office company up, publishes its profile and issues its codes through `LicenceIssuance`, so the rules live here:
+
+- **Office presets.** `ProfilePreset.office` marks a preset for companies with an Avenkin Office. The partner picks the edition (`PresetSelection.officeEdition`) at sign-up and may change it later; a change re-signs the profile like any other. An office preset needs an edition and no other preset takes one. A company stays on office presets, or off them, for its whole life (`PresetRefusal.officeChange`).
+- **The partner's switch.** `PartnerGrant.officeAllowed`, absent meaning off. Only a grant with it signs a company up on an office preset or changes its edition (`PresetRefusal.officeNotAllowed`). Switching it off stops both; existing office companies keep publishing and renewing.
+- **Desktop licences.** Every code issued to an office company, provisional, paid, renewed or raised, carries the signed `organizationID` and `profileID` claims an Office activates with. `IssuancePolicy` takes both or neither, beside a `profile`. Every other company's codes are unchanged.
+
 ## Decisions for Greig
 
 1. The value names: `connect`, `knowledge`, `complete` (Office's working names), or the selling names once chosen.
-2. May a partner set the edition through a preset, or only the vendor?
+2. ~~May a partner set the edition through a preset, or only the vendor?~~ Decided 2026-12-06: a partner whose grant the vendor switched on (`officeAllowed`).
 3. When a company moves down an edition, Office hides pages and keeps their records. Should the portal warn before a downgrade is signed?

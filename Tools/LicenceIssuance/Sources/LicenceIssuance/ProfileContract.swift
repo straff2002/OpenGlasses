@@ -103,6 +103,9 @@ public enum ProfileContract {
         /// Plan NS: up to ten suppliers whose stock sheets the phones read. Names only; each sheet's
         /// link is sealed in `credentials` (`SupplierContract.credentialName(slot:)`).
         public var suppliers: [SupplierContract.Entry]?
+        /// Plan NU: the Avenkin Office edition the company bought (`officeEditions`). Vendor only; phones ignore it.
+        /// Absent means `complete` to an Office, and a profile without it keeps its exact bytes.
+        public var officeEdition: String?
         public init(profileId: String, organizationName: String, leaseDays: Int, policyExpiry: String? = nil,
                     eraseAfterLapseDays: Int? = nil, undeliveredEraseDays: Int? = nil, licenceCode: String? = nil,
                     vaultPack: VaultPack? = nil, skillPacks: [String]? = nil, revokedEnrolmentIds: [String]? = nil,
@@ -110,7 +113,7 @@ public enum ProfileContract {
                     adminCard: String? = nil, lockdown: Lockdown? = nil, officeAuthority: OfficeAuthority? = nil,
                     credentials: [String: String]? = nil, companyVaults: CompanyVaults? = nil,
                     profileGeneration: Int? = nil, aiChoices: [String]? = nil,
-                    suppliers: [SupplierContract.Entry]? = nil) {
+                    suppliers: [SupplierContract.Entry]? = nil, officeEdition: String? = nil) {
             self.profileId = profileId; self.organizationName = organizationName; self.leaseDays = leaseDays
             self.policyExpiry = policyExpiry; self.eraseAfterLapseDays = eraseAfterLapseDays
             self.undeliveredEraseDays = undeliveredEraseDays; self.licenceCode = licenceCode; self.vaultPack = vaultPack
@@ -119,7 +122,7 @@ public enum ProfileContract {
             self.officeAuthority = officeAuthority; self.credentials = credentials
             self.companyVaults = companyVaults
             self.profileGeneration = profileGeneration; self.aiChoices = aiChoices
-            self.suppliers = suppliers
+            self.suppliers = suppliers; self.officeEdition = officeEdition
         }
     }
 
@@ -154,6 +157,8 @@ public enum ProfileContract {
         public let aiChoices: [String]?
         /// Plan NS. Optional and omitted when nil, so a profile without suppliers is the bytes it was.
         public let suppliers: [SupplierContract.Entry]?
+        /// Plan NU. Optional and omitted when nil.
+        public let officeEdition: String?
         public let settings: [String: Setting]
     }
 
@@ -171,6 +176,8 @@ public enum ProfileContract {
     public static let pinnedOpenCategoryIds: Set<String> = ["accessibility", "look-and-feel", "diagnostics", "assisting"]
     /// The models `organizationManualSearchModel` may pin — `ManualSearchModel`'s raw values in the app.
     public static let knownManualSearchModels: Set<String> = ["standard", "smarter", "searchTrained"]
+    /// Plan NU: the Avenkin Office editions `officeEdition` may name, lowest first.
+    public static let officeEditions = ["connect", "knowledge", "complete"]
     /// The trades `fieldAssistDefaultTrades` may name — `FieldTrade`'s raw values.
     public static let knownTrades: Set<String> = ["refrigeration_hvac", "electrical"]
     /// `AdminSecrets.iterationRange` in the app: fewer is too cheap to brute-force, more stalls the phone.
@@ -315,6 +322,7 @@ public enum ProfileContract {
         if before.edition != after.edition { throw vendorOnly("edition") }
         if before.adminCard != after.adminCard { throw vendorOnly("adminCard") }
         if before.officeAuthority != after.officeAuthority { throw vendorOnly("officeAuthority") }
+        if before.officeEdition != after.officeEdition { throw vendorOnly("officeEdition") }
         if before.credentials != after.credentials { throw vendorOnly("credentials") }
         if before.companyVaults != after.companyVaults { throw vendorOnly("companyVaults") }
         if before.profileGeneration != after.profileGeneration { throw vendorOnly("profileGeneration") }
@@ -523,6 +531,9 @@ public enum ProfileContract {
         if let edition = input.edition, edition != "fieldAssist" {
             throw Invalid(message: "edition \(edition) is not one this app knows (fieldAssist)")
         }
+        if let office = input.officeEdition, !officeEditions.contains(office) {
+            throw Invalid(message: "officeEdition \(office) is not one Avenkin Office knows (\(officeEditions.joined(separator: ", ")))")
+        }
         if let card = input.adminCard, card.count != 64 || !card.allSatisfy({ $0.isHexDigit }) {
             throw Invalid(message: "adminCard must be the 64-character digest `admin-card` printed")
         }
@@ -603,6 +614,7 @@ public enum ProfileContract {
                  adminCard: input.adminCard?.lowercased(), lockdown: input.lockdown,
                  officeAuthority: input.officeAuthority, credentials: input.credentials,
                  companyVaults: input.companyVaults, profileGeneration: input.profileGeneration,
-                 aiChoices: input.aiChoices, suppliers: input.suppliers, settings: input.settings ?? [:])
+                 aiChoices: input.aiChoices, suppliers: input.suppliers, officeEdition: input.officeEdition,
+                 settings: input.settings ?? [:])
     }
 }

@@ -23,9 +23,15 @@ public struct PartnerGrant: Codable, Equatable {
     public var validUntil: Date
     public var prices: PriceTable
     public var maxUnpaidSeats: Int
+    /// Plan NU: the vendor lets this partner sign companies up with an office preset and change their Office
+    /// edition. Absent is false, and a grant without it encodes as it did. Turning it off stops new office
+    /// customers and edition changes; existing office customers keep their profiles and licences.
+    public var officeAllowed: Bool?
+    public var allowsOffice: Bool { officeAllowed == true }
     public init(partnerId: String, version: Int = 1, packs: Set<String>, maxTermDays: Int,
                 maxSeatsPerCode: Int, seatQuota: Int, pilotsAllowed: Bool, maxPilotDays: Int,
-                validFrom: Date, validUntil: Date, prices: PriceTable, maxUnpaidSeats: Int) {
+                validFrom: Date, validUntil: Date, prices: PriceTable, maxUnpaidSeats: Int, officeAllowed: Bool? = nil) {
+        self.officeAllowed = officeAllowed
         self.partnerId = partnerId; self.version = version; self.packs = packs; self.maxTermDays = maxTermDays
         self.maxSeatsPerCode = maxSeatsPerCode; self.seatQuota = seatQuota; self.pilotsAllowed = pilotsAllowed
         self.maxPilotDays = maxPilotDays; self.validFrom = validFrom; self.validUntil = validUntil
@@ -43,6 +49,7 @@ extension PartnerGrant {
         try c.encode(maxPilotDays, forKey: .maxPilotDays); try c.encode(validFrom, forKey: .validFrom)
         try c.encode(validUntil, forKey: .validUntil); try c.encode(prices, forKey: .prices)
         try c.encode(maxUnpaidSeats, forKey: .maxUnpaidSeats)
+        try c.encodeIfPresent(officeAllowed, forKey: .officeAllowed)
     }
 }
 
@@ -59,12 +66,19 @@ public struct IssuanceRequest: Codable, Equatable {
     public var profile: String?
     /// Plan JS P2: count this code's phones. Needs `profile` (the seat service is its origin).
     public var seatCheck: Bool?
+    /// Plan NU: a **desktop licence**, the code an Avenkin Office activates with, names the organisation and the
+    /// profile it belongs to. Both or neither, with `profile`; absent on every other code, so its request encodes as
+    /// it did.
+    public var organizationID: String?
+    public var profileID: String?
     public init(licensee: String, tier: String = "team", plan: String = "team", seats: Int,
                 termDays: Int? = nil, expiry: Date? = nil, packs: [String] = [], reference: String,
-                replaces: String? = nil, profile: String? = nil, seatCheck: Bool? = nil) {
+                replaces: String? = nil, profile: String? = nil, seatCheck: Bool? = nil,
+                organizationID: String? = nil, profileID: String? = nil) {
         self.licensee = licensee; self.tier = tier; self.plan = plan; self.seats = seats
         self.termDays = termDays; self.expiry = expiry; self.packs = packs; self.reference = reference
         self.replaces = replaces; self.profile = profile; self.seatCheck = seatCheck
+        self.organizationID = organizationID; self.profileID = profileID
     }
 }
 public enum IssuanceRefusal: Error, Equatable {
@@ -97,6 +111,13 @@ public enum IssuancePolicy {
               !r.reference.isEmpty, r.seats > 0, Set(r.packs).count == r.packs.count,
               r.seatCheck != true || r.profile != nil else {
             throw IssuanceRefusal.invalidRequest
+        }
+        // A desktop licence names both identifiers, safely, beside its profile; any other code names neither.
+        if r.organizationID != nil || r.profileID != nil {
+            guard let org = r.organizationID, let id = r.profileID, r.profile != nil,
+                  ProfileContract.isSafeIdentifier(org), ProfileContract.isSafeIdentifier(id) else {
+                throw IssuanceRefusal.invalidRequest
+            }
         }
         if let p = r.profile {
             guard let u = URL(string: p), u.scheme == "https", u.host != nil,
@@ -148,6 +169,7 @@ public enum IssuancePolicy {
         return IssuedLicensePayload(licensee: r.licensee, issued: now, expires: expiry, tier: r.tier,
                                    plan: r.plan, seats: r.seats, reference: r.reference,
                                    packs: r.packs.isEmpty ? nil : r.packs.sorted(), profile: r.profile,
+                                   organizationID: r.organizationID, profileID: r.profileID,
                                    seatCheck: r.seatCheck == true ? true : nil)
     }
 }

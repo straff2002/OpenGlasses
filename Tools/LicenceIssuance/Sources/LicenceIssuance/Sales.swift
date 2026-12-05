@@ -91,6 +91,7 @@ public struct SalesBook {
             let payload = IssuedLicensePayload(licensee: request.licensee, issued: now, expires: expiry,
                                                tier: request.tier, plan: request.plan, seats: request.seats, reference: id,
                                                packs: request.packs.isEmpty ? nil : request.packs.sorted(), profile: request.profile,
+                                               organizationID: request.organizationID, profileID: request.profileID,
                                                seatCheck: request.seatCheck == true ? true : nil)
             issued = try mint(payload, id: id + "/initial", grant: grant, operatorId: operatorId, replaces: nil,
                               orderId: id, phase: request.plan == "pilot" ? .pilot : .provisional, signer: signer)
@@ -126,6 +127,7 @@ public struct SalesBook {
                                                tier: order.request.tier, plan: order.request.plan, seats: seats,
                                                reference: order.id, packs: order.request.packs.isEmpty ? nil : order.request.packs.sorted(),
                                                profile: order.request.profile,
+                                               organizationID: order.request.organizationID, profileID: order.request.profileID,
                                                seatCheck: order.request.seatCheck == true ? true : nil)
             let previous = base ?? ledger.issuances.last { $0.orderId == order.id }
             issued = try mint(payload, id: order.id + "/full", grant: order.grant, operatorId: operatorId,
