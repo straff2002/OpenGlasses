@@ -111,6 +111,9 @@ class CameraService: ObservableObject, FilteredStillProviding {
     /// one-time announcement.
     @Published private(set) var compatibilityNotice: String?
 
+    /// `FilteredStillProviding`: the standing refusal, for a still reader to pass on.
+    func cameraRefusalNotice() async -> String? { compatibilityNotice }
+
     // MARK: - A build the glasses refuse (Plan HX P1)
 
     /// Whether the glasses have refused this build of the app. Set when the backend's device

@@ -48,10 +48,23 @@ struct CapturePhotoTool: NativeTool {
         // customer will read.
         let captured = await cameraService.filteredStill(for: .toolPhotoCapture, source: .photoOnly)
         guard let raw = captured.jpegData(compressionQuality: 0.8) else {
-            return "Could not capture a photo from the camera."
+            return Self.unavailableReply(refusal: await cameraService.cameraRefusalNotice())
         }
         fileOnTheJob(raw, reason: reason)
         return reply(LLMImagePreparer.prepared(raw), event: .photoCaptured)
+    }
+
+    /// The reply when there is no picture. When the glasses are refusing the camera (an update
+    /// they ask for), the refusal goes to the model with its fix: a field report had the camera
+    /// refused on every start while the model, told only "could not capture", asked the wearer to
+    /// look again. The spoken notice is said once per launch, so the model is the only voice left
+    /// to repeat it when the wearer asks again.
+    static func unavailableReply(refusal: String?) -> String {
+        guard let refusal, !refusal.isEmpty else {
+            return "Could not capture a photo from the camera."
+        }
+        return "Could not capture a photo: the glasses are refusing the camera. \(refusal) "
+            + "Tell the user this fix in your own words. Asking them to try again will not help until it is done."
     }
 
     /// Attach the still to the open job, if one is open. The bytes are the filtered ones the
