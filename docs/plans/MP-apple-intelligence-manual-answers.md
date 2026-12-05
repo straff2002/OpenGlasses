@@ -8,7 +8,7 @@ gives it two ways to: **Apple's Private Cloud Compute model when the phone is on
 day's allowance lasts**, and **a retrieve-then-read turn on the on-device model otherwise**. In
 both, the app finds the passages and checks the answer against them; the model only reads.
 
-Background research: [iOS local model tool calling](../../reports/iOS%20local%20model%20tool%20calling.md)
+Background research: `reports/iOS local model tool calling.md` (private)
 (2026-11-20) and its notes in `research_notes/iOS local model tool calling/`.
 
 ## Why it doesn't work today

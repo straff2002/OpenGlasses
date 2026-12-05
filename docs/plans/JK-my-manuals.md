@@ -48,7 +48,7 @@ five, each paywall naming the other tier, and the entitlement label **Personal**
 large manuals and a five-slot 9,459-page stress set, provisional limits are **8,000 per manual /
 10,000 total**; purchase offers stay disabled pending older-device qualification. The
 [build preparation](JK-build-preparation.md) records the code review, implementation contracts,
-measurement protocol and P1a–P1d build sequence. See the [implementation and measurement report](../../reports/my-manuals-build-2026-10-25.md) for validation and remaining acceptance. Its contracts qualify the original design below.
+measurement protocol and P1a–P1d build sequence. See the implementation and measurement report (`reports/my-manuals-build-2026-10-25.md`, private, not in the repository) for validation and remaining acceptance. Its contracts qualify the original design below.
 
 ---
 
