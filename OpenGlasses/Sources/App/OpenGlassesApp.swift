@@ -1942,6 +1942,33 @@ class AppState: ObservableObject, AppStateProtocol {
         workizSink.enqueue(record)
         Task { await syncEngine.flush() }
     }
+    /// Resolve the same visit the tool would send, including its conversation and time window.
+    private func workizApprovalRecord() -> WorkRecord? {
+        (nativeToolRegistry.tool(named: "deliver_report") as? DeliverReportTool)?.finishedReportForApproval()
+    }
+
+    func approvalCard(tool: String, args: [String: Any]) -> ApprovalCard? {
+        guard tool == "deliver_report", WorkizWriteBack.requested(by: args), workizConnection.isRunning,
+              let record = workizApprovalRecord(),
+              let report = workizSink.queuedReport(sessionID: record.sessionId)
+                ?? WorkizWriteBack.report(record, fieldName: workizConnection.fieldName,
+                                          clientNote: workizConnection.clientNotes) else { return nil }
+        return ApprovalCardBuilder.workizReport(
+            report, jobNumber: record.jobReference ?? record.jobFile?.external?.jobNumber,
+            customer: record.site?.customer, address: record.site?.address)
+    }
+
+    /// Open the send sheet for the same visit the technician approved viewing.
+    func chooseAnotherWay(for tool: String) -> String {
+        guard tool == "deliver_report", let record = workizApprovalRecord() else { return "Open the job from the Jobs tab to choose where its report goes." }
+        let said = prepareClosedJobReport(record.sessionId)
+        return "The technician chose to pick where the report goes. " + said
+    }
+    /// A person tapped "Tap to retry" on a job's Workiz line.
+    func retryWorkizReport(sessionID: String) {
+        guard workizSink.retry(sessionID: sessionID) else { return }
+        Task { await syncEngine.flush() }
+    }
 
     /// A phone that joined an office by its code sends job records and stock checks there, over
     /// the managed folders, and waits for the office's receipt. Any other phone, and any build
@@ -3379,6 +3406,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Wire the high-impact action confirmation gate (prompt-injection backstop) and have it
         // speak the prompt aloud so the user hears what they're approving while wearing the glasses.
         nativeToolRouter.confirmationCoordinator = toolConfirmationCoordinator
+        nativeToolRouter.approvalCardProvider = { [weak self] tool, args in self?.approvalCard(tool: tool, args: args) }
+        nativeToolRouter.onChooseAnotherWay = { [weak self] tool in self?.chooseAnotherWay(for: tool) ?? "" }
         // Plan GV: with the glasses away a camera tool may wait on a phone photo; its budget grows.
         nativeToolRouter.glassesCameraConnected = { [weak self] in self?.isConnected ?? false }
         // Plan LT §2: the private-span rule reads the Direct-mode turn's ledger.
@@ -3778,6 +3807,11 @@ class AppState: ObservableObject, AppStateProtocol {
             guard let self else { return }
             self.workizSink.enqueue(record)
             Task { await self.syncEngine.flush() }
+        }
+        FieldSessionService.shared.sendReportToPlatform = { [weak self] record in
+            guard let self, self.workizReportEligible(sessionID: record.sessionId) else { return nil }
+            self.sendReportToWorkiz(sessionID: record.sessionId)
+            return self.workizSink.statusLine(sessionID: record.sessionId)
         }
         _ = connectivityHandoff   // built before the first path edge, so it starts from the real state
         // Plan GE: every announcement the network causes belongs to the handoff, the sync line

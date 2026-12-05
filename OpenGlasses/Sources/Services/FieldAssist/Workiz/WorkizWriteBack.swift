@@ -4,6 +4,12 @@ import CryptoKit
 enum WorkizWriteBack {
     static let defaultFieldName = "Field Assist report"
     static let maximumFieldBytes = 60_000
+
+    static func requested(by args: [String: Any]) -> Bool {
+        let channel = (args["channel"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+        let recipient = (args["to"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return recipient.isEmpty && (channel.isEmpty || channel == "workiz")
+    }
     struct Report: Codable, Equatable {
         let jobID: String
         let clientID: String?

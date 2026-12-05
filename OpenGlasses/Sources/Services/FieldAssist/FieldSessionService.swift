@@ -434,6 +434,11 @@ final class FieldSessionService: ObservableObject {
         }
     }
 
+    /// Sends a finished job's report to its platform record, returning the job's delivery line
+    /// ("Waiting to send to Workiz"), or nil when this job cannot go there (no reference, the
+    /// connection off). Used by `deliver_report` when no other channel was asked for.
+    var sendReportToPlatform: ((WorkRecord) -> String?)?
+
     /// End the active session with an outcome.
     @discardableResult
     func endSession(outcome: FieldSession.Outcome = .resolved, endLocation: CLLocation? = nil) throws -> FieldSession {

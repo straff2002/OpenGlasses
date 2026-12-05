@@ -106,8 +106,24 @@ enum PromptInjectionPolicy {
             // Only `start` reaches a confirmation prompt (see `isDispatchingAgentRun`).
             let project = str("project").map { " on \($0)" } ?? ""
             return "Start a coding-agent run\(project): \(preview(str("prompt") ?? compactArgs(args)))"
+        case "deliver_report":
+            // Plain words, with the destination: the card never shows the tool's name.
+            let channel = str("channel")?.lowercased()
+            let place = switch channel {
+            case "workiz": "Workiz"
+            case "endpoint": "the office"
+            case nil: "your report channel"
+            default: DeliveryChannel.named(channel ?? "")?.spokenName ?? "your chosen channel"
+            }
+            return "Send the job report to \(place)\(to.map { " (\($0))" } ?? "")"
         default:
-            return "Run \(toolName): \(compactArgs(args))"
+            // An external tool (an MCP server's, "server__tool") keeps its own name: that is the
+            // only thing that tells the person which server is asking. Ours are named in words.
+            if toolName.contains("__") { return "Run \(toolName): \(compactArgs(args))" }
+            let values = args.sorted { $0.key < $1.key }.prefix(3)
+                .compactMap { ($0.value as? String).map { preview($0, max: 40) } }.filter { !$0.isEmpty }
+            let label = ToolPlainName.label(for: toolName)
+            return values.isEmpty ? label : "\(label): \(values.joined(separator: ", "))"
         }
     }
 
