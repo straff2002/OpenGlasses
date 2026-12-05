@@ -52,7 +52,9 @@ struct WorkizPage<Value> {
 
 enum WorkizFailure: Error, LocalizedError, Equatable {
     case badKey, permission(String), rateLimited, unavailable, offline, malformed, pageBudget
-    case reportField, reportTooLarge, disabled, noteUncertain, notFound, clientMissing
+    /// The report field problems name the field, so an admin knows exactly what to change in Workiz.
+    case reportFieldMissing(String), reportFieldWrongKind(name: String, kind: String), reportFieldDuplicate(String), reportFieldNotText(String)
+    case reportTooLarge, disabled, noteUncertain, notFound, clientMissing
     var errorDescription: String? {
         switch self {
         case .badKey: return "Workiz didn't accept the key — it may have been replaced. Paste the new key in Settings."
@@ -65,7 +67,10 @@ enum WorkizFailure: Error, LocalizedError, Equatable {
         case .notFound: return "That job is no longer in Workiz."
         case .malformed: return "Workiz returned a response this phone couldn't read."
         case .pageBudget: return "Workiz returned more pages than this phone can safely load. Narrow the account's job list and refresh."
-        case .reportField: return "Create a Large Text field on Workiz jobs called Field Assist report, or check the field name in Settings."
+        case .reportFieldMissing(let name): return "Workiz has no job field called \u{201C}\(name)\u{201D}. Ask the owner to add a Large Text field with that name on jobs, or change the field name in Settings."
+        case .reportFieldWrongKind(let name, let kind): return "The Workiz field \u{201C}\(name)\u{201D} is \(kind), not a Large Text field on jobs. Ask the owner to add a Large Text job field with that name."
+        case .reportFieldDuplicate(let name): return "Workiz has more than one field called \u{201C}\(name)\u{201D}. Ask the owner to leave one Large Text job field with that name."
+        case .reportFieldNotText(let name): return "This job's \u{201C}\(name)\u{201D} field holds something other than text, so Field Assist left it alone. Ask the owner to clear it."
         case .reportTooLarge: return "The Workiz report field is too large to update safely. Ask the owner to review it."
         case .disabled: return "The Workiz connection is off."
         case .clientMissing: return "The report is in Workiz, but this job has no client for the optional note."
