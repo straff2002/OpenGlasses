@@ -1,6 +1,6 @@
 # Plan NU — Office Edition in the Signed Profile (which edition of Avenkin Office a company has bought, carried where nobody at the company can change it)
 
-**Status:** 📝 Drafted 2026-12-06; nothing built in this repository. The Avenkin Office side reads the field already (private plan FX34, step ED), and treats a profile without it as the full edition.
+**Status:** 📝 Drafted 2026-12-06; nothing built in this repository. The Avenkin Office side (private plan FX34, step ED) is being built to read the field, and treats a profile without it as the full edition.
 **Track:** Field Assist — fleet and commercial. The organisation profile, the licence issuer, Avenkin Office.
 **Builds on:** Plan [CT](CT-org-configuration-profiles.md) (the vendor-signed organisation profile), Plan [ND](ND-company-settings-from-the-portal.md) (optional top-level fields that older builds ignore; what an administrator may and may never edit), Plan [EE](EE-field-assist-commercial-licensing.md) (the phone's own tiers, which this does not change), Plan [JS](JS-licence-sales-and-device-seats.md) (one customer, one profile; every change re-signs it).
 **Service side:** the portal and the signer live in the private service repository. This plan carries only the field, its rules and a one-line outline of each service step.
@@ -38,7 +38,7 @@ Office has to know which edition a company bought. That must come from something
 | P1 | The profile issuer script takes an optional `--office-edition` and emits the field only when given | This repository | A profile issued without the flag is byte-identical to today's |
 | P2 | The portal sets the edition from the customer's purchase; changing it re-signs | Private service repository | A test customer moved between editions gets a new generation each time |
 
-Office (private) reads the field from the verified profile and gates its pages and commands by it; it needs only P0's fixtures to pin its reader.
+Office (private) will read the field from the verified profile and gate its pages and commands by it; it needs only P0's fixtures to pin its reader.
 
 ## Decisions for Greig
 
