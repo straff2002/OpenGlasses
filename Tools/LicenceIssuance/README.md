@@ -206,7 +206,9 @@ prints `licenceCode` in clear, so nothing derived from the licence could hide it
 The key-for-life path (key → sealed expired first code → enrolment → the profile's current code active,
 nothing re-sealed) is proven in `LicenceIssuanceIntegrationTests` against the app's own enrolment.
 Not in P0b: the setup link and the administrator contact it uses (P1), renaming a customer, presets that
-carry an `officeAuthority`, and terminal commands for customers (the service is their caller).
+carry an `officeAuthority`, and terminal commands for customers (the service is their caller). An Office's
+`officeAuthority` comes from its online activation instead (`OfficeActivation.swift`, Plan NU P0c): the binding lives on the
+customer, and `profileInput` adds it to every profile the company is issued.
 
 ## Device seats (P2)
 
