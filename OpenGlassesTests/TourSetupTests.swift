@@ -192,7 +192,7 @@ final class TourDocumentUseTests: XCTestCase {
     func testADocumentInNoStopSaysSo() {
         var plan = TourPlan()
         plan.addStop(title: "Vatican")
-        XCTAssertTrue(TourDocumentUse.line(for: "x", in: plan).hasPrefix("Not in any stop"))
+        XCTAssertTrue(TourDocumentUse.line(for: "x", in: plan).hasPrefix("For the whole trip"))
     }
 }
 
