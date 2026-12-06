@@ -55,6 +55,10 @@ struct DocumentRAGTool: NativeTool {
     /// unset or no project is active, preserving pre-AN behaviour.
     var activeNamespace: (() -> String)?
 
+    /// The tour of the project with this namespace, if it is one (Plan NV). Reads the saved
+    /// personas by default; a project's namespace is its persona id.
+    var tourForProject: (String) -> TourPlan? = { id in Config.savedPersonas.first { $0.id == id }?.tour }
+
     /// The namespace to scope ingest/query/list to for this call.
     private func currentNamespace() -> String { activeNamespace?() ?? "global" }
 
@@ -78,20 +82,31 @@ struct DocumentRAGTool: NativeTool {
         let query = (args["query"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return "Provide a query to search the document knowledge base." }
         let ns = currentNamespace()
-        guard !store.list(namespace: ns).isEmpty else {
+        let documents = store.list(namespace: ns)
+        guard !documents.isEmpty else {
             return "No documents have been saved in this project yet. Use ingest_scan or ingest_text to add one first."
         }
 
         let limit = min(max(args["limit"] as? Int ?? 4, 1), 10)
         let docId = (args["document_id"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-        let passages = store.query(query, limit: limit, namespace: ns, documentIds: docId.map { [$0] })
+        // A tour (Plan NV) searches the whole project, then puts the current stop first among close
+        // matches and labels each passage with its stop.
+        let tour = (ns == "global" ? nil : tourForProject(ns))?.keepingOnly(documentIds: Set(documents.map(\.id)))
+        let passages: [DocumentStore.Passage]
+        if let tour, docId == nil {
+            let wide = store.query(query, limit: TourScope.fetchLimit(for: limit), namespace: ns)
+            passages = TourScope.rank(wide, limit: limit, in: tour, documentId: \.documentId, similarity: \.similarity)
+        } else {
+            passages = store.query(query, limit: limit, namespace: ns, documentIds: docId.map { [$0] })
+        }
 
         guard !passages.isEmpty else {
             return "No relevant passages found for: \(query)"
         }
 
         let body = passages.enumerated().map { i, p in
-            "[\(i + 1)] From \"\(p.documentName)\" (\(locator(for: p)), score \(String(format: "%.2f", p.similarity))):\n\(p.text)"
+            let stop = tour.flatMap { TourScope.label(forDocument: p.documentId, in: $0) }.map { ", \($0)" } ?? ""
+            return "[\(i + 1)] From \"\(p.documentName)\" (\(locator(for: p))\(stop), score \(String(format: "%.2f", p.similarity))):\n\(p.text)"
         }.joined(separator: "\n\n")
 
         return "Relevant passages for '\(query)' — answer using only these, and cite the document name and (when shown) the page, figure or section:\n\n\(body)"

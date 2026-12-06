@@ -11,7 +11,7 @@ enum ProjectExporter {
     static func makeBundle(persona: Persona, store: DocumentStore) -> ProjectBundle {
         let docs = store.list(namespace: persona.id).compactMap { ref -> ProjectBundle.BundledDocument? in
             guard let text = store.fullText(documentId: ref.id), !text.isEmpty else { return nil }
-            return ProjectBundle.BundledDocument(name: ref.name, sourceType: ref.sourceType, text: text)
+            return ProjectBundle.BundledDocument(name: ref.name, sourceType: ref.sourceType, text: text, id: ref.id)
         }
         return ProjectBundle(persona: persona, documents: docs)
     }
@@ -36,10 +36,14 @@ enum ProjectExporter {
                              addPersona: (Persona) -> Void = { Config.addPersona($0) }) async -> Persona {
         var persona = bundle.persona
         persona.id = newId
-        addPersona(persona)
+        var newIds: [String: String] = [:]
         for doc in bundle.documents {
-            _ = await store.ingest(name: doc.name, text: doc.text, sourceType: doc.sourceType, namespace: newId)
+            let ref = await store.ingest(name: doc.name, text: doc.text, sourceType: doc.sourceType, namespace: newId)
+            if let old = doc.id, let ref { newIds[old] = ref.id }
         }
+        // A tour's stops name documents by id; point them at the copies just made (Plan NV).
+        persona.tour = persona.tour?.remappingDocumentIds(newIds)
+        addPersona(persona)
         return persona
     }
 }
