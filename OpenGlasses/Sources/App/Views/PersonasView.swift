@@ -7,6 +7,8 @@ struct PersonasView: View {
     @State private var editingPersona: Persona? = nil
     @State private var showAddSheet = false
     @State private var projectForDetail: Persona? = nil   // Plan AN — project detail surface
+    @State private var showNewTour = false
+    @State private var newTour: Persona?
     @State private var importingProject = false
     @State private var importMessage: String?
     @EnvironmentObject private var appState: AppState
@@ -16,7 +18,9 @@ struct PersonasView: View {
             Section {
                 ForEach(personas) { persona in
                     Button {
-                        editingPersona = persona
+                        // A tour opens its own screen (stops, documents); its persona settings are
+                        // the info button on the row. Anything else opens the editor.
+                        if persona.tour != nil { projectForDetail = persona } else { editingPersona = persona }
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
@@ -26,6 +30,13 @@ struct PersonasView: View {
                                         .lineLimit(1)
                                     if !persona.enabled {
                                         OGBadge(text: "Off")
+                                    }
+                                    if let tour = persona.tour {
+                                        OGBadge(text: String(localized: "Tour · \(tour.stops.count)"))
+                                        if TourLock.isSigned(tour) {
+                                            Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.secondary)
+                                                .accessibilityLabel("Signed tour")
+                                        }
                                     }
                                 }
                                 Text("\"\(persona.wakePhrase)\"")
@@ -53,6 +64,13 @@ struct PersonasView: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        if persona.tour != nil {
+                            Button { editingPersona = persona } label: {
+                                Label("Name, voice and model…", systemImage: "slider.horizontal.3")
+                            }
+                        }
+                    }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(spokenLabel(for: persona))
                     .accessibilityHint("Double-tap to edit")
@@ -66,12 +84,21 @@ struct PersonasView: View {
                         }
                     }
                     .swipeActions(edge: .leading) {
-                        Button {
-                            projectForDetail = persona
-                        } label: {
-                            Label("Project", systemImage: "folder")
+                        if persona.tour != nil {
+                            Button {
+                                editingPersona = persona
+                            } label: {
+                                Label("Settings", systemImage: "slider.horizontal.3")
+                            }
+                            .tint(AppAccent.color)
+                        } else {
+                            Button {
+                                projectForDetail = persona
+                            } label: {
+                                Label("Project", systemImage: "folder")
+                            }
+                            .tint(AppAccent.color)
                         }
-                        .tint(AppAccent.color)
                     }
                 }
             } header: {
@@ -86,6 +113,7 @@ struct PersonasView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button { showAddSheet = true } label: { Label("New persona", systemImage: "plus") }
+                    Button { showNewTour = true } label: { Label("New tour…", systemImage: "map") }
                     Button { importingProject = true } label: { Label("Import project…", systemImage: "square.and.arrow.down") }
                 } label: {
                     Image(systemName: "plus")
@@ -98,6 +126,18 @@ struct PersonasView: View {
         .alert("Project import", isPresented: .constant(importMessage != nil)) {
             Button("OK") { importMessage = nil }
         } message: { Text(importMessage ?? "") }
+        .sheet(isPresented: $showNewTour, onDismiss: {
+            // Open the new tour for its stops once the naming sheet has gone: two sheets can't
+            // change places in one step.
+            if let tour = newTour { projectForDetail = tour; newTour = nil }
+        }) {
+            TourCreateSheet { name in
+                let tour = Persona.makeTour(named: name, modelId: Config.activeModelId)
+                personas.append(tour)
+                Config.setSavedPersonas(personas)
+                newTour = tour
+            }
+        }
         .sheet(isPresented: $showAddSheet) {
             PersonaEditorView(persona: nil) { newPersona in
                 personas.append(newPersona)
@@ -112,7 +152,11 @@ struct PersonasView: View {
                 }
             }
         }
-        .sheet(item: $projectForDetail) { persona in
+        .sheet(item: $projectForDetail, onDismiss: {
+            // The project screen saves tour changes to the saved personas; take them back, so a
+            // later edit here can't save the older copy over them.
+            personas = Config.savedPersonas
+        }) { persona in
             NavigationStack {
                 ProjectDetailView(project: persona)
                     .toolbar {
@@ -125,6 +169,12 @@ struct PersonasView: View {
     }
 
     private func deletePersona(_ persona: Persona) {
+        // A tour goes with its documents, and is no longer the active persona (Plan NV).
+        if persona.tour != nil {
+            appState.removeTour(persona)
+            personas = Config.savedPersonas
+            return
+        }
         personas.removeAll { $0.id == persona.id }
         Config.setSavedPersonas(personas)
     }
@@ -331,15 +381,18 @@ struct PersonaEditorView: View {
             .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
             .filter { !$0.isEmpty }
 
-        let result = Persona(
-            id: persona?.id ?? UUID().uuidString,
-            name: name.trimmingCharacters(in: .whitespaces),
-            wakePhrase: wakePhrase.lowercased().trimmingCharacters(in: .whitespaces),
-            alternativeWakePhrases: alts,
-            modelId: selectedModelId,
-            presetId: selectedPresetId,
-            enabled: enabled
+        // Start from the persona being edited, so what this screen doesn't show (a tour's stops, the
+        // icon, a tool limit) is kept rather than rebuilt empty.
+        var result = persona ?? Persona(
+            id: UUID().uuidString, name: "", wakePhrase: "", alternativeWakePhrases: [],
+            modelId: "", presetId: "", enabled: true
         )
+        result.name = name.trimmingCharacters(in: .whitespaces)
+        result.wakePhrase = wakePhrase.lowercased().trimmingCharacters(in: .whitespaces)
+        result.alternativeWakePhrases = alts
+        result.modelId = selectedModelId
+        result.presetId = selectedPresetId
+        result.enabled = enabled
         onSave(result)
     }
 }

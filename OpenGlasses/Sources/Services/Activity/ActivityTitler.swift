@@ -151,6 +151,10 @@ enum ActivityTitler {
             "break": "Started a break", "stop": "Ended your focus session",
             "cancel": "Ended your focus session", "end": "Ended your focus session",
         ], reads: ["status", "check"]),
+        "tour": .init("Changed the stop of your tour", actions: [
+            "next": "Moved your tour to the next stop", "back": "Moved your tour back a stop",
+            "go_to": "Moved your tour to a stop",
+        ], reads: ["where", "list"]),
         "save_location": .init("Saved a place for you"),
         "geofence": .init("Changed your place alerts", actions: [
             "create": "Set an alert for when you reach a place",

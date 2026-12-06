@@ -66,6 +66,20 @@ struct DocumentRAGTool: NativeTool {
         guard let store = documentStore else { return "Document knowledge base is unavailable." }
         let action = (args["action"] as? String)?.lowercased() ?? "query"
 
+        // A signed tour is its issuer's: nothing is added to or taken from it, and an expired one
+        // is not read at all (Plan NV).
+        if let tour = tourForProject(currentNamespace()), tour.provenance != nil {
+            switch action {
+            case "ingest_text", "ingest_scan", "forget":
+                return "This tour belongs to its issuer, so documents can't be added or removed."
+            case "query", "list":
+                if !TourLock.isUsable(tour) {
+                    return "This tour's access has ended. Ask its issuer for a new one."
+                }
+            default: break
+            }
+        }
+
         switch action {
         case "query":   return await runQuery(args, store: store)
         case "ingest_text": return await ingestText(args, store: store)

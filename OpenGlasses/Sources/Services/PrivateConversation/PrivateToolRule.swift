@@ -61,6 +61,7 @@ enum PrivateToolRule {
         "goals": .wearerDirected,
         "task": .wearerDirected,
         "geofence": .wearerDirected,
+        "tour": .wearerDirected,
         "save_location": .wearerDirected,
         "parking": .wearerDirected,
 

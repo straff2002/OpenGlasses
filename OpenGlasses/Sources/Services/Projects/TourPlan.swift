@@ -10,10 +10,19 @@ struct TourPlan: Codable, Equatable {
     var stops: [TourStop]
     /// The stop questions are answered from first. Nil, or an id no stop has, means the first stop.
     var currentStopId: String?
+    /// The last time the current stop was moved by hand (a button, the voice, the editor). On that
+    /// day the planned date no longer picks the stop: what the person chose wins until tomorrow.
+    var handMovedOn: Date?
+    /// Where a signed tour came from and how long it may be used (`TourLock`). Nil for a tour the
+    /// person made, which is theirs to edit and send.
+    var provenance: TourProvenance?
 
-    init(stops: [TourStop] = [], currentStopId: String? = nil) {
+    init(stops: [TourStop] = [], currentStopId: String? = nil, handMovedOn: Date? = nil,
+         provenance: TourProvenance? = nil) {
         self.stops = stops
         self.currentStopId = currentStopId
+        self.handMovedOn = handMovedOn
+        self.provenance = provenance
     }
 
     /// The current stop: the one named by `currentStopId`, else the first, else nil for no stops.

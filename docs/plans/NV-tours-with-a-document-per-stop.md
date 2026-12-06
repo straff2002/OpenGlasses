@@ -1,6 +1,6 @@
 # Plan NV — Tours with a Document per Stop (a trip planned at home, one document per day or site, followed hands-free on the walk)
 
-**Status:** 📝 Drafted 2026-12-06; nothing built. **All six decisions taken 2026-12-06 as recommended.** The groundwork shipped first, in the same PR as
+**Status:** 🚧 Drafted 2026-12-06. Groundwork + P0 merged (PRs 1365, 1366); P1 (setup screens, Home card, send) and P2 voice tool + date-based stop built in this PR, phone walk-through owed; P2 share-sheet "Add to tour…" not built; P3 and P4 not built. **All six decisions taken 2026-12-06 as recommended.** The groundwork shipped first, in the same PR as
 this plan: Settings › Documents sits under Tools & Actions beside Personal Notes, not under
 Advanced, and it imports PDFs as well as text, through the helper the chat's attach button uses
 (`DocumentFileText`).
@@ -145,3 +145,40 @@ answers with the stop's documents in view. Recorded as a phone check with a supp
   "how do I get there". A tour doesn't plan the route.
 - Identifying people. A tour describes places and works, never the people around the wearer (Meta's
   Acceptable Use Policy; the face recognition removal of 2026-11-13).
+
+## Locked tours (decided 2026-12-06)
+
+A tour a guide, an operator or an office issues is theirs. Rules, in force in the build:
+
+- **Signed means locked.** A tour that arrives with a verified signature (`SignedTourVerification`,
+  its own signing domain, so a profile or licence can never stand in for one) can be used and read
+  while in term, never edited and never sent on. No stop or document can be changed, added or
+  removed; no export, from any screen (`ProjectExporter.exportFile` refuses it, as a backstop);
+  its documents are not listed in Settings › Documents; the document tool refuses to add or forget
+  in its namespace. Only where the person is in it (the current stop) can change
+  (`TourPlan.sameContent`). A plain file can never claim to be signed: import strips provenance.
+- **Expiry.** The issuer sets a term (a day, a week, a month, or none). It counts from **the day the
+  tour reached the phone**, whichever day that was. Within term the tour reads normally; past it, it
+  cannot be used, searched or read, and can only be removed. The phone remembers the latest time it
+  has seen, so setting the clock back does not revive an expired tour. Re-issuing (same tour id,
+  higher revision) replaces the copy and restarts the term; an older or equal revision changes
+  nothing.
+- **Sharing is the issuer's route.** A phone does not pass a signed tour on. An office-created route
+  of jobs would reach a technician through the office, not between phones.
+- **Nothing ships signed yet.** `SignedTourVerification.productionKeys` is empty until an issuer key
+  is registered, so no tour can arrive signed on a shipped build; the carrier (the QR download, or
+  an office push) and the issuer's signing tool are the next plan. Tests sign with an ephemeral key.
+- **Removing and turning off.** Removing a tour (swipe a row in Personas, or Remove on a signed
+  tour's screen) takes its documents with it and clears it as the active persona. Stopping use:
+  "Stop using this tour" on the Field Assist tab's Tours section and on the Home card's menu; the
+  tour stays saved.
+- **Where tours are reached.** The Personas row of a tour opens its own screen (stops, documents);
+  its persona settings are a swipe or press on the row. The Field Assist tab has a Tours section
+  that works in the technician view; "start the Rome tour" works by voice.
+- **Own tours.** Documents can be edited in place or replaced by a file; the stops that held the old
+  one hold the new, and nothing changes if the save fails. Documents in no stop are listed first as
+  "for the whole trip".
+
+Open: a day route of jobs for Field Assist (stops as jobs, per-job document packs, how an open job
+grounds its answers), and grouping stops under a city.
+

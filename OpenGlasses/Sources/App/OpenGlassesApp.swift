@@ -3863,6 +3863,17 @@ class AppState: ObservableObject, AppStateProtocol {
         teleprompterTool.activeNamespace = { memoryForNamespace.activePersonaId ?? "global" }
         nativeToolRegistry.register(teleprompterTool)
 
+        // Moving through the active tour by voice (Plan NV P2).
+        var tourTool = TourTool()
+        tourTool.activeTour = { [weak self] in
+            guard let persona = self?.activePersona, let plan = persona.tour else { return nil }
+            return (persona.id, persona.name, plan)
+        }
+        tourTool.save = { [weak self] plan, id in self?.setTour(plan, forPersonaId: id) }
+        tourTool.allTours = { Config.enabledPersonas.compactMap { p in p.tour.map { (p.id, p.name, $0) } } }
+        tourTool.start = { [weak self] id in self?.startTour(personaId: id) }
+        nativeToolRegistry.register(tourTool)
+
         // Wire translation output to TTS
         liveTranslation.onTranslation = { [weak self] translation in
             Task { @MainActor in
@@ -4240,7 +4251,7 @@ class AppState: ObservableObject, AppStateProtocol {
             documentStore: documentStore,
             activeProjectId: { [weak self] in self?.activePersona?.id },
             activeProjectName: { [weak self] in self?.activePersona?.name },
-            activeTour: { [weak self] in self?.activePersona?.tour }
+            activeTour: { [weak self] in self?.activePersona?.tour.flatMap { TourLock.isUsable($0) ? $0 : nil } }
         )
 
         // Configure Study Mode — generates decks from documents via the text→JSON LLM call;
