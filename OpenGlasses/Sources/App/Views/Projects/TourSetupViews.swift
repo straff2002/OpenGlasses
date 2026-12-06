@@ -58,7 +58,7 @@ struct TourStopsSection: View {
                 Label("Send this tour", systemImage: "square.and.arrow.up")
             }
         } footer: {
-            Text("Using a tour makes it the active persona, so its card appears on Home and questions are answered from its documents. Sending it shares the tour with its documents as one file, which another phone imports from Personas in Settings (search "Personas").")
+            Text("Using a tour makes it the active persona, so its card appears on Home and questions are answered from its documents. Sending it shares the tour with its documents as one file, which another phone imports from Personas in Settings (search for Personas).")
         }
     }
 
