@@ -414,3 +414,39 @@ struct FieldAssistToursSection: View {
         return String(localized: "Stop \(place) of \(plan.stops.count) · \(stop.title)")
     }
 }
+
+// MARK: - Which stops use a document, and reading one
+
+/// Which stops of a tour a document belongs to, in words. Pure.
+enum TourDocumentUse {
+    static func line(for documentId: String, in tour: TourPlan) -> String {
+        let places = tour.stops.enumerated().filter { $0.element.documentIds.contains(documentId) }.map { $0.offset + 1 }
+        guard !places.isEmpty else { return String(localized: "Not in any stop. Answers can still use it.") }
+        let titles = places.map { tour.stops[$0 - 1].title }
+        return String(localized: "In: \(titles.joined(separator: ", "))")
+    }
+}
+
+/// A document's text, read only. To change one, add the corrected version and delete the old.
+struct DocumentTextSheet: View {
+    @EnvironmentObject private var appState: AppState
+    @Environment(\.dismiss) private var dismiss
+    let documentId: String
+    let name: String
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                Text(appState.documentStore.fullText(documentId: documentId)
+                     ?? String(localized: "This document's text isn't available."))
+                    .font(.body)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+            }
+            .navigationTitle(name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+    }
+}

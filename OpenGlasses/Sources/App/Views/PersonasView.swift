@@ -18,7 +18,9 @@ struct PersonasView: View {
             Section {
                 ForEach(personas) { persona in
                     Button {
-                        editingPersona = persona
+                        // A tour opens its own screen (stops, documents); its persona settings are
+                        // the info button on the row. Anything else opens the editor.
+                        if persona.tour != nil { projectForDetail = persona } else { editingPersona = persona }
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
@@ -28,6 +30,9 @@ struct PersonasView: View {
                                         .lineLimit(1)
                                     if !persona.enabled {
                                         OGBadge(text: "Off")
+                                    }
+                                    if let tour = persona.tour {
+                                        OGBadge(text: String(localized: "Tour · \(tour.stops.count)"))
                                     }
                                 }
                                 Text("\"\(persona.wakePhrase)\"")
@@ -55,6 +60,13 @@ struct PersonasView: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        if persona.tour != nil {
+                            Button { editingPersona = persona } label: {
+                                Label("Name, voice and model…", systemImage: "slider.horizontal.3")
+                            }
+                        }
+                    }
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(spokenLabel(for: persona))
                     .accessibilityHint("Double-tap to edit")
@@ -68,12 +80,21 @@ struct PersonasView: View {
                         }
                     }
                     .swipeActions(edge: .leading) {
-                        Button {
-                            projectForDetail = persona
-                        } label: {
-                            Label("Project", systemImage: "folder")
+                        if persona.tour != nil {
+                            Button {
+                                editingPersona = persona
+                            } label: {
+                                Label("Settings", systemImage: "slider.horizontal.3")
+                            }
+                            .tint(AppAccent.color)
+                        } else {
+                            Button {
+                                projectForDetail = persona
+                            } label: {
+                                Label("Project", systemImage: "folder")
+                            }
+                            .tint(AppAccent.color)
                         }
-                        .tint(AppAccent.color)
                     }
                 }
             } header: {

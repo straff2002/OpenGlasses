@@ -16,6 +16,7 @@ struct ProjectDetailView: View {
     /// `AppState.setTour`.
     @State private var tour: TourPlan?
     @State private var editingStopId: String?
+    @State private var readingDocument: DocumentStore.DocumentRef?
 
     init(project: Persona) {
         self.project = project
@@ -74,13 +75,22 @@ struct ProjectDetailView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(documents) { doc in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(doc.name).font(.subheadline)
-                            Text(doc.chunkCount == 1
-                                 ? "\(doc.sourceType) · 1 section"
-                                 : "\(doc.sourceType) · \(doc.chunkCount) sections")
-                                .font(.caption).foregroundStyle(.secondary)
+                        Button { readingDocument = doc } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(doc.name).font(.subheadline).foregroundStyle(Color(.label))
+                                Text(doc.chunkCount == 1
+                                     ? "\(doc.sourceType) · 1 section"
+                                     : "\(doc.sourceType) · \(doc.chunkCount) sections")
+                                    .font(.caption).foregroundStyle(.secondary)
+                                if let tour {
+                                    Text(TourDocumentUse.line(for: doc.id, in: tour))
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                     }
                     .onDelete { idx in
                         ListDeletion.ids(at: idx, in: documents).forEach { id in
@@ -123,6 +133,9 @@ struct ProjectDetailView: View {
         }
         .onChange(of: tour) { _, newValue in
             appState.setTour(newValue, forPersonaId: project.id)
+        }
+        .sheet(item: $readingDocument) { doc in
+            DocumentTextSheet(documentId: doc.id, name: doc.name)
         }
         .sheet(item: Binding(get: { editingStopId.map(StopSheetID.init) },
                              set: { editingStopId = $0?.id })) { item in

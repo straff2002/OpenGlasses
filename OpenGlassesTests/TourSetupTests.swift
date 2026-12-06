@@ -177,3 +177,20 @@ final class TourListRuleTests: XCTestCase {
         XCTAssertEqual(list.map(\.id), ["rome"])
     }
 }
+
+final class TourDocumentUseTests: XCTestCase {
+    func testADocumentNamesTheStopsThatUseIt() {
+        var plan = TourPlan()
+        plan.addStop(title: "Vatican")
+        plan.addStop(title: "Forum")
+        plan.attach(documentId: "d", toStop: plan.stops[0].id)
+        plan.attach(documentId: "d", toStop: plan.stops[1].id)
+        XCTAssertEqual(TourDocumentUse.line(for: "d", in: plan), "In: Vatican, Forum")
+    }
+
+    func testADocumentInNoStopSaysSo() {
+        var plan = TourPlan()
+        plan.addStop(title: "Vatican")
+        XCTAssertTrue(TourDocumentUse.line(for: "x", in: plan).hasPrefix("Not in any stop"))
+    }
+}
