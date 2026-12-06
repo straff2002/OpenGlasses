@@ -22,6 +22,16 @@ extension AppState {
     /// active persona is not a tour.
     func stepTour(by delta: Int) {
         guard let persona = activePersona, let tour = persona.tour else { return }
-        setTour(tour.stepped(by: delta), forPersonaId: persona.id)
+        var moved = tour.stepped(by: delta)
+        moved.markHandMoved()
+        setTour(moved, forPersonaId: persona.id)
+    }
+
+    /// Makes today's planned stop current, unless the person moved it by hand today (Plan NV P2).
+    /// Called as Home shows the tour and as a tour is put to use.
+    func refreshTourForToday() {
+        guard let persona = activePersona, let tour = persona.tour else { return }
+        let today = tour.applyingToday(Date())
+        if today != tour { setTour(today, forPersonaId: persona.id) }
     }
 }

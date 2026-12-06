@@ -3863,6 +3863,15 @@ class AppState: ObservableObject, AppStateProtocol {
         teleprompterTool.activeNamespace = { memoryForNamespace.activePersonaId ?? "global" }
         nativeToolRegistry.register(teleprompterTool)
 
+        // Moving through the active tour by voice (Plan NV P2).
+        var tourTool = TourTool()
+        tourTool.activeTour = { [weak self] in
+            guard let persona = self?.activePersona, let plan = persona.tour else { return nil }
+            return (persona.id, persona.name, plan)
+        }
+        tourTool.save = { [weak self] plan, id in self?.setTour(plan, forPersonaId: id) }
+        nativeToolRegistry.register(tourTool)
+
         // Wire translation output to TTS
         liveTranslation.onTranslation = { [weak self] translation in
             Task { @MainActor in

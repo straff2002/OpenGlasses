@@ -49,6 +49,7 @@ struct TourStopsSection: View {
                 Button {
                     appState.applyPersonaRouting(project.withTour(tour))
                     appState.llmService.refreshActiveModel()
+                    appState.refreshTourForToday()
                 } label: {
                     Label("Use this tour now", systemImage: "play.circle")
                 }
@@ -131,7 +132,10 @@ struct TourStopEditor: View {
                             Label("This is the current stop", systemImage: "checkmark.circle.fill")
                                 .foregroundStyle(.secondary)
                         } else {
-                            Button("Make this the current stop") { tour.setCurrent(id: stopId) }
+                            Button("Make this the current stop") {
+                                tour.setCurrent(id: stopId)
+                                tour.markHandMoved()
+                            }
                         }
                     }
 

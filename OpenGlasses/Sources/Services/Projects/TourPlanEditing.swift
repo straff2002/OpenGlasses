@@ -80,6 +80,58 @@ extension TourPlan {
         return copy
     }
 
+    /// Notes that the current stop was just chosen by hand, so today's planned date leaves it be.
+    mutating func markHandMoved(on day: Date = Date()) { handMovedOn = day }
+
+    /// The tour with the stop planned for `today` made current, unless the person already moved the
+    /// current stop by hand today, or no stop is planned for today (Plan NV P2). With several stops
+    /// planned for the same day the first of them is chosen.
+    func applyingToday(_ today: Date, calendar: Calendar = .current) -> TourPlan {
+        if let moved = handMovedOn, calendar.isDate(moved, inSameDayAs: today) { return self }
+        guard let planned = stops.first(where: { $0.date.map { calendar.isDate($0, inSameDayAs: today) } ?? false }),
+              planned.id != currentStop?.id else { return self }
+        var copy = self
+        copy.currentStopId = planned.id
+        return copy
+    }
+
+    /// The stop a spoken name or number means, or nil when none fits. Tried in turn: the whole
+    /// title, ignoring case and accents; a title that contains the words (or that they contain);
+    /// a title that has every meaningful word; then a number, "2", "stop two" or "day 2", as the
+    /// stop's position.
+    func stopMatching(_ spoken: String) -> TourStop? {
+        func fold(_ text: String) -> String {
+            text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+                .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+        }
+        let query = fold(spoken)
+        guard !query.isEmpty else { return nil }
+        if let exact = stops.first(where: { fold($0.title) == query }) { return exact }
+        let contained = stops.filter { stop in
+            let title = fold(stop.title)
+            return !title.isEmpty && (title.contains(query) || query.contains(title))
+        }
+        if contained.count == 1 { return contained[0] }
+        // Every meaningful word spoken is in the title ("the Pantheon" for "Day 3, Pantheon").
+        let filler: Set<String> = ["the", "a", "an", "to", "go", "at", "stop", "next", "please"]
+        let spokenWords = query.split(separator: " ").map(String.init).filter { !filler.contains($0) }
+        if !spokenWords.isEmpty {
+            let byWords = stops.filter { stop in
+                let title = fold(stop.title)
+                return spokenWords.allSatisfy { title.contains($0) }
+            }
+            if byWords.count == 1 { return byWords[0] }
+        }
+        let words: [String: Int] = ["one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+                                    "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+                                    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5]
+        for token in query.split(separator: " ").reversed() {
+            let number = Int(token) ?? words[String(token)]
+            if let number, stops.indices.contains(number - 1) { return stops[number - 1] }
+        }
+        return contained.first
+    }
+
     var canStepBack: Bool { (currentPosition ?? 1) > 1 }
     var canStepForward: Bool { (currentPosition ?? stops.count) < stops.count }
 }

@@ -71,6 +71,7 @@ struct ToolsSettingsView: View {
             "summarize_conversation": String(localized: "Summarize"),
             "memory_rewind": String(localized: "Memory Rewind"),
             "geofence": String(localized: "Geofence Alerts"),
+            "tour": String(localized: "Tour"),
             "send_via": String(localized: "Multi-Channel Message"),
             "meeting_summary": String(localized: "Meeting Summary"),
             "fitness_coach": String(localized: "Fitness Coach"),

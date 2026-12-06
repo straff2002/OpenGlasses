@@ -485,6 +485,7 @@ struct VoiceTab: View {
                                  onBack: { appState.stepTour(by: -1) },
                                  onNext: { appState.stepTour(by: 1) },
                                  onOpen: { showTourDetail = true })
+                        .onAppear { appState.refreshTourForToday() }
                 }
 
                 if PersonalManualLibrary.canManage, !FieldAssistEntitlement.shared.has(.fieldWork), manualLibrary.manuals.isEmpty {
