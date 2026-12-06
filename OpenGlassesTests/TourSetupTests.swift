@@ -282,6 +282,7 @@ final class TourLockTests: XCTestCase {
     }
 }
 
+@MainActor
 final class SignedTourVerificationTests: XCTestCase {
     private func tempStore() -> DocumentStore {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
