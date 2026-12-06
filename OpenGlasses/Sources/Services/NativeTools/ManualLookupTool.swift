@@ -136,7 +136,9 @@ final class ManualLookupTool: NativeTool {
             let data = await cameraService.filteredStill(for: .onDeviceVision,
                                                         source: .cachedFrameThenPhoto)
                 .jpegData(compressionQuality: 0.9)
-            guard let data else { return "Could not capture an image. Ask the technician to read the code aloud." }
+            guard let data else {
+                return CameraRefusalReply.reply("Could not capture an image. Ask the technician to read the code aloud.", refusal: await cameraService.cameraRefusalNotice())
+            }
             let text = await ocr.recognizeText(in: data).text
             guard !text.isEmpty else {
                 return "I couldn't read any text on the label. Try moving closer or improving the lighting, or read the code aloud."

@@ -331,7 +331,7 @@ final class EquipmentLookupTool: NativeTool {
                                                     source: .cachedFrameThenPhoto)
             .jpegData(compressionQuality: 0.9)
         guard let data else {
-            return "Could not capture an image. Ask the technician to read the code aloud."
+            return CameraRefusalReply.reply("Could not capture an image. Ask the technician to read the code aloud.", refusal: await cameraService.cameraRefusalNotice())
         }
         let ocrText = await ocr.recognizeText(in: data).text
         guard !ocrText.isEmpty else {

@@ -90,7 +90,7 @@ struct QRContextTool: NativeTool {
         // Scan QR from camera — on-device Vision, emits the payload string only (W04.1).
         guard let frame = await cameraService.filteredStill(for: .onDeviceVision).image,
               let cgImage = frame.cgImage else {
-            return "No picture from the camera. Point it at the QR code and try again."
+            return CameraRefusalReply.reply("No picture from the camera. Point it at the QR code and try again.", refusal: await cameraService.cameraRefusalNotice())
         }
 
         guard let payload = detectQR(cgImage) else {
