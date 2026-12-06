@@ -431,32 +431,82 @@ struct FieldAssistToursSection: View {
 enum TourDocumentUse {
     static func line(for documentId: String, in tour: TourPlan) -> String {
         let places = tour.stops.enumerated().filter { $0.element.documentIds.contains(documentId) }.map { $0.offset + 1 }
-        guard !places.isEmpty else { return String(localized: "Not in any stop. Answers can still use it.") }
+        guard !places.isEmpty else { return String(localized: "For the whole trip: in no stop, so answers use it anywhere.") }
         let titles = places.map { tour.stops[$0 - 1].title }
         return String(localized: "In: \(titles.joined(separator: ", "))")
     }
 }
 
-/// A document's text, read only. To change one, add the corrected version and delete the old.
+/// A document's text. Read only on a signed tour; on your own it can be edited in place or replaced
+/// by a file, and the new text is searched at once.
 struct DocumentTextSheet: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
     let documentId: String
     let name: String
+    var canEdit = false
+    /// Saves edited text as the document, in place of the old one.
+    var onSave: ((String) async -> Bool)?
+    /// Asks the screen to pick a replacement file.
+    var onReplaceFile: (() -> Void)?
+
+    @State private var editing = false
+    @State private var draft = ""
+    @State private var saving = false
+    @State private var failed = false
+
+    private var current: String {
+        appState.documentStore.fullText(documentId: documentId) ?? String(localized: "This document's text isn't available.")
+    }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                Text(appState.documentStore.fullText(documentId: documentId)
-                     ?? String(localized: "This document's text isn't available."))
-                    .font(.body)
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
+            Group {
+                if editing {
+                    TextEditor(text: $draft).padding(.horizontal)
+                } else {
+                    ScrollView {
+                        Text(current).font(.body).textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading).padding()
+                    }
+                }
             }
             .navigationTitle(name)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar {
+                if editing {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { editing = false } }
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Save") {
+                            saving = true
+                            Task {
+                                let ok = await onSave?(draft) ?? false
+                                saving = false
+                                if ok { dismiss() } else { failed = true }
+                            }
+                        }
+                        .disabled(saving || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                } else {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                    if canEdit {
+                        ToolbarItem(placement: .primaryAction) {
+                            Menu {
+                                Button { draft = current; editing = true } label: {
+                                    Label("Edit text", systemImage: "pencil")
+                                }
+                                Button { dismiss(); onReplaceFile?() } label: {
+                                    Label("Replace with a file…", systemImage: "doc.badge.arrow.up")
+                                }
+                            } label: { Image(systemName: "ellipsis.circle") }
+                            .accessibilityLabel("Change this document")
+                        }
+                    }
+                }
+            }
+            .alert("Couldn't save", isPresented: $failed) {
+                Button("OK") {}
+            } message: { Text("The text may be too short. Nothing was changed.") }
         }
     }
 }

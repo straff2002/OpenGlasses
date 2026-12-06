@@ -152,3 +152,55 @@ final class TourVoiceTests: XCTestCase {
         XCTAssertTrue(result.contains("has no stops yet"), result)
     }
 }
+
+@MainActor
+final class TourStartTests: XCTestCase {
+    private func plan(_ title: String) -> TourPlan { var p = TourPlan(); p.addStop(title: title); return p }
+
+    private func tool(started: @escaping (String) -> Void = { _ in }) -> TourTool {
+        var tool = TourTool()
+        tool.allTours = { [("rome", "Rome in January", self.plan("Vatican")), ("japan", "Japan", self.plan("Kyoto"))] }
+        tool.start = started
+        return tool
+    }
+
+    func testStartFindsATourByAPartOfItsName() async throws {
+        var started: String?
+        let result = try await tool(started: { started = $0 }).execute(args: ["action": "start", "tour": "the Rome tour"])
+        XCTAssertEqual(started, "rome")
+        XCTAssertTrue(result.hasPrefix("Started \"Rome in January\"."), result)
+    }
+
+    func testStartWithAnUnknownNameListsTheTours() async throws {
+        var started = false
+        let result = try await tool(started: { _ in started = true }).execute(args: ["action": "start", "tour": "Peru"])
+        XCTAssertFalse(started)
+        XCTAssertTrue(result.contains("Rome in January; Japan"), result)
+    }
+
+    func testStartRefusesAnExpiredTour() async throws {
+        var expired = plan("A")
+        expired.provenance = TourProvenance(issuer: "G", tourId: "t", revision: 1, validForSeconds: 60,
+                                            activatedAt: Date(timeIntervalSince1970: 0), lastSeenAt: Date(timeIntervalSince1970: 0))
+        var t = TourTool()
+        t.allTours = { [("x", "Old", expired)] }
+        var started = false
+        t.start = { _ in started = true }
+        let result = try await t.execute(args: ["action": "start", "tour": "Old"])
+        XCTAssertFalse(started)
+        XCTAssertTrue(result.contains("expired"), result)
+    }
+
+    func testStartWithNoToursSaysSo() async throws {
+        let result = try await TourTool().execute(args: ["action": "start", "tour": "Rome"])
+        XCTAssertTrue(result.contains("no saved tours"), result)
+    }
+
+    func testReplacingADocumentKeepsItsStops() {
+        var p = plan("A"); p.addStop(title: "B")
+        p.attach(documentId: "old", toStop: p.stops[0].id)
+        p.attach(documentId: "old", toStop: p.stops[1].id)
+        let swapped = p.replacingDocument("old", with: "new")
+        XCTAssertEqual(swapped.stops.map(\.documentIds), [["new"], ["new"]])
+    }
+}

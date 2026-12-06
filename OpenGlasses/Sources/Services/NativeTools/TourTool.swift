@@ -9,18 +9,22 @@ struct TourTool: NativeTool {
     let name = "tour"
     let description = """
         The user's guided tour: a trip set up as stops, a day or a site each, with its own documents. \
-        Use it to say where they are in the tour ('where'), move to the next or previous stop \
-        ('next', 'back'), go to a stop by name or number ('go_to', with stop), or read out the stops \
-        ('list'). Moving changes which stop's documents answers come from first. It only works while \
-        a tour is the active project.
+        Use it to start a saved tour by name ('start', with tour), say where they are in the tour \
+        ('where'), move to the next or previous stop ('next', 'back'), go to a stop by name or number \
+        ('go_to', with stop), or read out the stops ('list'). Moving changes which stop's documents \
+        answers come from first. Everything except 'start' works only while a tour is in use.
         """
     let parametersSchema: [String: Any] = [
         "type": "object",
         "properties": [
             "action": [
                 "type": "string",
-                "enum": ["where", "next", "back", "go_to", "list"],
+                "enum": ["start", "where", "next", "back", "go_to", "list"],
                 "description": "What to do. Default 'where'."
+            ],
+            "tour": [
+                "type": "string",
+                "description": "For 'start': the tour's name, such as \"Rome\"."
             ],
             "stop": [
                 "type": "string",
@@ -34,8 +38,13 @@ struct TourTool: NativeTool {
     var activeTour: (() -> (id: String, name: String, plan: TourPlan)?)?
     /// Saves a changed tour for the persona with that id.
     var save: ((TourPlan, String) -> Void)?
+    /// Every tour the person has, for starting one by name.
+    var allTours: (() -> [(id: String, name: String, plan: TourPlan)])?
+    /// Makes the tour with that persona id the one in use.
+    var start: ((String) -> Void)?
 
     func execute(args: [String: Any]) async throws -> String {
+        if (args["action"] as? String)?.lowercased() == "start" { return startLine(args) }
         guard let active = activeTour?() else {
             return "No tour is active. The user can open a tour in Settings, AI and Personality, Personas, or say its wake phrase."
         }
@@ -78,6 +87,43 @@ struct TourTool: NativeTool {
         plan.markHandMoved()
         save?(plan, active.id)
         return "Moved. " + Self.whereLine(plan)
+    }
+
+    /// Starts a saved tour found by name: exact, then containing, then every word of what was said.
+    private func startLine(_ args: [String: Any]) -> String {
+        let tours = allTours?() ?? []
+        guard !tours.isEmpty else {
+            return "There are no saved tours yet. The user can set one up from Personas in Settings."
+        }
+        let spoken = (args["tour"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !spoken.isEmpty else {
+            return "Say which tour to start. The tours are: " + tours.map(\.name).joined(separator: "; ") + "."
+        }
+        guard let tour = Self.match(spoken, in: tours.map(\.name)).map({ tours[$0] }) else {
+            return "There is no tour matching \"\(spoken)\". The tours are: " + tours.map(\.name).joined(separator: "; ") + "."
+        }
+        guard TourLock.isUsable(tour.plan) else {
+            return "The tour \"\(tour.name)\" has expired. Ask its issuer for a new one."
+        }
+        start?(tour.id)
+        return "Started \"\(tour.name)\". " + Self.whereLine(tour.plan)
+    }
+
+    /// The index of the name a spoken phrase means, or nil. "the Rome tour" finds "Rome".
+    nonisolated static func match(_ spoken: String, in names: [String]) -> Int? {
+        func fold(_ text: String) -> String {
+            text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
+                .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+        }
+        let said = fold(spoken)
+        guard !said.isEmpty else { return nil }
+        let folded = names.map(fold)
+        if let exact = folded.firstIndex(of: said) { return exact }
+        if let contains = folded.firstIndex(where: { !$0.isEmpty && (said.contains($0) || $0.contains(said)) }) { return contains }
+        let filler: Set<String> = ["the", "a", "an", "my", "tour", "start", "open", "please"]
+        let words = said.split(separator: " ").map(String.init).filter { !filler.contains($0) }
+        guard !words.isEmpty else { return nil }
+        return folded.firstIndex { name in words.allSatisfy { name.contains($0) } }
     }
 
     /// "Stop 2 of 5: Day 2, Colosseum and Forum. It has 2 documents."

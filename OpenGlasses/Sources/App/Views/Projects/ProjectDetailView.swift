@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The "manage this context" home for a Project (Plan AN). A Project is a `Persona`
 /// plus its **scoped documents** (namespace = persona id) and its **conversations**
@@ -18,6 +19,10 @@ struct ProjectDetailView: View {
     @State private var editingStopId: String?
     @State private var readingDocument: DocumentStore.DocumentRef?
     @State private var readingStopId: String?
+    @State private var replacingDocumentId: String?
+    @State private var importingReplacement = false
+    @State private var docRefresh = 0
+    @State private var replaceMessage: String?
     @State private var confirmingRemove = false
 
     init(project: Persona) {
@@ -31,7 +36,12 @@ struct ProjectDetailView: View {
     private var store: ConversationStore { appState.conversationStore }
 
     private var documents: [DocumentStore.DocumentRef] {
-        documentStore.list(namespace: project.id)
+        _ = docRefresh
+        let all = documentStore.list(namespace: project.id)
+        guard let tour else { return all }
+        // The whole-trip documents (in no stop) first, then the rest, newest first within each.
+        let general = all.filter { doc in !tour.stops.contains { $0.documentIds.contains(doc.id) } }
+        return general + all.filter { doc in !general.contains { $0.id == doc.id } }
     }
     private var threads: [ConversationThread] {
         store.threads(forPersona: project.id).sorted { $0.updatedAt > $1.updatedAt }
@@ -142,8 +152,29 @@ struct ProjectDetailView: View {
             appState.setTour(newValue, forPersonaId: project.id)
         }
         .sheet(item: $readingDocument) { doc in
-            DocumentTextSheet(documentId: doc.id, name: doc.name)
+            DocumentTextSheet(documentId: doc.id, name: doc.name, canEdit: !signed,
+                              onSave: { text in await replaceDocument(doc, text: text, sourceType: doc.sourceType) },
+                              onReplaceFile: { replacingDocumentId = doc.id; importingReplacement = true })
         }
+        .fileImporter(isPresented: $importingReplacement,
+                      allowedContentTypes: [.pdf, .plainText, .text, .commaSeparatedText],
+                      allowsMultipleSelection: false) { result in
+            guard !signed, let id = replacingDocumentId,
+                  let doc = documentStore.list(namespace: project.id).first(where: { $0.id == id }),
+                  case let .success(urls) = result, let url = urls.first else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            guard let text = DocumentFileText.text(from: url) else {
+                replaceMessage = String(localized: "Couldn't read any text in \(url.lastPathComponent). Nothing was changed.")
+                return
+            }
+            Task { if await !replaceDocument(doc, text: text, sourceType: "file") {
+                replaceMessage = String(localized: "Couldn't save the replacement. Nothing was changed.")
+            } }
+        }
+        .alert("Document", isPresented: .constant(replaceMessage != nil)) {
+            Button("OK") { replaceMessage = nil }
+        } message: { Text(replaceMessage ?? "") }
         .sheet(item: Binding(get: { editingStopId.map(StopSheetID.init) },
                              set: { editingStopId = $0?.id })) { item in
             if let binding = Binding($tour) {
@@ -184,6 +215,18 @@ struct ProjectDetailView: View {
     }
 
     private struct StopSheetID: Identifiable { let id: String }
+
+    /// Puts new text in place of a document: the new one is saved first and only then the old one
+    /// is forgotten, so a failure changes nothing. Every stop that held the old one holds the new.
+    private func replaceDocument(_ old: DocumentStore.DocumentRef, text: String, sourceType: String) async -> Bool {
+        guard !signed else { return false }
+        guard let new = await documentStore.ingest(name: old.name, text: text, sourceType: sourceType,
+                                                   namespace: project.id) else { return false }
+        tour = tour?.replacingDocument(old.id, with: new.id)
+        documentStore.forget(documentId: old.id)
+        docRefresh += 1
+        return true
+    }
 
     private func exportProject() {
         do {

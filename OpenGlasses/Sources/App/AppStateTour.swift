@@ -53,4 +53,12 @@ extension AppState {
         guard activePersona?.tour != nil else { return }
         activePersona = nil
     }
+
+    /// Makes the tour with this persona id the active one, as "Use this tour now" does.
+    func startTour(personaId id: String) {
+        guard let persona = Config.enabledPersonas.first(where: { $0.id == id }), persona.tour != nil else { return }
+        applyPersonaRouting(persona)
+        llmService.refreshActiveModel()
+        refreshTourForToday()
+    }
 }

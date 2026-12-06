@@ -3870,6 +3870,8 @@ class AppState: ObservableObject, AppStateProtocol {
             return (persona.id, persona.name, plan)
         }
         tourTool.save = { [weak self] plan, id in self?.setTour(plan, forPersonaId: id) }
+        tourTool.allTours = { Config.enabledPersonas.compactMap { p in p.tour.map { (p.id, p.name, $0) } } }
+        tourTool.start = { [weak self] id in self?.startTour(personaId: id) }
         nativeToolRegistry.register(tourTool)
 
         // Wire translation output to TTS

@@ -153,3 +153,17 @@ extension Persona {
         return persona
     }
 }
+
+extension TourPlan {
+    /// The same tour with one document id swapped for another in every stop that held it, as when a
+    /// document is replaced or its text edited. Order within a stop is kept.
+    func replacingDocument(_ old: String, with new: String) -> TourPlan {
+        var copy = self
+        copy.stops = stops.map { stop in
+            var swapped = stop
+            swapped.documentIds = stop.documentIds.map { $0 == old ? new : $0 }
+            return swapped
+        }
+        return copy
+    }
+}
