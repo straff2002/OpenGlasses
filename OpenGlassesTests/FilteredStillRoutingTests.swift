@@ -69,7 +69,11 @@ final class FilteredStillRoutingTests: XCTestCase {
         var result: FilteredStillResult
         private(set) var requests: [(scope: PrivacyFilterScope, source: FilteredStillSource)] = []
 
+        var refusal: String?
+
         init(_ result: FilteredStillResult) { self.result = result }
+
+        func cameraRefusalNotice() async -> String? { refusal }
 
         convenience init(returning image: UIImage, scope: PrivacyFilterScope) {
             self.init(.still(FilteredStill(image: image, scope: scope)))
@@ -369,6 +373,23 @@ final class FilteredStillRoutingTests: XCTestCase {
         let result = try await tool.execute(args: [:])
         XCTAssertNil(ToolResultImage.extract(from: result).image, "no image may reach the model")
         XCTAssertTrue(result.contains("Could not capture"), "unexpected reply: \(result)")
+    }
+
+    /// Field report (build 821): the glasses refused every camera start with an update required,
+    /// and the model, told only "could not capture", asked the wearer to look again. The refusal
+    /// and its fix go to the model, still with no image.
+    func testCapturePhotoToolPassesTheGlassesRefusalToTheModel() async throws {
+        let provider = unavailableProvider()
+        provider.refusal = "The glasses' companion app needs updating — Settings › Devices & Privacy › Glasses › Update Glasses App."
+        let result = try await CapturePhotoTool(cameraService: provider).execute(args: [:])
+        XCTAssertNil(ToolResultImage.extract(from: result).image, "no image may reach the model")
+        XCTAssertTrue(result.contains("Update Glasses App"), "the fix must reach the model: \(result)")
+        XCTAssertTrue(result.contains("try again will not help"), "unexpected reply: \(result)")
+    }
+
+    func testCapturePhotoToolKeepsThePlainReplyWithoutARefusal() {
+        XCTAssertEqual(CapturePhotoTool.unavailableReply(refusal: nil), "Could not capture a photo from the camera.")
+        XCTAssertEqual(CapturePhotoTool.unavailableReply(refusal: ""), "Could not capture a photo from the camera.")
     }
 
     /// Plan IS P1: `refrigerant_gauges` sends the filtered still to the model and files the same
