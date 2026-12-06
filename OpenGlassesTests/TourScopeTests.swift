@@ -165,8 +165,10 @@ final class TourScopeTests: XCTestCase {
     @MainActor
     func testAnImportedTourPointsAtTheImportedDocuments() async throws {
         let store = makeStore()
-        let vatican = try XCTUnwrap(await store.ingest(name: "Vatican", text: vaticanText, namespace: "src"))
-        let colosseum = try XCTUnwrap(await store.ingest(name: "Colosseum", text: colosseumText, namespace: "src"))
+        let vaticanRef = await store.ingest(name: "Vatican", text: vaticanText, namespace: "src")
+        let vatican = try XCTUnwrap(vaticanRef)
+        let colosseumRef = await store.ingest(name: "Colosseum", text: colosseumText, namespace: "src")
+        let colosseum = try XCTUnwrap(colosseumRef)
         let plan = TourPlan(stops: [TourStop(id: "d1", title: "Day 1", documentIds: [vatican.id]),
                                     TourStop(id: "d2", title: "Day 2", documentIds: [colosseum.id])],
                             currentStopId: "d2")
@@ -183,8 +185,10 @@ final class TourScopeTests: XCTestCase {
     @MainActor
     func testTheToolLabelsAPassageFromAnotherStop() async throws {
         let store = makeStore()
-        let vatican = try XCTUnwrap(await store.ingest(name: "Vatican", text: vaticanText, namespace: "rome"))
-        let colosseum = try XCTUnwrap(await store.ingest(name: "Colosseum", text: colosseumText, namespace: "rome"))
+        let vaticanRef = await store.ingest(name: "Vatican", text: vaticanText, namespace: "rome")
+        let vatican = try XCTUnwrap(vaticanRef)
+        let colosseumRef = await store.ingest(name: "Colosseum", text: colosseumText, namespace: "rome")
+        let colosseum = try XCTUnwrap(colosseumRef)
         let plan = TourPlan(stops: [TourStop(id: "d1", title: "Day 1, Vatican", documentIds: [vatican.id]),
                                     TourStop(id: "d2", title: "Day 2, Colosseum", documentIds: [colosseum.id])],
                             currentStopId: "d2")
