@@ -4239,7 +4239,8 @@ class AppState: ObservableObject, AppStateProtocol {
         ProjectContextService.shared.configure(
             documentStore: documentStore,
             activeProjectId: { [weak self] in self?.activePersona?.id },
-            activeProjectName: { [weak self] in self?.activePersona?.name }
+            activeProjectName: { [weak self] in self?.activePersona?.name },
+            activeTour: { [weak self] in self?.activePersona?.tour }
         )
 
         // Configure Study Mode — generates decks from documents via the text→JSON LLM call;

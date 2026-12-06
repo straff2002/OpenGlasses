@@ -1,0 +1,81 @@
+import Foundation
+
+/// A tour (Plan NV): a project's ordered stops, a day or a site each, and which one is current.
+///
+/// Stored as `Persona.tour`, so a project without one decodes exactly as before and a
+/// `ProjectBundle` carries the stops with no new bundle version. A tour is not a guide (Plan MJ):
+/// nothing is checked off, a stop can be skipped or visited twice, and "next" only moves the current
+/// stop.
+struct TourPlan: Codable, Equatable {
+    var stops: [TourStop]
+    /// The stop questions are answered from first. Nil, or an id no stop has, means the first stop.
+    var currentStopId: String?
+
+    init(stops: [TourStop] = [], currentStopId: String? = nil) {
+        self.stops = stops
+        self.currentStopId = currentStopId
+    }
+
+    /// The current stop: the one named by `currentStopId`, else the first, else nil for no stops.
+    var currentStop: TourStop? {
+        stops.first { $0.id == currentStopId } ?? stops.first
+    }
+
+    /// 1-based position of the current stop, for "stop 2 of 5".
+    var currentPosition: Int? {
+        guard let current = currentStop else { return nil }
+        return stops.firstIndex { $0.id == current.id }.map { $0 + 1 }
+    }
+
+    /// The same tour with each document id replaced through `newIds`, as after an import gives
+    /// every document a new id. An id with no entry is dropped: its document didn't arrive.
+    func remappingDocumentIds(_ newIds: [String: String]) -> TourPlan {
+        var copy = self
+        copy.stops = stops.map { stop in
+            var moved = stop
+            moved.documentIds = stop.documentIds.compactMap { newIds[$0] }
+            return moved
+        }
+        return copy
+    }
+
+    /// The same tour with every reference to a document that no longer exists removed. A stop
+    /// left with no documents stays: it is still a place on the trip.
+    func keepingOnly(documentIds existing: Set<String>) -> TourPlan {
+        var copy = self
+        copy.stops = stops.map { stop in
+            var kept = stop
+            kept.documentIds = stop.documentIds.filter(existing.contains)
+            return kept
+        }
+        return copy
+    }
+}
+
+/// One day or site of a tour.
+struct TourStop: Codable, Equatable, Identifiable {
+    var id: String
+    var title: String
+    /// The day this stop is planned for, if it has one.
+    var date: Date?
+    /// Where it is, for the optional nearby offer (Plan NV P3).
+    var place: TourPlace?
+    /// The project documents that belong to this stop. A document may belong to several stops.
+    var documentIds: [String]
+
+    init(id: String = UUID().uuidString, title: String, date: Date? = nil,
+         place: TourPlace? = nil, documentIds: [String] = []) {
+        self.id = id
+        self.title = title
+        self.date = date
+        self.place = place
+        self.documentIds = documentIds
+    }
+}
+
+/// A stop's location.
+struct TourPlace: Codable, Equatable {
+    var latitude: Double
+    var longitude: Double
+    var radiusMeters: Double
+}

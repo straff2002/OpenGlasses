@@ -23,6 +23,10 @@ struct ProjectBundle: Codable, Equatable {
         let name: String
         let sourceType: String
         let text: String
+        /// The document's id on the phone that exported it. A tour (Plan NV) names its stops'
+        /// documents by id, and the importer gives every document a new one, so it maps the old
+        /// ids to the new. Nil in bundles made before tours, which carry no tour to map.
+        var id: String? = nil
     }
 }
 

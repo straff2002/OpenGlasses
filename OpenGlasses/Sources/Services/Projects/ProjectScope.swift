@@ -12,15 +12,18 @@ enum ProjectScope {
     }
 
     /// A compact "Project Knowledge" prompt block grounding the model in the active
-    /// project's documents, or `nil` when the project has none (nothing to advertise).
-    static func knowledgeHint(projectName: String, documentCount: Int) -> String? {
+    /// project's documents, or `nil` when the project has none (nothing to advertise). A project
+    /// that is a tour (Plan NV) adds one line naming its current stop.
+    static func knowledgeHint(projectName: String, documentCount: Int, tour: TourPlan? = nil) -> String? {
         guard shouldAdvertiseKB(documentCount: documentCount) else { return nil }
         let noun = documentCount == 1 ? "document" : "documents"
-        return """
+        let base = """
         # Project Knowledge
         The active project "\(projectName)" has \(documentCount) saved \(noun). When the user asks \
         about them, use the document_knowledge tool (action 'query') to retrieve passages and ground \
         your answer — cite the document, and don't answer document questions from memory.
         """
+        guard let tour, let line = TourScope.promptLine(projectName: projectName, plan: tour) else { return base }
+        return base + "\n" + line
     }
 }
