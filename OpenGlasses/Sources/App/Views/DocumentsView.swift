@@ -32,7 +32,7 @@ struct DocumentsView: View {
         List {
             if groups.isEmpty {
                 ContentUnavailableView("No documents", systemImage: "doc.text",
-                                       description: Text("Add text or import a file to build your private on-device knowledge base."))
+                                       description: Text("Add text, or import a PDF or text file, such as a trip itinerary. The assistant looks things up in them, and they stay on this phone."))
             } else {
                 ForEach(groups, id: \.namespace) { group in
                     Section(group.namespace == "global" ? "Global" : projectName(for: group.namespace)) {
@@ -68,7 +68,7 @@ struct DocumentsView: View {
                 Task { await ingest(name: name, text: text, sourceType: "text"); refreshToken += 1 }
             }
         }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.plainText, .text], allowsMultipleSelection: false) { result in
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf, .plainText, .text, .commaSeparatedText], allowsMultipleSelection: false) { result in
             handleImport(result)
         }
         .alert("Documents", isPresented: .constant(message != nil)) {
@@ -93,8 +93,8 @@ struct DocumentsView: View {
         }
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        guard let text = try? String(contentsOf: url, encoding: .utf8), !text.isEmpty else {
-            message = String(localized: "Couldn't read \(url.lastPathComponent) as text.")
+        guard let text = DocumentFileText.text(from: url) else {
+            message = String(localized: "Couldn't read any text in \(url.lastPathComponent). A scanned PDF has none to read.")
             return
         }
         let name = url.deletingPathExtension().lastPathComponent

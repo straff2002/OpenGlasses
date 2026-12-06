@@ -799,6 +799,15 @@ struct ToolsActionsSections: View {
                 Label("Personal Notes", systemImage: "note.text")
             }
 
+            // Your own files the assistant can look things up in: a trip's itinerary, a
+            // contract, a leaflet. Beside Personal Notes rather than under Advanced, where nobody
+            // looking for "put my documents in" would find it.
+            NavigationLink {
+                DocumentsView()
+            } label: {
+                Label("Documents", systemImage: "doc.text.magnifyingglass")
+            }
+
             NavigationLink {
                 DeckListView()
             } label: {
@@ -1346,12 +1355,6 @@ struct AdvancedSettingsScreen: View {
                     LiveVisionSettingsView()
                 } label: {
                     Label("Live Vision", systemImage: "camera.metering.matrix")
-                }
-
-                NavigationLink {
-                    DocumentsView()
-                } label: {
-                    Label("Documents", systemImage: "doc.text.magnifyingglass")
                 }
 
                 NavigationLink {

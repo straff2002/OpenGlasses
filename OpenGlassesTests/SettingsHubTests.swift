@@ -143,6 +143,7 @@ final class SettingsHubTests: XCTestCase {
         ("ToolsSettingsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("VaultManagerView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("VaultFilesEditorView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
+        ("DocumentsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("DeckListView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("ReadingStatsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("HealthVaultEditorView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
@@ -175,7 +176,6 @@ final class SettingsHubTests: XCTestCase {
         ("PromptInspectorView", .advanced, ["AdvancedSettingsScreen"]),
         ("NetworkMonitorView", .advanced, ["AdvancedSettingsScreen"]),
         ("LiveVisionSettingsView", .advanced, ["AdvancedSettingsScreen"]),
-        ("DocumentsView", .advanced, ["AdvancedSettingsScreen"]),
         ("CaptureFlowAuthorView", .advanced, ["AdvancedSettingsScreen"]),
     ]
 

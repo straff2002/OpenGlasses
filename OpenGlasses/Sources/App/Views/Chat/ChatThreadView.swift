@@ -1,6 +1,5 @@
 import SwiftUI
 import Combine
-import PDFKit
 import UniformTypeIdentifiers
 
 /// A live, continuable conversation thread — scrollable message history + a docked composer.
@@ -354,7 +353,8 @@ struct ChatThreadView: View {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
-        guard let (name, text) = Self.extractText(from: url), !text.isEmpty else {
+        let name = url.lastPathComponent
+        guard let text = DocumentFileText.text(from: url) else {
             showNotice(String(localized: "Couldn't read that file."))
             return
         }
@@ -371,19 +371,6 @@ struct ChatThreadView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
             if attachNotice == text { attachNotice = nil }
         }
-    }
-
-    /// Extract text from a PDF (PDFKit) or a UTF-8 text/CSV file. No OCR — scanned PDFs yield empty.
-    private static func extractText(from url: URL) -> (name: String, text: String)? {
-        let name = url.lastPathComponent
-        if url.pathExtension.lowercased() == "pdf" {
-            guard let doc = PDFDocument(url: url) else { return nil }
-            return (name, doc.string ?? "")
-        }
-        if let text = try? String(contentsOf: url, encoding: .utf8) {
-            return (name, text)
-        }
-        return nil
     }
 
     /// Drop a thread the user opened but never used, so empty "New Conversation" shells
