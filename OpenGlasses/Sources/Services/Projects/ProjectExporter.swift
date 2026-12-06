@@ -66,11 +66,13 @@ enum ProjectExporter {
                              into store: DocumentStore,
                              personas: [Persona] = Config.savedPersonas,
                              newId: String = UUID().uuidString,
-                             removeExisting: (Persona, DocumentStore) -> Void = { removeTour($0, from: $1) },
+                             removeExisting: ((Persona, DocumentStore) -> Void)? = nil,
                              addPersona: (Persona) -> Void = { Config.addPersona($0) }) async -> Persona? {
         let existing = personas.first { $0.tour?.provenance?.tourId == verified.provenance.tourId }
         guard SignedTourVerification.replaces(existing?.tour?.provenance, with: verified.provenance) else { return nil }
-        if let existing { removeExisting(existing, store) }
+        if let existing {
+            if let removeExisting { removeExisting(existing, store) } else { await MainActor.run { removeTour(existing, from: store) } }
+        }
         return await importBundle(verified.bundle, into: store, newId: newId,
                                   provenance: verified.provenance, addPersona: addPersona)
     }
