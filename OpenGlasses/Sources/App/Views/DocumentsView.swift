@@ -103,7 +103,7 @@ struct DocumentsView: View {
 }
 
 /// Small sheet to paste a named text document.
-private struct AddTextDocumentSheet: View {
+struct AddTextDocumentSheet: View {
     @Environment(\.dismiss) private var dismiss
     let onSave: (String, String) -> Void
     @State private var name = ""

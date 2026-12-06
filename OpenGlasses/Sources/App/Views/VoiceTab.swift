@@ -26,6 +26,7 @@ struct VoiceTab: View {
     @State private var previewLeavingToSetup = false
     @State private var showModelPicker = false
     @State private var showPersonaPicker = false
+    @State private var showTourDetail = false
     /// The grid is up in the conversation's place.
     private var showsGrid: Bool { dock.pager.page == .actions }
     @State private var captionsActive = false
@@ -246,6 +247,19 @@ struct VoiceTab: View {
         .sheet(isPresented: $showModelPicker) {
             ModelPickerSheet(appState: appState)
         }
+        .sheet(isPresented: $showTourDetail) {
+            if let persona = appState.activePersona {
+                NavigationStack {
+                    ProjectDetailView(project: persona)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button("Done") { showTourDetail = false }
+                            }
+                        }
+                }
+                .environmentObject(appState)
+            }
+        }
         .sheet(isPresented: $showPersonaPicker) {
             PersonaPickerSheet(appState: appState)
         }
@@ -460,6 +474,17 @@ struct VoiceTab: View {
                         appState.activeLiveHints?.showHintsAgain()
                         appState.liveHintsSheetPresented = true
                     }
+                }
+
+                // Plan NV P1: the active tour, with back and next. Yields the zone like the cards above.
+                if let persona = appState.activePersona, let tour = persona.tour,
+                   TourHomeCardRule.shows(tour: tour,
+                                          surfaceFree: !showsContext && HomeSurfaceVisibility.showsMyDay(
+                                            state: voiceState, captionsActive: captionsActive)) {
+                    TourHomeCard(name: persona.name, tour: tour,
+                                 onBack: { appState.stepTour(by: -1) },
+                                 onNext: { appState.stepTour(by: 1) },
+                                 onOpen: { showTourDetail = true })
                 }
 
                 if PersonalManualLibrary.canManage, !FieldAssistEntitlement.shared.has(.fieldWork), manualLibrary.manuals.isEmpty {

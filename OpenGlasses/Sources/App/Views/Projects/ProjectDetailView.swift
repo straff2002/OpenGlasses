@@ -11,6 +11,16 @@ struct ProjectDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var shareItem: ShareItem?
     @State private var exportError: String?
+    /// The project's tour (Plan NV), or nil when it isn't one. Read from the saved persona, not the
+    /// copy this screen was opened with, which may be older. Every change is saved through
+    /// `AppState.setTour`.
+    @State private var tour: TourPlan?
+    @State private var editingStopId: String?
+
+    init(project: Persona) {
+        self.project = project
+        _tour = State(initialValue: Config.savedPersonas.first { $0.id == project.id }?.tour ?? project.tour)
+    }
 
     private var documentStore: DocumentStore { appState.documentStore }
     private var store: ConversationStore { appState.conversationStore }
@@ -38,6 +48,23 @@ struct ProjectDetailView: View {
                 }
             }
 
+            if let binding = Binding($tour) {
+                TourStopsSection(project: project, tour: binding, editingStopId: $editingStopId,
+                                 onSend: exportProject)
+            } else {
+                Section {
+                    Button {
+                        var plan = TourPlan()
+                        plan.addStop()
+                        tour = plan
+                    } label: {
+                        Label("Make this a tour", systemImage: "map")
+                    }
+                } footer: {
+                    Text("A tour splits this project's documents into stops, a day or a site each, and answers from the current stop's first.")
+                }
+            }
+
             // One snapshot for the rows and the swipe (see `ListDeletion`).
             let documents = self.documents
             Section {
@@ -56,7 +83,10 @@ struct ProjectDetailView: View {
                         }
                     }
                     .onDelete { idx in
-                        ListDeletion.ids(at: idx, in: documents).forEach { documentStore.forget(documentId: $0) }
+                        ListDeletion.ids(at: idx, in: documents).forEach { id in
+                            documentStore.forget(documentId: id)
+                            tour?.detachEverywhere(documentId: id)
+                        }
                     }
                 }
             } header: {
@@ -91,14 +121,24 @@ struct ProjectDetailView: View {
         .navigationDestination(for: String.self) { id in
             ChatThreadView(threadId: id)
         }
+        .onChange(of: tour) { _, newValue in
+            appState.setTour(newValue, forPersonaId: project.id)
+        }
+        .sheet(item: Binding(get: { editingStopId.map(StopSheetID.init) },
+                             set: { editingStopId = $0?.id })) { item in
+            if let binding = Binding($tour) {
+                TourStopEditor(project: project, tour: binding, stopId: item.id)
+            }
+        }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                if tour != nil { EditButton() }
                 Button {
                     exportProject()
                 } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
-                .accessibilityLabel("Export project")
+                .accessibilityLabel(tour == nil ? "Export project" : "Send this tour")
             }
         }
         .sheet(item: $shareItem) { item in
@@ -109,9 +149,13 @@ struct ProjectDetailView: View {
         } message: { Text(exportError ?? "") }
     }
 
+    private struct StopSheetID: Identifiable { let id: String }
+
     private func exportProject() {
         do {
-            let url = try ProjectExporter.exportFile(persona: project, store: documentStore)
+            var exported = project
+            exported.tour = tour   // the stops as they are now, not as this screen was opened
+            let url = try ProjectExporter.exportFile(persona: exported, store: documentStore)
             shareItem = ShareItem(items: [url])
         } catch {
             exportError = error.localizedDescription

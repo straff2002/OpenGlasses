@@ -1,0 +1,328 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+// Setting up a tour on the phone (Plan NV P1): the stops on a project's screen, one stop's
+// documents, the sheet that starts a new tour, and the card on Home that moves between stops.
+
+// MARK: - Stops on the project screen
+
+/// The "Stops" section of a tour project. Edits go to the binding; `ProjectDetailView` saves every
+/// change through `AppState.setTour`, so the Home card and the search follow at once.
+struct TourStopsSection: View {
+    @EnvironmentObject var appState: AppState
+    let project: Persona
+    @Binding var tour: TourPlan
+    /// The stop whose editor is open. The project screen owns the sheet; a sheet on a Section
+    /// does not present reliably inside a List.
+    @Binding var editingStopId: String?
+    var onSend: () -> Void
+
+    private var isInUse: Bool { appState.activePersona?.id == project.id }
+
+    var body: some View {
+        Section {
+            ForEach(tour.stops) { stop in
+                Button { editingStopId = stop.id } label: { row(for: stop) }
+                    .buttonStyle(.plain)
+            }
+            .onMove { tour.stops.move(fromOffsets: $0, toOffset: $1) }
+            .onDelete { offsets in
+                for id in offsets.map({ tour.stops[$0].id }) { tour.removeStop(id: id) }
+            }
+
+            Button {
+                editingStopId = tour.addStop()
+            } label: {
+                Label("Add a stop", systemImage: "plus")
+            }
+        } header: {
+            Text("Stops (\(tour.stops.count))")
+        } footer: {
+            Text("A stop is a day or a site. Give each its own documents, and questions are answered from the current stop's first. Drag to reorder with Edit.")
+        }
+
+        Section {
+            if isInUse {
+                Label("This tour is in use", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.secondary)
+            } else {
+                Button {
+                    appState.applyPersonaRouting(project.withTour(tour))
+                    appState.llmService.refreshActiveModel()
+                } label: {
+                    Label("Use this tour now", systemImage: "play.circle")
+                }
+            }
+            Button(action: onSend) {
+                Label("Send this tour", systemImage: "square.and.arrow.up")
+            }
+        } footer: {
+            Text("Using a tour makes it the active persona, so its card appears on Home and questions are answered from its documents. Sending it shares the tour with its documents as one file, which another phone imports from Settings › AI & Personality › Personas.")
+        }
+    }
+
+    private func row(for stop: TourStop) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(stop.title).foregroundStyle(Color(.label)).lineLimit(1)
+                    if stop.id == tour.currentStop?.id { OGBadge(text: String(localized: "Current")) }
+                }
+                Text(detail(for: stop)).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func detail(for stop: TourStop) -> String {
+        let docs = stop.documentIds.count
+        let documents = docs == 1 ? String(localized: "1 document") : String(localized: "\(docs) documents")
+        guard let date = stop.date else { return documents }
+        return date.formatted(date: .abbreviated, time: .omitted) + " · " + documents
+    }
+}
+
+private extension Persona {
+    func withTour(_ plan: TourPlan) -> Persona { var copy = self; copy.tour = plan; return copy }
+}
+
+// MARK: - One stop
+
+/// One stop: its name, its day, whether it is the current stop, and which of the project's
+/// documents belong to it. A file or pasted text added here goes into the project and into this
+/// stop in one step.
+struct TourStopEditor: View {
+    @EnvironmentObject var appState: AppState
+    @Environment(\.dismiss) private var dismiss
+    let project: Persona
+    @Binding var tour: TourPlan
+    let stopId: String
+
+    @State private var importing = false
+    @State private var pasting = false
+    @State private var refresh = 0
+    @State private var message: String?
+
+    private var index: Int? { tour.stops.firstIndex { $0.id == stopId } }
+    private var documents: [DocumentStore.DocumentRef] {
+        _ = refresh
+        return appState.documentStore.list(namespace: project.id).sorted { $0.createdAt > $1.createdAt }
+    }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let index {
+                    Section {
+                        TextField("Name", text: Binding(get: { tour.stops[index].title },
+                                                        set: { tour.stops[index].title = $0 }))
+                        Toggle("Planned for a day", isOn: Binding(
+                            get: { tour.stops[index].date != nil },
+                            set: { tour.setDate($0 ? (tour.stops[index].date ?? Date()) : nil, forStop: stopId) }))
+                        if let date = tour.stops[index].date {
+                            DatePicker("Day", selection: Binding(get: { date },
+                                                                 set: { tour.setDate($0, forStop: stopId) }),
+                                       displayedComponents: .date)
+                        }
+                        if tour.currentStop?.id == stopId {
+                            Label("This is the current stop", systemImage: "checkmark.circle.fill")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Button("Make this the current stop") { tour.setCurrent(id: stopId) }
+                        }
+                    }
+
+                    Section {
+                        if documents.isEmpty {
+                            Text("No documents in this tour yet. Add a PDF or text file, or paste text.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                        ForEach(documents) { doc in
+                            Toggle(isOn: Binding(
+                                get: { tour.stops[index].documentIds.contains(doc.id) },
+                                set: { on in
+                                    if on { tour.attach(documentId: doc.id, toStop: stopId) }
+                                    else { tour.detach(documentId: doc.id, fromStop: stopId) }
+                                })) {
+                                Text(doc.name).lineLimit(2)
+                            }
+                        }
+                        Button { importing = true } label: {
+                            Label("Add a PDF or text file…", systemImage: "doc.badge.plus")
+                        }
+                        Button { pasting = true } label: {
+                            Label("Paste text…", systemImage: "text.alignleft")
+                        }
+                    } header: {
+                        Text("Documents for this stop")
+                    } footer: {
+                        Text("Switch on the documents that belong to this stop. A document can belong to more than one. Everything stays on this phone.")
+                    }
+
+                    Section {
+                        Button("Delete this stop", role: .destructive) {
+                            tour.removeStop(id: stopId)
+                            dismiss()
+                        }
+                    }
+                }
+            }
+            .navigationTitle(index.map { tour.stops[$0].title } ?? String(localized: "Stop"))
+            .navigationBarTitleDisplayMode(.inline)
+            .ogFormStyle()
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+            .sheet(isPresented: $pasting) {
+                AddTextDocumentSheet { name, text in
+                    Task { await add(name: name, text: text, sourceType: "text") }
+                }
+            }
+            .fileImporter(isPresented: $importing,
+                          allowedContentTypes: [.pdf, .plainText, .text, .commaSeparatedText],
+                          allowsMultipleSelection: false) { result in
+                handleImport(result)
+            }
+            .alert("Tour", isPresented: .constant(message != nil)) {
+                Button("OK") { message = nil }
+            } message: { Text(message ?? "") }
+        }
+        .onDisappear {
+            // A stop must have a name: a blank one gets its default back.
+            if let index, tour.stops.indices.contains(index),
+               tour.stops[index].title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                tour.stops[index].title = TourPlan.defaultStopTitle(position: index + 1)
+            }
+        }
+    }
+
+    private func handleImport(_ result: Result<[URL], Error>) {
+        guard case let .success(urls) = result, let url = urls.first else {
+            if case let .failure(error) = result { message = error.localizedDescription }
+            return
+        }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let text = DocumentFileText.text(from: url) else {
+            message = String(localized: "Couldn't read any text in \(url.lastPathComponent). A scanned PDF has none to read.")
+            return
+        }
+        let name = url.deletingPathExtension().lastPathComponent
+        Task { await add(name: name, text: text, sourceType: "file") }
+    }
+
+    private func add(name: String, text: String, sourceType: String) async {
+        guard let ref = await appState.documentStore.ingest(name: name, text: text, sourceType: sourceType,
+                                                            namespace: project.id) else {
+            message = String(localized: "Couldn't save \"\(name)\" — the text may be too short.")
+            return
+        }
+        tour.attach(documentId: ref.id, toStop: stopId)
+        refresh += 1
+    }
+}
+
+// MARK: - A new tour
+
+/// Names a new tour. It is created as a persona (Plan AN's project) with one empty stop, and the
+/// project screen opens for the stops.
+struct TourCreateSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    var onCreate: (String) -> Void
+    @State private var name = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Name", text: $name)
+                } header: {
+                    Text("Tour name")
+                } footer: {
+                    Text("For example, Rome in January. You'll add its days and sites next, and each can have its own documents.")
+                }
+            }
+            .navigationTitle("New tour")
+            .navigationBarTitleDisplayMode(.inline)
+            .ogFormStyle()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Create") { onCreate(name); dismiss() }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Home card
+
+/// When the Home screen shows the tour card. Pure: a tour with a current stop is in use, and the
+/// card yields the zone the way the day card does (to a reply being worked out, to captions).
+enum TourHomeCardRule {
+    static func shows(tour: TourPlan?, surfaceFree: Bool) -> Bool {
+        guard let tour, tour.currentStop != nil else { return false }
+        return surfaceFree
+    }
+}
+
+/// The active tour on Home: its name, the current stop, and back and next. A press on the name
+/// opens the tour's project screen.
+struct TourHomeCard: View {
+    let name: String
+    let tour: TourPlan
+    var onBack: () -> Void
+    var onNext: () -> Void
+    var onOpen: () -> Void
+
+    @Environment(\.appAccent) private var accent
+
+    private var position: String {
+        guard let stop = tour.currentStop, let place = tour.currentPosition else { return "" }
+        return String(localized: "Stop \(place) of \(tour.stops.count) · \(stop.title)")
+    }
+
+    var body: some View {
+        OGCard {
+            HStack(spacing: 8) {
+                Button(action: onOpen) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "map")
+                            .font(.title3)
+                            .foregroundStyle(OGTheme.tintedAccentLabel(accent))
+                            .frame(width: 28)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(name).font(.headline).foregroundStyle(.primary).lineLimit(1)
+                            Text(position).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityHint("Opens the tour")
+
+                Button(action: onBack) {
+                    Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                }
+                .disabled(!tour.canStepBack)
+                .accessibilityLabel("Previous stop")
+
+                Button(action: onNext) {
+                    Image(systemName: "chevron.right").frame(width: 44, height: 44)
+                }
+                .disabled(!tour.canStepForward)
+                .accessibilityLabel("Next stop")
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(minHeight: OGMetrics.minTouchTarget)
+        }
+        .padding(.horizontal, 16)
+    }
+}
