@@ -119,6 +119,8 @@ private struct FieldAssistModeTabContent: View {
             scenariosSection
             manualsSection
             settingsSection
+            // Plan NV: tours are usable here even where the other modes are hidden.
+            FieldAssistToursSection(appState: appState)
             if showsOtherModes { otherModesSections }
         }
         .navigationTitle("Field Assist")

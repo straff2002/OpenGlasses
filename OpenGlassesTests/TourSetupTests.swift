@@ -157,3 +157,23 @@ final class TourSetupTests: XCTestCase {
         XCTAssertFalse(TourHomeCardRule.shows(tour: nil, surfaceFree: true), "an ordinary persona has none")
     }
 }
+
+final class TourListRuleTests: XCTestCase {
+    private func persona(_ id: String, tour: TourPlan?, enabled: Bool = true) -> Persona {
+        var p = Persona.makeTour(named: id, modelId: "m", id: id)
+        p.tour = tour
+        p.enabled = enabled
+        return p
+    }
+
+    func testOnlyEnabledPersonasWithAStopAreListed() {
+        var one = TourPlan(); one.addStop(title: "A")
+        let list = TourListRule.usable(in: [
+            persona("rome", tour: one),
+            persona("off", tour: one, enabled: false),
+            persona("empty", tour: TourPlan()),
+            persona("plain", tour: nil)
+        ])
+        XCTAssertEqual(list.map(\.id), ["rome"])
+    }
+}

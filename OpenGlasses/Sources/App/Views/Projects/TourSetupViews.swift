@@ -330,3 +330,87 @@ struct TourHomeCard: View {
         .padding(.horizontal, 16)
     }
 }
+
+// MARK: - Tours on the Field Assist tab
+
+/// Which personas are tours the wearer can use from the Field Assist tab. Pure.
+enum TourListRule {
+    /// Enabled personas that carry a tour with at least one stop, in the order they are saved.
+    static func usable(in personas: [Persona]) -> [Persona] {
+        personas.filter { $0.enabled && ($0.tour?.stops.isEmpty == false) }
+    }
+}
+
+/// A "Tours" section for the Field Assist tab, drawn whether or not the other modes are (the
+/// technician's view hides those). It uses and steps a tour only: setting one up, and every other
+/// persona, stay where they were, so the organisation's choice of persona is not reopened. Field
+/// Assist stays on.
+struct FieldAssistToursSection: View {
+    @ObservedObject var appState: AppState
+
+    var body: some View {
+        let tours = TourListRule.usable(in: Config.enabledPersonas)
+        if !tours.isEmpty {
+            Section {
+                ForEach(tours) { saved in
+                    let isActive = appState.activePersona?.id == saved.id
+                    // The active copy is the one the Home card and the voice tool move.
+                    let persona = isActive ? (appState.activePersona ?? saved) : saved
+                    if let plan = persona.tour {
+                        row(persona: persona, plan: plan, isActive: isActive)
+                    }
+                }
+            } header: {
+                Text("Tours")
+            } footer: {
+                Text("Pick a tour to answer from its documents, then move between its stops here or by voice. Field Assist stays on.")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func row(persona: Persona, plan: TourPlan, isActive: Bool) -> some View {
+        Button {
+            guard !isActive else { return }
+            appState.applyPersonaRouting(persona)
+            appState.llmService.refreshActiveModel()
+            appState.refreshTourForToday()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: isActive ? "checkmark.circle.fill" : "map")
+                    .font(.title3)
+                    .frame(width: 32)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(persona.name).font(.body.weight(.medium)).foregroundStyle(Color(.label))
+                    Text(stopLine(plan)).font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
+
+        if isActive {
+            HStack {
+                Button { appState.stepTour(by: -1) } label: {
+                    Label("Previous stop", systemImage: "chevron.left")
+                }
+                .disabled(!plan.canStepBack)
+                Spacer()
+                Button { appState.stepTour(by: 1) } label: {
+                    Label("Next stop", systemImage: "chevron.right").labelStyle(.titleAndIcon)
+                }
+                .disabled(!plan.canStepForward)
+            }
+            .buttonStyle(.bordered)
+        }
+    }
+
+    private func stopLine(_ plan: TourPlan) -> String {
+        guard let stop = plan.currentStop, let place = plan.currentPosition else { return "" }
+        return String(localized: "Stop \(place) of \(plan.stops.count) · \(stop.title)")
+    }
+}
