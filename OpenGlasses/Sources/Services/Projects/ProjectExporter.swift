@@ -54,7 +54,7 @@ enum ProjectExporter {
         // A tour's stops name documents by id; point them at the copies just made (Plan NV).
         persona.tour = persona.tour?.remappingDocumentIds(newIds)
         // A plain file can't claim to be signed: provenance comes only from a verified tour.
-        persona.tour?.provenance = persona.tour == nil ? nil : provenance
+        if persona.tour != nil { persona.tour?.provenance = provenance }
         addPersona(persona)
         return persona
     }
