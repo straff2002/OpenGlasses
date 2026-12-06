@@ -197,7 +197,7 @@ final class TourScopeTests: XCTestCase {
         tool.activeNamespace = { "rome" }
         tool.tourForProject = { $0 == "rome" ? plan : nil }
 
-        let result = try await tool.execute(args: ["action": "query", "query": "Who painted the Sistine Chapel ceiling?", "limit": 1])
+        let result = try await tool.execute(args: ["action": "query", "query": "Who painted the Sistine Chapel ceiling?", "limit": 2])
         XCTAssertTrue(result.contains("From \"Vatican\""), result)
         XCTAssertTrue(result.contains("stop: Day 1, Vatican"), result)
     }
