@@ -689,6 +689,9 @@ enum SettingsIndex {
             screen("personal-notes", String(localized: "Personal Notes"),
                    String(localized: "notes", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.personalNotes)),
+            screen("documents", String(localized: "Documents"),
+                   String(localized: "files, PDF, itinerary, knowledge base", comment: "Settings search keywords, comma-separated"),
+                   in: .tools, opens: .screen(.documents)),
             screen("study-mode", String(localized: "Study Mode"),
                    String(localized: "flashcards, decks", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.studyMode)),
@@ -823,7 +826,6 @@ enum SettingsIndex {
                    String(localized: "network, requests, traffic", comment: "Settings search keywords, comma-separated"),
                    in: .advanced, opens: .screen(.networkActivity)),
             screen("live-vision", String(localized: "Live Vision"), in: .advanced, opens: .screen(.liveVision)),
-            screen("documents", String(localized: "Documents"), in: .advanced, opens: .screen(.documents)),
             screen("capture-flow", String(localized: "Author Capture-Flow"), in: .advanced,
                    opens: .screen(.captureFlow)),
         ]

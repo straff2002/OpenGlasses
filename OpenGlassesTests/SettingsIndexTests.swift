@@ -263,7 +263,7 @@ final class SettingsIndexTests: XCTestCase {
         "default-vault", "reference-files", "manual-search", "field-sync", "default-session-mode",
         "time-billing", "experts", "expert-stream-transport", "category-assisting",
         "category-look-and-feel", "theme", "accent-colour", "languages", "category-tools", "quick-actions",
-        "tools", "offline-mode", "custom-vaults", "personal-notes", "study-mode", "reading",
+        "tools", "offline-mode", "custom-vaults", "personal-notes", "documents", "study-mode", "reading",
         "health-vault", "custom-tools", "skill-packs", "add-ons", "siri-search", "mcp-server", "playbooks",
         "skill-store", "voice-skills", "suggested-skills", "category-connections", "works-with-iphone",
         "weather-data", "services", "gateways", "mcp-servers", "category-capture", "recordings",
@@ -271,7 +271,7 @@ final class SettingsIndexTests: XCTestCase {
         "glasses-display-hud", "hud-choice-buttons", "lens-keeps-phone-mic", "display-busy-hint",
         "follow-ups-on-display", "answers-on-lens", "highlight-colour", "practise-band", "fit-check",
         "hud-mirror", "teleprompter", "category-advanced", "developer", "prompt-inspector",
-        "network-activity", "live-vision", "documents", "capture-flow", "category-diagnostics",
+        "network-activity", "live-vision", "capture-flow", "category-diagnostics",
         "simple-mode", "lock-settings", "send-a-report", "support-email", "run-diagnostics",
         "delete-ai-turn-records",
     ]
