@@ -57,7 +57,8 @@ final class PhotoLogTool: NativeTool {
         guard let imageData = await cameraService
             .filteredStill(for: .toolPhotoCapture, source: .cachedFrameThenPhoto)
             .jpegData(compressionQuality: 0.8) else {
-            return "Could not capture a photo from the camera."
+            return CameraRefusalReply.reply("Could not capture a photo from the camera.",
+                                            refusal: await cameraService.cameraRefusalNotice())
         }
 
         guard jobEvidence.attachPhoto(imageData, caption: caption, origin: .photoLog,

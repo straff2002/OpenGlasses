@@ -25,7 +25,7 @@ struct BadgeScanTool: NativeTool {
 
     func execute(args: [String: Any]) async throws -> String {
         guard let image = await currentFrame() else {
-            return "Could not get a picture from the camera. Point it at the badge and try again."
+            return CameraRefusalReply.reply("Could not get a picture from the camera. Point it at the badge and try again.", refusal: await cameraService.cameraRefusalNotice())
         }
         guard let cgImage = image.cgImage else {
             return "Could not read the captured frame."

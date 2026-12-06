@@ -75,6 +75,10 @@ final class ReadingAccessibilityTool: NativeTool {
         guard let text, !text.isEmpty else {
             // Abstain with guidance tailored by a cheap sharpness check: a blurry frame needs a
             // steadier hold; a sharp frame with no text needs a better position. Never invent.
+            // No picture was ever taken: that is the camera's doing, and may be a refusal.
+            if capturedImage == nil, let refusal = await cameraService.cameraRefusalNotice() {
+                return CameraRefusalReply.reply("", refusal: refusal)
+            }
             if let capturedImage, ImageSharpness.isBlurry(capturedImage) {
                 return "I couldn't read any text — it looks a bit blurry. Ask the user to hold steady for a moment and try again."
             }

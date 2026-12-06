@@ -434,6 +434,42 @@ final class FilteredStillRoutingTests: XCTestCase {
         XCTAssertTrue(reply.contains("No picture from the camera"), "unexpected reply: \(reply)")
     }
 
+    /// Every camera tool that has no picture gives the model the refusal and its fix, not advice
+    /// to point the camera and try again (field report, build 821). With no refusal standing each
+    /// keeps its own wording.
+    func testCameraToolsPassTheGlassesRefusalToTheModel() async throws {
+        let fix = "The glasses' companion app needs updating — Settings › Devices & Privacy › Glasses › Update Glasses App."
+        let tools: [(String, (FakeStillProvider) -> any NativeTool)] = [
+            ("barcode_scan", { BarcodeScannerTool(cameraService: $0) }),
+            ("qr_context", { QRContextTool(cameraService: $0) }),
+            ("identify_money", { MoneyIdentifierTool(cameraService: $0) }),
+            ("identify_color", { ColorIdentifierTool(cameraService: $0) }),
+            ("smart_capture", { SmartCaptureTool(cameraService: $0) }),
+            ("read_text", { ReadingAccessibilityTool(cameraService: $0) }),
+        ]
+        for (label, make) in tools {
+            let refused = unavailableProvider()
+            refused.refusal = fix
+            let args: [String: Any] = switch label {
+            case "read_text": ["mode": "read"]
+            case "smart_capture": ["mode": "contact"]
+            default: [:]
+            }
+            let reply = try await make(refused).execute(args: args)
+            XCTAssertTrue(reply.contains("Update Glasses App"), "\(label) dropped the refusal: \(reply)")
+            XCTAssertTrue(reply.contains("try again will not help"), "\(label): \(reply)")
+
+            let plain = try await make(unavailableProvider()).execute(args: args)
+            XCTAssertFalse(plain.contains("refusing the camera"), "\(label) invented a refusal: \(plain)")
+        }
+    }
+
+    func testCameraRefusalReplyKeepsThePlainReplyWithoutARefusal() {
+        XCTAssertEqual(CameraRefusalReply.reply("plain", refusal: nil), "plain")
+        XCTAssertEqual(CameraRefusalReply.reply("plain", refusal: ""), "plain")
+        XCTAssertTrue(CameraRefusalReply.reply("plain", refusal: "Update it.").contains("Update it."))
+    }
+
     // MARK: - Dwell capture
 
     /// The crop that lands in the Photos library is filtered, while the on-screen preview of the

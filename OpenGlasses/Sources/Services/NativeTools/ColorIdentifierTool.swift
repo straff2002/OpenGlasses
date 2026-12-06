@@ -22,7 +22,11 @@ final class ColorIdentifierTool: NativeTool {
         let frame = await cameraService.filteredStill(for: .onDeviceVision,
                                                      source: .cachedFrameThenPhoto).image
         guard let cg = frame?.cgImage, let color = Self.averageColor(cg) else {
-            return "I couldn't read a color. Hold steady on the object and try again."
+            // No frame at all is the camera's doing and may be a refusal; a frame the average
+            // cannot be taken from is not.
+            let plain = "I couldn't read a color. Hold steady on the object and try again."
+            guard frame == nil else { return plain }
+            return CameraRefusalReply.reply(plain, refusal: await cameraService.cameraRefusalNotice())
         }
         return "That looks \(ColorNamer.name(r: color.r, g: color.g, b: color.b))."
     }

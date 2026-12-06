@@ -60,11 +60,7 @@ struct CapturePhotoTool: NativeTool {
     /// look again. The spoken notice is said once per launch, so the model is the only voice left
     /// to repeat it when the wearer asks again.
     static func unavailableReply(refusal: String?) -> String {
-        guard let refusal, !refusal.isEmpty else {
-            return "Could not capture a photo from the camera."
-        }
-        return "Could not capture a photo: the glasses are refusing the camera. \(refusal) "
-            + "Tell the user this fix in your own words. Asking them to try again will not help until it is done."
+        CameraRefusalReply.reply("Could not capture a photo from the camera.", refusal: refusal)
     }
 
     /// Attach the still to the open job, if one is open. The bytes are the filtered ones the
