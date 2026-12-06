@@ -1,72 +1,102 @@
 # Avenkin security and privacy standing, December 2026
 
-**Date:** 2026-12-06. **Code reviewed:** `main` at build 825 (`3a316be0f`). **Status:** an engineering review of what the code does today, written so decisions can be made. It is not legal advice and makes no compliance finding. It builds on [the EU AI Act review](eu-ai-act-review-2026-10.md), [the deployer sheet](deployer-information-sheet.md), [Plan ET](plans/ET-iso27701-privacy.md) and [SECURITY.md](../SECURITY.md); it does not repeat them.
+**Date:** 2026-12-06. **Code reviewed:** `main` at build 825 (`3a316be0f`). **Status:** an engineering review of what the code does today, so that decisions can be made and customers answered accurately. It is not legal advice and makes no compliance finding. It builds on [the EU AI Act review](eu-ai-act-review-2026-10.md), [the deployer sheet](deployer-information-sheet.md), [Plan ET](plans/ET-iso27701-privacy.md) and [SECURITY.md](../SECURITY.md); it does not repeat them.
 
-Each claim below names where it was checked. Anything not checked on a phone says so.
+Each claim names where it was checked. Everything here was read in code or tests; **nothing was run on a phone for this review**, and §8 lists what that leaves open.
 
 ## 1. The short version
 
-- **The working parts of Avenkin run on the phone.** Reading a manual or a PDF, cutting it into passages, indexing it, searching it, holding a tour and its stops, checking a signed tour's signature and expiry, wake word, speech recognition and the voice all have an on-device path. The document and tour code makes no network call at all.
-- **What leaves the phone is the conversation, and only to a provider the person chose.** A cloud model gets the request, the recent conversation, any camera image they asked about, and tool results (which include the passages a document search returned). Documents are never uploaded whole, and no document is sent anywhere unless a cloud model is answering a question that used it.
-- **With an on-device model, nothing leaves.** Apple's on-device model and the downloaded local models (MLX and GGUF) route nowhere (`CloudServiceCatalog.route` returns nil for them). In Medical Compliance mode with Local LLM Only, a request is refused rather than sent (`MedicalLLMRoutingPolicy`).
-- **There is no analytics, advertising or tracking, and Meta's own telemetry is switched off and blocked.**
-- **One real gap found:** a tour's itinerary is kept as a preference, not in a registered, backup-excluded store (§5).
+- **Most of the work happens on the phone.** Reading a manual or PDF, cutting it into passages, indexing and searching it, tours, the wake word, speech recognition, the voice, and the face blur all have an on-device path. The document and tour code makes no network call.
+- **What leaves is the conversation, to a provider the person or organisation chose.** A cloud model receives the request, the recent conversation, an image when asked, and tool results (which include passages a document search returned). With an on-device model, nothing leaves.
+- **Medical Compliance mode closes the routes.** In "Local LLM Only", every outbound route in the app's route registry is either refused or on a named allowed list, enforced where each request is built, and live sessions already open are torn down when the mode turns on.
+- **An organisation can pin the mode on, pin Local Only on, and cap how long transcripts and recordings are kept.** None of these can be turned the other way by a profile, and none overwrites the person's own switch.
+- **The app does not claim to make anyone compliant**, and tests keep it from saying so (§4). It supplies safeguards a compliant practice can build on, and lists the duties it cannot meet for the organisation.
+- **One gap found** in the data-store inventory (§7.1).
 
-## 2. What stays on the phone
+## 2. What stays on the phone, whatever the mode
 
 | What | Where it runs or lives | Checked |
 |---|---|---|
-| Manuals, PDFs and pasted text: text extraction | PDFKit on the phone (`DocumentFileText.swift`) | imports read |
-| Cutting into passages, and the embeddings that make search work | `NaturalLanguage` on the phone (`DocumentChunker`, `Embedder`: `NLContextualEmbedding`, else `NLEmbedding`) | imports read |
-| The document store | `Documents/documents.sqlite`; protection `completeUntilFirstUserAuthentication`; **excluded from backup**; delete one (`forget`) or all (`clearAll`) | `DataStoreRegistry`, `ragDocuments` |
-| Tours: stops, current stop, date plan, which documents belong to which stop | In the persona on the phone; no network code in `Services/Projects`, `TourTool` or `DocumentRAGTool` | searched for `URLSession`: none |
-| Signed-tour check (signature, term, clock set-back) | Curve25519 on the phone (`SignedTourVerification`); no server asked | code read |
-| Wake word, speech recognition, voices | On-device paths exist for each (Apple speech, SenseVoice, Kokoro, Apple voices) | plan index; phone behaviour not re-checked |
-| Bystander face blur | Vision on the phone, before any frame leaves | Plans CO and CP |
+| Manual, PDF and pasted-text reading, passage cutting and embeddings | PDFKit and NaturalLanguage on the phone (`DocumentFileText`, `DocumentChunker`, `Embedder`) | imports read |
+| The document store | `documents.sqlite`; `completeUntilFirstUserAuthentication`; excluded from backup; delete one or all | `DataStoreRegistry`, `ragDocuments` |
+| Tours and signed-tour checks | In the persona on the phone; Curve25519 check on the phone; no network code in `Services/Projects`, `TourTool` or `DocumentRAGTool` | searched for `URLSession`: none |
+| Wake word, speech, voices | On-device paths exist for each | plan index; not re-run |
+| Bystander face blur | Vision on the phone before any frame leaves | Plans CO, CP; `OutboundFrameConsumerTests` |
 | Conversation history, memories, notes, recordings | On the phone until someone sends one; the 14-day AI request record holds no words | deployer sheet §6 |
 | API keys | Keychain | registry |
 
-Face recognition is gone (2026-11-13), along with its stored templates. The app identifies nobody by face or voice.
+Face recognition was removed on 2026-11-13, with its stored templates erased on update. The app identifies nobody by face or voice.
 
-## 3. What can leave, and the controls on it
+## 3. What can leave, in any mode
 
-Each of these exists only once the person (or their organisation) sets it up, and each is listed by name and address in the app's cloud-services review (`CloudServiceCatalog`, `CloudProcessingConsent`).
+Each item exists only once the person or organisation sets it up, and each is named with its address in the cloud-services review (`CloudServiceCatalog`, `CloudProcessingConsent`): model provider (request, conversation, image when asked, tool results), cloud voice (reply text), cloud dictation and diarization (microphone audio), web search (the query), the licence service (licence, settings, vaults, a daily seat check of an enrolment id, a phone-made key, build, profile id; never names, location or work content; no IP addresses kept), the organisation's own office and expert endpoints, and support reports (only when someone sends one).
 
-| Goes to | What | Control |
-|---|---|---|
-| The chosen model provider | Request, recent conversation, an image when asked, tool results | The person picks the provider; an on-device model sends nothing; a first-use consent per address; Medical Compliance can refuse |
-| A cloud voice (ElevenLabs, OpenAI, xAI, Gemini) | The text of replies | Off unless chosen; on-device voices send nothing |
-| Cloud dictation or diarization (Deepgram, OpenAI) | Microphone audio | Off unless chosen; Medical Compliance hard-disables diarization |
-| Web search | The query | Provider route is listed and asked about |
-| The licence service | Licence, settings and vault fetch; a daily seat check (enrolment id, a phone-made key, build, profile id). Never a name, location or work content. No IP addresses kept | Only with a licence or profile |
-| The organisation's own office or expert endpoints | Job reports, help requests, expert calls | Set by the organisation's profile, one-way pins |
-| Support reports | Only when someone makes and sends one; address rules in the deployer sheet | Never addressed to us by default where the organisation has its own |
+There is no analytics, advertising or tracking. `PrivacyInfo.xcprivacy` declares tracking false and lists each collected type as linked, for app functionality. Meta's SDK telemetry is opted out (`MWDAT > Analytics > OptOut`) and its one reporting endpoint is answered locally by `MetaTelemetryBlock`; `TelemetryOptOutGuardTests` pins both.
 
-**Frames:** every outbound camera consumer subscribes to one blur relay, and still reads go through `filteredStill`. `OutboundFrameConsumerTests` fails if a new consumer is added without that. The one stated exception is the wearer's own framed photo.
+## 4. Medical Compliance mode
 
-**Meta's SDK:** `MWDAT > Analytics > OptOut` is on, and `MetaTelemetryBlock` answers its one reporting endpoint locally. `TelemetryOptOutGuardTests` pins both.
+**What it is, and what it is not.** A mode that applies a stricter set of controls and an audit log, built toward the safeguards in HIPAA and its HITECH update, the Australian Privacy Act (APP 11) and My Health Record rules, New Zealand's Health Information Privacy Code, GDPR health data, PIPEDA and the Canadian provincial health acts. The settings screen names each framework and **also lists what stays the organisation's job**. `MedicalComplianceClaimsTests` (Plan NJ §8) deliberately holds the wording to what the app does: no claim of secure deletion, no blanket "no clinical data goes to the cloud", no New Zealand registration, My Health Record registration only for those who connect, the audit log described as on this phone while the mode is on, the lock screen saying "Medical mode" not "HIPAA protected", the framework footer not claiming compliance, and the cloud warning covering every service that holds clinical data. Say "built to support", never "compliant". Whether a practice is compliant depends on how it uses the app, its agreements and its own processes.
 
-## 4. Tours and the locked-tour feature, specifically
+**What the mode does** (`HIPAAComplianceService`, `Config.hipaaDisabledTools`, `MedicalEgressGuard`, `MedicalLLMRoutingPolicy`):
 
-- **Nothing ships signed yet.** `SignedTourVerification.productionKeys` is empty, so no shipped build accepts a signed tour. The lock and expiry are unit-tested, not phone-tested.
-- **What the lock does:** a signed tour can be read and used while its term runs; it cannot be edited, replaced, un-toured or exported through the app (`TourLock`, `ProjectExporter.exportFile`, `DocumentRAGTool`). The term counts from the day it arrived. A plain import strips any provenance, so a hand-made bundle cannot claim to be signed.
-- **What the lock does not do.** It governs the app, not the glass. While a tour is active its text is readable on the phone (that is the point of it), so a screenshot, a photo of the screen or a spoken answer copies it. The stored passages are protected by the phone's passcode like other app data, not encrypted per tour. An issuer should treat this as "stops casual copying and sharing", not as DRM, which matches the stated aim.
-- **Expiry rests on the phone's clock.** `lastSeenAt` stops the clock being wound back inside the app. Restoring an older backup of the preferences could return an older `lastSeenAt` and `activatedAt`; I did not test that.
-- **Removing a tour** deletes its documents and the persona (`removeTour`, `DocumentStore.clear(namespace:)`).
-- **Documents in a signed tour** are left out of Settings › Documents, so they cannot be browsed or deleted there while locked.
+| Control | Behaviour |
+|---|---|
+| Files at rest | Audit log and clinical exports: `NSFileProtectionComplete` and excluded from backup. Recordings, transcripts and the sessions list: `CompleteUnlessOpen`, sealed once closed (a recording can end while the phone is locked), excluded from backup. Turning the mode on sweeps files already saved. |
+| Audit log | Chained and typed, with a sealed checkpoint so a rollback or truncation is detectable; failed writes are reported, not hidden; clearing it needs a positive owner decision and is itself logged. It names no user and no patient record; the in-app text says so. Events are collected only while the mode is on. |
+| Retention | Auto-purge by the configured period; an organisation can cap it (§6). |
+| Tools withheld | `web_search`, `send_message`, `send_via`, `openclaw_skills`, `reading_session`, `manual_capture`, `team_learning`, `build_addon`. |
+| Other features off or limited | Cloud memory sync, Spotlight indexing (purged on turn-on), kept caption sessions, cloud diarization (also checked on every audio buffer), cloud translation captions, unsigned job files, the team-learning corpus in retrieval. |
+| Local LLM Only | Binds only while the mode is on. `MedicalLLMRoutingPolicy` sends a request to a downloaded local or Apple model, or refuses it. `MedicalEgressGuard` then answers for **every** route in `NetworkRouteRegistry`: each is `blockedWhenLocalOnly` or carries a written reason to be allowed (local network, loopback, the clinic's own record system). A scan fails the build when a network client has no route entry, and `MedicalEgressCoordinator` tears down a live session already open when the mode flips. |
+| Export | Clinical export (FHIR) goes to the clinic's own record system, with the credential in the Keychain and a lease and audit record per export. This is the stated exception to "stays on the phone". |
 
-## 5. Gaps and things to decide
+**What the mode does not do:** it does not securely overwrite deleted data (the app no longer claims it); it does not control the clinic's own record system or the AI provider's retention when a cloud model is allowed; it does not make Local Only the default for a person (confirm in code before saying it does); and it does not replace consent, training or breach reporting, which the screen lists per framework (New Zealand: patient consent processes, staff training on the Health Information Privacy Code, breach notification to the Privacy Commissioner; Australia: Digital Health Agency registration only for My Health Record, authorised representatives, training, notifiable breach reporting).
 
-1. **A tour's itinerary is a preference, not a registered store.** Dates, stop names and the plan live in the persona, saved as JSON in `UserDefaults` (`Config.savedPersonas`). The documents are backup-excluded; this is not, so a phone backup carries the itinerary while the documents it points to are gone. I found no `DataStoreRegistry` row naming personas or tours (the registry's scan sees `Config.swift` as one owner and cannot tell what is inside it). Suggested: register it, decide whether a tour's plan should be backed up (a notebook argument) or excluded (an erasure argument), and cover it in subject erasure.
-2. **Restore and the term.** See §4. Decide whether `activatedAt` for signed tours should live in the Keychain, which survives neither a backup restore to another phone nor an edit, rather than preferences.
-3. **No org switch yet to hide Tours** on a managed phone (`organizationAllows…`). Tours make no network call, so this is a policy choice, not a leak.
-4. **The privacy notice and manifest** do not mention tours. They need no new data type (tours are user content on the phone, already covered by "Other User Content"), but the notice's list of what Documents does should say tour documents stay on the phone.
-5. **The live-session prompt** still names the old stop until the session restarts. This is accuracy, not privacy.
-6. **Phone checks owed** for all of §2's on-device behaviour that this review read in code rather than ran. The test that proves "nothing left the phone" is a network capture during a tour question on an on-device model; none has been run for tours.
-7. **When signed tours do ship** (Plan NW: QR, office push, the issuer's signing tool and key registration), review again: the issuer key list, how a key is revoked, and whether the download link or QR leaks which tour a phone holds.
+## 5. How Medical mode meets Field Assist
 
-## 6. What to say to a customer
+Field Assist is for technicians, and also for clinics' stock and equipment work. Where the two meet, the code takes the stricter side:
 
-"Your documents and tours are read, indexed and searched on the phone and are never uploaded. Only the question and the few passages it needed go to the AI you chose, and if you chose an on-device model, nothing leaves the phone. We run no analytics. You can delete a tour and everything in it from the phone."
+| Field Assist feature | In Medical mode |
+|---|---|
+| Vault manuals and company vaults | Searched as normal, on the phone. The team-learning corpus is left out of retrieval, and published learnings are not queried. |
+| Unsigned job files and vaults | Refused outright (`JobFileImportPolicy.forbiddenByMedicalMode`); signed ones only. |
+| Job reports to the office | Allowed to the organisation's own endpoint; the work order never carries the conversation. Office recording sync is refused (`MedicalEgressGuard.blocks(.jobRecordingOfficeSync)`). |
+| Sending a job to an expert | Not offered (`ExpertHandover`: "off in Medical Compliance mode"). |
+| Live expert stream | Never. A help request still goes out and the expert gets the job record; the camera and microphone do not. Every transport asks `ExpertStreamMedicalPolicy`. |
+| Team learning, experience recordings, captured manuals | Withheld; the captured-manual outbox is off. |
+| Stock systems, supplier sheets, clinic workbook | Each request asks the egress guard first. A clinic's shared stock list is inventory-only by construction (Plan NJ §1): day, lot, quantity, waste reason; never a patient, appointment, job reference or free text, and the guard test fails if one appears. Doses given and wasted, by lot, is a stock record, never an immunisation record. |
+| First-aid triage | Personal-use only and never offered in Field Assist editions or on a managed phone. First-aid coaching (spoken protocols) is available and keeps no record. |
 
-The last sentence of the first paragraph holds only where a cloud provider is not chosen; keep the middle clause when one is.
+## 6. What the organisation controls
+
+An organisation profile is a signed document, enrolled by QR or link; the technician sees what it sets before accepting. It may touch only a fixed list of settings, **each moving one way only**, towards more privacy or more disclosure. A pinned setting shows the organisation's name and cannot be changed on the phone. A profile never carries an AI key.
+
+**Medical pins** (`SettingKey`, `MedicalModeCeiling`, `ProfileApplier`):
+
+- `hipaaMode`: on only. It pins the mode without writing the person's own switch (clamp on read). When the pin arrives, the phone runs once what turning the mode on runs (file protection sweep, Spotlight purge, audit entry); when it leaves, dependants are told.
+- `hipaaLocalOnly`: on only. Every AI request stays on the phone.
+- `hipaaRetentionDays`: a ceiling, 1 day to 10 years. A phone set shorter keeps its shorter figure; a phone set to "keep until deleted" is held to the ceiling. A profile can never make a phone keep data longer than the person chose.
+
+**Other pins** (deployer sheet §5): AI connection announcement on; bystander face blur on; agent mode, remote commands and the phone's local agent server off; unsigned vaults off; signed job files only; customer sign-off; no transcript to customers; no job recording, or blur before office sync, or no sync on mobile data; no van stock; the stock place and whether a stock list is a clinic's; tables checked before use; procedures without the assistant. A profile can also name the AI provider and model, lock groups of settings and close tools, and set the report recipients and the experts a technician may call, with what an expert's handover carries and how long the expert's app keeps it (1 to 30 days).
+
+**Where the organisation's data goes.** Only to addresses the organisation sets up (job reports, help requests, recordings if allowed, expert calls), plus support reports sent to us on request. We run one service, the licence service, and it holds the licence, seats, published settings and vaults, manuals uploaded for the organisation (encrypted so only its phones can open them), invoices and portal sign-ins. We keep no copy of job reports or conversations.
+
+**What the organisation must still do** (the app says so on screen): consent processes, staff training, breach notification, agreements with its AI provider and record system, and its own retention and access policy.
+
+## 7. Gaps and decisions
+
+1. **A tour's itinerary is a preference, not a registered store.** Dates and stop names live in the persona as JSON in `UserDefaults` (`Config.savedPersonas`). The documents are backup-excluded; this is not, so a backup carries an itinerary pointing at documents that are gone. I found no `DataStoreRegistry` row naming personas (the registry's scan sees `Config.swift` as one owner). Register it, decide whether it should be backed up or excluded, and cover it in subject erasure.
+2. **Signed-tour term and restore.** `activatedAt` and `lastSeenAt` live in preferences; restoring an older backup could return older values and revive a term. Consider the Keychain. Not tested.
+3. **The lock stops copying through the app, not a screenshot or a photo of the screen.** Say so to tour issuers. Nothing ships signed yet (`productionKeys` is empty).
+4. **No organisation switch yet to hide Tours** on a managed phone. A policy choice, not a leak: tours make no network call.
+5. **The privacy notice** should say that Documents, including tour documents, stay on the phone, and name what a cloud model receives from a search.
+6. **A "nothing left the phone" test.** Medical routes are proven by the route registry and canary tests (`MedicalEgressCanaryTests`); none has been run as a network capture on a phone during a clinic day. That is the evidence a clinic's privacy officer will ask for.
+7. **Whether Local Only should default on** when Medical mode is switched on, with an explicit choice to turn it off, rather than a separate switch. A product decision.
+8. **When signed tours ship** (Plan NW), review the issuer key list, revocation, and what a QR or link reveals about which tour a phone holds.
+
+## 8. Not verified here
+
+Every behaviour above was read in code or tests, not run. Phone checks are owed in the next TestFlight build for: Local Only refusing each route in a real conversation; the audit log's tamper check after a force-quit; file protection on a locked phone; a profile pin arriving and leaving; and the tour behaviours of Plan NV.
+
+## 9. A paragraph for a customer
+
+"Avenkin works on your phone first. Your manuals, documents and tours are read, indexed and searched there, and nothing is uploaded wholesale. Only the question, and the few passages it needed, go to the AI you or your organisation chose, and if that is an on-device model, nothing leaves the phone. We run no analytics or advertising. In Medical Compliance mode, your organisation can lock every AI request to the phone, keep recordings and transcripts no longer than it sets, and keep an audit log of what was recorded, shared or deleted. We build to support the safeguards HIPAA, the Australian Privacy Act and New Zealand's Health Information Privacy Code expect, and we say plainly what stays your organisation's job, such as consent, staff training and breach reporting."
