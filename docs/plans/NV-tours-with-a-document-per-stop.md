@@ -1,6 +1,6 @@
 # Plan NV — Tours with a Document per Stop (a trip planned at home, one document per day or site, followed hands-free on the walk)
 
-**Status:** 📝 Drafted 2026-12-06; nothing built. **All six decisions taken 2026-12-06 as recommended.** The groundwork shipped first, in the same PR as
+**Status:** 🚧 Drafted 2026-12-06. Groundwork + P0 merged (PRs 1365, 1366); P1 (setup screens, Home card, send) and P2 voice tool + date-based stop built in this PR, phone walk-through owed; P2 share-sheet "Add to tour…" not built; P3 and P4 not built. **All six decisions taken 2026-12-06 as recommended.** The groundwork shipped first, in the same PR as
 this plan: Settings › Documents sits under Tools & Actions beside Personal Notes, not under
 Advanced, and it imports PDFs as well as text, through the helper the chat's attach button uses
 (`DocumentFileText`).
