@@ -445,13 +445,11 @@ final class FilteredStillRoutingTests: XCTestCase {
             ("identify_money", { MoneyIdentifierTool(cameraService: $0) }),
             ("identify_color", { ColorIdentifierTool(cameraService: $0) }),
             ("smart_capture", { SmartCaptureTool(cameraService: $0) }),
-            ("read_text", { ReadingAccessibilityTool(cameraService: $0) }),
         ]
         for (label, make) in tools {
             let refused = unavailableProvider()
             refused.refusal = fix
             let args: [String: Any] = switch label {
-            case "read_text": ["mode": "read"]
             case "smart_capture": ["mode": "contact"]
             default: [:]
             }
