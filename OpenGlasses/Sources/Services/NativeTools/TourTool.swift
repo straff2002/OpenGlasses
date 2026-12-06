@@ -40,6 +40,9 @@ struct TourTool: NativeTool {
             return "No tour is active. The user can open a tour in Settings, AI and Personality, Personas, or say its wake phrase."
         }
         let action = (args["action"] as? String)?.lowercased() ?? "where"
+        guard TourLock.isUsable(active.plan) else {
+            return "The tour \"\(active.name)\" has expired. Ask its issuer for a new one."
+        }
         var plan = active.plan
         guard !plan.stops.isEmpty else {
             return "The tour \"\(active.name)\" has no stops yet. The user can add them from the tour's screen."

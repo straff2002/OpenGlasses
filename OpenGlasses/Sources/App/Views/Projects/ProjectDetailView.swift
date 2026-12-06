@@ -17,12 +17,16 @@ struct ProjectDetailView: View {
     @State private var tour: TourPlan?
     @State private var editingStopId: String?
     @State private var readingDocument: DocumentStore.DocumentRef?
+    @State private var readingStopId: String?
+    @State private var confirmingRemove = false
 
     init(project: Persona) {
         self.project = project
         _tour = State(initialValue: Config.savedPersonas.first { $0.id == project.id }?.tour ?? project.tour)
     }
 
+    private var signed: Bool { TourLock.isSigned(tour) }
+    private var expired: Bool { tour.map { !TourLock.isUsable($0) } ?? false }
     private var documentStore: DocumentStore { appState.documentStore }
     private var store: ConversationStore { appState.conversationStore }
 
@@ -49,7 +53,10 @@ struct ProjectDetailView: View {
                 }
             }
 
-            if let binding = Binding($tour) {
+            if let plan = tour, signed {
+                SignedTourSections(project: project, plan: plan, readingStopId: $readingStopId,
+                                   onRemove: { confirmingRemove = true })
+            } else if let binding = Binding($tour) {
                 TourStopsSection(project: project, tour: binding, editingStopId: $editingStopId,
                                  onSend: exportProject)
             } else {
@@ -67,7 +74,7 @@ struct ProjectDetailView: View {
             }
 
             // One snapshot for the rows and the swipe (see `ListDeletion`).
-            let documents = self.documents
+            let documents = expired ? [] : self.documents
             Section {
                 if documents.isEmpty {
                     Text("No documents in this project yet. Attach files or scan documents from a chat in this project to ground answers here.")
@@ -92,12 +99,12 @@ struct ProjectDetailView: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .onDelete { idx in
+                    .onDelete(perform: signed ? nil : { idx in
                         ListDeletion.ids(at: idx, in: documents).forEach { id in
                             documentStore.forget(documentId: id)
                             tour?.detachEverywhere(documentId: id)
                         }
-                    }
+                    })
                 }
             } header: {
                 Text("Documents (\(documents.count))")
@@ -143,15 +150,29 @@ struct ProjectDetailView: View {
                 TourStopEditor(project: project, tour: binding, stopId: item.id)
             }
         }
+        .sheet(item: Binding(get: { readingStopId.map(StopSheetID.init) },
+                             set: { readingStopId = $0?.id })) { item in
+            if let plan = tour {
+                SignedStopView(plan: plan, stopId: item.id) { readingDocument = $0 }
+            }
+        }
+        .confirmationDialog("Remove this tour?", isPresented: $confirmingRemove, titleVisibility: .visible) {
+            Button("Remove tour and its documents", role: .destructive) {
+                appState.removeTour(project)
+                dismiss()
+            }
+        } message: {
+            Text("It leaves this phone. To use it again you would need it from its issuer.")
+        }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                if tour != nil { EditButton() }
-                Button {
+                if tour != nil && !signed { EditButton() }
+                if !signed { Button {
                     exportProject()
                 } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
-                .accessibilityLabel(tour == nil ? "Export project" : "Send this tour")
+                .accessibilityLabel(tour == nil ? "Export project" : "Send this tour") }
             }
         }
         .sheet(item: $shareItem) { item in

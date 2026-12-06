@@ -370,8 +370,9 @@ struct FieldAssistToursSection: View {
 
     @ViewBuilder
     private func row(persona: Persona, plan: TourPlan, isActive: Bool) -> some View {
+        let usable = TourLock.isUsable(plan)
         Button {
-            guard !isActive else { return }
+            guard !isActive, usable else { return }
             appState.applyPersonaRouting(persona)
             appState.llmService.refreshActiveModel()
             appState.refreshTourForToday()
@@ -383,9 +384,17 @@ struct FieldAssistToursSection: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(persona.name).font(.body.weight(.medium)).foregroundStyle(Color(.label))
-                    Text(stopLine(plan)).font(.caption).foregroundStyle(.secondary)
+                    Text(usable ? stopLine(plan) : (TourLock.summary(of: plan) ?? ""))
+                        .font(.caption).foregroundStyle(.secondary)
+                    if usable, TourLock.isSigned(plan), let term = TourLock.summary(of: plan) {
+                        Text(term).font(.caption2).foregroundStyle(.secondary)
+                    }
                 }
                 Spacer(minLength: 0)
+                if TourLock.isSigned(plan) {
+                    Image(systemName: "lock.fill").font(.footnote).foregroundStyle(.secondary)
+                        .accessibilityLabel("Signed tour")
+                }
             }
             .contentShape(Rectangle())
         }
@@ -393,7 +402,7 @@ struct FieldAssistToursSection: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isActive ? [.isButton, .isSelected] : .isButton)
 
-        if isActive {
+        if isActive && usable {
             HStack {
                 Button { appState.stepTour(by: -1) } label: {
                     Label("Previous stop", systemImage: "chevron.left")
@@ -406,6 +415,7 @@ struct FieldAssistToursSection: View {
                 .disabled(!plan.canStepForward)
             }
             .buttonStyle(.bordered)
+            Button("Stop using this tour", role: .destructive) { appState.stopUsingTour() }
         }
     }
 
@@ -446,6 +456,109 @@ struct DocumentTextSheet: View {
             }
             .navigationTitle(name)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+    }
+}
+
+// MARK: - A signed tour's screens
+
+/// The sections of a signed tour: who issued it and how long it has, its stops read only, and the
+/// one thing the person can do with it, take it off the phone.
+struct SignedTourSections: View {
+    let project: Persona
+    let plan: TourPlan
+    @Binding var readingStopId: String?
+    var onRemove: () -> Void
+
+    var body: some View {
+        let expired = !TourLock.isUsable(plan)
+        Section {
+            if let provenance = plan.provenance {
+                LabeledContent("Issued by", value: provenance.issuer)
+            }
+            if let term = TourLock.summary(of: plan) {
+                Label(term, systemImage: expired ? "clock.badge.exclamationmark" : "clock")
+                    .foregroundStyle(expired ? Color.red : Color.secondary)
+            }
+        } header: {
+            Label("Signed tour", systemImage: "lock.fill")
+        } footer: {
+            Text(expired
+                 ? "This tour's time has ended. Its documents can't be read or searched. You can remove it."
+                 : "This tour belongs to its issuer. You can use it and read it, but not change it or send it on.")
+        }
+
+        if !expired {
+            Section {
+                ForEach(plan.stops) { stop in
+                    Button { readingStopId = stop.id } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 6) {
+                                    Text(stop.title).foregroundStyle(Color(.label)).lineLimit(1)
+                                    if stop.id == plan.currentStop?.id { OGBadge(text: String(localized: "Current")) }
+                                }
+                                Text(stop.documentIds.count == 1 ? String(localized: "1 document")
+                                     : String(localized: "\(stop.documentIds.count) documents"))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            } header: {
+                Text("Stops (\(plan.stops.count))")
+            }
+        }
+
+        Section {
+            Button("Remove this tour", role: .destructive, action: onRemove)
+        }
+    }
+}
+
+/// One stop of a signed tour: its name, day and documents, read only.
+struct SignedStopView: View {
+    @Environment(\.dismiss) private var dismiss
+    let plan: TourPlan
+    let stopId: String
+    var onOpenDocument: (DocumentStore.DocumentRef) -> Void
+    @EnvironmentObject private var appState: AppState
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let stop = plan.stops.first(where: { $0.id == stopId }) {
+                    Section {
+                        if let date = stop.date {
+                            LabeledContent("Day", value: date.formatted(date: .complete, time: .omitted))
+                        }
+                        if plan.currentStop?.id == stop.id {
+                            Label("This is the current stop", systemImage: "checkmark.circle.fill")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Section("Documents for this stop") {
+                        let refs = appState.documentStore.list().filter { stop.documentIds.contains($0.id) }
+                        if refs.isEmpty {
+                            Text("No documents for this stop.").foregroundStyle(.secondary)
+                        }
+                        ForEach(refs) { ref in
+                            Button { dismiss(); onOpenDocument(ref) } label: {
+                                Text(ref.name).foregroundStyle(Color(.label)).lineLimit(2)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle(plan.stops.first { $0.id == stopId }?.title ?? String(localized: "Stop"))
+            .navigationBarTitleDisplayMode(.inline)
+            .ogFormStyle()
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
     }

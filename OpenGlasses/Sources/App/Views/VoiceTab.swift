@@ -485,6 +485,11 @@ struct VoiceTab: View {
                                  onBack: { appState.stepTour(by: -1) },
                                  onNext: { appState.stepTour(by: 1) },
                                  onOpen: { showTourDetail = true })
+                        .contextMenu {
+                            Button(role: .destructive) { appState.stopUsingTour() } label: {
+                                Label("Stop using this tour", systemImage: "xmark.circle")
+                            }
+                        }
                         .onAppear { appState.refreshTourForToday() }
                 }
 

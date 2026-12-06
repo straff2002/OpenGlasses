@@ -4249,7 +4249,7 @@ class AppState: ObservableObject, AppStateProtocol {
             documentStore: documentStore,
             activeProjectId: { [weak self] in self?.activePersona?.id },
             activeProjectName: { [weak self] in self?.activePersona?.name },
-            activeTour: { [weak self] in self?.activePersona?.tour }
+            activeTour: { [weak self] in self?.activePersona?.tour.flatMap { TourLock.isUsable($0) ? $0 : nil } }
         )
 
         // Configure Study Mode — generates decks from documents via the text→JSON LLM call;

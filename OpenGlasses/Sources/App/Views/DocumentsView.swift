@@ -20,7 +20,10 @@ struct DocumentsView: View {
         // Vault manuals (`vault:<id>`) are managed from Custom Vaults, not here — a personal
         // documents surface must not list, and cannot delete, a customer's reference tier. Nor an
         // organisation's team learnings (`learning:<id>`, Plan FP P2).
-        let byNS = Dictionary(grouping: store.personalDocuments(), by: \.namespace)
+        // A signed tour's documents belong to its issuer: they are not listed, and so not deleted, here.
+        let signedNamespaces = Set(Config.savedPersonas.filter { TourLock.isSigned($0.tour) }.map(\.id))
+        let byNS = Dictionary(grouping: store.personalDocuments().filter { !signedNamespaces.contains($0.namespace) },
+                              by: \.namespace)
         return byNS.keys.sorted { a, b in
             if a == "global" { return true }
             if b == "global" { return false }

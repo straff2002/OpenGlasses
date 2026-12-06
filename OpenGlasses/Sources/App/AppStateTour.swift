@@ -12,6 +12,11 @@ extension AppState {
     func setTour(_ plan: TourPlan?, forPersonaId id: String) {
         var personas = Config.savedPersonas
         if let index = personas.firstIndex(where: { $0.id == id }) {
+            // A signed tour keeps its stops, documents and terms: only where it is (the current
+            // stop) may change, and it can't be turned back into an ordinary persona (Plan NV).
+            if let saved = personas[index].tour, saved.provenance != nil {
+                guard let plan, plan.sameContent(as: saved) else { return }
+            }
             personas[index].tour = plan
             Config.setSavedPersonas(personas)
         }
@@ -21,7 +26,7 @@ extension AppState {
     /// Moves the active tour's current stop by `delta` (-1 back, 1 next). Nothing happens when the
     /// active persona is not a tour.
     func stepTour(by delta: Int) {
-        guard let persona = activePersona, let tour = persona.tour else { return }
+        guard let persona = activePersona, let tour = persona.tour, TourLock.isUsable(tour) else { return }
         var moved = tour.stepped(by: delta)
         moved.markHandMoved()
         setTour(moved, forPersonaId: persona.id)
@@ -31,7 +36,21 @@ extension AppState {
     /// Called as Home shows the tour and as a tour is put to use.
     func refreshTourForToday() {
         guard let persona = activePersona, let tour = persona.tour else { return }
-        let today = tour.applyingToday(Date())
+        let now = Date()
+        // Note the clock first, so a signed tour's term can't be revived by setting it back.
+        let today = tour.advancingClock(to: now).applyingToday(now)
         if today != tour { setTour(today, forPersonaId: persona.id) }
+    }
+
+    /// Takes a tour off the phone with every document it holds, and stops using it if it was in use.
+    func removeTour(_ persona: Persona) {
+        if activePersona?.id == persona.id { activePersona = nil }
+        ProjectExporter.removeTour(persona, from: documentStore)
+    }
+
+    /// Stops using the active tour. The tour stays saved; the phone goes back to no persona.
+    func stopUsingTour() {
+        guard activePersona?.tour != nil else { return }
+        activePersona = nil
     }
 }

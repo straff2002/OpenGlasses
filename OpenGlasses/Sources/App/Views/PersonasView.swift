@@ -33,6 +33,10 @@ struct PersonasView: View {
                                     }
                                     if let tour = persona.tour {
                                         OGBadge(text: String(localized: "Tour · \(tour.stops.count)"))
+                                        if TourLock.isSigned(tour) {
+                                            Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.secondary)
+                                                .accessibilityLabel("Signed tour")
+                                        }
                                     }
                                 }
                                 Text("\"\(persona.wakePhrase)\"")
@@ -165,6 +169,12 @@ struct PersonasView: View {
     }
 
     private func deletePersona(_ persona: Persona) {
+        // A tour goes with its documents, and is no longer the active persona (Plan NV).
+        if persona.tour != nil {
+            appState.removeTour(persona)
+            personas = Config.savedPersonas
+            return
+        }
         personas.removeAll { $0.id == persona.id }
         Config.setSavedPersonas(personas)
     }
