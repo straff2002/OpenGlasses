@@ -289,6 +289,8 @@ final class RejectedTurnReportingTests: XCTestCase {
         }
         // Without a reason, an auth status reads as it always has.
         XCTAssertEqual(AppState.plainReason("unauthorized(http)#401"), "the AI service refused the key")
+        XCTAssertTrue(AppState.plainReason("unknown(incompatible)#1").contains("Update Glasses App"))
+        XCTAssertEqual(AppState.plainReason("unknown(other)#1"), "the AI didn't answer")
         XCTAssertEqual(AppState.plainReason("forbidden(http)#403"), "the AI service refused the key")
     }
 
