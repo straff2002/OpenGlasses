@@ -137,6 +137,11 @@ extension AppState {
         guard let failure else { return "the AI didn't answer" }
         let category = failure.split(whereSeparator: { $0 == "(" || $0 == "#" }).first.map(String.init) ?? failure
         let reason = rejection.flatMap(ProviderRejection.Reason.init(rawValue:))
+        // The glasses refused the camera (their companion app needs updating), which a report once
+        // called "the AI didn't answer" although the AI was never asked.
+        if category == "unknown", failure.contains("(incompatible)") {
+            return "the glasses refused the camera — their companion app needs updating (Settings › Devices & Privacy › Glasses › Update Glasses App)"
+        }
         // Whatever status carried it: a 400 from the ChatGPT backend, a 404 from most others. The
         // subscription sends the same refusal when a model's allowance is used up, so the banner
         // allows for both.
