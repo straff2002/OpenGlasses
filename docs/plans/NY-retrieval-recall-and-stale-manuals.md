@@ -3,9 +3,9 @@
 **Status:** 🚧 P0 done 2026-12-07 (survey, baseline, the superseded-edition count in the eval; no
 behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (off by default),
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
-`Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite, measured on the
-spoken copy, does nothing as an extra search and recovers the whole spoken loss (29 → 45 of 60) when it
-stands in for the question; its effect on refusals is not measured and a decision is owed. P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
+`Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
+`Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
+with out-of-scope refusals 63 → 64 of 107; not yet tried on a phone, and its time per turn is not measured. P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -337,8 +337,52 @@ first table it would refuse 74 and 72 of 107, but on spoken questions it is the 
 gains nothing.
 
 **Decided 2026-12-08 (owner):** the refusal check may read the rewrite, on cloud models only,
-behind its own switch, off by default. Still not
-measured: the time a rewrite adds to a turn, and Apple's on-device model as the writer. The
+behind its own switch, off by default. 
+#### What P2 built: the rewrite that stands in (2026-12-08)
+
+Behind **`Config.manualQueryRewriteEnabled`** (off by default; Developer panel › Manual Search ›
+"Reword spoken questions"). With it off nothing is asked and the search is what it was.
+
+- **The step** (`FieldAssist/ManualQueryRewriteStep.swift`). In `LLMService.sendMessage`, after the
+  turn's model is settled and before the prompt is built, the turn's own cloud model is asked for
+  one short manual-worded query (`completeStateless`, so it sees the question and nothing of the
+  conversation). Never an on-device or Apple model, never a scheduled run, never when the medical
+  rule or a substitution would send the call to a different model than the turn, and only when the
+  per-turn block would search (an open, unpaused job on an unlocked vault with a manual). It waits
+  at most 2.5 s; late or failed means the words are searched as said. One call per turn: tool
+  rounds reuse it. The request goes to no destination the turn does not already go to.
+- **The guard** (`Vault/ManualQueryRewrite.swift`, pure). A turn that names a clause, table, page,
+  code or any number of two or more digits is never reworded and is not sent for a rewrite; nor is
+  one under four words. A rewrite is dropped when it is over ten words, repeats the question, loses
+  a number or a designation in capitals the question gives, or adds a code, model number, number or
+  reference the question does not have.
+- **What reads it.** Only the per-turn block's search and its refusal check (`searchManuals`'s
+  request, and the job-context second search so the two merge like for like). The equipment check,
+  the edition, the turn's kind, and the page and table decisions still read the technician's own
+  words. Live hints, `manual_lookup` (whose query the model already writes) and the live voice
+  modes are unchanged.
+- **The trace.** The support report gains one line per turn: what came of the rewrite (used, not
+  used, too slow, failed) and the milliseconds, never the question or the rewrite.
+- **The eval.** `RETRIEVAL_EVAL_STANDIN=<file>` retrieves each question as its first rewrite when
+  the guard accepts it, and prints how many stood in and how many the guard refused.
+
+**Measured with the guard (the short rewrites above):**
+
+| | Search-trained | Contextual |
+|---|---|---|
+| Spoken hit@4 of 60, no rewrite → rewrite | 29 → 42 | 20 → 37 |
+| Spoken, wrongly refused | 9 → 4 | 17 → 8 |
+| Out-of-scope refused of 107 | 63 → 64 | 57 → 63 |
+
+The guard kept the words on 5 of the 60 spoken questions and 21 of the 107 out-of-scope ones, which
+is the difference from the unguarded table (45 and 39; 64 and 65). By key, out-of-scope refusals
+fall by one on two keys per model and rise or hold on the rest.
+
+Owed: a phone run (time per turn, which is not measured anywhere yet; the 2.5 s bound is a guess),
+a catalog sync for the new strings, and Apple's on-device model as the writer if that is wanted.
+Known limits: the prompt does not name a language, so a question in another language may get an
+English query; a fallback to another cloud model reuses the first model's rewrite; a paused job's
+turn is searched as said. The
 rewrites were written in one batch by one model that saw only the questions, the spoken wordings
 are ours, the out-of-scope questions are written wordings, not spoken ones, and both sets are
 small.
