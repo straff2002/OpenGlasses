@@ -301,12 +301,44 @@ and 1, none of them the answer. Standing in for the question it recovers the who
 the loss is in what the search and the refusal check are given, and a rewrite only helps if both
 read it.
 
-Not measured, and it decides whether this can ship: what a rewrite does to a question the manuals
-cannot answer. The spoken copy has no out-of-scope questions, and a rewrite that reads like manual
-text may get one answered. **Decision owed** before any wiring: whether the refusal check may read
-the rewrite, after that is measured on out-of-scope questions. Also not measured: the time a
-rewrite adds to a turn, and Apple's on-device model as the writer. The rewrites were written in one
-batch by one model, the spoken wordings are ours, and 60 questions is a small set.
+**The rewrite on out-of-scope questions (2026-12-08, the 107 in the ten keys).** The same model
+wrote rewrites for the 107 out-of-scope questions the same way. In-scope questions were left as
+written, and their figures did not move (243 and 214).
+
+| How the rewrite is used | Search-trained: refused of 107 | Contextual: refused of 107 |
+|---|---|---|
+| None | 63 | 57 |
+| As built: an extra search, judged on the question's words | 63 | 57 |
+| The first rewrite stands in, search and refusal check both | 64 | 65 |
+
+The totals hide movement both ways. Read question by question from the gate's verdicts:
+
+| | Search-trained | Contextual |
+|---|---|---|
+| Refused before, refused with the rewrite | 53 | 50 |
+| Answered before, refused with the rewrite | 11 | 15 |
+| Refused before, **answered with the rewrite** | 10 | 7 |
+| Answered before and with the rewrite | 33 | 35 |
+
+So about one verdict in five changes. By key the refused count falls by one on three keys per
+model and rises or holds on the rest; under this plan's rule a fall on any key is the owner's
+decision.
+
+Reading: a rewrite averages 4 words where the question has 10. It drops the particular words and
+adds one or two manual terms. Losing the particular words is what gets a wrongly answered question
+refused; a short query made of manual terms is what a passage matches in full, which gets a
+rightly refused one answered. The second half is a reading of word counts, not checked against the
+gate's arithmetic.
+
+Not tried: requiring a passage to pass the check on the rewrite and on the question both. From the
+table it would refuse 74 and 72 of 107, but on spoken questions it is the as-built arm, which gains
+nothing.
+
+**Decision owed** before any wiring: whether the refusal check may read the rewrite. Still not
+measured: the time a rewrite adds to a turn, and Apple's on-device model as the writer. The
+rewrites were written in one batch by one model that saw only the questions, the spoken wordings
+are ours, the out-of-scope questions are written wordings, not spoken ones, and both sets are
+small.
 
 ### P3 — Rerank trial
 
