@@ -185,7 +185,10 @@ class PhoneProjectTests(unittest.TestCase):
         base = self.source_paths((ROOT / "project.base.yml").read_text(encoding="utf-8"), "sources:")
         overlay = (ROOT / "project.phone-only.yml").read_text(encoding="utf-8")
         generated = [f".generated/{name}" for name in prepare.CATALOGS]
-        self.assertEqual(self.source_paths(overlay, "sources:REPLACE:"), base + generated)
+        # The office transport's notices are added by their own spec, which the list also replaces.
+        office = self.source_paths((ROOT / "project.office-transport.yml").read_text(encoding="utf-8"), "sources:")
+        self.assertTrue(office, "the office transport ships its licence notices")
+        self.assertEqual(self.source_paths(overlay, "sources:REPLACE:"), base + office + generated)
         for name in prepare.CATALOGS:
             self.assertIn(f'- "Resources/{name}"', overlay)
         self.assertIn('SWIFT_EMIT_LOC_STRINGS: "NO"', overlay)

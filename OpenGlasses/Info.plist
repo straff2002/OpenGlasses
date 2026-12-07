@@ -3,8 +3,10 @@
 <plist version="1.0">
 <dict>
 	<!-- Apple's meaning, not the EAR's: NO = no export compliance documentation is required.
-	     The app uses standard algorithms (WebRTC DTLS-SRTP, the glasses SDK) beyond Apple's, and
-	     App Store Connect requires no documents for that while the app is not sold in France.
+	     The app uses standard algorithms beyond Apple's (WebRTC DTLS-SRTP, the glasses SDK, and
+	     the office transport's TLS and QUIC from Go), and App Store Connect requires no documents
+	     for that while the app is not sold in France. The record, and what is still open, is
+	     docs/encryption-export.md.
 	     YES without an ITSEncryptionExportComplianceCode is refused at upload (ITMS-90592).
 	     If France is ever made available, upload the French declaration, then set YES and add
 	     the code Apple issues. -->
@@ -399,7 +401,7 @@
 	<key>NSHomeKitUsageDescription</key>
 	<string>Avenkin controls your smart home devices hands-free, by voice.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-		<string>Avenkin uses your local network to connect to your own agent gateway, AI servers and MCP tools, to find self-hosted AI servers (Ollama, LM Studio, vLLM, LocalAI) without typing an address, and to stream video to a server on your own network.</string>
+		<string>Avenkin uses your local network to connect to your own agent gateway, AI servers and MCP tools, to find self-hosted AI servers (Ollama, LM Studio, vLLM, LocalAI) without typing an address, and to stream video to a server on your own network. It also connects to your company's Avenkin Office, if this phone has joined one.</string>
 		<key>NSBonjourServices</key>
 		<array>
 			<string>_http._tcp</string>

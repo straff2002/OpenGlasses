@@ -44,6 +44,20 @@ targets:
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SeatLearning.swift
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierStock.swift
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierCard.swift
+      # The office transport's licence notices and modified source (project.office-transport.yml),
+      # restated because this list replaces the target's.
+      - path: Transport/vendor/syncthing/LICENSE.txt
+        buildPhase: resources
+      - path: Transport/vendor/syncthing/AUTHORS.txt
+        buildPhase: resources
+      - path: Transport/vendor/syncthing/NOTICE.md
+        buildPhase: resources
+      - path: Transport/vendor/syncthing/mobile-extension/README.md
+        buildPhase: resources
+      - path: Transport/vendor/syncthing/mobile-extension/syncthing.go
+        buildPhase: resources
+      - path: Transport/vendor/syncthing/mobile-extension/pin.json
+        buildPhase: resources
       - path: .generated/Localizable.xcstrings
       - path: .generated/InfoPlist.xcstrings
     settings:

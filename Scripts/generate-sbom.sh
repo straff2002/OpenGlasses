@@ -279,6 +279,39 @@ add({
     "properties": [{"name": "openglasses:role", "value": "build tool — writes the project every build compiles"}],
 })
 
+# The office transport: the embedded sync engine, built from Transport/mobile-core with the pinned
+# Go. Every module go.mod requires is listed with the version it pins; go.sum verifies their bytes.
+go_pin = key_values(read("Scripts/go-pin.env"))
+add({
+    "type": "application",
+    "bom-ref": "tool/go",
+    "name": "Go",
+    "version": go_pin["GO_VERSION"],
+    "externalReferences": [{"type": "distribution", "url": "https://go.dev/dl/"}],
+    "hashes": [
+        {"alg": "SHA-256", "content": go_pin["GO_SHA256_DARWIN_ARM64"]},
+        {"alg": "SHA-256", "content": go_pin["GO_SHA256_DARWIN_AMD64"]},
+    ],
+    "properties": [{"name": "openglasses:role",
+                    "value": "build tool — compiles the office transport; its runtime and crypto ship in the app"}],
+})
+go_mod = read("Transport/mobile-core/go.mod")
+for module, version in sorted(set(one(r'^(?:require\s+|\t)([a-z0-9.-]+\.[a-z]+/\S+)\s+(v\S+)', go_mod,
+                                       "module requirements in Transport/mobile-core/go.mod"))):
+    properties = [{"name": "openglasses:source", "value": "Transport/mobile-core/go.mod"},
+                  {"name": "openglasses:acquisition", "value": "fetched at build time; verified by go.sum"}]
+    if module == "github.com/syncthing/syncthing":
+        properties.append({"name": "openglasses:modification",
+                           "value": "Transport/vendor/syncthing/mobile-extension (MPL-2.0, shipped with the app)"})
+    add({
+        "type": "library",
+        "bom-ref": "go/%s" % module,
+        "name": module,
+        "version": version,
+        "purl": "pkg:golang/%s@%s" % (module, version),
+        "properties": properties,
+    })
+
 gitleaks = key_values(read("Scripts/gitleaks-pin.env"))
 add({
     "type": "application",

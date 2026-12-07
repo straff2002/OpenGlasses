@@ -46,6 +46,9 @@ echo "ci_post_clone: $(xcodegen --version 2>&1 | head -n 1)"
 # artefact is mirrored. Idempotent, and it verifies SHA256SUMS before anything links the engine.
 OG_ALLOW_TOOL_BOOTSTRAP=1 ./Scripts/fetch-llamacpp-framework.sh
 
+# Generating also builds the office transport (Scripts/build-office-transport.sh): the pinned,
+# checksum-verified Go from go.dev, then the embedded engine from Transport/. Not committed, so a
+# cold run compiles it, which adds several minutes.
 ./Scripts/generate-xcodeproj.sh
 
 # Xcode Cloud requires a committed Package.resolved and will NOT resolve packages

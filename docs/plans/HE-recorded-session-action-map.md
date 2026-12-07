@@ -4,8 +4,8 @@
 build; device checks owed. **P1 (2026-10-05):** "Record this job" on the open job's page records
 the glasses' raw frames and the microphone into the job's own folder, on one clock, behind a
 recording consent, and seals the bundle when it stops; the sync service P2 built is now started
-from the app and sends it (see "P1 as built"). The default build has no office transport and so
-offers no recording. **The blur pass (2026-10-05):** where an organisation requires faces blurred,
+from the app and sends it (see "P1 as built"). Every build has had the office transport since
+2026-12-07, so a phone that has joined an office can be offered recording under its rules. **The blur pass (2026-10-05):** where an organisation requires faces blurred,
 a job can now be recorded — each recorded part is put through the app's face blur on the phone
 before the bundle is sealed, a picture the blur cannot process is dropped and counted, and the
 manifest says `blurred: true` with the count (see "The blur pass, as built"). It has run only over

@@ -1,4 +1,4 @@
-# Day run contract — draft v1: a technician's stops for one business day (messages, fixtures, and the phone's half in the opt-in build)
+# Day run contract — draft v1: a technician's stops for one business day (messages, fixtures, and the phone's half)
 
 Drafted 2026-12-07 for Avenkin Office's plan FX34 S4.4b, "the day's run on the phone". This is
 the agreement between the phone app and Avenkin Office about one thing: the office telling a
@@ -29,7 +29,7 @@ crew stop opens nothing. That is tested headless against the golden fixtures and
 stand-in for the transport.
 
 **Not built:** the office's half (building, sending and tracking a run). No run has reached a
-physical phone from an office. The default app build links no transport and takes in no runs.
+physical phone from an office. Every app build links the transport (since 2026-12-07), and takes in no runs until the phone joins an office.
 
 **Builds on, unchanged:** the [managed folders](office-folders.md) and the peer binding they
 are opened under, the [job file](job-file.md) (format 2's `job_id` is what a stop names), the
