@@ -4,8 +4,8 @@
 // ("sign-managed-job" among them: it lends the office application key's signature to a managed-job
 // payload the desktop built, after checking it; "sign-check-in-challenge", "renew-peer-binding"
 // and "sign-office-removal" are the check-in contract's, each checked here before a key signs;
-// "sign-job-update", "sign-report-receipt", "sign-recording-receipt" and "sign-manual-assignment"
-// lend the office application key to one message each, and "sign-publisher-grant" the
+// "sign-job-update", "sign-day-run", "sign-report-receipt", "sign-recording-receipt" and
+// "sign-manual-assignment" lend the office application key to one message each, and "sign-publisher-grant" the
 // administrator key, on the same terms). The
 // exception is "commission-serve": a long-running, line-delimited conversation for one
 // commissioning invitation, whose protocol is documented at the top of
@@ -15,6 +15,7 @@ package main
 import (
 	"avenkin.dev/mobilecore/checkin"
 	"avenkin.dev/mobilecore/commission/bootstrap"
+	"avenkin.dev/mobilecore/dayrun"
 	"avenkin.dev/mobilecore/jobupdate"
 	"avenkin.dev/mobilecore/manageddelivery"
 	"avenkin.dev/mobilecore/manualassignment"
@@ -51,7 +52,7 @@ type Request struct {
 	PhoneTransportID    string     `json:"phoneTransportID"`
 	PhoneApplicationKey string     `json:"phoneApplicationKey"`
 	// Payload is the exact payload bytes to sign, base64 ("sign-managed-job",
-	// "sign-check-in-challenge", "sign-office-removal", "sign-job-update", "sign-report-receipt",
+	// "sign-check-in-challenge", "sign-office-removal", "sign-job-update", "sign-day-run", "sign-report-receipt",
 	// "sign-recording-receipt", "sign-manual-assignment", "sign-publisher-grant").
 	Payload string `json:"payload"`
 	// The exact envelopes of one check-in exchange ("renew-peer-binding").
@@ -154,6 +155,16 @@ func run(root string, b []byte) (any, error) {
 			return nil, errors.New("malformed job update payload")
 		}
 		envelope, e := jobupdate.SignPayload(raw, o.Key, o.ManagedOfficeID(), p.Now())
+		return map[string]string{"envelope": envelope}, e
+	case "sign-day-run":
+		// The office application key signs a technician's run for one day that the office built
+		// and recorded, after checking it is one, for this office, and live
+		// (Contracts/day-runs.md §3).
+		raw, e := base64.StdEncoding.Strict().DecodeString(r.Payload)
+		if e != nil {
+			return nil, errors.New("malformed day run payload")
+		}
+		envelope, e := dayrun.SignPayload(raw, o.Key, o.ManagedOfficeID(), p.Now())
 		return map[string]string{"envelope": envelope}, e
 	case "sign-report-receipt":
 		// The office application key signs the desktop's statement of how much of a report it

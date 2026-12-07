@@ -18,6 +18,7 @@ import (
 	"avenkin.dev/mobilecore/checkin"
 	"avenkin.dev/mobilecore/commission"
 	"avenkin.dev/mobilecore/commission/bootstrap"
+	"avenkin.dev/mobilecore/dayrun"
 	"avenkin.dev/mobilecore/jobupdate"
 	"avenkin.dev/mobilecore/manualassignment"
 	"avenkin.dev/mobilecore/officebulk"
@@ -391,6 +392,30 @@ func TestTheApplicationKeySignsEachFolderMessageForItsOwnOfficeOnly(t *testing.T
 		"expired":         encode(update(own, now-7200, now-3600)),
 		"from the future": encode(update(own, now+3600, now+7200)),
 		"out of form":     encode(note),
+		"not base64":      "***",
+		"no payload":      "",
+	})
+
+	run := func(officeID string, issuedAt, expiresAt int64) dayrun.Run {
+		return dayrun.Run{Version: 1, Kind: dayrun.Kind, RunID: strings.Repeat("ab", 16),
+			OrganizationID: "test-organisation", EnrolmentID: "phone-1", OfficeID: officeID, Generation: 1,
+			OfficeTransportID: device("office"), PhoneTransportID: device("phone"), Day: "2027-01-15", UTCOffsetMinutes: 780,
+			Revision: 1, IssuedAt: issuedAt, ExpiresAt: expiresAt,
+			Stops: []dayrun.Stop{{JobID: "job-1", Title: "Rooftop unit service", Address: "12 Example Street", StartsAt: now, EndsAt: now + 3600, Lead: 1}}}
+	}
+	message = signed("sign-day-run", encode(run(own, now, now+3600)))
+	if _, e := dayrun.Read(message, dayrun.Trust{OrganizationID: "test-organisation", EnrolmentID: "phone-1", OfficeID: own,
+		OfficeTransportID: device("office"), PhoneTransportID: device("phone"), Generation: 1, OfficeApplicationKey: officePublic}, now); e != nil {
+		t.Fatal(e)
+	}
+	untitled := run(own, now, now+3600)
+	untitled.Stops[0].Title = ""
+	refused("sign-day-run", map[string]string{
+		"another office":  encode(run(other, now, now+3600)),
+		"expired":         encode(run(own, now-7200, now-3600)),
+		"from the future": encode(run(own, now+3600, now+7200)),
+		"out of form":     encode(untitled),
+		"an update":       encode(update(own, now, now+3600)),
 		"not base64":      "***",
 		"no payload":      "",
 	})
