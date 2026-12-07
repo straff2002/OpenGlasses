@@ -1,7 +1,9 @@
 # Plan NY — Find the right passage more often, and never an old one
 
 **Status:** 🚧 P0 done 2026-12-07 (survey, baseline, the superseded-edition count in the eval; no
-behaviour change). P1–P7 not built. Findings under P0.
+behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (off by default),
+not yet measured or tried on a phone. P1–P3 and P5–P7 not built. Findings under P0; what P4 built
+under P4.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -253,6 +255,56 @@ revision date. Recommended: the newest, with the company able to pin one.
 
 **Done when:** the supersession metric is zero with the two copies in different vaults, and the
 parser and key have headless tests.
+
+#### What shipped in P4 (2026-12-07)
+
+Owner decision 2026-12-07: when two copies are the same work, the newest by revision answers; a
+company can pin one, and the pinned copy then answers instead.
+
+Everything that changes what answers is behind one switch, **`Config.manualRevisionsEnabled`**
+(`manualRevisionsEnabled`, off by default; Developer panel › Manual Copies › "Newest copy
+answers"). With it off, editions are read off titles exactly as before.
+
+- **The printed revision** (`PrintedRevision`, pure). The revision letter, revision/issue/edition
+  number, issue date, the manual's own part number and the part numbers it supersedes, read from
+  the first two pages and from lines repeated on three or more pages (the running footer, read
+  first). Conservative: a date counts on the first pages only beside a revision word, a copyright
+  year only in a footer, "Replaces" only in a footer; page, model, phone and standard numbers are
+  not read. The comparison rule is in `PrintedRevision.compare`: dates decide when both copies
+  printed one, then letters, then numbers under the same word; copies that printed different kinds
+  of thing are not ordered and both keep answering.
+- **Stored with the document.** `VaultDocumentLedger.Entry.printedRevision` (optional; older
+  ledgers load unchanged), read at every import, My Manuals included, always. A sync with the
+  switch on reads it for older entries from the text the store already holds, without re-indexing.
+- **The same work** (`ManualWorkKey`, pure): a supersedes line, else matching printed part numbers,
+  else the same kind and the same title once years, edition words and copy markers are set aside
+  (a generic title such as "Service Manual" is never one work by title alone). `DocumentEditions
+  (copies:)` keys editions and duplicates by document id, so two documents with one title stay two:
+  the same text twice, or the same revision twice, is one copy; a work in revisions answers from
+  its newest, or from a pinned copy.
+- **A company's pin.** `pinned` on a manifest document and on a company catalog row, read when
+  present and absent from the JSON when nil.
+- **Applied** in the job's vault (`documentEditions(of:)`, `makeRetriever`, `manual_lookup`,
+  `manual_figure`, `table_lookup`, the vault check) and in My Manuals' lookup.
+- **The edition on the `Source:` line** whenever it is known: `Title (edition: Rev C), page 12`.
+  The citation parser takes the mark back off (`Citation.edition`), so a citation still resolves by
+  title, and of two copies with one title it opens the one its edition names, else the one that
+  answers.
+- **Told once, quietly.** My Manuals shows a line beside a book that is older than, or the same as,
+  a copy in a vault the phone can use, until the wearer taps OK (`ManualCopyNotice`). Never spoken
+  and never shown during a job.
+- **No row without a ledger entry answers.** With the switch on, a sync forgets every document in
+  the vault's own manual namespace (`vault:<id>`) that its ledger does not list, after the ledger
+  is saved. Headless tests for the three P0 cases (unreadable ledger, ingest killed part-way,
+  uninstall without a store then reinstall) and for the namespaces it must never touch.
+- **The eval.** `RETRIEVAL_EVAL_REVISIONS=1` orders copies as the app does with the switch on.
+
+Deferred: the portal side of the pin (not in this repository); the company catalog sync carrying
+`pinned` end to end; one work across vaults at retrieval (the job searches its own vault and My
+Manuals its own books; across vaults only the My Manuals note); the licensed measurement and a
+phone run.
+
+Measured: (main session fills in)
 
 ### P5 — Diagram pages described when a vault is published
 
