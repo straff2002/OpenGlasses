@@ -1,6 +1,6 @@
 import Foundation
 
-#if canImport(Mobilecore)
+#if AVENKIN_OFFICE_TRANSPORT
 import Mobilecore
 #endif
 
@@ -14,12 +14,12 @@ actor OfficeTransportIdentity {
 
     static let shared = OfficeTransportIdentity()
 
-    #if canImport(Mobilecore)
+    #if AVENKIN_OFFICE_TRANSPORT
     private var client: MobilecoreClient?
     #endif
 
     func deviceID() throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         return try preparedClient().deviceID()
         #else
         throw Refusal.unavailable
@@ -28,7 +28,7 @@ actor OfficeTransportIdentity {
 
     /// Whether this build links the embedded engine at all.
     static var isAvailable: Bool {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         return true
         #else
         return false
@@ -41,7 +41,7 @@ actor OfficeTransportIdentity {
     /// organisation approval before invoking this method.
     func startManagedOffice(transportID: String, policy: OfficePairingService.TransportPolicy,
                             lanHint: String) throws {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         try preparedClient().startManagedOfficeRoute(transportID, policy: policy.rawValue, lanHint: lanHint)
         #else
         throw Refusal.unavailable
@@ -53,7 +53,7 @@ actor OfficeTransportIdentity {
     /// nothing of the binding's chain; only `OfficePairingService.openFoldersWithApprovedOffice`
     /// calls this, with a binding it has rechecked at that moment.
     func startManagedOfficeFolders(bindingJSON: String, policy: String, lanHint: String) throws {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         try preparedClient().startManagedOfficeFolders(bindingJSON, policy: policy, lanHint: lanHint)
         #else
         throw Refusal.unavailable
@@ -61,7 +61,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedJobsPending() throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedJobsPending(&error)
         if let error { throw error }
@@ -72,7 +72,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedJobFile(messageID: String) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedJobFile(messageID, error: &error)
         if let error { throw error }
@@ -83,7 +83,7 @@ actor OfficeTransportIdentity {
     }
 
     func publishManagedJobReceipt(messageID: String, signatureBase64: String) throws {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         try preparedClient().publishManagedJobReceipt(messageID, signatureBase64: signatureBase64)
         #else
         throw Refusal.unavailable
@@ -94,7 +94,7 @@ actor OfficeTransportIdentity {
     // `managedCheck(inPayload:…)`, `publishManagedCheck(in:…)`. They are the transport's
     // ManagedCheckInPending, ManagedCheckInPayload and PublishManagedCheckIn.
     func managedCheckInPending() throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedCheck(inPending: &error)
         if let error { throw error }
@@ -106,7 +106,7 @@ actor OfficeTransportIdentity {
 
     func managedCheckInPayload(challengeID: String, leaseRenewBy: Int64, appVersion: String,
                                appBuild: String) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedCheck(
             inPayload: challengeID, leaseRenewBy: leaseRenewBy, appVersion: appVersion, appBuild: appBuild, error: &error)
@@ -119,7 +119,7 @@ actor OfficeTransportIdentity {
 
     func managedCheckInPayload(challengeID: String, leaseRenewBy: Int64, appVersion: String,
                                appBuild: String, fsmDirect: OfficeCheckIn.FSMDirect?) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         let value = fsmDirect.map { "{\"system\":\"workiz\",\"state\":\"\($0.state)\"}" } ?? ""
         var error: NSError?
         let payload = try preparedClient().managedCheckInPayload(withFSMDirect: challengeID,
@@ -131,7 +131,7 @@ actor OfficeTransportIdentity {
         #endif
     }
     func publishManagedCheckIn(challengeID: String, signatureBase64: String) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().publishManagedCheck(
             in: challengeID, signatureBase64: signatureBase64, error: &error)
@@ -143,7 +143,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedRemovalReceiptPayload(removalID: String, actedAt: Int64) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedRemovalReceiptPayload(removalID, actedAt: actedAt, error: &error)
         if let error { throw error }
@@ -154,7 +154,7 @@ actor OfficeTransportIdentity {
     }
 
     func publishManagedRemovalReceipt(removalID: String, signatureBase64: String) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().publishManagedRemovalReceipt(
             removalID, signatureBase64: signatureBase64, error: &error)
@@ -167,7 +167,7 @@ actor OfficeTransportIdentity {
 
     func publishManagedReport(payloadBase64: String, signatureBase64: String, recordBase64: String,
                               manifestBase64: String) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().publishManagedReport(
             payloadBase64, signatureBase64: signatureBase64, recordBase64: recordBase64,
@@ -180,7 +180,7 @@ actor OfficeTransportIdentity {
     }
 
     func publishManagedReportAttachment(sha256: String, path: String) throws {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         try preparedClient().publishManagedReportAttachment(sha256, path: path)
         #else
         throw Refusal.unavailable
@@ -188,7 +188,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedReportReceipts() throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedReportReceipts(&error)
         if let error { throw error }
@@ -199,7 +199,7 @@ actor OfficeTransportIdentity {
     }
 
     func withdrawManagedReport(reportID: String) throws {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         try preparedClient().withdrawManagedReport(reportID)
         #else
         throw Refusal.unavailable
@@ -207,7 +207,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedBulkPending() throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedBulkPending(&error)
         if let error { throw error }
@@ -218,7 +218,7 @@ actor OfficeTransportIdentity {
     }
 
     func setManagedBulkWanted(_ wantedJSON: String) throws {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         try preparedClient().setManagedBulkWanted(wantedJSON)
         #else
         throw Refusal.unavailable
@@ -226,7 +226,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedBulkStatus() throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedBulkStatus(&error)
         if let error { throw error }
@@ -237,7 +237,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedBulkFile(sha256: String) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedBulkFile(sha256, error: &error)
         if let error { throw error }
@@ -248,7 +248,7 @@ actor OfficeTransportIdentity {
     }
 
     func setManagedBulkPaused(_ paused: Bool) throws {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         try preparedClient().setManagedBulkPaused(paused)
         #else
         throw Refusal.unavailable
@@ -256,7 +256,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedAssignmentReceiptPayload(assignmentID: String, outcome: String, at: Int64) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedAssignmentReceiptPayload(
             assignmentID, outcome: outcome, at: at, error: &error)
@@ -269,7 +269,7 @@ actor OfficeTransportIdentity {
 
     func publishManagedAssignmentReceipt(assignmentID: String, outcome: String,
                                          signatureBase64: String) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().publishManagedAssignmentReceipt(
             assignmentID, outcome: outcome, signatureBase64: signatureBase64, error: &error)
@@ -281,7 +281,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedJobUpdatesPending() throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedJobUpdatesPending(&error)
         if let error { throw error }
@@ -292,7 +292,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedJobUpdateReceiptPayload(updateID: String, jobState: String, at: Int64) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedJobUpdateReceiptPayload(
             updateID, jobState: jobState, at: at, error: &error)
@@ -304,7 +304,7 @@ actor OfficeTransportIdentity {
     }
 
     func publishManagedJobUpdateReceipt(updateID: String, signatureBase64: String) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().publishManagedJobUpdateReceipt(
             updateID, signatureBase64: signatureBase64, error: &error)
@@ -316,7 +316,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedDayRunsPending() throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedDayRunsPending(&error)
         if let error { throw error }
@@ -327,7 +327,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedDayRunReceiptPayload(runID: String, standing: String, at: Int64) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedDayRunReceiptPayload(
             runID, standing: standing, at: at, error: &error)
@@ -339,7 +339,7 @@ actor OfficeTransportIdentity {
     }
 
     func publishManagedDayRunReceipt(runID: String, signatureBase64: String) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().publishManagedDayRunReceipt(
             runID, signatureBase64: signatureBase64, error: &error)
@@ -352,7 +352,7 @@ actor OfficeTransportIdentity {
 
     func publishManagedRecordingManifest(payloadBase64: String, signatureBase64: String, timelinePath: String,
                                          transcriptPath: String) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().publishManagedRecordingManifest(
             payloadBase64, signatureBase64: signatureBase64, timelinePath: timelinePath,
@@ -365,7 +365,7 @@ actor OfficeTransportIdentity {
     }
 
     func publishManagedRecordingChunk(bundleID: String, sha256: String, path: String) throws {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         try preparedClient().publishManagedRecordingChunk(bundleID, sha256Hex: sha256, path: path)
         #else
         throw Refusal.unavailable
@@ -373,7 +373,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedRecordingProgress(bundleID: String) throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedRecordingProgress(bundleID, error: &error)
         if let error { throw error }
@@ -384,7 +384,7 @@ actor OfficeTransportIdentity {
     }
 
     func managedRecordingStatuses() throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().managedRecordingStatuses(&error)
         if let error { throw error }
@@ -395,7 +395,7 @@ actor OfficeTransportIdentity {
     }
 
     func withdrawManagedRecording(bundleID: String, forget: Bool) throws {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         try preparedClient().withdrawManagedRecording(bundleID, forget: forget)
         #else
         throw Refusal.unavailable
@@ -403,7 +403,7 @@ actor OfficeTransportIdentity {
     }
 
     func snapshot() throws -> String {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         var error: NSError?
         let value = try preparedClient().snapshot(&error)
         if let error { throw error }
@@ -414,12 +414,12 @@ actor OfficeTransportIdentity {
     }
 
     func stop() {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         client?.stop()
         #endif
     }
 
-    #if canImport(Mobilecore)
+    #if AVENKIN_OFFICE_TRANSPORT
     private func preparedClient() throws -> MobilecoreClient {
         if let client { return client }
         let support = try FileManager.default.url(

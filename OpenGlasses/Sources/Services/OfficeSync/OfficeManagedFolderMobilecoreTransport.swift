@@ -5,14 +5,14 @@ import Foundation
 /// transport build links that core; any other build has no transport, and no folder ever opens.
 enum OfficeManagedFolderMobilecoreTransport {
     static func makeIfAvailable() -> (any OfficeManagedFolderTransport)? {
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         return Bridge()
         #else
         return nil
         #endif
     }
 
-    #if canImport(Mobilecore)
+    #if AVENKIN_OFFICE_TRANSPORT
     private struct Bridge: OfficeManagedFolderTransport {
         func startFolders(bindingJSON: String, policy: String, lanHint: String) async throws {
             try await OfficeTransportIdentity.shared.startManagedOfficeFolders(

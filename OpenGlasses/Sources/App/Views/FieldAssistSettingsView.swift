@@ -227,7 +227,7 @@ struct FieldAssistSettingsView: View {
                     Text("Scan your company's activation card or the code Avenkin Office shows when it adds a device, type the activation key, or import a signed setup file. You'll review the settings before anything changes.")
                 }
             }
-            #if canImport(Mobilecore)
+            #if AVENKIN_OFFICE_TRANSPORT
             if orgProfile.record?.source == .office {
                 Section {
                     OfficeFieldConnectionRow(connection: appState.officeField)
@@ -666,7 +666,7 @@ struct FieldAssistSettingsView: View {
                 orgEntryOutcome = $0
             }
         }
-        #if canImport(Mobilecore)
+        #if AVENKIN_OFFICE_TRANSPORT
         .sheet(isPresented: $showingOfficePairing) { OfficePairingSheet(field: appState.officeField) }
         #endif
         .fileImporter(isPresented: $showingOfficeSetupImporter,

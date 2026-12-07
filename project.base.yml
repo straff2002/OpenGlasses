@@ -249,7 +249,7 @@ targets:
         # Compiles the real on-device sherpa-onnx inference paths — Kokoro TTS (Additional
         # Capabilities #1, `#if KOKORO_ENABLED`) and SenseVoice ASR (#8, `#if SHERPA_ONNX_ENABLED`).
         # The vendored sherpa-onnx binary (Vendor/SherpaOnnx) provides the C API for both.
-        OTHER_SWIFT_FLAGS: "$(inherited) -D KOKORO_ENABLED -D SHERPA_ONNX_ENABLED"
+        OTHER_SWIFT_FLAGS: "$(inherited) -D KOKORO_ENABLED -D SHERPA_ONNX_ENABLED $(AVENKIN_OFFICE_TRANSPORT_FLAGS)"
         SKIP_INSTALL: "NO"
       configs:
         # MediaPipe looks up graphs/calculators by name, so ordinary archive linking loses
