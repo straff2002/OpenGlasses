@@ -125,6 +125,27 @@ final class ManualCopyEditionsTests: XCTestCase {
         XCTAssertEqual(titled.revision?.year, 2021)
     }
 
+    /// Found on a real pair: one copy printed an edition number and a date, the other only a
+    /// date in another form. Where the printed revisions cannot be compared, the years in the
+    /// titles still order the copies, as they did before printed revisions were read.
+    func testTitleYearsOrderCopiesWhosePrintedRevisionsCannotBeCompared() {
+        var numbered = PrintedRevision(); numbered.number = 26; numbered.numberWord = "Edition"
+        var lettered = PrintedRevision(); lettered.letter = "C"
+        XCTAssertNil(PrintedRevision.compare(numbered, lettered))
+        let editions = DocumentEditions(copies: [
+            ManualCopy(id: "old", title: "Invented Code Book 2021", kind: "standard", printed: lettered),
+            ManualCopy(id: "new", title: "Invented Code Book 2024", kind: "standard", printed: numbered),
+        ])
+        XCTAssertEqual(editions.works.map { $0.map(\.id) }, [["new", "old"]])
+        XCTAssertEqual(editions.searchableKeys(for: .newest, among: ["old", "new"]), ["new"])
+        // No year in either title and nothing comparable printed: left alone, both answer.
+        let untitled = DocumentEditions(copies: [
+            ManualCopy(id: "a", title: "Invented Code Book", kind: "standard", printed: lettered),
+            ManualCopy(id: "b", title: "Invented Code Book (copy)", kind: "standard", printed: numbered),
+        ])
+        XCTAssertTrue(untitled.works.isEmpty)
+    }
+
     func testUnrelatedCopiesFilterNothing() {
         let editions = DocumentEditions(copies: [copy("a", title: "Invented Boiler X200 Service Manual"),
                                                  copy("b", title: "Invented Chiller C9 Service Manual")])

@@ -172,7 +172,12 @@ extension DocumentEditions {
                     if pb.supersedes(pa) { return .orderedAscending }
                 }
                 guard let ra = a.revision, let rb = b.revision else { return nil }
-                return PrintedRevision.compare(ra, rb)
+                if let ordered = PrintedRevision.compare(ra, rb) { return ordered }
+                // The two revisions say different kinds of thing ("Edition 26" and "January
+                // 2021"). The years in the titles ordered these copies before printed revisions
+                // were read, and still do: reading more must never recognise less.
+                guard let ya = PrintedRevision.titleYear(a.title), let yb = PrintedRevision.titleYear(b.title) else { return nil }
+                return PrintedRevision.compare(ya, yb)
             }
             // Same revision: duplicates of one copy.
             var distinct: [[ManualCopy]] = []

@@ -192,7 +192,7 @@ struct RetrievalEvalMain {
         if env["RETRIEVAL_EVAL_REVISIONS"] == "1" {
             let copies = documents.map { document -> ManualCopy in
                 let stored = store.documents.first { $0.name == document.title }
-                let printed = stored.map { PrintedRevision.read(pages: store.pageTextsSplitAtBreaks(documentId: $0.id).map(\.text)) }
+                let printed = stored.map { PrintedRevision.read(chunks: store.chunkTexts(documentId: $0.id)) }
                 let hash = (try? Data(contentsOf: document.url)).map { SHA256.hash(data: $0).map { String(format: "%02x", $0) }.joined() }
                 return ManualCopy(id: document.title, title: document.title, kind: document.kind, edition: document.edition,
                                   printed: printed, contentHash: hash, pinned: document.pinned)

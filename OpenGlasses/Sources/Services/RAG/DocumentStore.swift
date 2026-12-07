@@ -1079,6 +1079,22 @@ final class DocumentStore: ObservableObject {
         return out
     }
 
+    /// A document's chunk texts as stored, in order, table rows left out (Plan NY P4: what a
+    /// manual's printed revision is read from when it was indexed before the revision was read).
+    func chunkTexts(documentId: String) -> [String] {
+        if documentId.hasPrefix("captured:"), !capturedNamespaceAllowed(documentId) { return [] }
+        let sql = "SELECT text FROM doc_chunks WHERE document_id = ? AND \(Self.notTableRow) ORDER BY chunk_index ASC"
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return [] }
+        defer { sqlite3_finalize(stmt) }
+        sqlite3_bind_text(stmt, 1, documentId, -1, SQLITE_TRANSIENT)
+        var texts: [String] = []
+        while sqlite3_step(stmt) == SQLITE_ROW, let raw = sqlite3_column_text(stmt, 0) {
+            texts.append(String(cString: raw))
+        }
+        return texts
+    }
+
     /// A document's chunk texts in order, one per line. The overlap between chunks is left in;
     /// both readers above count distinct lines, so a repeated one does no harm.
     private func storedText(documentId: String) -> String {

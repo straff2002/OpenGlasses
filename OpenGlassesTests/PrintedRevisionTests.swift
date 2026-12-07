@@ -7,6 +7,22 @@ final class PrintedRevisionTests: XCTestCase {
 
     // MARK: - Reading what a manual prints
 
+    /// A manual indexed before its revision was read is read from its stored chunks. A chunk is a
+    /// part of a page: the footer still repeats, chunk after chunk, with its line breaks kept.
+    func testStoredChunksAreReadByTheirRepeatingFooter() {
+        let chunks = (1...12).map { n in
+            "Body text of part \(n), which names no revision at all.\nMarch 2024 © 2024 Invented Standards Body \(100 + n)"
+        }
+        let read = PrintedRevision.read(chunks: ["Invented Code Book\n26th Edition"] + chunks)
+        XCTAssertEqual(read.year, 2024)
+        XCTAssertEqual(read.month, 3)
+        XCTAssertEqual(read.number, 26)
+        XCTAssertEqual(read.label, "Edition 26, March 2024")
+        // Read as one run of text, the footer repeats on no line and only the front is seen.
+        XCTAssertNil(PrintedRevision.read(pages: [(["Invented Code Book\n26th Edition"] + chunks).joined(separator: " ")]).year)
+        XCTAssertEqual(PrintedRevision.read(chunks: []), PrintedRevision())
+    }
+
     func testAFrontPageRevisionDateAndPartNumberAreRead() {
         let read = PrintedRevision.read(pages: [
             "Invented Boiler X200\nInstallation Manual\nPart No. 900123-02\nRev C · Issued 03/2021",

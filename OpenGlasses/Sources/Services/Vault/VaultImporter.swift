@@ -560,9 +560,9 @@ enum VaultImporter {
         var ledger = ledger
         var changed = false
         for index in ledger.entries.indices where ledger.entries[index].printedRevision == nil {
-            let pages = store.pageTextsSplitAtBreaks(documentId: ledger.entries[index].documentId).map(\.text)
-            guard !pages.isEmpty else { continue }
-            ledger.entries[index].printedRevision = PrintedRevision.read(pages: pages)
+            let chunks = store.chunkTexts(documentId: ledger.entries[index].documentId)
+            guard !chunks.isEmpty else { continue }
+            ledger.entries[index].printedRevision = PrintedRevision.read(chunks: chunks)
             changed = true
         }
         if changed { try? ledger.save(to: directory) }

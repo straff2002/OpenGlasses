@@ -167,6 +167,27 @@ struct PrintedRevision: Codable, Equatable, Hashable, Sendable {
         if pages.count == 1, let only = pages.first, only.count > frontCharacters {
             front = [String(only.prefix(frontCharacters))]
         }
+        return read(front: front, all: pages)
+    }
+
+    /// The same, from a document's stored chunks in order (a manual indexed before its revision
+    /// was read). A chunk is a part of a page, so the first pages are the chunks up to
+    /// `frontCharacters`, and a running footer is a line that `repeatPages` chunks or more print.
+    /// The chunks are read as stored, line breaks kept: text rebuilt page by page joins a footer
+    /// to the line before it, and a footer joined to a different line on every page repeats nowhere.
+    static func read(chunks: [String]) -> PrintedRevision {
+        let chunks = chunks.map { $0.replacingOccurrences(of: "\r\n", with: "\n") }
+        var front: [String] = []
+        var characters = 0
+        for chunk in chunks {
+            guard characters < frontCharacters else { break }
+            front.append(String(chunk.prefix(frontCharacters - characters)))
+            characters += chunk.count
+        }
+        return read(front: front, all: chunks)
+    }
+
+    private static func read(front: [String], all pages: [String]) -> PrintedRevision {
         let frontLines = front.flatMap(lines(of:))
         let footer = repeatingLines(pages)
 
