@@ -201,6 +201,10 @@ described rather than named. Measure variants on both the written and spoken cop
 
 **Decision:** whether a model-written rewrite of the turn's question may run before the per-turn
 passage block, on cloud models only. It costs a call per turn.
+**Decided 2026-12-07 (owner): yes, support it.** Built after the deterministic variants and
+measured beside them on the written and spoken copies: cloud models only, behind its own flag, off
+by default, and under the same rule as every variant (it can reach a passage, never justify one:
+the evidence gate is judged on the technician's own words).
 
 **Done when:** spoken-phrasing hit@4 is reported before and after, and the deterministic variants
 are shipped or rejected.
