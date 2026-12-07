@@ -1699,6 +1699,8 @@ class AppState: ObservableObject, AppStateProtocol {
     /// power-state notifications.
     private var powerTimer: Timer?
     let memoryRewind = MemoryRewindService()
+    /// Redraws the status card when memory rewind starts or stops, so its mark never lags it.
+    private var memoryRewindObserver: AnyCancellable?
     let privacyFilter = PrivacyFilterService()
 
     /// Plan CP: one blur pass shared by every consumer that sends frames off the device. Outbound
@@ -3639,6 +3641,11 @@ class AppState: ObservableObject, AppStateProtocol {
         // Phase 4: glasses camera for OCR script capture (OCR uses the default OCRService seam).
         teleprompterService.camera = cameraService
         memoryRewind.wakeWordService = wakeWordService
+        // The status card reads `memoryRewind.isActive` through the app state, so a start or a
+        // stop redraws it: the room is never buffered without the card saying so.
+        memoryRewindObserver = memoryRewind.$isActive.removeDuplicates().dropFirst().sink { [weak self] _ in
+            Task { @MainActor in self?.objectWillChange.send() }
+        }
         videoRecorder.audioProvider = captureAudioRouter
         videoRecorder.ambientCaptionService = ambientCaptions
         // Stream-death auto-stop: announce it — the user can't tell from inside a pocket that
