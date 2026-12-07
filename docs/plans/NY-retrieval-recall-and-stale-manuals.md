@@ -5,7 +5,7 @@ behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (o
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
-with out-of-scope refusals 63 → 64 of 107; not yet tried on a phone, and its time per turn is not measured. P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used). P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -378,8 +378,21 @@ The guard kept the words on 5 of the 60 spoken questions and 21 of the 107 out-o
 is the difference from the unguarded table (45 and 39; 64 and 65). By key, out-of-scope refusals
 fall by one on two keys per model and rise or hold on the rest.
 
-Owed: a phone run (time per turn, which is not measured anywhere yet; the 2.5 s bound is a guess),
-a catalog sync for the new strings, and Apple's on-device model as the writer if that is wanted.
+**Phone run, 2026-12-08** (iPhone, Release build of `057c202a7`, Claude Sonnet 5.5, the two Lennox
+SLP99 manuals in a vault of the phone's own, an active job, five typed questions in our own
+everyday wording). Every turn the trace recorded with the switch on asked for a rewrite, and the
+guard used it on 4 of 4. The call took 811, 977, 1,128 and 1,446 ms, inside the 2.5 s bound.
+Time to the first word was 2.4–3.2 s with the rewrite (one turn 11.1 s, its reply was slow, not
+the rewrite) against 1.6–2.3 s without it on the same questions earlier the same day, so the
+rewrite adds about a second to a turn. On the two questions asked both ways the passages sent
+changed: one dropped a neighbouring page for a second copy of the right one, and one swapped two
+of four passages for others. That is two questions, not a measurement of recall. The trace kept 4
+of the 5 switched-on turns and 3 of the 5 earlier ones; why it skipped one each time is not known.
+To switch it on for a launch, pass `-manualQueryRewriteEnabled '<true/>'`: a plain `YES` arrives as
+a string, and the switch reads it as off.
+
+Owed: a catalog sync for the new strings, and Apple's on-device model as the writer if that is
+wanted.
 Known limits: the prompt does not name a language, so a question in another language may get an
 English query; a fallback to another cloud model reuses the first model's rewrite; a paused job's
 turn is searched as said. The
