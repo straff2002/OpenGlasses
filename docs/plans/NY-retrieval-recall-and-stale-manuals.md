@@ -2,8 +2,9 @@
 
 **Status:** 🚧 P0 done 2026-12-07 (survey, baseline, the superseded-edition count in the eval; no
 behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (off by default),
-measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P1–P3 and P5–P7 not built. Findings under P0; what P4 built
-under P4.
+measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
+`Config.manualQueryVariantsEnabled` (off by default), not yet measured; the model-written rewrite has
+its seam only. P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -210,6 +211,55 @@ the evidence gate is judged on the technician's own words).
 
 **Done when:** spoken-phrasing hit@4 is reported before and after, and the deterministic variants
 are shipped or rejected.
+
+#### What P2 built (2026-12-08)
+
+Plan FQ §2's design, behind **`Config.manualQueryVariantsEnabled`** (`manualQueryVariantsEnabled`,
+off by default; Developer panel › Manual Search › "Try other wordings"). With it off, retrieval is
+what it was: no variant is made or searched, and every passage carries the same values.
+
+- **The variants** (`Vault/RetrievalQueryVariants.swift`, pure). From the turn's words alone, in
+  FQ's order: its content terms in the order said (`LexicalSupport.orderedContentTerms`, new,
+  beside `contentTerms`), any span in double quotes, the turn without a leading question word and
+  the filler around it, and each clause of three or more content terms (split at `,` `;` "and"
+  "but" "then", not at a comma inside a number). At most three, none repeating the turn or each
+  other (compared without case, spacing or punctuation), each at least four characters.
+- **When they are tried.** Only when the turn's own search was enough to answer (the gate kept a
+  manual passage) and found little: fewer passages the gate keeps than were asked for, or fewer
+  than twice that with none carrying a code the turn named. That is FQ's rule, read on the
+  passages the gate keeps rather than on every candidate, because every route now searches to full
+  depth and the raw candidate count is twice the limit or more on nearly every turn, so FQ's rule
+  on it would never fire. A refused turn never tries them.
+- **How they merge.** Each variant is searched by meaning, as the turn is (one store query each,
+  through the unit's assigned documents when the job has them), and goes through the same
+  `consider` as every route, so its matched codes are the turn's and the two-group sort runs once
+  over the union. A chunk the turn's own routes already found keeps what they gave it; only a new
+  chunk joins, marked `reachedByVariant`. The OCR part, the procedure step and the job context get
+  no variants, and the lexical route is not run for variants (FQ costs a variant one search).
+- **What the gate sees.** The turn's own terms (`gateQuestion`, unchanged), for every passage. Its
+  relative criterion is measured from the best similarity of the passages the turn found
+  (`VaultRetriever.gateBestSimilarity`), so a variant's high cosine never raises the bar for the
+  others. A variant's passage still clears the similarity floor on the cosine its own search gave
+  it, since nothing compares it with the turn.
+- **The rewrite seam** (the decision above). `VaultRetriever.QueryRewrite`, a closure from the turn
+  to extra query strings, set on `QueryExpansion.rewrite`. Asked only when the variants would be
+  tried, its strings searched and judged exactly as variants (de-duplicated against them and the
+  turn, at most three). Nothing sets it yet: no model call and no network code were added, and its
+  own flag comes with the rewrite.
+- **Applied** wherever the vault retriever is built: the job's vault (`makeRetriever`, so the
+  turn's passage block, `manual_lookup` and the equipment lookup) and My Manuals' lookup.
+- **The eval.** `RETRIEVAL_EVAL_VARIANTS=1` retrieves as the app does with the switch on, and a
+  line counts the questions variants were tried on and the questions sent a passage only a variant
+  found, scored and out of scope apart.
+- **Tests.** `RetrievalQueryVariantsTests` (each rule, the cap, de-duplication, a turn that is
+  already keywords, the trigger) and `VaultRetrieverQueryVariantsTests` (off searches the turn
+  only; on with a healthy first pass is the same outcome as off; a variant reaching a passage the
+  turn missed; the gate still refusing when only a variant would have matched; a rewrite's passage
+  judged on the turn's words; a variant's cosine not moving the bar; the rewrite seam with a stub;
+  the switch's key and default). Synthetic text only.
+
+Not yet: the spoken-phrasing copy of the keys, the measurement before and after on both copies,
+per-pass latency, and a phone run.
 
 ### P3 — Rerank trial
 
