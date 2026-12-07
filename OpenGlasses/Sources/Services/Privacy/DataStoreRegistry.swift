@@ -144,6 +144,7 @@ enum SensitiveStore: String, CaseIterable {
     case officeManuals
     case officeJobAttachments
     case officeJobUpdates
+    case officeDayRuns
     case jobRecordingBundles
     case jobRecordingCapture
 
@@ -1257,6 +1258,22 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "OfficeJobUpdateService",
                           ownerPaths: ["OpenGlasses/Sources/Services/OfficeSync/OfficeJobUpdateService.swift"],
                           location: "Application Support/AvenkinOffice/job-updates.json")
+
+        case .officeDayRuns:
+            // The runs the office has sent for this technician's days: each run's signed bytes —
+            // the day's jobs in order, with their titles, site addresses and planned times — with
+            // when it arrived and the receipt given. The organisation's plan for a technician's
+            // day, filed as `officeJobUpdates` is. Excluded from backup: a restored copy would
+            // show days this phone was never sent. A run lives two days and is dropped when it
+            // runs out.
+            return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .cap(OfficeDayRunService.maximumEntries),
+                          deleteAll: .api("OfficeDayRunService.removeAll()"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "OfficeDayRunService",
+                          ownerPaths: ["OpenGlasses/Sources/Services/OfficeSync/OfficeDayRunService.swift"],
+                          location: "Application Support/AvenkinOffice/day-runs.json")
 
         case .jobRecordingBundles:
             // A recorded job sealed for the office: the video and sound of the job cut into chunks,

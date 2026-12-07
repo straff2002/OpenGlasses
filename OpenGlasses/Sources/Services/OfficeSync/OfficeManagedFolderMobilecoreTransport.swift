@@ -126,6 +126,20 @@ enum OfficeManagedFolderMobilecoreTransport {
                 updateID: updateID, signatureBase64: signatureBase64)
         }
 
+        func dayRunsPending() async throws -> String {
+            try await OfficeTransportIdentity.shared.managedDayRunsPending()
+        }
+
+        func dayRunReceiptPayload(runID: String, standing: String, at: Int64) async throws -> String {
+            try await OfficeTransportIdentity.shared.managedDayRunReceiptPayload(
+                runID: runID, standing: standing, at: at)
+        }
+
+        func publishDayRunReceipt(runID: String, signatureBase64: String) async throws -> String {
+            try await OfficeTransportIdentity.shared.publishManagedDayRunReceipt(
+                runID: runID, signatureBase64: signatureBase64)
+        }
+
         func publishRecordingManifest(payloadBase64: String, signatureBase64: String, timelinePath: String,
                                       transcriptPath: String) async throws -> String {
             try await OfficeTransportIdentity.shared.publishManagedRecordingManifest(

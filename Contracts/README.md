@@ -29,7 +29,8 @@ a job names; messages, fixtures, and the phone's half in the opt-in build),
 build; no office reads a report yet), [job updates](job-updates.md) (an update on a job the phone
 already has, and the phone's receipt; messages, fixtures, and the phone's half in the opt-in
 build), [day runs](day-runs.md) (a technician's stops for one business day, replaced by a later
-revision, and the phone's receipt; messages and fixtures, no phone or office half yet) and [office check-in, renewal and removal](office-check-in.md) (team learning is design only; the
+revision, and the phone's receipt; messages, fixtures, and the phone's half in the opt-in
+build) and [office check-in, renewal and removal](office-check-in.md) (team learning is design only; the
 folders carry managed jobs and check-in in the opt-in phone build; check-in has its messages,
 key-holder operations and fixtures, the phone's half in that build, and no office app caller),
 and [stock systems](stock-systems.md) (the only writes a phone's connector to a business's own

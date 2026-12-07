@@ -11,6 +11,9 @@ struct JobListView: View {
     let list: JobList
     /// Reports asked for by voice and waiting. Nil when nothing is waiting.
     var sendCard: JobSendQueueSection?
+    /// The office's run for today and any later day it has sent. Nil without the office
+    /// transport.
+    var dayRun: OfficeDayRunSection?
     /// A link that could not land, said once at the top.
     @Binding var notice: String?
     @Binding var search: String
@@ -45,6 +48,7 @@ struct JobListView: View {
             if let workizStatus { Section { workizStatus } }
             if let notice { noticeSection(notice) }
             sendCard
+            if !isSearching { dayRun }
             if let results = list.results {
                 resultsSection(results)
             } else if list.isEmpty {

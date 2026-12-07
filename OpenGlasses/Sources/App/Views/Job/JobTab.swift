@@ -136,10 +136,19 @@ private struct JobTabContent: View {
             onCancel: { sends.cancel(id: $0.id) })
     }
 
+    /// Where a stop on the office's run is on this phone: the open job, or a job ahead.
+    private func dayRunRoute(_ stop: OfficeDayRun.Stop) -> JobRoute? {
+        if sessions.activeSession?.jobFile?.identity?.jobID == stop.jobID { return .currentJob }
+        return upcoming.jobs.first { $0.provenance?.identity?.jobID == stop.jobID }.map { .upcomingJob(id: $0.id) }
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             JobListView(list: feed.list,
                         sendCard: sendCard,
+                        dayRun: appState.officeDayRuns.map { runs in
+                            OfficeDayRunSection(service: runs, route: dayRunRoute, onOpen: { path.append($0) })
+                        },
                         notice: $notice,
                         search: $search,
                         openJobPrompt: $openJobPrompt,

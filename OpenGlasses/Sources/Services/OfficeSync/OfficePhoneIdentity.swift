@@ -15,6 +15,7 @@ actor OfficePhoneIdentity {
         case invalidReport
         case invalidAssignmentReceipt
         case invalidJobUpdateReceipt
+        case invalidDayRunReceipt
         case invalidRecordingManifest
     }
 
@@ -112,6 +113,13 @@ actor OfficePhoneIdentity {
     func signJobUpdateReceipt(_ payload: Data) throws -> Data {
         guard OfficeJobUpdate.receiptPayload(payload) != nil else { throw Refusal.invalidJobUpdateReceipt }
         return try key().signature(for: OfficeJobUpdate.receiptDomain + payload)
+    }
+
+    /// Sign the receipt for a day run this phone has committed (Contracts/day-runs.md §7). Only
+    /// a closed day-run-receipt payload is signed here, under the day-run-receipt domain.
+    func signDayRunReceipt(_ payload: Data) throws -> Data {
+        guard OfficeDayRun.receiptPayload(payload) != nil else { throw Refusal.invalidDayRunReceipt }
+        return try key().signature(for: OfficeDayRun.receiptDomain + payload)
     }
 
     /// Sign the manifest of a recorded-job bundle this phone has sealed
