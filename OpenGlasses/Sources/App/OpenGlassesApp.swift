@@ -292,6 +292,9 @@ struct OpenGlassesApp: App {
         // left behind — the scoped key first, then the file. Until it completes once, and again if
         // the database file ever comes back.
         RetiredFaceDataCleanup.run()
+        // And the encounter log it filled: its rows can't be told from ones the wearer logged, so
+        // the log is emptied once; the people and their facts stay.
+        RetiredFaceDataCleanup.eraseEncounterLog()
         // The web mirror of the lens was retired (2026-11-23): delete its access token and its
         // preferences. Until it completes once.
         RetiredWebMirrorCleanup.run()
