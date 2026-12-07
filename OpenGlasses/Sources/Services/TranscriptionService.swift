@@ -574,7 +574,8 @@ class TranscriptionService: ObservableObject {
             let request = recognitionRequest
             let keep = comparisonTap()
             let vad = detectorFeed()
-            inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { buffer, _ in
+            try inputNode.installTapCatchingRefusal(onBus: 0, bufferSize: 1024, format: recordingFormat,
+                                                    subsystem: .recording, context: "microphone input") { buffer, _ in
                 request.append(buffer)
                 keep?(buffer)
                 vad?(buffer)
@@ -662,7 +663,8 @@ class TranscriptionService: ObservableObject {
             let format = inputNode.outputFormat(forBus: 0)
             try Self.requireUsableTapFormat(format, hardware: inputNode.inputFormat(forBus: 0),
                                             channel: channel)
-            inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+            try inputNode.installTapCatchingRefusal(onBus: 0, bufferSize: 1024, format: format,
+                                                    subsystem: .recording, context: "microphone input") { buffer, _ in
                 forward(buffer)
                 vad?(buffer)
             }

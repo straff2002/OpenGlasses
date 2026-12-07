@@ -125,6 +125,11 @@ packages:
   # this package at all.
   LlamaCpp:
     path: Vendor/LlamaCpp
+  # Our own, not vendored: one Objective-C function that turns an NSException into a Swift error,
+  # so a refused `installTap` fails a start instead of aborting the app (builds 581–821). Links
+  # nothing, sends nothing.
+  ObjCExceptionCatcher:
+    path: LocalPackages/ObjCExceptionCatcher
 
 targets:
   OpenGlasses:
@@ -291,6 +296,8 @@ targets:
         product: MediaPipeTasksShim
       - package: LlamaCpp
         product: LlamaCppWrapper
+      - package: ObjCExceptionCatcher
+        product: ObjCExceptionCatcher
       - target: GlassesActivityWidget
       - target: OpenGlassesShareExtension
 

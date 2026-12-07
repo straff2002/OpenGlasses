@@ -160,8 +160,16 @@ final class LiveTranslationService: ObservableObject {
             return
         }
 
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { buffer, _ in
-            request.append(buffer)
+        // The route can still move between the check above and the tap: a refused tap is the same
+        // failed attempt as a refusal above.
+        do {
+            try inputNode.installTapCatchingRefusal(onBus: 0, bufferSize: 1024, format: recordingFormat,
+                                                    subsystem: .translation, context: "microphone input") { buffer, _ in
+                request.append(buffer)
+            }
+        } catch {
+            if isActive { restartListening() }
+            return
         }
 
         engine.prepare()
