@@ -65,6 +65,13 @@ enum LexicalSupport {
         }
     }
 
+    /// The content terms of `text` in the order first said, each once, under the English rule:
+    /// `contentTerms` as a sequence (Plan FQ §2, for a query variant built from them).
+    static func orderedContentTerms(_ text: String) -> [String] {
+        var seen = Set<String>()
+        return englishTermSequence(text).filter { seen.insert($0).inserted }
+    }
+
     /// How many of `queryTerms` appear in `text`. The passage side is stemmed the same way, so the
     /// comparison is symmetric.
     static func sharedTermCount(text: String, queryTerms: Set<String>) -> Int {
