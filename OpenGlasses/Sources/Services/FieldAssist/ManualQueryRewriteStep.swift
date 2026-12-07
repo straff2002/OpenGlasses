@@ -54,11 +54,11 @@ struct ManualQueryRewriteNote: Equatable, Codable {
 enum ManualQueryRewriteStep {
 
     /// How long the turn waits for the rewrite.
-    static let timeout: Duration = .milliseconds(2500)
+    nonisolated static let timeout: Duration = .milliseconds(2500)
 
     /// The step as `LLMService.sendMessage` runs it, for the model the turn resolved to.
-    static func prepare(turn: String, turnModel: ModelConfig, llm: LLMService,
-                        fieldSessions: FieldSessionService = .shared) async {
+    static func prepare(turn: String, turnModel: ModelConfig, llm: LLMService) async {
+        let fieldSessions = FieldSessionService.shared
         let stateless = llm.statelessModel()
         await prepare(turn: turn, fieldSessions: fieldSessions,
                       enabled: Config.manualQueryRewriteEnabled && !LLMService.OffConversationScope.isActive,
