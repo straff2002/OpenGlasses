@@ -120,6 +120,10 @@ struct VaultRetriever {
         /// the mark back off (`CitationEdition`), so a citation still opens its document by title,
         /// and the edition picks between two copies with one title.
         var sourceEdition: String?
+        /// Reached only by a query variant or a rewrite of the turn (Plan NY P2), never by the
+        /// turn's own words. The gate's relative criterion leaves it out of the best similarity, and
+        /// the eval counts it when sent. Always false with no `queryExpansion`.
+        var reachedByVariant = false
 
         typealias Source = RetrievalSource
 
@@ -252,6 +256,35 @@ struct VaultRetriever {
     /// The chunks printed after a passage in its own document, in chunk order, at most `limit`
     /// (Plan KR P3): how a section the turn named is carried on past the passage that was found.
     typealias FollowingChunks = (_ passage: Passage, _ limit: Int) -> [DocumentStore.Passage]
+
+    /// Extra ways of asking the turn's question from somewhere other than its own words — a later
+    /// model-written rewrite (Plan NY P2's decision) — returned at once: whatever is fetched is
+    /// fetched before retrieval. Called only when the turn found little, and treated as a query
+    /// variant: what it finds may be sent, and is judged by the gate on the turn's own words.
+    typealias QueryRewrite = (_ turn: String) -> [String]
+
+    /// Query variants on low recall (Plan FQ §2, built in Plan NY P2). Nil, the default, is today's
+    /// retrieval exactly: no variant is made, searched or counted.
+    ///
+    /// When set, and the turn's own search was enough to answer but found little
+    /// (`RetrievalQueryVariants.isLowRecall` over the passages the gate keeps), the turn's
+    /// variants and the rewrite's strings are each searched by meaning, as the turn was, and what
+    /// they find that the turn did not joins the candidates, ranked by the same rules. A passage
+    /// the turn already found keeps what the turn's search gave it.
+    struct QueryExpansion {
+        /// The deterministic variants (`RetrievalQueryVariants.variants(of:)`).
+        var variants: Bool
+        /// A rewrite of the turn, nil for none.
+        var rewrite: QueryRewrite?
+        /// Told how many extra queries were searched, each time any are (for the eval's counts).
+        var tried: ((_ queries: Int) -> Void)?
+
+        init(variants: Bool = true, rewrite: QueryRewrite? = nil, tried: ((_ queries: Int) -> Void)? = nil) {
+            self.variants = variants
+            self.rewrite = rewrite
+            self.tried = tried
+        }
+    }
 
     /// Whether a document (by id) was read by recognition. Nil means "unknown", treated as no.
     typealias Provenance = (_ documentId: String) -> Bool
@@ -428,6 +461,9 @@ struct VaultRetriever {
     var assignedSearch: AssignedSearch?
     /// Set by the session's factory; nil carries no section on (`continuingSection`).
     var followingChunks: FollowingChunks?
+    /// Set by a factory from `Config.manualQueryVariantsEnabled` (Plan NY P2); nil searches the
+    /// turn's own words only, as before.
+    var queryExpansion: QueryExpansion?
 
     init(query: @escaping QueryFunction, tokenSearch: TokenSearch? = nil,
          clauseSearch: ClauseSearch? = nil, termSearch: TermSearch? = nil,
@@ -490,7 +526,7 @@ struct VaultRetriever {
         guard let ranking = ranking(request, withFeatures: true) else {
             return (.insufficient(reason: RetrievalEvidencePolicy.insufficientSentence), [])
         }
-        let best = ranking.ranked.map(\.similarity).max()
+        let best = Self.gateBestSimilarity(ranking.ranked)
         let candidates = zip(ranking.ranked, ranking.features ?? []).map {
             RankedCandidate(passage: $0, features: $1,
                             isEvidence: policy.isEvidence($0, bestSimilarity: best, question: ranking.gateQuestion))
@@ -617,11 +653,20 @@ struct VaultRetriever {
 
     private func decide(_ ranking: Ranking, limit: Int) -> RetrievalOutcome {
         let ranked = Self.learningsBySeenOnAJob(ranking.ranked)
-        let outcome = policy.decide(ranked, limit: limit, question: ranking.gateQuestion)
+        let outcome = policy.decide(ranked, limit: limit, question: ranking.gateQuestion,
+                                    bestSimilarity: Self.gateBestSimilarity(ranked))
         if case .insufficient = outcome, ranked.contains(where: { !$0.matchedModels.isEmpty && $0.source.isReference }) {
             return .insufficient(reason: RetrievalEvidencePolicy.modelPageOnlySentence)
         }
         return outcome
+    }
+
+    /// The best similarity the gate's relative criterion measures from (Plan NY P2): the best of
+    /// the passages the turn's own words found. A variant's passage is not compared with the turn,
+    /// so its similarity never moves the bar for the others. With no variant passage it is the best
+    /// of all of them, as before.
+    static func gateBestSimilarity(_ ranked: [Passage]) -> Float? {
+        ranked.lazy.filter { !$0.reachedByVariant }.map(\.similarity).max()
     }
 
     /// Everything `retrieve` does before the gate. Nil for a request with nothing to search. With
@@ -840,6 +885,42 @@ struct VaultRetriever {
             }
         }
 
+        // The candidates as gathered so far, before anything is decided: every route's, still
+        // available, never a table of contents (below).
+        func gathered() -> [Passage] {
+            (availability.map { check in Array(merged.values).filter { check($0.documentId) } }
+                ?? Array(merged.values)).filter { !Self.isContentsList($0.text) }
+        }
+
+        // Query variants (Plan FQ §2, built in Plan NY P2), only with `queryExpansion` set. Tried
+        // only when the turn's own words were enough to answer, so a variant can never turn a
+        // refusal into an answer, and only when they found little: fewer passages the gate keeps
+        // than were asked for, or fewer than twice that with none carrying a code the turn named.
+        // Each extra query is searched by meaning, as the turn was; a chunk the turn already found
+        // keeps what its own search gave it, and a new one is marked as the variant's. The gate
+        // below still judges every passage on the turn's words (`gateQuestion`).
+        if let expansion = queryExpansion,
+           let turn = request.turn?.trimmingCharacters(in: .whitespacesAndNewlines), !turn.isEmpty {
+            let first = gathered()
+            let best = first.map(\.similarity).max()
+            let kept = first.filter { policy.isEvidence($0, bestSimilarity: best, question: gateQuestion) }
+            if kept.contains(where: { $0.source.isReference }),
+               RetrievalQueryVariants.isLowRecall(found: kept.count, anyCarriesToken: kept.contains { !$0.matchedTokens.isEmpty },
+                                                  limit: request.limit) {
+                let extra = RetrievalQueryVariants.extraQueries(for: turn, deterministic: expansion.variants,
+                                                                rewrites: expansion.rewrite?(turn) ?? [])
+                if !extra.isEmpty { expansion.tried?(extra.count) }
+                for q in extra {
+                    for raw in searchByMeaning(q) {
+                        let key = "\(raw.documentId)#\(raw.chunkIndex)"
+                        guard merged[key] == nil else { continue }
+                        consider(raw, via: .meaning)
+                        merged[key]?.reachedByVariant = true
+                    }
+                }
+            }
+        }
+
         // Exact-token hits rank ahead of everything else, then words and score within each group. An
         // embedder scores a whole manual's prose alike (0.87–0.91 on the word-average backend), so
         // an additive boost cannot lift the row that actually names the code above prose that
@@ -855,8 +936,7 @@ struct VaultRetriever {
         // gone" rather than a quotation from it.
         // A table of contents names every section, so it shares the words of any question about
         // one and answers none (Plan KR P3): it is not a passage.
-        let candidates = (availability.map { check in Array(merged.values).filter { check($0.documentId) } }
-            ?? Array(merged.values)).filter { !Self.isContentsList($0.text) }
+        let candidates = gathered()
         //
         // A clause number ranks above both (Plan IN P3a), by how the passage holds the clause: the
         // passage that starts it, then its subclauses, then the text that carries it on, then the
@@ -1772,8 +1852,14 @@ struct RetrievalEvidencePolicy: Equatable {
     /// The gate with each passage's lexical criterion read under its own document's rule (Plan JY
     /// P0) — what retrieval runs.
     func decide(_ ranked: [VaultRetriever.Passage], limit: Int, question: LexicalSupport.QueryTerms) -> RetrievalOutcome {
-        let best = ranked.map(\.similarity).max()
-        return decide(limit: limit, evidence: ranked.filter { isEvidence($0, bestSimilarity: best, question: question) })
+        decide(ranked, limit: limit, question: question, bestSimilarity: ranked.map(\.similarity).max())
+    }
+
+    /// The same, with the relative criterion measured from `bestSimilarity` (Plan NY P2: the best
+    /// of the passages the turn's own words found, `VaultRetriever.gateBestSimilarity`).
+    func decide(_ ranked: [VaultRetriever.Passage], limit: Int, question: LexicalSupport.QueryTerms,
+                bestSimilarity best: Float?) -> RetrievalOutcome {
+        decide(limit: limit, evidence: ranked.filter { isEvidence($0, bestSimilarity: best, question: question) })
     }
 
     private func decide(limit: Int, evidence: [VaultRetriever.Passage]) -> RetrievalOutcome {

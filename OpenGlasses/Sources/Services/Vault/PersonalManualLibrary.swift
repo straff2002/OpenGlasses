@@ -298,7 +298,7 @@ final class PersonalManualLibrary: ObservableObject {
                 let availability: (String) -> Bool = manual.captured != nil
                     ? { [weak self] in self?.canReadCapturedNamespace($0) == true }
                     : VaultManualRemoval.availabilityCheck(forVault: manual.manifest.id, documentStore: store)
-                let retriever = VaultRetriever(query: { [self] text, limit in
+                var retriever = VaultRetriever(query: { [self] text, limit in
                     tagged(store.query(text, limit: limit, namespace: namespace, documentIds: ids), manual: manual)
                 }, tokenSearch: { [self] token, limit in
                     tagged(store.passages(containingToken: token, namespace: namespace, documentIds: ids, limit: limit), manual: manual)
@@ -310,6 +310,8 @@ final class PersonalManualLibrary: ObservableObject {
                    provenance: { _ in manual.entry?.usedRecognition == true },
                    availability: { Self.permitted && availability($0) },
                    policy: FieldSessionService.shared.retrievalPolicy)
+                // Other wordings of a question that found little (Plan NY P2), behind its switch.
+                if Config.manualQueryVariantsEnabled { retriever.queryExpansion = VaultRetriever.QueryExpansion() }
                 return retriever.retrieve(.init(turn: asked)).passages
             }
             // Round-robin keeps both books represented under the shared tool-result budget.

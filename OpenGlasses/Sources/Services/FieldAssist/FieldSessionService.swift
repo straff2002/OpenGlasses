@@ -3086,6 +3086,8 @@ final class FieldSessionService: ObservableObject {
                                                namespace: space.namespace, limit: limit) ?? [], space)
             }
         }
+        // Other wordings of a question that found little (Plan NY P2), behind its switch.
+        if Config.manualQueryVariantsEnabled { retriever.queryExpansion = VaultRetriever.QueryExpansion() }
         return retriever
     }
 

@@ -5201,6 +5201,15 @@ struct Config {
     @UserDefaultsBacked("manualRevisionsEnabled", default: false)
     static var manualRevisionsEnabled: Bool
 
+    /// Plan NY P2: when a manual search finds little, it also searches shorter ways of asking the
+    /// same question, made from the question's own words (`RetrievalQueryVariants`): its content
+    /// words, a quoted span, the question without "what is" and the filler before it, each of its
+    /// clauses. At most three, only when the question's own words were enough to answer, and every
+    /// passage is still judged on those words, so a refusal stays a refusal. Off by default until
+    /// it is measured and tried on a phone; Settings › Advanced & Support › Advanced › Developer.
+    @UserDefaultsBacked("manualQueryVariantsEnabled", default: false)
+    static var manualQueryVariantsEnabled: Bool
+
     /// Display mirror of the last license validation. **Not authoritative** — it is a plain mutable
     /// preference, so it is exactly as forgeable as any other. Entitlement decisions re-verify the
     /// stored license code itself; this only drives settings copy.

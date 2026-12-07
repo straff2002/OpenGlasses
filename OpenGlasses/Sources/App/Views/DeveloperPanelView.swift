@@ -32,6 +32,9 @@ struct DeveloperPanelView: View {
     /// Plan NY P4 — `Config.manualRevisionsEnabled`, the same key and default (off until its phone
     /// run).
     @AppStorage("manualRevisionsEnabled") private var manualRevisionsEnabled = false
+    /// Plan NY P2 — `Config.manualQueryVariantsEnabled`, the same key and default (off until its
+    /// phone run).
+    @AppStorage("manualQueryVariantsEnabled") private var manualQueryVariantsEnabled = false
     /// Plan NH: count this test build's assistant time as an App Store install would.
     @AppStorage(Config.meterAsStoreBuildKey) private var meterAsStoreBuild = false
 
@@ -97,6 +100,13 @@ struct DeveloperPanelView: View {
                 footer: "Reads the revision printed on each manual. When two copies are the same manual, only the newest answers, or the one your company chose, and a citation names the revision. Also removes indexed text a vault no longer lists the next time its manuals are checked."
             ) {
                 OGRow("Newest copy answers", isOn: $manualRevisionsEnabled, icon: "doc.on.doc")
+            }
+
+            OGSection(
+                header: "Manual Search",
+                footer: "When a search of the manuals finds little, also searches shorter ways of asking the same question, made from your own words. What they find is still checked against what you asked, so a question the manuals can't answer is still turned down."
+            ) {
+                OGRow("Try other wordings", isOn: $manualQueryVariantsEnabled, icon: "doc.text.magnifyingglass")
             }
 
             OGSection(
