@@ -64,6 +64,15 @@ struct RetrievalEvalMain {
             guard variants == "1" || variants == "0" else { fail("RETRIEVAL_EVAL_VARIANTS is 1 or 0") }
             RetrievalEval.queryVariants = variants == "1"
         }
+        // Plan NY P2: RETRIEVAL_EVAL_REWRITES=<file> is a JSON object of question → rewrites written
+        // beforehand. They are searched as the app would search a model-written rewrite: only when
+        // the question found little, and judged on the question's own words.
+        if let path = env["RETRIEVAL_EVAL_REWRITES"] {
+            guard let data = FileManager.default.contents(atPath: path),
+                  let table = try? JSONDecoder().decode([String: [String]].self, from: data)
+            else { fail("RETRIEVAL_EVAL_REWRITES is a JSON file of question to rewrites") }
+            RetrievalEval.queryRewrites = table
+        }
         // Plan KQ P1: RETRIEVAL_EVAL_EMBEDDER=eg2[:<dimension>] is the search-trained model.
         let embedder = SearchModelEval.embedder()
         guard embedder.isAvailable else { fail("no embedding model on this Mac") }

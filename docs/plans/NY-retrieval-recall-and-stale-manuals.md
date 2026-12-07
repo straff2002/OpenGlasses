@@ -3,8 +3,9 @@
 **Status:** 🚧 P0 done 2026-12-07 (survey, baseline, the superseded-edition count in the eval; no
 behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (off by default),
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
-`Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite has
-its seam only and is not measured. P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
+`Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite, measured on the
+spoken copy, does nothing as an extra search and recovers the whole spoken loss (29 → 45 of 60) when it
+stands in for the question; its effect on refusals is not measured and a decision is owed. P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -283,6 +284,29 @@ spoken copy's drop (44 → 29, 39 → 20) is the measure a rewrite has to move.
 
 **Deterministic variants: rejected for shipping.** The switch stays off. The code stays because it
 carries the seam the model-written rewrite needs.
+
+**The model-written rewrite, measured (2026-12-08, spoken copy, 60 questions).** A small cloud
+model was given each spoken question and nothing else, and wrote up to three search queries for it
+beforehand (`RETRIEVAL_EVAL_REWRITES`; the runner calls no model).
+
+| How the rewrite is used | Search-trained: hit@4 | In-scope refused | Contextual: hit@4 | In-scope refused |
+|---|---|---|---|---|
+| None (spoken question as asked) | 29 | 9 | 20 | 17 |
+| As built: an extra search, judged on the spoken words | 29 | 9 | 20 | 17 |
+| The first rewrite stands in for the question, search and refusal check both | **45** | 3 | **39** | 6 |
+| For comparison, the written wording | 44 | 4 | 39 | 5 |
+
+As built the rewrite does nothing: it was tried on 29 and 16 questions and its passage was sent on 3
+and 1, none of them the answer. Standing in for the question it recovers the whole spoken loss. So
+the loss is in what the search and the refusal check are given, and a rewrite only helps if both
+read it.
+
+Not measured, and it decides whether this can ship: what a rewrite does to a question the manuals
+cannot answer. The spoken copy has no out-of-scope questions, and a rewrite that reads like manual
+text may get one answered. **Decision owed** before any wiring: whether the refusal check may read
+the rewrite, after that is measured on out-of-scope questions. Also not measured: the time a
+rewrite adds to a turn, and Apple's on-device model as the writer. The rewrites were written in one
+batch by one model, the spoken wordings are ours, and 60 questions is a small set.
 
 ### P3 — Rerank trial
 

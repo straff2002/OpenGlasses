@@ -81,6 +81,9 @@ enum RetrievalEval {
     /// Plan NY P2: retrieve as the app does with `Config.manualQueryVariantsEnabled` on — other
     /// wordings of a question that found little. `RETRIEVAL_EVAL_VARIANTS=1` on the Mac runner.
     nonisolated(unsafe) static var queryVariants = false
+    /// Rewrites of questions written beforehand (Plan NY P2), keyed by the question as asked. Nil
+    /// for none. The runner never calls a model: a rewrite is read from a file the developer made.
+    nonisolated(unsafe) static var queryRewrites: [String: [String]]?
 
     /// The shipped retrieval routes over one store, with the given gate — the routes
     /// `FieldSessionService.makeRetriever` builds, without the session's namespaces, availability
@@ -109,7 +112,11 @@ enum RetrievalEval {
             } },
             termStatistics: { store.termStatistics(namespaces: nil) },
             policy: policy)
-        if queryVariants { retriever.queryExpansion = VaultRetriever.QueryExpansion() }
+        if queryVariants || queryRewrites != nil {
+            let rewrites = queryRewrites
+            retriever.queryExpansion = VaultRetriever.QueryExpansion(
+                variants: queryVariants, rewrite: rewrites.map { table in { turn in table[turn] ?? [] } })
+        }
         return retriever
     }
 

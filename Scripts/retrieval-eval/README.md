@@ -264,6 +264,10 @@ Scripts/retrieval-eval/run.sh
   searched by meaning too. What they find joins the candidates; the gate still judges every passage
   on the question's own words. A line counts the questions variants were tried on and the questions
   sent a passage only a variant found, scored and out of scope apart:
+- **Rewrites written beforehand (Plan NY P2).** `RETRIEVAL_EVAL_REWRITES=<file>` names a JSON object
+  of question → rewrites. The runner calls no model: the file is made beforehand and kept outside the
+  repository. A rewrite is searched only when the question found little, and what it finds is judged
+  on the question's own words, as the app treats a rewrite.
 
   ```
   [EVAL]   query variants: tried on 18 of 72 scored, 3 of 15 out of scope · a variant's passage sent on 7 scored, 1 out of scope
