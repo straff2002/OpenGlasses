@@ -403,6 +403,12 @@ enum TurnRecorder {
         }
     }
 
+    /// Plan NY P2: what came of the manual-search rewrite this turn asked its model for, and how
+    /// long the call took. Last-wins: a cascade attempt that asks again replaces it.
+    static func noteManualQueryRewrite(_ outcome: ManualQueryRewriteNote.Outcome, milliseconds: Int) {
+        update { $0.manualQueryRewrite = .init(outcome: outcome, milliseconds: milliseconds) }
+    }
+
     /// One tool call and the class of its result.
     static func noteToolCall(name: String, outcome: String) {
         update {

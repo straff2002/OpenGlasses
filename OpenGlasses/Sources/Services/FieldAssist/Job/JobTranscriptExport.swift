@@ -907,6 +907,12 @@ enum JobTranscriptExport {
         } else if trace.manualRefused {
             out.append(indent + "manual pages: none — the manual search found nothing it would stand behind")
         }
+        // Plan NY P2: whether the turn's model reworded the question for the manual search. The
+        // outcome and the time only: the question is above, and the rewrite is never kept.
+        if let rewrite = trace.manualQueryRewrite.flatMap(ManualQueryRewriteNote.Outcome.init(rawValue:)) {
+            out.append(indent + "manual search wording: " + rewrite.reportPhrase
+                       + (trace.manualQueryRewriteMilliseconds.map { " (model call \($0) ms)" } ?? ""))
+        }
         if !trace.toolCalls.isEmpty {
             out.append(indent + "tools: " + trace.toolCalls.map { "\($0.name) (\($0.outcome))" }
                 .joined(separator: ", "))

@@ -213,6 +213,10 @@ struct TurnTimeline: Identifiable, Equatable {
     var manualPassages: [String] = []
     /// The manuals were searched and the evidence gate refused: nothing reliable was found.
     var manualRefused = false
+    /// Plan NY P2: what came of asking the turn's model to reword the question for the manual
+    /// search (`ManualQueryRewriteStep`), and how long the call took. Nil when it was not asked.
+    /// An outcome and a duration only, never the question or the rewrite.
+    var manualQueryRewrite: ManualQueryRewriteNote?
     var toolCalls: [ToolNote] = []
     /// One attempt the cascade gave up on before the model that answered (support report, build
     /// 728: a 65-second turn read as Grok's alone, when Gemini had spent 30 s of it timing out).
