@@ -2,7 +2,7 @@
 
 **Status:** 🚧 P0 done 2026-12-07 (survey, baseline, the superseded-edition count in the eval; no
 behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (off by default),
-not yet measured or tried on a phone. P1–P3 and P5–P7 not built. Findings under P0; what P4 built
+measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P1–P3 and P5–P7 not built. Findings under P0; what P4 built
 under P4.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
@@ -304,7 +304,33 @@ Deferred: the portal side of the pin (not in this repository); the company catal
 Manuals its own books; across vaults only the My Manuals note); the licensed measurement and a
 phone run.
 
-Measured: (main session fills in)
+**Measured (2026-12-07, Mac runner, `RETRIEVAL_EVAL_REVISIONS=1`).** P0's 24 two-edition
+questions, both editions of the code book loaded. The parser read an edition number with a month
+and year off one book and a month and year off the other, and ordered them.
+
+| Two copies loaded as | Model | Superseded passages sent, unasked: before | After |
+|---|---|---|---|
+| Titles without a year | Search-trained | 63 of 125 | **0 of 122** |
+| | Contextual | 60 of 125 | **0 of 122** |
+| Titles that carry the year | Search-trained | 0 of 122 | 0 of 122 |
+| | Contextual | 0 of 122 | 0 of 122 |
+
+hit@1 on the titles-without-a-year case went from 9 to 18 of 24 (search-trained) and 11 to 18
+(contextual): the old copy no longer leads. The ten ordinary keys with revisions read are the
+baseline to the question on both models (243 / 254 / 10 / 63 and 214 / 224 / 21 / 57), the
+44-manual refrigerator vault included, so reading revisions groups nothing it should not there.
+
+The first run failed, and both faults were found only on the real books. Text rebuilt page by page
+from the store joins a footer to the line before it, so no line repeated and the footer's date was
+never read: a manual already on the phone is now read from its chunks as stored
+(`PrintedRevision.read(chunks:)`). And two copies whose printed revisions could not be compared
+lost the order their title years gave them, which made the recognised case worse than before: the
+title years now decide where the printed revisions cannot.
+
+Not met: "two copies in different vaults" at retrieval. One lookup searches one source, so across
+vaults only the My Manuals note applies. The measurement above is two copies in one vault.
+
+Not yet compiled as an app or run as tests when this was written: see the pull request.
 
 ### P5 — Diagram pages described when a vault is published
 
