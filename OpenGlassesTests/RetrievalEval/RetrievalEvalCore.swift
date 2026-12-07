@@ -78,6 +78,10 @@ enum RetrievalEval {
     enum TableRows: String { case all = "1", none = "0", tokenAndTable = "token", tableOnly = "table" }
     nonisolated(unsafe) static var tableRows: TableRows = .all
 
+    /// Plan NY P2: retrieve as the app does with `Config.manualQueryVariantsEnabled` on — other
+    /// wordings of a question that found little. `RETRIEVAL_EVAL_VARIANTS=1` on the Mac runner.
+    nonisolated(unsafe) static var queryVariants = false
+
     /// The shipped retrieval routes over one store, with the given gate — the routes
     /// `FieldSessionService.makeRetriever` builds, without the session's namespaces, availability
     /// check or model scope. For a runner that has no session (the Mac script, the calibration
@@ -94,7 +98,7 @@ enum RetrievalEval {
         let searched: Set<DocumentChunker.Kind> = rows == .all ? DocumentStore.searchedKinds : [.prose]
         let tokenKinds = Set(DocumentChunker.Kind.allCases)
             .subtracting(rows == .none || rows == .tableOnly ? [.tableRow] : [])
-        return VaultRetriever(
+        var retriever = VaultRetriever(
             query: { query, limit in store.query(query, limit: limit, documentIds: ids, kinds: searched) },
             tokenSearch: { token, limit in store.passages(containingToken: token, documentIds: ids, limit: limit, kinds: tokenKinds) },
             clauseSearch: { clause, limit in store.passages(clause: clause, documentIds: ids, limit: limit) },
@@ -105,6 +109,8 @@ enum RetrievalEval {
             } },
             termStatistics: { store.termStatistics(namespaces: nil) },
             policy: policy)
+        if queryVariants { retriever.queryExpansion = VaultRetriever.QueryExpansion() }
+        return retriever
     }
 
     /// The same routes, searching only what the newest-edition default (or the question's own
@@ -194,6 +200,11 @@ enum RetrievalEval {
         /// questions were sent at least one. The target is zero.
         var supersededMeasured = false
         var unaskedQuestions = 0, unaskedPassages = 0, supersededPassages = 0, supersededQuestions = 0
+        /// Plan NY P2, when the gated retriever tries query variants: the questions it tried them
+        /// on, and the questions sent a passage only a variant found (the passages as sent, or the
+        /// four when no limit is given), each split in scope / out of scope.
+        var variantsMeasured = false
+        var variantsTried = 0, variantsTriedOutOfScope = 0, variantPassageSent = 0, variantPassageSentOutOfScope = 0
         /// One outcome per scored question, in key order: hit@1, hit@4 and the reciprocal rank
         /// (`reciprocalRank`), by the question's place and hash, never its text. The intervals are
         /// read off these, and the Mac runner writes them out to pair a later run with this one.
@@ -247,6 +258,10 @@ enum RetrievalEval {
             if supersededMeasured {
                 out.append("[EVAL]   superseded editions, unasked: \(supersededPassages) of \(unaskedPassages) passages sent "
                            + "(\(rate(supersededPassages, unaskedPassages))) · \(supersededQuestions) of \(unaskedQuestions) questions")
+            }
+            if variantsMeasured {
+                out.append("[EVAL]   query variants: tried on \(variantsTried) of \(scored) scored, \(variantsTriedOutOfScope) of \(outOfScope) out of scope"
+                           + " · a variant's passage sent on \(variantPassageSent) scored, \(variantPassageSentOutOfScope) out of scope")
             }
             if let intervalLine { out.append(intervalLine) }
             return out
@@ -309,7 +324,20 @@ enum RetrievalEval {
                                    isClauseNumbered: { store.usesClausePassageBudget(documentId: $0) })
         }
         for (index, q) in questions.enumerated() {
-            let gated = gatedFor(q.q), open = openFor(q.q)
+            var gated = gatedFor(q.q)
+            let open = openFor(q.q)
+            // Plan NY P2: whether this question's gated retrieval tried variants (counted, never
+            // the variants themselves), and whether what it sent holds a passage only one found.
+            var tried = false
+            if gated.queryExpansion != nil {
+                report.variantsMeasured = true
+                gated.queryExpansion?.tried = { _ in tried = true }
+            }
+            func countVariants(_ passages: [VaultRetriever.Passage], outOfScope: Bool) {
+                if tried { if outOfScope { report.variantsTriedOutOfScope += 1 } else { report.variantsTried += 1 } }
+                guard passages.contains(where: \.reachedByVariant) else { return }
+                if outOfScope { report.variantPassageSentOutOfScope += 1 } else { report.variantPassageSent += 1 }
+            }
             if q.outOfScope == true {
                 report.outOfScope += 1
                 let four = gated.retrieve(.init(turn: q.q, limit: 4))
@@ -318,6 +346,7 @@ enum RetrievalEval {
                 if let sent, !sent.isSufficient { report.refusedSent += 1 }
                 // A refused turn is sent no passages, so only an answered one can carry an old one.
                 countSuperseded((sent ?? four).passages, q)
+                countVariants((sent ?? four).passages, outOfScope: true)
                 continue
             }
             guard q.isScorable else { continue }
@@ -329,6 +358,7 @@ enum RetrievalEval {
             if !outcome.isSufficient { report.inScopeRefused += 1 }
             let asSent = sent(gated, q)
             countSuperseded((asSent ?? outcome).passages, q)
+            countVariants((asSent ?? outcome).passages, outOfScope: false)
             if let sent = asSent {
                 if !sent.isSufficient { report.inScopeRefusedSent += 1 }
                 if sent.passages.contains(where: { holds($0, q) }) { report.hitSent += 1 }
