@@ -11,7 +11,9 @@ final class PrintedRevisionTests: XCTestCase {
     /// part of a page: the footer still repeats, chunk after chunk, with its line breaks kept.
     func testStoredChunksAreReadByTheirRepeatingFooter() {
         let chunks = (1...12).map { n in
-            "Body text of part \(n), which names no revision at all.\nMarch 2024 © 2024 Invented Standards Body \(100 + n)"
+            // The body names nothing a front page would read as a revision line: joined into one
+            // run, a body line and the footer after it share a line.
+            "Body text of part \(n), which prints nothing else of note.\nMarch 2024 © 2024 Invented Standards Body \(100 + n)"
         }
         let read = PrintedRevision.read(chunks: ["Invented Code Book\n26th Edition"] + chunks)
         XCTAssertEqual(read.year, 2024)
