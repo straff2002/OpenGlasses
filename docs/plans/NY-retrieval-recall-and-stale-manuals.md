@@ -324,17 +324,20 @@ So about one verdict in five changes. By key the refused count falls by one on t
 model and rises or holds on the rest; under this plan's rule a fall on any key is the owner's
 decision.
 
-Reading: a rewrite averages 4 words where the question has 10. It drops the particular words and
-adds one or two manual terms. Losing the particular words is what gets a wrongly answered question
-refused; a short query made of manual terms is what a passage matches in full, which gets a
-rightly refused one answered. The second half is a reading of word counts, not checked against the
-gate's arithmetic.
+**A longer rewrite was tried and is worse (2026-12-08).** One restatement per question that keeps
+every particular it names (7 to 10 words, against 4) was written by the same model and stood in the
+same way. Spoken hit@4: 45 and 42 of 60, with 2 and 2 wrongly refused. Out-of-scope refused: **52
+and 54** of 107, against 63 and 57 with no rewrite; 16 and 9 questions refused before were
+answered. More manual wording in the query lets more passages pass the refusal check, so the
+earlier reading (that a short query is what gets a refused question answered) was wrong. The short
+keyword form is the one to use, and only its first query.
 
 Not tried: requiring a passage to pass the check on the rewrite and on the question both. From the
-table it would refuse 74 and 72 of 107, but on spoken questions it is the as-built arm, which gains
-nothing.
+first table it would refuse 74 and 72 of 107, but on spoken questions it is the as-built arm, which
+gains nothing.
 
-**Decision owed** before any wiring: whether the refusal check may read the rewrite. Still not
+**Decided 2026-12-08 (owner):** the refusal check may read the rewrite, on cloud models only,
+behind its own switch, off by default. Still not
 measured: the time a rewrite adds to a turn, and Apple's on-device model as the writer. The
 rewrites were written in one batch by one model that saw only the questions, the spoken wordings
 are ours, the out-of-scope questions are written wordings, not spoken ones, and both sets are
