@@ -52,6 +52,9 @@ enum PrivateToolRule {
         "edit_agent_docs": .memoryLike,
         // Not named in §4: a badge scan saves the person on it to the brain.
         "scan_badge": .memoryLike,
+        // Not named in §4: keeps the last minutes of the room's audio. Only `status` and `stop`
+        // run; `start` and `rewind` are refused.
+        "memory_rewind": .memoryLike,
 
         // Wearer-directed, named in §4.
         "reminder": .wearerDirected,
@@ -146,6 +149,8 @@ enum PrivateToolRule {
         "object_memory": ["forget", "remove", "delete"],
         "voice_skills": ["delete", "forget", "remove", "clear"],
         "team_learning": ["withdraw", "retract", "delete", "remove"],
+        // Stopping clears the buffer.
+        "memory_rewind": ["stop"],
     ]
 
     /// For each memory-like tool with mixed actions, the read actions, under every alias its
@@ -161,6 +166,7 @@ enum PrivateToolRule {
         "team_learning": ["list", "read", "status"],
         "agent_diary": ["read", "search"],
         "edit_agent_docs": ["read", "list_personas"],
+        "memory_rewind": ["status"],
     ]
 
     /// The action each of those tools assumes when the call names none, mirrored from its own

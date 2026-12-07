@@ -3413,6 +3413,7 @@ struct Config {
         "manual_capture",      // Paper manuals must not become clinical capture records.
         "team_learning",        // A clinical site's "learning" is a patient note wearing a different hat
         "build_addon",          // Researching, reading pages and test-calling a new service are all egress
+        "memory_rewind",        // A rolling buffer of the room's audio can hold a patient's words
     ]
 
     // MARK: - Medical Export
