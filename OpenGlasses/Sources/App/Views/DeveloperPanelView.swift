@@ -35,6 +35,9 @@ struct DeveloperPanelView: View {
     /// Plan NY P2 — `Config.manualQueryVariantsEnabled`, the same key and default (off until its
     /// phone run).
     @AppStorage("manualQueryVariantsEnabled") private var manualQueryVariantsEnabled = false
+    /// Plan NY P2 — `Config.manualQueryRewriteEnabled`, the same key and default (off until its
+    /// phone run).
+    @AppStorage("manualQueryRewriteEnabled") private var manualQueryRewriteEnabled = false
     /// Plan NH: count this test build's assistant time as an App Store install would.
     @AppStorage(Config.meterAsStoreBuildKey) private var meterAsStoreBuild = false
 
@@ -104,9 +107,10 @@ struct DeveloperPanelView: View {
 
             OGSection(
                 header: "Manual Search",
-                footer: "When a search of the manuals finds little, also searches shorter ways of asking the same question, made from your own words. What they find is still checked against what you asked, so a question the manuals can't answer is still turned down."
+                footer: "Try other wordings: when a search of the manuals finds little, also searches shorter ways of asking the same question, made from your own words. What they find is still checked against what you asked, so a question the manuals can't answer is still turned down.\n\nReword spoken questions: with a cloud model, asks it for a short manual-style wording of each question before the manuals are searched, and searches that instead. Adds a model call to every question about the manuals."
             ) {
                 OGRow("Try other wordings", isOn: $manualQueryVariantsEnabled, icon: "doc.text.magnifyingglass")
+                OGRow("Reword spoken questions", isOn: $manualQueryRewriteEnabled, icon: "text.word.spacing")
             }
 
             OGSection(

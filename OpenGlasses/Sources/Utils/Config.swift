@@ -5211,6 +5211,16 @@ struct Config {
     @UserDefaultsBacked("manualQueryVariantsEnabled", default: false)
     static var manualQueryVariantsEnabled: Bool
 
+    /// Plan NY P2 (the owner's decision of 2026-12-08): before a Direct turn on a job searches its
+    /// manuals, the turn's own cloud model writes a short manual-worded query for the question
+    /// (`ManualQueryRewrite`), and the turn's passage block searches that instead of the words as
+    /// said, the evidence gate judging passages against it too. Cloud models only, never a local
+    /// or on-device one; under a 2.5 s limit, after which the words are searched as said. A turn
+    /// naming a clause, table, page or code is never reworded. Adds a model call to every turn it
+    /// applies to. Off by default; Settings › Advanced & Support › Advanced › Developer.
+    @UserDefaultsBacked("manualQueryRewriteEnabled", default: false)
+    static var manualQueryRewriteEnabled: Bool
+
     /// Display mirror of the last license validation. **Not authoritative** — it is a plain mutable
     /// preference, so it is exactly as forgeable as any other. Entitlement decisions re-verify the
     /// stored license code itself; this only drives settings copy.
