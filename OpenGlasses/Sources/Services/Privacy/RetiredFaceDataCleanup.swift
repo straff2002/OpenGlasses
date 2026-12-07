@@ -65,4 +65,34 @@ enum RetiredFaceDataCleanup {
         defaults.set(true, forKey: doneKey)
         return .erased(filesRemoved: receipt.filesRemoved)
     }
+
+    // MARK: - The encounter log
+
+    /// Written once the brain's encounter log has been emptied.
+    static let encounterLogDoneKey = "retiredFaceRecognitionCleanup.encounters.v1"
+
+    enum EncounterLogOutcome: Equatable {
+        /// Done on an earlier launch.
+        case alreadyDone
+        /// Every encounter stored before this launch is gone.
+        case erased(rows: Int)
+        /// The brain store could not be written. Tried again next launch.
+        case incomplete
+    }
+
+    /// Empty the brain's encounter log, once. Face recognition logged an encounter (who, the
+    /// phone's place name and coordinates, when) every time it matched a face. The brain tool's
+    /// `log_encounter`, which records what the wearer says, writes rows of the same shape, so the
+    /// two cannot be told apart and the whole log is erased: the people, their facts and their
+    /// follow-ups stay. `OpenGlassesApp.init()` calls it beside `run`. The store is opened only
+    /// until this has completed once.
+    @MainActor
+    @discardableResult
+    static func eraseEncounterLog(defaults: UserDefaults = .standard,
+                                  brain: () -> BrainStore = { BrainStore.shared }) -> EncounterLogOutcome {
+        if defaults.bool(forKey: encounterLogDoneKey) { return .alreadyDone }
+        guard let rows = brain().eraseAllEncounters() else { return .incomplete }
+        defaults.set(true, forKey: encounterLogDoneKey)
+        return .erased(rows: rows)
+    }
 }

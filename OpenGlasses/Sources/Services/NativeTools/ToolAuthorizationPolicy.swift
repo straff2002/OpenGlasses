@@ -186,8 +186,14 @@ enum ToolAuthorizationPolicy {
 
     /// The confirmation line for a call the person must confirm in every mode, or nil. Today that
     /// is `procedure_runner` `override` (Plan MN decision 3): the route the technician takes
-    /// instead of the rule's, with their reason, so the record's override is theirs.
+    /// instead of the rule's, with their reason, so the record's override is theirs. And
+    /// `memory_rewind` `start`: it keeps the last minutes of everything the microphone hears,
+    /// other people included, so the wearer says yes to it, never the model alone.
     static func personConfirmedSummary(tool: String, args: [String: Any]) -> String? {
+        if tool == "memory_rewind",
+           (args["action"] as? String)?.lowercased().trimmingCharacters(in: .whitespaces) == "start" {
+            return "Start memory rewind: keep the last 10 minutes of what the microphone hears, on this phone"
+        }
         guard tool == "procedure_runner",
               (args["action"] as? String)?.lowercased().trimmingCharacters(in: .whitespaces) == "override" else { return nil }
         let branch = (args["branch"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "another route"

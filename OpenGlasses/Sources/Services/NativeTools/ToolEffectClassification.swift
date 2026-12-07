@@ -51,7 +51,6 @@ extension ListNotesTool { var executionSemantics: ToolExecutionSemantics { .read
 extension ListSavedLocationsTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension SessionSearchTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension MemorySearchTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
-extension MemoryRewindTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension ConversationSummaryTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension HealthSafetyTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension NetworkCalcTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
@@ -216,6 +215,13 @@ extension RecordClipTool {
 // file — and not cancellable once the passthrough export has begun.
 extension InstantReplayTool {
     var executionSemantics: ToolExecutionSemantics { .local(.notCancellable) }
+}
+// memory_rewind's strongest action, `start`, begins keeping the last minutes of what the microphone
+// hears, in memory on the phone; `stop` clears it. `rewind` and `status` only read. Starting a
+// running buffer or stopping a stopped one lands on the same state, so a repeat is harmless. The
+// wearer confirms every `start` (`ToolAuthorizationPolicy.personConfirmedSummary`).
+extension MemoryRewindTool {
+    var executionSemantics: ToolExecutionSemantics { .local(.notCancellable, idempotency: .intrinsic) }
 }
 
 // MARK: External mutations

@@ -295,6 +295,9 @@ struct OpenGlassesApp: App {
         // The web mirror of the lens was retired (2026-11-23): delete its access token and its
         // preferences. Until it completes once.
         RetiredWebMirrorCleanup.run()
+        // And the encounter log face recognition filled: its rows can't be told from ones the
+        // wearer logged, so the log is emptied once; the people and their facts stay.
+        RetiredFaceDataCleanup.eraseEncounterLog()
         // Read the App Store storefront once for this launch (Plan HS P1 item 1), so the regional
         // defaults that depend on it answer synchronously from here on. Until it lands the
         // storefront is unknown, and unknown is never read as a particular market.
@@ -1699,6 +1702,8 @@ class AppState: ObservableObject, AppStateProtocol {
     /// power-state notifications.
     private var powerTimer: Timer?
     let memoryRewind = MemoryRewindService()
+    /// Redraws the status card when memory rewind starts or stops, so its mark never lags it.
+    private var memoryRewindObserver: AnyCancellable?
     let privacyFilter = PrivacyFilterService()
 
     /// Plan CP: one blur pass shared by every consumer that sends frames off the device. Outbound
@@ -3648,6 +3653,11 @@ class AppState: ObservableObject, AppStateProtocol {
         // Phase 4: glasses camera for OCR script capture (OCR uses the default OCRService seam).
         teleprompterService.camera = cameraService
         memoryRewind.wakeWordService = wakeWordService
+        // The status card reads `memoryRewind.isActive` through the app state, so a start or a
+        // stop redraws it: the room is never buffered without the card saying so.
+        memoryRewindObserver = memoryRewind.$isActive.removeDuplicates().dropFirst().sink { [weak self] _ in
+            Task { @MainActor in self?.objectWillChange.send() }
+        }
         videoRecorder.audioProvider = captureAudioRouter
         videoRecorder.ambientCaptionService = ambientCaptions
         // Stream-death auto-stop: announce it — the user can't tell from inside a pocket that

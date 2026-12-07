@@ -77,7 +77,9 @@ final class MedicalComplianceTests: XCTestCase {
         let expected: Set<String> = ["web_search", "send_message", "send_via", "openclaw_skills",
                                      "reading_session", "team_learning", "manual_capture",
                                      // build_addon: research, documentation pages and a test call are egress.
-                                     "build_addon"]
+                                     "build_addon",
+                                     // memory_rewind: a rolling buffer of the room's audio can hold a patient's words.
+                                     "memory_rewind"]
         XCTAssertEqual(Config.hipaaDisabledTools, expected)
     }
 

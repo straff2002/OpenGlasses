@@ -542,7 +542,10 @@ final class BrainStore: ObservableObject {
 
     /// Log that a person was encountered. The writer is the brain tool's `log_encounter`, from what
     /// the user says ("I'm meeting Sam at the café"). Face recognition wrote here until it was
-    /// removed on 2026-11-13; its entries stay readable and are erased with the person.
+    /// removed on 2026-11-13. Its rows have the same shape as a `log_encounter` without a place or a
+    /// note, so they cannot be told apart: every encounter stored before the update that added
+    /// `RetiredFaceDataCleanup.eraseEncounterLog` is erased once at launch, and the log starts again
+    /// from what the user says.
     func logEncounter(person: String, locationName: String? = nil,
                       latitude: Double? = nil, longitude: Double? = nil, context: String? = nil) {
         upsertEntity(kind: "person", name: person)
@@ -561,6 +564,16 @@ final class BrainStore: ObservableObject {
         if let ctx = context { sqlite3_bind_text(stmt, 6, ctx, -1, SQLITE_TRANSIENT) } else { sqlite3_bind_null(stmt, 6) }
         sqlite3_bind_double(stmt, 7, Date().timeIntervalSince1970)
         _ = sqlite3_step(stmt)
+    }
+
+    /// Delete every encounter, and nothing else: the people, their facts and their follow-ups stay.
+    /// Returns how many rows went, or nil when the delete failed (the store could not be opened or
+    /// written), so a caller can try again.
+    @discardableResult
+    func eraseAllEncounters() -> Int? {
+        let before = count("encounters")
+        guard exec("DELETE FROM encounters") else { return nil }
+        return before
     }
 
     /// Encounters, newest first. Pass a person to filter; nil for all.
