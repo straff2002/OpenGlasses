@@ -3,8 +3,8 @@
 **Status:** 🚧 P0 done 2026-12-07 (survey, baseline, the superseded-edition count in the eval; no
 behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (off by default),
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
-`Config.manualQueryVariantsEnabled` (off by default), not yet measured; the model-written rewrite has
-its seam only. P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
+`Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite has
+its seam only and is not measured. P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -260,6 +260,29 @@ what it was: no variant is made or searched, and every passage carries the same 
 
 Not yet: the spoken-phrasing copy of the keys, the measurement before and after on both copies,
 per-pass latency, and a phone run.
+
+**Measured (2026-12-08, Mac runner, `RETRIEVAL_EVAL_VARIANTS=1`).** The deterministic variants
+change nothing, on any key, on either model.
+
+| Questions | Model | hit@4 off → on | In-scope refused | Variants tried on | A variant's passage sent on |
+|---|---|---|---|---|---|
+| Ten keys (331) | Search-trained | 243 → 243 | 10 → 10 | 100 | 8 |
+| | Contextual | 214 → 214 | 21 → 21 | 71 | 1 |
+| Written copy (60) | Search-trained | 44 → 44 | 4 → 4 | 17 | 3 |
+| | Contextual | 39 → 39 | 5 → 5 | 15 | 1 |
+| Spoken copy (60) | Search-trained | 29 → 29 | 9 → 9 | 29 | 1 |
+| | Contextual | 20 → 20 | 17 → 17 | 16 | 0 |
+
+hit@1, MRR, the miss classes and the out-of-scope refusals (63 and 57 of 107) are the same to the
+question. Nothing was lost, and nothing was gained.
+
+Reading (not yet checked question by question): every variant is a subset of the turn's own words,
+so it cannot supply the term a spoken question lacks; and a variant never runs on a refused turn,
+which is where the spoken copy loses most (9 and 17 in-scope refusals against 4 and 5 written). The
+spoken copy's drop (44 → 29, 39 → 20) is the measure a rewrite has to move.
+
+**Deterministic variants: rejected for shipping.** The switch stays off. The code stays because it
+carries the seam the model-written rewrite needs.
 
 ### P3 — Rerank trial
 
