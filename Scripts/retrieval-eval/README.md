@@ -248,6 +248,14 @@ Scripts/retrieval-eval/run.sh
   The target is zero. A question that does ask for the older edition ("in the 2021 code", "what
   changed") carries `"asksOlder": true` in the key and is left out of the count. Out-of-scope
   questions are counted: an answered one can carry an old passage too.
+- **Printed revisions (Plan NY P4).** `RETRIEVAL_EVAL_REVISIONS=1` picks which copy answers the
+  way the app does with its manual revisions setting on: the manifest's `edition` when set, else
+  the revision printed on the document (its footer, else its front page), else the year in its
+  title; two copies of the same text are one copy, and a manifest document with `"pinned": true`
+  answers for its work whatever is newer. Without it the runner keeps the title-year rule. The run
+  prints one `revision:` line per document (the revision read, and whether it answers, is older, a
+  duplicate or alone) before the results. Measure it beside `RETRIEVAL_EVAL_SUPERSEDED`: the
+  superseded count is the number it moves.
 
 Every run prints in-scope refusals beside the hits, because a gate that refuses more out-of-scope
 questions usually refuses some in-scope ones too, and both numbers decide a gate.

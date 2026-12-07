@@ -115,6 +115,11 @@ struct VaultRetriever {
         /// symptom learning of another type is dropped and one of the turn's type ranks as any
         /// learning does.
         var isUnscopedSymptom = false
+        /// The revision or edition of the passage's document, on its `Source:` line whenever it is
+        /// known (Plan NY P4 item 6): "Title (edition: Rev C), page 12". The citation parser reads
+        /// the mark back off (`CitationEdition`), so a citation still opens its document by title,
+        /// and the edition picks between two copies with one title.
+        var sourceEdition: String?
 
         typealias Source = RetrievalSource
 
@@ -138,7 +143,7 @@ struct VaultRetriever {
         /// A passage across a page break gives the range (Plan KE P2): one number would be wrong for
         /// some of its words, and the marks in `markedText` say which.
         var citation: String {
-            var parts = [documentName]
+            var parts = [CitationEdition.marked(documentName, edition: sourceEdition)]
             if let span = pageSpan {
                 parts.append("pages \(span.first)\u{2013}\(span.last)")
             } else if let page {
@@ -1042,7 +1047,8 @@ struct VaultRetriever {
                        kind: raw.kind, figure: raw.figure, source: raw.source, printedPage:raw.printedPage,
                        editionLabel: raw.editionLabel, termRule: raw.termRule, vectorPending: raw.vectorPending,
                        pageBreaks: raw.pageBreaks, printedLabels: raw.printedLabels,
-                       isUnconfirmedRecollection: raw.source == .teamLearning && raw.isUnconfirmedRecollection)
+                       isUnconfirmedRecollection: raw.source == .teamLearning && raw.isUnconfirmedRecollection,
+                       sourceEdition: raw.source == .manual ? raw.sourceEdition : nil)
     }
 
     // MARK: - Rendering

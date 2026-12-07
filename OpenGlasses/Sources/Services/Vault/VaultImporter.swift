@@ -415,8 +415,14 @@ enum VaultImporter {
         }
 
         var ledger = VaultDocumentLedger.load(from: ledgerDir)
+        // Plan NY P4: the revision printed on a manual indexed before it was read, from the text
+        // already stored. Nothing is re-indexed.
+        if Config.manualRevisionsEnabled {
+            ledger = backfillPrintedRevisions(ledger, store: store, directory: ledgerDir)
+        }
         let plan = VaultDocumentLedger.plan(current: ledger, desired: desired)
         guard !plan.isNoop else {
+            if Config.manualRevisionsEnabled { try forgetUnlisted(ledger: ledger, namespace: namespace, store: store) }
             try capturedCatalog.reconcileReviewedVault(manifest.id)
             return ledger
         }
@@ -531,12 +537,57 @@ enum VaultImporter {
                                  structuredHeadings: extracted.structuredHeadings,
                                  diagramPages: extracted.diagramPages,
                                  sourceContentHash: want.sourceContentHash,
-                                 physicalPageCount: extracted.pageCount))
+                                 physicalPageCount: extracted.pageCount,
+                                 // Plan NY P4: the revision printed on its first pages and footer.
+                                 printedRevision: PrintedRevision.read(
+                                    pages: extracted.text.components(separatedBy: VaultDocumentExtractor.pageSeparator))))
         }
         ledger.entries = entries
         try ledger.save(to: ledgerDir)
+        if Config.manualRevisionsEnabled { try forgetUnlisted(ledger: ledger, namespace: namespace, store: store) }
         try capturedCatalog.reconcileReviewedVault(manifest.id)
         return ledger
+    }
+
+    // MARK: - Plan NY P4: revisions read, rows reconciled
+
+    /// Read the printed revision of every ledger entry written before it was read, from the text
+    /// the store already holds for it, and save the ledger when anything was read. A document the
+    /// store no longer holds is left for the sync's own plan.
+    @MainActor
+    static func backfillPrintedRevisions(_ ledger: VaultDocumentLedger, store: DocumentStore,
+                                         directory: URL) -> VaultDocumentLedger {
+        var ledger = ledger
+        var changed = false
+        for index in ledger.entries.indices where ledger.entries[index].printedRevision == nil {
+            let pages = store.pageTextsSplitAtBreaks(documentId: ledger.entries[index].documentId).map(\.text)
+            guard !pages.isEmpty else { continue }
+            ledger.entries[index].printedRevision = PrintedRevision.read(pages: pages)
+            changed = true
+        }
+        if changed { try? ledger.save(to: directory) }
+        return ledger
+    }
+
+    /// Forget every document in `namespace` that `ledger` does not list (Plan NY P4 item 5).
+    /// Only the vault's own manual namespace is ever passed (`DocumentStore.vaultNamespace`): a
+    /// team learning (`learning:`), a photographed manual (`captured:`) and another vault's
+    /// manuals are in namespaces of their own and are never read here. Each forget is the checked,
+    /// namespace-scoped one, so a row in any other namespace cannot be touched. Returns how many
+    /// went.
+    @MainActor
+    @discardableResult
+    static func forgetUnlisted(ledger: VaultDocumentLedger, namespace: String, store: DocumentStore) throws -> Int {
+        guard DocumentStore.isVaultNamespace(namespace) else { return 0 }
+        let stale = VaultDocumentLedger.unlisted(storedIds: store.list(namespace: namespace).map(\.id), ledger: ledger)
+        for documentId in stale {
+            do {
+                try store.forget(documentId: documentId, inNamespace: namespace)
+            } catch {
+                throw ImportError.documentFailed(error.localizedDescription)
+            }
+        }
+        return stale.count
     }
 
     // MARK: - Packs (Plan EG)

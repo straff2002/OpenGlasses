@@ -236,10 +236,13 @@ final class TableLookupTool: NativeTool {
             hashes: VaultTableChecks.documentHashes(VaultImporter.documentLedger(for: vaultId)),
             requireChecked: Config.organizationRequiresTableChecks)
         let editions = session.documentEditions(of: store)
+        func key(_ table: DocumentStore.StoredTable) -> String {
+            editions.key(documentId: table.documentId, title: table.documentName)
+        }
         if !namedDocument,
-           let titles = editions.searchableTitles(for: EditionRequest.parse(said, editions: editions),
-                                                  among: Array(Set(stored.map(\.documentName)))) {
-            stored = stored.filter { titles.contains($0.documentName) }
+           let keys = editions.searchableKeys(for: EditionRequest.parse(said, editions: editions),
+                                              among: Array(Set(stored.map(key)))) {
+            stored = stored.filter { keys.contains(key($0)) }
         }
         // The tables of the photographed manuals this job may read (Plan JN P4), with the phone's
         // checks of them, keyed by each captured revision's identity. Not an edition of a vault

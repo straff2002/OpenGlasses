@@ -5191,6 +5191,16 @@ struct Config {
         set { UserDefaults.standard.set(newValue, forKey: "myManualsEnabled") }
     }
 
+    /// Plan NY P4: copies of one manual are told apart by the revision printed on them. With it
+    /// on, the newest copy of a work answers (or the one a company pinned), a copy at the same
+    /// revision or with the same text answers once, a `Source:` line names the revision, My
+    /// Manuals says once when a book is older than (or the same as) another copy, and a vault's
+    /// sync forgets indexed manuals its ledger no longer lists. Off by default until its phone
+    /// run; Settings › Advanced & Support › Advanced › Developer. The revision is read and stored
+    /// at import either way, which changes nothing by itself.
+    @UserDefaultsBacked("manualRevisionsEnabled", default: false)
+    static var manualRevisionsEnabled: Bool
+
     /// Display mirror of the last license validation. **Not authoritative** — it is a plain mutable
     /// preference, so it is exactly as forgeable as any other. Entitlement decisions re-verify the
     /// stored license code itself; this only drives settings copy.

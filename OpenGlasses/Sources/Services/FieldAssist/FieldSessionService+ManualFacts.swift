@@ -72,9 +72,10 @@ extension FieldSessionService {
         var checked = VaultTableChecks.applied(stored, checks: signal.checks,
                                                hashes: VaultTableChecks.documentHashes(signal.ledger),
                                                requireChecked: signal.requireChecked)
-        let titles = Array(Set(checked.map(\.documentName)))
-        if let newest = editions.searchableTitles(for: .newest, among: titles) {
-            checked = checked.filter { newest.contains($0.documentName) }
+        // Keyed by document id when editions are read from copies (Plan NY P4), by title before.
+        let keys = Array(Set(checked.map { editions.key(documentId: $0.documentId, title: $0.documentName) }))
+        if let newest = editions.searchableKeys(for: .newest, among: keys) {
+            checked = checked.filter { newest.contains(editions.key(documentId: $0.documentId, title: $0.documentName)) }
         }
         return checked.map {
             TableLookup.Source(documentId: $0.documentId, documentName: $0.documentName, table: $0.table,

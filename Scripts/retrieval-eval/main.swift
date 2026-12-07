@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import NaturalLanguage
 import PDFKit
@@ -183,7 +184,27 @@ struct RetrievalEvalMain {
         // A vault holding a work in more than one edition answers from the newest unless the
         // question reaches past it, as the app's retrieval factory does.
         let documents = manifestDocuments(in: vault)
-        let editions = DocumentEditions(entries: documents.map { (title: $0.title, kind: $0.kind, edition: $0.edition) })
+        var editions = DocumentEditions(entries: documents.map { (title: $0.title, kind: $0.kind, edition: $0.edition) })
+        // Plan NY P4: RETRIEVAL_EVAL_REVISIONS="1" orders copies as the app does with its manual
+        // revisions setting on: by the manifest's edition, else the revision printed on the
+        // document, else the title's year; the same text twice is one copy, and a `pinned` copy
+        // answers for its work. Keyed by title here, since an eval vault's titles are unique.
+        if env["RETRIEVAL_EVAL_REVISIONS"] == "1" {
+            let copies = documents.map { document -> ManualCopy in
+                let stored = store.documents.first { $0.name == document.title }
+                let printed = stored.map { PrintedRevision.read(pages: store.pageTextsSplitAtBreaks(documentId: $0.id).map(\.text)) }
+                let hash = (try? Data(contentsOf: document.url)).map { SHA256.hash(data: $0).map { String(format: "%02x", $0) }.joined() }
+                return ManualCopy(id: document.title, title: document.title, kind: document.kind, edition: document.edition,
+                                  printed: printed, contentHash: hash, pinned: document.pinned)
+            }
+            editions = DocumentEditions(copies: copies)
+            for copy in copies {
+                let label = editions.labels[copy.id] ?? "no revision read"
+                let role = editions.duplicates[copy.id].map { _ in "duplicate" }
+                    ?? (editions.work(of: copy.id)?.first?.id == copy.id ? "answers" : editions.work(of: copy.id) == nil ? "alone" : "older")
+                print("revision: \(copy.title) — \(label) — \(role)")
+            }
+        }
         let open = RetrievalEvidencePolicy(similarityFloor: 0)
         // Plan NY P0: RETRIEVAL_EVAL_SUPERSEDED="1" or "1,3" names the documents a newer copy has
         // replaced, by their place in the manifest (from 1). The run then counts the passages sent
@@ -302,7 +323,7 @@ struct RetrievalEvalMain {
         return file
     }
 
-    struct Document { let title: String; let url: URL; let kind: String?; let edition: String?; let source: URL? }
+    struct Document { let title: String; let url: URL; let kind: String?; let edition: String?; let source: URL?; var pinned = false }
 
     /// The text of a PDF as `Scripts/extract-manual-text.swift` writes it, extracted once into the
     /// work folder (never the repository) and reused.
@@ -354,7 +375,7 @@ struct RetrievalEvalMain {
     /// The manifest's documents, read with only the fields this needs.
     static func manifestDocuments(in vault: URL) -> [Document] {
         struct Manifest: Decodable {
-            struct Entry: Decodable { let file: String; let title: String; let kind: String?; let edition: String?; let source: String? }
+            struct Entry: Decodable { let file: String; let title: String; let kind: String?; let edition: String?; let source: String?; let pinned: Bool? }
             let documents: [Entry]?
             let documents_dir: String?
         }
@@ -365,7 +386,7 @@ struct RetrievalEvalMain {
         let dir = manifest.documents_dir.map { vault.appendingPathComponent($0, isDirectory: true) } ?? vault
         return (manifest.documents ?? []).map {
             Document(title: $0.title, url: dir.appendingPathComponent($0.file), kind: $0.kind, edition: $0.edition,
-                     source: $0.source.map { dir.appendingPathComponent($0) })
+                     source: $0.source.map { dir.appendingPathComponent($0) }, pinned: $0.pinned == true)
         }
     }
 

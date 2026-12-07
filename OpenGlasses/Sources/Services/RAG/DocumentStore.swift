@@ -75,6 +75,9 @@ final class DocumentStore: ObservableObject {
         /// What is printed on those pages, by physical page, where the manual's labels say
         /// (`withPrintedLabels`). The store's row knows nothing of them.
         var printedLabels: [Int: String] = [:]
+        /// The revision or edition the passage's document is, for its `Source:` line (Plan NY P4
+        /// item 6), set by the retrieval factory whenever it is known. The store never sets it.
+        var sourceEdition: String?
     }
 
     // MARK: - Published

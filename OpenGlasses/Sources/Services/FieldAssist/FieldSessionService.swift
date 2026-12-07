@@ -2693,9 +2693,10 @@ final class FieldSessionService: ObservableObject {
 
     // MARK: - Editions (Plan IV P2)
 
-    /// The works the vault holds in more than one edition, read off its manifest.
+    /// The works the vault holds in more than one edition, read off its manifest; with
+    /// `Config.manualRevisionsEnabled`, its indexed copies keyed by document id (Plan NY P4).
     func documentEditions(of store: VaultStore) -> DocumentEditions {
-        DocumentEditions(documents: store.manifest.documents)
+        Self.documentEditions(of: store.manifest)
     }
 
     /// What the model is told about editions beside a turn's passages, or nil when the vault holds
@@ -2706,6 +2707,19 @@ final class FieldSessionService: ObservableObject {
         let editions = documentEditions(of: store)
         guard !editions.isEmpty else { return nil }
         switch request {
+        case .newest where editions.keyedByDocumentId:
+            // Plan NY P4: copies can share a title, so each is named with its revision, and a copy
+            // a company pinned is said to be its choice rather than the newest.
+            let works = editions.works.map { work in
+                let pinned = work.contains { $0.order > work[0].order }
+                return "\(work[0].title) (\(work[0].label)) is "
+                    + (pinned ? "the edition your company chose" : "the newest edition") + "; "
+                    + work.dropFirst().map { "\($0.title) (\($0.label))" }.joined(separator: ", ")
+                    + (work.count > 2 ? " are" : " is") + " loaded as well"
+            }
+            return "EDITIONS: these passages are from the edition that answers by default. " + works.joined(separator: ". ")
+                + ". Use another edition only when the technician asks for it by its revision or year, as the previous edition, "
+                + "or to compare editions."
         case .newest:
             let works = editions.works.map { work in
                 "\(work[0].title) is the newest edition; "
@@ -2807,9 +2821,16 @@ final class FieldSessionService: ObservableObject {
     /// filter is on the vault's manual namespace only; learnings and photographed manuals are
     /// searched as before.
     func editionDocumentIds(store: VaultStore, documentStore: DocumentStore?, editionRequest: EditionRequest) -> [String]? {
-        guard let documentStore,
-              let titles = documentEditions(of: store).searchableTitles(for: editionRequest,
-                                                                         among: store.manifest.documents.map(\.title))
+        guard let documentStore else { return nil }
+        let editions = documentEditions(of: store)
+        // Plan NY P4: keyed by document id, so two copies with one title are told apart, and a
+        // duplicate copy is left out whatever the request.
+        if editions.keyedByDocumentId {
+            let stored = documentStore.list(namespace: DocumentStore.vaultNamespace(store.manifest.id))
+            guard let ids = editions.searchableKeys(for: editionRequest, among: stored.map(\.id)) else { return nil }
+            return stored.map(\.id).filter(ids.contains)
+        }
+        guard let titles = editions.searchableTitles(for: editionRequest, among: store.manifest.documents.map(\.title))
         else { return nil }
         return documentStore.list(namespace: DocumentStore.vaultNamespace(store.manifest.id))
             .filter { titles.contains($0.name) }.map(\.id)
@@ -2976,7 +2997,12 @@ final class FieldSessionService: ObservableObject {
                     }
                 }
                 if labelsEditions, space.source == .manual {
-                    passage.editionLabel = editions.edition(of: raw.documentName)?.label
+                    passage.editionLabel = editions.edition(of: editions.key(documentId: raw.documentId,
+                                                                             title: raw.documentName))?.label
+                }
+                // Plan NY P4 item 6: the revision on the Source line whenever it is known.
+                if editions.keyedByDocumentId, space.source == .manual {
+                    passage.sourceEdition = editions.labels[raw.documentId]
                 }
                 return passage
             }
@@ -3716,7 +3742,14 @@ final class FieldSessionService: ObservableObject {
         }
         let wanted = citation.title.lowercased()
         let entries = VaultImporter.documentLedger(for: store.manifest.id).entries
-        guard let entry = entries.first(where: { $0.title.lowercased() == wanted })
+        // Plan NY P4 item 6: two copies can share a title (the same PDF added twice, two
+        // revisions with one name); the citation's edition says which, else the copy that answers.
+        let sameTitle = entries.filter { $0.title.lowercased() == wanted }
+        let chosen = sameTitle.count > 1
+            ? documentEditions(of: store).preferredCopy(among: sameTitle.map(\.documentId), edition: citation.edition)
+                .flatMap { id in sameTitle.first { $0.documentId == id } }
+            : nil
+        guard let entry = chosen ?? sameTitle.first
                 ?? entries.first(where: { $0.title.lowercased().contains(wanted) }) else {
             let removed = removedManualTitles[store.manifest.id] ?? []
             return removed.contains(where: { $0.lowercased() == wanted || $0.lowercased().contains(wanted) })

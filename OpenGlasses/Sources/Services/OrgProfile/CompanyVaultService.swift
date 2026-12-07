@@ -867,7 +867,7 @@ final class LiveCompanyVaultInstaller: CompanyVaultInstalling {
             // Plan LV: the company's copy, with the revision its row names, so a published vault's
             // checklist can tell it from the technician's own and compare it with what is expected.
             let document = VaultDocument(file: manual.fileName, title: manual.title, kind: "company_manual",
-                                         revision: manual.revision, origin: .company)
+                                         revision: manual.revision, origin: .company, pinned: manual.pinned)
             switch manual.kind {
             case .pdf, .md:
                 kept.append(.init(document: document, files: [manual.fileName: item.file]))
@@ -881,7 +881,8 @@ final class LiveCompanyVaultInstaller: CompanyVaultInstalling {
                 let reading = manual.fileName + ".reading.pdf"
                 kept.append(.init(document: VaultDocument(file: manual.fileName, title: manual.title, kind: "company_manual",
                                                           source: reading, personalReadingCopy: true,
-                                                          revision: manual.revision, origin: .company),
+                                                          revision: manual.revision, origin: .company,
+                                                          pinned: manual.pinned),
                                   files: [manual.fileName: copy.original, reading: copy.readingPDF]))
             }
         }
