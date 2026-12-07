@@ -330,7 +330,11 @@ title years now decide where the printed revisions cannot.
 Not met: "two copies in different vaults" at retrieval. One lookup searches one source, so across
 vaults only the My Manuals note applies. The measurement above is two copies in one vault.
 
-Not yet compiled as an app or run as tests when this was written: see the pull request.
+Built and tested 2026-12-08: Debug and Release simulator builds, and 368 test classes (4,358 tests,
+none failing) covering the manual, vault, citation and guard suites.
+
+Known gap: a company catalog row that changes only `pinned`, with the same revision, is not applied,
+because manuals are staged by comparing revisions. It goes with the portal side of the pin.
 
 ### P5 — Diagram pages described when a vault is published
 
