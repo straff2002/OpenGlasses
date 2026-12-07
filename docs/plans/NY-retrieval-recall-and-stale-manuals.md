@@ -1,0 +1,301 @@
+# Plan NY — Find the right passage more often, and never an old one
+
+**Status:** 🚧 P0 done 2026-12-07 (survey, baseline, the superseded-edition count in the eval; no
+behaviour change). P1–P7 not built. Findings under P0.
+
+This plan is written for an agent that has none of the conversation behind it. It follows a review
+of how manual search compares with current practice and recent research on outdated documents; the
+findings that matter are stated in each phase.
+
+## Goal
+
+Raise how often manual search puts the right passage in what the model is sent, without giving up
+any refusal, and make sure a superseded manual never answers unasked.
+
+Today (Plan IV's figures, search-trained model): code book hit@4 is 243 of 331, and the ungated top
+20 holds the answer for 0.68 of questions. Symptom questions reach the top four on 3 of 12.
+
+## Rules for the agent
+
+- Read `CLAUDE.md`, `docs/plans/README.md` and Plan IV (`IV-manual-retrieval-rounds.md`) first.
+  Plan IV already measured and rejected fusion, a deeper pool, token max-sim, section titles in the
+  embedded text and cross-reference following. Do not repeat them without a new reason.
+- **One variable at a time.** Every change is measured with `Scripts/retrieval-eval` on the same
+  answer keys, before and after, with the paired comparison. A change that lowers any key or any
+  out-of-scope refusal count is not shipped without the owner's decision.
+- **Open the output behind every score change.** A gain that cannot be explained by reading the
+  passages is treated as a bug.
+- The answer keys and manuals are licensed and local. Never commit them, quote them, or put their
+  text in a PR, a test or a log. Report aggregates only.
+- Work in a worktree, never on the shared `main` checkout. One build at a time: read and add a line
+  to the builder queue file before any `xcodebuild`. Pass `SWIFT_EMIT_LOC_STRINGS=NO`.
+- One PR per phase. A Release build before each PR. Update this plan's status in the same PR.
+- New behaviour ships behind a `Config` flag, off by default, until its phone run is done.
+- Everything stays on the phone. No new network egress and no new dependency without asking.
+- Stop and ask the owner at each point marked **Decision**.
+
+## Phases
+
+### P0 — Survey and baseline (no behaviour change)
+
+1. Run the eval on every local key with the current build. Record hit@1, hit@4, MRR, the miss
+   classes and the refusal counts. This is the baseline for every later phase.
+2. Answer these from the code, with file paths, and write the answers into this plan:
+   - When a vault or manual is updated or re-imported, are the old copy's chunks and vectors
+     removed?
+   - Is the same manual in My Manuals and a company or published vault detected as one work?
+   - Is a revision letter or date printed on a manual read anywhere at ingest?
+   - Does a `Source:` line carry the edition when only one edition is loaded?
+   - Is the wearer ever told a manual is old or has a newer copy?
+3. Add supersession cases to a local key: at least 20 questions whose answer differs between two
+   editions, run with both loaded. Add a metric: the share of sent passages from a superseded
+   edition when the turn did not ask for one. The target is zero.
+
+**Done when:** the baseline table and the five answers are in this plan.
+
+#### What P0 found (2026-12-07, `main` @ `e2ccb44d8`)
+
+**Baseline.** `Scripts/retrieval-eval` on a Mac, the ten local keys (331 scored questions, 107
+out of scope), the shipped gate for each model, six passages for a clause-numbered document and
+four otherwise. Counts only. hit@1 / hit@4 are read off four passages; "as sent" is the questions
+answered somewhere in what the model is sent.
+
+| Model | hit@1 | hit@4 | MRR | As sent | Refused in scope | Refused out of scope | Misses: ranking / recall / duplicates / chunk boundary |
+|---|---|---|---|---|---|---|---|
+| Search-trained | 160 | 243 | 0.61 | 254 | 10 | 63 of 107 | 55 / 26 / 4 / 3 |
+| Contextual (the default) | 141 | 214 | 0.55 | 224 | 21 | 57 of 107 | 72 / 32 / 11 / 2 |
+| Sentence | 122 | 181 | 0.49 | 187 | 46 | 72 of 107 | 110 / 30 / 8 / 2 |
+
+Per key, search-trained model (scored: hit@1 / hit@4 / as sent, refused in scope / out of scope):
+
+| Key | Scored | hit@1 | hit@4 | As sent | Refused in / out |
+|---|---|---|---|---|---|
+| Furnace pair (example vault) | 18 | 14 | 17 | 17 | 0 / 10 of 18 |
+| Refrigerators, service | 35 | 12 | 23 | 23 | 1 / 4 of 10 |
+| Refrigerators, owner | 30 | 6 | 17 | 17 | 0 / 4 of 10 |
+| Heat pump, service | 27 | 9 | 18 | 19 | 4 / 3 of 8 |
+| Network switch, install | 23 | 12 | 20 | 20 | 0 / 4 of 7 |
+| Drive | 31 | 11 | 17 | 20 | 3 / 7 of 9 |
+| Code book, newest edition | 66 | 26 | 44 | 49 | 0 / none asked |
+| Regulation 1 (English) | 34 | 22 | 28 | 30 | 0 / 6 of 15 |
+| Regulation 2 (English) | 33 | 19 | 27 | 27 | 2 / 12 of 15 |
+| Manual 3 (English) | 34 | 29 | 32 | 32 | 0 / 13 of 15 |
+
+The totals match Plan KQ's P1 figures for the search-trained model (243, 254, 10, 63), so nothing
+has moved since. Each run's outcomes file is kept in its work folder for the paired comparisons.
+
+**Where the answer sits.** The model is sent four passages, or six, so an answer at rank 20 is as
+lost to the technician as one at rank 40. Search-trained model, the first passage that holds the
+answer, by its rank (ranks past 4 are read from the ungated candidates, 30 deep):
+
+| Rank | 1 | 2–4 | 5–6 | 7–10 | 11–20 | 21–30 | Not in 30 |
+|---|---|---|---|---|---|---|---|
+| Questions (of 331) | 160 | 83 | 23 | 11 | 21 | 6 | 27 |
+
+88 questions miss the four. 34 of them sit at ranks 5 to 10, where more context around a hit (P1)
+or a better order (P3) can reach them. 54 sit past rank 10 or outside the 30 altogether: 16% of the
+questions, and no reordering of a short list finds those. That is the case for P1 and P2 as
+drafted. The miss classes above put the line at 30, which is a generous bar; read by depth, P1 and
+P2 go first and P3 after, as the plan orders them.
+
+The symptom questions (3 of 12, Plan KG) were not run again: no key file for them was found with
+the local keys. P6 needs them written down as a key first.
+
+**Superseded editions.** A local key of 24 questions whose answer differs between the two editions
+of the code book (a changed quantity, a rule number that now means something else), 3 of them
+asking for the older edition by name. The runner gained `RETRIEVAL_EVAL_SUPERSEDED` (the superseded
+documents by their place in the manifest) and the key gained `asksOlder`; a line counts the
+passages sent from a superseded document on questions that did not ask for one
+(`RetrievalEval.run(superseded:)`, tested in `LocalManualEvalTests`). Both editions loaded:
+
+| Two copies loaded as | Model | Superseded passages sent, unasked | Questions sent at least one | hit@1 / hit@4 of 24 |
+|---|---|---|---|---|
+| Titles that carry the year (recognised as editions) | Search-trained | **0 of 122** | 0 of 21 | 17 / 22 |
+| | Contextual | **0 of 122** | 0 of 21 | 17 / 21 |
+| The same books, titles without a year (not recognised) | Search-trained | 63 of 125 (0.50) | 21 of 21 | 9 / 22 |
+| | Contextual | 60 of 125 (0.48) | 21 of 21 | 11 / 21 |
+
+Plan IV P2's rule holds wherever it applies: zero. Where nothing tells the app the two copies are
+one work, half of what is sent is the old edition, on every question, and the old copy is the first
+passage for about half of the questions the new one would have led. That is My Manuals today, and
+any vault whose two copies have no year in the title. It is the number P4 has to bring to zero.
+
+**The five answers, from the code.** Paths are under `OpenGlasses/Sources/Services/`.
+
+1. **Are the old copy's chunks and vectors removed on an update or re-import? Yes inside a vault,
+   and there is no replace in My Manuals.** Chunks and their vectors are rows of one table
+   (`RAG/DocumentStore.swift`, `doc_chunks.embedding`), so deleting a document deletes its vectors.
+   `DocumentStore.ingest` only ever adds, under a new id. A vault's sync
+   (`Vault/VaultImporter.swift`, `syncDocumentsLocked`) reads the per-vault ledger
+   (`Vault/VaultDocumentLedger.swift`, `plan(current:desired:)`, keyed by the manifest's `file`),
+   forgets a file that left the manifest or whose content hash, title or source changed, and only
+   then ingests. `DocumentStore.forget(documentId:inNamespace:)` is a checked transaction. A
+   company manual is replaced by file name through the same sync
+   (`OrgProfile/CompanyVaultPlan.swift`, `OrgProfile/CompanyVaultService.swift` `applyManuals`,
+   `Vault/VaultDocumentCarry.swift`); a vault pack ships no documents, so a pack update touches
+   none. **My Manuals never replaces:** `Vault/PersonalManualLibrary.swift` `addPrepared` gives
+   every added file a new name and appends it, with no hash or title check, so the same PDF added
+   twice, or a new edition added beside the old one, is two documents until the wearer removes one.
+   Old rows can also outlive a sync, read from the code and not reproduced: a ledger that cannot be
+   read is taken as empty (everything is ingested again beside the old rows); an ingest killed
+   part-way leaves a document the ledger does not list; `VaultImporter.uninstall(id:)` without a
+   store leaves the vault's chunks. Retrieval searches the vault's whole namespace and never asks
+   the ledger, so such a row answers. No sweep removes them.
+2. **Is the same manual in My Manuals and in a company or published vault one work? No.** Identity
+   is the vault and the file (`Vault/ManualLibraryAdmission.swift`, `identity`). Hashes are compared
+   inside one vault's ledger, for the additions allowance, and for the published-vault checklist
+   (`OrgProfile/ExpectedManualMatch.swift`), never across vaults for retrieval. `VaultRetriever`
+   has no duplicate removal. One lookup searches one source: the session's vault or My Manuals
+   (`Vault/ManualQuota.swift`, `ManualSource.resolve`). Inside one source both copies answer:
+   `PersonalManualLibrary.lookup` searches every selected book and tells the model to cite each,
+   and a session vault's two copies are editions only when `DocumentEditions` can order them (3).
+3. **Is a revision or date printed on the manual read at ingest? No.** Nothing reads "Rev C", a
+   date or "Supersedes" from the text, the PDF's metadata or the file's dates. The extractor reads
+   printed page numbers from the footer band and nothing else there. What exists is declared, not
+   read: `VaultDocument.edition` (free text typed by a vault's author; My Manuals has no such
+   field), `VaultDocument.revision` (a SHA-256 of the content, not a printed revision), a published
+   vault's `ExpectedManual` edition and revision, and the last year in a title, which
+   `Vault/DocumentEditions.swift` uses when `edition` is not set. A company manual's title is its
+   file name.
+4. **Does the `Source:` line carry the edition when one edition is loaded? No.** The line is the
+   document's title with the page, figure or section (`Vault/VaultRetriever.swift`, `passageLine`
+   and `Passage.citation`), so an edition shows only when the title holds it. The `(edition: …)`
+   mark goes before the passage text, not in the `Source:` line, and only when the vault holds two
+   editions of the work and the turn reaches past the newest (`FieldAssist/FieldSessionService.swift`
+   `makeRetriever`, `labelsEditions`). A My Manuals citation is the title and a short id.
+5. **Is the wearer told a manual is old or has a newer copy? Only for a published vault, and only
+   as "a different revision".** A vault that lists the manuals it expects shows "On this phone",
+   "A different revision" or "Missing" per manual (`OrgProfile/CompanyVaultPlan.swift`
+   `ManualChecklist`, `App/Views/CompanyVaultRowsView.swift`), and the model is given a line to
+   say when the vault's own index cites a page of such a manual
+   (`OrgProfile/PublishedVaultAnswerNote.swift`, `OrgProfile/CitationEditionCheck.swift`). Nothing
+   says older or newer, and nothing exists for My Manuals or for a company vault without an
+   expected list. With two recognised editions the model, not the wearer, is told which answered.
+
+**What that means for P4.** Editions are recognised inside one vault, from a label someone typed
+or a year in the title. The gaps are: My Manuals (no edition field, no check on adding, both copies
+answer), two copies whose titles carry no year, the edition missing from a one-edition citation,
+and rows a sync left behind. The last is not in P4 as drafted and is added there as item 5.
+
+### P1 — First-stage recall
+
+The answer is outside the top 20 for about a third of code-book questions, so ranking work cannot
+reach it. Try, separately:
+
+- **Larger context around a hit.** Keep the stored chunks; when a chunk is chosen, send its
+  neighbours in the same section up to a budget ("retrieve small, read large"). No re-index.
+- **Larger chunks** (about 1,400 and 2,000 characters) for prose manuals only. This needs a
+  re-index, so measure on the Mac runner first.
+
+Hold the characters sent per retrieval roughly equal when comparing, or the comparison only
+measures context size.
+
+**Done when:** one variant raises the share of questions answered somewhere in what is sent, with
+refusals unchanged, or both are recorded as rejected with their numbers.
+
+### P2 — Query variants
+
+Build Plan FQ's deterministic query variants (read `FQ-*.md`; keep its design). Add to the local
+keys a spoken-phrasing copy of at least 50 questions: conversational wording, pronouns, a fault
+described rather than named. Measure variants on both the written and spoken copies.
+
+**Decision:** whether a model-written rewrite of the turn's question may run before the per-turn
+passage block, on cloud models only. It costs a call per turn.
+**Decided 2026-12-07 (owner): yes, support it.** Built after the deterministic variants and
+measured beside them on the written and spoken copies: cloud models only, behind its own flag, off
+by default, and under the same rule as every variant (it can reach a passage, never justify one:
+the evidence gate is judged on the technician's own words).
+
+**Done when:** spoken-phrasing hit@4 is reported before and after, and the deterministic variants
+are shipped or rejected.
+
+### P3 — Rerank trial
+
+Only after P1 and P2. Measure first how many remaining misses are "ranking" class: the answer is in
+the top 20 to 50 but not in what is sent. If that is under 10% of questions, stop and record it.
+
+Otherwise trial a rerank of the top 30 to 50.
+
+- **The rerank runs after the edition filter and model scoping, never before.** Published research
+  finds rerankers prefer older, denser text.
+- It never overrides the named-table, clause or spoken-code groups.
+- It never turns a refusal into an answer: the evidence gate is judged on the first-stage result.
+
+**Decision:** which reranker. Options are the turn's own cloud model (the +0.07 estimate in Plan
+IV), or a small on-device cross-encoder as a Core ML download. The second is a new model asset and
+needs a phone run for latency and heat.
+
+**Done when:** the paired comparison is reported with the count of questions gained and lost, and
+the supersession metric from P0 is still zero.
+
+### P4 — Old and duplicate manuals
+
+Depends on P0's answers. Build what is missing:
+
+1. **Read the revision at ingest.** A pure parser for the revision letter, number and date on a
+   manual's first pages and footers ("Rev C", "03/2021", "Supersedes 507268-01"). Unit-tested on
+   synthetic strings written for the tests. Store it with the document.
+2. **One work across corpora.** A pure key for "the same work" (normalised title, manufacturer part
+   number of the manual where printed, model tokens). Two documents with the same key and different
+   revisions are editions of one work, wherever they live, and Plan IV P2's rule applies to them.
+   Two with the same key and revision are duplicates: one answers.
+3. **Say the edition.** The `Source:` line carries the revision or edition whenever it is known.
+4. **Tell the wearer once**, on the phone, when a manual they added is older than a copy in a vault
+   they can use. Never spoken during a job.
+
+5. **No row without a ledger entry answers.** Found in P0: a sync that could not read its ledger,
+   or was killed part-way, leaves a document the vault no longer lists, and retrieval still
+   searches it. Reconcile the store with the ledger at sync (forget what the ledger does not
+   list), with a headless test for each of the three cases P0 names.
+
+**Decision:** when two copies are the same work, which wins: the company vault's, or the newest by
+revision date. Recommended: the newest, with the company able to pin one.
+
+**Done when:** the supersession metric is zero with the two copies in different vaults, and the
+parser and key have headless tests.
+
+### P5 — Diagram pages described when a vault is published
+
+Not on the phone. In the vault publishing tooling (Plans LV and LW), add an optional step that
+writes a short description and keyword list for each page classed as a diagram, stored in the vault
+as that page's searchable words. The phone keeps showing the page through `manual_figure`.
+
+**Decision:** which model writes the descriptions, and that a person reviews them before signing.
+
+**Done when:** on a vault with described diagrams, questions whose answer is a diagram page reach
+the top four more often, measured on a local key of at least 20 such questions.
+
+### P6 — Symptoms ask before they search
+
+A turn that describes a symptom without a model, a fault code or a component gets one clarifying
+question, or the matching procedure, before retrieval. Build the classifier as a pure function over
+the turn's words and the job's known unit. Reuse Plan KG's symptom key (3 of 12 today).
+
+**Done when:** the symptom key is reported before and after, counting a correct clarifying question
+as a pass, and no question in the other keys is wrongly sent to a clarifying question.
+
+### P7 — A gate in CI and counts from the field
+
+1. A small manual written for the repository (original text, no licence), with about 40 questions
+   including 10 out-of-scope and 5 false-premise. CI runs the eval on it and fails below a recorded
+   floor. This is a tripwire for regressions, not a measure of quality.
+2. The support report gains counts, never text: lookups, refusals by reason, second misses in a
+   turn, and lookups answered from an older edition.
+
+**Done when:** CI fails on a deliberately broken retriever, and the counts appear in a support
+report from the simulator.
+
+## Order and dependencies
+
+P0 first. P1 and P2 next, in either order. P3 only after both. P4 after P0. P5, P6 and P7 are
+independent of the rest and of each other.
+
+## Not in this plan
+
+Graph retrieval over manuals, page-image search, semantic or proposition chunking, and reading chart
+values (Plan LX).
+
+## Owed after the build
+
+A phone run for each shipped phase (latency per turn, a re-index if P1 changes chunk size), and a
+catalog sync for any new screen text.

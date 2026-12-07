@@ -96,6 +96,8 @@ The answer key is a JSON-lines file, one question per line. Lines starting with 
 - `pages`: the document title as it appears in the vault manifest, mapped to the pages that answer.
 - `outOfScope`: the documents don't answer the question, so the gate should refuse it.
 - `multi`, `doubt`, `note`: optional.
+- `asksOlder`: the question asks for an older edition by name, so it is left out of the superseded
+  count (see `RETRIEVAL_EVAL_SUPERSEDED`).
 
 Write questions the way a technician would ask them, not the way the book phrases its headings. If
 your material is a workbook or an exam with worked answers, the questions and the cited rules make
@@ -231,6 +233,21 @@ Scripts/retrieval-eval/run.sh
 
   `--across` lets the score cross the ranking groups. Without it, the groups, a named table's rows
   before its page, and the clause tier's order stay as shipped. Give one embedder's files per run.
+
+- **Superseded editions (Plan NY P0).** `RETRIEVAL_EVAL_SUPERSEDED="1"` (or `"1,3"`) names the
+  documents a newer copy has replaced, by their place in the manifest (from 1). That is what you
+  know about the documents, not what the app recognises: load the two copies however the case you
+  are measuring has them (titles with or without a year, the manifest's `edition` set or not). A
+  line then counts, over the questions that do not ask for an older edition, the passages sent and
+  how many came from a superseded document:
+
+  ```
+  [EVAL]   superseded editions, unasked: 0 of 268 passages sent (0.00) · 0 of 52 questions
+  ```
+
+  The target is zero. A question that does ask for the older edition ("in the 2021 code", "what
+  changed") carries `"asksOlder": true` in the key and is left out of the count. Out-of-scope
+  questions are counted: an answered one can carry an old passage too.
 
 Every run prints in-scope refusals beside the hits, because a gate that refuses more out-of-scope
 questions usually refuses some in-scope ones too, and both numbers decide a gate.
