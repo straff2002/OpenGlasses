@@ -4,6 +4,7 @@ import XCTest
 /// Copies of one manual (Plan NY P4 items 3, 4, 6 and 7): the same work, editions and duplicates
 /// keyed by document id, a company's pin, the edition on a citation, and the note My Manuals shows
 /// once. Pure; synthetic titles and revisions only.
+@MainActor
 final class ManualCopyEditionsTests: XCTestCase {
 
     private func copy(_ id: String, title: String = "Invented Boiler X200 Service Manual", kind: String? = "service_manual",
@@ -31,11 +32,11 @@ final class ManualCopyEditionsTests: XCTestCase {
     }
 
     func testPartNumbersDecideWhenBothPrintedOne() {
-        let a = copy("a", title: "Boiler A", printed: PrintedRevision(letter: "B", partNumber: "507268-01"))
-        let b = copy("b", title: "Completely Different Name", printed: PrintedRevision(letter: "C", partNumber: "507268-02"))
+        let a = copy("a", title: "Boiler A", printed: PrintedRevision(letter: "B", partNumber: "900123-01"))
+        let b = copy("b", title: "Completely Different Name", printed: PrintedRevision(letter: "C", partNumber: "900123-02"))
         XCTAssertTrue(ManualWorkKey.sameWork(a, b), "the same part apart from its revision suffix")
         let c = copy("c", printed: PrintedRevision(letter: "C", partNumber: "999999-01"))
-        let d = copy("d", printed: PrintedRevision(letter: "D", partNumber: "507268-01"))
+        let d = copy("d", printed: PrintedRevision(letter: "D", partNumber: "900123-01"))
         XCTAssertFalse(ManualWorkKey.sameWork(c, d), "one title, two printed part numbers: two documents")
     }
 

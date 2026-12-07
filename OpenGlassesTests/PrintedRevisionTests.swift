@@ -9,26 +9,26 @@ final class PrintedRevisionTests: XCTestCase {
 
     func testAFrontPageRevisionDateAndPartNumberAreRead() {
         let read = PrintedRevision.read(pages: [
-            "Invented Boiler X200\nInstallation Manual\nPart No. 507268-02\nRev C · Issued 03/2021",
+            "Invented Boiler X200\nInstallation Manual\nPart No. 900123-02\nRev C · Issued 03/2021",
             "1 Safety\nRead every warning before installing.",
         ])
         XCTAssertEqual(read.letter, "C")
         XCTAssertEqual(read.year, 2021)
         XCTAssertEqual(read.month, 3)
-        XCTAssertEqual(read.partNumber, "507268-02")
+        XCTAssertEqual(read.partNumber, "900123-02")
         XCTAssertEqual(read.label, "Rev C, March 2021")
         XCTAssertTrue(read.hasRevision)
     }
 
     func testARunningFooterIsPreferredToTheFrontPage() {
         let pages = ["Alpha", "Bravo", "Charlie", "Delta"].enumerated().map { n, word in
-            "\(word) body text.\n507268-03 Rev D 08/2023 Page \(n + 1)"
+            "\(word) body text.\n900123-03 Rev D 08/2023 Page \(n + 1)"
         }
         let read = PrintedRevision.read(pages: ["Front page\nRevised 01/2019"] + pages)
         XCTAssertEqual(read.letter, "D")
         XCTAssertEqual(read.year, 2023)
         XCTAssertEqual(read.month, 8)
-        XCTAssertEqual(read.partNumber, "507268-03", "the token before the footer's revision is its part number")
+        XCTAssertEqual(read.partNumber, "900123-03", "the token before the footer's revision is its part number")
     }
 
     func testNumbersThatAreNotARevisionAreNotRead() {
@@ -141,15 +141,15 @@ final class PrintedRevisionTests: XCTestCase {
     }
 
     func testSamePart() {
-        XCTAssertTrue(PrintedRevision.samePart("507268-01", "507268-02"))
-        XCTAssertTrue(PrintedRevision.samePart("p/n 507268", "P/N507268"))
+        XCTAssertTrue(PrintedRevision.samePart("900123-01", "900123-02"))
+        XCTAssertTrue(PrintedRevision.samePart("p/n 900123", "P/N900123"))
         XCTAssertFalse(PrintedRevision.samePart("ABC-12", "ABC-13"), "too short a base to be one document")
         XCTAssertFalse(PrintedRevision.samePart("1234-5678", "1234-5679"))
-        XCTAssertFalse(PrintedRevision.samePart("", "507268"))
+        XCTAssertFalse(PrintedRevision.samePart("", "900123"))
     }
 
     func testCodableRoundTrip() throws {
-        let revision = PrintedRevision(letter: "C", year: 2021, month: 3, partNumber: "507268-02", supersedes: ["507268-01"])
+        let revision = PrintedRevision(letter: "C", year: 2021, month: 3, partNumber: "900123-02", supersedes: ["900123-01"])
         let data = try JSONEncoder().encode(revision)
         XCTAssertEqual(try JSONDecoder().decode(PrintedRevision.self, from: data), revision)
         let empty = try JSONEncoder().encode(PrintedRevision())

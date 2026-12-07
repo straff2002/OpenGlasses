@@ -26,7 +26,7 @@ struct PrintedRevision: Codable, Equatable, Hashable, Sendable {
     var month: Int?
     /// The only date found was a copyright year in a repeating footer.
     var copyrightOnly: Bool?
-    /// The manual's own part or document number, uppercased, as printed ("507268-02").
+    /// The manual's own part or document number, uppercased, as printed ("900123-02").
     var partNumber: String?
     /// The part numbers a "Supersedes …" line names, uppercased.
     var supersedes: [String]?
@@ -129,7 +129,7 @@ struct PrintedRevision: Codable, Equatable, Hashable, Sendable {
     }
 
     /// Two printed part numbers that name one document: equal, or equal once a short trailing
-    /// revision suffix is set aside ("507268-01" and "507268-02"). The base must still hold a digit
+    /// revision suffix is set aside ("900123-01" and "900123-02"). The base must still hold a digit
     /// and five characters, so "ABC-12" and "ABC-13" are not one document.
     static func samePart(_ a: String, _ b: String) -> Bool {
         let x = normalisedPart(a), y = normalisedPart(b)
@@ -370,7 +370,7 @@ struct PrintedRevision: Codable, Equatable, Hashable, Sendable {
 
     private static let partToken = #"([A-Z0-9][A-Z0-9\-./]{2,24}[A-Z0-9])"#
 
-    /// A part or document number printed with its label: "Part No. 507268-02", "P/N 1234-5678",
+    /// A part or document number printed with its label: "Part No. 900123-02", "P/N 1234-5678",
     /// "Document No: SM-1001", "Form 88-401". It must hold a digit and must not be a date. A
     /// standard the body cites ("CSA C22.2 No. 236") has no such label.
     static func labelledPart(in line: String) -> String? {
@@ -379,7 +379,7 @@ struct PrintedRevision: Codable, Equatable, Hashable, Sendable {
             .first(where: isPartNumber)
     }
 
-    /// In a running footer, the token printed right before a revision letter: "507268-02 Rev C".
+    /// In a running footer, the token printed right before a revision letter: "900123-02 Rev C".
     private static func partBeforeRevision(in line: String) -> String? {
         matches(partToken + #"\s+(?i:rev(?:ision)?)\.?\s*[A-Z]{1,2}(?![\p{L}\p{N}])"#, in: line).compactMap { $0[1] }
             .first { isPartNumber($0) && $0.count >= 5 }
@@ -390,7 +390,7 @@ struct PrintedRevision: Codable, Equatable, Hashable, Sendable {
             && token.range(of: #"^\d{1,4}$"#, options: .regularExpression) == nil
     }
 
-    /// "Supersedes 507268-01", "Supersedes Part No. 1234-01 and 1234-02". "Replaces …" only in a
+    /// "Supersedes 900123-01", "Supersedes Part No. 1234-01 and 1234-02". "Replaces …" only in a
     /// running footer: in the body it is as often a part that replaces another.
     static func supersededParts(in line: String, allowReplaces: Bool) -> [String] {
         let words = allowReplaces ? "supersedes|supercedes|replaces" : "supersedes|supercedes"
