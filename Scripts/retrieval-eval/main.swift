@@ -185,13 +185,25 @@ struct RetrievalEvalMain {
         let documents = manifestDocuments(in: vault)
         let editions = DocumentEditions(entries: documents.map { (title: $0.title, kind: $0.kind, edition: $0.edition) })
         let open = RetrievalEvidencePolicy(similarityFloor: 0)
+        // Plan NY P0: RETRIEVAL_EVAL_SUPERSEDED="1" or "1,3" names the documents a newer copy has
+        // replaced, by their place in the manifest (from 1). The run then counts the passages sent
+        // from them on questions that do not ask for an older edition (`asksOlder` in the key).
+        var superseded: Set<String>?
+        if let places = env["RETRIEVAL_EVAL_SUPERSEDED"] {
+            let chosen = places.split(separator: ",").map { Int($0.trimmingCharacters(in: .whitespaces)) }
+            guard !chosen.isEmpty, chosen.allSatisfy({ $0.map { documents.indices.contains($0 - 1) } ?? false }) else {
+                fail("RETRIEVAL_EVAL_SUPERSEDED is the manifest places of the superseded documents, from 1: \"1\" or \"1,3\"")
+            }
+            superseded = Set(chosen.compactMap { $0 }.map { documents[$0 - 1].title })
+        }
         let report = RetrievalEval.run(questions,
                                        gatedFor: { RetrievalEval.retriever(over: store, policy: policy, editions: editions, turn: $0) },
                                        openFor: { RetrievalEval.retriever(over: store, policy: open, editions: editions, turn: $0) },
                                        store: store,
                                        passageLimit: env["RETRIEVAL_EVAL_PASSAGES"] == "4" ? nil
                                            // Plan JY P4: RETRIEVAL_EVAL_PROSE_PASSAGES=5 measures a prose budget.
-                                           : ManualPassageLimit(prose: env["RETRIEVAL_EVAL_PROSE_PASSAGES"].flatMap(Int.init) ?? 4))
+                                           : ManualPassageLimit(prose: env["RETRIEVAL_EVAL_PROSE_PASSAGES"].flatMap(Int.init) ?? 4),
+                                       superseded: superseded)
         let label = (env["RETRIEVAL_EVAL_LABEL"] ?? "local vault") + (env["RETRIEVAL_EVAL_GATE"].map { " gate=\($0)" } ?? "")
             + (env["RETRIEVAL_EVAL_FULL_MATCH"].map { " full_match=\($0)" } ?? "")
             + (env["RETRIEVAL_EVAL_FLOOR"].map { " floor=\($0)" } ?? "")

@@ -37,6 +37,9 @@ enum RetrievalEval {
         /// The expected answer itself is in doubt (a hard-to-read key, a corrected answer).
         var doubt: Bool?
         var note: String?
+        /// The question asks for an older edition by name ("in the 2021 code", "what changed"), so
+        /// a passage from a superseded document is a right answer to it (Plan NY P0).
+        var asksOlder: Bool?
 
         var expectsLabels: [String] { (rules ?? []) + (tables ?? []) }
         var isScorable: Bool { !expectsLabels.isEmpty || !(pages ?? [:]).isEmpty }
@@ -185,6 +188,12 @@ enum RetrievalEval {
         /// Scored questions that name a table (Plan JJ P1) by number or by title words, how many of
         /// them expect a table label, and their hit@4.
         var tableNamed = 0, tableNamedByTitle = 0, tableNamedExpectingTable = 0, tableNamedHit4 = 0
+        /// Plan NY P0, when the run was told which documents are superseded: over the questions
+        /// that do not ask for an older edition (out-of-scope ones included), the passages the
+        /// model was sent, how many of them came from a superseded document, and how many
+        /// questions were sent at least one. The target is zero.
+        var supersededMeasured = false
+        var unaskedQuestions = 0, unaskedPassages = 0, supersededPassages = 0, supersededQuestions = 0
         /// One outcome per scored question, in key order: hit@1, hit@4 and the reciprocal rank
         /// (`reciprocalRank`), by the question's place and hash, never its text. The intervals are
         /// read off these, and the Mac runner writes them out to pair a later run with this one.
@@ -235,6 +244,10 @@ enum RetrievalEval {
                 out.append("[EVAL]   overlays: multi-rule or calculation \(multiQuestions) (\(multiMisses) missed) · "
                            + "answer in doubt \(doubtQuestions) (\(doubtMisses) missed)")
             }
+            if supersededMeasured {
+                out.append("[EVAL]   superseded editions, unasked: \(supersededPassages) of \(unaskedPassages) passages sent "
+                           + "(\(rate(supersededPassages, unaskedPassages))) · \(supersededQuestions) of \(unaskedQuestions) questions")
+            }
             if let intervalLine { out.append(intervalLine) }
             return out
         }
@@ -261,18 +274,33 @@ enum RetrievalEval {
     /// `classifyMisses: false` counts hits and refusals only, for a sweep over many gates.
     @MainActor
     static func run(_ questions: [Question], gated: VaultRetriever, open: VaultRetriever,
-                    store: DocumentStore, classifyMisses: Bool = true, passageLimit: ManualPassageLimit? = nil) -> Report {
+                    store: DocumentStore, classifyMisses: Bool = true, passageLimit: ManualPassageLimit? = nil,
+                    superseded: Set<String>? = nil) -> Report {
         run(questions, gatedFor: { _ in gated }, openFor: { _ in open }, store: store, classifyMisses: classifyMisses,
-            passageLimit: passageLimit)
+            passageLimit: passageLimit, superseded: superseded)
     }
 
     /// The same, with a retriever per question: the session's factory reads the question to
     /// choose an edition (Plan IV P2), so the runner hands it each one.
+    ///
+    /// `superseded` names the documents (by title) that a newer copy has replaced, as the person
+    /// running the eval knows them, not as the app recognises them: the measure is whether the app
+    /// kept them out (Plan NY P0). Counted on the passages as sent, or the four when no limit is given.
     @MainActor
     static func run(_ questions: [Question], gatedFor: (String) -> VaultRetriever, openFor: (String) -> VaultRetriever,
-                    store: DocumentStore, classifyMisses: Bool = true, passageLimit: ManualPassageLimit? = nil) -> Report {
+                    store: DocumentStore, classifyMisses: Bool = true, passageLimit: ManualPassageLimit? = nil,
+                    superseded: Set<String>? = nil) -> Report {
         var report = Report()
         report.sentMeasured = passageLimit != nil
+        report.supersededMeasured = superseded != nil
+        func countSuperseded(_ passages: [VaultRetriever.Passage], _ q: Question) {
+            guard let superseded, q.asksOlder != true else { return }
+            let old = passages.filter { superseded.contains($0.documentName) }.count
+            report.unaskedQuestions += 1
+            report.unaskedPassages += passages.count
+            report.supersededPassages += old
+            if old > 0 { report.supersededQuestions += 1 }
+        }
         let searchesClauseNumbered = store.documents.contains { store.usesClausePassageBudget(documentId: $0.id) }
         let searchesTableRows = tableRows != .none && store.hasTableRows(documentIds: store.documents.map(\.id))
         func sent(_ gated: VaultRetriever, _ q: Question) -> RetrievalOutcome? {
@@ -284,8 +312,12 @@ enum RetrievalEval {
             let gated = gatedFor(q.q), open = openFor(q.q)
             if q.outOfScope == true {
                 report.outOfScope += 1
-                if !gated.retrieve(.init(turn: q.q, limit: 4)).isSufficient { report.refused += 1 }
-                if let sent = sent(gated, q), !sent.isSufficient { report.refusedSent += 1 }
+                let four = gated.retrieve(.init(turn: q.q, limit: 4))
+                if !four.isSufficient { report.refused += 1 }
+                let sent = sent(gated, q)
+                if let sent, !sent.isSufficient { report.refusedSent += 1 }
+                // A refused turn is sent no passages, so only an answered one can carry an old one.
+                countSuperseded((sent ?? four).passages, q)
                 continue
             }
             guard q.isScorable else { continue }
@@ -295,7 +327,9 @@ enum RetrievalEval {
 
             let outcome = gated.retrieve(.init(turn: q.q, limit: 4))
             if !outcome.isSufficient { report.inScopeRefused += 1 }
-            if let sent = sent(gated, q) {
+            let asSent = sent(gated, q)
+            countSuperseded((asSent ?? outcome).passages, q)
+            if let sent = asSent {
                 if !sent.isSufficient { report.inScopeRefusedSent += 1 }
                 if sent.passages.contains(where: { holds($0, q) }) { report.hitSent += 1 }
                 report.passagesSent += sent.passages.count
