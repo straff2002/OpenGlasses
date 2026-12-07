@@ -1,4 +1,4 @@
-# Day run contract — draft v1: a technician's stops for one business day (messages and fixtures; no phone or office half yet)
+# Day run contract — draft v1: a technician's stops for one business day (messages, fixtures, and the phone's half in the opt-in build)
 
 Drafted 2026-12-07 for Avenkin Office's plan FX34 S4.4b, "the day's run on the phone". This is
 the agreement between the phone app and Avenkin Office about one thing: the office telling a
@@ -15,8 +15,21 @@ side's checks, and how an arriving run stands to the one held for its day — an
 fixtures are in §9. The connection helper (`cmd/office-preview`) exposes the key-holder's
 signing as `sign-day-run`.
 
-**Not built:** the phone's half (verifying, keeping the day's run, the Today's run list, the
-receipt) and the office's half (building, sending and tracking a run). No run has been sent.
+**The phone's half is built, in the opt-in office transport build only** (2026-12-07). The
+phone transport lists the runs in `control/runs/` that read as their own messages for this
+phone now, offers the receipt's exact bytes for the phone application key to sign, publishes it
+at `records/runs/`, serves only receipts it published, and lets a receipt go once the office has
+taken its run out of `control`; a run and its receipt cross the real engine in the transport's
+integration test. In Swift, `OfficeDayRun` is the verifier and `OfficeDayRunService` keeps every
+revision for a day, receipts each as `current` or `superseded`, and drops a run once it has run
+out. The Jobs list shows **Today's run** — and a later day's, once sent — with the office's
+times, Directions to each stop in Apple Maps and for the whole run in Google Maps, as the
+office's route link is. A stop opens its job when that job is open or ahead on this phone; a
+crew stop opens nothing. That is tested headless against the golden fixtures and an in-memory
+stand-in for the transport.
+
+**Not built:** the office's half (building, sending and tracking a run). No run has reached a
+physical phone from an office. The default app build links no transport and takes in no runs.
 
 **Builds on, unchanged:** the [managed folders](office-folders.md) and the peer binding they
 are opened under, the [job file](job-file.md) (format 2's `job_id` is what a stop names), the

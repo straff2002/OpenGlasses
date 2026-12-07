@@ -2068,6 +2068,13 @@ class AppState: ObservableObject, AppStateProtocol {
         return OfficeJobUpdateService(seams: seams)
     }()
 
+    /// The runs the office sends for this technician's days: kept, receipted and shown as
+    /// Today's run on the Jobs list. Nil in a build without the office transport.
+    lazy var officeDayRuns: OfficeDayRunService? = {
+        guard let transport = OfficeManagedFolderMobilecoreTransport.makeIfAvailable() else { return nil }
+        return OfficeDayRunService(seams: .app(transport: transport))
+    }()
+
     /// The attachments that follow a job from the office. Nil in a build without the office
     /// transport.
     lazy var officeJobAttachments: OfficeJobAttachmentStore? = {
@@ -2359,6 +2366,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 // the office said about them.
                 self.officeJobAttachments?.removeAll()
                 self.officeJobUpdates?.removeAll()
+                self.officeDayRuns?.removeAll()
                 StagedExportCoordinator.fieldSession.revokeAll()
                 StagedExportCoordinator.report.revokeAll()
                 // The turn records name the organisation's manuals and jobs.
@@ -2898,6 +2906,7 @@ class AppState: ObservableObject, AppStateProtocol {
             if let checkIn = self?.officeCheckIn, (try? await checkIn.sweep()) == .removed { return }
             try? await self?.officeJobs?.sweep()
             try? await self?.officeJobUpdates?.sweep()
+            try? await self?.officeDayRuns?.sweep()
             try? await self?.officeManuals?.sweep()
             await self?.officeReportPump?.tick()
             // Reports and receipts first; a recording is large and never urgent.

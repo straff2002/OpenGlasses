@@ -315,6 +315,41 @@ actor OfficeTransportIdentity {
         #endif
     }
 
+    func managedDayRunsPending() throws -> String {
+        #if AVENKIN_OFFICE_TRANSPORT
+        var error: NSError?
+        let value = try preparedClient().managedDayRunsPending(&error)
+        if let error { throw error }
+        return value
+        #else
+        throw Refusal.unavailable
+        #endif
+    }
+
+    func managedDayRunReceiptPayload(runID: String, standing: String, at: Int64) throws -> String {
+        #if AVENKIN_OFFICE_TRANSPORT
+        var error: NSError?
+        let value = try preparedClient().managedDayRunReceiptPayload(
+            runID, standing: standing, at: at, error: &error)
+        if let error { throw error }
+        return value
+        #else
+        throw Refusal.unavailable
+        #endif
+    }
+
+    func publishManagedDayRunReceipt(runID: String, signatureBase64: String) throws -> String {
+        #if AVENKIN_OFFICE_TRANSPORT
+        var error: NSError?
+        let value = try preparedClient().publishManagedDayRunReceipt(
+            runID, signatureBase64: signatureBase64, error: &error)
+        if let error { throw error }
+        return value
+        #else
+        throw Refusal.unavailable
+        #endif
+    }
+
     func publishManagedRecordingManifest(payloadBase64: String, signatureBase64: String, timelinePath: String,
                                          transcriptPath: String) throws -> String {
         #if AVENKIN_OFFICE_TRANSPORT
