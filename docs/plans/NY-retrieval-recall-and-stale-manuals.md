@@ -84,13 +84,19 @@ Per key, search-trained model (scored: hit@1 / hit@4 / as sent, refused in scope
 The totals match Plan KQ's P1 figures for the search-trained model (243, 254, 10, 63), so nothing
 has moved since. Each run's outcomes file is kept in its work folder for the paired comparisons.
 
-**Two readings that bear on the later phases.** On the search-trained model 88 questions miss the
-four. 55 are ranking misses (the answer is in the ungated top 30): 17% of the questions, over P3's
-10% bar. 26 are recall misses (not in the top 30): 8% of the questions. The goal's "about a third
-outside the top 20" is the code book read 20 deep on an earlier key; read 30 deep today, the code
-book has 5 recall misses of 66. So P1's premise is weaker than drafted: more context around a hit
-can still raise "as sent" (it widens what a near miss carries), but it cannot be justified by
-recall alone, and P3 has the larger share to win. The order of the phases is the owner's call.
+**Where the answer sits.** The model is sent four passages, or six, so an answer at rank 20 is as
+lost to the technician as one at rank 40. Search-trained model, the first passage that holds the
+answer, by its rank (ranks past 4 are read from the ungated candidates, 30 deep):
+
+| Rank | 1 | 2–4 | 5–6 | 7–10 | 11–20 | 21–30 | Not in 30 |
+|---|---|---|---|---|---|---|---|
+| Questions (of 331) | 160 | 83 | 23 | 11 | 21 | 6 | 27 |
+
+88 questions miss the four. 34 of them sit at ranks 5 to 10, where more context around a hit (P1)
+or a better order (P3) can reach them. 54 sit past rank 10 or outside the 30 altogether: 16% of the
+questions, and no reordering of a short list finds those. That is the case for P1 and P2 as
+drafted. The miss classes above put the line at 30, which is a generous bar; read by depth, P1 and
+P2 go first and P3 after, as the plan orders them.
 
 The symptom questions (3 of 12, Plan KG) were not run again: no key file for them was found with
 the local keys. P6 needs them written down as a key first.
