@@ -4,7 +4,7 @@ import Foundation
 /// Transcribes and summarizes recent ambient audio from the rolling buffer.
 struct MemoryRewindTool: NativeTool {
     let name = "memory_rewind"
-    let description = "Recall what was said recently. Transcribes the last few minutes of ambient audio and provides a summary. Use when the user asks 'what did they just say?', 'what happened?', 'recap the last few minutes', or similar."
+    let description = "Recall what was said recently. Transcribes the last few minutes of ambient audio, on the phone, and provides a summary. Use when the user asks 'what did they just say?', 'what happened?', 'recap the last few minutes', or similar. Buffering the room only starts when the user asks for it ('start memory rewind'): 'start' asks the user to confirm on the phone first, and is refused in Medical Compliance mode and in a private conversation. Never start it on your own initiative."
     let parametersSchema: [String: Any] = [
         "type": "object",
         "properties": [
@@ -35,8 +35,15 @@ struct MemoryRewindTool: NativeTool {
 
         switch action {
         case "start":
-            await MainActor.run { service.start() }
-            return "Memory rewind enabled. I'm now buffering ambient audio. Ask me 'what did they just say?' anytime to rewind."
+            let refusal = await MainActor.run { service.start() }
+            switch refusal {
+            case .medicalCompliance?:
+                return "Memory rewind is off in Medical Compliance mode, so nothing is being buffered."
+            case .privateConversation?:
+                return "This conversation is private, so memory rewind did not start: nothing is buffered or remembered."
+            case nil:
+                return "Memory rewind enabled. I'm now buffering ambient audio. Ask me 'what did they just say?' anytime to rewind."
+            }
 
         case "stop":
             await MainActor.run { service.stop() }

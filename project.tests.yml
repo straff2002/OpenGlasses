@@ -105,6 +105,13 @@ targets:
         buildPhase: resources
       - path: Contracts/fixtures/job-update-receipt-v1.json
         buildPhase: resources
+      # The day-run contract: two revisions of one day's run and the phone's receipt for the first.
+      - path: Contracts/fixtures/day-run-v1.json
+        buildPhase: resources
+      - path: Contracts/fixtures/day-run-revision-2-v1.json
+        buildPhase: resources
+      - path: Contracts/fixtures/day-run-receipt-v1.json
+        buildPhase: resources
       # The recorded-job bundle's signed manifest and three things an office may say about it.
       - path: Contracts/fixtures/recording-bundle-manifest-v1.json
         buildPhase: resources

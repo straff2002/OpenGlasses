@@ -31,10 +31,39 @@ class MemoryRewindService: ObservableObject {
 
     private let recognizer = SFSpeechRecognizer(locale: SpeechLocaleResolver.current)
 
+    /// Read at every start and on every duration tick, so the buffer neither starts nor keeps
+    /// running while either is on. Injected so a test can say yes without changing settings.
+    var medicalCompliance: () -> Bool = { Config.hipaaMode }
+    var privateConversation: () -> Bool = { PrivateConversationGate.isActive }
+
+    /// Why the room may not be buffered right now.
+    enum StartRefusal: Equatable {
+        /// Medical Compliance mode is on: the room can hold a patient.
+        case medicalCompliance
+        /// A private conversation is open: nothing is kept.
+        case privateConversation
+    }
+
+    /// Why the buffer may not run now, or nil when it may. Pure.
+    nonisolated static func startRefusal(medicalCompliance: Bool,
+                                         privateConversation: Bool) -> StartRefusal? {
+        if medicalCompliance { return .medicalCompliance }
+        if privateConversation { return .privateConversation }
+        return nil
+    }
+
     // MARK: - Public API
 
-    func start() {
-        guard !isActive else { return }
+    /// Start buffering, unless Medical Compliance mode or a private conversation refuses it.
+    /// Returns the refusal, or nil when the buffer is running (or already was).
+    @discardableResult
+    func start() -> StartRefusal? {
+        if let refusal = Self.startRefusal(medicalCompliance: medicalCompliance(),
+                                           privateConversation: privateConversation()) {
+            if isActive { stop() }
+            return refusal
+        }
+        guard !isActive else { return nil }
         isActive = true
         bufferStartTime = Date()
 
@@ -56,6 +85,15 @@ class MemoryRewindService: ObservableObject {
         }
 
         PrivacyLog.speech(.memoryRewind, .started, count: Int(maxBufferMinutes))
+        return nil
+    }
+
+    /// Stops and clears a running buffer once Medical Compliance mode or a private conversation
+    /// has begun. Called from the duration tick, so it takes effect within a second.
+    private func stopIfNoLongerAllowed() {
+        guard isActive, Self.startRefusal(medicalCompliance: medicalCompliance(),
+                                          privateConversation: privateConversation()) != nil else { return }
+        stop()
     }
 
     func stop() {
@@ -75,6 +113,7 @@ class MemoryRewindService: ObservableObject {
     // nonisolated: only touches ingest-queue state and hops to @MainActor for the UI update,
     // so it's safe to call from the nonisolated duration timer.
     private nonisolated func refreshDuration() {
+        Task { @MainActor [weak self] in self?.stopIfNoLongerAllowed() }
         ingestQueue.async { [weak self] in
             guard let self, let ring = self.ring else { return }
             let minutes = Double(ring.count) / Double(Self.bytesPerMinute(at: self.bufferSampleRate))
@@ -108,6 +147,11 @@ class MemoryRewindService: ObservableObject {
             return "No audio buffered yet. Keep it running for a bit."
         }
 
+        // The buffered room is transcribed on this phone or not at all: never sent to a server.
+        guard recognizer?.supportsOnDeviceRecognition == true else {
+            return Self.onDeviceUnavailableMessage
+        }
+
         PrivacyLog.speech(.memoryRewind, .started, count: Int(minutesToTranscribe),
                           bytes: recentAudio.count, detail: PrivacyToken("transcribe"))
 
@@ -120,9 +164,26 @@ class MemoryRewindService: ObservableObject {
                 return "I couldn't make out any speech in the last \(Int(minutesToTranscribe)) minutes of audio."
             }
             return "Here's what was said in the last \(Int(minutesToTranscribe)) minutes:\n\n\(transcript)\n\nThe LLM should now summarize this for the user in a natural, conversational way."
+        } catch RewindError.onDeviceRecognitionUnavailable {
+            return Self.onDeviceUnavailableMessage
         } catch {
             return "Transcription failed: \(error.localizedDescription)"
         }
+    }
+
+    /// What the model is told when this phone cannot transcribe the buffer itself.
+    nonisolated static let onDeviceUnavailableMessage = "This phone can't transcribe the buffered audio on the phone itself for the current speech language, and the buffer is never sent anywhere to be transcribed, so there is no recap. Tell the user plainly."
+
+    /// The recognition request for a buffered window: on the phone only. Nil when the recogniser
+    /// cannot recognise on-device, so the caller never falls back to server recognition.
+    nonisolated static func recognitionRequest(for url: URL,
+                                               supportsOnDeviceRecognition: Bool) -> SFSpeechURLRecognitionRequest? {
+        guard supportsOnDeviceRecognition else { return nil }
+        let request = SFSpeechURLRecognitionRequest(url: url)
+        request.requiresOnDeviceRecognition = true
+        request.shouldReportPartialResults = false
+        request.addsPunctuation = true
+        return request
     }
 
     // MARK: - Audio Buffer Management
@@ -160,9 +221,10 @@ class MemoryRewindService: ObservableObject {
         try wavData.write(to: tempURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         defer { try? FileManager.default.removeItem(at: tempURL) }
 
-        let request = SFSpeechURLRecognitionRequest(url: tempURL)
-        request.shouldReportPartialResults = false
-        request.addsPunctuation = true
+        guard let request = Self.recognitionRequest(
+            for: tempURL, supportsOnDeviceRecognition: recognizer.supportsOnDeviceRecognition) else {
+            throw RewindError.onDeviceRecognitionUnavailable
+        }
 
         return try await withCheckedThrowingContinuation { continuation in
             recognizer.recognitionTask(with: request) { result, error in
@@ -215,10 +277,12 @@ class MemoryRewindService: ObservableObject {
 
 enum RewindError: LocalizedError {
     case recognizerUnavailable
+    case onDeviceRecognitionUnavailable
 
     var errorDescription: String? {
         switch self {
         case .recognizerUnavailable: return "Speech recognizer not available"
+        case .onDeviceRecognitionUnavailable: return "On-device speech recognition not available"
         }
     }
 }

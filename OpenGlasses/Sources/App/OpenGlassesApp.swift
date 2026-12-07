@@ -295,6 +295,9 @@ struct OpenGlassesApp: App {
         // The web mirror of the lens was retired (2026-11-23): delete its access token and its
         // preferences. Until it completes once.
         RetiredWebMirrorCleanup.run()
+        // And the encounter log face recognition filled: its rows can't be told from ones the
+        // wearer logged, so the log is emptied once; the people and their facts stay.
+        RetiredFaceDataCleanup.eraseEncounterLog()
         // Read the App Store storefront once for this launch (Plan HS P1 item 1), so the regional
         // defaults that depend on it answer synchronously from here on. Until it lands the
         // storefront is unknown, and unknown is never read as a particular market.
@@ -1699,6 +1702,8 @@ class AppState: ObservableObject, AppStateProtocol {
     /// power-state notifications.
     private var powerTimer: Timer?
     let memoryRewind = MemoryRewindService()
+    /// Redraws the status card when memory rewind starts or stops, so its mark never lags it.
+    private var memoryRewindObserver: AnyCancellable?
     let privacyFilter = PrivacyFilterService()
 
     /// Plan CP: one blur pass shared by every consumer that sends frames off the device. Outbound
@@ -2068,6 +2073,13 @@ class AppState: ObservableObject, AppStateProtocol {
         return OfficeJobUpdateService(seams: seams)
     }()
 
+    /// The runs the office sends for this technician's days: kept, receipted and shown as
+    /// Today's run on the Jobs list. Nil in a build without the office transport.
+    lazy var officeDayRuns: OfficeDayRunService? = {
+        guard let transport = OfficeManagedFolderMobilecoreTransport.makeIfAvailable() else { return nil }
+        return OfficeDayRunService(seams: .app(transport: transport))
+    }()
+
     /// The attachments that follow a job from the office. Nil in a build without the office
     /// transport.
     lazy var officeJobAttachments: OfficeJobAttachmentStore? = {
@@ -2359,6 +2371,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 // the office said about them.
                 self.officeJobAttachments?.removeAll()
                 self.officeJobUpdates?.removeAll()
+                self.officeDayRuns?.removeAll()
                 StagedExportCoordinator.fieldSession.revokeAll()
                 StagedExportCoordinator.report.revokeAll()
                 // The turn records name the organisation's manuals and jobs.
@@ -2898,6 +2911,7 @@ class AppState: ObservableObject, AppStateProtocol {
             if let checkIn = self?.officeCheckIn, (try? await checkIn.sweep()) == .removed { return }
             try? await self?.officeJobs?.sweep()
             try? await self?.officeJobUpdates?.sweep()
+            try? await self?.officeDayRuns?.sweep()
             try? await self?.officeManuals?.sweep()
             await self?.officeReportPump?.tick()
             // Reports and receipts first; a recording is large and never urgent.
@@ -3639,6 +3653,11 @@ class AppState: ObservableObject, AppStateProtocol {
         // Phase 4: glasses camera for OCR script capture (OCR uses the default OCRService seam).
         teleprompterService.camera = cameraService
         memoryRewind.wakeWordService = wakeWordService
+        // The status card reads `memoryRewind.isActive` through the app state, so a start or a
+        // stop redraws it: the room is never buffered without the card saying so.
+        memoryRewindObserver = memoryRewind.$isActive.removeDuplicates().dropFirst().sink { [weak self] _ in
+            Task { @MainActor in self?.objectWillChange.send() }
+        }
         videoRecorder.audioProvider = captureAudioRouter
         videoRecorder.ambientCaptionService = ambientCaptions
         // Stream-death auto-stop: announce it — the user can't tell from inside a pocket that

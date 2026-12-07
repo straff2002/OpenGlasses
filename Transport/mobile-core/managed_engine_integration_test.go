@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"avenkin.dev/mobilecore/dayrun"
 	"avenkin.dev/mobilecore/jobfile"
 	"avenkin.dev/mobilecore/jobupdate"
 	"avenkin.dev/mobilecore/laboffice"
@@ -241,7 +242,7 @@ func TestAJobAndItsReceiptCrossTheRealEngine(t *testing.T) {
 // A report, its record, its manifest and its evidence reach the office through the real engine;
 // the office's signed receipts come back and verify on the phone; and an update on a job goes
 // out and is receipted the same way.
-func TestAReportItsReceiptsAndAnUpdateCrossTheRealEngine(t *testing.T) {
+func TestAReportItsReceiptsAnUpdateAndARunCrossTheRealEngine(t *testing.T) {
 	w := newEngineWorld(t)
 	b64 := base64.StdEncoding.EncodeToString
 	phonePublic, officePublic := w.phoneKey.Public().(ed25519.PublicKey), w.officeKey.Public().(ed25519.PublicKey)
@@ -377,6 +378,52 @@ func TestAReportItsReceiptsAndAnUpdateCrossTheRealEngine(t *testing.T) {
 		return true
 	})
 	w.refusedToOffice(w.folders.Records, "updates/"+update.UpdateID+".envelope.json")
+
+	// The day's run: out in control, taken in, receipted in records.
+	run := dayrun.Run{Version: 1, Kind: dayrun.Kind, RunID: hexDigest([]byte("engine run"))[:32], OrganizationID: w.organizationID,
+		EnrolmentID: w.enrolmentID, OfficeID: w.officeID, Generation: 1, OfficeTransportID: w.office.ID.String(), PhoneTransportID: w.client.DeviceID(),
+		Day: "2027-01-15", UTCOffsetMinutes: 780, Revision: 1, IssuedAt: w.now - 60, ExpiresAt: w.now + 86400,
+		Stops: []dayrun.Stop{{JobID: "job-2031", Title: "Rooftop unit service", Address: "12 Example Street", StartsAt: w.now + 3600, EndsAt: w.now + 7200, Lead: 1}}}
+	runMessage, err := dayrun.Sign(run, w.officeKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.office.Put(w.folders.Control, "runs/"+run.RunID+".envelope.json", []byte(runMessage))
+	w.until("the run to be listed", func() bool {
+		var listed []struct{ ID, Envelope string }
+		raw, err := w.client.ManagedDayRunsPending()
+		return err == nil && json.Unmarshal([]byte(raw), &listed) == nil && len(listed) == 1 && listed[0].ID == run.RunID
+	})
+	runReceipt, err := w.client.ManagedDayRunReceiptPayload(run.RunID, dayrun.StandingCurrent, w.now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ = base64.StdEncoding.DecodeString(runReceipt)
+	if _, err = w.client.PublishManagedDayRunReceipt(run.RunID, w.sign(w.phoneKey, dayrun.SigningInput(dayrun.ReceiptDomain, raw))); err != nil {
+		t.Fatal(err)
+	}
+	verifiedRun, err := dayrun.Read(runMessage, dayrun.Trust{OrganizationID: w.organizationID, EnrolmentID: w.enrolmentID, OfficeID: w.officeID,
+		OfficeTransportID: w.office.ID.String(), PhoneTransportID: w.client.DeviceID(), Generation: 1, OfficeApplicationKey: officePublic}, w.now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gotRun, err := dayrun.ReadReceipt(string(w.fetch("runs/"+run.RunID+".envelope.json")), phonePublic, dayrun.SentFor(verifiedRun))
+	if err != nil || gotRun.Standing != dayrun.StandingCurrent {
+		t.Fatalf("the run receipt the office pulled does not verify: %+v %v", gotRun, err)
+	}
+	w.office.Remove(w.folders.Control, "runs/"+run.RunID+".envelope.json")
+	w.until("the run receipt to leave the folder", func() bool {
+		if _, err := w.client.ManagedDayRunsPending(); err != nil {
+			return false
+		}
+		for _, name := range w.office.Published() {
+			if name == "runs/"+run.RunID+".envelope.json" {
+				return false
+			}
+		}
+		return true
+	})
+	w.refusedToOffice(w.folders.Records, "runs/"+run.RunID+".envelope.json")
 }
 
 // An assigned manual and a job's attachment come through the bulk folder only once the phone
