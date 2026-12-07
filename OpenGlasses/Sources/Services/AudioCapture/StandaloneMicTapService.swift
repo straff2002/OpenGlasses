@@ -135,7 +135,8 @@ final class StandaloneMicTapService: ObservableObject, CaptureAudioEngineProvidi
         // The tap runs on the Core Audio render thread: it must touch nothing but the lock-guarded
         // box (same rule as the shared tap).
         let fanout = self.fanout
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+        try inputNode.installTapCatchingRefusal(onBus: 0, bufferSize: 1024, format: format,
+                                                subsystem: .captureTap, context: "microphone input") { buffer, _ in
             fanout.dispatch(buffer)
         }
 

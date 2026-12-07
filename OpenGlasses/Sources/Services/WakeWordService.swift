@@ -1754,10 +1754,19 @@ class WakeWordService: NSObject, ObservableObject {
         // it reads everything it needs from the lock-guarded `tapState` box (Plan BE).
         let tapState = self.tapState
         liveFrames.reset()
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { [weak self] buffer, _ in
-            tapState.dispatch(buffer)
-            // Silence detection is nonisolated and does its own (batched) main-actor hop.
-            self?.checkAudioLevel(buffer: buffer)
+        // The check above and the tap are two reads of a route that can move in between (build 821
+        // aborted here past the check). A refused tap is the same failed attempt as a refusal above.
+        do {
+            try inputNode.installTapCatchingRefusal(onBus: 0, bufferSize: 1024, format: recordingFormat,
+                                                    subsystem: .wakeWord,
+                                                    context: "microphone input") { [weak self] buffer, _ in
+                tapState.dispatch(buffer)
+                // Silence detection is nonisolated and does its own (batched) main-actor hop.
+                self?.checkAudioLevel(buffer: buffer)
+            }
+        } catch {
+            audioEngine = nil
+            throw WakeWordError.configurationError("Audio input still changing route")
         }
 
         tapIsInstalled = true

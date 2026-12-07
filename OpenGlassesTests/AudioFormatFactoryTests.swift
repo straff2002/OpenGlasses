@@ -210,7 +210,8 @@ final class InputTapHardwareCheckGuardTests: XCTestCase {
                 .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//")
                     && !$0.trimmingCharacters(in: .whitespaces).hasPrefix("///") }
                 .joined(separator: "\n")
-            guard code.range(of: #"[iI]nputNode\.installTap\(onBus"#, options: .regularExpression) != nil
+            guard code.range(of: #"[iI]nputNode\.installTap(CatchingRefusal)?\(onBus"#,
+                             options: .regularExpression) != nil
             else { continue }
             tapping.append(url.lastPathComponent)
             if !code.contains("AudioFormatFactory.inputTapRefusal(")
@@ -223,5 +224,78 @@ final class InputTapHardwareCheckGuardTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(tapping.count, 5, "\(tapping)")
         XCTAssertEqual(offenders, [],
                        "check AudioFormatFactory.inputTapRefusal(tap:hardware:) before installTap")
+    }
+}
+
+/// A refused tap throws instead of aborting. AVFAudio raises an Objective-C exception when a tap
+/// can't be installed — the format no longer matching the hardware after a route change is the
+/// field case (builds 581, 770, 802, 808 and 821 aborted in InstallTapOnNode, 821 past the format
+/// checks above) — and Swift cannot catch one.
+final class InputTapRefusalTests: XCTestCase {
+
+    func testObjCExceptionBecomesASwiftError() {
+        XCTAssertThrowsError(try ObjCExceptionGuard.run {
+            NSException(name: .invalidArgumentException, reason: "test refusal", userInfo: nil).raise()
+        }) { error in
+            XCTAssertEqual(ObjCExceptionGuard.exceptionName(of: error),
+                           NSExceptionName.invalidArgumentException.rawValue)
+            XCTAssertEqual(error.localizedDescription, "test refusal")
+        }
+    }
+
+    func testNoExceptionRunsTheBodyOnce() throws {
+        var runs = 0
+        try ObjCExceptionGuard.run { runs += 1 }
+        XCTAssertEqual(runs, 1)
+    }
+
+    func testOtherErrorsAreNotNamedAsExceptions() {
+        XCTAssertNil(ObjCExceptionGuard.exceptionName(of: AudioSessionError.microphonePermissionDenied))
+    }
+
+    /// A real AVFAudio refusal, reachable without a microphone: a second tap on the same bus
+    /// raises the same kind of exception as a stale-format tap does on a device.
+    func testARefusedTapThrowsInvalidFormat() throws {
+        let engine = AVAudioEngine()
+        let mixer = engine.mainMixerNode
+        try mixer.installTapCatchingRefusal(onBus: 0, bufferSize: 1024, format: nil,
+                                            subsystem: .captureTap, context: "test tap") { _, _ in }
+        defer { mixer.removeTap(onBus: 0) }
+        XCTAssertThrowsError(
+            try mixer.installTapCatchingRefusal(onBus: 0, bufferSize: 1024, format: nil,
+                                                subsystem: .captureTap, context: "test tap") { _, _ in }
+        ) { error in
+            XCTAssertEqual(error as? AudioSessionError, .invalidFormat(context: "test tap"))
+        }
+    }
+}
+
+/// No microphone tap is installed raw: every one goes through `installTapCatchingRefusal`, so the
+/// next route change the format checks miss is a failed start, not an abort.
+final class InputTapRefusalGuardTests: XCTestCase {
+
+    private static let sources = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("OpenGlasses/Sources")
+
+    func testNoRawInstallTapOutsideTheInstaller() throws {
+        let enumerator = try XCTUnwrap(FileManager.default.enumerator(at: Self.sources,
+                                                                      includingPropertiesForKeys: nil))
+        var guarded = 0
+        var offenders: [String] = []
+        for case let url as URL in enumerator where url.pathExtension == "swift" {
+            let code = try String(contentsOf: url, encoding: .utf8)
+                .components(separatedBy: "\n")
+                .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+                .joined(separator: "\n")
+            if code.contains("installTapCatchingRefusal(onBus") { guarded += 1 }
+            guard url.lastPathComponent != "InputTapInstaller.swift" else { continue }
+            if code.range(of: #"\.installTap\(onBus"#, options: .regularExpression) != nil {
+                offenders.append(url.lastPathComponent)
+            }
+        }
+        // The scan must see the taps it guards, or a moved folder would pass it silently.
+        XCTAssertGreaterThanOrEqual(guarded, 5)
+        XCTAssertEqual(offenders, [], "install taps with installTapCatchingRefusal(onBus:...)")
     }
 }

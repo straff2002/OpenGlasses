@@ -398,51 +398,61 @@ final class RealtimeAudioEngine {
 
         let minSendBytes = config.minSendBytes
         let vad = config.vad
-        inputNode.installTap(onBus: 0, bufferSize: 4096, format: inputNativeFormat) { [weak self] buffer, _ in
-            guard let self else { return }
+        // The checks above and the tap are two reads of a route that can move in between — build
+        // 821 aborted here from live recovery's reconnect. A refused tap now throws; the catch
+        // below tears the graph down the way a failed `start()` does.
+        do {
+            try inputNode.installTapCatchingRefusal(onBus: 0, bufferSize: 4096, format: inputNativeFormat,
+                                                    subsystem: .realtime,
+                                                    context: "microphone input") { [weak self] buffer, _ in
+                guard let self else { return }
 
-            let pcmData: Data
-            let amplitudeBuffer: AVAudioPCMBuffer
+                let pcmData: Data
+                let amplitudeBuffer: AVAudioPCMBuffer
 
-            if let converter, let resampleFormat {
-                guard let resampled = self.convertBuffer(buffer, using: converter, targetFormat: resampleFormat) else {
-                    return
-                }
-                pcmData = self.float32ToInt16Data(resampled)
-                amplitudeBuffer = resampled
-            } else {
-                pcmData = self.float32ToInt16Data(buffer)
-                amplitudeBuffer = buffer
-            }
-
-            // Client-side VAD: check amplitude for a fast interrupt while the model is speaking.
-            if let vad, self.isModelCurrentlySpeaking {
-                let rms = self.calculateRMS(amplitudeBuffer)
-                if rms > vad.amplitudeThreshold {
-                    self.consecutiveHighFrames += 1
-                    if self.consecutiveHighFrames >= vad.requiredHighFrames {
-                        // The RMS itself is a measurement of how loudly the wearer was
-                        // speaking; the interrupt firing is the diagnosable fact.
-                        PrivacyLog.audio(.realtime, .clientVoiceInterrupt, owner: PrivacyToken(self.config.owner.rawValue),
-                                         count: vad.requiredHighFrames)
-                        self.consecutiveHighFrames = 0
-                        self.onVoiceInterrupt?()
+                if let converter, let resampleFormat {
+                    guard let resampled = self.convertBuffer(buffer, using: converter, targetFormat: resampleFormat) else {
+                        return
                     }
+                    pcmData = self.float32ToInt16Data(resampled)
+                    amplitudeBuffer = resampled
                 } else {
-                    self.consecutiveHighFrames = 0
+                    pcmData = self.float32ToInt16Data(buffer)
+                    amplitudeBuffer = buffer
                 }
-            }
 
-            self.sendQueue.async {
-                // Drop buffers from a superseded capture generation (a reset happened mid-flight).
-                guard self.accumulatorGeneration == captureGeneration else { return }
-                self.accumulatedData.append(pcmData)
-                if self.accumulatedData.count >= minSendBytes {
-                    let chunk = self.accumulatedData
-                    self.accumulatedData = Data()
-                    self.onAudioCaptured?(chunk)
+                // Client-side VAD: check amplitude for a fast interrupt while the model is speaking.
+                if let vad, self.isModelCurrentlySpeaking {
+                    let rms = self.calculateRMS(amplitudeBuffer)
+                    if rms > vad.amplitudeThreshold {
+                        self.consecutiveHighFrames += 1
+                        if self.consecutiveHighFrames >= vad.requiredHighFrames {
+                            // The RMS itself is a measurement of how loudly the wearer was
+                            // speaking; the interrupt firing is the diagnosable fact.
+                            PrivacyLog.audio(.realtime, .clientVoiceInterrupt, owner: PrivacyToken(self.config.owner.rawValue),
+                                             count: vad.requiredHighFrames)
+                            self.consecutiveHighFrames = 0
+                            self.onVoiceInterrupt?()
+                        }
+                    } else {
+                        self.consecutiveHighFrames = 0
+                    }
+                }
+
+                self.sendQueue.async {
+                    // Drop buffers from a superseded capture generation (a reset happened mid-flight).
+                    guard self.accumulatorGeneration == captureGeneration else { return }
+                    self.accumulatedData.append(pcmData)
+                    if self.accumulatedData.count >= minSendBytes {
+                        let chunk = self.accumulatedData
+                        self.accumulatedData = Data()
+                        self.onAudioCaptured?(chunk)
+                    }
                 }
             }
+        } catch {
+            tearDownEngineGraphOnQueue(flushPendingAudio: false)
+            throw error
         }
         isInputTapInstalled = true
 
