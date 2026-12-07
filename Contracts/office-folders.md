@@ -40,7 +40,7 @@ withdrawn — removed from `records` and from the outbound list — when its cha
 a later challenge is answered, or when the folders start under a newer generation. The binding
 object the caller hands over now also names the profile, the administrator key and the digest
 of the binding held; a caller that hands over the earlier seven-field form gets managed jobs
-only. The default app build links no transport and opens no folder. `bulk`, and every other
+only. Every app build links the transport (since 2026-12-07), and opens no folder until the phone joins an office. `bulk`, and every other
 path in §3, is not built.
 
 **What this is not.** It is not a message format. Every file in these folders is defined by its

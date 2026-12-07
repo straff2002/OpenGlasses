@@ -1,5 +1,9 @@
 # FX1 manual assignment contract — draft v1
 
+**"The opt-in build" in these documents** means a build that links the office transport. Since
+2026-12-07 every app build does (`OPENGLASSES_OFFICE_TRANSPORT=0` leaves it out of a checkout), and
+none of it runs until the phone joins an office.
+
 Other contracts in this folder: [company vaults](company-vaults.md) (a company's own vaults and
 sealed manuals from the licence service, and the seat renewal's installed versions; reference code
 in the licence core, fixtures, and the phone's half), [company settings](company-settings.md) (what a company's
@@ -194,8 +198,9 @@ has no expiry, and a revocation of a grant is signed whatever its dates.
 The Go transport takes managed jobs out of the `control` folder, keeps the high-water mark and
 commits them. In the opt-in phone build `OfficeManagedJobIntake` then hands each committed job's
 exact bytes to `JobFileService` — the same validation, signature rule and review as a file opened
-from Mail — and only a job that import would offer is receipted. The default build has none of
-this, and no physical-phone run is claimed. The fixture contains public test
+from Mail — and only a job that import would offer is receipted. Every build links the transport
+since 2026-12-07, and does none of this until the phone joins an office. No physical-phone run is
+claimed. The fixture contains public test
 keys and a synthetic unsigned `.ogjob`; it cannot satisfy an organisation policy requiring a
 separately signed job file. The Device Lab preview signature must not be treated as this contract.
 

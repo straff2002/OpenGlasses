@@ -2887,7 +2887,7 @@ class AppState: ObservableObject, AppStateProtocol {
     lazy var officeCommissioning: OfficeCommissioningService = {
         var seams = OfficeCommissioningService.Seams()
         seams.modelDidChange = { [weak self] in self?.llmService.refreshActiveModel() }
-        #if AVENKIN_OFFICE_TRANSPORT
+        #if canImport(Mobilecore)
         // The field connection owns the engine once the phone is paired, and keeps it running.
         seams.connectOffice = { [weak self] _ in
             guard let self else { return }

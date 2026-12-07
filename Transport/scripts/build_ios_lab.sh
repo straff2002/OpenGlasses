@@ -24,7 +24,11 @@ upstream_version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]
 "$go_binary" -C "$transport_root/.tools" mod download "github.com/syncthing/syncthing@$upstream_version"
 python3 "$transport_root/scripts/prepare_mobile_source.py" "$GOMODCACHE" "$transport_root/.tools/syncthing-mobile"
 "$go_binary" mod download
-"$go_binary" test -tags noassets ./...
+# The app build (Scripts/build-office-transport.sh) skips this: CI tests the transport in its
+# own job. A hand-run keeps the tests.
+if [ "${AVENKIN_TRANSPORT_SKIP_TESTS:-0}" != "1" ]; then
+  "$go_binary" test -tags noassets ./...
+fi
 "$go_binary" install golang.org/x/mobile/cmd/gobind
 # iOS bind needs the pinned gobind above. `gomobile init` is Android preparation and
 # re-installs gobind@latest over the network, which would defeat this offline pinned build.

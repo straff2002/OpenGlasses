@@ -1,6 +1,9 @@
-# Opt-in embedded transport for physical Avenkin commissioning work. Build the pinned local
-# framework with Transport/scripts/build_ios_lab.sh, then generate with
-# OPENGLASSES_OFFICE_TRANSPORT=1 ./Scripts/generate-xcodeproj.sh.
+# The embedded office transport, part of every build unless OPENGLASSES_OFFICE_TRANSPORT=0.
+# Scripts/generate-xcodeproj.sh builds the pinned framework (Scripts/build-office-transport.sh).
+#
+# The app's code asks `canImport(Mobilecore)` rather than reading a compile condition set here:
+# the lane specs (experimental, phone-only, mock display) set their own conditions per
+# configuration, which would replace one set on the target.
 targets:
   OpenGlasses:
     sources:
@@ -19,7 +22,4 @@ targets:
     dependencies:
       - framework: Transport/Frameworks/Mobilecore.xcframework
         embed: false
-    settings:
-      base:
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) AVENKIN_OFFICE_TRANSPORT"
-        OTHER_LDFLAGS: "$(inherited) -lresolv"
+      - sdk: libresolv.tbd

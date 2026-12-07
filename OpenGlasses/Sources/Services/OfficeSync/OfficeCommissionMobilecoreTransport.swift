@@ -1,6 +1,6 @@
 import Foundation
 
-#if AVENKIN_OFFICE_TRANSPORT
+#if canImport(Mobilecore)
 import Mobilecore
 #endif
 
@@ -10,14 +10,14 @@ import Mobilecore
 /// has no transport, and joining an office by its code says so.
 enum OfficeCommissionMobilecoreTransport {
     static func makeIfAvailable() -> (any OfficeCommissionTransport)? {
-        #if AVENKIN_OFFICE_TRANSPORT
+        #if canImport(Mobilecore)
         return Bridge()
         #else
         return nil
         #endif
     }
 
-    #if AVENKIN_OFFICE_TRANSPORT
+    #if canImport(Mobilecore)
     /// Each gomobile function returns a string and reports failure through its last argument. The
     /// calls block (the exchange is a network request), so each runs off the caller's thread.
     private struct Bridge: OfficeCommissionTransport {

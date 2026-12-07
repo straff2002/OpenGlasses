@@ -86,6 +86,21 @@ runs:
       shell: bash
       run: git diff --exit-code Vendor/LlamaCpp
 
+    # The office transport framework is built from Transport/ with the pinned Go, not committed
+    # (Scripts/build-office-transport.sh, which the generate step runs). The cache key is the
+    # script's own digest of what the framework is built from, so a restored framework is the one
+    # these sources build and the script leaves it alone.
+    - name: Read the office transport inputs
+      id: office-transport
+      shell: bash
+      run: echo "digest=$(./Scripts/build-office-transport.sh --print-inputs-digest)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache the office transport framework
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: Transport/Frameworks
+        key: office-transport-${{ runner.os }}-${{ steps.office-transport.outputs.digest }}
+
     # Every run re-clones the full SPM graph — WebRTC, HaishinKit, mlx-swift-lm and the
     # HuggingFace packages — before a line of app code compiles. The checkouts are identical
     # between runs unless the pins move, so -clonedSourcePackagesDirPath (set on the xcodebuild
