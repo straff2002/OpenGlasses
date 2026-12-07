@@ -286,6 +286,10 @@ struct VaultDocument: Codable, Equatable {
     /// Plan LV: where the document came from. Nil, and absent from the JSON, when not recorded (every
     /// document laid in before the field existed). A value this build does not know reads as nil.
     let origin: Origin?
+    /// Plan NY P4: a company chose this copy to answer for its work, whatever newer copy is
+    /// loaded (owner decision 2026-12-07). Read when present; nil, and absent from the JSON, when
+    /// not set, so a manifest without it encodes exactly as before.
+    let pinned: Bool?
 
     /// Where a document in a vault came from.
     enum Origin: String, Codable, Equatable, Sendable {
@@ -300,9 +304,10 @@ struct VaultDocument: Codable, Equatable {
     init(file: String, title: String, kind: String? = nil,
          source: String? = nil, sourceUrl: String? = nil, capturedManual: CapturedManualReview? = nil,
          edition: String? = nil, personalCapture: Bool? = nil, personalReadingCopy: Bool? = nil,
-         revision: String? = nil, origin: Origin? = nil) {
+         revision: String? = nil, origin: Origin? = nil, pinned: Bool? = nil) {
         self.revision = revision
         self.origin = origin
+        self.pinned = pinned
         self.personalCapture = personalCapture
         self.personalReadingCopy = personalReadingCopy
         self.file = file
@@ -315,7 +320,7 @@ struct VaultDocument: Codable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case file, title, kind, source, edition, personalCapture, personalReadingCopy, revision, origin
+        case file, title, kind, source, edition, personalCapture, personalReadingCopy, revision, origin, pinned
         case sourceUrl = "source_url"
         case capturedManual = "captured_manual"
     }
@@ -331,6 +336,7 @@ struct VaultDocument: Codable, Equatable {
         // Informational: a malformed or unknown value is ignored, never a refused manifest.
         revision = (try? c.decodeIfPresent(String.self, forKey: .revision)) ?? nil
         origin = (try? c.decodeIfPresent(Origin.self, forKey: .origin)) ?? nil
+        pinned = (try? c.decodeIfPresent(Bool.self, forKey: .pinned)) ?? nil
         capturedManual = c.contains(.capturedManual) ? try c.decode(CapturedManualReview.self,forKey:.capturedManual) : nil
         if let review = capturedManual, !review.valid {
             throw DecodingError.dataCorruptedError(forKey:.capturedManual,in:c,debugDescription:"Invalid photographed-manual review metadata")

@@ -34,13 +34,19 @@ struct VaultDocumentLedger: Codable, Equatable {
         let capturedBinding: String?
         /// Measured physical pages, independent of OCR/text chunks; nil on older ledgers.
         let physicalPageCount: Int?
+        /// Plan NY P4: the revision printed on the manual (`PrintedRevision.read`), read at import
+        /// from its first pages and running footer. Nil on entries written before it was read (a
+        /// sync with `Config.manualRevisionsEnabled` reads it from the stored text, without
+        /// re-indexing); an empty value means it was read and nothing was printed.
+        var printedRevision: PrintedRevision?
 
         init(file: String, title: String, documentId: String, contentHash: String, chunkCount: Int,
              ocrPages: Int? = nil, lowConfidencePages: Int? = nil,
              structuredHeadings: Int? = nil, diagramPages: Int? = nil,
              sourceContentHash: String? = nil,capturedManual:CapturedManualReview? = nil,capturedBinding:String? = nil,
-             physicalPageCount: Int? = nil) {
+             physicalPageCount: Int? = nil, printedRevision: PrintedRevision? = nil) {
             self.physicalPageCount = physicalPageCount
+            self.printedRevision = printedRevision
             self.file = file
             self.title = title
             self.documentId = documentId
@@ -195,6 +201,20 @@ struct VaultDocumentLedger: Codable, Equatable {
         }
         return plan
     }
+
+    // MARK: - Rows the ledger does not list (Plan NY P4 item 5)
+
+    /// The stored documents of a vault's manual namespace that the ledger does not list: what a
+    /// sync that could not read its ledger, an ingest killed before its entry was written, or an
+    /// uninstall that had no store to clear leaves behind. Retrieval searches the whole namespace
+    /// and never asks the ledger, so such a row would answer. Pure over ids.
+    static func unlisted(storedIds: [String], ledger: VaultDocumentLedger) -> [String] {
+        let listed = Set(ledger.entries.map(\.documentId))
+        return storedIds.filter { !listed.contains($0) }
+    }
+
+    /// Entries whose printed revision has not been read: written before it was read at import.
+    var entriesMissingPrintedRevision: [Entry] { entries.filter { $0.printedRevision == nil } }
 
     static func hash(of data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()

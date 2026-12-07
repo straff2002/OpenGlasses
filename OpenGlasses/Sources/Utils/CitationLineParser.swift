@@ -38,11 +38,16 @@ struct Citation: Equatable, Hashable, Identifiable {
     /// look (`Title, printed page 2-6`), so opening it can go through the manual's page labels
     /// rather than to page 1. Nil beside a `page`, which is the place to open (Plan KE).
     let printedPage: String?
+    /// The edition the `Source:` line named beside the title ("Rev C" of "Title (edition: Rev C),
+    /// page 12", Plan NY P4). `title` never carries it, so a citation resolves by title as before;
+    /// this picks between two copies with one title.
+    let edition: String?
 
     init(kind: Kind, title: String, page: Int? = nil, throughPage: Int? = nil, figure: String? = nil,
-         section: String? = nil, isDiagram: Bool = false, printedPage: String? = nil) {
+         section: String? = nil, isDiagram: Bool = false, printedPage: String? = nil, edition: String? = nil) {
         self.kind = kind
         self.title = title
+        self.edition = edition
         self.page = page
         self.throughPage = (page != nil && (throughPage ?? 0) > (page ?? 0)) ? throughPage : nil
         self.figure = figure
@@ -54,7 +59,7 @@ struct Citation: Equatable, Hashable, Identifiable {
     /// The citation as the answer printed it, rebuilt from the parts — so a chip can never show a
     /// document the answer did not name.
     var label: String {
-        var parts = [title]
+        var parts = [CitationEdition.marked(title, edition: edition)]
         if let page, let throughPage {
             parts.append("pages \(page)\u{2013}\(throughPage)")
         } else if let page {
@@ -279,11 +284,14 @@ enum CitationLineParser {
                 title = nil; page = nil; throughPage = nil; figure = nil; section = nil
                 isDiagram = false; printedPage = nil
             }
-            guard let name = title?.trimmingCharacters(in: .whitespaces), !name.isEmpty,
-                  validTitleLength(name), !nonCitations.contains(name.lowercased()) else { return }
+            guard let marked = title?.trimmingCharacters(in: .whitespaces), !marked.isEmpty else { return }
+            // Plan NY P4: an edition mark beside the title is the citation's edition, not its title.
+            let (name, edition) = CitationEdition.split(marked)
+            guard validTitleLength(name), !nonCitations.contains(name.lowercased()) else { return }
             found.append(Citation(kind: isCoreFileName(name) ? .coreFile : .manual,
                                   title: name, page: page, throughPage: throughPage, figure: figure,
-                                  section: section, isDiagram: isDiagram, printedPage: printedPage))
+                                  section: section, isDiagram: isDiagram, printedPage: printedPage,
+                                  edition: edition))
         }
 
         let groups = separatingPlaces(in: body).components(separatedBy: ";")

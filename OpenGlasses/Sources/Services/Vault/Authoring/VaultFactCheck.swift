@@ -117,7 +117,7 @@ enum VaultFactCheckRunner {
     static func run(manifest: VaultManifest, documentStore: DocumentStore,
                     questions: [VaultFactCheck.Question]) -> Report {
         let store = VaultRegistry.shared.store(for: manifest)
-        let editions = DocumentEditions(documents: store.manifest.documents)
+        let editions = FieldSessionService.documentEditions(of: store.manifest)
         let signal = FieldSessionService.manualTableSignal(store: store, documentStore: documentStore, capturedCatalog: nil)
         let tables: [TableLookup.Source] = signal.map {
             FieldSessionService.manualTables($0, documentStore: documentStore, editions: editions)

@@ -146,13 +146,17 @@ final class ManualLookupTool: NativeTool {
             ocrText = text
         }
 
+        let editions = session.documentEditions(of: store)
         let documentIds = documentFilter.flatMap { filter -> [String]? in
             let needle = filter.lowercased()
             guard !needle.isEmpty else { return nil }
             let spaces = session.retrievalNamespaces(vaultId: store.manifest.id).filter { $0.source.isReference }
-            let ids = spaces.flatMap { documentStore.list(namespace: $0.namespace) }
+            var ids = spaces.flatMap { documentStore.list(namespace: $0.namespace) }
                 .filter { $0.name.lowercased().contains(needle) }
                 .map(\.id)
+            // Plan NY P4: a named manual held twice is searched once.
+            let distinct = ids.filter { editions.duplicates[$0] == nil }
+            if editions.keyedByDocumentId, !distinct.isEmpty { ids = distinct }
             return ids.isEmpty ? nil : ids
         }
         if let documentFilter, !documentFilter.isEmpty, documentIds == nil {
@@ -172,7 +176,7 @@ final class ManualLookupTool: NativeTool {
         // The newest edition unless the query or the technician's words reach past it. A
         // `document` the model passed is its own choice and is searched as named.
         let editionRequest = EditionRequest.parse([query, currentUtterance()].compactMap { $0 }.joined(separator: " "),
-                                                  editions: session.documentEditions(of: store))
+                                                  editions: editions)
         let retriever = session.makeRetriever(store: store, documentStore: documentStore, documentIds: documentIds,
                                               editionRequest: editionRequest)
         // Manuals in more than one language: once per language, each with the model's rewrite for

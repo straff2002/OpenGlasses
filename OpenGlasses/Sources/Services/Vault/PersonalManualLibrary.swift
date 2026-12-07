@@ -38,6 +38,14 @@ final class PersonalManualLibrary: ObservableObject {
         var original: URL {
             VaultImporter.baselineDirectory(for: manifest.id).appendingPathComponent(manifest.documentRelativePath(document))
         }
+        /// This book as a copy of its work (Plan NY P4), once indexed: keyed by its stored document
+        /// id and named by its own title, never its label (the label's short id would make every
+        /// copy a work of its own).
+        var copy: ManualCopy? {
+            entry.map { ManualCopy(id: $0.documentId, title: document.title, kind: document.kind, edition: document.edition,
+                                   printed: $0.printedRevision, contentHash: $0.contentHash,
+                                   pinned: document.pinned == true) }
+        }
         var pdf: URL {
             if let captured, let url = try? CapturedManualStore.shared?.file(captured, name: "pages.pdf") { return url }
             return VaultImporter.baselineDirectory(for: manifest.id)
@@ -177,11 +185,16 @@ final class PersonalManualLibrary: ObservableObject {
         if let reason = accessRefusal() { throw ManualLibraryAdmission.Failure.refused(reason) }
         prepareMemory()
         let ids = selectedManualIDs
-        let all = ids.isEmpty ? available : available.filter { ids.contains($0.id) }
+        var all = ids.isEmpty ? available : available.filter { ids.contains($0.id) }
         guard ids.isEmpty || all.count == ids.count else {
             throw ManualLibraryAdmission.Failure.refused("A selected manual is no longer available. Open My Manuals and update the manuals selected for this chat. No other books were searched.")
         }
         let filter = document?.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Plan NY P4: among the books searched, a superseded or duplicate copy does not answer
+        // unless the words ask for the older one. A book named as `document` is the model's choice.
+        if Config.manualRevisionsEnabled, filter?.isEmpty ?? true {
+            all = Self.answering(all, said: query)
+        }
         let matching: [Manual]
         if let filter, !filter.isEmpty {
             matching = all.filter { $0.label.localizedCaseInsensitiveContains(filter) || $0.id == filter }
@@ -208,12 +221,55 @@ final class PersonalManualLibrary: ObservableObject {
     }
 
     private func tagged(_ rows: [DocumentStore.Passage], manual: Manual) -> [DocumentStore.Passage] {
-        (documents?.withPrintedLabels(rows) ?? rows).map { row in
+        // Plan NY P4 item 6: the book's revision on its Source line, beside the label it resolves by.
+        let edition = Config.manualRevisionsEnabled ? manual.copy?.revisionLabel : nil
+        return (documents?.withPrintedLabels(rows) ?? rows).map { row in
             DocumentStore.Passage(documentId: row.documentId, documentName: manual.label, chunkIndex: row.chunkIndex,
                 text: row.text, similarity: row.similarity, page: row.page, section: row.section,
                 kind: row.kind, figure: row.figure, source: .manual, termRule: row.termRule,
-                vectorPending: row.vectorPending, pageBreaks: row.pageBreaks, printedLabels: row.printedLabels)
+                vectorPending: row.vectorPending, pageBreaks: row.pageBreaks, printedLabels: row.printedLabels,
+                sourceEdition: edition)
         }
+    }
+
+    // MARK: - Copies of one manual (Plan NY P4)
+
+    /// Of `manuals`, the ones that answer for `said`: a duplicate copy never, and of a work in
+    /// editions the newest (or the one asked for by revision, year, "the previous edition", or a
+    /// request to compare). A book not yet indexed is left as it is. Pure over the books.
+    static func answering(_ manuals: [Manual], said: String?) -> [Manual] {
+        let copies = manuals.compactMap(\.copy)
+        guard copies.count > 1 else { return manuals }
+        let editions = DocumentEditions(copies: copies)
+        guard let allowed = editions.searchableKeys(for: EditionRequest.parse(said, editions: editions),
+                                                    among: copies.map(\.id)) else { return manuals }
+        let kept = manuals.filter { manual in manual.copy.map { allowed.contains($0.id) } ?? true }
+        return kept.isEmpty ? manuals : kept
+    }
+
+    /// What My Manuals says beside a book, once per pair (Plan NY P4 item 7): another copy of the
+    /// same work is newer, or is the same manual. Keyed by the book's `Manual.id`. Empty with the
+    /// switch off, during a job, and when the books can't be managed here.
+    func copyNotices() -> [String: ManualCopyNotice] {
+        guard Config.manualRevisionsEnabled, Self.canManage, FieldSessionService.shared.activeSession == nil else { return [:] }
+        let own = manuals.filter { $0.captured == nil }.compactMap { manual in
+            manual.copy.map { ManualCopyNotice.Own(manualId: manual.id, copy: $0) }
+        }
+        guard !own.isEmpty else { return [:] }
+        let others = VaultImporter.installedManifests()
+            .filter { !$0.isPersonalLibrary && VaultRegistry.shared.isUnlocked($0) }
+            .flatMap { manifest in
+                ManualCopy.copies(manifest: manifest, ledger: VaultImporter.documentLedger(for: manifest.id))
+                    .map { ManualCopyNotice.Other(copy: $0, place: manifest.name) }
+            }
+        let notices = ManualCopyNotice.notices(own: own, others: others, said: ManualCopyNoticeRecord.said())
+        return Dictionary(notices.map { ($0.manualId, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// The wearer has read a notice: it is not shown again for that pair.
+    func dismiss(_ notice: ManualCopyNotice) {
+        ManualCopyNoticeRecord.markSaid(notice)
+        revision += 1
     }
 
     func lookup(_ args: [String: Any], documentStore: DocumentStore?) -> String {

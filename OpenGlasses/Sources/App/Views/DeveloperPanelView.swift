@@ -29,6 +29,9 @@ struct DeveloperPanelView: View {
     @AppStorage(Config.standbyClaimModeKey) private var standbyClaimMode = StandbyClaimPolicy.Mode.keepPlaying.rawValue
     /// Plan LT §6 — `Config.geminiLiveStartSensitivity`, the same key and default (high).
     @AppStorage(Config.geminiLiveStartSensitivityKey) private var geminiStartSensitivity = GeminiLiveStartSensitivity.high.rawValue
+    /// Plan NY P4 — `Config.manualRevisionsEnabled`, the same key and default (off until its phone
+    /// run).
+    @AppStorage("manualRevisionsEnabled") private var manualRevisionsEnabled = false
     /// Plan NH: count this test build's assistant time as an App Store install would.
     @AppStorage(Config.meterAsStoreBuildKey) private var meterAsStoreBuild = false
 
@@ -87,6 +90,13 @@ struct DeveloperPanelView: View {
             ) {
                 OGRow("Field-mode tool profile", isOn: $fieldToolProfileEnabled,
                       icon: "wrench.and.screwdriver")
+            }
+
+            OGSection(
+                header: "Manual Copies",
+                footer: "Reads the revision printed on each manual. When two copies are the same manual, only the newest answers, or the one your company chose, and a citation names the revision. Also removes indexed text a vault no longer lists the next time its manuals are checked."
+            ) {
+                OGRow("Newest copy answers", isOn: $manualRevisionsEnabled, icon: "doc.on.doc")
             }
 
             OGSection(

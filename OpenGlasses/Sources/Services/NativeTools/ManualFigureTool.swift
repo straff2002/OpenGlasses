@@ -496,6 +496,17 @@ enum ManualDocumentChoice {
 
     static func pick(_ hits: [DocumentStore.Passage], document: String?, said: String?,
                      editions: DocumentEditions = .none) -> Outcome {
+        var hits = hits
+        // Plan NY P4: copies keyed by document id. A duplicate copy never opens, and of a work's
+        // editions only the one the words ask for (the default unless they reach past it), so two
+        // copies with one title are never offered as a choice between the same name twice.
+        let documentNamed = !(document?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+        if editions.keyedByDocumentId,
+           let allowed = editions.searchableKeys(for: documentNamed ? .compare : EditionRequest.parse(said, editions: editions),
+                                                 among: Array(Set(hits.map(\.documentId)))) {
+            let kept = hits.filter { allowed.contains($0.documentId) }
+            if !kept.isEmpty { hits = kept }
+        }
         let names = orderedNames(hits)
         guard let first = hits.first else { return .problem("Nothing is stored for {what} of the loaded manuals.") }
         if let document = document?.trimmingCharacters(in: .whitespacesAndNewlines), !document.isEmpty {
@@ -512,7 +523,8 @@ enum ManualDocumentChoice {
         }
         // Editions of one work (Plan IV P2): the page or caption opens in the newest unless the
         // technician asked for an older one. A request to compare still asks which.
-        if let allowed = editions.searchableTitles(for: EditionRequest.parse(said, editions: editions), among: names) {
+        if !editions.keyedByDocumentId,
+           let allowed = editions.searchableTitles(for: EditionRequest.parse(said, editions: editions), among: names) {
             let chosen = names.filter(allowed.contains)
             if chosen.count == 1, let hit = hits.first(where: { $0.documentName == chosen[0] }) { return .found(hit) }
         }

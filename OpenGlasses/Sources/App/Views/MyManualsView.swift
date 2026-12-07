@@ -28,6 +28,8 @@ struct MyManualsView: View {
     @AppStorage("myManualsEnabled") private var answersEnabled = true
     private struct FileInfo: Sendable { let pages: Int?; let bytes: Int64 }
     @State private var fileInfo: [String: FileInfo] = [:]
+    /// Plan NY P4: a quiet line beside a book that another copy is newer, or the same manual.
+    @State private var copyNotices: [String: ManualCopyNotice] = [:]
 
     private var page: MyManualsPagePolicy {
         .init(restricted: gate.isRestricted, medical: Config.hipaaMode,
@@ -66,6 +68,15 @@ struct MyManualsView: View {
                             if manual.document.personalReadingCopy == true {
                                 Text("Citations refer to the text reading copy. Original file retained.")
                                     .font(.caption).foregroundStyle(.secondary)
+                            }
+                            if let notice = copyNotices[manual.id] {
+                                HStack(alignment: .firstTextBaseline) {
+                                    Text(notice.text).font(.caption).foregroundStyle(.secondary)
+                                    Spacer()
+                                    Button("OK") { library.dismiss(notice) }
+                                        .font(.caption).buttonStyle(.borderless)
+                                        .accessibilityLabel("Dismiss this note")
+                                }
                             }
                             if let info = fileInfo[manual.id] {
                                 Text("\(info.pages.map { String(localized: "\($0) pages · ") } ?? "")\(ByteCountFormatter.string(fromByteCount: info.bytes, countStyle: .file))")
@@ -130,6 +141,7 @@ struct MyManualsView: View {
         }
         .task(id: library.revision) {
             library.documents = appState.documentStore
+            copyNotices = library.copyNotices()
             let files = library.manuals.map { ($0.id, $0.pdf, $0.document.personalReadingCopy == true ? $0.original : nil) }
             fileInfo = await Task.detached(priority: .utility) {
                 Dictionary(uniqueKeysWithValues: files.map { id, url, original in
