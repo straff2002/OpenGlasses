@@ -486,6 +486,17 @@ final class OfficeTransportStaysIdleTests: XCTestCase {
         XCTAssertEqual(identityAsked, 0)
     }
 
+    /// Starts the real engine, which opens its database on the system's SQLite. The office is
+    /// fictional and its address unrouted, so nothing connects.
+    func testTheEngineStartsAndStopsInThisApp() async throws {
+        let engine = OfficeTransportIdentity.shared
+        try await engine.startManagedOffice(transportID: "7R2MCXV-RYODC7J-KGEDTBI-7TFJZGF-DWXJXW4-QXV2TE7-R2VZ6EI-HUYABQ7",
+                                            policy: .privateLan, lanHint: "tcp://10.255.255.1:22000")
+        let status = try await engine.snapshot()
+        await engine.stop()
+        XCTAssertTrue(status.contains(#""running":true"#), status)
+    }
+
     func testThisBuildLinksTheTransport() {
         XCTAssertTrue(OfficeTransportIdentity.isAvailable,
                       "generated without the office transport (OPENGLASSES_OFFICE_TRANSPORT=0)")

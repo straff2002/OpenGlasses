@@ -24,6 +24,8 @@ targets:
       - framework: Transport/Frameworks/Mobilecore.xcframework
         embed: false
       - sdk: libresolv.tbd
+      # The engine's database uses the system SQLite (Transport/scripts/build_ios_lab.sh).
+      - sdk: libsqlite3.tbd
     settings:
       base:
         AVENKIN_OFFICE_TRANSPORT_FLAGS: "-D AVENKIN_OFFICE_TRANSPORT"

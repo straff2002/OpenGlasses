@@ -34,4 +34,15 @@ fi
 # re-installs gobind@latest over the network, which would defeat this offline pinned build.
 mkdir -p "$CLANG_MODULE_CACHE_PATH" "$SWIFT_MODULECACHE_PATH"
 mkdir -p "$transport_root/Frameworks"
-"$go_binary" tool gomobile bind -target ios/arm64,iossimulator/arm64,iossimulator/amd64 -iosversion 18.0 -tags noassets -o "$transport_root/Frameworks/Mobilecore.xcframework" .
+# libsqlite3: Syncthing's database driver calls the system's SQLite. Without it the driver compiles
+# its own copy into the framework, which then replaces Apple's for the whole app that links it,
+# without the full-text search the app's recall is built on. The check below holds that.
+"$go_binary" tool gomobile bind -target ios/arm64,iossimulator/arm64,iossimulator/amd64 -iosversion 18.0 -tags noassets,libsqlite3,sqlite_omit_load_extension -o "$transport_root/Frameworks/Mobilecore.xcframework" .
+for library in "$transport_root"/Frameworks/Mobilecore.xcframework/*/Mobilecore.framework/Mobilecore; do
+  defined=$(nm -gU "$library" 2>/dev/null | grep -c ' T _sqlite3_' || true)
+  if [ "$defined" != "0" ]; then
+    echo "FAIL: $library defines $defined SQLite symbols; it must use the system SQLite." >&2
+    rm -rf "$transport_root/Frameworks/Mobilecore.xcframework"
+    exit 1
+  fi
+done
