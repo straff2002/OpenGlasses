@@ -302,3 +302,15 @@ regexes = [
   '''sk-test-0123456789abcdef''',
   '''MoaJTNKEWm22oo\+\\?/BndgX4DlpiOFv04Qp5CuX942c2tOTk5OTk5OTk5OTk7FL3nZxzrreeb3bxuWdtKLfHIDkxePam4bfAWO15yHF5urYsA587qx''',
 ]
+
+[[allowlists]]
+description = """
+A doc comment, not a key, in the first commit of the office AI key work: "The ephemeral public
+key, ChaCha20-Poly1305's nonce and its tag." The detector reads "key," as an assignment. The
+comment has since been reworded; this entry keeps the pull request's own history scan clean.
+Scoped to that sentence in that file.
+"""
+condition = "AND"
+paths = ['''Tools/LicenceIssuance/Sources/LicenceIssuance/OfficeAIKey\.swift''']
+regexTarget = "line"
+regexes = ['''/// The ephemeral public key, ChaCha20-Poly1305's nonce and its tag\.''']
