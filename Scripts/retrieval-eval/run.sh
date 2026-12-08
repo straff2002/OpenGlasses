@@ -5,7 +5,7 @@
 #     [RETRIEVAL_EVAL_WORKDIR=/path/outside/the/repo] [RETRIEVAL_EVAL_EMBEDDER=contextual|eg2[:dim]] \
 #     [RETRIEVAL_EVAL_LABEL=name] [RETRIEVAL_EVAL_RECOGNISE=off|grid|words] \
 #     [RETRIEVAL_EVAL_BASELINE=/path/to/an/earlier/outcomes-….jsonl] [RETRIEVAL_EVAL_VARIANTS=1] \
-#     [RETRIEVAL_EVAL_REWRITES=/path/to/rewrites.json] [RETRIEVAL_EVAL_STANDIN=/path/to/rewrites.json] \
+#     [RETRIEVAL_EVAL_REWRITES=/path/to/rewrites.json] [RETRIEVAL_EVAL_STANDIN=/path/to/rewrites.json] [RETRIEVAL_EVAL_MERGE=1] \
 #     Scripts/retrieval-eval/run.sh
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -24,7 +24,7 @@ swiftc "$opt" -parse-as-library -D RETRIEVAL_EVAL -target "$(uname -m)-apple-mac
   "$src/RAG/Embedder.swift" "$src/RAG/EmbeddingBackend.swift" "$src/RAG/CoreMLEmbeddingBackend.swift" "$here/SearchModel.swift" "$src/RAG/EmbeddingVersion.swift" \
   "$src/RAG/PassageLocation.swift" "$src/RAG/EmbeddingScript.swift" \
   "$src/Vault/VaultRetriever.swift" "$root/Tools/LicenceIssuance/Sources/LicenceIssuance/VaultPackRules.swift" "$src/Vault/ClauseReference.swift" "$src/Vault/CodeTokenizer.swift" \
-  "$src/Vault/LexicalSupport.swift" "$src/Vault/RetrievalQueryVariants.swift" "$src/Vault/ManualQueryRewrite.swift" "$src/Vault/TermRule.swift" "$src/Vault/TermRuleStopwords.swift" \
+  "$src/Vault/LexicalSupport.swift" "$src/Vault/RetrievalQueryVariants.swift" "$src/Vault/ManualQueryRewrite.swift" "$src/Vault/ManualLanguageSearch.swift" "$src/Vault/TermRule.swift" "$src/Vault/TermRuleStopwords.swift" \
   "$src/Vault/DocumentLanguageProfile.swift" "$src/Vault/ChunkSizing.swift" "$src/Vault/PageReference.swift" "$src/Vault/SpokenNumber.swift" "$src/Vault/DocumentEditions.swift" "$src/Vault/PrintedRevision.swift" "$src/Vault/ManualWork.swift" "$src/Vault/CitationEdition.swift" "$src/Vault/BackOfBookIndex.swift" "$src/Vault/ManualPassageLimit.swift" \
   "$src/Vault/TableExtractor.swift" "$src/Vault/CaptionWords.swift" "$src/Vault/TableChecks.swift" "$src/Vault/TableRowPassage.swift" "$src/Vault/TableReference.swift" \
   "$src/Vault/PDFTableReader.swift" \

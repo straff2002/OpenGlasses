@@ -5221,6 +5221,33 @@ struct Config {
     @UserDefaultsBacked("manualQueryRewriteEnabled", default: false)
     static var manualQueryRewriteEnabled: Bool
 
+    /// Plan NY P2: with a rewrite used, search the technician's words as well and merge the two
+    /// by rank (`ManualLanguageSearch.merge`, the rewrite's first at equal rank), rather than
+    /// searching the rewrite alone. On the phone the rewrite alone found 14 questions the words
+    /// missed and lost 5 they found. No setting in the app; a launch argument
+    /// (`-manualQueryRewriteMerge '<true/>'`). Off by default.
+    @UserDefaultsBacked("manualQueryRewriteMerge", default: false)
+    static var manualQueryRewriteMerge: Bool
+
+    /// Plan NY: six passages from a prose manual instead of four, for a turn whose model is a cloud
+    /// model with a full context (`FieldSessionService.turnPassageLimit`). On the Mac eval the
+    /// right page sits fifth or sixth for 4 of 54 spoken questions. On-device and small-context
+    /// models keep four. No setting in the app; a launch argument (`-manualSixProsePassages '<true/>'`).
+    /// Off by default.
+    @UserDefaultsBacked("manualSixProsePassages", default: false)
+    static var manualSixProsePassages: Bool
+
+    /// Plan NY P2: the developer's retrieval run on the phone (`RetrievalPhoneRun`). With it on, the
+    /// app reads `Documents/retrieval-phone-run/questions.jsonl` once after launch, imports any vault
+    /// folders staged beside it, and searches each question both as said and as the cloud model
+    /// rewrites it, through the per-turn block's own search, writing which pages would be sent to
+    /// `results.jsonl` (never a question, a rewrite or a passage's words). With it off nothing is
+    /// read and nothing runs. No setting in the app: set it for one launch only, with the launch
+    /// argument `-retrievalPhoneRunEnabled '<true/>'` (a plain `YES` arrives as a string and reads
+    /// as off). Off by default.
+    @UserDefaultsBacked("retrievalPhoneRunEnabled", default: false)
+    static var retrievalPhoneRunEnabled: Bool
+
     /// Display mirror of the last license validation. **Not authoritative** — it is a plain mutable
     /// preference, so it is exactly as forgeable as any other. Entitlement decisions re-verify the
     /// stored license code itself; this only drives settings copy.

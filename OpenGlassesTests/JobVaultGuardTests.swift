@@ -58,6 +58,8 @@ final class JobVaultGuardTests: XCTestCase {
             "SiteRecordingReview.swift",
             // A UI test's empty phone, in Debug only: the policy's input without the vaults already here.
             "UITestVaultSetup.swift",
+            // The developer's retrieval run names the vault each question searches; it starts no job.
+            "RetrievalPhoneRun.swift",
         ])
     }
 

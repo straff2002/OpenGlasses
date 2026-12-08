@@ -290,6 +290,10 @@ Scripts/retrieval-eval/run.sh
   [EVAL]   rewrite standing in: stood in on 51 of 72 scored and 12 of 15 out of scope · rejected by the guard on 9 scored, 2 out of scope
   ```
 
+  With `RETRIEVAL_EVAL_MERGE=1` as well, a question whose rewrite stood in is also retrieved as
+  asked and the two are merged by rank (`ManualLanguageSearch.merge`), as the app does with its
+  merge switch on; the hit@4, refusal and as-sent counts then read the merged outcome.
+
 Every run prints in-scope refusals beside the hits, because a gate that refuses more out-of-scope
 questions usually refuses some in-scope ones too, and both numbers decide a gate.
 

@@ -2376,6 +2376,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 StagedExportCoordinator.report.revokeAll()
                 // The turn records name the organisation's manuals and jobs.
                 TurnTraceStore.shared.removeAll()
+                // …and so do a developer retrieval run's results and staged vault folders.
+                RetrievalPhoneRun.removeAll()
                 // Consent to record was given for this organisation's office. Another asks again.
                 Config.jobRecordingConsent = nil
             },
@@ -4322,6 +4324,9 @@ class AppState: ObservableObject, AppStateProtocol {
             await VaultEmbeddingUpgrade.shared.requestMissingModel()
             await PassageLocationMigration.run(store: documentStore)
             VaultEmbeddingUpgrade.start(store: documentStore)
+            // The developer's retrieval run (Plan NY P2), once the manual-search model and the
+            // re-index are under way: nothing at all unless its launch argument switched it on.
+            RetrievalPhoneRun.startIfEnabled(documentStore: documentStore, llm: self.llmService)
         }
         // Plan KQ P2b: a profile that pins (or stops pinning) the manual-search model moves the
         // vaults as the Settings picker would; a pass with nothing to do changes nothing.

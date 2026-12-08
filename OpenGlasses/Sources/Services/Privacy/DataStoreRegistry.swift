@@ -165,6 +165,8 @@ enum SensitiveStore: String, CaseIterable {
     case diagnosticBreadcrumbs
     case crashNotes
     case turnTraces
+    /// Plan NY P2: the developer's retrieval run on the phone, off unless a launch argument sets it.
+    case retrievalPhoneRun
     case pilotReports
     case activityTrail
     case spotlightIndex
@@ -1496,6 +1498,21 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "TurnTraceStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/Diagnostics/TurnTrace.swift"],
                           location: "Application Support/Diagnostics/turn-traces.json")
+
+        case .retrievalPhoneRun:
+            // Plan NY P2: a developer's retrieval run, switched on for one launch by a launch
+            // argument. It writes which manual pages each question's search would send (document
+            // title, page, section, a gate flag, the rewrite's outcome and milliseconds): never a
+            // question, a rewrite or a passage's words. The questions and any staged vault folders
+            // are put beside it by the developer, and go with it.
+            return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .none,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("one developer run, replaced by the next; staged vault folders deleted once installed"),
+                          deleteAll: .api("RetrievalPhoneRun.removeAll(in:)"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "RetrievalPhoneRun",
+                          ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/RetrievalPhoneRun.swift"],
+                          location: "Documents/retrieval-phone-run/results.jsonl, beside the developer's questions.jsonl and staged vaults/")
 
         case .activityTrail:
             // What the assistant did for the wearer (Plan IW P1): one row per side-effecting tool

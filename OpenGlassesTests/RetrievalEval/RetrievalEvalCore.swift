@@ -90,6 +90,21 @@ enum RetrievalEval {
     /// search and gate both, as the app's per-turn block does with `Config.manualQueryRewriteEnabled`
     /// on. The edition is still read from the question, and scoring is unchanged. Nil for none.
     nonisolated(unsafe) static var standIns: [String: [String]]?
+    /// Plan NY P2 (`RETRIEVAL_EVAL_MERGE=1`): with a stand-in used, the question is retrieved as
+    /// asked as well and the two merged by rank, as the app does with `Config.manualQueryRewriteMerge`
+    /// (`ManualLanguageSearch.merge`, the stand-in's first at equal rank, as many kept as the larger).
+    nonisolated(unsafe) static var mergeWithWords = false
+
+    /// A stand-in's outcome merged with the question's own, by the app's rule
+    /// (`FieldSessionService.mergedRewriteAndWords`, which the eval does not build): the rewrite's
+    /// gate decides, then a merge by rank.
+    static func mergedWithWords(_ rewrite: RetrievalOutcome, _ words: RetrievalOutcome) -> RetrievalOutcome {
+        guard rewrite.answers else { return rewrite }
+        return ManualLanguageSearch.merge([
+            .init(language: "rewrite", documentCount: 0, rewritten: true, outcome: rewrite),
+            .init(language: "words", documentCount: 0, rewritten: false, outcome: words),
+        ], limit: max(rewrite.passages.count, words.passages.count))
+    }
 
     /// The turn a question is retrieved with: its stand-in when it has one that passes the guard,
     /// else the question. `rejected` is true when a rewrite was given and the guard refused it.
@@ -349,7 +364,7 @@ enum RetrievalEval {
         }
         let searchesClauseNumbered = store.documents.contains { store.usesClausePassageBudget(documentId: $0.id) }
         let searchesTableRows = tableRows != .none && store.hasTableRows(documentIds: store.documents.map(\.id))
-        func sent(_ gated: VaultRetriever, _ turn: String) -> RetrievalOutcome? {
+        func sentOne(_ gated: VaultRetriever, _ turn: String) -> RetrievalOutcome? {
             passageLimit?.retrieve(.init(turn: turn), with: gated, searchesClauseNumbered: searchesClauseNumbered,
                                    searchesTableRows: searchesTableRows,
                                    isClauseNumbered: { store.usesClausePassageBudget(documentId: $0) })
@@ -360,6 +375,16 @@ enum RetrievalEval {
             // Plan NY P2: the words retrieved with — a stand-in rewrite when one passes the guard.
             // The retrievers above read the edition from the question, as the app does.
             let (turn, stoodIn, rejected) = retrievalTurn(for: q.q)
+            let merges = mergeWithWords && stoodIn
+            func firstFour(_ gated: VaultRetriever) -> RetrievalOutcome {
+                let own = gated.retrieve(.init(turn: turn, limit: 4))
+                return merges ? mergedWithWords(own, gated.retrieve(.init(turn: q.q, limit: 4))) : own
+            }
+            func sent(_ gated: VaultRetriever, _ turn: String) -> RetrievalOutcome? {
+                guard let own = sentOne(gated, turn) else { return nil }
+                guard merges, let words = sentOne(gated, q.q) else { return own }
+                return mergedWithWords(own, words)
+            }
             if standIns != nil { report.standInMeasured = true }
             // Plan NY P2: whether this question's gated retrieval tried variants (counted, never
             // the variants themselves), and whether what it sent holds a passage only one found.
@@ -377,7 +402,7 @@ enum RetrievalEval {
                 report.outOfScope += 1
                 if stoodIn { report.stoodInOutOfScope += 1 }
                 if rejected { report.standInRejectedOutOfScope += 1 }
-                let four = gated.retrieve(.init(turn: turn, limit: 4))
+                let four = firstFour(gated)
                 if !four.isSufficient { report.refused += 1 }
                 let sent = sent(gated, turn)
                 if let sent, !sent.isSufficient { report.refusedSent += 1 }
@@ -393,7 +418,7 @@ enum RetrievalEval {
             if q.multi == true { report.multiQuestions += 1 }
             if q.doubt == true { report.doubtQuestions += 1 }
 
-            let outcome = gated.retrieve(.init(turn: turn, limit: 4))
+            let outcome = firstFour(gated)
             if !outcome.isSufficient { report.inScopeRefused += 1 }
             let asSent = sent(gated, turn)
             countSuperseded((asSent ?? outcome).passages, q)

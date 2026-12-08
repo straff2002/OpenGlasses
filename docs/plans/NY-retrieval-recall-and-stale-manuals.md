@@ -5,7 +5,7 @@ behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (o
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
-with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used). P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -390,6 +390,107 @@ of four passages for others. That is two questions, not a measurement of recall.
 of the 5 switched-on turns and 3 of the 5 earlier ones; why it skipped one each time is not known.
 To switch it on for a launch, pass `-manualQueryRewriteEnabled '<true/>'`: a plain `YES` arrives as
 a string, and the switch reads it as off.
+
+**The 60 spoken questions on the phone, 2026-12-08** (Release build of `8048e264e`, Claude Sonnet
+5.5, Apple's contextual model serving every index, no job open). A developer runner,
+`RetrievalPhoneRun`, behind `retrievalPhoneRunEnabled` (off by default, launch argument only),
+puts each question through the per-turn block's own search twice, as said and with the rewrite
+asked live the way the turn's step asks it, and writes only which documents and pages would be
+sent. The nine eval vaults were copied to the phone over the cable for this run only.
+
+| Contextual, phone | No rewrite → rewrite |
+|---|---|
+| Spoken hit@4 of 60 | 18 → 27 |
+| Spoken, wrongly refused | 15 → 10 |
+| Rewrite used / refused by the guard / too slow (2.5 s) | 49 / 6 / 5 |
+| Rewrite time (55 asked) | 753–1,985 ms, median 1,287 |
+
+The phone's own search finds about what the Mac eval does without a rewrite (18 against 20), and
+the rewrite helps on the phone too, but by about half as much (+9 against +17). Rewrites here were
+asked live, one at a time, rather than written in one batch; 5 ran past the bound and were searched
+as said. Seven of ten keys gained, two held and one (the Python reference) lost one. CEC is scored
+by matching rule labels in the section a passage cites, an approximation of the Mac eval's match.
+
+**The search-trained model, and the rewrite merged with the words (phone, 2026-12-08).** The same
+60 questions again, with every vault re-indexed on the search-trained model, and a third arm: with
+the rewrite used, the words searched as well and the two merged by rank
+(`ManualLanguageSearch.merge`, the rewrite's passage first at equal rank, as many kept as the
+larger of the two sent). In the app that is `manualQueryRewriteMerge`, off by default, launch
+argument only.
+
+| Search-trained, phone | As said | Rewrite in place | Rewrite merged with the words |
+|---|---|---|---|
+| Spoken hit@4 of 60 | 28 | 33 | 38 |
+| Gained / lost against as said | | 12 / 7 | 11 / 1 |
+| Spoken, wrongly refused | 9 | 6 | 2 |
+
+The search-trained model alone moves the phone from 18 to 28 (the Mac eval: 20 to 29). The rewrite
+in place adds 5 but loses 7 questions the words found; merged, it keeps all but one of them and
+reaches 38 (the Mac's rewrite in place: 42). Rewrite used 53 of 60, refused by the guard 7, none
+too slow; 737–2,339 ms, median 1,270.
+
+**The merge in the Mac eval (`RETRIEVAL_EVAL_MERGE=1`, 2026-12-08)**, against the guarded runs above:
+
+| Mac eval | Search-trained: rewrite in place → merged | Contextual: rewrite in place → merged |
+|---|---|---|
+| Spoken hit@4 of 60 | 42 → 42 | 37 → 37 |
+| Spoken hit@1 of 60 | 30 → 33 | 25 → 25 |
+| Spoken, wrongly refused | 4 → 3 | 8 → 6 |
+| Out-of-scope refused of 107 (no rewrite: 63 / 57) | 64 → 57 | 63 → 52 |
+| In-scope hit@4 of 331 | 243 → 243 | 214 → 214 |
+
+On the Mac's batch-written rewrites the merge adds nothing at four (the rewrite in place lost
+little there), and it costs refusals: 7 and 11 more out-of-scope questions are answered, below even
+the words alone. The merge answers when either search clears the gate, and the words clear it on
+questions the rewrite correctly refused.
+
+**The merge gated on the rewrite (2026-12-08).** So the merge now answers only when the rewrite's
+own search clears the gate; the words only add pages and reorder (`mergedRewriteAndWords`, and the
+eval's `RETRIEVAL_EVAL_MERGE=1`, which spells the same rule).
+
+| Gated merge | Mac, search-trained | Mac, contextual | Phone, search-trained |
+|---|---|---|---|
+| Spoken hit@4 of 60 (rewrite in place) | 42 (42) | 36 (37) | 36 (33) |
+| Spoken hit@1 of 60 (rewrite in place) | 33 (30) | 25 (25) | |
+| Spoken, wrongly refused (rewrite in place) | 4 (4) | 8 (8) | 6 (6) |
+| Out-of-scope refused of 107 (rewrite in place) | 64 (64) | 63 (63) | not run |
+
+The gate gives back every out-of-scope refusal the ungated merge cost. On the phone, against the
+words as said (28), the gated merge gained 10 and lost 2; the rewrite in place gained 11 and lost
+6. The ungated merge's extra two on the phone (38) came from answering questions the rewrite
+refused, which is the same behaviour that cost the out-of-scope refusals. The switch is still off
+by default: the gated merge is the version to turn on with the rewrite, an owner decision.
+
+**What the 24 phone misses are (2026-12-08).** Each miss of the gated run was read against its
+manual, by hand, and counted only:
+
+| Kind | Count |
+|---|---|
+| A right answer was sent, on a page the key does not list | 2 |
+| The answer page was found but ranked below four | 8 |
+| No sent passage answers it (6 on diagram or table pages, 8 in prose) | 14 |
+| The key is wrong | 0 |
+
+Five of the 24 were refused. The key undercounts the phone by about two. One sent passage carried
+a page label that does not match where its text is printed; the page mapping is owed a check.
+Diagram and table pages are P5's.
+
+**Six prose passages for cloud models (2026-12-08).** `Config.manualSixProsePassages` (off) raises
+the prose budget from four to six, only when the active model is a cloud model with a full context:
+Apple's on-device model never gets the per-turn passages (it gets a job summary), and a
+small-context model keeps four. Clause-numbered books already get six.
+
+| Hit among the passages sent | Four | Six |
+|---|---|---|
+| Mac, spoken 60, search-trained | 43 | 45 |
+| Mac, spoken 60, contextual | 36 | 40 |
+| Mac, all 331, search-trained | 254 | 259 |
+| Mac, all 331, contextual | 224 | 230 |
+| Phone, spoken 60, gated merge, search-trained | 36 | 37 |
+
+Out-of-scope refusals do not change (63 and 57 of 107): the gate reads the top passage, not the
+count. The cost is about 2,860 → 3,410 characters a turn on average. On the phone 44 of 60 turns
+sent six (15 before).
 
 Owed: a catalog sync for the new strings, and Apple's on-device model as the writer if that is
 wanted.
