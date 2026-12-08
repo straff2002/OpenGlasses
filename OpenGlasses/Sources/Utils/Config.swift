@@ -5221,6 +5221,17 @@ struct Config {
     @UserDefaultsBacked("manualQueryRewriteEnabled", default: false)
     static var manualQueryRewriteEnabled: Bool
 
+    /// Plan NY P2: the developer's retrieval run on the phone (`RetrievalPhoneRun`). With it on, the
+    /// app reads `Documents/retrieval-phone-run/questions.jsonl` once after launch, imports any vault
+    /// folders staged beside it, and searches each question both as said and as the cloud model
+    /// rewrites it, through the per-turn block's own search, writing which pages would be sent to
+    /// `results.jsonl` (never a question, a rewrite or a passage's words). With it off nothing is
+    /// read and nothing runs. No setting in the app: set it for one launch only, with the launch
+    /// argument `-retrievalPhoneRunEnabled '<true/>'` (a plain `YES` arrives as a string and reads
+    /// as off). Off by default.
+    @UserDefaultsBacked("retrievalPhoneRunEnabled", default: false)
+    static var retrievalPhoneRunEnabled: Bool
+
     /// Display mirror of the last license validation. **Not authoritative** — it is a plain mutable
     /// preference, so it is exactly as forgeable as any other. Entitlement decisions re-verify the
     /// stored license code itself; this only drives settings copy.
