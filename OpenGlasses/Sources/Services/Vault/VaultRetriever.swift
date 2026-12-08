@@ -1139,7 +1139,11 @@ struct VaultRetriever {
     /// `leadIn` is the deterministic sentence a learning-only answer opens with
     /// (`TeamLearningDisclosure.leadIn`); the caller composes it because the entry's job count is
     /// not the retriever's to know.
-    static func promptBlock(_ outcome: RetrievalOutcome, characterLimit: Int = 12_000,
+    /// The per-turn block's passage budget, in characters: `promptBlock`'s default, and what the
+    /// developer's retrieval run (`RetrievalPhoneRun`) bounds its passages by.
+    static let promptBlockCharacterLimit = 12_000
+
+    static func promptBlock(_ outcome: RetrievalOutcome, characterLimit: Int = promptBlockCharacterLimit,
                             leadIn: String? = nil) -> String {
         let bounded = boundedOutcome(outcome, characterLimit: characterLimit)
         return unboundedPromptBlock(bounded.outcome, leadIn: leadIn) + bounded.notice

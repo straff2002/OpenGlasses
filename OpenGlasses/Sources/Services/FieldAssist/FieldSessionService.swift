@@ -2373,8 +2373,8 @@ final class FieldSessionService: ObservableObject {
         let search: ManualSearch
         // The per-turn block searches a held model rewrite in place of the words when there is one
         // for this turn (Plan NY P2, `ManualQueryRewriteStep`); a live hint never does.
-        switch searchManuals(turn: turn, store: store, procedureStep: runner?.currentStep?.title,
-                             rewrite: heldManualQueryRewrite(forTurn: turn)) {
+        let evidence = turnManualEvidence(turn: turn, store: store, rewrite: heldManualQueryRewrite(forTurn: turn))
+        switch evidence.start {
         case .outOfScope(let sentence):
             if decidesFigure { stageFigure(nil) }
             TurnRecorder.noteManualPassages([], refused: true)
@@ -2387,24 +2387,8 @@ final class FieldSessionService: ObservableObject {
         let editionRequest = search.editionRequest
         let retriever = search.retriever
         let ownOutcome = search.outcome
-        // A follow-up rarely says what it follows (Plan KE P1). A second search, with the job's
-        // subject beside the turn, can only add to what the turn found.
         let kind = ManualTurnClassifier.classify(turn)
-        var outcome = ownOutcome
-        let assigned = Set(assignedDocuments.map(\.id))
-        if scopeNote == nil, kind != .jobBookkeeping, activeSession?.pausedAt == nil,
-           JobSearchContext.searchesAgain(after: ownOutcome, assigned: assigned), let said = technicianWords(),
-           let context = JobSearchContext.context(unit: activeEquipment?.stated, earlierTurns: heldJobTurns,
-                                                  current: said, otherModels: otherModelTokens) {
-            // The widened search reads the same words as the first (`search.request.turn`: a held
-            // rewrite when one stood in, Plan NY P2), so the two outcomes it merges were judged
-            // against the same query and the merge is like for like. The job's context beside it
-            // is still made from what the technician said.
-            let widened = retrieveByLanguage(.init(turn: search.request.turn, procedureStep: runner?.currentStep?.title,
-                                                   jobContext: context),
-                                             with: retriever, store: store, editionRequest: editionRequest).outcome
-            outcome = JobSearchContext.merged(own: ownOutcome, context: widened, assigned: assigned)
-        }
+        let outcome = evidence.outcome
         noteJobTurn()
         // Support trace: which pages went to the model, by citation — or that the gate refused.
         TurnRecorder.noteManualPassages(outcome.passages.map(\.citation), refused: !outcome.answers)
@@ -2497,6 +2481,52 @@ final class FieldSessionService: ObservableObject {
     }
 
     // MARK: - The search a turn and a live hint share (Plan MO P2b)
+
+    /// What a turn's passage block is built from, before anything is done with it.
+    struct TurnManualEvidence {
+        let start: ManualSearchStart
+        /// The gated outcome the block renders: the words' own search, merged with the search
+        /// beside the job's context when that runs (Plan KE P1); the scope sentence, refused, when
+        /// the words are about a machine this vault is not for.
+        let outcome: RetrievalOutcome
+    }
+
+    /// The per-turn block's search, with no side effect: `searchManuals`, then the second search
+    /// beside the job's context where a follow-up needs it. `manualPassagesContext` renders what
+    /// this returns (bounded by `VaultRetriever.promptBlockCharacterLimit`); the developer's
+    /// retrieval run (`RetrievalPhoneRun`) reads the same passages without a turn. `rewrite` is a
+    /// model-written query for the words (Plan NY P2), put to the guard inside `searchManuals`.
+    func turnManualEvidence(turn: String, store: VaultStore, rewrite: String?) -> TurnManualEvidence {
+        let start = searchManuals(turn: turn, store: store, procedureStep: runner?.currentStep?.title, rewrite: rewrite)
+        let search: ManualSearch
+        switch start {
+        case .outOfScope(let sentence):
+            return TurnManualEvidence(start: start, outcome: .insufficient(reason: sentence))
+        case .searched(let searched):
+            search = searched
+        }
+        let ownOutcome = search.outcome
+        // A follow-up rarely says what it follows (Plan KE P1). A second search, with the job's
+        // subject beside the turn, can only add to what the turn found.
+        let kind = ManualTurnClassifier.classify(turn)
+        var outcome = ownOutcome
+        let assigned = Set(assignedDocuments.map(\.id))
+        if search.scopeNote == nil, kind != .jobBookkeeping, activeSession?.pausedAt == nil,
+           JobSearchContext.searchesAgain(after: ownOutcome, assigned: assigned), let said = technicianWords(),
+           let context = JobSearchContext.context(unit: activeEquipment?.stated, earlierTurns: heldJobTurns,
+                                                  current: said, otherModels: otherModelTokens) {
+            // The widened search reads the same words as the first (`search.request.turn`: a held
+            // rewrite when one stood in, Plan NY P2), so the two outcomes it merges were judged
+            // against the same query and the merge is like for like. The job's context beside it
+            // is still made from what the technician said.
+            let widened = retrieveByLanguage(.init(turn: search.request.turn, procedureStep: runner?.currentStep?.title,
+                                                   jobContext: context),
+                                             with: search.retriever, store: store,
+                                             editionRequest: search.editionRequest).outcome
+            outcome = JobSearchContext.merged(own: ownOutcome, context: widened, assigned: assigned)
+        }
+        return TurnManualEvidence(start: start, outcome: outcome)
+    }
 
     /// One search of the vault's manuals, before anything is done with it.
     struct ManualSearch {

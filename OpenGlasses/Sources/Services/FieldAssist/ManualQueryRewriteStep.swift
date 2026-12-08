@@ -86,8 +86,26 @@ enum ManualQueryRewriteStep {
             return
         }
         guard !fieldSessions.hasHeldManualQueryRewrite(for: words) else { return }
-        let started = ContinuousClock.now
         // Only the technician's words (without job references) go, and only to the turn's model.
+        let asked = await Self.ask(words: words, timeout: timeout, ask)
+        fieldSessions.holdManualQueryRewrite(asked.standIn, for: words)
+        TurnRecorder.noteManualQueryRewrite(asked.note.outcome, milliseconds: asked.note.milliseconds)
+    }
+
+    /// One rewrite asked for and judged, holding nothing and recording nothing.
+    struct Asked: Equatable {
+        /// The rewrite to search in place of the words: set only when the guard took it (`.used`).
+        let standIn: String?
+        let note: ManualQueryRewriteNote
+    }
+
+    /// The call and its reading, as the step makes them: `words` and `ManualQueryRewrite.systemPrompt`
+    /// to `ask`, bounded by `timeout` (`firstOf`), the reply parsed and put to the guard
+    /// (`ManualQueryRewrite.standIn`). The step holds what this returns for its turn; the
+    /// developer's retrieval run (`RetrievalPhoneRun`) searches it, so both read one decision.
+    static func ask(words: String, timeout: Duration = timeout,
+                    _ ask: @escaping @MainActor (String, String) async throws -> String) async -> Asked {
+        let started = ContinuousClock.now
         let reply = await firstOf(timeout: timeout) { try await ask(words, ManualQueryRewrite.systemPrompt) }
         let elapsed = ContinuousClock.now - started
         let milliseconds = Int(elapsed.components.seconds * 1000 + elapsed.components.attoseconds / 1_000_000_000_000_000)
@@ -108,8 +126,8 @@ enum ManualQueryRewriteStep {
             rewrite = nil
             outcome = .failed
         }
-        fieldSessions.holdManualQueryRewrite(outcome == .used ? rewrite : nil, for: words)
-        TurnRecorder.noteManualQueryRewrite(outcome, milliseconds: milliseconds)
+        return Asked(standIn: outcome == .used ? rewrite : nil,
+                     note: ManualQueryRewriteNote(outcome: outcome, milliseconds: milliseconds))
     }
 
     enum Reply: Equatable {
