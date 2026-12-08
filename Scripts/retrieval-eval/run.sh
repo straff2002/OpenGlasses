@@ -25,7 +25,7 @@ swiftc "$opt" -parse-as-library -D RETRIEVAL_EVAL -target "$(uname -m)-apple-mac
   "$src/RAG/PassageLocation.swift" "$src/RAG/EmbeddingScript.swift" \
   "$src/Vault/VaultRetriever.swift" "$root/Tools/LicenceIssuance/Sources/LicenceIssuance/VaultPackRules.swift" "$src/Vault/ClauseReference.swift" "$src/Vault/CodeTokenizer.swift" \
   "$src/Vault/LexicalSupport.swift" "$src/Vault/RetrievalQueryVariants.swift" "$src/Vault/ManualQueryRewrite.swift" "$src/Vault/ManualLanguageSearch.swift" "$src/Vault/TermRule.swift" "$src/Vault/TermRuleStopwords.swift" \
-  "$src/Vault/DocumentLanguageProfile.swift" "$src/Vault/ChunkSizing.swift" "$src/Vault/PageReference.swift" "$src/Vault/SpokenNumber.swift" "$src/Vault/DocumentEditions.swift" "$src/Vault/PrintedRevision.swift" "$src/Vault/ManualWork.swift" "$src/Vault/CitationEdition.swift" "$src/Vault/BackOfBookIndex.swift" "$src/Vault/ManualPassageLimit.swift" \
+  "$src/Vault/DocumentLanguageProfile.swift" "$src/Vault/ChunkSizing.swift" "$src/Vault/PageReference.swift" "$src/Vault/SpokenNumber.swift" "$src/Vault/DocumentEditions.swift" "$src/Vault/PrintedRevision.swift" "$src/Vault/ManualWork.swift" "$src/Vault/CitationEdition.swift" "$src/Vault/BackOfBookIndex.swift" "$src/Vault/ManualPassageLimit.swift" "$src/Vault/VaultModelIndex.swift" \
   "$src/Vault/TableExtractor.swift" "$src/Vault/CaptionWords.swift" "$src/Vault/TableChecks.swift" "$src/Vault/TableRowPassage.swift" "$src/Vault/TableReference.swift" \
   "$src/Vault/PDFTableReader.swift" \
   "$src/Vault/RecognisedTable.swift" "$src/Vault/CellCertainty.swift" "$src/Vault/PictureRegion.swift" \

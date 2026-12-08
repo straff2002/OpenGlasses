@@ -40,6 +40,10 @@ enum RetrievalEval {
         /// The question asks for an older edition by name ("in the 2021 code", "what changed"), so
         /// a passage from a superseded document is a right answer to it (Plan NY P0).
         var asksOlder: Bool?
+        /// The unit the job is on when this is asked (Plan NY, the job's unit): a model the vault's
+        /// models file names, by any spelling its heading lists. Nil for a question asked with no
+        /// unit chosen, which is how every key before it was scored.
+        var unit: String?
 
         var expectsLabels: [String] { (rules ?? []) + (tables ?? []) }
         var isScorable: Bool { !expectsLabels.isEmpty || !(pages ?? [:]).isEmpty }
@@ -90,6 +94,14 @@ enum RetrievalEval {
     /// search and gate both, as the app's per-turn block does with `Config.manualQueryRewriteEnabled`
     /// on. The edition is still read from the question, and scoring is unchanged. Nil for none.
     nonisolated(unsafe) static var standIns: [String: [String]]?
+    /// The job's unit (`RETRIEVAL_EVAL_MODELS`): given a question and a retriever, scope the
+    /// retriever to the question's `unit` the way a job does, and say whether the unit was found
+    /// in the vault's models file. Nil when no models file is given: every question then runs as
+    /// before, with no unit.
+    nonisolated(unsafe) static var jobUnit: ((Question, inout VaultRetriever) -> Bool)?
+    /// RETRIEVAL_EVAL_SPARE_UNNUMBERED=1: a manual with no document number is not ranked down for
+    /// not being assigned to the job's unit (`ModelScope.unassignableDocumentIds`).
+    nonisolated(unsafe) static var spareUnnumbered = false
     /// Plan NY P2 (`RETRIEVAL_EVAL_MERGE=1`): with a stand-in used, the question is retrieved as
     /// asked as well and the two merged by rank, as the app does with `Config.manualQueryRewriteMerge`
     /// (`ManualLanguageSearch.merge`, the stand-in's first at equal rank, as many kept as the larger).
@@ -156,6 +168,33 @@ enum RetrievalEval {
                 variants: queryVariants, rewrite: rewrites.map { table in { turn in table[turn] ?? [] } })
         }
         return retriever
+    }
+
+    /// Scope `retriever` to the unit a job is on, as `FieldSessionService.retrievalModelScope` and
+    /// `makeRetriever` do: the unit's spellings, every other model the vault names, the documents
+    /// its section names, the vault's model names, and the search that also reads those documents.
+    /// `unit` is any spelling a model heading lists. False, and the retriever untouched, when no
+    /// section lists it; a series member with no section of its own is not handled here.
+    @MainActor
+    static func scope(_ retriever: inout VaultRetriever, toUnit unit: String, index: VaultModelIndex,
+                      store: DocumentStore, documentIds ids: [String]?) -> Bool {
+        let wanted = VaultModelIndex.key(unit.uppercased())
+        guard let model = index.models.first(where: { $0.keys.contains(wanted) || $0.name.caseInsensitiveCompare(unit) == .orderedSame })
+        else { return false }
+        let documents = store.documents.map { (id: $0.id, title: $0.name) }
+        retriever.modelScope = VaultRetriever.ModelScope(activeTokens: Set(model.tokens), otherTokens: index.knownModelTokens,
+                                                         assignedDocumentIds: model.assignedDocumentIds(among: documents))
+        if spareUnnumbered {
+            retriever.modelScope?.unassignableDocumentIds = VaultModelIndex.unnumberedDocumentIds(among: documents)
+        }
+        retriever.modelNames = { index.namesModel($0) }
+        let searched: Set<DocumentChunker.Kind> = tableRows == .all ? DocumentStore.searchedKinds : [.prose]
+        retriever.assignedSearch = VaultRetriever.AssignedSearch(query: { query, limit, within in
+            store.query(query, limit: limit, documentIds: ids, kinds: searched, alsoWithin: within)
+        }, terms: { query, limit, within in
+            store.passages(sharingTermsWith: query, limit: limit, documentIds: ids, kinds: searched, alsoWithin: within)
+        })
+        return true
     }
 
     /// The same routes, searching only what the newest-edition default (or the question's own
@@ -253,6 +292,8 @@ enum RetrievalEval {
         /// Plan NY P2, when the run was given stand-in rewrites: the questions retrieved with one,
         /// scored and out of scope apart, and the questions whose rewrite the guard refused.
         var standInMeasured = false
+        var unitMeasured = false
+        var unitSet = 0, unitUnresolved = 0
         var stoodIn = 0, stoodInOutOfScope = 0, standInRejected = 0, standInRejectedOutOfScope = 0
         /// One outcome per scored question, in key order: hit@1, hit@4 and the reciprocal rank
         /// (`reciprocalRank`), by the question's place and hash, never its text. The intervals are
@@ -315,6 +356,9 @@ enum RetrievalEval {
             if standInMeasured {
                 out.append("[EVAL]   rewrite standing in: stood in on \(stoodIn) of \(scored) scored and \(stoodInOutOfScope) of \(outOfScope) out of scope"
                            + " · rejected by the guard on \(standInRejected) scored, \(standInRejectedOutOfScope) out of scope")
+            }
+            if unitMeasured {
+                out.append("[EVAL]   job unit: set on \(unitSet) of \(scored) scored · not found in the models file \(unitUnresolved)")
             }
             if let intervalLine { out.append(intervalLine) }
             return out
@@ -421,7 +465,13 @@ enum RetrievalEval {
         }
         for (index, q) in questions.enumerated() {
             var gated = gatedFor(q.q)
-            let open = openFor(q.q)
+            var open = openFor(q.q)
+            if let jobUnit, q.unit != nil {
+                report.unitMeasured = true
+                let found = jobUnit(q, &gated)
+                _ = jobUnit(q, &open)
+                if q.outOfScope != true { if found { report.unitSet += 1 } else { report.unitUnresolved += 1 } }
+            }
             // Plan NY P2: the words retrieved with — a stand-in rewrite when one passes the guard.
             // The retrievers above read the edition from the question, as the app does.
             let (turn, stoodIn, rejected) = retrievalTurn(for: q.q)

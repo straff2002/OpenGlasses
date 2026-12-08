@@ -38,3 +38,14 @@ enum PrivacyLog {
     static func store(_ store: Store, _ event: Event, count: Int? = nil, total: Int? = nil, characters: Int? = nil,
                       error: Failure? = nil, detail: PrivacyToken? = nil, durationMs: Int? = nil) {}
 }
+
+// `VaultModelIndex.swift` (the job's unit, Plan NY) reads one helper of `EquipmentRecognition`,
+// whose file reaches the session's identity types. The same rule, copied: upper-case letters and
+// digits only. Keep it equal to `EquipmentRecognition.normalised`.
+enum EquipmentRecognition {
+    static func normalised(_ text: String) -> String {
+        String(text.uppercased().unicodeScalars
+            .filter { CharacterSet.alphanumerics.contains($0) }
+            .map(Character.init))
+    }
+}

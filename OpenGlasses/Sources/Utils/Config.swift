@@ -5237,6 +5237,14 @@ struct Config {
     @UserDefaultsBacked("manualSixProsePassages", default: false)
     static var manualSixProsePassages: Bool
 
+    /// Plan NY: with a job's unit set, a manual whose title carries no document number is not
+    /// ranked down for not being assigned to the unit (`ModelScope.unassignableDocumentIds`): no
+    /// unit can be assigned it, so not being assigned says nothing. A passage naming another model
+    /// is still ranked down. Acts only in a vault that has such manuals. No setting in the app; a
+    /// launch argument (`-manualSpareUnnumbered '<true/>'`). Off by default.
+    @UserDefaultsBacked("manualSpareUnnumbered", default: false)
+    static var manualSpareUnnumbered: Bool
+
     /// Plan NY P2: the developer's retrieval run on the phone (`RetrievalPhoneRun`). With it on, the
     /// app reads `Documents/retrieval-phone-run/questions.jsonl` once after launch, imports any vault
     /// folders staged beside it, and searches each question both as said and as the cloud model

@@ -5,7 +5,7 @@ behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (o
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
-with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. P3 and P5–P7 not built. Findings under P0; what P1, P2 and P4 measured or built under each.
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. The job's unit measured 2026-12-08: as scoped today it gains nothing (hit@4 49 → 49 of 110 on a second set), and with manuals that carry no document number spared it gains a little (51), behind `Config.manualSpareUnnumbered` (off by default). P3 and P5–P7 not built. Findings under P0; what P1, P2 and P4 measured or built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -543,6 +543,36 @@ turn is searched as said. The
 rewrites were written in one batch by one model that saw only the questions, the spoken wordings
 are ours, the out-of-scope questions are written wordings, not spoken ones, and both sets are
 small.
+
+### The job's unit, measured (2026-12-08)
+
+A job starts with the unit chosen, so the search already knows the model. The eval can now set it
+the way a job does: a question's `unit` in the key and the vault's models file
+(`RETRIEVAL_EVAL_MODELS`), applied through `RetrievalEval.scope`, which builds the same
+`ModelScope`, model names and assigned-documents search as `FieldSessionService.makeRetriever`.
+`RETRIEVAL_EVAL_MODELS_CHECK=1` prints what the app reads from a models file and stops;
+`RETRIEVAL_EVAL_DETAIL=1` marks each page as assigned to the unit, unnumbered, or another unit's.
+
+Measured on a second local set, five vaults made from one maker's publicly downloadable manuals
+(110 in-scope questions, 25 out of scope), search-trained model, hit@4 / hit@1 / found in what is
+sent:
+
+| | hit@4 | hit@1 | as sent |
+|---|---|---|---|
+| No unit | 49 | 29 | 51 |
+| Unit, as the app scopes today | 49 | 25 | 51 |
+| Unit, unnumbered manuals spared | **51** | **32** | **53** |
+
+The unit helped when the answer was in a manual assigned to it (top four +5, −1) and hurt when it
+was only in a manual whose title has no document number (top four −4, +0; 19 of 110 questions):
+`ModelScope.penalty(for:documentId:)` ranks down every manual not on the unit's list, and a manual
+with no number can never be on any list. Sparing those (`ModelScope.unassignableDocumentIds`,
+filled from `VaultModelIndex.unnumberedDocumentIds`) removed every such loss; against no unit, top
+four +3, −1 and first +5, −3. A passage that names another model is still ranked down. It acts only
+in a vault that has unnumbered manuals, so a vault whose manuals are all numbered is unchanged.
+Behind `Config.manualSpareUnnumbered` (off by default). Small, and inside the noise of 110
+questions; not yet tried on a phone. The contextual model on the same set scored 47 at hit@4 with
+no unit.
 
 ### P3 — Rerank trial
 

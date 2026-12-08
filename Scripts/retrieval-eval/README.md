@@ -181,6 +181,12 @@ Scripts/retrieval-eval/run.sh
   answered turn, the chunks either side of it from its own document and section, and
   `RETRIEVAL_EVAL_NEIGHBOUR_BUDGET=<characters>` caps the turn's total; both change only the "as
   sent" line.
+  `RETRIEVAL_EVAL_MODELS=<models.md>` (Plan NY) is the vault's models file: a question with a
+  `"unit"` is then searched the way a job on that unit searches (`RetrievalEval.scope`).
+  `RETRIEVAL_EVAL_MODELS_CHECK=1` prints what the app reads from that file and whether every unit
+  is found, then stops before indexing. `RETRIEVAL_EVAL_SPARE_UNNUMBERED=1` measures
+  `Config.manualSpareUnnumbered`. With a unit, `RETRIEVAL_EVAL_DETAIL=1` prefixes each page with
+  its manual's standing: `A` assigned to the unit, `U` no document number, `O` another unit's.
 
 - **Remaining defects (Plan JY P5a).** `RETRIEVAL_EVAL_P5` switches on a measured candidate:
   `majority` (every language's chunks cite the page that holds most of them; `nomajority` none's),
