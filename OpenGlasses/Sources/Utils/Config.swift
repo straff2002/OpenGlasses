@@ -5221,6 +5221,14 @@ struct Config {
     @UserDefaultsBacked("manualQueryRewriteEnabled", default: false)
     static var manualQueryRewriteEnabled: Bool
 
+    /// Plan NY P2: with a rewrite used, search the technician's words as well and merge the two
+    /// by rank (`ManualLanguageSearch.merge`, the rewrite's first at equal rank), rather than
+    /// searching the rewrite alone. On the phone the rewrite alone found 14 questions the words
+    /// missed and lost 5 they found. No setting in the app; a launch argument
+    /// (`-manualQueryRewriteMerge '<true/>'`). Off by default.
+    @UserDefaultsBacked("manualQueryRewriteMerge", default: false)
+    static var manualQueryRewriteMerge: Bool
+
     /// Plan NY P2: the developer's retrieval run on the phone (`RetrievalPhoneRun`). With it on, the
     /// app reads `Documents/retrieval-phone-run/questions.jsonl` once after launch, imports any vault
     /// folders staged beside it, and searches each question both as said and as the cloud model

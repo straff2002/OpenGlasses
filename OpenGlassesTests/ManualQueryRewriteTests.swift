@@ -148,6 +148,16 @@ final class ManualQueryRewriteTests: XCTestCase {
         UserDefaults.standard.set(true, forKey: key)
         XCTAssertTrue(Config.manualQueryRewriteEnabled)
     }
+
+    func testTheMergeSwitchIsOffByDefaultAndReadsItsKey() {
+        let key = "manualQueryRewriteMerge"
+        let previous = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(previous, forKey: key) }
+        UserDefaults.standard.removeObject(forKey: key)
+        XCTAssertFalse(Config.manualQueryRewriteMerge)
+        UserDefaults.standard.set(true, forKey: key)
+        XCTAssertTrue(Config.manualQueryRewriteMerge)
+    }
 }
 
 /// Plan NY P2: the step that asks the turn's model and holds the rewrite for that turn, and the

@@ -5,7 +5,7 @@ behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (o
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
-with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual). P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 38 with the rewrite merged with the words (search-trained). P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -410,6 +410,26 @@ the rewrite helps on the phone too, but by about half as much (+9 against +17). 
 asked live, one at a time, rather than written in one batch; 5 ran past the bound and were searched
 as said. Seven of ten keys gained, two held and one (the Python reference) lost one. CEC is scored
 by matching rule labels in the section a passage cites, an approximation of the Mac eval's match.
+
+**The search-trained model, and the rewrite merged with the words (phone, 2026-12-08).** The same
+60 questions again, with every vault re-indexed on the search-trained model, and a third arm: with
+the rewrite used, the words searched as well and the two merged by rank
+(`ManualLanguageSearch.merge`, the rewrite's passage first at equal rank, as many kept as the
+larger of the two sent). In the app that is `manualQueryRewriteMerge`, off by default, launch
+argument only.
+
+| Search-trained, phone | As said | Rewrite in place | Rewrite merged with the words |
+|---|---|---|---|
+| Spoken hit@4 of 60 | 28 | 33 | 38 |
+| Gained / lost against as said | | 12 / 7 | 11 / 1 |
+| Spoken, wrongly refused | 9 | 6 | 2 |
+
+The search-trained model alone moves the phone from 18 to 28 (the Mac eval: 20 to 29). The rewrite
+in place adds 5 but loses 7 questions the words found; merged, it keeps all but one of them and
+reaches 38 (the Mac's rewrite in place: 42). Rewrite used 53 of 60, refused by the guard 7, none
+too slow; 737–2,339 ms, median 1,270. **Not yet measured:** the merge answers when either search
+clears the gate, so it may refuse fewer out-of-scope questions too. The 107 out-of-scope
+questions go through the Mac eval with the merge before the switch is turned on anywhere.
 
 Owed: a catalog sync for the new strings, and Apple's on-device model as the writer if that is
 wanted.

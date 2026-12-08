@@ -67,11 +67,13 @@ final class RetrievalPhoneRunTests: XCTestCase {
     private func seams(rewriteQuery: String, reply: @escaping () async throws -> String = { "impeller blocked intake basket" },
                        modelAsked: Bool = true, searches: @escaping (String, String?) -> Void = { _, _ in },
                        asked: @escaping (String, String) -> Void = { _, _ in }) -> RetrievalPhoneRun.Seams {
-        let vault = RetrievalPhoneRun.Vault(embeddingModel: "test-model") { turn, rewrite in
+        let vault = RetrievalPhoneRun.Vault(embeddingModel: "test-model") { turn, rewrite, merge in
             searches(turn, rewrite)
             // As `searchManuals` reads it: the words without their job references, then the guard.
             let searched = ManualQueryRewrite.standIn(turn: ManualTurnScope.removingJobReferences(from: turn), rewrite: rewrite)
-            return searched == rewriteQuery ? .init(sent: [self.manual], refused: false) : .init(sent: [self.other], refused: true)
+            guard searched == rewriteQuery else { return .init(sent: [self.other], refused: true) }
+            // Merged with the words: the rewrite's passage first, then the words'.
+            return merge ? .init(sent: [self.manual, self.other], refused: false) : .init(sent: [self.manual], refused: false)
         }
         return RetrievalPhoneRun.Seams(
             vault: { $0 == "pumps" ? .found(vault) : ($0 == "locked one" ? .unavailable("locked") : .unavailable("vault")) },
@@ -88,7 +90,8 @@ final class RetrievalPhoneRunTests: XCTestCase {
             rewriteQuery: "impeller blocked intake basket",
             searches: { _, rewrite in searched.append(rewrite) },
             asked: { asks.append(($0, $1)) }))
-        XCTAssertEqual(searched, [nil, "impeller blocked intake basket"], "as said first, then the rewrite")
+        XCTAssertEqual(searched, [nil, "impeller blocked intake basket", "impeller blocked intake basket"],
+                       "as said first, then the rewrite, then the rewrite merged with the words")
         XCTAssertEqual(asks.count, 1)
         XCTAssertEqual(asks.first?.0, ManualTurnScope.removingJobReferences(from: question.q),
                        "the words the step sends: without the job reference")
@@ -100,6 +103,7 @@ final class RetrievalPhoneRunTests: XCTestCase {
         XCTAssertEqual(result.rewrite?.rewriteOutcome, "used")
         XCTAssertNotNil(result.rewrite?.rewriteMs)
         XCTAssertEqual(result.rewrite?.embeddingModel, "test-model")
+        XCTAssertEqual(result.merged, .init(sent: [manual, other], refused: false, embeddingModel: "test-model"))
     }
 
     func testARewriteTheGuardRefusesTimesOutOrFailsSearchesTheWords() async {
@@ -119,6 +123,7 @@ final class RetrievalPhoneRunTests: XCTestCase {
             XCTAssertEqual(result.rewrite?.rewriteOutcome, outcome)
             XCTAssertEqual(rewrites, [nil, nil], outcome)
             XCTAssertEqual(result.rewrite?.sent, result.asSaid?.sent, outcome)
+            XCTAssertNil(result.merged, "no rewrite used, nothing to merge: \(outcome)")
         }
     }
 
@@ -284,7 +289,7 @@ final class RetrievalPhoneRunSearchTests: XCTestCase {
                 return XCTFail("\(name) found")
             }
             XCTAssertFalse(vault.embeddingModel.isEmpty)
-            let searched = vault.search("the spinning part keeps jamming up solid", "impeller blocked intake basket")
+            let searched = vault.search("the spinning part keeps jamming up solid", "impeller blocked intake basket", false)
             XCTAssertFalse(searched.refused)
             XCTAssertEqual(searched.sent.first?.document, "QMX90 Pump Guide")
             XCTAssertEqual(searched.sent.first?.source, "manual")

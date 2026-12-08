@@ -153,6 +153,9 @@ enum RetrievalPhoneRun {
         var error: String?
         var asSaid: Arm?
         var rewrite: Arm?
+        /// The rewrite and the words searched both and merged by rank; set only when the rewrite
+        /// was used (otherwise both searches are the words, and it equals `asSaid`).
+        var merged: Arm?
     }
 
     struct ImportResult: Encodable, Equatable {
@@ -185,8 +188,9 @@ enum RetrievalPhoneRun {
     /// A vault the questions can be searched in.
     struct Vault {
         let embeddingModel: String
-        /// The turn's search: the words, and a rewrite to put to the guard (nil: as said).
-        let search: @MainActor (_ turn: String, _ rewrite: String?) -> Searched
+        /// The turn's search: the words, a rewrite to put to the guard (nil: as said), and whether
+        /// to search the words beside a used rewrite and merge the two (`manualQueryRewriteMerge`).
+        let search: @MainActor (_ turn: String, _ rewrite: String?, _ merge: Bool) -> Searched
     }
 
     enum VaultLookup {
@@ -214,8 +218,9 @@ enum RetrievalPhoneRun {
         case .found(let found):
             vault = found
         }
-        let asSaid = vault.search(question.q, nil)
+        let asSaid = vault.search(question.q, nil, false)
         var rewrite = Arm(embeddingModel: vault.embeddingModel)
+        var merged: Arm?
         // The words the step would send: the turn without its job references, when worth a call.
         let words = ManualTurnScope.removingJobReferences(from: question.q.trimmingCharacters(in: .whitespacesAndNewlines))
         if !ManualQueryRewrite.eligible(turn: words) {
@@ -227,7 +232,11 @@ enum RetrievalPhoneRun {
             rewrite.error = "model"
         } else {
             let asked = await ManualQueryRewriteStep.ask(words: words, timeout: seams.timeout, seams.ask)
-            let searched = vault.search(question.q, asked.standIn)
+            let searched = vault.search(question.q, asked.standIn, false)
+            if asked.standIn != nil {
+                let both = vault.search(question.q, asked.standIn, true)
+                merged = Arm(sent: both.sent, refused: both.refused, embeddingModel: vault.embeddingModel)
+            }
             rewrite.sent = searched.sent
             rewrite.refused = searched.refused
             rewrite.rewriteOutcome = asked.note.outcome.rawValue
@@ -236,7 +245,7 @@ enum RetrievalPhoneRun {
         return QuestionResult(id: question.id,
                               asSaid: Arm(sent: asSaid.sent, refused: asSaid.refused,
                                           embeddingModel: vault.embeddingModel),
-                              rewrite: rewrite)
+                              rewrite: rewrite, merged: merged)
     }
 
     /// Every line, one at a time, each written as it finishes; then the done line. Returns the
@@ -268,10 +277,10 @@ enum RetrievalPhoneRun {
     /// The per-turn block's search over `store`, as `manualPassagesContext` makes it, without its
     /// side effects: `turnManualEvidence`, bounded by the block's budget.
     @MainActor
-    static func turnSearch(service: FieldSessionService, store: VaultStore) -> (String, String?) -> Searched {
-        { turn, rewrite in
+    static func turnSearch(service: FieldSessionService, store: VaultStore) -> (String, String?, Bool) -> Searched {
+        { turn, rewrite, merge in
             let evidence = service.turnManualEvidence(turn: turn.trimmingCharacters(in: .whitespacesAndNewlines),
-                                                      store: store, rewrite: rewrite)
+                                                      store: store, rewrite: rewrite, mergeWithWords: merge)
             let sent = VaultRetriever.boundedOutcome(evidence.outcome,
                                                      characterLimit: VaultRetriever.promptBlockCharacterLimit).outcome
             return Searched(sent: sent.passages.map(SentPassage.init), refused: !sent.answers)

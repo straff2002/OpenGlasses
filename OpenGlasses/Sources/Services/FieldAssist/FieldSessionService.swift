@@ -2373,7 +2373,8 @@ final class FieldSessionService: ObservableObject {
         let search: ManualSearch
         // The per-turn block searches a held model rewrite in place of the words when there is one
         // for this turn (Plan NY P2, `ManualQueryRewriteStep`); a live hint never does.
-        let evidence = turnManualEvidence(turn: turn, store: store, rewrite: heldManualQueryRewrite(forTurn: turn))
+        let evidence = turnManualEvidence(turn: turn, store: store, rewrite: heldManualQueryRewrite(forTurn: turn),
+                                          mergeWithWords: Config.manualQueryRewriteMerge)
         switch evidence.start {
         case .outOfScope(let sentence):
             if decidesFigure { stageFigure(nil) }
@@ -2496,8 +2497,11 @@ final class FieldSessionService: ObservableObject {
     /// this returns (bounded by `VaultRetriever.promptBlockCharacterLimit`); the developer's
     /// retrieval run (`RetrievalPhoneRun`) reads the same passages without a turn. `rewrite` is a
     /// model-written query for the words (Plan NY P2), put to the guard inside `searchManuals`.
-    func turnManualEvidence(turn: String, store: VaultStore, rewrite: String?) -> TurnManualEvidence {
-        let start = searchManuals(turn: turn, store: store, procedureStep: runner?.currentStep?.title, rewrite: rewrite)
+    /// `mergeWithWords` searches the words as well and merges the two (`Config.manualQueryRewriteMerge`).
+    func turnManualEvidence(turn: String, store: VaultStore, rewrite: String?,
+                            mergeWithWords: Bool = false) -> TurnManualEvidence {
+        let start = searchManuals(turn: turn, store: store, procedureStep: runner?.currentStep?.title, rewrite: rewrite,
+                                  mergeWithWords: mergeWithWords)
         let search: ManualSearch
         switch start {
         case .outOfScope(let sentence):
@@ -2561,7 +2565,7 @@ final class FieldSessionService: ObservableObject {
     /// search and the evidence gate both read it; the equipment check and the edition are read
     /// from the technician's words either way. Live hints pass none and search the words as heard.
     func searchManuals(turn: String, store: VaultStore, procedureStep: String?,
-                       rewrite: String? = nil) -> ManualSearchStart {
+                       rewrite: String? = nil, mergeWithWords: Bool = false) -> ManualSearchStart {
         // The job number is not evidence. "Open a new job 108" handed 108 to the exact-token search,
         // and a vent-length table with 108 in a cell opened on the phone (field report, build 420).
         let searchTurn = ManualTurnScope.removingJobReferences(from: turn)
@@ -2583,11 +2587,31 @@ final class FieldSessionService: ObservableObject {
         let retriever = manualRetriever(store: store, editionRequest: editionRequest)
         // Manuals in more than one language are searched once per language and merged by rank
         // (Plan JY P2); a library in one language is searched exactly as before.
-        let searched = ManualQueryRewrite.standIn(turn: searchTurn, rewrite: rewrite) ?? searchTurn
+        let standIn = ManualQueryRewrite.standIn(turn: searchTurn, rewrite: rewrite)
+        let searched = standIn ?? searchTurn
         let request = VaultRetriever.Request(turn: searched, procedureStep: procedureStep)
-        let outcome = retrieveByLanguage(request, with: retriever, store: store, editionRequest: editionRequest).outcome
+        var outcome = retrieveByLanguage(request, with: retriever, store: store, editionRequest: editionRequest).outcome
+        if standIn != nil, mergeWithWords {
+            // The words searched as well, the two merged by rank (Plan NY P2): the rewrite finds
+            // pages the words miss, and the words keep the pages the rewrite would drop.
+            let words = retrieveByLanguage(.init(turn: searchTurn, procedureStep: procedureStep), with: retriever,
+                                           store: store, editionRequest: editionRequest).outcome
+            outcome = Self.mergedRewriteAndWords(rewrite: outcome, words: words)
+        }
         return .searched(ManualSearch(searchTurn: searchTurn, scopeNote: scopeNote, editionRequest: editionRequest,
                                       retriever: retriever, request: request, outcome: outcome))
+    }
+
+    /// A rewrite's search and the words' merged by rank (`ManualLanguageSearch.merge`): the
+    /// rewrite's passage leads at equal rank, a passage both found rises, and as many are kept as
+    /// the larger of the two sent. Each keeps its own gate's verdict, so the merge answers when
+    /// either answered.
+    static func mergedRewriteAndWords(rewrite: RetrievalOutcome, words: RetrievalOutcome) -> RetrievalOutcome {
+        let limit = max(rewrite.passages.count, words.passages.count)
+        return ManualLanguageSearch.merge([
+            .init(language: "rewrite", documentCount: 0, rewritten: true, outcome: rewrite),
+            .init(language: "words", documentCount: 0, rewritten: false, outcome: words),
+        ], limit: limit)
     }
 
     /// The open job's manuals, as live hints searches them (Plan MO P2b): nil with no job, a paused
