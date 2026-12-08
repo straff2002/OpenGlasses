@@ -313,6 +313,36 @@ struct RetrievalEvalMain {
         for line in report.lines(label: label, embedder: embedder.modelId) {
             print(line)
         }
+        // Plan NY P6: RETRIEVAL_EVAL_SYMPTOM_ASK=1 puts every question to the app's symptom
+        // classifier first (`SymptomClarifier`, with the key's `unit` as the job's unit), as a turn
+        // would be with the setting on. Counted: questions sent to a clarifying question, those
+        // the key does not mark `clarify` (wrong), and on `symptom` questions the passes before
+        // (hit@4) and after (a clarifying question where `clarify` is marked, else hit@4).
+        // Numbers and key line places only, never a question.
+        if env["RETRIEVAL_EVAL_SYMPTOM_ASK"] == "1" {
+            let hit4 = Dictionary(report.outcomes.map { ($0.q, $0.metrics["hit4"] == 1) }, uniquingKeysWith: { first, _ in first })
+            var asked: [Int] = [], wrong: [Int] = [], wrongOutOfScope = 0
+            var symptoms = 0, before = 0, after = 0
+            for (index, q) in questions.enumerated() {
+                let clarifies = SymptomClarifier.decide(turn: q.q, unitKnown: q.unit != nil).isClarifying
+                if clarifies {
+                    asked.append(index + 1)
+                    if q.clarify != true { wrong.append(index + 1); if q.outOfScope == true { wrongOutOfScope += 1 } }
+                }
+                guard q.symptom == true, q.outOfScope != true, q.isScorable else { continue }
+                symptoms += 1
+                let hit = hit4[index + 1] ?? false
+                if hit { before += 1 }
+                if clarifies ? q.clarify == true : hit { after += 1 }
+            }
+            print("[EVAL]   symptom ask: \(asked.count) of \(questions.count) questions sent to a clarifying question, "
+                  + "\(wrong.count) wrongly (\(wrongOutOfScope) of them out of scope)"
+                  + (asked.isEmpty ? "" : " · asked on key questions \(asked.map(String.init).joined(separator: ","))"))
+            if symptoms > 0 {
+                print("[EVAL]   symptom ask: symptom questions passing \(before) of \(symptoms) before (hit@4), "
+                      + "\(after) of \(symptoms) after (a correct clarifying question counts)")
+            }
+        }
         // One outcome per scored question into the work folder (never a repository), named for
         // the run's time so every run keeps its own: the baseline a later run is paired with.
         if EvalOutcomes.isInsideGitWorkingTree(work) {

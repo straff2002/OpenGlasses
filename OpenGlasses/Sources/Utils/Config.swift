@@ -5245,6 +5245,15 @@ struct Config {
     @UserDefaultsBacked("manualSpareUnnumbered", default: false)
     static var manualSpareUnnumbered: Bool
 
+    /// Plan NY P6: a Field Assist turn that describes a symptom without naming a part, a fault code
+    /// or a model or reading (`SymptomClarifier`) is not searched: the model asks one short
+    /// question first, or offers the vault's procedure whose title matches, and the next turn is
+    /// searched whatever it says. A known unit on the job is never a reason to ask. Everything on
+    /// the phone, no model call. No setting in the app; a launch argument
+    /// (`-manualSymptomClarify '<true/>'`). Off by default.
+    @UserDefaultsBacked("manualSymptomClarify", default: false)
+    static var manualSymptomClarify: Bool
+
     /// Plan NY P2: the developer's retrieval run on the phone (`RetrievalPhoneRun`). With it on, the
     /// app reads `Documents/retrieval-phone-run/questions.jsonl` once after launch, imports any vault
     /// folders staged beside it, and searches each question both as said and as the cloud model

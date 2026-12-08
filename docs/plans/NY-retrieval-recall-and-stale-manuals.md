@@ -5,7 +5,7 @@ behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (o
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
-with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. The job's unit measured 2026-12-08: as scoped today it gains nothing (hit@4 49 → 49 of 110 on a second set), and with manuals that carry no document number spared it gains a little (51), behind `Config.manualSpareUnnumbered` (off by default). P3 and P5–P7 not built. Findings under P0; what P1, P2 and P4 measured or built under each.
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. The job's unit measured 2026-12-08: as scoped today it gains nothing (hit@4 49 → 49 of 110 on a second set), and with manuals that carry no document number spared it gains a little (51), behind `Config.manualSpareUnnumbered` (off by default). P6 built 2026-12-09 behind `Config.manualSymptomClarify` (off by default): a symptom that names no part, code or model asks one question, or offers the matching procedure, before searching; on a 12-question symptom key passes go 2 → 9 of 12 with the job's unit applied (0 → 8 without), counting a correct clarifying question, and none of the 438 questions in the ten other keys is sent to one; not yet tried on a phone. P3, P5 and P7 not built. Findings under P0; what P1, P2 and P4 measured or built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -718,6 +718,57 @@ the turn's words and the job's known unit. Reuse Plan KG's symptom key (3 of 12 
 
 **Done when:** the symptom key is reported before and after, counting a correct clarifying question
 as a pass, and no question in the other keys is wrongly sent to a clarifying question.
+
+**What P6 built (2026-12-09).** Headless; nothing here has been run on a phone yet.
+
+- `SymptomClarifier` (pure, `Services/Vault/`): reads a turn's words. A symptom (a state such as
+  warm, leaking, a noise, frost, tripping; or a function negated: "isn't cooling", "won't start")
+  with no anchor gets `.ask`, else `.search`. An anchor is any code-like token or number (a model,
+  a fault code, a reading) or any word it does not know as symptom talk, filler or the appliance
+  itself, which it takes for a part. So it is narrow on purpose: a turn naming anything is searched
+  as before. A page request is never clarified.
+- **The job's unit is never a reason to ask.** It changes only the question: with no unit on the
+  job and no model in the words, the model is asked for the nameplate too; with a unit, never. A
+  code mentioned without its value ("an error code is flashing") asks for the code.
+- **Or the matching procedure.** When exactly one of the vault's procedures carries the symptom's
+  stem in its title ("leaking" and a leak check), the model is told to offer it with
+  `procedure_runner` instead; two matches are a question, not a guess.
+- **One question, not a loop** (`SymptomClarifier.asks`): the turn after one that asked is searched
+  whatever it says, and the asking turn is kept as what the job is about (`JobSearchContext`), so
+  the answer's search can carry the symptom beside it. A tool round's rebuild of the asking turn
+  asks again; a turn is its id and its words, since a live mode keys turns by the minute.
+- **Where it hooks in:** `FieldSessionService.manualPassagesContext`, before the search, through
+  `symptomClarification(turn:)`, only on a question or a description and never while a procedure
+  is running. The block it returns stands in for the passages and tells the model to ask one short
+  question, in the conversation's language, and to name no cause or check yet. No model call, no
+  network, no new screen text. Live hints are unchanged.
+- Behind `Config.manualSymptomClarify`, off by default (launch argument `-manualSymptomClarify`).
+
+**Measured (2026-12-09, Mac runner, search-trained model, `RETRIEVAL_EVAL_SYMPTOM_ASK=1`).** No key
+file for Plan KG's 12 symptom questions was found, so a local key of 12 symptom questions was
+written against the refrigerator vault: 10 with the job's unit given, 2 without; 8 name no part and
+no code (a clarifying question is the right first response), 4 name a part. The switch only counts:
+it changes no retrieval, and the ten keys' hit@4 is the baseline's 243 of 331.
+
+| Key | Questions | Sent to a clarifying question | Wrongly | Passing before (hit@4) | Passing after |
+|---|---|---|---|---|---|
+| Symptom key, job's unit applied (`RETRIEVAL_EVAL_MODELS`) | 12 | 8 | 0 | 2 | **9** |
+| Symptom key, no unit applied | 12 | 8 | 0 | 0 | **8** |
+| The ten other keys | 438 | 0 | **0** | | |
+
+- With the unit applied as a job applies it (Plan KG P4's assigned documents), the search alone
+  reaches the top four on 2 of 12, against KG's 3 of 12 on the phone's text; without it, 0.
+- **Asking costs one hit.** Of those 2, one is a question that now asks first: its search had found
+  the page. The other names a part and is searched as before. The remaining 3 that name a part miss
+  the top four: P6 does nothing for them, and the manuals' words remain the limit (Plan KG).
+- **Read with care.** The key's `clarify` marks and the classifier follow the same rule (no part,
+  no code), written by the same hand, so 8 of 8 is agreement with the rule, not proof that a
+  question helps. Whether the answer to the question finds the page is the phone run's to show.
+- Of the ten keys' 438 questions, 46 carry a symptom word; every one names a part, a model, a code
+  or a reading, and is searched.
+
+Tests: `SymptomClarifierTests` (invented phrasing, models, codes and procedures), and the switch
+defaulting off.
 
 ### P7 — A gate in CI and counts from the field
 

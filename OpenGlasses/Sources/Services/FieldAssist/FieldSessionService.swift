@@ -481,6 +481,7 @@ final class FieldSessionService: ObservableObject {
         lookupTurn = nil
         toolPageTurn = nil
         turnOpenNote = nil
+        symptomAskedOn = nil
         stagedDelivery = nil
         taskCue = nil
         deliveryLogger = logger
@@ -2393,6 +2394,11 @@ final class FieldSessionService: ObservableObject {
         guard retrievableCorpus(store: store, documentStore: documentStore).any else { return nil }
         // Whether this build decides the turn's page: its first, with no page a tool put up.
         let decidesFigure = stagesFigure && !toolPutUpPageThisTurn
+        // A symptom with nothing to search by asks first (Plan NY P6), before any search.
+        if let question = symptomClarification(turn: turn) {
+            if decidesFigure { stageFigure(nil) }
+            return question
+        }
         let search: ManualSearch
         // The per-turn block searches a held model rewrite in place of the words when there is one
         // for this turn (Plan NY P2, `ManualQueryRewriteStep`); a live hint never does.
@@ -2502,6 +2508,65 @@ final class FieldSessionService: ObservableObject {
         if let documents = assignedDocumentsNote() { block += "\n\n" + documents }
         if kind == .question || kind == .statement || kind == .reading { block += "\n\n" + Self.oneCheckRule }
         return scopeNote.map { block + "\n\n" + $0 } ?? block
+    }
+
+    // MARK: - A symptom asks before it searches (Plan NY P6)
+
+    /// The block that stands in for the turn's passages when the turn describes a symptom with
+    /// nothing to search the manuals by (`SymptomClarifier`): one short question, or the vault's
+    /// procedure that matches. Nil, and the turn is searched, with `Config.manualSymptomClarify`
+    /// off, on a turn that is not a question or a description, while a procedure is running (its
+    /// step is the context), and on the turn after one that asked.
+    func symptomClarification(turn: String) -> String? {
+        guard Config.manualSymptomClarify else { return nil }
+        let said = ManualTurnScope.removingJobReferences(from: turn)
+        let kind = ManualTurnClassifier.classify(said)
+        let decision: SymptomClarifier.Decision
+        if (kind == .question || kind == .statement), runner?.currentStep == nil {
+            let procedures = (library?.all ?? []).map { SymptomClarifier.ProcedureEntry(id: $0.id, title: $0.title) }
+            decision = SymptomClarifier.decide(turn: said, unitKnown: activeEquipment != nil, procedures: procedures)
+        } else {
+            decision = .search
+        }
+        // The turn's key and its words: a live mode keys turns by the minute, and a second turn in
+        // that minute is not the rebuild of the first.
+        let (ask, hold) = SymptomClarifier.asks(decision, askedOn: symptomAskedOn,
+                                                thisTurn: turnKey() + "\u{1F}" + said)
+        symptomAskedOn = hold
+        guard ask else { return nil }
+        // Kept as what the job is about, so the answer's search can carry the symptom beside it.
+        noteJobTurn()
+        TurnRecorder.noteManualPassages([], refused: false)
+        return Self.symptomClarificationBlock(decision)
+    }
+
+    /// What the model is told on a turn that asks first (Plan NY P6). It speaks the question in the
+    /// conversation's language, so nothing here is shown as written.
+    nonisolated static func symptomClarificationBlock(_ decision: SymptomClarifier.Decision) -> String? {
+        switch decision {
+        case .search:
+            return nil
+        case .procedure(let id, let title):
+            return """
+                SYMPTOM, NOT SEARCHED YET: the technician described what the machine is doing without naming \
+                a part or a fault code, and the vault's procedure "\(title)" (id \(id)) is for this symptom. \
+                Offer to start it with procedure_runner before anything else. If they decline, ask one short \
+                question for the part they suspect or the fault code showing. No manual was searched this turn: \
+                do not name a cause or a check yet.
+                """
+        case .ask(let question):
+            var wanted: [String] = []
+            if question.asksForModel { wanted.append("the model number from the nameplate") }
+            wanted.append(question.asksForCode
+                ? "the fault code exactly as it shows"
+                : "any fault code showing, or which part they suspect or what they can see it doing")
+            return """
+                SYMPTOM, NOT SEARCHED YET: the technician described what the machine is doing without naming \
+                \(question.asksForModel ? "a part, a fault code or the model" : "a part or a fault code"), and the \
+                manuals are organised by part. Ask one short question first: \(wanted.joined(separator: ", and ")). Ask only that. No \
+                manual was searched this turn: do not name a cause or a check yet. Their answer is searched next.
+                """
+        }
     }
 
     // MARK: - The search a turn and a live hint share (Plan MO P2b)
@@ -3534,6 +3599,10 @@ final class FieldSessionService: ObservableObject {
 
     /// What the turn's first build told the model about a page it put back, repeated on rebuilds.
     private var turnOpenNote: (turn: String, text: String)?
+
+    /// The turn a symptom question was asked on (Plan NY P6), held until the next turn, which is
+    /// searched whatever it says (`SymptomClarifier.asks`). Nil when the last turn searched.
+    private var symptomAskedOn: String?
 
     // MARK: The turn's manual-search rewrite (Plan NY P2)
 

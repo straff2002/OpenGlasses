@@ -44,6 +44,11 @@ enum RetrievalEval {
         /// models file names, by any spelling its heading lists. Nil for a question asked with no
         /// unit chosen, which is how every key before it was scored.
         var unit: String?
+        /// A symptom question (Plan NY P6's key).
+        var symptom: Bool?
+        /// One clarifying question is a right first response: the words name no part and no code
+        /// (Plan NY P6). Asked on any other question, a clarifying question is counted wrong.
+        var clarify: Bool?
 
         var expectsLabels: [String] { (rules ?? []) + (tables ?? []) }
         var isScorable: Bool { !expectsLabels.isEmpty || !(pages ?? [:]).isEmpty }
