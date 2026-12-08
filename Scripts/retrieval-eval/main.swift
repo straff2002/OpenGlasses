@@ -338,11 +338,25 @@ struct RetrievalEvalMain {
         // expects and the pages of the four passages it got — numbers only, for a local look at
         // the misses. Never a question's text.
         if env["RETRIEVAL_EVAL_DETAIL"] == "1" {
+            // With a job unit, each page is prefixed by its document's standing with the unit:
+            // A assigned to it, U no document number (so not assigned), O assigned elsewhere.
+            let numbers = Dictionary(store.documents.map {
+                ($0.name, !VaultModelIndex.documentIdentifiers(title: $0.name).isEmpty) }, uniquingKeysWith: { a, _ in a })
+            let idsByName = Dictionary(store.documents.map { ($0.name, $0.id) }, uniquingKeysWith: { a, _ in a })
             for (index, q) in questions.enumerated() {
-                let outcome = RetrievalEval.retriever(over: store, policy: policy, editions: editions, turn: q.q)
-                    .retrieve(.init(turn: q.q, limit: 4))
-                let got = outcome.passages.prefix(4).map { p in p.page.map(String.init) ?? "-" }.joined(separator: ",")
-                let expected = (q.pages ?? [:]).values.flatMap { $0 }.map(String.init).joined(separator: ",")
+                var retriever = RetrievalEval.retriever(over: store, policy: policy, editions: editions, turn: q.q)
+                if let jobUnit = RetrievalEval.jobUnit, q.unit != nil { _ = jobUnit(q, &retriever) }
+                let assigned = retriever.modelScope?.assignedDocumentIds
+                func standing(_ name: String) -> String {
+                    guard let assigned, !assigned.isEmpty else { return "" }
+                    if let id = idsByName[name], assigned.contains(id) { return "A" }
+                    return numbers[name] == true ? "O" : "U"
+                }
+                let outcome = retriever.retrieve(.init(turn: q.q, limit: 4))
+                let got = outcome.passages.prefix(4).map { p in standing(p.documentName) + (p.page.map(String.init) ?? "-") }
+                    .joined(separator: ",")
+                let expected = (q.pages ?? [:]).flatMap { name, pages in pages.map { standing(name) + String($0) } }
+                    .joined(separator: ",")
                 let hit = outcome.passages.prefix(4).contains { RetrievalEval.holds($0, q) }
                 print("[DETAIL] \(index + 1) \(q.outOfScope == true ? "oos" : "in") expect [\(expected)] got [\(got)] "
                       + (outcome.isSufficient ? "answered" : "refused") + (hit ? " hit" : ""))
