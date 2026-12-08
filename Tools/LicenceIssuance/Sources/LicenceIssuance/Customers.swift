@@ -272,6 +272,8 @@ public struct CustomerChange: Codable, Equatable {
         case preset, adminPasscode, partner
         /// Plan NU P0c: an Avenkin Office was bound (`Customer.office`), or the same office sent new settings.
         case officeActivated
+        /// The office's administrator registered its sealing key for the company AI key (`OfficeAIKey`).
+        case officeSealingKeyRegistered
         /// The old file must be deleted from the public site; phones already enrolled renew from the profile.
         case keyRotated(retiredFile: String)
     }

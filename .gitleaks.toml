@@ -287,3 +287,30 @@ regexes = [
   '''d8672ee2620b46cc518bf935fabc160e3f9167d56c958c445d43286df7fd93cd''',
   '''e6fba1754603e780b62ee4b6a25d9840d9210377dbf2f237d794d9de347bb829''',
 ]
+
+[[allowlists]]
+description = """
+The invented AI key in the office AI key contract fixtures (Contracts/office-ai-key.md), and that
+key sealed to the fictional service sealing key in the signed `set` request. Both are written by
+the office's fixture writer from fixed fictional keys published in vectors.json; the box opens
+only with that fictional key. Scoped to these exact strings in that fixture folder, so a real key
+still fires.
+"""
+condition = "AND"
+paths = ['''Contracts/fixtures/office-ai-key-v1/[^/]+\.json''']
+regexes = [
+  '''sk-test-0123456789abcdef''',
+  '''MoaJTNKEWm22oo\+\\?/BndgX4DlpiOFv04Qp5CuX942c2tOTk5OTk5OTk5OTk7FL3nZxzrreeb3bxuWdtKLfHIDkxePam4bfAWO15yHF5urYsA587qx''',
+]
+
+[[allowlists]]
+description = """
+A doc comment, not a key, in the first commit of the office AI key work: "The ephemeral public
+key, ChaCha20-Poly1305's nonce and its tag." The detector reads "key," as an assignment. The
+comment has since been reworded; this entry keeps the pull request's own history scan clean.
+Scoped to that sentence in that file.
+"""
+condition = "AND"
+paths = ['''Tools/LicenceIssuance/Sources/LicenceIssuance/OfficeAIKey\.swift''']
+regexTarget = "line"
+regexes = ['''/// The ephemeral public key, ChaCha20-Poly1305's nonce and its tag\.''']

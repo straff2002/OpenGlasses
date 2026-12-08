@@ -44,6 +44,9 @@ public struct OfficeBinding: Codable, Equatable {
     public let settings: [String: ProfileContract.Setting]
     /// The request that bound it, for the journal. Never the key.
     public let requestId: String
+    /// The office's X25519 sealing key, registered by its administrator (`OfficeAIKey`), so the company AI key can be
+    /// sealed to the office as `credentials.officeAiModel`. Nil until registered, and never encoded then.
+    public var sealingPublicKey: String? = nil
 }
 
 /// Why an office was not activated. The names are the contract's refusal codes.
@@ -129,8 +132,9 @@ extension SalesBook {
             do { try ProfileContract.checkSetting(key, setting) }
             catch let invalid as ProfileContract.Invalid { throw OfficeActivationRefusal.settingsRefused(invalid.message) }
         }
+        // The same office asking again keeps the sealing key it registered.
         let binding = OfficeBinding(administratorPublicKey: authority.administratorPublicKey, transportPolicy: authority.transportPolicy,
-                                    settings: settings, requestId: request.requestId)
+                                    settings: settings, requestId: request.requestId, sealingPublicKey: c.office?.sealingPublicKey)
         guard binding != c.office else { return OfficeActivationResult(customer: c, changed: false) }
         guard preset.id == c.presetId, preset.version == c.presetVersion, try preset.digest() == c.presetDigest else {
             throw PresetRefusal.presetChanged

@@ -574,7 +574,7 @@ public enum ProfileContract {
         if let choices = input.aiChoices { try checkAIChoices(choices, pinnedModel: input.aiModel != nil) }
         if let boxes = input.credentials {
             try Credential.checkBoxes(boxes)
-            if boxes["aiModel"] != nil { try checkSealedModelKey(pinned: input.aiModel) }
+            if boxes["aiModel"] != nil || boxes[OfficeCredential.name] != nil { try checkSealedModelKey(pinned: input.aiModel) }
         }
         try checkSuppliers(input.suppliers, sealedNames: Set((input.credentials ?? [:]).keys))
         if let vaults = input.companyVaults { try checkCompanyVaults(vaults) }
