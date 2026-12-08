@@ -8,7 +8,7 @@ Other contracts in this folder: [company vaults](company-vaults.md) (a company's
 sealed manuals from the licence service, and the seat renewal's installed versions; reference code
 in the licence core, fixtures, and the phone's half), [company settings](company-settings.md) (what a company's
 administrator may change in the portal, the profile generation, the conditional fetch, and the Managed App
-Configuration keys; reference code in the licence core and the phone's half), [crew experience](crew-experience.md)
+Configuration keys; reference code in the licence core and the phone's half), [office AI key](office-ai-key.md) (the company AI key sealed to an Avenkin Office as well, and the office administrator replacing or removing it for the phones and the office; reference code in the licence core and fixtures), [crew experience](crew-experience.md)
 (a company's own fixes kept in a spreadsheet: the template, the CSV dialect, every row refusal by name, the
 row-to-entry mapping, the sealed set and its `experience` catalog field, and `crew-models.md`; reference code in
 the licence core and fixtures, and the phone's half), [activation lookup](activation-lookup.md) (where

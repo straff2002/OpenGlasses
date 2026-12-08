@@ -120,6 +120,9 @@ edit: `credentials` stays outside `administratorEditableFields`. A phone that ho
 with the activation key) installs the model with it and asks nothing; any other phone asks for the key as before.
 A re-sealed key replaces the one in use; a profile that stops carrying one leaves it in place until removal.
 
+An Avenkin Office gets the same key sealed to its own key as `credentials.officeAiModel`, and its administrator
+can replace or remove the key for the phones and the office ([office AI key](office-ai-key.md)). Phones ignore that name.
+
 ## Managed App Configuration
 
 For a company that deploys with an MDM. The dictionary iOS keeps at

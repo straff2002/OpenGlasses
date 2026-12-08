@@ -1,0 +1,95 @@
+{
+  "administratorPublicKey": "25lf4lFp0UHKubu6krqgH58uHs599MsqwFGQ83/MH50=",
+  "administratorSeed": "QUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE=",
+  "basedOnGeneration": 7,
+  "boxNonce": "Tk5OTk5OTk5OTk5O",
+  "ephemeralSecret": "RUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUU=",
+  "format": "avenkin.office-ai-key-vectors",
+  "issuedAt": 1800000000,
+  "officeBox": "MoaJTNKEWm22oo+/BndgX4DlpiOFv04Qp5CuX942c2tOTk5OTk5OTk5OTk7bl9ODGkvN7J8V4HOTRY53QL8KGYcwYbipD4iN5ZgvJXY0j2id7uHx",
+  "officeSealingPublicKey": "71epMYJ5YsmswOKV0ExU9q+LA7skqCKtycbotuKk0H0=",
+  "profileId": "northbridge-2026",
+  "refusals": [
+    {
+      "file": "refusal-badRequest.response.json",
+      "refusal": "badRequest",
+      "status": 400
+    },
+    {
+      "file": "refusal-signatureInvalid.response.json",
+      "refusal": "signatureInvalid",
+      "status": 403
+    },
+    {
+      "file": "refusal-notThisOffice.response.json",
+      "refusal": "notThisOffice",
+      "status": 403
+    },
+    {
+      "file": "refusal-licenceNotActive.response.json",
+      "refusal": "licenceNotActive",
+      "status": 403
+    },
+    {
+      "file": "refusal-requestExpired.response.json",
+      "refusal": "requestExpired",
+      "status": 409
+    },
+    {
+      "file": "refusal-replayed.response.json",
+      "refusal": "replayed",
+      "status": 409
+    },
+    {
+      "file": "refusal-staleProfile.response.json",
+      "refusal": "staleProfile",
+      "status": 409
+    },
+    {
+      "file": "refusal-noKeyForModel.response.json",
+      "refusal": "noKeyForModel",
+      "status": 422
+    },
+    {
+      "file": "refusal-keyRefused.response.json",
+      "refusal": "keyRefused",
+      "status": 422
+    },
+    {
+      "file": "refusal-notRegistered.response.json",
+      "refusal": "notRegistered",
+      "status": 409
+    },
+    {
+      "file": "refusal-tooManyAttempts.response.json",
+      "refusal": "tooManyAttempts",
+      "status": 429
+    },
+    {
+      "file": "refusal-serviceUnavailable.response.json",
+      "refusal": "serviceUnavailable",
+      "status": 503
+    }
+  ],
+  "requestNonce": "UlJSUlJSUlJSUlJSUlJSUg==",
+  "requests": [
+    {
+      "action": "register",
+      "file": "register.request.json"
+    },
+    {
+      "action": "set",
+      "file": "set.request.json"
+    },
+    {
+      "action": "remove",
+      "file": "remove.request.json"
+    }
+  ],
+  "route": "/office/ai-key",
+  "serviceBox": "MoaJTNKEWm22oo+/BndgX4DlpiOFv04Qp5CuX942c2tOTk5OTk5OTk5OTk7FL3nZxzrreeb3bxuWdtKLfHIDkxePam4bfAWO15yHF5urYsA587qx",
+  "serviceSealingPublicKey": "JhzZzS6TX5wkVYdqgPAqTWeGuKuHfwcidzfKC1d78WE=",
+  "serviceSealingSecret": "U1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1M=",
+  "testKey": "sk-test-0123456789abcdef",
+  "version": 1
+}
