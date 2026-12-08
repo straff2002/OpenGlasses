@@ -5,7 +5,7 @@ behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (o
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
-with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used). P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual). P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -390,6 +390,26 @@ of four passages for others. That is two questions, not a measurement of recall.
 of the 5 switched-on turns and 3 of the 5 earlier ones; why it skipped one each time is not known.
 To switch it on for a launch, pass `-manualQueryRewriteEnabled '<true/>'`: a plain `YES` arrives as
 a string, and the switch reads it as off.
+
+**The 60 spoken questions on the phone, 2026-12-08** (Release build of `8048e264e`, Claude Sonnet
+5.5, Apple's contextual model serving every index, no job open). A developer runner,
+`RetrievalPhoneRun`, behind `retrievalPhoneRunEnabled` (off by default, launch argument only),
+puts each question through the per-turn block's own search twice, as said and with the rewrite
+asked live the way the turn's step asks it, and writes only which documents and pages would be
+sent. The nine eval vaults were copied to the phone over the cable for this run only.
+
+| Contextual, phone | No rewrite → rewrite |
+|---|---|
+| Spoken hit@4 of 60 | 18 → 27 |
+| Spoken, wrongly refused | 15 → 10 |
+| Rewrite used / refused by the guard / too slow (2.5 s) | 49 / 6 / 5 |
+| Rewrite time (55 asked) | 753–1,985 ms, median 1,287 |
+
+The phone's own search finds about what the Mac eval does without a rewrite (18 against 20), and
+the rewrite helps on the phone too, but by about half as much (+9 against +17). Rewrites here were
+asked live, one at a time, rather than written in one batch; 5 ran past the bound and were searched
+as said. Seven of ten keys gained, two held and one (the Python reference) lost one. CEC is scored
+by matching rule labels in the section a passage cites, an approximation of the Mac eval's match.
 
 Owed: a catalog sync for the new strings, and Apple's on-device model as the writer if that is
 wanted.
