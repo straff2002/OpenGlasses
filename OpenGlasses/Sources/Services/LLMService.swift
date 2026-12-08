@@ -1458,6 +1458,17 @@ class LLMService: ObservableObject {
         let effectiveIncludeTools = smallContext ? false : includeTools
         lastAttemptCarriedTools = effectiveIncludeTools
 
+        // Plan NY P2: before the prompt (and its manual passage block) is built, the turn's own
+        // cloud model may be asked for a manual-worded query to search in place of the words.
+        // Only the full cloud prompt carries the per-turn block; on-device and lean prompts
+        // search nothing, so they never ask, and any rewrite an earlier attempt held is dropped.
+        // The step checks the switch, the model and the job itself, and waits at most 2.5 s.
+        if !isOnDevice, !smallContext {
+            await ManualQueryRewriteStep.prepare(turn: text, turnModel: modelConfig, llm: self)
+        } else {
+            FieldSessionService.shared.dropManualQueryRewrite()
+        }
+
         var fullPrompt: String
         // Plan GB P5: on OpenAI and Anthropic the volatile tail travels separately, after the
         // history (OpenAI) or as an uncached second system block (Anthropic).

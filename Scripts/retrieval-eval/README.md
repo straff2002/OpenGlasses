@@ -256,6 +256,39 @@ Scripts/retrieval-eval/run.sh
   prints one `revision:` line per document (the revision read, and whether it answers, is older, a
   duplicate or alone) before the results. Measure it beside `RETRIEVAL_EVAL_SUPERSEDED`: the
   superseded count is the number it moves.
+- **Query variants (Plan NY P2).** `RETRIEVAL_EVAL_VARIANTS=1` retrieves the way the app does
+  with its manual search variants setting on: when the question's own words were enough to answer
+  but the gate kept fewer passages than were asked for (or fewer than twice that, none carrying a
+  code the question named), up to three shorter wordings made from the question (its content
+  words, a quoted span, the question without "what is" and the filler before it, each clause) are
+  searched by meaning too. What they find joins the candidates; the gate still judges every passage
+  on the question's own words. A line counts the questions variants were tried on and the questions
+  sent a passage only a variant found, scored and out of scope apart:
+
+  ```
+  [EVAL]   query variants: tried on 18 of 72 scored, 3 of 15 out of scope · a variant's passage sent on 7 scored, 1 out of scope
+  ```
+
+  An out-of-scope question cannot be turned from refused to answered by a variant (variants are
+  tried only on a question already answered), so the out-of-scope refusal count moves only if a
+  run differs in something else. Pair the run with one without the variable
+  (`RETRIEVAL_EVAL_BASELINE`) to read what the variants changed.
+- **Rewrites written beforehand (Plan NY P2).** `RETRIEVAL_EVAL_REWRITES=<file>` names a JSON object
+  of question → rewrites. The runner calls no model: the file is made beforehand and kept outside the
+  repository. A rewrite is searched only when the question found little, and what it finds is judged
+  on the question's own words, as the app treats a rewrite.
+- **A rewrite standing in for the question (Plan NY P2).** `RETRIEVAL_EVAL_STANDIN=<file>` names a
+  JSON object of question → rewrites, made beforehand like the file above and kept outside the
+  repository. A question whose first rewrite passes the app's guard (`ManualQueryRewrite.parse`,
+  then `ManualQueryRewrite.standIn`: never for a question naming a clause, table, page or code, and
+  never for a rewrite that drops or adds a number) is retrieved with that rewrite in place of the
+  question, the search and the gate both, as the app's per-turn passage block does with
+  "Reword spoken questions" on. The edition is still read from the question, and scoring is
+  unchanged. One line counts how often it happened:
+
+  ```
+  [EVAL]   rewrite standing in: stood in on 51 of 72 scored and 12 of 15 out of scope · rejected by the guard on 9 scored, 2 out of scope
+  ```
 
 Every run prints in-scope refusals beside the hits, because a gate that refuses more out-of-scope
 questions usually refuses some in-scope ones too, and both numbers decide a gate.

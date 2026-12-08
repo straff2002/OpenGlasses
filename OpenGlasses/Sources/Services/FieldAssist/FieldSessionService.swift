@@ -2371,7 +2371,10 @@ final class FieldSessionService: ObservableObject {
         // Whether this build decides the turn's page: its first, with no page a tool put up.
         let decidesFigure = stagesFigure && !toolPutUpPageThisTurn
         let search: ManualSearch
-        switch searchManuals(turn: turn, store: store, procedureStep: runner?.currentStep?.title) {
+        // The per-turn block searches a held model rewrite in place of the words when there is one
+        // for this turn (Plan NY P2, `ManualQueryRewriteStep`); a live hint never does.
+        switch searchManuals(turn: turn, store: store, procedureStep: runner?.currentStep?.title,
+                             rewrite: heldManualQueryRewrite(forTurn: turn)) {
         case .outOfScope(let sentence):
             if decidesFigure { stageFigure(nil) }
             TurnRecorder.noteManualPassages([], refused: true)
@@ -2393,7 +2396,11 @@ final class FieldSessionService: ObservableObject {
            JobSearchContext.searchesAgain(after: ownOutcome, assigned: assigned), let said = technicianWords(),
            let context = JobSearchContext.context(unit: activeEquipment?.stated, earlierTurns: heldJobTurns,
                                                   current: said, otherModels: otherModelTokens) {
-            let widened = retrieveByLanguage(.init(turn: searchTurn, procedureStep: runner?.currentStep?.title,
+            // The widened search reads the same words as the first (`search.request.turn`: a held
+            // rewrite when one stood in, Plan NY P2), so the two outcomes it merges were judged
+            // against the same query and the merge is like for like. The job's context beside it
+            // is still made from what the technician said.
+            let widened = retrieveByLanguage(.init(turn: search.request.turn, procedureStep: runner?.currentStep?.title,
                                                    jobContext: context),
                                              with: retriever, store: store, editionRequest: editionRequest).outcome
             outcome = JobSearchContext.merged(own: ownOutcome, context: widened, assigned: assigned)
@@ -2493,13 +2500,16 @@ final class FieldSessionService: ObservableObject {
 
     /// One search of the vault's manuals, before anything is done with it.
     struct ManualSearch {
-        /// The words searched: the turn without its job references.
+        /// The technician's words: the turn without its job references. Everything that reads the
+        /// turn's meaning reads these (the equipment check, the edition, the turn's kind, the page
+        /// and table decisions), even when a rewrite was searched in their place.
         let searchTurn: String
         /// Set when the words name another model the vault knows than the unit the job is on.
         let scopeNote: String?
         let editionRequest: EditionRequest
         let retriever: VaultRetriever
-        /// The request the retriever was given: the words, and the procedure step beside them.
+        /// The request the retriever was given: the words, and the procedure step beside them. Its
+        /// `turn` is the model's rewrite when one stood in (Plan NY P2), else `searchTurn`.
         let request: VaultRetriever.Request
         /// What the words found by themselves, gated.
         let outcome: RetrievalOutcome
@@ -2515,7 +2525,13 @@ final class FieldSessionService: ObservableObject {
     /// equipment checked, the edition read from the words, and the vault searched once per language.
     /// The per-turn block (`manualPassagesContext`) and live hints (`hintPassages`) both start here,
     /// and every side effect a turn has is the block's, after this returns.
-    func searchManuals(turn: String, store: VaultStore, procedureStep: String?) -> ManualSearchStart {
+    ///
+    /// `rewrite` is a model-written query for these words (Plan NY P2), given only by the per-turn
+    /// block. When `ManualQueryRewrite.standIn` accepts it, it is the request's `turn`, so the
+    /// search and the evidence gate both read it; the equipment check and the edition are read
+    /// from the technician's words either way. Live hints pass none and search the words as heard.
+    func searchManuals(turn: String, store: VaultStore, procedureStep: String?,
+                       rewrite: String? = nil) -> ManualSearchStart {
         // The job number is not evidence. "Open a new job 108" handed 108 to the exact-token search,
         // and a vent-length table with 108 in a cell opened on the phone (field report, build 420).
         let searchTurn = ManualTurnScope.removingJobReferences(from: turn)
@@ -2537,7 +2553,8 @@ final class FieldSessionService: ObservableObject {
         let retriever = manualRetriever(store: store, editionRequest: editionRequest)
         // Manuals in more than one language are searched once per language and merged by rank
         // (Plan JY P2); a library in one language is searched exactly as before.
-        let request = VaultRetriever.Request(turn: searchTurn, procedureStep: procedureStep)
+        let searched = ManualQueryRewrite.standIn(turn: searchTurn, rewrite: rewrite) ?? searchTurn
+        let request = VaultRetriever.Request(turn: searched, procedureStep: procedureStep)
         let outcome = retrieveByLanguage(request, with: retriever, store: store, editionRequest: editionRequest).outcome
         return .searched(ManualSearch(searchTurn: searchTurn, scopeNote: scopeNote, editionRequest: editionRequest,
                                       retriever: retriever, request: request, outcome: outcome))
@@ -3086,6 +3103,8 @@ final class FieldSessionService: ObservableObject {
                                                namespace: space.namespace, limit: limit) ?? [], space)
             }
         }
+        // Other wordings of a question that found little (Plan NY P2), behind its switch.
+        if Config.manualQueryVariantsEnabled { retriever.queryExpansion = VaultRetriever.QueryExpansion() }
         return retriever
     }
 
@@ -3435,6 +3454,51 @@ final class FieldSessionService: ObservableObject {
 
     /// What the turn's first build told the model about a page it put back, repeated on rebuilds.
     private var turnOpenNote: (turn: String, text: String)?
+
+    // MARK: The turn's manual-search rewrite (Plan NY P2)
+
+    /// The model-written query `ManualQueryRewriteStep` got for a Direct turn, held for that turn
+    /// alone: keyed by the turn's id (`turnSourceID`) and by the technician's words it was written
+    /// for, so a later turn, or the same turn's words changing, never reads it. Every tool round's
+    /// rebuild of the turn reads the same one without another call. Nil `rewrite` records that the
+    /// turn asked and got nothing usable, so a cascade attempt does not ask again.
+    private var heldQueryRewrite: (turnID: String, words: String, rewrite: String?)?
+
+    /// The words a Direct turn's manual search would read, when that search would run on this
+    /// turn and the words are worth a rewrite (`ManualQueryRewrite.eligible`); nil otherwise. The
+    /// per-turn block's own gate, read the way live hints read it (`hintJobManuals`: an active,
+    /// unpaused job on an unlocked vault this phone has work access to, with a manual to search),
+    /// and a Direct turn in flight (`turnSourceID`): live modes have no per-turn rewrite.
+    func manualQueryRewriteWords(for turn: String) -> String? {
+        guard turnSourceID != nil, hintJobManuals != nil else { return nil }
+        let words = ManualTurnScope.removingJobReferences(from: turn.trimmingCharacters(in: .whitespacesAndNewlines))
+        return ManualQueryRewrite.eligible(turn: words) ? words : nil
+    }
+
+    /// Whether this turn already asked for a rewrite of `words` (got one or not).
+    func hasHeldManualQueryRewrite(for words: String) -> Bool {
+        guard let held = heldQueryRewrite, let id = turnSourceID else { return false }
+        return held.turnID == id && held.words == words
+    }
+
+    /// Hold `rewrite` for the Direct turn in flight and the words it was written for. Nothing is
+    /// held outside a Direct turn.
+    func holdManualQueryRewrite(_ rewrite: String?, for words: String) {
+        guard let id = turnSourceID else { heldQueryRewrite = nil; return }
+        heldQueryRewrite = (id, words, rewrite)
+    }
+
+    /// Drop whatever rewrite is held: the switch is off, or this attempt's model may not be asked.
+    func dropManualQueryRewrite() { heldQueryRewrite = nil }
+
+    /// The rewrite held for this Direct turn and these words (`turn` as the block receives it), or
+    /// nil: another turn's, a live mode's minute, or none.
+    func heldManualQueryRewrite(forTurn turn: String) -> String? {
+        guard Config.manualQueryRewriteEnabled, let held = heldQueryRewrite, let id = turnSourceID,
+              held.turnID == id else { return nil }
+        let words = ManualTurnScope.removingJobReferences(from: turn.trimmingCharacters(in: .whitespacesAndNewlines))
+        return held.words == words ? held.rewrite : nil
+    }
 
     /// The turn `table_lookup` last read a table in.
     private var lookupTurn: String?

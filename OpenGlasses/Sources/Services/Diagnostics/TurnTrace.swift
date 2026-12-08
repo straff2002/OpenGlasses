@@ -48,6 +48,11 @@ struct TurnTrace: Codable, Equatable, Identifiable {
     var promptBlocks: [TurnTimeline.PromptBlock]
     var manualPassages: [String]
     var manualRefused: Bool
+    /// Plan NY P2: the rewrite's outcome (`ManualQueryRewriteNote.Outcome`, by raw value) and the
+    /// call's milliseconds. Optional: traces written before them decode as nil, and a turn that
+    /// did not ask has none. Never the question or the rewrite.
+    var manualQueryRewrite: String?
+    var manualQueryRewriteMilliseconds: Int?
     var toolCalls: [TurnTimeline.ToolNote]
     /// Attempts the cascade gave up on before `backend`/`model` answered. Optional: traces
     /// written before it decode as nil; a turn with none stores nil.
@@ -97,6 +102,8 @@ struct TurnTrace: Codable, Equatable, Identifiable {
         promptBlocks = timeline.promptBlocks
         manualPassages = timeline.manualPassages
         manualRefused = timeline.manualRefused
+        manualQueryRewrite = timeline.manualQueryRewrite?.outcome.rawValue
+        manualQueryRewriteMilliseconds = timeline.manualQueryRewrite?.milliseconds
         toolCalls = timeline.toolCalls
         earlierAttempts = timeline.earlierAttempts.isEmpty ? nil : timeline.earlierAttempts
         failure = timeline.failure?.description

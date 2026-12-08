@@ -56,6 +56,33 @@ struct RetrievalEvalMain {
             guard let mode = RetrievalEval.TableRows(rawValue: rows) else { fail("RETRIEVAL_EVAL_TABLE_ROWS is 1, 0, token or table") }
             RetrievalEval.tableRows = mode
         }
+        // Plan NY P2: RETRIEVAL_EVAL_VARIANTS=1 retrieves as the app does with its manual search
+        // variants setting on: a question that found little also searches other wordings of itself,
+        // and the report counts the questions they were tried on and those sent a passage only a
+        // variant found.
+        if let variants = env["RETRIEVAL_EVAL_VARIANTS"] {
+            guard variants == "1" || variants == "0" else { fail("RETRIEVAL_EVAL_VARIANTS is 1 or 0") }
+            RetrievalEval.queryVariants = variants == "1"
+        }
+        // Plan NY P2: RETRIEVAL_EVAL_REWRITES=<file> is a JSON object of question → rewrites written
+        // beforehand. They are searched as the app would search a model-written rewrite: only when
+        // the question found little, and judged on the question's own words.
+        if let path = env["RETRIEVAL_EVAL_REWRITES"] {
+            guard let data = FileManager.default.contents(atPath: path),
+                  let table = try? JSONDecoder().decode([String: [String]].self, from: data)
+            else { fail("RETRIEVAL_EVAL_REWRITES is a JSON file of question to rewrites") }
+            RetrievalEval.queryRewrites = table
+        }
+        // Plan NY P2: RETRIEVAL_EVAL_STANDIN=<file> is a JSON object of question → rewrites written
+        // beforehand. A question whose first rewrite passes the app's guard
+        // (`ManualQueryRewrite.standIn`) is retrieved with it in place of the question, search and
+        // gate both, as the app does with "Reword spoken questions" on. Scoring is unchanged.
+        if let path = env["RETRIEVAL_EVAL_STANDIN"] {
+            guard let data = FileManager.default.contents(atPath: (path as NSString).expandingTildeInPath),
+                  let table = try? JSONDecoder().decode([String: [String]].self, from: data)
+            else { fail("RETRIEVAL_EVAL_STANDIN is a JSON file of question to rewrites") }
+            RetrievalEval.standIns = table
+        }
         // Plan KQ P1: RETRIEVAL_EVAL_EMBEDDER=eg2[:<dimension>] is the search-trained model.
         let embedder = SearchModelEval.embedder()
         guard embedder.isAvailable else { fail("no embedding model on this Mac") }
@@ -230,7 +257,7 @@ struct RetrievalEvalMain {
             + (env["RETRIEVAL_EVAL_FLOOR"].map { " floor=\($0)" } ?? "")
             + (env["RETRIEVAL_EVAL_VECTORS"].map { " vectors=\($0)" } ?? "")
             + ["RETRIEVAL_EVAL_GATE_GROUP", "RETRIEVAL_EVAL_PENDING", "RETRIEVAL_EVAL_PREFIX", "RETRIEVAL_EVAL_MINLEN", "RETRIEVAL_EVAL_ENDINGS", "RETRIEVAL_EVAL_FOLD", "RETRIEVAL_EVAL_CJK",
-               "RETRIEVAL_EVAL_CHUNK_SCALE", "RETRIEVAL_EVAL_P4_OFF", "RETRIEVAL_EVAL_PROSE_PASSAGES"]
+               "RETRIEVAL_EVAL_CHUNK_SCALE", "RETRIEVAL_EVAL_P4_OFF", "RETRIEVAL_EVAL_PROSE_PASSAGES", "RETRIEVAL_EVAL_VARIANTS"]
                 .compactMap { name in env[name].map { " \(name.dropFirst(15).lowercased())=\($0)" } }.joined()
             + " table_rows=\(RetrievalEval.tableRows.rawValue)"
         for line in report.lines(label: label, embedder: embedder.modelId) {

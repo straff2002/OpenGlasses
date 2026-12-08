@@ -2,8 +2,10 @@
 
 **Status:** 🚧 P0 done 2026-12-07 (survey, baseline, the superseded-edition count in the eval; no
 behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (off by default),
-measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P1–P3 and P5–P7 not built. Findings under P0; what P4 built
-under P4.
+measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
+`Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
+`Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used). P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -210,6 +212,193 @@ the evidence gate is judged on the technician's own words).
 
 **Done when:** spoken-phrasing hit@4 is reported before and after, and the deterministic variants
 are shipped or rejected.
+
+#### What P2 built (2026-12-08)
+
+Plan FQ §2's design, behind **`Config.manualQueryVariantsEnabled`** (`manualQueryVariantsEnabled`,
+off by default; Developer panel › Manual Search › "Try other wordings"). With it off, retrieval is
+what it was: no variant is made or searched, and every passage carries the same values.
+
+- **The variants** (`Vault/RetrievalQueryVariants.swift`, pure). From the turn's words alone, in
+  FQ's order: its content terms in the order said (`LexicalSupport.orderedContentTerms`, new,
+  beside `contentTerms`), any span in double quotes, the turn without a leading question word and
+  the filler around it, and each clause of three or more content terms (split at `,` `;` "and"
+  "but" "then", not at a comma inside a number). At most three, none repeating the turn or each
+  other (compared without case, spacing or punctuation), each at least four characters.
+- **When they are tried.** Only when the turn's own search was enough to answer (the gate kept a
+  manual passage) and found little: fewer passages the gate keeps than were asked for, or fewer
+  than twice that with none carrying a code the turn named. That is FQ's rule, read on the
+  passages the gate keeps rather than on every candidate, because every route now searches to full
+  depth and the raw candidate count is twice the limit or more on nearly every turn, so FQ's rule
+  on it would never fire. A refused turn never tries them.
+- **How they merge.** Each variant is searched by meaning, as the turn is (one store query each,
+  through the unit's assigned documents when the job has them), and goes through the same
+  `consider` as every route, so its matched codes are the turn's and the two-group sort runs once
+  over the union. A chunk the turn's own routes already found keeps what they gave it; only a new
+  chunk joins, marked `reachedByVariant`. The OCR part, the procedure step and the job context get
+  no variants, and the lexical route is not run for variants (FQ costs a variant one search).
+- **What the gate sees.** The turn's own terms (`gateQuestion`, unchanged), for every passage. Its
+  relative criterion is measured from the best similarity of the passages the turn found
+  (`VaultRetriever.gateBestSimilarity`), so a variant's high cosine never raises the bar for the
+  others. A variant's passage still clears the similarity floor on the cosine its own search gave
+  it, since nothing compares it with the turn.
+- **The rewrite seam** (the decision above). `VaultRetriever.QueryRewrite`, a closure from the turn
+  to extra query strings, set on `QueryExpansion.rewrite`. Asked only when the variants would be
+  tried, its strings searched and judged exactly as variants (de-duplicated against them and the
+  turn, at most three). Nothing sets it yet: no model call and no network code were added, and its
+  own flag comes with the rewrite.
+- **Applied** wherever the vault retriever is built: the job's vault (`makeRetriever`, so the
+  turn's passage block, `manual_lookup` and the equipment lookup) and My Manuals' lookup.
+- **The eval.** `RETRIEVAL_EVAL_VARIANTS=1` retrieves as the app does with the switch on, and a
+  line counts the questions variants were tried on and the questions sent a passage only a variant
+  found, scored and out of scope apart.
+- **Tests.** `RetrievalQueryVariantsTests` (each rule, the cap, de-duplication, a turn that is
+  already keywords, the trigger) and `VaultRetrieverQueryVariantsTests` (off searches the turn
+  only; on with a healthy first pass is the same outcome as off; a variant reaching a passage the
+  turn missed; the gate still refusing when only a variant would have matched; a rewrite's passage
+  judged on the turn's words; a variant's cosine not moving the bar; the rewrite seam with a stub;
+  the switch's key and default). Synthetic text only.
+
+Not yet: the spoken-phrasing copy of the keys, the measurement before and after on both copies,
+per-pass latency, and a phone run.
+
+**Measured (2026-12-08, Mac runner, `RETRIEVAL_EVAL_VARIANTS=1`).** The deterministic variants
+change nothing, on any key, on either model.
+
+| Questions | Model | hit@4 off → on | In-scope refused | Variants tried on | A variant's passage sent on |
+|---|---|---|---|---|---|
+| Ten keys (331) | Search-trained | 243 → 243 | 10 → 10 | 100 | 8 |
+| | Contextual | 214 → 214 | 21 → 21 | 71 | 1 |
+| Written copy (60) | Search-trained | 44 → 44 | 4 → 4 | 17 | 3 |
+| | Contextual | 39 → 39 | 5 → 5 | 15 | 1 |
+| Spoken copy (60) | Search-trained | 29 → 29 | 9 → 9 | 29 | 1 |
+| | Contextual | 20 → 20 | 17 → 17 | 16 | 0 |
+
+hit@1, MRR, the miss classes and the out-of-scope refusals (63 and 57 of 107) are the same to the
+question. Nothing was lost, and nothing was gained.
+
+Reading (not yet checked question by question): every variant is a subset of the turn's own words,
+so it cannot supply the term a spoken question lacks; and a variant never runs on a refused turn,
+which is where the spoken copy loses most (9 and 17 in-scope refusals against 4 and 5 written). The
+spoken copy's drop (44 → 29, 39 → 20) is the measure a rewrite has to move.
+
+**Deterministic variants: rejected for shipping.** The switch stays off. The code stays because it
+carries the seam the model-written rewrite needs.
+
+**The model-written rewrite, measured (2026-12-08, spoken copy, 60 questions).** A small cloud
+model was given each spoken question and nothing else, and wrote up to three search queries for it
+beforehand (`RETRIEVAL_EVAL_REWRITES`; the runner calls no model).
+
+| How the rewrite is used | Search-trained: hit@4 | In-scope refused | Contextual: hit@4 | In-scope refused |
+|---|---|---|---|---|
+| None (spoken question as asked) | 29 | 9 | 20 | 17 |
+| As built: an extra search, judged on the spoken words | 29 | 9 | 20 | 17 |
+| The first rewrite stands in for the question, search and refusal check both | **45** | 3 | **39** | 6 |
+| For comparison, the written wording | 44 | 4 | 39 | 5 |
+
+As built the rewrite does nothing: it was tried on 29 and 16 questions and its passage was sent on 3
+and 1, none of them the answer. Standing in for the question it recovers the whole spoken loss. So
+the loss is in what the search and the refusal check are given, and a rewrite only helps if both
+read it.
+
+**The rewrite on out-of-scope questions (2026-12-08, the 107 in the ten keys).** The same model
+wrote rewrites for the 107 out-of-scope questions the same way. In-scope questions were left as
+written, and their figures did not move (243 and 214).
+
+| How the rewrite is used | Search-trained: refused of 107 | Contextual: refused of 107 |
+|---|---|---|
+| None | 63 | 57 |
+| As built: an extra search, judged on the question's words | 63 | 57 |
+| The first rewrite stands in, search and refusal check both | 64 | 65 |
+
+The totals hide movement both ways. Read question by question from the gate's verdicts:
+
+| | Search-trained | Contextual |
+|---|---|---|
+| Refused before, refused with the rewrite | 53 | 50 |
+| Answered before, refused with the rewrite | 11 | 15 |
+| Refused before, **answered with the rewrite** | 10 | 7 |
+| Answered before and with the rewrite | 33 | 35 |
+
+So about one verdict in five changes. By key the refused count falls by one on three keys per
+model and rises or holds on the rest; under this plan's rule a fall on any key is the owner's
+decision.
+
+**A longer rewrite was tried and is worse (2026-12-08).** One restatement per question that keeps
+every particular it names (7 to 10 words, against 4) was written by the same model and stood in the
+same way. Spoken hit@4: 45 and 42 of 60, with 2 and 2 wrongly refused. Out-of-scope refused: **52
+and 54** of 107, against 63 and 57 with no rewrite; 16 and 9 questions refused before were
+answered. More manual wording in the query lets more passages pass the refusal check, so the
+earlier reading (that a short query is what gets a refused question answered) was wrong. The short
+keyword form is the one to use, and only its first query.
+
+Not tried: requiring a passage to pass the check on the rewrite and on the question both. From the
+first table it would refuse 74 and 72 of 107, but on spoken questions it is the as-built arm, which
+gains nothing.
+
+**Decided 2026-12-08 (owner):** the refusal check may read the rewrite, on cloud models only,
+behind its own switch, off by default. 
+#### What P2 built: the rewrite that stands in (2026-12-08)
+
+Behind **`Config.manualQueryRewriteEnabled`** (off by default; Developer panel › Manual Search ›
+"Reword spoken questions"). With it off nothing is asked and the search is what it was.
+
+- **The step** (`FieldAssist/ManualQueryRewriteStep.swift`). In `LLMService.sendMessage`, after the
+  turn's model is settled and before the prompt is built, the turn's own cloud model is asked for
+  one short manual-worded query (`completeStateless`, so it sees the question and nothing of the
+  conversation). Never an on-device or Apple model, never a scheduled run, never when the medical
+  rule or a substitution would send the call to a different model than the turn, and only when the
+  per-turn block would search (an open, unpaused job on an unlocked vault with a manual). It waits
+  at most 2.5 s; late or failed means the words are searched as said. One call per turn: tool
+  rounds reuse it. The request goes to no destination the turn does not already go to.
+- **The guard** (`Vault/ManualQueryRewrite.swift`, pure). A turn that names a clause, table, page,
+  code or any number of two or more digits is never reworded and is not sent for a rewrite; nor is
+  one under four words. A rewrite is dropped when it is over ten words, repeats the question, loses
+  a number or a designation in capitals the question gives, or adds a code, model number, number or
+  reference the question does not have.
+- **What reads it.** Only the per-turn block's search and its refusal check (`searchManuals`'s
+  request, and the job-context second search so the two merge like for like). The equipment check,
+  the edition, the turn's kind, and the page and table decisions still read the technician's own
+  words. Live hints, `manual_lookup` (whose query the model already writes) and the live voice
+  modes are unchanged.
+- **The trace.** The support report gains one line per turn: what came of the rewrite (used, not
+  used, too slow, failed) and the milliseconds, never the question or the rewrite.
+- **The eval.** `RETRIEVAL_EVAL_STANDIN=<file>` retrieves each question as its first rewrite when
+  the guard accepts it, and prints how many stood in and how many the guard refused.
+
+**Measured with the guard (the short rewrites above):**
+
+| | Search-trained | Contextual |
+|---|---|---|
+| Spoken hit@4 of 60, no rewrite → rewrite | 29 → 42 | 20 → 37 |
+| Spoken, wrongly refused | 9 → 4 | 17 → 8 |
+| Out-of-scope refused of 107 | 63 → 64 | 57 → 63 |
+
+The guard kept the words on 5 of the 60 spoken questions and 21 of the 107 out-of-scope ones, which
+is the difference from the unguarded table (45 and 39; 64 and 65). By key, out-of-scope refusals
+fall by one on two keys per model and rise or hold on the rest.
+
+**Phone run, 2026-12-08** (iPhone, Release build of `057c202a7`, Claude Sonnet 5.5, the two Lennox
+SLP99 manuals in a vault of the phone's own, an active job, five typed questions in our own
+everyday wording). Every turn the trace recorded with the switch on asked for a rewrite, and the
+guard used it on 4 of 4. The call took 811, 977, 1,128 and 1,446 ms, inside the 2.5 s bound.
+Time to the first word was 2.4–3.2 s with the rewrite (one turn 11.1 s, its reply was slow, not
+the rewrite) against 1.6–2.3 s without it on the same questions earlier the same day, so the
+rewrite adds about a second to a turn. On the two questions asked both ways the passages sent
+changed: one dropped a neighbouring page for a second copy of the right one, and one swapped two
+of four passages for others. That is two questions, not a measurement of recall. The trace kept 4
+of the 5 switched-on turns and 3 of the 5 earlier ones; why it skipped one each time is not known.
+To switch it on for a launch, pass `-manualQueryRewriteEnabled '<true/>'`: a plain `YES` arrives as
+a string, and the switch reads it as off.
+
+Owed: a catalog sync for the new strings, and Apple's on-device model as the writer if that is
+wanted.
+Known limits: the prompt does not name a language, so a question in another language may get an
+English query; a fallback to another cloud model reuses the first model's rewrite; a paused job's
+turn is searched as said. The
+rewrites were written in one batch by one model that saw only the questions, the spoken wordings
+are ours, the out-of-scope questions are written wordings, not spoken ones, and both sets are
+small.
 
 ### P3 — Rerank trial
 

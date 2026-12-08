@@ -24,6 +24,7 @@ targets:
       - ../../OpenGlasses/Sources/Services/Vault/ClauseReference.swift
       - ../../OpenGlasses/Sources/Services/Vault/CodeTokenizer.swift
       - ../../OpenGlasses/Sources/Services/Vault/LexicalSupport.swift
+      - ../../OpenGlasses/Sources/Services/Vault/RetrievalQueryVariants.swift
       - ../../OpenGlasses/Sources/Services/Vault/PageReference.swift
       - ../../OpenGlasses/Sources/Services/Vault/DocumentEditions.swift
       - ../../OpenGlasses/Sources/Services/Vault/PrintedRevision.swift

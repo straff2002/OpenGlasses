@@ -78,6 +78,29 @@ enum RetrievalEval {
     enum TableRows: String { case all = "1", none = "0", tokenAndTable = "token", tableOnly = "table" }
     nonisolated(unsafe) static var tableRows: TableRows = .all
 
+    /// Plan NY P2: retrieve as the app does with `Config.manualQueryVariantsEnabled` on — other
+    /// wordings of a question that found little. `RETRIEVAL_EVAL_VARIANTS=1` on the Mac runner.
+    nonisolated(unsafe) static var queryVariants = false
+    /// Rewrites of questions written beforehand (Plan NY P2), keyed by the question as asked. Nil
+    /// for none. The runner never calls a model: a rewrite is read from a file the developer made.
+    nonisolated(unsafe) static var queryRewrites: [String: [String]]?
+    /// Plan NY P2, the rewrite that stands in (`RETRIEVAL_EVAL_STANDIN`): rewrites written
+    /// beforehand, keyed by the question as asked. A question whose first rewrite passes
+    /// `ManualQueryRewrite.parse` and `ManualQueryRewrite.standIn` is retrieved with it as the turn,
+    /// search and gate both, as the app's per-turn block does with `Config.manualQueryRewriteEnabled`
+    /// on. The edition is still read from the question, and scoring is unchanged. Nil for none.
+    nonisolated(unsafe) static var standIns: [String: [String]]?
+
+    /// The turn a question is retrieved with: its stand-in when it has one that passes the guard,
+    /// else the question. `rejected` is true when a rewrite was given and the guard refused it.
+    static func retrievalTurn(for question: String) -> (turn: String, stoodIn: Bool, rejected: Bool) {
+        guard let first = standIns?[question]?.first else { return (question, false, false) }
+        guard let standIn = ManualQueryRewrite.standIn(turn: question, rewrite: ManualQueryRewrite.parse(first)) else {
+            return (question, false, true)
+        }
+        return (standIn, true, false)
+    }
+
     /// The shipped retrieval routes over one store, with the given gate — the routes
     /// `FieldSessionService.makeRetriever` builds, without the session's namespaces, availability
     /// check or model scope. For a runner that has no session (the Mac script, the calibration
@@ -94,7 +117,7 @@ enum RetrievalEval {
         let searched: Set<DocumentChunker.Kind> = rows == .all ? DocumentStore.searchedKinds : [.prose]
         let tokenKinds = Set(DocumentChunker.Kind.allCases)
             .subtracting(rows == .none || rows == .tableOnly ? [.tableRow] : [])
-        return VaultRetriever(
+        var retriever = VaultRetriever(
             query: { query, limit in store.query(query, limit: limit, documentIds: ids, kinds: searched) },
             tokenSearch: { token, limit in store.passages(containingToken: token, documentIds: ids, limit: limit, kinds: tokenKinds) },
             clauseSearch: { clause, limit in store.passages(clause: clause, documentIds: ids, limit: limit) },
@@ -105,6 +128,12 @@ enum RetrievalEval {
             } },
             termStatistics: { store.termStatistics(namespaces: nil) },
             policy: policy)
+        if queryVariants || queryRewrites != nil {
+            let rewrites = queryRewrites
+            retriever.queryExpansion = VaultRetriever.QueryExpansion(
+                variants: queryVariants, rewrite: rewrites.map { table in { turn in table[turn] ?? [] } })
+        }
+        return retriever
     }
 
     /// The same routes, searching only what the newest-edition default (or the question's own
@@ -128,17 +157,17 @@ enum RetrievalEval {
     nonisolated(unsafe) static var retry: Retry?
 
     @MainActor
-    private static func retried(_ q: Question, kind: Retry, gated: VaultRetriever, open: VaultRetriever,
+    private static func retried(_ q: Question, turn asked: String, kind: Retry, gated: VaultRetriever, open: VaultRetriever,
                                 store: DocumentStore) -> Bool {
         let turn: String
         switch kind {
         case .index:
             let refs = store.documents.compactMap { store.backOfBookIndex(documentId: $0.id) }
-                .flatMap { $0.references(for: q.q, limit: 3) }
+                .flatMap { $0.references(for: asked, limit: 3) }
             guard !refs.isEmpty else { return false }
             turn = refs.map { $0.hasPrefix("Table") ? $0 : "rule " + $0 }.joined(separator: " ")
         case .headings:
-            let headings = open.retrieve(.init(turn: q.q, limit: 3)).passages.compactMap(\.section)
+            let headings = open.retrieve(.init(turn: asked, limit: 3)).passages.compactMap(\.section)
             guard !headings.isEmpty else { return false }
             turn = Array(NSOrderedSet(array: headings)).compactMap { $0 as? String }.joined(separator: "; ")
         }
@@ -194,6 +223,15 @@ enum RetrievalEval {
         /// questions were sent at least one. The target is zero.
         var supersededMeasured = false
         var unaskedQuestions = 0, unaskedPassages = 0, supersededPassages = 0, supersededQuestions = 0
+        /// Plan NY P2, when the gated retriever tries query variants: the questions it tried them
+        /// on, and the questions sent a passage only a variant found (the passages as sent, or the
+        /// four when no limit is given), each split in scope / out of scope.
+        var variantsMeasured = false
+        var variantsTried = 0, variantsTriedOutOfScope = 0, variantPassageSent = 0, variantPassageSentOutOfScope = 0
+        /// Plan NY P2, when the run was given stand-in rewrites: the questions retrieved with one,
+        /// scored and out of scope apart, and the questions whose rewrite the guard refused.
+        var standInMeasured = false
+        var stoodIn = 0, stoodInOutOfScope = 0, standInRejected = 0, standInRejectedOutOfScope = 0
         /// One outcome per scored question, in key order: hit@1, hit@4 and the reciprocal rank
         /// (`reciprocalRank`), by the question's place and hash, never its text. The intervals are
         /// read off these, and the Mac runner writes them out to pair a later run with this one.
@@ -247,6 +285,14 @@ enum RetrievalEval {
             if supersededMeasured {
                 out.append("[EVAL]   superseded editions, unasked: \(supersededPassages) of \(unaskedPassages) passages sent "
                            + "(\(rate(supersededPassages, unaskedPassages))) · \(supersededQuestions) of \(unaskedQuestions) questions")
+            }
+            if variantsMeasured {
+                out.append("[EVAL]   query variants: tried on \(variantsTried) of \(scored) scored, \(variantsTriedOutOfScope) of \(outOfScope) out of scope"
+                           + " · a variant's passage sent on \(variantPassageSent) scored, \(variantPassageSentOutOfScope) out of scope")
+            }
+            if standInMeasured {
+                out.append("[EVAL]   rewrite standing in: stood in on \(stoodIn) of \(scored) scored and \(stoodInOutOfScope) of \(outOfScope) out of scope"
+                           + " · rejected by the guard on \(standInRejected) scored, \(standInRejectedOutOfScope) out of scope")
             }
             if let intervalLine { out.append(intervalLine) }
             return out
@@ -303,32 +349,55 @@ enum RetrievalEval {
         }
         let searchesClauseNumbered = store.documents.contains { store.usesClausePassageBudget(documentId: $0.id) }
         let searchesTableRows = tableRows != .none && store.hasTableRows(documentIds: store.documents.map(\.id))
-        func sent(_ gated: VaultRetriever, _ q: Question) -> RetrievalOutcome? {
-            passageLimit?.retrieve(.init(turn: q.q), with: gated, searchesClauseNumbered: searchesClauseNumbered,
+        func sent(_ gated: VaultRetriever, _ turn: String) -> RetrievalOutcome? {
+            passageLimit?.retrieve(.init(turn: turn), with: gated, searchesClauseNumbered: searchesClauseNumbered,
                                    searchesTableRows: searchesTableRows,
                                    isClauseNumbered: { store.usesClausePassageBudget(documentId: $0) })
         }
         for (index, q) in questions.enumerated() {
-            let gated = gatedFor(q.q), open = openFor(q.q)
+            var gated = gatedFor(q.q)
+            let open = openFor(q.q)
+            // Plan NY P2: the words retrieved with — a stand-in rewrite when one passes the guard.
+            // The retrievers above read the edition from the question, as the app does.
+            let (turn, stoodIn, rejected) = retrievalTurn(for: q.q)
+            if standIns != nil { report.standInMeasured = true }
+            // Plan NY P2: whether this question's gated retrieval tried variants (counted, never
+            // the variants themselves), and whether what it sent holds a passage only one found.
+            var tried = false
+            if gated.queryExpansion != nil {
+                report.variantsMeasured = true
+                gated.queryExpansion?.tried = { _ in tried = true }
+            }
+            func countVariants(_ passages: [VaultRetriever.Passage], outOfScope: Bool) {
+                if tried { if outOfScope { report.variantsTriedOutOfScope += 1 } else { report.variantsTried += 1 } }
+                guard passages.contains(where: \.reachedByVariant) else { return }
+                if outOfScope { report.variantPassageSentOutOfScope += 1 } else { report.variantPassageSent += 1 }
+            }
             if q.outOfScope == true {
                 report.outOfScope += 1
-                let four = gated.retrieve(.init(turn: q.q, limit: 4))
+                if stoodIn { report.stoodInOutOfScope += 1 }
+                if rejected { report.standInRejectedOutOfScope += 1 }
+                let four = gated.retrieve(.init(turn: turn, limit: 4))
                 if !four.isSufficient { report.refused += 1 }
-                let sent = sent(gated, q)
+                let sent = sent(gated, turn)
                 if let sent, !sent.isSufficient { report.refusedSent += 1 }
                 // A refused turn is sent no passages, so only an answered one can carry an old one.
                 countSuperseded((sent ?? four).passages, q)
+                countVariants((sent ?? four).passages, outOfScope: true)
                 continue
             }
             guard q.isScorable else { continue }
             report.scored += 1
+            if stoodIn { report.stoodIn += 1 }
+            if rejected { report.standInRejected += 1 }
             if q.multi == true { report.multiQuestions += 1 }
             if q.doubt == true { report.doubtQuestions += 1 }
 
-            let outcome = gated.retrieve(.init(turn: q.q, limit: 4))
+            let outcome = gated.retrieve(.init(turn: turn, limit: 4))
             if !outcome.isSufficient { report.inScopeRefused += 1 }
-            let asSent = sent(gated, q)
+            let asSent = sent(gated, turn)
             countSuperseded((asSent ?? outcome).passages, q)
+            countVariants((asSent ?? outcome).passages, outOfScope: false)
             if let sent = asSent {
                 if !sent.isSufficient { report.inScopeRefusedSent += 1 }
                 if sent.passages.contains(where: { holds($0, q) }) { report.hitSent += 1 }
@@ -346,7 +415,7 @@ enum RetrievalEval {
             // The 30 ungated candidates, read for a question the four miss: its reciprocal rank
             // and its miss class both come from this one read.
             let hitAt = top4.firstIndex(where: { holds($0, q) })
-            let ranked = hitAt == nil ? open.retrieve(.init(turn: q.q, limit: 30)).passages : []
+            let ranked = hitAt == nil ? open.retrieve(.init(turn: turn, limit: 30)).passages : []
             let rr = reciprocalRank(hitAt: hitAt, ranked: ranked, q)
             report.outcomes.append(EvalOutcome(q: index + 1, h: EvalOutcomes.hash(q.q),
                                                metrics: ["hit1": hitAt == 0 ? 1 : 0, "hit4": hitAt == nil ? 0 : 1, "rr": rr]))
@@ -355,9 +424,9 @@ enum RetrievalEval {
 
             if q.multi == true { report.multiMisses += 1 }
             if q.doubt == true { report.doubtMisses += 1 }
-            if let retry = RetrievalEval.retry, retried(q, kind: retry, gated: gated, open: open, store: store) { report.retryHits += 1 }
+            if let retry = RetrievalEval.retry, retried(q, turn: turn, kind: retry, gated: gated, open: open, store: store) { report.retryHits += 1 }
             guard classifyMisses else { continue }
-            report.misses[classify(q, top4: top4, gated: gated, ranked: ranked, store: store), default: 0] += 1
+            report.misses[classify(q, turn: turn, top4: top4, gated: gated, ranked: ranked, store: store), default: 0] += 1
         }
         if classifyMisses {
             let rules = Set(questions.filter { $0.outOfScope != true }.flatMap { $0.rules ?? [] }).filter(looksLikeClause)
@@ -383,7 +452,7 @@ enum RetrievalEval {
     }
 
     @MainActor
-    private static func classify(_ q: Question, top4: [VaultRetriever.Passage], gated: VaultRetriever,
+    private static func classify(_ q: Question, turn: String, top4: [VaultRetriever.Passage], gated: VaultRetriever,
                                  ranked: [VaultRetriever.Passage], store: DocumentStore) -> MissClass {
         let own = ownPassages(q, store: store)
         if own.isEmpty, !q.expectsLabels.isEmpty, (q.pages ?? [:]).isEmpty { return .notInDocuments }
@@ -395,7 +464,7 @@ enum RetrievalEval {
         if top4.contains(where: { continuation.contains(Key($0)) }) { return .chunkBoundary }
 
         var deduped: [VaultRetriever.Passage] = []
-        for p in gated.retrieve(.init(turn: q.q, limit: 12)).passages
+        for p in gated.retrieve(.init(turn: turn, limit: 12)).passages
         where !deduped.contains(where: { nearDuplicate($0, p) }) {
             deduped.append(p)
         }
