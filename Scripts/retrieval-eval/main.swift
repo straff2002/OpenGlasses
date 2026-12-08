@@ -77,6 +77,8 @@ struct RetrievalEvalMain {
         // beforehand. A question whose first rewrite passes the app's guard
         // (`ManualQueryRewrite.standIn`) is retrieved with it in place of the question, search and
         // gate both, as the app does with "Reword spoken questions" on. Scoring is unchanged.
+        // RETRIEVAL_EVAL_MERGE=1: a used stand-in is merged with the question searched as asked.
+        RetrievalEval.mergeWithWords = env["RETRIEVAL_EVAL_MERGE"] == "1"
         if let path = env["RETRIEVAL_EVAL_STANDIN"] {
             guard let data = FileManager.default.contents(atPath: (path as NSString).expandingTildeInPath),
                   let table = try? JSONDecoder().decode([String: [String]].self, from: data)

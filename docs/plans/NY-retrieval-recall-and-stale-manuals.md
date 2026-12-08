@@ -427,9 +427,24 @@ argument only.
 The search-trained model alone moves the phone from 18 to 28 (the Mac eval: 20 to 29). The rewrite
 in place adds 5 but loses 7 questions the words found; merged, it keeps all but one of them and
 reaches 38 (the Mac's rewrite in place: 42). Rewrite used 53 of 60, refused by the guard 7, none
-too slow; 737–2,339 ms, median 1,270. **Not yet measured:** the merge answers when either search
-clears the gate, so it may refuse fewer out-of-scope questions too. The 107 out-of-scope
-questions go through the Mac eval with the merge before the switch is turned on anywhere.
+too slow; 737–2,339 ms, median 1,270.
+
+**The merge in the Mac eval (`RETRIEVAL_EVAL_MERGE=1`, 2026-12-08)**, against the guarded runs above:
+
+| Mac eval | Search-trained: rewrite in place → merged | Contextual: rewrite in place → merged |
+|---|---|---|
+| Spoken hit@4 of 60 | 42 → 42 | 37 → 37 |
+| Spoken hit@1 of 60 | 30 → 33 | 25 → 25 |
+| Spoken, wrongly refused | 4 → 3 | 8 → 6 |
+| Out-of-scope refused of 107 (no rewrite: 63 / 57) | 64 → 57 | 63 → 52 |
+| In-scope hit@4 of 331 | 243 → 243 | 214 → 214 |
+
+On the Mac's batch-written rewrites the merge adds nothing at four (the rewrite in place lost
+little there), and it costs refusals: 7 and 11 more out-of-scope questions are answered, below even
+the words alone. The merge answers when either search clears the gate, and the words clear it on
+questions the rewrite correctly refused. **The switch stays off.** Next: merge only when the
+rewrite's own search answers (the rewrite's gate decides; the words only fill and reorder), which
+should keep the out-of-scope refusals of the rewrite in place.
 
 Owed: a catalog sync for the new strings, and Apple's on-device model as the writer if that is
 wanted.
