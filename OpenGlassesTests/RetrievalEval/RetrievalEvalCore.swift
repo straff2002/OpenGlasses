@@ -185,8 +185,7 @@ enum RetrievalEval {
         retriever.modelScope = VaultRetriever.ModelScope(activeTokens: Set(model.tokens), otherTokens: index.knownModelTokens,
                                                          assignedDocumentIds: model.assignedDocumentIds(among: documents))
         if spareUnnumbered {
-            retriever.modelScope?.unassignableDocumentIds = Set(documents
-                .filter { VaultModelIndex.documentIdentifiers(title: $0.title).isEmpty }.map(\.id))
+            retriever.modelScope?.unassignableDocumentIds = VaultModelIndex.unnumberedDocumentIds(among: documents)
         }
         retriever.modelNames = { index.namesModel($0) }
         let searched: Set<DocumentChunker.Kind> = tableRows == .all ? DocumentStore.searchedKinds : [.prose]

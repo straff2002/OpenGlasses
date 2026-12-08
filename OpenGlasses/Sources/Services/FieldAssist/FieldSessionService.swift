@@ -819,23 +819,34 @@ final class FieldSessionService: ObservableObject {
     var retrievalModelScope: VaultRetriever.ModelScope? {
         guard let active = activeEquipment, !modelIndex.isEmpty else { return nil }
         let assigned = Set(assignedDocuments.map(\.id))
-        guard let model = modelIndex.models.first(where: { $0.heading == active.heading }) else {
+        var scope: VaultRetriever.ModelScope
+        if let model = modelIndex.models.first(where: { $0.heading == active.heading }) {
+            scope = VaultRetriever.ModelScope(activeTokens: Set(model.tokens), otherTokens: modelIndex.knownModelTokens,
+                                              assignedDocumentIds: assigned)
+        } else {
             guard active.isSeriesMember, !assigned.isEmpty else { return nil }
-            return VaultRetriever.ModelScope(activeTokens: [], otherTokens: [], assignedDocumentIds: assigned)
+            scope = VaultRetriever.ModelScope(activeTokens: [], otherTokens: [], assignedDocumentIds: assigned)
         }
-        return VaultRetriever.ModelScope(activeTokens: Set(model.tokens), otherTokens: modelIndex.knownModelTokens,
-                                         assignedDocumentIds: assigned)
+        if Config.manualSpareUnnumbered, !assigned.isEmpty {
+            scope.unassignableDocumentIds = VaultModelIndex.unnumberedDocumentIds(among: vaultDocuments)
+        }
+        return scope
+    }
+
+    /// The active vault's manuals, by id and title.
+    private var vaultDocuments: [(id: String, title: String)] {
+        guard let store = activeVault, let documentStore else { return [] }
+        return documentStore.list(namespace: DocumentStore.vaultNamespace(store.manifest.id)).map { (id: $0.id, title: $0.name) }
     }
 
     /// The vault's manuals the active unit's section names, by title so the prompt reads the same
     /// each turn (Plan KE P1): empty for a vault whose sections name none, and with no unit.
     var assignedDocuments: [(id: String, title: String)] {
-        guard let active = activeEquipment, let store = activeVault, let documentStore else { return [] }
+        guard let active = activeEquipment else { return [] }
         let sections = active.isSeriesMember ? modelIndex.seriesModels
             : modelIndex.models.filter { $0.heading == active.heading }
         guard sections.contains(where: { !$0.body.isEmpty }) else { return [] }
-        let documents = documentStore.list(namespace: DocumentStore.vaultNamespace(store.manifest.id))
-            .map { (id: $0.id, title: $0.name) }
+        let documents = vaultDocuments
         let assigned = sections.reduce(into: Set<String>()) { $0.formUnion($1.assignedDocumentIds(among: documents)) }
         return documents.filter { assigned.contains($0.id) }.sorted { $0.title < $1.title }
     }

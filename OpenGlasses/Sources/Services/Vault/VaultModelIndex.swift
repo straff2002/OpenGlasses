@@ -230,6 +230,12 @@ struct VaultModelIndex: Equatable {
         return Set((numbers + [first].compactMap { $0 }).map(key))
     }
 
+    /// The documents no model section can be assigned (Plan NY): their titles carry no
+    /// `documentIdentifiers`.
+    static func unnumberedDocumentIds(among documents: [(id: String, title: String)]) -> Set<String> {
+        Set(documents.filter { documentIdentifiers(title: $0.title).isEmpty }.map(\.id))
+    }
+
     /// At least six characters, hyphens aside, five of them digits. A designation or a size is
     /// shorter or carries fewer ("Q-99X", "400V", "R-1234YF"); a part or document number does not.
     static func isDocumentNumber(_ word: String) -> Bool {
