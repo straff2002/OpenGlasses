@@ -11,18 +11,27 @@ import HaishinKit
 /// appended every frame and mic buffer to it, but never started it, and a `MediaMixer` hands
 /// appended media to its outputs only from loops that `startRunning()` opens.
 ///
-/// These drive the mixer exactly as `BroadcastService` builds it (`makeRunningMixer(feeding:)`)
-/// with a recording output in place of the `RTMPStream`, and check that an appended frame
-/// actually reaches the output, that it would not without the start, and that a stopped mixer
-/// lets go.
+/// These drive the mixer exactly as `BroadcastService` builds it
+/// (`makeRunningMixer(feeding:size:frameRate:)`) with a recording output in place of the
+/// `RTMPStream`, and check that an appended frame actually reaches the output, that it would not without the start, that a stopped mixer
+/// lets go, and that the offscreen canvas is the broadcast's own size and rate rather than
+/// HaishinKit's 1280×720 landscape default.
 @MainActor
 final class BroadcastMixerTests: XCTestCase {
 
-    /// Stands in for the `RTMPStream`: records every video buffer the mixer hands it.
+    /// Stands in for the `RTMPStream`: records the video buffers the mixer hands it.
     private final class RecordingOutput: MediaMixerOutput, @unchecked Sendable {
         let videoTrackId: UInt8?
         let audioTrackId: UInt8? = nil
         private let received: XCTestExpectation
+        private let lock = NSLock()
+        private var _firstFrameSize: CGSize?
+
+        /// The pixel size of the first video buffer delivered.
+        var firstFrameSize: CGSize? {
+            lock.lock(); defer { lock.unlock() }
+            return _firstFrameSize
+        }
 
         /// `videoTrackId` 0 receives track 0's input as it is appended; `UInt8.max` (what an
         /// `RTMPStream` asks for) receives the offscreen composite on the mixer's display link.
@@ -32,6 +41,14 @@ final class BroadcastMixerTests: XCTestCase {
         }
 
         func mixer(_ mixer: MediaMixer, didOutput sampleBuffer: CMSampleBuffer) {
+            if let image = sampleBuffer.imageBuffer {
+                lock.lock()
+                if _firstFrameSize == nil {
+                    _firstFrameSize = CGSize(width: CVPixelBufferGetWidth(image),
+                                             height: CVPixelBufferGetHeight(image))
+                }
+                lock.unlock()
+            }
             received.fulfill()
         }
 
@@ -50,8 +67,16 @@ final class BroadcastMixerTests: XCTestCase {
         try await super.tearDown()
     }
 
-    private func runningMixer(feeding output: RecordingOutput) async -> MediaMixer {
-        let mixer = await BroadcastService.makeRunningMixer(feeding: output)
+    /// The service's default output: portrait 720×1280.
+    private static let portrait = CGSize(width: 720, height: 1280)
+
+    private func runningMixer(
+        feeding output: RecordingOutput,
+        size: CGSize = BroadcastMixerTests.portrait,
+        frameRate: Double = 30
+    ) async -> MediaMixer {
+        let mixer = await BroadcastService.makeRunningMixer(
+            feeding: output, size: size, frameRate: frameRate)
         mixers.append(mixer)
         return mixer
     }
@@ -68,6 +93,34 @@ final class BroadcastMixerTests: XCTestCase {
         // AVCaptureSession of HaishinKit's own when the mixer starts.
         let mode = await mixer.captureSessionMode
         XCTAssertEqual(mode, .manual)
+    }
+
+    // MARK: - Canvas size and rate
+
+    func testServiceMixerCanvasIsTheOutputSizeAndRate() async {
+        let output = RecordingOutput(videoTrackId: 0, received: XCTestExpectation(description: "unused"))
+        let mixer = await runningMixer(feeding: output, size: Self.portrait, frameRate: 15)
+
+        let canvas = await Task { @ScreenActor in mixer.screen.size }.value
+        XCTAssertEqual(canvas, Self.portrait, "HaishinKit's default canvas is 1280×720 landscape")
+        let frameRate = await mixer.frameRate
+        XCTAssertEqual(frameRate, 15)
+    }
+
+    /// The composite an `RTMPStream` is handed has the output's pixel dimensions, so a portrait
+    /// broadcast is not drawn onto a landscape canvas and squashed back into the encoder.
+    func testOffscreenCompositeHasTheOutputPixelSize() async throws {
+        for size in [Self.portrait, CGSize(width: 1280, height: 720)] {
+            let received = expectation(description: "a composite at \(size)")
+            received.assertForOverFulfill = false
+            let output = RecordingOutput(videoTrackId: UInt8.max, received: received)
+            let mixer = await runningMixer(feeding: output, size: size)
+
+            await mixer.append(try Self.blankFrame())
+
+            await fulfillment(of: [received], timeout: 5)
+            XCTAssertEqual(output.firstFrameSize, size)
+        }
     }
 
     // MARK: - Appended media reaches the output

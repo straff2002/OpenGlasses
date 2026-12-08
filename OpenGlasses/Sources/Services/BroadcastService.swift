@@ -308,8 +308,14 @@ class BroadcastService: ObservableObject {
         ))
 
         // Create the MediaMixer, wire it to the stream and start it. It has to be running before
-        // the priming frame below is appended, or the priming frame goes nowhere.
-        let mixer = await Self.makeRunningMixer(feeding: stream)
+        // the priming frame below is appended, or the priming frame goes nowhere. Its canvas and
+        // rate are this broadcast's output geometry and encode rate, which only change between
+        // broadcasts (`startBroadcast`), so a reconnect builds the same mixer again.
+        let mixer = await Self.makeRunningMixer(
+            feeding: stream,
+            size: CGSize(width: outputWidth, height: outputHeight),
+            frameRate: targetFPS
+        )
 
         // Every caller tears the last attempt down first; if a mixer is somehow still here, it
         // must not go on running unowned once it is replaced.
@@ -363,8 +369,8 @@ class BroadcastService: ObservableObject {
         observeStatus(connection: connection, stream: stream)
     }
 
-    /// The mixer one connection attempt feeds: wired to `output`, compositing offscreen, and
-    /// already running.
+    /// The mixer one connection attempt feeds: wired to `output`, compositing offscreen onto a
+    /// `size` canvas at `frameRate`, and already running.
     ///
     /// Running, because HaishinKit's `MediaMixer` hands appended video and audio to its outputs
     /// only from loops that `startRunning()` opens. Until then every `append` is dropped without a
@@ -378,13 +384,28 @@ class BroadcastService: ObservableObject {
     /// Every mixer made here is stopped when its connection is torn down
     /// (`teardownConnectionObjects`, `cleanup`): a running mixer keeps its loops, its display
     /// link and the stream it feeds alive.
-    static func makeRunningMixer(feeding output: some MediaMixerOutput) async -> MediaMixer {
+    ///
+    /// The canvas is the output size because offscreen mode draws every frame onto HaishinKit's
+    /// `Screen`, which is 1280×720 landscape unless told otherwise. The default portrait 720×1280
+    /// output would otherwise be pillarboxed into a landscape canvas and then squashed back into
+    /// the portrait encoder. The rate is the configured encode rate because the canvas is
+    /// rendered on the mixer's own display link (30 fps by default), not once per appended frame.
+    /// Both are set before the start, which is when the display link picks up the rate.
+    static func makeRunningMixer(
+        feeding output: some MediaMixerOutput,
+        size: CGSize,
+        frameRate: Double
+    ) async -> MediaMixer {
         let mixer = MediaMixer(captureSessionMode: .manual)
         await mixer.addOutput(output)
         await mixer.setVideoMixerSettings(VideoMixerSettings(
             mode: .offscreen,
             isMuted: false
         ))
+        await Task { @ScreenActor in mixer.screen.size = size }.value
+        // Offscreen mode only sets the display link's rate; the throw is the passthrough path's
+        // camera-device configuration, which a mixer with no capture devices never takes.
+        try? await mixer.setFrameRate(frameRate)
         await mixer.startRunning()
         return mixer
     }
