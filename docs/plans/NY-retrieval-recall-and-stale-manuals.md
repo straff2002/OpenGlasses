@@ -5,7 +5,7 @@ behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (o
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
-with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. P3 and P5–P7 not built. Findings under P0; what P1, P2 and P4 measured or built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -196,6 +196,49 @@ measures context size.
 
 **Done when:** one variant raises the share of questions answered somewhere in what is sent, with
 refusals unchanged, or both are recorded as rejected with their numbers.
+
+**Larger chunks: rejected (measured 2026-12-08).** The Mac runner's `RETRIEVAL_EVAL_CHUNK_SCALE`
+had no key for English documents (their language often reads as unknown), so it gained a `latin`
+key (`Tuning.swift`, eval only). Prose chunks were scaled to about 1,400 characters (`latin=2`, two
+prose passages sent) and about 2,000 (`latin=2.857`, one or two sent), each a fresh index of the
+ten local keys (331 questions), on both models:
+
+| hit@4 of 331 | Search-trained | Contextual |
+|---|---|---|
+| Today's chunks | 243 | 214 |
+| About 1,400 characters | 233 | 210 |
+| About 2,000, one passage | 224 | 200 |
+| About 2,000, two passages | 224 | 200 |
+
+Out-of-scope refusals held on the search-trained model (63 of 107; in-scope refusals 10 → 11–12)
+and fell on the contextual one (57 → 50 and 49, in-scope 21 → 17 and 16). The heat pump and drive manuals, the code book and the
+treaty text did not move: their chunks are clause, table or row chunks the scale does not touch. The
+losses are in the prose manuals (the appliance and network switch manuals, the programming tutorial). On the appliance owner's
+key, 7 questions lost a hit and 1 gained: the expected page fell out of the top four, or one long
+passage citing a neighbouring page took the place of several. Part of that is how a long chunk
+cites one page for text that crosses two, which the page-scored keys count against it, but it is
+also what the wearer is shown. Larger chunks are not built. Next: larger context around a hit.
+
+**Larger context around a hit: rejected (measured 2026-12-08).** The Mac runner gained
+`RETRIEVAL_EVAL_NEIGHBOURS` and `RETRIEVAL_EVAL_NEIGHBOUR_BUDGET` (eval only): each prose manual
+passage of an answered turn also sends the chunks either side of it from its own document and
+section, nearest first, best-ranked passage first, within a character cap for the turn. Scored as
+"hit among what is sent", the stand-in rewrite on for the 60 spoken questions:
+
+| Hit among what is sent | Search-trained, 331 | Contextual, 331 | Search-trained, spoken 60 | Contextual, spoken 60 | Characters a turn |
+|---|---|---|---|---|---|
+| Four passages (today) | 254 | 224 | 43 | 38 | about 2,700 |
+| Six passages | 259 | 230 | 44 | 39 | about 3,350 |
+| Four, plus neighbours capped near six's size | 257 | 229 | 43 | 38 | about 3,150 |
+| Two, plus one neighbour either side | 252 | 218 | 40 | 33 | about 4,600 |
+| Four, plus one neighbour either side, no cap | 264 | 234 | 43 | 38 | about 6,300 |
+
+Refusals do not move: the gate reads the passages before any neighbour is added. At about the same
+size, two more ranked passages beat neighbours on every set; fewer passages with neighbours lose
+outright. Neighbours without a cap add 10 hits of 331 at more than twice the characters, which is
+more context, not better recall, and not worth the cost against six passages. Neither P1 variant is
+built. The misses left are ranking misses (55 of 331 on the search-trained model, 72 on the
+contextual) and pages with no searchable text, which is P3's and P5's ground.
 
 ### P2 — Query variants
 

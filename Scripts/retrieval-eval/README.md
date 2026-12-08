@@ -169,13 +169,18 @@ Scripts/retrieval-eval/run.sh
   each question's line number with the pages it expects and the pages it got — numbers only.
 
 - **Structure in other languages (Plan JY P4).** `RETRIEVAL_EVAL_CHUNK_SCALE` scales a document's
-  chunk targets by its language or group (`"zh-Hans=0.8,ja=1.3"`, `"cjk=0.6"`, `cyrillic`, `arabic`);
+  chunk targets by its language or group (`"zh-Hans=0.8,ja=1.3"`, `"cjk=0.6"`, `cyrillic`, `arabic`,
+  or `latin` for every other script, English included: `"latin=2"` is 1,400 characters, Plan NY P1);
   give each value its own `RETRIEVAL_EVAL_WORKDIR`, since it changes the index. `RETRIEVAL_EVAL_P4_OFF`
   switches a P4 rule off to measure it (`captions`, `split`, `clauses`, joined with `,`);
   the extraction-side rules (fake bold, caption words and caseless headings in
   `extract-manual-text.swift`) are measured with a copy of the extractor named by
   `RETRIEVAL_EVAL_EXTRACTOR`. `RETRIEVAL_EVAL_PROSE_PASSAGES` sets the prose passage budget the "as
   sent" line uses (4 as shipped).
+  `RETRIEVAL_EVAL_NEIGHBOURS=1` (Plan NY P1) also sends, beside each prose manual passage of an
+  answered turn, the chunks either side of it from its own document and section, and
+  `RETRIEVAL_EVAL_NEIGHBOUR_BUDGET=<characters>` caps the turn's total; both change only the "as
+  sent" line.
 
 - **Remaining defects (Plan JY P5a).** `RETRIEVAL_EVAL_P5` switches on a measured candidate:
   `majority` (every language's chunks cite the page that holds most of them; `nomajority` none's),

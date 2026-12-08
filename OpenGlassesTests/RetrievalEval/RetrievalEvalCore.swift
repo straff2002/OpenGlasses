@@ -105,6 +105,13 @@ enum RetrievalEval {
             .init(language: "words", documentCount: 0, rewritten: false, outcome: words),
         ], limit: max(rewrite.passages.count, words.passages.count))
     }
+    /// Plan NY P1, retrieve small and read large (`RETRIEVAL_EVAL_NEIGHBOURS`): each prose manual
+    /// passage of an answered turn also sends up to this many chunks either side of it from its
+    /// own document and section, nearest first and best-ranked passage first. Zero for none.
+    nonisolated(unsafe) static var neighbours = 0
+    /// The most characters a turn sends with its neighbours, passages included
+    /// (`RETRIEVAL_EVAL_NEIGHBOUR_BUDGET`), so a variant can be held to another's size. Nil for no cap.
+    nonisolated(unsafe) static var neighbourBudget: Int?
 
     /// The turn a question is retrieved with: its stand-in when it has one that passes the guard,
     /// else the question. `rejected` is true when a rewrite was given and the guard refused it.
@@ -317,12 +324,55 @@ enum RetrievalEval {
     /// What a passage is to a question: it holds the answer (prints an expected label, or sits on
     /// an expected page), or not.
     static func holds(_ p: VaultRetriever.Passage, _ q: Question) -> Bool {
-        if let pages = q.pages, let page = p.page, pages[p.documentName]?.contains(page) == true { return true }
+        holds(documentName: p.documentName, page: p.page, text: p.text, section: p.section, figure: p.figure, q)
+    }
+
+    /// The same, for a stored chunk sent as a neighbour (Plan NY P1).
+    static func holds(_ p: DocumentStore.Passage, _ q: Question) -> Bool {
+        holds(documentName: p.documentName, page: p.page, text: p.text, section: p.section, figure: p.figure, q)
+    }
+
+    private static func holds(documentName: String, page: Int?, text: String, section: String?, figure: String?,
+                              _ q: Question) -> Bool {
+        if let pages = q.pages, let page, pages[documentName]?.contains(page) == true { return true }
         return q.expectsLabels.contains { label in
-            ClauseReference.match(label, in: p.text, section: p.section) != nil
-                || (p.figure ?? "").caseInsensitiveCompare(label) == .orderedSame
-                || CodeTokenizer.contains(p.text, token: label) && !looksLikeClause(label)
+            ClauseReference.match(label, in: text, section: section) != nil
+                || (figure ?? "").caseInsensitiveCompare(label) == .orderedSame
+                || CodeTokenizer.contains(text, token: label) && !looksLikeClause(label)
         }
+    }
+
+    /// The chunks sent beside `passages` when `neighbours` is set (Plan NY P1): for each prose
+    /// manual passage, the chunks up to `neighbours` either side in the same document and section,
+    /// nearest first, the best-ranked passage's first at each distance, the one after before the one
+    /// before. A chunk already sent is not sent twice. Stops at `neighbourBudget` characters, counting
+    /// the passages themselves.
+    @MainActor
+    static func neighbourPassages(of passages: [VaultRetriever.Passage], store: DocumentStore) -> [DocumentStore.Passage] {
+        guard neighbours > 0 else { return [] }
+        var seen = Set(passages.map(Key.init))
+        var used = passages.reduce(0) { $0 + $1.text.count }
+        var out: [DocumentStore.Passage] = []
+        let anchors = passages.filter { $0.source == .manual && $0.kind == .prose }
+        var around: [Key: [Int: DocumentStore.Passage]] = [:]
+        for p in anchors {
+            let rows = store.passages(after: p.chunkIndex - neighbours - 1, documentId: p.documentId, limit: 2 * neighbours + 1)
+            around[Key(p)] = Dictionary(rows.filter { $0.section == p.section }.map { ($0.chunkIndex, $0) },
+                                        uniquingKeysWith: { a, _ in a })
+        }
+        for distance in 1...neighbours {
+            for p in anchors {
+                for index in [p.chunkIndex + distance, p.chunkIndex - distance] {
+                    let key = Key(documentId: p.documentId, chunkIndex: index)
+                    guard !seen.contains(key), let row = around[Key(p)]?[index] else { continue }
+                    if let budget = neighbourBudget, used + row.text.count > budget { continue }
+                    seen.insert(key)
+                    used += row.text.count
+                    out.append(row)
+                }
+            }
+        }
+        return out
     }
 
     /// A clause or rule number ("99-200", "3.9.4.2"); a table label ("Table 99") is not one.
@@ -425,9 +475,13 @@ enum RetrievalEval {
             countVariants((asSent ?? outcome).passages, outOfScope: false)
             if let sent = asSent {
                 if !sent.isSufficient { report.inScopeRefusedSent += 1 }
-                if sent.passages.contains(where: { holds($0, q) }) { report.hitSent += 1 }
+                let extra = sent.isSufficient ? neighbourPassages(of: sent.passages, store: store) : []
+                if sent.passages.contains(where: { holds($0, q) }) || extra.contains(where: { holds($0, q) }) {
+                    report.hitSent += 1
+                }
                 report.passagesSent += sent.passages.count
                 report.charactersSent += sent.passages.reduce(0) { $0 + $1.text.count }
+                    + extra.reduce(0) { $0 + $1.text.count }
             }
             let top4 = Array(outcome.passages.prefix(4))
             let catalogue = store.storedTables(namespace: nil).map { TableReference.Entry(label: $0.table.label, title: $0.table.title) }

@@ -85,6 +85,10 @@ struct RetrievalEvalMain {
             else { fail("RETRIEVAL_EVAL_STANDIN is a JSON file of question to rewrites") }
             RetrievalEval.standIns = table
         }
+        // Plan NY P1: RETRIEVAL_EVAL_NEIGHBOURS=1 sends each prose passage's chunks either side from
+        // its own section as well; RETRIEVAL_EVAL_NEIGHBOUR_BUDGET=<characters> caps a turn's total.
+        RetrievalEval.neighbours = env["RETRIEVAL_EVAL_NEIGHBOURS"].flatMap(Int.init) ?? 0
+        RetrievalEval.neighbourBudget = env["RETRIEVAL_EVAL_NEIGHBOUR_BUDGET"].flatMap(Int.init)
         // Plan KQ P1: RETRIEVAL_EVAL_EMBEDDER=eg2[:<dimension>] is the search-trained model.
         let embedder = SearchModelEval.embedder()
         guard embedder.isAvailable else { fail("no embedding model on this Mac") }
@@ -259,7 +263,8 @@ struct RetrievalEvalMain {
             + (env["RETRIEVAL_EVAL_FLOOR"].map { " floor=\($0)" } ?? "")
             + (env["RETRIEVAL_EVAL_VECTORS"].map { " vectors=\($0)" } ?? "")
             + ["RETRIEVAL_EVAL_GATE_GROUP", "RETRIEVAL_EVAL_PENDING", "RETRIEVAL_EVAL_PREFIX", "RETRIEVAL_EVAL_MINLEN", "RETRIEVAL_EVAL_ENDINGS", "RETRIEVAL_EVAL_FOLD", "RETRIEVAL_EVAL_CJK",
-               "RETRIEVAL_EVAL_CHUNK_SCALE", "RETRIEVAL_EVAL_P4_OFF", "RETRIEVAL_EVAL_PROSE_PASSAGES", "RETRIEVAL_EVAL_VARIANTS"]
+               "RETRIEVAL_EVAL_CHUNK_SCALE", "RETRIEVAL_EVAL_P4_OFF", "RETRIEVAL_EVAL_PROSE_PASSAGES", "RETRIEVAL_EVAL_VARIANTS",
+               "RETRIEVAL_EVAL_NEIGHBOURS", "RETRIEVAL_EVAL_NEIGHBOUR_BUDGET"]
                 .compactMap { name in env[name].map { " \(name.dropFirst(15).lowercased())=\($0)" } }.joined()
             + " table_rows=\(RetrievalEval.tableRows.rawValue)"
         for line in report.lines(label: label, embedder: embedder.modelId) {
