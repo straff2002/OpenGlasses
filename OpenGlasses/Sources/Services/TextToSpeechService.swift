@@ -1846,63 +1846,22 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// audible and the spoken line is the only signal left.
     @Published private(set) var isPlayingThinkingSound: Bool = false
 
+    /// Start the processing pad, unless the wearer has turned it off (`Config.thinkingSoundEnabled`).
+    ///
+    /// Off, nothing plays and `isPlayingThinkingSound` stays false, so the announcer still gives a
+    /// VoiceOver user its spoken "Thinking". The voicing is read from the route at every start: on a
+    /// Bluetooth call link the low pad turns into a buzz, so it plays in the speech band there
+    /// (`ThinkingSoundVoicing`).
     func startThinkingSound() {
         stopThinkingSound()
+        guard Config.thinkingSoundEnabled else { return }
 
-        // Gentle ambient breath — filtered noise-like texture, not a bleep
-        let sampleRate: Double = 44100
-        let duration: Double = 1.2
-        let amplitude: Float = 0.02
-        let frameCount = Int(sampleRate * duration)
-
-        var samples = [Float](repeating: 0, count: frameCount)
-        // Layer several detuned low frequencies for a soft pad-like hum
-        let freqs: [(Double, Float)] = [
-            (120, 1.0),   // deep fundamental
-            (180, 0.4),   // soft fifth
-            (240, 0.15),  // quiet octave
-        ]
-        for i in 0..<frameCount {
-            let t = Float(i) / Float(sampleRate)
-            let progress = t / Float(duration)
-            // Long, smooth fade in and out (no sharp attack)
-            let envelope = sin(Float.pi * progress)
-            var mix: Float = 0
-            for (freq, level) in freqs {
-                mix += level * sin(2 * Float.pi * Float(freq) * t)
-            }
-            samples[i] = amplitude * envelope * mix
-        }
-
-        // Convert to 16-bit PCM WAV
-        let dataSize = frameCount * 2
-        let headerSize = 44
-        var wav = Data(count: headerSize + dataSize)
-
-        // WAV header
-        wav.replaceSubrange(0..<4, with: "RIFF".data(using: .ascii)!)
-        var fileSize = UInt32(headerSize + dataSize - 8)
-        wav.replaceSubrange(4..<8, with: Data(bytes: &fileSize, count: 4))
-        wav.replaceSubrange(8..<12, with: "WAVE".data(using: .ascii)!)
-        wav.replaceSubrange(12..<16, with: "fmt ".data(using: .ascii)!)
-        var fmtSize: UInt32 = 16; wav.replaceSubrange(16..<20, with: Data(bytes: &fmtSize, count: 4))
-        var audioFormat: UInt16 = 1; wav.replaceSubrange(20..<22, with: Data(bytes: &audioFormat, count: 2))
-        var channels: UInt16 = 1; wav.replaceSubrange(22..<24, with: Data(bytes: &channels, count: 2))
-        var sr: UInt32 = UInt32(sampleRate); wav.replaceSubrange(24..<28, with: Data(bytes: &sr, count: 4))
-        var byteRate: UInt32 = UInt32(sampleRate) * 2; wav.replaceSubrange(28..<32, with: Data(bytes: &byteRate, count: 4))
-        var blockAlign: UInt16 = 2; wav.replaceSubrange(32..<34, with: Data(bytes: &blockAlign, count: 2))
-        var bitsPerSample: UInt16 = 16; wav.replaceSubrange(34..<36, with: Data(bytes: &bitsPerSample, count: 2))
-        wav.replaceSubrange(36..<40, with: "data".data(using: .ascii)!)
-        var ds: UInt32 = UInt32(dataSize); wav.replaceSubrange(40..<44, with: Data(bytes: &ds, count: 4))
-
-        for i in 0..<frameCount {
-            var sample = Int16(max(-32768, min(32767, samples[i] * 32767)))
-            wav.replaceSubrange((headerSize + i * 2)..<(headerSize + i * 2 + 2), with: Data(bytes: &sample, count: 2))
-        }
+        // Gentle ambient breath — a soft pad with a slow swell, not a bleep.
+        let wav = ThinkingSoundVoicing.current.wavData()
 
         do {
             thinkingPlayer = try AVAudioPlayer(data: wav)
-            thinkingPlayer?.volume = 0.35
+            thinkingPlayer?.volume = ThinkingSoundVoicing.playerVolume
 
             // Soft ambient breath every 2 seconds
             thinkingPlayer?.play()

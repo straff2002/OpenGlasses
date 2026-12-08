@@ -266,7 +266,7 @@ final class SettingsIndexTests: XCTestCase {
         "tools", "offline-mode", "custom-vaults", "personal-notes", "documents", "study-mode", "reading",
         "health-vault", "custom-tools", "skill-packs", "add-ons", "siri-search", "mcp-server", "playbooks",
         "skill-store", "voice-skills", "suggested-skills", "category-connections", "works-with-iphone",
-        "weather-data", "services", "gateways", "mcp-servers", "category-capture", "recordings",
+        "weather-data", "services", "thinking-sound", "gateways", "mcp-servers", "category-capture", "recordings",
         "meeting-records", "caption-sessions", "camera-recording-streaming", "category-display",
         "glasses-display-hud", "hud-choice-buttons", "lens-keeps-phone-mic", "display-busy-hint",
         "follow-ups-on-display", "answers-on-lens", "highlight-colour", "practise-band", "fit-check",
