@@ -149,6 +149,56 @@ final class ManualQueryRewriteTests: XCTestCase {
         XCTAssertTrue(Config.manualQueryRewriteEnabled)
     }
 
+    // MARK: - The merge with the words
+
+    private func passage(_ index: Int) -> VaultRetriever.Passage {
+        VaultRetriever.Passage(documentId: "d", documentName: "M", chunkIndex: index, text: "p\(index)", page: nil,
+                               section: nil, similarity: 0.5, score: 0.5, matchedTokens: [])
+    }
+
+    @MainActor
+    func testARefusedRewriteStaysRefusedWhateverTheWordsFound() {
+        let refused = RetrievalOutcome.insufficient(reason: RetrievalEvidencePolicy.insufficientSentence)
+        let words = RetrievalOutcome.sufficient([passage(1), passage(2)])
+        XCTAssertEqual(FieldSessionService.mergedRewriteAndWords(rewrite: refused, words: words), refused)
+    }
+
+    @MainActor
+    func testAnAnsweredRewriteIsMergedWithTheWordsRewriteFirst() {
+        let rewrite = RetrievalOutcome.sufficient([passage(1), passage(3)])
+        let words = RetrievalOutcome.sufficient([passage(2), passage(1)])
+        let merged = FieldSessionService.mergedRewriteAndWords(rewrite: rewrite, words: words)
+        XCTAssertTrue(merged.isSufficient)
+        // Passage 1, found by both, rises; then by rank the words' first before the rewrite's
+        // second; and as many are kept as the larger of the two (two), so the rewrite's second goes.
+        XCTAssertEqual(merged.passages.map(\.chunkIndex), [1, 2])
+        // At equal rank the rewrite's passage leads.
+        let even = FieldSessionService.mergedRewriteAndWords(rewrite: .sufficient([passage(4)]), words: .sufficient([passage(5)]))
+        XCTAssertEqual(even.passages.map(\.chunkIndex), [4])
+        let refusedWords = RetrievalOutcome.insufficient(reason: RetrievalEvidencePolicy.insufficientSentence)
+        XCTAssertEqual(FieldSessionService.mergedRewriteAndWords(rewrite: rewrite, words: refusedWords).passages.map(\.chunkIndex),
+                       [1, 3], "words the gate refused add nothing")
+    }
+
+    @MainActor
+    func testSixProsePassagesAreOffByDefaultAndNeverWithoutACloudModel() {
+        let key = "manualSixProsePassages"
+        let previous = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(previous, forKey: key) }
+        UserDefaults.standard.removeObject(forKey: key)
+        XCTAssertFalse(Config.manualSixProsePassages)
+        let service = FieldSessionService(sessionsRoot: FileManager.default.temporaryDirectory
+            .appendingPathComponent("six-\(UUID().uuidString)", isDirectory: true))
+        XCTAssertEqual(service.turnPassageLimit, service.passageLimit, "off: the limit as it was")
+        UserDefaults.standard.set(true, forKey: key)
+        if let model = Config.activeModel, !LLMService.isOnDeviceProvider(model.llmProvider), !model.smallContextEnabled {
+            XCTAssertEqual(service.turnPassageLimit.prose, 6)
+        } else {
+            XCTAssertEqual(service.turnPassageLimit.prose, 4, "no cloud model with a full context: four")
+        }
+        XCTAssertEqual(service.turnPassageLimit.clauseNumbered, service.passageLimit.clauseNumbered)
+    }
+
     func testTheMergeSwitchIsOffByDefaultAndReadsItsKey() {
         let key = "manualQueryRewriteMerge"
         let previous = UserDefaults.standard.object(forKey: key)

@@ -5229,6 +5229,14 @@ struct Config {
     @UserDefaultsBacked("manualQueryRewriteMerge", default: false)
     static var manualQueryRewriteMerge: Bool
 
+    /// Plan NY: six passages from a prose manual instead of four, for a turn whose model is a cloud
+    /// model with a full context (`FieldSessionService.turnPassageLimit`). On the Mac eval the
+    /// right page sits fifth or sixth for 4 of 54 spoken questions. On-device and small-context
+    /// models keep four. No setting in the app; a launch argument (`-manualSixProsePassages '<true/>'`).
+    /// Off by default.
+    @UserDefaultsBacked("manualSixProsePassages", default: false)
+    static var manualSixProsePassages: Bool
+
     /// Plan NY P2: the developer's retrieval run on the phone (`RetrievalPhoneRun`). With it on, the
     /// app reads `Documents/retrieval-phone-run/questions.jsonl` once after launch, imports any vault
     /// folders staged beside it, and searches each question both as said and as the cloud model

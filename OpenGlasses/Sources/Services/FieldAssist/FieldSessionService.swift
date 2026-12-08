@@ -2191,6 +2191,18 @@ final class FieldSessionService: ObservableObject {
     /// a table row (Plan JJ P1).
     var passageLimit = ManualPassageLimit()
 
+    /// The limit a search uses now: `passageLimit`, with six prose passages when
+    /// `Config.manualSixProsePassages` is on and the active model is a cloud model with a full
+    /// context. A model on the phone, or one marked small-context, keeps four.
+    var turnPassageLimit: ManualPassageLimit {
+        var limit = passageLimit
+        if Config.manualSixProsePassages, let model = Config.activeModel,
+           !LLMService.isOnDeviceProvider(model.llmProvider), !model.smallContextEnabled {
+            limit.prose = max(limit.prose, 6)
+        }
+        return limit
+    }
+
     /// Retrieve manual passages with the shape-dependent limit (Plan IV P6). The larger number is
     /// asked for only when a manual this retrieval may search (`documentIds`, or the whole vault)
     /// is clause-numbered or has table rows, so a vault of prose manuals retrieves exactly as before.
@@ -2201,7 +2213,7 @@ final class FieldSessionService: ObservableObject {
             .filter { documentIds?.contains($0.id) ?? true }
         // A CJK or Arabic-script manual takes the clause budget too (Plan JY P4).
         let searchesClauseNumbered = searched.contains { documentStore.usesClausePassageBudget(documentId: $0.id) }
-        return passageLimit.retrieve(request, with: retriever, searchesClauseNumbered: searchesClauseNumbered,
+        return turnPassageLimit.retrieve(request, with: retriever, searchesClauseNumbered: searchesClauseNumbered,
                                      searchesTableRows: documentStore.hasTableRows(documentIds: searched.map(\.id)),
                                      isClauseNumbered: { documentStore.usesClausePassageBudget(documentId: $0) })
     }
@@ -2604,9 +2616,11 @@ final class FieldSessionService: ObservableObject {
 
     /// A rewrite's search and the words' merged by rank (`ManualLanguageSearch.merge`): the
     /// rewrite's passage leads at equal rank, a passage both found rises, and as many are kept as
-    /// the larger of the two sent. Each keeps its own gate's verdict, so the merge answers when
-    /// either answered.
+    /// the larger of the two sent. **The rewrite's gate decides:** a rewrite that is refused stays
+    /// refused, whatever the words found. Merged with an ungated union, the words answered
+    /// out-of-scope questions the rewrite had refused (Mac eval: 64 → 57 and 63 → 52 of 107).
     static func mergedRewriteAndWords(rewrite: RetrievalOutcome, words: RetrievalOutcome) -> RetrievalOutcome {
+        guard rewrite.answers else { return rewrite }
         let limit = max(rewrite.passages.count, words.passages.count)
         return ManualLanguageSearch.merge([
             .init(language: "rewrite", documentCount: 0, rewritten: true, outcome: rewrite),
@@ -2953,6 +2967,7 @@ final class FieldSessionService: ObservableObject {
         // A merge keeps the larger budget and is then shaped by its best passage (Plan JY P5a):
         // merged at the prose number, a Chinese manual's first passage — which alone takes six —
         // was cut to four as soon as a second language was searched.
+        let passageLimit = turnPassageLimit
         let result = ManualLanguageSearch.search(
             groups: groups, query: request.turn, rewrites: rewrites,
             limit: fixedLimit ?? max(passageLimit.prose, passageLimit.clauseNumbered),

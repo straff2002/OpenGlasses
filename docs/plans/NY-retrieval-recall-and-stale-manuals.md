@@ -5,7 +5,7 @@ behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (o
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
-with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 38 with the rewrite merged with the words (search-trained). P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1, P3 and P5–P7 not built. Findings under P0; what P2 and P4 built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -442,9 +442,55 @@ too slow; 737–2,339 ms, median 1,270.
 On the Mac's batch-written rewrites the merge adds nothing at four (the rewrite in place lost
 little there), and it costs refusals: 7 and 11 more out-of-scope questions are answered, below even
 the words alone. The merge answers when either search clears the gate, and the words clear it on
-questions the rewrite correctly refused. **The switch stays off.** Next: merge only when the
-rewrite's own search answers (the rewrite's gate decides; the words only fill and reorder), which
-should keep the out-of-scope refusals of the rewrite in place.
+questions the rewrite correctly refused.
+
+**The merge gated on the rewrite (2026-12-08).** So the merge now answers only when the rewrite's
+own search clears the gate; the words only add pages and reorder (`mergedRewriteAndWords`, and the
+eval's `RETRIEVAL_EVAL_MERGE=1`, which spells the same rule).
+
+| Gated merge | Mac, search-trained | Mac, contextual | Phone, search-trained |
+|---|---|---|---|
+| Spoken hit@4 of 60 (rewrite in place) | 42 (42) | 36 (37) | 36 (33) |
+| Spoken hit@1 of 60 (rewrite in place) | 33 (30) | 25 (25) | |
+| Spoken, wrongly refused (rewrite in place) | 4 (4) | 8 (8) | 6 (6) |
+| Out-of-scope refused of 107 (rewrite in place) | 64 (64) | 63 (63) | not run |
+
+The gate gives back every out-of-scope refusal the ungated merge cost. On the phone, against the
+words as said (28), the gated merge gained 10 and lost 2; the rewrite in place gained 11 and lost
+6. The ungated merge's extra two on the phone (38) came from answering questions the rewrite
+refused, which is the same behaviour that cost the out-of-scope refusals. The switch is still off
+by default: the gated merge is the version to turn on with the rewrite, an owner decision.
+
+**What the 24 phone misses are (2026-12-08).** Each miss of the gated run was read against its
+manual, by hand, and counted only:
+
+| Kind | Count |
+|---|---|
+| A right answer was sent, on a page the key does not list | 2 |
+| The answer page was found but ranked below four | 8 |
+| No sent passage answers it (6 on diagram or table pages, 8 in prose) | 14 |
+| The key is wrong | 0 |
+
+Five of the 24 were refused. The key undercounts the phone by about two. One sent passage carried
+a page label that does not match where its text is printed; the page mapping is owed a check.
+Diagram and table pages are P5's.
+
+**Six prose passages for cloud models (2026-12-08).** `Config.manualSixProsePassages` (off) raises
+the prose budget from four to six, only when the active model is a cloud model with a full context:
+Apple's on-device model never gets the per-turn passages (it gets a job summary), and a
+small-context model keeps four. Clause-numbered books already get six.
+
+| Hit among the passages sent | Four | Six |
+|---|---|---|
+| Mac, spoken 60, search-trained | 43 | 45 |
+| Mac, spoken 60, contextual | 36 | 40 |
+| Mac, all 331, search-trained | 254 | 259 |
+| Mac, all 331, contextual | 224 | 230 |
+| Phone, spoken 60, gated merge, search-trained | 36 | 37 |
+
+Out-of-scope refusals do not change (63 and 57 of 107): the gate reads the top passage, not the
+count. The cost is about 2,860 → 3,410 characters a turn on average. On the phone 44 of 60 turns
+sent six (15 before).
 
 Owed: a catalog sync for the new strings, and Apple's on-device model as the writer if that is
 wanted.

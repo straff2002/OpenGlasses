@@ -95,9 +95,12 @@ enum RetrievalEval {
     /// (`ManualLanguageSearch.merge`, the stand-in's first at equal rank, as many kept as the larger).
     nonisolated(unsafe) static var mergeWithWords = false
 
-    /// A stand-in's outcome merged with the question's own, as `FieldSessionService.mergedRewriteAndWords`.
+    /// A stand-in's outcome merged with the question's own, by the app's rule
+    /// (`FieldSessionService.mergedRewriteAndWords`, which the eval does not build): the rewrite's
+    /// gate decides, then a merge by rank.
     static func mergedWithWords(_ rewrite: RetrievalOutcome, _ words: RetrievalOutcome) -> RetrievalOutcome {
-        ManualLanguageSearch.merge([
+        guard rewrite.answers else { return rewrite }
+        return ManualLanguageSearch.merge([
             .init(language: "rewrite", documentCount: 0, rewritten: true, outcome: rewrite),
             .init(language: "words", documentCount: 0, rewritten: false, outcome: words),
         ], limit: max(rewrite.passages.count, words.passages.count))
