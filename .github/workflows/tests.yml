@@ -332,9 +332,13 @@ jobs:
           # 2>&1: xcodebuild reports its errors on stderr — without merging, the failure tail
           # below shows package resolution instead of the actual cause.
           # -test-timeouts-enabled: a single wedged test fails itself, by name, instead of
-          # stalling the whole run behind it. No test here runs anywhere near 120s.
+          # stalling the whole run behind it. A few source scans take 60-85 s on a slow runner.
           # grep --line-buffered: without it the log streams a 4KB block at a time, so when a
           # run does stall the last visible line is minutes behind where it stopped.
+          # -parallel-testing-*: two simulator clones, split by test class. Run 48157702405 spent
+          # 68 minutes running tests one class after another, about half of it in ~120 tests
+          # that take over 5 s (source scans, Vision), and one at 127 s was killed and the app
+          # relaunched. Each clone is its own simulator, so classes share no defaults or files.
           xcodebuild test-without-building \
             -project OpenGlasses.xcodeproj \
             -scheme OpenGlasses \
@@ -347,8 +351,10 @@ jobs:
             -onlyUsePackageVersionsFromResolvedFile \
             -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 120 \
+            -parallel-testing-enabled YES \
+            -parallel-testing-worker-count 2 \
             SWIFT_EMIT_LOC_STRINGS=NO \
-            2>&1 | tee xcodebuild.log | grep --line-buffered -E "Test Suite|Test Case.*(passed|failed)|error:|\*\* TEST" \
+            2>&1 | tee xcodebuild.log | grep --line-buffered -iE "Test Suite|Test Case.*(passed|failed)|error:|\*\* TEST" \
             || { tail -100 xcodebuild.log; exit 1; }
 
       - name: Upload provenance

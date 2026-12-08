@@ -276,8 +276,11 @@ final class ReportedReplyScopeTests: XCTestCase {
     /// Every bubble that is handed a Report action gets it from `AppState.replyReportRequest`,
     /// which consults the private conversation; the private page's bubbles are handed none.
     func testEveryReportActionGoesThroughThePrivateCheckAndThePrivatePageHasNone() throws {
+        // One read of the tree, and the line-by-line regex only on files that mention the label:
+        // reading it three times and testing every line took 127 s on a slow CI runner.
+        let all = try sources()
         var passing: [String] = []
-        for (name, text) in try sources() where name != "MessageBubble.swift" {
+        for (name, text) in all where name != "MessageBubble.swift" && text.contains("onReport:") {
             let lines = text.components(separatedBy: .newlines)
             guard lines.contains(where: Self.passesReport) else { continue }
             passing.append(name)
@@ -289,12 +292,12 @@ final class ReportedReplyScopeTests: XCTestCase {
         }
         XCTAssertEqual(Set(passing), ["ChatThreadView.swift", "ConversationPageBody.swift", "JobTranscriptView.swift"])
 
-        let privatePage = try XCTUnwrap(try sources().first { $0.name == "PrivateConversationViews.swift" })
+        let privatePage = try XCTUnwrap(all.first { $0.name == "PrivateConversationViews.swift" })
         let bubbles = privatePage.text.components(separatedBy: .newlines).filter { $0.contains("MessageBubble(") }
         XCTAssertFalse(bubbles.isEmpty)
         XCTAssertFalse(bubbles.contains { $0.contains("onReport") }, "a private bubble is offered a report")
 
-        let reporting = try XCTUnwrap(try sources().first { $0.name == "SupportReporting.swift" })
+        let reporting = try XCTUnwrap(all.first { $0.name == "SupportReporting.swift" })
         XCTAssertTrue(reporting.text.contains("isPrivate: privateConversation.isActive || PrivateConversationGate.isActive"))
     }
 }
