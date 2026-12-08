@@ -89,6 +89,32 @@ struct RetrievalEvalMain {
         // its own section as well; RETRIEVAL_EVAL_NEIGHBOUR_BUDGET=<characters> caps a turn's total.
         RetrievalEval.neighbours = env["RETRIEVAL_EVAL_NEIGHBOURS"].flatMap(Int.init) ?? 0
         RetrievalEval.neighbourBudget = env["RETRIEVAL_EVAL_NEIGHBOUR_BUDGET"].flatMap(Int.init)
+        // RETRIEVAL_EVAL_MODELS_CHECK=1 with RETRIEVAL_EVAL_MODELS: print what the app reads from the
+        // models file (each section's name, spellings and the manuals it names) and whether every
+        // question's unit is found, then stop before indexing. For writing a models file.
+        if env["RETRIEVAL_EVAL_MODELS_CHECK"] == "1", let path = env["RETRIEVAL_EVAL_MODELS"] {
+            guard let text = try? String(contentsOfFile: (path as NSString).expandingTildeInPath, encoding: .utf8) else {
+                fail("RETRIEVAL_EVAL_MODELS is the vault's models file")
+            }
+            let index = VaultModelIndex(vaultName: "check", files: [(filename: "models.md", contents: text)])
+            let titles = manifestDocuments(in: vault).map { (id: $0.title, title: $0.title) }
+            print("models \(index.models.count)")
+            for model in index.models {
+                let assigned = model.assignedDocumentIds(among: titles).sorted()
+                print("- \(model.name) | spellings \(model.tokens.joined(separator: " ")) | manuals \(assigned.count)")
+                assigned.forEach { print("    \($0)") }
+            }
+            for title in titles where VaultModelIndex.documentIdentifiers(title: title.title).isEmpty {
+                print("no document number in the title: \(title.title)")
+            }
+            let units = questions.compactMap(\.unit)
+            let missing = Set(units.filter { unit in
+                let wanted = VaultModelIndex.key(unit.uppercased())
+                return !index.models.contains { $0.keys.contains(wanted) || $0.name.caseInsensitiveCompare(unit) == .orderedSame }
+            })
+            print("questions with a unit \(units.count) of \(questions.count) · units not found: \(missing.sorted().joined(separator: ", "))")
+            exit(0)
+        }
         // Plan KQ P1: RETRIEVAL_EVAL_EMBEDDER=eg2[:<dimension>] is the search-trained model.
         let embedder = SearchModelEval.embedder()
         guard embedder.isAvailable else { fail("no embedding model on this Mac") }
@@ -249,6 +275,22 @@ struct RetrievalEvalMain {
                 fail("RETRIEVAL_EVAL_SUPERSEDED is the manifest places of the superseded documents, from 1: \"1\" or \"1,3\"")
             }
             superseded = Set(chosen.compactMap { $0 }.map { documents[$0 - 1].title })
+        }
+        // Plan NY, the job's unit: RETRIEVAL_EVAL_MODELS=<models.md> is the vault's models file,
+        // read as the app reads a vault's core files. A question with a `unit` is then retrieved
+        // the way a job on that unit retrieves it (`RetrievalEval.scope`); one without stays as it was.
+        if let path = env["RETRIEVAL_EVAL_MODELS"] {
+            guard let text = try? String(contentsOfFile: (path as NSString).expandingTildeInPath, encoding: .utf8) else {
+                fail("RETRIEVAL_EVAL_MODELS is the vault's models file (markdown, one ## heading per model)")
+            }
+            let index = VaultModelIndex(vaultName: "eval", files: [(filename: "models.md", contents: text)])
+            guard !index.isEmpty else { fail("RETRIEVAL_EVAL_MODELS names no model in a ## heading") }
+            RetrievalEval.jobUnit = { question, retriever in
+                let titles = editions.searchableTitles(for: EditionRequest.parse(question.q, editions: editions),
+                                                       among: store.documents.map(\.name))
+                let ids = titles.map { titles in store.documents.filter { titles.contains($0.name) }.map(\.id) }
+                return RetrievalEval.scope(&retriever, toUnit: question.unit ?? "", index: index, store: store, documentIds: ids)
+            }
         }
         let report = RetrievalEval.run(questions,
                                        gatedFor: { RetrievalEval.retriever(over: store, policy: policy, editions: editions, turn: $0) },

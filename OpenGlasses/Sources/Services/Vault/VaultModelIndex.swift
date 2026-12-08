@@ -157,11 +157,13 @@ struct VaultModelIndex: Equatable {
 
     // MARK: - Building
 
+    #if !RETRIEVAL_EVAL
     init(store: VaultStore) {
         // A chain's heading names what it answers, never a machine (Plan JJ P2).
         self.init(vaultName: store.manifest.name,
                   files: store.readAll().filter { !VaultChains.isChainsFile($0.filename) })
     }
+    #endif
 
     init(vaultName: String, files: [(filename: String, contents: String)]) {
         self.vaultName = vaultName
