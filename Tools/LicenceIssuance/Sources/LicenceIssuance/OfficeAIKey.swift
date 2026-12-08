@@ -24,7 +24,7 @@ extension ProfileContract {
         public static let serviceName = "aiModel"
         /// HKDF info and the first line of the authenticated data. Never change it.
         public static let domain = "avenkin.office-credential.v1"
-        /// The ephemeral public key, ChaCha20-Poly1305's nonce and its tag.
+        /// What a box adds to the value: the ephemeral public half (32), the nonce (12) and the tag (16).
         static let overhead = 32 + 12 + 16
         static let boxBytes = (overhead + Credential.valueLength.lowerBound)...(overhead + Credential.valueLength.upperBound)
 
@@ -184,10 +184,22 @@ public enum OfficeAIKey {
     }
 
     static func wholeNumber(_ value: Any?) -> Int? {
-        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+        guard let value, !isBoolean(value), let number = value as? NSNumber else { return nil }
         let double = number.doubleValue
         guard double == double.rounded(), abs(double) < 9_007_199_254_740_992 else { return nil }
         return number.intValue
+    }
+
+    /// JSON `true` and `false` arrive as numbers on both platforms; they are not whole numbers here.
+    static func isBoolean(_ value: Any) -> Bool {
+        #if canImport(Darwin)
+        guard let number = value as? NSNumber else { return false }
+        return CFGetTypeID(number) == CFBooleanGetTypeID()
+        #else
+        if type(of: value) == Bool.self { return true }
+        guard let number = value as? NSNumber else { return false }
+        return String(cString: number.objCType) == "c"
+        #endif
     }
 }
 
