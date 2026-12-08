@@ -325,6 +325,10 @@ struct VaultRetriever {
         /// page of another family's manual names no model, so `penalty(for:)` cannot see it; the
         /// vault's own list can. Empty means the section names none, and nothing is scored by it.
         var assignedDocumentIds: Set<String> = []
+        /// Documents no model can be assigned: their titles carry no document number
+        /// (`VaultModelIndex.documentIdentifiers`). Not being assigned says nothing about them, so
+        /// they are not ranked down for it (Plan NY). Empty keeps the earlier rule.
+        var unassignableDocumentIds: Set<String> = []
 
         init(activeTokens: Set<String>, otherTokens: Set<String>, penalty: Float = 0.5,
              assignedDocumentIds: Set<String> = []) {
@@ -347,7 +351,8 @@ struct VaultRetriever {
         /// chose, and never twice.
         func penalty(for text: String, documentId: String) -> Float {
             let named = penalty(for: text)
-            guard named == 0, !assignedDocumentIds.isEmpty, !assignedDocumentIds.contains(documentId) else { return named }
+            guard named == 0, !assignedDocumentIds.isEmpty, !assignedDocumentIds.contains(documentId),
+                  !unassignableDocumentIds.contains(documentId) else { return named }
             return penalty
         }
 

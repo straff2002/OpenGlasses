@@ -99,6 +99,9 @@ enum RetrievalEval {
     /// in the vault's models file. Nil when no models file is given: every question then runs as
     /// before, with no unit.
     nonisolated(unsafe) static var jobUnit: ((Question, inout VaultRetriever) -> Bool)?
+    /// RETRIEVAL_EVAL_SPARE_UNNUMBERED=1: a manual with no document number is not ranked down for
+    /// not being assigned to the job's unit (`ModelScope.unassignableDocumentIds`).
+    nonisolated(unsafe) static var spareUnnumbered = false
     /// Plan NY P2 (`RETRIEVAL_EVAL_MERGE=1`): with a stand-in used, the question is retrieved as
     /// asked as well and the two merged by rank, as the app does with `Config.manualQueryRewriteMerge`
     /// (`ManualLanguageSearch.merge`, the stand-in's first at equal rank, as many kept as the larger).
@@ -181,6 +184,10 @@ enum RetrievalEval {
         let documents = store.documents.map { (id: $0.id, title: $0.name) }
         retriever.modelScope = VaultRetriever.ModelScope(activeTokens: Set(model.tokens), otherTokens: index.knownModelTokens,
                                                          assignedDocumentIds: model.assignedDocumentIds(among: documents))
+        if spareUnnumbered {
+            retriever.modelScope?.unassignableDocumentIds = Set(documents
+                .filter { VaultModelIndex.documentIdentifiers(title: $0.title).isEmpty }.map(\.id))
+        }
         retriever.modelNames = { index.namesModel($0) }
         let searched: Set<DocumentChunker.Kind> = tableRows == .all ? DocumentStore.searchedKinds : [.prose]
         retriever.assignedSearch = VaultRetriever.AssignedSearch(query: { query, limit, within in

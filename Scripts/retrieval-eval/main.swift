@@ -285,6 +285,7 @@ struct RetrievalEvalMain {
             }
             let index = VaultModelIndex(vaultName: "eval", files: [(filename: "models.md", contents: text)])
             guard !index.isEmpty else { fail("RETRIEVAL_EVAL_MODELS names no model in a ## heading") }
+            RetrievalEval.spareUnnumbered = env["RETRIEVAL_EVAL_SPARE_UNNUMBERED"] == "1"
             RetrievalEval.jobUnit = { question, retriever in
                 let titles = editions.searchableTitles(for: EditionRequest.parse(question.q, editions: editions),
                                                        among: store.documents.map(\.name))
