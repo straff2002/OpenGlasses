@@ -203,6 +203,37 @@ final class DocumentEditionsTests: XCTestCase {
         XCTAssertTrue(named.contains("Source: Fixture Code 2021"), named)
     }
 
+    /// Plan NY P7: the support report's counts are recorded where the lookups decide — the turn's
+    /// passages on its first build only, and every `manual_lookup` call — with an answer from the
+    /// older edition and a second miss in a turn counted.
+    func testLookupsAreCountedForTheSupportReport() async throws {
+        let (service, store, vault) = try await startSession()
+        ManualLookupRecorder.reset()
+        defer { ManualLookupRecorder.reset() }
+
+        _ = service.manualPassagesContext(turn: "rule 99-200 receptacle sink clearance", store: vault)
+        // A tool round's rebuild of the same turn is not another lookup.
+        _ = service.manualPassagesContext(turn: "rule 99-200 receptacle sink clearance", store: vault, stagesFigure: false)
+        _ = service.manualPassagesContext(turn: "what did the 2021 code say for rule 99-200 receptacle sink clearance",
+                                          store: vault)
+        var tally = ManualLookupRecorder.tally
+        XCTAssertEqual(tally.lookups[.turn], 2)
+        XCTAssertEqual(tally.answered, 2)
+        XCTAssertEqual(tally.olderEdition, 1)
+
+        service.retrievalPolicy = RetrievalEvidencePolicy(similarityFloor: 0.99, minSharedTerms: 3)
+        service.turnSourceID = "invented-turn"
+        let tool = ManualLookupTool(documentStore: store, sessionService: service, currentUtterance: { nil })
+        _ = try await tool.execute(args: ["query": "pressure relief valve discharge pipe"])
+        _ = try await tool.execute(args: ["query": "relief valve outlet pipework"])
+        tally = ManualLookupRecorder.tally
+        XCTAssertEqual(tally.lookups[.tool], 2)
+        XCTAssertEqual(tally.refusals[.noPassage], 2)
+        XCTAssertEqual(tally.secondMisses, 1)
+        XCTAssertEqual(tally.reportLines.count, 1)
+        XCTAssertFalse(tally.reportLines.joined().contains("Fixture"), "no title in the counts")
+    }
+
     func testAPageInBothEditionsOpensInTheNewestAndAnOlderCitationStillOpens() async throws {
         let (service, store, _) = try await startSession()
         var said: String? = nil

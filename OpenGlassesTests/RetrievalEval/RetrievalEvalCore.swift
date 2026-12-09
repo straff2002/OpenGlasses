@@ -49,6 +49,10 @@ enum RetrievalEval {
         /// One clarifying question is a right first response: the words name no part and no code
         /// (Plan NY P6). Asked on any other question, a clarifying question is counted wrong.
         var clarify: Bool?
+        /// The question rests on something the manual contradicts (a wrong value, a fault that
+        /// means something else, a setting that doesn't exist). Its pages are the ones that
+        /// correct it; the CI gate (Plan NY P7) counts these apart.
+        var falsePremise: Bool?
 
         var expectsLabels: [String] { (rules ?? []) + (tables ?? []) }
         var isScorable: Bool { !expectsLabels.isEmpty || !(pages ?? [:]).isEmpty }

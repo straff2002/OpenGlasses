@@ -2408,6 +2408,8 @@ final class FieldSessionService: ObservableObject {
         case .outOfScope(let sentence):
             if decidesFigure { stageFigure(nil) }
             TurnRecorder.noteManualPassages([], refused: true)
+            // Support report counts (Plan NY P7), on the turn's first build only.
+            if stagesFigure { ManualLookupRecorder.recordOtherMachine(.turn) }
             return VaultRetriever.promptBlock(.insufficient(reason: sentence))
         case .searched(let searched):
             search = searched
@@ -2422,6 +2424,9 @@ final class FieldSessionService: ObservableObject {
         noteJobTurn()
         // Support trace: which pages went to the model, by citation — or that the gate refused.
         TurnRecorder.noteManualPassages(outcome.passages.map(\.citation), refused: !outcome.answers)
+        // Support report counts (Plan NY P7): what the lookup decided, on the turn's first build
+        // only, so a tool round's rebuild of the same turn is not a second lookup.
+        if stagesFigure { ManualLookupRecorder.record(.turn, outcome: outcome, editions: documentEditions(of: store)) }
         let disclosure = noteRetrieval(outcome)
         // The turn's drawing, if its evidence points at one. Staged here and nowhere else for the
         // automatic path, so a figure never outlives the question that found it: a turn whose

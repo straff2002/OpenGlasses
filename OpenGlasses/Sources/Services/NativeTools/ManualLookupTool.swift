@@ -168,6 +168,7 @@ final class ManualLookupTool: NativeTool {
         // A question about another manufacturer's machine cannot be answered from these manuals at
         // any similarity, so it is refused before the search rather than after it (Plan EL §3).
         if let sentence = session.equipmentScope(turn: query, nameplateText: ocrText).refusalSentence {
+            ManualLookupRecorder.recordOtherMachine(.tool)
             return ocrText.map { "Read from the label: \($0.replacingOccurrences(of: "\n", with: " "))\n\n" + sentence }
                 ?? sentence
         }
@@ -186,6 +187,8 @@ final class ManualLookupTool: NativeTool {
                                                 with: retriever, store: store, documentIds: documentIds,
                                                 editionRequest: editionRequest, rewrites: rewrites)
         let outcome = search.outcome
+        // Support report counts (Plan NY P7): what this lookup decided, never its words.
+        ManualLookupRecorder.record(.tool, outcome: outcome, editions: editions)
         let disclosure = session.noteRetrieval(outcome)
         // What "show me the page" opens next, until an answer that cites replaces it (Plan IN P2).
         if outcome.answers {
@@ -210,6 +213,7 @@ final class ManualLookupTool: NativeTool {
         let languageHint = ManualLanguageSearch.missHint(ManualLanguageSearch.missedForLanguage(search, query: query))
         if !outcome.answers {
             let misses = session.noteManualLookupMiss()
+            if misses > 1 { ManualLookupRecorder.noteSecondMiss() }
             if misses == 1, let languageHint {
                 result += "\n\n" + languageHint
             } else {

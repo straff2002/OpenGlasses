@@ -32,6 +32,7 @@ final class TechnicalReportGuardTests: XCTestCase {
         "var transcription: ASREnginePreference",
         "var replyCheck = BlindReplyCheckTally()",
         "var documents = ManualLanguageReport.Counts()",
+        "var manualLookups = ManualLookupTally()",
         "var goals = GoalActivityReportLine.Counts()",
         "var cards: Cards?",
         "var scenarios = ScenarioReportLine.Counts()",

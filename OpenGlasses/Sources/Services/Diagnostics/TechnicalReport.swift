@@ -41,6 +41,7 @@ struct TechnicalReport {
     struct Counts {
         var replyCheck = BlindReplyCheckTally()
         var documents = ManualLanguageReport.Counts()
+        var manualLookups = ManualLookupTally()
         var goals = GoalActivityReportLine.Counts()
         var cards: Cards?
         var scenarios = ScenarioReportLine.Counts()
@@ -144,6 +145,7 @@ extension TechnicalReport {
         lines += glassesLines(timeZone: timeZone)
         lines += counts.replyCheck.reportLines
         lines += ManualLanguageReport.lines(counts.documents)
+        lines += counts.manualLookups.reportLines
         lines.append(GoalActivityReportLine.line(counts.goals))
         if let cards = counts.cards {
             lines += PreparedCardReport.lines(enabled: cards.isOn, disabledKinds: cards.kindsOff,
