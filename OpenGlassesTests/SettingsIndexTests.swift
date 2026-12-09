@@ -243,7 +243,7 @@ final class SettingsIndexTests: XCTestCase {
         "model-fallback", "stuck-reply", "narrate-model-switches", "vision-images", "agentic-features",
         "let-agents-see", "run-on-device-model", "look-up-tools", "category-voice", "assistant-name",
         "listen-for-wake-phrase", "wake-phrase", "push-to-talk", "siri-questions", "quiet-after-actions",
-        "connecting-cue", "pause-before-answering", "interrupt-when-you-speak", "one-question-at-a-time",
+        "thinking-sound", "connecting-cue", "pause-before-answering", "interrupt-when-you-speak", "one-question-at-a-time",
         "check-before-sending", "ignore-nearby-chatter", "hands-free-triggers", "temple-taps",
         "category-everyday", "user-memory", "what-avenkin-remembers", "conversation-history",
         "remember-earlier", "conversation-notes", "memory-suggestions", "goals", "activity",

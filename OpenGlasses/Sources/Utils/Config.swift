@@ -4202,6 +4202,11 @@ struct Config {
         UserDefaults.standard.set(mode.rawValue, forKey: "replyAudioMode")
     }
 
+    /// Whether the soft pad plays while the assistant works on a request
+    /// (`TextToSpeechService.startThinkingSound()`). Default on. Off, nothing plays and VoiceOver
+    /// says "Thinking" instead. Asked for after a support report heard it as a buzz on a call link.
+    @UserDefaultsBacked("thinkingSoundEnabled", default: true) static var thinkingSoundEnabled: Bool
+
     /// "Switch time limit" for Automatic reply audio, seconds, clamped to 0.3–2.0. Default 0.7.
     static var replySwitchTimeLimit: Double {
         guard UserDefaults.standard.object(forKey: "replySwitchTimeLimit") != nil else {
