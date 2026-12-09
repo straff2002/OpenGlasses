@@ -5,7 +5,7 @@ behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (o
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
-with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. The job's unit measured 2026-12-08: as scoped today it gains nothing (hit@4 49 → 49 of 110 on a second set), and with manuals that carry no document number spared it gains a little (51), behind `Config.manualSpareUnnumbered` (off by default). P6 built 2026-12-09 behind `Config.manualSymptomClarify` (off by default): a symptom that names no part, code or model asks one question, or offers the matching procedure, before searching; on a 12-question symptom key passes go 2 → 9 of 12 with the job's unit applied (0 → 8 without), counting a correct clarifying question, and none of the 438 questions in the ten other keys is sent to one; not yet tried on a phone. P7 built 2026-12-09: a retrieval gate in CI over a fictional manual written for the repository (hit@4 23 of 32, out-of-scope refusals 10 of 10, floor one question below; a deliberately broken retriever fails it), and manual lookup counts in the support report. P3 measured 2026-12-09 (no behaviour change, nothing shipped): ranking misses the gate keeps are 9.1% of questions at depth 30 (12.1% at 50) on the ten keys; a small English cross-encoder gains on the ten keys (hit@4 243 → 253, +25 / −15) but loses on the public quality set (49 → 46) and on table rows, and the turn's cloud model, measured on the public set only, gains (49 → 54 small tier, 57 middle tier) at a second call of about 2 s; refusals and the supersession metric unchanged; an office-side rerank or publish-time signals weighed as the route for a stronger model; P5 not built. Findings under P0; what P1, P2 and P4 measured or built under each.
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. The job's unit measured 2026-12-08: as scoped today it gains nothing (hit@4 49 → 49 of 110 on a second set), and with manuals that carry no document number spared it gains a little (51), behind `Config.manualSpareUnnumbered` (off by default). P6 built 2026-12-09 behind `Config.manualSymptomClarify` (off by default): a symptom that names no part, code or model asks one question, or offers the matching procedure, before searching; on a 12-question symptom key passes go 2 → 9 of 12 with the job's unit applied (0 → 8 without), counting a correct clarifying question, and none of the 438 questions in the ten other keys is sent to one; not yet tried on a phone. P7 built 2026-12-09: a retrieval gate in CI over a fictional manual written for the repository (hit@4 23 of 32, out-of-scope refusals 10 of 10, floor one question below; a deliberately broken retriever fails it), and manual lookup counts in the support report. P3 measured 2026-12-09 (no behaviour change, nothing shipped): ranking misses the gate keeps are 9.1% of questions at depth 30 (12.1% at 50) on the ten keys; a small English cross-encoder gains on the ten keys (hit@4 243 → 253, +25 / −15) but loses on the public quality set (49 → 46) and on table rows, and the turn's cloud model, measured on the public set only, gains (49 → 54 small tier, 57 middle tier) at a second call of about 2 s; refusals and the supersession metric unchanged; an office-side rerank or publish-time signals weighed as the route for a stronger model; P5 measured 2026-12-09 (a Mac-side publish step, no app change): diagram pages described by a cloud model at publish time take a 30-question diagram key from hit@4 4 to 20 (+16 / −0) and the public quality set from 49 to 62 (+17 / −4), refusals held, about 1 cent a page; which model writes them in production and the review before signing are open, and a local vision model is next. Findings under P0; what P1, P2 and P4 measured or built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -862,6 +862,75 @@ as that page's searchable words. The phone keeps showing the page through `manua
 
 **Done when:** on a vault with described diagrams, questions whose answer is a diagram page reach
 the top four more often, measured on a local key of at least 20 such questions.
+
+#### What P5 built and measured (2026-12-09, on the Mac; no app change)
+
+**Built.** `Scripts/describe-diagram-pages.py`, a Mac-side publish step with three commands:
+
+- `candidates` lists a document's diagram pages: a page the extractor tagged as a drawing, a page
+  carrying a picture, or a page with under 400 characters of text.
+- `describe` renders each candidate page and asks a vision model for a JSON reply: whether the page
+  is a drawing, a description of at most 80 words, and at most 20 keywords. It sends nothing without
+  `--send-pages`, reads the key from a file named on the command line (never from the environment
+  or an argument), refuses a key file or work folder inside a git tree, and resumes from what it
+  has written (`--shard K/N` splits the pages across processes).
+- `write` writes the vault. Each PDF document ships as its extracted text (`file`) with the PDF as
+  `source`, the format the app already reads (Plan LW Route C), so the phone indexes the text and
+  `manual_figure` still shows the page. Each description is written after the page's own text as
+  that page opened again (`Page N`, then `Drawing on this page: …` and `Keywords: …`). The chunker
+  then makes it a prose passage cited at the drawing's page, so meaning search reaches it, while
+  the drawing's labels stay a diagram passage reached by exact words. `--without-descriptions`
+  writes the same vault without them, so the comparison has one variable.
+
+There is no setting on the phone: a vault carries descriptions or it does not. Unit tests cover the
+step's pure parts (page split, candidates, reply cleaning, placement, manifest) and run in the
+eval-harness CI job. A chunker test pins how a described drawing chunks.
+
+**Run.** The public quality set's five vaults only (licensed manuals stay off the cloud), with the
+middle-tier cloud model (Sonnet 5.5) at low effort. Of 1,186 candidate pages, 924 were drawings and
+were described and 262 were not; none failed. About 3.96 M input and 0.25 M output tokens, about
+$10.40, roughly 1 cent a page.
+
+**Key.** A local key of 30 questions whose answer is one diagram page, across the five vaults,
+written from the page images before any description existed. All 30 answer pages were described.
+
+**Diagram key (30 questions), search-trained embedder with the job's unit:**
+
+| | hit@1 | hit@4 | hit@6 | hit@10 | hit@20 | hit@30 | hit as sent | in-scope refused |
+|---|---|---|---|---|---|---|---|---|
+| Without descriptions | 3 | 4 | 8 | 9 | 11 | 14 | 7 | 2 |
+| With descriptions | 7 | 20 | 25 | 26 | 27 | 29 | 23 | 0 |
+
+Paired: hit@4 +16 / −0, hit@1 +6 / −2. Of the 20 hits in the top four, 9 come from a passage that
+holds a description.
+
+**Public quality set (110 questions, the answers are mostly text):**
+
+| | hit@1 | hit@4 | hit@6 | hit@10 | hit@20 | hit@30 | hit as sent | in-scope refused | out-of-scope refused |
+|---|---|---|---|---|---|---|---|---|---|
+| Without descriptions | 25 | 49 | 63 | 71 | 81 | 86 | 51 | 14 | 9 of 25 |
+| With descriptions | 34 | 62 | 77 | 84 | 95 | 97 | 66 | 12 | 9 of 25 |
+
+Paired: hit@4 +17 / −4, hit@1 +10 / −1. Of the 63 hits in the top four, 13 come from a passage
+that holds a description; most of the gain is text pages rising because a described neighbour
+page now matches the question's words. Passages sent per question 4.7 → 5.0, characters about
+2,860 → 3,020.
+
+The vault written without descriptions measures the same as the original PDF vault (hit@4 49, one
+question gained at hit@30), so the format change is neutral. The ten local keys and the supersession
+questions are unchanged by construction: no app or eval code changed and their vaults are not
+described. Out-of-scope refusals hold at 9 of 25; the supersession metric is not measured on these
+single-edition vaults.
+
+**Caveats.** The diagram key was written by the agent that ran the trial, from the page images and
+before any description existed; a key written by someone else would be stronger. The
+descriptions are unreviewed model output, and a wrong one would be cited at the right page with
+wrong words beside it.
+
+**Still open.** Which model writes the descriptions in production (an office-side local vision
+model or the company's cloud model) and the human review before a vault is signed. **Next:**
+measure a local vision model on the same 1,186 pages and the same two keys, so licensed manuals
+can be described without leaving the office. The office side is not built.
 
 ### P6 — Symptoms ask before they search
 
