@@ -189,7 +189,7 @@ struct VoiceTriggersSettingsScreen: View {
                             Config.thinkingSoundEnabled = newValue
                         }
                     ),
-                    info: "A soft sound that repeats while the assistant works on your request. Over a call-quality Bluetooth link, such as glasses, it plays higher so the link can carry it. Turn it off for silence; with VoiceOver on, you hear \"Thinking\" instead."
+                    info: "A soft sound that repeats while the assistant works on your request. Over call-quality Bluetooth audio it plays higher, so the link can carry it. Turn it off for silence; with VoiceOver on, you hear \"Thinking\" instead."
                 )
 
                 // Plan HP P2 item 10. An organisation may pin it on (drawn read-only, with its
