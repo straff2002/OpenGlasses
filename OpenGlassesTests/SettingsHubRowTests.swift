@@ -325,30 +325,20 @@ final class SettingsHubRowTests: XCTestCase {
         try String(contentsOf: SettingsHubTests.repoRoot.appendingPathComponent(path), encoding: .utf8)
     }
 
-    private static func appSources() -> [(path: String, text: String)] {
-        let root = SettingsHubTests.repoRoot.appendingPathComponent("OpenGlasses/Sources")
-        let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)?
-            .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" } ?? []
-        return files.compactMap { url in
-            (try? String(contentsOf: url, encoding: .utf8)).map { (url.lastPathComponent, $0) }
-        }
-    }
-
     /// No path may start at a row the hub no longer has.
     func testNoStatedPathStartsAtARowThatIsGone() {
         let gone = ["AI & Personality", "Tools & Actions", "Voice & Triggers", "Capture & Streaming",
                     "Display & HUD", "Diagnostics & Support", "Camera, Recording & Streaming",
                     "AI Models", "Personas", "Services & Integrations", "Custom Vaults", "My Manuals"]
         let arrows = ["→", "›", ">"]
-        for file in Self.appSources() {
-            for row in gone {
-                for arrow in arrows {
+        for file in SourceTree.appFiles {
+            // Every path searched for starts "Settings <arrow> ": a file without that has none of them.
+            for arrow in arrows where file.mentions("Settings \(arrow) ") {
+                for row in gone {
                     XCTAssertFalse(file.text.contains("Settings \(arrow) \(row)"),
-                                   "\(file.path) says the path starts at \(row)")
+                                   "\(file.name) says the path starts at \(row)")
                 }
-            }
-            for arrow in arrows {
-                XCTAssertFalse(file.text.contains("Settings \(arrow) Advanced \(arrow)"), file.path)
+                XCTAssertFalse(file.text.contains("Settings \(arrow) Advanced \(arrow)"), file.name)
             }
         }
     }
@@ -365,9 +355,10 @@ final class SettingsHubRowTests: XCTestCase {
 
     /// Interpolated paths are not caught by the search above.
     func testNoPathIsBuiltFromACategoryTitle() {
-        for file in Self.appSources() where file.path != "SettingsHubRow.swift" {
-            XCTAssertFalse(file.text.contains("Settings > \\(SettingsCatalog"), file.path)
-            XCTAssertFalse(file.text.contains("under \\(SettingsCatalog"), file.path)
+        // Both searches end `\\(SettingsCatalog`; a file without it has neither.
+        for file in SourceTree.appFiles where file.name != "SettingsHubRow.swift" && file.mentions("\\(SettingsCatalog") {
+            XCTAssertFalse(file.text.contains("Settings > \\(SettingsCatalog"), file.name)
+            XCTAssertFalse(file.text.contains("under \\(SettingsCatalog"), file.name)
         }
     }
 

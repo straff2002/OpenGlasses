@@ -193,19 +193,15 @@ final class TapFormatGuardTests: XCTestCase {
 /// a headless test.
 final class InputTapHardwareCheckGuardTests: XCTestCase {
 
-    private static let sources = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("OpenGlasses/Sources")
-
     /// A file that installs a tap on an input node also checks the tap format against the
     /// hardware. Comments are skipped.
     func testEveryInputNodeTapChecksTheHardwareRate() throws {
-        let enumerator = try XCTUnwrap(FileManager.default.enumerator(at: Self.sources,
-                                                                      includingPropertiesForKeys: nil))
         var tapping: [String] = []
         var offenders: [String] = []
-        for case let url as URL in enumerator where url.pathExtension == "swift" {
-            let code = try String(contentsOf: url, encoding: .utf8)
+        // The tap pattern needs `nputNode.installTap` on one line, so only files holding it are read.
+        for file in SourceTree.appSources() where file.mentions("nputNode.installTap") {
+            let url = file.url
+            let code = file.text
                 .components(separatedBy: "\n")
                 .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//")
                     && !$0.trimmingCharacters(in: .whitespaces).hasPrefix("///") }
@@ -274,17 +270,13 @@ final class InputTapRefusalTests: XCTestCase {
 /// next route change the format checks miss is a failed start, not an abort.
 final class InputTapRefusalGuardTests: XCTestCase {
 
-    private static let sources = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("OpenGlasses/Sources")
-
     func testNoRawInstallTapOutsideTheInstaller() throws {
-        let enumerator = try XCTUnwrap(FileManager.default.enumerator(at: Self.sources,
-                                                                      includingPropertiesForKeys: nil))
         var guarded = 0
         var offenders: [String] = []
-        for case let url as URL in enumerator where url.pathExtension == "swift" {
-            let code = try String(contentsOf: url, encoding: .utf8)
+        // Both searches need `installTap` in the code, so only files holding it are read.
+        for file in SourceTree.appSources() where file.mentions("installTap") {
+            let url = file.url
+            let code = file.text
                 .components(separatedBy: "\n")
                 .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
                 .joined(separator: "\n")

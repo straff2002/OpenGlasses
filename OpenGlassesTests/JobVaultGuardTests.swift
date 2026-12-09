@@ -13,15 +13,17 @@ final class JobVaultGuardTests: XCTestCase {
     /// Code that names `pattern`, by file: comment lines are left out.
     private func uses(of pattern: String) throws -> [String: Int] {
         let regex = try NSRegularExpression(pattern: pattern)
-        let files = try XCTUnwrap(FileManager.default.enumerator(at: Self.sources, includingPropertiesForKeys: nil))
         var found: [String: Int] = [:]
         var read = 0
-        for case let url as URL in files where url.pathExtension == "swift" {
+        for file in SourceTree.appFiles {
             read += 1
-            let code = try String(contentsOf: url, encoding: .utf8).split(separator: "\n")
-                .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
+            // The same for every pattern, so made once per file and kept.
+            let code = file.memo("JobVaultGuardTests.code") {
+                $0.text.split(separator: "\n")
+                    .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n")
+            }
             let count = regex.numberOfMatches(in: code, range: NSRange(code.startIndex..., in: code))
-            if count > 0 { found[url.lastPathComponent] = count }
+            if count > 0 { found[file.name] = count }
         }
         XCTAssertGreaterThan(read, 500, "the scan found the app's sources")
         return found

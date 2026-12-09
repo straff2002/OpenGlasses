@@ -23,14 +23,21 @@ final class DataStoreRegistryTests: XCTestCase {
             .deletingLastPathComponent()  // <repo>
     }
 
+    /// Every `.swift` file under `OpenGlasses/Sources`, by its path from the repository root.
     private static var sourcePaths: [String] {
-        let root = repoRoot.appendingPathComponent("OpenGlasses/Sources")
-        let subpaths = (try? FileManager.default.subpathsOfDirectory(atPath: root.path)) ?? []
-        return subpaths.filter { $0.hasSuffix(".swift") }.map { "OpenGlasses/Sources/\($0)" }.sorted()
+        SourceTree.appFiles.map(\.repoPath).sorted()
     }
 
+    /// `text.contains(needle)`, with a byte search of the shared copy of an app source first: it is
+    /// true wherever `contains` is, and far cheaper, so most files are ruled out without `contains`.
+    private func has(_ path: String, _ text: String, _ needle: String) -> Bool {
+        (SourceTree.appSource(repoPath: path)?.mentions(needle) ?? true) && text.contains(needle)
+    }
+
+    /// A file's text. An app source comes from the shared read of the tree; anything else from disk.
     private func source(_ path: String) throws -> String {
-        try String(contentsOf: Self.repoRoot.appendingPathComponent(path), encoding: .utf8)
+        if let file = SourceTree.appSource(repoPath: path) { return file.text }
+        return try String(contentsOf: Self.repoRoot.appendingPathComponent(path), encoding: .utf8)
     }
 
     /// Files that persist something but are deliberately not registry entries, and why.
@@ -138,7 +145,7 @@ final class DataStoreRegistryTests: XCTestCase {
     }
 
     func testEverySQLiteOwnerIsRegistered() throws {
-        let openers = try Self.sourcePaths.filter { try source($0).contains("sqlite3_open") }
+        let openers = try Self.sourcePaths.filter { has($0, try source($0), "sqlite3_open") }
         XCTAssertGreaterThanOrEqual(openers.count, 5, "sanity: the scan should be finding databases")
         assertRegisteredOrExempt(openers, kind: "SQLite")
     }
@@ -147,8 +154,8 @@ final class DataStoreRegistryTests: XCTestCase {
         let containers = ["documentDirectory", "applicationSupportDirectory", "cachesDirectory"]
         let writers = try Self.sourcePaths.filter { path in
             let text = try source(path)
-            guard containers.contains(where: { text.contains($0) }) else { return false }
-            return text.contains(".write(to:") || text.contains("createFile(atPath")
+            guard containers.contains(where: { has(path, text, $0) }) else { return false }
+            return has(path, text, ".write(to:") || has(path, text, "createFile(atPath")
         }
         XCTAssertGreaterThanOrEqual(writers.count, 10, "sanity: the scan should be finding writers")
         assertRegisteredOrExempt(writers, kind: "container file writer")
@@ -160,8 +167,8 @@ final class DataStoreRegistryTests: XCTestCase {
     func testEveryStructuredPreferenceOwnerIsRegistered() throws {
         let owners = try Self.sourcePaths.filter { path in
             let text = try source(path)
-            return text.contains("UserDefaults")
-                && (text.contains("JSONEncoder") || text.contains("JSONDecoder"))
+            return has(path, text, "UserDefaults")
+                && (has(path, text, "JSONEncoder") || has(path, text, "JSONDecoder"))
         }
         XCTAssertGreaterThanOrEqual(owners.count, 10, "sanity: the scan should be finding these")
         assertRegisteredOrExempt(owners, kind: "structured preference")
@@ -170,7 +177,7 @@ final class DataStoreRegistryTests: XCTestCase {
     func testEveryKeychainWriterIsRegistered() throws {
         let writers = try Self.sourcePaths.filter { path in
             let text = try source(path)
-            return text.contains("SecItemAdd") || text.contains("SecItemUpdate")
+            return has(path, text, "SecItemAdd") || has(path, text, "SecItemUpdate")
         }
         XCTAssertGreaterThanOrEqual(writers.count, 1)
         assertRegisteredOrExempt(writers, kind: "Keychain")

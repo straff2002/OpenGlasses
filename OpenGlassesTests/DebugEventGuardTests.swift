@@ -188,20 +188,16 @@ final class DebugEventGuardTests: XCTestCase {
 
     // MARK: - The app's source
 
-    private static var sourcesRoot: URL {
-        URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("OpenGlasses/Sources")
-    }
-
     /// Each file that could hold a message, by its path under `Sources`.
     private func sources() throws -> [String: String] {
-        let root = Self.sourcesRoot
-        let paths = try FileManager.default.subpathsOfDirectory(atPath: root.path).filter { $0.hasSuffix(".swift") }
-        XCTAssertGreaterThan(paths.count, 500, "the guard has lost sight of the sources")
+        let files = SourceTree.appFiles
+        XCTAssertGreaterThan(files.count, 500, "the guard has lost sight of the sources")
         var found: [String: String] = [:]
-        for path in paths {
-            let text = try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
-            if text.contains("DebugEvent") || text.contains("send(.debug") || Self.helpers[path] != nil {
+        for file in files {
+            let path = file.path
+            let text = file.text
+            if (file.mentions("DebugEvent") && text.contains("DebugEvent"))
+                || (file.mentions("send(.debug") && text.contains("send(.debug")) || Self.helpers[path] != nil {
                 found[path] = text
             }
         }

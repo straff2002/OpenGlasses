@@ -34,15 +34,23 @@ final class NetworkRouteRegistryTests: XCTestCase {
             .appendingPathComponent("Sources")
     }
 
-    /// Owning type name -> the files it was seen in.
+    /// Owning type name -> the files it was seen in. A pure function of the sources, so it is
+    /// scraped once per test process, from the shared read of the tree.
     private static func scrapeTransportOwners() throws -> [String: Set<String>] {
-        let root = appSourcesDirectory
-        guard let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) else {
-            throw XCTSkip("Could not enumerate \(root.path)")
+        guard !SourceTree.appFiles.isEmpty else {
+            throw XCTSkip("Could not enumerate \(appSourcesDirectory.path)")
         }
+        return transportOwners
+    }
+
+    private static let transportOwners: [String: Set<String>] = {
         var owners: [String: Set<String>] = [:]
-        for case let url as URL in walker where url.pathExtension == "swift" {
-            guard let text = try? String(contentsOf: url, encoding: .utf8) else { continue }
+        for file in SourceTree.appFiles {
+            let text = file.text
+            let url = file.url
+            // Only a line naming a token makes an owner, and the brace tracking below only says
+            // whose that line is: a file naming none of them owns nothing.
+            guard NetworkRouteRegistryTests.transportTokens.contains(where: file.mentions) else { continue }
             let fallbackName = url.deletingPathExtension().lastPathComponent
             var depth = 0
             var stack: [(name: String, depth: Int)] = []
@@ -52,13 +60,16 @@ final class NetworkRouteRegistryTests: XCTestCase {
                 if trimmed.hasPrefix("//") { continue }
                 let code = raw.components(separatedBy: "//").first ?? raw
 
-                // Registry labels and diagnostic strings are not transport references.
-                let references = code.replacingOccurrences(of: #""(?:\\.|[^"\\])*""#,
-                                                          with: "", options: .regularExpression)
-                if Self.transportTokens.contains(where: { Self.containsToken($0, in: references) }) {
-                    owners[stack.first?.name ?? fallbackName, default: []].insert(url.lastPathComponent)
+                // Registry labels and diagnostic strings are not transport references. The literals
+                // are only stripped from a line that names a token at all.
+                if NetworkRouteRegistryTests.transportTokens.contains(where: code.contains) {
+                    let references = code.replacingOccurrences(of: #""(?:\\.|[^"\\])*""#,
+                                                              with: "", options: .regularExpression)
+                    if NetworkRouteRegistryTests.transportTokens.contains(where: { NetworkRouteRegistryTests.containsToken($0, in: references) }) {
+                        owners[stack.first?.name ?? fallbackName, default: []].insert(url.lastPathComponent)
+                    }
                 }
-                if code.contains("{"), let declared = Self.declaredTypeName(in: code) {
+                if code.contains("{"), let declared = NetworkRouteRegistryTests.declaredTypeName(in: code) {
                     stack.append((declared, depth))
                 }
                 depth += code.filter { $0 == "{" }.count - code.filter { $0 == "}" }.count
@@ -66,7 +77,7 @@ final class NetworkRouteRegistryTests: XCTestCase {
             }
         }
         return owners
-    }
+    }()
 
     /// A whole-word match, so `URLSessionGatewaySocket` is not read as a `URLSession` use.
     private static func containsToken(_ token: String, in text: String) -> Bool {
@@ -183,13 +194,9 @@ final class NetworkRouteRegistryTests: XCTestCase {
             let sender = try XCTUnwrap(route.officeEngineSender)
             XCTAssertTrue(route.owningTypes.isEmpty && route.transportDelegatedTo == nil,
                           "\(route.rawValue) names a sender over the office engine and another transport")
-            guard let walker = FileManager.default.enumerator(at: Self.appSourcesDirectory,
-                                                              includingPropertiesForKeys: nil) else {
-                return XCTFail("Could not enumerate the sources")
-            }
             var declaring: [String] = []
-            for case let url as URL in walker where url.pathExtension == "swift" {
-                let text = try String(contentsOf: url, encoding: .utf8)
+            for file in SourceTree.appSources() where file.mentions(sender) {
+                let text = file.text
                 if text.contains("final class \(sender)") { declaring.append(text) }
             }
             XCTAssertEqual(declaring.count, 1, "\(sender) should be declared exactly once")
@@ -211,13 +218,9 @@ final class NetworkRouteRegistryTests: XCTestCase {
             XCTAssertTrue(route.owningTypes.isEmpty && route.transportDelegatedTo == nil
                               && route.officeEngineSender == nil,
                           "\(route.rawValue) names a sender over the hardened client and another transport")
-            guard let walker = FileManager.default.enumerator(at: Self.appSourcesDirectory,
-                                                              includingPropertiesForKeys: nil) else {
-                return XCTFail("Could not enumerate the sources")
-            }
             var declaring: [String] = []
-            for case let url as URL in walker where url.pathExtension == "swift" {
-                let text = try String(contentsOf: url, encoding: .utf8)
+            for file in SourceTree.appSources() where file.mentions(sender) {
+                let text = file.text
                 if text.contains("struct \(sender)") || text.contains("final class \(sender)") {
                     declaring.append(text)
                 }

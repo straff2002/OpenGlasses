@@ -478,12 +478,7 @@ final class SettingsIndexTests: XCTestCase {
         return result
     }
 
-    static let viewSources: [(file: String, text: String)] = {
-        let root = SettingsHubTests.repoRoot.appendingPathComponent("OpenGlasses/Sources/App/Views")
-        let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)?
-            .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" } ?? []
-        return files.compactMap { url in
-            (try? String(contentsOf: url, encoding: .utf8)).map { (url.lastPathComponent, $0) }
-        }
-    }()
+    /// The `.swift` files under `OpenGlasses/Sources/App/Views`, from the shared read of the tree.
+    static let viewSources: [(file: String, text: String)] =
+        SourceTree.appSources(under: "App/Views").map { (file: $0.name, text: $0.text) }
 }

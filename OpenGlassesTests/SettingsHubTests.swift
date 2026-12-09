@@ -259,15 +259,27 @@ final class SettingsHubTests: XCTestCase {
             .deletingLastPathComponent()  // <repo>
     }
 
-    private static let viewSources: [String] = {
-        let root = repoRoot.appendingPathComponent("OpenGlasses/Sources/App/Views")
-        let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)?
-            .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" } ?? []
-        return files.compactMap { try? String(contentsOf: $0, encoding: .utf8) }
-    }()
+    /// The `.swift` files under `OpenGlasses/Sources/App/Views`, from the shared read of the tree.
+    private static let viewSources: [String] = SourceTree.appSources(under: "App/Views").map(\.text)
 
     /// The text of `struct <name>` up to the next top-level declaration.
     private func structBody(_ name: String) throws -> String {
+        // The sources don't change within a run, so each body is searched for once and kept.
+        Self.bodiesLock.lock()
+        let kept = Self.bodies[name]
+        Self.bodiesLock.unlock()
+        if let kept { return kept }
+        let body = try Self.searchStructBody(name)
+        Self.bodiesLock.lock()
+        Self.bodies[name] = body
+        Self.bodiesLock.unlock()
+        return body
+    }
+
+    private static let bodiesLock = NSLock()
+    private static var bodies: [String: String] = [:]
+
+    private static func searchStructBody(_ name: String) throws -> String {
         for source in Self.viewSources {
             guard let start = source.range(of: "\nstruct \(name): View {")
                 ?? source.range(of: "\nstruct \(name): View{") else { continue }

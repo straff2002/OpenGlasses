@@ -369,12 +369,16 @@ final class CoachingIntakeTests: CoachingJobTestCase {
     /// and the job's own decoding write the job's coaching, and the reply file's type has no route
     /// to the runner, the tool or the job.
     func testOnlyTheMatcherMakesTheTokenAndOnlyTheLoaderWritesTheJob() throws {
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("OpenGlasses/Sources")
-        let enumerator = try XCTUnwrap(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
-        for case let url as URL in enumerator where url.pathExtension == "swift" {
-            let relative = String(url.path.dropFirst(root.path.count + 1))
-            var code = try String(contentsOf: url, encoding: .utf8)
+        let replyReaders = ["Services/FieldAssist/FieldSessionService.swift", "Services/FieldAssist/ProcedureRunner.swift",
+                            "Services/NativeTools/ProcedureRunnerTool.swift", "Services/FieldAssist/WorkRecord.swift"]
+        for file in SourceTree.appSources() {
+            let relative = file.path
+            // Every check below needs one of these names in the code, and dropping comments only
+            // removes text: a file that names none of them, and is not a reply reader, is skipped.
+            guard replyReaders.contains(relative)
+                    || ["AcceptedCoaching(", "ExpertCoachingReceived(", "expertCoaching"].contains(where: file.mentions)
+            else { continue }
+            var code = file.text
             code = code.replacingOccurrences(of: #"//[^\n]*"#, with: " ", options: .regularExpression)
             if code.range(of: #"\bAcceptedCoaching\("#, options: .regularExpression) != nil {
                 XCTAssertEqual(relative, "Services/FieldAssist/Experts/ExpertCoachingIntake.swift",
@@ -387,8 +391,7 @@ final class CoachingIntakeTests: CoachingJobTestCase {
                 XCTAssertTrue(["Services/FieldAssist/FieldSession.swift", "Services/FieldAssist/FieldSessionService.swift"].contains(relative),
                               "\(relative) writes a job's coaching; only the loader may")
             }
-            if ["Services/FieldAssist/FieldSessionService.swift", "Services/FieldAssist/ProcedureRunner.swift",
-                "Services/NativeTools/ProcedureRunnerTool.swift", "Services/FieldAssist/WorkRecord.swift"].contains(relative) {
+            if replyReaders.contains(relative) {
                 XCTAssertNil(code.range(of: #"\bExpertCoachingReply\b"#, options: .regularExpression),
                              "\(relative) names the reply file's type; only an accepted reply reaches the job")
             }

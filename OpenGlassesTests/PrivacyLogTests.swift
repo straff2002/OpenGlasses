@@ -823,7 +823,9 @@ final class PrivacyLogTests: XCTestCase {
         "OpenGlasses/Sources/Services/NativeTools/ShazamTool.swift",
     ]
 
+    /// A file's text. An app source comes from the shared read of the tree; anything else from disk.
     private func sourceText(_ relativePath: String) throws -> String {
+        if let file = SourceTree.appSource(repoPath: relativePath) { return file.text }
         let url = Self.repoRoot.appendingPathComponent(relativePath)
         return try String(contentsOf: url, encoding: .utf8)
     }
@@ -944,12 +946,20 @@ final class PrivacyLogTests: XCTestCase {
     // pins the script's default mode so the two halves cannot silently diverge.
 
     private func allSourceFiles() throws -> [String] {
-        try FileManager.default
-            .subpathsOfDirectory(atPath: Self.repoRoot.appendingPathComponent("OpenGlasses/Sources").path)
-            .filter { $0.hasSuffix(".swift") }
-            .map { "OpenGlasses/Sources/\($0)" }
-            .sorted()
+        SourceTree.appSources().map(\.repoPath).sorted()
     }
+
+    /// `loggingLines(in:)` finds lines holding `NSLog(` or `print(`; a text with neither has none.
+    private func mayLog(_ path: String, _ source: String) -> Bool {
+        has(path, source, "NSLog(") || has(path, source, "print(")
+    }
+
+    /// `text.contains(needle)`, with a byte search of the shared copy of an app source first: it is
+    /// true wherever `contains` is, and far cheaper, so most files are ruled out without `contains`.
+    private func has(_ path: String, _ text: String, _ needle: String) -> Bool {
+        (SourceTree.appSource(repoPath: path)?.mentions(needle) ?? true) && text.contains(needle)
+    }
+
 
     /// Paths exempted by `Scripts/privacy-logging-allowlist.txt`, and whether each carried a
     /// reason. The gate treats a reason-less entry as a failure, and so does this.
@@ -977,7 +987,9 @@ final class PrivacyLogTests: XCTestCase {
         let exempt = Set(try allowlist().map(\.path))
         var offenders: [String] = []
         for path in try allSourceFiles() where !exempt.contains(path) {
-            for line in loggingLines(in: try sourceText(path)) {
+            let source = try sourceText(path)
+            guard mayLog(path, source) else { continue }
+            for line in loggingLines(in: source) {
                 offenders.append("\(path): \(line.trimmingCharacters(in: .whitespaces))")
             }
         }
@@ -992,7 +1004,9 @@ final class PrivacyLogTests: XCTestCase {
     func testNoLogCallCarriesContentOrLocalizedDescription() throws {
         var offenders: [String] = []
         for path in try allSourceFiles() {
-            for line in loggingLines(in: try sourceText(path)) {
+            let source = try sourceText(path)
+            guard mayLog(path, source) else { continue }
+            for line in loggingLines(in: source) {
                 if line.contains("localizedDescription") {
                     offenders.append("\(path): localizedDescription — use SafeErrorSummary:\n\(line)")
                 }
@@ -1021,8 +1035,11 @@ final class PrivacyLogTests: XCTestCase {
 
     func testNoDebugEventInterpolatesSpokenOrReplyText() throws {
         var offenders: [String] = []
+        // The scan walks every character looking for `addDebugEvent(`; only files that hold it are walked.
         for path in try allSourceFiles() {
-            for expression in Self.debugEventInterpolations(in: try sourceText(path))
+            let source = try sourceText(path)
+            guard has(path, source, "addDebugEvent(") else { continue }
+            for expression in Self.debugEventInterpolations(in: source)
             where Self.carriesSpokenContent(expression) {
                 offenders.append("\(path): addDebugEvent interpolates \\(\(expression))")
             }
@@ -1178,14 +1195,11 @@ final class PrivacyLogTests: XCTestCase {
     /// would be identifier-shaped, so `PrivacyToken` would keep it — the type is a shape filter,
     /// not a secret detector. This is the check that keeps the assumption true.
     func testJSONStoreSlotNamesAreLiterals() throws {
-        let sources = try FileManager.default
-            .subpathsOfDirectory(atPath: Self.repoRoot.appendingPathComponent("OpenGlasses/Sources").path)
-            .filter { $0.hasSuffix(".swift") }
-            .map { "OpenGlasses/Sources/\($0)" }
+        let sources = SourceTree.appSources().map(\.repoPath)
         var callSites = 0
         for path in sources where path != "OpenGlasses/Sources/Services/Persistence/JSONStore.swift" {
             let source = try sourceText(path)
-            guard source.contains("JSONStore.") else { continue }
+            guard has(path, source, "JSONStore.") else { continue }
             for line in source.split(separator: "\n").map(String.init) where line.contains("name: ") {
                 guard line.contains("JSONStore.") else { continue }
                 callSites += 1
@@ -1591,7 +1605,7 @@ final class PrivacyLogTests: XCTestCase {
         // someone thought the hatch was usable.
         for path in try allSourceFiles()
         where path != "OpenGlasses/Sources/Utils/PrivacyLog.swift" {
-            XCTAssertFalse(try sourceText(path).contains("debugContent"),
+            XCTAssertFalse(has(path, try sourceText(path), "debugContent"),
                            "\(path) references PrivacyLog.debugContent — the hatch is a local, "
                                + "uncommitted debugging aid, not an API")
         }

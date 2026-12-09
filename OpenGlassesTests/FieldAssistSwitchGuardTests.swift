@@ -40,13 +40,12 @@ final class FieldAssistSwitchGuardTests: XCTestCase {
     }
 
     func testNoSourceWritesTheSwitchOffFromAnEntitlementCheck() throws {
-        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-        let sources = root.appendingPathComponent("OpenGlasses/Sources")
-        let paths = try FileManager.default.subpathsOfDirectory(atPath: sources.path).filter { $0.hasSuffix(".swift") }
+        let entitlementReads = ["fieldAssistUnlocked", "hasCheckedEntitlements", "isFieldAssistPurchased"]
         var offenders: [String] = []
-        for path in paths {
-            let text = try String(contentsOf: sources.appendingPathComponent(path), encoding: .utf8)
-            for (index, line) in text.components(separatedBy: .newlines).enumerated() {
+        // An offending line reads the entitlement, so a file that never names it has none.
+        for file in SourceTree.appSources() where entitlementReads.contains(where: file.mentions) {
+            let path = file.path
+            for (index, line) in file.lines.enumerated() {
                 let code = line.components(separatedBy: "//").first ?? ""
                 let checksEntitlement = code.contains("fieldAssistUnlocked") || code.contains("hasCheckedEntitlements")
                     || code.contains("isFieldAssistPurchased")
