@@ -245,6 +245,61 @@ func token(s string) bool {
 // invitation's address and an approval's office address. Either is a route hint.
 func PrivateAddress(s string) bool { return privateAddress(s) }
 
+// RouteAddress says whether s is a route hint an invitation's address or an approval's office
+// address may carry: `host:port`, the host being a private IPv4 address in canonical dotted form
+// (the office network) or a public DNS name (a hosted office reached over the internet), and the
+// port 1-65535 in canonical spelling. A public IP literal, loopback, wildcard, link-local and
+// single-label or local-only names are refused. It is never authority: the phone pins the office
+// transport identity whatever the address.
+func RouteAddress(s string) bool {
+	host, port, e := net.SplitHostPort(s)
+	if e != nil {
+		return false
+	}
+	n, e := strconv.Atoi(port)
+	if e != nil || n < 1 || n > 65535 || strconv.Itoa(n) != port {
+		return false
+	}
+	return privateHost(host) || publicName(host)
+}
+
+func privateHost(host string) bool {
+	ip := net.ParseIP(host)
+	return ip != nil && ip.To4() != nil && ip.To4().String() == host && ip.IsPrivate()
+}
+
+// publicName accepts a lower-case DNS name of at least two labels: letters, digits and hyphens,
+// no label starting or ending with a hyphen, the last label not all digits (so no IP literal),
+// at most 253 bytes. Names that only mean something on one network are refused.
+func publicName(host string) bool {
+	if len(host) < 4 || len(host) > 253 || strings.ToLower(host) != host {
+		return false
+	}
+	labels := strings.Split(host, ".")
+	if len(labels) < 2 {
+		return false
+	}
+	for _, label := range labels {
+		if len(label) < 1 || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
+			return false
+		}
+		for _, c := range label {
+			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
+				return false
+			}
+		}
+	}
+	last := labels[len(labels)-1]
+	if _, e := strconv.Atoi(last); e == nil {
+		return false
+	}
+	switch last {
+	case "local", "localhost", "internal", "lan", "home", "invalid", "test", "example":
+		return false
+	}
+	return true
+}
+
 // privateAddress accepts only `a.b.c.d:port` on a private IPv4 network. It is a route hint.
 func privateAddress(s string) bool {
 	host, port, e := net.SplitHostPort(s)
@@ -274,7 +329,7 @@ func (i Invitation) valid() bool {
 	key, ok := publicKey(i.OfficeApplicationKey)
 	return ok && i.Version == 1 && i.Kind == InvitationKind && token(i.Invitation) &&
 		safeIdentifier(i.OrganizationID) && i.OfficeID == OfficeID(key) && transportID(i.OfficeTransportID) &&
-		privateAddress(i.Address) && instant(i.IssuedAt) && instant(i.ExpiresAt) &&
+		RouteAddress(i.Address) && instant(i.IssuedAt) && instant(i.ExpiresAt) &&
 		i.ExpiresAt > i.IssuedAt && i.ExpiresAt-i.IssuedAt <= MaximumLifetime
 }
 
@@ -434,7 +489,7 @@ func (a Approval) valid() bool {
 		safeIdentifier(a.EnrolmentID) && transportID(a.PhoneTransportID) &&
 		len(a.ProfileDocument) > 0 && len(a.ProfileDocument) <= maximumProfile &&
 		len(a.LicenceCode) > 0 && len(a.LicenceCode) <= maximumLicence &&
-		len(a.PeerBinding) > 0 && len(a.PeerBinding) <= maximumPeerBinding && privateAddress(a.OfficeAddress) &&
+		len(a.PeerBinding) > 0 && len(a.PeerBinding) <= maximumPeerBinding && RouteAddress(a.OfficeAddress) &&
 		instant(a.IssuedAt)
 }
 

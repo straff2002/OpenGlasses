@@ -67,10 +67,13 @@ type ServeRequest struct {
 	Invitation     string `json:"invitation"`
 	OrganizationID string `json:"organizationID"`
 	Address        string `json:"address"`
-	IssuedAt       int64  `json:"issuedAt"`
-	ExpiresAt      int64  `json:"expiresAt"`
-	Certificate    string `json:"certificate"`
-	Key            string `json:"key"`
+	// Advertise is the host:port the invitation names when the office is reached through an
+	// ingress (a public DNS name); empty names the bound address.
+	Advertise   string `json:"advertise"`
+	IssuedAt    int64  `json:"issuedAt"`
+	ExpiresAt   int64  `json:"expiresAt"`
+	Certificate string `json:"certificate"`
+	Key         string `json:"key"`
 }
 
 // listen is nil in the helper, which listens on the requested private address. Tests bind
@@ -245,7 +248,7 @@ func serve(root string, first []byte, in io.Reader, out io.Writer) int {
 		}
 		return 1
 	}
-	cfg := bootstrap.Config{Invitation: r.Invitation, OrganizationID: r.OrganizationID, Address: r.Address,
+	cfg := bootstrap.Config{Invitation: r.Invitation, OrganizationID: r.OrganizationID, Address: r.Address, Advertise: r.Advertise,
 		IssuedAt: r.IssuedAt, ExpiresAt: r.ExpiresAt, Certificate: certificate, OfficeKey: o.Key, Listen: listen}
 	if bootstrap.Converse(cfg, o.IssuePeerBinding, in, out) != nil {
 		return 1

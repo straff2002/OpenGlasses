@@ -357,3 +357,25 @@ func TestOnlyADirectConnectionToAPrivateAddressIsLocal(t *testing.T) {
 		}
 	}
 }
+
+// A hosted office is reached by its public name. Only the automatic policy may dial one: an
+// office-network-only connection never leaves the private network.
+func TestManagedOfficeAutomaticMayDialAHostedOfficesPublicName(t *testing.T) {
+	self, office := protocol.NewDeviceID([]byte("phone")), protocol.NewDeviceID([]byte("office"))
+	hint := "tcp://acme.office.example.nz:22000"
+	conf, err := managedOfficeConfig(self, office, "automatic", hint)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := managedPeer(t, conf, office).Addresses; !reflect.DeepEqual(got, []string{hint, "dynamic"}) {
+		t.Fatalf("addresses %v", got)
+	}
+	if _, err := managedOfficeConfig(self, office, "privateLan", hint); err == nil {
+		t.Fatal("office network only accepted a public name")
+	}
+	for _, bad := range []string{"tcp://Acme.office.example.nz:22000", "tcp://acme.office.example.nz", "tcp://office.local:22000", "tcp://acme.office.example.nz:0"} {
+		if _, err := managedOfficeConfig(self, office, "automatic", bad); err == nil {
+			t.Errorf("automatic accepted %q", bad)
+		}
+	}
+}

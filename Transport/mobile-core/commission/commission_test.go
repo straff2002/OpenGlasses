@@ -398,3 +398,20 @@ func TestTheGoldenFixturesAreCurrentAndReadBack(t *testing.T) {
 		t.Fatal("refusal fixture did not read as a refusal")
 	}
 }
+
+func TestARouteAddressIsAPrivateIPv4OrAPublicName(t *testing.T) {
+	for _, ok := range []string{"192.168.1.24:22000", "10.0.0.5:1", "acme.office.example.nz:22000", "a-b.example.com:65535", "xn--caf-dma.example.com:443"} {
+		if !RouteAddress(ok) {
+			t.Errorf("%q refused", ok)
+		}
+	}
+	for _, bad := range []string{"", "8.8.8.8:22000", "127.0.0.1:22000", "0.0.0.0:22000", "169.254.1.1:22000", "[::1]:22000",
+		"localhost:22000", "office.local:22000", "printer:22000", "Acme.example.com:22000", "-a.example.com:22000", "a-.example.com:22000",
+		"a..example.com:22000", "example.123:22000", "acme.example.com", "acme.example.com:0", "acme.example.com:65536",
+		"acme.example.com:022000", "acme.example.com:+1", "tcp://acme.example.com:22000", "acme.example.com/x:22000",
+		"user@acme.example.com:22000", "acme_x.example.com:22000", "acme.example.com :22000"} {
+		if RouteAddress(bad) {
+			t.Errorf("%q accepted", bad)
+		}
+	}
+}

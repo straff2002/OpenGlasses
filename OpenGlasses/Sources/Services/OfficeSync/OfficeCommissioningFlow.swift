@@ -159,10 +159,13 @@ enum OfficeCommissioningFlow {
     // MARK: - The office connection
 
     /// The address the managed connection dials, from the approval's `officeAddress`: exactly
-    /// `a.b.c.d:port`, no scheme, on a private IPv4 network (10/8, 172.16/12, 192.168/16),
-    /// returned as `tcp://a.b.c.d:port` — the URL form the managed-office engine requires and the
+    /// `host:port`, no scheme, the host a private IPv4 address (10/8, 172.16/12, 192.168/16) or a
+    /// hosted office's public DNS name (lower-case letters, digits and hyphens in at least two
+    /// labels, the last not all digits, and not a name that only means something on one network).
+    /// Returned as `tcp://host:port` — the URL form the managed-office engine requires and the
     /// pairing sheet's typed field already uses. A route hint only: the engine still pins the
-    /// office's certificate to the approved binding. Nil for anything else, which is not dialled.
+    /// office's certificate to the approved binding, and under the office-network-only policy it
+    /// refuses a name. Nil for anything else, which is not dialled.
     static func managedOfficeAddress(_ hint: String) -> String? {
         let hostAndPort = hint.split(separator: ":", omittingEmptySubsequences: false)
         guard hostAndPort.count == 2 else { return nil }
@@ -171,15 +174,39 @@ enum OfficeCommissioningFlow {
                   part == "0" || part.first != "0", let value = Int(part), value <= max else { return nil }
             return value
         }
-        let octets = hostAndPort[0].split(separator: ".", omittingEmptySubsequences: false)
-        guard octets.count == 4 else { return nil }
-        let values = octets.compactMap { decimal($0, max: 255) }
-        guard values.count == 4, let port = decimal(hostAndPort[1], max: 65_535), port >= 1 else { return nil }
-        let isPrivate = values[0] == 10
+        guard let port = decimal(hostAndPort[1], max: 65_535), port >= 1 else { return nil }
+        let host = hostAndPort[0]
+        guard isPrivateIPv4(host) || isPublicName(host) else { return nil }
+        return "tcp://\(host):\(port)"
+    }
+
+    private static func isPrivateIPv4(_ host: Substring) -> Bool {
+        let octets = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard octets.count == 4 else { return false }
+        let values: [Int] = octets.compactMap { part in
+            guard !part.isEmpty, part.count <= 3, part.allSatisfy({ $0.isASCII && $0.isNumber }),
+                  part == "0" || part.first != "0", let value = Int(part), value <= 255 else { return nil }
+            return value
+        }
+        guard values.count == 4 else { return false }
+        return values[0] == 10
             || (values[0] == 172 && (16...31).contains(values[1]))
             || (values[0] == 192 && values[1] == 168)
-        guard isPrivate else { return nil }
-        return "tcp://\(hostAndPort[0]):\(port)"
+    }
+
+    private static let oneNetworkOnlyNames: Set<Substring> =
+        ["local", "localhost", "internal", "lan", "home", "invalid", "test", "example"]
+
+    private static func isPublicName(_ host: Substring) -> Bool {
+        guard host.count >= 4, host.count <= 253 else { return false }
+        let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard labels.count >= 2, let last = labels.last else { return false }
+        let allowed = Set("abcdefghijklmnopqrstuvwxyz0123456789-")
+        for label in labels {
+            guard (1...63).contains(label.count), label.first != "-", label.last != "-",
+                  label.allSatisfy({ allowed.contains($0) }) else { return false }
+        }
+        return !last.allSatisfy({ $0.isASCII && $0.isNumber }) && !oneNetworkOnlyNames.contains(last)
     }
 
     // MARK: - The comparison code

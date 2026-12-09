@@ -99,8 +99,8 @@ func CommissionComparison(invitationEnvelope, redemptionEnvelope string) (string
 // The caller repeats the call with the same arguments about every two seconds while it is
 // awaiting, until expiresAt. An approval's profile, licence and peer binding are not verified
 // here: verify them with the existing setup-file and binding checks, show the review, then
-// apply. officeAddress is the office sync engine's `a.b.c.d:port` on a private IPv4 network, a
-// route hint: pass "tcp://" + officeAddress as the address of Client.StartManagedOffice, with the
+// apply. officeAddress is the office sync engine's `host:port` (a private IPv4 address, or a hosted
+// office's public DNS name), a route hint: pass "tcp://" + officeAddress as the address of Client.StartManagedOffice, with the
 // office transport identity from the verified peer binding. An error (no route, a certificate that is not the office's, an answer that does not
 // verify) decides nothing; the caller may try again until expiresAt.
 func CommissionExchange(invitationEnvelope, redemptionEnvelope string) (string, error) {

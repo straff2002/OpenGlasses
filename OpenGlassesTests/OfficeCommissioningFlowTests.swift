@@ -203,6 +203,17 @@ final class OfficeCommissioningFlowTests: XCTestCase {
 
     // MARK: - The office connection
 
+    func testAHostedOfficesPublicNameIsDialledInTheEnginesForm() {
+        XCTAssertEqual(OfficeCommissioningFlow.managedOfficeAddress("acme.office.example.nz:22000"), "tcp://acme.office.example.nz:22000")
+        XCTAssertEqual(OfficeCommissioningFlow.managedOfficeAddress("a-b.example.com:65535"), "tcp://a-b.example.com:65535")
+        for refused in ["Acme.example.com:22000", "printer:22000", "localhost:22000", "acme.example.com", "acme.example.com:0",
+                        "acme.example.com:022000", "-a.example.com:22000", "a-.example.com:22000", "a..example.com:22000",
+                        "example.123:22000", "acme.internal:22000", "acme.example.com/x:22000", "user@acme.example.com:22000",
+                        "tcp://acme.example.com:22000", "acme_x.example.com:22000", "8.8.8.8:22000"] {
+            XCTAssertNil(OfficeCommissioningFlow.managedOfficeAddress(refused), refused)
+        }
+    }
+
     func testOnlyAPrivateIPv4AddressIsDialledInTheEnginesForm() {
         XCTAssertEqual(OfficeCommissioningFlow.managedOfficeAddress("192.168.1.24:22000"), "tcp://192.168.1.24:22000")
         XCTAssertEqual(OfficeCommissioningFlow.managedOfficeAddress("10.0.0.5:1"), "tcp://10.0.0.5:1")
