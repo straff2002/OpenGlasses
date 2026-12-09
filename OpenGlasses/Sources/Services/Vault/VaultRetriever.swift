@@ -1154,6 +1154,9 @@ struct VaultRetriever {
         return unboundedPromptBlock(bounded.outcome, leadIn: leadIn) + bounded.notice
     }
 
+    /// How the refusal `boundedOutcome` returns begins, so a count can tell it apart (Plan NY P7).
+    static let didNotFitPrefix = "Retrieved evidence could not fit as complete passages."
+
     /// Select complete ranked passages, retaining citations, table headers and units together.
     /// Oversized evidence is explicitly unavailable; a partial warning must not look complete.
     static func boundedOutcome(_ outcome: RetrievalOutcome, characterLimit: Int) -> (outcome: RetrievalOutcome, notice: String) {
@@ -1177,7 +1180,7 @@ struct VaultRetriever {
         guard omitted > 0 else { return (outcome, "") }
         let notice = "\n\n\(omitted) manual passages omitted by the context budget. Do not assume omitted warnings or evidence are absent; narrow the lookup or open the cited manual before relying on incomplete coverage."
         guard !selected.isEmpty else {
-            return (.insufficient(reason: "Retrieved evidence could not fit as complete passages. Narrow the lookup; do not diagnose from missing evidence."), notice)
+            return (.insufficient(reason: Self.didNotFitPrefix + " Narrow the lookup; do not diagnose from missing evidence."), notice)
         }
         if case .teamLearningOnly = outcome { return (.teamLearningOnly(selected), notice) }
         // A bounded `.sufficient` keeps its promise: a learning is never sufficient alone, so a

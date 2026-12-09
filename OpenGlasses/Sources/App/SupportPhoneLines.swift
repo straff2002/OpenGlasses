@@ -14,6 +14,8 @@ enum SupportPhoneLine: CaseIterable {
     case glasses, displayReadings, bandCheck, lensPage, lensFitCheck, lensAnswers, glassesVideoLink
     case voiceInvocations, inputsProbe, motionProbe
     case replyCheck, manualLanguages
+    /// Manual search since the app started: lookups, refusals by reason, second misses, older editions.
+    case manualLookups
     /// These two say the business is a clinic, and the second can hold its workbook's name.
     case clinicalStock, clinicWorkbook
     case goals, cards, scenarios
@@ -83,6 +85,11 @@ extension AppState {
             // Plan JY P1: each document's detected language and the model it is searched with, and
             // where each script's search model stands. Counts and labels only — no names or text.
             return ManualLanguageReport.current(store: documentStore)
+        case .manualLookups:
+            // Plan NY P7: manual lookups since the app started — by where they came from, answered,
+            // refused by reason, second misses in a turn, answered from an older edition. Counts
+            // only; never a question, a passage, a page or a manual's name.
+            return ManualLookupRecorder.reportLines
         case .clinicalStock:
             // Plan NJ P1: a clinic's stock history window, how it shares, and the medical mode's
             // pins. Case names and numbers only.

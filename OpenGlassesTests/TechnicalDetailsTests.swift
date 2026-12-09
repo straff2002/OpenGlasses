@@ -66,6 +66,7 @@ final class TechnicalDetailsTests: XCTestCase {
         case .motionProbe: return .glassesBuild("Glasses motion probe: ")
         case .replyCheck: return .technical("Reply check: ")
         case .manualLanguages: return .technical("Document languages: ")
+        case .manualLookups: return .technical("Manual lookups: ")
         // These two say the business is a clinic, and the second can hold its workbook's name.
         case .clinicalStock: return .fullReportsOnly("Stock list: ")
         case .clinicWorkbook: return .fullReportsOnly("Clinic workbook: ")
@@ -81,6 +82,7 @@ final class TechnicalDetailsTests: XCTestCase {
         // Everything a phone can have recorded, so each line that's only sometimes there is there.
         var technical = F.technical
         technical.counts.replyCheck.noteReplyNotEnglish()
+        technical.counts.manualLookups.record(.turn, refusal: nil)
         technical.counts.cards = TechnicalReport.Cards(
             isOn: true, kindsOff: [], customerTextsAllowed: true, shownNow: 1,
             metrics: PreparedCardMetricsSnapshot(counts: [:], draftOrigins: [:], fallbacks: [:]))

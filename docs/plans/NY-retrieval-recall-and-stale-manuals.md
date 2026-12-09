@@ -5,7 +5,7 @@ behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (o
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
-with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. The job's unit measured 2026-12-08: as scoped today it gains nothing (hit@4 49 → 49 of 110 on a second set), and with manuals that carry no document number spared it gains a little (51), behind `Config.manualSpareUnnumbered` (off by default). P6 built 2026-12-09 behind `Config.manualSymptomClarify` (off by default): a symptom that names no part, code or model asks one question, or offers the matching procedure, before searching; on a 12-question symptom key passes go 2 → 9 of 12 with the job's unit applied (0 → 8 without), counting a correct clarifying question, and none of the 438 questions in the ten other keys is sent to one; not yet tried on a phone. P3, P5 and P7 not built. Findings under P0; what P1, P2 and P4 measured or built under each.
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. The job's unit measured 2026-12-08: as scoped today it gains nothing (hit@4 49 → 49 of 110 on a second set), and with manuals that carry no document number spared it gains a little (51), behind `Config.manualSpareUnnumbered` (off by default). P6 built 2026-12-09 behind `Config.manualSymptomClarify` (off by default): a symptom that names no part, code or model asks one question, or offers the matching procedure, before searching; on a 12-question symptom key passes go 2 → 9 of 12 with the job's unit applied (0 → 8 without), counting a correct clarifying question, and none of the 438 questions in the ten other keys is sent to one; not yet tried on a phone. P7 built 2026-12-09: a retrieval gate in CI over a fictional manual written for the repository (hit@4 23 of 32, out-of-scope refusals 10 of 10, floor one question below; a deliberately broken retriever fails it), and manual lookup counts in the support report. P3 and P5 not built. Findings under P0; what P1, P2 and P4 measured or built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -780,6 +780,100 @@ defaulting off.
 
 **Done when:** CI fails on a deliberately broken retriever, and the counts appear in a support
 report from the simulator.
+
+#### What P7 built (2026-12-09)
+
+**The gate.** `Scripts/retrieval-eval/ci-gate.sh`, run by CI's `eval-harnesses` job after the
+compile check (job timeout 10 → 15 minutes, the step 5). It runs the Mac retrieval runner over
+`Scripts/retrieval-eval/fixtures/ci-gate/` and exits 1 below the floor in `minimums.json`. About
+25 seconds on a Mac, compile included.
+
+- **The manual** is a service manual for a fictional heat pump water heater, written for the
+  repository; no brand, model or value in it is real, and nothing was modelled on a licensed
+  manual. Eleven pages: safety, clearances and the condensate drain, the sequence of operation and
+  defrost, modes and set point, a fault-code list (F01–F09, A11, A12), clearing faults and the
+  service menu, a controller wiring page marked as a drawing, specifications, the yearly service
+  procedure, draining, replacing the sealed module, warranty. Two editions, 2025 and 2023, which
+  differ only in the maximum water temperature (70 °C against 65 °C). The files are `.txt` so the
+  workflow's `**.md` path filter never skips a change to them.
+- **The key**, `answers.jsonl`: 42 questions. 32 scored, of which 5 are false-premise (a new
+  optional `falsePremise` mark: the question rests on something the manual contradicts, and its
+  pages are the ones that correct it) and 1 asks for the 2023 edition (`asksOlder`); 10 out of
+  scope.
+- **The embedder in CI is `hash-bow.512`** (`RETRIEVAL_EVAL_EMBEDDER=hash`, `HashEmbedder.swift`): a
+  bag of words hashed into 512 signed buckets, unit length. A hosted runner has no downloaded model
+  (the search-trained model needs its package and a Python tokenizer), and Apple's sentence model is
+  an operating-system asset that can change with a runner image, so a floor recorded on it could
+  move with no change to the retriever. The hashed vectors are plain arithmetic. The evidence gate
+  it runs under is the sentence model's shipped rule (`RetrievalEvidencePolicy.default(for:
+  "nl-sentence.en")`), so the shipped lexical criterion and full-match floor are what refuse. Its
+  numbers say nothing about how well the shipped models retrieve.
+- **Built at `-Onone`** (`RETRIEVAL_EVAL_OPT`), as the compile check builds it, locally and in CI.
+- **The result and the floor.** Five local runs, identical each time:
+
+  | | Result | Floor (`minimums.json`) |
+  |---|---|---|
+  | hit@1 | 20 of 32 | ≥ 19 |
+  | hit@4 | 23 of 32 | ≥ 22 |
+  | Out-of-scope refused | 10 of 10 | ≥ 9 |
+  | False-premise hit@4 | 3 of 5 | ≥ 2 |
+  | In-scope refused | 4 | ≤ 5 |
+  | Superseded passages sent, unasked | 0 of 62 | ≤ 0 |
+
+  The floor also names the embedder and the key's size; a run on another embedder or another key is
+  refused rather than compared. The 9 misses read with `RETRIEVAL_EVAL_DETAIL=1`: 4 refused (the
+  bag of words shares too few terms with the page) and 5 answered from neighbouring pages; 8 are
+  ranking misses, 1 a recall miss. That is the embedder, not the retriever.
+- **A broken retriever fails it.** Three throwaway changes, none committed:
+  - `VaultRetriever.retrieve` dropping its top passage: `Scripts/retrieval-eval/ci-gate.sh` exit 1,
+    hit@1 13, hit@4 13, false-premise 1 (three floors failed).
+  - The same returning its passages in reverse order: exit 1, hit@1 12 (hit@4 unchanged at 23, as
+    it should be).
+  - The evidence gate loosened to the bare similarity floor (`RETRIEVAL_EVAL_GATE=floor`): exit 1,
+    out-of-scope refused 1 of 10.
+
+  Unchanged code: exit 0.
+- **A change that moves the numbers on purpose** records its new result in `minimums.json` in the
+  same pull request, one question below, and says why (`Scripts/retrieval-eval/README.md`, "The CI
+  gate").
+
+**The counts.** `ManualLookupTally` (pure) and `ManualLookupRecorder` (the app's one, in memory,
+since the app started), `Services/Vault/ManualLookupTally.swift`. The support report's phone lines
+gain one, after the document languages, in technical details and full reports alike:
+
+```
+Manual lookups: 4 (turn 2, tool 2) · answered 1 · refused 3 (noPassage 2, otherMachine 1) · second misses in a turn 1 · answered from an older edition 0
+```
+
+- **Lookups**, by where they came from: `turn`, the passages searched for a turn
+  (`FieldSessionService.manualPassagesContext`), counted on the turn's first build only, so a tool
+  round's rebuild is not a second lookup; `tool`, each `manual_lookup` call (`ManualLookupTool`).
+- **Refusals by reason**, from the sentence the outcome carries, read after the passage budget
+  (`VaultRetriever.boundedOutcome`) so evidence too long to send counts as the refusal it becomes:
+  `noPassage` (the evidence gate), `modelPageOnly`, `didNotFit`, `otherMachine` (the scope check,
+  before any search), `other`.
+- **Second misses in a turn**: a `manual_lookup` miss after another in the same turn, from the
+  existing per-turn miss count (`noteManualLookupMiss`).
+- **Answered from an older edition**: an answered lookup with a passage from a copy that does not
+  answer by default in the vault's editions (`DocumentEditions`, title years or P4's revisions,
+  whichever is on): an older edition the turn asked for, or a newer one a company's pin set aside.
+- Counts and case names only: never a question, a passage, a page or a manual's name.
+  `TechnicalReportGuardTests` lists the new fact, and `TechnicalDetailsTests` places the line.
+- **No setting.** The counts change nothing the wearer or the model sees; they are diagnostics, read
+  only by the report. The plan's rule puts new behaviour behind a flag, and this is not behaviour.
+
+**Tests.** `ManualLookupTallyTests` (the line, the reasons, the budget refusal, older editions, and
+the line in a support report's technical section built from the report fixtures with lookups
+recorded through the recorder: the simulator proof is this unit test, not a report sent from the
+app's screen); `DocumentEditionsTests.testLookupsAreCountedForTheSupportReport` (the wiring: per-turn
+lookups counted once per turn, an older-edition answer, two tool misses in one turn giving one
+second miss). Built and tested 2026-12-09: Debug, 214 tests in 12 classes passed (3 skipped, the
+local-vault evals), the report, privacy-log and retrieval suites included; Release simulator build
+succeeded.
+
+Owed: the first CI run of the gate on a hosted runner, which confirms the floor holds there (the
+hashed embedder should give the same numbers; if not, the floor is re-recorded from that run); and a
+report from a phone with real lookups in it.
 
 ## Order and dependencies
 

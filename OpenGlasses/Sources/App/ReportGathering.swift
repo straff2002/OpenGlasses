@@ -36,6 +36,7 @@ extension AppState {
         var counts = TechnicalReport.Counts()
         counts.replyCheck = BlindReplyCheckRecorder.tally
         counts.documents = ManualLanguageReport.currentCounts(store: documentStore)
+        counts.manualLookups = ManualLookupRecorder.tally
         counts.goals = GoalActivityReportLine.counts(goals: GoalStore.shared.goals,
                                                      entries: ActivityStore.shared.entries, now: Date())
         let kindsOff = PreparedCardKind.allCases.filter { !Config.preparedCardKindEnabled($0) && !$0.isOptIn }
