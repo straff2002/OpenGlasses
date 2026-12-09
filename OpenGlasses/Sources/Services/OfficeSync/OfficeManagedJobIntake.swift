@@ -21,8 +21,8 @@ final class OfficeManagedJobIntake: ObservableObject {
     /// What became of raising a job's review.
     enum Raised: Equatable, Sendable {
         case raised
-        /// The review is showing something else; ask again later.
-        case busy
+        /// The review is showing something else, named for the device log; ask again later.
+        case busy(String)
         /// The import refused the file now, though it would have offered it when it arrived.
         case refused(String)
         /// The job is already on this phone — the same office job at the same revision — so there
@@ -103,6 +103,9 @@ final class OfficeManagedJobIntake: ObservableObject {
     private var raised: Set<String> = []
     /// The digest of the job file the review is showing now, when it is showing one.
     var reviewShowing: String?
+    /// What the last busy review was showing, by `receiptID`, so a review left open logs once
+    /// rather than on every pass.
+    private var lastBusy: (receiptID: String, showing: String)?
 
     init(seams: Seams) {
         self.seams = seams
@@ -159,7 +162,7 @@ final class OfficeManagedJobIntake: ObservableObject {
         }
         guard let bytes = Data(base64Encoded: try await seams.transport.jobFile(messageID: job.messageID)),
               Self.sha256(bytes) == job.jobSHA256 else {
-            entry.reason = "The job file on this phone is not the one the office sent."
+            entry.reason = Self.notTheJobSent
             try record(entry)
             return
         }
@@ -203,15 +206,8 @@ final class OfficeManagedJobIntake: ObservableObject {
         let waiting = ledger.entries.filter { $0.state == .awaitingReview }.sorted { $0.sequence < $1.sequence }
         // One review at a time: nothing is raised over one of ours that is still open.
         guard let next = waiting.first, !raised.contains(next.receiptID) else { return }
-        guard let bytes = Data(base64Encoded: try await seams.transport.jobFile(messageID: next.messageID)),
-              Self.sha256(bytes) == next.jobSHA256 else {
-            try update(next.receiptID) {
-                $0.state = .refused
-                $0.reason = "The job file on this phone is not the one the office sent."
-            }
-            return
-        }
-        switch seams.raise(bytes, Self.fileName(sequence: next.sequence)) {
+        let outcome = try await raise(next)
+        switch outcome {
         case .raised:
             raised.insert(next.receiptID)
         case .busy:
@@ -226,6 +222,42 @@ final class OfficeManagedJobIntake: ObservableObject {
         }
     }
 
+    /// Reads the committed bytes back and hands them to the review, logging what became of it.
+    /// Bytes that are not the job the office sent are refused here, before the review sees them.
+    private func raise(_ entry: Entry) async throws -> Raised {
+        let item = PrivateIdentifier(entry.messageID)
+        let encoded: String
+        do {
+            encoded = try await seams.transport.jobFile(messageID: entry.messageID)
+        } catch {
+            PrivacyLog.transfer(.officeJob, .reviewFailed, item: item, operation: PrivacyToken("jobFile"),
+                                error: SafeErrorSummary(error))
+            throw error
+        }
+        guard let bytes = Data(base64Encoded: encoded), Self.sha256(bytes) == entry.jobSHA256 else {
+            PrivacyLog.transfer(.officeJob, .reviewRefused, item: item, operation: PrivacyToken("notTheJobSent"))
+            return .refused(Self.notTheJobSent)
+        }
+        let outcome = seams.raise(bytes, Self.fileName(sequence: entry.sequence))
+        switch outcome {
+        case .raised:
+            lastBusy = nil
+            PrivacyLog.transfer(.officeJob, .reviewRaised, item: item, count: Int(clamping: entry.sequence))
+        case .busy(let showing):
+            if lastBusy?.receiptID != entry.receiptID || lastBusy?.showing != showing {
+                lastBusy = (entry.receiptID, showing)
+                PrivacyLog.transfer(.officeJob, .reviewBusy, item: item, operation: PrivacyToken(showing))
+            }
+        case .held:
+            PrivacyLog.transfer(.officeJob, .reviewHeld, item: item)
+        case .refused:
+            PrivacyLog.transfer(.officeJob, .reviewRefused, item: item, operation: PrivacyToken("import"))
+        }
+        return outcome
+    }
+
+    static let notTheJobSent = "The job file on this phone is not the one the office sent."
+
     /// The review of the job file with this digest has ended: `added` when the technician took
     /// the job, false when they closed the review without it. A job put aside stays on this
     /// phone, is not raised again unasked, and can be reviewed again (`reviewPutAside`).
@@ -233,6 +265,8 @@ final class OfficeManagedJobIntake: ObservableObject {
         for entry in ledger.entries
         where entry.jobSHA256 == jobSHA256 && entry.state == .awaitingReview && raised.contains(entry.receiptID) {
             try? update(entry.receiptID) { $0.state = added ? .reviewed : .putAside }
+            PrivacyLog.transfer(.officeJob, added ? .reviewAnswered : .reviewPutAside,
+                                item: PrivateIdentifier(entry.messageID))
         }
     }
 
@@ -242,15 +276,7 @@ final class OfficeManagedJobIntake: ObservableObject {
     func reviewPutAside() async throws -> Raised? {
         let aside = ledger.entries.filter { $0.state == .putAside }.sorted { $0.sequence < $1.sequence }
         guard let next = aside.first else { return nil }
-        guard let bytes = Data(base64Encoded: try await seams.transport.jobFile(messageID: next.messageID)),
-              Self.sha256(bytes) == next.jobSHA256 else {
-            try update(next.receiptID) {
-                $0.state = .refused
-                $0.reason = "The job file on this phone is not the one the office sent."
-            }
-            return .refused("The job file on this phone is not the one the office sent.")
-        }
-        let outcome = seams.raise(bytes, Self.fileName(sequence: next.sequence))
+        let outcome = try await raise(next)
         switch outcome {
         case .raised:
             // Its review is open again: it is answered, or put aside, as the first time.

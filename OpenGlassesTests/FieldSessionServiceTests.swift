@@ -212,12 +212,87 @@ final class FieldSessionServiceTests: XCTestCase {
         XCTAssertEqual(restored.handoverWorkRecord(sessionId: job.id)?.accessClosure?.outcome, .deferred)
         XCTAssertThrowsError(try restored.exportSession(id: job.id))
 
-        // Simulate the crash window after metadata was closed but before the queue write.
+        // Simulate the crash window after metadata was closed but before the queue write: the
+        // session is closed and its handover not yet marked as queued.
         queue.deleteAll()
+        try clearHandoverMark(sessionId: job.id)
         try restored.closeManagedRecordForDeparture(id: job.id, reason: "Organisational access revoked")
         XCTAssertEqual(queue.pendingCount, 1)
         try restored.closeManagedRecordForDeparture(id: job.id, reason: "Organisational access revoked")
         XCTAssertEqual(queue.pendingCount, 1, "A retry must not duplicate the handover")
+
+        // Delivered: the queue lets the record go. Asking again sends nothing more.
+        queue.deleteAll()
+        try restored.closeManagedRecordForDeparture(id: job.id, reason: "Organisational access revoked")
+        XCTAssertEqual(queue.pendingCount, 0, "a delivered handover is not queued again")
+    }
+
+    /// 2026-12-09: a job closed when access ended was re-sent to the office as a new revision on
+    /// every launch and foreground. The repair pass asked only the queue, and a delivered record
+    /// is purged from it.
+    func testADeliveredAccessClosureIsNotQueuedAgainOnLaunchOrForeground() throws {
+        let queue = OfflineQueue(path: tempRoot.appendingPathComponent("delivered-handover.sqlite"))
+        service.offlineQueue = queue
+        let expiry = Date().addingTimeInterval(3600)
+        FieldAssistEntitlement.shared.provider = StubEntitlementProvider.subscriber(expiring: expiry)
+        let job = try service.startSession(vaultId: "refrigeration", assetId: nil)
+        FieldAssistEntitlement.shared.clock = { expiry }
+        service.reconcileAccess()
+        XCTAssertEqual(queue.pendingCount, 1)
+        XCTAssertNotNil(service.history.first { $0.id == job.id }?.handoverQueuedAt)
+
+        // The sync engine delivers it and purges the tombstone.
+        let op = try XCTUnwrap(queue.all(limit: 10).first { $0.sessionId == job.id })
+        queue.mark(op.id, state: .done)
+        queue.purgeDone()
+        XCTAssertFalse(queue.containsWorkRecord(sessionId: job.id))
+
+        // Foregrounds, and a relaunch: nothing is queued again.
+        service.reconcileAccess()
+        service.reconcileAccess()
+        let relaunched = FieldSessionService(sessionsRoot: tempRoot)
+        relaunched.offlineQueue = queue
+        relaunched.reconcileAccess()
+        XCTAssertEqual(queue.all(limit: 10).count, 0, "an unchanged record is not sent again")
+    }
+
+    /// A job closed before this build marked its handover: the repair cannot tell whether it was
+    /// delivered, so it queues it once more, marks it, and stops.
+    func testAnUnmarkedAccessClosureIsQueuedOnceThenMarked() throws {
+        let queue = OfflineQueue(path: tempRoot.appendingPathComponent("legacy-handover.sqlite"))
+        service.offlineQueue = queue
+        let expiry = Date().addingTimeInterval(3600)
+        FieldAssistEntitlement.shared.provider = StubEntitlementProvider.subscriber(expiring: expiry)
+        let job = try service.startSession(vaultId: "refrigeration", assetId: nil)
+        FieldAssistEntitlement.shared.clock = { expiry }
+        service.reconcileAccess()
+        queue.deleteAll()
+        try clearHandoverMark(sessionId: job.id)
+
+        let relaunched = FieldSessionService(sessionsRoot: tempRoot)
+        relaunched.offlineQueue = queue
+        relaunched.reconcileAccess()
+        XCTAssertEqual(queue.pendingCount, 1)
+        queue.deleteAll()
+        relaunched.reconcileAccess()
+        let again = FieldSessionService(sessionsRoot: tempRoot)
+        again.offlineQueue = queue
+        again.reconcileAccess()
+        XCTAssertEqual(queue.pendingCount, 0, "marked on disk, so a later launch leaves it too")
+    }
+
+    /// Rewrites a session's saved metadata as a build before `handoverQueuedAt` wrote it.
+    private func clearHandoverMark(sessionId: String) throws {
+        let file = tempRoot.appendingPathComponent(sessionId, isDirectory: true)
+            .appendingPathComponent("session.json")
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        var session = try decoder.decode(FieldSession.self, from: Data(contentsOf: file))
+        XCTAssertNotNil(session.handoverQueuedAt)
+        session.handoverQueuedAt = nil
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        try encoder.encode(session).write(to: file, options: .atomic)
     }
 
     func testRecordEscalationAppendsToSession() throws {

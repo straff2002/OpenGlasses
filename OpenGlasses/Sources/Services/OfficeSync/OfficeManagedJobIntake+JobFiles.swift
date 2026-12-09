@@ -12,21 +12,14 @@ extension OfficeManagedJobIntake.Seams {
             transport: transport,
             refusal: { jobFiles.refusal(for: $0) },
             raise: { data, fileName in
-                // Never over something the technician is already looking at.
-                guard jobFiles.stage == .idle else { return .busy }
-                // The same office job at the same revision is already here: nothing to show.
-                guard !jobFiles.isAlreadyHeld(data) else { return .held }
-                jobFiles.handle(data: data, fileName: fileName)
-                switch jobFiles.stage {
-                case .review:
-                    return .raised
-                case .refused(let message):
-                    return .refused(message)
-                case .alreadyHeld:
-                    jobFiles.dismiss()
-                    return .held
-                case .idle, .added:
-                    return .busy
+                // Never over something the technician is already looking at, and no stage at all
+                // unless there is a review to show: a refusal or a job already here is recorded
+                // by the intake, not flashed up and taken down again.
+                switch jobFiles.raise(data: data, fileName: fileName) {
+                case .raised: return .raised
+                case .busy(let showing): return .busy(showing)
+                case .refused(let message): return .refused(message)
+                case .held: return .held
                 }
             })
         seams.alreadyHeld = { jobFiles.isAlreadyHeld($0) }

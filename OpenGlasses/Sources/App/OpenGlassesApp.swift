@@ -419,16 +419,13 @@ struct OpenGlassesApp: App {
                 }
                 #endif
 
-                // A job file opened from Mail, Files or Messages (Plan FO P3c). Nothing is added
-                // from the file itself — this raises the review, and its one button is the write.
-                Color.clear
-                    .sheet(isPresented: Binding(
-                        get: { appState.jobFiles.stage != .idle },
-                        set: { if !$0 { appState.jobFiles.dismiss() } })) {
-                        JobFileReviewSheet(service: appState.jobFiles) {
-                            appState.openJobs(.list)
-                        }
-                    }
+                // A job file opened from Mail, Files or Messages (Plan FO P3c), or sent by the office
+                // over its connection. Nothing is added from the file itself — this raises the
+                // review, and its one button is the write. The host observes the service: this
+                // scene body observes only `appState`.
+                JobFileReviewHost(service: appState.jobFiles) {
+                    appState.openJobs(.list)
+                }
 
                 // A spreadsheet of van stock, opened from Mail or Files or picked on the Van Stock
                 // screen (Plan IH P3). Reading it changes nothing — this raises the review, and its
