@@ -106,14 +106,23 @@ jobs:
   # The Mac eval harnesses (Scripts/*/run.sh) compile a hand-kept list of app sources, not the app
   # target, so a new type in a listed file breaks them without breaking anything else — all four
   # had drifted before this job existed. Compiling them needs only the runner's toolchain: no
-  # project generation, no packages, no simulator. Nothing is run; there is no vault on a runner.
+  # project generation, no packages, no simulator.
+  #
+  # Then the retrieval gate (Plan NY P7): the retrieval runner over the fictional manual in
+  # Scripts/retrieval-eval/fixtures/ci-gate, on a hashed embedder that needs no model, checked
+  # against the recorded floor in minimums.json. It fails when a change to the chunker, retriever,
+  # evidence gate or edition rules loses answers or answers out-of-scope questions. A tripwire,
+  # not a measure of retrieval quality. Under a minute locally.
   eval-harnesses:
     runs-on: macos-26
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Eval harnesses compile
         run: ./Scripts/check-eval-harnesses.sh
+      - name: Retrieval gate (fictional manual, recorded floor)
+        timeout-minutes: 5
+        run: ./Scripts/retrieval-eval/ci-gate.sh
 
   # The App Store build is the phone-only variant (OPENGLASSES_PHONE_ONLY=1, compile flag
   # AVENKIN_PHONE_ONLY), which only Xcode Cloud's store workflow used to compile. Every other job

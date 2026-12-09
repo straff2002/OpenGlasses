@@ -16,8 +16,11 @@ mkdir -p "$build"
 
 # A compile-only check skips optimisation: what it checks is the file list, and -O is minutes slower.
 opt=-O; if [ "${EVAL_COMPILE_ONLY:-}" = 1 ]; then opt=-Onone; fi
+# The CI gate (ci-gate.sh) builds at -Onone too, locally and in CI alike, so its floor is read off
+# the same build it is checked with.
+opt="${RETRIEVAL_EVAL_OPT:-$opt}"
 swiftc "$opt" -parse-as-library -D RETRIEVAL_EVAL -target "$(uname -m)-apple-macos26.0" -o "$build/retrieval-eval" \
-  "$here/main.swift" "$here/Stubs.swift" "$here/Tuning.swift" \
+  "$here/main.swift" "$here/Stubs.swift" "$here/Tuning.swift" "$here/HashEmbedder.swift" "$here/Minimums.swift" \
   "$root/OpenGlassesTests/RetrievalEval/RetrievalEvalCore.swift" \
   "$root/OpenGlassesTests/RetrievalEval/EvalIntervals.swift" "$root/OpenGlassesTests/RetrievalEval/EvalOutcomes.swift" \
   "$src/RAG/DocumentStore.swift" "$src/RAG/DocumentReconstructor.swift" "$src/RAG/DocumentChunker.swift" \

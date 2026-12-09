@@ -95,6 +95,8 @@ The answer key is a JSON-lines file, one question per line. Lines starting with 
   ("99-200", not "99-200(2)").
 - `pages`: the document title as it appears in the vault manifest, mapped to the pages that answer.
 - `outOfScope`: the documents don't answer the question, so the gate should refuse it.
+- `falsePremise`: the question rests on something the documents contradict; `pages` are the ones
+  that correct it. Counted apart by the CI gate.
 - `multi`, `doubt`, `note`: optional.
 - `asksOlder`: the question asks for an older edition by name, so it is left out of the superseded
   count (see `RETRIEVAL_EVAL_SUPERSEDED`).
@@ -130,7 +132,8 @@ Scripts/retrieval-eval/run.sh
   outcomes file is not written.
 - `RETRIEVAL_EVAL_BASELINE` names an earlier run's outcomes file to compare this run with (see
   "Is a change real?" above).
-- `RETRIEVAL_EVAL_EMBEDDER=contextual` measures the contextual model instead of the sentence model.
+- `RETRIEVAL_EVAL_EMBEDDER=contextual` measures the contextual model instead of the sentence model;
+  `hash` is the CI gate's model-free embedder (see "The CI gate").
 - `RETRIEVAL_EVAL_GATE="<min shared terms>,<shared fraction>"` (or `floor`) measures a candidate
   evidence gate instead of the shipped one, to calibrate a gate against both sets. The output line
   names the gate.
@@ -322,6 +325,44 @@ variables the test skips.
 
 The Lennox calibration's production-path column (each question asked as a turn is, four passages
 through the shipped gate) prints with the rest of `RetrievalGateCalibrationTests`.
+
+## The CI gate (Plan NY P7)
+
+```
+Scripts/retrieval-eval/ci-gate.sh
+```
+
+CI's `eval-harnesses` job runs this after the compile check, on every pull request the unit tests
+run on. It is a tripwire for regressions in the app's chunker, retriever, evidence gate and edition
+rules, not a measure of retrieval quality.
+
+- **The manual** is `fixtures/ci-gate/documents/`: a service manual for a fictional heat pump water
+  heater (the "Tumblewick Hearthpump"), written for this repository. No brand, model or value in it
+  is real. It has sections, a sequence of operation, a fault-code list, a controller wiring page
+  marked as a drawing, specifications and a numbered service procedure, in two editions: 2025 and
+  2023, which differ only in the maximum water temperature. The files are `.txt`, not `.md`, so a
+  change to them is not skipped by the workflow's `**.md` path filter.
+- **The key** is `fixtures/ci-gate/answers.jsonl`: 42 questions. 32 are scored, of which 5 are
+  false-premise (`"falsePremise": true`: the question rests on something the manual contradicts,
+  and its pages are the ones that correct it) and 1 asks for the 2023 edition (`asksOlder`). 10 are
+  out of scope.
+- **The embedder** is `RETRIEVAL_EVAL_EMBEDDER=hash` (`HashEmbedder.swift`, model id `hash-bow.512`):
+  a bag of words hashed into 512 signed buckets. A hosted runner has no downloaded model, and
+  Apple's sentence model is an operating-system asset whose vectors can move with a runner image
+  update, so a floor recorded on it could move without the retriever changing. The hashed vectors
+  are plain arithmetic and the same on every Mac. The evidence gate is the sentence model's shipped
+  rule (`RetrievalEvidencePolicy.default(for: "nl-sentence.en")`). Its numbers say nothing about how
+  well the shipped models retrieve.
+- **The floor** is `fixtures/ci-gate/minimums.json`, checked by `RETRIEVAL_EVAL_MINIMUMS`
+  (`Minimums.swift`): floors on hit@1, hit@4, out-of-scope refusals and false-premise hit@4, and
+  ceilings on in-scope refusals and superseded passages sent (the 2023 manual, `RETRIEVAL_EVAL_SUPERSEDED=2`).
+  Each floor is one question below the result it was recorded at. The run exits 1 below a floor,
+  and refuses to compare when the embedder or the key's size differs from the file's.
+- **Built at -Onone** (`RETRIEVAL_EVAL_OPT`), as the compile check builds it, locally and in CI alike.
+- **A change that moves the numbers on purpose** (a better ranking, a stricter gate): run the gate,
+  open the misses with `RETRIEVAL_EVAL_DETAIL=1 Scripts/retrieval-eval/ci-gate.sh`, and record the
+  new result in `minimums.json` in the same pull request, one question below, saying why in the PR.
+  A change to the key needs a new floor too.
 
 ## Keeping it compiling
 

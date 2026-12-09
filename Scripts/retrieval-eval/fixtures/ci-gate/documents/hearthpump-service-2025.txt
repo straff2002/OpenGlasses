@@ -1,0 +1,221 @@
+<!-- A fictional appliance written for the repository's retrieval gate. Tumblewick is not a real
+     manufacturer and the Hearthpump is not a real product: every name, number and value here was
+     invented for the test and must never be used on real equipment. -->
+
+Page 1
+
+## About this manual
+
+Tumblewick Hearthpump HP-50 and HP-80 heat pump water heaters, service manual, 2025 edition. This
+manual is for trained service technicians. It covers installation checks, the sequence of
+operation, fault codes, the controller's wiring, specifications and the yearly service procedure.
+Owners should read the separate owner's guide instead.
+
+The HP-50 holds 190 litres of water and the HP-80 holds 300 litres. Both use the same sealed
+refrigeration module, the same controller board and the same backup heating element. Where the two
+models differ, the difference is stated beside the value.
+
+Page 2
+
+## Safety
+
+Isolate the unit at its own circuit breaker before removing the top cover. The capacitor on the
+compressor relay can hold a charge for up to two minutes after power is removed, so wait two minutes
+and confirm zero volts across its terminals with a meter.
+
+Water leaving the tank can reach 70 °C. Fit a thermostatic mixing valve on the hot outlet so taps
+deliver no more than 50 °C. Never run the backup element with the tank empty: a dry element burns
+out within seconds.
+
+The refrigeration module is sealed at the factory. Do not open the refrigerant circuit; a module
+with a refrigerant fault is replaced as a whole.
+
+Page 3
+
+## Installation clearances
+
+The Hearthpump draws heat from the air around it. Install it in a room of at least 20 cubic metres,
+or duct the intake and exhaust outdoors. Leave 300 mm of clear space above the top cover for the air
+filter to come out, and 150 mm behind the unit for the condensate hose.
+
+The floor must carry the full weight: 260 kg for a filled HP-50 and 390 kg for a filled HP-80.
+Level the tank within 5 mm across its base using the three adjustable feet.
+
+## Condensate drain
+
+The evaporator makes up to 0.4 litres of condensate an hour on a humid day. Run the 16 mm condensate
+hose downhill to a floor drain or a condensate pump, with a fall of at least 20 mm per metre. A
+blocked drain fills the drip tray and trips the float switch, which shows fault code F07.
+
+Page 4
+
+## Sequence of operation
+
+When the tank temperature falls 6 °C below the set point, the controller starts the evaporator fan,
+waits 30 seconds, then starts the compressor. The compressor runs until the tank reaches the set
+point. After the compressor stops the fan runs on for 60 seconds to clear the coil.
+
+The compressor will not restart within 5 minutes of stopping. This anti-short-cycle delay protects
+the compressor and cannot be shortened from the menu.
+
+In Boost mode the backup element runs at the same time as the compressor until the tank is hot.
+Boost cancels itself after one heating cycle.
+
+## Defrost
+
+When the air entering the coil is below 7 °C, frost can build on the evaporator. The controller
+starts a defrost when the coil sensor reads below minus 2 °C for 40 minutes of compressor running.
+During defrost the compressor stops, the fan keeps running and the element heats the water. Defrost
+ends when the coil sensor reads 4 °C, or after 20 minutes at most.
+
+Page 5
+
+## Operating modes
+
+Eco mode heats with the compressor only. It is the quietest and cheapest mode, and the slowest.
+
+Hybrid mode uses the compressor first and adds the element only when demand is high or the air is
+too cold for the compressor. Hybrid is the factory setting.
+
+Element-only mode heats with the backup element alone. Use it while the refrigeration module is
+waiting for replacement.
+
+Vacation mode holds the tank at 15 °C for up to 99 days to protect it from freezing, then returns
+to the previous mode.
+
+## Set point
+
+The set point can be adjusted from 35 °C to 70 °C in steps of 1 °C. The factory set point is 55 °C.
+A weekly anti-legionella cycle heats the tank to 65 °C once every seven days, at 02:00 by default.
+
+Page 6
+
+## Fault codes
+
+The controller shows a fault code on the display and sounds a short beep every ten minutes until the
+fault clears. Codes from F01 to F09 are faults that stop the compressor. Codes beginning with A are
+advisories; the unit keeps heating.
+
+F01 Tank sensor open or shorted. Check the sensor plug at J3 and measure the sensor: about 10 kilohms
+at 25 °C.
+
+F02 Coil sensor open or shorted. Check the plug at J4; the coil sensor is the same 10 kilohm type.
+
+F03 High discharge temperature. The discharge line passed 110 °C. Check for a dirty air filter or a
+blocked intake duct.
+
+F04 Low refrigerant pressure. The low pressure switch opened three times in one hour. The sealed
+module must be replaced.
+
+F05 Compressor overload. The compressor drew more than 9 amps for longer than 10 seconds. Check the
+supply voltage and the run capacitor.
+
+F06 Fan motor fault. The fan did not reach its speed within 15 seconds of starting. Check the fan
+plug at J7 and that nothing blocks the blade.
+
+F07 Condensate tray full. The float switch in the drip tray opened. Clear the condensate drain.
+
+F08 Element relay stuck closed. The tank warmed with no call for heat. Replace the controller board.
+
+F09 Dry fire protection. The element was switched on with no water around it. Fill the tank and
+reset the thermal cut-out under the element cover.
+
+A11 Air filter due for cleaning. Shown after 1,000 hours of fan running.
+
+A12 Water too cold for the compressor to reach the set point alone in Eco mode. Consider Hybrid.
+
+Page 7
+
+## Clearing a fault
+
+Most faults clear by themselves once the cause is gone. F04, F08 and F09 stay latched until the
+controller is reset. To reset, hold the Mode and Down buttons together for five seconds; the display
+shows rSt and the unit restarts after the 5 minute anti-short-cycle delay.
+
+If the same fault returns three times in a day, the controller locks out and shows LoC. A locked out
+unit heats in Element-only mode until a technician clears the lockout from the service menu.
+
+## Service menu
+
+Hold the Mode button for ten seconds to open the service menu. The menu shows the last ten faults
+with the running hours at which each one happened, the sensor readings, and the compressor and
+element relay states. Use the Up and Down buttons to scroll and Mode to leave.
+
+Page 8
+
+## Controller wiring
+
+<!-- page: diagram -->
+
+### Figure 3 — Controller board connections
+
+J1 mains supply in: L, N and earth.
+J2 compressor relay out to the compressor through the run capacitor.
+J3 tank sensor, two wires, white.
+J4 coil sensor, two wires, blue.
+J5 discharge sensor, two wires, red.
+J6 low pressure switch and float switch in series.
+J7 fan motor, three wires.
+J8 element relay out to the backup element through the thermal cut-out.
+J9 display ribbon cable.
+
+Page 9
+
+## Specifications
+
+Supply: 230 volts, 50 hertz, single phase. Protect each unit with its own 16 amp circuit breaker.
+
+Compressor rated current: 4.8 amps for the HP-50 and 6.2 amps for the HP-80.
+
+Backup element: 2.0 kilowatts on both models.
+
+Heating output of the compressor: 1.6 kilowatts for the HP-50 and 2.3 kilowatts for the HP-80, at
+20 °C air and 15 °C water.
+
+Refrigerant: 0.55 kilograms of R-290 in the sealed module. The module is not serviceable.
+
+Operating air temperature: minus 5 °C to 43 °C. Below minus 5 °C the unit heats with the element
+only.
+
+Maximum water temperature: 70 °C. Maximum inlet water pressure: 7 bar. Fit the supplied pressure and
+temperature relief valve, set at 8 bar and 90 °C.
+
+Sound level: 49 decibels at one metre in Eco mode.
+
+Page 10
+
+## Yearly service
+
+Do these checks once a year, and every six months where the air is dusty.
+
+1. Isolate the power at the circuit breaker and wait two minutes.
+2. Remove the air filter from the top cover. Wash it in warm water, let it dry and refit it.
+3. Lift the drip tray out, rinse it and check that the float switch moves freely.
+4. Flush the condensate hose with a litre of clean water and check that it drains.
+5. Open the relief valve for five seconds to check that it passes water and reseats.
+6. Check the anode rod: remove it with a 27 mm socket and replace it when less than 10 mm of
+   magnesium is left on the core.
+7. Restore power and confirm the fan and compressor start in the right order.
+8. Clear the A11 reminder from the service menu.
+
+## Draining the tank
+
+Isolate the power and close the cold water inlet valve. Open a hot tap to let air in. Connect a hose
+to the drain valve at the bottom of the tank and open it. A full HP-80 takes about 25 minutes to
+drain.
+
+Page 11
+
+## Replacing the refrigeration module
+
+The sealed module slides out as one piece. Isolate the power, unplug J2, J4, J5, J6 and J7, undo the
+four 10 mm nuts on the module rails and slide the module forward. Fit the new module, refit the
+nuts at 6 newton metres, reconnect the plugs and clear the fault history from the service menu.
+
+Return the old module in the packaging of the new one. Do not drill or cut the old module: its
+refrigerant is flammable.
+
+## Warranty
+
+The tank is covered for ten years and the refrigeration module and controller for five years from
+the date of installation, when the yearly service has been done and recorded.

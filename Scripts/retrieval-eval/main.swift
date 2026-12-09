@@ -202,7 +202,9 @@ struct RetrievalEvalMain {
 
         // The shipped gate for this embedder, or a candidate one to calibrate a gate against both
         // sets: RETRIEVAL_EVAL_GATE="<min shared terms>,<shared fraction>" (floor 0.30), or "floor".
-        var policy = RetrievalEvidencePolicy.default(for: embedder.modelId)
+        // Plan NY P7: the CI gate's hashed embedder runs under the sentence model's shipped rule.
+        var policy = RetrievalEvidencePolicy.default(
+            for: env["RETRIEVAL_EVAL_EMBEDDER"] == "hash" ? HashEmbeddingBackend.gatePolicyModelId : embedder.modelId)
         if let gate = env["RETRIEVAL_EVAL_GATE"] {
             let parts = gate.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }
             if gate == "floor" {
@@ -416,6 +418,28 @@ struct RetrievalEvalMain {
         }
         if relocate { print("[EVAL]   relocated \(relocated), not relocated (text changed) \(notRelocated)") }
         print("[EVAL]   documents: " + profiles.sorted { $0.key < $1.key }.map { "\($0.key) ×\($0.value)" }.joined(separator: ", "))
+        // Plan NY P7: RETRIEVAL_EVAL_MINIMUMS=<minimums.json> checks the run against a recorded
+        // floor and exits 1 below it: the CI gate (ci-gate.sh). Counts only.
+        if let path = env["RETRIEVAL_EVAL_MINIMUMS"] {
+            guard let data = FileManager.default.contents(atPath: (path as NSString).expandingTildeInPath),
+                  let minimums = try? JSONDecoder().decode(RetrievalEvalMinimums.self, from: data)
+            else { fail("RETRIEVAL_EVAL_MINIMUMS is a minimums file (see fixtures/ci-gate/minimums.json)") }
+            let measured = RetrievalEvalMinimums.measured(report, questions: questions, embedder: embedder.modelId)
+            print("[GATE] measured: hit@1 \(measured.hit1) · hit@4 \(measured.hit4) of \(measured.scored) · "
+                  + "out-of-scope refused \(measured.outOfScopeRefused) of \(measured.outOfScope) · "
+                  + "false-premise hit@4 \(measured.falsePremiseHit4) of \(measured.falsePremise) · "
+                  + "in-scope refused \(measured.inScopeRefused) · superseded passages sent "
+                  + (measured.supersededPassages.map(String.init) ?? "not measured"))
+            print("[GATE] floor: hit@1 \(minimums.hit1) · hit@4 \(minimums.hit4) · out-of-scope refused \(minimums.outOfScopeRefused) · "
+                  + "false-premise hit@4 \(minimums.falsePremiseHit4) · in-scope refused at most \(minimums.inScopeRefusedMax) · "
+                  + "superseded passages at most \(minimums.supersededPassagesMax)")
+            let failures = minimums.failures(measured)
+            guard failures.isEmpty else {
+                failures.forEach { print("[GATE] FAIL: \($0)") }
+                exit(1)
+            }
+            print("[GATE] pass")
+        }
     }
 
     /// Where `RETRIEVAL_EVAL_FEATURES` writes, refused inside this repository or any other git

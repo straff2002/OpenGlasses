@@ -1,0 +1,10 @@
+{
+  "id": "ci_gate_hearthpump",
+  "name": "Tumblewick Hearthpump (fictional, CI retrieval gate)",
+  "version": "1.0.0",
+  "documents_dir": "documents",
+  "documents": [
+    { "file": "hearthpump-service-2025.txt", "title": "Tumblewick Hearthpump Service Manual 2025", "kind": "service_manual" },
+    { "file": "hearthpump-service-2023.txt", "title": "Tumblewick Hearthpump Service Manual 2023", "kind": "service_manual" }
+  ]
+}
