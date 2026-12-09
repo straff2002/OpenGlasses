@@ -323,6 +323,15 @@ Scripts/retrieval-eval/run.sh
   [EVAL]   rerank: hit@6 14 of 22 · scores for 22 questions · four changed on 17
   ```
 
+- **Described diagram pages (Plan NY P5).** No variable: the descriptions are in the vault.
+  `Scripts/describe-diagram-pages.py` writes a vault whose PDF documents ship as their extracted
+  text (`file`) with the PDF as `source`, and with each diagram page's description and keywords
+  written into that text as the page opened again. Measure two vaults written by it, one with
+  `--without-descriptions` and one with the descriptions, each with its own `RETRIEVAL_EVAL_WORKDIR`,
+  and pair them with `RETRIEVAL_EVAL_BASELINE`: the text, tables and index are otherwise the same,
+  so the descriptions are the one variable. The step sends page images to a cloud model; see the
+  script's header before running it.
+
 Every run prints in-scope refusals beside the hits, because a gate that refuses more out-of-scope
 questions usually refuses some in-scope ones too, and both numbers decide a gate.
 
