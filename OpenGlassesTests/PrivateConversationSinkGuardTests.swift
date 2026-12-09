@@ -19,13 +19,6 @@ final class PrivateConversationSinkGuardTests: XCTestCase {
 
     // MARK: - Source reading
 
-    private static var sourcesRoot: URL {
-        URL(fileURLWithPath: #filePath)   // <repo>/OpenGlassesTests/<thisfile>.swift
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("OpenGlasses/Sources")
-    }
-
     private struct Hit: CustomStringConvertible {
         let file: String
         let line: Int
@@ -33,17 +26,9 @@ final class PrivateConversationSinkGuardTests: XCTestCase {
         var description: String { "\(file):\(line): \(text)" }
     }
 
-    private func swiftFiles() throws -> [URL] {
-        let enumerator = try XCTUnwrap(FileManager.default.enumerator(at: Self.sourcesRoot,
-                                                                      includingPropertiesForKeys: nil))
-        var files: [URL] = []
-        for case let url as URL in enumerator where url.pathExtension == "swift" { files.append(url) }
-        XCTAssertGreaterThan(files.count, 100, "the scan found the sources")
-        return files
-    }
-
-    private func lines(of url: URL) throws -> [String] {
-        try String(contentsOf: url, encoding: .utf8).components(separatedBy: .newlines)
+    /// Every `.swift` file under `OpenGlasses/Sources`, from the shared read of the tree.
+    private func swiftFiles() throws -> [SourceFile] {
+        SourceTree.appSources()
     }
 
     private static func isComment(_ line: String) -> Bool {
@@ -54,10 +39,10 @@ final class PrivateConversationSinkGuardTests: XCTestCase {
     /// Every code line in the sources containing `pattern`, declarations excluded.
     private func hits(of pattern: String) throws -> [Hit] {
         var found: [Hit] = []
-        for url in try swiftFiles() {
-            for (index, line) in try lines(of: url).enumerated()
+        for file in try swiftFiles() where file.mentions(pattern) {
+            for (index, line) in file.lines.enumerated()
             where line.contains(pattern) && !Self.isComment(line) && !line.contains("func ") {
-                found.append(Hit(file: url.lastPathComponent, line: index + 1,
+                found.append(Hit(file: file.name, line: index + 1,
                                  text: line.trimmingCharacters(in: .whitespaces)))
             }
         }
@@ -65,10 +50,8 @@ final class PrivateConversationSinkGuardTests: XCTestCase {
     }
 
     private func file(_ name: String) throws -> [String] {
-        let enumerator = try XCTUnwrap(FileManager.default.enumerator(at: Self.sourcesRoot,
-                                                                      includingPropertiesForKeys: nil))
-        for case let url as URL in enumerator where url.lastPathComponent == name {
-            return try lines(of: url)
+        if let file = SourceTree.appFiles.first(where: { $0.name == name }) {
+            return file.lines
         }
         XCTFail("\(name) not found")
         return []
@@ -100,9 +83,10 @@ final class PrivateConversationSinkGuardTests: XCTestCase {
     func testEveryConversationStoreWriteIsDecidedByThePersistenceHelper() throws {
         var unguarded: [String] = []
         var rostered: [String: Int] = [:]
-        for url in try swiftFiles() {
-            let name = url.lastPathComponent
-            let source = try lines(of: url)
+        let writes = ["startThread(", "appendMessage(", "continueRecentOrStartThread("]
+        for file in try swiftFiles() where writes.contains(where: file.mentions) {
+            let name = file.name
+            let source = file.lines
             for (index, line) in source.enumerated() where !Self.isComment(line) && !line.contains("func ") {
                 guard ["startThread(", "appendMessage(", "continueRecentOrStartThread("]
                     .contains(where: line.contains) else { continue }

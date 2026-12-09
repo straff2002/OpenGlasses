@@ -26,10 +26,9 @@ final class AssistingIsolationTests: XCTestCase {
 
     private static let assistingFolders = ["Services/Assisting", "App/Views/Assisting"]
 
-    private static func swiftFiles(under relative: String) -> [URL] {
-        let root = sourcesRoot.appendingPathComponent(relative)
-        guard let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) else { return [] }
-        return enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }.sorted { $0.path < $1.path }
+    /// The `.swift` files under a folder of `OpenGlasses/Sources`, from the shared read of the tree.
+    private static func swiftFiles(under relative: String) -> [SourceFile] {
+        SourceTree.appSources(under: relative).sorted { $0.path < $1.path }
     }
 
     private static func relative(_ url: URL) -> String {
@@ -38,6 +37,7 @@ final class AssistingIsolationTests: XCTestCase {
 
     /// The code, with comments and string literals removed: what the file can actually reach.
     private static func code(_ url: URL) throws -> String {
+        if let file = SourceTree.appSource(relative(url)) { return file.codeWithoutCommentsOrStrings }
         var text = try String(contentsOf: url, encoding: .utf8)
         text = text.replacingOccurrences(of: #"/\*[\s\S]*?\*/"#, with: " ", options: .regularExpression)
         text = text.replacingOccurrences(of: #"//[^\n]*"#, with: " ", options: .regularExpression)
@@ -45,14 +45,22 @@ final class AssistingIsolationTests: XCTestCase {
         return text
     }
 
-    private static var assistingFiles: [URL] { assistingFolders.flatMap(swiftFiles(under:)) }
+    private static var assistingFiles: [SourceFile] { assistingFolders.flatMap(swiftFiles(under:)) }
+
+    private static let declarationPattern = try! NSRegularExpression(
+        pattern: #"^(?:@\w+\s+)*(?:(?:public|internal|private|fileprivate|final|nonisolated)\s+)*(?:struct|enum|class|actor|protocol)\s+([A-Z][A-Za-z0-9_]*)"#,
+        options: [.anchorsMatchLines])
+
+    /// The top-level types one file's text declares.
+    private static func declaredTypes(inText text: String) -> [String] {
+        declarationPattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
+            Range(match.range(at: 1), in: text).map { String(text[$0]) }
+        }
+    }
 
     /// Top-level types a file or folder declares.
     private static func declaredTypes(in relatives: [String]) throws -> Set<String> {
         var names = Set<String>()
-        let pattern = try NSRegularExpression(
-            pattern: #"^(?:@\w+\s+)*(?:(?:public|internal|private|fileprivate|final|nonisolated)\s+)*(?:struct|enum|class|actor|protocol)\s+([A-Z][A-Za-z0-9_]*)"#,
-            options: [.anchorsMatchLines])
         for relative in relatives {
             let url = sourcesRoot.appendingPathComponent(relative)
             var isDirectory: ObjCBool = false
@@ -60,12 +68,14 @@ final class AssistingIsolationTests: XCTestCase {
                 XCTFail("\(relative) is gone; this row's test must follow the surface it guards")
                 continue
             }
-            let files = isDirectory.boolValue ? swiftFiles(under: relative) : [url]
-            for file in files {
-                let text = try String(contentsOf: file, encoding: .utf8)
-                for match in pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
-                    if let range = Range(match.range(at: 1), in: text) { names.insert(String(text[range])) }
+            if isDirectory.boolValue {
+                for file in swiftFiles(under: relative) {
+                    names.formUnion(file.memo("AssistingIsolationTests.declaredTypes") { declaredTypes(inText: $0.text) })
                 }
+            } else if let file = SourceTree.appSource(relative) {
+                names.formUnion(file.memo("AssistingIsolationTests.declaredTypes") { declaredTypes(inText: $0.text) })
+            } else {
+                names.formUnion(declaredTypes(inText: try String(contentsOf: url, encoding: .utf8)))
             }
         }
         return names
@@ -77,10 +87,13 @@ final class AssistingIsolationTests: XCTestCase {
         XCTAssertFalse(symbols.isEmpty, "\(row): the scrape found nothing to guard", file: file, line: line)
         let files = Self.assistingFiles
         XCTAssertGreaterThanOrEqual(files.count, 7, "sanity: the Assisting sources were found", file: file, line: line)
-        for url in files {
-            let code = try Self.code(url)
-            for symbol in symbols.sorted() where code.range(of: #"\b\#(symbol)\b"#, options: .regularExpression) != nil {
-                XCTFail("\(Self.relative(url)) names \(symbol). Assisting never opens \(row).", file: file, line: line)
+        for source in files {
+            let code = source.codeWithoutCommentsOrStrings
+            // A byte search of the file first: the whole-word regex can only match where the name is,
+            // and the code holds nothing the file's text does not.
+            for symbol in symbols.sorted()
+            where source.mentions(symbol) && code.contains(symbol) && code.range(of: #"\b\#(symbol)\b"#, options: .regularExpression) != nil {
+                XCTFail("\(source.path) names \(symbol). Assisting never opens \(row).", file: file, line: line)
             }
         }
     }
@@ -230,10 +243,13 @@ final class AssistingIsolationTests: XCTestCase {
                     // Home and Things to Try read `AssistingPresenceFeed` instead, which says only
                     // whether to draw a row or a card.
                     "OpenInvite"]
-        for url in Self.swiftFiles(under: "") {
-            let relative = Self.relative(url)
+        for file in Self.swiftFiles(under: "") {
+            let relative = file.path
             if Self.assistingFolders.contains(where: { relative.hasPrefix($0 + "/") }) || allowed.contains(relative) { continue }
-            let code = try Self.code(url)
+            // Stripping comments and literals only removes text, so a file whose text names none of
+            // them cannot name one in its code: only the few that do are stripped and searched.
+            guard held.contains(where: file.mentions) else { continue }
+            let code = file.codeWithoutCommentsOrStrings
             for name in held where code.range(of: #"\b\#(name)\b"#, options: .regularExpression) != nil {
                 XCTFail("\(relative) names \(name). A handover is held apart: only Assisting, the app's wiring "
                         + "and the erasure and retention walks reach it.")
@@ -242,11 +258,11 @@ final class AssistingIsolationTests: XCTestCase {
     }
 
     func testThereIsNoSearchAcrossOrganisations() throws {
-        for url in Self.assistingFiles {
-            let code = try Self.code(url)
-            XCTAssertFalse(code.contains(".searchable("), "\(Self.relative(url)) adds a search across handovers")
+        for file in Self.assistingFiles {
+            let code = file.codeWithoutCommentsOrStrings
+            XCTAssertFalse(code.contains(".searchable("), "\(file.path) adds a search across handovers")
             XCTAssertFalse(code.range(of: #"func\s+search"#, options: .regularExpression) != nil,
-                           "\(Self.relative(url)) adds a search across handovers")
+                           "\(file.path) adds a search across handovers")
         }
         // One organisation's handovers are never shown in another's group.
         let directory = AssistingFixture.temporaryDirectory()

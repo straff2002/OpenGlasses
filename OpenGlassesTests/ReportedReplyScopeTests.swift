@@ -250,22 +250,9 @@ final class ReportedReplyScopeTests: XCTestCase {
 
     // MARK: - The call sites
 
-    private static var sourcesRoot: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("OpenGlasses/Sources")
-    }
-
+    /// Every `.swift` file under `OpenGlasses/Sources`, by file name, from the shared read of the tree.
     private func sources() throws -> [(name: String, text: String)] {
-        let enumerator = try XCTUnwrap(FileManager.default.enumerator(at: Self.sourcesRoot,
-                                                                      includingPropertiesForKeys: nil))
-        var files: [(String, String)] = []
-        for case let url as URL in enumerator where url.pathExtension == "swift" {
-            files.append((url.lastPathComponent, try String(contentsOf: url, encoding: .utf8)))
-        }
-        XCTAssertGreaterThan(files.count, 100, "the scan found the sources")
-        return files
+        SourceTree.appSources().map { (name: $0.name, text: $0.text) }
     }
 
     /// `onReport:` as an argument label, not the end of a longer name (`GenerationReport:`).
