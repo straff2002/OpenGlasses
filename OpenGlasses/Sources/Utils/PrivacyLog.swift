@@ -2268,6 +2268,11 @@ enum PrivacyLog {
         /// `operation` is a closed vocabulary; `count` is how many keys were ignored, never their
         /// names. Nothing else is recorded.
         case companyProfile
+        /// A job the office sent over its connection, on its way to the technician's review: what
+        /// became of raising it, and how its review ended. `item` is the transport message id,
+        /// fingerprinted; `count` is the office's sequence number; `operation` names what a busy
+        /// review was showing, or which step refused or failed. Never the job or its file.
+        case officeJob
     }
 
     enum TransferEvent: String {
@@ -2298,6 +2303,11 @@ enum PrivacyLog {
         /// names which); the address could not be fetched, or the delivery was refused.
         case managedEnrolled, managedRenewed, managedMoved, managedAbsent, managedLeft
         case managedIgnoredKeys, managedUnreadable, managedFetchFailed, managedRefused
+        /// An office job's review: raised, held off by another review (`operation` says which),
+        /// already on this phone, refused (`operation`: `import` or `notTheJobSent`), not raised
+        /// because a step failed (`operation`, `error`); and answered or put aside.
+        case reviewRaised, reviewBusy, reviewHeld, reviewRefused, reviewFailed
+        case reviewAnswered, reviewPutAside
     }
 
     /// `operation` is a queued op's kind — `OfflineQueue.OpKind`, a fixed enum — and never its

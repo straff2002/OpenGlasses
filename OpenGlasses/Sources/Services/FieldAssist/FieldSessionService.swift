@@ -347,7 +347,9 @@ final class FieldSessionService: ObservableObject {
         guard activeSession != nil else { throw FieldSessionError.noActiveSession }
         mutateSession { $0.accessClosureReason = reason; return () }
         recordEscalation(reason: reason)
-        let ended = try endSession(outcome: .deferred)
+        var ended = try endSession(outcome: .deferred)
+        // `endSession` queued its record; mark it so the repair pass never queues it again.
+        if let marked = try? ensureHandoverQueued(ended) { ended = marked }
         onAccessClosed?(ended)
         return ended
     }
@@ -380,14 +382,35 @@ final class FieldSessionService: ObservableObject {
         try ensureHandoverQueued(session)
     }
 
-    private func ensureHandoverQueued(_ session: FieldSession) throws {
+    /// Repairs the crash window between a security closure and its queue write, once.
+    ///
+    /// The queue alone cannot say whether a record was handed over: a delivered record is purged
+    /// from it, so "not in the queue" is both "never queued" and "already sent". Asking only the
+    /// queue queued an access-closed job's record again on every launch and foreground, and the
+    /// office received the same record as a new revision each time (2026-12-09, revisions 2–8 of
+    /// one record in an evening). The session's own `handoverQueuedAt` says which.
+    @discardableResult
+    private func ensureHandoverQueued(_ session: FieldSession) throws -> FieldSession {
         guard let offlineQueue else { throw CocoaError(.fileWriteUnknown) }
-        guard !offlineQueue.containsWorkRecord(sessionId: session.id) else { return }
-        let record = WorkRecord(session: session, vaultName: session.vaultId,
-                                usage: jobUsage(sessionId: session.id),
-                                capturedManuals: capturedManualReferences(for: session))
-        offlineQueue.enqueue(QueuedOp.make(workRecord: record))
-        guard offlineQueue.containsWorkRecord(sessionId: session.id) else { throw CocoaError(.fileWriteUnknown) }
+        guard session.handoverQueuedAt == nil else { return session }
+        if !offlineQueue.containsWorkRecord(sessionId: session.id) {
+            let record = WorkRecord(session: session, vaultName: session.vaultId,
+                                    usage: jobUsage(sessionId: session.id),
+                                    capturedManuals: capturedManualReferences(for: session))
+            offlineQueue.enqueue(QueuedOp.make(workRecord: record))
+            guard offlineQueue.containsWorkRecord(sessionId: session.id) else { throw CocoaError(.fileWriteUnknown) }
+        }
+        return markHandoverQueued(session)
+    }
+
+    /// Records on the session, on disk and in the history, that its handover is in the queue.
+    private func markHandoverQueued(_ session: FieldSession) -> FieldSession {
+        var marked = session
+        marked.handoverQueuedAt = Date()
+        SessionLogger(session: marked, root: sessionDirectory(sessionId: session.id))
+            .updateSession { $0 = marked }
+        history = history.replacingFirst(matching: session.id, with: marked)
+        return marked
     }
 
     /// Delivery retains the original files; interactive job/history/export paths lose access.

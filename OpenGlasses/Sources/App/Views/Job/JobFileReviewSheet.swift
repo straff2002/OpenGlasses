@@ -1,5 +1,29 @@
 import SwiftUI
 
+/// Presents the job-file review whenever `JobFileService` has a stage to show, on whatever tab
+/// the app is.
+///
+/// The presenter has to observe the service itself. It used to sit in the app's scene body,
+/// which observes only `AppState`: a stage set with nothing else in `AppState` changing — a job
+/// the office sent, raised on a poll — never presented (build 838), and a stage that went back
+/// to idle left the sheet up with nothing in it, coming back each time it was swiped away until
+/// something in `AppState` changed.
+@MainActor
+struct JobFileReviewHost: View {
+    @ObservedObject var service: JobFileService
+    /// Called after a job is added, to take the technician to where it went.
+    var onAdded: () -> Void = {}
+
+    var body: some View {
+        Color.clear
+            .sheet(isPresented: Binding(
+                get: { service.stage != .idle },
+                set: { if !$0 { service.dismiss() } })) {
+                JobFileReviewSheet(service: service, onAdded: onAdded)
+            }
+    }
+}
+
 /// A job file, in front of the technician before anything is added (Plan FO §8, P3c).
 ///
 /// What the file says, whether it is signed and by whom, and **one** button. A job number already

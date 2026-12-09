@@ -19,6 +19,10 @@ struct FieldSession: Codable, Identifiable, Equatable {
     var outcome: Outcome
     /// Security closure, kept so a crash between closing and enqueueing can repair the handover.
     var accessClosureReason: String?
+    /// When the security closure's record was queued for handover. Set once the queue holds it,
+    /// so the repair on every launch and foreground stops there: a delivered record leaves the
+    /// queue, and without this it was queued again as a new revision each time.
+    var handoverQueuedAt: Date?
     var startLocation: GeoPoint?
     var endLocation: GeoPoint?
     var escalations: [Escalation]
@@ -337,7 +341,7 @@ struct FieldSession: Codable, Identifiable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case id, vaultId, assetId, mode, startedAt, endedAt, pausedAt, resumedAt, outcome
-        case accessClosureReason, reportedBy
+        case accessClosureReason, handoverQueuedAt, reportedBy
         case startLocation, endLocation, escalations, billableSeconds, billingBasis
         case minutesPerBillingUnit, equipment
         case jobReference, tasks, partsRequests, identityFields, jobEvidence
@@ -383,6 +387,7 @@ extension FieldSession {
         resumedAt = try c.decodeIfPresent(Date.self, forKey: .resumedAt)
         outcome = try c.decode(Outcome.self, forKey: .outcome)
         accessClosureReason = try c.decodeIfPresent(String.self, forKey: .accessClosureReason)
+        handoverQueuedAt = try c.decodeIfPresent(Date.self, forKey: .handoverQueuedAt)
         startLocation = try c.decodeIfPresent(GeoPoint.self, forKey: .startLocation)
         endLocation = try c.decodeIfPresent(GeoPoint.self, forKey: .endLocation)
         escalations = try c.decodeIfPresent([Escalation].self, forKey: .escalations) ?? []
