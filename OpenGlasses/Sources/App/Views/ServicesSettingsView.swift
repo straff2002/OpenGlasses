@@ -65,8 +65,6 @@ struct ServicesSettingsView: View {
 
     // TTS engine preference (Additional Capabilities #1 — Kokoro on-device tier)
     @State private var ttsEnginePreference: TTSEnginePreference = Config.ttsEnginePreference
-    /// The thinking pad's switch, seeded from Config and written straight back.
-    @State private var thinkingSoundEnabled: Bool = Config.thinkingSoundEnabled
 
     // iOS Voice
     @State private var iosVoiceId: String = Config.iosTTSVoiceId
@@ -188,20 +186,6 @@ struct ServicesSettingsView: View {
             .onAppear {
                 refreshCloudVoiceCredentials()
                 ttsEnginePreference = Config.ttsEnginePreference
-            }
-
-            // MARK: Thinking Sound
-            // On the phone and on any headset, so it lives with the voice rather than the glasses.
-            Section {
-                Toggle("Thinking Sound", isOn: Binding(
-                    get: { thinkingSoundEnabled },
-                    set: { newValue in
-                        thinkingSoundEnabled = newValue
-                        Config.thinkingSoundEnabled = newValue
-                    }
-                ))
-            } footer: {
-                Text("A soft sound that repeats while the assistant works on your request. Over a call-quality Bluetooth link, such as glasses, it plays higher so the link can carry it. Turn it off for silence; with VoiceOver on, you hear \"Thinking\" instead.")
             }
 
             // MARK: Text-to-Speech
