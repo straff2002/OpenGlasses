@@ -5,7 +5,7 @@ behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (o
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
-with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. The job's unit measured 2026-12-08: as scoped today it gains nothing (hit@4 49 → 49 of 110 on a second set), and with manuals that carry no document number spared it gains a little (51), behind `Config.manualSpareUnnumbered` (off by default). P6 built 2026-12-09 behind `Config.manualSymptomClarify` (off by default): a symptom that names no part, code or model asks one question, or offers the matching procedure, before searching; on a 12-question symptom key passes go 2 → 9 of 12 with the job's unit applied (0 → 8 without), counting a correct clarifying question, and none of the 438 questions in the ten other keys is sent to one; not yet tried on a phone. P7 built 2026-12-09: a retrieval gate in CI over a fictional manual written for the repository (hit@4 23 of 32, out-of-scope refusals 10 of 10, floor one question below; a deliberately broken retriever fails it), and manual lookup counts in the support report. P3 and P5 not built. Findings under P0; what P1, P2 and P4 measured or built under each.
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. The job's unit measured 2026-12-08: as scoped today it gains nothing (hit@4 49 → 49 of 110 on a second set), and with manuals that carry no document number spared it gains a little (51), behind `Config.manualSpareUnnumbered` (off by default). P6 built 2026-12-09 behind `Config.manualSymptomClarify` (off by default): a symptom that names no part, code or model asks one question, or offers the matching procedure, before searching; on a 12-question symptom key passes go 2 → 9 of 12 with the job's unit applied (0 → 8 without), counting a correct clarifying question, and none of the 438 questions in the ten other keys is sent to one; not yet tried on a phone. P7 built 2026-12-09: a retrieval gate in CI over a fictional manual written for the repository (hit@4 23 of 32, out-of-scope refusals 10 of 10, floor one question below; a deliberately broken retriever fails it), and manual lookup counts in the support report. P3 measured 2026-12-09 (no behaviour change, nothing shipped): ranking misses the gate keeps are 9.1% of questions at depth 30 (12.1% at 50) on the ten keys; a small English cross-encoder gains on the ten keys (hit@4 243 → 253, +25 / −15) but loses on the public quality set (49 → 46) and on table rows, and the turn's cloud model, measured on the public set only, gains (49 → 54 small tier, 57 middle tier) at a second call of about 2 s; refusals and the supersession metric unchanged; an office-side rerank or publish-time signals weighed as the route for a stronger model; P5 not built. Findings under P0; what P1, P2 and P4 measured or built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -592,6 +592,159 @@ needs a phone run for latency and heat.
 
 **Done when:** the paired comparison is reported with the count of questions gained and lost, and
 the supersession metric from P0 is still zero.
+
+#### What P3 measured (2026-12-09, on the Mac; no behaviour change)
+
+Nothing in the app changed. The trial lives in the eval only:
+
+- `RETRIEVAL_EVAL_RERANK_DUMP` writes each question's top 30 or 50 candidates, taken after the edition
+  filter and model scoping, to a file outside the repository.
+- A scorer outside the repository scores them.
+- `RETRIEVAL_EVAL_RERANK` feeds the scores back through `RerankOrder.order`. It is pure, and
+  `RerankOrderTests` covers it with 10 tests.
+
+The three rules are built into that function:
+
+- A refusal stays a refusal, because the gate reads the first stage.
+- The named-table, clause and spoken-code leaders stay first.
+- Another unit's passage stays below the job's.
+
+The rerank also never sends more passages than the first stage did. All runs use the search-trained
+embedder with the job's unit as the app scopes it. The harness is documented in
+`Scripts/retrieval-eval/README.md`.
+
+**The gate: how many misses are ranking misses.** A ranking miss is a question that was answered
+but whose answer was not among the passages sent, although the answer was among the candidates
+that pass the evidence gate. Only those can be recovered: the rerank may only reorder what the gate
+keeps.
+
+| Set | In the top 20 | In the top 30 | In the top 50 |
+|---|---|---|---|
+| Ten local keys (331) | 27 (8.2%) | 30 (9.1%) | 40 (12.1%) |
+| Public quality set (110) | 10 (9.1%) | 10 (9.1%) | 10 (9.1%) |
+| Spoken key (60) | 3 (5.0%) | 5 (8.3%) | 4 (6.7%) |
+
+The depth-50 pool comes from a separate, deeper search whose order differs slightly from the depth-30 pool, so a column can be lower than the one before it.
+
+Each cell counts questions whose answer was among the gated candidates down to that depth but not
+sent. Without the gate the counts are larger:
+
+- Ten keys: 38 (11.5%) in the top 20, 43 (13.0%) in the top 30, 51 (15.4%) in the top 50. P0 counted
+  55 by its older, ungated class.
+- Public set: 22 in the top 20 and 26 in the top 30.
+
+The figures sit either side of the plan's 10% bar: under it at depth 30 on every set, over it only
+at depth 50 on the ten keys. The trial went ahead as briefed so that the decision rests on measured
+numbers.
+
+**Results.** Each cell gives questions hit, out of all questions in scope.
+
+| Set, depth, scorer | hit@1 | hit@4 | hit@6 | Gained / lost at hit@4 | Refused, out of scope |
+|---|---|---|---|---|---|
+| Ten keys, first stage | 160 | 243 | 259 | | 63 of 107 |
+| Ten keys, 30, small cross-encoder | 185 | 253 | 262 | +25 / −15 | 63 of 107 |
+| Ten keys, 50, small cross-encoder | 186 | 254 | 269 | +28 / −17 | 63 of 107 |
+| Ten keys, 30, blend 0.5 with rank | 167 | 240 | 260 | +13 / −16 | 63 of 107 |
+| Spoken key, first stage | 18 | 29 | 29 | | |
+| Spoken key, 30, small cross-encoder | 21 | 30 | 30 | +2 / −1 | |
+| Public set, first stage | 25 | 49 | 51 | | 9 of 25 |
+| Public set, 30, small cross-encoder | 28 | 46 | 50 | +1 / −4 | 9 of 25 |
+| Public set, 50, small cross-encoder | 28 | 44 | 50 | +0 / −5 | 9 of 25 |
+| Public set, 30, small cross-encoder blend 0.5 | 28 | 45 | 49 | +0 / −4 | 9 of 25 |
+| Public set, 30, cloud model, small tier | 32 | 54 | 56 | +6 / −1 | 9 of 25 |
+| Public set, 50, cloud model, small tier | 33 | 53 | 56 | +5 / −1 | 9 of 25 |
+| Public set, 30, cloud model, middle tier | 36 | 57 | 57 | +9 / −1 | 9 of 25 |
+| Public set, 30, cloud model, middle tier blend 0.5 | 33 | 54 | 57 | +6 / −1 | 9 of 25 |
+
+The small cross-encoder is the 6-layer MS MARCO MiniLM, English only. The cloud arms are the
+Claude 5.5 small (Haiku) and middle (Sonnet) tiers at low effort, with structured output. The cloud
+arm ran on the public quality set only. Licensed manuals and the spoken key never left the Mac.
+
+In every arm:
+
+- In-scope refusals are unchanged.
+- Out-of-scope refusals are unchanged.
+- The supersession metric stays zero. On the two-edition questions, 0 of 244 superseded passages
+  were sent at depth 30 and at depth 50. hit@1 there went from 35 to 41 of 48, and hit@4 held at 44.
+
+**What the samples showed.** They were opened on the Mac and are described here as patterns only.
+
+- **Where the small cross-encoder gains,** it lifts the procedure or diagnostic section the question
+  describes above passages that only mention its code or part name. Its hit@1 gains are real (+25 on
+  the ten keys).
+- **Where it loses,** the answer is a terse table row, a parameter list or a numbered rule. It scores
+  fluent prose above that kind of text. It also cannot separate sibling sections that differ only
+  by a model or controller code.
+- That is why it loses on the public set, whose answers are mostly spec and fault tables, and on the
+  one clause-numbered key (+5 / −6 at hit@4).
+- Losses run at about one for every two gains even where it wins. Blending it with the first-stage
+  rank did not help.
+- **The cloud models' gains are explainable,** for example a wiring-diagram page or a spec table
+  that holds the answer moving into the four.
+- Their one loss came from depth: the deeper pool adds the unit's own irrelevant passages, and the
+  penalty tier ranks those above another unit's relevant passage that the first stage had sent.
+- Going from depth 30 to 50 bought nothing for the cloud model and cost the small cross-encoder.
+
+**Cost and latency.**
+
+- **Small cross-encoder:** a 91 MB asset.
+  - On the Mac CPU (4 threads), with fixed candidate counts on the public set: median 463 ms and p90
+    961 ms for 30 candidates, median 746 ms and p90 1.6 s for 50.
+  - The gated pools the app would score average 9 to 25 candidates.
+  - It has not been run on a phone, so its latency and heat there are unknown.
+- **Cloud model:** about 4,000 input tokens per question at depth 30, about 4,800 at depth 50.
+  Median 1.5 to 2.4 s per question for either tier, as a second call before the answer. The whole
+  public set cost about $0.05 on the small tier and about $1 on the middle tier.
+
+**Recommendation: ship nothing now.** No flag was added.
+
+1. **Not the small cross-encoder on the phone.** It is +10 net at hit@4 on the ten keys, but net
+   negative on the public set and on clause-numbered text: the table rows and fault codes this
+   product's technicians ask about most. It is English only, a 91 MB download, and around half a
+   second of Mac CPU before any phone measurement. It churns about 15 answers to gain 25, which is
+   worse than it looks to a technician who had the right answer yesterday.
+2. **The turn's cloud model is the only scorer that gained everywhere it was measured** (+6 to +9
+   net at hit@4 and +7 to +11 at hit@1 on the public set, with no refusal change). It costs a second
+   model call, about 2 s, on every manual lookup. That is heavy for a spoken turn.
+   - It could be measured on the licensed keys. That needs the owner's decision to send licensed
+     passages to the cloud for an eval, which this trial was not allowed to do. The app already
+     sends the passages it picks to the turn's model in production.
+   - Plan P2's six prose passages already give the same model more to read with no second call. A
+     cheaper next trial is a wider passage budget rather than a rerank.
+   - If the rerank is built, it belongs behind an off-by-default flag for cloud models only, like
+     P2's rewrite.
+3. **The office server (Avenkin Office) is the place for a stronger local model, if one is ever
+   wanted.** The office already indexes and publishes vaults, and P5's diagram descriptions are
+   planned there (Plan FX36). It could work in one of two ways:
+   - The office reranks: the phone sends the question and candidate ids, and the office scores them
+     with a larger or multilingual cross-encoder against its own copy of the text.
+   - The office precomputes signals the rerank can use when it publishes a vault, such as per-passage
+     questions or descriptions of tables and diagrams, so the phone's first stage improves with no
+     model on the phone.
+
+   The office would solve the English-only limit, the phone asset, and the phone's heat and latency.
+   It would cost:
+   - a network hop on every lookup;
+   - nothing when offline or for a customer without an office;
+   - the question text leaving the phone for the company's own server, which needs the owner's
+     decision.
+
+   The precompute variant avoids all three costs. None of it was built or measured here, and a
+   larger cross-encoder would first need the same table-row check that the small one failed.
+
+**Owed if the phone cross-encoder is ever revisited:**
+
+- Core ML conversion.
+- A phone run for latency and heat at 30 candidates.
+- A multilingual model, or English-only gating.
+- A decision on the asset size and how it is downloaded.
+- A fix for table rows: score them with their header, or exempt them from the rerank.
+
+**Owed if the cloud rerank is pursued:**
+
+- The owner's decision on measuring licensed keys in the cloud.
+- A per-turn latency budget.
+- A trial of the wider passage budget as the cheaper alternative.
 
 ### P4 — Old and duplicate manuals
 
