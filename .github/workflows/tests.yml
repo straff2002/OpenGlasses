@@ -123,6 +123,9 @@ jobs:
       - name: Retrieval gate (fictional manual, recorded floor)
         timeout-minutes: 5
         run: ./Scripts/retrieval-eval/ci-gate.sh
+      # Plan NY P5: the publish-time diagram description step's pure parts (no model is called).
+      - name: Diagram description step
+        run: python3 -B -m unittest discover -s Scripts/tests -p test_describe_diagram_pages.py -v
 
   # The App Store build is the phone-only variant (OPENGLASSES_PHONE_ONLY=1, compile flag
   # AVENKIN_PHONE_ONLY), which only Xcode Cloud's store workflow used to compile. Every other job
