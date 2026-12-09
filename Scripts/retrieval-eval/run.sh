@@ -22,6 +22,7 @@ opt="${RETRIEVAL_EVAL_OPT:-$opt}"
 swiftc "$opt" -parse-as-library -D RETRIEVAL_EVAL -target "$(uname -m)-apple-macos26.0" -o "$build/retrieval-eval" \
   "$here/main.swift" "$here/Stubs.swift" "$here/Tuning.swift" "$here/HashEmbedder.swift" "$here/Minimums.swift" \
   "$root/OpenGlassesTests/RetrievalEval/RetrievalEvalCore.swift" \
+  "$root/OpenGlassesTests/RetrievalEval/RetrievalEvalRerank.swift" "$root/OpenGlassesTests/RetrievalEval/RerankOrder.swift" \
   "$root/OpenGlassesTests/RetrievalEval/EvalIntervals.swift" "$root/OpenGlassesTests/RetrievalEval/EvalOutcomes.swift" \
   "$src/RAG/DocumentStore.swift" "$src/RAG/DocumentReconstructor.swift" "$src/RAG/DocumentChunker.swift" \
   "$src/RAG/Embedder.swift" "$src/RAG/EmbeddingBackend.swift" "$src/RAG/CoreMLEmbeddingBackend.swift" "$here/SearchModel.swift" "$src/RAG/EmbeddingVersion.swift" \

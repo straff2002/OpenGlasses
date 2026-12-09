@@ -21,7 +21,7 @@ struct RetrievalEvalMain {
         guard !questions.isEmpty else { fail("the answer key has no questions") }
         // Plan KN P1: RETRIEVAL_EVAL_FEATURES=<path> writes every candidate's ranking features, one
         // JSON line each, to a file outside the repository. Checked before anything is indexed.
-        let featuresFile = env["RETRIEVAL_EVAL_FEATURES"].map(featuresDestination)
+        let featuresFile = env["RETRIEVAL_EVAL_FEATURES"].map { featuresDestination($0) }
         let family: Int = env["RETRIEVAL_EVAL_FAMILY"].map { value in
             guard let number = Int(value), number >= 0 else { fail("RETRIEVAL_EVAL_FAMILY is a whole number") }
             return number
@@ -84,6 +84,27 @@ struct RetrievalEvalMain {
                   let table = try? JSONDecoder().decode([String: [String]].self, from: data)
             else { fail("RETRIEVAL_EVAL_STANDIN is a JSON file of question to rewrites") }
             RetrievalEval.standIns = table
+        }
+        // Plan NY P3, the rerank trial (`RetrievalEvalRerank.swift`): RETRIEVAL_EVAL_RERANK_DUMP=<file>
+        // writes each question's candidates with their text (outside every git working tree);
+        // RETRIEVAL_EVAL_RERANK=<scores.jsonl> reorders them by scores written beforehand, under
+        // the plan's rules; RETRIEVAL_EVAL_RERANK_BLEND=<weight> blends the score with the first
+        // stage's place; RETRIEVAL_EVAL_RERANK_DEPTH=<n> (30) is how deep the rerank reads.
+        let rerankDumpFile = env["RETRIEVAL_EVAL_RERANK_DUMP"].map { featuresDestination($0, variable: "RETRIEVAL_EVAL_RERANK_DUMP") }
+        if rerankDumpFile != nil { RetrievalEval.rerankDump = [] }
+        if let depth = env["RETRIEVAL_EVAL_RERANK_DEPTH"] {
+            guard let n = Int(depth), n > 0 else { fail("RETRIEVAL_EVAL_RERANK_DEPTH is a whole number") }
+            RetrievalEval.rerankDepth = n
+        }
+        if let path = env["RETRIEVAL_EVAL_RERANK"] {
+            guard let text = try? String(contentsOfFile: (path as NSString).expandingTildeInPath, encoding: .utf8),
+                  let scores = RetrievalEval.readRerankScores(text) else { fail("RETRIEVAL_EVAL_RERANK is a JSON-lines file of {h, id, s}") }
+            guard !RetrievalEval.mergeWithWords else { fail("RETRIEVAL_EVAL_RERANK is not measured with RETRIEVAL_EVAL_MERGE") }
+            RetrievalEval.rerankScores = scores
+            if let blend = env["RETRIEVAL_EVAL_RERANK_BLEND"] {
+                guard let weight = Double(blend), (0...1).contains(weight) else { fail("RETRIEVAL_EVAL_RERANK_BLEND is between 0 and 1") }
+                RetrievalEval.rerankBlend = weight
+            }
         }
         // Plan NY P1: RETRIEVAL_EVAL_NEIGHBOURS=1 sends each prose passage's chunks either side from
         // its own section as well; RETRIEVAL_EVAL_NEIGHBOUR_BUDGET=<characters> caps a turn's total.
@@ -295,6 +316,10 @@ struct RetrievalEvalMain {
                 return RetrievalEval.scope(&retriever, toUnit: question.unit ?? "", index: index, store: store, documentIds: ids)
             }
         }
+        let places = Dictionary(documents.enumerated().compactMap { offset, document in
+            store.document(named: document.title).map { ($0.id, offset + 1) }
+        }, uniquingKeysWith: min)
+        RetrievalEval.documentPlace = { places[$0] }
         let report = RetrievalEval.run(questions,
                                        gatedFor: { RetrievalEval.retriever(over: store, policy: policy, editions: editions, turn: $0) },
                                        openFor: { RetrievalEval.retriever(over: store, policy: open, editions: editions, turn: $0) },
@@ -345,6 +370,13 @@ struct RetrievalEvalMain {
                       + "\(after) of \(symptoms) after (a correct clarifying question counts)")
             }
         }
+        if let rerankDumpFile, let lines = RetrievalEval.rerankDump {
+            do { try (lines.joined(separator: "\n") + "\n").write(to: rerankDumpFile, atomically: true, encoding: .utf8) } catch {
+                fail("can't write the rerank dump")
+            }
+            print("[EVAL]   rerank dump: \(lines.count) questions, \(RetrievalEval.rerankDepth) deep")
+        }
+        if let blend = RetrievalEval.rerankBlend { print("[EVAL]   rerank blend \(blend)") }
         // One outcome per scored question into the work folder (never a repository), named for
         // the run's time so every run keeps its own: the baseline a later run is paired with.
         if EvalOutcomes.isInsideGitWorkingTree(work) {
@@ -445,23 +477,23 @@ struct RetrievalEvalMain {
     /// Where `RETRIEVAL_EVAL_FEATURES` writes, refused inside this repository or any other git
     /// working tree: the lines are numbers, but a features file is per-question results, which
     /// never go in a repository. The folder must exist; links in it are resolved before the check.
-    static func featuresDestination(_ path: String) -> URL {
+    static func featuresDestination(_ path: String, variable: String = "RETRIEVAL_EVAL_FEATURES") -> URL {
         let given = URL(fileURLWithPath: (path as NSString).expandingTildeInPath).standardizedFileURL
         let folder = given.deletingLastPathComponent().resolvingSymlinksInPath()
         var isFolder: ObjCBool = false
         guard FileManager.default.fileExists(atPath: folder.path, isDirectory: &isFolder), isFolder.boolValue else {
-            fail("RETRIEVAL_EVAL_FEATURES: its folder does not exist")
+            fail("\(variable): its folder does not exist")
         }
         let file = folder.appendingPathComponent(given.lastPathComponent)
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().resolvingSymlinksInPath()
         if file.pathComponents.starts(with: root.pathComponents) {
-            fail("RETRIEVAL_EVAL_FEATURES must name a file outside the repository")
+            fail("\(variable) must name a file outside the repository")
         }
         var ancestor = folder
         while ancestor.pathComponents.count > 1 {
             if FileManager.default.fileExists(atPath: ancestor.appendingPathComponent(".git").path) {
-                fail("RETRIEVAL_EVAL_FEATURES must name a file outside every git working tree")
+                fail("\(variable) must name a file outside every git working tree")
             }
             ancestor.deleteLastPathComponent()
         }

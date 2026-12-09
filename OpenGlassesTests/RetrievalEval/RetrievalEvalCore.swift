@@ -304,6 +304,10 @@ enum RetrievalEval {
         var unitMeasured = false
         var unitSet = 0, unitUnresolved = 0
         var stoodIn = 0, stoodInOutOfScope = 0, standInRejected = 0, standInRejectedOutOfScope = 0
+        /// Plan NY P3 (`RetrievalEvalRerank`): hit@6, the questions a rerank had scores for, and
+        /// those whose four it changed.
+        var rerankMeasured = false
+        var hit6 = 0, rerankScoredQuestions = 0, rerankChangedFour = 0
         /// One outcome per scored question, in key order: hit@1, hit@4 and the reciprocal rank
         /// (`reciprocalRank`), by the question's place and hash, never its text. The intervals are
         /// read off these, and the Mac runner writes them out to pair a later run with this one.
@@ -365,6 +369,10 @@ enum RetrievalEval {
             if standInMeasured {
                 out.append("[EVAL]   rewrite standing in: stood in on \(stoodIn) of \(scored) scored and \(stoodInOutOfScope) of \(outOfScope) out of scope"
                            + " · rejected by the guard on \(standInRejected) scored, \(standInRejectedOutOfScope) out of scope")
+            }
+            if rerankMeasured {
+                out.append("[EVAL]   rerank: hit@6 \(hit6) of \(scored)"
+                           + (RetrievalEval.reranks ? " · scores for \(rerankScoredQuestions) questions · four changed on \(rerankChangedFour)" : " · first stage"))
             }
             if unitMeasured {
                 out.append("[EVAL]   job unit: set on \(unitSet) of \(scored) scored · not found in the models file \(unitUnresolved)")
@@ -485,11 +493,33 @@ enum RetrievalEval {
             // The retrievers above read the edition from the question, as the app does.
             let (turn, stoodIn, rejected) = retrievalTurn(for: q.q)
             let merges = mergeWithWords && stoodIn
+            // Plan NY P3: the rerank's pool, read once, from the gated retriever as scoped above.
+            let hash = EvalOutcomes.hash(q.q)
+            let pool = rerankMeasures ? rerankPool(gated, turn: turn) : []
+            if rerankMeasures {
+                report.rerankMeasured = true
+                if rerankScores?[hash] != nil { report.rerankScoredQuestions += 1 }
+            }
+            func sentStage(_ gated: VaultRetriever) -> (first: RetrievalOutcome, final: RetrievalOutcome)? {
+                guard let passageLimit else { return nil }
+                let limit = passageLimit.requestLimit(searchesClauseNumbered: searchesClauseNumbered, searchesTableRows: searchesTableRows)
+                return stage(gated, turn: turn, limit: limit, hash: hash, pool: pool, shape: {
+                    passageLimit.shaped($0, isClauseNumbered: { store.usesClausePassageBudget(documentId: $0) })
+                })
+            }
+            if rerankDump != nil, let line = dumpLine(
+                index: index, question: q, turn: turn, pool: pool,
+                four: stage(gated, turn: turn, limit: 4, hash: hash, pool: pool).first,
+                six: stage(gated, turn: turn, limit: 6, hash: hash, pool: pool).first, sent: sentStage(gated)?.first) {
+                rerankDump?.append(line)
+            }
             func firstFour(_ gated: VaultRetriever) -> RetrievalOutcome {
+                if rerankMeasures { return stage(gated, turn: turn, limit: 4, hash: hash, pool: pool).final }
                 let own = gated.retrieve(.init(turn: turn, limit: 4))
                 return merges ? mergedWithWords(own, gated.retrieve(.init(turn: q.q, limit: 4))) : own
             }
             func sent(_ gated: VaultRetriever, _ turn: String) -> RetrievalOutcome? {
+                if rerankMeasures { return sentStage(gated)?.final }
                 guard let own = sentOne(gated, turn) else { return nil }
                 guard merges, let words = sentOne(gated, q.q) else { return own }
                 return mergedWithWords(own, words)
@@ -543,6 +573,14 @@ enum RetrievalEval {
                     + extra.reduce(0) { $0 + $1.text.count }
             }
             let top4 = Array(outcome.passages.prefix(4))
+            var hit6: Double?
+            if rerankMeasures {
+                let six = stage(gated, turn: turn, limit: 6, hash: hash, pool: pool)
+                hit6 = six.final.passages.prefix(6).contains { holds($0, q) } ? 1 : 0
+                if hit6 == 1 { report.hit6 += 1 }
+                let first = stage(gated, turn: turn, limit: 4, hash: hash, pool: pool).first
+                if first.passages.map(passageId) != outcome.passages.map(passageId) { report.rerankChangedFour += 1 }
+            }
             let catalogue = store.storedTables(namespace: nil).map { TableReference.Entry(label: $0.table.label, title: $0.table.title) }
             if !TableReference.references(in: q.q, catalogue: catalogue).isEmpty {
                 report.tableNamed += 1
@@ -555,8 +593,9 @@ enum RetrievalEval {
             let hitAt = top4.firstIndex(where: { holds($0, q) })
             let ranked = hitAt == nil ? open.retrieve(.init(turn: turn, limit: 30)).passages : []
             let rr = reciprocalRank(hitAt: hitAt, ranked: ranked, q)
-            report.outcomes.append(EvalOutcome(q: index + 1, h: EvalOutcomes.hash(q.q),
-                                               metrics: ["hit1": hitAt == 0 ? 1 : 0, "hit4": hitAt == nil ? 0 : 1, "rr": rr]))
+            var metrics: [String: Double] = ["hit1": hitAt == 0 ? 1 : 0, "hit4": hitAt == nil ? 0 : 1, "rr": rr]
+            metrics["hit6"] = hit6
+            report.outcomes.append(EvalOutcome(q: index + 1, h: hash, metrics: metrics))
             if hitAt == 0 { report.hit1 += 1 }
             if hitAt != nil { report.hit4 += 1; continue }
 

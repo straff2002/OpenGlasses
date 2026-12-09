@@ -308,6 +308,21 @@ Scripts/retrieval-eval/run.sh
   asked and the two are merged by rank (`ManualLanguageSearch.merge`), as the app does with its
   merge switch on; the hit@4, refusal and as-sent counts then read the merged outcome.
 
+- **Rerank trial (Plan NY P3).** `RETRIEVAL_EVAL_RERANK_DUMP=/path/outside/the/repo/dump.jsonl`
+  writes, per question, the top `RETRIEVAL_EVAL_RERANK_DEPTH` (default 30) candidates after the
+  edition filter and model scoping, with their text, so a scorer outside the repository can score
+  them. The dump holds manual text: it is refused inside a git tree. `RETRIEVAL_EVAL_RERANK=scores.jsonl`
+  (lines `{"h": question hash, "id": candidate id, "s": score}`) then reorders what is sent with
+  `RerankOrder.order`: refusals stay refusals (the gate reads the first stage), the named-table,
+  clause and spoken-code leaders stay first, another unit's passage stays below the job's, and
+  never more passages are sent than the first stage sent. `RETRIEVAL_EVAL_RERANK_BLEND=0..1`
+  blends the scores with the first-stage rank instead (1 is the rerank alone). Not with
+  `RETRIEVAL_EVAL_MERGE`. One line reports it:
+
+  ```
+  [EVAL]   rerank: hit@6 14 of 22 · scores for 22 questions · four changed on 17
+  ```
+
 Every run prints in-scope refusals beside the hits, because a gate that refuses more out-of-scope
 questions usually refuses some in-scope ones too, and both numbers decide a gate.
 
