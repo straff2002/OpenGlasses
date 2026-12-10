@@ -5,7 +5,7 @@ behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (o
 measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
-with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. The job's unit measured 2026-12-08: as scoped today it gains nothing (hit@4 49 → 49 of 110 on a second set), and with manuals that carry no document number spared it gains a little (51), behind `Config.manualSpareUnnumbered` (off by default). P6 built 2026-12-09 behind `Config.manualSymptomClarify` (off by default): a symptom that names no part, code or model asks one question, or offers the matching procedure, before searching; on a 12-question symptom key passes go 2 → 9 of 12 with the job's unit applied (0 → 8 without), counting a correct clarifying question, and none of the 438 questions in the ten other keys is sent to one; not yet tried on a phone. P7 built 2026-12-09: a retrieval gate in CI over a fictional manual written for the repository (hit@4 23 of 32, out-of-scope refusals 10 of 10, floor one question below; a deliberately broken retriever fails it), and manual lookup counts in the support report. P3 measured 2026-12-09 (no behaviour change, nothing shipped): ranking misses the gate keeps are 9.1% of questions at depth 30 (12.1% at 50) on the ten keys; a small English cross-encoder gains on the ten keys (hit@4 243 → 253, +25 / −15) but loses on the public quality set (49 → 46) and on table rows, and the turn's cloud model, measured on the public set only, gains (49 → 54 small tier, 57 middle tier) at a second call of about 2 s; refusals and the supersession metric unchanged; an office-side rerank or publish-time signals weighed as the route for a stronger model; P5 measured 2026-12-09 (a Mac-side publish step, no app change): diagram pages described by a cloud model at publish time take a 30-question diagram key from hit@4 4 to 20 (+16 / −0) and the public quality set from 49 to 62 (+17 / −4), refusals held, about 1 cent a page; which model writes them in production and the review before signing are open, and a local vision model is next. Findings under P0; what P1, P2 and P4 measured or built under each.
+with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. The job's unit measured 2026-12-08: as scoped today it gains nothing (hit@4 49 → 49 of 110 on a second set), and with manuals that carry no document number spared it gains a little (51), behind `Config.manualSpareUnnumbered` (off by default). P6 built 2026-12-09 behind `Config.manualSymptomClarify` (off by default): a symptom that names no part, code or model asks one question, or offers the matching procedure, before searching; on a 12-question symptom key passes go 2 → 9 of 12 with the job's unit applied (0 → 8 without), counting a correct clarifying question, and none of the 438 questions in the ten other keys is sent to one; not yet tried on a phone. P7 built 2026-12-09: a retrieval gate in CI over a fictional manual written for the repository (hit@4 23 of 32, out-of-scope refusals 10 of 10, floor one question below; a deliberately broken retriever fails it), and manual lookup counts in the support report. P3 measured 2026-12-09 (no behaviour change, nothing shipped): ranking misses the gate keeps are 9.1% of questions at depth 30 (12.1% at 50) on the ten keys; a small English cross-encoder gains on the ten keys (hit@4 243 → 253, +25 / −15) but loses on the public quality set (49 → 46) and on table rows, and the turn's cloud model, measured on the public set only, gains (49 → 54 small tier, 57 middle tier) at a second call of about 2 s; refusals and the supersession metric unchanged; an office-side rerank or publish-time signals weighed as the route for a stronger model; P5 measured 2026-12-09 (a Mac-side publish step, no app change): diagram pages described by a cloud model at publish time take a 30-question diagram key from hit@4 4 to 20 (+16 / −0) and the public quality set from 49 to 62 (+17 / −4), refusals held, about 1 cent a page. Local vision models measured 2026-12-11 on the same pages, all on the Mac: Qwen3-VL 8B matches the cloud on the diagram key (hit@4 20) and reaches 58 on the public set, at about 41 s a page and a 7.8 GB peak; Gemma 4 E2B, the app's 8 GB-phone model, reaches 12 and 56, at about 7 s a page and a 5.1 GB peak, about 1 GB over the app's budget for those phones; E4B stopped as too big for the target phones. Office model (Qwen3-VL 8B or the company's cloud model) and the review before signing open; describing on a solo user's phone not recommended as it stands. Findings under P0; what P1, P2 and P4 measured or built under each.
 
 This plan is written for an agent that has none of the conversation behind it. It follows a review
 of how manual search compares with current practice and recent research on outdated documents; the
@@ -931,6 +931,114 @@ wrong words beside it.
 model or the company's cloud model) and the human review before a vault is signed. **Next:**
 measure a local vision model on the same 1,186 pages and the same two keys, so licensed manuals
 can be described without leaving the office. The office side is not built.
+
+#### Local vision models measured (2026-12-10 and 11, on the Mac; no app change)
+
+**Built.** `describe` takes `--backend mlx --model <folder>`: a vision model run on the Mac through
+`mlx-vlm`. The package is imported on that path only, so the CI tests run without it. The model
+must already be a folder on disk, nothing is downloaded, and the backend refuses a key file, so no
+page leaves the Mac. It asks the same question as the cloud path and adds one line asking for the
+JSON object, because a local model's reply has no enforced schema. It reads the first JSON object
+in the reply. A page that is not a drawing may come back as `{"drawing": false}` alone. `write` is
+unchanged. Each page's line also records its seconds, MLX's peak memory, and the process's physical
+footprint (the measure iOS's memory limit counts, Metal buffers included), both current and at its
+peak, plus its peak resident size. `--long-edge` renders pages at another size, `--cache-limit-mb`
+caps MLX's buffer cache as the app does (20 MB), and `--only` limits the pages. Pure parts are
+tested.
+
+**Run.** On a 16 GB M1 MacBook Air (fanless), against the same 1,186 candidate pages, the same
+vaults, the same sweeps and the same eval source as the cloud run. Greedy decoding, the cache capped
+at 20 MB. Three models, one at a time, each one's weights deleted before the next was downloaded:
+
+- **Gemma 4 E2B (4-bit)**, the app's 8 GB-phone model: every page, rendered at 1,568 px.
+- **Gemma 4 E4B (4-bit)**, the app's 12 GB-phone model. Stopped by the owner after 218 pages
+  (every key answer page and the first of the rest) as too big for the phones the app targets.
+  Partial: no vault, no sweep. Its cache was not capped.
+- **Qwen3-VL 8B Instruct (4-bit)**, an office-class model: every page, rendered at 1,024 px. At
+  1,568 px it took 55 s a page against 31 s at 1,024 px on the 30 key answer pages, with the same
+  quality check, so the full run used 1,024 px.
+
+**Diagram key (30 questions), search-trained embedder with the job's unit:**
+
+| | hit@1 | hit@4 | hit@6 | hit@10 | hit@20 | hit@30 | hit as sent | in-scope refused |
+|---|---|---|---|---|---|---|---|---|
+| Without descriptions | 3 | 4 | 8 | 9 | 11 | 14 | 7 | 2 |
+| Cloud (P5) | 7 | 20 | 25 | 26 | 27 | 29 | 23 | 0 |
+| Gemma 4 E2B | 5 | 12 | 15 | 18 | 20 | 24 | 13 | 1 |
+| Qwen3-VL 8B | 8 | 20 | 23 | 26 | 26 | 28 | 21 | 1 |
+
+Paired at hit@4: E2B +9 / −1 against no descriptions and +2 / −10 against the cloud's. Qwen +16 /
+−0 against no descriptions and +4 / −4 against the cloud's. At hit@1: E2B +2 / −0 and +3 / −5; Qwen
++6 / −1 and +3 / −2.
+
+**Public quality set (110 questions):**
+
+| | hit@1 | hit@4 | hit@6 | hit@10 | hit@20 | hit@30 | hit as sent | in-scope refused | out-of-scope refused |
+|---|---|---|---|---|---|---|---|---|---|
+| Without descriptions | 25 | 49 | 63 | 71 | 81 | 86 | 51 | 14 | 9 of 25 |
+| Cloud (P5) | 34 | 62 | 77 | 84 | 95 | 97 | 66 | 12 | 9 of 25 |
+| Gemma 4 E2B | 29 | 56 | 72 | 79 | 90 | 92 | 60 | 14 | 9 of 25 |
+| Qwen3-VL 8B | 32 | 58 | 72 | 80 | 93 | 93 | 60 | 12 | 9 of 25 |
+
+Paired at hit@4: E2B +8 / −1 against no descriptions and +5 / −11 against the cloud's. Qwen +11 /
+−2 and +4 / −8.
+
+**Pages, time and memory:**
+
+| | drawing | not drawing | failed | drawing flag agrees with cloud | seconds a page, median / p90 | MLX peak | physical footprint peak | footprint between pages | peak resident |
+|---|---|---|---|---|---|---|---|---|---|
+| Cloud (P5) | 924 | 262 | 0 | — | — | — | — | — | — |
+| Gemma 4 E2B | 670 | 514 | 2 | 920 of 1,184 (258 the cloud drew, E2B did not) | 7.3 / 10.3 | 4.4 GB | 5.1–5.15 GB | 4.1 GB (max 4.4) | 3.2 GB |
+| Gemma 4 E4B, partial (218 pages) | 165 | 44 | 9 | 194 of 209 | 12.8 / 17.9 | 6.1 GB | 7.5–7.9 GB | — | 3.8 GB |
+| Qwen3-VL 8B | 882 | 304 | 0 | 1,130 of 1,186 (49 the cloud drew, Qwen did not) | 41.0 / 68.5 | 7.4 GB | 7.2–7.8 GB | 6.3 GB (max 6.8) | 3.8 GB |
+
+E2B's two failures hit the 600-token reply cap. E4B's nine failed before the parser accepted
+`{"drawing": false}` alone. Its replies were not kept, so this is likely but not shown. Qwen's 70
+replies of that shape were read again from the stored reply after the fix, without asking the model
+again. Whole runs: E2B 2.5 h, Qwen 15.7 h. Qwen's full-run median, 41 s, is above its 31 s trial,
+probably because the fanless Mac slowed under a 15-hour load. Loading E2B alone peaks at 4.5 GB of
+footprint and settles at 4.25 GB. Describing a page adds about 0.8 GB at the peak.
+
+**Image size.** The Gemma 4 processor gives a page image a fixed 280 tokens whatever its size, so
+for E2B a 1,568, 1,024 or 768 px render changes nothing: footprint peak 5.0 GB at each, the same
+prompt tokens, and the same quality check (kind agrees 22, 23 and 22 of 30). Qwen spends tokens by
+pixel area: at 1,568 px the MLX peak was 6.9 GB and the footprint peak 7.4 GB; at 1,024 px they were
+6.6 GB and 7.1 GB, at the same quality.
+
+**Quality check against the cloud's descriptions** on the diagram key's 30 answer pages, which the
+cloud described as drawings. Counts only. "Kind agrees" means the first sentence names the same kind
+of drawing (wiring, piping, exploded view, dimensions, board, flow chart, display, installation
+step), read by keyword. "Labels" is the share of the cloud's keywords whose words all appear in the
+local description or keywords.
+
+| | described as a drawing | kind agrees | half or more of the cloud's labels | none of them | median share of the cloud's labels |
+|---|---|---|---|---|---|
+| Gemma 4 E2B | 29 | 22 | 8 | 1 | 0.35 |
+| Gemma 4 E4B (partial) | 26 | 20 | 2 | 4 | 0.19 |
+| Qwen3-VL 8B | 30 | 26 | 13 | 0 | 0.43 |
+
+**On a phone (estimates, not measured).** The app's catalog lists E2B for 8 GB phones at "about
+4 GB in use" and E4B for 12 GB phones. E2B describing a page peaks at about 5.1 GB of footprint,
+about 1 GB over that figure. Between pages it sits at about 4.1 GB, which matches the figure. The
+extra is the image's prefill, and a smaller render does not reduce it. Whether an 8 GB phone's
+per-app limit leaves room for 5.1 GB plus the rest of the app is not measured; it is at best tight.
+A 12 GB phone has room. E4B's 7.5–7.9 GB is beyond what the app targets, so it was stopped. About
+47% of these manuals' pages are candidates, so a 100-page manual has about 47. At the Mac's 7.3 s,
+and assuming a recent iPhone takes one to two times the M1's time, that is about 6 to 12 minutes,
+in the foreground only (Metal is refused in the background), and longer if the phone heats.
+
+**Reading.** Qwen3-VL 8B matches the cloud on the diagram key (hit@4 20 and 20, +4 / −4 between
+them) and comes close on the public set (58 against 62), with no page sent anywhere. At 31–41 s a
+page on a 16 GB fanless Mac, a 100-page manual's candidates take about 25–35 minutes, a batch job
+for the office before signing. E2B gets about half the gain (diagram key 12, public set 56). It
+misses many drawings outright: 258 pages the cloud described, E2B called not a drawing. Its memory
+peak is above the 8 GB-phone budget the app states.
+
+**Still open.** The office runs Qwen3-VL 8B or the company's cloud model. The person's review before
+signing stays either way. Describing on a solo user's phone is not recommended as it stands. If it
+is tried, it needs a device run of E2B's memory peak on an 8 GB phone, and a smaller image budget
+(Gemma 4 can spend fewer tokens on an image; untested here) to see whether quality survives. The
+office side is not built.
 
 ### P6 — Symptoms ask before they search
 
