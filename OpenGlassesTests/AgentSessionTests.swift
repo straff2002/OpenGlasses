@@ -150,6 +150,22 @@ final class AgentSessionTests: XCTestCase {
         XCTAssertNil(service.lastSummary)
     }
 
+    func testABackendThatCannotCancelIsNoLongerFollowedButIsNotCalledCancelled() async {
+        let service = AgentSessionService()
+        var spoken: [String] = []
+        service.speak = { spoken.append($0) }
+        let mock = MockAgentHarness()
+        mock.cancelError = .unsupported("Cancel")
+        service.setHarness(mock)
+        _ = await service.dispatch(prompt: "p", project: nil)
+
+        let cancelled = await service.cancel()
+
+        XCTAssertFalse(cancelled)
+        XCTAssertEqual(service.activeRun?.status, .cancelled)
+        XCTAssertTrue(spoken.contains(AgentSummarizer.cancelUnconfirmedLine))
+    }
+
     func testStatusLineByState() {
         let service = AgentSessionService()
         XCTAssertEqual(service.currentStatusLine(), "No agent run is active.")
