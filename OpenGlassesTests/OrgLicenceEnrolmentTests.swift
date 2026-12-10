@@ -58,11 +58,13 @@ final class OrgLicenceEnrolmentTests: XCTestCase {
     }
 
     private func licence(licensee: String = "Northbridge Mechanical", issued: Date? = nil,
-                         profile: String? = "https://config.northbridge.example/profile.txt") throws -> String {
+                         profile: String? = "https://config.northbridge.example/profile.txt",
+                         organizationID: String? = nil, profileID: String? = nil) throws -> String {
         let payload = LicenseService.LicensePayload(feature: "field_assist", licensee: licensee,
                                                     issued: issued ?? self.issued,
                                                     expires: self.issued.addingTimeInterval(400 * 86_400),
-                                                    profile: profile)
+                                                    profile: profile,
+                                                    organizationID: organizationID, profileID: profileID)
         return try LicenseService.makeCode(payload: payload, privateKeyBase64: privateKeyBase64)
     }
 
@@ -94,6 +96,27 @@ final class OrgLicenceEnrolmentTests: XCTestCase {
         XCTAssertEqual(service.openLicence(try licence(profile: nil)), .plain)
         XCTAssertEqual(service.stage, .idle)
         XCTAssertEqual(service.openLicence("not a licence"), .plain, "LicenseService explains a bad code")
+    }
+
+    /// An Avenkin Office company's licence names its identifiers and no profile address (the
+    /// licence service's contract): typed on a phone it would license the phone without setting
+    /// it up for the company, so it is not activated and the technician is sent to the Office.
+    func testAnOfficeCompanysLicenceSaysToAddThePhoneFromTheOffice() throws {
+        let service = makeService(makeManager())
+        let code = try licence(profile: nil, organizationID: "org-northbridge", profileID: "northbridge")
+        XCTAssertEqual(service.openLicence(code),
+                       .office(OrgEnrolmentService.officeKeyMessage(licensee: "Northbridge Mechanical")))
+        XCTAssertEqual(service.stage, .idle, "nothing is fetched")
+        XCTAssertTrue(activated.isEmpty, "the licence is not activated")
+        XCTAssertTrue(OrgEnrolmentService.officeKeyMessage(licensee: "Northbridge Mechanical")
+                        .contains("Northbridge Mechanical"))
+    }
+
+    /// Only both identifiers together mark an Office company's licence.
+    func testALicenceWithOnlyOneIdentifierActivatesAsItAlwaysHas() throws {
+        let service = makeService(makeManager())
+        XCTAssertEqual(service.openLicence(try licence(profile: nil, organizationID: "org-northbridge")), .plain)
+        XCTAssertEqual(service.openLicence(try licence(profile: nil, profileID: "northbridge")), .plain)
     }
 
     func testALicenceNamingAProfileFetchesItWithoutAHostOffer() async throws {
