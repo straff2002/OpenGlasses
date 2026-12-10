@@ -16,6 +16,12 @@ its `source`, the format Plan LW's Route C already uses, so the phone indexes th
       ask the model for a description and keywords, and append one line per page to
       W/descriptions.jsonl (resumable: a page already there is not asked again; --shard K/N splits a
       vault's pages between N processes, each writing its own descriptions-K.jsonl)
+  describe-diagram-pages.py describe --backend mlx --model DIR --vault V --work W [--limit N]
+      the same, with a vision model run on this Mac through MLX (`mlx-vlm`, imported only here):
+      DIR is a local model folder, nothing is downloaded and no page leaves the Mac. Each line also
+      records the seconds the page took and the memory so far: MLX's peak, and the process's
+      physical footprint (now and peak) and peak resident size. --long-edge renders the pages at
+      another size, --cache-limit-mb caps MLX's buffer cache as the app does.
   describe-diagram-pages.py write --vault V --work W --out O [--without-descriptions]
       write the published vault to O: the manifest with each PDF document as `<name>.md` and the PDF
       as its `source`, the described text, and every other vault file copied
@@ -30,10 +36,12 @@ description and keywords), so the chunker reads it as prose on page N: searched 
 words like any passage, and cited at the page the drawing is on. A drawing page's own labels stay a
 drawing, reached by exact token as before.
 
-Pages go to a cloud model: run `describe` only on manuals whose pages you may send to that model
+With the default backend pages go to a cloud model: run `describe` only on manuals whose pages you may send to that model
 provider, and have a person review the descriptions before the vault is signed. The key is read from
 the file named by --key-file and is never printed or logged. Raw HTTP (urllib), so no package is
-needed. Keep the work folder outside every repository: it holds the manual's text and the
+needed for that backend. The MLX backend asks the same question; it cannot enforce the reply's
+schema, so it adds one line asking for the JSON object and reads the first one in the reply. Keep the
+work folder outside every repository: it holds the manual's text and the
 descriptions.
 """
 import argparse
@@ -55,6 +63,9 @@ MAX_KEYWORDS = 20
 MAX_PAGE_TEXT = 4000
 API_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2026-10-21"
+
+LOCAL_MAX_TOKENS = 600
+DEFAULT_LONG_EDGE = 1568
 
 PAGE_MARKER = re.compile(r"^Page (\d{1,4})$", re.MULTILINE)
 
@@ -89,6 +100,10 @@ or connector labels, the kind of drawing), each one to four words.
 
 Page text:
 {text}"""
+
+
+LOCAL_FORMAT = """Answer with only a JSON object and nothing else, in this shape: \
+{"drawing": true or false, "description": "...", "keywords": ["...", "..."]}"""
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -157,6 +172,45 @@ def parse_reply(text):
     if not description and not keywords:
         return False, "", []
     return True, description, keywords
+
+
+def page_prompt(page, body, local=False):
+    """The question asked about one page; a local model, whose reply has no enforced schema, is also
+    told the JSON shape."""
+    prompt = PROMPT.format(page=page, words=MAX_DESCRIPTION_WORDS, keywords=MAX_KEYWORDS,
+                           text=page_text_for_prompt(body))
+    return prompt + "\n\n" + LOCAL_FORMAT if local else prompt
+
+
+def reply_json(text):
+    """The first JSON object in a local model's reply, as JSON text for `parse_reply`.
+
+    A local model may wrap it in a code fence, think aloud first, add a sentence after it, or leave
+    out the empty fields of a page that is not a drawing.
+    Raises ValueError when the reply holds no JSON object."""
+    text = re.sub(r"<think>.*?</think>", " ", str(text), flags=re.DOTALL)
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"\{", text):
+        try:
+            value, _ = decoder.raw_decode(text, match.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict):
+            if value.get("drawing") is False:
+                # A page that is not a drawing often comes back as {"drawing": false} alone.
+                value.setdefault("description", "")
+                value.setdefault("keywords", [])
+            return json.dumps(value)
+    raise ValueError("reply holds no JSON object")
+
+
+def percentile(values, fraction):
+    """The value at `fraction` (0–1) of the sorted values, nearest rank; None for no values."""
+    ordered = sorted(values)
+    if not ordered:
+        return None
+    rank = max(1, -(-len(ordered) * fraction // 1))
+    return ordered[int(min(rank, len(ordered))) - 1]
 
 
 def described_block(page, description, keywords):
@@ -273,7 +327,7 @@ for item in args.dropFirst(4) {
 """
 
 
-def _render(pdf, pages, folder, long_edge=1568):
+def _render(pdf, pages, folder, long_edge=DEFAULT_LONG_EDGE):
     os.makedirs(folder, exist_ok=True)
     missing = [p for p in pages if not os.path.exists(os.path.join(folder, f"page-{p}.png"))]
     if not missing:
@@ -307,15 +361,111 @@ def _call(key, body):
     return -1, None
 
 
+class _CloudModel:
+    """The cloud model, asked over HTTP with the reply's schema enforced."""
+
+    def __init__(self, args):
+        if not args.send_pages:
+            _fail("describe sends page images and text to the model provider: pass --send-pages for manuals you may send")
+        if not args.key_file:
+            _fail("the cloud backend needs --key-file")
+        if _inside_git_tree(args.key_file):
+            _fail("the key file is inside a repository: keep it outside")
+        with open(args.key_file) as handle:
+            self.key = handle.read().strip()
+        self.model, self.effort = args.model, args.effort
+
+    def ask(self, image, prompt):
+        """(reply text or None, failure status or None, usage dict)."""
+        with open(image, "rb") as handle:
+            data = base64.b64encode(handle.read()).decode()
+        body = {"model": self.model, "max_tokens": 4000,
+                "output_config": {"effort": self.effort, "format": {"type": "json_schema", "schema": SCHEMA}},
+                "messages": [{"role": "user", "content": [
+                    {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}},
+                    {"type": "text", "text": prompt}]}]}
+        status, response = _call(self.key, body)
+        if status != 200 or response is None or response.get("stop_reason") != "end_turn":
+            return None, f"failed {status} {response and response.get('stop_reason')}", {}
+        usage = response.get("usage", {})
+        reply = "".join(b.get("text", "") for b in response["content"] if b.get("type") == "text")
+        return reply, None, {"tokens_in": usage.get("input_tokens", 0), "tokens_out": usage.get("output_tokens", 0)}
+
+
+def _process_memory():
+    """This process's memory in GB on macOS: the physical footprint now and at its peak (what iOS's
+    memory limit counts, Metal buffers included) and the peak resident size; {} where unreadable."""
+    import ctypes
+    import resource
+    out = {"rss_peak_gb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e9, 2)}
+    if sys.platform != "darwin":
+        return out
+    try:
+        libc = ctypes.CDLL(None)
+        fields = [("virtual_size", ctypes.c_uint64), ("region_count", ctypes.c_int32), ("page_size", ctypes.c_int32)]
+        fields += [(name, ctypes.c_uint64) for name in (
+            "resident_size", "resident_size_peak", "device", "device_peak", "internal", "internal_peak",
+            "external", "external_peak", "reusable", "reusable_peak", "purgeable_volatile_pmap",
+            "purgeable_volatile_resident", "purgeable_volatile_virtual", "compressed", "compressed_peak",
+            "compressed_lifetime", "phys_footprint", "min_address", "max_address",
+            "ledger_phys_footprint_peak")]
+        fields += [("spare", ctypes.c_uint64 * 32)]
+        info_type = type("TaskVMInfo", (ctypes.Structure,), {"_fields_": fields})
+        info = info_type()
+        count = ctypes.c_uint32(ctypes.sizeof(info) // 4)
+        libc.mach_task_self.restype = ctypes.c_uint32
+        task = ctypes.c_uint32.in_dll(libc, "mach_task_self_")
+        if libc.task_info(task, 22, ctypes.byref(info), ctypes.byref(count)) == 0:  # TASK_VM_INFO
+            out["footprint_gb"] = round(info.phys_footprint / 1e9, 2)
+            out["footprint_peak_gb"] = round(info.ledger_phys_footprint_peak / 1e9, 2)
+    except (OSError, ValueError, AttributeError):
+        pass
+    return out
+
+
+class _LocalModel:
+    """A vision model run on this Mac with MLX. `mlx-vlm` is imported here only, so the rest of the
+    script (and its tests) runs without it; the model folder must already be on disk."""
+
+    local = True
+
+    def __init__(self, args):
+        if args.key_file:
+            _fail("the mlx backend sends nothing anywhere: drop --key-file")
+        if not os.path.isdir(args.model):
+            _fail("for the mlx backend --model is a local model folder (nothing is downloaded)")
+        os.environ["HF_HUB_OFFLINE"] = "1"
+        os.environ["TRANSFORMERS_OFFLINE"] = "1"
+        try:
+            import mlx.core as mx
+            from mlx_vlm import generate, load
+            from mlx_vlm.prompt_utils import apply_chat_template
+        except ImportError:
+            _fail("the mlx backend needs mlx-vlm installed in the Python that runs this script")
+        self.mx, self.generate, self.template = mx, generate, apply_chat_template
+        if args.cache_limit_mb is not None:
+            mx.set_cache_limit(args.cache_limit_mb * 1024 * 1024)
+        self.model, self.processor = load(args.model)
+        self.config = self.model.config
+        self.max_tokens = args.max_tokens
+
+    def ask(self, image, prompt):
+        formatted = self.template(self.processor, self.config, prompt, num_images=1, enable_thinking=False)
+        result = self.generate(self.model, self.processor, formatted, image=[image], max_tokens=self.max_tokens,
+                               temperature=0.0, verbose=False)
+        usage = {"tokens_in": result.prompt_tokens, "tokens_out": result.generation_tokens,
+                 "peak_memory_gb": round(self.mx.get_peak_memory() / 1e9, 2)}
+        usage.update(_process_memory())
+        if result.generation_tokens >= self.max_tokens:
+            return None, "failed length", usage
+        return result.text, None, usage
+
+
 def describe(args):
-    if not args.send_pages:
-        _fail("describe sends page images and text to the model provider: pass --send-pages for manuals you may send")
     if _inside_git_tree(args.work):
         _fail("the work folder holds manual text: keep it outside every repository")
-    if _inside_git_tree(args.key_file):
-        _fail("the key file is inside a repository: keep it outside")
-    with open(args.key_file) as handle:
-        key = handle.read().strip()
+    model = _LocalModel(args) if args.backend == "mlx" else _CloudModel(args)
+    local = getattr(model, "local", False)
     os.makedirs(args.work, exist_ok=True)
     manifest = _manifest(args.vault)
     documents = _documents_dir(args.vault, manifest)
@@ -324,6 +474,7 @@ def describe(args):
     done = {(r["file"], r["page"]) for r in _records(args.work) if r.get("status") == "ok"}
     asked = failed = drawings = 0
     tokens_in = tokens_out = 0
+    seconds = []
     with open(log_path, "a") as log:
         for document in manifest.get("documents", []):
             name = document.get("file", "")
@@ -337,51 +488,63 @@ def describe(args):
                 pages = dict(split_pages(handle.read())[1])
             todo = [p for i, p in enumerate(candidate_pages_from(pages))
                     if (name, p) not in done and i % shards == shard]
+            if args.only is not None:
+                todo = [p for p in todo if (name, p) in args.only]
             if args.limit is not None:
                 todo = todo[: max(0, args.limit - asked)]
             if not todo:
                 continue
-            folder = os.path.join(args.work, "pages", os.path.splitext(name)[0])
-            _render(pdf, todo, folder)
+            folder = os.path.join(args.work, pages_folder(args.long_edge), os.path.splitext(name)[0])
+            _render(pdf, todo, folder, args.long_edge)
             for page in todo:
                 image = os.path.join(folder, f"page-{page}.png")
                 if not os.path.exists(image):
                     failed += 1
                     log.write(json.dumps({"file": name, "page": page, "status": "unrendered"}) + "\n")
                     continue
-                with open(image, "rb") as handle:
-                    data = base64.b64encode(handle.read()).decode()
-                prompt = PROMPT.format(page=page, words=MAX_DESCRIPTION_WORDS, keywords=MAX_KEYWORDS,
-                                       text=page_text_for_prompt(pages[page]))
-                body = {"model": args.model, "max_tokens": 4000,
-                        "output_config": {"effort": args.effort, "format": {"type": "json_schema", "schema": SCHEMA}},
-                        "messages": [{"role": "user", "content": [
-                            {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": data}},
-                            {"type": "text", "text": prompt}]}]}
-                status, response = _call(key, body)
+                started = time.monotonic()
+                reply, failure, usage = model.ask(image, page_prompt(page, pages[page], local=local))
+                elapsed = round(time.monotonic() - started, 2)
+                seconds.append(elapsed)
                 asked += 1
-                record = {"file": name, "page": page, "model": args.model}
-                if status != 200 or response is None or response.get("stop_reason") != "end_turn":
+                tokens_in += usage.get("tokens_in", 0)
+                tokens_out += usage.get("tokens_out", 0)
+                record = {"file": name, "page": page, "model": args.model if not local else os.path.basename(
+                    os.path.normpath(args.model)), "seconds": elapsed}
+                record.update(usage)
+                if failure:
                     failed += 1
-                    record.update(status=f"failed {status} {response and response.get('stop_reason')}")
+                    record.update(status=failure)
                 else:
-                    usage = response.get("usage", {})
-                    tokens_in += usage.get("input_tokens", 0)
-                    tokens_out += usage.get("output_tokens", 0)
-                    reply = "".join(b.get("text", "") for b in response["content"] if b.get("type") == "text")
                     try:
-                        drawing, description, keywords = parse_reply(reply)
+                        drawing, description, keywords = parse_reply(reply_json(reply) if local else reply)
                     except (ValueError, json.JSONDecodeError):
                         failed += 1
-                        record.update(status="unparsed")
+                        record.update(status="unparsed", reply=(reply or "")[:2000])  # the work folder only
                     else:
                         drawings += int(drawing)
-                        record.update(status="ok", drawing=drawing, description=description, keywords=keywords,
-                                      tokens_in=usage.get("input_tokens", 0), tokens_out=usage.get("output_tokens", 0))
+                        record.update(status="ok", drawing=drawing, description=description, keywords=keywords)
                 log.write(json.dumps(record) + "\n")
                 log.flush()
     print(f"asked {asked} pages, {drawings} drawings described, {failed} failed; "
-          f"tokens in {tokens_in} out {tokens_out}")
+          f"tokens in {tokens_in} out {tokens_out}; seconds a page median {percentile(seconds, 0.5)} "
+          f"p90 {percentile(seconds, 0.9)}")
+
+
+def pages_folder(long_edge):
+    """Where the rendered pages go: `pages` at the default size, `pages-<long edge>` at any other."""
+    return "pages" if long_edge == DEFAULT_LONG_EDGE else f"pages-{long_edge}"
+
+
+def parse_only(path):
+    """A file of `<document file><TAB><page>` lines: the only pages `describe` asks about."""
+    out = set()
+    with open(path) as handle:
+        for line in handle:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) == 2 and parts[1].strip().isdigit():
+                out.add((parts[0], int(parts[1])))
+    return out
 
 
 def _records(work):
@@ -452,8 +615,17 @@ def main(argv=None):
     two = commands.add_parser("describe")
     two.add_argument("--vault", required=True)
     two.add_argument("--work", required=True)
-    two.add_argument("--key-file", required=True)
+    two.add_argument("--backend", choices=["cloud", "mlx"], default="cloud",
+                     help="cloud (the default; needs --key-file and --send-pages) or mlx (a local model folder)")
+    two.add_argument("--key-file")
     two.add_argument("--model", required=True)
+    two.add_argument("--max-tokens", type=int, default=LOCAL_MAX_TOKENS, help="mlx only: the reply's token cap")
+    two.add_argument("--cache-limit-mb", type=int,
+                     help="mlx only: cap MLX's buffer cache, as the app does (20); default MLX's own")
+    two.add_argument("--long-edge", type=int, default=DEFAULT_LONG_EDGE,
+                     help="the rendered page's long edge in pixels; another size renders into pages-<N>")
+    two.add_argument("--only", type=parse_only,
+                     help="a file of <document file><TAB><page> lines: ask about those candidate pages only")
     two.add_argument("--effort", default="low")
     two.add_argument("--limit", type=int)
     two.add_argument("--send-pages", action="store_true")
