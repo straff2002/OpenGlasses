@@ -74,6 +74,61 @@ class Replies(unittest.TestCase):
                 describe.parse_reply(bad)
 
 
+class LocalReplies(unittest.TestCase):
+    """The MLX backend's reply has no enforced schema: the first JSON object in it is read."""
+
+    def test_reads_the_object_in_a_fence_or_after_thinking(self):
+        body = {"drawing": True, "description": "Wiring of the control board", "keywords": ["TB1"]}
+        for reply in [json.dumps(body),
+                      "```json\n" + json.dumps(body) + "\n```",
+                      "<think>a {draft} here</think>\nSure: " + json.dumps(body) + " Hope this helps.",
+                      "Notes {not json} then " + json.dumps(body)]:
+            self.assertEqual(describe.parse_reply(describe.reply_json(reply)),
+                             (True, "Wiring of the control board", ["TB1"]))
+
+    def test_not_a_drawing_may_leave_out_the_empty_fields(self):
+        self.assertEqual(describe.parse_reply(describe.reply_json('{"drawing": false}')), (False, "", []))
+        with self.assertRaises(ValueError):
+            describe.parse_reply(describe.reply_json('{"drawing": true}'))
+
+    def test_no_object_is_an_error(self):
+        for reply in ["", "no drawing here", "[1, 2]", "{broken"]:
+            with self.assertRaises(ValueError):
+                describe.reply_json(reply)
+
+    def test_local_prompt_is_the_cloud_prompt_and_the_shape(self):
+        cloud = describe.page_prompt(2, "\n<!-- page: diagram -->\nTB1\n")
+        local = describe.page_prompt(2, "\n<!-- page: diagram -->\nTB1\n", local=True)
+        self.assertTrue(local.startswith(cloud))
+        self.assertIn('"drawing"', local[len(cloud):])
+        self.assertNotIn("<!-- page", cloud)
+        self.assertIn("page 2 ", cloud)
+
+    def test_percentile(self):
+        self.assertIsNone(describe.percentile([], 0.5))
+        self.assertEqual(describe.percentile([3, 1, 2], 0.5), 2)
+        self.assertEqual(describe.percentile(list(range(1, 11)), 0.9), 9)
+        self.assertEqual(describe.percentile([5], 0.9), 5)
+
+    def test_pages_folder_by_size(self):
+        self.assertEqual(describe.pages_folder(describe.DEFAULT_LONG_EDGE), "pages")
+        self.assertEqual(describe.pages_folder(1024), "pages-1024")
+
+    def test_process_memory_reads_or_stays_empty(self):
+        memory = describe._process_memory()
+        self.assertGreater(memory["rss_peak_gb"], 0)
+        if "footprint_gb" in memory:
+            self.assertGreaterEqual(memory["footprint_peak_gb"], memory["footprint_gb"])
+
+    def test_only_file(self):
+        import tempfile, os
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "only.tsv")
+            with open(path, "w") as handle:
+                handle.write("a.pdf\t3\nb c.pdf\t12\nbad line\na.pdf\tx\n")
+            self.assertEqual(describe.parse_only(path), {("a.pdf", 3), ("b c.pdf", 12)})
+
+
 class Writing(unittest.TestCase):
     def test_block_reopens_the_page(self):
         block = describe.described_block(2, "Wiring of the control board", ["control board", "TB1"])
