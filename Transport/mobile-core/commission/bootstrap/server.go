@@ -251,17 +251,37 @@ func (s *Server) Decided() bool {
 // artefacts are carried unchanged; the peer binding must name the redemption's enrolment and
 // identities, which the phone checks. officeAddress is the office sync engine's listener,
 // `a.b.c.d:port` on a private IPv4 network: where the phone connects once it is enrolled.
-func (s *Server) Approve(profileDocument, licenceCode, peerBinding, officeAddress string) (string, error) {
+//
+// companySecret is the office's company secret (32 bytes), or nil when it has none. A version 2
+// redemption gets a version 2 approval with the secret sealed to the phone's sealing key for
+// this exchange (an empty box when it is nil); a version 1 redemption gets a version 1 approval
+// and never the secret.
+func (s *Server) Approve(profileDocument, licenceCode, peerBinding, officeAddress string, companySecret []byte) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if e := s.decidable(); e != nil {
 		return "", e
 	}
 	r := s.redeemed
-	approval, e := commission.SignApproval(commission.Approval{Version: 1, Kind: commission.ApprovalKind,
+	if companySecret != nil && len(companySecret) != commission.CompanySecretLength {
+		return "", errors.New("the company secret is not 32 bytes")
+	}
+	a := commission.Approval{Version: r.Version, Kind: commission.ApprovalKind,
 		InvitationSHA256: s.invitationSHA256, RedemptionSHA256: commission.Digest(s.redemption),
 		EnrolmentID: r.EnrolmentID, PhoneTransportID: r.PhoneTransportID, PhoneApplicationKey: r.PhoneApplicationKey,
-		ProfileDocument: profileDocument, LicenceCode: licenceCode, PeerBinding: peerBinding, OfficeAddress: officeAddress, IssuedAt: s.cfg.Now()}, s.cfg.OfficeKey)
+		ProfileDocument: profileDocument, LicenceCode: licenceCode, PeerBinding: peerBinding, OfficeAddress: officeAddress, IssuedAt: s.cfg.Now()}
+	if r.Version == 2 {
+		box := ""
+		if companySecret != nil {
+			sealed, e := commission.SealCompanySecret(companySecret, r, s.invitationSHA256, commission.Digest(s.redemption))
+			if e != nil {
+				return "", e
+			}
+			box = sealed
+		}
+		a.CompanySecretBox = &box
+	}
+	approval, e := commission.SignApproval(a, s.cfg.OfficeKey)
 	if e != nil {
 		return "", e
 	}

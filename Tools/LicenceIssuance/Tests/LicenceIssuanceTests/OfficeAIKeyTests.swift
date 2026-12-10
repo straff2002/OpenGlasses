@@ -102,6 +102,39 @@ final class OfficeAIKeyTests: XCTestCase {
                                                          companySecret: Data(repeating: 7, count: 32))
         XCTAssertThrowsError(try ProfileContract.Credential.checkBoxes(["officeAiModel": phones]))
     }
+
+    func testTheOfficesCompanySecretBoxIsReproducedByteForByte() throws {
+        let v = try XCTUnwrap(JSONSerialization.jsonObject(with: try fixture("company-secret.vectors.json")) as? [String: Any])
+        XCTAssertEqual(v["name"] as? String, ProfileContract.OfficeCredential.companySecretName)
+        let office = try Curve25519.KeyAgreement.PublicKey(rawRepresentation: try bytes(v, "officeSealingPublicKey"))
+        let box = try ProfileContract.OfficeCredential.seal(
+            v["companySecret"] as! String, name: ProfileContract.OfficeCredential.companySecretName,
+            profileId: v["profileId"] as! String, to: office,
+            ephemeral: Curve25519.KeyAgreement.PrivateKey(rawRepresentation: try bytes(v, "ephemeralSecret")),
+            nonce: ChaChaPoly.Nonce(data: try bytes(v, "boxNonce")))
+        XCTAssertEqual(box, v["box"] as? String)
+        XCTAssertNoThrow(try ProfileContract.Credential.checkBoxes([ProfileContract.OfficeCredential.companySecretName: box]))
+    }
+
+    func testTheCompanySecretBoxHoldsExactly32Bytes() throws {
+        let office = Curve25519.KeyAgreement.PrivateKey()
+        XCTAssertThrowsError(try ProfileContract.OfficeCredential.sealCompanySecret(Data(repeating: 1, count: 31), profileId: "p",
+                                                                                     to: office.publicKey))
+        // A value that is not base64 of 32 bytes is never sealed under the secret's name.
+        XCTAssertThrowsError(try ProfileContract.OfficeCredential.seal("sk-test-0123456789abcdef", name: "officeCompanySecret",
+                                                                       profileId: "p", to: office.publicKey))
+        let secret = Data((0..<32).map { UInt8($0) })
+        let box = try ProfileContract.OfficeCredential.sealCompanySecret(secret, profileId: "p", to: office.publicKey)
+        XCTAssertEqual(try ProfileContract.OfficeCredential.openCompanySecret(box, profileId: "p", with: office), secret)
+        XCTAssertNoThrow(try ProfileContract.Credential.checkBoxes(["officeCompanySecret": box]))
+        // The same secret, office and profile give the same box; any other gives another.
+        XCTAssertEqual(try ProfileContract.OfficeCredential.sealCompanySecret(secret, profileId: "p", to: office.publicKey), box)
+        XCTAssertNotEqual(try ProfileContract.OfficeCredential.sealCompanySecret(secret, profileId: "q", to: office.publicKey), box)
+        XCTAssertNotEqual(try ProfileContract.OfficeCredential.sealCompanySecret(Data(repeating: 3, count: 32), profileId: "p",
+                                                                                 to: office.publicKey), box)
+        XCTAssertNotEqual(try ProfileContract.OfficeCredential.sealCompanySecret(secret, profileId: "p",
+                                                                                 to: Curve25519.KeyAgreement.PrivateKey().publicKey), box)
+    }
 }
 
 /// The rules that tie a request to the company's bound office, on `CustomerTests`' fixtures.
@@ -151,6 +184,20 @@ extension CustomerTests {
         let box = try XCTUnwrap(try book.sealForOffice("sk-test-0123456789abcdef", customerId: "c1"))
         XCTAssertEqual(try ProfileContract.OfficeCredential.open(box, name: "officeAiModel", profileId: "fixture-profile", with: sealing),
                        "sk-test-0123456789abcdef")
+
+        // The company secret is sealed to the office too, opens to the same 32 bytes, and only the customer's own.
+        let secretBox = try XCTUnwrap(try book.sealSecretForOffice(s.companySecret, customerId: "c1"))
+        XCTAssertEqual(try ProfileContract.OfficeCredential.openCompanySecret(secretBox, profileId: "fixture-profile", with: sealing),
+                       s.companySecret)
+        XCTAssertThrowsError(try ProfileContract.OfficeCredential.openCompanySecret(secretBox, profileId: "another-profile", with: sealing))
+        XCTAssertThrowsError(try ProfileContract.OfficeCredential.open(secretBox, name: "officeAiModel", profileId: "fixture-profile",
+                                                                       with: sealing))
+        XCTAssertThrowsError(try ProfileContract.OfficeCredential.openCompanySecret(secretBox, profileId: "fixture-profile",
+                                                                                    with: .init()))
+        XCTAssertThrowsError(try book.sealSecretForOffice(Data(repeating: 9, count: 32), customerId: "c1")) {
+            XCTAssertEqual($0 as? CustomerRefusal, .companySecretMismatch)
+        }
+        XCTAssertNoThrow(try ProfileContract.Credential.checkBoxes(["officeCompanySecret": secretBox]))
 
         // The same office activating again keeps the sealing key.
         _ = try activate(&book, s.code.code, file: s.customer.activationFile, officeRequest(administrator, requestId: "request-2"))

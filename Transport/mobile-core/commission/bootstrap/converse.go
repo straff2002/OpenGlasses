@@ -31,7 +31,9 @@ package bootstrap
 // After the redemption event the desktop writes one decision line:
 //
 //	{"op":"approve","profileDocument":"<vendor-signed schema-2 profile>","licenceCode":"…",
-//	 "officeAddress":"a.b.c.d:port"}     the office sync engine's listener, private IPv4 (required)
+//	 "officeAddress":"a.b.c.d:port",     the office sync engine's listener, private IPv4 (required)
+//	 "companySecret":"<base64 of 32 bytes>"}  optional: the company secret, sealed to a version 2
+//	                                    phone in its approval; never sent to a version 1 phone
 //	{"op":"refuse","reason":"refused_by_person"|"wrong_organisation"|"policy"}
 //
 // "approve" issues the administrator-signed peer binding for the redemption's enrolment and the
@@ -48,6 +50,7 @@ package bootstrap
 
 import (
 	"bufio"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
@@ -73,6 +76,7 @@ type Decision struct {
 	ProfileDocument string `json:"profileDocument"`
 	LicenceCode     string `json:"licenceCode"`
 	OfficeAddress   string `json:"officeAddress"`
+	CompanySecret   string `json:"companySecret"`
 	Reason          string `json:"reason"`
 }
 
@@ -175,6 +179,14 @@ func decide(server *Server, issue Issuer, now func() int64, line []byte) error {
 		if !commission.RouteAddress(d.OfficeAddress) {
 			return errors.New("an approval needs the office sync address as host:port, a private IPv4 address or a public DNS name")
 		}
+		var secret []byte
+		if d.CompanySecret != "" {
+			raw, e := base64.StdEncoding.Strict().DecodeString(d.CompanySecret)
+			if e != nil || len(raw) != commission.CompanySecretLength {
+				return errors.New("the company secret is not base64 of 32 bytes")
+			}
+			secret = raw
+		}
 		if issue == nil {
 			return errors.New("this office cannot issue peer bindings")
 		}
@@ -183,7 +195,7 @@ func decide(server *Server, issue Issuer, now func() int64, line []byte) error {
 		if e != nil {
 			return errors.New("peer binding: " + e.Error())
 		}
-		_, e = server.Approve(d.ProfileDocument, d.LicenceCode, binding, d.OfficeAddress)
+		_, e = server.Approve(d.ProfileDocument, d.LicenceCode, binding, d.OfficeAddress, secret)
 		return e
 	case "refuse":
 		_, e := server.Refuse(d.Reason)

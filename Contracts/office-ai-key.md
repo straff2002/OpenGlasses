@@ -36,6 +36,21 @@ so an office always derives the same key; the signature is never sent. The offic
 The same box seals a new key to the service in a `set` request, under the name `aiModel` and the service's own X25519
 sealing key, so nothing between the office and the service's signer sees it.
 
+### The company secret for the office
+
+Since 2026-12 (the office's Plan FX37 §6) every profile of a company whose office has registered its sealing key also
+carries the company secret sealed to the office, as `credentials.officeCompanySecret`: the same box, its value the
+standard padded base64 of the 32-byte secret (nothing else is sealed under that name). The office opens it and seals
+the secret on to each phone it pairs ([commissioning](commissioning.md) §2.6), so a phone paired through the office
+opens the company's credentials as one set up with the activation key does.
+
+The service seals it deterministically: the ephemeral key and the nonce are HKDF-SHA256 of the secret, salt the
+office's public key, info `avenkin.office-company-secret.v1`, a newline and the profile id (32 then 12 bytes). The same
+secret, office and profile always give the same box, so a profile re-signed for another reason does not change it and
+the service keeps nothing; a rotated secret or a new office key gives a new box. The box does not depend on a pinned
+model. Vector: `fixtures/office-ai-key-v1/company-secret.vectors.json` (written by the office, a fixed ephemeral key
+and nonce).
+
 ## Requests
 
 `POST /office/ai-key` on the licence host. A body of at most 16 KiB with exactly these fields (`sealedKey` only on
@@ -52,7 +67,7 @@ sealing key, so nothing between the office and the service's signer sees it.
 | `sealedKey` | `set` only: the new key, sealed to the service (above) |
 | `issuedAt` | Unix seconds; refused more than ten minutes from the service's clock |
 | `nonce` | 16 random bytes, base64; refused if seen before |
-| `basedOnGeneration` | The `profileGeneration` the office last verified; refused if the profile has moved on |
+| `basedOnGeneration` | The `profileGeneration` the office last verified; a `set` or `remove` is refused if the profile has moved on. A `register` is not (it changes no key and answers with the profile as published, so it is also how an office that is behind catches up) |
 | `signature` | Ed25519 by the administrator key over `Avenkin.OfficeAIKey.v1\0` followed by every other field, one per line in this order, an absent `sealedKey` as an empty line |
 
 | Action | What the service does |
@@ -78,7 +93,7 @@ A key set from the portal is sealed to a registered office too. Whichever was se
 | `licenceNotActive` | 403 | The company's current licence is lapsed, revoked or credited away |
 | `requestExpired` | 409 | `issuedAt` is more than ten minutes away |
 | `replayed` | 409 | The nonce was seen before |
-| `staleProfile` | 409 | `basedOnGeneration` is not the current generation |
+| `staleProfile` | 409 | `set` or `remove`: `basedOnGeneration` is not the current generation |
 | `notRegistered` | 409 | `set` before the office registered its sealing key |
 | `noKeyForModel` | 422 | No model is pinned, or its provider takes no key |
 | `keyRefused` | 422 | The sealed key does not open, or is not a key |
