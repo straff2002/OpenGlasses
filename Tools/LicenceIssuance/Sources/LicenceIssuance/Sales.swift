@@ -53,7 +53,7 @@ public struct SalesBook {
                       operatorId: String, now: Date, signer: ByteSigner) throws -> (Order, Invoice?, IssuedCode?) {
         guard !id.isEmpty, !profileId.isEmpty, !operatorId.isEmpty,
               !ledger.orders.contains(where: { $0.id == id }), request.replaces == nil,
-              request.profile != nil, let days = request.termDays, request.expiry == nil else {
+              request.profile != nil || request.isDesktopLicence, let days = request.termDays, request.expiry == nil else {
             throw SalesError.invalidOrder
         }
         _ = try IssuancePolicy.validate(request, grant: grant, ledger: ledger, catalog: catalog, now: now).get()
@@ -61,7 +61,7 @@ public struct SalesBook {
         if let renewalOf {
             guard request.plan != "pilot", let prior = ledger.orders.first(where: { $0.id == renewalOf }),
                   prior.partnerId == grant.partnerId, prior.request.licensee == request.licensee,
-                  prior.profileId == profileId, prior.request.profile == request.profile, prior.customerId == customerId,
+                  prior.profileId == profileId, Order.sameRoute(prior.request, request), prior.customerId == customerId,
                   ledger.invoices.first(where: { $0.orderId == prior.id }).map(ledger.isPaid) == true,
                   now <= prior.fullExpiry.addingTimeInterval(-35 * IssuancePolicy.day),
                   !ledger.orders.contains(where: { $0.renewalOf == prior.id }) else { throw SalesError.invalidRenewal }

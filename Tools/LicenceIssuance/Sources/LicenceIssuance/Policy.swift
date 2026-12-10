@@ -67,10 +67,14 @@ public struct IssuanceRequest: Codable, Equatable {
     /// Plan JS P2: count this code's phones. Needs `profile` (the seat service is its origin).
     public var seatCheck: Bool?
     /// Plan NU: a **desktop licence**, the code an Avenkin Office activates with, names the organisation and the
-    /// profile it belongs to. Both or neither, with `profile`; absent on every other code, so its request encodes as
-    /// it did.
+    /// profile it belongs to. Both or neither, and never with `profile` (Contracts/README.md, "Inline desktop licence
+    /// and profile"): the Office and the phone both refuse a desktop licence that names a hosted profile, because its
+    /// profile reaches the phone from the Office, signed beside it. Absent on every other code, so its request encodes
+    /// as it did.
     public var organizationID: String?
     public var profileID: String?
+    /// Whether this is a desktop licence's request: it names either identifier.
+    public var isDesktopLicence: Bool { organizationID != nil || profileID != nil }
     public init(licensee: String, tier: String = "team", plan: String = "team", seats: Int,
                 termDays: Int? = nil, expiry: Date? = nil, packs: [String] = [], reference: String,
                 replaces: String? = nil, profile: String? = nil, seatCheck: Bool? = nil,
@@ -112,9 +116,10 @@ public enum IssuancePolicy {
               r.seatCheck != true || r.profile != nil else {
             throw IssuanceRefusal.invalidRequest
         }
-        // A desktop licence names both identifiers, safely, beside its profile; any other code names neither.
-        if r.organizationID != nil || r.profileID != nil {
-            guard let org = r.organizationID, let id = r.profileID, r.profile != nil,
+        // A desktop licence names both identifiers, safely, and no hosted profile (so no seat check, which needs one);
+        // any other code names neither.
+        if r.isDesktopLicence {
+            guard let org = r.organizationID, let id = r.profileID, r.profile == nil,
                   ProfileContract.isSafeIdentifier(org), ProfileContract.isSafeIdentifier(id) else {
                 throw IssuanceRefusal.invalidRequest
             }

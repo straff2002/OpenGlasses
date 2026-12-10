@@ -237,7 +237,8 @@ public struct Customer: Codable, Equatable {
     public let licensee: String
     public let organizationID: String
     public let profileId: String
-    /// Inside every code as its signed `profile` claim.
+    /// Where the company's signed profile is published. Inside every code as its signed `profile` claim, except a
+    /// desktop licence's (`codeProfile`).
     public let profileAddress: String
     /// The sealed activation file's name. The key itself is never stored; only a rotation changes this.
     public var activationFile: String
@@ -260,6 +261,9 @@ public struct Customer: Codable, Equatable {
     var desktopIdentifiers: (organizationID: String?, profileID: String?) {
         hasOffice ? (organizationID, profileId) : (nil, nil)
     }
+    /// The `profile` claim of the company's codes: its address, but none on a desktop licence. The Office and the phone
+    /// refuse a desktop licence naming a hosted profile; the Office hands its phones the signed profile itself.
+    var codeProfile: String? { hasOffice ? nil : profileAddress }
 }
 
 public struct CustomerChange: Codable, Equatable {
@@ -421,7 +425,7 @@ extension SalesBook {
                              licenceCode: nil, adminPasscode: false)
         let office = new.selection.officeEdition != nil
         let request = IssuanceRequest(licensee: new.licensee, plan: order.plan, seats: order.seats, termDays: order.termDays,
-                                      packs: order.packs, reference: order.reference, profile: address, seatCheck: order.seatCheck,
+                                      packs: order.packs, reference: order.reference, profile: office ? nil : address, seatCheck: order.seatCheck,
                                       organizationID: office ? new.organizationID : nil, profileID: office ? new.profileId : nil)
         let (sale, invoice, first) = try prepareOrder(id: orderId, request: request, grant: grant, catalog: catalog, profileId: new.profileId,
                                                       bankDetails: bankDetails, renewalOf: nil, customerId: new.customerId,
@@ -454,7 +458,7 @@ extension SalesBook {
             throw CustomerRefusal.liveCodeExists
         }
         let request = IssuanceRequest(licensee: c.licensee, plan: order.plan, seats: order.seats, termDays: order.termDays,
-                                      packs: order.packs, reference: order.reference, profile: c.profileAddress,
+                                      packs: order.packs, reference: order.reference, profile: c.codeProfile,
                                       seatCheck: order.seatCheck, organizationID: c.desktopIdentifiers.organizationID,
                                       profileID: c.desktopIdentifiers.profileID)
         let (sale, invoice, issued) = try prepareOrder(id: id, request: request, grant: grant, catalog: catalog, profileId: c.profileId,
@@ -479,7 +483,7 @@ extension SalesBook {
         guard !overflow, total <= grant.maxSeatsPerCode else { throw IssuanceRefusal.seatsPerCodeExceeded(grant.maxSeatsPerCode) }
         // A seat increase keeps the live code's seat check: more seats, counted the same way.
         let request = IssuanceRequest(licensee: c.licensee, seats: additionalSeats, termDays: term, packs: live.packs,
-                                      reference: id, profile: c.profileAddress, seatCheck: liveOrder.request.seatCheck,
+                                      reference: id, profile: c.codeProfile, seatCheck: liveOrder.request.seatCheck,
                                       organizationID: c.desktopIdentifiers.organizationID, profileID: c.desktopIdentifiers.profileID)
         _ = try IssuancePolicy.validate(request, grant: grant, ledger: ledger, catalog: catalog, now: now).get()
         guard !grant.prices.currency.isEmpty, !grant.prices.taxTreatment.isEmpty,
