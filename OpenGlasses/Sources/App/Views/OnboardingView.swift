@@ -467,7 +467,8 @@ struct OnboardingView: View {
 
     /// A licence entered on the welcome page (Plan CT 3a). One that names its organisation's
     /// profile is activated at once — it is verified offline — and the page holds on "Setting up
-    /// for …" until the profile is in force; one that names none activates as it always has.
+    /// for …" until the profile is in force; an Avenkin Office company's is not activated (its phones
+    /// are added from the Office); one that names none activates as it always has.
     private func startOrgLicence(_ code: String) {
         switch appState.orgEnrolment.openLicence(code) {
         case .enrolling:
@@ -479,7 +480,7 @@ struct OnboardingView: View {
             } catch {
                 orgEntryMessage = error.localizedDescription
             }
-        case .refused(let message):
+        case .refused(let message), .office(let message):
             orgEntryMessage = message
         }
     }
