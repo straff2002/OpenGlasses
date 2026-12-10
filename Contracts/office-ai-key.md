@@ -22,6 +22,11 @@ An X25519 key the office derives from its administrator key: the administrator k
 signature (no salt, info `avenkin.office-sealing-key.v1`) gives the private key. Ed25519 signatures are deterministic,
 so an office always derives the same key; the signature is never sent. The office registers the public half (below).
 
+At an Avenkin Office the administrator key is held by the connection helper
+(`Transport/mobile-core/cmd/office-preview`), which gives out this signature (`office-sealing-signature`) and signs
+requests (`sign-office-ai-key-request`, below) only under a vendor-signed profile that names its administrator key,
+and a request only if it is one for that profile and key.
+
 ### The box
 
 | Part | Value |

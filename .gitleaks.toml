@@ -339,3 +339,11 @@ named SecretDomain in the commissioning Go package. It is a public label bound i
 associated data, not a credential. Scoped to the literal.
 """
 regexes = ['''avenkin\.commission-secret\.v1''']
+
+[[allowlists]]
+description = """
+The office sealing key's fixed message, `avenkin.office-sealing-key.v1` (Contracts/office-ai-key.md), assigned to a
+constant named officeSealingKeyMessage in the office connection helper. It is the public label the administrator key
+signs to derive the sealing key, not a credential. Scoped to the literal.
+"""
+regexes = ['''avenkin\.office-sealing-key\.v1''']

@@ -199,6 +199,27 @@ func run(root string, b []byte) (any, error) {
 		}
 		envelope, e := manualassignment.SignPayload(raw, o.Key, o.ManagedOfficeID(), p.Now())
 		return map[string]string{"envelope": string(envelope)}, e
+	case "office-sealing-signature":
+		// The administrator key's signature the office's sealing key is derived from
+		// (Contracts/office-ai-key.md), only under a vendor-signed profile that names this
+		// computer's administrator key. The desktop derives the key in memory and sends it nowhere.
+		signature, administrator, e := o.Authority().OfficeSealingSignature(r.ProfileDocument, p.Now())
+		if e != nil {
+			return nil, e
+		}
+		return map[string]string{"signature": base64.StdEncoding.EncodeToString(signature), "administratorPublicKey": administrator}, nil
+	case "sign-office-ai-key-request":
+		// The administrator key signs a request to the licence service about the company AI key
+		// that the desktop built, after checking it is one, for this profile and this key.
+		raw, e := base64.StdEncoding.Strict().DecodeString(r.Payload)
+		if e != nil {
+			return nil, errors.New("malformed office AI key request")
+		}
+		signature, e := o.Authority().SignOfficeAIKeyRequest(r.ProfileDocument, string(raw), p.Now())
+		if e != nil {
+			return nil, e
+		}
+		return map[string]string{"signature": base64.StdEncoding.EncodeToString(signature)}, nil
 	case "sign-publisher-grant":
 		// The administrator key signs a grant of the organisation's own publishing key
 		// (Contracts/office-bulk.md §3) only under a vendor-signed profile that names this

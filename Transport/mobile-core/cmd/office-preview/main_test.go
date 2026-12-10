@@ -509,4 +509,23 @@ func TestTheApplicationKeySignsEachFolderMessageForItsOwnOfficeOnly(t *testing.T
 			t.Fatalf("grant, %s: exit %d, %v", name, status, reply)
 		}
 	}
+
+	// The office AI key operations likewise need a vendor-signed profile that names this
+	// computer's administrator key: without one, nothing is signed.
+	request := base64.StdEncoding.EncodeToString([]byte("avenkin.office-ai-key\n1\nprofile-1\nkey\nseal\nregister\n\n1\nnonce\n0"))
+	for name, body := range map[string]string{
+		"sealing, no profile":          `{"op":"office-sealing-signature"}`,
+		"sealing, an unsigned profile": `{"op":"office-sealing-signature","profileDocument":"x.y"}`,
+		"request, no profile":          `{"op":"sign-office-ai-key-request","payload":"` + request + `"}`,
+		"request, an unsigned profile": `{"op":"sign-office-ai-key-request","profileDocument":"x.y","payload":"` + request + `"}`,
+		"request, not base64":          `{"op":"sign-office-ai-key-request","profileDocument":"x.y","payload":"***"}`,
+	} {
+		var out bytes.Buffer
+		status := helper([]string{"helper", root}, strings.NewReader(body), &out)
+		var reply map[string]string
+		_ = json.Unmarshal(out.Bytes(), &reply)
+		if status != 1 || reply["error"] == "" || len(reply) != 1 {
+			t.Fatalf("office AI key, %s: exit %d, %v", name, status, reply)
+		}
+	}
 }
