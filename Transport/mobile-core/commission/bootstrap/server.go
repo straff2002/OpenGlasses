@@ -65,7 +65,13 @@ type Config struct {
 	// Address is the office's private-LAN IPv4 address, `a.b.c.d` or `a.b.c.d:port`. No port,
 	// or port 0, takes a free one. Loopback, wildcard, link-local and public addresses are
 	// refused: the listener exists only on the private network.
-	Address             string
+	Address string
+	// Advertise is the `host:port` the invitation names, when it differs from the bound
+	// socket: a hosted office binds its container's private address and the ingress forwards a
+	// public port to it. Empty names the bound address. It must pass commission.RouteAddress,
+	// which accepts a public DNS name; it is a route hint and the phone pins the transport
+	// identity whatever it dials.
+	Advertise           string
 	IssuedAt, ExpiresAt int64
 	// Certificate is the office transport certificate (the sync engine's cert.pem and key.pem).
 	// The invitation's officeTransportID is its device identity.
@@ -166,8 +172,16 @@ func Listen(cfg Config) (*Server, error) {
 		socket.Close()
 		return nil, errors.New("the listener has no TCP port")
 	}
+	address := net.JoinHostPort(host, strconv.Itoa(tcp.Port))
+	if cfg.Advertise != "" {
+		if !commission.RouteAddress(cfg.Advertise) {
+			socket.Close()
+			return nil, errors.New("the advertised address must be host:port, a private IPv4 address or a public DNS name")
+		}
+		address = cfg.Advertise
+	}
 	s := &Server{cfg: cfg, served: make(chan struct{}), unexpected: map[string]bool{},
-		address:           net.JoinHostPort(host, strconv.Itoa(tcp.Port)),
+		address:           address,
 		officeTransportID: protocol.NewDeviceID(cfg.Certificate.Certificate[0]).String()}
 	officePublic := cfg.OfficeKey.Public().(ed25519.PublicKey)
 	s.invitation, e = commission.SignInvitation(commission.Invitation{Version: 1, Kind: commission.InvitationKind,
@@ -212,7 +226,8 @@ func (s *Server) InvitationSHA256() string { return s.invitationSHA256 }
 // QRText is the text of the invitation's QR code.
 func (s *Server) QRText() string { return commission.QRText(s.invitation) }
 
-// Address is the `a.b.c.d:port` the listener is on, as the invitation names it.
+// Address is the `host:port` the invitation names: the advertised address, else the one the
+// listener is on.
 func (s *Server) Address() string { return s.address }
 
 // OfficeTransportID is the device identity of the certificate the listener presents.

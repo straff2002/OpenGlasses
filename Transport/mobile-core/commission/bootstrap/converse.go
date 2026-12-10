@@ -172,8 +172,8 @@ func decide(server *Server, issue Issuer, now func() int64, line []byte) error {
 		if len(d.ProfileDocument) == 0 || len(d.LicenceCode) == 0 {
 			return errors.New("an approval needs the profile document and the licence code")
 		}
-		if !commission.PrivateAddress(d.OfficeAddress) {
-			return errors.New("an approval needs the office sync address as a.b.c.d:port on a private IPv4 network")
+		if !commission.RouteAddress(d.OfficeAddress) {
+			return errors.New("an approval needs the office sync address as host:port, a private IPv4 address or a public DNS name")
 		}
 		if issue == nil {
 			return errors.New("this office cannot issue peer bindings")

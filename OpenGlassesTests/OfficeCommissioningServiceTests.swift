@@ -471,8 +471,16 @@ final class OfficeCommissioningServiceTests: XCTestCase {
         XCTAssertEqual(kept?.generation, 1)
     }
 
+    func testAHostedOfficesPublicNameIsDialled() async throws {
+        connectionFails = true
+        let (manager, stage) = try await pairedOutcome(officeAddress: "acme.office.example.nz:22000")
+        XCTAssertEqual(stage, .paired("Northbridge", officeConnected: false))
+        XCTAssertEqual(dialled, ["tcp://acme.office.example.nz:22000"])
+        XCTAssertEqual(manager.record?.enrolmentId, "phone-one")
+    }
+
     func testAnAddressOffThePrivateNetworkIsNeverDialled() async throws {
-        for address in ["8.8.8.8:22000", "office.example.com:22000", ""] {
+        for address in ["8.8.8.8:22000", "office.local:22000", ""] {
             dialled = []
             let (_, stage) = try await pairedOutcome(officeAddress: address)
             XCTAssertEqual(stage, .paired("Northbridge", officeConnected: false), address)

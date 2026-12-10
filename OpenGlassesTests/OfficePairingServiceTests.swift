@@ -218,7 +218,7 @@ final class OfficePairingServiceTests: XCTestCase {
             XCTAssertEqual(error as? OfficeApprovedPeerStore.Refusal, .corruptState)
         }
         do {
-            try await service.connectToApprovedOffice(lanHint: "office.example.com:22000")
+            try await service.connectToApprovedOffice(lanHint: "office.local:22000")
             XCTFail("a typed address that is not private is not dialled")
         } catch {
             XCTAssertEqual(error as? OfficePairingService.Refusal, .noOfficeAddress)

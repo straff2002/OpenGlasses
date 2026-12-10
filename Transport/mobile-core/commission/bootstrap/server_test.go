@@ -493,3 +493,61 @@ func TestTheListenerHoldsFewConnectionsAtOnce(t *testing.T) {
 		t.Fatal("listener did not recover when connections closed")
 	}
 }
+
+// A hosted office binds its container's private address and advertises the public name and
+// port its ingress forwards: the invitation names the advertised address, the phone dials that
+// name, and the exchange still completes against the pinned transport certificate.
+func TestAnAdvertisedPublicNameIsWhatThePhoneDials(t *testing.T) {
+	clock := clockAt(1_700_000_000)
+	now := clock.Load()
+	var bound net.Listener
+	listen := func(network, address string) (net.Listener, error) {
+		l, e := loopback(network, address)
+		bound = l
+		return l, e
+	}
+	events := &recorder{}
+	s, e := Listen(Config{Invitation: token("invitation"), OrganizationID: "test-organisation", Address: officeAddress,
+		Advertise: "acme.office.example.nz:40123", IssuedAt: now, ExpiresAt: now + 900, Certificate: certificate(t),
+		OfficeKey: officeKey, Notify: events.notify, Now: clock.Load, Listen: listen})
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() { s.Close() })
+	events.server, events.synced = s, make(chan struct{})
+	if s.Address() != "acme.office.example.nz:40123" {
+		t.Fatalf("the invitation names %q, not the advertised address", s.Address())
+	}
+	invitation, e := Invitation(s.Invitation())
+	if e != nil || invitation.Address != "acme.office.example.nz:40123" {
+		t.Fatalf("invitation address %q, %v", invitation.Address, e)
+	}
+	var dialled string
+	dial := func(ctx context.Context, network, address string) (net.Conn, error) {
+		dialled = address
+		return (&net.Dialer{}).DialContext(ctx, "tcp4", bound.Addr().String())
+	}
+	a, e := Exchange(context.Background(), dial, s.Invitation(), redeem(t, s.Invitation(), "phone"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	_ = a
+	if dialled != "acme.office.example.nz:40123" {
+		t.Fatalf("the phone dialled %q", dialled)
+	}
+}
+
+func TestAnAdvertisedAddressMustBeARouteHint(t *testing.T) {
+	for _, advertise := range []string{"8.8.8.8:40123", "localhost:40123", "office.local:40123", "ACME.example.nz:40123",
+		"acme.example.nz", "acme.example.nz:0", "https://acme.example.nz:40123", "127.0.0.1:40123"} {
+		clock := clockAt(1_700_000_000)
+		now := clock.Load()
+		s, e := Listen(Config{Invitation: token("invitation"), OrganizationID: "test-organisation", Address: officeAddress,
+			Advertise: advertise, IssuedAt: now, ExpiresAt: now + 900, Certificate: certificate(t), OfficeKey: officeKey,
+			Now: clock.Load, Listen: loopback})
+		if e == nil {
+			s.Close()
+			t.Errorf("advertised %q was accepted", advertise)
+		}
+	}
+}
