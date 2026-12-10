@@ -65,6 +65,8 @@ final class ScriptedGatewaySocket: GatewaySocket {
         }
     }
 
+    var isCancelled: Bool { lock.lock(); defer { lock.unlock() }; return cancelled }
+
     func cancel() {
         lock.lock()
         cancelled = true

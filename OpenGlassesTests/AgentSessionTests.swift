@@ -133,6 +133,23 @@ final class AgentSessionTests: XCTestCase {
         XCTAssertEqual(spoken.last, "Cancelled the agent run.")
     }
 
+    func testAFailedCancelLeavesTheRunRunningAndSaysSo() async {
+        let service = AgentSessionService()
+        var spoken: [String] = []
+        service.speak = { spoken.append($0) }
+        let mock = MockAgentHarness()
+        mock.cancelError = .transport("offline")
+        service.setHarness(mock)
+        _ = await service.dispatch(prompt: "p", project: nil)
+
+        let cancelled = await service.cancel()
+
+        XCTAssertFalse(cancelled)
+        XCTAssertEqual(service.activeRun?.status, .running)
+        XCTAssertEqual(spoken.last, AgentSummarizer.cancelUnconfirmedLine)
+        XCTAssertNil(service.lastSummary)
+    }
+
     func testStatusLineByState() {
         let service = AgentSessionService()
         XCTAssertEqual(service.currentStatusLine(), "No agent run is active.")
@@ -352,7 +369,11 @@ private final class MockAgentHarness: AgentHarness {
         }
     }
     func status(_ run: AgentRun) async throws -> AgentRunStatus { scriptedStatus ?? run.status }
-    func cancel(_ run: AgentRun) async throws { cancelled = true }
+    var cancelError: AgentHarnessError?
+    func cancel(_ run: AgentRun) async throws {
+        if let error = cancelError { throw error }
+        cancelled = true
+    }
     func respondToInput(_ run: AgentRun, reply: AgentReply) async throws {
         replies.append(reply)
         if let error = replyError { throw error }

@@ -870759,6 +870759,94 @@
         }
       }
     },
+    "Your organisation withdrew this phone's access, so the profile wasn't applied." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سحبت مؤسستك صلاحية وصول هذا الهاتف، لذلك لم يُطبَّق ملف التعريف."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu organización retiró el acceso de este teléfono, así que no se aplicó el perfil."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre organisation a retiré l’accès de ce téléphone, le profil n’a donc pas été appliqué."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A szervezete visszavonta ennek a telefonnak a hozzáférését, ezért a profil nem lett alkalmazva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua organizzazione ha revocato l’accesso di questo telefono, quindi il profilo non è stato applicato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "組織がこの電話のアクセス権を取り消したため、プロファイルは適用されませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조직에서 이 전화의 액세스 권한을 철회했으므로 프로필이 적용되지 않았습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je organisatie heeft de toegang van deze telefoon ingetrokken, dus het profiel is niet toegepast."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua organização retirou o acesso deste telefone, por isso o perfil não foi aplicado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша организация отозвала доступ этого телефона, поэтому профиль не применён."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша організація відкликала доступ цього телефону, тому профіль не застосовано."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کی تنظیم نے اس فون کی رسائی واپس لے لی ہے، اس لیے پروفائل لاگو نہیں کیا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的组织已撤销此手机的访问权限，因此未应用该描述文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的組織已撤銷此電話的存取權限，因此未套用描述檔。"
+          }
+        }
+      }
+    },
     "Your organisation's configuration only allows vaults signed by a listed publisher. This one isn't signed, so it can't be installed on this phone." : {
       "localizations" : {
         "ar" : {

@@ -102,6 +102,36 @@ final class OpenClawEventClientPairingTests: XCTestCase {
 
     private func ignoredCount() -> Int { sink.lines.filter { $0.contains("pairingTokenIgnored") }.count }
 
+    // MARK: - Saved gateways changing under a socket
+
+    func testRemovingOrUnpairingTheConnectedGatewayClosesItsSocket() async throws {
+        Config.setSavedGateways([savedGateway(id: "gw", deviceToken: "real-token")])
+        let sockets = Sockets()
+        sockets.reply = { [GatewayScript.helloOk(replyTo: $0, methods: [])] }
+        let client = OpenClawEventClient(socketFactory: { _ in sockets.make() })
+        client.connect()
+        await waitUntil("the socket to open") { sockets.count == 1 }
+        let first = try XCTUnwrap(sockets.last)
+
+        client.gatewaysDidChange()
+        XCTAssertFalse(first.isCancelled, "nothing changed, so the socket stays")
+
+        Config.setSavedGateways([savedGateway(id: "gw")])
+        client.gatewaysDidChange()
+        XCTAssertTrue(first.isCancelled, "unpaired")
+
+        Config.setSavedGateways([savedGateway(id: "gw", deviceToken: "new-token")])
+        client.connect()
+        await waitUntil("a second socket") { sockets.count == 2 }
+        let second = try XCTUnwrap(sockets.last)
+        XCTAssertFalse(second.isCancelled)
+
+        Config.setSavedGateways([])
+        client.gatewaysDidChange()
+        XCTAssertTrue(second.isCancelled, "removed")
+        client.disconnect()
+    }
+
     // MARK: - Outside a pairing
 
     func testUnsolicitedDevicePairedWhileIdleIsIgnored() async throws {

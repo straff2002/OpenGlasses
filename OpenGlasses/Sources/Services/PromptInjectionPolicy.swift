@@ -50,7 +50,16 @@ enum PromptInjectionPolicy {
     static func isHighImpact(toolName: String, args: [String: Any]) -> Bool {
         if highImpactTools.contains(toolName) { return true }
         if toolName == "code_agent" { return isDispatchingAgentRun(args) }
+        if toolName == "openclaw_skills" { return mayPromptGatewayAgent(args) }
         return false
+    }
+
+    /// Whether an `openclaw_skills` call can put the model's own words to the gateway's agent:
+    /// a gateway without the skill methods is asked in free text. `list_skills` asks a fixed
+    /// question and `gateway_status` is a health read. A missing action is read as the worst case.
+    static func mayPromptGatewayAgent(_ args: [String: Any]) -> Bool {
+        let action = args["action"] as? String
+        return action != "list_skills" && action != "gateway_status"
     }
 
     /// Whether a `code_agent` call would start a run.
@@ -100,6 +109,8 @@ enum PromptInjectionPolicy {
             return shortcutSummary(args)
         case "medical_export":
             return "Export / share clinical data (\(str("action") ?? "export"))"
+        case "openclaw_skills":
+            return "Ask the OpenClaw gateway about: \(preview(str("skill_name") ?? str("query") ?? "its skills"))"
         case "execute":
             return "Ask the OpenClaw gateway to: \(preview(str("task") ?? compactArgs(args)))"
         case "code_agent":

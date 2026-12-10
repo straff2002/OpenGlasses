@@ -21,11 +21,13 @@ final class HermesBridgeProbeTests: XCTestCase {
         var sent: [String] { lock.withLock { _sent } }
 
         init(greet: Bool, answersPing: Bool = true, failWith failure: Error? = nil,
-             evidence: HermesSocketDiagnostics = HermesSocketDiagnostics()) {
+             evidence: HermesSocketDiagnostics = HermesSocketDiagnostics(),
+             then frames: [String] = []) {
             self.answersPing = answersPing
             self.failure = failure
             self.evidence = evidence
             if greet { inbound.append(#"{"type":"welcome"}"#) }
+            inbound.append(contentsOf: frames)
         }
 
         func diagnostics() -> HermesSocketDiagnostics { evidence }
@@ -116,6 +118,23 @@ final class HermesBridgeProbeTests: XCTestCase {
         Config.setHermesBridgePort(savedPort)
         MedicalEgressGuard.currentMode = savedMode
         super.tearDown()
+    }
+
+    func testAPhotoRequestWithNoQuestionPendingIsRefused() async {
+        let socket = ProbeSocket(greet: true, then: [#"{"type":"capture_photo"}"#])
+        let bridge = HermesBridgeService(socketFactory: { _ in socket })
+        var photos = 0
+        bridge.photoProvider = { photos += 1; return Data([0xFF]) }
+
+        bridge.connect()
+        let deadline = Date().addingTimeInterval(2)
+        while !socket.sent.contains(where: { $0.contains("photo_error") }), Date() < deadline {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+
+        XCTAssertEqual(photos, 0, "the camera must not be asked")
+        XCTAssertTrue(socket.sent.contains { $0.contains("photo_error") })
+        bridge.disconnect()
     }
 
     func testAWelcomeIsSuccess() async {

@@ -101,8 +101,9 @@ struct AgentControlTool: NativeTool {
             return session.currentStatusLine()
 
         case "cancel":
-            await session.cancel()
-            return "Cancelling the agent run."
+            return await session.cancel()
+                ? "Cancelling the agent run."
+                : AgentSummarizer.cancelUnconfirmedLine
 
         case "confirm", "approve", "yes":
             // BN P1: the tool call only ASKS — approval comes from the user-distinct consent

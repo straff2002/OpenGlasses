@@ -52,6 +52,9 @@ final class HermesBridgeService: ObservableObject {
     private let socketFactory: HermesSocketFactory
     private var receiveLoop: Task<Void, Never>?
     private var pendingResponse: CheckedContinuation<String, Error>?
+    /// True from before a query is sent until `ask` returns. The bridge may ask for a photo only
+    /// then; at any other time nobody asked it anything.
+    private var queryInFlight = false
     /// Seconds a query may wait for `response` — agentic turns can be slow
     /// (tools, vision), so this is generous.
     private let queryTimeout: TimeInterval = 120
@@ -189,7 +192,9 @@ final class HermesBridgeService: ObservableObject {
     func ask(_ text: String) async throws -> String {
         if status == .disconnected { connect() }
         guard let socket else { throw BridgeError.notConfigured }
-        guard pendingResponse == nil else { throw BridgeError.notConnected }
+        guard !queryInFlight, pendingResponse == nil else { throw BridgeError.notConnected }
+        queryInFlight = true
+        defer { queryInFlight = false }
 
         try await socket.send(HermesBridgeProtocol.encodeQuery(text))
 
@@ -295,6 +300,11 @@ final class HermesBridgeService: ObservableObject {
 
     private func serveCapturePhoto() async {
         guard let socket else { return }
+        guard queryInFlight else {
+            try? await socket.send(HermesBridgeProtocol.encodePhotoError("No question is waiting"))
+            onDebugEvent?("Hermes bridge: photo request refused, nothing was asked")
+            return
+        }
         do {
             guard let photoProvider else {
                 throw NSError(domain: "HermesBridge", code: 2,
