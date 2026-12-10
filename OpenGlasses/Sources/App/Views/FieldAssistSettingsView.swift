@@ -1595,7 +1595,7 @@ struct FieldAssistSettingsView: View {
             licenseMessage = String(localized: "This licence is for \(licensee) — setting up this phone.")
             licenseCode = ""
             return
-        case .refused(let message):
+        case .refused(let message), .office(let message):
             licenseMessageIsError = true
             licenseMessage = message
             return
@@ -1622,7 +1622,7 @@ struct FieldAssistSettingsView: View {
         switch appState.orgEnrolment.openLicence(code) {
         case .enrolling:
             orgEntryMessage = nil
-        case .refused(let message):
+        case .refused(let message), .office(let message):
             orgEntryMessageIsError = true
             orgEntryMessage = message
         case .plain:
