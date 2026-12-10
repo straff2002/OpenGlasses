@@ -2,6 +2,7 @@ package mobilecore
 
 import (
 	"context"
+	"crypto/ecdh"
 	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/base64"
@@ -67,14 +68,23 @@ func decoded(t *testing.T) func(string, error) map[string]any {
 	}
 }
 
+// sealingKey is the X25519 key the phone makes for one exchange: the public half for the
+// redemption, the private half for CommissionExchange, both standard base64.
+func sealingKey(label string) (public, private string) {
+	seed := sha256.Sum256([]byte(label))
+	key, _ := ecdh.X25519().NewPrivateKey(seed[:])
+	return base64.StdEncoding.EncodeToString(key.PublicKey().Bytes()), base64.StdEncoding.EncodeToString(seed[:])
+}
+
 // redeemAsThePhone does what the app does: read the code, make the signing input, sign it with
 // a key the bridge never sees, seal it.
 func redeemAsThePhone(t *testing.T, qr string, now int64, phoneTransportID string, key ed25519.PrivateKey) (string, string) {
 	t.Helper()
 	read := decoded(t)(CommissionReadQR(qr, now))
 	invitation := read["invitationEnvelope"].(string)
+	sealingPublic, _ := sealingKey("bridge test sealing key")
 	publicKey := base64.StdEncoding.EncodeToString(key.Public().(ed25519.PublicKey))
-	unsigned := decoded(t)(CommissionRedemptionSigningInput(invitation, "enrolment-7", phoneTransportID, publicKey, "2.4.0", "412", "", now))
+	unsigned := decoded(t)(CommissionRedemptionSigningInput(invitation, "enrolment-7", phoneTransportID, publicKey, "2.4.0", "412", "", sealingPublic, now))
 	input, e := base64.StdEncoding.DecodeString(unsigned["signingInput"].(string))
 	if e != nil {
 		t.Fatal(e)
@@ -130,11 +140,12 @@ func TestThePhoneCommissionsOverThePinnedBootstrapConnection(t *testing.T) {
 	}
 
 	invitation, redemption := redeemAsThePhone(t, office.QRText(), now, phone.DeviceID(), key)
-	signed, e := commission.SignRedemption(commission.Redemption{Version: 1, Kind: commission.RedemptionKind,
+	sealingPublic, sealingPrivate := sealingKey("bridge test sealing key")
+	signed, e := commission.SignRedemption(commission.Redemption{Version: 2, Kind: commission.RedemptionKind,
 		InvitationSHA256: commission.Digest(invitation), Invitation: must(bootstrap.Invitation(invitation)).Invitation,
 		EnrolmentID: "enrolment-7", PhoneTransportID: phone.DeviceID(),
 		PhoneApplicationKey: base64.StdEncoding.EncodeToString(key.Public().(ed25519.PublicKey)),
-		AppVersion:          "2.4.0", AppBuild: "412", CreatedAt: now}, key)
+		AppVersion:          "2.4.0", AppBuild: "412", CreatedAt: now, PhoneSealingKey: sealingPublic}, key)
 	if e != nil || signed != redemption {
 		t.Fatal("the redemption signed outside the bridge differs from SignRedemption's", e)
 	}
@@ -144,7 +155,7 @@ func TestThePhoneCommissionsOverThePinnedBootstrapConnection(t *testing.T) {
 	}
 
 	for range 2 {
-		if got := decoded(t)(CommissionExchange(invitation, redemption)); got["status"] != "awaiting" {
+		if got := decoded(t)(CommissionExchange(invitation, redemption, sealingPrivate)); got["status"] != "awaiting" {
 			t.Fatal("not awaiting", got)
 		}
 	}
@@ -152,14 +163,16 @@ func TestThePhoneCommissionsOverThePinnedBootstrapConnection(t *testing.T) {
 	if e != nil || log.find("redemption")["comparison"] != comparison {
 		t.Fatal("the two screens show different codes", comparison, log.find("redemption"))
 	}
-	approval, e := office.Approve("profile.signature", "licence.signature", `{"payload":"e30=","signature":"AA=="}`, "192.168.1.24:22000")
+	companySecret := sha256.Sum256([]byte("bridge test company secret"))
+	approval, e := office.Approve("profile.signature", "licence.signature", `{"payload":"e30=","signature":"AA=="}`, "192.168.1.24:22000", companySecret[:])
 	if e != nil {
 		t.Fatal(e)
 	}
-	got := decoded(t)(CommissionExchange(invitation, redemption))
+	got := decoded(t)(CommissionExchange(invitation, redemption, sealingPrivate))
 	if got["status"] != "approved" || got["enrolmentID"] != "enrolment-7" || got["profileDocument"] != "profile.signature" ||
 		got["licenceCode"] != "licence.signature" || got["peerBinding"] != `{"payload":"e30=","signature":"AA=="}` ||
-		got["officeAddress"] != "192.168.1.24:22000" || got["decisionEnvelope"] != approval {
+		got["officeAddress"] != "192.168.1.24:22000" || got["decisionEnvelope"] != approval ||
+		got["companySecret"] != base64.StdEncoding.EncodeToString(companySecret[:]) {
 		t.Fatal("approval not returned", got)
 	}
 	// The documented transformation is exactly what StartManagedOffice accepts.
@@ -171,6 +184,11 @@ func TestThePhoneCommissionsOverThePinnedBootstrapConnection(t *testing.T) {
 	if log.find("delivered") == nil {
 		t.Fatal("office did not see the delivery")
 	}
+	// Another sealing key does not open the company secret: the exchange fails, nothing is applied.
+	_, otherPrivate := sealingKey("another sealing key")
+	if _, e := CommissionExchange(invitation, redemption, otherPrivate); e == nil {
+		t.Fatal("opened the company secret with another phone's sealing key")
+	}
 }
 
 func TestThePhoneReadsARefusalAndRefusesAnImpostor(t *testing.T) {
@@ -179,12 +197,13 @@ func TestThePhoneReadsARefusalAndRefusesAnImpostor(t *testing.T) {
 	impostor := commissionOffice(t, now, nil)
 	seed := sha256.Sum256([]byte("bridge test phone"))
 	key := ed25519.NewKeyFromSeed(seed[:])
+	_, sealingPrivate := sealingKey("bridge test sealing key")
 	invitation, redemption := redeemAsThePhone(t, office.QRText(), now, protocol.NewDeviceID([]byte("phone")).String(), key)
 
 	_, port, _ := net.SplitHostPort(impostor.Address())
 	commissionDial = dialPort(port)
 	t.Cleanup(func() { commissionDial = nil })
-	if _, e := CommissionExchange(invitation, redemption); !errors.Is(e, bootstrap.ErrNotTheOffice) {
+	if _, e := CommissionExchange(invitation, redemption, sealingPrivate); !errors.Is(e, bootstrap.ErrNotTheOffice) {
 		t.Fatal("exchanged with a listener that is not the invitation's office, or failed for another reason:", e)
 	}
 	if _, _, redeemed := impostor.Redeemed(); redeemed {
@@ -192,19 +211,19 @@ func TestThePhoneReadsARefusalAndRefusesAnImpostor(t *testing.T) {
 	}
 
 	useOffice(t, office)
-	if got := decoded(t)(CommissionExchange(invitation, redemption)); got["status"] != "awaiting" {
+	if got := decoded(t)(CommissionExchange(invitation, redemption, sealingPrivate)); got["status"] != "awaiting" {
 		t.Fatal(got)
 	}
 	if _, e := office.Refuse("refused_by_person"); e != nil {
 		t.Fatal(e)
 	}
-	got := decoded(t)(CommissionExchange(invitation, redemption))
+	got := decoded(t)(CommissionExchange(invitation, redemption, sealingPrivate))
 	if got["status"] != "refused" || got["reason"] != "refused_by_person" {
 		t.Fatal("refusal not returned", got)
 	}
 	// A redemption for another invitation is never sent.
 	_, other := redeemAsThePhone(t, impostor.QRText(), now, protocol.NewDeviceID([]byte("phone")).String(), key)
-	if _, e := CommissionExchange(invitation, other); e == nil {
+	if _, e := CommissionExchange(invitation, other, sealingPrivate); e == nil {
 		t.Fatal("sent a redemption of another invitation")
 	}
 }

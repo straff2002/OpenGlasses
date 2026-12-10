@@ -93,6 +93,12 @@ code only while it is live and keeps only a digest of the `invitation` value.
 | `appVersion`, `appBuild` | Up to 64 printable characters each, for the office's register |
 | `existingEnrolment` | Empty, or the organisation the phone is already enrolled to |
 | `createdAt` | Phone clock, informational only |
+| `phoneSealingKey` | **Version 2 only.** Standard base64 of a 32-byte X25519 public key the phone makes for this one exchange and keeps only in memory; the approval seals the company secret to it (§2.6). Refused if it is the all-zero key or not a valid point encoding |
+
+A version 1 redemption has exactly the fields above it; a version 2 redemption has those and
+`phoneSealingKey`. The office answers a version 1 redemption with a version 1 approval, which
+never carries the company secret, and a version 2 redemption with a version 2 approval. Current
+phones send version 2.
 
 The office refuses a redemption that is not signed by the `phoneApplicationKey` it presents,
 that names another invitation digest or value, or that presents the office's own identities.
@@ -119,6 +125,9 @@ base32 characters (`0123456789ABCDEFGHJKMNPQRSTVWXYZ`) in three groups of four, 
 | `peerBinding` | The administrator-signed peer-binding envelope, unchanged, naming `enrolmentID` (at most 32,768 bytes) |
 | `officeAddress` | The office sync engine's listener, a route address (`a.b.c.d:port` on a private IPv4 network, or `name:port` for a hosted office), where the phone connects once enrolled (with `tcp://` in front, it is the address the phone's managed connection takes). A route hint, never authority: the engine pins the office transport identity the peer binding names. Under `automatic` the phone also finds the office through discovery; this address is the LAN shortcut |
 | `issuedAt` | Office clock |
+| `companySecretBox` | **Version 2 only, and then always present.** The company secret sealed to the redemption's `phoneSealingKey` (§2.6), or the empty string when the office holds no secret to give |
+
+The approval's version is the redemption's; the phone refuses an approval in another version.
 
 ### 2.5 Refusal (office → phone)
 
@@ -129,7 +138,31 @@ base32 characters (`0123456789ABCDEFGHJKMNPQRSTVWXYZ`) in three groups of four, 
 | `reason` | One of `expired`, `already_used`, `wrong_organisation`, `refused_by_person`, `policy` |
 | `issuedAt` | Office clock |
 
-A refusal uses the approval's domain and key and carries no artefact.
+A refusal uses the approval's domain and key and carries no artefact. It is always version 1.
+
+### 2.6 The company secret (version 2)
+
+The company secret is what a phone otherwise gets only inside the activation file: the 32 bytes
+every sealed credential in the profile (`credentials.aiModel`, `workiz`, the supplier sheet
+links) and the company vaults open with. An office holds it because the licence service seals it
+to the office's own sealing key as `credentials.officeCompanySecret` (the office's Plan FX37 §6;
+`office-ai-key.md`). With it in the approval, a phone paired through the office is in the same
+state as a phone set up with the activation key: a key the partner or the office administrator
+sets later opens on the phone's next profile check, and nobody types it on the phone.
+
+- X25519 between a fresh ephemeral key and `phoneSealingKey`; a shared secret of zero is refused.
+- HKDF-SHA256 over the shared secret, salt the ephemeral public key then `phoneSealingKey` (32
+  bytes each), info `avenkin.commission-secret.v1`, to a 32-byte ChaCha20-Poly1305 key.
+- The authenticated data is `avenkin.commission-secret.v1`, `invitationSHA256`,
+  `redemptionSHA256` and `enrolmentID`, one per line (no trailing newline), so a box opens only
+  for the exchange and the enrolment it was made for.
+- The box is standard padded base64 of the ephemeral public key (32), the 12-byte nonce, and the
+  ciphertext of the 32-byte secret with its 16-byte tag: 92 bytes.
+
+The phone opens the box after the approval verifies and keeps the secret exactly as it keeps the
+secret from an activation file, once the person accepts the review. A box that does not open
+fails the exchange: nothing is applied. The private half of `phoneSealingKey` is never stored or
+sent, so a copy of the approval, carried by hand or kept in a log, opens nothing.
 
 ### Route addresses
 
@@ -198,6 +231,9 @@ label; see `commission-fixture-keys.json`) and the clock at 1800000000:
 - `commission-invitation-v1.json` and `commission-qr-v1.txt` (the exact QR text);
 - `commission-redemption-v1.json`;
 - `commission-approval-v1.json` and `commission-refusal-v1.json`;
+- version 2: `commission-redemption-v2.json`, `commission-approval-v2.json` (the box opens with
+  the sealing key labelled in `commission-fixture-keys.json` to the labelled company secret) and
+  `commission-approval-v2-no-secret.json` (an empty box);
 - `commission-comparison-v1.txt` (`EGVW-EFKZ-2ZDB`).
 
 The three artefacts inside the approval fixture are fictional text. This contract carries them
@@ -209,7 +245,10 @@ outside its window, with a public or named address, with another office's identi
 by a key other than the one it names; QR text that is not exact; a redemption with a wrong
 digest, for another invitation, signed by another key, or presenting the office's identities; an
 approval from another office, for another phone or enrolment, for another exchange, or without
-an artefact; unknown refusal reasons; extra, missing, duplicate, nested and fractional fields;
+an artefact; unknown refusal reasons; a version 1 redemption with a sealing key, a version 2
+one without, a version 1 approval with a box, a version 2 one without, an approval in another
+version than the redemption; a company secret box opened with another sealing key, for another
+invitation, redemption or enrolment, or tampered with; extra, missing, duplicate, nested and fractional fields;
 and a message under another message's domain.
 
 ```
@@ -237,6 +276,11 @@ COMMISSION_WRITE_FIXTURES=1 go -C Transport/mobile-core test -tags noassets ./co
   pair and sync. Nothing else changes: the same signed messages, the same pinned TLS 1.3, the same
   comparison code and person's approval. The listener may advertise an address other than the one
   it binds (the ingress's public port). The phone dials the name with ordinary DNS.
+- **Version 2: the company secret (2026-12).** A phone paired through the office got the
+  profile but not the company secret, so it asked the technician for the company's AI key and
+  opened no other company credential. The redemption now carries a sealing key made for the
+  exchange and the approval the secret sealed to it (§2.6). Version 1 messages stay valid both
+  ways, and a version 1 phone never receives the secret.
 - **Decided:** the QR is text with a prefix, not a registered URL scheme; the comparison code is
   twelve characters; the bootstrap connection is TLS pinned to the office transport identity.
 - **Still open:** whether the approval later carries a first organisation overlay; lease renewal,

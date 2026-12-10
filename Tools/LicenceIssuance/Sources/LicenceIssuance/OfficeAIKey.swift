@@ -20,6 +20,11 @@ extension ProfileContract {
     public enum OfficeCredential {
         /// The credential name of the box sealed to the office.
         public static let name = "officeAiModel"
+        /// The company secret sealed to the office (the office's Plan FX37 §6), so it can seal the secret on to a phone it
+        /// pairs (`Contracts/commissioning.md` §2.6). The value is the standard padded base64 of the 32-byte secret.
+        public static let companySecretName = "officeCompanySecret"
+        /// Every credential name a profile carries sealed to its office rather than under the company secret.
+        public static let officeNames: Set<String> = [name, companySecretName]
         /// The name a new key is sealed under in a `set` request to the service.
         public static let serviceName = "aiModel"
         /// HKDF info and the first line of the authenticated data. Never change it.
@@ -39,8 +44,9 @@ extension ProfileContract {
 
         static func seal(_ value: String, name: String, profileId: String, to recipient: Curve25519.KeyAgreement.PublicKey,
                          ephemeral: Curve25519.KeyAgreement.PrivateKey, nonce: ChaChaPoly.Nonce) throws -> String {
-            guard [Self.name, serviceName].contains(name) else { throw Problem.unknownName }
+            guard [Self.name, companySecretName, serviceName].contains(name) else { throw Problem.unknownName }
             guard Credential.isAcceptableValue(value), isSafeIdentifier(profileId) else { throw Problem.invalidValue }
+            if name == companySecretName, companySecret(fromValue: value) == nil { throw Problem.invalidValue }
             let key = try cipherKey(ephemeral: ephemeral, peer: recipient, ephemeralPublic: ephemeral.publicKey, recipient: recipient)
             let box = try ChaChaPoly.seal(Data(value.utf8), using: key, nonce: nonce,
                                           authenticating: authenticated(profileId: profileId, name: name))
@@ -50,7 +56,7 @@ extension ProfileContract {
         /// Opens a box sealed to `key` for `profileId` under `name`.
         public static func open(_ box: String, name: String, profileId: String,
                                 with key: Curve25519.KeyAgreement.PrivateKey) throws -> String {
-            guard [Self.name, serviceName].contains(name) else { throw Problem.unknownName }
+            guard [Self.name, companySecretName, serviceName].contains(name) else { throw Problem.unknownName }
             guard let data = Data(base64Encoded: box), data.base64EncodedString() == box, boxBytes.contains(data.count),
                   let ephemeral = try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: data.prefix(32)),
                   let cipher = try? cipherKey(ephemeral: key, peer: ephemeral, ephemeralPublic: ephemeral, recipient: key.publicKey),
@@ -59,6 +65,41 @@ extension ProfileContract {
                   let value = String(data: plain, encoding: .utf8), Credential.isAcceptableValue(value)
             else { throw Problem.unreadable }
             return value
+        }
+
+        /// HKDF info for the deterministic ephemeral key and nonce of the company secret's box. Never change it.
+        static let companySecretDerivation = "avenkin.office-company-secret.v1"
+
+        /// Seals the 32-byte company secret to the office, for `credentials.officeCompanySecret`. Deterministic: the
+        /// ephemeral key and the nonce are HKDF-SHA256 of the secret (salt the office's public key, info
+        /// `avenkin.office-company-secret.v1`, a newline and the profile id; 32 then 12 bytes), so the same secret, office
+        /// and profile always give the same box and a profile re-signed for another reason does not change it, while a
+        /// rotated secret or a new office key gives a new one. Nobody without the secret can derive the ephemeral key, and
+        /// a key and nonce are only ever reused with the same plaintext.
+        public static func sealCompanySecret(_ secret: Data, profileId: String,
+                                             to recipient: Curve25519.KeyAgreement.PublicKey) throws -> String {
+            guard secret.count == Credential.secretLength, isSafeIdentifier(profileId) else { throw Problem.invalidValue }
+            let derived = HKDF<SHA256>.deriveKey(inputKeyMaterial: SymmetricKey(data: secret), salt: recipient.rawRepresentation,
+                                                 info: Data((companySecretDerivation + "\n" + profileId).utf8), outputByteCount: 44)
+            let bytes = derived.withUnsafeBytes { Data($0) }
+            return try seal(secret.base64EncodedString(), name: companySecretName, profileId: profileId, to: recipient,
+                            ephemeral: Curve25519.KeyAgreement.PrivateKey(rawRepresentation: bytes.prefix(32)),
+                            nonce: ChaChaPoly.Nonce(data: bytes.suffix(12)))
+        }
+
+        /// Opens `credentials.officeCompanySecret` with the office's sealing key, as the office does.
+        public static func openCompanySecret(_ box: String, profileId: String,
+                                             with key: Curve25519.KeyAgreement.PrivateKey) throws -> Data {
+            guard let secret = companySecret(fromValue: try open(box, name: companySecretName, profileId: profileId, with: key))
+            else { throw Problem.unreadable }
+            return secret
+        }
+
+        /// The secret a box's value spells: standard padded base64 of exactly 32 bytes, nothing else.
+        static func companySecret(fromValue value: String) -> Data? {
+            guard let data = Data(base64Encoded: value), data.count == Credential.secretLength,
+                  data.base64EncodedString() == value else { return nil }
+            return data
         }
 
         /// Whether `box` has the shape of a box sealed to an office (not whether it opens).
@@ -244,9 +285,24 @@ extension SalesBook {
     /// the office has registered none.
     public func sealForOffice(_ key: String, customerId: String) throws -> String? {
         guard let c = ledger.customers[customerId] else { throw CustomerRefusal.unknownCustomer }
-        guard let text = c.office?.sealingPublicKey, let data = Data(base64Encoded: text),
-              let recipient = try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: data) else { return nil }
+        guard let recipient = officeSealingKey(c) else { return nil }
         return try ProfileContract.OfficeCredential.seal(key, name: ProfileContract.OfficeCredential.name, profileId: c.profileId,
                                                          to: recipient)
+    }
+
+    /// The company secret sealed to the bound office's registered sealing key, for `credentials.officeCompanySecret` (the
+    /// office's Plan FX37 §6); nil when the office has registered none. Refuses a secret that is not the one the
+    /// customer's activation file carries.
+    public func sealSecretForOffice(_ secret: Data, customerId: String) throws -> String? {
+        guard let c = ledger.customers[customerId] else { throw CustomerRefusal.unknownCustomer }
+        guard let id = c.companySecretId else { throw CustomerRefusal.noCompanySecret }
+        guard ProfileContract.Credential.secretId(secret) == id else { throw CustomerRefusal.companySecretMismatch }
+        guard let recipient = officeSealingKey(c) else { return nil }
+        return try ProfileContract.OfficeCredential.sealCompanySecret(secret, profileId: c.profileId, to: recipient)
+    }
+
+    private func officeSealingKey(_ c: Customer) -> Curve25519.KeyAgreement.PublicKey? {
+        guard let text = c.office?.sealingPublicKey, let data = Data(base64Encoded: text) else { return nil }
+        return try? Curve25519.KeyAgreement.PublicKey(rawRepresentation: data)
     }
 }

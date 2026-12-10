@@ -1,6 +1,7 @@
 package commission
 
 import (
+	"crypto/ecdh"
 	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/base64"
@@ -36,11 +37,11 @@ func invitation() Invitation {
 }
 func redemption(invitationEnvelope string) Redemption {
 	return Redemption{1, RedemptionKind, Digest(invitationEnvelope), invitation().Invitation, "a1b2c3d4", transport("phone"),
-		public(phoneKey), "2.4.0", "412", "", now + 5}
+		public(phoneKey), "2.4.0", "412", "", now + 5, ""}
 }
 func approval(invitationEnvelope, redemptionEnvelope string) Approval {
 	return Approval{1, ApprovalKind, Digest(invitationEnvelope), Digest(redemptionEnvelope), "a1b2c3d4", transport("phone"),
-		public(phoneKey), "profile.signature", "licence.signature", `{"payload":"e30=","signature":"AA=="}`, "192.168.1.24:22000", now + 20}
+		public(phoneKey), "profile.signature", "licence.signature", `{"payload":"e30=","signature":"AA=="}`, "192.168.1.24:22000", now + 20, nil}
 }
 func must[T any](v T, e error) T {
 	if e != nil {
@@ -396,6 +397,117 @@ func TestTheGoldenFixturesAreCurrentAndReadBack(t *testing.T) {
 	}
 	if d := must(ReadDecision(string(made["commission-refusal-v1.json"]), inv, red)); d.Refusal == nil {
 		t.Fatal("refusal fixture did not read as a refusal")
+	}
+
+	// Version 2: the box opens with the labelled sealing key to the labelled secret.
+	red2 := string(made["commission-redemption-v2.json"])
+	if r := must(ReadRedemption(red2, inv)); r.Version != 2 || r.PhoneSealingKey == "" {
+		t.Fatal("v2 redemption fixture is not version 2")
+	}
+	seed := sha256.Sum256([]byte("Avenkin public fixture phone sealing key v1"))
+	want := sha256.Sum256([]byte("Avenkin public fixture company secret v1"))
+	d := must(ReadDecision(string(made["commission-approval-v2.json"]), inv, red2))
+	if d.Approval == nil || string(must(OpenCompanySecret(*d.Approval, seed[:]))) != string(want[:]) {
+		t.Fatal("v2 approval fixture does not carry the fixture secret")
+	}
+	d = must(ReadDecision(string(made["commission-approval-v2-no-secret.json"]), inv, red2))
+	if d.Approval == nil || must(OpenCompanySecret(*d.Approval, seed[:])) != nil {
+		t.Fatal("v2 approval without a secret is not empty")
+	}
+	if _, e := ReadDecision(string(made["commission-approval-v1.json"]), inv, red2); e == nil {
+		t.Fatal("a version 1 approval answered a version 2 redemption")
+	}
+	if _, e := ReadDecision(string(made["commission-approval-v2.json"]), inv, red); e == nil {
+		t.Fatal("a version 2 approval answered a version 1 redemption")
+	}
+}
+
+func sealingPair(label string) (private []byte, public string) {
+	seed := sha256.Sum256([]byte(label))
+	key := must(ecdh.X25519().NewPrivateKey(seed[:]))
+	return seed[:], base64.StdEncoding.EncodeToString(key.PublicKey().Bytes())
+}
+
+func TestTheCompanySecretIsSealedToThisExchangeOnly(t *testing.T) {
+	inv := must(SignInvitation(invitation(), officeKey))
+	private, publicKey := sealingPair("test phone sealing key")
+	r := redemption(inv)
+	r.Version, r.PhoneSealingKey = 2, publicKey
+	red := must(SignRedemption(r, phoneKey))
+	if got := must(ReadRedemption(red, inv)); got.PhoneSealingKey != publicKey {
+		t.Fatal("sealing key not read")
+	}
+	secret := sha256.Sum256([]byte("test company secret"))
+	box := must(SealCompanySecret(secret[:], r, Digest(inv), Digest(red)))
+	a := approval(inv, red)
+	a.Version, a.CompanySecretBox = 2, &box
+	decision := must(ReadDecision(must(SignApproval(a, officeKey)), inv, red))
+	if string(must(OpenCompanySecret(*decision.Approval, private))) != string(secret[:]) {
+		t.Fatal("secret did not open")
+	}
+
+	otherPrivate, _ := sealingPair("another phone sealing key")
+	if _, e := OpenCompanySecret(a, otherPrivate); e == nil {
+		t.Fatal("opened with another phone's key")
+	}
+	for name, change := range map[string]func(*Approval){
+		"another invitation": func(x *Approval) { x.InvitationSHA256 = strings.Repeat("a", 64) },
+		"another redemption": func(x *Approval) { x.RedemptionSHA256 = strings.Repeat("b", 64) },
+		"another enrolment":  func(x *Approval) { x.EnrolmentID = "someone-else" },
+	} {
+		moved := a
+		change(&moved)
+		if _, e := OpenCompanySecret(moved, private); e == nil {
+			t.Errorf("%s: the box opened outside its exchange", name)
+		}
+	}
+	raw := must(base64.StdEncoding.DecodeString(box))
+	raw[len(raw)-1] ^= 1
+	tampered := base64.StdEncoding.EncodeToString(raw)
+	moved := a
+	moved.CompanySecretBox = &tampered
+	if _, e := OpenCompanySecret(moved, private); e == nil {
+		t.Fatal("a tampered box opened")
+	}
+
+	// Sealing refuses what cannot be a v2 exchange.
+	v1 := redemption(inv)
+	if _, e := SealCompanySecret(secret[:], v1, Digest(inv), Digest(red)); e == nil {
+		t.Fatal("sealed to a version 1 redemption")
+	}
+	if _, e := SealCompanySecret(secret[:31], r, Digest(inv), Digest(red)); e == nil {
+		t.Fatal("sealed a short secret")
+	}
+	zero := r
+	zero.PhoneSealingKey = base64.StdEncoding.EncodeToString(make([]byte, 32))
+	if _, e := SealCompanySecret(secret[:], zero, Digest(inv), Digest(red)); e == nil {
+		t.Fatal("sealed to the all-zero key")
+	}
+}
+
+func TestVersionsAreNotMixed(t *testing.T) {
+	inv := must(SignInvitation(invitation(), officeKey))
+	_, publicKey := sealingPair("test phone sealing key")
+	for name, r := range map[string]Redemption{
+		"v1 with a sealing key": func() Redemption { x := redemption(inv); x.PhoneSealingKey = publicKey; return x }(),
+		"v2 without one":        func() Redemption { x := redemption(inv); x.Version = 2; return x }(),
+		"v2 with a bad key":     func() Redemption { x := redemption(inv); x.Version, x.PhoneSealingKey = 2, "AAAA"; return x }(),
+		"version 3":             func() Redemption { x := redemption(inv); x.Version, x.PhoneSealingKey = 3, publicKey; return x }(),
+	} {
+		if _, e := SignRedemption(r, phoneKey); e == nil {
+			t.Errorf("%s: signed", name)
+		}
+	}
+	red := must(SignRedemption(redemption(inv), phoneKey))
+	none := ""
+	for name, a := range map[string]Approval{
+		"v1 with a box":    func() Approval { x := approval(inv, red); x.CompanySecretBox = &none; return x }(),
+		"v2 without a box": func() Approval { x := approval(inv, red); x.Version = 2; return x }(),
+		"v2 bad box":       func() Approval { x := approval(inv, red); b := "AAAA"; x.Version, x.CompanySecretBox = 2, &b; return x }(),
+	} {
+		if _, e := SignApproval(a, officeKey); e == nil {
+			t.Errorf("%s: signed", name)
+		}
 	}
 }
 

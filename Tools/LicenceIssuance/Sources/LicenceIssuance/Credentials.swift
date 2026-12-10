@@ -85,7 +85,7 @@ extension ProfileContract {
         static func checkBoxes(_ boxes: [String: String]) throws {
             if boxes.isEmpty { throw Invalid(message: "credentials is empty (leave it out)") }
             for (name, box) in boxes {
-                if name == OfficeCredential.name {
+                if OfficeCredential.officeNames.contains(name) {
                     // Sealed to the office's own key (`OfficeAIKey`), so its box is a different size.
                     guard OfficeCredential.isWellFormed(box) else {
                         throw Invalid(message: "credentials.\(name) is not a credential sealed to an office")
@@ -93,7 +93,7 @@ extension ProfileContract {
                     continue
                 }
                 guard names.contains(name) else {
-                    throw Invalid(message: "credentials names \(name), which is not one of \((names.union([OfficeCredential.name])).sorted().joined(separator: ", "))")
+                    throw Invalid(message: "credentials names \(name), which is not one of \((names.union(OfficeCredential.officeNames)).sorted().joined(separator: ", "))")
                 }
                 guard let data = Data(base64Encoded: box), data.base64EncodedString() == box,
                       (boxOverhead + valueLength.lowerBound...boxOverhead + valueLength.upperBound).contains(data.count) else {

@@ -131,11 +131,12 @@ final class OfficeCommissioningServiceTests: XCTestCase {
     }
 
     private func approval(enrolmentID: String = "phone-one", setup: (document: String, licence: String),
-                          binding: String, officeAddress: String = "192.168.1.24:22000") throws -> String {
+                          binding: String, officeAddress: String = "192.168.1.24:22000",
+                          companySecret: String = "") throws -> String {
         let json = try JSONSerialization.data(withJSONObject: [
             "status": "approved", "enrolmentID": enrolmentID, "profileDocument": setup.document,
             "licenceCode": setup.licence, "peerBinding": binding, "decisionEnvelope": "{}",
-            "officeAddress": officeAddress,
+            "officeAddress": officeAddress, "companySecret": companySecret,
         ])
         return String(decoding: json, as: UTF8.self)
     }
@@ -143,6 +144,9 @@ final class OfficeCommissioningServiceTests: XCTestCase {
     /// The addresses the managed connection was asked to dial, and whether it fails.
     private var dialled: [String] = []
     private var connectionFails = false
+
+    /// Where the approval's company secret lands, as `OrgCredentialSync` keeps it.
+    private var keptSecret: Data?
 
     private func makeService(manager: OrgProfileManager, transport: FakeCommissionTransport?,
                              pause: ((UInt64) async throws -> Void)? = nil,
@@ -162,6 +166,11 @@ final class OfficeCommissioningServiceTests: XCTestCase {
         seams.pause = pause ?? { _ in await Task.yield() }
         seams.appVersion = "1.0.0"
         seams.appBuild = "100"
+        seams.credentials = OrgCredentialSync(seams: .init(
+            secrets: CompanySecretStore(read: { [unowned self] in self.keptSecret },
+                                        write: { [unowned self] in self.keptSecret = $0 },
+                                        erase: { [unowned self] in self.keptSecret = nil }),
+            connection: { nil }))
         seams.connectOffice = connectOffice ?? { [unowned self] pairing in
             // The saved approval must already verify when the connection is asked for, and the
             // address dialled is the one kept with it, as `connectToApprovedOffice` uses it.
@@ -220,6 +229,52 @@ final class OfficeCommissioningServiceTests: XCTestCase {
         XCTAssertEqual(approved?.officeID, officeID)
         XCTAssertEqual(approved?.officeTransportID, officeTransportID)
         XCTAssertEqual(approved?.lanHint, "tcp://192.168.1.24:22000", "the address is kept with the approval")
+    }
+
+    func testTheCompanySecretSealedToTheExchangeIsKeptOnceTheReviewIsAccepted() async throws {
+        let manager = makeManager()
+        let phoneKey = try await phone.publicKey()
+        let secret = Data((0..<32).map { UInt8($0) })
+        let transport = FakeCommissionTransport(invitation: invitationJSON(), answers: [
+            .success(try approval(setup: profileDocument(), binding: binding(phoneKey: phoneKey),
+                                  companySecret: secret.base64EncodedString())),
+        ])
+        let service = makeService(manager: manager, transport: transport)
+        service.start(qrText: qr)
+        await waitForStage(service) { if case .reviewing = $0 { return true }; return false }
+
+        // The redemption sent the public half of a key made for this exchange, and the exchange
+        // was asked with its private half.
+        let sent = await transport.sealingKeysSent
+        let used = await transport.sealingPrivateKeysUsed
+        XCTAssertEqual(sent.count, 1)
+        let privateKey = try Curve25519.KeyAgreement.PrivateKey(
+            rawRepresentation: XCTUnwrap(Data(base64Encoded: XCTUnwrap(used.first))))
+        XCTAssertEqual(privateKey.publicKey.rawRepresentation.base64EncodedString(), sent[0])
+        XCTAssertNil(keptSecret, "nothing is kept while the person reviews")
+
+        service.confirm()
+        await waitForStage(service) { $0 == .paired("Northbridge", officeConnected: true) }
+        XCTAssertEqual(keptSecret, secret)
+    }
+
+    func testAnApprovalWithoutASecretKeepsNone() async throws {
+        let manager = makeManager()
+        let phoneKey = try await phone.publicKey()
+        let transport = FakeCommissionTransport(invitation: invitationJSON(), answers: [
+            .success(try approval(setup: profileDocument(), binding: binding(phoneKey: phoneKey))),
+        ])
+        let service = makeService(manager: manager, transport: transport)
+        service.start(qrText: qr)
+        await waitForStage(service) { if case .reviewing = $0 { return true }; return false }
+        service.confirm()
+        await waitForStage(service) { $0 == .paired("Northbridge", officeConnected: true) }
+        XCTAssertNil(keptSecret)
+    }
+
+    func testAnApprovalWithAMalformedSecretIsUnreadable() throws {
+        XCTAssertThrowsError(try OfficeCommissioning.decodeDecision(
+            #"{"status":"approved","enrolmentID":"e","profileDocument":"P","licenceCode":"L","peerBinding":"B","decisionEnvelope":"D","officeAddress":"","companySecret":"c2hvcnQ="}"#))
     }
 
     func testDecliningTheReviewAppliesNothing() async throws {

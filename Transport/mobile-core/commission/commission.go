@@ -82,6 +82,9 @@ type Redemption struct {
 	AppBuild            string `json:"appBuild"`
 	ExistingEnrolment   string `json:"existingEnrolment"`
 	CreatedAt           int64  `json:"createdAt"`
+	// PhoneSealingKey is version 2 only: the X25519 public key, standard base64 of 32 bytes,
+	// the phone made for this one exchange. The approval seals the company secret to it.
+	PhoneSealingKey string `json:"phoneSealingKey,omitempty"`
 }
 
 // Approval carries the three artefacts the phone already knows how to verify, as their exact
@@ -101,6 +104,10 @@ type Approval struct {
 	PeerBinding         string `json:"peerBinding"`
 	OfficeAddress       string `json:"officeAddress"`
 	IssuedAt            int64  `json:"issuedAt"`
+	// CompanySecretBox is version 2 only, and then always present: the company secret sealed to
+	// the redemption's phoneSealingKey (SealCompanySecret), or the empty string when the office
+	// has none to give. Nil in version 1.
+	CompanySecretBox *string `json:"companySecretBox,omitempty"`
 }
 
 // Refusal ends an exchange without artefacts.
@@ -121,7 +128,23 @@ type Decision struct {
 
 var invitationFields = []string{"version", "kind", "invitation", "organizationID", "officeID", "officeApplicationKey", "officeTransportID", "address", "issuedAt", "expiresAt"}
 var redemptionFields = []string{"version", "kind", "invitationSHA256", "invitation", "enrolmentID", "phoneTransportID", "phoneApplicationKey", "appVersion", "appBuild", "existingEnrolment", "createdAt"}
+var redemptionFieldsV2 = append(append([]string{}, redemptionFields...), "phoneSealingKey")
 var approvalFields = []string{"version", "kind", "invitationSHA256", "redemptionSHA256", "enrolmentID", "phoneTransportID", "phoneApplicationKey", "profileDocument", "licenceCode", "peerBinding", "officeAddress", "issuedAt"}
+var approvalFieldsV2 = append(append([]string{}, approvalFields...), "companySecretBox")
+
+// flatFor is Flat (every listed field exactly once, nothing else) against the version 1 list or
+// the version 2 list, which adds one field, and says which matched. The caller checks the
+// payload's own version field against it.
+func flatFor(payload []byte, v1, v2 []string) (version int, ok bool) {
+	if officepreview.Flat(payload, v1) {
+		return 1, true
+	}
+	if officepreview.Flat(payload, v2) {
+		return 2, true
+	}
+	return 0, false
+}
+
 var refusalFields = []string{"version", "kind", "invitationSHA256", "redemptionSHA256", "reason", "issuedAt"}
 
 // RefusalReasons is the closed set a refusal may give.
@@ -382,7 +405,8 @@ func ReadInvitation(invitationEnvelope string, now int64) (Invitation, error) {
 
 func (r Redemption) valid() bool {
 	_, ok := publicKey(r.PhoneApplicationKey)
-	return ok && r.Version == 1 && r.Kind == RedemptionKind && hexDigest(r.InvitationSHA256) && token(r.Invitation) &&
+	sealing := (r.Version == 1 && r.PhoneSealingKey == "") || (r.Version == 2 && SealingKey(r.PhoneSealingKey))
+	return ok && sealing && r.Kind == RedemptionKind && hexDigest(r.InvitationSHA256) && token(r.Invitation) &&
 		safeIdentifier(r.EnrolmentID) && transportID(r.PhoneTransportID) &&
 		printable(r.AppVersion, 64) && printable(r.AppBuild, 64) &&
 		(r.ExistingEnrolment == "" || safeIdentifier(r.ExistingEnrolment)) && instant(r.CreatedAt)
@@ -436,7 +460,8 @@ func SealRedemption(payload, signature []byte, invitationEnvelope string) (strin
 func ReadRedemption(redemptionEnvelope, invitationEnvelope string) (Redemption, error) {
 	var r Redemption
 	payload, signature, e := open(redemptionEnvelope, MaximumRedemption)
-	if e != nil || !officepreview.Flat(payload, redemptionFields) || json.Unmarshal(payload, &r) != nil || !r.valid() {
+	version, flat := flatFor(payload, redemptionFields, redemptionFieldsV2)
+	if e != nil || !flat || json.Unmarshal(payload, &r) != nil || !r.valid() || r.Version != version {
 		return Redemption{}, errors.New("invalid redemption")
 	}
 	key, _ := publicKey(r.PhoneApplicationKey)
@@ -485,7 +510,9 @@ func Comparison(invitationSHA256, redemptionSHA256 string) (string, error) {
 
 func (a Approval) valid() bool {
 	_, ok := publicKey(a.PhoneApplicationKey)
-	return ok && a.Version == 1 && a.Kind == ApprovalKind && hexDigest(a.InvitationSHA256) && hexDigest(a.RedemptionSHA256) &&
+	box := (a.Version == 1 && a.CompanySecretBox == nil) ||
+		(a.Version == 2 && a.CompanySecretBox != nil && (*a.CompanySecretBox == "" || wellFormedSecretBox(*a.CompanySecretBox)))
+	return ok && box && a.Kind == ApprovalKind && hexDigest(a.InvitationSHA256) && hexDigest(a.RedemptionSHA256) &&
 		safeIdentifier(a.EnrolmentID) && transportID(a.PhoneTransportID) &&
 		len(a.ProfileDocument) > 0 && len(a.ProfileDocument) <= maximumProfile &&
 		len(a.LicenceCode) > 0 && len(a.LicenceCode) <= maximumLicence &&
@@ -547,8 +574,12 @@ func ReadDecision(decisionEnvelope, invitationEnvelope, redemptionEnvelope strin
 		return Decision{Refusal: &r}, nil
 	}
 	var a Approval
-	if !officepreview.Flat(payload, approvalFields) || json.Unmarshal(payload, &a) != nil || !a.valid() {
+	version, flat := flatFor(payload, approvalFields, approvalFieldsV2)
+	if !flat || json.Unmarshal(payload, &a) != nil || !a.valid() || a.Version != version {
 		return Decision{}, errors.New("invalid approval")
+	}
+	if a.Version != sent.Version {
+		return Decision{}, errors.New("approval is in another version than the redemption")
 	}
 	if a.InvitationSHA256 != invitationSHA256 || a.RedemptionSHA256 != redemptionSHA256 {
 		return Decision{}, errors.New("approval is for another exchange")
