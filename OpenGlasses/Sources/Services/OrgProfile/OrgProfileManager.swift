@@ -220,6 +220,8 @@ final class OrgProfileManager: ObservableObject {
         case enrolmentChanged
         /// Plan ND: a copy of the profile in force older than the one already applied here.
         case staleProfile
+        /// The organisation withdrew this phone's enrolment.
+        case enrolmentRevoked
 
         var errorDescription: String? {
             switch self {
@@ -234,6 +236,7 @@ final class OrgProfileManager: ObservableObject {
             case .officePackage: return String(localized: "The office licence and profile do not verify as one organisation. Ask your organisation for a new setup package.")
             case .notRemovable: return String(localized: "Your organisation's device management applied this profile, so it can only be removed there.")
             case .enrolmentChanged: return String(localized: "This phone's organisation setup changed while it was joining the office. Scan the office's code again.")
+            case .enrolmentRevoked: return String(localized: "Your organisation withdrew this phone's access, so the profile wasn't applied.")
             case .staleProfile: return String(localized: "This is an older copy of your organisation's profile than the one on this phone, so nothing in it was applied.")
             }
         }
@@ -485,12 +488,34 @@ final class OrgProfileManager: ObservableObject {
                 licenceToActivate = entered
             }
         }
+        if let refusal = revocationRefusal(for: verified, document: document, source: source) {
+            return .failure(refusal)
+        }
         let result = ProfileApplier.apply(profile: verified,
                                           resolvableVaultIds: resolvableIncludingExpected(verified))
         return .success(OrgProfileReview(document: document, source: source, profile: verified,
                                          result: result, replacesCurrent: profile != nil && move == nil,
                                          sourceURL: sourceURL, licenceToActivate: licenceToActivate,
                                          move: move))
+    }
+
+    /// A revoked enrolment is not restored by enrolling the same organisation's profile again, and
+    /// a profile that names the identifier this phone would keep applies nothing. Device
+    /// management cannot remove its profile here, so a different document from it is how the
+    /// organisation lets the phone back in.
+    private func revocationRefusal(for incoming: ConfigProfile, document: String,
+                                   source: ProfileSource, preset: String? = nil) -> Refusal? {
+        // A move takes a new identifier, and its profile is another organisation's.
+        if let current = profile, current.profileId != incoming.profileId { return nil }
+        if record?.revoked == true, profile?.profileId == incoming.profileId,
+           !(source == .managedConfig && document != record?.document) {
+            return .enrolmentRevoked
+        }
+        if let kept = record?.enrolmentId ?? preset,
+           incoming.revokedEnrolmentIds?.contains(kept) == true {
+            return .enrolmentRevoked
+        }
+        return nil
     }
 
     /// The enrolment identifier a phone joining an office by its code names in its redemption
@@ -528,6 +553,11 @@ final class OrgProfileManager: ObservableObject {
         if let refusal = ProfileVerification.enrolmentRefusal(for: review.profile, now: seams.now(),
                                                               licenceKey: seams.licenceKey) {
             return .failure(.verification(refusal))
+        }
+
+        if let refusal = revocationRefusal(for: review.profile, document: review.document,
+                                           source: review.source, preset: preset) {
+            return .failure(refusal)
         }
 
         // Plan ND: an older copy of the profile already in force applies nothing.

@@ -324,6 +324,7 @@ final class ManagedConfigEnrolment {
         case .notRemovable: return "notRemovable"
         case .enrolmentChanged: return "enrolmentChanged"
         case .staleProfile: return "staleProfile"
+        case .enrolmentRevoked: return "enrolmentRevoked"
         }
     }
 

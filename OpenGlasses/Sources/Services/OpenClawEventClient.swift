@@ -115,6 +115,21 @@ class OpenClawEventClient {
         PrivacyLog.gatewayConnection(.disconnected)
     }
 
+    /// The saved gateways changed: drop a socket whose gateway was removed, switched off,
+    /// unpaired or readdressed, and connect to whichever one is in force now.
+    func gatewaysDidChange() {
+        guard shouldReconnect, let current = currentGateway else { return }
+        let next = pairingGatewayId.flatMap(Self.pairableGateway)
+            ?? (pairingGatewayId == nil ? Self.activeGateway() : nil)
+        if let next, next.id == current.id,
+           Self.webSocketURL(for: next) == Self.webSocketURL(for: current),
+           next.token == current.token, next.deviceToken == current.deviceToken {
+            return
+        }
+        disconnect()
+        connect()
+    }
+
     /// Begin device pairing with a setup code, from the wearer's own press in the gateway
     /// settings: store the code on that gateway and reconnect to it, so the handshake presents the
     /// bootstrap token. This opens the only window in which an unsolicited `device.paired` token
