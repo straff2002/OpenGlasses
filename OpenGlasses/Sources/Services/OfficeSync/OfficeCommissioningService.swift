@@ -413,7 +413,7 @@ final class OfficeCommissioningService: ObservableObject {
     private func currentEnrolment() -> OfficeCommissioningFlow.CurrentEnrolment {
         guard let profile = manager.profile else { return .none }
         return .init(isManaged: true, organizationID: profile.officeAuthority?.organizationID,
-                     organizationName: profile.organizationName)
+                     organizationName: profile.organizationName, removed: manager.record?.revoked == true)
     }
 
     private func nowSeconds() -> Int64 { Int64(seams.now().timeIntervalSince1970) }

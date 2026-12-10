@@ -68,6 +68,19 @@ final class OfficeCommissioningFlowTests: XCTestCase {
                        .enrolledElsewhere(organization: "Hosted Co"))
     }
 
+    func testAPhoneItsOrganisationRemovedRefusesBeforeConnecting() {
+        let code = invitation()
+        let removed = OfficeCommissioningFlow.CurrentEnrolment(isManaged: true, organizationID: "fixture-organisation",
+                                                               organizationName: "Fixture", removed: true)
+        XCTAssertEqual(OfficeCommissioningFlow.beforeConnecting(code, current: removed, now: now),
+                       .removedByOrganisation(organization: "Fixture"))
+        // Removed from another organisation: leaving that one is the first step either way.
+        let elsewhere = OfficeCommissioningFlow.CurrentEnrolment(isManaged: true, organizationID: "northbridge",
+                                                                 organizationName: "Northbridge", removed: true)
+        XCTAssertEqual(OfficeCommissioningFlow.beforeConnecting(code, current: elsewhere, now: now),
+                       .enrolledElsewhere(organization: "Northbridge"))
+    }
+
     func testACodeOutsideItsWindowRefusesBeforeConnecting() {
         let code = invitation()
         XCTAssertEqual(OfficeCommissioningFlow.beforeConnecting(code, current: .none, now: 1_800_000_900), .expired)

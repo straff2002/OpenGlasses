@@ -243,9 +243,17 @@ struct FieldAssistSettingsView: View {
                     if let officeManuals = appState.officeManuals {
                         OfficeManualRows(manuals: officeManuals)
                     }
-                    Button("Pair with Avenkin Office") { showingOfficePairing = true }
+                    // A removed phone keeps the enrolment the office removed, which the office never
+                    // binds again: pairing waits until the phone has left the organisation.
+                    if orgProfile.record?.revoked != true {
+                        Button("Pair with Avenkin Office") { showingOfficePairing = true }
+                    }
                 } footer: {
-                    Text("Review the desktop identity and verify its administrator-signed binding before this phone can connect.")
+                    if orgProfile.record?.revoked == true, let organization = orgProfile.profile?.organizationName {
+                        Text("\(organization) removed this phone from its office. To pair it again, leave \(organization) first: go to Settings › Organisation › \(organization) and choose Remove Profile under Leave \(organization). Then pair it from a new code.")
+                    } else {
+                        Text("Review the desktop identity and verify its administrator-signed binding before this phone can connect.")
+                    }
                 }
             }
             #endif
