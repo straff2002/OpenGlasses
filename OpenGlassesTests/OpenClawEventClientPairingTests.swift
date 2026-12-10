@@ -109,8 +109,12 @@ final class OpenClawEventClientPairingTests: XCTestCase {
         let sockets = Sockets()
         sockets.reply = { [GatewayScript.helloOk(replyTo: $0, methods: [])] }
         let client = OpenClawEventClient(socketFactory: { _ in sockets.make() })
+        // The handshake writes the gateway list, so wait for it to finish before changing it.
+        let paired = expectation(description: "connected")
+        paired.assertForOverFulfill = false
+        client.onPairingStatusChange = { if $0 == .paired { paired.fulfill() } }
         client.connect()
-        await waitUntil("the socket to open") { sockets.count == 1 }
+        await fulfillment(of: [paired], timeout: 2)
         let first = try XCTUnwrap(sockets.last)
 
         client.gatewaysDidChange()
@@ -120,9 +124,13 @@ final class OpenClawEventClientPairingTests: XCTestCase {
         client.gatewaysDidChange()
         XCTAssertTrue(first.isCancelled, "unpaired")
 
+        let again = expectation(description: "connected again")
+        again.assertForOverFulfill = false
+        client.onPairingStatusChange = { if $0 == .paired { again.fulfill() } }
         Config.setSavedGateways([savedGateway(id: "gw", deviceToken: "new-token")])
         client.connect()
-        await waitUntil("a second socket") { sockets.count == 2 }
+        await fulfillment(of: [again], timeout: 2)
+        XCTAssertEqual(sockets.count, 2)
         let second = try XCTUnwrap(sockets.last)
         XCTAssertFalse(second.isCancelled)
 
