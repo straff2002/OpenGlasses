@@ -6,5 +6,13 @@
   "officeKeyLabel": "Avenkin public fixture office key v1",
   "phoneApplicationKey": "2hr21s5ALq78ys4P9AP3in9U/Q1/5XqTV7a58EF4A1Q=",
   "phoneKeyLabel": "Avenkin public fixture phone key v1",
-  "redemptionSHA256": "c802dfb495c4ccda196eb2bf12edc10fef426359f015611bc1fbb3c82379ca16"
+  "redemptionSHA256": "c802dfb495c4ccda196eb2bf12edc10fef426359f015611bc1fbb3c82379ca16",
+  "v2": {
+    "companySecret": "1wOke0MsNKxbh3K0HiS2Zh7oG2y/xxzIcd0rPYGQeZA=",
+    "companySecretBox": "U7L2RmrLH7t5tdk+RzYuSk0pipTQzDvtryRBK+fluUF+rAIhrknyEyxL3Urfq/Vw3j4Ip4Y3xHMKCfQx+eEUQqFNhk4Hyjvh0HdN9iLCrtB5S2jj+K9H8H02RDU=",
+    "companySecretLabel": "Avenkin public fixture company secret v1 (the secret is the SHA-256 of the label)",
+    "phoneSealingKeyLabel": "Avenkin public fixture phone sealing key v1 (the X25519 private key is the SHA-256 of the label)",
+    "phoneSealingPublicKey": "oUOm0TxweKBUNZCSpCB6gikEIj6kNxvBpyA1gzqmWVo=",
+    "redemptionSHA256": "0b33b7232f9dcbd7fe3133e135d84187841a5ef40631e2273ff56b5ac85856fe"
+  }
 }

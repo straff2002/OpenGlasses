@@ -76,6 +76,8 @@ actor FakeCommissionTransport: OfficeCommissionTransport {
     private(set) var signingRequests: [SigningRequest] = []
     private(set) var sealedRedemptions: [String] = []
     private(set) var exchangedRedemptions: [String] = []
+    private(set) var sealingKeysSent: [String] = []
+    private(set) var sealingPrivateKeysUsed: [String] = []
 
     init(invitation: String?, answers: [Result<String, Error>],
          whenOutOfAnswers: String = #"{"status":"awaiting"}"#) {
@@ -95,12 +97,14 @@ actor FakeCommissionTransport: OfficeCommissionTransport {
     func redemptionSigningInput(invitationEnvelope: String, enrolmentID: String,
                                 phoneTransportID: String, phoneApplicationKey: String,
                                 appVersion: String, appBuild: String,
-                                existingEnrolment: String, now: Int64) async throws -> String {
+                                existingEnrolment: String, phoneSealingKey: String,
+                                now: Int64) async throws -> String {
         signingRequests.append(.init(enrolmentID: enrolmentID, phoneTransportID: phoneTransportID,
                                      phoneApplicationKey: phoneApplicationKey,
                                      existingEnrolment: existingEnrolment))
+        sealingKeysSent.append(phoneSealingKey)
         let payload = try JSONSerialization.data(withJSONObject: [
-            "version": 1, "kind": "avenkin.commission-redemption",
+            "version": 2, "kind": "avenkin.commission-redemption", "phoneSealingKey": phoneSealingKey,
             "invitationSHA256": CommissionFixtures.digest(invitationEnvelope),
             "invitation": "fake-invitation", "enrolmentID": enrolmentID,
             "phoneTransportID": phoneTransportID, "phoneApplicationKey": phoneApplicationKey,
@@ -135,8 +139,10 @@ actor FakeCommissionTransport: OfficeCommissionTransport {
                                       redemptionSHA256: CommissionFixtures.digest(redemptionEnvelope))
     }
 
-    func exchange(invitationEnvelope: String, redemptionEnvelope: String) async throws -> String {
+    func exchange(invitationEnvelope: String, redemptionEnvelope: String,
+                  phoneSealingPrivateKey: String) async throws -> String {
         exchangedRedemptions.append(redemptionEnvelope)
+        sealingPrivateKeysUsed.append(phoneSealingPrivateKey)
         guard !answers.isEmpty else { return whenOutOfAnswers }
         return try answers.removeFirst().get()
     }

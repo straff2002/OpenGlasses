@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 /// Joining an Avenkin office by scanning its code (Contracts/commissioning.md): the phone reads the
 /// office's invitation, answers it with a redemption signed by its application key, shows the
@@ -52,6 +53,11 @@ final class OfficeCommissioningService: ObservableObject {
         var signRedemption: (Data) async throws -> Data = {
             try await OfficePhoneIdentity.shared.signCommissionRedemption($0)
         }
+        /// Where the company secret from the approval is kept, as an activation file's is.
+        var credentials: OrgCredentialSync = .shared
+        /// The X25519 key for one exchange: its public half goes in the redemption, and only this
+        /// exchange's memory holds the private half.
+        var newSealingKey: () -> Curve25519.KeyAgreement.PrivateKey = { Curve25519.KeyAgreement.PrivateKey() }
         var highWater: OfficePeerHighWaterStore = .shared
         var approvedPeerStore: OfficeApprovedPeerStore = .shared
         var profileKeys: [String: String] = ProfileVerification.productionKeys
@@ -79,6 +85,8 @@ final class OfficeCommissioningService: ObservableObject {
         let phoneApplicationKey: Data
         let redemptionEnvelope: String
         let comparisonCode: String
+        /// Opens the company secret the approval seals to this exchange. Never stored or sent.
+        let sealingKey: Curve25519.KeyAgreement.PrivateKey
         var reachedOffice = false
         var approval: OfficeCommissioning.Approval?
     }
@@ -149,6 +157,7 @@ final class OfficeCommissioningService: ObservableObject {
         stage = .sending
         let redemption: String
         let code: String
+        let sealingKey = seams.newSealingKey()
         do {
             let input = try OfficeCommissioning.decodeSigningInput(await transport.redemptionSigningInput(
                 invitationEnvelope: invitation.invitationEnvelope, enrolmentID: enrolmentID,
@@ -156,6 +165,7 @@ final class OfficeCommissioningService: ObservableObject {
                 phoneApplicationKey: phoneApplicationKey.base64EncodedString(),
                 appVersion: seams.appVersion, appBuild: seams.appBuild,
                 existingEnrolment: OfficeCommissioningFlow.existingEnrolment(current),
+                phoneSealingKey: sealingKey.publicKey.rawRepresentation.base64EncodedString(),
                 now: nowSeconds()))
             guard let checked = OfficeCommissioningFlow.checkedSigningInput(input) else {
                 throw OfficeCommissioning.DecodingFailure.malformed
@@ -177,7 +187,7 @@ final class OfficeCommissioningService: ObservableObject {
         guard !Task.isCancelled else { return }
         exchange = Exchange(invitation: invitation, enrolmentID: enrolmentID,
                             phoneTransportID: phoneTransportID, phoneApplicationKey: phoneApplicationKey,
-                            redemptionEnvelope: redemption, comparisonCode: code)
+                            redemptionEnvelope: redemption, comparisonCode: code, sealingKey: sealingKey)
         await ask(transport)
     }
 
@@ -193,8 +203,10 @@ final class OfficeCommissioningService: ObservableObject {
                 return
             }
             do {
-                let answer = try await transport.exchange(invitationEnvelope: current.invitation.invitationEnvelope,
-                                                          redemptionEnvelope: current.redemptionEnvelope)
+                let answer = try await transport.exchange(
+                    invitationEnvelope: current.invitation.invitationEnvelope,
+                    redemptionEnvelope: current.redemptionEnvelope,
+                    phoneSealingPrivateKey: current.sealingKey.rawRepresentation.base64EncodedString())
                 guard !Task.isCancelled else { return }
                 failures = 0
                 exchange?.reachedOffice = true
@@ -317,6 +329,14 @@ final class OfficeCommissioningService: ObservableObject {
         if case .failure(let refusal) = manager.apply(review, enrolmentID: current.enrolmentID) {
             stage = .failed(.notApplied(refusal.errorDescription ?? ""))
             return
+        }
+        // The company secret the office sealed to this exchange, kept as an activation file's is;
+        // then the profile's sealed credentials and the company's model key open with it, so the
+        // person is not asked for a key the company has set (the office's Plan FX37 §6).
+        if let secret = approval.companySecret {
+            seams.credentials.keep(secret)
+            if let profile = manager.profile { seams.credentials.apply(profile) }
+            manager.reconcileOrganizationModel()
         }
         // The vault pack, if the profile names one, and the company's vaults, as for any
         // enrolment. It does not hold this up.

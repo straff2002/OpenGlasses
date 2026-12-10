@@ -36,6 +36,21 @@ so an office always derives the same key; the signature is never sent. The offic
 The same box seals a new key to the service in a `set` request, under the name `aiModel` and the service's own X25519
 sealing key, so nothing between the office and the service's signer sees it.
 
+### The company secret for the office
+
+Since 2026-12 (the office's Plan FX37 §6) every profile of a company whose office has registered its sealing key also
+carries the company secret sealed to the office, as `credentials.officeCompanySecret`: the same box, its value the
+standard padded base64 of the 32-byte secret (nothing else is sealed under that name). The office opens it and seals
+the secret on to each phone it pairs ([commissioning](commissioning.md) §2.6), so a phone paired through the office
+opens the company's credentials as one set up with the activation key does.
+
+The service seals it deterministically: the ephemeral key and the nonce are HKDF-SHA256 of the secret, salt the
+office's public key, info `avenkin.office-company-secret.v1`, a newline and the profile id (32 then 12 bytes). The same
+secret, office and profile always give the same box, so a profile re-signed for another reason does not change it and
+the service keeps nothing; a rotated secret or a new office key gives a new box. The box does not depend on a pinned
+model. Vector: `fixtures/office-ai-key-v1/company-secret.vectors.json` (written by the office, a fixed ephemeral key
+and nonce).
+
 ## Requests
 
 `POST /office/ai-key` on the licence host. A body of at most 16 KiB with exactly these fields (`sealedKey` only on
