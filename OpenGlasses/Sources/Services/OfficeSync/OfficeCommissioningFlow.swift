@@ -19,6 +19,10 @@ enum OfficeCommissioningFlow {
         case expired
         /// The phone is managed by another organisation (contract §4). Named when known.
         case enrolledElsewhere(organization: String?)
+        /// The organisation removed this phone from its office. The phone keeps that enrolment,
+        /// and the office never binds a removed enrolment again, so it must leave first. Named
+        /// when known.
+        case removedByOrganisation(organization: String?)
         /// The phone could not read its own transport identity or application key.
         case noIdentity
     }
@@ -50,6 +54,8 @@ enum OfficeCommissioningFlow {
         /// The office organisation of the profile in force, when it is a schema-2 profile.
         var organizationID: String?
         var organizationName: String?
+        /// Whether the organisation removed this phone (the enrolment is revoked).
+        var removed: Bool = false
 
         static let none = CurrentEnrolment(isManaged: false, organizationID: nil, organizationName: nil)
     }
@@ -64,6 +70,11 @@ enum OfficeCommissioningFlow {
         guard now >= invitation.issuedAt, now < invitation.expiresAt else { return .expired }
         if current.isManaged, current.organizationID != invitation.organizationID {
             return .enrolledElsewhere(organization: current.organizationName)
+        }
+        // A removed phone would answer with the enrolment the office removed, which it refuses
+        // only after a person approves; say so before anything is sent.
+        if current.isManaged, current.removed {
+            return .removedByOrganisation(organization: current.organizationName)
         }
         return nil
     }
