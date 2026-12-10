@@ -457,6 +457,24 @@ Deviations and choices the design left open:
   visible on screen to assert. The P4 device pass checks it on the phone.
 - **Not done here:** the string catalog (a separate sync PR) and P4.
 
+## Nothing settled, nothing decided (2026-12-10)
+
+A note could record a suggestion the wearer only reacted to ("could do", "sounds nice") as `decided` or
+`toDo`. The model is now asked for `settled` first, and `ConversationDigestAcceptance` drops `decided`
+and `toDo` points when the answer is `false` (a missing answer drops nothing).
+
+Measured on 12 invented conversations (8 unsettled, 4 settled), three runs each:
+
+| Gemma 4 E2B, local | Before | After |
+|---|---|---|
+| Unsettled runs recording a decision (of 24) | 19 | 3 |
+| Settled runs keeping their decision (of 12) | not comparable | 11 |
+
+The wording was chosen against these same cases, so expect real conversations to do somewhat worse.
+Claude Sonnet and Haiku were measured with an earlier wording of the field only. A real to-do the
+wearer left open ("check with work first") is dropped when the model judges nothing was settled. A line
+of prompt asking the model to leave suggestions out was not enough on its own for the on-device model.
+
 ## Risks
 
 - **A wrong note.** A model can misstate what was decided. Mitigations: the note is badged inferred, it opens
