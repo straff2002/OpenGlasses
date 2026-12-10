@@ -112,16 +112,75 @@ extension CustomerTests {
         }
     }
 
-    func testADesktopLicenceNamesBothSafeIdentifiersBesideItsProfile() {
-        func check(_ org: String?, _ id: String?, profile: String? = "https://fixture.invalid/p/x") -> IssuanceRefusal? {
+    func testADesktopLicenceNamesBothSafeIdentifiersAndNoHostedProfile() {
+        func check(_ org: String?, _ id: String?, profile: String? = nil, seatCheck: Bool? = nil) -> IssuanceRefusal? {
             let r = IssuanceRequest(licensee: "Probe", seats: 1, termDays: 365, reference: "probe", profile: profile,
-                                    organizationID: org, profileID: id)
+                                    seatCheck: seatCheck, organizationID: org, profileID: id)
             if case .failure(let refusal) = IssuancePolicy.validate(r, grant: grant, ledger: Ledger(), catalog: catalog, now: now) { return refusal }
             return nil
         }
-        XCTAssertNil(check(nil, nil)); XCTAssertNil(check("org-1", "p-1"))
+        XCTAssertNil(check(nil, nil, profile: "https://fixture.invalid/p/x")); XCTAssertNil(check("org-1", "p-1"))
         XCTAssertEqual(check("org-1", nil), .invalidRequest); XCTAssertEqual(check(nil, "p-1"), .invalidRequest)
-        XCTAssertEqual(check("org 1", "p-1"), .invalidRequest); XCTAssertEqual(check("org-1", "p-1", profile: nil), .invalidRequest)
+        XCTAssertEqual(check("org 1", "p-1"), .invalidRequest)
+        // Contracts/README.md, "Inline desktop licence and profile": never beside a hosted profile, so never seat-checked.
+        XCTAssertEqual(check("org-1", "p-1", profile: "https://fixture.invalid/p/x"), .invalidRequest)
+        XCTAssertEqual(check("org-1", "p-1", seatCheck: true), .invalidRequest)
+    }
+
+    /// The signed claims of a code, exactly as the phone and the Office read them.
+    func claims(_ code: String) throws -> [String: Any] {
+        let part = try XCTUnwrap(code.split(separator: ".").first)
+        let bytes = try XCTUnwrap(Data(base64Encoded: String(part)))
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: bytes) as? [String: Any])
+    }
+    static let desktopLicenceKeys: Set<String> = ["feature", "licensee", "issued", "expires", "tier", "plan", "seats", "reference",
+                                                  "packs", "organizationID", "profileID"]
+
+    func testEveryCodeAnOfficeCompanyIsIssuedNamesItsIdentifiersAndNoHostedProfile() throws {
+        var book = try SalesBook(); let s = try signUpOffice(&book)
+        var codes = [s.code]
+        // The code the activation key seals, which the Office activates with, is the code signed up.
+        XCTAssertEqual(ActivationKeyMint.open(s.sealedFile, canonical: s.activationKey.replacingOccurrences(of: "-", with: ""))?.licenceCode,
+                       s.code.code)
+        codes.append(try XCTUnwrap(pay(&book)))
+        try book.increaseSeats(id: "more", customerId: "c1", additionalSeats: 1, grant: officeGrant, catalog: catalog,
+                               bankDetails: "FIXTURE BANK", operatorId: "fixture", now: date(100))
+        codes.append(try XCTUnwrap(pay(&book, "INV-000002", amount: 73, day: 110, id: "p2")))
+        _ = try book.order(id: "renewal", customerId: "c1", order: .init(seats: 3, termDays: 365, packs: ["hvac"], reference: "r"),
+                           renewalOf: "more", grant: officeGrant, catalog: catalog, bankDetails: "FIXTURE BANK",
+                           operatorId: "fixture", now: date(300), signer: key.signature(for:))
+        codes.append(try XCTUnwrap(pay(&book, "INV-000003", amount: 300, day: 301, id: "p3")))
+        for issued in codes {
+            let c = try claims(issued.code)
+            XCTAssertEqual(Set(c.keys), Self.desktopLicenceKeys, issued.code)
+            XCTAssertEqual(c["organizationID"] as? String, "fixture-org"); XCTAssertEqual(c["profileID"] as? String, "fixture-profile")
+            XCTAssertNil(issued.payload.profile); XCTAssertNil(issued.payload.seatCheck)
+        }
+        // The profile is still published at the company's address, naming the code it carries.
+        XCTAssertEqual(book.ledger.customers["c1"]?.profileAddress, "https://fixture.invalid/p/fixture-profile")
+        let doc = try book.profileDocument(customerId: "c1", code: codes.last!.code, preset: officePreset, grant: officeGrant,
+                                           keyID: "fixture-profile", issued: date(302), signer: profileKey.signature(for:))
+        XCTAssertEqual(try profile(doc).licenceCode, codes.last!.code)
+        let reopened = try IssuanceWire.decoder().decode(Ledger.self, from: IssuanceWire.encoder().encode(book.ledger))
+        XCTAssertNoThrow(try reopened.verify(expectedHead: book.ledger.entries.last?.rowHash))
+    }
+
+    func testAnOfficeOrderAskingForASeatCheckIsRefused() throws {
+        var book = try SalesBook()
+        XCTAssertThrowsError(try book.signUp(officeCustomer(), orderId: "o1",
+                                             order: .init(seats: 2, termDays: 365, packs: ["hvac"], reference: "r", seatCheck: true),
+                                             preset: officePreset, profileBase: "https://fixture.invalid", grant: officeGrant,
+                                             catalog: catalog, bankDetails: "FIXTURE BANK", operatorId: "fixture", now: now,
+                                             signer: key.signature(for:))) {
+            XCTAssertEqual($0 as? IssuanceRefusal, .invalidRequest)
+        }
+    }
+
+    func testAPhoneOnlyCompanysCodeStillNamesItsHostedProfile() throws {
+        var book = try SalesBook(); let s = try signUp(&book)
+        let c = try claims(s.code.code)
+        XCTAssertEqual(c["profile"] as? String, "https://fixture.invalid/p/fixture-profile")
+        XCTAssertNil(c["organizationID"]); XCTAssertNil(c["profileID"])
     }
 
     func testAGrantWithoutTheSwitchEncodesAsItDid() throws {
