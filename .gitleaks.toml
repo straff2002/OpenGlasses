@@ -38,12 +38,13 @@ useDefault = true
 
 [[allowlists]]
 description = """
-Curve25519 type names, not keys. `let privateKey: Curve25519.Signing.PrivateKey` is a Swift
+Curve25519 type names, not keys. `let privateKey: Curve25519.Signing.PrivateKey` (or
+`Curve25519.KeyAgreement.PrivateKey`, the X25519 sealing key's type) is a Swift
 property declaration; the "value" the detector picked up is a CryptoKit type. Scoped to the
 CryptoKit type name so an actual base64 key assigned to a variable of any name still fires.
 """
 regexTarget = "line"
-regexes = ['''Curve25519\.Signing\.(Private|Public)Key''']
+regexes = ['''Curve25519\.(Signing|KeyAgreement)\.(Private|Public)Key''']
 
 [[allowlists]]
 description = """
@@ -221,7 +222,7 @@ Transport/mobile-core/commission/fixtures.go, so there is no secret behind them.
 generic detector. Scoped to the two exact values AND the commissioning fixture files.
 """
 condition = "AND"
-paths = ['''^Contracts/fixtures/commission-[a-z-]+-v1\.(json|txt)$''', '''^Contracts/fixtures/commission-fixture-keys\.json$''']
+paths = ['''^Contracts/fixtures/commission-[a-z-]+-v[12](-[a-z-]+)?\.(json|txt)$''', '''^Contracts/fixtures/commission-fixture-keys\.json$''']
 regexes = [
   '''XNmlSele8WL46e\+W0GPnZwzSH0xVSbHoBuy5wsSIPCg=''',
   '''2hr21s5ALq78ys4P9AP3in9U/Q1/5XqTV7a58EF4A1Q=''',
@@ -314,3 +315,27 @@ condition = "AND"
 paths = ['''Tools/LicenceIssuance/Sources/LicenceIssuance/OfficeAIKey\.swift''']
 regexTarget = "line"
 regexes = ['''/// The ephemeral public key, ChaCha20-Poly1305's nonce and its tag\.''']
+
+[[allowlists]]
+description = """
+Commissioning v2's company-secret fixtures (Contracts/commissioning.md section 2.6): the phone's
+PUBLIC X25519 sealing key, the fictional company secret (the SHA-256 of a public label) and that
+secret sealed to the fictional phone sealing key. All three come from public labels in
+Transport/mobile-core/commission/fixtures.go, so they open nothing real. Scoped to the three exact
+values AND the commissioning fixture files, so a real key in them still fires.
+"""
+condition = "AND"
+paths = ['''^Contracts/fixtures/commission-[a-z-]+-v2(-[a-z-]+)?\.json$''', '''^Contracts/fixtures/commission-fixture-keys\.json$''']
+regexes = [
+  '''oUOm0TxweKBUNZCSpCB6gikEIj6kNxvBpyA1gzqmWVo=''',
+  '''1wOke0MsNKxbh3K0HiS2Zh7oG2y/xxzIcd0rPYGQeZA=''',
+  '''U7L2RmrLH7t5tdk\+RzYuSk0pipTQzDvtryRBK\+fluUF\+rAIhrknyEyxL3Urfq/Vw3j4Ip4Y3xHMKCfQx\+eEUQqFNhk4Hyjvh0HdN9iLCrtB5S2jj\+K9H8H02RDU=''',
+]
+
+[[allowlists]]
+description = """
+The company-secret box's domain string, `avenkin.commission-secret.v1`, assigned to a constant
+named SecretDomain in the commissioning Go package. It is a public label bound into the box's
+associated data, not a credential. Scoped to the literal.
+"""
+regexes = ['''avenkin\.commission-secret\.v1''']
