@@ -769,6 +769,102 @@
         }
       }
     },
+    "NSFaceIDUsageDescription" : {
+      "comment" : "Info.plist NSFaceIDUsageDescription: the reason iOS shows when it asks for this permission.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Avenkin بصمة الوجه (Face ID) لفتح التطبيق عند تشغيل الوضع الطبي أو قفل الإعدادات، حتى لا يفتحه أحد غيرك."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Avenkin uses Face ID to unlock the app when Medical mode or the Settings lock is on, so only you can open it."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin usa Face ID para desbloquear la app cuando el modo médico o el bloqueo de Configuración está activado, para que solo tú puedas abrirla."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin utilise Face ID pour déverrouiller l’app lorsque le mode médical ou le verrouillage des réglages est activé, afin que vous seul puissiez l’ouvrir."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Avenkin a Face ID-t használja az app feloldásához, ha az Orvosi mód vagy a Beállítások zárolása be van kapcsolva, hogy csak Ön nyithassa meg."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin usa Face ID per sbloccare l’app quando è attiva la modalità medica o il blocco delle Impostazioni, così solo tu puoi aprirla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkinは、医療モードまたは設定ロックがオンのとき、Face IDでアプリのロックを解除し、あなただけが開けるようにします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin은 의료 모드나 설정 잠금이 켜져 있을 때 Face ID로 앱 잠금을 해제하여 본인만 열 수 있게 합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin gebruikt Face ID om de app te ontgrendelen als de medische modus of de vergrendeling van Instellingen aan staat, zodat alleen u hem kunt openen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Avenkin usa o Face ID para desbloquear o app quando o modo médico ou o bloqueio dos Ajustes está ativado, para que só você possa abri-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin использует Face ID, чтобы разблокировать приложение, когда включён медицинский режим или блокировка настроек, — так открыть его сможете только вы."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin використовує Face ID, щоб розблокувати застосунок, коли ввімкнено медичний режим або блокування налаштувань, — так відкрити його зможете лише ви."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جب میڈیکل موڈ یا سیٹنگز لاک آن ہو تو Avenkin ایپ کھولنے کے لیے Face ID استعمال کرتا ہے، تاکہ صرف آپ ہی اسے کھول سکیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启医疗模式或设置锁时，Avenkin 会使用面容 ID 解锁 App，确保只有你能打开它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟醫療模式或設定鎖定時，Avenkin 會使用 Face ID 解鎖 App，確保只有你能打開它。"
+          }
+        }
+      }
+    },
     "NSHealthShareUsageDescription" : {
       "comment" : "Info.plist NSHealthShareUsageDescription: the reason iOS shows when it asks for this permission.",
       "extractionState" : "extracted_with_value",
