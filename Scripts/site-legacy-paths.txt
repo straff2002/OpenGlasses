@@ -21,9 +21,7 @@ README.md
 README.zh-CN.md
 docs/BUILDING.md
 docs/CAPABILITIES.md
-docs/cross-vendor-ai-glasses-research.md
 docs/field-assist-vault-guide.md
 docs/field-assist-vault-guide.pdf
-docs/opportunity-assessment.md
 docs/skillpack-authoring.md
 docs/webrtc/expert-client.html
