@@ -22,7 +22,7 @@ import XCTest
 @MainActor
 final class ModelSuiteFixtureTests: XCTestCase {
 
-    static let version = 1
+    static let fixtureVersion = 1
     static let fileName = "suite-fixture.json"
 
     private static var fixtureURL: URL {
@@ -154,7 +154,7 @@ final class ModelSuiteFixtureTests: XCTestCase {
         digests["cloud.tools.gemini"] = ModelSuite.sha256(Self.json(gemini))
 
         let object: [String: Any] = [
-            "version": Self.version,
+            "version": Self.fixtureVersion,
             "suiteVersion": manifest.suiteVersion,
             "assistantName": Config.assistantName,
             "dateTimePlaceholder": LocalModelQualificationFixture.dateTimePlaceholder,
