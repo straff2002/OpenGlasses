@@ -19,6 +19,8 @@ takes no photo and opens no page (P1), and a repeated task close no longer close
 **Follow-up 2026-12-01:** a single `done` or `abandon` no longer
 picks a task on a guess (P3, "The right task"). Checked with the real tool and a stand-in session
 service; phone checks owed, listed there.
+**Follow-up 2026-12-02:** a correction changes the reading it names, or nothing (P3, "Which reading a
+correction changes"). Built headless; a voice check on a phone is owed, listed there.
 **Trigger:** The field tester ran build 2026.9 (421) with the Lennox SLP99 vault on two test jobs,
 1010 and 1011, using OpenAI models over the OpenAI API (job 1010's record names `gpt-5.6-sol`, job
 1011's names `gpt-5.5`). He sent both jobs' JSON and PDF, a diagnostics export covering both, 14
@@ -607,6 +609,55 @@ single-unit legacy record is byte-identical; a legacy identity decodes; the dige
   supersedes; it never adds a second finished task. The report prints "Supply air 140 °F (corrected
   to 135 °F at 5:28 PM)". Speech is recorded as the technician's report (FM), and a reading cites a
   page only when that page is verified (Decision 2).
+- **Which reading a correction changes** (2026-12-02, every model). `correctReading` fell back to the
+  latest reading of any kind, on any unit. Found in a phone test of Apple's model with a stand-in job:
+  with only supply air recorded, "Log return air" and then "120" drew a correction of return air, and
+  supply air became 120. Nothing relied on the fallback. `ReadingTool` is the only caller, for cloud,
+  live, downloaded and Apple models alike. No model is shown a reading's id, and a correction takes no
+  photo. Pure `ReadingCorrection` now picks the reading:
+  - **A name** picks from the current unit. The same name wins, and the latest reading with it. Case,
+    spacing and a hyphen don't matter. Otherwise the two names may differ only by a word for the kind
+    of measurement ("supply air" and "supply air temperature"). Every other word has to be there, in
+    order.
+  - **The kind** is temperature, pressure, voltage, current, resistance or capacitance. It comes from
+    the name, else the unit. Air with no unit is a temperature. A kind that is asked for has to be
+    known for the reading, so "suction temperature" never changes a "suction" in psig, or one with no
+    unit.
+  - **More than one match** is refused, and the reply lists up to three. A given unit can decide
+    between them ("suction", 45 °F). It can also point past a reading with the exact name to another
+    of that place. With nothing else it could be, the unit is corrected too ("volts, not amps").
+  - **No name** ("no, 135", or a name like "the last reading") is the latest on the current unit.
+  - **Another unit's reading** changes only with its id. An id still has to fit any name given with
+    it. One that isn't on the job is ignored when there's a name, and refused when there isn't.
+  - A rule chain's read-back is still never corrected. What a correction stores hasn't changed, and a
+    value already corrected is never a second match.
+  - **A refusal is not a save.** Each says what wasn't found and opens with words `AppleRecordCall`
+    already reads as a refusal. Other readings are named only when one has to be picked, so no model
+    is handed a wrong one to correct. `LocalToolLoop` counted any `reading` result without an error as
+    the save behind "I've logged it". It no longer counts a refusal, of a recording either. Activity
+    titled a refusal "Corrected a reading" (Plan [IW](IW-goals-and-activity-trail.md)). `reading`
+    isn't on the quiet-action list, so `ActionCompletion` never counted it as done, and the local
+    router's follow-up reads only a result that opens "Recorded".
+  - **What models are told is unchanged**: the tool's description and parameters are the same.
+  - **Stricter on purpose:** "supply temperature" doesn't match "supply air" (it could be the water),
+    nor "the temperature" a lone supply air. Kinds are read in English only. In another language the
+    name has to be the same.
+  - **Not fixed:** the tool sees the model's arguments, not the turn. "Return air should be 120" sent
+    with no name still corrects the latest reading. `LocalToolLoop` checks claims that something was
+    logged, not "I've changed it to 120". Cloud and live replies have no such check. A technician
+    can't correct an earlier unit's reading by voice, because no model is given its id.
+  - **Reconciled (2026-12-12):** the Apple model's own matcher, `AppleRecordCall.readingToCorrect`, is
+    looser: it leaves "air" out of a name, ignores word order, matches a reading whose kind isn't
+    known, and doesn't read units. It hands the tool the exact name of the reading it picks, which
+    the tool takes as it is. `AppleRecordCall.admit` is now given the job's readings and refuses a
+    named correction unless `ReadingCorrection.target` picks the same reading from the name the model
+    gave. Its check of the turn's own words, when no name is given, stays. Apple's model is read-only
+    on jobs today (owner decision, 2026-12-02), so this bites only if that changes.
+  - **Phone check owed, with a cloud model and a downloaded one:** record supply air as 140. Say "log
+    return air", then "120": supply air stays 140, and return air is recorded or asked about. Say "no,
+    135": the latest reading changes. Record suction pressure and suction temperature, then say
+    "correct suction to 120": it asks which. Say "next unit", then "no, 130": nothing on the first
+    unit changes. Check the Job tab and Activity after each.
 - **One close.** Pure `JobCloseSequence`: open work and verifications → evidence decision →
   `SignOffPolicy` → record snapshot → end → stage delivery. It runs inside `GuidedJobFlow.closeJob` as
   the single chokepoint, so voice close (`FieldSessionTool.endSession`) and the Job tab take the same

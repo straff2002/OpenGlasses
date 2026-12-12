@@ -515,7 +515,7 @@ final class CoachingWalkthroughTests: CoachingJobTestCase {
         _ = try service.advanceProcedure(choice: "continue")
         let second = try XCTUnwrap(service.recordReading(quantity: "switch pressure", value: "0.28", unit: "inWC"))
         XCTAssertEqual(second.procedureStepId, "step-2")
-        let corrected = try XCTUnwrap(service.correctReading(value: "0.31", unit: nil))
+        let corrected = try service.correctReading(value: "0.31", unit: nil).get()
         XCTAssertEqual(corrected.procedureStepId, "step-2", "a correction stays on the step it corrects")
         _ = try service.advanceProcedure(choice: nil)
         _ = try service.advanceProcedure(choice: nil)

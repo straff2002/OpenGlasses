@@ -129,7 +129,8 @@ enum ActivityTitler {
         "copy_to_clipboard": .init("Copied something to your clipboard"),
         "new_topic": .init("Started a new topic"),
         "pin_frame": .init("Pinned a picture from the camera"),
-        "reading": .init("Recorded a reading", actions: ["correct_reading": "Corrected a reading"]),
+        // `ReadingTool` titles every call that returns (`ActivityToolReport`).
+        "reading": .init("Tried to record a reading", actions: ["correct_reading": "Tried to correct a reading"]),
 
         // Time and places
         "calendar": .init("Changed your calendar", actions: [

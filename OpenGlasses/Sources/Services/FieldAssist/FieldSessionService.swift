@@ -4620,21 +4620,19 @@ final class FieldSessionService: ObservableObject {
 
     /// Correct a reading: the new value supersedes the old one. It is **not** a second reading and
     /// never a second finished task — the record prints "140 °F (corrected to 135 °F at 5:28 PM)".
-    /// With no id, the latest reading of that quantity on this unit (or the latest at all).
+    /// `ReadingCorrection` picks the reading. When it can't pick one, nothing is changed.
     @discardableResult
     func correctReading(id: String? = nil, quantity: String? = nil, value: String, unit: String?,
-                        page: String? = nil, at: Date = Date()) -> SpokenReading? {
-        guard let session = activeSession else { return nil }
-        let wanted = quantity?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        // A chain's read-back is worked, not said: it is never what "no, 135" corrects.
-        let said = session.spokenReadings.filter { !$0.isRuleChain }
-        let candidates = said.filter { $0.unitScope == session.continuityScope }
-        let target = id.flatMap { id in said.first { $0.id == id } }
-            ?? candidates.last { wanted == nil || wanted?.isEmpty == true || $0.quantity.lowercased() == wanted }
-            ?? said.last
-        guard let target else { return nil }
+                        page: String? = nil, at: Date = Date()) -> Result<SpokenReading, ReadingCorrection.Refusal> {
+        guard let session = activeSession else { return .failure(.noneOnThisUnit(elsewhere: false)) }
+        let target: SpokenReading
+        switch ReadingCorrection.target(id: id, quantity: quantity, unit: unit, in: session.spokenReadings,
+                                        scope: session.continuityScope) {
+        case .success(let reading): target = reading
+        case .failure(let refusal): return .failure(refusal)
+        }
         let value = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !value.isEmpty else { return nil }
+        guard !value.isEmpty else { return .failure(.noValue) }
         let correction = SpokenReading(quantity: target.quantity, value: value,
                                        unit: SpokenReading.normalisedUnit(unit) ?? target.unit,
                                        unitScope: target.unitScope, taskId: target.taskId, at: at,
@@ -4647,7 +4645,7 @@ final class FieldSessionService: ObservableObject {
                                        procedureId: target.procedureId, procedureStepId: target.procedureStepId)
         mutateSession { $0.spokenReadings.append(correction) }
         logReading(correction, kind: .readingCorrected)
-        return correction
+        return .success(correction)
     }
 
     /// A page may be cited by a reading only once the technician verified it.

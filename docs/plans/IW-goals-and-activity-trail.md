@@ -297,6 +297,9 @@ inputs.
   - `show_source` and `manual_figure`: their old titles when a page opens, no row when none does, and
     "Left a manual page ready on your phone" when it waits for a locked phone. A manual imported as
     text has no page to show, so it has no row.
+  - `reading` (2026-12-02): "Recorded a reading" or "Corrected a reading" only when one was saved,
+    otherwise "Didn't record a reading" or "Didn't correct a reading" (Plan
+    [GB](GB-field-test-round-3.md), P3).
   - **Not changed:** every other tool is still titled by its action. `task`, `field_session`,
     `parts_request` and others can refuse too, and have not been checked.
   - **Phone check owed (2026-12-01):** ask by voice to send a job report to a channel that isn't

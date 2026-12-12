@@ -76,6 +76,8 @@ final class ActivityTitlerTests: XCTestCase {
             ("van_stock", "use", .write, "Tried to update your stock"),
             ("van_stock", "count", .write, "Tried to update your stock"),
             ("deliver_report", nil, .messaging, "Tried to prepare a report"),
+            ("reading", "record_reading", .write, "Tried to record a reading"),
+            ("reading", "correct_reading", .write, "Tried to correct a reading"),
             ("van_stock", "send_to_base", .write, "Tried to prepare your stock list for review"),
             ("smart_home", "unlock", .physicalActuation, "Unlocked a door for you"),
             ("send_message", nil, .messaging, "Sent a message for you"),

@@ -249,7 +249,8 @@ final class RuleChainSessionTests: XCTestCase {
         XCTAssertFalse(summary.contains("Readings reported by the technician"), "a chain is not a reading the technician said")
 
         // A spoken correction never lands on the chain.
-        XCTAssertNil(service.correctReading(value: "40", unit: "A"), "no said reading to correct")
+        XCTAssertEqual(service.correctReading(value: "40", unit: "A"), .failure(.noneOnThisUnit(elsewhere: false)),
+                       "no said reading to correct")
 
         // Its lookups are what "show me the table" opens.
         _ = try await ShowSourceTool(documentStore: store, sessionService: service).execute(args: ["which": "Table 98"])
