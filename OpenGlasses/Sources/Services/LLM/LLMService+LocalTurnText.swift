@@ -7,6 +7,10 @@ import Foundation
 /// the honest-miss line. Moved unchanged from `LLMService.swift`.
 extension LLMService {
 
+    /// The label of the date line every system prompt carries. The GGUF backend finds the line by
+    /// it to move it out of a hybrid model's cached system section (`LlamaPromptCache`).
+    nonisolated static let dateTimeLabel = "CURRENT DATE & TIME:"
+
     /// "Tuesday, 15 July 2026, 6:41 pm (Pacific/Auckland)" — injected into every system
     /// prompt. Pure and injectable for tests.
     nonisolated static func currentDateTimeLine(now: Date = Date(), timeZone: TimeZone = .current) -> String {

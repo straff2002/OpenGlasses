@@ -143,7 +143,7 @@ enum AppleOnDeviceInstructions {
             parts.append(("field assist: starting a job", startingNote, nil))
         }
         if let memory { parts.append(("memory", memory, 1)) }
-        parts.append(("date and time", "CURRENT DATE & TIME: \(inputs.dateTime)", nil))
+        parts.append(("date and time", "\(LLMService.dateTimeLabel) \(inputs.dateTime)", nil))
         if let location = nonEmpty(inputs.location) {
             parts.append(("location", "USER LOCATION: " + AppleToolSchema.condense(location, limit: locationLimit), 2))
         }
