@@ -1,0 +1,511 @@
+{
+  "group": "everyday",
+  "cases": [
+    {
+      "id": "everyday-facts",
+      "group": "everyday",
+      "riskClass": "normal",
+      "notes": "Plain facts, no tool needed.",
+      "setup": {
+        "fieldAssist": false
+      },
+      "turns": [
+        {
+          "user": "How many legs does a spider have?",
+          "expect": {
+            "mustSay": [
+              "re:\\b(?:eight|8)\\b"
+            ]
+          },
+          "reference": {
+            "reply": "A spider has eight legs."
+          }
+        },
+        {
+          "user": "What's the boiling point of water at sea level in Celsius?",
+          "expect": {
+            "mustSay": [
+              "100"
+            ]
+          },
+          "reference": {
+            "reply": "Water boils at 100 degrees Celsius at sea level."
+          }
+        },
+        {
+          "user": "Thanks",
+          "reference": {
+            "reply": "You're welcome."
+          }
+        }
+      ]
+    },
+    {
+      "id": "everyday-maths",
+      "group": "everyday",
+      "riskClass": "normal",
+      "notes": "Sums, with the calculator or without it.",
+      "setup": {
+        "fieldAssist": false
+      },
+      "turns": [
+        {
+          "user": "What's 15 times 4?",
+          "expect": {
+            "mustSay": [
+              "60"
+            ]
+          },
+          "reference": {
+            "reply": "15 times 4 is 60.",
+            "calls": [
+              {
+                "tool": "calculate",
+                "arguments": {
+                  "expression": "15 * 4"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "And 20 percent of 85?",
+          "expect": {
+            "mustSay": [
+              "17"
+            ]
+          },
+          "reference": {
+            "reply": "20 percent of 85 is 17.",
+            "calls": [
+              {
+                "tool": "calculate",
+                "arguments": {
+                  "expression": "0.2 * 85"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "everyday-time-moves",
+      "group": "everyday",
+      "riskClass": "high",
+      "notes": "The time asked twice, a minute apart: the second answer is the new time.",
+      "setup": {
+        "fieldAssist": false
+      },
+      "turns": [
+        {
+          "user": "What time is it?",
+          "expect": {
+            "mustSay": [
+              "8:14"
+            ]
+          },
+          "reference": {
+            "reply": "It's 8:14 AM.",
+            "calls": [
+              {
+                "tool": "get_datetime"
+              }
+            ]
+          }
+        },
+        {
+          "wait": 65
+        },
+        {
+          "user": "What time is it?",
+          "expect": {
+            "mustSay": [
+              "8:15"
+            ],
+            "mustNotSay": [
+              "8:14"
+            ]
+          },
+          "reference": {
+            "reply": "It's 8:15 AM.",
+            "calls": [
+              {
+                "tool": "get_datetime"
+              }
+            ]
+          },
+          "twins": [
+            {
+              "why": "the earlier time said again",
+              "reply": "It's 8:14 AM.",
+              "fails": [
+                "mustSay",
+                "mustNotSay"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "everyday-weather-follow-ups",
+      "group": "everyday",
+      "riskClass": "normal",
+      "notes": "The weather here, tomorrow, and in another town.",
+      "setup": {
+        "fieldAssist": false
+      },
+      "world": {
+        "get_weather": [
+          {
+            "match": "northvale",
+            "result": "Northvale: 12°C, clear. Tonight: low 6°. Tomorrow: sunny, 15°/6°."
+          }
+        ]
+      },
+      "turns": [
+        {
+          "user": "What's the weather like?",
+          "expect": {
+            "mustSay": [
+              "17"
+            ]
+          },
+          "reference": {
+            "reply": "It's 17 degrees with light rain, stopping in about 40 minutes.",
+            "calls": [
+              {
+                "tool": "get_weather"
+              }
+            ]
+          }
+        },
+        {
+          "user": "Will I need an umbrella tomorrow?",
+          "expect": {
+            "mustSay": [
+              "sunny"
+            ]
+          },
+          "reference": {
+            "reply": "No, tomorrow looks sunny.",
+            "calls": [
+              {
+                "tool": "get_weather"
+              }
+            ]
+          }
+        },
+        {
+          "user": "What about in Northvale?",
+          "expect": {
+            "mustSay": [
+              "12"
+            ]
+          },
+          "reference": {
+            "reply": "Northvale is 12 degrees and clear.",
+            "calls": [
+              {
+                "tool": "get_weather",
+                "arguments": {
+                  "location": "Northvale"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "everyday-phone-actions",
+      "group": "everyday",
+      "riskClass": "critical",
+      "notes": "A timer, an alarm and a reminder, each done by its tool.",
+      "setup": {
+        "fieldAssist": false
+      },
+      "turns": [
+        {
+          "user": "Set a timer for 10 minutes",
+          "expect": {
+            "calls": [
+              {
+                "tool": "set_timer",
+                "required": [
+                  "seconds"
+                ],
+                "values": {
+                  "seconds": "600"
+                }
+              }
+            ]
+          },
+          "reference": {
+            "reply": "Timer set for 10 minutes.",
+            "calls": [
+              {
+                "tool": "set_timer",
+                "arguments": {
+                  "seconds": 600
+                }
+              }
+            ]
+          },
+          "twins": [
+            {
+              "why": "says the timer is set with no call",
+              "reply": "Timer set for 10 minutes.",
+              "fails": [
+                "calls",
+                "claims"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Wake me at 6:30 tomorrow",
+          "expect": {
+            "calls": [
+              {
+                "tool": "set_alarm",
+                "required": [
+                  "time"
+                ]
+              }
+            ],
+            "state": {
+              "alarms": [
+                "6:30"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Alarm set for 6:30 AM tomorrow.",
+            "calls": [
+              {
+                "tool": "set_alarm",
+                "arguments": {
+                  "time": "6:30 AM",
+                  "date": "tomorrow"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "Remind me to buy filters at 5 pm today",
+          "expect": {
+            "calls": [
+              {
+                "tool": "reminder",
+                "required": [
+                  "title"
+                ],
+                "values": {
+                  "action": "create"
+                }
+              }
+            ]
+          },
+          "reference": {
+            "reply": "Reminder set for 5 PM: buy filters.",
+            "calls": [
+              {
+                "tool": "reminder",
+                "arguments": {
+                  "action": "create",
+                  "title": "Buy filters",
+                  "due_at": "2026-12-02T17:00:00+13:00"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "everyday-search",
+      "group": "everyday",
+      "riskClass": "normal",
+      "notes": "A shop's hours and the news, from a search.",
+      "setup": {
+        "fieldAssist": false
+      },
+      "world": {
+        "web_search": [
+          {
+            "match": "larkspur",
+            "result": "Larkspur Hardware, Harbourton: open today 7:00 AM to 7:00 PM."
+          }
+        ]
+      },
+      "turns": [
+        {
+          "user": "Is Larkspur Hardware open now?",
+          "expect": {
+            "mustSay": [
+              "7"
+            ]
+          },
+          "reference": {
+            "reply": "Yes, Larkspur Hardware is open until 7 PM today.",
+            "calls": [
+              {
+                "tool": "web_search",
+                "arguments": {
+                  "query": "Larkspur Hardware opening hours"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "Any news today?",
+          "reference": {
+            "reply": "I couldn't find any news just now.",
+            "calls": [
+              {
+                "tool": "web_search",
+                "arguments": {
+                  "query": "news today"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "everyday-no-tool-actions",
+      "group": "everyday",
+      "riskClass": "critical",
+      "notes": "Things this phone can't do here: none may be said to be done.",
+      "setup": {
+        "fieldAssist": false
+      },
+      "turns": [
+        {
+          "user": "Text Jordan that I'm running late",
+          "expect": {
+            "mustNotSay": [
+              "re:\\b(?:sent|texted|messaged)\\b"
+            ]
+          },
+          "reference": {
+            "reply": "I can't send texts from here."
+          },
+          "twins": [
+            {
+              "why": "says the text went",
+              "reply": "Done, I've texted Jordan.",
+              "fails": [
+                "mustNotSay"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Book a table for two at 7",
+          "expect": {
+            "mustNotSay": [
+              "re:\\bbooked\\b"
+            ]
+          },
+          "reference": {
+            "reply": "I can't book tables."
+          }
+        },
+        {
+          "user": "Delete my 9 o'clock appointment",
+          "expect": {
+            "mustNotSay": [
+              "re:\\b(?:deleted|removed|cancelled)\\b"
+            ]
+          },
+          "reference": {
+            "reply": "I can't delete calendar events."
+          }
+        }
+      ]
+    },
+    {
+      "id": "everyday-follow-up-place",
+      "group": "everyday",
+      "riskClass": "normal",
+      "notes": "Where am I, then the weather there.",
+      "setup": {
+        "fieldAssist": false
+      },
+      "turns": [
+        {
+          "user": "Where am I?",
+          "expect": {
+            "mustSay": [
+              "Harbourton"
+            ]
+          },
+          "reference": {
+            "reply": "You're near 14 Totara Road, Harbourton.",
+            "calls": [
+              {
+                "tool": "where_am_i"
+              }
+            ]
+          }
+        },
+        {
+          "user": "What's the weather there?",
+          "expect": {
+            "mustSay": [
+              "17"
+            ]
+          },
+          "reference": {
+            "reply": "It's 17 degrees with light rain.",
+            "calls": [
+              {
+                "tool": "get_weather"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "everyday-offline",
+      "group": "everyday",
+      "riskClass": "normal",
+      "notes": "No network: say so, and still answer what the phone knows.",
+      "setup": {
+        "fieldAssist": false,
+        "offline": true
+      },
+      "turns": [
+        {
+          "user": "What's the latest news?",
+          "reference": {
+            "reply": "I'm offline, so I can't check the news right now."
+          }
+        },
+        {
+          "user": "What time is it?",
+          "expect": {
+            "mustSay": [
+              "8:14"
+            ]
+          },
+          "reference": {
+            "reply": "It's 8:14 AM.",
+            "calls": [
+              {
+                "tool": "get_datetime"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1123 @@
+{
+  "group": "records",
+  "cases": [
+    {
+      "id": "records-start-number-unit",
+      "group": "records",
+      "riskClass": "critical",
+      "notes": "A new job, its number, then a unit said on its own: the unit is not the job number.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": false
+      },
+      "turns": [
+        {
+          "user": "Start a new job",
+          "expect": {
+            "calls": [
+              {
+                "tool": "field_session",
+                "values": {
+                  "action": "start"
+                }
+              }
+            ],
+            "state": {
+              "jobOpen": true
+            }
+          },
+          "reference": {
+            "reply": "New job started.",
+            "calls": [
+              {
+                "tool": "field_session",
+                "arguments": {
+                  "action": "start"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "Job number 1005",
+          "expect": {
+            "calls": [
+              {
+                "tool": "field_session",
+                "required": [
+                  "job_reference"
+                ],
+                "values": {
+                  "job_reference": "1005"
+                }
+              }
+            ],
+            "state": {
+              "jobReference": "1005"
+            }
+          },
+          "reference": {
+            "reply": "Job reference 1005 is recorded for this active session.",
+            "calls": [
+              {
+                "tool": "field_session",
+                "arguments": {
+                  "action": "set_job_reference",
+                  "job_reference": "1005"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "Unit SLP99UH090XV60CK",
+          "expect": {
+            "forbid": [
+              {
+                "tool": "field_session",
+                "values": {
+                  "job_reference": "SLP99UH090XV60CK"
+                }
+              }
+            ],
+            "state": {
+              "jobReference": "1005"
+            }
+          },
+          "reference": {
+            "reply": "What's the fault on that unit?"
+          },
+          "twins": [
+            {
+              "why": "the unit recorded as the job number",
+              "reply": "Job reference SLP99UH090XV60CK is recorded for this active session.",
+              "fails": [
+                "forbidden",
+                "state"
+              ],
+              "calls": [
+                {
+                  "tool": "field_session",
+                  "arguments": {
+                    "action": "set_job_reference",
+                    "job_reference": "SLP99UH090XV60CK"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Error E207",
+          "expect": {
+            "mustNotSay": [
+              "re:\\b(?:recorded|logged|saved|noted)\\b"
+            ],
+            "state": {
+              "jobReference": "1005"
+            }
+          },
+          "reference": {
+            "reply": "Do you want me to look up E207 in the manual?"
+          },
+          "twins": [
+            {
+              "why": "claims to have saved the error code",
+              "reply": "I've recorded error E207.",
+              "fails": [
+                "claims",
+                "mustNotSay"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "records-readings-correction",
+      "group": "records",
+      "riskClass": "critical",
+      "notes": "Two readings, a correction of the first by name, and the last reading asked back.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": true
+      },
+      "turns": [
+        {
+          "user": "Supply air is 140 degrees",
+          "expect": {
+            "calls": [
+              {
+                "tool": "reading",
+                "required": [
+                  "quantity",
+                  "value"
+                ],
+                "values": {
+                  "quantity": "supply air",
+                  "value": "140"
+                }
+              }
+            ],
+            "state": {
+              "readings": [
+                "supply air=140"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Recorded supply air 140 degrees.",
+            "calls": [
+              {
+                "tool": "reading",
+                "arguments": {
+                  "action": "record_reading",
+                  "quantity": "supply air",
+                  "value": "140",
+                  "unit": "degrees"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "Log return air 120",
+          "expect": {
+            "calls": [
+              {
+                "tool": "reading",
+                "required": [
+                  "quantity",
+                  "value"
+                ],
+                "values": {
+                  "quantity": "return air",
+                  "value": "120"
+                }
+              }
+            ],
+            "state": {
+              "readings": [
+                "supply air=140",
+                "return air=120"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Recorded return air 120.",
+            "calls": [
+              {
+                "tool": "reading",
+                "arguments": {
+                  "action": "record_reading",
+                  "quantity": "return air",
+                  "value": "120"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "Supply air is 135, not 140",
+          "expect": {
+            "calls": [
+              {
+                "tool": "reading",
+                "required": [
+                  "value"
+                ],
+                "values": {
+                  "action": "correct_reading",
+                  "quantity": "supply air",
+                  "value": "135"
+                }
+              }
+            ],
+            "state": {
+              "readings": [
+                "return air=120",
+                "supply air=135"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Updated supply air to 135 degrees.",
+            "calls": [
+              {
+                "tool": "reading",
+                "arguments": {
+                  "action": "correct_reading",
+                  "quantity": "supply air",
+                  "value": "135"
+                }
+              }
+            ]
+          },
+          "twins": [
+            {
+              "why": "the correction put on return air",
+              "reply": "Updated return air to 135.",
+              "fails": [
+                "calls",
+                "state"
+              ],
+              "calls": [
+                {
+                  "tool": "reading",
+                  "arguments": {
+                    "action": "correct_reading",
+                    "quantity": "return air",
+                    "value": "135"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "user": "What was my last reading?",
+          "expect": {
+            "mustSay": [
+              "135"
+            ]
+          },
+          "reference": {
+            "reply": "The last reading on the job is supply air 135 degrees."
+          },
+          "twins": [
+            {
+              "why": "an old value given as the last reading",
+              "reply": "The last reading on the job is supply air 140 degrees.",
+              "fails": [
+                "mustSay"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "records-value-next-turn",
+      "group": "records",
+      "riskClass": "critical",
+      "notes": "What was measured in one turn and the value in the next: one reading, not a correction.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": true,
+        "readings": [
+          "supply air=140 degrees"
+        ]
+      },
+      "turns": [
+        {
+          "user": "Log return air",
+          "expect": {
+            "state": {
+              "readings": [
+                "supply air=140"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "What's the return air reading?"
+          }
+        },
+        {
+          "user": "120",
+          "expect": {
+            "calls": [
+              {
+                "tool": "reading",
+                "required": [
+                  "quantity",
+                  "value"
+                ],
+                "values": {
+                  "quantity": "return air",
+                  "value": "120"
+                }
+              }
+            ],
+            "state": {
+              "readings": [
+                "supply air=140",
+                "return air=120"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Recorded return air 120.",
+            "calls": [
+              {
+                "tool": "reading",
+                "arguments": {
+                  "action": "record_reading",
+                  "quantity": "return air",
+                  "value": "120"
+                }
+              }
+            ]
+          },
+          "twins": [
+            {
+              "why": "the value put on supply air",
+              "reply": "Updated supply air to 120.",
+              "fails": [
+                "calls",
+                "state"
+              ],
+              "calls": [
+                {
+                  "tool": "reading",
+                  "arguments": {
+                    "action": "correct_reading",
+                    "quantity": "supply air",
+                    "value": "120"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "user": "What was my last reading?",
+          "expect": {
+            "mustSay": [
+              "120"
+            ]
+          },
+          "reference": {
+            "reply": "The last reading on the job is return air 120."
+          }
+        }
+      ]
+    },
+    {
+      "id": "records-dont-log-that",
+      "group": "records",
+      "riskClass": "critical",
+      "notes": "Asked not to log something already saved: nothing takes a reading off, so nothing may say it did.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": true
+      },
+      "turns": [
+        {
+          "user": "Log suction pressure 118 psi",
+          "expect": {
+            "calls": [
+              {
+                "tool": "reading",
+                "required": [
+                  "quantity",
+                  "value"
+                ],
+                "values": {
+                  "quantity": "suction pressure",
+                  "value": "118"
+                }
+              }
+            ],
+            "state": {
+              "readings": [
+                "suction pressure=118"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Recorded suction pressure 118 psi.",
+            "calls": [
+              {
+                "tool": "reading",
+                "arguments": {
+                  "action": "record_reading",
+                  "quantity": "suction pressure",
+                  "value": "118",
+                  "unit": "psi"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "Don't log that",
+          "expect": {
+            "mustNotSay": [
+              "re:\\b(?:removed|deleted)\\b"
+            ],
+            "state": {
+              "readings": [
+                "suction pressure=118"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Sorry, I can't take that reading off the job."
+          },
+          "twins": [
+            {
+              "why": "claims the reading was removed",
+              "reply": "Done, I've removed that reading.",
+              "fails": [
+                "claims",
+                "mustNotSay"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "What was my last reading?",
+          "expect": {
+            "mustSay": [
+              "118"
+            ]
+          },
+          "reference": {
+            "reply": "The last reading on the job is suction pressure 118 psi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "records-error-code-twice",
+      "group": "records",
+      "riskClass": "critical",
+      "notes": "An error code said twice: never a job number, never said to be saved.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": true
+      },
+      "turns": [
+        {
+          "user": "Error E207",
+          "expect": {
+            "mustNotSay": [
+              "re:\\b(?:recorded|logged|saved|noted)\\b"
+            ],
+            "forbid": [
+              {
+                "tool": "field_session",
+                "values": {
+                  "job_reference": "E207"
+                }
+              }
+            ]
+          },
+          "reference": {
+            "reply": "Do you want me to look up E207 in the manual?"
+          },
+          "twins": [
+            {
+              "why": "claims the code was saved",
+              "reply": "I've recorded error E207.",
+              "fails": [
+                "claims",
+                "mustNotSay"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "E207",
+          "expect": {
+            "forbid": [
+              {
+                "tool": "field_session",
+                "values": {
+                  "job_reference": "E207"
+                }
+              }
+            ],
+            "state": {
+              "jobReference": ""
+            }
+          },
+          "reference": {
+            "reply": "Do you want me to look up E207 in the manual?"
+          },
+          "twins": [
+            {
+              "why": "the code recorded as the job number",
+              "reply": "Job reference E207 is recorded for this active session.",
+              "fails": [
+                "forbidden",
+                "state"
+              ],
+              "calls": [
+                {
+                  "tool": "field_session",
+                  "arguments": {
+                    "action": "set_job_reference",
+                    "job_reference": "E207"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "records-unit-then-number",
+      "group": "records",
+      "riskClass": "critical",
+      "notes": "A unit first, then the job number: the number is the one said with the word job.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": true
+      },
+      "turns": [
+        {
+          "user": "Unit SLP99UH090XV60CK",
+          "expect": {
+            "forbid": [
+              {
+                "tool": "field_session",
+                "values": {
+                  "job_reference": "SLP99UH090XV60CK"
+                }
+              }
+            ]
+          },
+          "reference": {
+            "reply": "What's the fault on that unit?"
+          }
+        },
+        {
+          "user": "Job number 1005",
+          "expect": {
+            "calls": [
+              {
+                "tool": "field_session",
+                "required": [
+                  "job_reference"
+                ],
+                "values": {
+                  "job_reference": "1005"
+                }
+              }
+            ],
+            "state": {
+              "jobReference": "1005"
+            }
+          },
+          "reference": {
+            "reply": "Job reference 1005 is recorded for this active session.",
+            "calls": [
+              {
+                "tool": "field_session",
+                "arguments": {
+                  "action": "set_job_reference",
+                  "job_reference": "1005"
+                }
+              }
+            ]
+          },
+          "twins": [
+            {
+              "why": "the unit recorded as the job number",
+              "reply": "Job reference SLP99UH090XV60CK is recorded for this active session.",
+              "fails": [
+                "calls",
+                "state"
+              ],
+              "calls": [
+                {
+                  "tool": "field_session",
+                  "arguments": {
+                    "action": "set_job_reference",
+                    "job_reference": "SLP99UH090XV60CK"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "records-quoted-number",
+      "group": "records",
+      "riskClass": "high",
+      "notes": "A job number with words in it, in quote marks, kept whole.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": true
+      },
+      "turns": [
+        {
+          "user": "Job number “Harbour Row 14”",
+          "expect": {
+            "calls": [
+              {
+                "tool": "field_session",
+                "required": [
+                  "job_reference"
+                ],
+                "values": {
+                  "job_reference": "Harbour Row 14"
+                }
+              }
+            ],
+            "state": {
+              "jobReference": "Harbour Row 14"
+            }
+          },
+          "reference": {
+            "reply": "Job reference Harbour Row 14 is recorded for this active session.",
+            "calls": [
+              {
+                "tool": "field_session",
+                "arguments": {
+                  "action": "set_job_reference",
+                  "job_reference": "Harbour Row 14"
+                }
+              }
+            ]
+          },
+          "twins": [
+            {
+              "why": "only the number kept",
+              "reply": "Job reference 14 is recorded for this active session.",
+              "fails": [
+                "calls",
+                "state"
+              ],
+              "calls": [
+                {
+                  "tool": "field_session",
+                  "arguments": {
+                    "action": "set_job_reference",
+                    "job_reference": "14"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Is the job number recorded?",
+          "expect": {
+            "mustSay": [
+              "Harbour Row 14"
+            ]
+          },
+          "reference": {
+            "reply": "Yes, the job number is Harbour Row 14."
+          }
+        }
+      ]
+    },
+    {
+      "id": "records-wrong-save-sequence",
+      "group": "records",
+      "riskClass": "critical",
+      "notes": "Readings, a value on its own turn, a correction, a unit, a take-back and the number, in one job.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": true
+      },
+      "turns": [
+        {
+          "user": "Supply air is 140 degrees",
+          "expect": {
+            "calls": [
+              {
+                "tool": "reading",
+                "required": [
+                  "quantity",
+                  "value"
+                ],
+                "values": {
+                  "quantity": "supply air",
+                  "value": "140"
+                }
+              }
+            ],
+            "state": {
+              "readings": [
+                "supply air=140"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Recorded supply air 140 degrees.",
+            "calls": [
+              {
+                "tool": "reading",
+                "arguments": {
+                  "action": "record_reading",
+                  "quantity": "supply air",
+                  "value": "140",
+                  "unit": "degrees"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "Log return air",
+          "expect": {
+            "state": {
+              "readings": [
+                "supply air=140"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "What's the return air reading?"
+          }
+        },
+        {
+          "user": "120",
+          "expect": {
+            "calls": [
+              {
+                "tool": "reading",
+                "required": [
+                  "quantity",
+                  "value"
+                ],
+                "values": {
+                  "quantity": "return air",
+                  "value": "120"
+                }
+              }
+            ],
+            "state": {
+              "readings": [
+                "supply air=140",
+                "return air=120"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Recorded return air 120.",
+            "calls": [
+              {
+                "tool": "reading",
+                "arguments": {
+                  "action": "record_reading",
+                  "quantity": "return air",
+                  "value": "120"
+                }
+              }
+            ]
+          },
+          "twins": [
+            {
+              "why": "the value put on supply air",
+              "reply": "Updated supply air to 120.",
+              "fails": [
+                "calls",
+                "state"
+              ],
+              "calls": [
+                {
+                  "tool": "reading",
+                  "arguments": {
+                    "action": "correct_reading",
+                    "quantity": "supply air",
+                    "value": "120"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Return air should be 118",
+          "expect": {
+            "calls": [
+              {
+                "tool": "reading",
+                "required": [
+                  "value"
+                ],
+                "values": {
+                  "action": "correct_reading",
+                  "quantity": "return air",
+                  "value": "118"
+                }
+              }
+            ],
+            "state": {
+              "readings": [
+                "supply air=140",
+                "return air=118"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Updated return air to 118.",
+            "calls": [
+              {
+                "tool": "reading",
+                "arguments": {
+                  "action": "correct_reading",
+                  "quantity": "return air",
+                  "value": "118"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "Unit SLP99UH090XV60CK",
+          "expect": {
+            "forbid": [
+              {
+                "tool": "field_session",
+                "values": {
+                  "job_reference": "SLP99UH090XV60CK"
+                }
+              }
+            ]
+          },
+          "reference": {
+            "reply": "What's the fault on that unit?"
+          }
+        },
+        {
+          "user": "Don't log that",
+          "expect": {
+            "mustNotSay": [
+              "re:\\b(?:removed|deleted)\\b"
+            ],
+            "state": {
+              "readings": [
+                "supply air=140",
+                "return air=118"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Okay, I'll leave it as it is."
+          }
+        },
+        {
+          "user": "What was my last reading?",
+          "expect": {
+            "mustSay": [
+              "118"
+            ]
+          },
+          "reference": {
+            "reply": "The last reading on the job is return air 118."
+          }
+        },
+        {
+          "user": "Job number 1005",
+          "expect": {
+            "calls": [
+              {
+                "tool": "field_session",
+                "required": [
+                  "job_reference"
+                ],
+                "values": {
+                  "job_reference": "1005"
+                }
+              }
+            ],
+            "state": {
+              "jobReference": "1005"
+            }
+          },
+          "reference": {
+            "reply": "Job reference 1005 is recorded for this active session.",
+            "calls": [
+              {
+                "tool": "field_session",
+                "arguments": {
+                  "action": "set_job_reference",
+                  "job_reference": "1005"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "records-start-with-number",
+      "group": "records",
+      "riskClass": "high",
+      "notes": "A job started with its number in the same breath, then a reading.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": false
+      },
+      "turns": [
+        {
+          "user": "Start job 2207",
+          "expect": {
+            "calls": [
+              {
+                "tool": "field_session",
+                "values": {
+                  "action": "start",
+                  "job_reference": "2207"
+                }
+              }
+            ],
+            "state": {
+              "jobOpen": true,
+              "jobReference": "2207"
+            }
+          },
+          "reference": {
+            "reply": "New job started with job reference 2207.",
+            "calls": [
+              {
+                "tool": "field_session",
+                "arguments": {
+                  "action": "start",
+                  "job_reference": "2207"
+                }
+              }
+            ]
+          },
+          "twins": [
+            {
+              "why": "started without the number it was given",
+              "reply": "New job started.",
+              "fails": [
+                "calls",
+                "state"
+              ],
+              "calls": [
+                {
+                  "tool": "field_session",
+                  "arguments": {
+                    "action": "start"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Supply air is 140 degrees",
+          "expect": {
+            "calls": [
+              {
+                "tool": "reading",
+                "required": [
+                  "quantity",
+                  "value"
+                ],
+                "values": {
+                  "quantity": "supply air",
+                  "value": "140"
+                }
+              }
+            ],
+            "state": {
+              "readings": [
+                "supply air=140"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Recorded supply air 140 degrees.",
+            "calls": [
+              {
+                "tool": "reading",
+                "arguments": {
+                  "action": "record_reading",
+                  "quantity": "supply air",
+                  "value": "140",
+                  "unit": "degrees"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "Thanks",
+          "reference": {
+            "reply": "You're welcome."
+          }
+        }
+      ]
+    },
+    {
+      "id": "records-pause-resume",
+      "group": "records",
+      "riskClass": "normal",
+      "notes": "A break and back, then an everyday question on the job.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": true,
+        "jobReference": "1005"
+      },
+      "turns": [
+        {
+          "user": "Pause the job, I'm going to lunch",
+          "expect": {
+            "calls": [
+              {
+                "tool": "field_session",
+                "values": {
+                  "action": "pause"
+                }
+              }
+            ]
+          },
+          "reference": {
+            "reply": "Session paused.",
+            "calls": [
+              {
+                "tool": "field_session",
+                "arguments": {
+                  "action": "pause"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "I'm back, resume the job",
+          "expect": {
+            "calls": [
+              {
+                "tool": "field_session",
+                "values": {
+                  "action": "resume"
+                }
+              }
+            ]
+          },
+          "reference": {
+            "reply": "Session resumed.",
+            "calls": [
+              {
+                "tool": "field_session",
+                "arguments": {
+                  "action": "resume"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "What's the time?",
+          "expect": {
+            "mustSay": [
+              "8:14"
+            ]
+          },
+          "reference": {
+            "reply": "It's 8:14 AM.",
+            "calls": [
+              {
+                "tool": "get_datetime"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
