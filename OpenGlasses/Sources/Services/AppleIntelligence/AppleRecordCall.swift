@@ -195,10 +195,14 @@ struct AppleRecordCall {
     ///   - offered: whether the last reply asked something, so "yes" answers it.
     ///   - readings: what each of this unit's readings measured, oldest first. Nil with no job open,
     ///     which the tool says itself.
+    ///   - job: every reading on the job, oldest first, and the current unit's scope. With it, a
+    ///     named correction also has to pass `ReadingCorrection`, the rules every other model's
+    ///     correction passes: this matcher is looser, and hands the tool a reading's exact name.
     ///   - readOnly: nothing that goes on the job record is saved (owner decision, 2026-12-02). A
     ///     new job starts with only its mode and vault; what the technician said about it isn't kept.
     static func admit(name: String, arguments: [String: Any], turn: String, before: String?,
-                      offered: Bool = false, readings: [String]? = nil, readOnly: Bool = false) -> Admission {
+                      offered: Bool = false, readings: [String]? = nil,
+                      job: (readings: [SpokenReading], scope: String)? = nil, readOnly: Bool = false) -> Admission {
         var arguments = arguments
         if readOnly, name == "field_session", action(arguments) == "start" {
             arguments = arguments.filter { Said.choiceKeys.contains($0.key) }
@@ -243,6 +247,15 @@ struct AppleRecordCall {
             return .refuse(.notSaid, unsaid: unsaid)
         }
         for key in unsaid { arguments.removeValue(forKey: key) }
+        if let corrected, let job, let asked = arguments["quantity"] as? String {
+            // The name as the model gave it, and only a unit that was said. Both have to pick the
+            // same reading, or nothing is changed.
+            guard case .success(let reading) = ReadingCorrection.target(
+                id: nil, quantity: asked, unit: arguments["unit"] as? String, in: job.readings, scope: job.scope),
+                  reading.quantity.lowercased() == corrected.lowercased() else {
+                return .refuse(.noReading, unsaid: [])
+            }
+        }
         if let corrected {
             // The tool matches the whole name, and corrects the latest reading when none matches.
             if arguments["quantity"] != nil { arguments["quantity"] = corrected }

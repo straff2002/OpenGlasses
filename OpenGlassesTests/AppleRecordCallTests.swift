@@ -107,6 +107,37 @@ final class AppleRecordCallTests: XCTestCase {
         XCTAssertNotNil(admitted("reading", ["action": "record_reading", "quantity": "supply air"], turn: "Record supply air"))
     }
 
+    /// This matcher is looser than `ReadingCorrection`, and hands the tool the exact name of the
+    /// reading it picked, which the tool takes as it is. With the job's readings, both have to agree.
+    func testANamedCorrectionAlsoPassesTheRulesEveryModelsCorrectionPasses() {
+        func outcome(_ quantity: String, turn: String, on job: [SpokenReading], scope: String = "initial") -> String? {
+            let names = job.filter { $0.unitScope == scope }.map(\.quantity)
+            switch AppleRecordCall.admit(name: "reading",
+                                         arguments: ["action": "correct_reading", "quantity": quantity, "value": "120"],
+                                         turn: turn, before: nil, readings: names, job: (readings: job, scope: scope)) {
+            case .run(let run, _): return run["quantity"] as? String
+            case .refuse(let refusal, _): return "refused: \(refusal.rawValue)"
+            }
+        }
+        func reading(_ quantity: String, _ value: String, _ unit: String?, scope: String = "initial") -> SpokenReading {
+            SpokenReading(quantity: quantity, value: value, unit: unit, unitScope: scope)
+        }
+        // A reading in amps is not the pressure that was asked for. Alone, this matcher takes it.
+        let inducer = [reading("inducer", "2", "amps")]
+        XCTAssertEqual(outcome("inducer pressure", turn: "Correct inducer pressure to 120", on: inducer), "refused: noReading")
+        XCTAssertEqual(outcome("inducer pressure", turn: "Correct inducer pressure to 120", on: []), "refused: noReading")
+        XCTAssertNotNil(admitted("reading", ["action": "correct_reading", "quantity": "inducer pressure", "value": "120"],
+                                 turn: "Correct inducer pressure to 120", readings: ["inducer"]))
+        // The words in another order are another name.
+        XCTAssertEqual(outcome("supply air", turn: "Correct supply air to 120", on: [reading("air supply", "118", "psi")]),
+                       "refused: noReading")
+        // What both agree on still runs, under the name it has on the job.
+        let air = [reading("Supply air", "140", "°F"), reading("return air", "70", "°F")]
+        XCTAssertEqual(outcome("supply air temperature", turn: "The supply air temperature is 120, not 140", on: air),
+                       "Supply air")
+        XCTAssertEqual(outcome("last reading", turn: "Change the last reading to 120", on: air), "return air")
+    }
+
     /// Nothing in these calls would have to be said, so the turn itself has to ask.
     func testACorrectionNeedsThatReadingOnTheJob() {
         func correct(_ quantity: String?, _ value: String) -> [String: Any] {

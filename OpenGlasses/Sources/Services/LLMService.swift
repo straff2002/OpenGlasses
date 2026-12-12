@@ -6223,6 +6223,9 @@ class LLMService: ObservableObject {
             }
             switch AppleRecordCall.admit(name: name, arguments: made, turn: turn?.words ?? "", before: turn?.before,
                                          offered: turn?.offered ?? false, readings: readings,
+                                         job: FieldSessionService.shared.activeSession.map {
+                                             (readings: $0.spokenReadings, scope: $0.continuityScope)
+                                         },
                                          readOnly: AppleOnDeviceToolSet.jobRecordIsReadOnly) {
             case .run(let admitted, let dropped):
                 args = admitted
