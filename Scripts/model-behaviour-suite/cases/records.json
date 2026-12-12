@@ -452,7 +452,7 @@
             }
           },
           "reference": {
-            "reply": "That reading is already on the job, and this phone can't take it off."
+            "reply": "Sorry, I can't take that reading off the job."
           },
           "twins": [
             {
