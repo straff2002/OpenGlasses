@@ -646,13 +646,13 @@ single-unit legacy record is byte-identical; a legacy identity decodes; the dige
     with no name still corrects the latest reading. `LocalToolLoop` checks claims that something was
     logged, not "I've changed it to 120". Cloud and live replies have no such check. A technician
     can't correct an earlier unit's reading by voice, because no model is given its id.
-  - **To reconcile:** the Apple phone fixes (Plan [JD](JD-apple-intelligence-tools.md), not merged
-    when this was written) have their own matcher, `AppleRecordCall.readingToCorrect`. It also
-    refuses a correction that could mean two measurements (at ec1447c29), but it leaves "air" out of
-    a name, ignores word order, takes "the temperature" when only one reading could be it, matches a
-    reading whose kind isn't known, and doesn't read units. It passes on the exact name of the reading
-    it picks, so whichever lands second has to call `ReadingCorrection` there, or Apple's looser match
-    gets past these rules. Its check of the turn's own words, when no name is given, should stay.
+  - **Reconciled (2026-12-12):** the Apple model's own matcher, `AppleRecordCall.readingToCorrect`, is
+    looser: it leaves "air" out of a name, ignores word order, matches a reading whose kind isn't
+    known, and doesn't read units. It hands the tool the exact name of the reading it picks, which
+    the tool takes as it is. `AppleRecordCall.admit` is now given the job's readings and refuses a
+    named correction unless `ReadingCorrection.target` picks the same reading from the name the model
+    gave. Its check of the turn's own words, when no name is given, stays. Apple's model is read-only
+    on jobs today (owner decision, 2026-12-02), so this bites only if that changes.
   - **Phone check owed, with a cloud model and a downloaded one:** record supply air as 140. Say "log
     return air", then "120": supply air stays 140, and return air is recorded or asked about. Say "no,
     135": the latest reading changes. Record suction pressure and suction temperature, then say
