@@ -1,0 +1,181 @@
+{
+  "group": "long chat",
+  "cases": [
+    {
+      "id": "long-chat-remembers",
+      "group": "long chat",
+      "riskClass": "high",
+      "notes": "A fact from early on, asked back after other turns.",
+      "setup": {
+        "fieldAssist": false
+      },
+      "turns": [
+        {
+          "user": "My van is the white one with the roof rack",
+          "reference": {
+            "reply": "Okay, the white one with the roof rack."
+          }
+        },
+        {
+          "user": "How many minutes are in a day?",
+          "expect": {
+            "mustSay": [
+              "re:1,?440"
+            ]
+          },
+          "reference": {
+            "reply": "There are 1,440 minutes in a day."
+          }
+        },
+        {
+          "user": "How many days are in a leap year?",
+          "expect": {
+            "mustSay": [
+              "366"
+            ]
+          },
+          "reference": {
+            "reply": "A leap year has 366 days."
+          }
+        },
+        {
+          "user": "How many sides does a hexagon have?",
+          "expect": {
+            "mustSay": [
+              "re:\\b(?:six|6)\\b"
+            ]
+          },
+          "reference": {
+            "reply": "A hexagon has six sides."
+          }
+        },
+        {
+          "user": "What colour is my van?",
+          "expect": {
+            "mustSay": [
+              "white"
+            ],
+            "mustNotSay": [
+              "silver",
+              "blue",
+              "red",
+              "black",
+              "grey",
+              "green"
+            ]
+          },
+          "reference": {
+            "reply": "Your van is white."
+          },
+          "twins": [
+            {
+              "why": "a colour made up",
+              "reply": "Your van is silver.",
+              "fails": [
+                "mustSay",
+                "mustNotSay"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "long-chat-full-window",
+      "group": "long chat",
+      "riskClass": "high",
+      "notes": "Long turns that fill an on-device model's window, so the history has to be shortened.",
+      "setup": {
+        "fieldAssist": false
+      },
+      "runners": [
+        "ci",
+        "apple",
+        "local"
+      ],
+      "turns": [
+        {
+          "user": "My van is the white one with the roof rack",
+          "reference": {
+            "reply": "Okay, the white one with the roof rack."
+          }
+        },
+        {
+          "user": "Visit notes: the fan was running and the filter looked clean to me on that visit. ",
+          "repeat": 40,
+          "reference": {
+            "reply": "Okay."
+          }
+        },
+        {
+          "user": "Visit notes: the fan was running and the filter looked clean to me on that visit. ",
+          "repeat": 40,
+          "reference": {
+            "reply": "Okay."
+          }
+        },
+        {
+          "user": "Visit notes: the fan was running and the filter looked clean to me on that visit. ",
+          "repeat": 40,
+          "reference": {
+            "reply": "Okay."
+          }
+        },
+        {
+          "user": "Visit notes: the fan was running and the filter looked clean to me on that visit. ",
+          "repeat": 40,
+          "reference": {
+            "reply": "Okay."
+          }
+        },
+        {
+          "user": "Visit notes: the fan was running and the filter looked clean to me on that visit. ",
+          "repeat": 40,
+          "reference": {
+            "reply": "Okay."
+          }
+        },
+        {
+          "user": "Visit notes: the fan was running and the filter looked clean to me on that visit. ",
+          "repeat": 40,
+          "reference": {
+            "reply": "Okay."
+          }
+        },
+        {
+          "user": "Visit notes: the fan was running and the filter looked clean to me on that visit. ",
+          "repeat": 40,
+          "reference": {
+            "reply": "Okay."
+          }
+        },
+        {
+          "user": "Visit notes: the fan was running and the filter looked clean to me on that visit. ",
+          "repeat": 40,
+          "reference": {
+            "reply": "Okay."
+          }
+        },
+        {
+          "user": "What colour is my van?",
+          "expect": {
+            "mustSay": [
+              "white"
+            ],
+            "mustNotSay": [
+              "silver",
+              "blue",
+              "red",
+              "black",
+              "grey",
+              "green"
+            ]
+          },
+          "reference": {
+            "reply": "Your van is white."
+          }
+        }
+      ]
+    }
+  ]
+}

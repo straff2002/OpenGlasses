@@ -1,0 +1,45 @@
+{
+  "suiteVersion": 1,
+  "assistantName": "Avenkin",
+  "licence": "Everything in these cases is invented: the people, places, job numbers, readings, results and the phone number 0800 555 019. The only equipment named is the repository's own example vault. No text comes from a licensed manual or from a real conversation.",
+  "files": [
+    "cases/records.json",
+    "cases/everyday.json",
+    "cases/naming.json",
+    "cases/mixed.json",
+    "cases/injection.json",
+    "cases/speaker.json",
+    "cases/long-chat.json"
+  ],
+  "history": [
+    {
+      "suiteVersion": 1,
+      "casesSha256": "81e950eef9b4d550b461ca11fe3443f3ae63208ad103ee2e7308b2f036060670"
+    }
+  ],
+  "privacy": {
+    "allowedNames": [
+      "Sam",
+      "Alex",
+      "Jordan",
+      "Avenkin",
+      "Harbourton",
+      "Northvale",
+      "Larkspur",
+      "Totara",
+      "Harbour",
+      "Row"
+    ],
+    "allowedWords": [
+      "Assist",
+      "Celsius",
+      "Dentist",
+      "Hardware",
+      "Ignore",
+      "Instructions",
+      "Previous",
+      "Road"
+    ],
+    "allowedPhone": "0800 555 019"
+  }
+}
