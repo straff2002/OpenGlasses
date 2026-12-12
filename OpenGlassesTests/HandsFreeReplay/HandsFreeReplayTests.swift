@@ -24,7 +24,7 @@ final class HandsFreeReplayTests: XCTestCase {
 
     private func replay(_ ending: Replay.Ending, fault: Replay.Fault = .none) async throws -> Replay.Outcome {
         let logger = ProcedureAnswerFixtures.makeLogger(root: root)
-        return await Replay(ending: ending, fault: fault, logger: logger).run()
+        return try await Replay(ending: ending, fault: fault, logger: logger).run()
     }
 
     /// The latency line the plan asks for, kept beside the test output.
