@@ -188,6 +188,103 @@ final class ToolLoopDriverTests: XCTestCase {
         XCTAssertEqual(result, "One moment, let me check.")
     }
 
+    // MARK: - A save claimed with no call behind it
+
+    private let falseSave = "Done, I've recorded supply air at 140 degrees."
+
+    /// On a checked turn, "I've recorded that" with nothing called is asked for once more with the
+    /// tools still offered, and the claiming reply is never finalised.
+    func testAnUnbackedSaveClaimIsReaskedAndTheCallThatFollowsBacksTheAnswer() async throws {
+        let history = Box<[String]>([]), statuses = Box<[ToolCallStatus]>([])
+        var adapter = makeScriptedAdapter(
+            turns: [
+                AssistantTurn(text: falseSave),
+                AssistantTurn(text: "", toolCalls: [ToolInvocation(id: "1", name: "reading", arguments: [:])]),
+                AssistantTurn(text: "Recorded supply air at 140 degrees.")
+            ],
+            history: history, statuses: statuses
+        )
+        adapter.checksSaveClaims = true
+        adapter.appendUserNote = { history.value.append("note:\($0)") }
+        let result = try await runToolLoop(maxIterations: 5, adapter: adapter,
+                                           setStatus: { statuses.value.append($0) })
+        XCTAssertEqual(result, "Recorded supply air at 140 degrees.")
+        XCTAssertEqual(history.value, ["note:\(CloudSaveClaim.correction)", "assistant:toolcall", "results:reading",
+                                       "final:Recorded supply air at 140 degrees."])
+    }
+
+    func testAClaimRepeatedAfterTheReaskIsSaidWithoutIt() async throws {
+        let history = Box<[String]>([]), statuses = Box<[ToolCallStatus]>([])
+        var adapter = makeScriptedAdapter(
+            turns: [AssistantTurn(text: falseSave), AssistantTurn(text: "I've logged it. Anything else?")],
+            history: history, statuses: statuses
+        )
+        adapter.checksSaveClaims = true
+        adapter.appendUserNote = { _ in history.value.append("note") }
+        let result = try await runToolLoop(maxIterations: 5, adapter: adapter,
+                                           setStatus: { statuses.value.append($0) })
+        XCTAssertEqual(result, "\(CloudSaveClaim.notSavedLine) Anything else?")
+        XCTAssertEqual(history.value, ["note", "final:\(CloudSaveClaim.notSavedLine) Anything else?"],
+                       "one re-ask, and the model's history holds what the wearer heard")
+    }
+
+    func testWithNoWayToAskAgainTheClaimIsTakenOutAtOnce() async throws {
+        let history = Box<[String]>([]), statuses = Box<[ToolCallStatus]>([])
+        var adapter = makeScriptedAdapter(turns: [AssistantTurn(text: falseSave)], history: history, statuses: statuses)
+        adapter.checksSaveClaims = true
+        let result = try await runToolLoop(maxIterations: 5, adapter: adapter,
+                                           setStatus: { statuses.value.append($0) })
+        XCTAssertEqual(result, CloudSaveClaim.notSavedLine)
+    }
+
+    func testABackedClaimIsSaidAsWritten() async throws {
+        let history = Box<[String]>([]), statuses = Box<[ToolCallStatus]>([])
+        var adapter = makeScriptedAdapter(
+            turns: [
+                AssistantTurn(text: "", toolCalls: [ToolInvocation(id: "1", name: "reading", arguments: [:])]),
+                AssistantTurn(text: "Logged supply air at 140 degrees.")
+            ],
+            history: history, statuses: statuses
+        )
+        adapter.checksSaveClaims = true
+        adapter.appendUserNote = { _ in history.value.append("note") }
+        let result = try await runToolLoop(maxIterations: 5, adapter: adapter,
+                                           setStatus: { statuses.value.append($0) })
+        XCTAssertEqual(result, "Logged supply air at 140 degrees.")
+        XCTAssertFalse(history.value.contains("note"))
+    }
+
+    /// The reading tool words a refusal as an ordinary result, so the call completed and saved nothing.
+    func testAReadingTheToolRefusedBacksNothing() async throws {
+        let history = Box<[String]>([]), statuses = Box<[ToolCallStatus]>([])
+        var adapter = makeScriptedAdapter(
+            turns: [
+                AssistantTurn(text: "", toolCalls: [ToolInvocation(id: "1", name: "reading", arguments: [:])]),
+                AssistantTurn(text: "I've recorded return air at 120."),
+                AssistantTurn(text: "There is no return air reading to correct, so nothing was changed.")
+            ],
+            execute: { _, _, _, _ in .completed("There is no reading called return air on this unit.") },
+            history: history, statuses: statuses
+        )
+        adapter.checksSaveClaims = true
+        adapter.appendUserNote = { _ in history.value.append("note") }
+        let result = try await runToolLoop(maxIterations: 5, adapter: adapter,
+                                           setStatus: { statuses.value.append($0) })
+        XCTAssertEqual(result, "There is no return air reading to correct, so nothing was changed.")
+        XCTAssertEqual(history.value.filter { $0 == "note" }.count, 1)
+    }
+
+    /// Off a job, or on a turn that only asked, the adapter does not opt in and nothing changes.
+    func testAnUncheckedTurnSaysTheReplyAsWritten() async throws {
+        let history = Box<[String]>([]), statuses = Box<[ToolCallStatus]>([])
+        var adapter = makeScriptedAdapter(turns: [AssistantTurn(text: falseSave)], history: history, statuses: statuses)
+        adapter.appendUserNote = { _ in history.value.append("note") }
+        let result = try await runToolLoop(maxIterations: 5, adapter: adapter,
+                                           setStatus: { statuses.value.append($0) })
+        XCTAssertEqual(result, falseSave)
+        XCTAssertEqual(history.value, ["final:\(falseSave)"])
+    }
+
     // MARK: - A reply with no words in it
 
     /// A scripted adapter on a provider that keeps an empty reply, with the re-ask wired in.

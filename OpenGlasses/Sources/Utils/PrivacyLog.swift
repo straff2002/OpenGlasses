@@ -1765,6 +1765,13 @@ enum PrivacyLog {
         // for once more (`StallReplyPolicy.isSilent`). The character count of the blank reply and
         // the provider label only.
         case silentReplyReasked
+        // A cloud reply on a job said something was recorded when no call this turn backed it
+        // (`CloudSaveClaim`); it was asked once more. The character count of the reply and the
+        // provider label only.
+        case saveClaimReasked
+        // A cloud reply still claimed a save nothing backed, and was said with the claim taken
+        // out. The character count of the reply and the provider label only.
+        case saveClaimReplaced
         // Plan FG P1a — an account route's request was refused with a 401 and a refresh was
         // forced; `success` says whether a new token came back for the one retry. Provider only.
         case authRefreshRetry

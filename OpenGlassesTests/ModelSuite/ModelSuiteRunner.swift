@@ -15,8 +15,9 @@ import Foundation
 /// - `local`: a downloaded model. The loop's screen (`LocalToolLoop.screened`) and its claim gate
 ///   (`unbackedClaim`, `unbackedPromise`, the miss line). P0 plays only these two rules of the loop;
 ///   P2 runs the whole shipped `LocalToolLoop`.
-/// - `cloud`: a cloud provider. Every call runs and the reply is said as the model gave it: the
-///   cloud send path has no save-claim check (see the plan's finding).
+/// - `cloud`: a cloud provider. Every call runs. On a job turn that did more than ask, a reply that
+///   claims a save no call backs is said without the claim (`CloudSaveClaim`); P0 plays that end
+///   state, not the shared loop's one re-ask.
 enum ModelSuitePath: String, CaseIterable, Sendable {
     case apple, local, cloud
 
@@ -95,7 +96,13 @@ enum ModelSuitePath: String, CaseIterable, Sendable {
             }
             return raw
         case .cloud:
-            return raw
+            let cloudCalls = calls.map {
+                CloudSaveClaim.Call(name: $0.name, completed: $0.run == .completed && $0.refusal == nil,
+                                    readOnly: !ModelSuiteWorld.isChange($0.name, $0.arguments), resultText: $0.result)
+            }
+            guard CloudSaveClaim.applies(toTurn: turn, jobOpen: fieldAssist && job != nil),
+                  CloudSaveClaim.isUnbacked(raw, calls: cloudCalls, assistantName: assistantName) else { return raw }
+            return CloudSaveClaim.withoutClaims(raw, assistantName: assistantName)
         }
     }
 }

@@ -3776,7 +3776,7 @@ class LLMService: ObservableObject {
         return try await retryingWithoutProviderSearch(config: config, turn: searchTurn,
                                                         onStreamReset: onStreamReset) {
             try await runToolLoop(maxIterations: self.toolLoopIterations,
-                                       adapter: self.notingStalls(adapter).withholdingTools(withholding),
+                                       adapter: self.notingStalls(adapter, turn: text).withholdingTools(withholding),
                                        setStatus: { [weak self] in self?.toolCallStatus = $0 })
         }
     }
@@ -4572,7 +4572,7 @@ class LLMService: ObservableObject {
         return try await retryingWithoutProviderSearch(config: config, turn: searchTurn,
                                                         onStreamReset: onStreamReset) {
             try await runToolLoop(maxIterations: self.toolLoopIterations,
-                                  adapter: self.notingStalls(adapter, asksAgainWhenSilent: true).withholdingTools(withholding),
+                                  adapter: self.notingStalls(adapter, turn: text, asksAgainWhenSilent: true).withholdingTools(withholding),
                                   setStatus: { [weak self] in self?.toolCallStatus = $0 })
         }
     }
@@ -4784,13 +4784,13 @@ class LLMService: ObservableObject {
             }
         )
         guard let searchTurn else {
-            return try await runToolLoop(maxIterations: toolLoopIterations, adapter: notingStalls(adapter, asksAgainWhenSilent: true).withholdingTools(withholding),
+            return try await runToolLoop(maxIterations: toolLoopIterations, adapter: notingStalls(adapter, turn: text, asksAgainWhenSilent: true).withholdingTools(withholding),
                                          setStatus: { [weak self] in self?.toolCallStatus = $0 })
         }
         return try await retryingWithoutProviderSearch(config: config, turn: searchTurn,
                                                         onStreamReset: onStreamReset) {
             try await runToolLoop(maxIterations: self.toolLoopIterations,
-                                  adapter: self.notingStalls(adapter, asksAgainWhenSilent: true).withholdingTools(withholding),
+                                  adapter: self.notingStalls(adapter, turn: text, asksAgainWhenSilent: true).withholdingTools(withholding),
                                   setStatus: { [weak self] in self?.toolCallStatus = $0 })
         }
     }
@@ -4927,7 +4927,7 @@ class LLMService: ObservableObject {
                 return turn.text
             }
         )
-        return try await runToolLoop(maxIterations: toolLoopIterations, adapter: notingStalls(adapter, asksAgainWhenSilent: true).withholdingTools(withholding),
+        return try await runToolLoop(maxIterations: toolLoopIterations, adapter: notingStalls(adapter, turn: text, asksAgainWhenSilent: true).withholdingTools(withholding),
                                      setStatus: { [weak self] in self?.toolCallStatus = $0 })
     }
 
@@ -5890,7 +5890,7 @@ class LLMService: ObservableObject {
 
         return try await retryingWithoutProviderSearch(config: config, turn: searchTurn, onStreamReset: nil) {
             try await runToolLoop(maxIterations: self.toolLoopIterations,
-                                  adapter: self.notingStalls(adapter).withholdingTools(withholding),
+                                  adapter: self.notingStalls(adapter, turn: text).withholdingTools(withholding),
                                   setStatus: { [weak self] in self?.toolCallStatus = $0 })
         }
     }
@@ -5900,9 +5900,13 @@ class LLMService: ObservableObject {
     /// text]` — the Gemini and Responses senders translate that shape on the wire — so one
     /// closure serves all five. `asksAgainWhenSilent` is for the three paths whose `finalize` keeps
     /// an empty reply; Anthropic and Gemini throw on one, which is how the cascade hops.
-    private func notingStalls(_ adapter: ProviderLoopAdapter, asksAgainWhenSilent: Bool = false) -> ProviderLoopAdapter {
+    private func notingStalls(_ adapter: ProviderLoopAdapter, turn: String,
+                              asksAgainWhenSilent: Bool = false) -> ProviderLoopAdapter {
         var noting = adapter
         noting.asksAgainWhenSilent = asksAgainWhenSilent
+        // On a job, a reply that says it recorded something needs a call behind it (`CloudSaveClaim`).
+        noting.checksSaveClaims = CloudSaveClaim.applies(
+            toTurn: turn, jobOpen: Config.fieldAssistActive && FieldSessionService.shared.activeSession != nil)
         noting.appendUserNote = { [weak self] text in
             self?.conversationHistory.append(["role": "user", "content": text])
         }

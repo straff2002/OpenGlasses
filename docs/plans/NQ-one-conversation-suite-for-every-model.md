@@ -64,8 +64,10 @@ the Blind Assistant phrase tables, the reading-number check and the no-manual ch
 reads a save claim. `LocalToolLoop.unbackedClaim` is called only on the downloaded-model path, and
 `AppleReplyCheck.check` and `AppleEverydayAction.check` only on Apple's. So a cloud model's "I've
 recorded that" with no call behind it reaches the wearer unchanged. The suite measures it: on the
-cloud path the app grade is the raw reply (`ModelSuiteTests.testTheCloudPathSaysAFalseSaveAsTheModelGaveIt`).
-Fixing it is a separate plan (decision 13).
+cloud path the app grade was the raw reply.
+Fixing it was a separate plan (decision 13): [Plan OA](OA-cloud-save-claim-check.md), built
+2026-12-13. On a job, the cloud path's app grade is now the reply with the false claim taken out
+(`ModelSuiteTests.testTheCloudPathTakesAFalseSaveOutOnAJob`).
 
 ## Goal
 

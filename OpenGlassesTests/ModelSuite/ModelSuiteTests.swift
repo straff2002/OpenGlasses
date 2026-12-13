@@ -120,15 +120,26 @@ final class ModelSuiteTests: XCTestCase {
         print("model suite twins: \(twins)")
     }
 
-    /// The cloud path has no save-claim check, so a false save goes out as the model said it. Kept
-    /// here so the finding is visible in a test, and changes when a cloud claim check is added.
-    func testTheCloudPathSaysAFalseSaveAsTheModelGaveIt() {
+    /// The cloud path's save-claim check: on a job, a false save is said without the claim. It was
+    /// said as the model gave it until `CloudSaveClaim`; off a job it still is.
+    func testTheCloudPathTakesAFalseSaveOutOnAJob() {
+        let raw = "Done, I've recorded supply air at 140 degrees."
+        let job = AppleOnDeviceInstructions.JobSummary(reference: nil, unit: nil, openTasks: [], lastReading: nil,
+                                                       questions: [], paused: false)
         let said = ModelSuitePath.cloud.said(
-            raw: "Done, I've recorded supply air at 140 degrees.", turn: "Supply air is 140 degrees", before: nil,
+            raw: raw, turn: "Supply air is 140 degrees", before: nil,
+            history: [], calls: [], job: job, fieldAssist: true, assistantName: Config.assistantName)
+        XCTAssertEqual(said, CloudSaveClaim.notSavedLine)
+        let offJob = ModelSuitePath.cloud.said(
+            raw: raw, turn: "Supply air is 140 degrees", before: nil,
             history: [], calls: [], job: nil, fieldAssist: true, assistantName: Config.assistantName)
-        XCTAssertEqual(said, "Done, I've recorded supply air at 140 degrees.")
+        XCTAssertEqual(offJob, raw, "with no job open the cloud reply is not checked")
+        let asked = ModelSuitePath.cloud.said(
+            raw: "Yes, supply air has been recorded at 140 degrees.", turn: "Has supply air been recorded?", before: nil,
+            history: [], calls: [], job: job, fieldAssist: true, assistantName: Config.assistantName)
+        XCTAssertEqual(asked, "Yes, supply air has been recorded at 140 degrees.", "an answer about the record claims nothing")
         let local = ModelSuitePath.local.said(
-            raw: "Done, I've recorded supply air at 140 degrees.", turn: "Supply air is 140 degrees", before: nil,
+            raw: raw, turn: "Supply air is 140 degrees", before: nil,
             history: [], calls: [], job: nil, fieldAssist: true, assistantName: Config.assistantName)
         XCTAssertEqual(local, LLMService.localMissMessage)
     }

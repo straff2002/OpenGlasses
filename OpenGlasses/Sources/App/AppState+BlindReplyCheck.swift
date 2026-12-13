@@ -23,6 +23,11 @@ extension AppState {
     func beginDirectReplyCheck(question: String, stream: DirectReplySpeechStream?) {
         ReadingEvidenceBoard.shared.clear()
         NoManualEvidenceBoard.shared.noteTurn(words: question, jobId: FieldSessionService.shared.activeSession?.id)
+        // On a job, a sentence that says something was saved waits for the turn's end, when the
+        // tool loop knows whether a call backs it (`CloudSaveClaim`).
+        if Config.fieldAssistActive, FieldSessionService.shared.activeSession != nil {
+            stream?.holdSentence = { CloudSaveClaim.claimsSave($0) }
+        }
         let scope = directReplyCheckScope
         guard !scope.isOff, let stream else { return }
         stream.checkReplies(
