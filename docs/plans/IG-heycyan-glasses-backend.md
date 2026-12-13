@@ -1,10 +1,13 @@
 # Plan IG — HeyCyan Glasses Connectivity
 
-**Status:** 📝 Drafted 2026-10-11 — no implementation. Amended 2026-12-13 (the media index, a
-still over BLE, the two integration routes). Hardware, firmware, protocol details,
-vendor SDK redistribution terms, and the media-transfer flow need verification before a backend is
-selected. The first useful target is BLE control plus retrieval of a captured still; live frames
-are not part of the claim.
+**Status:** 🚧 Built headless 2026-12-13, nothing run on glasses. The BLE transport, the typed
+command and reply layer, the photo-block assembler, the capture, session and microphone state machines,
+a still-only `HeyCyanCameraBackend` and a `HeyCyanMicrophoneBackend` are in, as our own CoreBluetooth
+code with no vendor binary. They ship dark: the camera stays Meta's unless a developer switches it in
+Settings → Advanced & Support → Advanced → Developer, where a HeyCyan check screen connects, reads the glasses and takes a
+test photo. Every hardware step is owed (`docs/heycyan-hardware-validation.md`). Wi-Fi retrieval (P3),
+live frames (P5) and the voice-loop wiring of the glasses microphone are not built. The protocol
+reference is `docs/heycyan-protocol.md`.
 **Origin:** Drafted 2026-10-11 to see whether HeyCyan-compatible glasses can work beside Meta's,
 from what is publicly reported about how these glasses are controlled and how their media is
 retrieved, read against Avenkin's own camera and device seams. None of that reporting is verified,
@@ -13,6 +16,80 @@ and the reports disagree with each other in places (see "Evidence and limits").
 work), Plan [HX](HX-glasses-link-and-device-state.md) (Meta-only connection diagnosis), Plan [CP](CP-outbound-frame-privacy.md)
 (camera egress privacy), Plan [AH](even-display-backend.md) (separate BLE device backend precedent).
 One PR per phase; pure decision cores first, hardware edges behind seams.
+
+## Where it stands (2026-12-13)
+
+Follow-on phases P6–P9 were drafted the same day from another client's device logs (voice turns with
+a photo, wake word and button events, hearing the wearer with the phone locked, Lock Screen status).
+None is built; all wait on the first hardware pass.
+
+**Built (headless, tested):**
+
+- *Codec* (`Services/Camera/CaptureProtocol/`): the frame (`BC cmd len crc payload`, CRC-16/MODBUS over the
+  payload), length-driven reassembly that never treats a `0xBC` inside a frame as a new one, typed
+  requests (`CaptureCommand`, every `0x41` payload `02`-prefixed) and bounds-checked replies
+  (`CaptureControlReply`, `CaptureNotification`). The do-not-send list (firmware update `0x01`–`0x06` and
+  `0xFC`, authorisation `0x71`/`0x72`, modes `05`, `0A`, `0E`, `0F`) is refused by type and again at the
+  session's single write path.
+- *Pure cores* (`Services/Glasses/HeyCyan/`): replies (battery, version, capability, device events, photo
+  blocks, Opus frames), time sync (BCD, +1 s, language and time-zone bytes), the photo-block assembler,
+  the capture machine (strategies, refusals, settle, per-block re-request, one retry, the owed-photo
+  window, lock and disconnect), the session machine (opening order, pacing, lock, voice mode, transfer
+  mode) and the microphone stream (mode 7, heartbeats, start timeout, stall, stop hand-back).
+- *Edges*: `HeyCyanTransport` with `HeyCyanBLETransport` (foreground only, explicit connect and
+  disconnect, notify before any write, 4 s discovery settle, debounced connect, write type and size from
+  the characteristic, only the peripheral identifier stored); `HeyCyanGlassesSession` ties it together;
+  `HeyCyanCameraBackend` (`liveFrames: false, stillCapture: true, stillLatency: .seconds,
+  concurrentWithMic: false, hardwareEvents: true`) and `HeyCyanMicrophoneBackend` (encoded Opus packets
+  only); `OpusPacketDecoder` (the system decoder, unused by the app so far).
+- *Selection*: `CameraBackendChoice` (`.metaRayBan` default, `.heyCyan`) on the `cameraBackend` key, read
+  by `GlassesBackendFactory` at launch. A backend with its own link says so (`judgesItsOwnLink`), and
+  `CameraService` then trusts its readiness instead of Meta's link; every other backend keeps the old rule.
+  Nothing touches `GlassesConnectionService`, DAT registration or `AppState.isConnected`.
+- *Phone-only*: like the EVEN transport, the session, transport, backends and screen are compiled out of
+  the phone-only build; the pure cores and the choice stay in. A saved HeyCyan choice cannot enable a camera
+  there (`PhoneOnlyBuildTests`).
+
+**Decisions taken (owner's brief and the field reports):**
+
+1. Our own CoreBluetooth code, no vendor SDK: the vendor's SDK builds cannot open a gated unit either
+   (protocol reference §2.3), and nothing is linked, so there is no new telemetry.
+2. Default capture is the AI-photo command alone (`aiPhotoOnly`); the source's quality-then-shutter order is
+   a named alternative on the check screen. A shutter is never re-sent on an unobserved result.
+3. Timings, where the readings differ: 6 s for photo-taken, 250 ms settle both before the shutter and
+   before block 0, 1.5 s per block with three re-requests of the same index, one retry after a quiet 1 s,
+   per attempt max(10 s, 3 s + 0.6 s × blocks) up to 30 s, 700 ms after the voice mode or our microphone
+   ends, one capture at a time with a 15 s queue.
+4. Acknowledgements decide nothing: `FF FF` is "acknowledged, outcome unknown"; only the one-byte `03` is
+   locked. Lock is learnt only from control replies and re-probed once, on request, with the media-count
+   read.
+5. The glasses' own wake word is never switched on; if their voice mode is active, a capture releases it
+   first. Mode 7 is sent once (no retry loop).
+6. Foreground only, no state restoration, no automatic reconnect; the chosen peripheral identifier is the
+   only stored state. The check screen's test photo is shown on screen and kept nowhere.
+7. The SDK request forms are the default; the field report's short forms are a check-screen toggle.
+
+**Named limit — the authorisation lock.** Some firmware answers every control command with `03` until the
+vendor's own app has authorised the glasses, and the lock returns after a restart (protocol reference
+§2.3). The authorisation is a key exchange with the vendor; a third party cannot perform it, and we do not
+try, reproduce or work around it. A locked pair connects, reads version and battery, and refuses every
+photo with "open the HeyCyan app once to unlock". Which firmware lines are gated is not known.
+
+**Quality and latency to expect (field reports, not our measurements):** a still is a 320×240 to 640×480
+JPEG of 20–70 KB; quality 2 gave 512×384 at about 22 KB. About 2 s from shutter to photo-taken, then
+about 4 KB/s over Bluetooth: 4–6 s per photo at the low qualities, 12–23 s at the next ones up. No live
+video, ever, over Bluetooth; the camera is refused while the glasses' microphone is open.
+
+**Hardware-gated (owed, in order, `docs/heycyan-hardware-validation.md`):** discovery and the service
+check; the opening sequence and write size; lock detection; a test photo on each strategy and quality;
+block timing and the retry; the microphone stream, heartbeat and stall; disconnect mid-transfer; an app
+capture through `CameraService`; HFP route naming (`MicRoutePolicy` already lists `heycyan`).
+
+**Later phases (field report, not built):** Wi-Fi retrieval worked on iOS only over raw TCP pinned to
+the Wi-Fi interface with `Connection: close`, and an idle link dropped after about 40 s unless `02 03`
+was sent every 10 s (P3). Live preview needs the phone to own the Wi-Fi Direct group, which iOS cannot do,
+so P5 is expected to fail on iPhone. CoreBluetooth state restoration is feasible later. Plan CQ Track B's
+transport phase is delivered here.
 
 ## Outcome
 
@@ -147,6 +224,71 @@ measured in-process frame rate, end-to-end latency, decode cost, thermals, batte
 coexistence and background behavior. Do not change `liveFrames` to true unless frames reach the
 app reliably and pass through the same freshness and privacy boundaries as Meta frames.
 
+## P6 — Voice turns with a photo (after the first hardware pass)
+
+Bring the camera and microphone into the assistant's turn. All timings below come from another
+client's device logs (protocol reference §11) and are starting values, not ours.
+
+- **Photo at the end of speech.** Close the glasses' microphone stream, shoot 400 ms after the wearer
+  stops speaking (speech that resumes cancels it), keep the stream closed until the photo is in.
+- **Two photo tiers.** A conversational turn takes the lowest quality (320×240, about 4–6 s). A
+  deliberate "read this" capture takes a higher one and tells the wearer it will take longer. The
+  capability gate already reports stills as taking seconds; this adds the tier to the request.
+- **One photo at a time for loops.** Any repeating reader (scene narration, a walking aid) waits for
+  each photo before asking for the next, start to start.
+- **Leave the glasses' AI voice mode.** Send speech-recognition stop before acting on a wake event
+  and after every answer, up to three times 300 ms apart when refused. Never send the AI-speak state
+  changes while a reply is playing.
+- **Release the call audio route after each turn**, or the glasses' button and wake word stop
+  responding.
+
+Pure core first: a turn coordinator with injected time, tested against scripted event orders
+(speech resumes, refusal to leave the mode, stalled blocks, a second request mid-transfer).
+
+## P7 — The glasses' wake word and button as hardware events
+
+Device event `0x03` (wake word or AI button) and the camera button's photo-ready event become
+`CameraBackendEvent`s the app can bind to an action: ask a question, or ask about what the wearer is
+looking at. Off by default. The glasses' own wake word stays switched off unless the wearer turns it
+on, since it competes with ours.
+
+## P8 — Hearing the wearer with the phone locked
+
+On this family the Opus stream arrives over the Bluetooth data link with the screen off, which the
+phone's own microphone route does not allow from the background. Wire `HeyCyanMicrophoneBackend`
+into the wake-word and question path as the capture source while these glasses are connected and
+the app is backgrounded. Needs: the decoder feeding the recogniser, the opening beep trimmed, stall
+recovery (reopen twice, then end), and a clear statement in the privacy copy that the glasses'
+microphone is the source. Depends on P6's exclusivity rules.
+
+## P9 — Glasses status on the Lock Screen (small)
+
+Battery and link state for these glasses in the existing Live Activity and widget, and a capture
+action as an App Intent. Only what the existing surfaces already show for Meta glasses; no new
+surface.
+
+## Notes for P3 (transfer) from field reports
+
+- Offer a manual join when the hotspot join fails: show the network name, copy the password, continue
+  when the wearer returns.
+- Take the glasses' address from the Bluetooth event first; probe a short list of usual gateway
+  addresses only as a fallback.
+- Two reports disagree on whether the system HTTP stack works on the no-internet hotspot or a
+  connection pinned to Wi-Fi is needed. Build behind a seam and settle it on hardware.
+- Check battery before starting: the glasses refuse Wi-Fi at or below 15 % off charge and end a
+  session at 9 %. Say so instead of "restart the glasses".
+- Name an active VPN as a likely cause when the link never comes up.
+- Fetching a file removed it from the glasses on one unit: treat a fetch as a move until shown
+  otherwise, and never fetch without saving.
+
+## Not bringing in
+
+- **Opening a gated unit without the vendor's app.** Another client now does this. It stays out: it
+  defeats a control the vendor put there, it would break on the next firmware, and it is the kind of
+  thing that gets an app pulled. Our handling is the lock notice.
+- **Live video.** Still needs the phone to own a Wi-Fi Direct group, which iPhone cannot do.
+- **Firmware updates.** The vendor's app owns them.
+
 ## Non-goals
 
 - Replacing or wrapping Meta DAT with HeyCyan connectivity.
@@ -161,21 +303,32 @@ app reliably and pass through the same freshness and privacy boundaries as Meta 
 ## Open decisions
 
 1. Which exact HeyCyan model and firmware are the first target, and can hardware be acquired for
-   repeatable testing?
-2. Is QCSDK redistribution explicitly permitted for this app, and does its binary build with the
-   current Xcode/iOS toolchain? If not, is the observed protocol sufficiently documented for a
-   clean-room native transport?
-3. Which media index endpoint and IP source are correct for the target firmware?
+   repeatable testing? **Open** — the check screen and checklist are ready for whichever arrives.
+2. ~~Is QCSDK redistribution explicitly permitted…~~ **Answered 2026-12-13:** no vendor SDK. A clean-room
+   transport from the protocol reference; the SDK would not open a gated unit anyway.
+3. Which media index endpoint and IP source are correct for the target firmware? **Open** (P3).
 4. Does the Wi-Fi transfer interrupt cellular access, and can iOS reliably return to the prior
-   route after the transfer?
+   route after the transfer? **Open** (P3); the field report's raw-TCP route is recorded above.
 5. Does still capture or video capture suspend the HFP microphone, and what should an active voice
-   session do while capture is in progress?
-6. Do imported media pixels require a distinct still-source policy in the privacy roster, or can
-   the existing filtered-still path express the correct treatment without exempting them?
-7. Is there a locally consumable video stream at all? P5 is a measurement decision, not a promised
-   feature.
+   session do while capture is in progress? **Partly answered:** the glasses' own microphone stream and
+   camera are exclusive (`concurrentWithMic: false`); HFP behaviour is unmeasured.
+6. Do imported media pixels require a distinct still-source policy in the privacy roster? **Answered:**
+   no. A HeyCyan still is the wearer's own framed shot returned through `CameraService.capturePhoto()`,
+   exactly like Meta's, so the existing rules apply; the backend adds no egress, and the check screen's
+   photo never leaves the screen.
+7. Is there a locally consumable video stream at all? **Expected no on iPhone** (field report); P5 stays
+   a measurement decision.
 
 ## Amendment 2026-12-13: the media index, a still over BLE, and what is now known about each route
+
+> **Read with the status at the top.** This amendment was written the same day, before the backend
+> below was built, from a separate reading of other implementations. Where it and the protocol
+> reference (`docs/heycyan-protocol.md`) disagree, the reference is what the code follows and the
+> difference is a hardware question: it names service `FEA8` with `FE10`/`FE11`, where the code uses the
+> serial service the reference documents; it puts the Wi-Fi battery floor near 20 %, where a device log
+> puts it at 15 %. Its "status unchanged, nothing implemented" line is superseded: the BLE transport,
+> still capture and microphone stream are built, and the still over BLE it asks to measure first is
+> what the camera backend returns.
 
 Status unchanged: 📝 drafted, nothing implemented, no hardware. Since the draft, three independent
 working implementations of this glasses family have become readable: one over the vendor's iOS
