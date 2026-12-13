@@ -4,7 +4,7 @@
 command and reply layer, the photo-block assembler, the capture, session and microphone state machines,
 a still-only `HeyCyanCameraBackend` and a `HeyCyanMicrophoneBackend` are in, as our own CoreBluetooth
 code with no vendor binary. They ship dark: the camera stays Meta's unless a developer switches it in
-Settings → Advanced → Developer, where a HeyCyan check screen connects, reads the glasses and takes a
+Settings → Advanced & Support → Advanced → Developer, where a HeyCyan check screen connects, reads the glasses and takes a
 test photo. Every hardware step is owed (`docs/heycyan-hardware-validation.md`). Wi-Fi retrieval (P3),
 live frames (P5) and the voice-loop wiring of the glasses microphone are not built. The protocol
 reference is `docs/heycyan-protocol.md`.

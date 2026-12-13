@@ -3,7 +3,7 @@
 import SwiftUI
 import UIKit
 
-/// Settings → Advanced → Developer → HeyCyan glasses (Plan IG). A plain hardware check screen for a
+/// The Developer panel's HeyCyan glasses check (Plan IG). A plain hardware check screen for a
 /// tester holding a pair: choose and connect, read what the glasses say about themselves, see the
 /// lock, take a test photo and watch the frames go by. The ordered checklist that goes with it is
 /// `docs/heycyan-hardware-validation.md`.

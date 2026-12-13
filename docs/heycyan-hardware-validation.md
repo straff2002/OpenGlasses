@@ -11,7 +11,7 @@ expected result, stop there and send back what it asks for.
 photos of people. The frame log already withholds photo and audio contents and hotspot announcements; do
 not paste anything it withheld from another tool.
 
-**Where things are:** Settings → Advanced → Developer → HeyCyan Glasses. "HeyCyan glasses check" is the
+**Where things are:** Settings → Advanced & Support → Advanced → Developer → HeyCyan Glasses. "HeyCyan glasses check" is the
 check screen; "Use the HeyCyan camera" switches the app's camera to the glasses from the next launch.
 
 ## 0. Before you start
