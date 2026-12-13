@@ -81,6 +81,29 @@ enum BroadcastVideoSource: String, CaseIterable, Codable {
     }
 }
 
+/// What the live preview's close button does (pure).
+///
+/// A stream is meant to outlive the preview: the wearer closes it and carries on, live, with the
+/// LIVE button on the main screen to end it. Closing without a word, though, reads as stopping.
+/// So with a stream on air the button asks, and off air it just closes.
+enum LivePreviewClose {
+    enum Decision: Equatable {
+        case close
+        case askAboutStream
+    }
+
+    /// `isBroadcasting` covers a stream that is reconnecting: it still wants the air.
+    static func decision(isBroadcasting: Bool) -> Decision {
+        isBroadcasting ? .askAboutStream : .close
+    }
+
+    static var title: String { String(localized: "You're still live") }
+
+    static var message: String {
+        String(localized: "Closing the preview doesn't end the stream. Your camera and microphone stay live until you end it.")
+    }
+}
+
 /// What Go Live does, and what may reach the encoder while a stream runs (pure).
 ///
 /// **Phone frames are never blurred** (`PhoneVideoSource` hands them straight to the encoder, and
