@@ -6026,6 +6026,9 @@ class AppState: ObservableObject, AppStateProtocol {
     }
 
     private var glassesObserversInstalled = false
+    /// Plan OC: Meta's registration listener was left out of this run because another glasses
+    /// family was chosen when the observers were installed. It is not installed later.
+    private var metaSetupSkippedThisRun = false
 
     private func observeGlassesConnection() {
         guard !glassesObserversInstalled else { return }
@@ -6060,7 +6063,10 @@ class AppState: ObservableObject, AppStateProtocol {
         #if !AVENKIN_PHONE_ONLY
         // Plan OC: the registration listener is Meta's. With another family chosen at launch it
         // stays off, and the SDK unconfigured, for this run; the route observer above still runs.
-        guard GlassesSupportPolicy.metaLinkRuns else { return }
+        guard GlassesSupportPolicy.metaLinkRuns else {
+            metaSetupSkippedThisRun = GlassesSupportPolicy.isSupported
+            return
+        }
         // Every SDK access below traps if configure() never succeeded. Registration stays at 0 and
         // the UI shows the unregistered state, which is the honest outcome.
         guard WearablesBootstrap.ensureConfigured() else {
@@ -9305,7 +9311,7 @@ class AppState: ObservableObject, AppStateProtocol {
         Task { @MainActor [weak self] in
             guard let self,
                   GlassesFamily.cameraBuiltFor != family,
-                  GlassesFamilyGate.cameraFollowsNow(to: family, pastOnboarding: Config.isPastOnboarding,
+                  GlassesFamilyGate.cameraFollowsNow(to: family, metaSetupSkipped: self.metaSetupSkippedThisRun,
                                                      cameraIdle: self.cameraService.isIdle) else { return }
             // Re-read at the swap: a second choice may have landed while this one waited.
             let swapped = await self.cameraService.replaceBackendIfIdle { GlassesBackendFactory.camera() }

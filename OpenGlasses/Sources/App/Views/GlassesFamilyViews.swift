@@ -357,6 +357,9 @@ struct HeyCyanPairingView: View {
             Config.heyCyanPeripheralID = id.uuidString
         case .connect(let id):
             session.connect(to: id)
+            // A pair that is already connected changes no phase, so the flow is told where the
+            // link stands now rather than left waiting for a change.
+            run(.linkPhase(session.phase))
         case .disconnect:
             session.disconnect()
         case .forget:

@@ -166,6 +166,29 @@ final class HeyCyanPairingFlowSessionTests: XCTestCase {
         }
     }
 
+    /// Opening pairing again on a pair that is already connected must not reset the link: the
+    /// transport ignores a connect to the pair it holds, so nothing would bring it back to ready.
+    func testContinuingWithAPairThatIsAlreadyConnectedKeepsTheLink() {
+        let id = UUID()
+        session.connect(to: id)
+        transport.onEvent?(.connected)
+        transport.onEvent?(.serialChannelReady(writeType: .withoutResponse, maximumWriteLength: 244))
+        advance(to: 1)
+        XCTAssertEqual(session.phase, .ready)
+
+        var flow = HeyCyanPairingFlow(remembered: id)
+        perform(flow.handle(.begin))
+        XCTAssertEqual(transport.connects, [id], "no second connect")
+        XCTAssertEqual(session.phase, .ready, "and the link is not reset to connecting")
+        _ = flow.handle(.linkPhase(session.phase))
+        XCTAssertEqual(flow.stage, .ready)
+
+        // After a drop the same pair connects again.
+        transport.onEvent?(.disconnected(reason: nil))
+        session.connect(to: id)
+        XCTAssertEqual(transport.connects, [id, id])
+    }
+
     func testPairingALockedPairAndCheckingAgain() {
         var flow = HeyCyanPairingFlow()
         let id = UUID()

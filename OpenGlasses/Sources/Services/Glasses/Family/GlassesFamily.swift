@@ -142,10 +142,10 @@ enum GlassesFamilyGate {
     }
 
     /// Whether the app's camera may be handed to the newly chosen family now, in this run. Only an
-    /// idle camera. And to Meta's glasses only before onboarding is finished: after it, Meta's
-    /// launch setup (its registration listener) was skipped for this run and comes at the next.
-    static func cameraFollowsNow(to family: GlassesFamily, pastOnboarding: Bool, cameraIdle: Bool) -> Bool {
-        cameraIdle && (!family.descriptor.usesMetaSDK || !pastOnboarding)
+    /// idle camera. And to Meta's glasses only if Meta's launch setup (its registration listener)
+    /// was not skipped in this run: skipped, it comes at the next launch, and the camera with it.
+    static func cameraFollowsNow(to family: GlassesFamily, metaSetupSkipped: Bool, cameraIdle: Bool) -> Bool {
+        cameraIdle && (!family.descriptor.usesMetaSDK || !metaSetupSkipped)
     }
 
     /// Whether the family choice is drawn at all: on a copy that offers glasses, where the glasses'

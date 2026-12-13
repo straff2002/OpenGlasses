@@ -110,16 +110,17 @@ final class GlassesFamilyTests: XCTestCase {
         XCTAssertTrue(GlassesFamilyGate.cameraWaitsForRelaunch(chosen: .meta, cameraBuiltFor: .heyCyan))
     }
 
-    /// Glasses chosen in onboarding work without reopening the app; after it, only a family with
-    /// no launch setup of Meta's can take the camera in the same run, and never a busy camera.
+    /// Glasses chosen in onboarding work without reopening the app. Meta's glasses take the camera
+    /// in the same run only if Meta's launch setup was not skipped in it, and never a busy camera.
     func testWhenTheCameraFollowsTheChoiceInTheSameRun() {
-        XCTAssertTrue(GlassesFamilyGate.cameraFollowsNow(to: .heyCyan, pastOnboarding: false, cameraIdle: true))
-        XCTAssertTrue(GlassesFamilyGate.cameraFollowsNow(to: .meta, pastOnboarding: false, cameraIdle: true))
-        XCTAssertTrue(GlassesFamilyGate.cameraFollowsNow(to: .heyCyan, pastOnboarding: true, cameraIdle: true))
-        XCTAssertFalse(GlassesFamilyGate.cameraFollowsNow(to: .meta, pastOnboarding: true, cameraIdle: true))
+        XCTAssertTrue(GlassesFamilyGate.cameraFollowsNow(to: .heyCyan, metaSetupSkipped: false, cameraIdle: true))
+        XCTAssertTrue(GlassesFamilyGate.cameraFollowsNow(to: .heyCyan, metaSetupSkipped: true, cameraIdle: true))
+        XCTAssertTrue(GlassesFamilyGate.cameraFollowsNow(to: .meta, metaSetupSkipped: false, cameraIdle: true))
+        XCTAssertFalse(GlassesFamilyGate.cameraFollowsNow(to: .meta, metaSetupSkipped: true, cameraIdle: true))
         for family in GlassesFamily.allCases {
-            for past in [false, true] {
-                XCTAssertFalse(GlassesFamilyGate.cameraFollowsNow(to: family, pastOnboarding: past, cameraIdle: false))
+            for skipped in [false, true] {
+                XCTAssertFalse(GlassesFamilyGate.cameraFollowsNow(to: family, metaSetupSkipped: skipped,
+                                                                  cameraIdle: false))
             }
         }
     }

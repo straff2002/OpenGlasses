@@ -239,6 +239,11 @@ class CameraService: ObservableObject, FilteredStillProviding {
         // The teardown suspends: something may have claimed the camera meanwhile.
         guard isIdle else { return false }
         let next = makeBackend()
+        // A refusal or update notice belongs to the glasses that gave it, not to the next ones.
+        sdkRefusalStandDown?.cancel()
+        sdkRefusalStandDown = nil
+        sdkRefusal = SDKRefusalLatch()
+        compatibilityNotice = nil
         backend = next
         backendEvents = next.events.sink { [weak self] event in
             self?.handle(event)

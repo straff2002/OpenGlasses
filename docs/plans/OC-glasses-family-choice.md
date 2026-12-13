@@ -36,8 +36,8 @@ HeyCyan chosen, nothing of Meta's starts by itself. Nothing changes for anyone w
    Swapping `CameraService`'s backend under a stream claim, the recovery ladder or Meta's shared device
    session is not safe, so `replaceBackendIfIdle(with:)` swaps only a camera with nothing running,
    starting, claimed or scheduled, after a full teardown. `GlassesFamilyGate.cameraFollowsNow` adds one
-   rule: to Meta's glasses only before onboarding is finished, because after it Meta's launch setup (its
-   registration listener) was skipped for the run. So glasses chosen in onboarding work without
+   rule: to Meta's glasses only in a run whose launch setup did not skip Meta's registration listener
+   (it is skipped when another family is chosen as the observers are installed). So glasses chosen in onboarding work without
    reopening the app, and HeyCyan glasses chosen in settings work at once unless the camera is busy.
    Where the camera did not follow, the glasses screen and the pairing flow say "The app's camera
    switches to these glasses the next time you open Avenkin". The gates and the words follow the choice

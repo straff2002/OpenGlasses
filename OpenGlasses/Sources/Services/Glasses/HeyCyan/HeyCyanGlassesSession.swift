@@ -107,7 +107,14 @@ final class HeyCyanGlassesSession: ObservableObject {
 
     // MARK: - Connection (explicit, wearer-chosen)
 
+    /// The pair the last connect was for.
+    private var connectTarget: UUID?
+
     func connect(to peripheralID: UUID) {
+        // Already connecting or connected to this pair: the transport would ignore the request,
+        // so resetting here would leave the link reading "connecting" with nothing coming.
+        if connectTarget == peripheralID, session.phase != .idle, session.phase != .disconnected { return }
+        connectTarget = peripheralID
         lastConnect = .inProgress
         lockSource = .notYet
         lockChecks = 0
