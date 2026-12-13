@@ -515,27 +515,20 @@ final class LlamaCppToolTurnTests: XCTestCase {
             + "\n\nThe person speaking to you is the user."
     }
 
-    func testTheDateLineMovesToTheTurnSoTheStartSurvivesTheMinute() async throws {
+    /// Moved onto the turn, Qwen 3.5 read the time as the technician's words and recorded it as a
+    /// reading (phone, 2026-12-13): the date stays in the system prompt and the turn is the user's own.
+    func testTheDateLineStaysInTheSystemPromptWhenTheCacheCannotBeCutBack() async throws {
         let engine = ChatFakeEngine(templateSource: try Self.qwenTemplate())
-        engine.replies = [["One."], ["Two."]]
+        engine.replies = [["One."]]
         let backend = try await snapshotBackend(engine)
-        _ = try await turn(backend, "First question?", system: Self.systemAt("4:01 pm"))
-        let saved = try XCTUnwrap(engine.saved.first)
-
-        let second = try await turn(backend, "Second question?", system: Self.systemAt("4:02 pm"))
-        XCTAssertEqual(engine.restored, [saved.handle], "a minute later the start is the same: restored")
-        XCTAssertEqual(second.stats?.promptSource, .restoredSnapshot)
-
-        // The last request can be the probe that finds the stable start; read the turn's own.
+        _ = try await turn(backend, "Give me a second to think?", system: Self.systemAt("4:57 pm"))
         let request = try XCTUnwrap(JSONSerialization.jsonObject(
-            with: Data(try XCTUnwrap(engine.requests.last { $0.contains("Second question?") }).utf8)) as? [String: Any])
+            with: Data(try XCTUnwrap(engine.requests.last { $0.contains("Give me a second") }).utf8)) as? [String: Any])
         let messages = try XCTUnwrap(request["messages"] as? [[String: Any]])
         let system = try XCTUnwrap(messages.first { $0["role"] as? String == "system" }?["content"] as? String)
         let user = try XCTUnwrap(messages.last { $0["role"] as? String == "user" }?["content"] as? String)
-        XCTAssertFalse(system.contains(LLMService.dateTimeLabel), "the date is out of the cached section")
-        XCTAssertEqual(system, "You are Avenkin.\n\nThe person speaking to you is the user.")
-        XCTAssertEqual(user, "\(LLMService.dateTimeLabel) Saturday, 12 December 2026, 4:02 pm (Pacific/Auckland)"
-                       + "\n\nSecond question?", "the model still has the time, on the turn")
+        XCTAssertEqual(system, Self.systemAt("4:57 pm"))
+        XCTAssertEqual(user, "Give me a second to think?", "nothing added to what the technician said")
     }
 
     func testACacheThatCanBeCutBackKeepsTheDateLineWhereItWas() async throws {
@@ -546,7 +539,7 @@ final class LlamaCppToolTurnTests: XCTestCase {
         let request = try XCTUnwrap(JSONSerialization.jsonObject(
             with: Data(try XCTUnwrap(engine.requests.last).utf8)) as? [String: Any])
         let messages = try XCTUnwrap(request["messages"] as? [[String: Any]])
-        XCTAssertEqual(messages.first?["content"] as? String, Self.systemAt("4:01 pm"), "prefix trimming needs no move")
+        XCTAssertEqual(messages.first?["content"] as? String, Self.systemAt("4:01 pm"), "left where the app put it")
     }
 
     func testAnOrdinaryTurnOnTheFixedListClosesThinkingAsTheTemplateWould() async throws {
@@ -570,23 +563,6 @@ final class LlamaCppToolTurnTests: XCTestCase {
         XCTAssertEqual(profile(try Self.qwenTemplate()).thinkingOffOpener, "<think>\n\n</think>\n\n")
         XCTAssertNil(profile(try Self.gemmaTemplate()).thinkingOffOpener, "Gemma 4 has no such block")
         XCTAssertNil(profile("{{ messages }}").thinkingOffOpener)
-    }
-
-    func testMovingTheDateLineLeavesEverythingElse() {
-        let messages: [LocalChatMessage] = [.system(Self.systemAt("9:15 am")), .user("Earlier?"),
-                                            .assistant("Yes."), .user("Now?")]
-        let (moved, line) = LlamaPromptCache.movingDateLine(messages)
-        XCTAssertEqual(line, "\(LLMService.dateTimeLabel) Saturday, 12 December 2026, 9:15 am (Pacific/Auckland)")
-        XCTAssertEqual(moved, [.system("You are Avenkin.\n\nThe person speaking to you is the user."),
-                               .user("Earlier?"), .assistant("Yes."), .user(line! + "\n\nNow?")])
-
-        let atTheEnd: [LocalChatMessage] = [.system("Rules.\n\n\(LLMService.dateTimeLabel) now"), .user("Hi")]
-        XCTAssertEqual(LlamaPromptCache.movingDateLine(atTheEnd).messages,
-                       [.system("Rules."), .user("\(LLMService.dateTimeLabel) now\n\nHi")])
-        let none: [LocalChatMessage] = [.system("Rules."), .user("Hi")]
-        XCTAssertEqual(LlamaPromptCache.movingDateLine(none).messages, none)
-        XCTAssertNil(LlamaPromptCache.movingDateLine([.system(Self.systemAt("1:00 pm"))]).line,
-                     "no user message to carry it: left where it was")
     }
 
     func testASnapshotIsNotRestoredWhenThePromptStartsDifferently() async throws {
