@@ -88,7 +88,7 @@ enum HeyCyanReport {
     static func lines(for record: HeyCyanReportRecord?) -> [String] {
         guard let record else { return [] }
         var lines = ["HeyCyan glasses (early support, not yet tested by us)"]
-        lines.append("Camera in this run: " + (record.cameraIsTheseGlasses ? "these glasses" : "Meta's until the next launch"))
+        lines.append("Camera in this run: " + (record.cameraIsTheseGlasses ? "these glasses" : "not these glasses until the next launch"))
         lines.append("Link: \(record.phase.rawValue); last connect: \(record.lastConnect?.rawValue ?? "none")")
         lines.append("Lock: \(record.lock.rawValue), learnt from: \(record.lockSource.rawValue); checks pressed: \(record.lockChecks)")
         if let version = record.version {

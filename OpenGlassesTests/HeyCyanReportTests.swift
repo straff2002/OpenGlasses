@@ -44,7 +44,7 @@ final class HeyCyanReportTests: XCTestCase {
     func testTheCameraLineSaysWhenItFollowsAtTheNextLaunch() {
         var pending = record()
         pending.cameraIsTheseGlasses = false
-        XCTAssertTrue(HeyCyanReport.lines(for: pending).contains("Camera in this run: Meta's until the next launch"))
+        XCTAssertTrue(HeyCyanReport.lines(for: pending).contains("Camera in this run: not these glasses until the next launch"))
     }
 
     /// The no-identifier test: identifiers planted in every free-text field come out withheld.
