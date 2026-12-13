@@ -1,0 +1,169 @@
+import Foundation
+
+/// What the HeyCyan session says about its link, read off it in one go so the presentation below
+/// stays pure (Plan OC P0). Nothing here is Meta's: `AppState.isConnected` and `glassesPhase`
+/// describe Meta's link only, by rule, and are never fed from this.
+struct HeyCyanLinkReading: Equatable, Sendable {
+    /// A pair has been chosen on this phone (a remembered peripheral).
+    var hasChosenGlasses: Bool
+    var phase: HeyCyanLinkPhase
+    var lock: HeyCyanLockState
+    /// The glasses' own microphone stream is open; their camera waits until it is closed.
+    var microphoneOpen: Bool
+    var batteryLevel: Int?
+
+    static let nothingChosen = HeyCyanLinkReading(hasChosenGlasses: false, phase: .idle, lock: .unknown,
+                                                  microphoneOpen: false, batteryLevel: nil)
+}
+
+/// The glasses' status as the main screen and the glasses settings say it, for whichever family is
+/// chosen (Plan OC P0). Pure: given the family, Meta's phase and the HeyCyan reading, it gives the
+/// words, the tone and what a press does.
+///
+/// For Meta it changes nothing: the card keeps `SessionCardGlassesPill` and the settings keep
+/// `GlassesConnectRow`, both read from Meta's own link. Only the HeyCyan family is worded here.
+enum GlassesFamilyStatus {
+
+    enum Tone: Equatable, Sendable {
+        case ok, warn, quiet
+    }
+
+    /// What a press on the card's glasses pill does.
+    enum PillAction: Equatable, Sendable {
+        /// Ask to disconnect (the card's confirmation).
+        case disconnect
+        /// Connect to the remembered pair: one attempt, which the pill then shows.
+        case connect
+        /// Say what is wrong and where to fix it; nothing else.
+        case hint
+        /// Nothing to do but wait.
+        case none
+    }
+
+    /// The card's pill, for a family the card does not already know.
+    struct Pill: Equatable, Sendable {
+        let word: String
+        let tone: Tone
+        let showsLiveDot: Bool
+        let action: PillAction
+        let accessibilityHint: String
+        /// What `.hint` says.
+        let hint: String?
+    }
+
+    /// What the glasses settings show above everything else for the family.
+    struct Row: Equatable, Sendable {
+        enum Action: Equatable, Sendable {
+            /// Open the pairing flow: nothing chosen yet, or the chosen pair is not this family.
+            case pair
+            /// Connect the remembered pair, once.
+            case connect
+            /// Ask the glasses once more whether they are still locked.
+            case checkAgain
+            /// Disconnect, at the wearer's request.
+            case disconnect
+        }
+
+        /// Short status: "Connected", "Locked"…
+        let status: String
+        /// Why, and what to do about it.
+        let detail: String?
+        let action: Action?
+        let tone: Tone
+    }
+
+    // MARK: HeyCyan
+
+    /// The pill for HeyCyan glasses, or nil while no pair has been chosen (the card then says
+    /// nothing about glasses, as it does for Meta glasses nobody has added).
+    static func heyCyanPill(_ reading: HeyCyanLinkReading, glassesSupported: Bool) -> Pill? {
+        guard glassesSupported, reading.hasChosenGlasses else { return nil }
+        switch reading.phase {
+        case .ready:
+            if reading.lock == .locked {
+                return Pill(word: String(localized: "Glasses locked"), tone: .warn, showsLiveDot: false,
+                            action: .hint,
+                            accessibilityHint: String(localized: "Double-tap for how to unlock the glasses."),
+                            hint: HeyCyanLockState.instruction)
+            }
+            return Pill(word: String(localized: "Glasses attached"), tone: .ok, showsLiveDot: true,
+                        action: .disconnect,
+                        accessibilityHint: String(localized: "Double-tap to disconnect the glasses."),
+                        hint: nil)
+        case .connecting, .discovering, .opening:
+            return Pill(word: String(localized: "Connecting…"), tone: .warn, showsLiveDot: false,
+                        action: .none,
+                        accessibilityHint: String(localized: "Glasses are linking up."), hint: nil)
+        case .notThisFamily:
+            return Pill(word: String(localized: "Glasses not recognised"), tone: .quiet, showsLiveDot: false,
+                        action: .hint,
+                        accessibilityHint: String(localized: "Double-tap for what to do."),
+                        hint: notThisFamilyDetail)
+        case .idle, .disconnected:
+            return Pill(word: String(localized: "Glasses away"), tone: .quiet, showsLiveDot: false,
+                        action: .connect,
+                        accessibilityHint: String(localized: "Double-tap to connect the glasses."), hint: nil)
+        }
+    }
+
+    /// The glasses settings' top row for HeyCyan glasses.
+    static func heyCyanRow(_ reading: HeyCyanLinkReading) -> Row {
+        guard reading.hasChosenGlasses else {
+            return Row(status: String(localized: "Not set up"),
+                       detail: String(localized: "Pair your glasses from this app. It takes a minute, and ends with a test photo."),
+                       action: .pair, tone: .quiet)
+        }
+        switch reading.phase {
+        case .ready:
+            if reading.lock == .locked {
+                return Row(status: String(localized: "Locked"), detail: HeyCyanLockState.instruction,
+                           action: .checkAgain, tone: .warn)
+            }
+            if reading.microphoneOpen {
+                return Row(status: String(localized: "Connected"),
+                           detail: String(localized: "The glasses' microphone is on, so photos wait until it's off."),
+                           action: .disconnect, tone: .ok)
+            }
+            let battery = reading.batteryLevel.map { level -> String in
+                let percent = (Double(level) / 100).formatted(.percent)
+                return String(localized: "Battery \(percent).")
+            }
+            let unknownLock = reading.lock == .unknown
+                ? String(localized: "The first photo shows whether the glasses are locked.") : nil
+            let detail = [battery, unknownLock].compactMap { $0 }.joined(separator: " ")
+            return Row(status: String(localized: "Connected"), detail: detail.isEmpty ? nil : detail,
+                       action: .disconnect, tone: .ok)
+        case .connecting, .discovering, .opening:
+            return Row(status: String(localized: "Connecting…"), detail: nil, action: nil, tone: .warn)
+        case .notThisFamily:
+            return Row(status: String(localized: "Not recognised"), detail: notThisFamilyDetail,
+                       action: .pair, tone: .quiet)
+        case .idle, .disconnected:
+            return Row(status: String(localized: "Not connected"), detail: notConnectedDetail,
+                       action: .connect, tone: .quiet)
+        }
+    }
+
+    /// The short status the Devices & Privacy row shows beside "Glasses".
+    static func rowStatus(family: GlassesFamily, metaPhase: GlassesConnectionPhase, metaPaused: Bool,
+                          heyCyan: HeyCyanLinkReading) -> String {
+        switch family {
+        case .meta:
+            if metaPaused { return String(localized: "Paused") }
+            switch metaPhase {
+            case .connected: return String(localized: "Connected")
+            case .connecting: return String(localized: "Connecting…")
+            case .addedDisconnected: return String(localized: "Not connected")
+            case .noGlassesAdded: return String(localized: "Not added")
+            }
+        case .heyCyan:
+            return heyCyanRow(heyCyan).status
+        }
+    }
+
+    /// Why HeyCyan glasses are not connected. They never reconnect by themselves, so the first
+    /// thing to say is that a press is needed.
+    static let notConnectedDetail = String(localized: "These glasses connect only when you press Connect, while the app is open. If they don't, close the HeyCyan app fully: the glasses talk to one app at a time.")
+
+    static let notThisFamilyDetail = String(localized: "The chosen device doesn't answer the way HeyCyan glasses do. Pair again and pick your glasses from the list.")
+}
