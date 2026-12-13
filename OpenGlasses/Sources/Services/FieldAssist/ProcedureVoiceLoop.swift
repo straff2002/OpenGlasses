@@ -231,24 +231,77 @@ struct ProcedureAnswerRefusal: LocalizedError, Equatable {
 /// the app's existing wake-word and transcription path.
 @MainActor
 final class ProcedureVoiceLoop {
-    private let host: ProcedureAnswering
-    private let supportsOnDeviceRecognition: () -> Bool
-    /// The procedure the screen notice was said for, so it is said once a run.
-    private var screenNoticeSaidFor: String?
 
-    init(host: ProcedureAnswering, supportsOnDeviceRecognition: @escaping () -> Bool) {
-        self.host = host
-        self.supportsOnDeviceRecognition = supportsOnDeviceRecognition
+    /// What the loop made of one utterance.
+    enum Reply: Equatable {
+        /// The line to say.
+        case say(String)
+        /// The same "next" or "back" that just moved the procedure, delivered again: a recogniser
+        /// can hand one final over twice. Nothing moved, and there is nothing new to say.
+        case repeatedMove
     }
 
-    /// Handle one utterance. Nil when no procedure is running, so the words go on as before.
+    /// How long after a move the same words count as that move delivered again. The step is read
+    /// aloud after every move before the microphone listens again, which takes longer than this,
+    /// so a person's own second "next" never lands inside it.
+    static let repeatedMoveWindow: TimeInterval = 2
+
+    private let host: ProcedureAnswering
+    private let supportsOnDeviceRecognition: () -> Bool
+    private let now: () -> Date
+    /// The procedure the screen notice was said for, so it is said once a run.
+    private var screenNoticeSaidFor: String?
+    /// The last "next" or "back" that moved the procedure: its words, when, and the line said.
+    private var lastMove: (words: String, at: Date, line: String)?
+
+    init(host: ProcedureAnswering, supportsOnDeviceRecognition: @escaping () -> Bool,
+         now: @escaping () -> Date = Date.init) {
+        self.host = host
+        self.supportsOnDeviceRecognition = supportsOnDeviceRecognition
+        self.now = now
+    }
+
+    /// Handle one utterance. Nil when no procedure is running, so the words go on as before. A
+    /// repeated move returns the line it was answered with the first time.
     func handle(_ utterance: String, locale: Locale = .current) -> String? {
-        guard let presentation = host.activeProcedurePresentation else { return nil }
-        let line = carryOut(ProcedureVoiceDecider.decide(utterance, on: presentation, locale: locale),
-                            on: presentation, locale: locale)
-        guard !supportsOnDeviceRecognition(), screenNoticeSaidFor != presentation.procedureId else { return line }
-        screenNoticeSaidFor = presentation.procedureId
-        return ProcedureVoiceDecider.screenIsTheWayInLine + " " + line
+        switch respond(to: utterance, locale: locale) {
+        case .say(let line)?: return line
+        case .repeatedMove?: return lastMove?.line
+        case nil: return nil
+        }
+    }
+
+    /// Whether these are the words of the move just made, arriving again inside the window. True
+    /// even when that move finished the procedure, so the second delivery never goes on to a model.
+    func repeatsLastMove(_ utterance: String) -> Bool {
+        guard let lastMove else { return false }
+        let elapsed = now().timeIntervalSince(lastMove.at)
+        return elapsed >= 0 && elapsed < Self.repeatedMoveWindow
+            && ProcedureVoiceDecider.core(utterance) == lastMove.words
+    }
+
+    /// Carry out one utterance. Nil when no procedure is running and the words are not a repeat of
+    /// the move that ended it.
+    func respond(to utterance: String, locale: Locale = .current) -> Reply? {
+        if repeatsLastMove(utterance) { return .repeatedMove }
+        guard let presentation = host.activeProcedurePresentation else {
+            lastMove = nil
+            return nil
+        }
+        let intent = ProcedureVoiceDecider.decide(utterance, on: presentation, locale: locale)
+        var line = carryOut(intent, on: presentation, locale: locale)
+        if !supportsOnDeviceRecognition(), screenNoticeSaidFor != presentation.procedureId {
+            screenNoticeSaidFor = presentation.procedureId
+            line = ProcedureVoiceDecider.screenIsTheWayInLine + " " + line
+        }
+        let after = host.activeProcedurePresentation
+        let moved = after?.procedureId != presentation.procedureId || after?.step.id != presentation.step.id
+        if moved, intent == .next || intent == .back {
+            lastMove = (ProcedureVoiceDecider.core(utterance), now(), line)
+        } else {
+            lastMove = nil
+        }
+        return .say(line)
     }
 
     /// The current step, as said — for "read it aloud" on the screen and after a move.

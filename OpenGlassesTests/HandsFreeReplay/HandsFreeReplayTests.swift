@@ -99,10 +99,11 @@ final class HandsFreeReplayTests: XCTestCase {
         }
     }
 
-    func testAFixtureThatAdvancesOnEveryFinalIsCaught() async throws {
+    func testAFixtureThatDeliversEveryFinalIsCaughtAndTheProcedureStillMovesOnce() async throws {
         let outcome = try await replay(.photoArrives, fault: .deliversEveryFinal)
-        XCTAssertEqual(outcome.findings, [.eventOrder, .procedureAdvanced(times: 2)])
-        XCTAssertEqual(outcome.finalStepId, "finish", "the duplicate final moved the procedure on a second time")
+        XCTAssertEqual(outcome.findings, [.eventOrder], "the words were heard twice, which the order shows")
+        XCTAssertEqual(outcome.finalStepId, "check-current",
+                       "the voice loop takes the same \"next\" delivered twice as one move")
     }
 
     func testAFixtureThatLetsTheAcknowledgementClaimFirstAudioIsCaught() async throws {
