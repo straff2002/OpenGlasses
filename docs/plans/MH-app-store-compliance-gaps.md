@@ -1,5 +1,13 @@
 # Plan MH — App Store Compliance Gaps (a third-party checklist read against the store build)
 
+> **Changed by Plan [NO](NO-one-report-screen.md) P2 (written 2026-12-01, merged 2026-12-02):** *Report
+> this reply* opens the Send a Report screen on that one reply. Its conversation and technical details
+> can be chosen instead, never the day. It's still never offered in a private conversation. The review
+> notes change in draft PR 1320, merged with the release that has P2.
+>
+> **P3 (built 2026-12-02)** removed `SupportReportRequest`.
+> `ReportScreenRequest.reply` is the request now. See NO's *P3 as built*.
+
 **Status:** 🚧 P0 built 2026-11-18 (headless): the System Boot Time required-reason API is declared,
 with a guard test that reads the sources, and the three paywalls state an eligible introductory
 offer ("1 week free, then $4.99/month"). P1 built 2026-11-19 (headless): **Report this reply** on
@@ -12,7 +20,7 @@ membership to an Organization for the company; requested, not yet complete); 4 d
 **Track:** the phone-only App Store build (`OPENGLASSES_PHONE_ONLY=1`). Every change also reaches the
 glasses build, where it does no harm.
 **Builds on:**
-- [`reports/app-store-2026.10/submission-checklist.md`](../../reports/app-store-2026.10/submission-checklist.md),
+- `reports/app-store-2026.10/submission-checklist.md` (private),
   the evidence still owed against the exact archive. This plan adds to that list and does not
   replace it.
 - Roadmap W04.5 `PrivacyManifestReconciliationTests`, which now also checks required-reason APIs.

@@ -126,6 +126,9 @@ final class VanStockService {
     private let systemLink: SystemLink
 
     private var lastWrite: (signature: String, at: Date, answer: String)?
+    /// Why the write in hand was refused, as the scan sheet can say it. Only `recordScan` reads
+    /// it, having cleared it first; a spoken write's answer is its sentence.
+    private var scanProblem: StockScanFlow.Problem?
 
     init(store: VanStockStore? = nil,
          verify: (@MainActor (String) -> TaskPart)? = nil,
@@ -201,7 +204,7 @@ final class VanStockService {
             "\($0.part ?? "")~\($0.description ?? "")~\($0.quantity.map { String($0.scaled) } ?? "")~\($0.unit ?? "")~\($0.code ?? "")"
         }.joined(separator: "|")
         if let last = lastWrite, last.signature == signature, at.timeIntervalSince(last.at) < Self.duplicateWindow {
-            return "Already noted a moment ago, not noted twice. " + last.answer
+            return Self.alreadyNoted + last.answer
         }
         let result = run()
         let answer = Self.saying(result.answer, result.done)
@@ -218,6 +221,14 @@ final class VanStockService {
 
     /// The words for that place.
     var wording: StockPlaceWording { StockPlaceWording(place, clinical: isClinical) }
+
+    /// The job a movement is recorded against: none on a clinic's list (Plan NJ §1), so no job
+    /// reference, session or job record ever joins a dose. A van's movement takes the open job.
+    private func movementJob() -> Job? { isClinical ? nil : activeJob() }
+
+    /// The staff code kept on a clinic's movement (Plan NJ Decision 3): only on a clinic's list,
+    /// and only a code `StaffCode` takes. Never on a van's.
+    private func keptStaffCode(_ raw: String?) -> String? { isClinical ? StaffCode.clean(raw) : nil }
 
     private var lotComposer: StockLotComposer { StockLotComposer(wording: wording) }
 
@@ -251,7 +262,11 @@ final class VanStockService {
         case .several(let items): return composer.candidates(items, levels: log.levels)
         // Not "none on the van": the line that sounds like it is read out, to be asked about.
         case .near(let items): return composer.closest(items, to: line.reference, levels: log.levels)
-        case .none: return composer.notCarried(line.reference)
+        case .none:
+            // Nor is a line named another way: "none" is said only when nothing is like it.
+            let close = suggestions(line, in: log)
+            return close.isEmpty ? composer.notCarried(line.reference)
+                                 : composer.closest(close, to: line.reference, levels: log.levels)
         }
     }
 
@@ -311,7 +326,7 @@ final class VanStockService {
                 case .success(let chosen): lot = chosen
                 }
                 let before = log.level(of: found.item.id)
-                let job = self.activeJob()
+                let job = self.movementJob()
                 log.record(.loaded, itemID: found.item.id, quantity: quantity, at: at, batch: batch,
                            source: source, id: self.makeID(), jobSessionID: job?.sessionID,
                            jobReference: job?.reference, lotID: lot?.id)
@@ -357,7 +372,7 @@ final class VanStockService {
                 case .success(let chosen): lot = chosen
                 }
                 let before = log.level(of: found.item.id)
-                let job = self.activeJob()
+                let job = self.movementJob()
                 let movement = log.record(.used, itemID: found.item.id, quantity: quantity, at: at, batch: batch,
                                           source: source, id: self.makeID(), jobSessionID: job?.sessionID,
                                           jobReference: job?.reference, lotID: lot?.id)
@@ -384,7 +399,7 @@ final class VanStockService {
     }
 
     func remove(_ lines: [Line], reason: VanStockMovement.RemovalReason,
-                source: VanStockMovement.Source = .spoken) -> String {
+                source: VanStockMovement.Source = .spoken, staffCode: String? = nil) -> String {
         if let desk = systemDesk {
             guard let kept = desk.keptReason(for: reason) else {
                 return desk.composer.removalNotKept(keepsDamage: desk.keptReason(for: .damaged) != nil)
@@ -415,7 +430,8 @@ final class VanStockService {
                 }
                 let before = log.level(of: found.item.id)
                 log.record(.removed, itemID: found.item.id, quantity: quantity, at: at, batch: batch,
-                           source: source, id: self.makeID(), reason: reason, lotID: lot?.id)
+                           source: source, id: self.makeID(), reason: reason, lotID: lot?.id,
+                           staffCode: self.keptStaffCode(staffCode))
                 return (self.composer.removed(found.item, quantity: quantity, reason: reason, before: before,
                                               after: log.level(of: found.item.id)),
                         "\(found.item.phrase(quantity)) \(self.wording.takenFrom) (\(reason.rawValue))")
@@ -426,7 +442,7 @@ final class VanStockService {
     /// Doses or stock thrown out, for a reason (Plan MY §3): its own kind, never a removal. An
     /// expired lot may be wasted; that is what the expired refusal on a dose given offers.
     func waste(_ lines: [Line], reason: VanStockMovement.WasteReason,
-               source: VanStockMovement.Source = .spoken) -> String {
+               source: VanStockMovement.Source = .spoken, staffCode: String? = nil) -> String {
         if systemDesk != nil {
             return "\(StockPlaceWording.capitalised(wording.stockName)) here is held by the business's own system, "
                 + "so waste is recorded there, not on the phone. Nothing was changed."
@@ -454,7 +470,8 @@ final class VanStockService {
                 case .success(let chosen): lot = chosen
                 }
                 log.record(.wasted, itemID: found.item.id, quantity: quantity, at: at, batch: batch,
-                           source: source, id: self.makeID(), lotID: lot?.id, wasteReason: reason)
+                           source: source, id: self.makeID(), lotID: lot?.id, wasteReason: reason,
+                           staffCode: self.keptStaffCode(staffCode))
                 return (self.lotComposer.wasted(found.item, quantity: quantity, reason: reason, lot: lot,
                                                 after: log.level(of: found.item.id)),
                         self.lotComposer.wastedDone(found.item, quantity: quantity, reason: reason, lot: lot))
@@ -462,7 +479,7 @@ final class VanStockService {
         }
     }
 
-    func count(_ lines: [Line], source: VanStockMovement.Source = .spoken) -> String {
+    func count(_ lines: [Line], source: VanStockMovement.Source = .spoken, staffCode: String? = nil) -> String {
         if let desk = systemDesk { return desk.composer.refused(.count) }
         return write("count", lines) { log, said, batch, at in
             let line: Line
@@ -490,11 +507,12 @@ final class VanStockService {
                 if let lot = chosenLot {
                     // A count of one lot (Plan MY §6), checked against what the log held in it.
                     let lotBefore = log.level(of: found.item.id).lots[lot.id] ?? StockLotLevel(lotID: lot.id)
+                    let check = VanStockCountCheck(before: lotBefore, counted: quantity)
                     log.record(.counted, itemID: found.item.id, quantity: quantity, at: at, batch: batch,
-                               source: source, id: self.makeID(), lotID: lot.id)
+                               source: source, id: self.makeID(), lotID: lot.id,
+                               staffCode: Self.disagrees(check) ? self.keptStaffCode(staffCode) : nil)
                     let after = log.level(of: found.item.id)
                     let item = log.item(id: found.item.id) ?? found.item
-                    let check = VanStockCountCheck(before: lotBefore, counted: quantity)
                     var answer = self.lotComposer.lotCounted(item, lot: lot, newLot: log.lots.count > lotsBefore,
                                                              check: check, after: after)
                     if found.created { answer += " " + self.composer.newLineNote(item) }
@@ -503,12 +521,23 @@ final class VanStockService {
                 }
                 let before = log.level(of: found.item.id)
                 log.record(.counted, itemID: found.item.id, quantity: quantity, at: at, batch: batch,
-                           source: source, id: self.makeID())
+                           source: source, id: self.makeID(),
+                           staffCode: Self.disagrees(VanStockCountCheck(before: before, counted: quantity))
+                               ? self.keptStaffCode(staffCode) : nil)
                 let after = log.level(of: found.item.id)
                 let check = VanStockCountCheck(before: before, counted: after.onHand)
                 return (self.composer.counted(found.item, before: before, after: after, created: found.created),
                         "\(found.item.name) counted: \(found.item.figure(after.onHand)) \(self.wording.location)" + (check?.said(found.item.unit) ?? ""))
             }
+        }
+    }
+
+    /// Whether a count disagreed with the log (Plan NJ Decision 3): short or over. A count that
+    /// matched, or one with nothing to compare, keeps no staff code.
+    nonisolated static func disagrees(_ check: VanStockCountCheck?) -> Bool {
+        switch check {
+        case .short?, .over?: return true
+        case .matches?, .unreliable?, nil: return false
         }
     }
 
@@ -692,7 +721,13 @@ final class VanStockService {
         // An exception that only sounds like a line is asked about before anything is loaded:
         // leaving the wrong line short is as much a change as loading it.
         for line in exceptions {
-            if case .near(let items) = match(line, in: store.log) {
+            let items: [VanStockItem]
+            switch match(line, in: store.log) {
+            case .near(let near): items = near
+            case .none: items = suggestions(line, in: store.log)
+            case .one, .several: items = []
+            }
+            if !items.isEmpty {
                 return composer.misheard(items, reference: line.reference, levels: store.log.levels, mayCreate: false)
                     + " Once they say, record the top-up again, naming the part as \(w.list) has it."
             }
@@ -746,7 +781,11 @@ final class VanStockService {
             case .several(let items): answer = self.composer.candidates(items, levels: log.levels)
             case .near(let items):
                 answer = self.composer.misheard(items, reference: line.reference, levels: log.levels, mayCreate: false)
-            case .none: break
+            case .none:
+                let close = self.suggestions(line, in: log)
+                if !close.isEmpty {
+                    answer = self.composer.misheard(close, reference: line.reference, levels: log.levels, mayCreate: false)
+                }
             case .one(let item) where quantity != .zero && !quantity.fits(item.unit):
                 answer = Self.standardRefusal(item.name, unit: item.unit, wording: w) + " Nothing was changed."
             case .one(let item):
@@ -771,8 +810,10 @@ final class VanStockService {
     /// What `send_to_base` says before anything is staged: parts with no stock entry, and the
     /// day's extras still on board. Nil when there is nothing left to ask. Premises are asked
     /// about the open job's parts, as a vehicle is, and never about extras: their stock does not
-    /// travel (Plan MK §5).
-    func handoverQuestions() -> String? {
+    /// travel (Plan MK §5). The low list (`low`) is an order, not the end of a shift, so it asks
+    /// only about the job's parts, which change what is low; its second call has to name the list
+    /// and the amount again, so the question says which.
+    func handoverQuestions(low: VanStockHandover.OrderAmount? = nil) -> String? {
         let w = wording
         var lines: [String] = []
         let parts = jobUses.unrecorded()
@@ -780,15 +821,36 @@ final class VanStockService {
             lines.append("Before the stock is sent: there is no \(w.stockName) entry on the open job for "
                 + VanStockReconciler.named(parts) + ". Ask whether each \(w.cameFrom).")
         }
-        if w.family == .vehicle {
+        if low == nil, w.family == .vehicle {
             let extras = VanStockHandover.surplus(store.log, since: VanStockHandover.shiftStart(store.log, now: now(), calendar: calendar))
             if !extras.isEmpty, let question = w.extrasQuestion(extras.map { $0.item.phrase($0.extra) }.joined(separator: "; ")) {
                 lines.append(question)
             }
         }
         guard !lines.isEmpty else { return nil }
-        lines.append("Then call send_to_base again with 'answered' true.")
+        if let low {
+            lines.append("The low list is not staged yet. Once that is answered, call send_to_base again with "
+                + "all of 'send_list' 'low', 'order_amount' '\(low.rawValue)' and 'answered' true.")
+        } else {
+            lines.append("Then call send_to_base again with 'answered' true.")
+        }
         return lines.joined(separator: " ")
+    }
+
+    /// What `send_to_base` says instead of staging the low list: there is no readable list, the
+    /// question to answer first, or nothing is low. Nil when it can be staged. The question comes
+    /// before "nothing is low", because recording a part may make its line low.
+    func lowListHeldBack(_ amount: VanStockHandover.OrderAmount, answered: Bool) -> String? {
+        guard !store.isUnreadable else { return "There is no readable \(wording.listNoun) to send." }
+        if !answered, !store.log.isEmpty, let questions = handoverQuestions(low: amount) { return questions }
+        return store.log.lowItems.isEmpty ? low() + " Nothing was staged." : nil
+    }
+
+    /// The low list as it is sent: the lines `low()` gives, in its order. Nil when none is low.
+    func lowMessage(_ amount: VanStockHandover.OrderAmount) -> String? {
+        guard !store.isUnreadable else { return nil }
+        return VanStockHandover.lowMessage(store.log, amount: amount, van: store.van, now: now(),
+                                           calendar: calendar, kind: place)
     }
 
     /// The text that goes to base with the workbook.
@@ -837,7 +899,9 @@ final class VanStockService {
         let url = folder.appendingPathComponent(VanStockSheet.fileName(exportedAt: at, calendar: calendar, kind: kind))
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try VanStockSheet.data(store.log, van: store.van, exportedAt: at, calendar: calendar, kind: kind)
+            // A clinic's list leaves inventory-only (Plan NJ §2): by day, no times, no jobs.
+            try VanStockSheet.data(store.log, van: store.van, exportedAt: at, calendar: calendar, kind: kind,
+                                   clinical: isClinical)
                 .write(to: url, options: [.atomic, .completeFileProtection])
             return url
         } catch {
@@ -934,7 +998,7 @@ final class VanStockService {
         }.joined(separator: "|")
         if let last = lastWrite, last.signature == signature,
            at.timeIntervalSince(last.at) < Self.duplicateWindow {
-            return "Already recorded a moment ago, not recorded twice. " + last.answer
+            return Self.alreadyRecorded + last.answer
         }
 
         let batch = makeID()
@@ -956,8 +1020,29 @@ final class VanStockService {
     /// Nothing changed, nothing to say: `answer` unchanged.
     static func saying(_ answer: String, _ done: [String]) -> String {
         guard !done.isEmpty else { return answer }
-        return answer + "\n" + sayPrefix + done.joined(separator: "; ")
-            + ". Put this in the reply, whatever else the technician asked this turn."
+        return answer + "\n" + sayPrefix + done.joined(separator: "; ") + sayTail
+    }
+
+    /// Closes the same line.
+    private static let sayTail = ". Put this in the reply, whatever else the technician asked this turn."
+    /// How the reply opens when a model's retry was not written twice.
+    private static let alreadyRecorded = "Already recorded a moment ago, not recorded twice. "
+    private static let alreadyNoted = "Already noted a moment ago, not noted twice. "
+
+    /// What one spoken call came to, for the Activity trail.
+    enum CallChange: Equatable {
+        case made
+        /// The same call a moment ago made the change; this one did not make it again.
+        case alreadyMade
+        case none
+    }
+
+    /// Read from how the app's own sentence opens and closes the reply, and never from what is in
+    /// between, so nothing dictated can match. A call with several lines made a change if one of
+    /// them did.
+    static func change(in reply: String) -> CallChange {
+        guard reply.hasSuffix(sayTail) else { return .none }
+        return reply.hasPrefix(alreadyRecorded) || reply.hasPrefix(alreadyNoted) ? .alreadyMade : .made
     }
 
     // MARK: - Finding or making the line
@@ -978,6 +1063,13 @@ final class VanStockService {
         return matcher.match(number: line.part, description: line.description, code: line.code)
     }
 
+    /// The lines to ask about when a line matched none. A code names its line exactly, so words
+    /// said with one that is not on the list still suggest theirs.
+    private func suggestions(_ line: Line, in log: VanStockLog) -> [VanStockItem] {
+        VanStockMatcher(items: log.items, partsIndex: partsIndex())
+            .suggestions(number: line.part, description: line.description)
+    }
+
     /// The line a write is about. Only a load or a count may make a new one; anything else that
     /// matches nothing changes nothing. A line that only sounds like what was said is never
     /// written to: the technician is asked which they meant, and a load or a count starts a new
@@ -986,7 +1078,10 @@ final class VanStockService {
                         source: VanStockMovement.Source, mayCreate: Bool) -> Target {
         // The scan sheet chose the line already.
         if let itemID = line.itemID {
-            guard let item = log.item(id: itemID) else { return .failure(composer.notOnVan(line.reference)) }
+            guard let item = log.item(id: itemID) else {
+                scanProblem = .lineGone
+                return .failure(composer.notOnVan(line.reference))
+            }
             attach(line, to: item, in: &log, batch: batch, at: at, source: source)
             return .success(Found(item: log.item(id: item.id) ?? item, created: false))
         }
@@ -1027,7 +1122,12 @@ final class VanStockService {
             attach(line, to: item, in: &log, batch: batch, at: at, source: source)
             return .success(Found(item: log.item(id: item.id) ?? item, created: false))
         case .none:
-            guard mayCreate else { return .failure(composer.notOnVan(line.reference)) }
+            guard mayCreate else {
+                let close = suggestions(line, in: log)
+                return .failure(close.isEmpty
+                    ? composer.notOnVan(line.reference)
+                    : composer.misheard(close, reference: line.reference, levels: log.levels, mayCreate: false))
+            }
             return create(line, in: &log, batch: batch)
         }
     }
@@ -1157,6 +1257,13 @@ final class VanStockService {
     /// is refused, with the offer to record it as wasted (Decision 4).
     private func lotChoice(_ purpose: LotPurpose, item: VanStockItem, line: Line, log: inout VanStockLog,
                            batch: String, at: Date) -> Result<StockLot?, StockWriteRefusal> {
+        func refused(_ problem: StockScanFlow.Problem, _ sentence: String) -> Result<StockLot?, StockWriteRefusal> {
+            scanProblem = problem
+            return .failure(.init(sentence: sentence))
+        }
+        func several(_ candidates: [StockLot]) -> StockScanFlow.Problem {
+            .whichLot(line: item.name, lots: StockExpiry.oldestFirst(candidates).map(\.code))
+        }
         let lots = log.lots(of: item.id)
         let levels = log.level(of: item.id).lots
         let chosen: StockLot?
@@ -1165,22 +1272,22 @@ final class VanStockService {
             case .one(let lot):
                 chosen = lot
             case .several(let candidates):
-                return .failure(.init(sentence: lotComposer.whichLot(item, lots: candidates, levels: levels, today: today)))
+                return refused(several(candidates), lotComposer.whichLot(item, lots: candidates, levels: levels, today: today))
             case .none:
                 guard line.lotFromScan else {
-                    return .failure(.init(sentence: lotComposer.lotNotHeld(item, said: said, lots: lots)))
+                    return refused(.lotNotOnLine(lot: said, line: item.name), lotComposer.lotNotHeld(item, said: said, lots: lots))
                 }
                 switch purpose {
                 case .receive, .count:
                     guard let lot = log.addLot(id: makeID(), itemID: item.id, code: said, expiry: line.expiry,
                                                receivedAt: at, batch: batch) else {
-                        return .failure(.init(sentence: lotComposer.lotNotHeld(item, said: said, lots: lots)))
+                        return refused(.other, lotComposer.lotNotHeld(item, said: said, lots: lots))
                     }
                     return .success(lot)
                 case .give:
-                    return .failure(.init(sentence: lotComposer.newLotOnGiven(item, code: said)))
+                    return refused(.lotNotOnLine(lot: said, line: item.name), lotComposer.newLotOnGiven(item, code: said))
                 case .waste, .remove:
-                    return .failure(.init(sentence: lotComposer.lotNotHeld(item, said: said, lots: lots)))
+                    return refused(.lotNotOnLine(lot: said, line: item.name), lotComposer.lotNotHeld(item, said: said, lots: lots))
                 }
             }
         } else {
@@ -1190,24 +1297,27 @@ final class VanStockService {
                 chosen = nil
             case .give, .waste, .remove, .count:
                 if inStock.count > 1 {
-                    return .failure(.init(sentence: lotComposer.whichLot(item, lots: inStock, levels: levels, today: today)))
+                    return refused(several(inStock), lotComposer.whichLot(item, lots: inStock, levels: levels, today: today))
                 }
                 chosen = inStock.first
             }
         }
         if purpose == .give, VaccineStockPolicy.refusesExpiredGiven, let lot = chosen,
            StockExpiry.isExpired(lot, today: today) {
-            return .failure(.init(sentence: lotComposer.expiredOnGiven(item, lot: lot)))
+            return refused(.lotExpired(lot: lot.code, line: item.name), lotComposer.expiredOnGiven(item, lot: lot))
         }
         return .success(chosen)
     }
 
     // MARK: - The scan sheet (Plan MY §5)
 
-    /// What a tap on the scan sheet did: whether anything was recorded, and the read-back.
+    /// What a tap on the scan sheet did: whether anything was recorded, and the read-back. The
+    /// read-back is English, as everything the assistant reads is; the sheet shows `problem`,
+    /// which is set exactly when nothing was recorded.
     struct ScanOutcome: Equatable {
         let recorded: Bool
         let answer: String
+        var problem: StockScanFlow.Problem?
     }
 
     /// A new line the scan sheet is adding: its name and how many doses a carton holds.
@@ -1218,11 +1328,21 @@ final class VanStockService {
 
     /// Record one scanned carton as the sheet's choice says: on the line it resolved to, or as a
     /// new line. The sheet asks "Another one?" itself (`StockScanRepeatGuard`), so a tap is never
-    /// taken for a model's retry.
+    /// taken for a model's retry. A line the person chose for a code it did not carry ("Which line
+    /// is this?") keeps the code from now on, in the same entry as the movement, so one Undo takes
+    /// both back; a code already on another line is refused (`StockScanFlow.linkConflict`).
     func recordScan(_ action: StockScanFlow.Action, scan: StockScan, itemID: String?,
                     newLine: NewScannedLine? = nil, quantity: StockQuantity) -> ScanOutcome {
-        guard !store.isUnreadable else { return ScanOutcome(recorded: false, answer: unreadable) }
+        guard !store.isUnreadable else {
+            return ScanOutcome(recorded: false, answer: unreadable, problem: .listUnreadable)
+        }
+        if let itemID, let holder = StockScanFlow.linkConflict(scan, itemID: itemID, in: store.log) {
+            return ScanOutcome(recorded: false, answer: "That code is already on \(holder.name). Nothing was changed.",
+                               problem: .codeOnAnotherLine(holder.name))
+        }
         lastWrite = nil
+        scanProblem = nil
+        defer { scanProblem = nil }
         let line = Line(description: newLine?.name, quantity: quantity, code: scan.code, asNew: newLine != nil,
                         lot: scan.lot, lotFromScan: scan.lot != nil, expiry: scan.expiry,
                         dosesPerCarton: newLine?.dosesPerCarton, itemID: itemID)
@@ -1235,7 +1355,16 @@ final class VanStockService {
         case .counted: answer = count([line], source: .scanned)
         }
         lastWrite = nil
-        return ScanOutcome(recorded: store.log.movements.count > before, answer: answer)
+        guard store.log.movements.count == before else { return ScanOutcome(recorded: true, answer: answer) }
+        let problem: StockScanFlow.Problem
+        if let systemName {
+            problem = .heldBySystem(systemName)
+        } else if !quantity.isInRange || (quantity == .zero && action != .counted) {
+            problem = .amountOutOfRange
+        } else {
+            problem = scanProblem ?? .other
+        }
+        return ScanOutcome(recorded: false, answer: answer, problem: problem)
     }
 
     private func unknownUnit(_ raw: String) -> String {

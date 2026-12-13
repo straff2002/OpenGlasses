@@ -76,12 +76,15 @@ final class ClaudeOAuthService: ObservableObject {
         )
         do {
             let response = try await performTokenRequest(request)
+            // Signed out or started again while the exchange was out: leave it discarded.
+            guard pendingVerifier == verifier else { return false }
             adoptSignIn(ClaudeOAuth.Credentials(response: response))
             pendingVerifier = nil
             pendingState = nil
             lastError = nil
             return true
         } catch {
+            guard pendingVerifier == verifier else { return false }
             lastError = String(localized: "Sign-in failed: \(error.localizedDescription)")
             return false
         }

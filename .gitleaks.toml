@@ -38,12 +38,13 @@ useDefault = true
 
 [[allowlists]]
 description = """
-Curve25519 type names, not keys. `let privateKey: Curve25519.Signing.PrivateKey` is a Swift
+Curve25519 type names, not keys. `let privateKey: Curve25519.Signing.PrivateKey` (or
+`Curve25519.KeyAgreement.PrivateKey`, the X25519 sealing key's type) is a Swift
 property declaration; the "value" the detector picked up is a CryptoKit type. Scoped to the
 CryptoKit type name so an actual base64 key assigned to a variable of any name still fires.
 """
 regexTarget = "line"
-regexes = ['''Curve25519\.Signing\.(Private|Public)Key''']
+regexes = ['''Curve25519\.(Signing|KeyAgreement)\.(Private|Public)Key''']
 
 [[allowlists]]
 description = """
@@ -221,7 +222,7 @@ Transport/mobile-core/commission/fixtures.go, so there is no secret behind them.
 generic detector. Scoped to the two exact values AND the commissioning fixture files.
 """
 condition = "AND"
-paths = ['''^Contracts/fixtures/commission-[a-z-]+-v1\.(json|txt)$''', '''^Contracts/fixtures/commission-fixture-keys\.json$''']
+paths = ['''^Contracts/fixtures/commission-[a-z-]+-v[12](-[a-z-]+)?\.(json|txt)$''', '''^Contracts/fixtures/commission-fixture-keys\.json$''']
 regexes = [
   '''XNmlSele8WL46e\+W0GPnZwzSH0xVSbHoBuy5wsSIPCg=''',
   '''2hr21s5ALq78ys4P9AP3in9U/Q1/5XqTV7a58EF4A1Q=''',
@@ -287,3 +288,62 @@ regexes = [
   '''d8672ee2620b46cc518bf935fabc160e3f9167d56c958c445d43286df7fd93cd''',
   '''e6fba1754603e780b62ee4b6a25d9840d9210377dbf2f237d794d9de347bb829''',
 ]
+
+[[allowlists]]
+description = """
+The invented AI key in the office AI key contract fixtures (Contracts/office-ai-key.md), and that
+key sealed to the fictional service sealing key in the signed `set` request. Both are written by
+the office's fixture writer from fixed fictional keys published in vectors.json; the box opens
+only with that fictional key. Scoped to these exact strings in that fixture folder, so a real key
+still fires.
+"""
+condition = "AND"
+paths = ['''Contracts/fixtures/office-ai-key-v1/[^/]+\.json''']
+regexes = [
+  '''sk-test-0123456789abcdef''',
+  '''MoaJTNKEWm22oo\+\\?/BndgX4DlpiOFv04Qp5CuX942c2tOTk5OTk5OTk5OTk7FL3nZxzrreeb3bxuWdtKLfHIDkxePam4bfAWO15yHF5urYsA587qx''',
+]
+
+[[allowlists]]
+description = """
+A doc comment, not a key, in the first commit of the office AI key work: "The ephemeral public
+key, ChaCha20-Poly1305's nonce and its tag." The detector reads "key," as an assignment. The
+comment has since been reworded; this entry keeps the pull request's own history scan clean.
+Scoped to that sentence in that file.
+"""
+condition = "AND"
+paths = ['''Tools/LicenceIssuance/Sources/LicenceIssuance/OfficeAIKey\.swift''']
+regexTarget = "line"
+regexes = ['''/// The ephemeral public key, ChaCha20-Poly1305's nonce and its tag\.''']
+
+[[allowlists]]
+description = """
+Commissioning v2's company-secret fixtures (Contracts/commissioning.md section 2.6): the phone's
+PUBLIC X25519 sealing key, the fictional company secret (the SHA-256 of a public label) and that
+secret sealed to the fictional phone sealing key. All three come from public labels in
+Transport/mobile-core/commission/fixtures.go, so they open nothing real. Scoped to the three exact
+values AND the commissioning fixture files, so a real key in them still fires.
+"""
+condition = "AND"
+paths = ['''^Contracts/fixtures/commission-[a-z-]+-v2(-[a-z-]+)?\.json$''', '''^Contracts/fixtures/commission-fixture-keys\.json$''']
+regexes = [
+  '''oUOm0TxweKBUNZCSpCB6gikEIj6kNxvBpyA1gzqmWVo=''',
+  '''1wOke0MsNKxbh3K0HiS2Zh7oG2y/xxzIcd0rPYGQeZA=''',
+  '''U7L2RmrLH7t5tdk\+RzYuSk0pipTQzDvtryRBK\+fluUF\+rAIhrknyEyxL3Urfq/Vw3j4Ip4Y3xHMKCfQx\+eEUQqFNhk4Hyjvh0HdN9iLCrtB5S2jj\+K9H8H02RDU=''',
+]
+
+[[allowlists]]
+description = """
+The company-secret box's domain string, `avenkin.commission-secret.v1`, assigned to a constant
+named SecretDomain in the commissioning Go package. It is a public label bound into the box's
+associated data, not a credential. Scoped to the literal.
+"""
+regexes = ['''avenkin\.commission-secret\.v1''']
+
+[[allowlists]]
+description = """
+The office sealing key's fixed message, `avenkin.office-sealing-key.v1` (Contracts/office-ai-key.md), assigned to a
+constant named officeSealingKeyMessage in the office connection helper. It is the public label the administrator key
+signs to derive the sealing key, not a credential. Scoped to the literal.
+"""
+regexes = ['''avenkin\.office-sealing-key\.v1''']

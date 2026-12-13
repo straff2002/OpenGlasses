@@ -212,6 +212,41 @@ final class OrgProfileLeaseTests: XCTestCase {
         XCTAssertEqual(withheld, .some(licenceCode))
     }
 
+    func testARevokedPhoneCannotEnrolItselfAgain() async throws {
+        let manager = try enrolled()
+        now = start.addingTimeInterval(2 * day)
+        fetchResult = .success(Data(try profileDocument(revokedEnrolments: ["enrol-a"]).utf8))
+        await manager.renewIfDue()
+        XCTAssertEqual(manager.lease, .revoked)
+
+        let again = manager.review(document: try profileDocument(), source: .link, sourceURL: url)
+
+        guard case .failure(let refusal) = again else { return XCTFail("expected a refusal") }
+        XCTAssertEqual(refusal, .enrolmentRevoked)
+        XCTAssertEqual(stored?.revoked, true)
+        XCTAssertEqual(manager.lease, .revoked)
+    }
+
+    func testAReviewOpenedBeforeTheRevocationCannotBeApplied() async throws {
+        let manager = try enrolled()
+        let review = try manager.review(document: try profileDocument(), source: .link, sourceURL: url).get()
+        now = start.addingTimeInterval(2 * day)
+        fetchResult = .success(Data(try profileDocument(revokedEnrolments: ["enrol-a"]).utf8))
+        await manager.renewIfDue()
+
+        guard case .failure(let refusal) = manager.apply(review) else { return XCTFail("expected a refusal") }
+        XCTAssertEqual(refusal, .enrolmentRevoked)
+        XCTAssertEqual(stored?.revoked, true)
+    }
+
+    func testAProfileNamingThisEnrolmentAsRevokedIsNotApplied() throws {
+        let manager = try enrolled()
+        let incoming = manager.review(document: try profileDocument(revokedEnrolments: ["enrol-a"]),
+                                      source: .link, sourceURL: url)
+        guard case .failure(let refusal) = incoming else { return XCTFail("expected a refusal") }
+        XCTAssertEqual(refusal, .enrolmentRevoked)
+    }
+
     func testNamingThisEnrolmentRevokesItAndOnlyIt() async throws {
         let manager = try enrolled()
         now = start.addingTimeInterval(2 * day)

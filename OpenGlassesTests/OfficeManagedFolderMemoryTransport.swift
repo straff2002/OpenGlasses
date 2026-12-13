@@ -32,7 +32,7 @@ actor OfficeManagedFolderMemoryTransport: OfficeManagedFolderTransport {
         case noSuchChallenge, noSuchRemoval
         case notThisPhonesReport, anotherReportUnderThatOperation, noSuchAttachment, notTheBytesNamed
         case invalidBulkRequest, noSuchBulkContent, noSuchAssignment
-        case noSuchUpdate
+        case noSuchUpdate, noSuchRun
         case notThisPhonesManifest, notTheBundlesBytes, anotherManifestUnderThatBundle, noSuchRecording
     }
 
@@ -366,6 +366,61 @@ actor OfficeManagedFolderMemoryTransport: OfficeManagedFolderTransport {
         if let published = updateReceipts[updateID] { return String(decoding: published, as: UTF8.self) }
         let envelope = Self.sealed(payload, signatureBase64)
         updateReceipts[updateID] = envelope
+        return String(decoding: envelope, as: UTF8.self)
+    }
+
+    // MARK: Day runs
+
+    /// What sits in `control/runs/`, by identifier, and the receipts published for them.
+    private(set) var runFiles: [String: Data] = [:]
+    private(set) var runReceipts: [String: Data] = [:]
+    private var runReceiptPayloads: [String: Data] = [:]
+
+    func put(run: Data, id: String) { runFiles[id] = run }
+    /// The office takes a run out of the folder.
+    func remove(run id: String) { runFiles[id] = nil }
+
+    func dayRunsPending() async throws -> String {
+        String(decoding: try JSONSerialization.data(withJSONObject: isOpen ? Self.listing(runFiles) : []),
+               as: UTF8.self)
+    }
+
+    func dayRunReceiptPayload(runID: String, standing: String, at: Int64) async throws -> String {
+        guard isOpen else { throw Failure.notOpen }
+        if let built = runReceiptPayloads[runID] { return built.base64EncodedString() }
+        guard let envelope = runFiles[runID],
+              let fields = try? JSONSerialization.jsonObject(with: envelope) as? [String: Any],
+              let payload = (fields["payload"] as? String).flatMap({ Data(base64Encoded: $0) }),
+              let r = try? JSONSerialization.jsonObject(with: payload) as? [String: Any] else {
+            throw Failure.noSuchRun
+        }
+        func text(_ name: String) -> String { r[name] as? String ?? "" }
+        func number(_ name: String) -> Int64 { (r[name] as? NSNumber)?.int64Value ?? 0 }
+        // The order the transport writes a receipt in. Every value here is plain ASCII.
+        let members: [String] = [
+            #""version":1"#, #""kind":"avenkin.day-run-receipt""#,
+            #""runID":"\#(runID)""#, #""runSHA256":"\#(OfficeReport.digest(payload))""#,
+            #""organizationID":"\#(text("organizationID"))""#, #""enrolmentID":"\#(text("enrolmentID"))""#,
+            #""officeID":"\#(text("officeID"))""#, #""generation":\#(number("generation"))"#,
+            #""phoneTransportID":"\#(phoneTransportID)""#, #""day":"\#(text("day"))""#,
+            #""revision":\#(number("revision"))"#, #""outcome":"received""#,
+            #""standing":"\#(standing)""#, #""receivedAt":\#(at)"#,
+        ]
+        let built = Data(("{" + members.joined(separator: ",") + "}").utf8)
+        runReceiptPayloads[runID] = built
+        return built.base64EncodedString()
+    }
+
+    func publishDayRunReceipt(runID: String, signatureBase64: String) async throws -> String {
+        guard isOpen, let phoneKey else { throw Failure.notOpen }
+        guard let payload = runReceiptPayloads[runID] else { throw Failure.noSuchRun }
+        guard let signature = Data(base64Encoded: signatureBase64), signature.count == 64,
+              phoneKey.isValidSignature(signature, for: Data("Avenkin.DayRunReceipt.v1\0".utf8) + payload) else {
+            throw Failure.notThisPhonesSignature
+        }
+        if let published = runReceipts[runID] { return String(decoding: published, as: UTF8.self) }
+        let envelope = Self.sealed(payload, signatureBase64)
+        runReceipts[runID] = envelope
         return String(decoding: envelope, as: UTF8.self)
     }
 

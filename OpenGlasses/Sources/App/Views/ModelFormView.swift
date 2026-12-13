@@ -31,6 +31,11 @@ struct ModelFormView: View {
     @State private var scanMessage: String?
     /// Per-region workspace URL and key while a Model Studio template is being edited.
     @State private var regionDrafts = ModelStudioRegionDrafts()
+    /// The downloaded models, and the one local turns use.
+    @State private var localOnPhone = LocalModelSelection.OnPhone()
+    @State private var localChoice: LocalModelID?
+    /// What was chosen when this was last read. Nil until it has been.
+    @State private var localSelectionSeen: LocalModelID??
 
     // Account sign-in state (Anthropic, ChatGPT and xAI — rendered via the shared OAuthSignInRows)
     @ObservedObject private var claudeOAuth = ClaudeOAuthService.shared
@@ -94,15 +99,15 @@ struct ModelFormView: View {
         if selectedProvider == .local {
             // MARK: Local model section
             Section {
-                let downloaded = localDownloadedModels
-
-                if downloaded.isEmpty {
+                if localOnPhone.all.isEmpty {
                     OGStatusLabel("No models downloaded yet", kind: .warn)
                 } else {
-                    Picker("Model", selection: $model) {
-                        ForEach(downloaded, id: \.self) { modelId in
-                            Text(localDisplayName(modelId))
-                                .tag(modelId)
+                    // Both kinds, GGUF and MLX. It is the one choice Local Models makes too, so it
+                    // is made at once and not on Save.
+                    Picker("Model", selection: Binding(get: { localChoice }, set: { chooseLocal($0) })) {
+                        if localChoice == nil { Text("Choose a model").tag(LocalModelID?.none) }
+                        ForEach(localOnPhone.all, id: \.self) { id in
+                            Text(localDisplayName(id)).tag(LocalModelID?.some(id))
                         }
                     }
                 }
@@ -113,17 +118,18 @@ struct ModelFormView: View {
                     Label("Download & Manage Models", systemImage: "arrow.down.circle")
                         .frame(minHeight: rowMinHeight)
                 }
+                .onAppear(perform: refreshLocalModels)
 
                 Toggle("Vision (Image Input)", isOn: $supportsVision)
             } header: {
                 Text("Local Model")
             } footer: {
-                if localDownloadedModels.isEmpty {
+                if localOnPhone.all.isEmpty {
                     Text("Download a model first, then select it here. No internet needed after download.")
                 } else {
                     // The numbers come from the same budget the truncation logic enforces, so
                     // what this caption promises is what the model actually receives.
-                    Text("Select a downloaded model. Runs entirely on-device — no internet needed. \(Self.localContextCaption(modelId: model))")
+                    Text("Select a downloaded model. Runs entirely on-device — no internet needed. \(Self.localContextCaption(modelId: localChoice?.rawValue ?? model))")
                 }
             }
         } else {
@@ -643,13 +649,32 @@ struct ModelFormView: View {
 
     // MARK: - Local Model Helpers
 
-    /// List of downloaded local model IDs.
-    private var localDownloadedModels: [String] {
-        LocalLLMService().downloadedModelIds()
+    /// Read what is on the phone and which one local turns use. Coming back from Local Models with
+    /// another one chosen there, take that one, so Save doesn't put the old one back.
+    private func refreshLocalModels() {
+        localOnPhone = LocalModelSelection.onPhone()
+        let selected = LocalModelSelection.store().selectedID()
+        if let seen = localSelectionSeen, seen != selected, let selected, localOnPhone.mlx.contains(selected) {
+            model = selected.rawValue
+        }
+        localSelectionSeen = .some(selected)
+        localChoice = LocalModelSelection.modelForTurn(configured: LocalModelID(model), selected: selected,
+                                                       onPhone: localOnPhone)
     }
 
-    /// Convert "mlx-community/Qwen2.5-3B-Instruct-4bit" → "Qwen2.5 3B Instruct 4bit"
-    private func localDisplayName(_ modelId: String) -> String {
+    private func chooseLocal(_ id: LocalModelID?) {
+        guard let id else { return }
+        LocalModelSelection.store().select(id)
+        if localOnPhone.mlx.contains(id) { model = id.rawValue }
+        localSelectionSeen = .some(id)
+        localChoice = id
+    }
+
+    /// A GGUF model by the name it was installed with, and "mlx-community/Qwen2.5-3B-Instruct-4bit"
+    /// as "Qwen2.5 3B Instruct 4bit".
+    private func localDisplayName(_ id: LocalModelID) -> String {
+        if localOnPhone.gguf.contains(id) { return LocalModelSelection.installation(for: id).descriptor.displayName }
+        let modelId = id.rawValue
         guard let name = modelId.split(separator: "/").last else { return modelId }
         return String(name)
             .replacingOccurrences(of: "-", with: " ")

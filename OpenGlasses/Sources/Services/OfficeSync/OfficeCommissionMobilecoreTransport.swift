@@ -28,11 +28,12 @@ enum OfficeCommissionMobilecoreTransport {
         func redemptionSigningInput(invitationEnvelope: String, enrolmentID: String,
                                     phoneTransportID: String, phoneApplicationKey: String,
                                     appVersion: String, appBuild: String,
-                                    existingEnrolment: String, now: Int64) async throws -> String {
+                                    existingEnrolment: String, phoneSealingKey: String,
+                                    now: Int64) async throws -> String {
             try await call {
                 MobilecoreCommissionRedemptionSigningInput(
                     invitationEnvelope, enrolmentID, phoneTransportID, phoneApplicationKey,
-                    appVersion, appBuild, existingEnrolment, now, $0)
+                    appVersion, appBuild, existingEnrolment, phoneSealingKey, now, $0)
             }
         }
 
@@ -45,8 +46,9 @@ enum OfficeCommissionMobilecoreTransport {
             try await call { MobilecoreCommissionComparison(invitationEnvelope, redemptionEnvelope, $0) }
         }
 
-        func exchange(invitationEnvelope: String, redemptionEnvelope: String) async throws -> String {
-            try await call { MobilecoreCommissionExchange(invitationEnvelope, redemptionEnvelope, $0) }
+        func exchange(invitationEnvelope: String, redemptionEnvelope: String,
+                      phoneSealingPrivateKey: String) async throws -> String {
+            try await call { MobilecoreCommissionExchange(invitationEnvelope, redemptionEnvelope, phoneSealingPrivateKey, $0) }
         }
 
         private func call(_ body: @escaping @Sendable (NSErrorPointer) -> String) async throws -> String {

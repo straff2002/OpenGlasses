@@ -161,12 +161,12 @@ struct MainView: View {
                     .zIndex(1)
             }
         }
-        // An AI turn just failed: offer to send the details to support, from whatever tab the
+        // An AI turn just failed, or the app crashed: offer a report, from whatever tab the
         // person is on, rather than leaving them to find a report page.
         .overlay(alignment: .top) {
             if let prompt = appState.supportPrompt, !showOnboarding {
                 SupportPromptBanner(prompt: prompt,
-                                    onSend: { appState.openSupportReport(from: prompt) },
+                                    onSend: { appState.openReport(from: prompt) },
                                     onDismiss: { appState.dismissSupportPrompt() })
                     .padding(.top, 4)
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -232,7 +232,9 @@ struct MainView: View {
         }
         // Another surface asked for a tab — the Job tab's "Open conversation", so far. Cleared
         // here, so nothing is left holding a request that has already been honoured.
-        .onChange(of: appState.requestedTab) { _, requested in
+        // `initial`: a notification tapped while the app was not running asks before this view
+        // first appears, and must still land.
+        .onChange(of: appState.requestedTab, initial: true) { _, requested in
             guard let requested else { return }
             selectedTab = ModesTabPresentation.selection(
                 EditionPresentation.tab(requested, restricted: restricted), after: modesPresentation)
@@ -251,6 +253,10 @@ struct MainView: View {
         .preferredColorScheme(colorScheme)
         .sheet(isPresented: $appState.showManualPicker) {
             ManualPickerView(store: appState.conversationStore, threadID: appState.manualPickerThreadID)
+        }
+        // Plan NN: the Field Assist tile with no vault settled, whichever tab is showing.
+        .jobVaultPicker(isPresented: $appState.jobVaultPickerPresented) { id in
+            Task { await appState.continueQuickAction(jobVaultId: id) }
         }
         // Plan NH: the Standard subscription, from a refusal at zero, the Home line or the
         // allowance notification, whichever tab is showing.
@@ -290,6 +296,16 @@ struct MainView: View {
             VaultFileCitationSheet(vaultId: request.vaultId, filename: request.filename,
                                    section: request.section)
         }
+        .sheet(item: $appState.closedJobReportReview, onDismiss: appState.presentApprovedClosedJobReport) { review in
+            ReportSendSheet(plan: review.plan,
+                            onContinue: { appState.approveClosedJobReport(review, choice: $0) },
+                            onCancel: { appState.closedJobReportReview = nil },
+                            workizAvailable: appState.workizReportEligible(sessionID: review.sessionID),
+                            onWorkiz: {
+                                appState.closedJobReportReview = nil
+                                appState.sendReportToWorkiz(sessionID: review.sessionID)
+                            })
+        }
         // The job report, filled in and waiting for the operator's thumb (Plan EM P2). Presented
         // from here because "send the job report" can be said on any tab, and a report nobody can
         // see is a report nobody can send.
@@ -321,10 +337,9 @@ struct MainView: View {
         }
         // A job handover to an expert (Plan KM P1), asked for by voice on any tab or from the job.
         .modifier(ExpertHandoverSheetHost(sends: appState.jobSends))
-        // The support report, read in full before it is sent (support ask 2026-09-26).
-        .sheet(item: $appState.supportReportRequest) { request in
-            SupportReportSheet(request: request)
-                .environmentObject(appState)
+        // The report screen (Plan NO): the whole file, read before it is sent.
+        .sheet(item: $appState.reportRequest) { request in
+            ReportScreen(request: request, appState: appState)
         }
         .environmentObject(workspace)
         .environmentObject(manualPresentation)
@@ -354,10 +369,12 @@ struct MainView: View {
     /// is every sheet this view presents from the root.
     private var sendReviewFacts: SendReviewTabPolicy.Facts {
         let manualSheetUp = appState.manualFigureRequest.map { !presentsManualInline($0) } ?? false
-        let sheetUp = appState.showManualPicker || appState.phoneCameraRequest != nil
+        let sheetUp = appState.showManualPicker || appState.jobVaultPickerPresented
+            || appState.phoneCameraRequest != nil
             || appState.toolPhotoRequest != nil || appState.pendingSiriContent != nil || manualSheetUp
             || appState.vaultFileRequest != nil || appState.deliveryComposerRequest != nil
-            || appState.deliveryShareItem != nil || appState.supportReportRequest != nil
+            || appState.closedJobReportReview != nil
+            || appState.deliveryShareItem != nil || appState.reportRequest != nil
             || appState.jobSends.handoverDraft != nil
             || appState.draftComposerRequest != nil || appState.myDayPageRequested
         return .init(reviewID: appState.pendingTranscript?.id, onboarding: showOnboarding,

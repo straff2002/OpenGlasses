@@ -59,6 +59,18 @@ enum VanStockSheet {
         }
     }
 
+    /// The column a line's category is written under, after the others so every older workbook's
+    /// columns keep their places. Written only when some line has a category: a list nobody
+    /// grouped writes the workbook it always has. The reader takes it as one of `categoryHeaders`,
+    /// so an export imported back keeps each line's group.
+    static let categoryColumnTitle = "Category"
+    static let categoryColumnLayout = XLSX.Column(width: 20, isText: true)
+
+    /// Whether the stock sheet for this log has a Category column.
+    static func writesCategory(_ log: VanStockLog) -> Bool {
+        log.items.contains { $0.category != nil }
+    }
+
     // MARK: - The place
 
     /// The stock sheet's name for a place: "Van stock", "Store stock", "Stock" (Plan MK §3).
@@ -107,16 +119,27 @@ enum VanStockSheet {
 
     /// The workbook. With no kind given, the place in force for `van` (`kind(for:)`).
     static func data(_ log: VanStockLog, van: VanIdentity? = nil, exportedAt: Date,
-                     calendar: Calendar = .current, kind: StockPlace.Kind? = nil) -> Data {
-        XLSXWriter.data(for: workbook(log, van: van, exportedAt: exportedAt, calendar: calendar, kind: kind),
+                     calendar: Calendar = .current, kind: StockPlace.Kind? = nil, clinical: Bool = false) -> Data {
+        XLSXWriter.data(for: workbook(log, van: van, exportedAt: exportedAt, calendar: calendar, kind: kind,
+                                      clinical: clinical),
                         modified: exportedAt)
     }
 
+    /// The sheet a clinic's export has in place of History (Plan NJ §2).
+    static let clinicalHistorySheetName = "By day"
+
+    /// The workbook. A clinic's list (`clinical`) leaves the phone inventory-only (Plan NJ §2): its
+    /// history is `ClinicalStockShareRow`s by day (by week for a sensitive line) with small figures
+    /// printed as "fewer than 5", never a movement with its time or a job; "Last changed" is a day.
+    /// The stock sheet's levels stay exact, because a takeover reads them back.
     static func workbook(_ log: VanStockLog, van: VanIdentity? = nil, exportedAt: Date,
-                         calendar: Calendar = .current, kind: StockPlace.Kind? = nil) -> XLSX.Workbook {
+                         calendar: Calendar = .current, kind: StockPlace.Kind? = nil,
+                         clinical: Bool = false) -> XLSX.Workbook {
         let kind = kind ?? Self.kind(for: van)
         let rows = VanStockRows.rows(log)
-        var stock: [[XLSX.Cell]] = [Column.allCases.map { .text($0.rawValue) }]
+        let withCategory = writesCategory(log)
+        var stock: [[XLSX.Cell]] = [Column.allCases.map { .text($0.rawValue) }
+                                    + (withCategory ? [.text(categoryColumnTitle)] : [])]
         for row in rows {
             let item = row.item
             let level = row.level
@@ -136,11 +159,13 @@ enum VanStockSheet {
                 case .onOrder: return level.onOrder > .zero ? figure(level.onOrder) : .empty
                 case .needsCount: return level.unreliable ? .text("Yes") : .empty
                 case .bin: return item.bin.map(XLSX.Cell.text) ?? .empty
-                case .lastChanged: return level.asOf.map { .text(stamp($0, calendar)) } ?? .empty
+                case .lastChanged:
+                    return level.asOf.map { .text(clinical ? StockDay($0, calendar: calendar).description : stamp($0, calendar)) } ?? .empty
                 case .itemID: return .text(item.id)
                 }
-            })
+            } + (withCategory ? [item.category.map(XLSX.Cell.text) ?? .empty] : []))
         }
+        let stockColumns = Column.allCases.map(\.layout) + (withCategory ? [categoryColumnLayout] : [])
 
         var names = Dictionary(log.items.map { ($0.id, $0.name) }) { first, _ in first }
         // A line no longer on the list, deleted or taken back, is named by the last description
@@ -177,8 +202,17 @@ enum VanStockSheet {
             if let place = van.place { meta.append([.text(placeKey), .text(place.rawValue)]) }
         }
 
+        if clinical {
+            return XLSX.Workbook(sheets: [
+                XLSX.Sheet(name: stockSheetName(kind), columns: stockColumns, rows: stock),
+                ClinicalStockShare.sheet(ClinicalStockShare.rows(log, calendar: calendar), name: clinicalHistorySheetName),
+                XLSX.Sheet(name: metaSheetName,
+                           columns: [XLSX.Column(width: 16, isText: true), XLSX.Column(width: 28, isText: true)],
+                           rows: meta, isHidden: true),
+            ])
+        }
         return XLSX.Workbook(sheets: [
-            XLSX.Sheet(name: stockSheetName(kind), columns: Column.allCases.map(\.layout), rows: stock),
+            XLSX.Sheet(name: stockSheetName(kind), columns: stockColumns, rows: stock),
             XLSX.Sheet(name: historySheetName,
                        columns: [XLSX.Column(width: 18, isText: true), XLSX.Column(width: 38), XLSX.Column(width: 22),
                                  XLSX.Column(width: 10), XLSX.Column(width: 16, isText: true), XLSX.Column(width: 10)],
@@ -241,6 +275,8 @@ enum VanStockSheet {
             let bin: String?
             /// Short forms and brand names the sheet gave for it, kept as its codes.
             var otherNames: [String] = []
+            /// The group the sheet put it in: "Respiratory".
+            var category: String?
             var id: Int { row }
         }
 
@@ -309,7 +345,8 @@ enum VanStockSheet {
         .partNumber: ["part", "part number", "part no", "part #", "item", "number", "sku",
                       "code", "item code", "product code", "tariff", "tariff code", "billing code", "fee code"],
         .description: ["description", "desc", "name", "item description"],
-        .onHand: ["on hand", "qty", "quantity", "count", "stock"],
+        .onHand: ["on hand", "qty", "quantity", "count", "stock",
+                  "quantity on hand", "qty on hand", "stock on hand", "on hand quantity"],
         .unit: ["unit", "units", "uom"],
         .standard: ["standard", "par", "stock to", "standard load"],
         .minimum: ["min", "minimum", "reorder point"],
@@ -324,6 +361,28 @@ enum VanStockSheet {
         "abbreviation", "abbrev", "short name", "also known as", "aka", "other names", "aliases",
         "brand", "brands", "brand name", "brand names", "trade name", "trade names",
     ]
+
+    /// Headers that name a vaccine's own short code in a clinic's table ("Immunization #", five
+    /// letters and digits). Read as `headerCode`, which keeps the number sign `headerWord` trims,
+    /// so a bare "Immunization" column, which may hold the vaccine's name, is not one. The code
+    /// becomes one of the line's codes, beside the short forms and brand names (Plan MY §8).
+    static let immunisationCodeHeaders: Set<String> = {
+        var words: Set<String> = []
+        for stem in ["immunization", "immunisation", "vaccine"] {
+            for suffix in ["#", "no", "number", "code", "id"] { words.insert("\(stem) \(suffix)") }
+        }
+        return words
+    }()
+
+    /// Headers whose cells are the group a line is listed under: a clinic table's
+    /// "Respiratory" or "Routine" (Plan MY §8). Read in only, like the other names.
+    static let categoryHeaders: Set<String> = [
+        "category", "categories", "group", "vaccine category", "vaccine group",
+        "immunization category", "immunisation category",
+    ]
+
+    /// The longest category kept. A cell that holds more is not a group's name.
+    static let categoryLengthLimit = 60
 
     /// The most other names one row may give, and the longest one: a cell that holds more is
     /// not a list of names.
@@ -372,6 +431,8 @@ enum VanStockSheet {
         let binCell: String?
         /// Every name the row's other-names columns give, in order, each once.
         var otherNames: [String] = []
+        /// The row's category, or nil when the sheet has no such column or the cell is empty.
+        var category: String?
 
         var onHand: StockQuantity? { onHandCell ?? nil }
         var minimum: StockQuantity? { minimumCell ?? nil }
@@ -395,7 +456,7 @@ enum VanStockSheet {
         // sheet that is not the meta sheet, as a workbook somebody else wrote is (Plan MK §3).
         let sheet = sheets.first { stockSheetNames.contains($0.name) }
             ?? sheets.first { !$0.isHidden && $0.name != metaSheetName }
-        guard let sheet, let (headerIndex, columns, otherNameColumns) = header(in: sheet.rows) else {
+        guard let sheet, let (headerIndex, columns, otherNameColumns, categoryColumn) = header(in: sheet.rows) else {
             return .failure(.noRecognisableHeader)
         }
         var read = Read()
@@ -471,7 +532,8 @@ enum VanStockSheet {
                 onOrder: numbers[.onOrder] ?? nil,
                 needsCount: (cell(.needsCount) ?? "").lowercased() == "yes",
                 standardSetByBase: setByOutsideWords.contains((cell(.standardSetBy) ?? "").lowercased()),
-                binCell: cell(.bin), otherNames: Array(otherNames.prefix(otherNamesLimit))))
+                binCell: cell(.bin), otherNames: Array(otherNames.prefix(otherNamesLimit)),
+                category: categoryColumn.flatMap { $0 < cells.count ? Self.category(in: cells[$0]) : nil }))
         }
         return .success(read)
     }
@@ -501,7 +563,7 @@ enum VanStockSheet {
                 proposal.newLines.append(.init(
                     row: row.number, number: row.partNumber, description: row.description ?? "",
                     unit: row.unit ?? .each, onHand: row.onHand, minimum: row.minimum,
-                    standard: row.standard, bin: row.bin, otherNames: row.otherNames))
+                    standard: row.standard, bin: row.bin, otherNames: row.otherNames, category: row.category))
                 continue
             }
             if let earlier = seen[item.id] {
@@ -536,6 +598,8 @@ enum VanStockSheet {
             }
             // Names are only ever added: a sheet without one leaves the line's codes as they are.
             for name in row.otherNames where !item.codes.contains(name) { changes.append(.addCode(name)) }
+            // An empty category cell leaves the line's own: the column is read in only.
+            if let category = row.category, category != item.category { changes.append(.category(category)) }
             if !changes.isEmpty { proposal.edits.append(.init(itemID: item.id, name: item.name, changes: changes)) }
         }
 
@@ -584,7 +648,7 @@ enum VanStockSheet {
                                    unit: line.unit, minimum: line.minimum, standard: line.standard,
                                    standardSetBy: line.standard == nil ? nil : .van, bin: line.bin,
                                    codes: line.otherNames,
-                                   verified: checked?.verified ?? false, batch: batch)
+                                   verified: checked?.verified ?? false, category: line.category, batch: batch)
             if let onHand = line.onHand {
                 log.record(.counted, itemID: item.id, quantity: onHand, at: at, batch: batch, source: .sheet, id: makeID())
             } else {
@@ -599,19 +663,38 @@ enum VanStockSheet {
 
     // MARK: - Reading a sheet
 
+    /// The stock sheet's header row as `rows(from:)` finds it, with the columns it reads (Plan NJ
+    /// §1): every recognised column, the other-names columns and the category. Nil when no row is
+    /// a header. Column names only; nothing under them.
+    static func headerCells(in sheets: [XLSXReader.Sheet]) -> (headings: [String], used: Set<Int>)? {
+        let sheet = sheets.first { stockSheetNames.contains($0.name) }
+            ?? sheets.first { !$0.isHidden && $0.name != metaSheetName }
+        guard let sheet, let (headerIndex, columns, otherNameColumns, categoryColumn) = header(in: sheet.rows) else {
+            return nil
+        }
+        var used = Set(columns.values).union(otherNameColumns)
+        if let categoryColumn { used.insert(categoryColumn) }
+        return (sheet.rows[headerIndex], used)
+    }
+
     /// The header row, where each recognised column is, and the other-names columns. A header
     /// names a part or a description and at least one of the figures, or, for a list of what is
     /// kept with no figures yet (a clinic's vaccine list), both a part and a description: its
     /// levels come from the first count.
-    private static func header(in rows: [[String]]) -> (Int, [Column: Int], [Int])? {
+    private static func header(in rows: [[String]]) -> (Int, [Column: Int], [Int], Int?)? {
         for (offset, row) in rows.prefix(10).enumerated() {
             var found: [Column: Int] = [:]
             var otherNames: [Int] = []
+            var category: Int?
             for (index, raw) in row.enumerated() {
                 let word = headerWord(raw)
                 guard !word.isEmpty else { continue }
-                if otherNamesHeaders.contains(word) {
+                if otherNamesHeaders.contains(word) || immunisationCodeHeaders.contains(headerCode(raw)) {
                     otherNames.append(index)
+                    continue
+                }
+                if categoryHeaders.contains(word) {
+                    if category == nil { category = index }
                     continue
                 }
                 guard let column = headerSynonyms.first(where: { $0.value.contains(word) })?.key
@@ -622,7 +705,7 @@ enum VanStockSheet {
             let namesALine = found[.partNumber] != nil || found[.description] != nil
             let hasAFigure = found[.onHand] != nil || found[.standard] != nil || found[.minimum] != nil
             let isACatalogue = found[.partNumber] != nil && found[.description] != nil
-            if namesALine && (hasAFigure || isACatalogue) { return (offset, found, otherNames) }
+            if namesALine && (hasAFigure || isACatalogue) { return (offset, found, otherNames, category) }
         }
         return nil
     }
@@ -632,6 +715,23 @@ enum VanStockSheet {
     static func headerWord(_ raw: String) -> String {
         let beforeNote = raw.split(separator: "(", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? raw
         return beforeNote.lowercased().trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(.punctuationCharacters))
+    }
+
+    /// A header cell with its number sign kept: lower case, a note in brackets dropped, spaces
+    /// run together and a stop or colon trimmed from the end. "Immunization #", "Immunization#"
+    /// and "Immunization No." are "immunization #", "immunization #" and "immunization no".
+    static func headerCode(_ raw: String) -> String {
+        let beforeNote = raw.split(separator: "(", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? raw
+        let spaced = beforeNote.lowercased().replacingOccurrences(of: "#", with: " # ")
+        return spaced.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            .trimmingCharacters(in: CharacterSet(charactersIn: ".:").union(.whitespaces))
+    }
+
+    /// A category cell, trimmed, with its spaces run together. Nil for an empty cell or one
+    /// longer than `categoryLengthLimit`.
+    static func category(in cell: String) -> String? {
+        let value = cell.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        return value.isEmpty || value.count > categoryLengthLimit ? nil : value
     }
 
     static func match(id: String?, number: String?, description: String?, in log: VanStockLog) -> VanStockItem? {

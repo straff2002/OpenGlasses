@@ -163,6 +163,13 @@ ensure_personal_capabilities() {
     "$buddy" -c "Add :com.apple.developer.weatherkit bool true" "$file"
     echo "  Added com.apple.developer.weatherkit to $file"
   fi
+  # Associated Domains (Plan NS P5): a supplier's in-store code opens the app in one tap from the
+  # iPhone Camera as a universal link on the licence host.
+  if ! "$buddy" -c "Print :com.apple.developer.associated-domains" "$file" >/dev/null 2>&1; then
+    "$buddy" -c "Add :com.apple.developer.associated-domains array" "$file"
+    "$buddy" -c "Add :com.apple.developer.associated-domains:0 string applinks:licence.avenkin.com" "$file"
+    echo "  Added com.apple.developer.associated-domains to $file"
+  fi
 }
 
 if [[ "${1:-}" == "--from-commit" ]]; then

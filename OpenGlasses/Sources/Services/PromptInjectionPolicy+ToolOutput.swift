@@ -34,6 +34,9 @@ extension PromptInjectionPolicy {
         // web page — handed back over x-callback-url. Custom Shortcut tools are caught by the
         // registry instead (`NativeTool.isUserDefined`), however they are named.
         "run_shortcut",
+        // Skill names and descriptions are the gateway's, and its free-text answers are an
+        // agent's: neither is the app's own words.
+        "openclaw_skills",
     ]
 
     /// Whether a tool's output must be treated as untrusted data. The named tools above, the

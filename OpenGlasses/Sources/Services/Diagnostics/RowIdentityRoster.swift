@@ -58,6 +58,12 @@ enum RowIdentityRoster {
             .init(.distinct, #"each Badge case appended at most once and every case has its own fixed text (AddOnSheetModel.swift:100)"#),
         #"AssistingHandoverView.swift|held.changes.lines|\.self"#:
             .init(.distinct, #"HandoverChanges.between notes each Section once with its own sentence (HeldHandover.swift:106)"#),
+        #"BillingCheckSheet.swift|header|\.self"#:
+            .init(.menuOptionsMayRepeat, #"Picker options from a billing export's header row; only blanks dropped (BillingCheckSheet.swift:105), names can repeat"#),
+        #"BillingCheckSheet.swift|result.sharedCodes|\.tariff"#:
+            .init(.distinct, #"built from the keys of the shared-tariff dictionary (BillingExportReader.swift:152)"#),
+        #"BillingCheckSheet.swift|result.reconciliation.unmatchedVaccines|\.vaccine"#:
+            .init(.distinct, #"built from the keys of the unmatched-vaccine dictionary (ImmunisationReconciliation.swift:197)"#),
         #"DiarizationSettingsView.swift|models|\.self"#:
             .init(.picker, #"Model Picker options; literal [nova-3, nova-2, nova-2-meeting] (DiarizationSettingsView.swift:14)"#),
         #"DocumentsView.swift|groups|\.namespace"#:
@@ -74,10 +80,10 @@ enum RowIdentityRoster {
             .init(.picker, #"Check in Picker; fixed cadences with distinct codeValues, current one added only if missing (GoalsScreenModel.swift:217)"#),
         #"HIPAASettingsView.swift|framework.coveredSafeguards|\.self"#:
             .init(.notARow, #"VStack inside a framework DisclosureGroup; per-framework literal enum lists with no repeats (HIPAASettingsView.swift:61)"#),
-        #"HIPAASettingsView.swift|framework.organisationalRequirements|\.self"#:
-            .init(.notARow, #"VStack inside a framework DisclosureGroup; per-framework literal sentence lists with no repeats (HIPAASettingsView.swift:83)"#),
-        #"HIPAASettingsView.swift|retentionOptions|\.self"#:
-            .init(.picker, #"Auto-Purge Picker; literal [30, 60, 90, 180, 365, 0] (HIPAASettingsView.swift:226)"#),
+        #"HIPAASettingsView.swift|framework.organisationalRequirements(in: jurisdiction)|\.self"#:
+            .init(.notARow, #"VStack inside a framework DisclosureGroup; per-framework literal sentence lists with no repeats, and the Canada entry's duties are distinct sentences (agreement, breach, PIA, user activity, PIPEDA) (CanadianHealthAct.swift)"#),
+        #"HIPAASettingsView.swift|retentionChoices|\.self"#:
+            .init(.picker, #"Auto-Purge Picker; literal [30, 60, 90, 180, 365, 0], with an organisation's figure added in front only when it is not among them (HIPAASettingsView.swift retentionChoices)"#),
         #"HealthVaultEditorView.swift|store.manifest.files|\.self"#:
             .init(.constant, #"built-in health vault manifest lists six distinct markdown files (VaultRegistry.swift:105)"#),
         #"HomeActionEditorSheet.swift|HomeActionIcons.curated|\.symbol"#:
@@ -104,6 +110,8 @@ enum RowIdentityRoster {
             .init(.notARow, #"chips in a PillFlowLayout inside one VStack row; ids appended only if not already present (LiveHintsService.swift:474)"#),
         #"MCPCatalogView.swift|entry.scopes|\.self"#:
             .init(.constant, #"scopes from the bundled mcp-catalog.json; no entry repeats a scope today, though the loader does not check"#),
+        #"ModelPickerSheet.swift|localModels|\.self"#:
+            .init(.distinct, #"the sorted union of two sets, the MLX and GGUF models on the phone (LocalModelSelection.swift:235)"#),
         #"MusicSettingsView.swift|speakers.filter { !hiddenSpeakers.contains($0.entityId) }|\.entityId"#:
             .init(.picker, #"Default Speaker Picker; Home Assistant /api/states returns one state per entity_id (not deduped locally)"#),
         #"MusicSettingsView.swift|speakers|\.entityId"#:
@@ -196,6 +204,8 @@ enum RowIdentityRoster {
             .init(.menuOptionsMayRepeat, #"select Picker options from a skill pack manifest; SkillPackValidator does not check options for repeats"#),
         #"SkillPacksSettingsView.swift|declarations|\.key"#:
             .init(.deduplicated, #"SkillPackManifest drops a setting key declared twice while decoding (SkillPackManifest.swift:242)"#),
+        #"SupplierCardViews.swift|review.branches|\.name"#:
+            .init(.distinct, #"a card's branch names are refused twice (SupplierCard.problem, branchKey), so a verified card's branches are distinct"#),
         #"StockReportView.swift|line.lots|\.lotID"#:
             .init(.distinct, #"lot ids minted fresh per lot by addLot (UUID or makeID) and listed once per lot (VanStockLedger.swift:98)"#),
         #"StockReportView.swift|report.wastedByReason|\.reason"#:
@@ -230,6 +240,8 @@ enum RowIdentityRoster {
             .init(.notARow, #"VStack inside a warning block; static list of four different sentences (VaultLinkReview.swift:60)"#),
         #"VaultManagerView.swift|indexing.runs.values.sorted { $0.vaultId < $1.vaultId }|\.vaultId"#:
             .init(.distinct, #"values of the runs dictionary, each Run stored under its own vaultId (VaultIndexingMonitor.swift:89)"#),
+        #"VaultSetupView.swift|manifest?.documents ?? []|\.file"#:
+            .init(.deduplicated, #"installed manifests pass VaultValidator refusing a repeated document (VaultValidator.swift:69); addManual avoids taken names"#),
         #"WorkizSettingsView.swift|TimeZone.knownTimeZoneIdentifiers|\.self"#:
             .init(.distinct, #"system knownTimeZoneIdentifiers, unique identifiers"#),
         #"WritingStyleSettingsView.swift|sent|\.self"#:

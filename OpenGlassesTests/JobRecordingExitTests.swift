@@ -64,13 +64,11 @@ final class JobRecordingExitTests: XCTestCase {
     /// would be a reader nobody argued for.
     func testOnlyTheTwoStoresBuildAPathIntoAJobsRecordingFolder() throws {
         let allowed: Set<String> = ["JobRecordingCaptureStore.swift", "JobRecordingBundleStore.swift"]
-        guard let walker = FileManager.default.enumerator(at: Self.sourcesRoot, includingPropertiesForKeys: nil) else {
-            return XCTFail("Could not enumerate the sources")
-        }
         var builders: Set<String> = []
-        for case let url as URL in walker where url.pathExtension == "swift" {
-            let text = try String(contentsOf: url, encoding: .utf8)
-            if text.contains(#"appendingPathComponent("recording""#) { builders.insert(url.lastPathComponent) }
+        for file in SourceTree.appSources() {
+            let url = file.url
+            let text = file.text
+            if file.mentions(#"appendingPathComponent("recording""#), text.contains(#"appendingPathComponent("recording""#) { builders.insert(url.lastPathComponent) }
         }
         XCTAssertEqual(builders, allowed)
     }
@@ -78,15 +76,13 @@ final class JobRecordingExitTests: XCTestCase {
     /// The recorded parts and the sealed chunks are read by name in exactly the places that record,
     /// seal and send them.
     func testOnlyTheRecorderTheSealAndTheSenderReadTheMedia() throws {
-        guard let walker = FileManager.default.enumerator(at: Self.sourcesRoot, includingPropertiesForKeys: nil) else {
-            return XCTFail("Could not enumerate the sources")
-        }
         var partReaders: Set<String> = []
         var chunkReaders: Set<String> = []
-        for case let url as URL in walker where url.pathExtension == "swift" {
-            let text = try String(contentsOf: url, encoding: .utf8)
-            if text.contains(".partFile(sessionID:") { partReaders.insert(url.lastPathComponent) }
-            if text.contains(".chunkFile(") { chunkReaders.insert(url.lastPathComponent) }
+        for file in SourceTree.appSources() {
+            let url = file.url
+            let text = file.text
+            if file.mentions(".partFile(sessionID:"), text.contains(".partFile(sessionID:") { partReaders.insert(url.lastPathComponent) }
+            if file.mentions(".chunkFile("), text.contains(".chunkFile(") { chunkReaders.insert(url.lastPathComponent) }
         }
         XCTAssertEqual(partReaders, ["JobRecordingCoordinator.swift"])
         XCTAssertEqual(chunkReaders, ["JobRecordingSyncService.swift"])
@@ -96,15 +92,13 @@ final class JobRecordingExitTests: XCTestCase {
     /// coordinator — the recorded part and where to write the blurred one — and builds no path of
     /// its own. Only the coordinator names a blurred part or the file one is being made in.
     func testTheBlurPassIsHandedItsFilesAndOnlyTheCoordinatorNamesABlurredPart() throws {
-        guard let walker = FileManager.default.enumerator(at: Self.sourcesRoot, includingPropertiesForKeys: nil) else {
-            return XCTFail("Could not enumerate the sources")
-        }
         var blurredReaders: Set<String> = []
         var scratchReaders: Set<String> = []
-        for case let url as URL in walker where url.pathExtension == "swift" {
-            let text = try String(contentsOf: url, encoding: .utf8)
-            if text.contains(".blurredPartFile(sessionID:") { blurredReaders.insert(url.lastPathComponent) }
-            if text.contains(".blurScratchFile(sessionID:") { scratchReaders.insert(url.lastPathComponent) }
+        for file in SourceTree.appSources() {
+            let url = file.url
+            let text = file.text
+            if file.mentions(".blurredPartFile(sessionID:"), text.contains(".blurredPartFile(sessionID:") { blurredReaders.insert(url.lastPathComponent) }
+            if file.mentions(".blurScratchFile(sessionID:"), text.contains(".blurScratchFile(sessionID:") { scratchReaders.insert(url.lastPathComponent) }
         }
         XCTAssertEqual(blurredReaders, ["JobRecordingCoordinator.swift"])
         XCTAssertEqual(scratchReaders, ["JobRecordingCoordinator.swift"])

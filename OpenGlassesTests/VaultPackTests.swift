@@ -192,7 +192,7 @@ final class VaultPackTests: XCTestCase {
         // entitlement is the bundled vaults, a team licence adds its own, and only an enterprise
         // licence carries `everyVaultPack`.
         let solo: Set<FieldAssistCapability> = FieldAssistCapability.capabilities(
-            for: .verifiedStoreProduct(productID: StoreKitService.fieldAssistId, expiration: nil))
+            for: .verifiedOrganizationLicense(licenseIDHash: "s", expiration: nil, tier: .solo))
         let team: Set<FieldAssistCapability> = FieldAssistCapability.capabilities(
             for: .verifiedOrganizationLicense(licenseIDHash: "t", expiration: nil, tier: .team))
         let enterprise: Set<FieldAssistCapability> = FieldAssistCapability.capabilities(

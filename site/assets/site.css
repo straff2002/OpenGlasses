@@ -482,6 +482,7 @@ code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .section .shots { max-width: 56rem; }
 .tile .big { margin: 0 0 8px; font-family: var(--display); font-weight: 600; font-size: 1.7rem; line-height: 1.15; }
 .tile p:last-child { margin-bottom: 0; }
+.tile img { display: block; width: 100%; height: auto; margin: 0 0 14px; border-radius: 12px; }
 .statement .lede { max-width: 38em; margin: 18px 0 0; color: var(--muted); font-size: 1.12rem; }
 main > .wrap:last-of-type > .section:last-child { padding-bottom: 72px; }
 /* Utility pages: the text column lines up with the page title above it. */

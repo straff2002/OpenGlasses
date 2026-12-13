@@ -166,7 +166,9 @@ final class VanStockTool: NativeTool {
             + "customer's, so it did not \(w.comeFrom); pass 'part'), 'top_up' (what it takes to bring "
             + "\(w.placeNoun) back to its \(w.usualFigure)), 'set_standard' (how many of a part \(w.setByList) "
             + "should carry; pass 'quantity', 0 for none), or 'send_to_base' (\(w.handoverGloss); it sends "
-            + "nothing itself). The job actions work only while a job is open. To record a top-up, call 'load' "
+            + "nothing itself). To send or order what is low, call 'send_to_base' with 'send_list' 'low': it stages "
+            + "exactly the lines 'low' gives, and works out twice each line's minimum only when \(w.person) asks for "
+            + "that ('order_amount'). The job actions work only while a job is open. To record a top-up, call 'load' "
             + "with 'to_standard' true, and 'items' naming any parts that could not be filled. For one part "
             + "pass 'part' (the number exactly as printed), 'description', 'quantity' and optionally 'unit'; for "
             + "several parts in one sentence pass 'items', each with the same fields. A scanned barcode goes in "
@@ -213,6 +215,12 @@ final class VanStockTool: NativeTool {
                 "enum": VanStockMovement.WasteReason.allCases.map(\.rawValue),
                 "description": "For 'waste': why the doses were thrown out."
             ]
+            // Plan NJ Decision 3: the clinic's own code for whoever is accountable, on a waste, a
+            // removal or a count that disagreed; never on a dose given. Kept on the phone.
+            properties["staff_code"] = [
+                "type": "string",
+                "description": "For 'waste', 'remove' or 'count' only, and only if \(w.person) gives one: the clinic's own staff code or initials, letters and digits, at most \(StaffCode.maximumLength). Never on 'give'."
+            ]
         }
         properties["items"] = [
             "type": "array",
@@ -231,6 +239,19 @@ final class VanStockTool: NativeTool {
             "type": "boolean",
             "description": "For 'send_to_base': true once \(w.person) has answered what the first call asked about."
         ]
+        // A clinic's list is not sent this way (`sending(_:clinical:wording:)`), so it is not offered.
+        if !clinical {
+            properties["send_list"] = [
+                "type": "string",
+                "enum": VanStockHandover.SendList.allCases.map(\.rawValue),
+                "description": "For 'send_to_base': 'low' to send or order what is low, exactly the lines 'low' gives. 'top_up' (the default) is the usual list."
+            ]
+            properties["order_amount"] = [
+                "type": "string",
+                "enum": VanStockHandover.OrderAmount.allCases.map(\.rawValue),
+                "description": "With 'send_list' 'low': 'twice_minimum', only if \(w.person) asks to order twice the minimum. Otherwise 'none'."
+            ]
+        }
         properties["reason"] = [
             "type": "string",
             "enum": VanStockMovement.RemovalReason.allCases.map(\.rawValue),
@@ -252,6 +273,19 @@ final class VanStockTool: NativeTool {
     private var handover: VanStockHandoverService { injectedHandover ?? .shared }
 
     func execute(args: [String: Any]) async throws -> String {
+        let (wording, system) = (service.wording, service.systemDesk != nil)
+        let reply = await answer(args)
+        ActivityToolReporting.record(Self.trailReport(action: Self.action(args), reply: reply,
+                                                      wording: wording, system: system))
+        return reply
+    }
+
+    /// The action as it was said, spaces and case aside.
+    private static func action(_ args: [String: Any]) -> String {
+        (args["action"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+    }
+
+    private func answer(_ args: [String: Any]) async -> String {
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -259,7 +293,7 @@ final class VanStockTool: NativeTool {
         guard !Config.organizationForbidsVanStock else {
             return "Your organisation has switched \(w.stockName) off on this phone. Nothing was looked up or changed."
         }
-        let said = (args["action"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+        let said = Self.action(args)
         // A clinic's words for two of the actions (Plan MY §5).
         let action = Self.clinicalAliases[said] ?? said
         // While a business's own system holds the count (Plan MM §5): what the system does is
@@ -307,12 +341,14 @@ final class VanStockTool: NativeTool {
             return service.use(lines, source: Self.source(lines))
         case "remove":
             let reason = (args["reason"] as? String).flatMap { VanStockMovement.RemovalReason(rawValue: $0.lowercased()) }
-            return service.remove(lines, reason: reason ?? .other, source: Self.source(lines))
+            return service.remove(lines, reason: reason ?? .other, source: Self.source(lines),
+                                  staffCode: Self.text(args["staff_code"]))
         case "count":
-            return service.count(lines, source: Self.source(lines))
+            return service.count(lines, source: Self.source(lines), staffCode: Self.text(args["staff_code"]))
         case "waste":
             let reason = (args["waste_reason"] as? String).flatMap { VanStockMovement.WasteReason(rawValue: $0.lowercased()) }
-            return service.waste(lines, reason: reason ?? .other, source: Self.source(lines))
+            return service.waste(lines, reason: reason ?? .other, source: Self.source(lines),
+                                 staffCode: Self.text(args["staff_code"]))
         case "undo":
             return service.undo()
         case "report" where service.isClinical:
@@ -330,10 +366,26 @@ final class VanStockTool: NativeTool {
                 return "\(w.handoverNotSent) while Medical Compliance mode is on. "
                     + "\(StockPlaceWording.capitalised(w.person)) can export it themselves from \(w.screen)."
             }
-            if (args["answered"] as? Bool) != true, let questions = service.handoverQuestions() { return questions }
-            guard handover.stage() else { return "There is no readable \(w.listNoun) to send." }
-            return "Staged on the phone for \(w.person) to look at and send. Nothing has been sent. "
-                + "What it says: " + service.handoverMessage()
+            let answered = (args["answered"] as? Bool) == true
+            switch Self.sending(args, clinical: service.isClinical, wording: w) {
+            case .failure(let refusal):
+                return "Nothing was staged: \(refusal.sentence)\(stagedEarlier)"
+            case .success(.low(let amount)):
+                if let heldBack = service.lowListHeldBack(amount, answered: answered) { return heldBack + stagedEarlier }
+                guard handover.stageLow(amount), let staged = handover.staged else {
+                    return "There is no readable \(w.listNoun) to send.\(stagedEarlier)"
+                }
+                return Self.stagedOpening(.low) + "\(w.person) to look at and send, in place of anything "
+                    + "staged before. Nothing has been sent or ordered. Say only the lines and amounts it gives. "
+                    + "What it says: " + staged.message
+            case .success(.topUp):
+                if !answered, let questions = service.handoverQuestions() { return questions }
+                guard handover.stage(), let staged = handover.staged else {
+                    return "There is no readable \(w.listNoun) to send."
+                }
+                return Self.stagedOpening(.topUp) + "\(w.person) to look at and send. Nothing has been sent. "
+                    + "What it says: " + staged.message
+            }
         case "unrecorded":
             return service.unrecorded()
         case "not_from_van":
@@ -343,6 +395,122 @@ final class VanStockTool: NativeTool {
             return "Pass 'action': check, list, low, load, use, remove, count, undo, unrecorded, not_from_van, "
                 + "top_up, set_standard or send_to_base."
         }
+    }
+
+    /// What `send_to_base` was asked to stage.
+    private enum Sending {
+        case topUp
+        case low(VanStockHandover.OrderAmount)
+    }
+
+    /// A list or an amount `send_to_base` does not take.
+    private struct SendingRefusal: Error {
+        let sentence: String
+    }
+
+    /// Reads `send_list` and `order_amount`. With neither, it is the handover as it has always been.
+    /// A clinic's list takes neither: its tool description does not offer sending, what a clinic
+    /// shares is limited by its own rules (Plan NJ §2), and the low list gives exact figures.
+    private static func sending(_ args: [String: Any], clinical: Bool,
+                                wording w: StockPlaceWording) -> Result<Sending, SendingRefusal> {
+        func said(_ key: String) -> String? {
+            guard let raw = args[key], !(raw is NSNull) else { return nil }
+            let text = (raw as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            return text?.isEmpty == true ? nil : text ?? "unknown"
+        }
+        let list = said("send_list")
+        let amount = said("order_amount")
+        if clinical, list != nil || amount != nil {
+            return .failure(.init(sentence: "a clinic's list takes no 'send_list' or 'order_amount'. "
+                + "To hear what has run out or is at its minimum, use 'low'."))
+        }
+        guard let wanted = VanStockHandover.SendList(rawValue: list ?? VanStockHandover.SendList.topUp.rawValue) else {
+            return .failure(.init(sentence: "'send_list' is "
+                + VanStockHandover.SendList.allCases.map { "'\($0.rawValue)'" }.joined(separator: " or ") + "."))
+        }
+        guard let order = VanStockHandover.OrderAmount(rawValue: amount ?? VanStockHandover.OrderAmount.unstated.rawValue) else {
+            return .failure(.init(sentence: "'order_amount' is "
+                + VanStockHandover.OrderAmount.allCases.map { "'\($0.rawValue)'" }.joined(separator: " or ")
+                + "; no other amount can be worked out."))
+        }
+        switch (wanted, order) {
+        case (.low, _): return .success(.low(order))
+        case (.topUp, .unstated): return .success(.topUp)
+        case (.topUp, .twiceMinimum):
+            return .failure(.init(sentence: "'order_amount' 'twice_minimum' is only for 'send_list' 'low'. Ask \(w.person) "
+                + "which they want: what is low at twice its minimum, or the top-up list."))
+        }
+    }
+
+    /// Said when nothing new was staged and a sheet from before is still on the phone.
+    private var stagedEarlier: String {
+        handover.staged == nil ? "" : " What was staged earlier is still on the phone, unchanged. It is not this request."
+    }
+
+    // MARK: - The Activity trail
+
+    /// How the reply opens when `send_to_base` staged a sheet, and no other reply does: the
+    /// Activity trail tells a staged sheet from a refusal or a question by it.
+    nonisolated static func stagedOpening(_ list: VanStockHandover.SendList) -> String {
+        switch list {
+        case .topUp: return "Staged on the phone for "
+        case .low: return "The low list is staged on the phone for "
+        }
+    }
+
+    /// What the Activity trail says about a call that returned `reply`. `send_to_base` only stages
+    /// a sheet, and the person sends it later, so it is never recorded as sent: it is prepared only
+    /// when its reply says a sheet was staged. Any other call changed the stock only when its reply
+    /// says so (`VanStockService.change(in:)`); a refusal or a question is recorded as no change,
+    /// whatever the action was. Pure.
+    static func trailReport(action: String, reply: String, wording: StockPlaceWording,
+                            system: Bool) -> ActivityToolReport {
+        guard action != "send_to_base" else {
+            let staged = VanStockHandover.SendList.allCases.contains { reply.hasPrefix(stagedOpening($0)) }
+            return .titled(staged ? preparedTitle : notPreparedTitle)
+        }
+        switch VanStockService.change(in: reply) {
+        case .made: return .titled(system ? notedTitle(action, wording) : changedTitle(action, wording))
+        case .alreadyMade: return .titled(alreadyMadeTitle)
+        case .none: return .titled(notChangedTitle)
+        }
+    }
+
+    static let preparedTitle = "Prepared your stock list for review"
+    static let notPreparedTitle = "Didn't prepare your stock list for review"
+    static let notChangedTitle = "Didn't update your stock"
+    static let alreadyMadeTitle = "Didn't record the same stock change twice"
+
+    /// A change to the phone's own list, in the words of the place it is kept.
+    private static func changedTitle(_ action: String, _ w: StockPlaceWording) -> String {
+        switch clinicalAliases[action] ?? action {
+        case "load": return w.trailPut
+        case "use": return w.trailTaken
+        case "remove": return w.trailRemoved
+        case "waste" where w.clinical: return "Recorded doses wasted"
+        case "count": return "Recorded a \(w.stockName) count"
+        case "undo": return "Undid a \(w.stockName) change"
+        case "set_standard": return w.trailStandardSet
+        // It changes the job's record and leaves the list alone.
+        case "not_from_van": return notFromTitle(w)
+        default: return "Updated your \(w.stockName)"
+        }
+    }
+
+    /// While a business's own system holds the count, a use or a write-off is only noted on the
+    /// phone: it goes to the system once the person confirms it, and no count has changed.
+    private static func notedTitle(_ action: String, _ w: StockPlaceWording) -> String {
+        switch clinicalAliases[action] ?? action {
+        case "use": return "Noted \(w.goods) used, for you to confirm"
+        case "remove": return "Noted damaged \(w.goods), for you to confirm"
+        case "undo": return "Took back a note about your stock"
+        case "not_from_van": return notFromTitle(w)
+        default: return "Noted something about your stock"
+        }
+    }
+
+    private static func notFromTitle(_ w: StockPlaceWording) -> String {
+        "Noted that a part didn't \(w.comeFrom)"
     }
 
     /// The actions that write a quantity, and how a refusal of each opens: "Nothing loaded for

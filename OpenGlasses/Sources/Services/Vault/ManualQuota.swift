@@ -89,6 +89,30 @@ enum ManualQuota {
     }
 }
 
+/// Whose manuals a manual question reads: the job's (Field Assist) or the wearer's own (My Manuals).
+///
+/// Owner rule, 2026-12-03: someone holding both subscriptions can use both, but My Manuals is for
+/// home — or the vintage car — and never reaches a job. So Field Assist's manuals are in use while
+/// Field Assist is on, **except** when the wearer also holds My Manuals and no job is open; then
+/// My Manuals answers. A job opening switches straight back. Without My Manuals nothing changes:
+/// Field Assist on means Field Assist's manuals, as before.
+///
+/// Every manual tool routes on `isWork`, never on `Config.fieldAssistActive` alone, so the two
+/// libraries cannot disagree about who answers. `ManualAuthorityTests` pins the table.
+enum ManualAuthority {
+    static func isWork(fieldAssistActive: Bool, jobOpen: Bool, personalHeld: Bool) -> Bool {
+        fieldAssistActive && (jobOpen || !personalHeld)
+    }
+
+    /// The live answer: Field Assist switched on and entitled, a field session open, and My
+    /// Manuals entitled and switched on.
+    @MainActor static var isWork: Bool {
+        isWork(fieldAssistActive: Config.fieldAssistActive,
+               jobOpen: FieldSessionService.shared.activeSession != nil,
+               personalHeld: PersonalManualLibrary.canManage && Config.myManualsEnabled)
+    }
+}
+
 /// Source authority is decided before loading any personal store, including when a job has ended.
 enum ManualSource {
     enum Selection: Equatable { case session, library, denied(String) }

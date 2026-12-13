@@ -86,6 +86,21 @@ public struct Order: Codable, Equatable {
     public let increaseOf: String?
     public enum State: String, Codable { case provisional, lapsed, awaitingPayment, paid, active, replaced, credited }
 }
+extension Order {
+    /// Whether an order's request names this customer: its address in the `profile` claim, or, for a company with an
+    /// Avenkin Office, its desktop identifiers and no hosted profile. An office company's orders written before desktop
+    /// licences dropped `profile` name its address, and still match.
+    static func names(_ r: IssuanceRequest, _ c: Customer) -> Bool {
+        if r.profile == c.profileAddress { return true }
+        return c.hasOffice && r.profile == nil && r.organizationID == c.organizationID && r.profileID == c.profileId
+    }
+    /// Whether a renewal keeps its prior order's route: the same `profile` claim and identifiers, or a desktop licence's
+    /// renewal of one written while desktop licences still named a hosted profile, which drops it.
+    static func sameRoute(_ prior: IssuanceRequest, _ r: IssuanceRequest) -> Bool {
+        guard prior.organizationID == r.organizationID, prior.profileID == r.profileID else { return false }
+        return prior.profile == r.profile || (r.isDesktopLicence && r.profile == nil)
+    }
+}
 /// One atomic journal row per command, including invoice + order + issuance or payment + replacement.
 /// No raw code, profile document, activation key or private key is stored.
 public enum LedgerEvent: Codable, Equatable {
@@ -138,7 +153,7 @@ public struct Ledger: Codable, Equatable {
         var known: [String: Customer] = [:]
         func matches(_ o: Order, _ c: Customer) -> Bool {
             o.customerId == c.customerId && o.partnerId == c.partnerId && o.profileId == c.profileId
-                && o.request.licensee == c.licensee && o.request.profile == c.profileAddress
+                && o.request.licensee == c.licensee && Order.names(o.request, c)
         }
         for row in entries {
             switch row.event {

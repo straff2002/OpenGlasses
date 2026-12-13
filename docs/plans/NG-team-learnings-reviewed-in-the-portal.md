@@ -1,6 +1,6 @@
 # Plan NG — Team Learnings Reviewed in the Portal (what a technician files on the job reaches the company's administrator, not a reviewer phone)
 
-**Status:** 🚧 P0 and P1 merged 2026-11-27 (PR 1249, build 778); P2 catalog built 2026-11-27, PR pending. **P0:** `Contracts/team-learning.md` §12 (the
+**Status:** 🚧 P0 and P1 merged 2026-11-27 (PR 1249, build 778); P2 catalog and P0b merged 2026-11-27 (PR 1254, build 779); S1 merged 2026-11-27 in the private service repository (its PR 30). **P0:** `Contracts/team-learning.md` §12 (the
 portal binding `profileId` + `seatID`, the job session id sent only as a per-company hash, the two seat
 actions `/seats/learning-candidate` and `/seats/learning-status` with their requests, replies, paging and
 every refusal by name, and the route rule), golden fixtures in `Contracts/fixtures/team-learning-portal-v1/`,
@@ -11,7 +11,7 @@ value, on unless false) in the profile contract. **P1:** `DeviceSeatServer.sendL
 `teamLearningPortal` queue item (id and revision only), `sent` only on `received`, the status fetch after a
 foreground with its paging, the job's status line (refusals named via `send_refusal`), the route choice
 (`TeamLearningRoute`), and the new egress disclosed (route `teamLearningPortal`, manifest, both Privacy
-footers). **P2:** the four new strings (the sync label, the profile switch, both Privacy footers) in all 13 languages, add-only. **P0b** built 2026-11-27, PR pending ([below](#p0b--the-core-holds-what-the-portal-publishes-headless-found-2026-11-27-starting-s1)). Not built: S1 (the portal), P3 (device pass). Drafted 2026-11-25. All 10
+footers). **P2:** the four new strings (the sync label, the profile switch, both Privacy footers) in all 13 languages, add-only. **P0b** merged 2026-11-27 (PR 1254, build 779; [below](#p0b--the-core-holds-what-the-portal-publishes-headless-found-2026-11-27-starting-s1)). **S1** (the portal) merged 2026-11-27 in the private service repository (its PR 30). Not built: P3 (device pass). Drafted 2026-11-25. All 10
 [decisions](#decisions-for-greig) taken as recommended the same day.
 **Track:** Field Assist — company knowledge. The licence portal, device seats, the team-learning corpus.
 **Builds on:** Plan [FP](FP-team-learnings.md) P1–P3 (the candidate filed on the job, its statuses, the merge
@@ -149,7 +149,7 @@ FP's merge rule lives only in the app (`LearningReview.merge`).
 - **Exit tests:** the check admits both origins and still refuses any other; old sets decode unchanged; the
   merge rule's fixtures agree between the app and the core; a spoken entry is cited as a team learning.
 
-**Built 2026-11-27, PR pending.** Crew experience contract §11 and team-learning §12.5. Core:
+**Built 2026-11-27, merged in PR 1254 (build 779).** Crew experience contract §11 and team-learning §12.5. Core:
 `CrewExperienceSheet.spokenOrigin`, `CrewExperienceSet.origins`, the entry's `candidateID?`/`sourceJobIDs?`/
 `confirmedJobCount?` (encoded only when present: `set-v1.json` and the sealed fixture unchanged), the
 provenance rules in `check` (a `spoken` entry carries its candidate and jobs; a recollection no candidate;
@@ -165,11 +165,11 @@ merge is its jobs (0 for a sheet row), not FP's `max(1, jobs)`, so its first job
 ### S1 — The portal (private service repository)
 
 The two seat endpoints, the queue page, approve / same as / not taken up, the merge into NF's set, and retention
-(decision 7).
+(decision 7). **Merged 2026-11-27** in the private service repository (its PR 30).
 
 ### P2 — String catalog sync
 
-The job status lines and the refusal wording in all 13 languages, add-only.
+The job status lines and the refusal wording in all 13 languages, add-only. **Merged 2026-11-27** (PR 1254).
 
 ### P3 — Device pass (owed)
 
@@ -202,6 +202,27 @@ Taken 2026-11-25: all 10 as recommended.
 10. **Disclosure.** *Recommended:* the in-app copy says *"Learnings you file are sent to your company's
     administrator for review"*, in the same PR as the send (P1), and the privacy manifest lists the data
     type as user content linked to the seat.
+
+### Decided 2026-11-27 (questions raised while building P0b and S1)
+
+1. **A company with no device seats sends no learnings to the portal.** Accepted for v1: the seat channel is
+   the signed route, and a company without seats is not a portal company; it uses the reviewer device and
+   bundles (FP P3). The portal's onboarding says so (private service repository).
+2. **`notIncluded` is reserved.** The service has no tier to read, so it never sends it; the contract keeps the
+   name (§12.2) and the phone keeps handling it.
+3. **A recollection's first job makes its count 1.** Kept: the count is the jobs that confirmed it, and a
+   recollection is not a job. P0b's reading of FP's rule stands.
+4. **The reseal hold-back stays.** Holding a set back until every active seat reports build 779 or later is
+   safer than publishing a set an older phone refuses whole.
+5. **Backups follow the 90-day deletion.** The service's encrypted backups rotate after 30 days (the newest
+   seven kept whatever their age), so a learning deleted 90 days after its decision is gone from the host's
+   backups within 30 days of that deletion. A copy taken off the host must be rotated the same way (private
+   service repository).
+6. **No `practice` subject yet.** Model and equipment-type subjects cover every case so far; it waits for a
+   real request.
+7. **S1 checks no HIPAA value.** A HIPAA phone sends nothing (§12.3), and the company profile the portal
+   publishes carries no Medical Compliance value for the service to read. When a company profile can pin
+   Medical Compliance on, the seat actions refuse that company's learnings as well.
 
 ## Acceptance
 

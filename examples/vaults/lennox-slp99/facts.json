@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "quantities": [
+    { "name": "manifold pressure", "unit": "in. w.c." },
+    { "name": "operating pressure signal", "words": ["delta p"], "unit": "in. w.c." },
+    { "name": "unit size code", "words": ["size code"] }
+  ],
+  "conditions": [
+    {
+      "name": "firing rate",
+      "values": [
+        { "name": "low fire", "words": ["low heat"] },
+        { "name": "high fire", "words": ["high heat"] }
+      ]
+    }
+  ],
+  "hazards": [
+    { "name": "gas", "words": ["emergency"] }
+  ]
+}

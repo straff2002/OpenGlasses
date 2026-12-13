@@ -1728,13 +1728,23 @@ class WakeWordService: NSObject, ObservableObject {
         let inputNode = engine.inputNode
         let recordingFormat = inputNode.outputFormat(forBus: 0)
 
-        // Validate format before installing tap — prevents crash on invalid Bluetooth route
-        guard recordingFormat.sampleRate > 0 && recordingFormat.channelCount > 0 else {
+        // Validate format before installing tap: an empty format (no input) or one left at the
+        // previous route's rate (the rebuild right after a route change, builds 770/802/808) makes
+        // `installTap` raise an exception no `catch` sees. A throw here is a failed attempt the
+        // start loop retries after re-activating the session.
+        if let refusal = AudioFormatFactory.inputTapRefusal(tap: recordingFormat,
+                                                            hardware: inputNode.inputFormat(forBus: 0)) {
             audioEngine = nil
-            PrivacyLog.audio(.wakeWord, .formatInvalid, detail: PrivacyToken("engineStart"),
+            PrivacyLog.audio(.wakeWord, .formatInvalid,
+                             detail: PrivacyToken(refusal == .staleRate ? refusal.token : "engineStart"),
                              hertz: Int(recordingFormat.sampleRate),
                              channels: Int(recordingFormat.channelCount))
-            throw WakeWordError.configurationError("Audio input format invalid — is Bluetooth connected?")
+            switch refusal {
+            case .unavailable:
+                throw WakeWordError.configurationError("Audio input format invalid — is Bluetooth connected?")
+            case .staleRate:
+                throw WakeWordError.configurationError("Audio input still changing route")
+            }
         }
 
         PrivacyLog.audio(.wakeWord, .engineStarted, hertz: Int(recordingFormat.sampleRate),
@@ -1744,10 +1754,19 @@ class WakeWordService: NSObject, ObservableObject {
         // it reads everything it needs from the lock-guarded `tapState` box (Plan BE).
         let tapState = self.tapState
         liveFrames.reset()
-        inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { [weak self] buffer, _ in
-            tapState.dispatch(buffer)
-            // Silence detection is nonisolated and does its own (batched) main-actor hop.
-            self?.checkAudioLevel(buffer: buffer)
+        // The check above and the tap are two reads of a route that can move in between (build 821
+        // aborted here past the check). A refused tap is the same failed attempt as a refusal above.
+        do {
+            try inputNode.installTapCatchingRefusal(onBus: 0, bufferSize: 1024, format: recordingFormat,
+                                                    subsystem: .wakeWord,
+                                                    context: "microphone input") { [weak self] buffer, _ in
+                tapState.dispatch(buffer)
+                // Silence detection is nonisolated and does its own (batched) main-actor hop.
+                self?.checkAudioLevel(buffer: buffer)
+            }
+        } catch {
+            audioEngine = nil
+            throw WakeWordError.configurationError("Audio input still changing route")
         }
 
         tapIsInstalled = true

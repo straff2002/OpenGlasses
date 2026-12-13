@@ -223,13 +223,15 @@ final class PrivacyCanaryTests: XCTestCase {
                                                   format: .plainText,
                                                   displayName: Canary.documentTitle)
                 store.release(lease)
-                // The diagnostics bundle takes the same protected route (P3).
-                let coordinator = DiagnosticExportCoordinator(
-                    store: ProtectedExportFileStore(rootDirectoryName: "CanaryDiagnostics",
-                                                    root: root.appendingPathComponent("diag")))
-                let document = DiagnosticExportBuilder.build(entries: [], environment: .unknown)
-                let bundle = try coordinator.makeLease(document: document,
-                                                       displayName: Canary.documentTitle)
+                // A report's file takes the same protected route.
+                let coordinator = StagedExportCoordinator(
+                    channel: .reportExport, rootDirectoryName: "unused",
+                    store: ProtectedExportFileStore(rootDirectoryName: "unused",
+                                                    root: root.appendingPathComponent("report")))
+                let bundle = try coordinator.makeLease(data: Data(Canary.medication.utf8), fileExtension: "txt",
+                                                       displayName: Canary.documentTitle,
+                                                       fallbackName: "report.txt")
+                coordinator.beginShare(bundle)
                 coordinator.finishShare(bundle, outcome: .completed)
             },
 
@@ -440,7 +442,7 @@ private struct ProbeRecord: Codable {
 // MARK: - The corpus
 
 /// The shared canary corpus: distinctive tokens shaped like the real things the
-/// classification table forbids. File scope so `DiagnosticExportTests` plants the same ones.
+/// classification table forbids. File scope so `DiagnosticRingCanaryTests` plants the same ones.
 enum PrivacyCanary {
     /// A credential, in the shape a bearer token actually takes.
     static let secret = "CANARY-7f3a-SECRET"

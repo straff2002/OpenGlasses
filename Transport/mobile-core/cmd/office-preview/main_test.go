@@ -18,6 +18,7 @@ import (
 	"avenkin.dev/mobilecore/checkin"
 	"avenkin.dev/mobilecore/commission"
 	"avenkin.dev/mobilecore/commission/bootstrap"
+	"avenkin.dev/mobilecore/dayrun"
 	"avenkin.dev/mobilecore/jobupdate"
 	"avenkin.dev/mobilecore/manualassignment"
 	"avenkin.dev/mobilecore/officebulk"
@@ -395,6 +396,30 @@ func TestTheApplicationKeySignsEachFolderMessageForItsOwnOfficeOnly(t *testing.T
 		"no payload":      "",
 	})
 
+	run := func(officeID string, issuedAt, expiresAt int64) dayrun.Run {
+		return dayrun.Run{Version: 1, Kind: dayrun.Kind, RunID: strings.Repeat("ab", 16),
+			OrganizationID: "test-organisation", EnrolmentID: "phone-1", OfficeID: officeID, Generation: 1,
+			OfficeTransportID: device("office"), PhoneTransportID: device("phone"), Day: "2027-01-15", UTCOffsetMinutes: 780,
+			Revision: 1, IssuedAt: issuedAt, ExpiresAt: expiresAt,
+			Stops: []dayrun.Stop{{JobID: "job-1", Title: "Rooftop unit service", Address: "12 Example Street", StartsAt: now, EndsAt: now + 3600, Lead: 1}}}
+	}
+	message = signed("sign-day-run", encode(run(own, now, now+3600)))
+	if _, e := dayrun.Read(message, dayrun.Trust{OrganizationID: "test-organisation", EnrolmentID: "phone-1", OfficeID: own,
+		OfficeTransportID: device("office"), PhoneTransportID: device("phone"), Generation: 1, OfficeApplicationKey: officePublic}, now); e != nil {
+		t.Fatal(e)
+	}
+	untitled := run(own, now, now+3600)
+	untitled.Stops[0].Title = ""
+	refused("sign-day-run", map[string]string{
+		"another office":  encode(run(other, now, now+3600)),
+		"expired":         encode(run(own, now-7200, now-3600)),
+		"from the future": encode(run(own, now+3600, now+7200)),
+		"out of form":     encode(untitled),
+		"an update":       encode(update(own, now, now+3600)),
+		"not base64":      "***",
+		"no payload":      "",
+	})
+
 	receipt := func(officeID string, receivedAt int64) officereport.Receipt {
 		return officereport.Receipt{Version: 1, Kind: officereport.ReceiptKind, ReportID: strings.Repeat("ab", 32),
 			ReportSHA256: strings.Repeat("cd", 32), RecordSHA256: strings.Repeat("ef", 32), ManifestSHA256: strings.Repeat("01", 32),
@@ -482,6 +507,25 @@ func TestTheApplicationKeySignsEachFolderMessageForItsOwnOfficeOnly(t *testing.T
 		_ = json.Unmarshal(out.Bytes(), &reply)
 		if status != 1 || reply["error"] == "" || len(reply) != 1 {
 			t.Fatalf("grant, %s: exit %d, %v", name, status, reply)
+		}
+	}
+
+	// The office AI key operations likewise need a vendor-signed profile that names this
+	// computer's administrator key: without one, nothing is signed.
+	request := base64.StdEncoding.EncodeToString([]byte("avenkin.office-ai-key\n1\nprofile-1\nkey\nseal\nregister\n\n1\nnonce\n0"))
+	for name, body := range map[string]string{
+		"sealing, no profile":          `{"op":"office-sealing-signature"}`,
+		"sealing, an unsigned profile": `{"op":"office-sealing-signature","profileDocument":"x.y"}`,
+		"request, no profile":          `{"op":"sign-office-ai-key-request","payload":"` + request + `"}`,
+		"request, an unsigned profile": `{"op":"sign-office-ai-key-request","profileDocument":"x.y","payload":"` + request + `"}`,
+		"request, not base64":          `{"op":"sign-office-ai-key-request","profileDocument":"x.y","payload":"***"}`,
+	} {
+		var out bytes.Buffer
+		status := helper([]string{"helper", root}, strings.NewReader(body), &out)
+		var reply map[string]string
+		_ = json.Unmarshal(out.Bytes(), &reply)
+		if status != 1 || reply["error"] == "" || len(reply) != 1 {
+			t.Fatalf("office AI key, %s: exit %d, %v", name, status, reply)
 		}
 	}
 }

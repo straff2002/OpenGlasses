@@ -27,7 +27,7 @@ enum VaultOnlyPolicy {
     nonisolated static let keptJobTools: Set<String> = [
         "field_session", "manual_lookup", "manual_figure", "show_source", "table_lookup", "equipment_lookup",
         "procedure_runner", "rule_chain", "propose_chain", "playbook",
-        "reading", "evidence", "parts_request", "van_stock", "deliver_report", "escalate_to_expert",
+        "reading", "evidence", "parts_request", "van_stock", "supplier_stock", "deliver_report", "escalate_to_expert",
         "team_learning", "service_history", "task", "propose_task",
         "capture_photo", "record_clip", "photo_log", "pin_frame", "smart_capture", "vision_assess",
         "look_closely", "scan_document", "scan_code", "scan_badge", "domain_calc", "refrigerant_gauges",
@@ -48,7 +48,7 @@ enum VaultOnlyPolicy {
     /// `lookup_tools` stays: it answers only from what may be declared (`ToolLookupTool.declarable`),
     /// and without it an on-demand turn could not reach the job's own tools.
     nonisolated static let keptTools: Set<String> = keptJobTools.union(keptPhoneTools)
-        .union([ToolLookupTool.toolName])
+        .union([ToolLookupTool.toolName, "app_help"])
 
     /// The tools the job would otherwise be offered that bring outside knowledge in or lead back to
     /// a sealed tool. Documentation for the guard test: being absent from `keptTools` is what seals.

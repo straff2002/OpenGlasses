@@ -463,6 +463,47 @@ final class ManualFigureTests: XCTestCase {
         XCTAssertTrue(byPDFPage.contains("Opened PDF page 1 (printed page 29)"), byPDFPage)
     }
 
+    /// The model opened a page on a reading (owner's decision, 2026-11-30). Nothing goes up, reaches
+    /// the model or is logged, whichever way the call asks, and whatever the last prompt was about.
+    func testAReadingOpensNoPageByAnyRoute() async throws {
+        let store = makeStore()
+        let service = try await startSession(store: store, withTextManual: false)
+        let center = ShowSourceCenter()
+        center.isAppActive = { true }
+        service.sourceCenter = center
+        let id = try XCTUnwrap(service.activeSession?.id)
+        let document = try XCTUnwrap(store.list(namespace: DocumentStore.vaultNamespace(Self.vaultId)).first)
+        store.setPageLabels([PageLabel(page: 2, label: "30", source: .printed)], documentId: document.id)
+        _ = try await ManualFigureTool(documentStore: store, sessionService: service, currentUtterance: { nil })
+            .execute(args: ["page": 1])
+        // An earlier turn's kind, as a turn with no new prompt leaves it.
+        _ = service.promptContext(turn: "show me the page")
+        XCTAssertTrue(service.turnAskedForPage)
+        service.stageFigure(nil)
+        let events = { SessionLogger.readEvents(at: self.tempRoot.appendingPathComponent("sessions")
+            .appendingPathComponent(id)).count }
+        let before = events()
+
+        let routes: [[String: Any]] = [["figure": "3"], ["page": 2], ["printed_page": "30"], ["again": true], [:]]
+        for said in ["it's 47 ohms", "the meter show me 125 volts", "no, it's 135", "correct the job number to 1011",
+                     "I replaced the igniter", "it's 3"] {
+            let tool = ManualFigureTool(documentStore: store, sessionService: service, currentUtterance: { said })
+            for args in routes {
+                let reply = try await tool.execute(args: args)
+                XCTAssertEqual(reply, ManualFigureTool.notOpenedReply, "\(said) \(args)")
+                XCTAssertNil(service.stagedFigure, "\(said) \(args)")
+            }
+        }
+        XCTAssertEqual(events(), before, "nothing logged")
+
+        for said in ["what does 24VAXC connect to", "yes", "Figure 3", nil] {
+            service.stageFigure(nil)
+            _ = try await ManualFigureTool(documentStore: store, sessionService: service, currentUtterance: { said })
+                .execute(args: ["figure": "3"])
+            XCTAssertEqual(service.stagedFigure?.figure, "Figure 3", said ?? "no words")
+        }
+    }
+
     func testTheToolSaysWhenTheDocumentHasNoPageToShow() async throws {
         let store = makeStore()
         let service = try await startSession(store: store)
@@ -472,6 +513,41 @@ final class ManualFigureTests: XCTestCase {
         XCTAssertTrue(result.contains("Fixture Field Notes, page 3, Figure 9"), result)
         XCTAssertTrue(result.contains("imported as text, so there is no page to show"), result)
         XCTAssertTrue(result.contains("import the PDF"), result)
+    }
+
+    /// "Showed a figure from a manual" is written only when one was: not for a refusal, a question,
+    /// or a document with no page to show.
+    func testTheActivityRowIsWrittenOnlyWhenAPageOpens() async throws {
+        let probe = TrailProbe()
+        defer { probe.cleanUp() }
+        let store = makeStore()
+        let service = try await startSession(store: store)
+        service.sourceCenter = ShowSourceCenter()
+        service.sourceCenter.isAppActive = { true }
+        service.sourceCenter.announce = { _ in }
+        func show(_ args: [String: Any], said: String? = nil, _ session: FieldSessionService? = nil) async -> String? {
+            let tool = ManualFigureTool(documentStore: store, sessionService: session ?? service,
+                                        currentUtterance: { said })
+            return await probe.run(tool, args).title
+        }
+        let idle = FieldSessionService(sessionsRoot: tempRoot.appendingPathComponent("idle", isDirectory: true))
+        let noSession = await show(["figure": "3"], idle)
+        XCTAssertNil(noSession)
+        for args in [[:], ["again": true], ["figure": "Figure 404"], ["page": 404], ["printed_page": "404"],
+                     ["figure": "Figure 9"], ["page": 2, "document": "A book that is not loaded"]] as [[String: Any]] {
+            let title = await show(args)
+            XCTAssertNil(title, "\(args)")
+        }
+        let onAReading = await show(["figure": "3"], said: "it's 47 ohms")
+        XCTAssertNil(onAReading)
+
+        for args in [["figure": "3"], ["page": 2], ["again": true]] as [[String: Any]] {
+            let title = await show(args)
+            XCTAssertEqual(title, "Showed a figure from a manual", "\(args)")
+        }
+        service.sourceCenter.isAppActive = { false }
+        let locked = await show(["figure": "3"])
+        XCTAssertEqual(locked, "Left a manual page ready on your phone", "the phone is locked: nothing is showing")
     }
 
     func testTheToolNeedsASession() async throws {

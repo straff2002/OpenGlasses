@@ -181,10 +181,11 @@ enum LocalTurnRouter {
             return Route(kind: .showSource, tool: "show_source", arguments: arguments)
         }
         let lookup = context.offered.contains("equipment_lookup") && !asksAnotherTool(text)
-        if lookup, let code = askedErrorCode(text) {
+        // A code or a unit said and nothing else is the running step's answer while one runs.
+        if lookup, let code = askedErrorCode(text) ?? (context.procedureActive ? nil : errorCodeAlone(text)) {
             return Route(kind: .errorCode, tool: "equipment_lookup", arguments: ["query": code])
         }
-        if lookup, let model = identifiedModelNumber(text) {
+        if lookup, let model = identifiedModelNumber(text) ?? (context.procedureActive ? nil : unitAlone(text)) {
             return Route(kind: .modelNumber, tool: "equipment_lookup", arguments: ["query": model])
         }
         if procedure, !context.procedureAwaitsConfirmation,
@@ -206,6 +207,23 @@ enum LocalTurnRouter {
         let asks = text.contains("?") || errorCodeCues.contains { lowered.contains($0) }
         return asks ? code : nil
     }
+
+    /// The one code a turn gives and nothing else ("E207", "Error e207", "It's fault code E 207"),
+    /// or nil. Asked that way on the phone, Gemma 4 E2B looked up a phrase the vault does not hold,
+    /// then said it had looked the code up and called nothing. Any other word makes it the model's.
+    static func errorCodeAlone(_ text: String) -> String? {
+        let codes = Set(errorCodes(in: text))
+        guard codes.count == 1, let code = codes.first else { return nil }
+        let rest = errorCodePattern.stringByReplacingMatches(
+            in: text, range: NSRange(text.startIndex..., in: text), withTemplate: " ")
+        let words = normalised(rest).split(separator: " ").map(String.init)
+        return words.allSatisfy { errorCodeAloneWords.contains($0) || commandOpeners.contains($0) } ? code : nil
+    }
+
+    private static let errorCodeAloneWords: Set<String> = [
+        "error", "fault", "code", "diagnostic", "number", "the", "a", "an", "it's", "its", "is", "it", "i've", "i",
+        "have", "got", "there's", "now",
+    ]
 
     /// Words that make a code the subject of the turn: the control shows it now, or its meaning
     /// is asked for. "Seen" and "know" are not among them, so a code named in passing stays the
@@ -237,6 +255,21 @@ enum LocalTurnRouter {
         guard identifyCues.contains(where: { lowered.contains($0) }) else { return nil }
         return modelNumbers(in: text).first
     }
+
+    /// The one model number a turn gives as the unit and nothing else ("Unit SLP99UH070XV36BK",
+    /// "The furnace is a 070XV36B"), as said, or nil. A word that says which unit ("the other
+    /// boiler", "the next unit") or anything about it makes it another request.
+    static func unitAlone(_ text: String) -> String? {
+        let models = modelNumbers(in: text)
+        guard models.count == 1, let model = models.first else { return nil }
+        let words = normalised(text.replacingOccurrences(of: model, with: " ")).split(separator: " ").map(String.init)
+        guard words.contains(where: { $0 == "model" || unitNouns.contains($0) }) else { return nil }
+        return words.allSatisfy {
+            $0 == "model" || unitNouns.contains($0) || unitAloneWords.contains($0) || commandOpeners.contains($0)
+        } ? model : nil
+    }
+
+    private static let unitAloneWords: Set<String> = ["the", "this", "a", "an", "is", "it's", "its", "it", "number"]
 
     static let identifyCues = [
         "which unit", "what unit", "nameplate", "name plate", "data plate", "rating plate", "model number",
@@ -532,6 +565,9 @@ enum LocalTurnRouter {
         if let reference = statedJobReference(command, text: text) {
             return ["action": "set_job_reference", "job_reference": reference]
         }
+        if !command.question, let reference = namedJobReference(text) {
+            return ["action": "set_job_reference", "job_reference": reference]
+        }
         if isJobPause(command) { return ["action": "pause"] }
         if isJobResume(command) { return ["action": "resume"] }
         if isJobEnd(command) { return ["action": "end"] }
@@ -591,6 +627,45 @@ enum LocalTurnRouter {
         guard references.count == 1, let reference = references.first, reference.lowercased() == said else { return nil }
         return reference
     }
+
+    /// A job number made of words, as written: "Job number is “Gemma 4 E2B test 01”", "Job number
+    /// Smith Street 14". Gemma 4 E2B said it had set one and called nothing. The turn is the job
+    /// number and nothing else, and says "number" or "reference". In quotes, what is between them is
+    /// taken. Without, it must read as a name: a capital first, a digit in the last word, and no
+    /// word of a sentence ("is", "for") or of another request. So "Job number ends 2231", "Job
+    /// number 1005 start the timer" and "Job number Smith 14 for the boiler" are the model's.
+    static func namedJobReference(_ text: String) -> String? {
+        let range = NSRange(text.startIndex..., in: text)
+        guard let match = namedReferencePattern.firstMatch(in: text, range: range),
+              let said = Range(match.range(at: 1), in: text).map({ String(text[$0]) }) else { return nil }
+        let quotes: [Character: Character] = ["\u{201C}": "\u{201D}", "\"": "\""]
+        if let first = said.first, let close = quotes[first] {
+            let inner = said.dropFirst().dropLast()
+            let name = inner.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard said.count > 2, said.last == close, !inner.contains(first), !inner.contains(close),
+                  name.count <= namedReferenceLimit, name.contains(where: { $0.isLetter || $0.isNumber }) else { return nil }
+            return name
+        }
+        let words = said.split(separator: " ").map(String.init)
+        guard (2...8).contains(words.count), said.count <= namedReferenceLimit,
+              said.allSatisfy({ $0.isLetter || $0.isNumber || " -/#".contains($0) }),
+              said.first?.isUppercase == true, words.last?.contains(where: \.isNumber) == true,
+              !words.contains(where: { notInAName.contains($0.lowercased()) }) else { return nil }
+        return words.joined(separator: " ")
+    }
+
+    private static let namedReferenceLimit = 60
+
+    /// Words that make what follows "job number" a sentence or another request, not a name.
+    private static let notInAName = deferredOrDenied.union(otherRequests).union(unitStatementWords).union([
+        "for", "and", "the", "on", "at", "in", "with", "to", "of", "from", "or", "a", "an", "it", "it's", "my", "our",
+        "this", "that", "i", "we", "number", "start", "stop", "set", "open", "close", "pause", "resume", "end",
+    ])
+
+    private static let namedReferencePattern = try! NSRegularExpression(pattern:
+        #"^\s*(?i:(?:(?:ok|okay|right|so|please)\b,?\s+)*(?:(?:set|change|update|correct|record|make|put)\s+)?"#
+        + #"(?:(?:it['\u2019]s|its|the|my|our|this)\s+)?(?:(?:job|work\s+order)\s+(?:number|no\.?|ref(?:erence)?)|"#
+        + #"reference\s+number)(?:\s+(?:is|to|as|should\s+be))?\s*[:=]?\s+)(\S.*?)[.!]?\s*$"#)
 
     private static let referenceNoun = #"(?:work order(?: (?:number|no|ref|reference))?|job (?:number|no|ref|reference)|"#
         + #"reference number|wo(?: number)?)(?:'s)?"#

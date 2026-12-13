@@ -668,12 +668,21 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
     ///    templates: its tools then go as the Hermes instruction, as MLX does with no format.
     private func preparePrompt(_ request: LocalGenerationRequest, resources: Resources,
                                budget: Int) throws -> PreparedPrompt {
-        let system = Self.systemText(request.messages)
+        // A cache that cannot be cut back keeps the system/tools section as a snapshot, restored
+        // only for a prompt that starts with exactly those tokens: the minute-by-minute date line
+        // goes to the turn instead, so the section stays the same from one turn to the next.
+        var requestMessages = request.messages
+        var dateLine: String?
+        if !resources.memoryCanTrim {
+            (requestMessages, dateLine) = LlamaPromptCache.movingDateLine(request.messages)
+        }
+        let system = Self.systemText(requestMessages)
         if let templates = resources.chatTemplates {
             if let toolTurn = request.toolTurn {
+                let turn = dateLine.map { LlamaPromptCache.prefixing($0, toFirstUserIn: toolTurn.turn) } ?? toolTurn.turn
                 do {
                     return try prepareChat(templates: templates, system: system, history: toolTurn.history,
-                                           turn: toolTurn.turn, toolTurn: toolTurn, resources: resources,
+                                           turn: turn, toolTurn: toolTurn, resources: resources,
                                            budget: budget)
                 } catch let overflow as PromptOverflow {
                     throw overflow
@@ -685,7 +694,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                 }
             }
             if resources.templateProfile == nil {
-                let messages = Self.loopMessages(request.messages)
+                let messages = Self.loopMessages(requestMessages)
                 return try prepareChat(templates: templates, system: system,
                                        history: Array(messages.dropLast()), turn: Array(messages.suffix(1)),
                                        toolTurn: nil, resources: resources, budget: budget)
@@ -693,7 +702,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         }
         guard let profile = resources.templateProfile else { throw LlamaEngineError.noChatTemplate }
 
-        var messages = request.messages
+        var messages = requestMessages
         var fit: LocalToolFit.Report?
         if let toolTurn = request.toolTurn {
             // No `common/chat` for this model: the transcript in `messages` is already flattened by
@@ -712,7 +721,10 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
             let turns = LlamaCppChatTemplate.turns(
                 from: Array(leadingSystem) + kept + current,
                 mergingSystemIntoFirstUser: profile.mergesSystemIntoFirstUser)
+            // The fixed list never sets `enable_thinking`: write the template's own empty block,
+            // as `common/chat` renders a tool turn, so a model that thinks by default does not.
             let rendered = try engine.applyChatTemplate(profile.template, turns: turns, addAssistantHeader: true)
+                + (profile.thinkingOffOpener ?? "")
             let addSpecial = LlamaCppChatTemplate.shouldAddSpecialTokens(
                 rendered: rendered, bosPiece: resources.bosPiece, vocabularyAddsBOS: resources.vocabularyAddsBOS)
             return try engine.tokenize(resources.model, text: rendered, addSpecial: addSpecial, parseSpecial: true)

@@ -641,10 +641,10 @@ struct VaultManagerView: View {
             checkingImport = url.lastPathComponent
             defer { checkingImport = nil }
             do {
-                // Checked off the main thread (a folder of long manuals takes minutes), under the
-                // vault's lock so nothing else changes that vault before the install replaces it.
-                let report = try await VaultImporter.installReportingOffMainLocked(from: url)
-                VaultRegistry.shared.reloadUserManifests()
+                // The importer's validation and install, the learnings put back and staged: one
+                // path with the developer's retrieval run (`VaultFolderImport`).
+                let imported = try await VaultFolderImport.importFolder(at: url)
+                let report = imported.report
                 warnings = report.warnings
                 reloadLedgers()
                 // Which procedures run with no assistant (Plan MN §6), beside the install itself.
@@ -652,16 +652,8 @@ struct VaultManagerView: View {
                     String(localized: "Installed \(report.manifest.name). \($0).",
                            comment: "After a vault import: its name, then which of its procedures run with no assistant")
                 } ?? String(localized: "Installed \(report.manifest.name).")
-                // Team learnings already approved for this vault come back into its namespace, and
-                // any the folder carries are staged — never applied — for acceptance (Plan FP P3).
-                LearningReviewService.shared.republish()
-                if let learnings = VaultImporter.learningsBundleData(in: url) {
-                    LearningBundleIntake.shared.receive(learnings, fileName: VaultExporter.learningsFile)
-                    if let line = LearningBundleIntake.shared.lastMessage { warnings.append(line) }
-                }
-                // Not `hasDocuments`: a manifest re-imported with its manuals removed still has to
-                // reconcile what the previous import indexed, or those passages stay retrievable.
-                if VaultImporter.needsDocumentSync(manifest: report.manifest) {
+                if let line = imported.learningsNote { warnings.append(line) }
+                if imported.needsSync {
                     Task { await sync(report.manifest) }
                 }
             } catch {

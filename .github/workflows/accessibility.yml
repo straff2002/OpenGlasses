@@ -1,6 +1,7 @@
 name: Accessibility Audit
 
-# Compile once, then run every UI test across four independent simulator jobs.
+# Compile once, then run every UI test in independent simulator jobs, up to four at a time.
+# Unit Tests also checks the groups on pull requests, where this workflow needs the label.
 on:
   workflow_dispatch:
   schedule:

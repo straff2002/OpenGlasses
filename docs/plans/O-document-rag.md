@@ -1,5 +1,7 @@
 # Plan O — Document RAG (chat with your files)
 
+**Updated 2026-12-06:** Settings › Documents moved from Advanced to Tools & Actions, beside Personal Notes, and its importer now takes PDFs through `DocumentFileText`, the helper the chat's attach button uses. Scanned PDFs still have no text to read (no OCR on import). Tours built on top of this: Plan [NV](NV-tours-with-a-document-per-stop.md).
+
 **Builds on:** [`SemanticMemoryStore`](../../OpenGlasses/Sources/Services/SemanticMemoryStore.swift) (SQLite + `NLEmbedding` + cosine, already shipped) and [`OCRService`](../../OpenGlasses/Sources/Services/Accessibility/OCRService.swift) (Plan A1). On-device LLM (Apple FoundationModels), `NLEmbedding` semantic search, and web search are **already in OpenGlasses**. The one genuine gap is *persistent, retrievable, chunked document knowledge* — "load a manual/PDF and ask questions about it across sessions."
 
 **Strategic fit:** Consumer + B2B. Pairs naturally with Field Assist (Plan F vaults are curated; this is bring-your-own-doc, unstructured) and accessibility (scan a leaflet, then ask about it hands-free). Net-new capability, not a duplicate.

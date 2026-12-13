@@ -11,13 +11,14 @@ enum FieldAssistEntitlementEvaluator {
     /// purchase beside a live team code grants team until the code lapses, a solo purchase beside a
     /// lapsed team code grants solo perpetually, and a decision reports the date the user actually
     /// loses the tier it granted. Absent or unverifiable evidence is a denial — never a fallback
-    /// grant, and never a reason to consult a preference instead.
+    /// grant, and never a reason to consult a preference instead. A store product the app does not
+    /// sell (`isRecognised` false) is not evidence at all: it neither grants nor counts as a lapse.
     static func decide(_ set: FieldAssistEntitlementEvidenceSet,
                        now: Date = Date()) -> FieldAssistEntitlementDecision {
         var best: FieldAssistEntitlementEvidence?
         var latestLapse: Date?
 
-        for candidate in set.evidence {
+        for candidate in set.evidence where candidate.isRecognised {
             if let expiry = candidate.expiration, expiry <= now {
                 latestLapse = max(latestLapse ?? expiry, expiry)
                 continue

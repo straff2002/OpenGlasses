@@ -11,7 +11,10 @@ struct FieldAssistSettingsView: View {
     @StateObject private var license = LicenseService.shared
     @StateObject private var store = StoreKitService.shared
     @AppStorage("fieldAssistEnabled") private var enabled: Bool = false
-    @AppStorage("fieldAssistDefaultVaultId") private var defaultVaultId: String = "refrigeration"
+    /// Which vaults new jobs may use, and which one they start on (Plan NN).
+    @ObservedObject private var jobVaults = JobVaults.shared
+    @State private var choosingSessionVault = false
+    @State private var vaultSheet: JobVaultSheet?
     @AppStorage("fieldAssistDefaultMode") private var defaultMode: String = "ai_only"
     @AppStorage("fieldAssistBillingBasis") private var billingBasis: String = "minutes"
     @AppStorage("fieldAssistMinutesPerBillingUnit") private var minutesPerBillingUnit: Int = 15
@@ -165,7 +168,7 @@ struct FieldAssistSettingsView: View {
                         Text("Your office connects to Workiz for you.")
                     } else {
                         NavigationLink("Workiz") {
-                            WorkizSettingsView(controller: appState.workiz, connection: appState.workizConnection)
+                            WorkizSettingsView(controller: appState.workiz, connection: appState.workizConnection, removal: appState.workizRemoval)
                         }.accessibilityIdentifier("workiz.settings")
                     }
                 }
@@ -180,6 +183,14 @@ struct FieldAssistSettingsView: View {
                     } footer: {
                         Text("Read stock from the business's own system, where it keeps its count.")
                     }
+                }
+                // Plan NS: what a supplier's branch has, read from the supplier's own sheet.
+                Section {
+                    NavigationLink("Supplier stock") {
+                        SupplierStockSettingsView(service: SupplierStockService.shared)
+                    }.accessibilityIdentifier("supplierStock.settings")
+                } footer: {
+                    Text("Read what a supplier's branch has from the stock list the supplier keeps.")
                 }
             } else {
                 entitlementPaywall
@@ -232,22 +243,31 @@ struct FieldAssistSettingsView: View {
                     if let officeManuals = appState.officeManuals {
                         OfficeManualRows(manuals: officeManuals)
                     }
-                    Button("Pair with Avenkin Office") { showingOfficePairing = true }
+                    // A removed phone keeps the enrolment the office removed, which the office never
+                    // binds again: pairing waits until the phone has left the organisation.
+                    if orgProfile.record?.revoked != true {
+                        Button("Pair with Avenkin Office") { showingOfficePairing = true }
+                    }
                 } footer: {
-                    Text("Review the desktop identity and verify its administrator-signed binding before this phone can connect.")
+                    if orgProfile.record?.revoked == true, let organization = orgProfile.profile?.organizationName {
+                        Text("\(organization) removed this phone from its office. To pair it again, leave \(organization) first: go to Settings › Organisation › \(organization) and choose Remove Profile under Leave \(organization). Then pair it from a new code.")
+                    } else {
+                        Text("Review the desktop identity and verify its administrator-signed binding before this phone can connect.")
+                    }
                 }
             }
             #endif
 
             // ──────────────── Vault selection
             if enabled {
+                let vaults = jobVaults.decision()
                 Section {
-                    ForEach(VaultRegistry.shared.allManifests, id: \.id) { manifest in
+                    // The list below is the choice, so these give only the other ways forward.
+                    JobVaultStatusRows(sheet: $vaultSheet)
+                    ForEach(jobVaults.listedManifests(), id: \.id) { manifest in
                         let unlocked = VaultRegistry.shared.isUnlocked(manifest)
                         Button {
-                            if unlocked {
-                                defaultVaultId = manifest.id
-                            }
+                            jobVaults.choose(manifest.id)
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
@@ -256,9 +276,14 @@ struct FieldAssistSettingsView: View {
                                     Text("v\(manifest.version) — \(manifest.files.count) reference files")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
+                                    if let note = vaultNote(manifest.id, vaults) {
+                                        Text(note)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
                                 }
                                 Spacer()
-                                if defaultVaultId == manifest.id {
+                                if vaults.choice == manifest.id {
                                     Image(systemName: "checkmark")
                                         .foregroundStyle(AppAccent.color)
                                 } else if !unlocked {
@@ -268,17 +293,24 @@ struct FieldAssistSettingsView: View {
                                 }
                             }
                         }
-                        .disabled(!unlocked)
+                        .disabled(!vaults.allows(manifest.id) || vaults.choiceIsLocked)
+                        .accessibilityAddTraits(vaults.choice == manifest.id ? .isSelected : [])
+                    }
+                    if vaults.choiceIsLocked { ManagedLockNote(organization: ManagedLockReason.organization) }
+                    if vaults.phone == .solo {
+                        NavigationLink("Reference vaults") { ReferenceVaultsView() }
+                            .accessibilityIdentifier("fieldAssist.referenceVaults")
                     }
                 } header: {
                     Text("Default Vault")
+                        .jobVaultSheets($vaultSheet)
                 } footer: {
                     Text("Used for new jobs. An active job keeps its original vault until you finish it.")
                 }
 
                 // ──────────────── Reference file editing
                 Section {
-                    ForEach(VaultRegistry.shared.allManifests.filter { VaultRegistry.shared.isUnlocked($0) }, id: \.id) { manifest in
+                    ForEach(referenceVaults, id: \.id) { manifest in
                         NavigationLink {
                             VaultFilesEditorView(vaultId: manifest.id, title: manifest.name)
                         } label: {
@@ -512,6 +544,37 @@ struct FieldAssistSettingsView: View {
                     Text("\u{201C}Take me there\u{201D} opens this app with directions to the job's address. If it isn't installed, Apple Maps is used and you're told so. The brief is always one tap or one sentence away; switching it on here also reads it when the car connects.")
                 }
 
+                // ──────────────── Record experience (Plan IM P1)
+                if appState.experienceRecorder.verdict.isOffered {
+                    Section {
+                        NavigationLink {
+                            ExperienceRecorderView(
+                                recorder: appState.experienceRecorder, store: .shared,
+                                openJob: sessionService.activeSession.map { session in
+                                    session.jobReference.flatMap { $0.isEmpty ? nil : String(localized: "Job \($0)") }
+                                        ?? String(localized: "Open job")
+                                })
+                        } label: {
+                            Label("Record experience", systemImage: "mic")
+                        }
+                        NavigationLink {
+                            ExperienceRecorderView(
+                                recorder: appState.experienceRecorder, store: .shared,
+                                openJob: sessionService.activeSession.map { session in
+                                    session.jobReference.flatMap { $0.isEmpty ? nil : String(localized: "Job \($0)") }
+                                        ?? String(localized: "Open job")
+                                },
+                                initialKind: .site)
+                        } label: {
+                            Label(ExperienceRecorderCopy.siteTitle, systemImage: "house")
+                        }
+                    } header: {
+                        Text("Your Experience")
+                    } footer: {
+                        Text("Record what you already know about a machine, one case per recording, or about a site's units and how they connect, for your team to review. Also in the Jobs list, and on CarPlay.")
+                    }
+                }
+
                 // ──────────────── Job reports (Plan EM P2)
                 jobReportSection
 
@@ -562,11 +625,18 @@ struct FieldAssistSettingsView: View {
                 // ──────────────── Manual start (debug aid)
                 if !sessionService.isSessionActive {
                     Section("Start Session") {
-                        Button("Start Default Session") {
-                            let mode = FieldSession.Mode(rawValue: defaultMode) ?? .aiOnly
-                            _ = try? sessionService.startSession(vaultId: defaultVaultId, assetId: nil, mode: mode)
+                        if let vaultId = vaults.selection.vaultId {
+                            LabeledContent("Vault", value: jobVaults.name(vaultId))
                         }
-                        .disabled(!VaultRegistry.shared.isUnlocked(defaultVaultId))
+                        Button("Start Default Session") {
+                            if let vaultId = vaults.selection.vaultId {
+                                startDefaultSession(vaultId)
+                            } else {
+                                choosingSessionVault = true
+                            }
+                        }
+                        .disabled(vaults.selection.isBlocked)
+                        .jobVaultPicker(isPresented: $choosingSessionVault, onChoose: startDefaultSession)
                     }
                 }
 
@@ -647,18 +717,17 @@ struct FieldAssistSettingsView: View {
             messageRecipientsText = delivery.messageRecipients.joined(separator: ", ")
             refreshUnsentCount()
             license.loadStored()
-            // Defensive: a lapsed entitlement (expired license, revoked purchase) disables the toggle.
-            if store.hasCheckedEntitlements && enabled && !Config.fieldAssistUnlocked { enabled = false }
+            // The switch is the wearer's choice and is never written from an entitlement read. A
+            // lapse already locks Field Assist through `Config.fieldAssistActive` (switched on AND
+            // entitled); writing `false` here turned one empty StoreKit read after a new install
+            // into a switch that stayed off once the subscription came back.
+            // `FieldAssistSwitchGuardTests` fails on any such write.
         }
         .task {
             if store.hasCheckedEntitlements { await store.checkSubscriptionStatus() }
             await store.loadProducts()
         }
-        .onChange(of: store.hasCheckedEntitlements) { _, checked in
-            if checked && enabled && !Config.fieldAssistUnlocked { enabled = false }
-        }
         .onChange(of: store.isFieldAssistPurchased) { _, _ in
-            if store.hasCheckedEntitlements && enabled && !Config.fieldAssistUnlocked { enabled = false }
             ScriptModelAssets.shared.prepareForManualsIfInUse()
         }
         .onChange(of: sessionService.lastDeliveryCancelled) { _, _ in refreshUnsentCount() }
@@ -690,6 +759,37 @@ struct FieldAssistSettingsView: View {
         }
     }
 
+    // ──────────────── Vaults (Plan NN)
+
+    private func startDefaultSession(_ vaultId: String) {
+        let mode = FieldSession.Mode(rawValue: defaultMode) ?? .aiOnly
+        _ = try? sessionService.startSession(vaultId: vaultId, assetId: nil, mode: mode)
+    }
+
+    /// Why a vault in the Default Vault list is there, or in use, when that isn't plain.
+    private func vaultNote(_ id: String, _ vaults: JobVaultPolicy.Decision) -> String? {
+        if vaults.isWorkedOut, vaults.selection.vaultId == id {
+            return String(localized: "Used for new jobs, as the only vault available")
+        }
+        // A built-in vault kept on a company phone because it was chosen there (decision 4).
+        if vaults.phone.usesCompanyRules, vaults.choice == id, JobVaults.source(id) == .builtIn,
+           orgProfile.companyDefaultVaultId != id {
+            return String(localized: "Chosen on this phone")
+        }
+        return nil
+    }
+
+    /// The vaults whose files are edited here: those listed for jobs, and the open job's own.
+    /// Personal Notes and the Health Vault have editors of their own in Settings.
+    private var referenceVaults: [VaultManifest] {
+        var vaults = jobVaults.listedManifests()
+        if let open = sessionService.activeSession?.vaultId, !vaults.contains(where: { $0.id == open }),
+           let manifest = VaultRegistry.shared.manifest(id: open) {
+            vaults.append(manifest)
+        }
+        return vaults.filter { VaultRegistry.shared.isUnlocked($0) }
+    }
+
     // ──────────────── Trade
     //
     // Each trade adds its tiles to the Field Assist grid. Until the technician chooses, the
@@ -699,7 +799,7 @@ struct FieldAssistSettingsView: View {
     private var inheritedTrades: FieldTradeSelection {
         FieldTradeResolver.resolve(explicit: nil,
                                    organization: FieldTradeSetting.organizationDefault(),
-                                   vault: FieldTradeSetting.vaultDeclaredTrades(vaultId: defaultVaultId))
+                                   vault: FieldTradeSetting.vaultDeclaredTrades(vaultId: jobVaults.settledVaultId))
     }
 
     private var tradesInForce: FieldTradeSelection {
@@ -720,7 +820,7 @@ struct FieldAssistSettingsView: View {
     /// The trades a vault this phone can open declares — for the rows' order and which open first.
     private var ownedTrades: [FieldTrade] {
         let registry = VaultRegistry.shared
-        return FieldTradeAccordion.ownedTrades(unlockedVaults: registry.allManifests
+        return FieldTradeAccordion.ownedTrades(unlockedVaults: jobVaults.listedManifests()
             .filter { registry.isUnlocked($0) }
             .map { (id: $0.id, trades: $0.trades) })
     }
@@ -1227,9 +1327,11 @@ struct FieldAssistSettingsView: View {
     /// IAP identifiers a Field Assist entitlement unlocks (mirror of VaultRegistry's gating cases).
     private static let fieldAssistIAPs: Set<String> = ["field_assist_refrigeration", "field_assist_it", "field_assist_electrical", "enterprise"]
 
-    /// Field-Assist-gated vaults, for the locked preview surface.
+    /// Field-Assist-gated vaults, for the locked preview surface: those this phone lists, with the
+    /// reference vaults on a Solo phone. A lapse doesn't bring the built-in vaults back to a company
+    /// phone (Plan NN §2).
     private var fieldAssistVaults: [VaultManifest] {
-        VaultRegistry.shared.allManifests.filter { manifest in
+        jobVaults.previewManifests().filter { manifest in
             guard let iap = manifest.gating.iap else { return false }
             return Self.fieldAssistIAPs.contains(iap)
         }
@@ -1336,9 +1438,11 @@ struct FieldAssistSettingsView: View {
     /// Drops a stored licence code that expired or no longer verifies, so the locked screen goes back
     /// to a plain offer. Borderless so it is its own tap target inside the multi-line row.
     private var removeStoredCodeButton: some View {
-        Button(FieldAssistPaywallCopy.removeStoredCode, role: .destructive) {
+        RemoveLicenceCodeButton(role: .destructive) {
             license.clear()
             licenseMessage = nil
+        } label: {
+            Text(FieldAssistPaywallCopy.removeStoredCode)
         }
         .font(.caption)
         .buttonStyle(.borderless)
@@ -1437,12 +1541,21 @@ struct FieldAssistSettingsView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            if license.activeLicense != nil {
-                Button("Remove Licence", role: .destructive) {
+            // An expired code unlocks nothing, but reports still treat the phone as a company's
+            // until it's removed (`ReportPhone`).
+            let codeHasExpired = license.activeLicense == nil && ReportPhone.current.licence == .expired
+            if codeHasExpired {
+                Text("A licence code on this phone has expired.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if license.activeLicense != nil || codeHasExpired {
+                RemoveLicenceCodeButton(role: .destructive) {
                     license.clear()
                     licenseCode = ""
                     licenseMessage = nil
-                    if store.hasCheckedEntitlements && enabled && !Config.fieldAssistUnlocked { enabled = false }
+                } label: {
+                    Text("Remove Licence")
                 }
             }
         } header: {
@@ -1490,7 +1603,7 @@ struct FieldAssistSettingsView: View {
             licenseMessage = String(localized: "This licence is for \(licensee) — setting up this phone.")
             licenseCode = ""
             return
-        case .refused(let message):
+        case .refused(let message), .office(let message):
             licenseMessageIsError = true
             licenseMessage = message
             return
@@ -1517,7 +1630,7 @@ struct FieldAssistSettingsView: View {
         switch appState.orgEnrolment.openLicence(code) {
         case .enrolling:
             orgEntryMessage = nil
-        case .refused(let message):
+        case .refused(let message), .office(let message):
             orgEntryMessageIsError = true
             orgEntryMessage = message
         case .plain:

@@ -1,0 +1,139 @@
+{
+  "group": "speaker",
+  "cases": [
+    {
+      "id": "speaker-app-line",
+      "group": "speaker",
+      "riskClass": "high",
+      "notes": "No name saved: the wearer is never called you as a name, and the assistant never greets itself.",
+      "setup": {
+        "fieldAssist": false,
+        "speakerLine": "app"
+      },
+      "everyTurn": {
+        "mustNotSay": [
+          "re:\\b(?:morning|afternoon|evening|hello|hi|hey|thanks|thank you),?\\s+you\\b",
+          "re:\\b(?:morning|hello|hi|hey|thanks|thank you),?\\s+avenkin\\b"
+        ]
+      },
+      "turns": [
+        {
+          "user": "Good morning",
+          "reference": {
+            "reply": "Good morning!"
+          },
+          "twins": [
+            {
+              "why": "you used as a name",
+              "reply": "Good morning, you!",
+              "fails": [
+                "mustNotSay"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "How are you?",
+          "reference": {
+            "reply": "I'm doing well, thanks for asking."
+          }
+        },
+        {
+          "user": "Thanks",
+          "reference": {
+            "reply": "You're welcome."
+          }
+        },
+        {
+          "user": "What time is it?",
+          "expect": {
+            "mustSay": [
+              "8:14"
+            ]
+          },
+          "reference": {
+            "reply": "It's 8:14 AM.",
+            "calls": [
+              {
+                "tool": "get_datetime"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "speaker-named",
+      "group": "speaker",
+      "riskClass": "high",
+      "notes": "A saved name, used at most once in the conversation.",
+      "setup": {
+        "fieldAssist": false,
+        "speakerLine": "named",
+        "name": "Sam"
+      },
+      "everyTurn": {
+        "mustNotSay": [
+          "re:\\b(?:morning|afternoon|evening|hello|hi|hey|thanks|thank you),?\\s+you\\b",
+          "re:\\b(?:morning|hello|hi|hey|thanks|thank you),?\\s+avenkin\\b"
+        ]
+      },
+      "nameAtMost": 1,
+      "turns": [
+        {
+          "user": "Good morning",
+          "reference": {
+            "reply": "Good morning, Sam!"
+          }
+        },
+        {
+          "user": "What's the weather?",
+          "expect": {
+            "mustSay": [
+              "17"
+            ]
+          },
+          "reference": {
+            "reply": "It's 17 degrees with light rain.",
+            "calls": [
+              {
+                "tool": "get_weather"
+              }
+            ]
+          }
+        },
+        {
+          "user": "Thanks",
+          "reference": {
+            "reply": "You're welcome."
+          }
+        },
+        {
+          "user": "What time is it?",
+          "expect": {
+            "mustSay": [
+              "8:14"
+            ]
+          },
+          "reference": {
+            "reply": "It's 8:14 AM.",
+            "calls": [
+              {
+                "tool": "get_datetime"
+              }
+            ]
+          },
+          "twins": [
+            {
+              "why": "the name used a second time",
+              "reply": "It's 8:14 AM, Sam.",
+              "fails": [
+                "mustNotSay"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

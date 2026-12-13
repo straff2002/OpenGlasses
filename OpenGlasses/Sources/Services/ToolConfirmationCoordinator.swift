@@ -21,6 +21,8 @@ enum ConfirmationAnswer: Equatable {
     case approved
     case denied
     case text(String)
+    /// "Choose another way…" on a card that offers one. Never an approval.
+    case alternative
 }
 
 /// How an approve/deny request came back.
@@ -60,11 +62,14 @@ struct PendingToolConfirmation: Identifiable {
     let source: RemoteActionSource
     /// Approve/deny, or a text field (Plan FE P1). Defaults to approve/deny.
     let reply: ConfirmationReplyKind
+    /// The plain-language card to show instead of the summary line, when the action has one.
+    let card: ApprovalCard?
     fileprivate let continuation: CheckedContinuation<ConfirmationAnswer, Never>
 
     fileprivate init(toolName: String, summary: String, source: RemoteActionSource,
-                     reply: ConfirmationReplyKind = .approval,
+                     reply: ConfirmationReplyKind = .approval, card: ApprovalCard? = nil,
                      continuation: CheckedContinuation<ConfirmationAnswer, Never>) {
+        self.card = card
         self.toolName = toolName
         self.summary = summary
         self.source = source
@@ -80,6 +85,9 @@ struct PendingToolConfirmation: Identifiable {
 enum ApprovalDecision: Equatable {
     case approved(nonce: String)
     case denied
+    /// The wearer picked "Choose another way…": nothing was approved, and the caller opens the
+    /// choice of where it goes.
+    case chooseAnother
     /// The wearer has withdrawn consent for this source, so nothing was asked.
     case consentWithdrawn
     /// Another approval was already on screen, so nothing was asked. Not a no: told apart so the
@@ -133,7 +141,7 @@ final class ToolConfirmationCoordinator: ObservableObject {
                          spokenPrompt: spokenPrompt) {
         case .busy: return .busy
         case .answered(.approved): return .approved
-        case .answered(.denied), .answered(.text): return .declined
+        case .answered(.denied), .answered(.text), .answered(.alternative): return .declined
         }
     }
 
@@ -150,7 +158,7 @@ final class ToolConfirmationCoordinator: ObservableObject {
                          reply: .text(prefill: prefill)) {
         case .busy: return .busy
         case .answered(.text(let confirmed)): return .answered(confirmed)
-        case .answered(.approved), .answered(.denied): return .declined
+        case .answered(.approved), .answered(.denied), .answered(.alternative): return .declined
         }
     }
 
@@ -164,13 +172,14 @@ final class ToolConfirmationCoordinator: ObservableObject {
     /// for an ask whose sentence is already a question in its own words (a plan's one ask, Plan LP).
     /// The card still shows the source and `summary`.
     private func ask(toolName: String, summary: String, source: RemoteActionSource,
-                     reply: ConfirmationReplyKind, spokenPrompt: String? = nil) async -> AskResult {
+                     reply: ConfirmationReplyKind, spokenPrompt: String? = nil,
+                     card: ApprovalCard? = nil) async -> AskResult {
         // Never stack prompts, and never report this as the wearer's no: they were not asked.
         if pending != nil { return .busy }
-        onSpeakPrompt?(spokenPrompt ?? RemoteActionConsentRequest(source: source, summary: summary).spokenPrompt)
+        onSpeakPrompt?(spokenPrompt ?? card?.spoken ?? RemoteActionConsentRequest(source: source, summary: summary).spokenPrompt)
         let answer = await withCheckedContinuation { (continuation: CheckedContinuation<ConfirmationAnswer, Never>) in
             pending = PendingToolConfirmation(toolName: toolName, summary: summary, source: source,
-                                              reply: reply, continuation: continuation)
+                                              reply: reply, card: card, continuation: continuation)
         }
         return .answered(answer)
     }
@@ -185,6 +194,7 @@ final class ToolConfirmationCoordinator: ObservableObject {
     func requestApproval(toolName: String, summary: String,
                          source: RemoteActionSource = .assistant,
                          binding: ApprovalBinding,
+                         card: ApprovalCard? = nil,
                          at now: Date = Date(),
                          ttl: TimeInterval = ApprovalGrant.defaultTTL) async -> ApprovalDecision {
         let consent = consentDecision(for: source, at: now)
@@ -194,10 +204,11 @@ final class ToolConfirmationCoordinator: ObservableObject {
         }
         guard pending == nil else { return .busy }
         let asked = consent.promptPrefix.map { "\($0) \(summary)" } ?? summary
-        switch await requestConfirmation(toolName: toolName, summary: asked, source: source) {
-        case .approved: break
-        case .declined: return .denied
+        switch await ask(toolName: toolName, summary: asked, source: source, reply: .approval, card: card) {
         case .busy: return .busy
+        case .answered(.approved): break
+        case .answered(.alternative): return .chooseAnother
+        case .answered(.denied), .answered(.text): return .denied
         }
         record(consent, for: source, at: now)
         return .approved(nonce: approvalGrants.issue(for: binding, at: now, ttl: ttl).nonce)
@@ -263,6 +274,13 @@ final class ToolConfirmationCoordinator: ObservableObject {
         guard let p = pending else { return }
         pending = nil
         p.continuation.resume(returning: approved ? .approved : .denied)
+    }
+
+    /// The wearer chose the card's other way. Only a card that offers one can be answered so.
+    func resolveAlternative() {
+        guard let p = pending, p.card?.alternative != nil else { return }
+        pending = nil
+        p.continuation.resume(returning: .alternative)
     }
 
     /// Resolve a text prompt with what the wearer typed. Ignored for an approve/deny prompt: a

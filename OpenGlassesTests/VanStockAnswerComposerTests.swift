@@ -395,10 +395,9 @@ final class VanStockAnswerComposerTests: XCTestCase {
                        + "they have loaded, count what is on the shelves, or import a spreadsheet from the Van stock "
                        + "screen, to start it. Do not guess what is on the van.")
         XCTAssertEqual(van.notCarried("igniter"),
-                       "Nothing on the van list matches igniter, by part number or by name: as far as the van "
-                       + "log knows, there is none on the van. Say so — do not look it up again under another "
-                       + "name unless the technician gives one. Offer to ask the office for one, and request it "
-                       + "only if the technician says yes. Nothing was changed.")
+                       "Nothing on the van list matches igniter, by part number or by name. No quantity was checked. "
+                       + "Ask the technician for the exact name or part number. Do not look it up again under another "
+                       + "name unless they give one. Nothing was changed.")
         XCTAssertEqual(van.low([]), "Nothing on the van is at or below its minimum.")
         XCTAssertEqual(van.nothingToUndo(),
                        "There is nothing to undo: the last van stock entry has already been taken back, or there is none.")

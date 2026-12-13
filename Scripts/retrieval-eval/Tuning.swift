@@ -73,7 +73,8 @@ enum RetrievalEvalTuning {
     // MARK: - Plan JY P4: chunk sizes and the structure rules, measured one at a time
 
     /// RETRIEVAL_EVAL_CHUNK_SCALE="cjk=0.6" or "zh-Hans=0.8,ja=1.3,cyrillic=1.5": a document's
-    /// character targets scaled, keyed by its language or by "cjk", "cyrillic", "arabic".
+    /// character targets scaled, keyed by its language or by "cjk", "cyrillic", "arabic", or
+    /// "latin" for every other script, English included (Plan NY P1).
     private static let chunkScales: [String: Double] = {
         guard let raw = env["RETRIEVAL_EVAL_CHUNK_SCALE"], !raw.isEmpty else { return [:] }
         var out: [String: Double] = [:]
@@ -91,7 +92,7 @@ enum RetrievalEvalTuning {
         case .han, .kana, .hangul: return chunkScales["cjk"]
         case .cyrillic: return chunkScales["cyrillic"]
         case .arabic: return chunkScales["arabic"]
-        default: return nil
+        default: return chunkScales["latin"]
         }
     }
 

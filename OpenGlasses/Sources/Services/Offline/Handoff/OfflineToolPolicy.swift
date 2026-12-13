@@ -38,6 +38,7 @@ enum OfflineToolPolicy {
         "define_word": .local,
         "device_info": .local,
         "discover_capabilities": .local,
+        "app_help": .local,
         "document_knowledge": .local,
         "domain_calc": .local,
         "edit_agent_docs": .local,
@@ -49,6 +50,7 @@ enum OfflineToolPolicy {
         "fitness_coach": .local,
         "flashlight": .local,
         "geofence": .local,
+        "tour": .local,
         "get_datetime": .local,
         "health_check": .local,
         "health_summary": .local,
@@ -113,6 +115,7 @@ enum OfflineToolPolicy {
         "daily_briefing": .degraded,       // calendar and reminders, no weather
         "goals": .degraded,                // kept on the phone; suggesting steps needs a model
         "golf_mode": .degraded,
+        "supplier_stock": .degraded,       // answers from the supplier's last copy, with its time
         "identify_color": .degraded,
         "live_translate": .degraded,
         "look_closely": .degraded,

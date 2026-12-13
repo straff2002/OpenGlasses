@@ -60,6 +60,9 @@ final class CompanyVaultServiceTests: XCTestCase {
     private let companySecret = ProfileContract.Credential.newSecret()
     private var clock = Date(timeIntervalSince1970: 1_800_000_000)
     private var saved: OrgEnrolmentRecord?
+    private var settings: [SettingKey: ProfileValue] = [:]
+    /// The default vault the company's profile names, if any.
+    private var defaultVault: String?
     private var profileResponse = Data()
     private var catalogResponse = Data()
     private var served: [String: Data] = [:]
@@ -135,7 +138,8 @@ final class CompanyVaultServiceTests: XCTestCase {
     private func document(generation: Int, minAppBuild: Int? = nil) throws -> String {
         let profile = ConfigProfile(keyId: "fixture-profile", profileId: profileId, organizationName: "Fixture Mechanical",
                                     issued: clock, leaseDays: 30,
-                                    companyVaults: .init(catalog: catalogURL, generation: generation, minAppBuild: minAppBuild))
+                                    companyVaults: .init(catalog: catalogURL, generation: generation, minAppBuild: minAppBuild),
+                                    settings: defaultVault.map { ["fieldAssistDefaultVaultId": RawSetting(.string($0), .default)] } ?? [:])
         return try ProfileVerification.makeDocument(profile, privateKeyBase64: profileKey.rawRepresentation.base64EncodedString())
     }
 
@@ -144,9 +148,10 @@ final class CompanyVaultServiceTests: XCTestCase {
         s.verificationKeys = ["fixture-profile": profileKey.publicKey.rawRepresentation.base64EncodedString()]
         s.licenceKey = licenceKey.publicKey.rawRepresentation.base64EncodedString()
         s.now = { self.clock }; s.loadRecord = { self.saved }; s.saveRecord = { self.saved = $0 }
-        s.readSetting = { _ in nil }; s.writeSetting = { _, _ in }
+        s.readSetting = { self.settings[$0] }; s.writeSetting = { self.settings[$0] = $1 }
         s.storedLicenceCode = { nil }; s.activateLicence = { _ in }; s.clearLicence = {}
-        s.resolvableVaultIds = { [] }; s.installEnvelope = { _, _ in }; s.clearEnvelope = {}
+        s.resolvableVaultIds = { Set(self.phone.vaults.keys) }; s.installEnvelope = { _, _ in }; s.clearEnvelope = {}
+        s.companyVaultListing = { self.service.listing(of: $0) }
         s.fetch = { _ in self.profileResponse }; s.activeJobId = { self.activeJob }; s.withholdLicence = { _ in }
         s.closeManagedAccess = { _ in }
         s.loadModels = { [] }; s.saveModels = { _ in }; s.activeModelId = { "" }; s.setActiveModelId = { _ in }
@@ -231,6 +236,56 @@ final class CompanyVaultServiceTests: XCTestCase {
         XCTAssertEqual(catalogFetches, fetches + 1)
         XCTAssertEqual(downloads.count, downloaded)
         XCTAssertEqual(phone.installs.count, 1)
+    }
+
+    // MARK: - The company's default (Plan NN §4)
+
+    func testTheCompanysDefaultIsInForceWhenItsVaultLandsWithoutARenewal() async throws {
+        defaultVault = "plant"
+        try publish(generation: 1, vaults: [pack("plant", "1").row], manuals: [])
+        catalogUnreachable = true
+        let m = manager()
+        try await enrol(m)
+        XCTAssertNil(settings[.fieldAssistDefaultVaultId])
+        XCTAssertEqual(m.heldDefaultTakingPriority, .init(vaultId: "plant", isExpected: true),
+                       "with no list yet it can't be ruled out")
+        XCTAssertNotNil(m.awaitedVault("plant").reason, "and the failed list says why")
+
+        // The next foreground reaches the list. The profile isn't fetched again.
+        catalogUnreachable = false
+        profileResponse = Data()
+        await foreground(m)
+        XCTAssertEqual(settings[.fieldAssistDefaultVaultId], .string("plant"))
+        XCTAssertNil(m.heldDefaultTakingPriority)
+        XCTAssertNil(saved?.heldDefaultVault)
+        XCTAssertNotNil(state?.vaults["plant"])
+    }
+
+    func testADefaultTheCompanyDoesntListIsNotAwaited() async throws {
+        defaultVault = "elsewhere"
+        try publish(generation: 1, vaults: [pack("plant", "1").row], manuals: [])
+        let m = manager()
+        try await enrol(m)
+        XCTAssertEqual(service.listing(of: "elsewhere"), .notListed)
+        XCTAssertEqual(service.listing(of: "plant"), .listed(name: "Plant", status: nil))
+        XCTAssertEqual(m.heldDefaultTakingPriority, .init(vaultId: "elsewhere", isExpected: false))
+
+        // Listed later, it lands like any other.
+        try publish(generation: 2, vaults: [pack("plant", "1").row, pack("elsewhere", "1").row], manuals: [],
+                    pointerGeneration: 1)
+        await foreground(m)
+        XCTAssertEqual(settings[.fieldAssistDefaultVaultId], .string("elsewhere"))
+    }
+
+    func testAFailedInstallIsAwaitedWithItsReason() async throws {
+        defaultVault = "plant"
+        phone.installFailure = "invented failure"
+        try publish(generation: 1, vaults: [pack("plant", "1").row], manuals: [])
+        let m = manager()
+        try await enrol(m)
+        XCTAssertEqual(m.heldDefaultTakingPriority, .init(vaultId: "plant", isExpected: true))
+        XCTAssertEqual(m.awaitedVault("plant").name, "Plant")
+        XCTAssertTrue(m.awaitedVault("plant").reason?.contains("invented failure") == true)
     }
 
     // MARK: - Every foreground

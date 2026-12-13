@@ -63,7 +63,15 @@ enum BlindReplyGuard {
                        urgency: AssistiveAdvice.Urgency?, alreadyCorrected: Bool) -> Action {
         let acting = findings.filter(\.acts)
         guard !acting.isEmpty else { return .count }
-        let line: BlindReplyLine = acting.contains { $0.flag != .ungroundedReadingNumber }
+        // Plan NN §5: an answer with no source is never said, even when the sentence names a hazard:
+        // "240 volts at the door switch" does, and its figure is still made up. Where the same
+        // sentence also tells a blind wearer a way is safe or clear, the rules below decide.
+        if acting.contains(where: { $0.flag == .noManualAnswer }),
+           !acting.contains(where: { $0.flag == .assertedSafety || $0.flag == .assertedAbsenceOfHazard }) {
+            if alreadyCorrected || surface.isAmbient { return .drop }
+            return surface == .live ? .stopAndCorrect(.noManual) : .replace(.noManual)
+        }
+        let line: BlindReplyLine = acting.contains { $0.flag == .assertedSafety || $0.flag == .assertedAbsenceOfHazard }
             ? .safety : .readingNumber
         if alreadyCorrected { return namesHazard ? .count : .drop }
         switch surface {
@@ -120,6 +128,8 @@ enum BlindReplyGuard {
 enum BlindReplyLine: String, CaseIterable, Sendable {
     case safety
     case readingNumber
+    /// The open job's vault has no manual for what was asked (Plan NN §5).
+    case noManual
 
     func text(live: Bool) -> String {
         switch (self, live) {
@@ -135,6 +145,12 @@ enum BlindReplyLine: String, CaseIterable, Sendable {
         case (.readingNumber, true):
             return String(localized: "Correction: I couldn't confirm one of those numbers from the text I could read. Ask me to read it again with it held steady.",
                           comment: "Said in the app's own voice after it stopped a live answer with a number the on-device reading did not show.")
+        case (.noManual, false):
+            return String(localized: "This vault has no manual for that, so I can't answer it. Add the equipment's manual, then ask again.",
+                          comment: "Said in place of an answer about a model, a fault code or a figure on a job whose vault has no manual.")
+        case (.noManual, true):
+            return String(localized: "Correction: this vault has no manual for that, so I can't answer it. Add the equipment's manual, then ask again.",
+                          comment: "Said in the app's own voice after it stopped a live answer about a model, a fault code or a figure on a job whose vault has no manual.")
         }
     }
 
@@ -146,6 +162,8 @@ enum BlindReplyLine: String, CaseIterable, Sendable {
             return "App note: the app stopped your last answer and told the user it cannot tell whether it is safe. Do not tell the user that moving or crossing is safe, or that a way is clear."
         case .readingNumber:
             return "App note: the app stopped your last answer and told the user it could not confirm one of its numbers from the text it read on the device. Do not state a dose, amount, date or time the captured text does not show; say which part you cannot read."
+        case .noManual:
+            return "App note: the app stopped your last answer and told the user this vault has no manual for that. Do not state a figure, a setting, a fault code's meaning or anything about a particular model unless the user or the vault's own files gave it."
         }
     }
 }
@@ -164,9 +182,12 @@ struct BlindReplyScreen: Sendable {
         var phrases: Bool
         /// The reading-number check, whenever the turn has reading evidence.
         var numbers: Bool
+        /// The no-manual check, whenever the open job's vault has no manual (Plan NN §5). It isn't
+        /// part of the blind check, so that check's switch doesn't turn it off.
+        var noManual = false
 
         static let off = Scope(phrases: false, numbers: false)
-        var isOff: Bool { !phrases && !numbers }
+        var isOff: Bool { !phrases && !numbers && !noManual }
     }
 
     /// One sentence, screened.
@@ -198,14 +219,20 @@ struct BlindReplyScreen: Sendable {
 
     /// Screen the next sentence of the reply.
     mutating func screen(_ sentence: String, evidence: ReadingEvidence?,
+                         noManual: NoManualEvidence? = nil,
                          urgency: AssistiveAdvice.Urgency? = nil) -> Screened {
         let input = BlindReplyCheck.Input(
             sentence: sentence, replyBefore: replySoFar, question: question,
             evidence: scope.numbers ? evidence : nil, checkPhrases: scope.phrases,
             appLanguageIsEnglish: appLanguageIsEnglish)
-        let result = scope.isOff
-            ? BlindReplyCheck.Result(findings: [], language: .outOfScope)
-            : BlindReplyCheck.check(input)
+        var result = scope.phrases || scope.numbers
+            ? BlindReplyCheck.check(input)
+            : BlindReplyCheck.Result(findings: [], language: .outOfScope)
+        if scope.noManual, let noManual,
+           NoManualReplyCheck.problem(in: sentence, isFirst: replySoFar.isEmpty, question: question,
+                                      evidence: noManual) != nil {
+            result.findings.append(.init(flag: .noManualAnswer, basis: .noManual, exemption: nil))
+        }
         let action = BlindReplyGuard.decide(
             surface: surface, findings: result.findings,
             namesHazard: result.acts && BlindReplyGuard.namesHazard(sentence),
@@ -261,6 +288,7 @@ struct BlindReplyScreen: Sendable {
     static func screenWhole(_ reply: String, surface: BlindReplyGuard.Surface, scope: Scope,
                             question: String?, evidence: ReadingEvidence?,
                             appLanguageIsEnglish: Bool,
+                            noManual: NoManualEvidence? = nil,
                             urgency: AssistiveAdvice.Urgency? = nil,
                             alreadyCorrected: Bool = false) -> WholeReply {
         guard !scope.isOff else { return WholeReply(text: reply, screened: []) }
@@ -269,7 +297,9 @@ struct BlindReplyScreen: Sendable {
         var screen = BlindReplyScreen(surface: surface, scope: scope, question: question,
                                       appLanguageIsEnglish: appLanguageIsEnglish,
                                       alreadyCorrected: alreadyCorrected)
-        for sentence in sentences { _ = screen.screen(sentence, evidence: evidence, urgency: urgency) }
+        for sentence in sentences {
+            _ = screen.screen(sentence, evidence: evidence, noManual: noManual, urgency: urgency)
+        }
         let items = screen.screened
         guard items.contains(where: { $0.output != [$0.sentence] }) else {
             return WholeReply(text: reply, screened: items)

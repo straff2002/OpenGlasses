@@ -8,11 +8,14 @@ struct UpcomingJobView: View {
     let jobId: String
     /// Whether a job is already open, which is the one thing that stops this one starting.
     let jobOpen: Bool
-    let vaultName: String
-    let vaultUnlocked: Bool
     /// Called with the session once the job has started.
     let onStarted: (FieldSession) -> Void
 
+    /// Which vault the job would start on (Plan NN).
+    @ObservedObject private var jobVaults = JobVaults.shared
+    @ObservedObject private var orgProfile = OrgProfileManager.shared
+    @State private var choosingVault = false
+    @State private var vaultSheet: JobVaultSheet?
     @State private var problem: String?
     @State private var confirmingDelete = false
     @Environment(\.dismiss) private var dismiss
@@ -44,6 +47,10 @@ struct UpcomingJobView: View {
                     .foregroundStyle(.secondary)
                     .navigationTitle("Upcoming job")
             }
+        }
+        .jobVaultSheets($vaultSheet)
+        .jobVaultPicker(isPresented: $choosingVault) { id in
+            if let job { start(job, vaultId: id) }
         }
         .confirmationDialog("Remove this job?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Remove", role: .destructive) {
@@ -120,8 +127,12 @@ struct UpcomingJobView: View {
 
     @ViewBuilder
     private func actionsSection(_ job: UpcomingJob) -> some View {
-        let blocked = UpcomingJobsModel.startBlockedReason(jobOpen: jobOpen, vaultUnlocked: vaultUnlocked,
-                                                           vaultName: vaultName)
+        let selection = jobVaults.decision().selection
+        let blocked = UpcomingJobsModel.startBlockedReason(
+            jobOpen: jobOpen, vaultReason: selection.isBlocked ? jobVaults.message(for: selection) : nil)
+        if !jobOpen, selection.isBlocked {
+            Section { JobVaultStatusRows(sheet: $vaultSheet, onChooseAnother: { choosingVault = true }) }
+        }
         Section {
             Button {
                 Task { await flow.briefAloud(jobId: job.id) }
@@ -140,8 +151,12 @@ struct UpcomingJobView: View {
                                ? "Unavailable: this job has no address."
                                : "Opens \(Config.preferredMapsApp.label) with directions to the site.")
 
+            if !jobOpen, let vaultId = selection.vaultId {
+                row("Vault", jobVaults.name(vaultId))
+            }
+
             Button {
-                start(job)
+                if selection.mustChoose { choosingVault = true } else { start(job) }
             } label: {
                 Text("Start this job")
                     .frame(maxWidth: .infinity, minHeight: 32)
@@ -241,9 +256,10 @@ struct UpcomingJobView: View {
         }
     }
 
-    private func start(_ job: UpcomingJob) {
+    /// With no vault given, the job starts on the settled one.
+    private func start(_ job: UpcomingJob, vaultId: String? = nil) {
         do {
-            let session = try flow.startUpcomingJob(id: job.id)
+            let session = try flow.startUpcomingJob(id: job.id, vaultId: vaultId)
             // The started line, then the office's warnings — said this once (Plan HU P3).
             let spoken = flow.startLines(for: job).joined(separator: " ")
             Task { await appState.speechService.speak(spoken, source: .job) }

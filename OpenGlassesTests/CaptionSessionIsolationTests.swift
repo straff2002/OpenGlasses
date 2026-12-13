@@ -30,16 +30,15 @@ final class CaptionSessionIsolationTests: XCTestCase {
 
     private static let held = ["CaptionSessionStore", "CaptionSession", "CaptionSessionTranscript"]
 
-    private static func swiftFiles() -> [URL] {
-        let enumerator = FileManager.default.enumerator(at: sourcesRoot, includingPropertiesForKeys: nil)
-        return (enumerator?.compactMap { $0 as? URL } ?? []).filter { $0.pathExtension == "swift" }
-    }
+    /// Every `.swift` file under `OpenGlasses/Sources`, from the shared read of the tree.
+    private static func swiftFiles() -> [SourceFile] { SourceTree.appFiles }
 
     private static func relative(_ url: URL) -> String {
         String(url.path.dropFirst(sourcesRoot.path.count + 1))
     }
 
     private static func code(_ url: URL) throws -> String {
+        if let file = SourceTree.appSource(relative(url)) { return file.codeWithoutCommentsOrStrings }
         var text = try String(contentsOf: url, encoding: .utf8)
         text = text.replacingOccurrences(of: #"/\*[\s\S]*?\*/"#, with: " ", options: .regularExpression)
         text = text.replacingOccurrences(of: #"//[^\n]*"#, with: " ", options: .regularExpression)
@@ -54,10 +53,13 @@ final class CaptionSessionIsolationTests: XCTestCase {
     func testOnlyTheCaptionFilesTheWiringAndTheWalksNameAKeptSession() throws {
         let files = Self.swiftFiles()
         XCTAssertGreaterThan(files.count, 500, "sanity: the sources were found")
-        for url in files {
-            let relative = Self.relative(url)
+        for file in files {
+            let relative = file.path
             guard !Self.allowed.contains(relative) else { continue }
-            let code = try Self.code(url)
+            // Stripping comments and literals only removes text: a file whose text names none of
+            // them cannot name one in its code, so only the files that do are stripped and searched.
+            guard Self.held.contains(where: file.mentions) else { continue }
+            let code = file.codeWithoutCommentsOrStrings
             for name in Self.held where Self.names(name, in: code) {
                 XCTFail("\(relative) names \(name). A kept caption session reaches no model, memory, "
                         + "search or Spotlight unless the wearer asks; only its own files, the wiring and "

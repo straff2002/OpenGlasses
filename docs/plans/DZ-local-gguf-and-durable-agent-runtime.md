@@ -467,7 +467,8 @@ PR2 exit criteria:
 - a clean clone can deterministically obtain the exact binary;
 - checksum or revision drift fails with a clear error;
 - Debug and Release compile for simulator and device; and
-- removing `ggufModelsEnabled` from the active build leaves all MLX behavior unchanged.
+- removing `ggufModelsEnabled` from the active build leaves all MLX behavior unchanged. *(GGUF has
+  been on by default, with no switch, since 2026-12-01, by the owner's decision.)*
 
 ### P1 / PR3 — Text-only GGUF load and generation
 
@@ -915,7 +916,7 @@ For each supported phone tier, record Debug and Release separately:
 Record device model, OS build, app build, runtime/framework revision, model revision/quantization,
 context size, and whether increased-memory entitlement is active. Never record prompts or responses.
 
-**Tool-call evidence (2026-11-20 research, [report](../../reports/iOS%20local%20model%20tool%20calling.md)).**
+**Tool-call evidence (2026-11-20 research, private report `reports/iOS local model tool calling.md`).**
 The vendored `llama.xcframework` ships only llama.cpp's core headers. llama.cpp's tool-call parsing
 and Jinja tool templates live in `common/chat`, so this runtime has no native tool-call parsing.
 The app's own `<tool_call>` markup and `LocalOutputPolicy` are all a GGUF model gets.

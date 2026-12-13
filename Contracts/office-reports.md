@@ -37,7 +37,7 @@ of it is committed, is the office's own record.
 That is tested headless against the golden fixtures and an in-memory stand-in for the transport.
 **No report has left a physical phone, and the office app does not read one.** Photographs and
 clips do not yet travel as attachments of their own, and the phone does not use the `addendum`
-kind. The default app build links no transport and sends nothing this way.
+kind. Every app build links the transport (since 2026-12-07), and sends nothing this way until the phone joins an office.
 
 **Builds on, unchanged:** the administrator-signed peer binding and the application keys it
 names ([README](README.md), "Office authority and peer binding"), the

@@ -165,6 +165,13 @@ final class MCPGlassesServer: ObservableObject {
         PrivacyLog.mcpServer(.stopped)
     }
 
+    /// The person switched the server off: stop it and retire the token, so a bridge configured
+    /// before can't connect after the next enable.
+    func disable() {
+        stop()
+        regenerateToken()
+    }
+
     func toggle(camera: CameraService, tts: TextToSpeechService) {
         configure(camera: camera, tts: tts)
         isRunning ? stop() : start()

@@ -65,7 +65,13 @@ type Config struct {
 	// Address is the office's private-LAN IPv4 address, `a.b.c.d` or `a.b.c.d:port`. No port,
 	// or port 0, takes a free one. Loopback, wildcard, link-local and public addresses are
 	// refused: the listener exists only on the private network.
-	Address             string
+	Address string
+	// Advertise is the `host:port` the invitation names, when it differs from the bound
+	// socket: a hosted office binds its container's private address and the ingress forwards a
+	// public port to it. Empty names the bound address. It must pass commission.RouteAddress,
+	// which accepts a public DNS name; it is a route hint and the phone pins the transport
+	// identity whatever it dials.
+	Advertise           string
 	IssuedAt, ExpiresAt int64
 	// Certificate is the office transport certificate (the sync engine's cert.pem and key.pem).
 	// The invitation's officeTransportID is its device identity.
@@ -166,8 +172,16 @@ func Listen(cfg Config) (*Server, error) {
 		socket.Close()
 		return nil, errors.New("the listener has no TCP port")
 	}
+	address := net.JoinHostPort(host, strconv.Itoa(tcp.Port))
+	if cfg.Advertise != "" {
+		if !commission.RouteAddress(cfg.Advertise) {
+			socket.Close()
+			return nil, errors.New("the advertised address must be host:port, a private IPv4 address or a public DNS name")
+		}
+		address = cfg.Advertise
+	}
 	s := &Server{cfg: cfg, served: make(chan struct{}), unexpected: map[string]bool{},
-		address:           net.JoinHostPort(host, strconv.Itoa(tcp.Port)),
+		address:           address,
 		officeTransportID: protocol.NewDeviceID(cfg.Certificate.Certificate[0]).String()}
 	officePublic := cfg.OfficeKey.Public().(ed25519.PublicKey)
 	s.invitation, e = commission.SignInvitation(commission.Invitation{Version: 1, Kind: commission.InvitationKind,
@@ -212,7 +226,8 @@ func (s *Server) InvitationSHA256() string { return s.invitationSHA256 }
 // QRText is the text of the invitation's QR code.
 func (s *Server) QRText() string { return commission.QRText(s.invitation) }
 
-// Address is the `a.b.c.d:port` the listener is on, as the invitation names it.
+// Address is the `host:port` the invitation names: the advertised address, else the one the
+// listener is on.
 func (s *Server) Address() string { return s.address }
 
 // OfficeTransportID is the device identity of the certificate the listener presents.
@@ -236,17 +251,37 @@ func (s *Server) Decided() bool {
 // artefacts are carried unchanged; the peer binding must name the redemption's enrolment and
 // identities, which the phone checks. officeAddress is the office sync engine's listener,
 // `a.b.c.d:port` on a private IPv4 network: where the phone connects once it is enrolled.
-func (s *Server) Approve(profileDocument, licenceCode, peerBinding, officeAddress string) (string, error) {
+//
+// companySecret is the office's company secret (32 bytes), or nil when it has none. A version 2
+// redemption gets a version 2 approval with the secret sealed to the phone's sealing key for
+// this exchange (an empty box when it is nil); a version 1 redemption gets a version 1 approval
+// and never the secret.
+func (s *Server) Approve(profileDocument, licenceCode, peerBinding, officeAddress string, companySecret []byte) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if e := s.decidable(); e != nil {
 		return "", e
 	}
 	r := s.redeemed
-	approval, e := commission.SignApproval(commission.Approval{Version: 1, Kind: commission.ApprovalKind,
+	if companySecret != nil && len(companySecret) != commission.CompanySecretLength {
+		return "", errors.New("the company secret is not 32 bytes")
+	}
+	a := commission.Approval{Version: r.Version, Kind: commission.ApprovalKind,
 		InvitationSHA256: s.invitationSHA256, RedemptionSHA256: commission.Digest(s.redemption),
 		EnrolmentID: r.EnrolmentID, PhoneTransportID: r.PhoneTransportID, PhoneApplicationKey: r.PhoneApplicationKey,
-		ProfileDocument: profileDocument, LicenceCode: licenceCode, PeerBinding: peerBinding, OfficeAddress: officeAddress, IssuedAt: s.cfg.Now()}, s.cfg.OfficeKey)
+		ProfileDocument: profileDocument, LicenceCode: licenceCode, PeerBinding: peerBinding, OfficeAddress: officeAddress, IssuedAt: s.cfg.Now()}
+	if r.Version == 2 {
+		box := ""
+		if companySecret != nil {
+			sealed, e := commission.SealCompanySecret(companySecret, r, s.invitationSHA256, commission.Digest(s.redemption))
+			if e != nil {
+				return "", e
+			}
+			box = sealed
+		}
+		a.CompanySecretBox = &box
+	}
+	approval, e := commission.SignApproval(a, s.cfg.OfficeKey)
 	if e != nil {
 		return "", e
 	}

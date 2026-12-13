@@ -38,7 +38,9 @@ final class SmartCaptureTool: NativeTool {
         let data = await cameraService.filteredStill(for: .onDeviceVision,
                                                     source: .cachedFrameThenPhoto)
             .jpegData(compressionQuality: 0.9)
-        guard let data else { return "Couldn't capture the image. Hold it steady and try again." }
+        guard let data else {
+            return CameraRefusalReply.reply("Couldn't capture the image. Hold it steady and try again.", refusal: await cameraService.cameraRefusalNotice())
+        }
         let text = await ocr.recognizeText(in: data).text
         guard !text.isEmpty else { return "I couldn't read any text. Move closer or improve the lighting." }
 

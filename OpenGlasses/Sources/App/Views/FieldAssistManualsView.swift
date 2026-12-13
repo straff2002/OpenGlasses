@@ -30,7 +30,7 @@ struct FieldAssistManualsView: View {
         }
         .navigationTitle("Manuals")
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, prompt: "Search manuals")
+        .searchable(text: $query)
         .ogFormStyle()
         .quickLookPreview($previewURL)
         .sheet(item: $askingManual) { manual in

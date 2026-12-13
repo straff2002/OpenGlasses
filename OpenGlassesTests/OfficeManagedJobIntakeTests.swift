@@ -78,7 +78,7 @@ final class OfficeManagedJobIntakeTests: XCTestCase {
                 return refuse($0)
             },
             raise: { [unowned self] _, name in
-                if self.reviewBusy { return .busy }
+                if self.reviewBusy { return .busy("review") }
                 self.raisedFiles.append(name)
                 return .raised
             }))
@@ -257,7 +257,7 @@ final class OfficeManagedJobIntakeTests: XCTestCase {
         relaunched.reviewEnded(jobSHA256: digest, added: false)
         reviewBusy = true
         let busy = try await relaunched.reviewPutAside()
-        XCTAssertEqual(busy, .busy)
+        XCTAssertEqual(busy, .busy("review"))
         XCTAssertEqual(relaunched.state, .jobPutAside(1))
         reviewBusy = false
 
@@ -382,6 +382,92 @@ final class OfficeManagedJobIntakeTests: XCTestCase {
         XCTAssertEqual(receipts.count, 2, "each message is receipted")
         XCTAssertEqual(intake.ledger.entries.map(\.state), [.reviewed, .reviewed])
         XCTAssertEqual(intake.state, .waitingForOffice)
+    }
+
+    /// Build 838: the same job was added from Files while its office copy waited for review. The
+    /// next pass finds it already here and settles it without touching the review: no stage is set
+    /// and taken back, which left a blank "Job file" sheet that kept coming back.
+    func testAJobAddedFromFilesWhileItsOfficeCopyWaitsIsSettledWithoutAStage() async throws {
+        try await openFolders()
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("OfficeManagedJobIntakeTests-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = UpcomingJobStore(directory: directory)
+        let jobFiles = JobFileService(seams: .init(store: { store }))
+        var seams = Intake.Seams.app(transport: transport, jobFiles: jobFiles, ledgerFile: nil)
+        seams.sign = { [unowned self] in try await self.sign($0) }
+        let intake = Intake(seams: seams)
+        var stages: [JobFileService.Stage] = []
+        let watching = jobFiles.$stage.dropFirst().sink {
+            stages.append($0)
+            intake.reviewStageChanged($0)
+        }
+        defer { watching.cancel() }
+
+        // The office's copy arrives while another file's refusal is showing: it waits.
+        jobFiles.handle(data: Data("not a job file".utf8), fileName: "other.ogjob")
+        let file = try fixture("job-file-v2", extension: "ogjob")
+        await transport.commit(try job(sequence: 8, file: file))
+        try await intake.sweep()
+        XCTAssertEqual(intake.ledger.entries.map(\.state), [.awaitingReview])
+
+        // The technician closes that, opens the same job from Files, and adds it.
+        jobFiles.dismiss()
+        jobFiles.handle(data: file, fileName: "FX-2031.ogjob")
+        XCTAssertNotNil(jobFiles.accept(.add))
+        jobFiles.dismiss()
+        stages.removeAll()
+
+        try await intake.sweep()
+        try await intake.sweep()
+        XCTAssertEqual(stages, [], "nothing is raised, not even for a moment")
+        XCTAssertEqual(jobFiles.stage, .idle)
+        XCTAssertEqual(intake.ledger.entries.map(\.state), [.reviewed])
+        XCTAssertEqual(store.jobs.count, 1)
+        XCTAssertEqual(intake.state, .waitingForOffice)
+    }
+
+    /// Each raise says what became of it in the device log, so a review that never shows can be
+    /// diagnosed from the console. A review left busy says so once, not on every pass.
+    func testEachRaiseOutcomeIsLoggedAndABusyReviewOnlyOnce() async throws {
+        try await openFolders()
+        let job = try goldenJob()
+        await transport.commit(job)
+        var lines: [String] = []
+        let tap = PrivacyLog.addTap { _, line in
+            if line.contains("officeJob") { lines.append(line) }
+        }
+        defer { PrivacyLog.removeTap(tap) }
+        reviewBusy = true
+        let intake = makeIntake()
+        try await intake.sweep()
+        try await intake.sweep()
+        reviewBusy = false
+        try await intake.sweep()
+        intake.reviewEnded(jobSHA256: job.jobSHA256, added: false)
+
+        let events = lines.map { line in ["reviewBusy", "reviewRaised", "reviewPutAside"].first { line.contains($0) } ?? line }
+        XCTAssertEqual(events, ["reviewBusy", "reviewRaised", "reviewPutAside"])
+        XCTAssertTrue(lines[0].contains("operation=review"), "says what held it off: \(lines[0])")
+        XCTAssertTrue(lines[1].contains("count=7"), "the office's sequence: \(lines[1])")
+        let fingerprint = PrivateIdentifier(job.messageID).description
+        XCTAssertTrue(lines.allSatisfy { $0.contains(fingerprint) }, "\(lines)")
+        XCTAssertFalse(lines.contains { $0.contains(job.messageID) }, "the message id is fingerprinted")
+    }
+
+    /// The review is presented by a view that observes `JobFileService`. From the app's scene
+    /// body, which observes only `AppState`, a review raised by an office poll never showed
+    /// (build 838) and an emptied one stayed up blank.
+    func testTheReviewIsPresentedByAViewThatObservesTheService() throws {
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("OpenGlasses/Sources")
+        let app = try String(contentsOf: sources.appendingPathComponent("App/OpenGlassesApp.swift"), encoding: .utf8)
+        XCTAssertFalse(app.contains("jobFiles.stage"), "the scene body does not observe the job-file review")
+        XCTAssertTrue(app.contains("JobFileReviewHost(service: appState.jobFiles)"))
+        let host = try String(contentsOf: sources.appendingPathComponent("App/Views/Job/JobFileReviewSheet.swift"),
+                              encoding: .utf8)
+        let declaration = try XCTUnwrap(host.range(of: "struct JobFileReviewHost: View {"))
+        XCTAssertTrue(host[declaration.upperBound...].hasPrefix("\n    @ObservedObject var service: JobFileService"))
     }
 
     func testTheRealImportRefusesWhatIsNotAJobFile() async throws {

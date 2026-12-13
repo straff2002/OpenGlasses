@@ -51,7 +51,6 @@ extension ListNotesTool { var executionSemantics: ToolExecutionSemantics { .read
 extension ListSavedLocationsTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension SessionSearchTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension MemorySearchTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
-extension MemoryRewindTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension ConversationSummaryTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension HealthSafetyTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 extension NetworkCalcTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
@@ -68,6 +67,7 @@ extension DiscoverCapabilitiesTool { var executionSemantics: ToolExecutionSemant
 /// Reads the app's own tool definitions (Plan IU); touches nothing.
 extension ToolLookupTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension ProcessingSummaryTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
+extension AppHelpTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
 extension YieldToHumanTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 /// Reads an already-published frame rather than triggering the shutter, so no hardware moves.
 extension BarcodeScannerTool { var executionSemantics: ToolExecutionSemantics { .read(.notCancellable) } }
@@ -102,6 +102,7 @@ extension AgentScheduleTool { var executionSemantics: ToolExecutionSemantics { .
 extension DocumentRAGTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension SaveLocationTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension GeofenceTool { var executionSemantics: ToolExecutionSemantics { .local() } }
+extension TourTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension CalendarTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension AppleRemindersTool { var executionSemantics: ToolExecutionSemantics { .local() } }
 extension AlarmTool { var executionSemantics: ToolExecutionSemantics { .local(.bestEffort) } }
@@ -183,6 +184,10 @@ extension PartsRequestTool { var executionSemantics: ToolExecutionSemantics { .l
 // van_stock writes the phone's own log of what is on the van and nothing else (Plan IH P1). Its
 // strongest action is a write; a repeated identical write inside a few seconds is recorded once.
 extension VanStockTool { var executionSemantics: ToolExecutionSemantics { .local() } }
+// supplier_stock reads a supplier's sheet (Plan NS) and keeps the copy it read, the way a cache is
+// kept; it writes nothing of the wearer's and sends nothing the model wrote. A question waits at most
+// three seconds for the read, so the router's default budget is ample.
+extension SupplierStockTool { var executionSemantics: ToolExecutionSemantics { .read() } }
 // goals writes the wearer's own goal list on the phone (Plan IW P1). Its strongest action is a
 // write; 'add' with no steps waits on one structured model call, so it gets that call's budget.
 extension GoalsTool { var executionSemantics: ToolExecutionSemantics { .local(timeout: .seconds(60)) } }
@@ -210,6 +215,13 @@ extension RecordClipTool {
 // file — and not cancellable once the passthrough export has begun.
 extension InstantReplayTool {
     var executionSemantics: ToolExecutionSemantics { .local(.notCancellable) }
+}
+// memory_rewind's strongest action, `start`, begins keeping the last minutes of what the microphone
+// hears, in memory on the phone; `stop` clears it. `rewind` and `status` only read. Starting a
+// running buffer or stopping a stopped one lands on the same state, so a repeat is harmless. The
+// wearer confirms every `start` (`ToolAuthorizationPolicy.personConfirmedSummary`).
+extension MemoryRewindTool {
+    var executionSemantics: ToolExecutionSemantics { .local(.notCancellable, idempotency: .intrinsic) }
 }
 
 // MARK: External mutations

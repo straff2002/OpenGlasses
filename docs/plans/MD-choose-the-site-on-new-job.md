@@ -140,3 +140,9 @@ change, not a small one.
 - Pulling sites or equipment from Workiz. Its v2 API has no location or equipment resource. Custom fields
   for model and serial would be a separate plan.
 - Writing a chosen site back to any field-service system.
+
+## Search box (2026-12-02)
+
+The site picker's search box now shows iOS's own "Search"; its old prompt was cut off at the largest
+text size. "Search by customer, address or site" is a line that wraps, shown from when the box is
+tapped until something is typed. See [Plan NE, "The other search boxes"](NE-settings-search-and-pins.md#the-other-search-boxes-2026-12-02). A look on a phone, with VoiceOver, is owed.

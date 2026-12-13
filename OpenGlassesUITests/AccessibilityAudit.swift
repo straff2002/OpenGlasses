@@ -55,6 +55,10 @@ enum LaunchState: String {
     case publishedVaultRows = "-OGUITestPublishedVaultRows"
     /// A fixture vault's draft review screen, drawn over the app (Plan LW P1).
     case vaultAuthoring = "-OGUITestVaultAuthoring"
+    /// A subscriber's phone with no vault, and the setup it offers (Plan NN P1).
+    case vaultSetup = "-OGUITestVaultSetup"
+    /// The report screen on made-up reports (Plan NO P2).
+    case reportScreen = "-OGUITestReportScreen"
     /// Plan ND P2: with `freshInstall`, the managed first run for an invented company.
     case managedOnboarding = "-OGUITestManagedOnboarding"
 }
@@ -546,6 +550,19 @@ class AccessibilityAuditCase: XCTestCase {
         case .trait: return "trait"
         default: return "audit(\(type.rawValue))"
         }
+    }
+
+    /// The settings hub's search field is on screen and named, so a clean audit of the hub
+    /// measured it: an audit has nothing to say about a field that is missing.
+    func assertNamedSettingsSearchField(in app: XCUIApplication,
+                                        file: StaticString = #filePath, line: UInt = #line) {
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 20),
+                      "The settings search field is missing", file: file, line: line)
+        XCTAssertTrue(field.isHittable,
+                      "The settings search field cannot be tapped", file: file, line: line)
+        XCTAssertFalse(field.label.isEmpty,
+                       "The settings search field reaches VoiceOver unnamed", file: file, line: line)
     }
 
     // MARK: Navigation helpers

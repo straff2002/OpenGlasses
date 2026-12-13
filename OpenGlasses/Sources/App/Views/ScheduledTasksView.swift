@@ -81,7 +81,7 @@ struct ScheduledTasksView: View {
                 ContentUnavailableView.search(text: searchText)
             }
         }
-        .searchable(text: $searchText, prompt: "Search tasks")
+        .searchable(text: $searchText)
         .navigationTitle("Scheduled Tasks")
         .ogFormStyle()
         .toolbar {

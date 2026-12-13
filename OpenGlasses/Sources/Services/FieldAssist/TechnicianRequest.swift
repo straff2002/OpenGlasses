@@ -32,6 +32,21 @@ enum TechnicianRequest {
         return asksToEndJob(previousReply)
     }
 
+    static func asksToKeepJobOpen(_ said: String) -> Bool {
+        containsPhrase(words(said), among: [
+            ["keep", "the", "job", "open"], ["leave", "the", "job", "open"],
+            ["keep", "it", "open"], ["leave", "it", "open"],
+            ["dont", "close"], ["do", "not", "close"],
+            ["dont", "finish", "the", "job"], ["do", "not", "finish", "the", "job"],
+        ])
+    }
+
+    static func asksToDeductStock(_ said: String) -> Bool {
+        let words = self.words(said)
+        return words.contains("deduct") && words.contains("stock")
+            && !containsPhrase(words, among: [["dont", "deduct"], ["do", "not", "deduct"]])
+    }
+
     /// Whether the words ask for the job's report too (Plan KR P5): "report" or "summary", or a
     /// sending word ("close it and send it to the office"). Errs towards a request: wrongly passing
     /// leaves the close's turn open for `deliver_report`, as before; wrongly refusing would end the
@@ -62,6 +77,89 @@ enum TechnicianRequest {
         ["wrap", "up"], ["wrap", "it", "up"], ["wrap", "this", "up"], ["wrap", "the", "job", "up"],
         ["wrapping", "up"], ["wrapup"],
     ]
+
+    // MARK: - The outcome the technician named
+
+    /// The outcome the technician named in their own closing words, or nil when they named none
+    /// (Plan KR follow-up, build 808): "close the job as failed" said `unresolved`, the model passed
+    /// `deferred`, and the record kept the model's word. Read so the technician's word wins.
+    ///
+    /// Narrow and English, like the other command words here:
+    /// - **escalated** — "escalate", "escalated", "escalating" (not negated);
+    /// - **deferred** — "defer", "deferred", "return visit", and a return the technician says they
+    ///   will make ("I'm coming back", "I'll come back", "come back tomorrow"), not negated. "The
+    ///   fault keeps coming back" and "I'm not coming back" name nothing;
+    /// - **unresolved** — "unresolved", "unsuccessful", "unfixed"; "failed" or "failure" after "as"
+    ///   or after "job" ("close the job as failed", "the job has failed"); "fix", "fixed",
+    ///   "resolve" or "resolved" with a negating word just before ("not fixed", "couldn't fix it",
+    ///   "wasn't fully resolved", "unable to fix");
+    /// - **resolved** — "fixed" or "resolved", not negated.
+    ///
+    /// When more than one is named the more specific wins: a handover, then a return visit, then
+    /// not fixed, then fixed — "not fixed, I'll come back tomorrow" is deferred. Words that cancel
+    /// name nothing: cancelling stays with the cancel rules (`FieldSessionTool.endRefusal`).
+    /// A test that failed is not a job that failed ("the pressure test failed") and names nothing.
+    /// Pure.
+    static func statedOutcome(_ said: String) -> FieldSession.Outcome? {
+        let words = self.words(said)
+        guard !words.isEmpty, !words.contains(where: cancelWords.contains) else { return nil }
+        // A negating word just before (one word may stand between: "wasn't fully fixed").
+        func negated(at index: Int) -> Bool {
+            words[max(0, index - 2)..<index].contains(where: negatingWords.contains)
+        }
+        var named: Set<FieldSession.Outcome> = []
+        for (index, word) in words.enumerated() {
+            let previous = index >= 1 ? words[index - 1] : ""
+            let twoBack = index >= 2 ? words[index - 2] : ""
+            if escalatedWords.contains(word), !negated(at: index) { named.insert(.escalated) }
+            if deferWords.contains(word), !negated(at: index) { named.insert(.deferred) }
+            if unresolvedWords.contains(word) { named.insert(.unresolved) }
+            // "as failed", "as a failure", "the job failed", "the job has failed".
+            if failWords.contains(word),
+               previous == "as" || jobWords.contains(previous) || (twoBack == "as" && previous == "a")
+                || (jobWords.contains(twoBack) && ["has", "had", "was", "is"].contains(previous)) {
+                named.insert(.unresolved)
+            }
+            if fixWords.contains(word) {
+                if negated(at: index) {
+                    named.insert(.unresolved)
+                } else if word == "fixed" || word == "resolved" {
+                    named.insert(.resolved)
+                }
+            }
+        }
+        for phrase in deferPhrases {
+            for start in words.indices where start + phrase.count <= words.count
+                && Array(words[start..<(start + phrase.count)]) == phrase && !negated(at: start) {
+                named.insert(.deferred)
+            }
+        }
+        for outcome in [FieldSession.Outcome.escalated, .deferred, .unresolved, .resolved] where named.contains(outcome) {
+            return outcome
+        }
+        return nil
+    }
+
+    private static let cancelWords: Set<String> = [
+        "cancel", "cancelling", "canceling", "cancelled", "canceled",
+    ]
+    private static let negatingWords: Set<String> = [
+        "not", "never", "couldnt", "cant", "cannot", "didnt", "wasnt", "isnt", "hasnt", "havent",
+        "arent", "werent", "wont", "unable", "dont", "doesnt",
+    ]
+    private static let escalatedWords: Set<String> = ["escalate", "escalated", "escalating"]
+    private static let deferWords: Set<String> = ["defer", "deferred", "deferring"]
+    /// A return the technician said they will make — never "the fault keeps coming back".
+    private static let deferPhrases: [[String]] = [
+        ["return", "visit"], ["im", "coming", "back"], ["am", "coming", "back"], ["were", "coming", "back"],
+        ["ill", "come", "back"], ["well", "come", "back"], ["coming", "back", "tomorrow"],
+        ["coming", "back", "later"], ["coming", "back", "next"], ["come", "back", "tomorrow"],
+        ["come", "back", "later"], ["come", "back", "next"],
+    ]
+    private static let unresolvedWords: Set<String> = ["unresolved", "unsuccessful", "unfixed"]
+    private static let failWords: Set<String> = ["failed", "failure", "fail"]
+    private static let jobWords: Set<String> = ["job", "jobs"]
+    private static let fixWords: Set<String> = ["fix", "fixed", "resolve", "resolved"]
 
     // MARK: - Asking for a person
 
@@ -104,6 +202,11 @@ enum TechnicianRequest {
         }
     }
 
+    /// Whether the text offers to do something ("I can add it", "let me know if you want it").
+    static func makesOffer(_ text: String) -> Bool {
+        containsPhrase(words(text), among: offeringPhrases)
+    }
+
     /// How an offer sounds without a question mark ("I can get an expert if you want"), in spoken
     /// replies. Apostrophes are dropped, so "I can't" is not "I can".
     private static let offeringPhrases: [[String]] = [
@@ -114,7 +217,7 @@ enum TechnicianRequest {
     /// A reply's sentences, each with whether it ended in a question mark. A full stop ends a
     /// sentence only before a space or the end of the text, so "0.28" stays in one piece, and a line
     /// break always ends one.
-    private static func sentences(_ text: String) -> [(text: String, asks: Bool)] {
+    static func sentences(_ text: String) -> [(text: String, asks: Bool)] {
         var sentences: [(text: String, asks: Bool)] = []
         var current = ""
         func closeSentence(asks: Bool) {
@@ -236,10 +339,30 @@ enum TechnicianRequest {
         return !weighed.isDisjoint(with: said)
     }
 
-    /// How a technician asks to be taken through the work.
+    /// A walk-through asked for over two turns: the technician asked to be helped through the
+    /// work ("help me size this cable"), the assistant asked which case it is ("copper or aluminum?"),
+    /// and this turn's answer settles it ("copper, three in the pipe"). The request carries the asking; the two turns together carry the chain's task
+    /// and material, as one turn must for `asksToRunChain`. An answer that opens by turning it
+    /// down asks for nothing. Pure.
+    ///
+    /// The tester's sizing request was refused this way at both turns: "help me size this cable"
+    /// had no material, and the answer that gave it had no request.
+    static func asksToBeWalkedThrough(chain name: String, request: String, answer: String) -> Bool {
+        let requestWords = words(request)
+        let answerWords = words(answer)
+        guard containsPhrase(requestWords, among: guidedWalkPhrases),
+              !answerWords.prefix(2).contains(where: decliningWords.contains) else { return false }
+        return asksToBeWalkedThrough(chain: name, words: requestWords + answerWords)
+    }
+
+    private static let decliningWords: Set<String> = ["no", "nah", "nope", "dont", "stop", "cancel", "forget", "never"]
+
+    /// How a technician asks to be taken through the work. "Help me" with the chain's task is the
+    /// same request ("help me size this cable").
     private static let guidedWalkPhrases: [[String]] = [
         ["walk", "me", "through"], ["walk", "us", "through"], ["talk", "me", "through"], ["take", "me", "through"],
         ["step", "me", "through"], ["guide", "me"], ["step", "by", "step"], ["lets", "work", "it", "out"],
+        ["help", "me"], ["help", "us"],
     ]
 
     /// The task a word names, as one key: "sizing" and "size" are one task, "fit" and "fill"

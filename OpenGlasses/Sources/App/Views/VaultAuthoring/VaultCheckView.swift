@@ -14,6 +14,12 @@ struct VaultCheckView: View {
     @State private var newText = ""
     @State private var newFile: String?
     @State private var newPage = ""
+    // Plan MV P2: value questions, with the values switch on.
+    @State private var factReport: VaultFactCheckRunner.Report?
+    @State private var factText = ""
+    @State private var factModel: String?
+    @State private var factFile: String?
+    @State private var factPage = ""
 
     private var manifest: VaultManifest? { VaultImporter.installedManifest(id: vaultId) }
     private var template: TradeTemplate { manifest.map(VaultAuthoring.template(for:)) ?? .general }
@@ -24,6 +30,7 @@ struct VaultCheckView: View {
             if let score, !score.misses.isEmpty { missesSection(score) }
             starterSection
             ownSection
+            if Config.manualFactsEnabled { valuesSection }
         }
         .navigationTitle("Vault check")
         .navigationBarTitleDisplayMode(.inline)
@@ -121,6 +128,107 @@ struct VaultCheckView: View {
         }
     }
 
+    // MARK: - Values (Plan MV P2)
+
+    /// The vault's models, by the names its model sections give them.
+    private var models: [String] {
+        guard let manifest else { return [] }
+        let store = VaultRegistry.shared.store(for: manifest)
+        return FactModelList(index: VaultModelIndex(vaultName: manifest.name, files: store.readAll())).models.map(\.name)
+    }
+
+    private var valuesSection: some View {
+        Section {
+            if let report = factReport {
+                if report.score.asked > 0 {
+                    Text("\(report.score.right) of \(report.score.asked) value questions give one value from the right page")
+                        .font(.headline)
+                }
+                ForEach(Array(report.score.results.enumerated()), id: \.offset) { _, result in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: result.question.text).font(.subheadline)
+                        if let model = result.question.model {
+                            Text(verbatim: model).font(.caption).foregroundStyle(.secondary)
+                        }
+                        Text(Self.said(result.answer)).font(.caption)
+                            .foregroundStyle(result.isRight ? Color.secondary : OGTheme.errorLabel)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                ForEach(Array(report.unread.enumerated()), id: \.offset) { _, table in
+                    Text("\(table.manual), \(table.table): \(table.rows) rows the app can't read. Review drafts to check them.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                if report.annotations > report.annotationsUsed {
+                    Text("\(report.annotations - report.annotationsUsed) of \(report.annotations) annotations change nothing. Import the vault's folder again to see why.")
+                        .font(.caption).foregroundStyle(OGTheme.errorLabel)
+                }
+            }
+            ForEach(record?.factQuestions ?? []) { question in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: question.text)
+                    Text(verbatim: "\(question.model.map { $0 + " · " } ?? "")\(question.key) p. \(question.page)")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                .swipeActions {
+                    Button("Delete", role: .destructive) {
+                        mutate { record in record.factQuestions?.removeAll { $0.id == question.id } }
+                    }
+                }
+            }
+            TextField("Ask for a value, as a technician would", text: $factText, axis: .vertical)
+            Picker("Model", selection: $factModel) {
+                Text("No model").tag(String?.none)
+                ForEach(Array(models.enumerated()), id: \.offset) { _, model in
+                    Text(verbatim: model).tag(String?.some(model))
+                }
+            }
+            Picker("Manual", selection: $factFile) {
+                Text("Choose a manual").tag(String?.none)
+                ForEach(manifest?.documents ?? [], id: \.file) { document in
+                    Text(verbatim: document.title).tag(String?.some(document.file))
+                }
+            }
+            TextField("PDF page that prints it", text: $factPage).keyboardType(.numberPad)
+            Button("Add value question") { addFactQuestion() }
+                .disabled(factText.trimmingCharacters(in: .whitespaces).isEmpty || factFile == nil || Int(factPage) == nil)
+        } header: {
+            Text("Values")
+        } footer: {
+            Text("Each question is answered from this vault's tables as a job would answer it. Check the value against the page: is it the right one for that model?")
+        }
+    }
+
+    /// What a value question got, in words.
+    private static func said(_ answer: VaultFactCheck.Answer) -> String {
+        switch answer {
+        case .value(let display, let place):
+            let at = place.map { "\($0.key) p. \($0.page)" } ?? String(localized: "this vault's own notes")
+            return String(localized: "\(display) · \(at)")
+        case .askedBack(let question): return String(localized: "Asks back: \(question)")
+        case .disputed(let places): return String(localized: "Printed differently in \(places) places")
+        case .nothing: return String(localized: "No value found")
+        }
+    }
+
+    private func addFactQuestion() {
+        guard let manifest, let file = factFile, let page = Int(factPage),
+              let document = manifest.documents.first(where: { $0.file == file }) else { return }
+        let question = VaultAuthoringRecord.FactQuestion(text: factText.trimmingCharacters(in: .whitespacesAndNewlines),
+                                                         model: factModel,
+                                                         key: VaultAuthoring.key(for: document, in: manifest), page: page)
+        mutate { $0.factQuestions = ($0.factQuestions ?? []) + [question] }
+        factText = ""; factPage = ""
+    }
+
+    private func runValues() {
+        guard Config.manualFactsEnabled, let manifest else { factReport = nil; return }
+        let questions = (record?.factQuestions ?? []).map {
+            VaultFactCheck.Question(text: $0.text, model: $0.model, expected: VaultCheck.PageRef(key: $0.key, page: $0.page))
+        }
+        factReport = VaultFactCheckRunner.run(manifest: manifest, documentStore: appState.documentStore, questions: questions)
+    }
+
     // MARK: - Actions
 
     private func pages(_ refs: [(String, Int)]) -> String {
@@ -151,6 +259,7 @@ struct VaultCheckView: View {
         let questions = VaultCheckRunner.questions(template: template, record: record)
         let result = VaultCheckRunner.run(manifest: manifest, documentStore: documentStore, questions: questions)
         score = result
+        runValues()
         if var current = record {
             current.lastCheck = result.asked == 0 ? nil : .init(asked: result.asked, found: result.found)
             record = current

@@ -6,8 +6,8 @@ import Foundation
 /// - the **turn ledger**, so the developer turn export can say what memory a specific turn saw.
 ///   Off-turn work and a disabled recorder are handled by `TurnRecorder` itself — a background
 ///   agent run cannot land its snapshot on the wearer's turn.
-/// - the **privacy log**, so the snapshot reaches the diagnostics export the wearer can send. That
-///   export is built from the `PrivacyLog` ring, so emitting the event *is* the export wiring.
+/// - the **privacy log**, so the snapshot reaches the reports the wearer can send. Their app events
+///   come from the `PrivacyLog` ring, so emitting the event *is* the wiring.
 ///
 /// The live backends keep their snapshot here instead, because they have no turn boundaries to
 /// record against: their instruction is built once at connect, so one current value per backend is

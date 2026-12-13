@@ -9,11 +9,18 @@ protocol DeviceSeatServer: Sendable {
     /// Plan NG: a team-learning seat action (`/seats/learning-candidate`, `/seats/learning-status`).
     /// The reply's raw JSON, at most 8 KiB; the caller decodes it as the action's reply.
     func sendLearning(_ action: SeatLearningWire.Action, envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> Data
+    /// Plan NS: `/seats/supplier-token`. The reply's raw JSON, at most 8 KiB.
+    func sendSupplierToken(envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> Data
 }
 
 extension DeviceSeatServer {
     /// A seat service that predates the team-learning actions answers none of them.
     func sendLearning(_ action: SeatLearningWire.Action, envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> Data {
+        throw URLError(.unsupportedURL)
+    }
+
+    /// A seat service that predates the supplier-token action answers none.
+    func sendSupplierToken(envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> Data {
         throw URLError(.unsupportedURL)
     }
 }
@@ -52,6 +59,13 @@ struct DeviceSeatHTTPClient: DeviceSeatServer {
     func sendLearning(_ action: SeatLearningWire.Action, envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> Data {
         try MedicalEgressGuard.check(.teamLearningPortal)
         return try await post(origin.appendingPathComponent(String(action.path.dropFirst())),
+                              body: try DeviceSeatLease.encode(envelope))
+    }
+
+    /// Plan NS: the same session, origin and reply cap, under the supplier-token route's own guard.
+    func sendSupplierToken(envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> Data {
+        try MedicalEgressGuard.check(.supplierSheetToken)
+        return try await post(origin.appendingPathComponent(String(SeatSupplierWire.Action.supplierToken.path.dropFirst())),
                               body: try DeviceSeatLease.encode(envelope))
     }
 
@@ -340,13 +354,22 @@ final class DeviceSeatService: ObservableObject {
         return (lease, seatID, record.profileId)
     }
 
+    /// What a seat action needs from this phone, or nil when it can't make one.
+    private func learningSender() -> (origin: URL, seat: (lease: String, seatID: String, profileId: String), key: DeviceSeatKey)? {
+        guard let (_, payload) = seatCheckedLicence(),
+              let origin = DeviceSeatLease.seatOrigin(profileAddress: payload.profile),
+              let seat = learningSeat(), let key = try? seams.keys.existing() else { return nil }
+        return (origin, seat, key)
+    }
+
+    /// Whether `learningExchange` would get as far as asking the licence service. Reads only.
+    var canSendLearning: Bool { learningSender() != nil }
+
     /// One team-learning seat action: `request` builds the request's JSON for the lease and seat id
     /// in force (nil sends nothing). Nonce, sign, send; a stale nonce is asked for once more.
     func learningExchange(_ action: SeatLearningWire.Action,
                           request: (_ lease: String, _ seatID: String, _ profileId: String) -> Data?) async -> LearningExchange {
-        guard let (_, payload) = seatCheckedLicence(),
-              let origin = DeviceSeatLease.seatOrigin(profileAddress: payload.profile),
-              let seat = learningSeat(), let key = try? seams.keys.existing() else { return .noSeat }
+        guard let (origin, seat, key) = learningSender() else { return .noSeat }
         guard let body = request(seat.lease, seat.seatID, seat.profileId) else { return .noSeat }
         let server = seams.server
         for _ in 0..<2 {
@@ -358,6 +381,33 @@ final class DeviceSeatService: ObservableObject {
             guard let reply = try? await server.sendLearning(action, envelope: envelope, origin: origin) else { return .unreachable }
             struct RefusalOnly: Decodable { let refusal: SeatLearningRefusal? }
             if (try? SeatLearningWire.decoder().decode(RefusalOnly.self, from: reply))?.refusal == .badNonce { continue }
+            return .reply(reply)
+        }
+        return .unreachable
+    }
+
+    // MARK: - Supplier tokens (Plan NS)
+
+    /// Whether `supplierTokenExchange` would get as far as asking the licence service. Reads only.
+    var canAskForSupplierToken: Bool { learningSender() != nil }
+
+    /// One `/seats/supplier-token` request for `supplierId`, under the lease and seat key in force:
+    /// nonce, sign, send; a stale nonce is asked for once more. The same seat rule as a team
+    /// learning: no live lease of this phone's own on a seat-checked licence, nothing is sent.
+    func supplierTokenExchange(supplierId: String, connection: String? = nil) async -> LearningExchange {
+        guard let (origin, seat, key) = learningSender(),
+              let body = try? SeatSupplierWire.encoder().encode(SeatSupplierTokenRequest(lease: seat.lease, supplierId: supplierId,
+                                                                                         connection: connection))
+        else { return .noSeat }
+        let server = seams.server
+        for _ in 0..<2 {
+            guard let nonce = try? await server.nonce(origin: origin),
+                  let signature = try? key.sign(SeatSupplierWire.signedBytes(action: .supplierToken, nonce: nonce, request: body))
+            else { return .unreachable }
+            let envelope = DeviceSeatLease.Envelope(nonce: nonce, request: body.base64EncodedString(),
+                                                    signature: signature.base64EncodedString())
+            guard let reply = try? await server.sendSupplierToken(envelope: envelope, origin: origin) else { return .unreachable }
+            if (try? SeatSupplierWire.decoder().decode(SeatSupplierTokenReply.self, from: reply))?.refusal == .badNonce { continue }
             return .reply(reply)
         }
         return .unreachable

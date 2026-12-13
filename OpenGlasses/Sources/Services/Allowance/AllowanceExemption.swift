@@ -13,8 +13,8 @@ enum AllowanceExemption {
         var standardActive = false
         /// The My Manuals subscription.
         var myManualsActive = false
-        /// Field Assist at any tier: a store subscription, the retired unlock, a licence code or an
-        /// organisation's licence (`FieldAssistEntitlement`).
+        /// Field Assist at any tier: a store subscription, a licence code or an organisation's
+        /// licence (`FieldAssistEntitlement`).
         var fieldAssistGranted = false
         /// Medical Compliance (`StoreKitService.isMedicalComplianceActive`).
         var medicalActive = false

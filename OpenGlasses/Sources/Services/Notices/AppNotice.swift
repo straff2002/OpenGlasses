@@ -39,6 +39,8 @@ struct AppNotice: Equatable, Identifiable {
         /// asking, and under `.glasses` the camera's per-cycle clear, or any other glasses notice,
         /// took it away while it was still true.
         case glassesUpdate
+        /// The vault a job is about to start on (Plan NN), so it never replaces an app notice.
+        case jobVault
         case app
     }
 

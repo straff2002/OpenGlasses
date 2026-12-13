@@ -501,10 +501,13 @@ extension URLSession {
     }
     @MainActor
     func consentedBytes(for request: URLRequest, scope: CloudProcessingScope,
-                        consent: CloudProcessingConsent? = nil) async throws -> (URLSession.AsyncBytes, URLResponse) {
+                        consent: CloudProcessingConsent? = nil,
+                        onAuthorized: () -> Void = {}) async throws -> (URLSession.AsyncBytes, URLResponse) {
         guard let url = request.url else { throw CloudProcessingRefusal.invalidDestination }
         let lease = try await Self.authorizeRecording(url: url, scope: scope, consent: consent)
         guard lease.isValid else { throw CloudProcessingRefusal.withdrawn }
+        try Task.checkCancellation()
+        onAuthorized()
         let transfer = Task {
             try Task.checkCancellation()
             return try await bytes(for: request, delegate: CloudProcessingTransferDelegate(lease: lease, session: self, url: url))

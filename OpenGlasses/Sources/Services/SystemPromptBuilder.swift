@@ -26,6 +26,13 @@ enum SystemPromptBuilder {
     /// is told to answer their requests with the redirect, not from its own knowledge.
     static func routingRules(toolNames: [String], hiddenTrades: [FieldTrade] = []) -> String {
         var rules: [String] = []
+        if toolNames.contains("app_help") {
+            rules.append("""
+            - When the user asks how to use Avenkin or where to find something in the app, call app_help \
+            with the full question and use the instructions it returns. Explain the steps without calling \
+            job, sending, recording or other action tools.
+            """)
+        }
         for trade in hiddenTrades {
             guard let phrases = FieldTradeGate.requestPhrases(trade) else { continue }
             rules.append("- Asked for \(phrases): the tool for it is off on this phone because its trade is not "

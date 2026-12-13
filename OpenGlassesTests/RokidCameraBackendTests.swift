@@ -14,11 +14,14 @@ final class RokidCameraBackendTests: XCTestCase {
         func captureStill() async throws -> Data { try stillResult.get() }
     }
 
+    // The display names are left out of the phone-only build (they carry product names).
+    #if !AVENKIN_PHONE_ONLY
     func testCameraBackendChoiceDisplayNames() {
         XCTAssertEqual(CameraBackendChoice.metaRayBan.displayName, "Ray-Ban Meta")
         XCTAssertEqual(CameraBackendChoice.rokidRV101.displayName, "Rokid RV101")
         XCTAssertEqual(CameraBackendChoice(rawValue: "rokidRV101"), .rokidRV101)
     }
+    #endif
 
     func testCapabilitiesAreHonest() {
         let backend = RokidCameraBackend(transport: MockCameraTransport())

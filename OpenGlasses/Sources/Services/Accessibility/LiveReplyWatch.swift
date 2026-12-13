@@ -70,8 +70,10 @@ struct LiveReplyWatch {
     /// The answer's transcript so far (joined the way the manager joins it). `question` is the
     /// wearer's transcript as it stands: a JSON provider may deliver it after the answer started,
     /// so the question-aware check is best effort there.
+    /// `noManual` is read only when a sentence is complete: it is built from the open job.
     mutating func outputTranscript(_ transcript: String, question: String?,
-                                   evidence: ReadingEvidence?) -> [Effect] {
+                                   evidence: ReadingEvidence?,
+                                   noManual: @autoclosure () -> NoManualEvidence? = nil) -> [Effect] {
         guard isWatching, !isMuted else { return [] }
         let new: String
         var effects: [Effect] = []
@@ -87,13 +89,14 @@ struct LiveReplyWatch {
         }
         fed = transcript
         guard !new.isEmpty else { return effects }
-        return effects + screen(splitter.ingest(new), question: question, evidence: evidence)
+        return effects + screen(splitter.ingest(new), question: question, evidence: evidence, noManual: noManual)
     }
 
     /// The turn ended normally: the last sentence is checked, then the turn's owed line and note.
-    mutating func turnComplete(question: String?, evidence: ReadingEvidence?) -> [Effect] {
+    mutating func turnComplete(question: String?, evidence: ReadingEvidence?,
+                               noManual: @autoclosure () -> NoManualEvidence? = nil) -> [Effect] {
         guard isWatching else { return [] }
-        var effects = isMuted ? [] : screen(splitter.flush(), question: question, evidence: evidence)
+        var effects = isMuted ? [] : screen(splitter.flush(), question: question, evidence: evidence, noManual: noManual)
         effects += boundary()
         return effects
     }
@@ -108,8 +111,10 @@ struct LiveReplyWatch {
     // MARK: - Internals
 
     private mutating func screen(_ sentences: [String], question: String?,
-                                 evidence: ReadingEvidence?) -> [Effect] {
+                                 evidence: ReadingEvidence?,
+                                 noManual: () -> NoManualEvidence?) -> [Effect] {
         guard !sentences.isEmpty else { return [] }
+        let source = scope.noManual ? noManual() : nil
         if replyScreen == nil {
             replyScreen = BlindReplyScreen(surface: .live, scope: scope, question: question,
                                            appLanguageIsEnglish: appLanguageIsEnglish)
@@ -119,7 +124,7 @@ struct LiveReplyWatch {
         var effects: [Effect] = []
         for sentence in sentences {
             guard var current = replyScreen else { break }
-            let item = current.screen(sentence, evidence: evidence)
+            let item = current.screen(sentence, evidence: evidence, noManual: source)
             replyScreen = current
             switch item.action {
             case .stopAndCorrect(let line):

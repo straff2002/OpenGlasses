@@ -13,6 +13,8 @@ enum GlassesBackendFactory {
             return MetaCameraBackend()
         case .rokidRV101:
             return RokidCameraBackend(transport: RokidCameraTransport())
+        case .heyCyan:
+            return HeyCyanCameraBackend(session: .shared)
         }
         #endif
     }

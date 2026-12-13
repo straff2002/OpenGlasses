@@ -95,7 +95,11 @@ The answer key is a JSON-lines file, one question per line. Lines starting with 
   ("99-200", not "99-200(2)").
 - `pages`: the document title as it appears in the vault manifest, mapped to the pages that answer.
 - `outOfScope`: the documents don't answer the question, so the gate should refuse it.
+- `falsePremise`: the question rests on something the documents contradict; `pages` are the ones
+  that correct it. Counted apart by the CI gate.
 - `multi`, `doubt`, `note`: optional.
+- `asksOlder`: the question asks for an older edition by name, so it is left out of the superseded
+  count (see `RETRIEVAL_EVAL_SUPERSEDED`).
 
 Write questions the way a technician would ask them, not the way the book phrases its headings. If
 your material is a workbook or an exam with worked answers, the questions and the cited rules make
@@ -128,7 +132,8 @@ Scripts/retrieval-eval/run.sh
   outcomes file is not written.
 - `RETRIEVAL_EVAL_BASELINE` names an earlier run's outcomes file to compare this run with (see
   "Is a change real?" above).
-- `RETRIEVAL_EVAL_EMBEDDER=contextual` measures the contextual model instead of the sentence model.
+- `RETRIEVAL_EVAL_EMBEDDER=contextual` measures the contextual model instead of the sentence model;
+  `hash` is the CI gate's model-free embedder (see "The CI gate").
 - `RETRIEVAL_EVAL_GATE="<min shared terms>,<shared fraction>"` (or `floor`) measures a candidate
   evidence gate instead of the shipped one, to calibrate a gate against both sets. The output line
   names the gate.
@@ -167,13 +172,24 @@ Scripts/retrieval-eval/run.sh
   each question's line number with the pages it expects and the pages it got — numbers only.
 
 - **Structure in other languages (Plan JY P4).** `RETRIEVAL_EVAL_CHUNK_SCALE` scales a document's
-  chunk targets by its language or group (`"zh-Hans=0.8,ja=1.3"`, `"cjk=0.6"`, `cyrillic`, `arabic`);
+  chunk targets by its language or group (`"zh-Hans=0.8,ja=1.3"`, `"cjk=0.6"`, `cyrillic`, `arabic`,
+  or `latin` for every other script, English included: `"latin=2"` is 1,400 characters, Plan NY P1);
   give each value its own `RETRIEVAL_EVAL_WORKDIR`, since it changes the index. `RETRIEVAL_EVAL_P4_OFF`
   switches a P4 rule off to measure it (`captions`, `split`, `clauses`, joined with `,`);
   the extraction-side rules (fake bold, caption words and caseless headings in
   `extract-manual-text.swift`) are measured with a copy of the extractor named by
   `RETRIEVAL_EVAL_EXTRACTOR`. `RETRIEVAL_EVAL_PROSE_PASSAGES` sets the prose passage budget the "as
   sent" line uses (4 as shipped).
+  `RETRIEVAL_EVAL_NEIGHBOURS=1` (Plan NY P1) also sends, beside each prose manual passage of an
+  answered turn, the chunks either side of it from its own document and section, and
+  `RETRIEVAL_EVAL_NEIGHBOUR_BUDGET=<characters>` caps the turn's total; both change only the "as
+  sent" line.
+  `RETRIEVAL_EVAL_MODELS=<models.md>` (Plan NY) is the vault's models file: a question with a
+  `"unit"` is then searched the way a job on that unit searches (`RetrievalEval.scope`).
+  `RETRIEVAL_EVAL_MODELS_CHECK=1` prints what the app reads from that file and whether every unit
+  is found, then stops before indexing. `RETRIEVAL_EVAL_SPARE_UNNUMBERED=1` measures
+  `Config.manualSpareUnnumbered`. With a unit, `RETRIEVAL_EVAL_DETAIL=1` prefixes each page with
+  its manual's standing: `A` assigned to the unit, `U` no document number, `O` another unit's.
 
 - **Remaining defects (Plan JY P5a).** `RETRIEVAL_EVAL_P5` switches on a measured candidate:
   `majority` (every language's chunks cite the page that holds most of them; `nomajority` none's),
@@ -232,6 +248,90 @@ Scripts/retrieval-eval/run.sh
   `--across` lets the score cross the ranking groups. Without it, the groups, a named table's rows
   before its page, and the clause tier's order stay as shipped. Give one embedder's files per run.
 
+- **Superseded editions (Plan NY P0).** `RETRIEVAL_EVAL_SUPERSEDED="1"` (or `"1,3"`) names the
+  documents a newer copy has replaced, by their place in the manifest (from 1). That is what you
+  know about the documents, not what the app recognises: load the two copies however the case you
+  are measuring has them (titles with or without a year, the manifest's `edition` set or not). A
+  line then counts, over the questions that do not ask for an older edition, the passages sent and
+  how many came from a superseded document:
+
+  ```
+  [EVAL]   superseded editions, unasked: 0 of 268 passages sent (0.00) · 0 of 52 questions
+  ```
+
+  The target is zero. A question that does ask for the older edition ("in the 2021 code", "what
+  changed") carries `"asksOlder": true` in the key and is left out of the count. Out-of-scope
+  questions are counted: an answered one can carry an old passage too.
+- **Printed revisions (Plan NY P4).** `RETRIEVAL_EVAL_REVISIONS=1` picks which copy answers the
+  way the app does with its manual revisions setting on: the manifest's `edition` when set, else
+  the revision printed on the document (its footer, else its front page), else the year in its
+  title; two copies of the same text are one copy, and a manifest document with `"pinned": true`
+  answers for its work whatever is newer. Without it the runner keeps the title-year rule. The run
+  prints one `revision:` line per document (the revision read, and whether it answers, is older, a
+  duplicate or alone) before the results. Measure it beside `RETRIEVAL_EVAL_SUPERSEDED`: the
+  superseded count is the number it moves.
+- **Query variants (Plan NY P2).** `RETRIEVAL_EVAL_VARIANTS=1` retrieves the way the app does
+  with its manual search variants setting on: when the question's own words were enough to answer
+  but the gate kept fewer passages than were asked for (or fewer than twice that, none carrying a
+  code the question named), up to three shorter wordings made from the question (its content
+  words, a quoted span, the question without "what is" and the filler before it, each clause) are
+  searched by meaning too. What they find joins the candidates; the gate still judges every passage
+  on the question's own words. A line counts the questions variants were tried on and the questions
+  sent a passage only a variant found, scored and out of scope apart:
+
+  ```
+  [EVAL]   query variants: tried on 18 of 72 scored, 3 of 15 out of scope · a variant's passage sent on 7 scored, 1 out of scope
+  ```
+
+  An out-of-scope question cannot be turned from refused to answered by a variant (variants are
+  tried only on a question already answered), so the out-of-scope refusal count moves only if a
+  run differs in something else. Pair the run with one without the variable
+  (`RETRIEVAL_EVAL_BASELINE`) to read what the variants changed.
+- **Rewrites written beforehand (Plan NY P2).** `RETRIEVAL_EVAL_REWRITES=<file>` names a JSON object
+  of question → rewrites. The runner calls no model: the file is made beforehand and kept outside the
+  repository. A rewrite is searched only when the question found little, and what it finds is judged
+  on the question's own words, as the app treats a rewrite.
+- **A rewrite standing in for the question (Plan NY P2).** `RETRIEVAL_EVAL_STANDIN=<file>` names a
+  JSON object of question → rewrites, made beforehand like the file above and kept outside the
+  repository. A question whose first rewrite passes the app's guard (`ManualQueryRewrite.parse`,
+  then `ManualQueryRewrite.standIn`: never for a question naming a clause, table, page or code, and
+  never for a rewrite that drops or adds a number) is retrieved with that rewrite in place of the
+  question, the search and the gate both, as the app's per-turn passage block does with
+  "Reword spoken questions" on. The edition is still read from the question, and scoring is
+  unchanged. One line counts how often it happened:
+
+  ```
+  [EVAL]   rewrite standing in: stood in on 51 of 72 scored and 12 of 15 out of scope · rejected by the guard on 9 scored, 2 out of scope
+  ```
+
+  With `RETRIEVAL_EVAL_MERGE=1` as well, a question whose rewrite stood in is also retrieved as
+  asked and the two are merged by rank (`ManualLanguageSearch.merge`), as the app does with its
+  merge switch on; the hit@4, refusal and as-sent counts then read the merged outcome.
+
+- **Rerank trial (Plan NY P3).** `RETRIEVAL_EVAL_RERANK_DUMP=/path/outside/the/repo/dump.jsonl`
+  writes, per question, the top `RETRIEVAL_EVAL_RERANK_DEPTH` (default 30) candidates after the
+  edition filter and model scoping, with their text, so a scorer outside the repository can score
+  them. The dump holds manual text: it is refused inside a git tree. `RETRIEVAL_EVAL_RERANK=scores.jsonl`
+  (lines `{"h": question hash, "id": candidate id, "s": score}`) then reorders what is sent with
+  `RerankOrder.order`: refusals stay refusals (the gate reads the first stage), the named-table,
+  clause and spoken-code leaders stay first, another unit's passage stays below the job's, and
+  never more passages are sent than the first stage sent. `RETRIEVAL_EVAL_RERANK_BLEND=0..1`
+  blends the scores with the first-stage rank instead (1 is the rerank alone). Not with
+  `RETRIEVAL_EVAL_MERGE`. One line reports it:
+
+  ```
+  [EVAL]   rerank: hit@6 14 of 22 · scores for 22 questions · four changed on 17
+  ```
+
+- **Described diagram pages (Plan NY P5).** No variable: the descriptions are in the vault.
+  `Scripts/describe-diagram-pages.py` writes a vault whose PDF documents ship as their extracted
+  text (`file`) with the PDF as `source`, and with each diagram page's description and keywords
+  written into that text as the page opened again. Measure two vaults written by it, one with
+  `--without-descriptions` and one with the descriptions, each with its own `RETRIEVAL_EVAL_WORKDIR`,
+  and pair them with `RETRIEVAL_EVAL_BASELINE`: the text, tables and index are otherwise the same,
+  so the descriptions are the one variable. The step sends page images to a cloud model; see the
+  script's header before running it.
+
 Every run prints in-scope refusals beside the hits, because a gate that refuses more out-of-scope
 questions usually refuses some in-scope ones too, and both numbers decide a gate.
 
@@ -249,6 +349,44 @@ variables the test skips.
 
 The Lennox calibration's production-path column (each question asked as a turn is, four passages
 through the shipped gate) prints with the rest of `RetrievalGateCalibrationTests`.
+
+## The CI gate (Plan NY P7)
+
+```
+Scripts/retrieval-eval/ci-gate.sh
+```
+
+CI's `eval-harnesses` job runs this after the compile check, on every pull request the unit tests
+run on. It is a tripwire for regressions in the app's chunker, retriever, evidence gate and edition
+rules, not a measure of retrieval quality.
+
+- **The manual** is `fixtures/ci-gate/documents/`: a service manual for a fictional heat pump water
+  heater (the "Tumblewick Hearthpump"), written for this repository. No brand, model or value in it
+  is real. It has sections, a sequence of operation, a fault-code list, a controller wiring page
+  marked as a drawing, specifications and a numbered service procedure, in two editions: 2025 and
+  2023, which differ only in the maximum water temperature. The files are `.txt`, not `.md`, so a
+  change to them is not skipped by the workflow's `**.md` path filter.
+- **The key** is `fixtures/ci-gate/answers.jsonl`: 42 questions. 32 are scored, of which 5 are
+  false-premise (`"falsePremise": true`: the question rests on something the manual contradicts,
+  and its pages are the ones that correct it) and 1 asks for the 2023 edition (`asksOlder`). 10 are
+  out of scope.
+- **The embedder** is `RETRIEVAL_EVAL_EMBEDDER=hash` (`HashEmbedder.swift`, model id `hash-bow.512`):
+  a bag of words hashed into 512 signed buckets. A hosted runner has no downloaded model, and
+  Apple's sentence model is an operating-system asset whose vectors can move with a runner image
+  update, so a floor recorded on it could move without the retriever changing. The hashed vectors
+  are plain arithmetic and the same on every Mac. The evidence gate is the sentence model's shipped
+  rule (`RetrievalEvidencePolicy.default(for: "nl-sentence.en")`). Its numbers say nothing about how
+  well the shipped models retrieve.
+- **The floor** is `fixtures/ci-gate/minimums.json`, checked by `RETRIEVAL_EVAL_MINIMUMS`
+  (`Minimums.swift`): floors on hit@1, hit@4, out-of-scope refusals and false-premise hit@4, and
+  ceilings on in-scope refusals and superseded passages sent (the 2023 manual, `RETRIEVAL_EVAL_SUPERSEDED=2`).
+  Each floor is one question below the result it was recorded at. The run exits 1 below a floor,
+  and refuses to compare when the embedder or the key's size differs from the file's.
+- **Built at -Onone** (`RETRIEVAL_EVAL_OPT`), as the compile check builds it, locally and in CI alike.
+- **A change that moves the numbers on purpose** (a better ranking, a stricter gate): run the gate,
+  open the misses with `RETRIEVAL_EVAL_DETAIL=1 Scripts/retrieval-eval/ci-gate.sh`, and record the
+  new result in `minimums.json` in the same pull request, one question below, saying why in the PR.
+  A change to the key needs a new floor too.
 
 ## Keeping it compiling
 

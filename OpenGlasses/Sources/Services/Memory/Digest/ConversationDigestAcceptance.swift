@@ -10,8 +10,11 @@ struct ConversationDigestDraft: Equatable, Sendable {
 
     let headline: String?
     let points: [RawPoint]?
+    /// Whether the model says the person chose or committed to anything. Nil when it did not say.
+    let settled: Bool?
 
-    init(headline: String?, points: [RawPoint]?) {
+    init(headline: String?, points: [RawPoint]?, settled: Bool? = nil) {
+        self.settled = settled
         self.headline = headline
         self.points = points
     }
@@ -20,6 +23,10 @@ struct ConversationDigestDraft: Equatable, Sendable {
     /// acceptance policy then refuses by name.
     init(object: [String: Any]) {
         headline = object["headline"] as? String
+        // An on-device model is prompted for JSON rather than held to the schema, so the answer
+        // may come back as a word.
+        settled = object["settled"] as? Bool
+            ?? (object["settled"] as? String).flatMap { Bool($0.lowercased()) }
         if let raw = object["points"] as? [Any] {
             points = raw.map { item in
                 let point = item as? [String: Any]
@@ -55,6 +62,9 @@ enum ConversationDigestError: String, Error, Equatable, Sendable {
 ///    a sensitive point about someone else is dropped, so is a sensitive inferred point about the
 ///    wearer, and so is an instruction-shaped one. A point is dropped whole, never rewritten vaguer.
 ///    A dropped headline means no note, and the word-prefix summary stays.
+/// 4. **Nothing settled, nothing decided.** A small model files a suggestion the person only
+///    reacted to as "decided", and when told not to, as "toDo". When the model's own `settled`
+///    answer is false, both kinds are dropped. No answer keeps them.
 enum ConversationDigestAcceptance {
 
     static let copyRunWords = 12
@@ -75,12 +85,14 @@ enum ConversationDigestAcceptance {
         case tooLong
         case copied
         case declined(MemorySensitivity.Category)
+        case notSettled
 
         var token: String {
             switch self {
             case .empty: return "empty"
             case .tooLong: return "tooLong"
             case .copied: return "copied"
+            case .notSettled: return "notSettled"
             case .declined(let category): return category.rawValue
             }
         }
@@ -116,6 +128,10 @@ enum ConversationDigestAcceptance {
         var kept: [ConversationDigest.Point] = []
         var dropped: [DropReason] = []
         for (point, kind) in zip(raw, kinds) {
+            if draft.settled == false, kind == .decided || kind == .toDo {
+                dropped.append(.notSettled)
+                continue
+            }
             let text = point.text.trimmingCharacters(in: .whitespacesAndNewlines)
                 .replacingOccurrences(of: "\n", with: " ")
             if text.isEmpty { dropped.append(.empty); continue }

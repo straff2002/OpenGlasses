@@ -187,6 +187,32 @@ final class LicenceIssuanceIntegrationTests: XCTestCase {
         XCTAssertEqual(book.ledger.customers["fixture-customer"]?.activationFile, file)
         XCTAssertTrue(book.ledger.retiredActivationFiles(for: "fixture-customer").isEmpty)
     }
+    /// An Avenkin Office company's activation key, typed on a phone: it opens the company's real code, which names no
+    /// profile address, so the phone is not licensed bare and the technician is told to add it from the Office.
+    func testAnOfficeCompanysActivationKeySendsTheTechnicianToTheOffice() async throws {
+        let preset = ProfilePreset(id: "fixture-office", version: 1, leaseDays: 365,
+                                   settings: ["privacyFilterEnabled": .init(value: .bool(true), disposition: "ceiling")], office: true)
+        var officeGrant = grant; officeGrant.officeAllowed = true
+        var book = try SalesBook()
+        let signUp = try book.signUp(NewCustomer(customerId: "fixture-customer", licensee: "Fixture Ltd", organizationID: "fixture-org",
+                                                 profileId: "customer", selection: .init(officeEdition: "knowledge")),
+                                     orderId: "fixture-order", order: .init(seats: 2, termDays: 365, packs: ["hvac_rtu"], reference: "fixture"),
+                                     preset: preset, profileBase: "https://fixture.invalid", grant: officeGrant,
+                                     catalog: VerifiedPackCatalog(verifiedKeys: grant.packs), bankDetails: "FIXTURE", operatorId: "fixture",
+                                     now: clock, signer: licenceKey.signature(for:))
+        XCTAssertNil(signUp.code.payload.profile)
+        let sealed = signUp.sealedFile, file = signUp.customer.activationFile
+        let resolver = ActivationKeyResolver(directory: try XCTUnwrap(URL(string: "https://fixture.invalid/a")), fetch: { url in
+            (url.lastPathComponent == file ? 200 : 404, Data(sealed.utf8))
+        })
+        let service = OrgEnrolmentService(manager: manager(), fetch: { _ in XCTFail("nothing is fetched"); return Data() },
+                                          isPastOnboarding: { false }, licenceKey: publicKey, profileKeys: profileKeys,
+                                          now: { self.clock }, activationResolver: resolver)
+        guard case .licence(let entered) = await service.resolveEntry(signUp.activationKey) else { return XCTFail("the key did not resolve") }
+        XCTAssertEqual(service.openLicence(entered), .office(OrgEnrolmentService.officeKeyMessage(licensee: "Fixture Ltd")))
+        XCTAssertEqual(service.stage, .idle)
+        XCTAssertNil(storedCode, "the licence is not activated")
+    }
     func testPresetProfileWithAnAdministratorVerifierVerifiesAndAppliesWithoutDrops() throws {
         XCTAssertEqual(ProfileContract.passcodeIterationRange, AdminSecrets.iterationRange)
         let model = ProfileContract.AIModel(provider: "anthropic", model: "claude-sonnet-5-5")

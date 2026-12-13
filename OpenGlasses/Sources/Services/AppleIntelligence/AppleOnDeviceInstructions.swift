@@ -84,6 +84,9 @@ enum AppleOnDeviceInstructions {
         var job: JobSummary?
         /// Field Assist is on, so the manuals line is said even before a job opens.
         var fieldAssistActive: Bool
+        /// No job is open and the wearer's own My Manuals answer manual questions (`ManualAuthority`),
+        /// so the job's manuals line is left out, as it is for anyone without Field Assist.
+        var personalLibraryInUse: Bool = false
         /// Where the AI model is chosen, for the manuals line ("Settings > Assistant").
         var modelSettingsPath: String
         var speakerLine: String
@@ -125,14 +128,22 @@ enum AppleOnDeviceInstructions {
         if !inputs.spokenManners.isEmpty {
             parts.append(("spoken manners (on-device)", inputs.spokenManners, nil))
         }
-        if let job = inputs.job {
+        if var job = inputs.job {
+            // On the device nothing is saved to the job, so it never asks for what it can't keep.
+            if inputs.includesManualsNote { job.questions = [] }
             parts.append(("field assist: job summary", job.render(), nil))
         }
+        if inputs.includesManualsNote, inputs.job != nil || (inputs.fieldAssistActive && !inputs.personalLibraryInUse) {
+            parts.append(("field assist: manuals note", onDeviceManualsNote(settingsPath: inputs.modelSettingsPath), nil))
+        }
         if inputs.includesManualsNote, inputs.job != nil || inputs.fieldAssistActive {
-            parts.append(("field assist: manuals note", manualsNote(settingsPath: inputs.modelSettingsPath), nil))
+            parts.append(("field assist: read only", readOnlyNote(settingsPath: inputs.modelSettingsPath), nil))
+        }
+        if inputs.includesManualsNote, inputs.job == nil, inputs.fieldAssistActive {
+            parts.append(("field assist: starting a job", startingNote, nil))
         }
         if let memory { parts.append(("memory", memory, 1)) }
-        parts.append(("date and time", "CURRENT DATE & TIME: \(inputs.dateTime)", nil))
+        parts.append(("date and time", "\(LLMService.dateTimeLabel) \(inputs.dateTime)", nil))
         if let location = nonEmpty(inputs.location) {
             parts.append(("location", "USER LOCATION: " + AppleToolSchema.condense(location, limit: locationLimit), 2))
         }
@@ -170,11 +181,36 @@ enum AppleOnDeviceInstructions {
                      memoryDroppedCharacters: keptMemory ? memoryDropped : (inputs.memory?.count ?? 0))
     }
 
-    /// The line that keeps the model from answering a manual question from its own weights.
+    /// The line that keeps a model with no manual tools from answering a manual question from its
+    /// own weights. A downloaded model is told it in its job context (`LocalJobContext`).
     static func manualsNote(settingsPath: String) -> String {
         "MANUALS: this on-device model cannot read the equipment manuals. When asked something only a manual "
             + "answers (a specification, wiring, a fault code, a procedure), say plainly that manual answers need a "
             + "cloud model on this phone, chosen in \(settingsPath), and do not answer from memory."
+    }
+
+    /// The same line for this model, in the words the app says for it (`AppleManualAsk`): a
+    /// downloaded model can read the manuals too, and a page asked for by number opens in code
+    /// (`ApplePageRoute`). On the field report of 2026-12-02 (build 808) the model said the glasses
+    /// had no manual instead.
+    static func onDeviceManualsNote(settingsPath: String) -> String {
+        "MANUALS: this on-device model cannot read the equipment manuals. When asked something only a manual "
+            + "answers (a specification, wiring, a fault code, a procedure), say plainly that manual answers need a "
+            + "cloud or downloaded model, chosen in \(settingsPath), and do not answer from memory. A page opens "
+            + "on the phone when asked for by number (\"show page 61\", \"show figure 58\")."
+    }
+
+    /// On iOS 27.3 "Start a new job" was answered with a question about the site or the fault in
+    /// every run, and no job started.
+    static let startingNote = "NEW JOB: when the technician asks to start a job, call field_session with action "
+        + "'start' at once. Ask nothing first."
+
+    /// Owner decision, 2026-12-02: this model saves nothing to the job (`AppleOnDeviceToolSet`).
+    static func readOnlyNote(settingsPath: String) -> String {
+        "JOB RECORD: you can start, pause, resume or end a job, and nothing else. You cannot save readings, a job "
+            + "number, a job name, a unit, photos, parts or stock. When asked to, say plainly that this phone's "
+            + "built-in model can't save to the job and that a downloaded model in \(settingsPath) can. Never say "
+            + "something was saved."
     }
 
     /// The persona without its camera section: this model is never sent a photo, and the section

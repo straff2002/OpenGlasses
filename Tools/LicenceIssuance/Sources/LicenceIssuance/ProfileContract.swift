@@ -53,6 +53,9 @@ public enum ProfileContract {
     }
     public struct OfficeAuthority: Codable, Equatable {
         public let organizationID: String; public let administratorPublicKey: String; public let transportPolicy: String
+        public init(organizationID: String, administratorPublicKey: String, transportPolicy: String) {
+            self.organizationID = organizationID; self.administratorPublicKey = administratorPublicKey; self.transportPolicy = transportPolicy
+        }
     }
     /// Plan LR — where the company's own vaults are listed: a pointer, never content. Mirrors
     /// `ConfigProfile.CompanyVaultsReference`. `generation` rises with every change the partner
@@ -100,13 +103,20 @@ public enum ProfileContract {
         /// Plan ND: what a person may choose when `aiModel` names none (`knownAssistantChoices`).
         /// Absent means the phone's full provider list, as before ND.
         public var aiChoices: [String]?
+        /// Plan NS: up to ten suppliers whose stock sheets the phones read. Names only; each sheet's
+        /// link is sealed in `credentials` (`SupplierContract.credentialName(slot:)`).
+        public var suppliers: [SupplierContract.Entry]?
+        /// Plan NU: the Avenkin Office edition the company bought (`officeEditions`). Vendor only; phones ignore it.
+        /// Absent means `complete` to an Office, and a profile without it keeps its exact bytes.
+        public var officeEdition: String?
         public init(profileId: String, organizationName: String, leaseDays: Int, policyExpiry: String? = nil,
                     eraseAfterLapseDays: Int? = nil, undeliveredEraseDays: Int? = nil, licenceCode: String? = nil,
                     vaultPack: VaultPack? = nil, skillPacks: [String]? = nil, revokedEnrolmentIds: [String]? = nil,
                     settings: [String: Setting]? = nil, aiModel: AIModel? = nil, edition: String? = nil,
                     adminCard: String? = nil, lockdown: Lockdown? = nil, officeAuthority: OfficeAuthority? = nil,
                     credentials: [String: String]? = nil, companyVaults: CompanyVaults? = nil,
-                    profileGeneration: Int? = nil, aiChoices: [String]? = nil) {
+                    profileGeneration: Int? = nil, aiChoices: [String]? = nil,
+                    suppliers: [SupplierContract.Entry]? = nil, officeEdition: String? = nil) {
             self.profileId = profileId; self.organizationName = organizationName; self.leaseDays = leaseDays
             self.policyExpiry = policyExpiry; self.eraseAfterLapseDays = eraseAfterLapseDays
             self.undeliveredEraseDays = undeliveredEraseDays; self.licenceCode = licenceCode; self.vaultPack = vaultPack
@@ -115,6 +125,7 @@ public enum ProfileContract {
             self.officeAuthority = officeAuthority; self.credentials = credentials
             self.companyVaults = companyVaults
             self.profileGeneration = profileGeneration; self.aiChoices = aiChoices
+            self.suppliers = suppliers; self.officeEdition = officeEdition
         }
     }
 
@@ -147,6 +158,10 @@ public enum ProfileContract {
         public let profileGeneration: Int?
         /// Plan ND. Optional and omitted when nil.
         public let aiChoices: [String]?
+        /// Plan NS. Optional and omitted when nil, so a profile without suppliers is the bytes it was.
+        public let suppliers: [SupplierContract.Entry]?
+        /// Plan NU. Optional and omitted when nil.
+        public let officeEdition: String?
         public let settings: [String: Setting]
     }
 
@@ -164,6 +179,8 @@ public enum ProfileContract {
     public static let pinnedOpenCategoryIds: Set<String> = ["accessibility", "look-and-feel", "diagnostics", "assisting"]
     /// The models `organizationManualSearchModel` may pin — `ManualSearchModel`'s raw values in the app.
     public static let knownManualSearchModels: Set<String> = ["standard", "smarter", "searchTrained"]
+    /// Plan NU: the Avenkin Office editions `officeEdition` may name, lowest first.
+    public static let officeEditions = ["connect", "knowledge", "complete"]
     /// The trades `fieldAssistDefaultTrades` may name — `FieldTrade`'s raw values.
     public static let knownTrades: Set<String> = ["refrigeration_hvac", "electrical"]
     /// `AdminSecrets.iterationRange` in the app: fewer is too cheap to brute-force, more stalls the phone.
@@ -171,7 +188,8 @@ public enum ProfileContract {
 
     /// SettingKey, by kind — every case, in SettingKey's order. "owned" ignores the disposition;
     /// "ceiling:<Bool>" may only be pinned that way; "stringCeiling:<String>" may only be pinned to that
-    /// string; "default:<type>" is a starting value. `ProfileContractParityTests` (in the app's test bundle)
+    /// string; "daysCeiling:<max>" is a ceiling of 1 to max days, written as digits, that may only
+    /// shorten; "default:<type>" is a starting value. `ProfileContractParityTests` (in the app's test bundle)
     /// fails on any key, kind or direction that differs from the app.
     public static let allowList: [String: String] = [
         // Organisation identity
@@ -198,6 +216,8 @@ public enum ProfileContract {
         "customerReportShowsExpertTime": "owned:bool",
         // Plan NG decision 9: a portal company's team learnings go to the portal unless this is false.
         "organizationTeamLearningsInPortal": "owned:bool",
+        // Plan NS P5: a company phone may add a supplier from an in-store code unless this is false.
+        "organizationAllowsSupplierCards": "owned:bool",
         // Organisation policy — tighten only
         "organizationAllowsUnsignedVaults": "ceiling:false",
         "organizationRequiresSignedJobFiles": "ceiling:true",
@@ -234,6 +254,10 @@ public enum ProfileContract {
         "preparedCardCustomerTexts": "ceiling:false",
         "conversationDigestsEnabled": "ceiling:false",
         "privateConversationsAllowed": "ceiling:false",
+        // Plan NJ §7: Medical Compliance pinned on, never off; retention held to at most N days.
+        "hipaaMode": "ceiling:true",
+        "hipaaLocalOnly": "ceiling:true",
+        "hipaaRetentionDays": "daysCeiling:3650",
         // Starting values the person may change
         "fieldAssistEnabled": "default:bool",
         "fieldAssistDefaultVaultId": "default:string",
@@ -265,12 +289,13 @@ public enum ProfileContract {
         "customerReportShowsExpertTime", "capturedManualsPolicy", "organizationManualSearchModel",
         "organizationStockPlace", "organizationStockClinical", "stockSystemEnabled", "stockSystemConnector",
         "stockSystemSendBack", "stockSystemAdjustmentReason", "workizEnabled", "workizReportFieldName",
-        "workizClientNotes", "organizationTeamLearningsInPortal",
+        "workizClientNotes", "organizationTeamLearningsInPortal", "organizationAllowsSupplierCards",
     ]
 
     /// The top-level profile fields an administrator's edit may change, besides `settings` (checked key by key
     /// against `administratorEditableSettings`). Everything else is the vendor's or the signer's.
-    public static let administratorEditableFields: Set<String> = ["aiModel", "aiChoices", "lockdown.open", "lockdown.lock"]
+    public static let administratorEditableFields: Set<String> = ["aiModel", "aiChoices", "lockdown.open", "lockdown.lock",
+                                                                  "suppliers.defaultBranch"]
 
     /// What a person may pick when the profile pins no model: their own ChatGPT sign-in, or a model that runs
     /// on the phone. `LLMProvider` raw values; never a provider that needs a key typed.
@@ -300,11 +325,18 @@ public enum ProfileContract {
         if before.edition != after.edition { throw vendorOnly("edition") }
         if before.adminCard != after.adminCard { throw vendorOnly("adminCard") }
         if before.officeAuthority != after.officeAuthority { throw vendorOnly("officeAuthority") }
+        if before.officeEdition != after.officeEdition { throw vendorOnly("officeEdition") }
         if before.credentials != after.credentials { throw vendorOnly("credentials") }
         if before.companyVaults != after.companyVaults { throw vendorOnly("companyVaults") }
         if before.profileGeneration != after.profileGeneration { throw vendorOnly("profileGeneration") }
         if (before.lockdown == nil) != (after.lockdown == nil) { throw vendorOnly("lockdown") }
         if before.lockdown?.closedTools != after.lockdown?.closedTools { throw vendorOnly("lockdown.closedTools") }
+        // Plan NS: the partner sets a company's suppliers; the company's administrator may change
+        // only which of its branches is the company's own (decision 5).
+        func withoutDefaultBranch(_ suppliers: [SupplierContract.Entry]?) -> [SupplierContract.Entry]? {
+            suppliers?.map { var entry = $0; entry.defaultBranch = nil; return entry }
+        }
+        if withoutDefaultBranch(before.suppliers) != withoutDefaultBranch(after.suppliers) { throw vendorOnly("suppliers") }
         let old = before.settings ?? [:], new = after.settings ?? [:]
         for key in Set(old.keys).union(new.keys).sorted() where old[key] != new[key] {
             guard administratorEditableSettings.contains(key) else {
@@ -314,12 +346,30 @@ public enum ProfileContract {
     }
 
     /// Keys whose value only the phone can judge: it depends on what is installed there (a vault id) or on
-    /// rules the contract does not repeat (the expert list's codec, a technician's name and ID, address
-    /// plausibility). The signer checks their type and direction; the phone names a value it cannot use.
+    /// rules the contract does not repeat (the expert list's codec, a technician's name and ID). The signer
+    /// checks their type and direction, and for the two addresses in `typedWhenPhoneChecked` the shape of an
+    /// address as well; the phone names a value it cannot use.
     public static let phoneCheckedSettings: Set<String> = [
         "organizationExperts", "technicianFullName", "technicianDisplayName", "technicianID",
         "fieldAssistDefaultVaultId", "supportReportEmail", "pilotReportRecipients",
     ]
+
+    /// The phone-checked settings a preset may still offer typed (`ProfilePreset.SettingOption.typed`): the
+    /// contract checks these for the shape of an address (`plausibleEmail`, the app's
+    /// `SupportReportRecipient.isPlausible`), so the portal refuses an obvious typo; the phone's own check decides
+    /// the rest. Every other phone-checked key depends on what a phone has installed, so nothing typed here could be
+    /// checked, and a typed option for it is refused.
+    public static let typedWhenPhoneChecked: Set<String> = ["supportReportEmail", "pilotReportRecipients"]
+
+    /// One `@`, something before it, a dotted domain after it, no whitespace, at most 254 characters. Deliberately
+    /// loose, like the app: Mail is the real check, and this only stops an obvious typo becoming the recipient.
+    public static func plausibleEmail(_ address: String) -> Bool {
+        guard !address.isEmpty, address.count <= 254, address.rangeOfCharacter(from: .whitespacesAndNewlines) == nil else { return false }
+        let parts = address.split(separator: "@", omittingEmptySubsequences: false)
+        guard parts.count == 2, !parts[0].isEmpty else { return false }
+        let domain = parts[1]
+        return domain.contains(".") && !domain.hasPrefix(".") && !domain.hasSuffix(".")
+    }
 
     /// The values the app's enumerations accept, mirrored. Each is checked against the app's own type in
     /// `ProfileContractParityTests`.
@@ -363,6 +413,12 @@ public enum ProfileContract {
             guard !raw.isEmpty, raw.count <= 2, raw.unicodeScalars.allSatisfy({ (48...57).contains($0.value) }),
                   let days = Int(raw), (1...30).contains(days) else { return "\(key) must be a whole number of days from 1 to 30" }
             return nil
+        case ("supportReportEmail", .string(let address)):
+            return plausibleEmail(address.trimmingCharacters(in: .whitespacesAndNewlines)) ? nil : "\(key) is not an email address"
+        case ("pilotReportRecipients", .strings(let addresses)):
+            let trimmed = addresses.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            guard (1...3).contains(trimmed.count), trimmed.allSatisfy(plausibleEmail) else { return "\(key) needs one to three email addresses" }
+            return nil
         case ("organizationReportRecipients", .strings(let recipients)):
             if recipients.isEmpty || recipients.count > 20 { return "\(key) needs 1–20 recipients" }
             let bad = recipients.contains { $0.isEmpty || $0.count > 254 || $0.rangeOfCharacter(from: .whitespacesAndNewlines) != nil || !printable($0) }
@@ -395,6 +451,14 @@ public enum ProfileContract {
             guard setting.disposition == "ceiling" else { throw Invalid(message: "\(key) may only be a ceiling") }
             guard case .string(let text) = setting.value else { throw Invalid(message: "\(key) takes a string") }
             if text != parts[1] { throw Invalid(message: "\(key) may only be pinned to \(parts[1])") }
+        case "daysCeiling":
+            guard setting.disposition == "ceiling" else { throw Invalid(message: "\(key) may only be a ceiling") }
+            guard case .string(let text) = setting.value else { throw Invalid(message: "\(key) takes a string") }
+            let maximum = Int(parts[1]) ?? 0
+            guard !text.isEmpty, text.count <= 5, text.unicodeScalars.allSatisfy({ (48...57).contains($0.value) }),
+                  let days = Int(text), (1...maximum).contains(days) else {
+                throw Invalid(message: "\(key) must be a whole number of days from 1 to \(maximum)")
+            }
         default:
             guard setting.disposition == "default" else { throw Invalid(message: "\(key) may only be a default") }
             if setting.value.typeName != parts[1] { throw Invalid(message: "\(key) takes a \(parts[1])") }
@@ -470,6 +534,9 @@ public enum ProfileContract {
         if let edition = input.edition, edition != "fieldAssist" {
             throw Invalid(message: "edition \(edition) is not one this app knows (fieldAssist)")
         }
+        if let office = input.officeEdition, !officeEditions.contains(office) {
+            throw Invalid(message: "officeEdition \(office) is not one Avenkin Office knows (\(officeEditions.joined(separator: ", ")))")
+        }
         if let card = input.adminCard, card.count != 64 || !card.allSatisfy({ $0.isHexDigit }) {
             throw Invalid(message: "adminCard must be the 64-character digest `admin-card` printed")
         }
@@ -507,10 +574,20 @@ public enum ProfileContract {
         if let choices = input.aiChoices { try checkAIChoices(choices, pinnedModel: input.aiModel != nil) }
         if let boxes = input.credentials {
             try Credential.checkBoxes(boxes)
-            if boxes["aiModel"] != nil { try checkSealedModelKey(pinned: input.aiModel) }
+            if boxes["aiModel"] != nil || boxes[OfficeCredential.name] != nil { try checkSealedModelKey(pinned: input.aiModel) }
         }
+        try checkSuppliers(input.suppliers, sealedNames: Set((input.credentials ?? [:]).keys))
         if let vaults = input.companyVaults { try checkCompanyVaults(vaults) }
         for (key, setting) in input.settings ?? [:] { try checkSetting(key, setting) }
+    }
+
+    /// Plan NS: the suppliers and their sealed sheet links, by `SupplierContract`'s rules.
+    public static func checkSuppliers(_ suppliers: [SupplierContract.Entry]?, sealedNames: Set<String>) throws {
+        if let suppliers {
+            if let problem = SupplierContract.problem(suppliers, sealedNames: sealedNames) { throw Invalid(message: problem) }
+        } else if let problem = SupplierContract.strayLinkProblem(sealedNames: sealedNames) {
+            throw Invalid(message: problem)
+        }
     }
 
     /// The company vault pointer: an HTTPS catalog address, a generation of 1 or more, and a
@@ -540,6 +617,7 @@ public enum ProfileContract {
                  adminCard: input.adminCard?.lowercased(), lockdown: input.lockdown,
                  officeAuthority: input.officeAuthority, credentials: input.credentials,
                  companyVaults: input.companyVaults, profileGeneration: input.profileGeneration,
-                 aiChoices: input.aiChoices, settings: input.settings ?? [:])
+                 aiChoices: input.aiChoices, suppliers: input.suppliers, officeEdition: input.officeEdition,
+                 settings: input.settings ?? [:])
     }
 }

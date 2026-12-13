@@ -11,6 +11,9 @@ struct JobListView: View {
     let list: JobList
     /// Reports asked for by voice and waiting. Nil when nothing is waiting.
     var sendCard: JobSendQueueSection?
+    /// The office's run for today and any later day it has sent. Nil without the office
+    /// transport.
+    var dayRun: OfficeDayRunSection?
     /// A link that could not land, said once at the top.
     @Binding var notice: String?
     @Binding var search: String
@@ -20,6 +23,9 @@ struct JobListView: View {
     /// Whether the van's stock is offered here (Plan IH P2). Off when the organisation has
     /// switched it off.
     var showsVanStock = false
+    /// Whether "Record experience" is offered here (Plan IM P1): withheld under Medical
+    /// Compliance and without team learnings in the licence.
+    var showsRecordExperience = false
     let onAdd: () -> Void
     let onAnswer: (OpenJobPrompt.Answer) -> Void
     /// Days with jobs, for "Export a day…".
@@ -38,9 +44,11 @@ struct JobListView: View {
 
     var body: some View {
         List {
+            SearchHelpLine("Search by job number, customer or machine", query: search)
             if let workizStatus { Section { workizStatus } }
             if let notice { noticeSection(notice) }
             sendCard
+            if !isSearching { dayRun }
             if let results = list.results {
                 resultsSection(results)
             } else if list.isEmpty {
@@ -73,11 +81,11 @@ struct JobListView: View {
                 if !list.older.isEmpty { olderSection }
             }
             if showsVanStock, !isSearching { vanStockSection }
+            if showsRecordExperience, !isSearching { recordExperienceSection }
             toolsSection
         }
         .ogFormStyle()
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .automatic),
-                    prompt: Text("Search by job number, customer or machine"))
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .automatic))
         .confirmationDialog(openJobPrompt?.title ?? "",
                             isPresented: Binding(get: { openJobPrompt != nil },
                                                  set: { if !$0 { openJobPrompt = nil } }),
@@ -202,6 +210,27 @@ struct JobListView: View {
         }
     }
 
+    private var recordExperienceSection: some View {
+        Section {
+            Button { onOpen(.recordExperience) } label: {
+                Label("Record experience", systemImage: "mic")
+                    .foregroundStyle(Color.primary)
+                    .frame(maxWidth: .infinity, minHeight: OGMetrics.minTouchTarget, alignment: .leading)
+            }
+            .accessibilityIdentifier("record-experience-row")
+            .accessibilityHint(Self.hint(.recordExperience))
+            Button { onOpen(.recordSite) } label: {
+                Label(ExperienceRecorderCopy.siteTitle, systemImage: "house")
+                    .foregroundStyle(Color.primary)
+                    .frame(maxWidth: .infinity, minHeight: OGMetrics.minTouchTarget, alignment: .leading)
+            }
+            .accessibilityIdentifier("record-site-row")
+            .accessibilityHint(Self.hint(.recordSite))
+        } footer: {
+            Text("What you already know about a machine, one case per recording, or about a site's units and how they connect, for your team to review.")
+        }
+    }
+
     @ViewBuilder
     private var toolsSection: some View {
         if onSendToday != nil || (onExportDay != nil && !transcriptDays.isEmpty) {
@@ -274,6 +303,8 @@ struct JobListView: View {
         case .transcript: return String(localized: "Opens the conversation.")
         case .vanStock: return String(localized: "Opens the stock list.")
         case .vanStockItem: return String(localized: "Opens this line: its count, details and history.")
+        case .recordExperience: return String(localized: "Opens the prompts and the recorder.")
+        case .recordSite: return String(localized: "Opens the site prompts and the recorder.")
         }
     }
 }

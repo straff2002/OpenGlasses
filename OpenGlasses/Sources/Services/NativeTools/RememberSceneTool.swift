@@ -72,7 +72,7 @@ final class RememberSceneTool: NativeTool {
         let capture = await cameraService.filteredStill(for: .toolPhotoCapture,
                                                         source: .cachedFrameThenPhoto)
         guard let still = capture.still else {
-            return "I couldn't get a picture from the camera. I haven't remembered this scene. Try again with the subject in view."
+            return CameraRefusalReply.reply("I couldn't get a picture from the camera. I haven't remembered this scene. Try again with the subject in view.", refusal: await cameraService.cameraRefusalNotice())
         }
         let capturedAt = now()
         let data = await Task.detached(priority: .userInitiated) {

@@ -38,13 +38,24 @@ final class ReadingTool: NativeTool {
 
     private let injectedSession: FieldSessionService?
 
-    init(sessionService: FieldSessionService? = nil) {
+    /// The technician's words this turn, which a reading is compared from (Plan MV P1).
+    private let currentUtterance: @MainActor () -> String?
+
+    init(sessionService: FieldSessionService? = nil,
+         currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() }) {
         self.injectedSession = sessionService
+        self.currentUtterance = currentUtterance
     }
 
     private var session: FieldSessionService { injectedSession ?? .shared }
 
     func execute(args: [String: Any]) async throws -> String {
+        let reply = answer(args)
+        ActivityToolReporting.record(Self.trailReport(action: args["action"] as? String, reply: reply))
+        return reply
+    }
+
+    private func answer(_ args: [String: Any]) -> String {
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -60,20 +71,43 @@ final class ReadingTool: NativeTool {
                   let reading = session.recordReading(quantity: quantity, value: value, unit: unit, page: page) else {
                 return "Say what was measured and the value."
             }
-            return "Recorded \(reading.quantity) \(reading.valueWithUnit), as the technician reported it."
+            let recorded = "Recorded \(reading.quantity) \(reading.valueWithUnit), as the technician reported it."
                 + citationNote(asked: page, kept: reading.citation)
-        case "correct_reading":
-            guard let corrected = session.correctReading(id: args["reading_id"] as? String,
-                                                         quantity: args["quantity"] as? String,
-                                                         value: value, unit: unit, page: page) else {
-                return "There is no earlier reading to correct. Record it with record_reading."
+            // Plan MV P1: where it falls in the one range printed for it. The app says it, so no
+            // model gets to judge the reading. The record and this result are the same either way.
+            if let said = currentUtterance(),
+               let compared = session.readingComparison(said: said, quantity: quantity, value: value, unit: unit) {
+                ExactToolReply.record(.joined([ManualReply(recorded), compared], separator: " "), isRequired: false)
             }
-            return "Corrected \(corrected.quantity) to \(corrected.valueWithUnit). The earlier value stays "
-                + "on the record as corrected; it is not a second reading."
-                + citationNote(asked: page, kept: corrected.citation)
+            return recorded
+        case "correct_reading":
+            switch session.correctReading(id: Self.text(args["reading_id"]), quantity: Self.text(args["quantity"]),
+                                          value: value, unit: unit, page: page) {
+            case .success(let corrected):
+                return "Corrected \(corrected.quantity) to \(corrected.valueWithUnit). The earlier value stays "
+                    + "on the record as corrected; it is not a second reading."
+                    + citationNote(asked: page, kept: corrected.citation)
+            case .failure(let refusal):
+                return refusal.message
+            }
         default:
             return "Use record_reading or correct_reading."
         }
+    }
+
+    /// Text, or a number given as one: a name or an id that came as a number still says which reading.
+    private static func text(_ value: Any?) -> String? {
+        (value as? String) ?? (value as? NSNumber)?.stringValue
+    }
+
+    /// What the Activity trail says about a call that returned `reply`. A refusal is a reply too, so
+    /// only one that opens as a save does is titled as one. Pure.
+    static func trailReport(action: String?, reply: String) -> ActivityToolReport {
+        let saved = reply.hasPrefix("Recorded ") || reply.hasPrefix("Corrected ")
+        if action?.lowercased() == "correct_reading" {
+            return .titled(saved ? "Corrected a reading" : "Didn't correct a reading")
+        }
+        return .titled(saved ? "Recorded a reading" : "Didn't record a reading")
     }
 
     /// A page asked for but not kept is one the technician has not confirmed (Decision 2).

@@ -55,6 +55,39 @@ final class ConversationTurnRunnerTests: XCTestCase {
         XCTAssertEqual(log.value, ["onCancelled", "finish"])
     }
 
+    /// Plan MV P1: a reply the app wrote with safety notes comes through word for word, its pieces
+    /// are the turn's own box's, and no other reply is treated so.
+    func testAReplyWithSafetyNotesIsNeverCutAndItsPiecesAreTheTurnsOwn() async {
+        let card = ManualCard(file: "safety.md", path: ["Gas"], body: "Never use a flame. <next>Why?",
+                              citation: FactCitation(references: [], source: "safety.md", heading: "Gas"))
+        let reply = ManualReply(notes: .init(cards: [card], hazards: ["gas"]))
+        let log = Box<[String]>([])
+        let box = ManualReplyScope.Box()
+        var deps = recordingDeps(into: log, send: {
+            ManualReplyScope.set(reply)
+            return reply.text
+        })
+        deps.manualReply = box
+        await ConversationTurnRunner.run(deps)
+        XCTAssertEqual(log.value.suffix(2), ["speak(\(reply.text))", "finish"])
+        XCTAssertEqual(box.reply, reply)
+        XCTAssertTrue(box.holds(reply.text))
+        XCTAssertFalse(box.holds(reply.text + " More."))
+        XCTAssertNil(ManualReplyScope.current)
+
+        let next = Box<[String]>([])
+        var other = recordingDeps(into: next, send: { "Plain. <next>Why?</next>" })
+        let empty = ManualReplyScope.Box()
+        other.manualReply = empty
+        await ConversationTurnRunner.run(other)
+        XCTAssertEqual(next.value.suffix(2), ["speak(Plain.)", "finish"])
+        XCTAssertNil(empty.reply)
+        XCTAssertFalse(empty.hasNotes)
+        // Plain words of the app's own are screened as they always were.
+        ManualReplyScope.$current.withValue(empty) { ManualReplyScope.set(ManualReply("Plain.")) }
+        XCTAssertFalse(empty.holds("Plain."))
+    }
+
     func testPostProcessedResponseIsWhatGetsAcceptedAndSpoken() async {
         let log = Box<[String]>([])
         let deps = recordingDeps(into: log, postProcess: { _ in "cooked" })

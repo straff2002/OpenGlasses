@@ -11,11 +11,6 @@ struct NameplateModelSheet: View {
     let onAdded: () -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var photographing = false
-    @State private var pickerItem: PhotosPickerItem?
-    @State private var reading = false
-    @State private var tokens: [String] = []
-    @State private var readOnce = false
     @State private var model = ""
     @State private var manualFile: String?
     @State private var page = ""
@@ -26,36 +21,11 @@ struct NameplateModelSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    if VNDocumentCameraViewController.isSupported {
-                        Button { photographing = true } label: { Label("Photograph the nameplate", systemImage: "camera") }
-                    }
-                    PhotosPicker(selection: $pickerItem, matching: .images) {
-                        Label("Choose a photo", systemImage: "photo")
-                    }
-                    if reading { ProgressView("Reading the nameplate…") }
-                } footer: {
-                    Text("The photo is read on this phone and not kept.")
-                }
-                if readOnce {
-                    Section("Read from the nameplate") {
-                        if tokens.isEmpty {
-                            Text("No model number could be read. Type it below, or try a closer photo.")
-                                .font(.footnote).foregroundStyle(.secondary)
-                        }
-                        ForEach(tokens, id: \.self) { token in
-                            Button {
-                                model = token
-                            } label: {
-                                HStack {
-                                    Text(verbatim: token)
-                                    Spacer()
-                                    if model == token { Image(systemName: "checkmark") }
-                                }
-                            }
-                        }
-                    }
-                }
+                NameplateScanSections(
+                    template: { manifest.map(VaultAuthoring.template(for:)) ?? .general },
+                    isPicked: { model == $0 },
+                    onRead: { tokens in if model.isEmpty, let first = tokens.first { model = first } },
+                    onPick: { model = $0 })
                 Section {
                     TextField("Model number", text: $model)
                         .textInputAutocapitalization(.characters)
@@ -91,37 +61,6 @@ struct NameplateModelSheet: View {
                         .disabled(model.trimmingCharacters(in: .whitespaces).isEmpty || manualFile == nil)
                 }
             }
-            .fullScreenCover(isPresented: $photographing) {
-                ManualDocumentCamera(onSave: { scan in
-                    photographing = false
-                    guard scan.pageCount > 0 else { return }
-                    read(scan.imageOfPage(at: 0))
-                }, onCancel: { _ in photographing = false })
-                .ignoresSafeArea()
-            }
-            .onChange(of: pickerItem) { _, item in
-                guard let item else { return }
-                Task {
-                    if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
-                        read(image)
-                    } else {
-                        errorMessage = String(localized: "That photo could not be opened.")
-                    }
-                }
-            }
-        }
-    }
-
-    private func read(_ image: UIImage) {
-        reading = true
-        errorMessage = nil
-        Task {
-            let text = await NameplateModelRead.read(image)
-            let template = manifest.map(VaultAuthoring.template(for:)) ?? .general
-            tokens = Array(NameplateModelRead.tokens(fromOCRText: text, template: template).prefix(8))
-            if model.isEmpty, let first = tokens.first { model = first }
-            readOnce = true
-            reading = false
         }
     }
 
@@ -146,5 +85,117 @@ struct NameplateModelSheet: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+}
+
+/// Photograph a nameplate, or choose a photo of one, and show the model numbers read from it on the
+/// phone. It adds nothing by itself: `onPick` is the user's tap. Sections, for a `Form`.
+@MainActor
+struct NameplateScanSections: View {
+    let template: () -> TradeTemplate
+    let isPicked: (String) -> Bool
+    var onRead: ([String]) -> Void = { _ in }
+    let onPick: (String) -> Void
+
+    @State private var photographing = false
+    @State private var pickerItem: PhotosPickerItem?
+    @State private var reading = false
+    @State private var tokens: [String] = []
+    @State private var readOnce = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        Section {
+            // A row each, so a label has the row's full width at the largest text sizes. Both rows
+            // stay while what was read comes and goes, so each can hold what it presents.
+            if VNDocumentCameraViewController.isSupported {
+                Button { photographing = true } label: {
+                    WrappingRowLabel(title: "Photograph the nameplate", systemImage: "camera")
+                }
+                .fullScreenCover(isPresented: $photographing) {
+                    ManualDocumentCamera(onSave: { scan in
+                        photographing = false
+                        guard scan.pageCount > 0 else { return }
+                        read(scan.imageOfPage(at: 0))
+                    }, onCancel: { _ in photographing = false })
+                    .ignoresSafeArea()
+                }
+            }
+            PhotosPicker(selection: $pickerItem, matching: .images) {
+                WrappingRowLabel(title: "Choose a photo", systemImage: "photo")
+            }
+            .onChange(of: pickerItem) { _, item in
+                guard let item else { return }
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                        read(image)
+                    } else {
+                        errorMessage = String(localized: "That photo could not be opened.")
+                    }
+                }
+            }
+            if reading { ProgressView("Reading the nameplate…") }
+            if let errorMessage { OGStatusLabel(errorMessage, kind: .error) }
+        } footer: {
+            Text("The photo is read on this phone and not kept.")
+        }
+        if readOnce {
+            Section("Read from the nameplate") {
+                if tokens.isEmpty {
+                    Text("No model number could be read. Type it below, or try a closer photo.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                ForEach(tokens, id: \.self) { token in
+                    Button {
+                        onPick(token)
+                    } label: {
+                        HStack {
+                            Text(verbatim: token)
+                            Spacer()
+                            if isPicked(token) { Image(systemName: "checkmark").accessibilityHidden(true) }
+                        }
+                        .frame(minHeight: OGMetrics.minTouchTarget)
+                    }
+                    .accessibilityAddTraits(isPicked(token) ? .isSelected : [])
+                }
+            }
+        }
+    }
+
+    private func read(_ image: UIImage) {
+        reading = true
+        errorMessage = nil
+        Task {
+            let text = await NameplateModelRead.read(image)
+            tokens = Array(NameplateModelRead.tokens(fromOCRText: text, template: template()).prefix(8))
+            onRead(tokens)
+            readOnce = true
+            reading = false
+        }
+    }
+}
+
+/// A button row's label. At the accessibility text sizes its icon goes above the text, so the text
+/// has the row's full width and isn't wrapped round the icon. At other sizes it is a plain `Label`.
+struct WrappingRowLabel: View {
+    let title: LocalizedStringKey
+    let systemImage: String
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    Image(systemName: systemImage).accessibilityHidden(true)
+                    Text(title)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Label(title, systemImage: systemImage)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: OGMetrics.minTouchTarget, alignment: .leading)
     }
 }

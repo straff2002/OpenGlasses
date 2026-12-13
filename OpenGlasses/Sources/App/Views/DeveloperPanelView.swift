@@ -29,12 +29,15 @@ struct DeveloperPanelView: View {
     @AppStorage(Config.standbyClaimModeKey) private var standbyClaimMode = StandbyClaimPolicy.Mode.keepPlaying.rawValue
     /// Plan LT §6 — `Config.geminiLiveStartSensitivity`, the same key and default (high).
     @AppStorage(Config.geminiLiveStartSensitivityKey) private var geminiStartSensitivity = GeminiLiveStartSensitivity.high.rawValue
-    /// Plan MQ P1 — `Config.localNativeToolCallsEnabled`, the same key and default (off).
-    @AppStorage("localNativeToolCallsEnabled") private var localNativeToolCallsEnabled = false
-    /// Plan DZ / MQ P2 — `Config.ggufModelsEnabled`, the same key and default (off). The only place
-    /// the GGUF runtime can be switched on: off hides the GGUF section of Local Models and refuses
-    /// every GGUF load, and leaves installed GGUF files on disk.
-    @AppStorage("ggufModelsEnabled") private var ggufModelsEnabled = false
+    /// Plan NY P4 — `Config.manualRevisionsEnabled`, the same key and default (off until its phone
+    /// run).
+    @AppStorage("manualRevisionsEnabled") private var manualRevisionsEnabled = false
+    /// Plan NY P2 — `Config.manualQueryVariantsEnabled`, the same key and default (off until its
+    /// phone run).
+    @AppStorage("manualQueryVariantsEnabled") private var manualQueryVariantsEnabled = false
+    /// Plan NY P2 — `Config.manualQueryRewriteEnabled`, the same key and default (off until its
+    /// phone run).
+    @AppStorage("manualQueryRewriteEnabled") private var manualQueryRewriteEnabled = false
     /// Plan NH: count this test build's assistant time as an App Store install would.
     @AppStorage(Config.meterAsStoreBuildKey) private var meterAsStoreBuild = false
     /// `Config.cameraBackend`, the same key and default (Ray-Ban Meta).
@@ -44,6 +47,13 @@ struct DeveloperPanelView: View {
         Binding(
             get: { cameraBackend == .rokidRV101 },
             set: { cameraBackend = $0 ? .rokidRV101 : .metaRayBan }
+        )
+    }
+
+    private var heyCyanCameraBinding: Binding<Bool> {
+        Binding(
+            get: { cameraBackend == .heyCyan },
+            set: { cameraBackend = $0 ? .heyCyan : .metaRayBan }
         )
     }
 
@@ -105,11 +115,18 @@ struct DeveloperPanelView: View {
             }
 
             OGSection(
-                header: "Downloaded Models",
-                footer: "GGUF models adds the GGUF downloads to Local Models, including Gemma 4 E2B and Qwen 3.5 4B, and lets them load. Turning it off keeps any you downloaded. Native tool calls lets Gemma 4 E2B (both kinds), Gemma 4 E4B (GGUF) and Qwen 3.5 4B (GGUF) call tools in their own format, look things up more than once in a turn, and use the Field Assist job tools while they are being tested. Other downloaded models are unchanged. Applies from the next question."
+                header: "Manual Copies",
+                footer: "Reads the revision printed on each manual. When two copies are the same manual, only the newest answers, or the one your company chose, and a citation names the revision. Also removes indexed text a vault no longer lists the next time its manuals are checked."
             ) {
-                OGRow("GGUF models", isOn: $ggufModelsEnabled, icon: "shippingbox")
-                OGRow("Native tool calls", isOn: $localNativeToolCallsEnabled, icon: "cpu")
+                OGRow("Newest copy answers", isOn: $manualRevisionsEnabled, icon: "doc.on.doc")
+            }
+
+            OGSection(
+                header: "Manual Search",
+                footer: "Try other wordings: when a search of the manuals finds little, also searches shorter ways of asking the same question, made from your own words. What they find is still checked against what you asked, so a question the manuals can't answer is still turned down.\n\nReword spoken questions: with a cloud model, asks it for a short manual-style wording of each question before the manuals are searched, and searches that instead. Adds a model call to every question about the manuals."
+            ) {
+                OGRow("Try other wordings", isOn: $manualQueryVariantsEnabled, icon: "doc.text.magnifyingglass")
+                OGRow("Reword spoken questions", isOn: $manualQueryRewriteEnabled, icon: "text.word.spacing")
             }
 
             OGSection(
@@ -273,6 +290,26 @@ struct DeveloperPanelView: View {
                     OGRow(
                         "Rokid glasses probe", icon: "antenna.radiowaves.left.and.right",
                         subtitle: "Accessory list, link probes and the raw frame log"
+                    )
+                }
+                .buttonStyle(.plain)
+            }
+
+            // HeyCyan-family support is unproven on hardware, so its camera switch and the check
+            // screen live here rather than in the glasses settings everyone sees. Not in the
+            // phone-only build, which has no glasses and no Bluetooth glasses transport.
+            OGSection(
+                header: "HeyCyan Glasses",
+                footer: "Early support that has not been tested on the glasses yet. The camera choice applies from the next launch. These glasses take photos only, a few seconds each, and no live video."
+            ) {
+                OGRow("Use the HeyCyan camera", isOn: heyCyanCameraBinding, icon: "camera")
+                OGDivider()
+                NavigationLink {
+                    HeyCyanDiagnosticsView()
+                } label: {
+                    OGRow(
+                        "HeyCyan glasses check", icon: "antenna.radiowaves.left.and.right",
+                        subtitle: "Connect, battery, lock, test photo and the frame log"
                     )
                 }
                 .buttonStyle(.plain)

@@ -146,6 +146,29 @@ final class PromptPrefixStabilityTests: XCTestCase {
                        VaultValidator.coreBudgetCharacters)
     }
 
+    func testExpandedVaultBudgetRequiresARecognisedModelOnAnOfficialRoute() {
+        func limit(_ provider: LLMProvider, _ model: String, endpoint: String = "", catalog: Int? = nil) -> Int {
+            VaultPromptBuilder.referenceByteLimit(for: provider, model: model, baseURL: endpoint,
+                                                  catalogContext: catalog)
+        }
+        let expanded = VaultPromptBuilder.expandedReferenceBytes
+        let standard = VaultPromptBuilder.standardReferenceBytes
+        XCTAssertEqual(limit(.openai, "gpt-5.4-mini"), expanded)
+        XCTAssertEqual(limit(.openai, "gpt-4.1"), expanded)
+        XCTAssertEqual(limit(.openai, "o3"), expanded)
+        XCTAssertEqual(limit(.openai, "o4-mini"), expanded)
+        XCTAssertEqual(limit(.openai, "gpt-4o"), standard)
+        XCTAssertEqual(limit(.openai, "gpt-5.4-unknown"), standard)
+        XCTAssertEqual(limit(.openai, "gpt-5.4", endpoint: "https://example.test/v1"), standard)
+        XCTAssertEqual(limit(.local, "gpt-5.4", catalog: 400_000), standard)
+        XCTAssertEqual(limit(.chatgpt, "gpt-5.5"), expanded)
+        XCTAssertEqual(limit(.chatgpt, "gpt-6.9-unknown"), standard)
+        XCTAssertEqual(limit(.chatgpt, "catalog-model", catalog: 200_000), expanded)
+        XCTAssertEqual(limit(.chatgpt, "catalog-model", catalog: 199_999), standard)
+        XCTAssertEqual(limit(.chatgpt, "catalog-model", catalog: 32_768), 24_000)
+        XCTAssertEqual(limit(.chatgpt, "gpt-5.5", endpoint: "https://example.test/v1", catalog: 400_000), 24_000)
+    }
+
     func testDeclaredToolNamesAreSorted() {
         XCTAssertEqual(ToolDeclarations.declarableNames(["web_search", "capture_photo", "get_weather"],
                                                         isEnabled: { _ in true }, hipaaMode: false, hipaaDisabled: []),

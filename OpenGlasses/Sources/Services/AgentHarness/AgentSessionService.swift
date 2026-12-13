@@ -703,11 +703,34 @@ final class AgentSessionService: ObservableObject {
 
     // MARK: - Controls
 
-    func cancel() async {
+    /// False when the backend did not take the cancel, so the run may still be working. A cancel
+    /// that failed leaves the status and event stream as they are; a backend with no way to cancel
+    /// at all is no longer followed, so another job can be started.
+    @discardableResult
+    func cancel() async -> Bool {
         // The run's own backend, never whatever Settings points at now.
-        guard let harness = runHarness, let run = activeRun else { return }
-        try? await harness.cancel(run)
+        guard let harness = runHarness, let run = activeRun else { return true }
+        // Already over when asked: there is nothing left to confirm.
+        if run.status.isTerminal {
+            try? await harness.cancel(run)
+            if activeRun?.id == run.id { finish(status: .cancelled, cancellation: .local) }
+            return true
+        }
+        do {
+            try await harness.cancel(run)
+        } catch {
+            if activeRun?.id == run.id, activeRun?.status.isTerminal == false {
+                emit(AgentSummarizer.cancelUnconfirmedLine)
+                if case AgentHarnessError.unsupported = error {
+                    finish(status: .cancelled, cancellation: .local)
+                }
+            }
+            return false
+        }
+        // It may have finished, or been replaced, while the request was out.
+        guard activeRun?.id == run.id, activeRun?.status.isTerminal == false else { return true }
         finish(status: .cancelled, cancellation: .local)
+        return true
     }
 
     // MARK: - Answering the pending question (Plan FE P1)

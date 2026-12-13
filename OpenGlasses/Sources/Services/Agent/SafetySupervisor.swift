@@ -91,8 +91,8 @@ enum SafetySupervisor {
         guard PromptInjectionPolicy.isHighImpact(toolName: tool, args: args) else { return nil }
         switch autonomy {
         case .autoAct:   return nil
-        case .recommend: return .block(reason: "held — you've been idle, so ‘\(tool)’ wasn't run automatically")
-        case .paused:    return .block(reason: "‘\(tool)’ is paused while you're away")
+        case .recommend: return .block(reason: "held — you've been idle, so ‘\(ToolPlainName.label(for: tool))’ wasn't run automatically")
+        case .paused:    return .block(reason: "‘\(ToolPlainName.label(for: tool))’ is paused while you're away")
         }
     }
 
@@ -101,12 +101,12 @@ enum SafetySupervisor {
         switch rule {
         case .needsVoiceApproval:
             return PromptInjectionPolicy.isHighImpact(toolName: tool, args: args)
-                ? .confirm(reason: "‘\(tool)’ can take a real action — confirm first")
+                ? .confirm(reason: "‘\(ToolPlainName.label(for: tool))’ can take a real action — confirm first")
                 : nil
 
         case .irreversibleGuard:
             return alwaysConfirmTools.contains(tool)
-                ? .confirm(reason: "‘\(tool)’ is irreversible and always needs approval")
+                ? .confirm(reason: "‘\(ToolPlainName.label(for: tool))’ is irreversible and always needs approval")
                 : nil
 
         case .timeOfDay:

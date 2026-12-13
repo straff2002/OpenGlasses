@@ -139,8 +139,8 @@ struct ConversationThreadMessages: View {
     @EnvironmentObject var appState: AppState
     @ObservedObject var store: ConversationStore
     let threadId: String
-    /// A reply's support report, asked for from its bubble (Plan MH P1).
-    @State private var replyReport: SupportReportRequest?
+    /// The report screen for one reply, asked for from its bubble (Plan MH P1).
+    @State private var replyReport: ReportScreenRequest?
 
     private var thread: ConversationThread? { store.threads.first { $0.id == threadId } }
     private var isThinking: Bool { appState.isProcessing && store.activeThreadId == threadId }

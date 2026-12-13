@@ -106,12 +106,12 @@ final class LiveModeHandoffPlannerTests: XCTestCase {
     func testModelRoutingPolicyReadsThePhoneRouteFirst() {
         let route = ModelRoutingPolicy.decide(
             isFastTier: true, agentModeEnabled: true, agentModelDownloaded: true, cloudAgentId: "agent",
-            localAgentEnabled: false, isPhoto: false, autoRoutingEnabled: true,
+            activeIsOnDevice: false, localAgentEnabled: false, isPhoto: false, autoRoutingEnabled: true,
             tierModelId: "tier", activeModelId: "active", phoneModelId: "local")
         XCTAssertEqual(route, .phoneHandoff(toId: "local"))
         let unchanged = ModelRoutingPolicy.decide(
             isFastTier: false, agentModeEnabled: false, agentModelDownloaded: false, cloudAgentId: "agent",
-            localAgentEnabled: false, isPhoto: false, autoRoutingEnabled: false,
+            activeIsOnDevice: false, localAgentEnabled: false, isPhoto: false, autoRoutingEnabled: false,
             tierModelId: nil, activeModelId: "active")
         XCTAssertEqual(unchanged, .keepCurrent, "without a phone route nothing changes")
     }

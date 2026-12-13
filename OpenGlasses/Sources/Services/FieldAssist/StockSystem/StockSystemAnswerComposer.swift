@@ -155,8 +155,14 @@ struct StockSystemAnswerComposer {
     }
 
     /// Several of the system's lines fit what was said: they are asked about, never picked.
+    /// One line here is the closest to what was said, not what was said: it is asked about too.
     func candidates(_ lines: [StockSystemSnapshot.Line]) -> String {
-        "More than one line in \(system) fits that: " + lines.prefix(6).map(\.name).joined(separator: "; ")
+        if lines.count == 1, let line = lines.first {
+            return "Nothing in \(system) matches that word for word; the closest is \(line.name). Ask \(w.person) "
+                + "whether that is the part, and check again by that name if it is. Do not say there is none "
+                + "unless they say it is not."
+        }
+        return "More than one line in \(system) fits that: " + lines.prefix(6).map(\.name).joined(separator: "; ")
             + ". Ask \(w.person) which one they mean."
     }
 

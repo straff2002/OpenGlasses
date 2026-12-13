@@ -99,8 +99,8 @@ final class MyManualsPolicyTests: XCTestCase {
         XCTAssertEqual(FieldAssistCapability.capabilities(for: personal()), [.personalManuals])
         XCTAssertEqual(personal().tier, .personal)
         XCTAssertLessThan(FieldAssistTier.personal, .solo)
-        let legacy = FieldAssistEntitlementEvidence.verifiedStoreProduct(productID: StoreKitService.fieldAssistId, expiration: nil)
-        XCTAssertEqual(ManualLimits.resolve(.init(evidence: [personal(), legacy]), now: now), .personal)
+        let field = FieldAssistEntitlementEvidence.verifiedStoreProduct(productID: StoreKitService.fieldAssistMonthlyId, expiration: nil)
+        XCTAssertEqual(ManualLimits.resolve(.init(evidence: [personal(), field]), now: now), .personal)
         let lapsed = FieldAssistEntitlementEvidence.verifiedStoreProduct(productID: StoreKitService.fieldAssistAnnualId, expiration: now)
         XCTAssertEqual(ManualLimits.resolve(.init(evidence: [personal(), lapsed]), now: now), .personal)
         let team = FieldAssistEntitlementEvidence.verifiedOrganizationLicense(licenseIDHash: "team", expiration: nil, tier: .team)
@@ -222,12 +222,11 @@ final class MyManualsStoreKitCatalogTests: XCTestCase {
         let personal = try XCTUnwrap(store.myManualsProducts.first)
         XCTAssertGreaterThan(personal.price, 0)
         let field = try XCTUnwrap(store.products.first { $0.id == StoreKitService.fieldAssistMonthlyId })
-        // Plan NH decision 7: one ladder — Standard, then My Manuals, then Field Assist solo — so
-        // moving up or down prorates. Level 1 is the highest in StoreKit.
-        XCTAssertEqual(personal.subscription?.subscriptionGroupID, field.subscription?.subscriptionGroupID)
-        let personalLevel = try XCTUnwrap(personal.subscription?.groupLevel)
-        let fieldLevel = try XCTUnwrap(field.subscription?.groupLevel)
-        XCTAssertLessThan(fieldLevel, personalLevel, "Field Assist sits above My Manuals")
+        // Owner rule 2026-12-03 (supersedes Plan NH decision 7): someone can hold both, so they are
+        // in different groups — in one group, buying My Manuals replaced Field Assist at renewal.
+        // App Store Connect has them apart ("My Manuals" and "field_assist").
+        XCTAssertNotEqual(personal.subscription?.subscriptionGroupID, field.subscription?.subscriptionGroupID,
+                          "My Manuals and Field Assist are held side by side")
     }
 
     /// Plan NH: Standard loads with the catalog, monthly and annual, with no free trial (decision

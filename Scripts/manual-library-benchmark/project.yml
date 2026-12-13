@@ -20,11 +20,16 @@ targets:
       - ../../OpenGlasses/Sources/Services/Vault/ManualStructure.swift
       - ../../OpenGlasses/Sources/Services/Vault/ScannedPageReader.swift
       - ../../OpenGlasses/Sources/Services/Vault/VaultRetriever.swift
+      - ../../Tools/LicenceIssuance/Sources/LicenceIssuance/VaultPackRules.swift
       - ../../OpenGlasses/Sources/Services/Vault/ClauseReference.swift
       - ../../OpenGlasses/Sources/Services/Vault/CodeTokenizer.swift
       - ../../OpenGlasses/Sources/Services/Vault/LexicalSupport.swift
+      - ../../OpenGlasses/Sources/Services/Vault/RetrievalQueryVariants.swift
       - ../../OpenGlasses/Sources/Services/Vault/PageReference.swift
       - ../../OpenGlasses/Sources/Services/Vault/DocumentEditions.swift
+      - ../../OpenGlasses/Sources/Services/Vault/PrintedRevision.swift
+      - ../../OpenGlasses/Sources/Services/Vault/ManualWork.swift
+      - ../../OpenGlasses/Sources/Services/Vault/CitationEdition.swift
       - ../../OpenGlasses/Sources/Services/Vault/BackOfBookIndex.swift
       - ../../OpenGlasses/Sources/Services/Vault/ManualPassageLimit.swift
       - ../../OpenGlasses/Sources/Services/Vault/TableExtractor.swift

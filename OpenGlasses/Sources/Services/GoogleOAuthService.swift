@@ -45,6 +45,8 @@ final class GoogleOAuthService: NSObject, ObservableObject {
 
     // MARK: - Sign-in flow (browser session)
 
+    private var signOutCount = 0
+
     /// Run the full browser sign-in. Returns true on success; failures land in `lastError`.
     @discardableResult
     func signIn() async -> Bool {
@@ -59,6 +61,7 @@ final class GoogleOAuthService: NSObject, ObservableObject {
             lastError = String(localized: "Couldn't build the Google sign-in URL.")
             return false
         }
+        let generation = signOutCount
         do {
             let callback = try await runBrowserSession(url: url, callbackScheme: scheme)
             guard let parsed = GoogleOAuth.parseCallback(url: callback),
@@ -72,6 +75,8 @@ final class GoogleOAuthService: NSObject, ObservableObject {
                 return false
             }
             let response = try await performTokenRequest(request)
+            // Signed out while the exchange was out: leave it discarded.
+            guard generation == signOutCount else { return false }
             adoptSignIn(GoogleOAuth.Credentials(response: response))
             lastError = nil
             return true
@@ -86,6 +91,7 @@ final class GoogleOAuthService: NSObject, ObservableObject {
 
     /// Disconnect the Google account and wipe stored tokens.
     func signOut() {
+        signOutCount += 1
         // First, so a refresh still in flight cannot write the account back after it is gone.
         refresher.invalidate(Self.refreshKey)
         credentials = nil

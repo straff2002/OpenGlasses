@@ -26,6 +26,9 @@ enum NetworkDataClass: String, CaseIterable, Sendable {
     /// An identifier for this phone the app made itself: the seat key's public half and the
     /// enrolment id a seat-checked licence's check-in sends (Plan JS P2). Never a vendor id.
     case deviceIdentifier
+    /// A clinic's own stock rows (Plan NK): a day, a line, a lot, a kind of movement, a quantity, a
+    /// waste reason and a row key — `ClinicalStockShareRow`, never a person.
+    case inventoryRows
 }
 
 extension NetworkDataClass {
@@ -52,6 +55,11 @@ extension NetworkDataClass {
             return nil
         case .deviceIdentifier:
             return "NSPrivacyCollectedDataTypeDeviceID"
+        case .inventoryRows:
+            // The clinic's vials, written to the clinic's own Microsoft 365 with the clinic user's
+            // own sign-in. Nothing about the user, and nothing the developer or a partner of ours
+            // receives: the destination is the clinic's record, as a FHIR export's is.
+            return nil
         }
     }
 }
@@ -184,6 +192,12 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     /// Plan MM P2: the business's own Square account as its stock system. One route per stock
     /// system; every one rides the common stock transport (`URLSessionStockSystemTransport`).
     case squareStockAPI
+    /// Plan NS: a supplier's stock sheet, read by the link the company was given (the tab's CSV
+    /// export, with one redirect allowed to Google's content host).
+    case supplierSheetLink
+    /// Plan NS: a supplier's stock sheet, read through the Sheets API with an hour-long read-only
+    /// token. Rides the same transport as `supplierSheetLink` (`URLSessionSupplierSheetTransport`).
+    case supplierSheetAPI
     case webRTCBrowserStreaming
     case twitchChatSocket
     /// A recorded job's bundle sent to the organisation's office over the managed connection
@@ -213,6 +227,10 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     // MARK: Medical records
     case fhirExport
     case fhirConnectionTest
+    /// Plan NK: a clinic's stock rows (inventory only) appended to, and read back from, a workbook
+    /// in the clinic's own Microsoft 365, with the clinic user's own sign-in. The token requests to
+    /// the sign-in host ride the same transport.
+    case clinicStockRecord
 
     // MARK: Licensing
     /// Plan JS P2: a seat-checked organisation licence claims, renews and releases this phone's
@@ -222,6 +240,12 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     /// portal over the seat channel, and the administrator's decisions fetched back. Rides the seat
     /// client's transport (`licenceSeatLease`) under its own medical guard call.
     case teamLearningPortal
+    /// Plan NS: an hour-long read-only token for a supplier's sheet, asked of the licence service over
+    /// the seat channel. Rides the seat client's transport (`licenceSeatLease`) under its own guard.
+    case supplierSheetToken
+    /// Plan NS P5: a supplier's signed in-store card, read from the licence host by the card's id when
+    /// a person scans the supplier's code or opens its link, and about once a day after.
+    case supplierCard
 
     // MARK: Account linking
     case claudeOAuthToken
@@ -287,6 +311,10 @@ extension NetworkRoute {
         case .licenceSeatLease: return "Claim, renew or release this phone's seat on a seat-checked organisation licence with the vendor's licence service, about once a day: the enrolment id, a public key made for this phone, the app build and the profile id, and on a renewal the ids and versions of the organisation's own vaults installed here, and nothing else."
         case .workizAPI: return "Read assigned jobs and write a confirmed work report to the technician’s Workiz account."
         case .squareStockAPI: return "Read stock, items and locations from the business's own Square account, and write the parts-used adjustments a person confirmed, with the key pasted on this phone."
+        case .supplierSheetLink: return "Read a supplier's stock list, by part, branch and quantity, from the Google Sheet the supplier shares by link: the sheet's address is sent to Google and nothing else; no prompt text, person or job. Each branch address the company's profile gives is placed once with Apple's geocoder (only the address is sent), and the technician's location orders the answer on the phone and is never sent."
+        case .supplierSheetAPI: return "Read a supplier's stock list, by part, branch and quantity, from the Google Sheet the supplier shares with its service account, through the Sheets API with a read-only token: the sheet's id and the token are sent to Google and nothing else; no prompt text, person or job. Each branch address the company's profile gives is placed once with Apple's geocoder (only the address is sent), and the technician's location orders the answer on the phone and is never sent."
+        case .supplierSheetToken: return "Ask the vendor's licence service, signed by this phone's seat, for an hour-long read-only token for a supplier's stock sheet: the seat's lease and the supplier's id, and nothing else."
+        case .supplierCard: return "Fetch a supplier's signed stock-list card from the vendor's licence service, by the card's id from the supplier's code the person scanned or the link they opened, when it is added and about once a day after: one GET with no cookie, account, seat or identifier of this phone, and nothing about the person. The service keeps only an anonymous count of fetches per card per day."
         case .offlineEndpointSync: return "Flush queued offline records to the configured sync endpoint."
         case .twitchChatSocket: return "Read and post broadcast chat messages."
         case .jobRecordingOfficeSync: return "Send a recorded job — its video, sound, timeline and transcript — to the organisation's own office, the one this phone is paired with."
@@ -304,6 +332,7 @@ extension NetworkRoute {
         case .searchModelDownload: return "Download the on-device search model that Field Assist's manual search can use, when the wearer chooses it."
         case .fhirExport: return "Write an export to the operator's own FHIR record system."
         case .fhirConnectionTest: return "Health-check the FHIR base URL the operator entered. The saved credential goes only to the address it was saved with."
+        case .clinicStockRecord: return "Sign in to the clinic's own Microsoft 365, then add a clinic's stock rows — day, line, lot, kind, quantity, waste reason and a row key, never a person — to the two tables of the one workbook the clinic chose, and read them back to show the shared count."
         case .claudeOAuthToken: return "Exchange or refresh an OAuth token for the model provider account."
         case .chatGPTOAuthToken: return "Exchange or refresh an OAuth token for the model provider account."
         case .googleOAuthToken: return "Exchange or refresh an OAuth token for the linked Google account."
@@ -379,6 +408,11 @@ extension NetworkRoute {
         // Part numbers, quantities, the chosen locations and the step keys. Business data, filed as
         // prompt text because a line's description may have been dictated. No customer details.
         case .squareStockAPI: return [.promptText, .credential]
+        // The sheet's address (as good as a key for a link-shared sheet) or a token; no user content.
+        case .supplierSheetLink, .supplierSheetAPI: return [.credential]
+        case .supplierSheetToken: return [.deviceIdentifier]
+        // The card's id, printed in the supplier's store: nothing about the person or the phone.
+        case .supplierCard: return [.telemetryFree]
         case .licenceSeatLease: return [.deviceIdentifier]
         // The technician's own words about a machine, and the seat that signs them.
         case .teamLearningPortal: return [.transcript, .deviceIdentifier]
@@ -391,6 +425,8 @@ extension NetworkRoute {
             return [.modelAsset]
         case .fhirExport:
             return [.healthFact, .credential]
+        case .clinicStockRecord:
+            return [.inventoryRows, .credential]
         case .claudeOAuthToken, .chatGPTOAuthToken, .googleOAuthToken, .xaiOAuthToken:
             return [.credential]
         case .mcpGlassesListener:
@@ -413,13 +449,15 @@ extension NetworkRoute {
              .cloudTranslationCaptions, .llmCompletion, .intentClassification,
              .providerModelCatalog, .conversationRecallSummary, .connectivityProbe,
              .customAgentHarness, .expertBridgeWebhook, .expertSignaling,
-             .offlineEndpointSync, .workizAPI, .squareStockAPI, .webRTCBrowserStreaming,
-             .fhirExport, .fhirConnectionTest:
+             .offlineEndpointSync, .workizAPI, .squareStockAPI, .supplierSheetLink, .supplierSheetAPI,
+             .webRTCBrowserStreaming,
+             .fhirExport, .fhirConnectionTest, .clinicStockRecord:
             return .userConfiguredCloud
         case .claudeOAuthToken, .chatGPTOAuthToken, .googleOAuthToken, .xaiOAuthToken,
              .localModelRepositoryMetadata, .localModelDownload, .ttsVoiceModelDownload,
              .asrModelDownload, .fingerspellingModelDownload, .searchModelDownload, .localizationCatalogDownload,
-             .clawHubCatalog, .vaultPackCatalog, .weatherAttributionMark, .licenceSeatLease, .teamLearningPortal:
+             .clawHubCatalog, .vaultPackCatalog, .weatherAttributionMark, .licenceSeatLease, .teamLearningPortal,
+             .supplierSheetToken, .supplierCard:
             return .firstPartyCloud
         case .webSearch, .newsHeadlines, .podcastDirectory, .currencyRates,
              .aircraftOverhead, .aedDirectory, .twitchChatSocket, .playbookHTTPStep, .recipeAddOn,
@@ -453,6 +491,9 @@ extension NetworkRoute {
         case .fhirExport, .fhirConnectionTest:
             return .notApplicable(
                 "The destination is the operator's own record system, which is the point of the medical export; local-only governs third-party egress, not the covered entity's own write-back.")
+        case .clinicStockRecord:
+            return .notApplicable(
+                "The destination is the clinic's own record system: a workbook in its own Microsoft 365, reached with its own user's sign-in. The rows are inventory only (ClinicalStockShareRow), and local-only governs third-party egress, not the clinic's own record.")
         default:
             return .blockedWhenLocalOnly
         }
@@ -468,6 +509,7 @@ extension NetworkRoute {
         case .openAICompatibleRealtimeSession: return .openAIRealtimeSession
         case .conversationRecallSummary: return .llmCompletion
         case .teamLearningPortal: return .licenceSeatLease
+        case .supplierSheetToken: return .licenceSeatLease
         case .openClawEventStream: return .openClawGatewaySocket
         default: return nil
         }
@@ -494,6 +536,7 @@ extension NetworkRoute {
         switch self {
         case .recipeAddOn: return "BoundedAddOnHTTPTransport"
         case .addOnAuthoringDocs: return "BoundedAddOnDocsFetcher"
+        case .supplierCard: return "BoundedSupplierCardFetcher"
         default: return nil
         }
     }
@@ -545,6 +588,9 @@ extension NetworkRoute {
         case .expertSignaling: return ["ExpertSignalingClient"]
         case .workizAPI: return ["URLSessionWorkizTransport"]
         case .squareStockAPI: return ["URLSessionStockSystemTransport"]
+        case .supplierSheetLink, .supplierSheetAPI: return ["URLSessionSupplierSheetTransport"]
+        case .supplierSheetToken: return []
+        case .supplierCard: return []
         case .licenceSeatLease: return ["DeviceSeatHTTPClient"]
         case .teamLearningPortal: return []
         case .offlineEndpointSync: return ["EndpointSyncSink"]
@@ -565,6 +611,7 @@ extension NetworkRoute {
         case .searchModelDownload: return ["HuggingFaceModelInstaller"]
         case .fhirExport: return ["MedicalExportService"]
         case .fhirConnectionTest: return ["MedicalExportService"]
+        case .clinicStockRecord: return ["URLSessionClinicWorkbookTransport"]
         case .claudeOAuthToken: return ["ClaudeOAuthService"]
         case .chatGPTOAuthToken: return ["ChatGPTOAuthService"]
         case .googleOAuthToken: return ["GoogleOAuthService"]

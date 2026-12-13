@@ -17,10 +17,13 @@ protocol OfficeCommissionTransport: Sendable {
     /// `CommissionRedemptionSigningInput`: the redemption payload and the exact bytes the phone
     /// signs with its application key (domain, zero byte, payload), as
     /// `OfficeCommissioning.SigningInput` JSON. `phoneApplicationKey` is standard base64.
+    /// `phoneSealingKey` is the standard base64 X25519 public key made for this one exchange: the
+    /// office seals the company secret to it (contract §2.6).
     func redemptionSigningInput(invitationEnvelope: String, enrolmentID: String,
                                 phoneTransportID: String, phoneApplicationKey: String,
                                 appVersion: String, appBuild: String,
-                                existingEnrolment: String, now: Int64) async throws -> String
+                                existingEnrolment: String, phoneSealingKey: String,
+                                now: Int64) async throws -> String
 
     /// `CommissionSealRedemption`: the redemption envelope, from the payload and its signature
     /// (both standard base64).
@@ -32,9 +35,11 @@ protocol OfficeCommissionTransport: Sendable {
 
     /// `CommissionExchange`: one request to the office, pinned to the invitation's office
     /// transport identity. Returns `{"status":"awaiting"}`, an approval or a refusal, already
-    /// checked against this invitation and redemption. The caller repeats it until decided. It
-    /// takes no clock and may block for about fifteen seconds.
-    func exchange(invitationEnvelope: String, redemptionEnvelope: String) async throws -> String
+    /// checked against this invitation and redemption, with the company secret opened by the
+    /// private half of the exchange's sealing key (standard base64). The caller repeats it until
+    /// decided. It takes no clock and may block for about fifteen seconds.
+    func exchange(invitationEnvelope: String, redemptionEnvelope: String,
+                  phoneSealingPrivateKey: String) async throws -> String
 }
 
 /// What the transport's JSON answers mean on the phone. Decoding only: none of these values is
@@ -82,6 +87,9 @@ enum OfficeCommissioning {
         /// The office's sync listener on its private network, exactly `a.b.c.d:port`. A route hint for
         /// the managed connection, never authority; empty when the office gave none.
         let officeAddress: String
+        /// The company secret the office sealed to this exchange (contract §2.6), kept once the
+        /// person accepts the review exactly as an activation file's. Nil when the office had none.
+        var companySecret: Data? = nil
     }
 
     /// The closed set of reasons an office may give (contract §2.5).
@@ -126,6 +134,7 @@ enum OfficeCommissioning {
             let peerBinding: String?
             let decisionEnvelope: String?
             let officeAddress: String?
+            let companySecret: String?
             let reason: String?
         }
         guard let answer = try? JSONDecoder().decode(Answer.self, from: Data(json.utf8)) else {
@@ -142,9 +151,17 @@ enum OfficeCommissioning {
                   !profileDocument.isEmpty, !licenceCode.isEmpty, !peerBinding.isEmpty else {
                 throw DecodingFailure.malformed
             }
+            var secret: Data?
+            if let text = answer.companySecret, !text.isEmpty {
+                guard let data = Data(base64Encoded: text), data.count == OrgCredentialSeal.secretLength else {
+                    throw DecodingFailure.malformed
+                }
+                secret = data
+            }
             return .approved(Approval(enrolmentID: enrolmentID, profileDocument: profileDocument,
                                       licenceCode: licenceCode, peerBinding: peerBinding,
-                                      decisionEnvelope: decisionEnvelope, officeAddress: officeAddress))
+                                      decisionEnvelope: decisionEnvelope, officeAddress: officeAddress,
+                                      companySecret: secret))
         case "refused":
             guard let reason = answer.reason.flatMap(RefusalReason.init(rawValue:)) else {
                 throw DecodingFailure.malformed

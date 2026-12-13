@@ -2,7 +2,8 @@ import Foundation
 
 // Plan LW §4a — bring your own model, by copy and paste.
 //
-// The app provides no model. For each layer of a vault (fault codes, model map, symptoms) and each
+// The app provides no model. For each layer of a vault (fault codes, model map, symptoms and, since
+// Plan MV P2, fact annotations) and each
 // trade template, `PromptKit` renders the prompt an author copies into whatever model they use, with
 // their own copy of the manual attached. The prompt states the exact return format. The author
 // pastes the answer back and `PastedDraftParser` reads it into the same row types the phone's own
@@ -20,6 +21,8 @@ public enum DraftLayer: String, CaseIterable, Sendable {
     case faultCodes = "fault_codes"
     case modelMap = "model_map"
     case symptoms
+    /// Plan MV P2: what a row of a manual's table of values means, for the vault's `facts.json`.
+    case factAnnotations = "fact_annotations"
 }
 
 /// The page a row cites: as written (`cited`, which a pasted reply gives as printed or PDF page, the
@@ -97,16 +100,42 @@ public struct SymptomRow: Equatable, Sendable {
     }
 }
 
+/// Plan MV P2 — what one row of a manual's table of values means: the table's label and the row
+/// exactly as printed, the models it is for and its conditions, in the vault's words, and the page.
+/// Words only: it never carries a value from the table. The phone reads every value from the
+/// company's own copy of the manual.
+public struct FactAnnotationRow: Equatable, Sendable {
+    /// The table's label as printed ("Table 39").
+    public var table: String
+    /// The row's headings as printed ("Low, 090XV60C natural gas").
+    public var row: String
+    /// The models it is for, as the manual spells them; nil when it says nothing of models.
+    public var models: String?
+    /// Its conditions in the vault's words ("low fire, natural gas"); nil for none.
+    public var conditions: String?
+    public var page: DraftPage
+
+    public init(table: String, row: String, models: String? = nil, conditions: String? = nil, page: DraftPage) {
+        self.table = table
+        self.row = row
+        self.models = models
+        self.conditions = conditions
+        self.page = page
+    }
+}
+
 public enum DraftRow: Equatable, Sendable {
     case faultCode(FaultCodeRow)
     case model(ModelRow)
     case symptom(SymptomRow)
+    case factAnnotation(FactAnnotationRow)
 
     public var layer: DraftLayer {
         switch self {
         case .faultCode: return .faultCodes
         case .model: return .modelMap
         case .symptom: return .symptoms
+        case .factAnnotation: return .factAnnotations
         }
     }
 }
@@ -121,6 +150,7 @@ public enum PromptKit {
         case .faultCodes: return "code | what it means | page"
         case .modelMap: return "model | other spellings, comma-separated, or - | page"
         case .symptoms: return "what the technician says | likely cause | first check | page"
+        case .factAnnotations: return "table | row as printed | models | conditions | page"
         }
     }
 
@@ -157,6 +187,17 @@ public enum PromptKit {
                 + ["- Say each problem the way a technician says it on the job (for example: \(examples)).",
                    "- For each, give the likely cause and the first check the manual gives, in a few words each.",
                    pageRule]
+        case .factAnnotations:
+            let named = template.factWords.conditions.prefix(3).map(\.name)
+            let examples = named.isEmpty ? "" : " (for example: \(named.joined(separator: ", ")))"
+            lines = ["I have attached \(manual), for \(template.subject). Find its tables of values where a row is only for some models or only under some conditions\(examples).", "", "Rules:",
+                     common[0],
+                     "- Never give a value, a number from a cell, a limit or a unit. Only say which row it is and what it applies to.",
+                     "- Write the table's label (for example: Table 39) and the row exactly as the manual prints them.",
+                     "- Models: the models the row is for, written exactly as the manual does, or \"all models except\" and the models it leaves out. Write - when the row names none.",
+                     "- Conditions: what the row applies under, in a few plain words, separated by commas. Write - when there are none.",
+                     "- Leave out a row that names neither models nor conditions.",
+                     pageRule]
         }
         lines += ["", "Return only the list, one per line, in exactly this format, with nothing before or after it:",
                   format(layer)]
@@ -237,6 +278,7 @@ public enum PastedDraftParser {
         case .faultCodes: return ["code", "fault code", "error code", "fault"].contains(first)
         case .modelMap: return ["model", "model number", "models"].contains(first)
         case .symptoms: return ["what the technician says", "symptom", "problem", "symptoms"].contains(first)
+        case .factAnnotations: return ["table", "table label", "tables"].contains(first)
         }
     }
 
@@ -263,6 +305,15 @@ public enum PastedDraftParser {
             guard cells.count == 4, let page = DraftPage.parse(cells[3]),
                   !cells[0].isEmpty, !cells[1].isEmpty, !cells[2].isEmpty else { return nil }
             return .symptom(SymptomRow(symptom: cells[0], cause: cells[1], check: cells[2], page: page))
+        case .factAnnotations:
+            guard cells.count == 5, let page = DraftPage.parse(cells[4]), !cells[0].isEmpty, cells[0].count <= 40,
+                  !cells[1].isEmpty, cells[1].count <= 200 else { return nil }
+            let models = isNone(cells[2]) || cells[2].isEmpty ? nil : cells[2]
+            let conditions = isNone(cells[3]) || cells[3].isEmpty ? nil : cells[3]
+            // A row that says neither is no annotation.
+            guard models != nil || conditions != nil else { return nil }
+            return .factAnnotation(FactAnnotationRow(table: cells[0], row: cells[1], models: models,
+                                                     conditions: conditions, page: page))
         }
     }
 

@@ -45,6 +45,11 @@ if [[ -f project.local.yml ]] && [[ -f "$personal_entitlements" ]] \
   echo "warning: $personal_entitlements lacks com.apple.developer.weatherkit — weather" >&2
   echo "         requests will fail on device. Run ./Scripts/setup-local-dev.sh to add it." >&2
 fi
+if [[ -f project.local.yml ]] && [[ -f "$personal_entitlements" ]] \
+  && ! grep -q "com.apple.developer.associated-domains" "$personal_entitlements"; then
+  echo "warning: $personal_entitlements lacks com.apple.developer.associated-domains — a" >&2
+  echo "         supplier's code won't open the app from the Camera. Run ./Scripts/setup-local-dev.sh to add it." >&2
+fi
 
 # The commit this project is generated at, for support reports (AppBuildIdentity). Xcode Cloud
 # names it; anywhere else git does. "unknown" outside a checkout, which the app reads as unstamped.
@@ -101,6 +106,18 @@ if [[ "$dat_experimental" == "1" ]]; then
   fi
 fi
 
+# The office transport (the embedded sync engine) is part of every build, so that a phone which
+# joins an Avenkin office has what it needs; it stays idle until one does. OPENGLASSES_OFFICE_TRANSPORT=0
+# leaves it out, for a checkout that can't or needn't build the Go framework.
+office_transport="${OPENGLASSES_OFFICE_TRANSPORT:-1}"
+if [[ "$office_transport" != "0" && "$office_transport" != "1" ]]; then
+  echo "OPENGLASSES_OFFICE_TRANSPORT must be 0 or 1" >&2
+  exit 1
+fi
+if [[ "$office_transport" == "1" ]]; then
+  ./Scripts/build-office-transport.sh
+fi
+
 if [[ "$phone_only" == "1" ]]; then
   python3 Scripts/prepare-phone-only-build.py
 fi
@@ -119,12 +136,7 @@ spec_file=.xcodegen-spec.yml
   if [[ "${OPENGLASSES_SKIP_TESTS:-}" != "1" ]]; then
     echo "  - project.tests.yml"
   fi
-  if [[ "${OPENGLASSES_OFFICE_TRANSPORT:-}" == "1" ]]; then
-    framework=Transport/Frameworks/Mobilecore.xcframework
-    if [[ ! -d "$framework/ios-arm64" ]] || [[ ! -d "$framework/ios-arm64_x86_64-simulator" ]]; then
-      echo "Build the pinned iOS/simulator bridge first: Transport/scripts/build_ios_lab.sh" >&2
-      exit 1
-    fi
+  if [[ "$office_transport" == "1" ]]; then
     echo "  - project.office-transport.yml"
   fi
   if [[ "$mock_display" == "1" ]]; then

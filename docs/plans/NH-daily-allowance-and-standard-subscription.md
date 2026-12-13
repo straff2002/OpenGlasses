@@ -117,9 +117,13 @@ returns `.proceed`, `.proceedWithNotice(remaining)` below 3 minutes, or `.exhaus
 ### 5 · The Standard subscription
 
 - **Products:** `com.openglasses.standard_monthly` and `com.openglasses.standard_annual`.
-- **One subscription group for the ladder** (decision 7): Standard, then My Manuals, then Field Assist
+- **Superseded 2026-12-03 (owner rule):** My Manuals and Field Assist can be held together, so they
+  are in separate groups, as App Store Connect already has them ("My Manuals" and "field_assist").
+  Standard goes in the My Manuals group, below it. The local `.storekit` file matches. The Standard
+  products still have to be created in App Store Connect, in that group.
+- ~~**One subscription group for the ladder** (decision 7): Standard, then My Manuals, then Field Assist
   solo, lowest to highest. Moving up or down prorates. The My Manuals products move into the group from
-  their own one. Medical Compliance stays its own group and also includes unlimited.
+  their own one. Medical Compliance stays its own group and also includes unlimited.~~
 - **No free trial on Standard** (decision 13). The daily allowance is the trial.
 - **The paywall** reuses the My Manuals paywall's layout: what Standard includes ("No daily limit"), the
   price and period from StoreKit, `SubscriptionOfferTerms`, Restore, and the Privacy and standard EULA
@@ -196,7 +200,7 @@ Taken 2026-11-25: all 13 as recommended.
    check on accessibility, which Plan A rules out.
 5. **First aid is never counted and never refused.** *Recommended:* yes.
 6. **Every paid tier and organisation licence includes unlimited.** *Recommended:* yes.
-7. **One subscription group: Standard, then My Manuals, then Field Assist solo.** My Manuals moves out of its
+7. **One subscription group: Standard, then My Manuals, then Field Assist solo.** *Superseded 2026-12-03: My Manuals and Field Assist are separate groups so both can be held; Standard sits below My Manuals.* My Manuals moves out of its
    own group, and Medical stays separate with unlimited included. *Recommended:* yes. Upgrades prorate, and
    a user is never charged twice for the same thing. My Manuals stays its own tier above Standard rather than
    folding into it.

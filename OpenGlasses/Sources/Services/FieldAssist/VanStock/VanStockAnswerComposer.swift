@@ -102,10 +102,9 @@ struct VanStockAnswerComposer {
     /// truck" was looked up five times under five names, used the turn's every tool round and
     /// failed without an answer. The list was searched by number and by name both.
     func notCarried(_ reference: String) -> String {
-        "Nothing on \(w.list) matches \(reference), by part number or by name: as far as \(w.log) "
-            + "knows, there is none \(w.location). Say so — do not look it up again under another "
-            + "name unless \(w.person) gives one. "
-            + "Offer to ask the office for one, and request it only if \(w.person) says yes. "
+        "Nothing on \(w.list) matches \(reference), by part number or by name. No quantity was checked. "
+            + "Ask \(w.person) for the exact name or part number. Do not look it up again under another "
+            + "name unless they give one. "
             + "Nothing was changed."
     }
 

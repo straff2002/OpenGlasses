@@ -331,6 +331,23 @@ extension SpokenNumber {
         return .number(digits)
     }
 
+    /// How many of the lower-case words `words` opens with are one number: 4 for "one hundred
+    /// twenty five volts", 3 for "three point two". 0 when it opens with none. Both ways of saying
+    /// one count: as a value, and in the digit groups `read` knows ("one twenty five").
+    static func wordCount(opening words: ArraySlice<String>) -> Int {
+        var run: [String] = []
+        for (word, next) in zip(words, words.dropFirst().map(Optional.some) + [nil]) {
+            guard isNumberWord(word, previous: run.last, next: next) else { break }
+            run.append(word)
+        }
+        while run.last == "and" { run.removeLast() }
+        let value = digits(run) == nil ? 0 : run.count
+        let text = words.prefix(6).joined(separator: " ") as NSString
+        let group = read(in: text, from: 0, digitGroups: true)
+            .map { text.substring(to: $0.end).split(separator: " ").count } ?? 0
+        return max(value, group)
+    }
+
     private static func isNumberWord(_ word: String, previous: String?, next: String?) -> Bool {
         if word == "o" || word == "oh" {
             // Only a zero after "point" or another digit word: "four point oh five".

@@ -12,7 +12,7 @@ final class VanStockHandoverService: ObservableObject {
     struct Staged: Equatable, Identifiable {
         let id: String
         /// The text that goes with the workbook: what to top up, what is on order, what needs
-        /// counting, what came back.
+        /// counting, what came back; or the low list alone.
         let message: String
         /// The workbook, in a temporary folder of its own.
         let fileURL: URL
@@ -35,6 +35,17 @@ final class VanStockHandoverService: ObservableObject {
         guard let url = service.exportFile() else { return false }
         staged = Staged(id: url.deletingLastPathComponent().lastPathComponent,
                         message: service.handoverMessage(), fileURL: url)
+        return true
+    }
+
+    /// Build the low list and put it in front of the technician, in place of anything staged
+    /// before. False, with what was staged before left as it was, when nothing is low or there is
+    /// nothing readable to send.
+    @discardableResult
+    func stageLow(_ amount: VanStockHandover.OrderAmount) -> Bool {
+        guard let message = service.lowMessage(amount), let url = service.exportFile() else { return false }
+        discard()
+        staged = Staged(id: url.deletingLastPathComponent().lastPathComponent, message: message, fileURL: url)
         return true
     }
 

@@ -56,8 +56,11 @@ final class HUDLauncher {
     /// opens the launcher at its branch list.
     var today: (() -> HUDTodayGlance?)?
 
-    /// Plan LC §6: the Now Playing card — what the Music app has loaded (nil: nothing, and the Menu
-    /// does not offer it) and its transport. Both wired by AppState.
+    /// Plan LC §6: the Now Playing card — what the Music app has loaded (nil: nothing) and its
+    /// transport. Both wired by AppState. **Call `nowPlaying` only to draw the card**, never to
+    /// build Today or the Menu: it asks the Music app's player and waits for the answer on the main
+    /// thread, the only thread Apple lets a music player be used on. On a build-802 phone, opening
+    /// the menu was still waiting when the system ended the app for not responding.
     var nowPlaying: (() -> HUDNowPlaying?)?
     var mediaTransport: ((HUDMediaAction) -> Void)?
     /// How long after a transport press the card is drawn again, so it shows the new state.
@@ -237,8 +240,10 @@ final class HUDLauncher {
             })
         }
 
-        // Plan LC §6: the Now Playing card, while the Music app has something loaded.
-        if nowPlaying?() != nil {
+        // Plan LC §6: the Now Playing card. Offered whether or not anything is loaded, because
+        // finding out means waiting for the Music app (see `nowPlaying`). The card says when
+        // nothing is.
+        if nowPlaying != nil {
             branches.append(HUDItem(id: "branch:media", label: HUDNowPlayingBuilder.title, icon: .music,
                                     style: .secondary) { [weak self] in
                 guard let self else { return }

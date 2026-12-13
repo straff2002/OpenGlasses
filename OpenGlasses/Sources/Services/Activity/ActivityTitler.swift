@@ -8,7 +8,9 @@ struct ActivityTitle: Equatable, Sendable {
 }
 
 /// Titles for the trail (Plan IW): one fixed, past-tense, second-person template per side-effecting
-/// native tool, sharpened by the action key where a tool has several actions.
+/// native tool, sharpened by the action key where a tool has several actions. A tool whose reply may
+/// be a refusal or a question titles its own calls (`ActivityToolReport`), and its template claims
+/// nothing.
 ///
 /// The model never writes a title. Where the call went through an approval, the approval line the
 /// wearer saw (`ToolEffectClassifier.approvalSummary`) becomes the detail, so the row shows exactly
@@ -127,7 +129,8 @@ enum ActivityTitler {
         "copy_to_clipboard": .init("Copied something to your clipboard"),
         "new_topic": .init("Started a new topic"),
         "pin_frame": .init("Pinned a picture from the camera"),
-        "reading": .init("Recorded a reading", actions: ["correct_reading": "Corrected a reading"]),
+        // `ReadingTool` titles every call that returns (`ActivityToolReport`).
+        "reading": .init("Tried to record a reading", actions: ["correct_reading": "Tried to correct a reading"]),
 
         // Time and places
         "calendar": .init("Changed your calendar", actions: [
@@ -149,6 +152,10 @@ enum ActivityTitler {
             "break": "Started a break", "stop": "Ended your focus session",
             "cancel": "Ended your focus session", "end": "Ended your focus session",
         ], reads: ["status", "check"]),
+        "tour": .init("Changed the stop of your tour", actions: [
+            "next": "Moved your tour to the next stop", "back": "Moved your tour back a stop",
+            "go_to": "Moved your tour to a stop",
+        ], reads: ["where", "list"]),
         "save_location": .init("Saved a place for you"),
         "geofence": .init("Changed your place alerts", actions: [
             "create": "Set an alert for when you reach a place",
@@ -171,7 +178,8 @@ enum ActivityTitler {
         "asian_messaging": .init("Opened a message for you to send"),
         "chinese_app": .init("Opened an app for you"),
         "escalate_to_expert": .init("Asked an expert to join you"),
-        "deliver_report": .init("Sent a report for you"),
+        // It only gets one ready: the technician taps Send. `DeliverReportTool` says whether it did.
+        "deliver_report": .init("Tried to prepare a report"),
         "medical_export": .init("Exported your clinical data", actions: [
             "share": "Shared your clinical data",
         ], reads: ["status"]),
@@ -218,6 +226,9 @@ enum ActivityTitler {
         "record_clip": .init("Recorded a clip for you", actions: ["stop": "Stopped the clip"],
                              reads: ["status"]),
         "instant_replay": .init("Kept a replay for you", reads: ["status"]),
+        "memory_rewind": .init("Changed memory rewind", actions: [
+            "start": "Started memory rewind", "stop": "Stopped memory rewind",
+        ], reads: ["rewind", "status"]),
         "scan_document": .init("Scanned a document for you"),
         "smart_capture": .init("Captured what you're looking at"),
         "remember_scene": .init("Remembered a scene for you"),
@@ -251,12 +262,12 @@ enum ActivityTitler {
             "escalate": "Escalated the job",
         ], reads: ["status", "list", "vaults", "recall"]),
         "parts_request": .init("Requested a part for you"),
-        "van_stock": .init("Updated your van stock", actions: [
-            "load": "Loaded parts onto your van", "use": "Recorded a part used from your van",
-            "remove": "Took a part off your van stock", "undo": "Undid a van stock change",
-            "top_up": "Topped up your van stock", "set_standard": "Set a standard van stock level",
-            "send_to_base": "Sent your van stock to the office",
-        ], reads: ["check", "list", "low", "count", "unrecorded"]),
+        // `VanStockTool` titles every call that returns (`ActivityToolReport`): what changed, and
+        // where the list is kept. These are the ones it could not title. 'top_up' only works out
+        // what to bring; the top-up itself is a 'load'.
+        "van_stock": .init("Tried to update your stock", actions: [
+            "send_to_base": "Tried to prepare your stock list for review",
+        ], reads: ["check", "list", "low", "unrecorded", "top_up", "report"]),
         "task": .init("Updated a job task", actions: [
             "add": "Added a task to the job", "accept": "Accepted a job task",
             "decline": "Declined a job task", "defer": "Put off a job task",
@@ -281,10 +292,11 @@ enum ActivityTitler {
             "resume": "Resumed a scan",
         ], reads: ["status"]),
         "manual_capture": .init("Saved pages from a manual"),
-        "manual_figure": .init("Showed a figure from a manual"),
+        // `ManualFigureTool` and `ShowSourceTool` say whether a page opened; with none, no row.
+        "manual_figure": .init("Tried to show a page from a manual"),
         "manual_lookup": .init("Looked something up in a manual with the camera"),
         "equipment_lookup": .init("Identified equipment with the camera"),
-        "show_source": .init("Showed you where an answer came from"),
+        "show_source": .init("Tried to show where an answer came from"),
         "table_lookup": .init("Looked up a value in a manual's table"),
         "rule_chain": .init("Worked through a rule chain", actions: [
             "start": "Started a rule chain", "answer": "Answered a rule chain's question",

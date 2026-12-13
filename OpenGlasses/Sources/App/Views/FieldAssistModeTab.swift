@@ -12,11 +12,31 @@ struct FieldAssistModeTab: View {
     /// False under the edition's technician view: the organisation chose the persona.
     let showsOtherModes: Bool
 
+    /// The vault for new jobs (Plan NN), and the enrolment a company default arrives through.
+    @ObservedObject private var jobVaults = JobVaults.shared
+    @ObservedObject private var orgProfile = OrgProfileManager.shared
+
+    var body: some View {
+        // Read once a redraw: the decision checks the licence, and the tab names the vault often.
+        FieldAssistModeTabContent(appState: appState, showsOtherModes: showsOtherModes,
+                                  jobVaults: jobVaults, decision: jobVaults.decision())
+    }
+}
+
+private struct FieldAssistModeTabContent: View {
+    @ObservedObject var appState: AppState
+    let showsOtherModes: Bool
+    @ObservedObject var jobVaults: JobVaults
+    let decision: JobVaultPolicy.Decision
+
     @ObservedObject private var sessions = FieldSessionService.shared
     @ObservedObject private var adminGate = AdminGate.shared
-    @AppStorage("fieldAssistDefaultVaultId") private var faVaultId: String = "refrigeration"
     @Environment(\.appAccent) private var accent
 
+    @State private var vaultSheet: JobVaultSheet?
+    /// The vault *Add your first manual* was tapped for. Its sheet is the list's, not the row's: the
+    /// row goes as soon as the manual is in.
+    @State private var firstManual: FirstManualTarget?
     @State private var pendingScenario: Procedure?
     @State private var problem: String?
     /// Collapsed every time the tab is built — "minimised" is the resting state, not a preference.
@@ -32,7 +52,17 @@ struct FieldAssistModeTab: View {
     @State private var choosingManual = false
     @EnvironmentObject private var strip: TabStripModel
 
+    private struct FirstManualTarget: Identifiable { let id: String }
+
     // MARK: - Facts
+
+    /// The vault to add a first manual to: the settled one, made on this phone and still without a
+    /// manual. Not where the organisation locked the settings its manuals are added in.
+    private var vaultNeedingManual: VaultManifest? {
+        guard let current, jobVaults.canMakeVault, !adminGate.lock(.tools).isLocked,
+              NoManualYet.applies(to: current) else { return nil }
+        return current
+    }
 
     private var openSession: FieldSession? {
         guard let session = sessions.activeSession, session.endedAt == nil,
@@ -42,8 +72,8 @@ struct FieldAssistModeTab: View {
 
     /// "On <vault>" under "Start a job" when nothing is open.
     private var onVaultLine: String {
-        let name = current?.name ?? faVaultId
-        return String(localized: "On \(name)")
+        if let current { return String(localized: "On \(current.name)") }
+        return jobVaults.message(for: decision.selection)
     }
 
     private func label(for session: FieldSession) -> String {
@@ -57,13 +87,22 @@ struct FieldAssistModeTab: View {
                      label: label(for: session))
     }
 
-    private var current: VaultManifest? { VaultRegistry.shared.manifest(id: faVaultId) }
+    /// The settled vault's id, or empty while none is.
+    private var vaultId: String { decision.selection.vaultId ?? "" }
+
+    private var current: VaultManifest? { VaultRegistry.shared.manifest(id: vaultId) }
+
+    /// The vault whose scenarios are listed: the settled one, or the open job's while none is, so
+    /// a job keeps its scenarios whether or not new jobs could use its vault.
+    private var scenarioVault: VaultManifest? {
+        current ?? openSession.flatMap { VaultRegistry.shared.manifest(id: $0.vaultId) }
+    }
 
     /// The vault switcher is the organisation's to lock when it locks Field Assist's settings.
     private var vaultLocked: Bool { adminGate.lock(.fieldAssist).isLocked }
 
     private var manuals: [FieldAssistManualShelf.Manual] {
-        FieldAssistManualShelf.manuals(vaults: shelf, activeVaultId: faVaultId)
+        FieldAssistManualShelf.manuals(vaults: shelf, activeVaultId: vaultId)
     }
 
     /// The shelf's manuals that can be asked now — the open job's vault, as the rows' Ask buttons.
@@ -80,14 +119,18 @@ struct FieldAssistModeTab: View {
             scenariosSection
             manualsSection
             settingsSection
+            // Plan NV: tours are usable here even where the other modes are hidden.
+            FieldAssistToursSection(appState: appState)
             if showsOtherModes { otherModesSections }
         }
         .navigationTitle("Field Assist")
         .listStyle(.insetGrouped)
         .ogFormStyle()
         .onAppear(perform: reload)
-        .onChange(of: faVaultId) { _, _ in reload() }
+        .onChange(of: scenarioVault?.id) { _, _ in reload() }
         .quickLookPreview($previewURL)
+        .jobVaultSheets($vaultSheet)
+        .sheet(item: $firstManual, onDismiss: reload) { FirstManualSheet(vaultId: $0.id) }
         .sheet(item: $editingPersona) { persona in
             PersonaDetailView(persona: persona, appState: appState)
         }
@@ -144,18 +187,20 @@ struct FieldAssistModeTab: View {
 
     @ViewBuilder
     private var vaultSection: some View {
-        let unlockedVaults = VaultRegistry.shared.allManifests.filter { VaultRegistry.shared.isUnlocked($0) }
+        let choices = decision.usable.compactMap { VaultRegistry.shared.manifest(id: $0) }
         Section {
+            // Only the ways forward this list doesn't already give: the menu is the choice.
+            JobVaultStatusRows(sheet: $vaultSheet)
             if vaultLocked {
                 FieldAssistTabRow(symbol: "books.vertical.fill", title: current?.name ?? String(localized: "No vault"),
                                   subtitle: String(localized: "Set by \(ManagedLockReason.organization)"))
-            } else {
+            } else if !choices.isEmpty {
                 Menu {
-                    ForEach(unlockedVaults, id: \.id) { manifest in
+                    ForEach(choices, id: \.id) { manifest in
                         Button {
-                            faVaultId = manifest.id
+                            jobVaults.choose(manifest.id)
                         } label: {
-                            if faVaultId == manifest.id {
+                            if vaultId == manifest.id {
                                 Label(manifest.name, systemImage: "checkmark")
                             } else {
                                 Text(manifest.name)
@@ -178,13 +223,13 @@ struct FieldAssistModeTab: View {
 
             // The organisation chose the model on its phones — the same rule as the dock's model
             // tile under the edition.
-            if !adminGate.isRestricted && !vaultLocked {
+            if !adminGate.isRestricted && !vaultLocked, current != nil {
                 Picker("Model for this vault", selection: Binding(
-                    get: { Config.fieldAssistVaultModelId(for: faVaultId) ?? "" },
+                    get: { Config.fieldAssistVaultModelId(for: vaultId) ?? "" },
                     set: { newId in
                         // Linked to the vault and applied only while a job is running
                         // (`AppState.applyFieldSessionModel`).
-                        Config.setFieldAssistVaultModelId(newId.isEmpty ? nil : newId, for: faVaultId)
+                        Config.setFieldAssistVaultModelId(newId.isEmpty ? nil : newId, for: vaultId)
                     }
                 )) {
                     Text("Use current model").tag("")
@@ -196,9 +241,13 @@ struct FieldAssistModeTab: View {
         } header: {
             Text("Vault")
         } footer: {
-            Text(adminGate.isRestricted || vaultLocked
-                 ? "New jobs start on this vault."
-                 : "New jobs start on this vault. A vault can link its own model, used only while a job is running.")
+            if current != nil {
+                Text(adminGate.isRestricted || vaultLocked
+                     ? "New jobs start on this vault."
+                     : "New jobs start on this vault. A vault can link its own model, used only while a job is running.")
+            } else if !choices.isEmpty, !vaultLocked {
+                Text("Choose a vault here for all new jobs, or choose one for each job when you start it.")
+            }
         }
     }
 
@@ -206,7 +255,7 @@ struct FieldAssistModeTab: View {
 
     @ViewBuilder
     private var scenariosSection: some View {
-        if let current {
+        if let current = scenarioVault {
             let unlocked = VaultRegistry.shared.isUnlocked(current)
             Section {
                 if procedures.isEmpty {
@@ -251,7 +300,7 @@ struct FieldAssistModeTab: View {
                 let decision = FieldAssistScenarioStart.decide(
                     vaultId: current.id, vaultName: current.name, vaultUnlocked: unlocked, openJob: openJob)
                 if let button = decision.confirmButton(proc.title) {
-                    Button(button) { run(proc, decision: decision) }
+                    Button(button) { run(proc, on: current.id, decision: decision) }
                 }
                 Button("Cancel", role: .cancel) { pendingScenario = nil }
             } message: { proc in
@@ -313,15 +362,16 @@ struct FieldAssistModeTab: View {
 
     /// Start or run the scenario. A job is started through the job flow — the one chokepoint for a
     /// job's conversation — and an open job is never ended here.
-    private func run(_ proc: Procedure, decision: FieldAssistScenarioStart) {
+    private func run(_ proc: Procedure, on vaultId: String, decision: FieldAssistScenarioStart) {
         pendingScenario = nil
         do {
             switch decision {
             case .startJob:
-                _ = try JobTabModel(host: sessions, flow: appState.guidedJobFlow).startJob()
+                // `vaultId` is the vault the confirmation named.
+                _ = try JobTabModel(host: sessions, flow: appState.guidedJobFlow, pickedVaultId: vaultId).startJob()
                 // A vault id names the customer whose procedures are loaded, so it is fingerprinted;
                 // the procedure, that customer's own document catalogue, is not logged at all.
-                PrivacyLog.app(.fieldSessionStarted, item: PrivateIdentifier(faVaultId))
+                PrivacyLog.app(.fieldSessionStarted, item: PrivateIdentifier(vaultId))
                 _ = try sessions.startProcedure(id: proc.id)
             case .runInOpenJob:
                 _ = try sessions.startProcedure(id: proc.id)
@@ -341,11 +391,18 @@ struct FieldAssistModeTab: View {
     private var manualsSection: some View {
         let all = manuals
         Section {
-            if all.isEmpty {
+            if let vault = vaultNeedingManual {
+                Button { firstManual = .init(id: vault.id) } label: {
+                    Label("Add your first manual", systemImage: "doc.badge.plus")
+                        .frame(minHeight: OGMetrics.minTouchTarget, alignment: .leading)
+                }
+                .accessibilityIdentifier("fieldAssist.addFirstManual")
+            } else if all.isEmpty {
                 Text("No manuals yet. Add your manufacturers' manuals to a vault under Settings › Connections › Custom Vaults.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-            } else {
+            }
+            if !all.isEmpty {
                 ForEach(all.prefix(FieldAssistManualShelf.homeLimit)) { manual in
                     ManualShelfRow(manual: manual,
                                    canAsk: FieldAssistManualShelf.canAsk(manual, openJobVaultId: openSession?.vaultId),
@@ -354,7 +411,7 @@ struct FieldAssistModeTab: View {
                 }
                 if all.count > FieldAssistManualShelf.homeLimit {
                     NavigationLink {
-                        FieldAssistManualsView(appState: appState, shelf: shelf, activeVaultId: faVaultId,
+                        FieldAssistManualsView(appState: appState, shelf: shelf, activeVaultId: vaultId,
                                                openJobVaultId: openSession?.vaultId)
                     } label: {
                         Text("All manuals (\(all.count))")
@@ -392,7 +449,7 @@ struct FieldAssistModeTab: View {
 
     private func reload() {
         shelf = FieldAssistManualFiles.shelf()
-        procedures = current.map { ProcedureLibrary(store: VaultRegistry.shared.store(for: $0)).all } ?? []
+        procedures = scenarioVault.map { ProcedureLibrary(store: VaultRegistry.shared.store(for: $0)).all } ?? []
     }
 
     // MARK: - Settings

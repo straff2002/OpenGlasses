@@ -125,6 +125,11 @@ packages:
   # this package at all.
   LlamaCpp:
     path: Vendor/LlamaCpp
+  # Our own, not vendored: one Objective-C function that turns an NSException into a Swift error,
+  # so a refused `installTap` fails a start instead of aborting the app (builds 581–821). Links
+  # nothing, sends nothing.
+  ObjCExceptionCatcher:
+    path: LocalPackages/ObjCExceptionCatcher
 
 targets:
   OpenGlasses:
@@ -176,6 +181,13 @@ targets:
       # Plan NG: the team-learning seat actions' shapes, checks, paging and route rule, so the phone
       # sends and reads exactly what the portal holds them to. Foundation only.
       - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SeatLearning.swift
+      # Plan NS: the profile's suppliers, the sheet link's reading and the supplier-token seat
+      # action's shapes, so the phone reads exactly what the portal checks. Foundation only.
+      - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierStock.swift
+      # Plan NS P5: the in-store supplier card, its addresses and its signed document, so the phone
+      # reads exactly what the licence service signs. Foundation only; the phone verifies with the
+      # profile keys it pins.
+      - path: Tools/LicenceIssuance/Sources/LicenceIssuance/SupplierCard.swift
     configFiles:
       Debug: Vendor/MediaPipeTasks/Frameworks/holistic-linker-flags.xcconfig
       Release: Vendor/MediaPipeTasks/Frameworks/holistic-linker-flags.xcconfig
@@ -199,13 +211,19 @@ targets:
         # (key-value storage) before an archive signs. Without it the store stays local-only and
         # the keychain copy carries the history alone.
         com.apple.developer.ubiquity-kvstore-identifier: "$(TeamIdentifierPrefix)$(CFBundleIdentifier)"
+        # Plan NS P5: a supplier's in-store code is https://<licence host>/s/<card>, and the
+        # iPhone Camera opens it in the app in one tap as a universal link (the licence host serves
+        # /.well-known/apple-app-site-association for /s/* only). The App ID must carry the
+        # Associated Domains capability before an archive signs. Must match LicenceHost.baseURL.
+        com.apple.developer.associated-domains:
+          - applinks:licence.avenkin.com
         com.apple.security.application-groups:
           - group.com.openglasses.app
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app
-        MARKETING_VERSION: "2026.11"
-        CURRENT_PROJECT_VERSION: "782"
+        MARKETING_VERSION: "2026.12"
+        CURRENT_PROJECT_VERSION: "846"
         # The commit the project was generated at, for support reports (AppBuildIdentity).
         # Scripts/generate-xcodeproj.sh exports it; the Info.plist reads it as $(...). Stamped at
         # generation, not by a build phase: script sandboxing keeps a phase out of .git.
@@ -215,6 +233,12 @@ targets:
         # Info.plist carries it as AvenkinDATExperimental, so a support report and
         # Scripts/check-archive-dat-experimental.sh can tell a flagged binary from a store candidate.
         AVENKIN_DAT_EXPERIMENTAL: "NO"
+        # The app's own Microsoft Entra registration (Plan NK, Decision 1): a multi-tenant public
+        # client a clinic's Microsoft 365 administrator consents to once. Empty until the owner
+        # registers it; while empty, the clinic workbook says it isn't set up in this build (a
+        # clinic that registered its own app can enter its client id on the phone). The Info.plist
+        # carries it as AvenkinEntraClientID. A public client id is not a secret.
+        AVENKIN_ENTRA_CLIENT_ID: ""
         SWIFT_VERSION: "5.9"
         CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: "YES"
         CODE_SIGN_STYLE: Automatic
@@ -225,7 +249,7 @@ targets:
         # Compiles the real on-device sherpa-onnx inference paths — Kokoro TTS (Additional
         # Capabilities #1, `#if KOKORO_ENABLED`) and SenseVoice ASR (#8, `#if SHERPA_ONNX_ENABLED`).
         # The vendored sherpa-onnx binary (Vendor/SherpaOnnx) provides the C API for both.
-        OTHER_SWIFT_FLAGS: "$(inherited) -D KOKORO_ENABLED -D SHERPA_ONNX_ENABLED"
+        OTHER_SWIFT_FLAGS: "$(inherited) -D KOKORO_ENABLED -D SHERPA_ONNX_ENABLED $(AVENKIN_OFFICE_TRANSPORT_FLAGS)"
         SKIP_INSTALL: "NO"
       configs:
         # MediaPipe looks up graphs/calculators by name, so ordinary archive linking loses
@@ -272,6 +296,8 @@ targets:
         product: MediaPipeTasksShim
       - package: LlamaCpp
         product: LlamaCppWrapper
+      - package: ObjCExceptionCatcher
+        product: ObjCExceptionCatcher
       - target: GlassesActivityWidget
       - target: OpenGlassesShareExtension
 
@@ -304,8 +330,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.GlassesActivityWidget
-        MARKETING_VERSION: "2026.11"
-        CURRENT_PROJECT_VERSION: "782"
+        MARKETING_VERSION: "2026.12"
+        CURRENT_PROJECT_VERSION: "846"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic
@@ -342,8 +368,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.app.ShareExtension
-        MARKETING_VERSION: "2026.11"
-        CURRENT_PROJECT_VERSION: "782"
+        MARKETING_VERSION: "2026.12"
+        CURRENT_PROJECT_VERSION: "846"
         SWIFT_VERSION: "5.9"
         SKIP_INSTALL: "YES"
         CODE_SIGN_STYLE: Automatic

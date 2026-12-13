@@ -24,6 +24,21 @@ extension EmbeddingBackend {
     var isSafeOffMainThread: Bool { false }
 }
 
+/// Why a model can't be used now, as far as the code can tell the cases apart. A closed set: the
+/// raw value is what a log line carries.
+enum EmbeddingUnavailability: String, Error, CaseIterable {
+    /// The system says the model's asset isn't on the phone (never downloaded, or removed by iOS).
+    case assetMissing = "asset_missing"
+    /// The files are here and loading them failed just now.
+    case loadFailed = "load_failed"
+    /// Loading failed within the last minute, and isn't tried again yet.
+    case retryHeld = "retry_held"
+    /// The files are here and no load has finished: one is under way, or none has been tried.
+    case notLoaded = "not_loaded"
+    /// The system has no such model for the language.
+    case unsupported
+}
+
 /// The classic on-device path: `NLEmbedding.sentenceEmbedding` (preferred) with an averaged
 /// `wordEmbedding` fallback. Lookup-based, non-contextual — the baseline the contextual model improves
 /// on. This is the same logic the original `Embedder` shipped; it stays the universal fallback.
@@ -83,7 +98,11 @@ final class NLContextualBackend: EmbeddingBackend {
 
     private init(model: NLContextualEmbedding) {
         self.model = model
-        self.modelId = "nl-contextual.\(model.modelIdentifier)"
+        self.modelId = Self.modelId(of: model)
+    }
+
+    private static func modelId(of model: NLContextualEmbedding) -> String {
+        "nl-contextual.\(model.modelIdentifier)"
     }
 
     /// The mean of the token vectors. The model reads at most `maximumSequenceLength` tokens (256)
@@ -125,24 +144,48 @@ final class NLContextualBackend: EmbeddingBackend {
     /// model once per call (Plan JY P1), so a model that cannot load is not retried — at a tenth
     /// of a second each — more than once a minute.
     private static var failedLoads: [String: Date] = [:]
-    private static let loadRetryInterval: TimeInterval = 60
+    static let loadRetryInterval: TimeInterval = 60
 
     /// A ready-to-use backend for the language, or nil if assets aren't on-device yet (caller falls
     /// back). Loads the model once and caches it; never blocks on a network download.
     static func ready(for language: NLLanguage) -> NLContextualBackend? {
+        try? availability(for: language).get()
+    }
+
+    /// `ready(for:)`, only when the language's model is the one that made `modelId`'s vectors: a
+    /// model that cannot answer for them is never loaded to find that out.
+    static func ready(for language: NLLanguage, modelId: String) -> NLContextualBackend? {
+        lock.lock()
+        let cached = cache[language.rawValue]
+        lock.unlock()
+        if let cached { return cached.modelId == modelId ? cached : nil }
+        guard let model = NLContextualEmbedding(language: language),
+              self.modelId(of: model) == modelId else { return nil }
+        return ready(for: language)
+    }
+
+    /// Why `ready(for:)` is nil, or nil when it isn't.
+    static func unavailability(for language: NLLanguage) -> EmbeddingUnavailability? {
+        if case .failure(let reason) = availability(for: language) { return reason }
+        return nil
+    }
+
+    private static func availability(for language: NLLanguage) -> Result<NLContextualBackend, EmbeddingUnavailability> {
         lock.lock()
         defer { lock.unlock() }
-        if let cached = cache[language.rawValue] { return cached }
-        if let failed = failedLoads[language.rawValue], Date().timeIntervalSince(failed) < loadRetryInterval { return nil }
-        guard let model = NLContextualEmbedding(language: language), model.hasAvailableAssets else { return nil }
+        if let cached = cache[language.rawValue] { return .success(cached) }
+        if let failed = failedLoads[language.rawValue],
+           Date().timeIntervalSince(failed) < loadRetryInterval { return .failure(.retryHeld) }
+        guard let model = NLContextualEmbedding(language: language) else { return .failure(.unsupported) }
+        guard model.hasAvailableAssets else { return .failure(.assetMissing) }
         do { try model.load() } catch {
             failedLoads[language.rawValue] = Date()
-            return nil
+            return .failure(.loadFailed)
         }
         failedLoads[language.rawValue] = nil
         let backend = NLContextualBackend(model: model)
         cache[language.rawValue] = backend
-        return backend
+        return .success(backend)
     }
 
     /// Whether the language's asset is on the device, without loading the model — for a check

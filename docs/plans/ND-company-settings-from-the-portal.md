@@ -18,6 +18,14 @@ own office binds phones there; nothing here changes that path).
 **Service side:** the portal and the signer live in the private service repository. This plan carries only the
 contract the phone reads and the rules an edit must pass, with a one-line outline of each service step.
 
+**Addendum 2026-12-03 — typed values.** A preset could offer an editable setting only as a list of values the vendor
+wrote in advance, so a company's own report recipients or support address, though editable in principle, could not be
+set in the portal at all. `ProfilePreset.SettingOption.typed` lets a preset offer a setting typed: any value of its type
+the contract accepts (`Contracts/company-settings.md`, *Typed values*). The contract now checks the shape of
+`supportReportEmail` and `pilotReportRecipients` too (`typedWhenPhoneChecked`), so a typo is refused in the portal rather
+than dropped on the phone. The service side (the text field, the core pin, a preset version offering the two keys typed)
+is in the private repository.
+
 ---
 
 ## Trigger

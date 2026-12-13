@@ -106,7 +106,7 @@ struct QuickAction: Codable, Identifiable, Equatable {
         label: "Field Assist",
         icon: "wrench.and.screwdriver.fill",
         type: .prompt,
-        promptText: "A Field Assist session has just been started on my default vault — do not call field_session start. Briefly confirm you're ready and what you can help me troubleshoot."
+        promptText: "A Field Assist session has just been started — do not call field_session start. Briefly confirm you're ready and what you can help me troubleshoot."
     )
 
     /// The job tiles that ride in with Field Assist, after `fieldAssist` itself. Injected and

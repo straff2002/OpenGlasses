@@ -259,6 +259,59 @@ final class OfficeReportServiceTests: XCTestCase {
         XCTAssertEqual(delivered, 1)
     }
 
+    func testAnOfficeRecordIsNotCountedOnceTheOfficeHasBeenTried() async throws {
+        let queue = makeQueue()
+        let engine = SyncEngine(queue: queue, sink: makeSink(makeService()))
+        queue.enqueue(try goldenOp())
+        XCTAssertEqual(engine.sendableCount, 1, "only a send can show the office is out of reach")
+        engine.isConnected = { false }
+        await engine.flush()
+        XCTAssertEqual(engine.sendableCount, 1, "and not one made offline")
+        engine.isConnected = { true }
+        await engine.flush()
+        XCTAssertEqual(engine.standing(of: try XCTUnwrap(queue.pending().first)),
+                       .waiting(reason: OfficeReportSink.waitingReason))
+        XCTAssertEqual(queue.pending().first?.attempts, 0)
+    }
+
+    func testAPhotographedManualIsHeldWhenNoOfficeMayTakeIt() async throws {
+        let sink = makeSink(makeService())
+        let manual = QueuedOp(kind: .capturedManual, sessionId: "job")
+        for destination in [true, false] {
+            officeIsDestination = destination
+            XCTAssertEqual(sink.holdReason(for: manual), OfficeReportSink.capturedManualReason)
+            let outcome = await sink.deliver(manual)
+            XCTAssertEqual(outcome, .waiting(reason: OfficeReportSink.capturedManualReason))
+        }
+    }
+
+    /// A stuck photographed manual doesn't hold recordings back, and it doesn't let one past a
+    /// record the office hasn't receipted, however long that takes.
+    func testARecordGoesBeforeRecordingsUntilItsReceiptAndAStuckManualDoesNot() async throws {
+        try await openFolders()
+        let service = makeService()
+        let queue = makeQueue()
+        let engine = SyncEngine(queue: queue, sink: makeSink(service))
+        queue.enqueue(QueuedOp(id: "manual", kind: .capturedManual, sessionId: "job",
+                               createdAt: Date(timeIntervalSince1970: 1)))
+        await engine.flush()
+        XCTAssertFalse(engine.hasWorkAheadOfRecordings)
+
+        queue.enqueue(try goldenOp())
+        XCTAssertTrue(engine.hasWorkAheadOfRecordings)
+        for _ in 0..<3 { await engine.flush() }
+        let reports = await transport.reports
+        XCTAssertEqual(reports.count, 1, "the office has been sent it")
+        XCTAssertEqual(engine.sendableCount, 0, "and hasn't answered")
+        XCTAssertTrue(engine.hasWorkAheadOfRecordings)
+
+        try await officeAnswers("record")
+        try await service.sweep()
+        await engine.flush()
+        XCTAssertFalse(engine.hasWorkAheadOfRecordings)
+        XCTAssertEqual(queue.pending().map(\.id), ["manual"])
+    }
+
     // MARK: - Receipts that change nothing
 
     func testOnlyAReceiptForExactlyTheReportPublishedCountsAndAnOutcomeNeverGoesBack() async throws {

@@ -1,6 +1,6 @@
 # Avenkin at work: information for organisations
 
-*Avenkin · for an employer, clinic or other organisation that gives Avenkin to its staff · November 2026*
+*Avenkin · for an employer, clinic or other organisation that gives Avenkin to its staff · December 2026*
 
 This sheet is for an organisation that puts Avenkin in the hands of its staff, in the EU or anywhere else. It says what the assistant is, where data can go, what the EU AI Act asks of you today, and how to set the phones up. It describes the app as it is; it is not legal advice.
 
@@ -31,21 +31,21 @@ The reason is the law's list of high-risk uses. From 2 December 2027, an AI syst
 
 ## 4. What your organisation receives, and what it never does
 
-Everything below goes only to addresses and systems you set up.
+Everything below goes only to addresses and systems you set up, apart from the support reports that can be addressed to us, as the table says.
 
 | Record | When it comes to you |
 |---|---|
 | Job report (work order PDF and data file) | When the technician sends it, or straight away to your office endpoint if you set one. The work order never contains the conversation. |
 | Transcript of the job | Only where your rule says. Your profile decides whether reports to your office always or never carry it, and can forbid transcripts going to customers. |
 | Help request | When the technician asks for help. It can carry a transcript and their location, to the notification address you set. |
-| Support report | Only when someone makes and sends one. On your phones it always goes to your support address, or else your job-report office, and never to us. |
+| Support report | Only when someone makes and sends one. On your phones, a report with conversations or jobs is addressed to your support address, or else your job-report office. With neither, it can only be shared or saved. The app doesn't address it to us, even if one of those addresses is ours. Three kinds of report are different. Technical details have no conversations, jobs, documents, photos or names. They're addressed to your support address, or to us if you have none, never to your job-report office. The technician can choose us for them instead. After the app closes unexpectedly, the report it offers is addressed to your support address. If you have none, it's addressed to us with technical details only. Pilot reports, if turned on, are addressed to the contacts saved on the phone; if we're one of them, we're sent that day's conversations and jobs, except in Medical Compliance. One of our addresses doesn't count as your support address. The technician can change the address in Mail, share or save the file, or copy text from the report. |
 | Recorded job | If you use Avenkin Office and allow it: video and audio of a job the technician chose to record, after a recording consent. You can require faces blurred first, keep it off mobile data, or forbid recording. |
 | Live expert call | Camera and sound to the expert, through your signalling server, only while the call runs. Never in Medical Compliance mode: a help request still goes out, and the expert gets the job record. |
 | First-aid triage | Never. Camera triage is for personal use and is not offered in Field Assist editions or on a phone your profile manages. First-aid coaching, the spoken protocols, is, and it keeps no record. |
 
-What you never receive, because nothing collects it: a continuous feed of location, camera or captions; a productivity score, ranking or activity log; the person's conversation history, memories or AI request records, which stay on the phone. None of the records above passes through us, and we keep no copy of them.
+What you never receive, because nothing collects it: a continuous feed of location, camera or captions, or a productivity score or ranking. The person's activity trail, conversation history, memories and AI request records aren't collected from the phone either. But a support report someone sends you can include conversations and AI request records, and a report about a day also has that day's activity trail. Apart from support reports sent to us, none of the records above passes through us, and we keep no copy of them. The one piece of a technician's work that does pass through us is a team learning, described next.
 
-**The one service we run is the licence service.** It holds your licence and its seats, the settings and vaults you publish to your phones, the manuals you upload (published encrypted, so only your phones can open them), your invoices, and the sign-ins of the people who manage your organisation in the portal. Each phone fetches your licence, settings and vaults from it when the app opens. If your licence counts seats, the phone also checks its seat about once a day. That check sends an enrolment id, a key made for that phone, the app build, your profile id, and which of your vaults and which version of your settings the phone has. It never sends a name, device model, location or anything from the person's work. The service keeps no IP addresses. Connections to it pass through Cloudflare.
+**The one service we run is the licence service.** It holds your licence and its seats, the settings and vaults you publish to your phones, the manuals you upload (published encrypted, so only your phones can open them), your invoices, and the sign-ins of the people who manage your organisation in the portal. Each phone fetches your licence, settings and vaults from it when the app opens. If your licence counts seats, the phone also checks its seat about once a day. That check sends an enrolment id, a key made for that phone, the app build, your profile id, and which of your vaults and which version of your settings the phone has. That check never sends a name, device model, location or anything from the person's work. One thing from the work does go through the service: if your vaults come from the portal, a team learning a technician files is sent to your administrator for review there, with the job number, the machine, the technician's name as your team sees it, what they found, and the symptom and fix (never a photo, reading, customer or site), and the service holds it for that review. It is never sent in Medical Compliance mode or with Local LLM Only on. The service keeps no IP addresses. Connections to it pass through Cloudflare.
 
 ## 5. Pinning settings with an organisation profile
 
@@ -87,7 +87,7 @@ Anything below can be switched off on the phone without asking anyone, unless yo
 - **Agent features:** Agentic Features in Settings.
 - **The assistant's voice in recordings and streams:** "Include Assistant Voice", off unless switched on.
 
-What stays on the phone whatever is switched on: conversation history, memories, notes, the 14-day record of AI requests (which holds no words), and recordings until someone sends one. The technician can delete each of these in the app.
+What stays on the phone whatever is switched on: conversation history, memories, notes, the 14-day record of AI requests (no conversation, but it does keep web search queries and what they returned, manual citations, and what a manual lookup, table lookup or rule chain was asked and answered, with the manual's own text replaced by a count), and recordings until someone sends one. The technician can delete each of these in the app.
 
 ## 7. Where to read more
 

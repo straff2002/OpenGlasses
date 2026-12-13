@@ -201,3 +201,8 @@ New: `FieldAssistModeTests` (18), `FieldAssistManualShelfTests` (7), `JobDayComp
 updated `EditionPresentationTests`, `PrivacyLogTests`. UI: `FieldAssistModeUITests` (3 — the Modes
 shortcut into Settings, the Field Assist tab with the accordion both ways and an audit, the job-day
 card collapsed/open, the day view with an audit and My Day folded in).
+
+## Search box (2026-12-02)
+
+The Manuals search box now shows iOS's own "Search"; "Search manuals" shrank at the largest text size.
+See [Plan NE, "The other search boxes"](NE-settings-search-and-pins.md#the-other-search-boxes-2026-12-02).

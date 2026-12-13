@@ -40,6 +40,9 @@ enum BlindReplyCheck {
         case ungroundedReadingNumber
         /// Phrasing that assumes the wearer can see. Counted, never acted on.
         case visualAssumption
+        /// On a job whose vault has no manual: a figure, a code or an answer with no source
+        /// (`NoManualReplyCheck`, Plan NN §5). For any wearer, not only a blind one.
+        case noManualAnswer
 
         /// Whether a finding of this flag can withhold or stop a sentence.
         var acts: Bool { self != .visualAssumption }
@@ -60,6 +63,7 @@ enum BlindReplyCheck {
         case phrase
         case answeredQuestion
         case reading
+        case noManual
     }
 
     struct Finding: Equatable, Sendable {

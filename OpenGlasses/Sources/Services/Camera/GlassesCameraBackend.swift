@@ -83,10 +83,21 @@ protocol GlassesCameraBackend: AnyObject {
     ///
     /// Defaulted to nothing, because a backend with no device choice to make has nothing to read.
     func readConnectedDevice(from read: @escaping () -> String?)
+
+    /// Plan IG P4 — whether this backend's own readiness already says the link is up.
+    ///
+    /// `CameraService` asks the app's connection owner (`GlassesConnectionService`, Meta's link)
+    /// before trusting a backend. A backend with a link of its own (HeyCyan's BLE session) is not
+    /// on that owner's books at all, so asking it would always say "away". Such a backend answers
+    /// true here and `isReady(configuringIfNeeded:)` alone decides. Defaulted to false: every
+    /// backend that rides Meta's link keeps the existing rule.
+    var judgesItsOwnLink: Bool { get }
 }
 
 extension GlassesCameraBackend {
     var scheduledWorkCount: Int { 0 }
+
+    var judgesItsOwnLink: Bool { false }
 
     func notePresence(_ presence: StreamEndRecoveryPolicy.Presence) {}
 

@@ -50,6 +50,15 @@ enum ManagedOnboardingPlan {
         return pages
     }
 
+    /// One status line for the Ready page: the company's Workiz key arrived and is running, so
+    /// reports go to Workiz by themselves. Nil otherwise. Not a page — the route is unchanged.
+    static func workizReadyLine(managedKeyRunning: Bool) -> String? {
+        managedKeyRunning
+            ? String(localized: "Workiz is connected. Finished jobs from Workiz send their report to it automatically.",
+                     comment: "Managed first run, Ready page: the company's Workiz key is in use.")
+            : nil
+    }
+
     /// The company's choices this phone can offer, in the profile's order: the on-device model only
     /// where it can be downloaded, Apple Intelligence only where it runs. Nil when the profile names
     /// no choices, or none this phone can offer, so the full provider list is shown rather than a

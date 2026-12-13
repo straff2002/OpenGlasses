@@ -13,7 +13,10 @@ struct LivePreviewView: View {
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var adminGate = AdminGate.shared
     /// Plan KH: the preview stays, for looking. Going live does not.
-    @AppStorage("hipaaMode") private var medicalCompliance = false
+    /// Observed so the view redraws when the mode changes; the value is `Config.hipaaMode`, which an
+    /// organisation's profile may pin on (Plan NJ §7).
+    @AppStorage("hipaaMode") private var medicalComplianceStored = false
+    private var medicalCompliance: Bool { Config.hipaaMode }
 
     /// Streaming isn't set up and the wearer asked to go and set it up. The owner of the cover
     /// closes it and opens Settings: neither can happen from in here.
@@ -28,6 +31,8 @@ struct LivePreviewView: View {
     /// What the Go Live button had to say instead of going live.
     @State private var goLiveNotice: GoLiveNotice?
     @State private var isChangingBroadcast = false
+    /// The close button was pressed with a stream on air, and is asking what to do with it.
+    @State private var confirmingCloseWhileLive = false
     @State private var isPreviewVisible = false
 
     // `AppState` doesn't forward a nested object's changes, so these are received rather than read.
@@ -179,7 +184,13 @@ struct LivePreviewView: View {
                 HStack {
                     Spacer()
                     Button {
-                        dismiss()
+                        // A stream outlives this screen on purpose. Closing it with no word left
+                        // a wearer on air, sound and all, believing they had stopped (a field
+                        // report: three more minutes of audio).
+                        switch LivePreviewClose.decision(isBroadcasting: isBroadcasting) {
+                        case .close: dismiss()
+                        case .askAboutStream: confirmingCloseWhileLive = true
+                        }
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.title)
@@ -316,6 +327,21 @@ struct LivePreviewView: View {
             }
         } message: { notice in
             Text(verbatim: notice.message)
+        }
+        .confirmationDialog(LivePreviewClose.title,
+                            isPresented: $confirmingCloseWhileLive,
+                            titleVisibility: .visible) {
+            Button("End Live Stream", role: .destructive) {
+                Task {
+                    // The toggle would start a stream that had ended by itself in the meantime.
+                    if broadcastService.isBroadcasting { await appState.toggleBroadcast() }
+                    dismiss()
+                }
+            }
+            Button("Keep Streaming") { dismiss() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(verbatim: LivePreviewClose.message)
         }
         .onChange(of: broadcastService.sessionState) { _, state in
             // Includes failures after going live, such as exhausting reconnect attempts.

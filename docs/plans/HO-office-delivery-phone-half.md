@@ -726,8 +726,10 @@ relaunch and a route change in the middle of each.
 
 ## What this plan does not do
 
-- It does not make the transport part of the default build. That is a size, licence-notice and
-  review decision taken when P0–P2 have run on a device.
+- When written, it did not make the transport part of the default build. **Changed 2026-12-07
+  (Greig):** every build links it, store builds included, ahead of a device run, and it stays idle
+  until the phone joins an office. `OPENGLASSES_OFFICE_TRANSPORT=0` leaves it out of a checkout.
+  The encryption record is [`docs/encryption-export.md`](../encryption-export.md).
 - It promises no background delivery: a phone exchanges files when the app is allowed to run.
 - It does not design the office side; requirements on the office are in the contracts.
 

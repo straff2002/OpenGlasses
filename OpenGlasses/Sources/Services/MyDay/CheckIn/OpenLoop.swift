@@ -45,6 +45,9 @@ enum OpenLoopSource: String, CaseIterable, Equatable, Hashable, Sendable {
     case deferredTask
     /// An expert hand-off or escalation still waiting on its answer.
     case expertOrEscalation
+    /// A job closed today as unresolved: not fixed, with no return visit and no handover arranged
+    /// (Plan KR follow-up). Nothing else on the day says the fault is still there.
+    case unresolvedJob
 
     /// The source's place in the plan's table: the final tie-break.
     var tableOrder: Int { Self.allCases.firstIndex(of: self) ?? Self.allCases.count }
@@ -57,6 +60,7 @@ enum OpenLoopSource: String, CaseIterable, Equatable, Hashable, Sendable {
         case .partsRequest: return 2
         case .deferredTask: return 3
         case .expertOrEscalation: return 4
+        case .unresolvedJob: return 5
         default: return nil
         }
     }

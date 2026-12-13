@@ -30,7 +30,7 @@ struct MCPServerSettingsView: View {
                             if newValue && agentModeOn {
                                 appState.startMCPServer()
                             } else {
-                                MCPGlassesServer.shared.stop()
+                                MCPGlassesServer.shared.disable()
                             }
                         }
                 } footer: {

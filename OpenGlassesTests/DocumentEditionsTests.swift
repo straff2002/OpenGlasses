@@ -203,6 +203,37 @@ final class DocumentEditionsTests: XCTestCase {
         XCTAssertTrue(named.contains("Source: Fixture Code 2021"), named)
     }
 
+    /// Plan NY P7: the support report's counts are recorded where the lookups decide — the turn's
+    /// passages on its first build only, and every `manual_lookup` call — with an answer from the
+    /// older edition and a second miss in a turn counted.
+    func testLookupsAreCountedForTheSupportReport() async throws {
+        let (service, store, vault) = try await startSession()
+        ManualLookupRecorder.reset()
+        defer { ManualLookupRecorder.reset() }
+
+        _ = service.manualPassagesContext(turn: "rule 99-200 receptacle sink clearance", store: vault)
+        // A tool round's rebuild of the same turn is not another lookup.
+        _ = service.manualPassagesContext(turn: "rule 99-200 receptacle sink clearance", store: vault, stagesFigure: false)
+        _ = service.manualPassagesContext(turn: "what did the 2021 code say for rule 99-200 receptacle sink clearance",
+                                          store: vault)
+        var tally = ManualLookupRecorder.tally
+        XCTAssertEqual(tally.lookups[.turn], 2)
+        XCTAssertEqual(tally.answered, 2)
+        XCTAssertEqual(tally.olderEdition, 1)
+
+        service.retrievalPolicy = RetrievalEvidencePolicy(similarityFloor: 0.99, minSharedTerms: 3)
+        service.turnSourceID = "invented-turn"
+        let tool = ManualLookupTool(documentStore: store, sessionService: service, currentUtterance: { nil })
+        _ = try await tool.execute(args: ["query": "pressure relief valve discharge pipe"])
+        _ = try await tool.execute(args: ["query": "relief valve outlet pipework"])
+        tally = ManualLookupRecorder.tally
+        XCTAssertEqual(tally.lookups[.tool], 2)
+        XCTAssertEqual(tally.refusals[.noPassage], 2)
+        XCTAssertEqual(tally.secondMisses, 1)
+        XCTAssertEqual(tally.reportLines.count, 1)
+        XCTAssertFalse(tally.reportLines.joined().contains("Fixture"), "no title in the counts")
+    }
+
     func testAPageInBothEditionsOpensInTheNewestAndAnOlderCitationStillOpens() async throws {
         let (service, store, _) = try await startSession()
         var said: String? = nil
@@ -219,5 +250,66 @@ final class DocumentEditionsTests: XCTestCase {
         // An answer that cited the older edition opens that edition's page, default or not.
         let cited = try XCTUnwrap(service.stagedFigure(for: Citation(kind: .manual, title: "Fixture Code 2021", page: 1)))
         XCTAssertEqual(cited.documentTitle, "Fixture Code 2021")
+    }
+
+    /// "Which manual?" → "the 2021 one" opens the page, though the words alone read as a reading.
+    /// Only in the next turn, on the same job, and never for a real reading.
+    func testTheAnswerToWhichManualOpensThePage() async throws {
+        let (service, store, _) = try await startSession()
+        var said: String? = nil
+        var turn: Int? = 1
+        let tool = ManualFigureTool(documentStore: store, sessionService: service,
+                                    currentUtterance: { said }, currentTurn: { turn })
+        let pick: [String: Any] = ["page": 1, "document": "2021"]
+        func askWhich(in number: Int?) async throws {
+            service.stageFigure(nil)
+            (said, turn) = ("what changed on page 1", number)
+            let reply = try await tool.execute(args: ["page": 1])
+            XCTAssertTrue(reply.contains("Ask the technician which"), reply)
+            XCTAssertNil(service.stagedFigure)
+        }
+        func answer(_ words: String, in number: Int?) async throws -> String? {
+            service.stageFigure(nil)
+            (said, turn) = (words, number)
+            _ = try await tool.execute(args: pick)
+            return service.stagedFigure?.documentTitle
+        }
+
+        let unasked = try await answer("the 2021 one", in: 1)
+        XCTAssertNil(unasked, "nothing was asked")
+
+        try await askWhich(in: 2)
+        for reading in ["it's 47 ohms", "135", "it's 2021"] {
+            let opened = try await answer(reading, in: 3)
+            XCTAssertNil(opened, reading)
+        }
+
+        try await askWhich(in: 4)
+        let answered = try await answer("the 2021 one", in: 5)
+        XCTAssertEqual(answered, "Fixture Code 2021")
+        let sameTurn = try await answer("the 2021 one", in: 5)
+        XCTAssertEqual(sameTurn, "Fixture Code 2021", "the rest of the answering turn carries it")
+        let nextTurn = try await answer("the 2021 one", in: 6)
+        XCTAssertNil(nextTurn, "answered, so closed")
+
+        try await askWhich(in: 7)
+        let late = try await answer("the 2021 one", in: 9)
+        XCTAssertNil(late, "another turn has passed")
+
+        try await askWhich(in: 10)
+        _ = try await tool.execute(args: pick)
+        XCTAssertEqual(service.stagedFigure?.documentTitle, "Fixture Code 2021", "settled in the turn it was asked")
+        let settled = try await answer("2021", in: 11)
+        XCTAssertNil(settled)
+
+        try await askWhich(in: nil)
+        let unnumbered = try await answer("the 2021 one", in: nil)
+        XCTAssertNil(unnumbered, "with no turn number, one turn can't be told from the next")
+
+        try await askWhich(in: 12)
+        _ = try service.endSession()
+        _ = try service.startSession(vaultId: try XCTUnwrap(installedVaultId), assetId: nil)
+        let otherJob = try await answer("the 2021 one", in: 13)
+        XCTAssertNil(otherJob, "asked on the job before")
     }
 }

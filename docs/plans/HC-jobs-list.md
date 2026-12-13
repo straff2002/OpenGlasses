@@ -185,3 +185,9 @@ job, Schedule a job for later). From the day view, Job 1006 opens its page in th
 selected) and Back lands on the list. Model tile: before, OpenAI's mark drew at about half the
 camera's size and Gemini's as a small sliver; after, OpenAI, Anthropic, Gemini and xAI all draw at
 the camera and keyboard symbols' size.
+
+## Search box (2026-12-02)
+
+The Jobs search box now shows iOS's own "Search". Its old prompt was tiny and cut off at the largest
+text size. "Search by job number, customer or machine" is now a line that wraps, shown from when the
+box is tapped until something is typed. See [Plan NE, "The other search boxes"](NE-settings-search-and-pins.md#the-other-search-boxes-2026-12-02). A look on a phone, with VoiceOver, is owed.

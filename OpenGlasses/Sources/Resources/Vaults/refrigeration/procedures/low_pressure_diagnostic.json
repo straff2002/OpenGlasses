@@ -3,7 +3,7 @@
   "title": "Low-Pressure Fault Diagnostic",
   "version": "1.0.0",
   "vault": "refrigeration",
-  "description": "Diagnose a low suction-pressure fault or low-pressure cutout (e.g. Carrier T02, Trane A101, Daikin E4, Lennox E200) on a split or packaged system.",
+  "description": "Diagnose a low suction-pressure fault or low-pressure cutout on a split or packaged system.",
   "safety_notes": [
     "Confirm proper PPE (refrigerant gloves, eye protection) before opening any panel.",
     "Apply LOTO to all electrical sources before touching wiring or electrical components.",
@@ -49,7 +49,7 @@
       "title": "Check evaporator airflow",
       "instruction": "Low suction pressure is very often an airflow problem. Check the air filter, evaporator coil cleanliness, and blower operation. Is airflow across the evaporator restricted?",
       "expected_input": "state of filter, coil, and blower",
-      "citations": ["error_codes.md"],
+      "citations": ["superheat_subcool.md"],
       "branches": [
         { "id": "restricted", "condition": "Airflow IS restricted (dirty filter/coil, blower not running correctly)", "next": "resolve_airflow" },
         { "id": "airflow_ok", "condition": "Airflow is adequate (clean filter and coil, blower running normally)", "next": "measure_superheat" }
@@ -60,7 +60,7 @@
       "id": "resolve_airflow",
       "title": "Restore evaporator airflow",
       "instruction": "Restore airflow: replace the filter, clean the evaporator coil, and confirm the blower runs at the correct speed. Re-stabilize for 10 minutes and recheck suction pressure. If it returns to normal, the low-pressure fault is resolved.",
-      "citations": ["error_codes.md"],
+      "citations": ["superheat_subcool.md"],
       "terminal": true,
       "outcome": "resolved"
     },
@@ -91,7 +91,6 @@
       "instruction": "Pressure reads normal but a low-pressure fault was logged, so suspect the low-pressure switch, transducer, or its wiring. Apply LOTO, then inspect the switch and wiring and check the transducer reading against your gauge. Is the sensor or wiring faulty?",
       "expected_input": "condition of the LP switch/transducer and wiring",
       "safety_note": "Apply LOTO before inspecting any electrical component.",
-      "citations": ["error_codes.md"],
       "branches": [
         { "id": "sensor_fault", "condition": "The LP switch/transducer or its wiring is faulty", "next": "resolve_sensor" },
         { "id": "sensor_ok", "condition": "Sensor and wiring check out fine", "next": "inconclusive_escalate" }
@@ -102,7 +101,6 @@
       "id": "resolve_sensor",
       "title": "Replace the faulty LP sensor / repair wiring",
       "instruction": "Replace the faulty low-pressure switch/transducer or repair the wiring, then clear the fault and verify normal operation. The low-pressure fault is resolved.",
-      "citations": ["error_codes.md"],
       "terminal": true,
       "outcome": "resolved"
     },

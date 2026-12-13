@@ -261,9 +261,9 @@ Run together with GJ P2, which needs the same person and glasses:
   own lens view moves as well.
 
 The tester reports through a support report from a flagged build; its first line identifies the
-build. Nothing ships to the store from this phase. The probe's runs are in the full support report
-only (Send Last Conversation, or Report this reply): the short Report a Problem leaves them out, and
-they are kept in memory, so a run must be sent before the app is closed.
+build. Nothing ships to the store from this phase. The probe's runs are in every report from *Send a
+Report*, technical details included (Plan [NO](NO-one-report-screen.md)). They are kept in memory, so
+a run must be sent before the app is closed.
 
 ### First results (2026-11-19, Ray-Ban Display with the Neural Band, flagged build 737)
 

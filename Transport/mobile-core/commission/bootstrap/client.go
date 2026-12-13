@@ -85,7 +85,7 @@ func Exchange(ctx context.Context, dial Dial, invitationEnvelope, redemptionEnve
 			if address != invitation.Address {
 				return nil, errors.New("refusing to dial anything but the invitation's address")
 			}
-			return dial(ctx, "tcp4", invitation.Address)
+			return dial(ctx, "tcp", invitation.Address)
 		},
 		TLSClientConfig: &tls.Config{
 			// Not CA trust: VerifyConnection pins the leaf certificate to the invitation's

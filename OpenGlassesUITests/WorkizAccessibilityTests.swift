@@ -41,15 +41,26 @@ class WorkizAccessibilityCase: AccessibilityAuditCase {
                 matches: { $0.element == nil || $0.element?.identifier == "workiz.remove" }))
         }
         if name.hasPrefix("jr-jobs-offline-") || name.hasPrefix("jr-assigned-jobs-") {
-            // The search field's placeholder ("Search by job number, customer or ma…") is the one
-            // clipped text on these screens. The audit usually names the field, and occasionally
-            // reports the same prediction with no element: run 42462704177 failed
-            // jr-assigned-jobs-dark-default on an unattributed textClipped while its screenshot
-            // showed every job row in full, and the screen passed on the rerun. A job row is an
-            // element, so its clipping is never unattributed and still fails.
+            // The audit reports any search box iOS can hide on scrolling, whatever its prompt says,
+            // though iOS's own "Search" is drawn in full (iPhone 16e, iOS 26.5).
+            // Kept always on screen, the same box is reported only when its prompt is too long, so
+            // being able to hide is what sets it off. The audit can't tell a long prompt here, so
+            // SearchPromptGuardTests keeps the app's search boxes without one of their own.
             deferrals.append(AuditDeferral(types: .textClipped,
-                reason: "The existing UIKit search field scrolls its single-line text; job-row clipping remains checked.",
-                matches: { $0.element == nil || $0.detailedDescription.contains("UISearchBarTextField") }))
+                reason: "The audit reports a search box iOS can hide, whatever its prompt; SearchPromptGuardTests keeps prompts short.",
+                matches: { $0.detailedDescription.contains("UISearchBarTextField") }))
+        }
+        if name.hasPrefix("jr-assigned-jobs-"), name.hasSuffix("-default") {
+            // Run 42462704177 failed jr-assigned-jobs-dark-default once on a textClipped finding
+            // with no element, then passed on the rerun. What it was isn't known: its result has
+            // expired, and that audit had 11 findings where every other run from 7 to 9 November had
+            // 6, so more than the search box was different. It didn't come back in 88 audits of
+            // these two screens on a Mac, but that isn't a loaded CI runner. So only where it was
+            // seen, in both appearances; on the other six screens such a finding fails. Remove this
+            // once repeated CI runs are clean without it.
+            deferrals.append(AuditDeferral(types: .textClipped,
+                reason: "Seen once on CI with no element attached and never reproduced; any other unattributed clipping fails.",
+                matches: { $0.element == nil }))
         }
         if name.hasPrefix("jr-started-") {
             deferrals.append(AuditDeferral(types: .textClipped,

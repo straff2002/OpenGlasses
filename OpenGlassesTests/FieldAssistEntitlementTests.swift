@@ -75,30 +75,42 @@ final class FieldAssistEntitlementTests: XCTestCase {
 
     // MARK: - Store evidence
 
-    func testStoreCatalogOffersOnlyMonthlyButRetiredProductsStillEntitle() {
+    func testStoreCatalogOffersOnlyMonthlyButRetiredAnnualStillEntitles() {
         XCTAssertEqual(StoreKitService.fieldAssistCatalogProductIds,
                        [StoreKitService.fieldAssistMonthlyId])
-        XCTAssertFalse(StoreKitService.fieldAssistCatalogProductIds.contains(StoreKitService.fieldAssistId))
-        XCTAssertTrue(StoreKitService.fieldAssistProductIds.contains(StoreKitService.fieldAssistId),
-                      "Existing one-time purchases must remain entitled after the product is retired")
         XCTAssertTrue(StoreKitService.fieldAssistSubscriptionIds.contains(StoreKitService.fieldAssistAnnualId),
                       "Existing annual subscribers must retain access after annual is withdrawn")
     }
 
     func testVerifiedStorePurchaseGrants() {
+        let renews = Date().addingTimeInterval(30 * 86_400)
         let recorder = VerifiedStorePurchaseRecorder()
-        recorder.record(productID: StoreKitService.fieldAssistId, expiration: nil)
+        recorder.record(productID: StoreKitService.fieldAssistMonthlyId, expiration: renews)
 
         let decision = FieldAssistEntitlementEvaluator.decide(provider(code: nil, recorder: recorder).evidence())
 
         XCTAssertTrue(decision.isGranted)
-        XCTAssertEqual(decision.source, .storeProduct(productID: StoreKitService.fieldAssistId))
-        XCTAssertNil(decision.expiresAt)
+        XCTAssertEqual(decision.source, .storeProduct(productID: StoreKitService.fieldAssistMonthlyId))
+        XCTAssertEqual(decision.expiresAt, renews)
+    }
+
+    /// The one-time unlock was retired before release and never sold (2026-12-03). Evidence that
+    /// still carries its id is not evidence: no tier, no capability, and no personal purchase.
+    func testRetiredOneTimeUnlockGrantsNothing() {
+        let retired = "com.openglasses.field_assist"
+        XCTAssertFalse(StoreKitService.fieldAssistSubscriptionIds.contains(retired))
+        let recorder = VerifiedStorePurchaseRecorder()
+        recorder.record(productID: retired, expiration: nil)
+        let set = provider(code: nil, recorder: recorder).evidence()
+
+        XCTAssertEqual(FieldAssistEntitlementEvaluator.decide(set), .denied(.noEvidence))
+        XCTAssertEqual(FieldAssistCapability.capabilities(for: set), [])
+        XCTAssertFalse(JobVaultPhone.hasPersonalPurchase(set.evidence, now: Date()))
     }
 
     func testRevokedStoreTransactionDenies() {
         let recorder = VerifiedStorePurchaseRecorder()
-        recorder.record(productID: StoreKitService.fieldAssistId, expiration: nil)
+        recorder.record(productID: StoreKitService.fieldAssistMonthlyId, expiration: Date().addingTimeInterval(86_400))
         // What `checkSubscriptionStatus` does when the transaction comes back revoked (or absent).
         recorder.clear()
 
@@ -170,13 +182,11 @@ final class FieldAssistEntitlementTests: XCTestCase {
     // MARK: - Evaluator preferences
 
     func testPerpetualEvidenceOutlastsDatedEvidenceAtEqualTier() throws {
-        // Same tier: the perpetual one-time unlock beats a dated subscription.
-        let recorder = VerifiedStorePurchaseRecorder()
-        recorder.record(products: [
-            (StoreKitService.fieldAssistMonthlyId, Date(timeIntervalSince1970: 10_000)),
-            (StoreKitService.fieldAssistId, nil)
+        // Same tier: a perpetual solo licence beats a dated subscription.
+        let set = FieldAssistEntitlementEvidenceSet(evidence: [
+            .verifiedStoreProduct(productID: StoreKitService.fieldAssistMonthlyId, expiration: Date(timeIntervalSince1970: 10_000)),
+            .verifiedOrganizationLicense(licenseIDHash: "solo", expiration: nil, tier: .solo)
         ])
-        let set = provider(code: nil, recorder: recorder).evidence()
 
         let decision = FieldAssistEntitlementEvaluator.decide(set, now: Date(timeIntervalSince1970: 0))
 
@@ -186,11 +196,12 @@ final class FieldAssistEntitlementTests: XCTestCase {
     }
 
     func testHigherTierWinsOverPerpetualLowerTier() throws {
-        // Across tiers the perpetual solo purchase yields to a dated team code, and the decision
+        // Across tiers a perpetual solo licence yields to a dated team code, and the decision
         // reports the team code's lapse — the date the user actually loses that tier.
-        let recorder = VerifiedStorePurchaseRecorder()
-        recorder.record(productID: StoreKitService.fieldAssistId, expiration: nil)
-        let set = provider(code: try code(expires: Date(timeIntervalSince1970: 10_000)), recorder: recorder).evidence()
+        let set = FieldAssistEntitlementEvidenceSet(evidence: [
+            .verifiedOrganizationLicense(licenseIDHash: "solo", expiration: nil, tier: .solo),
+            .verifiedOrganizationLicense(licenseIDHash: "team", expiration: Date(timeIntervalSince1970: 10_000), tier: .team)
+        ])
 
         let decision = FieldAssistEntitlementEvaluator.decide(set, now: Date(timeIntervalSince1970: 0))
 
@@ -200,7 +211,7 @@ final class FieldAssistEntitlementTests: XCTestCase {
 
     func testExpiredEvidenceDoesNotMaskALiveGrant() throws {
         let recorder = VerifiedStorePurchaseRecorder()
-        recorder.record(productID: StoreKitService.fieldAssistId, expiration: Date(timeIntervalSince1970: 100))
+        recorder.record(productID: StoreKitService.fieldAssistMonthlyId, expiration: Date(timeIntervalSince1970: 100))
         let set = provider(code: try code(expires: Date(timeIntervalSince1970: 10_000)), recorder: recorder).evidence()
 
         let decision = FieldAssistEntitlementEvaluator.decide(set, now: Date(timeIntervalSince1970: 500))

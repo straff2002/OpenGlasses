@@ -43,7 +43,7 @@ final class MedicationIdentifierTool: NativeTool {
                                                     source: .cachedFrameThenPhoto)
             .jpegData(compressionQuality: 0.85)
         guard let data else {
-            return "Couldn't capture an image. Hold the label steady in view and try again."
+            return CameraRefusalReply.reply("Couldn't capture an image. Hold the label steady in view and try again.", refusal: await cameraService.cameraRefusalNotice())
         }
         let ocrText = await ocr.recognizeText(in: data).text
         guard !ocrText.isEmpty else {

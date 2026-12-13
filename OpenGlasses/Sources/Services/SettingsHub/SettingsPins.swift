@@ -12,10 +12,11 @@ struct SettingsPins: Equatable, Sendable {
     private(set) var ids: [String]
 
     /// Duplicates, ids the index does not know (an entry since removed) and anything past the limit
-    /// are dropped as the list is read.
+    /// are dropped as the list is read. An entry that was replaced becomes the one that replaced it.
     init(ids: [String] = [], known: Set<String> = SettingsIndex.ids) {
         var seen = Set<String>()
-        self.ids = Array(ids.filter { known.contains($0) && seen.insert($0).inserted }.prefix(Self.limit))
+        let current = ids.map { SettingsIndex.replacements[$0] ?? $0 }
+        self.ids = Array(current.filter { known.contains($0) && seen.insert($0).inserted }.prefix(Self.limit))
     }
 
     func contains(_ id: String) -> Bool { ids.contains(id) }

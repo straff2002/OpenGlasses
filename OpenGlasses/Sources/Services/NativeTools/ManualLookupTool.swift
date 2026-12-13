@@ -85,9 +85,18 @@ final class ManualLookupTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
-        if !Config.fieldAssistActive {
+        if !ManualAuthority.isWork {
+            // Records nothing for a support report, so the report shows its size only (Plan NI).
             return PersonalManualLibrary.shared.lookup(args, documentStore: documentStore)
         }
+        let result = await lookUp(args)
+        // Everything `lookUp` returns without recording is its own words (Plan NI): a refusal, a
+        // miss and its retry guidance. Passages it found recorded the version without their words.
+        ToolReportText.recordIfNone(.asReturned)
+        return result
+    }
+
+    private func lookUp(_ args: [String: Any]) async -> String {
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -100,6 +109,9 @@ final class ManualLookupTool: NativeTool {
         // learnings and no manuals is still searchable; the messages below are for one with neither.
         let corpus = session.retrievableCorpus(store: store, documentStore: documentStore)
         guard store.manifest.hasDocuments || corpus.any else {
+            if NoManualYet.applies(to: store.manifest) {
+                return NoManualYet.lookupAnswer(vaultName: store.manifest.name)
+            }
             return "The \(store.manifest.name) vault has no manuals. Its reference material is the vault core, which is already in context."
         }
         guard let documentStore else {
@@ -124,7 +136,9 @@ final class ManualLookupTool: NativeTool {
             let data = await cameraService.filteredStill(for: .onDeviceVision,
                                                         source: .cachedFrameThenPhoto)
                 .jpegData(compressionQuality: 0.9)
-            guard let data else { return "Could not capture an image. Ask the technician to read the code aloud." }
+            guard let data else {
+                return CameraRefusalReply.reply("Could not capture an image. Ask the technician to read the code aloud.", refusal: await cameraService.cameraRefusalNotice())
+            }
             let text = await ocr.recognizeText(in: data).text
             guard !text.isEmpty else {
                 return "I couldn't read any text on the label. Try moving closer or improving the lighting, or read the code aloud."
@@ -132,13 +146,17 @@ final class ManualLookupTool: NativeTool {
             ocrText = text
         }
 
+        let editions = session.documentEditions(of: store)
         let documentIds = documentFilter.flatMap { filter -> [String]? in
             let needle = filter.lowercased()
             guard !needle.isEmpty else { return nil }
             let spaces = session.retrievalNamespaces(vaultId: store.manifest.id).filter { $0.source.isReference }
-            let ids = spaces.flatMap { documentStore.list(namespace: $0.namespace) }
+            var ids = spaces.flatMap { documentStore.list(namespace: $0.namespace) }
                 .filter { $0.name.lowercased().contains(needle) }
                 .map(\.id)
+            // Plan NY P4: a named manual held twice is searched once.
+            let distinct = ids.filter { editions.duplicates[$0] == nil }
+            if editions.keyedByDocumentId, !distinct.isEmpty { ids = distinct }
             return ids.isEmpty ? nil : ids
         }
         if let documentFilter, !documentFilter.isEmpty, documentIds == nil {
@@ -150,6 +168,7 @@ final class ManualLookupTool: NativeTool {
         // A question about another manufacturer's machine cannot be answered from these manuals at
         // any similarity, so it is refused before the search rather than after it (Plan EL §3).
         if let sentence = session.equipmentScope(turn: query, nameplateText: ocrText).refusalSentence {
+            ManualLookupRecorder.recordOtherMachine(.tool)
             return ocrText.map { "Read from the label: \($0.replacingOccurrences(of: "\n", with: " "))\n\n" + sentence }
                 ?? sentence
         }
@@ -158,7 +177,7 @@ final class ManualLookupTool: NativeTool {
         // The newest edition unless the query or the technician's words reach past it. A
         // `document` the model passed is its own choice and is searched as named.
         let editionRequest = EditionRequest.parse([query, currentUtterance()].compactMap { $0 }.joined(separator: " "),
-                                                  editions: session.documentEditions(of: store))
+                                                  editions: editions)
         let retriever = session.makeRetriever(store: store, documentStore: documentStore, documentIds: documentIds,
                                               editionRequest: editionRequest)
         // Manuals in more than one language: once per language, each with the model's rewrite for
@@ -168,6 +187,8 @@ final class ManualLookupTool: NativeTool {
                                                 with: retriever, store: store, documentIds: documentIds,
                                                 editionRequest: editionRequest, rewrites: rewrites)
         let outcome = search.outcome
+        // Support report counts (Plan NY P7): what this lookup decided, never its words.
+        ManualLookupRecorder.record(.tool, outcome: outcome, editions: editions)
         let disclosure = session.noteRetrieval(outcome)
         // What "show me the page" opens next, until an answer that cites replaces it (Plan IN P2).
         if outcome.answers {
@@ -175,6 +196,7 @@ final class ManualLookupTool: NativeTool {
         }
         let label = query.flatMap { $0.isEmpty ? nil : $0 } ?? "what the label says"
         var result = VaultRetriever.toolResult(outcome, query: label, leadIn: disclosure?.leadIn)
+        let passagesBlock = result
         // The book's way in (Plan IV P5): what its own index names for these words, when a manual
         // has one and the passages don't already carry it; and on a first miss, the headings of
         // the nearest sections, so the one retry #763 allows is in the book's terms.
@@ -191,6 +213,7 @@ final class ManualLookupTool: NativeTool {
         let languageHint = ManualLanguageSearch.missHint(ManualLanguageSearch.missedForLanguage(search, query: query))
         if !outcome.answers {
             let misses = session.noteManualLookupMiss()
+            if misses > 1 { ManualLookupRecorder.noteSecondMiss() }
             if misses == 1, let languageHint {
                 result += "\n\n" + languageHint
             } else {
@@ -214,7 +237,22 @@ final class ManualLookupTool: NativeTool {
         if let ocrText {
             result = "Read from the label: \(ocrText.replacingOccurrences(of: "\n", with: " "))\n\n" + result
         }
+        if !outcome.passages.isEmpty {
+            ToolReportText.record(Self.reportEntry(result: result, passagesBlock: passagesBlock,
+                                                   report: VaultRetriever.reportToolResult(outcome, query: label,
+                                                                                          leadIn: disclosure?.leadIn)))
+        }
         return result
+    }
+
+    /// What a support report may show of a result that carries passages (Plan NI): the result with
+    /// its passages block swapped for the version without their words, and the lines around it
+    /// (hints, the label read, the edition) kept. Size only when the block cannot be found in the
+    /// result, so a passage's words never reach a report by accident. Pure.
+    static func reportEntry(result: String, passagesBlock: String,
+                            report: (text: String, leftOut: Int)) -> ToolReportText.Entry {
+        guard !passagesBlock.isEmpty, let range = result.range(of: passagesBlock) else { return .sizeOnly }
+        return .bookTextLeftOut(result.replacingCharacters(in: range, with: report.text), leftOut: report.leftOut)
     }
 
     /// The book's own index pointing elsewhere than the passages.

@@ -414,9 +414,47 @@ final class LensRefinementsTests: XCTestCase {
         await drain()
         XCTAssertFalse(router.isPresentingMenu)
 
-        launcher.nowPlaying = { nil }
+        launcher.nowPlaying = nil
         launcher.open()
-        XCTAssertFalse((router.currentScreen?.items.map(\.id) ?? []).contains("branch:media"))
+        XCTAssertFalse((router.currentScreen?.items.map(\.id) ?? []).contains("branch:media"), "not wired")
+    }
+
+    /// A build-802 support report: the menu was still waiting for the player's answer when the
+    /// system ended the app. Only the card may ask it.
+    func testOpeningTodayOrTheMenuNeverAsksThePlayerOnlyTheCardDoes() async {
+        let (display, _) = makeDisplay()
+        let (router, launcher) = makeLauncher(display)
+        var asked = 0
+        launcher.nowPlaying = {
+            asked += 1
+            return nil
+        }
+
+        // With no Today source, the launcher opens at the branch list.
+        XCTAssertTrue(launcher.hasContent)
+        launcher.open()
+        XCTAssertTrue((router.currentScreen?.items.map(\.id) ?? []).contains("branch:media"))
+        XCTAssertEqual(asked, 0)
+        router.dismiss()
+        await drain()
+
+        // As the app opens it: Today, then its Menu.
+        launcher.today = { HUDTodayGlance(time: "09:41") }
+        XCTAssertTrue(launcher.hasContent)
+        launcher.open()
+        press(HUDTodayBuilder.ItemID.menu, on: router.currentScreen, display)
+        await drain()
+        XCTAssertEqual(router.menuDepth, 2)
+        XCTAssertTrue((router.currentScreen?.items.map(\.id) ?? []).contains("branch:media"),
+                      "offered without knowing whether anything is loaded")
+        XCTAssertEqual(asked, 0)
+
+        press("branch:media", on: router.currentScreen, display)
+        await drain()
+        XCTAssertEqual(asked, 1)
+        XCTAssertEqual(router.currentScreen?.items.map(\.id),
+                       [HUDNowPlayingBuilder.ItemID.toggle, HUDNowPlayingBuilder.ItemID.close],
+                       "the card says nothing is loaded")
     }
 
     // MARK: - Home Assistant favourites

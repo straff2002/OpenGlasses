@@ -19,6 +19,19 @@ when nothing matches word for word, returns `.near` for lines that match every s
 at least two of them, the odd one sounding like an unsaid word of the line (a small phonetic key or
 one to two letters' edit; never a number). `check` gives the near line's figure to be confirmed;
 every write changes nothing and asks, and `load`/`count` start a new line only with `new_line`.
+**Note (2026-11-29, a tester's report):** cables entered under their supplier's description ("NMD90
+14/2C", NMD90-14-2, 50 m) were answered "none in stock". The list was right and the transcript of
+the last request was right: the model's lookup was "NMD 90 14/2 wire", or the name split over
+`part` and `description`, and `VanStockMatcher` took a space between letters and digits, one extra
+word, or a partial part number as a different part. It now reads a number or name the same however
+it is spaced or punctuated (the groups of letters and digits must match, in order); reads "14/2C"
+as "14/2"; puts a name split over both fields back together; and lets a word such as "wire" go
+spare when a line counted by length was named in full. A bare number in a bin label ("Stand 2") no
+longer counts as a size. Before saying there is none, `check` asks about near names
+(`suggestions`), with each figure; `use`, `remove`, `set_standard` and a top-up's exceptions ask and change
+nothing. A size no line has still matches and suggests nothing. The same matching covers a
+business's own system. `load` and `count` use the stronger matching, but a name that is only a
+suggestion still starts a new line, read back as one.
 **Note (2026-11-26, owner's ask):** a line can be deleted from its page ("Delete this line", with a
 confirmation). An import of corrections still never deletes; only a takeover replaces the list.
 `VanStockLog.deleteItem` takes the line and its lots off the list as its own batch, noted as an
@@ -30,6 +43,81 @@ a business's own system holds the count; on a clinic's list, a line with a dose 
 is not deleted, so the stock report keeps it (owner confirmed 2026-11-27). Not by voice:
 `van_stock` has no delete. Built in PR 1243; its six screen strings were translated into the 13
 complete languages on 2026-11-27.
+**Note (2026-11-30): the low list can be sent.** `low` lists what is at or below its minimum, or has
+run out with no minimum. `send_to_base` staged only the handover, whose top-up list looks at
+standard loads alone once any line has one, so "send what's low" staged other lines.
+`send_to_base` now takes `send_list` (`top_up`, the default and unchanged, or `low`). `low` stages
+exactly the lines the `low` action gives (`VanStockLog.lowItems`), in the same order, whatever
+standard loads are set. Its message is headed as the low list and has none of the handover's other
+sections, so nothing else reads as a line to order. What is already asked for, and that a line
+needs counting, is said beside that line. The workbook is still the full list; the message says so,
+and that its To top up column is a different list. `order_amount` (`none`, or `twice_minimum` when
+asked for; owner, 2026-11-30) adds an amount to order to each line: exactly twice its minimum,
+whatever is on hand or already asked for. A line with no minimum, a minimum of 0, or an amount over
+a million stays, and says no amount was worked out. `twice_minimum` is refused with any other list,
+and there is no other multiplier. Before staging, the low list asks about the open job's
+unrecorded parts, which change what is low, but not about the day's extras; the question says which
+arguments to repeat. When nothing is low, nothing is staged and a sheet staged earlier stays.
+Staging writes no movement and sends nothing. A clinic's list is not offered the new arguments and
+refuses them: its tool description does not offer sending, and the low list gives exact figures
+where the By day sheet a clinic shares hides small ones (Plan
+[NJ](NJ-canada-inventory-only-clinic-stock.md)). A business's own system still refuses
+`send_to_base`. No screen text changed. Phone checks are listed in
+[Consolidated Partials](consolidated-partials.md) §B.
+**Note (2026-11-30): the trail no longer says the stock was sent.** The Activity trail recorded
+every `send_to_base` call as "Sent your van stock to the office", although the action only stages a
+sheet and a refusal or a question stages nothing. A staged sheet is now "Prepared your stock list
+for review". A refusal or a question is "Didn't prepare your stock list for review". A call that
+failed, or whose end is unknown, is "Tried to prepare your stock list for review", which claims
+neither. `VanStockTool.trailTitle` reads only how the reply opens, against the openings
+(`stagedOpening`) the tool builds its staged replies from, so nothing dictated can match. The titles
+name no place, so they fit every kind of list. The person's own send is still not recorded. Rows
+already on a phone keep the old words until the trail drops them, within 14 days. Trail titles are
+not translated, so the catalog is unchanged. *Owed (phone):* with a part on the open job that has no
+stock entry, ask by voice to send the stock: the question's row in Activity says "Didn't prepare…".
+Answer it: the review sheet opens, and the new row says "Prepared…". Close the sheet without
+sending: that row still says "Prepared…". Ask what it has done today: it does not say the stock
+was sent. Repeat with a list kept at a store.
+
+**Note (2026-12-01): the trail says what every stock call did.** Each was reproduced first: a refused
+or unclear `load`, `use`, `remove`, `undo` or `set_standard` got its success title, for a store's, a
+clinic's or a stock system's list too, and always said "van". `count` changed the list and had no row.
+`top_up` only works out what to bring, and read "Topped up your van stock". `give`, `receive`,
+`waste`, `report` and `not_from_van` read "Updated your van stock". Now:
+- A row says a change was made only when that call made one. `VanStockService.change(in:)` reads this
+  from the app's own sentence that closes every reply to a change (`saying`), which nothing dictated
+  can produce. With several parts in one call, one change is enough. Anything else that returned is
+  "Didn't update your stock", and a model's retry is "Didn't record the same stock change twice". A
+  call that failed or whose end is unknown is "Tried to update your stock".
+- A van's titles are unchanged. The others use their own place's words (`StockPlaceWording`): "Loaded
+  parts onto your truck", "Received stock into your store", "Recorded stock used or sold". A clinic's
+  say "Recorded doses given", "received" or "wasted". `count` has a row. `not_from_van` is "Noted that
+  a part didn't come off the van". `top_up` and `report` only read, so they have none.
+- While a stock system holds the count, a use or a write-off is only noted on the phone: "Noted parts
+  used, for you to confirm", and an undo is "Took back a note about your stock".
+- `send_to_base` keeps its three titles and how it decides them. All of these now go through
+  `ActivityToolReport` (Plan [IW](IW-goals-and-activity-trail.md)), which replaces
+  `VanStockTool.trailTitle`.
+- **Found, not changed:** when a refused call is repeated within 10 seconds, the reply starts "Already
+  recorded a moment ago, not recorded twice." although nothing was recorded. The row is right.
+
+*Owed (phone):* by voice, load a part, use one that isn't on the list, count one, ask what to top up,
+and undo the count. Activity has "Loaded parts onto your van", "Didn't update your stock", "Recorded a
+van stock count", no row for the top-up, and "Undid a van stock change". Change the list to a store
+and load again: "Received stock into your store". On a clinic's list, give a dose: "Recorded doses
+given". With a stock system connected, try to load, then use a part on a job: "Didn't update your
+stock", then "Noted parts used, for you to confirm" (from a truck or van).
+**Note (2026-11-30): sizes in inches.** "178", for a line that says 1-7/8, matched nothing; a size
+written "1⅞" matched nothing; a size given as the part number could be taken as the number of a
+line that had none; and "1-1/8" or "7/8" could be taken as 1-7/8, because only the separate numbers
+were compared. `VanStockMatcher` now reads a fraction (halves to sixty-fourths, in lowest terms, so
+not a cable's 14/2) as one size: a size only fits a line that gives it, or gives no fraction, and
+is the same size however it is written and in either field. "178" may mean 1-7/8 only when the line
+says 1-7/8 and the other words fit (a word for inches may be left over), and only when 178 is not a
+part number on the list or in the vault and no line that shares a word with the request has 178 as
+it was said. It is asked about, never acted on, and so is "7/8" for 1-7/8. A check gives the figure
+to confirm; a write changes nothing until the technician says which. `load` and `count` ask too,
+rather than start a second line.
 **Track:** Field Assist (B2B).
 **Depends on:** Plan [EM](EM-work-record-and-parts.md) P1 (shipped: `PartsVerifier`,
 `VaultPartsIndex`, `parts_request`, the work record). Nothing here waits on the office connection.
@@ -236,7 +324,7 @@ It does not require an active session. Its description names both "van" and "tru
 | `remove` | The same shape, with a reason |
 | `count` | Sets one or more levels: a stocktake. The read-back compares the count with the figure the log expected ("2 short", "1 over", "matches"), except for a line's first figure or one the log could not trust (added 2026-11-17) |
 | `undo` | Reverses the most recent batch, once |
-| `send_to_base` | Stages the end-of-shift handover (§8). It sends nothing by itself |
+| `send_to_base` | Stages the end-of-shift handover (§8), or with `send_list` `low` the low list, at twice each line's minimum when asked (added 2026-11-30). It sends nothing by itself |
 
 Rules, each a test:
 
@@ -579,6 +667,14 @@ top-up, one extra returned and one extra kept.
   several candidates are returned, never chosen; only load and count create.
 - `VanStockAnswerComposerTests` — the age is always present; unreliable is said before a figure;
   an unknown is never a number; on-order wording; minimum and zero wording.
+- `VanStockLowListTests` — with standard loads on some lines, a low request stages the low list and
+  not the top-up list; the message is pinned with and without amounts; amounts are exact and never
+  invented; every refusal stages nothing and leaves an earlier sheet; staging writes nothing;
+  clinics and stock systems are not offered the arguments.
+- `VanStockTrailTests` — the Activity trail's row for real calls, in every place, on a clinic's list
+  and under a business's own system. `send_to_base`: prepared only when that call staged a sheet,
+  never sent. Every other action: titled as a change only when it made one; refusals, questions,
+  retries and several parts in one call; a call with no reply claims nothing.
 - `SpokenPartNumberTests` — digits, letters, dashes and slashes.
 - `VanStockStoreTests` — atomic write, protection class, survival of a relaunch, a torn file
   refused rather than half-read.
@@ -640,3 +736,9 @@ top-up, one extra returned and one extra kept.
    record, or needs a change before P4 ships.
 9. **Returned extras.** Does base want to be told what came back at the end of a shift, as a
    line in the handover message, or is the level enough?
+
+## Search box (2026-12-02)
+
+The Stock search box, in both versions of the list, now shows iOS's own "Search". "Search by part
+number or description" is a line that wraps, shown from when the box is tapped until something is
+typed. See [Plan NE, "The other search boxes"](NE-settings-search-and-pins.md#the-other-search-boxes-2026-12-02). A look on a phone, with VoiceOver, is owed.

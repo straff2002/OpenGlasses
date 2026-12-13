@@ -567,7 +567,7 @@ class VideoRecordingService: ObservableObject {
         if let writerFailure {
             let note = String(localized: "Something went wrong while finishing the recording — \(writerFailure).")
             lastSaveNote = [note, lastSaveNote].compactMap { $0 }.joined(separator: " ")
-            onDebugEvent?("Recording writer failed: \(writerFailure)")
+            onDebugEvent?("Recording writer failed")
         }
 
         // Final caption collection

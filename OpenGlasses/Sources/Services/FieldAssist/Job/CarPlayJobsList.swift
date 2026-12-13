@@ -30,6 +30,31 @@ enum CarPlayJobsList {
         case readSendQueue
         /// Open a job ahead's two actions, Brief and Directions (Plan FO P3c).
         case openUpcomingJob(id: String)
+        /// Read the five prompts aloud and record hands-free (Plan IM P1).
+        case recordExperience
+        /// Read the site prompts aloud and record a site hands-free (Plan IM P4).
+        case recordSite
+        /// End the recording running now, keeping what was said.
+        case stopExperienceRecording
+    }
+
+    /// The "Record experience" row (Plan IM P1): not there, offered, or recording.
+    enum ExperienceRow: Equatable {
+        /// Withheld: Medical Compliance, Field Assist off, or a licence without team learnings.
+        case hidden
+        /// Shown. A lapsed licence is shown it too, and the recorder says why it can't start.
+        case offered
+        case recording
+        /// Recording a site (Plan IM P4): the same Stop row, saying what it records.
+        case recordingSite
+    }
+
+    /// The row's state from the recorder's verdict, whether it is busy and what it records.
+    static func experienceRow(verdict: ExperienceRecordingAvailability.Verdict, recorderBusy: Bool,
+                              recordingKind: ExperienceRecording.Kind = .experience) -> ExperienceRow {
+        guard verdict.isOffered else { return .hidden }
+        guard recorderBusy else { return .offered }
+        return recordingKind == .site ? .recordingSite : .recording
     }
 
     /// What a job ahead offers on the car screen. Two rows, no more: the brief is spoken, and
@@ -60,6 +85,11 @@ enum CarPlayJobsList {
         if job.destination != nil { actions.append(.directions(jobId: job.id)) }
         return actions
     }
+
+    /// The experience row's id, stable across Record and Stop so the car keeps its place.
+    static let experienceRowId = "record-experience"
+    /// The "Tell me about this site" row's id (Plan IM P4), shown beside Record experience.
+    static let siteRowId = "record-site"
 
     /// How many jobs ahead the car screen carries.
     static let upcomingLimit = 5
@@ -105,7 +135,8 @@ enum CarPlayJobsList {
                      boundThreadId: String?,
                      debriefAvailable: Bool = false,
                      stagedSends: Int = 0,
-                     upcoming: [UpcomingJob] = []) -> [Row] {
+                     upcoming: [UpcomingJob] = [],
+                     experience: ExperienceRow = .hidden) -> [Row] {
         var rows: [Row] = []
         if stagedSends > 0 {
             rows.append(Row(id: "send-queue",
@@ -121,6 +152,30 @@ enum CarPlayJobsList {
                             detail: active.pausedAt == nil ? String(localized: "In progress") : String(localized: "Paused"),
                             isActiveJob: true,
                             selection: .resumeActiveJob(threadId: boundThreadId)))
+        }
+        // Record experience (Plan IM P1), after the open job: drive time is when a technician
+        // records what they know, and a recording made with a job open files on that job.
+        switch experience {
+        case .hidden:
+            break
+        case .offered:
+            rows.append(Row(id: experienceRowId,
+                            title: String(localized: "Record experience"),
+                            detail: String(localized: "One case per recording"),
+                            isActiveJob: false,
+                            selection: .recordExperience))
+            rows.append(Row(id: siteRowId,
+                            title: ExperienceRecorderCopy.siteTitle,
+                            detail: String(localized: "Units and how they connect"),
+                            isActiveJob: false,
+                            selection: .recordSite))
+        case .recording, .recordingSite:
+            rows.append(Row(id: experienceRowId,
+                            title: String(localized: "Stop recording"),
+                            detail: experience == .recordingSite ? String(localized: "Recording a site")
+                                                                 : String(localized: "Recording experience"),
+                            isActiveJob: false,
+                            selection: .stopExperienceRecording))
         }
         // Jobs ahead, after the open job and before the finished ones: the day's work in the order
         // it happens. Number (or site) and when — never the fault report, never the contact.

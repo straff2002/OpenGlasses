@@ -322,6 +322,22 @@ final class ResponsesContextRecoveryTests: XCTestCase {
         XCTAssertFalse(LLMService.replacingFieldInstructions(changed, fresh: nil).contains("new equipment"))
     }
 
+    func testSplitResponsesPromptKeepsOnlyOneCopyOfFieldContext() throws {
+        let head = "Stable instructions"
+        let tail = "Job\n<field_assist_context>old equipment</field_assist_context>\nFigure attached"
+        let refreshed = LLMService.replacingFieldInstructions(stable: head, volatile: tail, fresh: "current equipment")
+        XCTAssertEqual(refreshed.stable, head)
+        XCTAssertEqual(refreshed.volatile, "Job\n<field_assist_context>\ncurrent equipment\n</field_assist_context>\nFigure attached")
+
+        let cleared = LLMService.replacingFieldInstructions(stable: refreshed.stable, volatile: refreshed.volatile, fresh: nil)
+        XCTAssertEqual(cleared.stable, head)
+        XCTAssertEqual(cleared.volatile, "Job\n\nFigure attached")
+
+        let combined = LLMService.replacingFieldInstructions(stable: head + "\n" + tail, volatile: nil, fresh: "current equipment")
+        XCTAssertEqual(combined.stable, head + "\n" + (try XCTUnwrap(refreshed.volatile)))
+        XCTAssertNil(combined.volatile)
+    }
+
     func testCatalogCannotCarryAcrossAccountsOrAnonymousSignIn() {
         let suite = "ChatGPTContextCatalogTests.\(UUID().uuidString)"
         let original = ChatGPTContextCatalog.store

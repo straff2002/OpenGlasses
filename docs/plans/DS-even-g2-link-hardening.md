@@ -1,6 +1,6 @@
 # Plan DS — Even G2 Link Hardening and Display Fidelity
 
-**Status:** 📝 Drafted (2026-08-27)
+**Status:** 📝 Drafted (2026-08-27) · amended 2026-10-10 (P0) and 2026-12-13 (width-table source, input debounce, page heartbeat)
 **Origin:** 2026-08-27 ecosystem review — protocol behaviors verified absent from our G2 backend,
 each one a class of field failure that bench testing (foregrounded, both lenses healthy) never shows.
 **Priority:** P1 (heartbeat) prevents silent background link death; P2 (wake word) prevents a
@@ -143,3 +143,31 @@ phase's PR, and AH's row gets no new status.
 Deferred list addition: the review notes outside work on a G2 rasteriser with ink-budget and
 contrast-lint tests. We have no raster path on any backend; if one appears, those test ideas
 belong with it.
+
+## Amendment 2026-12-13: a source for the width table, input debounce, and two heartbeats that are not one
+
+Status unchanged: 📝 drafted, nothing built. Read with Plan [AH](even-display-backend.md)'s
+amendment of the same day: if AH adopts the vendor's SDK for enterprise glasses, P0–P3 and P5 here
+become the SDK's job on that path (it fences connect attempts by generation, requires both temples,
+and owns reassembly and ACKs), and this plan then covers only our own transport, if it is kept.
+P4 and the input rules below apply on either path.
+
+**P4 has its table.** The vendor publishes the G2's font metrics as `@evenrealities/pretext` (MIT,
+npm, read at 0.1.4): per-glyph advance widths with a wrap measure, a 27 px line height and the 576 px
+panel width. Generate the `TextFitMeasuring` JSON resource from it (a build-time script, the package
+is not linked), keep the fixed 44-character budget as the fallback for glyphs outside the table,
+and credit it in About. The `EvenScreenRenderer` comment that assumes about 12 px a cell goes when
+this lands.
+
+**Two heartbeats.** Decision 1's 10 s keepalive is about iOS reclaiming a backgrounded BLE link, per
+lens. The vendor's contract has a separate **page heartbeat**: 5,000 ms after each ACK while a
+display page is open, without which the glasses retire the page. They answer different failures. If
+our own transport is kept, it needs both; do not fold one into the other.
+
+**Input rules for AH Phase 2** (reported by people building on the vendor's web runtime; unverified
+on our hardware, cheap to build in as a pure `EvenInputDebounce` with tests):
+
+- two taps within 90 ms are one tap;
+- a single click is delivered after a double click: suppress a single for 450 ms after a double;
+- a scroll event within 80 ms of a text update is the update's echo, not the wearer;
+- the ring and the temples arrive on one event stream and are told apart by a source field.

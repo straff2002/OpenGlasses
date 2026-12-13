@@ -244,7 +244,7 @@ enum ToolExposureCore {
         // Named by the prompt's mandatory routing rule (`SystemPromptBuilder.routingRules`).
         "health_check",
         // "What can you do for me?" (Plan KH P1): the first thing a new person asks, on any model.
-        "discover_capabilities",
+        "discover_capabilities", "app_help",
     ]
 
     /// The sight tools accessibility mode registers (`NativeToolRegistry`).

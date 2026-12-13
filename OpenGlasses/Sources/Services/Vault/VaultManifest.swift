@@ -62,6 +62,20 @@ struct VaultManifest: Codable, Equatable {
     /// that does not set it, so such a manifest encodes exactly as it did. An older build ignores
     /// the key, which is why a sealed vault states the build it needs.
     let vaultOnly: Bool?
+    /// Plan IM decision 4: `"equipment_types": ["dryer", "dishwasher"]`, the closed list the
+    /// equipment type of a symptom learning comes from — the only way a team learning names
+    /// equipment without a model, and what keeps a dryer's finding from answering for a dishwasher.
+    /// Nil, and absent from the JSON, on every vault that does not declare one, so such a manifest
+    /// encodes exactly as it did. A malformed list refuses the manifest (`VaultPackRules`), as
+    /// `sites` does: it bounds what answers.
+    let equipmentTypes: [String]?
+    /// Plan MV P1: the vault's fact words (`VaultFactWords`), a file of its own beside `files`. It is
+    /// read by the app to understand the vault's tables and what a technician says, and is never
+    /// core: it is taken out of `files` if a manifest lists it there too, so it can't reach a
+    /// prompt. Baseline only, as `sites` is. Nil, and absent from the JSON, on every vault that does
+    /// not name one, so such a manifest encodes exactly as it did. A malformed value, or a path
+    /// `factsFile` won't read, means no words and never a refused manifest.
+    let facts: String?
 
     struct Gating: Codable, Equatable {
         /// IAP product identifier required to unlock this vault. Nil = free.
@@ -91,7 +105,7 @@ struct VaultManifest: Codable, Equatable {
                       gating: gating, promptRules: promptRules,
                       sourceAttributionFormat: sourceAttributionFormat,
                       sourceAttributionRequired: sourceAttributionRequired, trades: trades,
-                      sites: sites, vaultOnly: vaultOnly)
+                      sites: sites, vaultOnly: vaultOnly, equipmentTypes: equipmentTypes, facts: facts)
     }
 
     /// Location of a document relative to the vault root.
@@ -119,6 +133,8 @@ struct VaultManifest: Codable, Equatable {
         case trades
         case sites
         case vaultOnly = "vault_only"
+        case equipmentTypes = "equipment_types"
+        case facts
     }
 
     init(
@@ -136,12 +152,14 @@ struct VaultManifest: Codable, Equatable {
         sourceAttributionRequired: Bool = true,
         trades: [String]? = nil,
         sites: [String]? = nil,
-        vaultOnly: Bool? = nil
+        vaultOnly: Bool? = nil,
+        equipmentTypes: [String]? = nil,
+        facts: String? = nil
     ) {
         self.id = id
         self.name = name
         self.version = version
-        self.files = files
+        self.files = Self.coreFiles(files, facts: facts)
         self.proceduresDir = proceduresDir
         self.documentsDir = documentsDir
         self.documents = documents
@@ -153,6 +171,8 @@ struct VaultManifest: Codable, Equatable {
         self.trades = trades
         self.sites = sites
         self.vaultOnly = vaultOnly
+        self.equipmentTypes = equipmentTypes
+        self.facts = facts
     }
 
     /// Hand-written so every manifest authored before the reference tier existed — and every
@@ -162,7 +182,9 @@ struct VaultManifest: Codable, Equatable {
         id = try c.decode(String.self, forKey: .id)
         name = try c.decode(String.self, forKey: .name)
         version = try c.decode(String.self, forKey: .version)
-        files = try c.decodeIfPresent([String].self, forKey: .files) ?? []
+        // Ignored when malformed, like `trades`: without its words the vault still works.
+        facts = (try? c.decodeIfPresent(String.self, forKey: .facts)) ?? nil
+        files = Self.coreFiles(try c.decodeIfPresent([String].self, forKey: .files) ?? [], facts: facts)
         proceduresDir = try c.decodeIfPresent(String.self, forKey: .proceduresDir)
         documentsDir = try c.decodeIfPresent(String.self, forKey: .documentsDir)
         documents = try c.decodeIfPresent([VaultDocument].self, forKey: .documents) ?? []
@@ -179,10 +201,40 @@ struct VaultManifest: Codable, Equatable {
         // A malformed `vault_only` refuses the manifest too: read as false, a seal the author asked
         // for would silently not be there.
         vaultOnly = try c.decodeIfPresent(Bool.self, forKey: .vaultOnly)
+        // A malformed `equipment_types` refuses the manifest too: read as absent, every symptom
+        // learning the author meant to bound would answer everywhere.
+        equipmentTypes = try c.decodeIfPresent([String].self, forKey: .equipmentTypes)
     }
+
+    /// The vault's closed list of equipment types (Plan IM decision 4); empty when it declares none.
+    var equipmentTypeList: [String] { equipmentTypes ?? [] }
 
     /// The site documents this vault lists; empty for every vault without them.
     var siteFiles: [String] { sites ?? [] }
+
+    /// Where the vault's fact words are, when `facts` names a file the app will read: a JSON file at
+    /// the vault's own root, and none of the app's own records. Anything else is read as no file, so
+    /// nothing outside the vault's folder, and no other file in it, is ever read or copied for this.
+    var factsFile: String? { Self.readableFactsFile(facts) }
+
+    private static func readableFactsFile(_ facts: String?) -> String? {
+        guard let facts, !facts.hasPrefix("."), !facts.hasPrefix("_"), !facts.contains("/"), !facts.contains("\\"),
+              (facts as NSString).pathExtension.lowercased() == "json", facts.count <= 100,
+              !reservedFiles.contains(facts.lowercased()) else { return nil }
+        return facts
+    }
+
+    /// The app's own JSON records at a vault's root. Its others begin with "_" or ".".
+    private static let reservedFiles: Set<String> = ["manifest.json", "pack.json", "table-checks.json",
+                                                     "vault-archive.json", "vault-received.json"]
+
+    /// `files` without the fact words, however either is spelled. A `facts` value the app won't
+    /// read takes nothing out: it must never be a way to drop a core file such as `safety.md`.
+    private static func coreFiles(_ files: [String], facts: String?) -> [String] {
+        guard let facts = readableFactsFile(facts) else { return files }
+        let key = VaultPackRules.layerFileKey(facts)
+        return files.filter { VaultPackRules.layerFileKey($0) != key }
+    }
 
     /// Whether a job on this vault is sealed to it (Plan KE). Absent and false read the same.
     var isVaultOnly: Bool { vaultOnly == true }
@@ -234,6 +286,10 @@ struct VaultDocument: Codable, Equatable {
     /// Plan LV: where the document came from. Nil, and absent from the JSON, when not recorded (every
     /// document laid in before the field existed). A value this build does not know reads as nil.
     let origin: Origin?
+    /// Plan NY P4: a company chose this copy to answer for its work, whatever newer copy is
+    /// loaded (owner decision 2026-12-07). Read when present; nil, and absent from the JSON, when
+    /// not set, so a manifest without it encodes exactly as before.
+    let pinned: Bool?
 
     /// Where a document in a vault came from.
     enum Origin: String, Codable, Equatable, Sendable {
@@ -248,9 +304,10 @@ struct VaultDocument: Codable, Equatable {
     init(file: String, title: String, kind: String? = nil,
          source: String? = nil, sourceUrl: String? = nil, capturedManual: CapturedManualReview? = nil,
          edition: String? = nil, personalCapture: Bool? = nil, personalReadingCopy: Bool? = nil,
-         revision: String? = nil, origin: Origin? = nil) {
+         revision: String? = nil, origin: Origin? = nil, pinned: Bool? = nil) {
         self.revision = revision
         self.origin = origin
+        self.pinned = pinned
         self.personalCapture = personalCapture
         self.personalReadingCopy = personalReadingCopy
         self.file = file
@@ -263,7 +320,7 @@ struct VaultDocument: Codable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case file, title, kind, source, edition, personalCapture, personalReadingCopy, revision, origin
+        case file, title, kind, source, edition, personalCapture, personalReadingCopy, revision, origin, pinned
         case sourceUrl = "source_url"
         case capturedManual = "captured_manual"
     }
@@ -279,6 +336,7 @@ struct VaultDocument: Codable, Equatable {
         // Informational: a malformed or unknown value is ignored, never a refused manifest.
         revision = (try? c.decodeIfPresent(String.self, forKey: .revision)) ?? nil
         origin = (try? c.decodeIfPresent(Origin.self, forKey: .origin)) ?? nil
+        pinned = (try? c.decodeIfPresent(Bool.self, forKey: .pinned)) ?? nil
         capturedManual = c.contains(.capturedManual) ? try c.decode(CapturedManualReview.self,forKey:.capturedManual) : nil
         if let review = capturedManual, !review.valid {
             throw DecodingError.dataCorruptedError(forKey:.capturedManual,in:c,debugDescription:"Invalid photographed-manual review metadata")
@@ -305,6 +363,6 @@ extension VaultPackRules.Manifest {
     init(_ manifest: VaultManifest) {
         self.init(id: manifest.id, name: manifest.name, files: manifest.files, documentCount: manifest.documents.count,
                   promptRules: manifest.promptRules, gatingIAP: manifest.gating.iap, hasSites: manifest.sites != nil,
-                  proceduresDir: manifest.proceduresDir)
+                  proceduresDir: manifest.proceduresDir, equipmentTypes: manifest.equipmentTypes)
     }
 }

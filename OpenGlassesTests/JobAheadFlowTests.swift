@@ -132,15 +132,40 @@ final class JobAheadFlowTests: XCTestCase {
 
     // MARK: - The brief, against the bundled vault
 
-    func testTheBriefReadsTheBundledVaultsCodeTableAndIsSavedOnTheJob() throws {
+    /// Plan NN: the built-in vault lists no brand codes, so a brief takes no meaning for one from it.
+    func testTheBriefTakesNoCodeMeaningFromTheBundledVaultAndIsSavedOnTheJob() throws {
         let job = try XCTUnwrap(flow.addUpcomingJob(jobAhead()))
         let brief = try XCTUnwrap(flow.assembleBrief(jobId: job.id, vaultId: "refrigeration"))
-        let candidates = brief.section(.faultCandidates).items
-        let lennox = try XCTUnwrap(candidates.first { $0.text.hasPrefix("E200:") })
-        XCTAssertTrue(lennox.text.contains("Low refrigerant pressure"))
-        XCTAssertTrue(lennox.citation.contains("error_codes.md"))
-        XCTAssertTrue(lennox.citation.contains("Lennox"), "the row under this job's make ranks first")
+        XCTAssertFalse(brief.section(.faultCandidates).items.contains { $0.citation.contains("error_codes.md") },
+                       "\(brief.section(.faultCandidates).items)")
         XCTAssertEqual(upcoming.job(id: job.id)?.brief, brief)
+    }
+
+    /// A technician's edited copy of the file is still theirs: its rows reach the brief. (The code
+    /// and the maker are made up.)
+    func testTheBriefReadsACodeTheTechnicianAddedToTheirCopy() throws {
+        let store = try XCTUnwrap(VaultRegistry.shared.store(forId: "refrigeration"))
+        let copy = store.overlayRoot.appendingPathComponent("error_codes.md")
+        let before = try? Data(contentsOf: copy)
+        defer {
+            if let before { try? before.write(to: copy) } else { try? FileManager.default.removeItem(at: copy) }
+        }
+        try store.write("error_codes.md", contents: """
+        # Error Codes
+
+        ## Acme (test controller)
+
+        | Code | Meaning | First-line check | Manual and page |
+        |------|---------|------------------|-----------------|
+        | E200 | Made-up fault | Check the made-up part | Acme test manual, p. 12 |
+        """)
+
+        let job = try XCTUnwrap(flow.addUpcomingJob(jobAhead()))
+        let brief = try XCTUnwrap(flow.assembleBrief(jobId: job.id, vaultId: "refrigeration"))
+        let row = try XCTUnwrap(brief.section(.faultCandidates).items.first { $0.text.hasPrefix("E200:") })
+        XCTAssertTrue(row.text.contains("Made-up fault"), row.text)
+        XCTAssertTrue(row.citation.contains("error_codes.md"), row.citation)
+        XCTAssertTrue(row.citation.contains("Acme"), row.citation)
     }
 
     func testBriefingAloudSpeaksThroughTheApp() async throws {

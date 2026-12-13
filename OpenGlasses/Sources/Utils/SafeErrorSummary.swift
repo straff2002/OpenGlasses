@@ -55,6 +55,10 @@ struct SafeErrorSummary: Equatable, CustomStringConvertible {
         /// An on-device model this phone cannot run now (not supported, switched off, still
         /// downloading). The detail is the reason.
         case unavailableOnDevice
+        /// Apple's on-device model failed with an error that isn't one of its own types. The detail
+        /// is the end of the error's domain and the code is its own: the framework's, never a
+        /// server's, so `TechnicalEventLine` keeps it (`AppleModelFailure`).
+        case onDeviceModelFailed
         case unknown
     }
 
@@ -117,6 +121,10 @@ struct SafeErrorSummary: Equatable, CustomStringConvertible {
         }
         if let llm = error as? LLMError {
             self = Self.model(llm)
+            return
+        }
+        if let apple = error as? AppleModelFailure {
+            self = apple.summary
             return
         }
         // Raised before anything was sent; its description is a sentence and is never read.

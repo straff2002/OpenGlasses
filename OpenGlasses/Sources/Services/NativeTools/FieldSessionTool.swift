@@ -12,6 +12,8 @@ final class FieldSessionTool: NativeTool {
     /// identically however the job was started — tool call, quick action, or (P2) the Job tab.
     /// Nil in headless contexts, where the service call alone is the whole behaviour.
     private let flow: GuidedJobFlow?
+    /// Which vaults a new job may use (Plan NN): the list the model gets, and what it may start in.
+    private let jobVaults: JobVaults
     /// The technician's words this turn, read when a job ends: a passed test said in the same
     /// breath as "close the job" goes on the record even when the model leaves `test_result` out,
     /// and a job ends only when those words ask for it (Plan KD P0).
@@ -19,11 +21,12 @@ final class FieldSessionTool: NativeTool {
     /// What the assistant said last, so "yes" to "shall I close the job?" ends it.
     private let previousReply: @MainActor () -> String?
 
-    init(service: FieldSessionService? = nil, flow: GuidedJobFlow? = nil,
+    init(service: FieldSessionService? = nil, flow: GuidedJobFlow? = nil, jobVaults: JobVaults? = nil,
          currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() },
          previousReply: @escaping @MainActor () -> String? = { TechnicianWords.previousReply() }) {
         sessionService = service
         self.flow = flow
+        self.jobVaults = jobVaults ?? .shared
         self.currentUtterance = currentUtterance
         self.previousReply = previousReply
     }
@@ -135,7 +138,7 @@ final class FieldSessionTool: NativeTool {
             ],
             "outcome": [
                 "type": "string",
-                "description": "On 'end': 'resolved' (default), 'escalated', 'deferred', or 'cancelled'."
+                "description": "On 'end': 'resolved' (default) — fixed; 'unresolved' — the technician says the job failed, wasn't or couldn't be fixed, and closes it with no return visit and no handover; 'deferred' — not fixed, someone is coming back; 'escalated' — not fixed, handed on to someone else; or 'cancelled'. Use the outcome the technician said."
             ],
             "test_result": [
                 "type": "string",
@@ -210,17 +213,20 @@ final class FieldSessionTool: NativeTool {
         if let value = args["vault"], !(value is String), !(value is NSNull) {
             return "Could not start session: vault must be an installed ID, name, or 'default'. No session was changed."
         }
-        let vaultId: String
-        do {
-            vaultId = try VaultSelection.resolve(args["vault"] as? String,
-                                                 defaultId: Config.fieldAssistDefaultVaultId,
-                                                 manifests: VaultRegistry.shared.allManifests)
-        } catch {
-            return "Could not start session: \(error.localizedDescription) No session was changed. \(vaultSummary()) Do not substitute another vault; ask the user to choose."
+        let resolved = Result {
+            try VaultSelection.resolve(args["vault"] as? String, selection: jobVaults.decision().selection,
+                                       manifests: jobVaults.listedManifests())
         }
         if let active = service.activeSession {
             let name = VaultRegistry.shared.manifest(id: active.vaultId)?.name ?? active.vaultId
-            return "No new session was started. The active job uses \(name) [\(active.vaultId)]. The requested vault is [\(vaultId)]. Changing the default does not change an active job. Ask the user whether to finish the current job before starting another; do not end it automatically."
+            let requested = (try? resolved.get()).map { " The requested vault is [\($0)]." } ?? ""
+            return "No new session was started. The active job uses \(name) [\(active.vaultId)].\(requested) Changing the default does not change an active job. Ask the user whether to finish the current job before starting another; do not end it automatically."
+        }
+        let vaultId: String
+        do {
+            vaultId = try resolved.get()
+        } catch {
+            return "Could not start session: \(error.localizedDescription) No session was changed. \(vaultSummary()) Do not substitute another vault; ask the user to choose."
         }
         let assetId = args["asset_id"] as? String
         let modeRaw = (args["mode"] as? String) ?? Config.fieldAssistDefaultMode
@@ -232,6 +238,7 @@ final class FieldSessionTool: NativeTool {
 
         do {
             let session: FieldSession
+            jobVaults.showVault(vaultId)
             if let flow {
                 session = try flow.startJob(vaultId: vaultId, assetId: assetId, mode: mode,
                                             jobReference: jobReference)
@@ -303,15 +310,7 @@ final class FieldSessionTool: NativeTool {
         return "The app has just read that part of the brief aloud. Do not repeat it."
     }
 
-    private func vaultSummary() -> String {
-        let registry = VaultRegistry.shared
-        let defaultId = Config.fieldAssistDefaultVaultId
-        let defaultName = registry.manifest(id: defaultId)?.name ?? "Unavailable"
-        let choices = registry.allManifests.map { manifest in
-            "• \(manifest.name) [\(manifest.id)]" + (registry.isUnlocked(manifest) ? "" : " (locked)")
-        }
-        return "Configured default for new jobs: \(defaultName) [\(defaultId)]. Installed vaults:\n" + choices.joined(separator: "\n")
-    }
+    private func vaultSummary() -> String { jobVaults.toolSummary() }
 
     private func setJobReference(args: [String: Any], service: FieldSessionService) -> String {
         guard service.activeSession != nil else {
@@ -442,16 +441,29 @@ final class FieldSessionTool: NativeTool {
     }
 
     private func endSession(args: [String: Any], service: FieldSessionService) async -> String {
-        let outcomeRaw = (args["outcome"] as? String) ?? "resolved"
-        let outcome = FieldSession.Outcome(rawValue: outcomeRaw) ?? .resolved
-        // Before anything is recorded: a refused end writes no passed check either.
-        if let refusal = Self.endRefusal(outcome: outcome, said: currentUtterance(), previousReply: previousReply()) {
-            return refusal
+        let said = currentUtterance()
+        let prior = previousReply()
+        if let said, TechnicianRequest.asksToKeepJobOpen(said) {
+            flow?.cancelPendingVoiceClose()
+            return "The job stays open as requested."
         }
-        if outcome == .resolved, let passed = Self.passedTest(stated: args["test_result"] as? String,
-                                                              said: currentUtterance()) {
+        let outcome: FieldSession.Outcome
+        switch Self.closingOutcome(argument: args["outcome"] as? String, said: said) {
+        case .close(let decided): outcome = decided
+        case .refuse(let why): return why
+        }
+        let refusal = Self.endRefusal(outcome: outcome, said: said, previousReply: prior)
+        // Before anything is recorded: a refused end writes no passed check either.
+        if refusal == nil, outcome == .resolved,
+           let passed = Self.passedTest(stated: args["test_result"] as? String, said: said) {
             service.recordPassedFinalCheck(note: passed)
         }
+        if flow?.hasPendingVoiceClose == true, refusal != nil || outcome == .resolved {
+            return "The close is already pending. Record the technician's evidence choice and any other "
+                + "changes they asked for. The app resumes the close after this turn's tools finish."
+        }
+        if let refusal { return refusal }
+        if outcome != .resolved { flow?.cancelPendingVoiceClose() }
         do {
             // Through the flow when there is one: finishing the job is one of the two things that
             // really do end its conversation (Plan FO P1), and the flow's close sequence is the one
@@ -462,13 +474,43 @@ final class FieldSessionTool: NativeTool {
             let billing = WorkRecord.billingSummary(
                 seconds: session.billableSeconds, basis: session.billingBasis,
                 minutesPerUnit: session.minutesPerBillingUnit)
-            return Self.endedResult(outcome: outcome, billing: billing, said: currentUtterance(),
-                                    previousReply: previousReply())
+            return Self.endedResult(outcome: outcome, billing: billing, said: said, previousReply: prior)
         } catch FieldSessionError.jobCloseHeld(let question) {
+            if let said {
+                let prepareReport = TechnicianRequest.asksForReport(said)
+                    || TechnicianRequest.confirmsReport(said, previousReply: prior)
+                flow?.holdCloseForEvidence(outcome: outcome, prepareReport: prepareReport, question: question)
+            }
             return question
         } catch {
             return "Could not end session: \(error.localizedDescription)"
         }
+    }
+
+    /// The outcome a close records, or why it is refused (Plan KR follow-up, build 808).
+    enum ClosingOutcome: Equatable {
+        case close(FieldSession.Outcome)
+        case refuse(String)
+    }
+
+    /// The outcome a close records. **The technician's own words win**: an outcome they named in
+    /// the closing request (`TechnicianRequest.statedOutcome`) is recorded whatever the model
+    /// passed — "close the job as failed" was recorded as the model's `deferred`. Otherwise the
+    /// model's argument, read by `FieldSession.Outcome.closing` (so `failed`, `not_fixed` and
+    /// `unsuccessful` are `unresolved`); no argument is `resolved`, as before. A value that names
+    /// no closing outcome is refused with the valid ones listed — it was recorded as `resolved`,
+    /// which said a job was fixed that nobody had said was. Pure.
+    static func closingOutcome(argument: String?, said: String?) -> ClosingOutcome {
+        if let said, let stated = TechnicianRequest.statedOutcome(said) { return .close(stated) }
+        guard let argument = argument?.trimmingCharacters(in: .whitespacesAndNewlines), !argument.isEmpty else {
+            return .close(.resolved)
+        }
+        guard let outcome = FieldSession.Outcome.closing(argument) else {
+            let valid = FieldSession.Outcome.closingOutcomes.map { "'\($0.rawValue)'" }.joined(separator: ", ")
+            return .refuse("Not ended — '\(argument)' is not an outcome. The job stays open. Call field_session "
+                + "'end' again with outcome one of \(valid): the one the technician said.")
+        }
+        return .close(outcome)
     }
 
     /// What a close returns (Plan KR P5). The job is closed, not its report: `deliver_report` still

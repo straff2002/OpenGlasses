@@ -38,6 +38,14 @@ final class PersonalManualLibrary: ObservableObject {
         var original: URL {
             VaultImporter.baselineDirectory(for: manifest.id).appendingPathComponent(manifest.documentRelativePath(document))
         }
+        /// This book as a copy of its work (Plan NY P4), once indexed: keyed by its stored document
+        /// id and named by its own title, never its label (the label's short id would make every
+        /// copy a work of its own).
+        var copy: ManualCopy? {
+            entry.map { ManualCopy(id: $0.documentId, title: document.title, kind: document.kind, edition: document.edition,
+                                   printed: $0.printedRevision, contentHash: $0.contentHash,
+                                   pinned: document.pinned == true) }
+        }
         var pdf: URL {
             if let captured, let url = try? CapturedManualStore.shared?.file(captured, name: "pages.pdf") { return url }
             return VaultImporter.baselineDirectory(for: manifest.id)
@@ -48,7 +56,7 @@ final class PersonalManualLibrary: ObservableObject {
     static var canManage: Bool {
         !AdminGate.shared.isRestricted && !Config.hipaaMode && FieldAssistEntitlement.shared.has(.personalManuals)
     }
-    static var permitted: Bool { !Config.fieldAssistActive && canManage && Config.myManualsEnabled }
+    static var permitted: Bool { !ManualAuthority.isWork && canManage && Config.myManualsEnabled }
 
     var manuals: [Manual] {
         let installed = VaultImporter.installedManifests().filter {
@@ -162,7 +170,7 @@ final class PersonalManualLibrary: ObservableObject {
 
     func accessRefusal() -> String? {
         if Self.canManage && !Config.myManualsEnabled { return "Manual answers are switched off in Settings > \(SettingsHub.path(to: .myManuals, on: .current))." }
-        switch ManualSource.resolve(fieldActive: Config.fieldAssistActive, restricted: AdminGate.shared.isRestricted,
+        switch ManualSource.resolve(fieldActive: ManualAuthority.isWork, restricted: AdminGate.shared.isRestricted,
             medical: Config.hipaaMode, sessionAvailable: FieldSessionService.shared.activeVault != nil,
             ownManuals: FieldAssistEntitlement.shared.has(.personalManuals), libraryAvailable: !available.isEmpty) {
         case .library: return nil
@@ -177,11 +185,16 @@ final class PersonalManualLibrary: ObservableObject {
         if let reason = accessRefusal() { throw ManualLibraryAdmission.Failure.refused(reason) }
         prepareMemory()
         let ids = selectedManualIDs
-        let all = ids.isEmpty ? available : available.filter { ids.contains($0.id) }
+        var all = ids.isEmpty ? available : available.filter { ids.contains($0.id) }
         guard ids.isEmpty || all.count == ids.count else {
             throw ManualLibraryAdmission.Failure.refused("A selected manual is no longer available. Open My Manuals and update the manuals selected for this chat. No other books were searched.")
         }
         let filter = document?.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Plan NY P4: among the books searched, a superseded or duplicate copy does not answer
+        // unless the words ask for the older one. A book named as `document` is the model's choice.
+        if Config.manualRevisionsEnabled, filter?.isEmpty ?? true {
+            all = Self.answering(all, said: query)
+        }
         let matching: [Manual]
         if let filter, !filter.isEmpty {
             matching = all.filter { $0.label.localizedCaseInsensitiveContains(filter) || $0.id == filter }
@@ -193,20 +206,70 @@ final class PersonalManualLibrary: ObservableObject {
         } else { matching = all }
         let explicitlySelectedSet = !ids.isEmpty && (filter == nil || filter?.isEmpty == true)
         guard matching.count == 1 || (multiple && explicitlySelectedSet && !matching.isEmpty) else {
-            throw ManualLibraryAdmission.Failure.refused("Choose the manual to use: " +
-                (matching.isEmpty ? all : matching).map(\.label).joined(separator: "; ") +
-                ". Select one or more books in My Manuals for this chat, or pass a specific title or identifier as 'document'. Keep each manual's service values separate.")
+            throw ManualNotChosen(labels: (matching.isEmpty ? all : matching).map(\.label))
         }
         return matching
     }
 
+    /// Several manuals fit and nothing says which: the reply asks.
+    private struct ManualNotChosen: LocalizedError {
+        let labels: [String]
+        var errorDescription: String? {
+            "Choose the manual to use: " + labels.joined(separator: "; ") +
+                ". Select one or more books in My Manuals for this chat, or pass a specific title or identifier as 'document'. Keep each manual's service values separate."
+        }
+    }
+
     private func tagged(_ rows: [DocumentStore.Passage], manual: Manual) -> [DocumentStore.Passage] {
-        (documents?.withPrintedLabels(rows) ?? rows).map { row in
+        // Plan NY P4 item 6: the book's revision on its Source line, beside the label it resolves by.
+        let edition = Config.manualRevisionsEnabled ? manual.copy?.revisionLabel : nil
+        return (documents?.withPrintedLabels(rows) ?? rows).map { row in
             DocumentStore.Passage(documentId: row.documentId, documentName: manual.label, chunkIndex: row.chunkIndex,
                 text: row.text, similarity: row.similarity, page: row.page, section: row.section,
                 kind: row.kind, figure: row.figure, source: .manual, termRule: row.termRule,
-                vectorPending: row.vectorPending, pageBreaks: row.pageBreaks, printedLabels: row.printedLabels)
+                vectorPending: row.vectorPending, pageBreaks: row.pageBreaks, printedLabels: row.printedLabels,
+                sourceEdition: edition)
         }
+    }
+
+    // MARK: - Copies of one manual (Plan NY P4)
+
+    /// Of `manuals`, the ones that answer for `said`: a duplicate copy never, and of a work in
+    /// editions the newest (or the one asked for by revision, year, "the previous edition", or a
+    /// request to compare). A book not yet indexed is left as it is. Pure over the books.
+    static func answering(_ manuals: [Manual], said: String?) -> [Manual] {
+        let copies = manuals.compactMap(\.copy)
+        guard copies.count > 1 else { return manuals }
+        let editions = DocumentEditions(copies: copies)
+        guard let allowed = editions.searchableKeys(for: EditionRequest.parse(said, editions: editions),
+                                                    among: copies.map(\.id)) else { return manuals }
+        let kept = manuals.filter { manual in manual.copy.map { allowed.contains($0.id) } ?? true }
+        return kept.isEmpty ? manuals : kept
+    }
+
+    /// What My Manuals says beside a book, once per pair (Plan NY P4 item 7): another copy of the
+    /// same work is newer, or is the same manual. Keyed by the book's `Manual.id`. Empty with the
+    /// switch off, during a job, and when the books can't be managed here.
+    func copyNotices() -> [String: ManualCopyNotice] {
+        guard Config.manualRevisionsEnabled, Self.canManage, FieldSessionService.shared.activeSession == nil else { return [:] }
+        let own = manuals.filter { $0.captured == nil }.compactMap { manual in
+            manual.copy.map { ManualCopyNotice.Own(manualId: manual.id, copy: $0) }
+        }
+        guard !own.isEmpty else { return [:] }
+        let others = VaultImporter.installedManifests()
+            .filter { !$0.isPersonalLibrary && VaultRegistry.shared.isUnlocked($0) }
+            .flatMap { manifest in
+                ManualCopy.copies(manifest: manifest, ledger: VaultImporter.documentLedger(for: manifest.id))
+                    .map { ManualCopyNotice.Other(copy: $0, place: manifest.name) }
+            }
+        let notices = ManualCopyNotice.notices(own: own, others: others, said: ManualCopyNoticeRecord.said())
+        return Dictionary(notices.map { ($0.manualId, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// The wearer has read a notice: it is not shown again for that pair.
+    func dismiss(_ notice: ManualCopyNotice) {
+        ManualCopyNoticeRecord.markSaid(notice)
+        revision += 1
     }
 
     func lookup(_ args: [String: Any], documentStore: DocumentStore?) -> String {
@@ -235,7 +298,7 @@ final class PersonalManualLibrary: ObservableObject {
                 let availability: (String) -> Bool = manual.captured != nil
                     ? { [weak self] in self?.canReadCapturedNamespace($0) == true }
                     : VaultManualRemoval.availabilityCheck(forVault: manual.manifest.id, documentStore: store)
-                let retriever = VaultRetriever(query: { [self] text, limit in
+                var retriever = VaultRetriever(query: { [self] text, limit in
                     tagged(store.query(text, limit: limit, namespace: namespace, documentIds: ids), manual: manual)
                 }, tokenSearch: { [self] token, limit in
                     tagged(store.passages(containingToken: token, namespace: namespace, documentIds: ids, limit: limit), manual: manual)
@@ -247,6 +310,8 @@ final class PersonalManualLibrary: ObservableObject {
                    provenance: { _ in manual.entry?.usedRecognition == true },
                    availability: { Self.permitted && availability($0) },
                    policy: FieldSessionService.shared.retrievalPolicy)
+                // Other wordings of a question that found little (Plan NY P2), behind its switch.
+                if Config.manualQueryVariantsEnabled { retriever.queryExpansion = VaultRetriever.QueryExpansion() }
                 return retriever.retrieve(.init(turn: asked)).passages
             }
             // Round-robin keeps both books represented under the shared tool-result budget.
@@ -358,7 +423,9 @@ final class PersonalManualLibrary: ObservableObject {
             citedPassages: staged.citedPassages, pictureAreas: staged.pictureAreas)
     }
 
-    func show(_ args: [String: Any], documentStore: DocumentStore?) -> String {
+    /// `opened` hears whether the pages are on screen; it is not called when nothing opens.
+    func show(_ args: [String: Any], documentStore: DocumentStore?,
+              opened: (PageOpening) -> Void = { _ in }) -> String {
         if let reason = accessRefusal() { return reason }
         prepareMemory()
         let center = ShowSourceCenter.shared
@@ -378,15 +445,22 @@ final class PersonalManualLibrary: ObservableObject {
         lastFigure = first
         stagedFigure = first
         let shown = center.present(pages, notice: ShowSourceCenter.noticeText(for: first.asCitation))
+        opened(shown ? .shown : .waiting)
         return shown ? "Showing \(pages.map(\.citation).joined(separator: "; "))." : "It's on your phone. Unlock it to view the cited page."
     }
 
-    func figure(_ args: [String: Any], documentStore: DocumentStore?) -> String {
+    /// `origin` is who opens the page: the technician, or the app when they didn't ask to see one.
+    /// `asking` is told the question, when the reply asks one.
+    func figure(_ args: [String: Any], documentStore: DocumentStore?, origin: PageOrigin,
+                asking: (ManualFigureQuestion.Asked) -> Void = { _ in },
+                opened: (PageOpening) -> Void = { _ in }) -> String {
         do {
             if let reason = accessRefusal() { return reason }
             prepareMemory()
-            if args["again"] as? Bool == true, let lastFigure, sourceURL(for: lastFigure) != nil {
+            if args["again"] as? Bool == true, var lastFigure, sourceURL(for: lastFigure) != nil {
+                lastFigure.origin = origin
                 let shown = ShowSourceCenter.shared.present([lastFigure], notice: ShowSourceCenter.noticeText(for: lastFigure.asCitation))
+                opened(shown ? .shown : .waiting)
                 return shown ? "Showing \(lastFigure.citation)." : "It's on your phone."
             }
             let manuals = try selected(document: args["document"] as? String)
@@ -395,14 +469,22 @@ final class PersonalManualLibrary: ObservableObject {
             if page == nil, let label = args["figure"] as? String, let store = documentStore ?? documents {
                 page = store.passages(figure: label, namespace: manual.namespace, documentIds: [id], limit: 1).first?.page
             }
-            guard let page else { return "Say the page number or the figure to open." }
+            guard let page else {
+                asking(.number)
+                return "Say the page number or the figure to open."
+            }
             let citation = Citation(kind: .manual, title: manual.label, page: page, figure: args["figure"] as? String)
-            guard let staged = resolve(citation) else { return "That page is unavailable. Nothing was opened." }
+            guard var staged = resolve(citation) else { return "That page is unavailable. Nothing was opened." }
+            staged.origin = origin
             lastFigure = staged
             stagedFigure = staged
             let shown = ShowSourceCenter.shared.present([staged], notice: ShowSourceCenter.noticeText(for: citation))
+            opened(shown ? .shown : .waiting)
             return shown ? "Showing \(staged.citation)." : "It's on your phone."
-        } catch { return error.localizedDescription }
+        } catch {
+            if let choice = error as? ManualNotChosen { asking(.manual(choice.labels)) }
+            return error.localizedDescription
+        }
     }
 
     func addPDF(_ url: URL, title: String, photographed: Bool = false, reservation: UUID? = nil) async {

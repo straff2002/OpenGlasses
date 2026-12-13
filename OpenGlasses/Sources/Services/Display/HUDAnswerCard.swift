@@ -399,6 +399,17 @@ final class HUDAnswerCard {
         update()
     }
 
+    /// Plan MV P1: the whole of a reply that is said in fewer words. The card has it before the
+    /// speech service offers what is said, which an open turn that is finished doesn't take. True
+    /// when no turn was open and one was opened for it, which the caller then ends.
+    func showWhole(_ reply: String, question: String?) -> Bool {
+        guard display.acceptsAnswerCard else { return false }
+        let opens = turn == nil
+        if opens { beginTurn(question: question) }
+        finishTurn(reply: reply)
+        return opens
+    }
+
     /// The turn is over. A turn that ended before its reply was final (an error, a barge-in) shows
     /// what was said. The lifetime counts from here: the answer has finished being spoken.
     func endTurn() {

@@ -9,6 +9,12 @@ public struct ProfilePreset: Codable, Equatable {
     public var leaseDays: Int
     public var eraseAfterLapseDays: Int?
     public var lockdown: ProfileContract.Lockdown?
+    /// Plan NU: an **office preset**. A company on it has an Avenkin Office: the partner picks its Office edition
+    /// (`PresetSelection.officeEdition`), its profile carries `officeEdition`, and every code it is issued is a desktop
+    /// licence naming its organisation and profile. Only a partner whose grant allows Office may use it. Absent is
+    /// false, so a preset written before it keeps its digest.
+    public var office: Bool?
+    public var isOffice: Bool { office == true }
     /// Settings every customer on this preset carries, as the vendor wrote them.
     public var settings: [String: ProfileContract.Setting]
     public var choices: Choices
@@ -31,12 +37,22 @@ public struct ProfilePreset: Codable, Equatable {
             self.packId = packId; self.documentsSource = documentsSource; self.licensePack = licensePack
         }
     }
+    /// What a partner or administrator may set for one setting: one of `values`, or, when `typed`, any value of
+    /// the setting's type that passes `ProfileContract.checkSetting` (an address of the company's own, which no
+    /// preset can list in advance). A typed option may list values as well, as suggestions. Absent `typed` is
+    /// false, so a preset written before it keeps its digest.
     public struct SettingOption: Codable, Equatable {
         public let disposition: String; public let values: [ProfileContract.Value]
-        public init(disposition: String, values: [ProfileContract.Value]) { self.disposition = disposition; self.values = values }
+        public let typed: Bool?
+        public init(disposition: String, values: [ProfileContract.Value], typed: Bool? = nil) {
+            self.disposition = disposition; self.values = values; self.typed = typed
+        }
+        public var isTyped: Bool { typed == true }
     }
     public init(id: String, version: Int, edition: String? = nil, leaseDays: Int, eraseAfterLapseDays: Int? = nil,
-                lockdown: ProfileContract.Lockdown? = nil, settings: [String: ProfileContract.Setting] = [:], choices: Choices = Choices()) {
+                lockdown: ProfileContract.Lockdown? = nil, settings: [String: ProfileContract.Setting] = [:], choices: Choices = Choices(),
+                office: Bool? = nil) {
+        self.office = office
         self.id = id; self.version = version; self.edition = edition; self.leaseDays = leaseDays
         self.eraseAfterLapseDays = eraseAfterLapseDays; self.lockdown = lockdown; self.settings = settings; self.choices = choices
     }
@@ -52,8 +68,18 @@ public struct ProfilePreset: Codable, Equatable {
             for (key, setting) in settings { try ProfileContract.checkSetting(key, setting) }
             for (key, option) in choices.settings {
                 guard settings[key] == nil else { throw invalid("\(key) is both fixed and a choice") }
-                guard !option.values.isEmpty, option.values.indices.allSatisfy({ i in !option.values[..<i].contains(option.values[i]) }) else {
-                    throw invalid("\(key) needs one or more distinct values")
+                guard option.values.indices.allSatisfy({ i in !option.values[..<i].contains(option.values[i]) }) else {
+                    throw invalid("\(key) lists a value twice")
+                }
+                if option.isTyped {
+                    // A typed bool has nothing to type, and a value the person types still has to be one the phone keeps.
+                    guard let kind = ProfileContract.allowList[key] else { throw invalid("\(key) is not a setting a profile may set (see SettingKey)") }
+                    guard !kind.hasSuffix(":bool") else { throw invalid("\(key) is a switch, so it cannot be typed") }
+                    guard !ProfileContract.phoneCheckedSettings.contains(key) || ProfileContract.typedWhenPhoneChecked.contains(key) else {
+                        throw invalid("\(key) is checked only on the phone, so it cannot be typed here")
+                    }
+                } else {
+                    guard !option.values.isEmpty else { throw invalid("\(key) needs one or more distinct values") }
                 }
                 for value in option.values { try ProfileContract.checkSetting(key, .init(value: value, disposition: option.disposition)) }
             }
@@ -89,8 +115,13 @@ public struct ProfilePreset: Codable, Equatable {
         var chosen = settings
         for (key, value) in selection.settings {
             guard let option = choices.settings[key] else { throw PresetRefusal.settingNotOffered(key) }
-            guard option.values.contains(value) else { throw PresetRefusal.valueNotOffered(key) }
-            chosen[key] = .init(value: value, disposition: option.disposition)
+            let setting = ProfileContract.Setting(value: value, disposition: option.disposition)
+            if !option.values.contains(value) {
+                guard option.isTyped else { throw PresetRefusal.valueNotOffered(key) }
+                do { try ProfileContract.checkSetting(key, setting) }
+                catch let invalid as ProfileContract.Invalid { throw PresetRefusal.invalidValue(key, invalid.message) }
+            }
+            chosen[key] = setting
         }
         var vaultPack: ProfileContract.VaultPack?
         if let packId = selection.vaultPack {
@@ -105,9 +136,18 @@ public struct ProfilePreset: Codable, Equatable {
         if let open = selection.openSections {
             for id in open where !(choices.sections ?? []).contains(id) { throw PresetRefusal.sectionNotOffered(id) }
         }
-        let input = ProfileContract.Input(profileId: profileId, organizationName: organizationName, leaseDays: leaseDays,
+        // Plan NU: an office preset needs one of the Office editions; any other preset takes none.
+        if isOffice {
+            guard let edition = selection.officeEdition, ProfileContract.officeEditions.contains(edition) else {
+                throw PresetRefusal.officeEditionRequired
+            }
+        } else if selection.officeEdition != nil {
+            throw PresetRefusal.officeEditionNotOffered
+        }
+        var input = ProfileContract.Input(profileId: profileId, organizationName: organizationName, leaseDays: leaseDays,
                                           eraseAfterLapseDays: eraseAfterLapseDays, licenceCode: licenceCode, vaultPack: vaultPack,
                                           settings: chosen, aiModel: selection.aiModel, edition: edition, lockdown: lockdown(for: selection))
+        input.officeEdition = selection.officeEdition
         do { try ProfileContract.check(input, adminPasscode: adminPasscode, now: .distantPast) }
         catch let invalid as ProfileContract.Invalid { throw PresetRefusal.invalidPreset(invalid.message) }
         return input
@@ -154,9 +194,13 @@ public struct PresetSelection: Codable, Equatable {
     public var settings: [String: ProfileContract.Value]
     /// The offered sections (`ProfilePreset.Choices.sections`) the company's phones show; nil keeps the preset's lockdown.
     public var openSections: [String]?
+    /// Plan NU: the Office edition (`ProfileContract.officeEditions`) the company bought. Set with an office preset,
+    /// and only then; absent on every other selection, which encodes as it did.
+    public var officeEdition: String?
     public init(vaultPack: String? = nil, aiModel: ProfileContract.AIModel? = nil, settings: [String: ProfileContract.Value] = [:],
-                openSections: [String]? = nil) {
+                openSections: [String]? = nil, officeEdition: String? = nil) {
         self.vaultPack = vaultPack; self.aiModel = aiModel; self.settings = settings; self.openSections = openSections
+        self.officeEdition = officeEdition
     }
 }
 
@@ -164,6 +208,14 @@ public enum PresetRefusal: Error, Equatable {
     case invalidPreset(String), unknownPreset, presetChanged
     case settingNotOffered(String), valueNotOffered(String), packNotOffered(String), packNotInGrant(String)
     case aiModelNotOffered, aiModelCarriesKey, invalidVerifier, sectionNotOffered(String)
+    /// A typed value (`SettingOption.typed`) the contract refuses: the key, and the contract's words.
+    case invalidValue(String, String)
+    /// Plan NU: an office preset without one of the Office editions, or an edition on any other preset.
+    case officeEditionRequired, officeEditionNotOffered
+    /// Plan NU: the partner's grant does not allow Office, for a sign-up on an office preset or a change of edition.
+    case officeNotAllowed
+    /// Plan NU: a company moves between office presets, or between other presets, never from one kind to the other.
+    case officeChange
 }
 
 extension ProfileContract {
@@ -185,7 +237,8 @@ public struct Customer: Codable, Equatable {
     public let licensee: String
     public let organizationID: String
     public let profileId: String
-    /// Inside every code as its signed `profile` claim.
+    /// Where the company's signed profile is published. Inside every code as its signed `profile` claim, except a
+    /// desktop licence's (`codeProfile`).
     public let profileAddress: String
     /// The sealed activation file's name. The key itself is never stored; only a rotation changes this.
     public var activationFile: String
@@ -199,6 +252,18 @@ public struct Customer: Codable, Equatable {
     /// which lives only in the file and the service's protected state. Nil for a customer signed up before
     /// sealed credentials: its file is version 1, and its first key rotation makes a secret.
     public var companySecretId: String?
+    /// Plan NU P0c: the Avenkin Office bound to this company by its online activation (`activateOffice`); nil until one
+    /// activates, and never encoded then, so every record written before it keeps its bytes.
+    public var office: OfficeBinding?
+    /// Plan NU: a company with an Avenkin Office (signed up on an office preset). Its codes are desktop licences.
+    public var hasOffice: Bool { selection.officeEdition != nil }
+    /// The identifiers a desktop licence names; nil for every other company.
+    var desktopIdentifiers: (organizationID: String?, profileID: String?) {
+        hasOffice ? (organizationID, profileId) : (nil, nil)
+    }
+    /// The `profile` claim of the company's codes: its address, but none on a desktop licence. The Office and the phone
+    /// refuse a desktop licence naming a hosted profile; the Office hands its phones the signed profile itself.
+    var codeProfile: String? { hasOffice ? nil : profileAddress }
 }
 
 public struct CustomerChange: Codable, Equatable {
@@ -209,6 +274,10 @@ public struct CustomerChange: Codable, Equatable {
     public let kind: Kind
     public enum Kind: Codable, Equatable {
         case preset, adminPasscode, partner
+        /// Plan NU P0c: an Avenkin Office was bound (`Customer.office`), or the same office sent new settings.
+        case officeActivated
+        /// The office's administrator registered its sealing key for the company AI key (`OfficeAIKey`).
+        case officeSealingKeyRegistered
         /// The old file must be deleted from the public site; phones already enrolled renew from the profile.
         case keyRotated(retiredFile: String)
     }
@@ -351,10 +420,13 @@ extension SalesBook {
               !ledger.orders.contains(where: { $0.profileId == new.profileId || $0.request.profile == address }) else {
             throw CustomerRefusal.customerExists
         }
+        if preset.isOffice { guard grant.allowsOffice else { throw PresetRefusal.officeNotAllowed } }
         _ = try preset.input(profileId: new.profileId, organizationName: new.licensee, selection: new.selection, grant: grant,
                              licenceCode: nil, adminPasscode: false)
+        let office = new.selection.officeEdition != nil
         let request = IssuanceRequest(licensee: new.licensee, plan: order.plan, seats: order.seats, termDays: order.termDays,
-                                      packs: order.packs, reference: order.reference, profile: address, seatCheck: order.seatCheck)
+                                      packs: order.packs, reference: order.reference, profile: office ? nil : address, seatCheck: order.seatCheck,
+                                      organizationID: office ? new.organizationID : nil, profileID: office ? new.profileId : nil)
         let (sale, invoice, first) = try prepareOrder(id: orderId, request: request, grant: grant, catalog: catalog, profileId: new.profileId,
                                                       bankDetails: bankDetails, renewalOf: nil, customerId: new.customerId,
                                                       operatorId: operatorId, now: now, signer: signer)
@@ -386,8 +458,9 @@ extension SalesBook {
             throw CustomerRefusal.liveCodeExists
         }
         let request = IssuanceRequest(licensee: c.licensee, plan: order.plan, seats: order.seats, termDays: order.termDays,
-                                      packs: order.packs, reference: order.reference, profile: c.profileAddress,
-                                      seatCheck: order.seatCheck)
+                                      packs: order.packs, reference: order.reference, profile: c.codeProfile,
+                                      seatCheck: order.seatCheck, organizationID: c.desktopIdentifiers.organizationID,
+                                      profileID: c.desktopIdentifiers.profileID)
         let (sale, invoice, issued) = try prepareOrder(id: id, request: request, grant: grant, catalog: catalog, profileId: c.profileId,
                                                        bankDetails: bankDetails, renewalOf: renewalOf, customerId: customerId,
                                                        operatorId: operatorId, now: now, signer: signer)
@@ -410,7 +483,8 @@ extension SalesBook {
         guard !overflow, total <= grant.maxSeatsPerCode else { throw IssuanceRefusal.seatsPerCodeExceeded(grant.maxSeatsPerCode) }
         // A seat increase keeps the live code's seat check: more seats, counted the same way.
         let request = IssuanceRequest(licensee: c.licensee, seats: additionalSeats, termDays: term, packs: live.packs,
-                                      reference: id, profile: c.profileAddress, seatCheck: liveOrder.request.seatCheck)
+                                      reference: id, profile: c.codeProfile, seatCheck: liveOrder.request.seatCheck,
+                                      organizationID: c.desktopIdentifiers.organizationID, profileID: c.desktopIdentifiers.profileID)
         _ = try IssuancePolicy.validate(request, grant: grant, ledger: ledger, catalog: catalog, now: now).get()
         guard !grant.prices.currency.isEmpty, !grant.prices.taxTreatment.isEmpty,
               let unit = grant.prices.perSeatByTermDays[term], unit > 0 else { throw IssuanceRefusal.missingPrice }
@@ -434,6 +508,10 @@ extension SalesBook {
     public mutating func changePreset(customerId: String, to preset: ProfilePreset, selection: PresetSelection, grant: PartnerGrant,
                                       operatorId: String, now: Date) throws {
         var c = try customer(customerId, partner: grant)
+        // An office company keeps an office preset, and its codes stay desktop licences; a change of edition, like a
+        // sign-up, needs a grant that allows Office.
+        guard preset.isOffice == c.hasOffice else { throw PresetRefusal.officeChange }
+        if selection.officeEdition != c.selection.officeEdition { guard grant.allowsOffice else { throw PresetRefusal.officeNotAllowed } }
         _ = try preset.input(profileId: c.profileId, organizationName: c.licensee, selection: selection, grant: grant,
                              licenceCode: nil, adminPasscode: c.adminPasscode != nil)
         c.presetId = preset.id; c.presetVersion = preset.version; c.presetDigest = try preset.digest(); c.selection = selection
@@ -529,6 +607,12 @@ extension SalesBook {
             do { try ProfileContract.checkCompanyVaults(companyVaults) }
             catch let invalid as ProfileContract.Invalid { throw PresetRefusal.invalidPreset(invalid.message) }
             input.companyVaults = companyVaults
+        }
+        // Plan NU P0c: the office bound to the company, on every profile it is issued.
+        if c.office != nil {
+            Self.bind(c, into: &input)
+            do { try ProfileContract.check(input, adminPasscode: c.adminPasscode != nil, now: .distantPast) }
+            catch let invalid as ProfileContract.Invalid { throw PresetRefusal.invalidPreset(invalid.message) }
         }
         return input
     }

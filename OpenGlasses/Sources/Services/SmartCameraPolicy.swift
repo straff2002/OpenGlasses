@@ -76,7 +76,7 @@ enum SmartCameraPolicy {
     /// or the world in front of the wearer.
     static func asksToLookUpInManuals(_ query: String, context: Context) -> Bool {
         guard context.manualsToSearch else { return false }
-        let words = query.lowercased()
+        let words = decidingWords(of: query).lowercased()
             .split(whereSeparator: { !($0.isLetter || $0.isNumber || $0 == "'") })
             .map(String.init)
         guard !words.isEmpty else { return false }
@@ -126,7 +126,17 @@ enum SmartCameraPolicy {
     /// Whether the turn asks to see, or to read, the cited or open manual pages, so no frame of any
     /// kind goes with it.
     static func isAboutCitedPages(_ query: String, context: Context) -> Bool {
-        context.hasManualPages && (asksToShowSource(query) || asksToReadManualPage(query))
+        let asked = decidingWords(of: query)
+        return context.hasManualPages && (asksToShowSource(asked) || asksToReadManualPage(asked))
+    }
+
+    /// The request after a meter's reading, which decides as it would alone: not by the reading's
+    /// "show me", nor by the meter as something to look at. All of the turn otherwise, and when it
+    /// names the camera anywhere.
+    private static func decidingWords(of query: String) -> String {
+        guard let request = ShowMeReadout.requestAfterReading(in: query) else { return query }
+        let padded = " " + TechnicianRequest.words(query).joined(separator: " ") + " "
+        return cameraWords.contains { padded.contains(" \($0) ") } ? query : request
     }
 
     /// What `look_closely` and `vision_assess` return instead of taking a picture when the turn is

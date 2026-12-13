@@ -690,11 +690,12 @@ final class GlassesDisplayService: ObservableObject {
     var heldScreenRenderKey: String? { isInteractive ? currentScreen?.renderKey : nil }
 
     /// The support report's lines about the reading.
-    var availabilityReportLines: [String] {
-        var lines = ["Display reading now: \(displayAvailability.reportName) (\(sessionReading.reportName))"]
-        if lensDismissed { lines.append("Display dismissed by the wearer (not reopened for ambient frames)") }
-        if let lastSend { lines.append(lastSend.reportLine) }
-        return lines + availabilityLog.reportLines()
+    var availabilityReportLines: [String] { reportRecord.lines() }
+
+    var reportRecord: DisplayReportRecord {
+        DisplayReportRecord(availability: displayAvailability, session: sessionReading,
+                            dismissed: lensDismissed, lastSend: lastSend, failures: sendFailures,
+                            readings: availabilityLog)
     }
 
     // MARK: - Pacing and send records (Plan LC §2.4)
@@ -703,6 +704,10 @@ final class GlassesDisplayService: ObservableObject {
     private var sendPacer = HUDSendPacer()
     /// The last send to the backend, for the support report and the Developer panel.
     @Published private(set) var lastSend: HUDSendRecord?
+    /// The sends that did not reach the lens, with why (for the support report).
+    private(set) var sendFailures = HUDSendFailureLog()
+    /// Why the last failed send failed, read once in `handleRenderError` and kept for `recordSend`.
+    private var lastFailureReason: String?
     /// Whether a screen frame reached the glasses (`true`) or did not (`false`), by the render key
     /// it was enqueued with. A frame replaced before its turn reports nothing: it was never sent.
     /// The page view writes its audit line from this, not from the hand-off (`LensPageSession`).
@@ -725,6 +730,16 @@ final class GlassesDisplayService: ObservableObject {
         if outcome == .sent { consecutiveSendTimeouts = 0 }
         sendPacer.sent(endingAt: Date(), hadPicture: kind == .picture || kind == .video)
         lastSend = HUDSendRecord(kind: kind, milliseconds: Self.milliseconds(since: started), outcome: outcome)
+        if outcome != .sent {
+            sendFailures.record(kind, outcome: outcome, reason: lastFailureReason ?? "unknown", at: now())
+        }
+    }
+
+    /// Why a send failed, in the report's words: the backend's reading of its own refusal (Meta's
+    /// `DisplayError` message, as a closed vocabulary), else the app's own error's summary.
+    func failureReason(for error: Error) -> String {
+        if let refusal = activeBackend.refusalReason(for: error) { return "refused " + refusal.token }
+        return SafeErrorSummary(error).description
     }
 
     /// Plan LC §2.4: whether a failed picture frame is worth sending again as text. Not when there is
@@ -976,7 +991,7 @@ final class GlassesDisplayService: ObservableObject {
             underApproval = HeldUnderApproval(screen: screen, handler: onSelect, showsAnswerCard: false,
                                               showsTurnState: false, heldPage: nil, answerUnderPage: nil,
                                               pageTakesAnswerUnder: false)
-            onDebugEvent?("HUD task card under the approval card: \(screen.title ?? "menu")")
+            onDebugEvent?("HUD task card under the approval card")
             return
         }
         screenSelectionHandler = onSelect
@@ -986,7 +1001,7 @@ final class GlassesDisplayService: ObservableObject {
         showsTurnState = false
         flashingOverInteractive = false
         releasePageView()
-        onDebugEvent?("HUD task card: \(screen.title ?? "menu")")
+        onDebugEvent?("HUD task card")
         enqueue(.screen(screen))
     }
 
@@ -1334,8 +1349,11 @@ final class GlassesDisplayService: ObservableObject {
         #endif
     }
 
-    private func handleRenderError(_ error: Error) {
+    // Internal (not private) so a test can read what the debug log is given.
+    func handleRenderError(_ error: Error) {
         // Don't spam logs for the expected "no display" no-op path.
+        // Read before anything returns early, so the send's record carries this failure's reason.
+        lastFailureReason = failureReason(for: error)
         if case GlassesDisplayError.noDisplay = error { return }
         // Plan KP §8: another app has the Display. A reading, not a failure: the backend keeps
         // (and follows) its session, nothing is torn down, and the lens is redrawn once it is ours.
@@ -1346,11 +1364,13 @@ final class GlassesDisplayService: ObservableObject {
             lensMissedFrames = true
             return
         }
-        PrivacyLog.device(.hud, .renderFailed, error: SafeErrorSummary(error))
+        PrivacyLog.device(.hud, .renderFailed,
+                          reason: activeBackend.refusalReason(for: error).map { PrivacyToken($0.token) },
+                          error: SafeErrorSummary(error))
         sendPacer.reset()
-        // The on-screen diagnostics panel is a different sink with a different audience — the
-        // wearer chose to open it — so it keeps the readable text the device log does not.
-        onDebugEvent?("HUD error: \(String(describing: error))")
+        // The same closed reason, never the error as written: the debug log is saved to a file and
+        // goes out in a full support report, and the SDK's message is its own text.
+        onDebugEvent?("HUD error: \(failureReason(for: error))")
         // A slow send is not a dead session. Meta's own sample keeps one session and one display
         // across frames; tearing ours down on every timeout sent each next frame to a display
         // that was only starting (build 705). The frame is redrawn on the next change; the

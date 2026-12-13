@@ -1,3 +1,4 @@
+import Combine
 import CryptoKit
 import XCTest
 @testable import OpenGlasses
@@ -316,6 +317,51 @@ final class JobFileTests: XCTestCase {
         XCTAssertNil(encoded?["tasks"])
         XCTAssertNil(encoded?["session_id"])
         XCTAssertEqual(job.origin, .jobFile)
+    }
+
+    // MARK: - Raising a review nobody opened (a job the office sent)
+
+    /// Every stage the service passes through, in order, as its publisher reports them.
+    private func stages(of files: JobFileService) -> (() -> [JobFileService.Stage], AnyCancellable) {
+        var seen: [JobFileService.Stage] = []
+        let token = files.$stage.dropFirst().sink { seen.append($0) }
+        return ({ seen }, token)
+    }
+
+    func testRaisingOffersAReviewOnlyWhenTheReviewIsFree() throws {
+        let store = UpcomingJobStore(directory: directory)
+        let files = service(store: store)
+        XCTAssertEqual(files.raise(data: data(document()), fileName: "office-job-7.ogjob"), .raised)
+        guard case .review(let review) = files.stage else { return XCTFail("\(files.stage)") }
+        XCTAssertEqual(review.proposed.provenance?.fileName, "office-job-7.ogjob")
+        XCTAssertTrue(store.jobs.isEmpty, "raising is not a write")
+
+        // Never over what the technician is looking at, and the review is left as it was.
+        XCTAssertEqual(files.raise(data: data(document(["job_reference": "1008"])), fileName: "office-job-8.ogjob"),
+                       .busy("review"))
+        XCTAssertEqual(files.stage, .review(review))
+        _ = files.accept(.add)
+        XCTAssertEqual(files.raise(data: data(document()), fileName: "office-job-8.ogjob"), .busy("added"))
+    }
+
+    /// A refusal or a job already here is the caller's to record: no stage is set, so nothing is
+    /// flashed up and taken down again (the blank "Job file" sheet, build 838).
+    func testRaisingARefusedFileSetsNoStage() {
+        let store = UpcomingJobStore(directory: directory)
+        let files = service(store: store, medical: true)
+        let (seen, token) = stages(of: files)
+        guard case .refused = files.raise(data: data(document()), fileName: "office-job-7.ogjob") else {
+            return XCTFail("medical mode refuses an unsigned file")
+        }
+        XCTAssertEqual(files.stage, .idle)
+        XCTAssertEqual(seen(), [], "no stage, not even for a moment")
+        withExtendedLifetime(token) {}
+    }
+
+    func testTheStageNamesForTheLogCarryNothingFromTheFile() {
+        let names = [JobFileService.Stage.idle, .refused("Smith & Co"), .added("Job 1007"),
+                     .alreadyHeld("Job 1007")].map(\.logName)
+        XCTAssertEqual(names, ["idle", "refused", "added", "alreadyHeld"])
     }
 
     func testOnlyFilesAreJobFiles() {

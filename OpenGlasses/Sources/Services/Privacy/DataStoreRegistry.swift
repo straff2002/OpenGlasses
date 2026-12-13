@@ -110,7 +110,22 @@ enum SensitiveStore: String, CaseIterable {
     case stockSystemSnapshot
     /// Parts noted on the phone for that system and not yet confirmed (Plan MM P3).
     case stagedStockUse
+    /// The clinic workbook connection (Plan NK P1): its sign-in, the workbook chosen, what this
+    /// phone has sent to it by row key, and the seat its row keys are made from.
+    case clinicStockWorkbook
+    /// The last copy of each supplier's stock list (Plan NS §3).
+    case supplierStockSnapshot
+    /// The supplier a phone with no company pasted (Plan NS decision 6): its name, link and branch.
+    case supplierStockPersonalLink
+    /// Suppliers added on this phone from their in-store cards (Plan NS P5): what is kept of each
+    /// card, without its links.
+    case supplierCardSuppliers
+    /// Those suppliers' sheet links, by card (Plan NS P5): one device-only Keychain item.
+    case supplierCardLinks
     case learningCandidates
+    /// Experience recordings (Plan IM P1): what a technician recorded of what they already know,
+    /// with its audio for 30 days.
+    case experienceRecordings
     case capturedManuals
     /// The My Manuals new-manual allowance (Plan JK §8): the iCloud copy of the history.
     case manualAdditionHistory
@@ -129,6 +144,7 @@ enum SensitiveStore: String, CaseIterable {
     case officeManuals
     case officeJobAttachments
     case officeJobUpdates
+    case officeDayRuns
     case jobRecordingBundles
     case jobRecordingCapture
 
@@ -149,6 +165,8 @@ enum SensitiveStore: String, CaseIterable {
     case diagnosticBreadcrumbs
     case crashNotes
     case turnTraces
+    /// Plan NY P2: the developer's retrieval run on the phone, off unless a launch argument sets it.
+    case retrievalPhoneRun
     case pilotReports
     case activityTrail
     case spotlightIndex
@@ -907,7 +925,8 @@ enum SensitiveStore: String, CaseIterable {
             // into one opening figure per line; levels are exact either way.
             return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .none,
                           protection: .completeUntilFirstUserAuthentication, backupExcluded: false,
-                          retention: .policy("history folded after \(VanStockStore.historyDays) days"),
+                          retention: .policy("history folded after \(VanStockStore.historyDays) days, "
+                              + "\(VaccineStockPolicy.clinicalHistoryDays) for a clinic's list"),
                           deleteAll: .api("VanStockStore.removeAll()"),
                           deleteSubject: .notSubjectLinked,
                           owner: "VanStockStore",
@@ -930,6 +949,23 @@ enum SensitiveStore: String, CaseIterable {
                           location: "Keychain stockSystemConnection.<system>: key, environment, chosen locations and what goes back; "
                               + "the chosen system and any unfinished erase in UserDefaults")
 
+        case .clinicStockWorkbook:
+            // The clinic user's own Microsoft 365 sign-in (tokens, the account's name), the
+            // workbook chosen and its name, the organisation's country, and when rows last went;
+            // what this phone has sent to each workbook by row key (day, line, lot, kind and
+            // quantity, never a person); and a random seat id made on this phone. Three device-only
+            // Keychain items, so nothing reaches a backup or a profile. Sign out removes the first;
+            // the ledger and the seat stay so the same workbook never takes a row twice.
+            return Record(store: self, dataClass: .credential, subjectLinkage: .wearer,
+                          protection: .keychainAfterFirstUnlockThisDeviceOnly, backupExcluded: true,
+                          retention: .policy("ledger rows older than \(ClinicalStockSendPlan.windowDays) days are pruned at each send"),
+                          deleteAll: .api("ClinicWorkbookConnectionStore.removeAll()"),
+                          deleteSubject: .notSubjectLinked, owner: "ClinicWorkbookConnectionStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/ClinicWorkbook/ClinicWorkbookConnectionStore.swift"],
+                          location: "Keychain clinicStockWorkbook.connection (sign-in, workbook, country, last send), "
+                              + "clinicStockWorkbook.ledger (rows sent, by key) and clinicStockWorkbook.seat; "
+                              + "the clinic's own client id, if entered, in UserDefaults")
+
         case .stockSystemSnapshot:
             // The business's figures for the chosen locations (Plan MM §2): part numbers,
             // descriptions, units and quantities, and the locations' names. Nothing about a person.
@@ -944,6 +980,57 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "StockSystemSnapshotStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/StockSystem/StockSystemSnapshotStore.swift"],
                           location: "Application Support/FieldAssist/stock-system/<system>.json and <system>-previous.json")
+
+        case .supplierStockSnapshot:
+            // A supplier's figures (Plan NS §3): part numbers, descriptions, branches and figures, the
+            // supplier's name and when it was read, and a digest of the sheet — never its link, never a
+            // price; and where each supplier branch's address was placed. Nothing about a person (the
+            // technician's location is never kept here). Protected, and excluded from backup: a restored phone reads
+            // fresh figures rather than trusting old ones. Each read replaces the last; deleted when the
+            // supplier leaves the profile or the profile is forgotten.
+            return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .none,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("replaced by each read; deleted when the supplier leaves the profile"),
+                          deleteAll: .api("SupplierStockSnapshotStore.retireAll()"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "SupplierStockSnapshotStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/SupplierStock/SupplierStockStore.swift"],
+                          location: "Application Support/FieldAssist/supplier-stock/<supplier>.json, and branch-places.v1.json (each branch address placed, by its text)")
+        case .supplierStockPersonalLink:
+            // On a phone with no company only (decision 6): the supplier's name, the sheet's link and
+            // the branch its owner typed. A link to a link-shared sheet is as good as a key, so it is
+            // one device-only Keychain item that reaches no backup. Removed with Remove supplier.
+            return Record(store: self, dataClass: .credential, subjectLinkage: .wearer,
+                          protection: .keychainAfterFirstUnlockThisDeviceOnly, backupExcluded: true,
+                          retention: .none, deleteAll: .api("SupplierPersonalLinkStore.removeAll()"),
+                          deleteSubject: .notSubjectLinked, owner: "SupplierPersonalLinkStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/SupplierStock/SupplierStockStore.swift"],
+                          location: "Keychain supplierStock.personal: the supplier's name, link and branch")
+        case .supplierCardSuppliers:
+            // A supplier added from its in-store card (Plan NS P5): the card's id, the supplier's
+            // name, supplies line, branches (with the addresses the supplier published), sheets'
+            // tabs and branches covered, columns, when the card was signed, added and last checked,
+            // and the branches the person chose; withdrawals not yet said, by name. Never a link.
+            // The choice of branches says roughly where the person works, so it is the wearer's.
+            // Protected and excluded from backup, like the links it goes with. Removed with Remove
+            // supplier, or when the supplier withdraws the card.
+            return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("kept until removed or withdrawn by the supplier"),
+                          deleteAll: .api("SupplierCardStore.removeAll()"),
+                          deleteSubject: .notSubjectLinked, owner: "SupplierCardStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/SupplierStock/SupplierCardStore.swift"],
+                          location: "Application Support/FieldAssist/supplier-cards/cards.v1.json")
+        case .supplierCardLinks:
+            // The sheet links of the suppliers added from cards (Plan NS P5). A link to a link-shared
+            // sheet is as good as a key, so they are one device-only Keychain item that reaches no
+            // backup; never shown, never logged. Removed with the supplier.
+            return Record(store: self, dataClass: .credential, subjectLinkage: .wearer,
+                          protection: .keychainAfterFirstUnlockThisDeviceOnly, backupExcluded: true,
+                          retention: .none, deleteAll: .api("SupplierCardStore.removeAll()"),
+                          deleteSubject: .notSubjectLinked, owner: "SupplierCardStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/SupplierStock/SupplierCardStore.swift"],
+                          location: "Keychain supplierStock.cards: each card's sheet links")
 
         case .stagedStockUse:
             // Parts noted as used where a business's own system holds the count (Plan MM P3): the
@@ -1000,6 +1087,24 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "LearningCandidateStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/TeamLearning/LearningCandidateStore.swift"],
                           location: "Application Support/FieldAssist/team-learning-candidates.json")
+
+        case .experienceRecordings:
+            // Experience recordings (Plan IM P1): one case per recording, transcribed on the phone
+            // and redacted at capture, kept here until a reviewer drafts candidates from it (P2–P3),
+            // with its audio for 30 days on the phone that recorded it (decision 2). The recorder
+            // asks for no customer names or addresses, but a recording of someone talking about
+            // their work is exactly where one slips out, so — like the candidates — it is treated as
+            // able to hold a third party, walked by the subject erasure, protected, kept out of
+            // backup and cleared when the phone leaves its organisation. Nothing leaves the phone in
+            // P1. A recording made while a job is open is not kept here: it files a candidate.
+            return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .thirdPartySubject,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("audio deleted 30 days after recording; cap \(ExperienceRecorderRules.entryCap)"),
+                          deleteAll: .api("ExperienceRecordingStore.removeAll()"),
+                          deleteSubject: .api("ExperienceRecordingStore.deleteMatching(_:)"),
+                          owner: "ExperienceRecordingStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/TeamLearning/ExperienceRecording/ExperienceRecordingStore.swift"],
+                          location: "Application Support/FieldAssist/experience-recordings.json and ExperienceRecordings/ (audio)")
 
         case .learningEntries:
             // Approved team learnings (Plan FP P2): the live entries whose documents answer from the
@@ -1155,6 +1260,22 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "OfficeJobUpdateService",
                           ownerPaths: ["OpenGlasses/Sources/Services/OfficeSync/OfficeJobUpdateService.swift"],
                           location: "Application Support/AvenkinOffice/job-updates.json")
+
+        case .officeDayRuns:
+            // The runs the office has sent for this technician's days: each run's signed bytes —
+            // the day's jobs in order, with their titles, site addresses and planned times — with
+            // when it arrived and the receipt given. The organisation's plan for a technician's
+            // day, filed as `officeJobUpdates` is. Excluded from backup: a restored copy would
+            // show days this phone was never sent. A run lives two days and is dropped when it
+            // runs out.
+            return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .cap(OfficeDayRunService.maximumEntries),
+                          deleteAll: .api("OfficeDayRunService.removeAll()"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "OfficeDayRunService",
+                          ownerPaths: ["OpenGlasses/Sources/Services/OfficeSync/OfficeDayRunService.swift"],
+                          location: "Application Support/AvenkinOffice/day-runs.json")
 
         case .jobRecordingBundles:
             // A recorded job sealed for the office: the video and sound of the job cut into chunks,
@@ -1362,8 +1483,10 @@ enum SensitiveStore: String, CaseIterable {
                           deleteAll: .unavailable("the ring overwrites itself"),
                           deleteSubject: .notSubjectLinked,
                           owner: "AppState",
-                          ownerPaths: ["OpenGlasses/Sources/App/OpenGlassesApp.swift"],
-                          location: "Documents/debug-events.log")
+                          ownerPaths: ["OpenGlasses/Sources/App/OpenGlassesApp.swift",
+                                       "OpenGlasses/Sources/Services/Diagnostics/DebugEventLog.swift"],
+                          // The flag says the lines earlier builds wrote have been removed, once.
+                          location: "Documents/debug-events.log; preferences flag `debugEventLogOldLinesCleared`")
 
         case .turnTraces:
             // Search queries and returned snippets can contain personal information.
@@ -1375,6 +1498,21 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "TurnTraceStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/Diagnostics/TurnTrace.swift"],
                           location: "Application Support/Diagnostics/turn-traces.json")
+
+        case .retrievalPhoneRun:
+            // Plan NY P2: a developer's retrieval run, switched on for one launch by a launch
+            // argument. It writes which manual pages each question's search would send (document
+            // title, page, section, a gate flag, the rewrite's outcome and milliseconds): never a
+            // question, a rewrite or a passage's words. The questions and any staged vault folders
+            // are put beside it by the developer, and go with it.
+            return Record(store: self, dataClass: .operationalAudit, subjectLinkage: .none,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: true,
+                          retention: .policy("one developer run, replaced by the next; staged vault folders deleted once installed"),
+                          deleteAll: .api("RetrievalPhoneRun.removeAll(in:)"),
+                          deleteSubject: .notSubjectLinked,
+                          owner: "RetrievalPhoneRun",
+                          ownerPaths: ["OpenGlasses/Sources/Services/FieldAssist/RetrievalPhoneRun.swift"],
+                          location: "Documents/retrieval-phone-run/results.jsonl, beside the developer's questions.jsonl and staged vaults/")
 
         case .activityTrail:
             // What the assistant did for the wearer (Plan IW P1): one row per side-effecting tool
@@ -1499,15 +1637,18 @@ enum SensitiveStore: String, CaseIterable {
                           deleteSubject: .unavailable("an export is a lease, released rather than searched"),
                           owner: "StagedExportCoordinator",
                           ownerPaths: ["OpenGlasses/Sources/Services/Export/StagedExportCoordinator.swift"],
-                          location: "Caches/{Agent,Safety,FieldSession,AssistingReply}Exports/{session}")
+                          location: "Caches/{Agent,Safety,FieldSession,AssistingReply,Report}Exports/{session}")
 
+        // Where an earlier build's Export Diagnostics put its file (Plan NO). Kept only so that
+        // whatever it left is removed.
         case .diagnosticExports:
             return Record(store: self, dataClass: .exportArtifact, subjectLinkage: .wearer,
-                          protection: .complete, backupExcluded: true, retention: .ttl,
-                          deleteAll: .unavailable("released on share, background and launch scavenge"),
+                          protection: .complete, backupExcluded: true,
+                          retention: .policy("nothing is written here now; emptied at every launch"),
+                          deleteAll: .api("RetiredDiagnosticExports.removeAll(store:)"),
                           deleteSubject: .notSubjectLinked,
-                          owner: "DiagnosticExportCoordinator",
-                          ownerPaths: ["OpenGlasses/Sources/Services/Diagnostics/DiagnosticExportCoordinator.swift"],
+                          owner: "RetiredDiagnosticExports",
+                          ownerPaths: ["OpenGlasses/Sources/Services/Export/RetiredDiagnosticExports.swift"],
                           location: "Caches/DiagnosticExports/{session}")
 
         case .pilotReports:

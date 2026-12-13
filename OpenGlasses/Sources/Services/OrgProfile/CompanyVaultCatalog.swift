@@ -61,6 +61,10 @@ enum CompanyVaultCatalog {
         /// receives (`CompanySharedManualSeal`) and `sealedSha256` its digest; `sizeBytes` and
         /// `revision` are its plaintext's, as for any manual. Absent on a company-sealed row.
         var shared: SharedManual? = nil
+        /// Plan NY P4: the company chose this copy to answer for its work, whatever newer copy the
+        /// phone holds. Read when present, absent from the JSON when nil. The portal that sets it
+        /// is not in this repository.
+        var pinned: Bool? = nil
 
         var isShared: Bool { shared != nil }
 

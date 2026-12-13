@@ -36,6 +36,8 @@ on:
       - 'Scripts/check-pages-site.py'
       - 'Scripts/build-vault-guide-page.py'
       - 'docs/field-assist-vault-guide.md'
+      - 'docs/support-reports-guide.md'
+      - 'docs/support-reports-guide.pdf'
       - 'Scripts/site-legacy-paths.txt'
       - 'Scripts/tests/site-auth-forward.test.js'
       - '.github/workflows/pages.yml'

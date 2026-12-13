@@ -406,25 +406,67 @@ final class ShowSourceCenter: ObservableObject {
 
     func clearForAccessLoss() {
         memory = AnswerSourceMemory()
+        givenByTurn = []
         citationsRevision += 1
         presented = nil
         waiting = nil
         lensRequest = nil
     }
 
+    // MARK: What each turn was given (Plan KR follow-up)
+
+    /// The manual passages given to the model in each recent Direct turn — the turn's own block
+    /// and every lookup's result — by the turn's id, newest last. `CitedPageCheck` weighs the
+    /// reply's citations against them. A few turns are kept, so a turn that runs inside another
+    /// (and hands the id back) does not lose the outer turn's.
+    private var givenByTurn: [(turn: String, passages: [AnswerSourceMemory.Retrieved])] = []
+    /// The Direct turn in flight, set by `FieldSessionService.turnSourceID`; nil between turns and
+    /// in the live modes, when nothing is filed.
+    private(set) var currentTurn: String?
+    static let retainedTurns = 4
+    static let passagesPerTurn = 200
+
+    func enterTurn(_ id: String?) { currentTurn = id }
+
+    /// The passages given in `turn`, or none when the turn is unknown.
+    func passagesGiven(inTurn turn: String?) -> [AnswerSourceMemory.Retrieved] {
+        guard let turn else { return [] }
+        return givenByTurn.last { $0.turn == turn }?.passages ?? []
+    }
+
+    private func noteGiven(_ passages: [AnswerSourceMemory.Retrieved]) {
+        guard let turn = currentTurn, !passages.isEmpty else { return }
+        let index: Int
+        if let found = givenByTurn.lastIndex(where: { $0.turn == turn }) {
+            index = found
+        } else {
+            givenByTurn.append((turn, []))
+            if givenByTurn.count > Self.retainedTurns { givenByTurn.removeFirst(givenByTurn.count - Self.retainedTurns) }
+            index = givenByTurn.count - 1
+        }
+        var seen = Set(givenByTurn[index].passages)
+        let added = passages.filter { seen.insert($0).inserted }
+        givenByTurn[index].passages = Array((givenByTurn[index].passages + added).prefix(Self.passagesPerTurn))
+    }
+
     func noteRetrieved(_ passages: [VaultRetriever.Passage], sessionId: String?) {
-        memory.noteRetrieved(passages.compactMap(Self.retrieved), sessionId: sessionId)
+        let retrieved = passages.compactMap(Self.retrieved)
+        noteGiven(retrieved)
+        memory.noteRetrieved(retrieved, sessionId: sessionId)
     }
 
     func noteLookup(_ passages: [VaultRetriever.Passage], sessionId: String?) {
         let before = memory.citations
-        memory.noteLookup(passages.compactMap(Self.retrieved), sessionId: sessionId)
+        let retrieved = passages.compactMap(Self.retrieved)
+        noteGiven(retrieved)
+        memory.noteLookup(retrieved, sessionId: sessionId)
         if memory.citations != before { citationsRevision += 1 }
     }
 
     /// A table lookup answered (Plan JJ P1) with these citations, reading these row passages.
     func noteTableLookup(rows: [AnswerSourceMemory.Retrieved], citations: [Citation],
                          pictureAreas: [ManualTable.PictureArea] = [], sessionId: String?) {
+        noteGiven(rows)
         memory.noteTableLookup(rows: rows, citations: citations, pictureAreas: pictureAreas, sessionId: sessionId)
         // Rows read again under the same citation are still a newer source.
         guard !citations.isEmpty else { return }

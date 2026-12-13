@@ -422,6 +422,50 @@ final class DeliveryTests: XCTestCase {
         XCTAssertNil(service.stagedDelivery)
     }
 
+    /// The Activity row said "Sent a report for you" for a staged report and for every refusal. The
+    /// technician taps Send, so the row says it was prepared, and only when one was staged.
+    func testTheActivityRowSaysPreparedOnlyWhenAReportWasStaged() async throws {
+        let probe = TrailProbe()
+        defer { probe.cleanUp() }
+        let service = try liveSession()
+        func tool(_ settings: DeliverySettings, _ session: FieldSessionService? = nil,
+                  emails: [String] = []) -> DeliverReportTool {
+            DeliverReportTool(sessionService: session ?? service, settings: { settings }, resolveContact: { _ in [] },
+                              resolveEmail: { _ in emails.map { .init(name: $0, address: "\($0)@example.com", label: "work") } })
+        }
+        func run(_ tool: DeliverReportTool, _ args: [String: Any]) async -> (title: String?, staged: Bool) {
+            service.clearStagedDelivery()
+            let (_, title) = await probe.run(tool, args)
+            return (title, service.stagedDelivery != nil)
+        }
+
+        for args in [[:], ["channel": "email", "to": "site@example.com"], ["channel": "share"]] as [[String: Any]] {
+            let (title, staged) = await run(tool(settings()), args)
+            XCTAssertTrue(staged, "\(args)")
+            XCTAssertEqual(title, "Prepared a report for you to send", "\(args)")
+        }
+
+        let idle = FieldSessionService(sessionsRoot: tempRoot.appendingPathComponent("no-job"))
+        let calls: [(DeliverReportTool, [String: Any])] = [
+            (tool(settings(), idle), [:]), (tool(settings()), ["channel": "carrier pigeon"]),
+            (tool(settings(channels: [.email])), ["channel": "whatsapp"]),
+            (tool(settings()), ["channel": "email", "to": "Nobody"]),
+            (tool(settings()), ["channel": "messages", "to": "Nobody"]),
+            (tool(settings(), emails: ["Ari", "Bo"]), ["channel": "email", "to": "A name two people have"]),
+            (tool(settings(channels: [])), [:]),
+        ]
+        for (refusing, args) in calls {
+            let (title, staged) = await run(refusing, args)
+            XCTAssertFalse(staged, "\(args)")
+            XCTAssertEqual(title, "Didn't prepare a report", "\(args)")
+        }
+        // Nobody taps Send for the office endpoint, and nothing has left yet either.
+        XCTAssertEqual(DeliverReportTool.preparedTitle(.endpoint), "Prepared a report for the office")
+        for title in DeliveryChannel.allCases.map(DeliverReportTool.preparedTitle) + [DeliverReportTool.notPreparedTitle] {
+            XCTAssertFalse(title.lowercased().contains("sent"), title)
+        }
+    }
+
     func testAnUnknownChannelNameIsNamedRatherThanQuietlyDefaulted() async throws {
         let service = try liveSession()
         let tool = DeliverReportTool(sessionService: service, settings: { self.settings() })

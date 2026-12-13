@@ -30,6 +30,9 @@ struct VoiceTriggersSettingsScreen: View {
     // Plan LA — the done tone after an action. Hidden in Simple Mode, which always speaks.
     @AppStorage("quietAfterActionsEnabled") private var quietAfterActions = false
     @AppStorage("simpleModeEnabled") private var simpleModeEnabled = false
+    // The thinking pad's switch, seeded from Config and written straight back. Shown in Simple
+    // Mode too: it is the one way to silence the pad.
+    @State private var thinkingSoundEnabled = Config.thinkingSoundEnabled
 
     private let wakePhrasePresets = Config.wakePhrasePresets
 
@@ -176,6 +179,18 @@ struct VoiceTriggersSettingsScreen: View {
                         info: "When something you asked for has fully happened, play a short tone instead of saying so. Anything partly done, or any question, is still spoken. The reply still shows on screen, and saying \"what was that?\" straight afterwards reads it out. With VoiceOver and Speak What Each Sound Means on, you also hear \"Done\" after the tone."
                     )
                 }
+
+                InfoToggle(
+                    title: "Thinking Sound",
+                    isOn: Binding(
+                        get: { thinkingSoundEnabled },
+                        set: { newValue in
+                            thinkingSoundEnabled = newValue
+                            Config.thinkingSoundEnabled = newValue
+                        }
+                    ),
+                    info: "A soft sound that repeats while the assistant works on your request. Over call-quality Bluetooth audio it plays higher, so the link can carry it. Turn it off for silence; with VoiceOver on, you hear \"Thinking\" instead."
+                )
 
                 // Plan HP P2 item 10. An organisation may pin it on (drawn read-only, with its
                 // name), never off.
@@ -799,6 +814,15 @@ struct ToolsActionsSections: View {
                 Label("Personal Notes", systemImage: "note.text")
             }
 
+            // Your own files the assistant can look things up in: a trip's itinerary, a
+            // contract, a leaflet. Beside Personal Notes rather than under Advanced, where nobody
+            // looking for "put my documents in" would find it.
+            NavigationLink {
+                DocumentsView()
+            } label: {
+                Label("Documents", systemImage: "doc.text.magnifyingglass")
+            }
+
             NavigationLink {
                 DeckListView()
             } label: {
@@ -1023,7 +1047,10 @@ struct GlassesPrivacySettingsScreen: View {
     var alsoShows: [SettingsCategoryID] = []
     @ObservedObject private var adminGate = AdminGate.shared
     @ObservedObject private var watch = WatchConnectivityManager.shared
-    @AppStorage("hipaaMode") private var hipaaMode = false
+    /// Observed so the view redraws when the mode changes; the value is `Config.hipaaMode`, which an
+    /// organisation's profile may pin on (Plan NJ §7).
+    @AppStorage("hipaaMode") private var hipaaModeStored = false
+    private var hipaaMode: Bool { Config.hipaaMode }
 
     @State private var micRoute = Config.micRoute
 
@@ -1343,12 +1370,6 @@ struct AdvancedSettingsScreen: View {
                     LiveVisionSettingsView()
                 } label: {
                     Label("Live Vision", systemImage: "camera.metering.matrix")
-                }
-
-                NavigationLink {
-                    DocumentsView()
-                } label: {
-                    Label("Documents", systemImage: "doc.text.magnifyingglass")
                 }
 
                 NavigationLink {

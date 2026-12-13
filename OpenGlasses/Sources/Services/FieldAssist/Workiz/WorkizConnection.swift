@@ -55,6 +55,17 @@ final class WorkizConnection: ObservableObject {
     var fieldName: String { PolicyEnvelope.string(.workizReportFieldName, stored: UserDefaults.standard.string(forKey: "workizReportFieldName") ?? WorkizWriteBack.defaultFieldName) }
     var clientNotes: Bool { PolicyEnvelope.bool(.workizClientNotes, stored: UserDefaults.standard.bool(forKey: "workizClientNotes")) }
     var timeZone: TimeZone { TimeZone(identifier: UserDefaults.standard.string(forKey: "workizAccountTimeZone") ?? "") ?? .current }
+    /// The account time zone was chosen on this phone. Until then booked times are read in the phone's own zone.
+    var timeZoneChosen: Bool { TimeZone(identifier: UserDefaults.standard.string(forKey: "workizAccountTimeZone") ?? "") != nil }
+    /// A write to Workiz succeeded with the current key, which proves the write permission.
+    var writeConfirmed: Bool {
+        guard let generation = credential?.generation else { return false }
+        return UserDefaults.standard.string(forKey: "workizWriteConfirmedGeneration") == generation
+    }
+    func noteWriteConfirmed() {
+        guard let generation = credential?.generation else { return }
+        UserDefaults.standard.set(generation, forKey: "workizWriteConfirmedGeneration")
+    }
     /// The key came from the organisation's profile, not from this phone.
     var isManagedKey: Bool { credential?.managedBy != nil }
     /// The last four characters, for an administrator only ("Key set · ends in …a1b2"). Never the key.
@@ -208,6 +219,9 @@ final class WorkizController: ObservableObject {
     @Published private(set) var testing = false
     @Published private(set) var refreshing = false
     @Published private(set) var users: [WorkizUser] = []
+    /// What the last readiness check found; nil until one has run.
+    @Published private(set) var readiness: WorkizReadiness?
+    @Published private(set) var checkingReadiness = false
     private var pendingRefresh = false
     init(connection: WorkizConnection, jobs: UpcomingJobStore, client: WorkizAPIClient? = nil, started: @escaping () -> Set<String> = { [] }) {
         self.connection = connection; self.jobs = jobs; self.client = client ?? WorkizAPIClient(connection: connection); self.started = started
@@ -222,7 +236,41 @@ final class WorkizController: ObservableObject {
         client.cancel(); try? connection.remove(); users = []; jobs.removeWorkizJobs()
         message = connection.problem; connectionMessage = nil
     }
-    func keyChanged() { client.cancel(); jobs.removeWorkizJobs(); users = []; message = nil; connectionMessage = nil }
+    func keyChanged() { client.cancel(); jobs.removeWorkizJobs(); users = []; message = nil; connectionMessage = nil; readiness = nil }
+    /// Read-only probes: key, read permissions, the report field; then time zone and the references
+    /// of the jobs already synced. Nothing is written to Workiz.
+    func checkReadiness() async {
+        guard !checkingReadiness else { return }
+        guard connection.isRunning else { readiness = nil; return }
+        checkingReadiness = true; defer { checkingReadiness = false }
+        var facts = WorkizReadiness.Facts()
+        facts.fieldName = connection.fieldName
+        facts.writeConfirmed = connection.writeConfirmed
+        facts.accountZoneChosen = connection.timeZoneChosen
+        facts.accountZone = connection.timeZone.identifier
+        let mine = jobs.jobs.filter { $0.provenance?.connector == "workiz" }
+        facts.jobsFromWorkiz = mine.count
+        facts.jobsWithReference = mine.filter { $0.provenance?.external?.jobID.isEmpty == false }.count
+        do { _ = try await client.get(.users, query: [.init(name: "pageSize", value: "1")]) }
+        catch let failure as WorkizFailure {
+            if failure == .badKey { facts.keyFailure = failure } else if case .permission = failure { facts.permissionFailure = failure } else { facts.keyFailure = failure }
+        } catch { facts.keyFailure = .offline }
+        if facts.keyFailure == nil, facts.permissionFailure == nil {
+            do { _ = try await client.get(.jobs, query: [.init(name: "pageSize", value: "1")]) }
+            catch let failure as WorkizFailure { if case .permission = failure { facts.permissionFailure = failure } else if failure == .badKey { facts.keyFailure = failure } else { facts.keyFailure = failure } }
+            catch { facts.keyFailure = .offline }
+        }
+        if facts.keyFailure == nil, facts.permissionFailure == nil {
+            do {
+                let fields = try await client.pages(.customFields, decode: WorkizAPI.field)
+                _ = try WorkizWriteBack.field(fields, named: connection.fieldName)
+            } catch let failure as WorkizFailure {
+                if case .permission = failure { facts.permissionFailure = failure } else { facts.fieldFailure = failure }
+            } catch { facts.fieldFailure = .offline }
+        }
+        guard connection.isRunning else { return }
+        readiness = WorkizReadiness.evaluate(facts)
+    }
     func choose(_ user: WorkizUser) async throws {
         client.cancel(); try connection.select(user); jobs.removeWorkizJobs()
         await refresh(force: true)
@@ -264,6 +312,7 @@ final class WorkizController: ObservableObject {
                 ? String(localized: "Connected to Workiz. Jobs ✓ Users ✓ Report field ✓ — client notes on. Write access is checked on the first send.")
                 : String(localized: "Connected to Workiz. Jobs ✓ Users ✓ Report field ✓ — client notes off. Write access is checked on the first send.")
             await refresh(force: true)
+            await checkReadiness()
         } catch { connectionMessage = (error as? WorkizFailure)?.localizedDescription ?? String(localized: "The Workiz connection could not be saved.") }
     }
     func refresh(force: Bool = false, now: Date = Date()) async {

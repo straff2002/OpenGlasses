@@ -31,6 +31,8 @@ enum SearchModelEval {
 
     /// The runner's embedder: the search-trained model when asked for, else the app's default.
     static func embedder() -> Embedder {
+        // Plan NY P7: the CI gate's hashed bag of words (HashEmbedder.swift).
+        if env["RETRIEVAL_EVAL_EMBEDDER"] == "hash" { return Embedder(backend: HashEmbeddingBackend()) }
         guard let dimension = requestedDimension else { return Embedder() }
         func need(_ name: String) -> String {
             guard let value = env[name], !value.isEmpty else { fatalError("\(name) is required with RETRIEVAL_EVAL_EMBEDDER=eg2") }

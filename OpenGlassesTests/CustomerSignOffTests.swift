@@ -286,8 +286,8 @@ final class CustomerSignOffTests: XCTestCase {
         let store = ConversationStore(directory: sessionsRoot.appendingPathComponent("store"))
         let flow = GuidedJobFlow(sessions: service, store: store)
         let model = JobTabModel(host: service, flow: flow, defaults: .init(
-            vaultId: { Self.vaultId }, mode: { .aiOnly },
-            vaultName: { _ in "Refrigeration" }, vaultUnlocked: { _ in true }))
+            selection: { .use(Self.vaultId) }, mode: { .aiOnly },
+            vaultName: { _ in "Refrigeration" }))
         try startJobWithInternalContent()
 
         XCTAssertThrowsError(try model.closeJob()) { error in

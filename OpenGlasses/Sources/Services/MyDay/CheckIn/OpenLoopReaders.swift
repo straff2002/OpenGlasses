@@ -127,7 +127,8 @@ final class AgentResultLoopReader: OpenLoopSourceReading {
 /// job records could not be gathered.
 @MainActor
 final class JobLoopReader: OpenLoopSourceReading {
-    let sources: [OpenLoopSource] = [.jobReport, .jobCloseHeld, .partsRequest, .deferredTask, .expertOrEscalation]
+    let sources: [OpenLoopSource] = [.jobReport, .jobCloseHeld, .partsRequest, .deferredTask, .expertOrEscalation,
+                                     .unresolvedJob]
     private let fieldAssistOn: @MainActor () -> Bool
     private let facts: @MainActor () -> OpenLoopJobFacts?
 

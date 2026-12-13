@@ -1,0 +1,34 @@
+import Foundation
+
+/// Which device family serves the camera. Camera only — display and audio run on their own
+/// services. Chosen on the Developer panel; read once, when `CameraService` is built, so a change
+/// applies from the next launch.
+///
+/// Plan IG P4 added HeyCyan-family glasses and Plan JU the Rokid RV101; both share this one list
+/// and the `cameraBackend` key.
+enum CameraBackendChoice: String, CaseIterable {
+    case metaRayBan
+    case heyCyan
+    case rokidRV101
+
+    // The phone-only binary must not carry the glasses' product names (check-phone-only-artifact).
+    #if !AVENKIN_PHONE_ONLY
+    var displayName: String {
+        switch self {
+        case .metaRayBan: return "Ray-Ban Meta"
+        case .heyCyan: return "HeyCyan"
+        case .rokidRV101: return "Rokid RV101"
+        }
+    }
+    #endif
+}
+
+extension Config {
+    static var cameraBackend: CameraBackendChoice {
+        get {
+            UserDefaults.standard.string(forKey: "cameraBackend")
+                .flatMap(CameraBackendChoice.init(rawValue:)) ?? .metaRayBan
+        }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: "cameraBackend") }
+    }
+}

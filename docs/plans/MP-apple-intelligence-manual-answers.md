@@ -1,6 +1,6 @@
 # Plan MP — Apple Intelligence Answers From the Manuals
 
-**Status:** 📝 Drafted 2026-11-20 · `ManualReadingCheck` built 2026-11-21 under [Plan MQ](MQ-local-model-tool-harness-and-qualification.md) P0 (`Services/FieldAssist/ManualReadingCheck.swift`, with `ManualReading`); the rest of P0 and P1–P3 not built · 9 decisions below, each with a recommendation
+**Status:** 📝 Drafted 2026-11-20 · `ManualReadingCheck` built 2026-11-21 under [Plan MQ](MQ-local-model-tool-harness-and-qualification.md) P0 (`Services/FieldAssist/ManualReadingCheck.swift`, with `ManualReading`) · `ManualPassageFitter` built 2026-12-01 (`Services/FieldAssist/ManualPassageFitter.swift`), used by MV P1's reader; the rest of P0 and P1–P3 not built · 9 decisions below, each with a recommendation
 
 Apple Intelligence is the model a Field Assist technician should be able to use without a key, a
 download or a third-party processor. Today it cannot answer a manual question, by design. This plan
@@ -8,7 +8,7 @@ gives it two ways to: **Apple's Private Cloud Compute model when the phone is on
 day's allowance lasts**, and **a retrieve-then-read turn on the on-device model otherwise**. In
 both, the app finds the passages and checks the answer against them; the model only reads.
 
-Background research: [iOS local model tool calling](../../reports/iOS%20local%20model%20tool%20calling.md)
+Background research: `reports/iOS local model tool calling.md` (private)
 (2026-11-20) and its notes in `research_notes/iOS local model tool calling/`.
 
 ## Why it doesn't work today
@@ -134,8 +134,12 @@ otherwise.
 - `AppleManualRoute` (pure) with the table above as tests, including every refusal reason.
 - ✅ *(built under MQ P0, 2026-11-21)* `ManualReadingCheck` (pure): quote containment, number-and-unit containment, `found == false`,
   empty quote, quote from a different passage, near-miss numbers (`4.5` vs `45`), unit variants.
-- `ManualPassageFitter` (pure) over an injected token counter: keeps passages in rank order, trims
-  the last one at a sentence boundary, reports what it dropped.
+- *(built 2026-12-01, with `ManualPassageFitterTests`; MV P1's reader uses it)* `ManualPassageFitter` (pure) over an injected token
+  counter: keeps passages in rank order, trims the last one at a sentence boundary, reports what it
+  dropped. It counts the chosen passages together, because their counts don't add up. It stops at the
+  first passage that doesn't fit, so a lower-ranked one never takes its place. A passage marked
+  `keepsWhole` (a table row, a warning) and any table inside a passage are never cut. It needs none
+  of the decisions below, and MV P1 uses it for a downloaded model's manual answers.
 - `AppleCloudModelSource` seam (availability, quota state, respond) with a fake, so P1/P2 run in
   tests without iOS 27 or the entitlement.
 - Flags, default off: `Config.appleManualReaderEnabled`, `Config.appleCloudManualAnswersEnabled`.

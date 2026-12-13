@@ -19,9 +19,17 @@ final class FieldSessionService: ObservableObject {
     static let shared = FieldSessionService()
 
     /// The active session (nil when no session is in progress).
-    @Published private(set) var activeSession: FieldSession?
+    @Published private(set) var activeSession: FieldSession? {
+        didSet {
+            // Another job, one paused or resumed, or the next unit (Plan MV P1).
+            if oldValue?.id != activeSession?.id || oldValue?.pausedAt != activeSession?.pausedAt
+                || oldValue?.continuityScope != activeSession?.continuityScope { forgetSafetyReadings() }
+        }
+    }
     /// The vault store associated with the active session.
-    @Published private(set) var activeVault: VaultStore?
+    @Published private(set) var activeVault: VaultStore? {
+        didSet { forgetSafetyReadings() }
+    }
     /// All sessions ever created (most recent first).
     @Published private(set) var history: [FieldSession] = []
 
@@ -70,6 +78,30 @@ final class FieldSessionService: ObservableObject {
         FieldAssistEntitlement.shared.has(.fieldWork) && !OrgProfileManager.shared.contentLocked
     }
 
+    // Plan MV P1 (`FieldSessionService+ManualFacts.swift`).
+
+    /// Whether the open job's vault may be read now: the same gate its prompt stands behind.
+    var mayReadActiveVault: Bool {
+        guard let store = activeVault, activeSession != nil else { return false }
+        return hasCurrentWorkAccess && VaultRegistry.shared.isUnlocked(store.manifest)
+    }
+    /// The book of the active vault's facts, built when its text or words change.
+    let manualFactCache = ManualFactCache()
+    /// The active vault's manuals' stored tables, read again only when they may have changed (Plan MV P2).
+    let manualTableCache = ManualTableCache()
+    /// A lookup's question, for the next turn's answer to it.
+    var factConversation = FactConversation()
+    /// Where the last fact is printed, when its page can't be opened on this phone.
+    var unopenedFact: UnopenedFact?
+
+    // Plan MV P1 (`FieldSessionService+SafetyNotes.swift`). In memory only.
+
+    /// The safety notes read out in full, and how many times that has been forgotten.
+    var safetyReadings = ManualSafetyReadings()
+    var safetyRound = 0
+    /// The notes in the job's last reply that had any, for "read the safety notes".
+    var lastSafetyNotes: LastSafetyNotes?
+
     /// Procedures available in the active session's vault.
     private var library: ProcedureLibrary?
     /// The currently running procedure, if any.
@@ -110,7 +142,11 @@ final class FieldSessionService: ObservableObject {
 
     /// The machine the session believes is in front of the technician (Plan EL). Published so the
     /// phone and the lens can say which model the answers are for.
-    @Published private(set) var activeEquipment: EquipmentIdentity?
+    @Published private(set) var activeEquipment: EquipmentIdentity? {
+        didSet {
+            if oldValue?.unitKey != activeEquipment?.unitKey { forgetSafetyReadings() }
+        }
+    }
 
     /// The active vault's model index, derived once per session from its core headings. Empty for a
     /// vault that names no models, which makes every identity feature a no-op there.
@@ -121,6 +157,10 @@ final class FieldSessionService: ObservableObject {
     /// Where a job's model usage is read from (Plan GD1). The app's one tracker; a test points it
     /// at a tracker over a temporary store and states the figures.
     var usageTracker: UsageTracker
+
+    /// Whether a **new** job may start in a vault (Plan NN §3), whichever screen or tool asked.
+    /// Never asked of a job that exists: resuming, restoring and reading one don't pass through it.
+    var offersVaultForNewJob: @MainActor (_ vaultId: String) -> Bool = { JobVaults.shared.decision().allows($0) }
 
     init(sessionsRoot: URL? = nil) {
         usageTracker = UsageTracker.shared
@@ -159,6 +199,9 @@ final class FieldSessionService: ObservableObject {
         }
         guard hasCurrentWorkAccess, VaultRegistry.shared.isUnlocked(manifest) else {
             throw FieldSessionError.vaultLocked(vaultId)
+        }
+        guard offersVaultForNewJob(vaultId) else {
+            throw FieldSessionError.vaultNotOffered(manifest.name)
         }
 
         let store = VaultRegistry.shared.store(for: manifest)
@@ -304,7 +347,9 @@ final class FieldSessionService: ObservableObject {
         guard activeSession != nil else { throw FieldSessionError.noActiveSession }
         mutateSession { $0.accessClosureReason = reason; return () }
         recordEscalation(reason: reason)
-        let ended = try endSession(outcome: .deferred)
+        var ended = try endSession(outcome: .deferred)
+        // `endSession` queued its record; mark it so the repair pass never queues it again.
+        if let marked = try? ensureHandoverQueued(ended) { ended = marked }
         onAccessClosed?(ended)
         return ended
     }
@@ -337,14 +382,35 @@ final class FieldSessionService: ObservableObject {
         try ensureHandoverQueued(session)
     }
 
-    private func ensureHandoverQueued(_ session: FieldSession) throws {
+    /// Repairs the crash window between a security closure and its queue write, once.
+    ///
+    /// The queue alone cannot say whether a record was handed over: a delivered record is purged
+    /// from it, so "not in the queue" is both "never queued" and "already sent". Asking only the
+    /// queue queued an access-closed job's record again on every launch and foreground, and the
+    /// office received the same record as a new revision each time (2026-12-09, revisions 2–8 of
+    /// one record in an evening). The session's own `handoverQueuedAt` says which.
+    @discardableResult
+    private func ensureHandoverQueued(_ session: FieldSession) throws -> FieldSession {
         guard let offlineQueue else { throw CocoaError(.fileWriteUnknown) }
-        guard !offlineQueue.containsWorkRecord(sessionId: session.id) else { return }
-        let record = WorkRecord(session: session, vaultName: session.vaultId,
-                                usage: jobUsage(sessionId: session.id),
-                                capturedManuals: capturedManualReferences(for: session))
-        offlineQueue.enqueue(QueuedOp.make(workRecord: record))
-        guard offlineQueue.containsWorkRecord(sessionId: session.id) else { throw CocoaError(.fileWriteUnknown) }
+        guard session.handoverQueuedAt == nil else { return session }
+        if !offlineQueue.containsWorkRecord(sessionId: session.id) {
+            let record = WorkRecord(session: session, vaultName: session.vaultId,
+                                    usage: jobUsage(sessionId: session.id),
+                                    capturedManuals: capturedManualReferences(for: session))
+            offlineQueue.enqueue(QueuedOp.make(workRecord: record))
+            guard offlineQueue.containsWorkRecord(sessionId: session.id) else { throw CocoaError(.fileWriteUnknown) }
+        }
+        return markHandoverQueued(session)
+    }
+
+    /// Records on the session, on disk and in the history, that its handover is in the queue.
+    private func markHandoverQueued(_ session: FieldSession) -> FieldSession {
+        var marked = session
+        marked.handoverQueuedAt = Date()
+        SessionLogger(session: marked, root: sessionDirectory(sessionId: session.id))
+            .updateSession { $0 = marked }
+        history = history.replacingFirst(matching: session.id, with: marked)
+        return marked
     }
 
     /// Delivery retains the original files; interactive job/history/export paths lose access.
@@ -391,6 +457,11 @@ final class FieldSessionService: ObservableObject {
         }
     }
 
+    /// Sends a finished job's report to its platform record, returning the job's delivery line
+    /// ("Waiting to send to Workiz"), or nil when this job cannot go there (no reference, the
+    /// connection off). Used by `deliver_report` when no other channel was asked for.
+    var sendReportToPlatform: ((WorkRecord) -> String?)?
+
     /// End the active session with an outcome.
     @discardableResult
     func endSession(outcome: FieldSession.Outcome = .resolved, endLocation: CLLocation? = nil) throws -> FieldSession {
@@ -418,10 +489,12 @@ final class FieldSessionService: ObservableObject {
                                     .recordLine(vaultName: endedVaultName),
                                 usage: jobUsage(sessionId: session.id),capturedManuals:capturedManualReferences(for:session))
         offlineQueue?.enqueue(QueuedOp.make(workRecord: record))
+        if outcome != .cancelled, outcome != .deferred { onRecordEnded?(record) }
         activeSession = nil
         accessExpiryTask?.cancel()
         accessExpiryTask = nil
         activeVault = nil
+        forgetManualFacts()
         activeEquipment = nil
         modelIndex = VaultModelIndex(vaultName: "", files: [])
         partsIndex = VaultPartsIndex(files: [])
@@ -431,6 +504,7 @@ final class FieldSessionService: ObservableObject {
         lookupTurn = nil
         toolPageTurn = nil
         turnOpenNote = nil
+        symptomAskedOn = nil
         stagedDelivery = nil
         taskCue = nil
         deliveryLogger = logger
@@ -769,23 +843,34 @@ final class FieldSessionService: ObservableObject {
     var retrievalModelScope: VaultRetriever.ModelScope? {
         guard let active = activeEquipment, !modelIndex.isEmpty else { return nil }
         let assigned = Set(assignedDocuments.map(\.id))
-        guard let model = modelIndex.models.first(where: { $0.heading == active.heading }) else {
+        var scope: VaultRetriever.ModelScope
+        if let model = modelIndex.models.first(where: { $0.heading == active.heading }) {
+            scope = VaultRetriever.ModelScope(activeTokens: Set(model.tokens), otherTokens: modelIndex.knownModelTokens,
+                                              assignedDocumentIds: assigned)
+        } else {
             guard active.isSeriesMember, !assigned.isEmpty else { return nil }
-            return VaultRetriever.ModelScope(activeTokens: [], otherTokens: [], assignedDocumentIds: assigned)
+            scope = VaultRetriever.ModelScope(activeTokens: [], otherTokens: [], assignedDocumentIds: assigned)
         }
-        return VaultRetriever.ModelScope(activeTokens: Set(model.tokens), otherTokens: modelIndex.knownModelTokens,
-                                         assignedDocumentIds: assigned)
+        if Config.manualSpareUnnumbered, !assigned.isEmpty {
+            scope.unassignableDocumentIds = VaultModelIndex.unnumberedDocumentIds(among: vaultDocuments)
+        }
+        return scope
+    }
+
+    /// The active vault's manuals, by id and title.
+    private var vaultDocuments: [(id: String, title: String)] {
+        guard let store = activeVault, let documentStore else { return [] }
+        return documentStore.list(namespace: DocumentStore.vaultNamespace(store.manifest.id)).map { (id: $0.id, title: $0.name) }
     }
 
     /// The vault's manuals the active unit's section names, by title so the prompt reads the same
     /// each turn (Plan KE P1): empty for a vault whose sections name none, and with no unit.
     var assignedDocuments: [(id: String, title: String)] {
-        guard let active = activeEquipment, let store = activeVault, let documentStore else { return [] }
+        guard let active = activeEquipment else { return [] }
         let sections = active.isSeriesMember ? modelIndex.seriesModels
             : modelIndex.models.filter { $0.heading == active.heading }
         guard sections.contains(where: { !$0.body.isEmpty }) else { return [] }
-        let documents = documentStore.list(namespace: DocumentStore.vaultNamespace(store.manifest.id))
-            .map { (id: $0.id, title: $0.name) }
+        let documents = vaultDocuments
         let assigned = sections.reduce(into: Set<String>()) { $0.formUnion($1.assignedDocumentIds(among: documents)) }
         return documents.filter { assigned.contains($0.id) }.sorted { $0.title < $1.title }
     }
@@ -1359,24 +1444,26 @@ final class FieldSessionService: ObservableObject {
         return task
     }
 
-    /// "Add a task: cleaned the condensate trap." Work the technician did without anybody
-    /// suggesting it — already in progress, because they are telling you while doing it.
+    /// Work the technician added. A declared plan waits in the accepted list until they start it.
     @discardableResult
-    func addOperatorTask(title: String, why: String? = nil) throws -> FieldSession.Task {
+    func addOperatorTask(title: String, why: String? = nil,
+                         startImmediately: Bool = true) throws -> FieldSession.Task {
         guard activeSession != nil else { throw FieldSessionError.noActiveSession }
         let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !title.isEmpty else { throw FieldSessionError.taskNeedsTitle }
         let now = Date()
         let task = FieldSession.Task(title: title, why: why, origin: .operatorAdded,
-                                     status: .inProgress, createdAt: now, acceptedAt: now)
+                                     status: startImmediately ? .inProgress : .accepted,
+                                     createdAt: now, acceptedAt: now)
         mutateSession {
             $0.tasks.append(task)
             $0.taskEquipmentScopes[task.id] = $0.continuityScope
         }
-        logger?.append(.init(timestamp: now, kind: .taskStarted, text: title,
+        logger?.append(.init(timestamp: now, kind: startImmediately ? .taskStarted : .taskDecision, text: title,
                              payload: ["task_id": AnyCodable(task.id),
-                                       "origin": AnyCodable(task.origin.rawValue)]))
-        raiseTaskCue(task, phase: .started)
+                                       "origin": AnyCodable(task.origin.rawValue),
+                                       "status": AnyCodable(task.status.rawValue)]))
+        if startImmediately { raiseTaskCue(task, phase: .started) }
         return task
     }
 
@@ -1401,7 +1488,8 @@ final class FieldSessionService: ObservableObject {
     /// so readings, photos and verified pages attach to it — unless something else is already
     /// running, in which case it rests at `accepted` and `start` picks it up later.
     @discardableResult
-    func decideTask(id: String, decision: TaskDecision) throws -> TaskDecisionResult {
+    func decideTask(id: String, decision: TaskDecision,
+                    startImmediately: Bool = true) throws -> TaskDecisionResult {
         guard activeSession != nil else { throw FieldSessionError.noActiveSession }
         guard let existing = task(id: id) else { throw FieldSessionError.unknownTask(id) }
         guard existing.status.isOpen else {
@@ -1419,18 +1507,18 @@ final class FieldSessionService: ObservableObject {
                 session.tasks[idx].status = (decision == .decline) ? .declined : .deferred
             }
         case .accept:
-            if let procedureId = existing.procedureId {
+            if startImmediately, let procedureId = existing.procedureId {
                 do {
                     step = try startProcedure(id: procedureId)
                 } catch {
                     problem = error.localizedDescription
                 }
             }
-            let busy = (step == nil) && (activeTask != nil)
+            let queued = !startImmediately || (step == nil && activeTask != nil)
             mutateSession { session in
                 guard let idx = session.tasks.firstIndex(where: { $0.id == id }) else { return }
                 session.tasks[idx].acceptedAt = session.tasks[idx].acceptedAt ?? now
-                session.tasks[idx].status = busy ? .accepted : .inProgress
+                session.tasks[idx].status = queued ? .accepted : .inProgress
             }
         }
 
@@ -1606,11 +1694,12 @@ final class FieldSessionService: ObservableObject {
 
     // MARK: Evidence attachment
 
-    /// Attach evidence to the active task, or to the job when none is running. Called from the
-    /// existing logging paths so nothing has to be recorded twice.
+    /// Attach evidence to the active task, or to the job when none is running on this unit: a task
+    /// left running on the unit before is not what it was taken for. Called from the existing
+    /// logging paths so nothing has to be recorded twice.
     private func attachEvidence(_ body: (inout FieldSession.Evidence) -> Void) {
         mutateSession { session in
-            if let idx = session.tasks.lastIndex(where: { $0.status == .inProgress }) {
+            if let id = session.activeTask?.id, let idx = session.tasks.firstIndex(where: { $0.id == id }) {
                 body(&session.tasks[idx].evidence)
             } else {
                 body(&session.jobEvidence)
@@ -2137,6 +2226,18 @@ final class FieldSessionService: ObservableObject {
     /// a table row (Plan JJ P1).
     var passageLimit = ManualPassageLimit()
 
+    /// The limit a search uses now: `passageLimit`, with six prose passages when
+    /// `Config.manualSixProsePassages` is on and the active model is a cloud model with a full
+    /// context. A model on the phone, or one marked small-context, keeps four.
+    var turnPassageLimit: ManualPassageLimit {
+        var limit = passageLimit
+        if Config.manualSixProsePassages, let model = Config.activeModel,
+           !LLMService.isOnDeviceProvider(model.llmProvider), !model.smallContextEnabled {
+            limit.prose = max(limit.prose, 6)
+        }
+        return limit
+    }
+
     /// Retrieve manual passages with the shape-dependent limit (Plan IV P6). The larger number is
     /// asked for only when a manual this retrieval may search (`documentIds`, or the whole vault)
     /// is clause-numbered or has table rows, so a vault of prose manuals retrieves exactly as before.
@@ -2147,7 +2248,7 @@ final class FieldSessionService: ObservableObject {
             .filter { documentIds?.contains($0.id) ?? true }
         // A CJK or Arabic-script manual takes the clause budget too (Plan JY P4).
         let searchesClauseNumbered = searched.contains { documentStore.usesClausePassageBudget(documentId: $0.id) }
-        return passageLimit.retrieve(request, with: retriever, searchesClauseNumbered: searchesClauseNumbered,
+        return turnPassageLimit.retrieve(request, with: retriever, searchesClauseNumbered: searchesClauseNumbered,
                                      searchesTableRows: documentStore.hasTableRows(documentIds: searched.map(\.id)),
                                      isClauseNumbered: { documentStore.usesClausePassageBudget(documentId: $0) })
     }
@@ -2156,17 +2257,6 @@ final class FieldSessionService: ObservableObject {
     /// Hooked into `LLMService.buildSystemPrompt`. When the vault declares a reference tier and
     /// `turn` is given, the passages retrieved for that turn ride along — or an explicit statement
     /// that nothing did, so the model cannot fall back to general knowledge silently.
-    /// The request context FM resolves for the active ChatGPT model, or nil off that route. The
-    /// same resolution the send path uses, so the vault bound and the request budget agree.
-    static func chatGPTRequestContext(for model: ModelConfig?) -> Int? {
-        guard let model, model.llmProvider == .chatgpt else { return nil }
-        let endpoint = model.baseURL.isEmpty ? ChatGPTOAuth.backendResponsesURL : model.baseURL
-        return RequestContextBudget.resolve(
-            model: model.model, endpoint: endpoint,
-            catalogContext: ChatGPTContextCatalog.context(model: model.model,
-                                                          accountID: ChatGPTOAuthService.shared.accountID)).context
-    }
-
     /// `stagesFigure` is false for the rebuild after a tool round (`LLMService.refreshedFieldInstructions`):
     /// the turn's automatic page is decided once, on its first build, and a rebuild keeps the
     /// passages and stages nothing (Plan KR P1).
@@ -2178,16 +2268,22 @@ final class FieldSessionService: ObservableObject {
         lastTurnKind = turn.map(ManualTurnClassifier.classify)
         // Everything below reads the unit, so the turn that first names it is already scoped to it.
         recordModelSaid()
-        // Plan GB P5: the vault core is bounded on every provider, not just ChatGPT — an
-        // unbounded core rode along on every API request and every tool round-trip. The bound is
-        // the validator's budget wherever the request context allows it (Decision 6).
         let model = Config.activeModel
+        let catalogContext = model.flatMap { config in
+            config.llmProvider == .chatgpt
+                ? ChatGPTContextCatalog.context(model: config.model, accountID: ChatGPTOAuthService.shared.accountID)
+                : nil
+        }
         var context = VaultPromptBuilder.promptContext(for: store,
             referenceByteLimit: VaultPromptBuilder.referenceByteLimit(
-                for: model?.llmProvider, requestContext: Self.chatGPTRequestContext(for: model)),
+                for: model?.llmProvider, model: model?.model ?? "", baseURL: model?.baseURL ?? "",
+                catalogContext: catalogContext),
             turn: turn,
             teamLearningsPublished: retrievableCorpus(store: store, documentStore: documentStore).learnings,
             manualLanguages: manualLanguagesPromptLine(store: store))
+        if hasNoManualYet(store) {
+            context = (context.map { $0 + "\n\n" } ?? "") + NoManualYet.promptNote(vaultName: store.manifest.name)
+        }
         if let equipment = activeEquipment {
             context = (context.map { $0 + "\n\n" } ?? "") + equipment.promptBlock
         }
@@ -2253,14 +2349,50 @@ final class FieldSessionService: ObservableObject {
         let chain = activeChain == nil ? nil : chainPromptContext()
         return LocalJobContext.render(.init(
             vaultName: store.manifest.name,
-            rules: store.manifest.promptRules,
+            rules: (hasNoManualYet(store) ? [NoManualYet.promptNote(vaultName: store.manifest.name)] : [])
+                + store.manifest.promptRules,
             summary: AppleOnDeviceInstructions.JobSummary(session: session),
             equipment: activeEquipment?.promptBlock,
             readings: readings,
             procedure: procedure?.isEmpty == false ? procedure : nil,
             ruleChain: chain,
             fieldToolsOffered: fieldToolsOffered,
-            modelSettingsPath: modelSettingsPath), budgetTokens: budgetTokens)
+            modelSettingsPath: modelSettingsPath,
+            held: heldForLocalModel), budgetTokens: budgetTokens)
+    }
+
+    /// A vault made on this phone with nothing to look a model up in (Plan NN §5): no manual,
+    /// photographed manual or published learning.
+    private func hasNoManualYet(_ store: VaultStore) -> Bool {
+        NoManualYet.applies(to: store.manifest)
+            && !retrievableCorpus(store: store, documentStore: documentStore).any
+    }
+
+    /// What a reply may draw on while this job's vault has no manual, or nil when the check doesn't
+    /// apply: no job, a paused one, a locked vault, or a vault with something to look things up in.
+    /// - Parameter canSee: the model has a picture this turn.
+    func noManualEvidence(question: String?, canSee: Bool = false,
+                          board: NoManualEvidenceBoard? = nil) -> NoManualEvidence? {
+        guard let session = activeSession, session.isActive, session.pausedAt == nil,
+              let store = activeVault, hasCurrentWorkAccess,
+              VaultRegistry.shared.isUnlocked(store.manifest), hasNoManualYet(store) else { return nil }
+        let board = board ?? .shared
+        let isThisJob = board.jobId == session.id
+        var statements = isThisJob ? board.statements : []
+        // Live, this turn's words arrive as the answer does, and aren't on the board yet.
+        if let question, NoManualEvidenceBoard.tells(question) { statements.append(question) }
+        let superseded = Set(session.spokenReadings.compactMap(\.supersedes))
+        return NoManualEvidence(
+            template: VaultAuthoring.template(for: store.manifest),
+            vaultFiles: store.manifest.files.map { (name: $0, contents: store.read($0) ?? "") },
+            statements: statements,
+            readings: session.spokenReadings.filter { !superseded.contains($0.id) }
+                .map { .init(value: $0.value, unit: $0.unit) },
+            calculations: isThisJob ? board.calculations : [],
+            toolsRun: isThisJob ? board.toolsRun : [],
+            question: question,
+            references: [session.jobReference, session.assetId].compactMap { $0 },
+            canSee: canSee)
     }
 
     /// What the model is told while the open job is paused.
@@ -2285,11 +2417,22 @@ final class FieldSessionService: ObservableObject {
         guard retrievableCorpus(store: store, documentStore: documentStore).any else { return nil }
         // Whether this build decides the turn's page: its first, with no page a tool put up.
         let decidesFigure = stagesFigure && !toolPutUpPageThisTurn
+        // A symptom with nothing to search by asks first (Plan NY P6), before any search.
+        if let question = symptomClarification(turn: turn) {
+            if decidesFigure { stageFigure(nil) }
+            return question
+        }
         let search: ManualSearch
-        switch searchManuals(turn: turn, store: store, procedureStep: runner?.currentStep?.title) {
+        // The per-turn block searches a held model rewrite in place of the words when there is one
+        // for this turn (Plan NY P2, `ManualQueryRewriteStep`); a live hint never does.
+        let evidence = turnManualEvidence(turn: turn, store: store, rewrite: heldManualQueryRewrite(forTurn: turn),
+                                          mergeWithWords: Config.manualQueryRewriteMerge)
+        switch evidence.start {
         case .outOfScope(let sentence):
             if decidesFigure { stageFigure(nil) }
             TurnRecorder.noteManualPassages([], refused: true)
+            // Support report counts (Plan NY P7), on the turn's first build only.
+            if stagesFigure { ManualLookupRecorder.recordOtherMachine(.turn) }
             return VaultRetriever.promptBlock(.insufficient(reason: sentence))
         case .searched(let searched):
             search = searched
@@ -2299,23 +2442,14 @@ final class FieldSessionService: ObservableObject {
         let editionRequest = search.editionRequest
         let retriever = search.retriever
         let ownOutcome = search.outcome
-        // A follow-up rarely says what it follows (Plan KE P1). A second search, with the job's
-        // subject beside the turn, can only add to what the turn found.
         let kind = ManualTurnClassifier.classify(turn)
-        var outcome = ownOutcome
-        let assigned = Set(assignedDocuments.map(\.id))
-        if scopeNote == nil, kind != .jobBookkeeping, activeSession?.pausedAt == nil,
-           JobSearchContext.searchesAgain(after: ownOutcome, assigned: assigned), let said = technicianWords(),
-           let context = JobSearchContext.context(unit: activeEquipment?.stated, earlierTurns: heldJobTurns,
-                                                  current: said, otherModels: otherModelTokens) {
-            let widened = retrieveByLanguage(.init(turn: searchTurn, procedureStep: runner?.currentStep?.title,
-                                                   jobContext: context),
-                                             with: retriever, store: store, editionRequest: editionRequest).outcome
-            outcome = JobSearchContext.merged(own: ownOutcome, context: widened, assigned: assigned)
-        }
+        let outcome = evidence.outcome
         noteJobTurn()
         // Support trace: which pages went to the model, by citation — or that the gate refused.
         TurnRecorder.noteManualPassages(outcome.passages.map(\.citation), refused: !outcome.answers)
+        // Support report counts (Plan NY P7): what the lookup decided, on the turn's first build
+        // only, so a tool round's rebuild of the same turn is not a second lookup.
+        if stagesFigure { ManualLookupRecorder.record(.turn, outcome: outcome, editions: documentEditions(of: store)) }
         let disclosure = noteRetrieval(outcome)
         // The turn's drawing, if its evidence points at one. Staged here and nowhere else for the
         // automatic path, so a figure never outlives the question that found it: a turn whose
@@ -2332,11 +2466,19 @@ final class FieldSessionService: ObservableObject {
             // search's guess — or nothing, and the model asks what to show.
             openNote = reopenForObjectlessShowMe()
         } else if decidesFigure {
-            let candidate = Self.bestFigure(in: ownOutcome.passages)
+            // A request after a reading ("the meter show me 125 volts show me the wiring diagram")
+            // opens what its own words find, never a page the reading's words or number found.
+            let request = ShowMeReadout.requestAfterReading(in: searchTurn)
+            let figureTurn = request ?? searchTurn
+            let figurePassages = request.map {
+                retrieveByLanguage(.init(turn: $0, procedureStep: runner?.currentStep?.title),
+                                   with: retriever, store: store, editionRequest: editionRequest).outcome.passages
+            } ?? ownOutcome.passages
+            let candidate = Self.bestFigure(in: figurePassages)
             // A page the turn's evidence holds a chart passage for is the chart's (Plan LX), however
             // it was found — its drawing's own chunk included — and whether it is critical is read
             // off that passage's words.
-            let chart = candidate.flatMap { Self.chartPassage(onPageOf: $0, in: ownOutcome.passages) }
+            let chart = candidate.flatMap { Self.chartPassage(onPageOf: $0, in: figurePassages) }
             let passageKind = candidate.map {
                 FigureAutoOpenPolicy.PassageKind(chart == nil ? $0.kind : .chart,
                                                  criticalChart: chart.map(Self.isCriticalChart) ?? false)
@@ -2345,7 +2487,7 @@ final class FieldSessionService: ObservableObject {
                 turnKind: kind,
                 passageKind: passageKind,
                 tokenHits: candidate?.matchedTokens ?? [],
-                namedPages: PageReference.pages(in: searchTurn),
+                namedPages: PageReference.pages(in: figureTurn),
                 passagePage: candidate?.page)
             // A table goes to the model as the turn's picture only under the label the technician
             // named or table_lookup read, and no page under another label opens (Plan KD P3). The
@@ -2353,7 +2495,7 @@ final class FieldSessionService: ObservableObject {
             if decision.stagesFigure {
                 decision = RetrievedFigureLabelGate.apply(
                     decision, passageKind: passageKind, passageLabel: candidate?.figure,
-                    namedLabels: RetrievedFigureLabelGate.namedLabels(in: searchTurn,
+                    namedLabels: RetrievedFigureLabelGate.namedLabels(in: figureTurn,
                                                                       catalogue: retriever.tableCatalogue?() ?? []),
                     lookedUpLabels: lookedUpTableLabel.map { [$0] } ?? [],
                     lookedUpThisTurn: lookedUpThisTurn)
@@ -2396,17 +2538,128 @@ final class FieldSessionService: ObservableObject {
         return scopeNote.map { block + "\n\n" + $0 } ?? block
     }
 
+    // MARK: - A symptom asks before it searches (Plan NY P6)
+
+    /// The block that stands in for the turn's passages when the turn describes a symptom with
+    /// nothing to search the manuals by (`SymptomClarifier`): one short question, or the vault's
+    /// procedure that matches. Nil, and the turn is searched, with `Config.manualSymptomClarify`
+    /// off, on a turn that is not a question or a description, while a procedure is running (its
+    /// step is the context), and on the turn after one that asked.
+    func symptomClarification(turn: String) -> String? {
+        guard Config.manualSymptomClarify else { return nil }
+        let said = ManualTurnScope.removingJobReferences(from: turn)
+        let kind = ManualTurnClassifier.classify(said)
+        let decision: SymptomClarifier.Decision
+        if (kind == .question || kind == .statement), runner?.currentStep == nil {
+            let procedures = (library?.all ?? []).map { SymptomClarifier.ProcedureEntry(id: $0.id, title: $0.title) }
+            decision = SymptomClarifier.decide(turn: said, unitKnown: activeEquipment != nil, procedures: procedures)
+        } else {
+            decision = .search
+        }
+        // The turn's key and its words: a live mode keys turns by the minute, and a second turn in
+        // that minute is not the rebuild of the first.
+        let (ask, hold) = SymptomClarifier.asks(decision, askedOn: symptomAskedOn,
+                                                thisTurn: turnKey() + "\u{1F}" + said)
+        symptomAskedOn = hold
+        guard ask else { return nil }
+        // Kept as what the job is about, so the answer's search can carry the symptom beside it.
+        noteJobTurn()
+        TurnRecorder.noteManualPassages([], refused: false)
+        return Self.symptomClarificationBlock(decision)
+    }
+
+    /// What the model is told on a turn that asks first (Plan NY P6). It speaks the question in the
+    /// conversation's language, so nothing here is shown as written.
+    nonisolated static func symptomClarificationBlock(_ decision: SymptomClarifier.Decision) -> String? {
+        switch decision {
+        case .search:
+            return nil
+        case .procedure(let id, let title):
+            return """
+                SYMPTOM, NOT SEARCHED YET: the technician described what the machine is doing without naming \
+                a part or a fault code, and the vault's procedure "\(title)" (id \(id)) is for this symptom. \
+                Offer to start it with procedure_runner before anything else. If they decline, ask one short \
+                question for the part they suspect or the fault code showing. No manual was searched this turn: \
+                do not name a cause or a check yet.
+                """
+        case .ask(let question):
+            var wanted: [String] = []
+            if question.asksForModel { wanted.append("the model number from the nameplate") }
+            wanted.append(question.asksForCode
+                ? "the fault code exactly as it shows"
+                : "any fault code showing, or which part they suspect or what they can see it doing")
+            return """
+                SYMPTOM, NOT SEARCHED YET: the technician described what the machine is doing without naming \
+                \(question.asksForModel ? "a part, a fault code or the model" : "a part or a fault code"), and the \
+                manuals are organised by part. Ask one short question first: \(wanted.joined(separator: ", and ")). Ask only that. No \
+                manual was searched this turn: do not name a cause or a check yet. Their answer is searched next.
+                """
+        }
+    }
+
     // MARK: - The search a turn and a live hint share (Plan MO P2b)
+
+    /// What a turn's passage block is built from, before anything is done with it.
+    struct TurnManualEvidence {
+        let start: ManualSearchStart
+        /// The gated outcome the block renders: the words' own search, merged with the search
+        /// beside the job's context when that runs (Plan KE P1); the scope sentence, refused, when
+        /// the words are about a machine this vault is not for.
+        let outcome: RetrievalOutcome
+    }
+
+    /// The per-turn block's search, with no side effect: `searchManuals`, then the second search
+    /// beside the job's context where a follow-up needs it. `manualPassagesContext` renders what
+    /// this returns (bounded by `VaultRetriever.promptBlockCharacterLimit`); the developer's
+    /// retrieval run (`RetrievalPhoneRun`) reads the same passages without a turn. `rewrite` is a
+    /// model-written query for the words (Plan NY P2), put to the guard inside `searchManuals`.
+    /// `mergeWithWords` searches the words as well and merges the two (`Config.manualQueryRewriteMerge`).
+    func turnManualEvidence(turn: String, store: VaultStore, rewrite: String?,
+                            mergeWithWords: Bool = false) -> TurnManualEvidence {
+        let start = searchManuals(turn: turn, store: store, procedureStep: runner?.currentStep?.title, rewrite: rewrite,
+                                  mergeWithWords: mergeWithWords)
+        let search: ManualSearch
+        switch start {
+        case .outOfScope(let sentence):
+            return TurnManualEvidence(start: start, outcome: .insufficient(reason: sentence))
+        case .searched(let searched):
+            search = searched
+        }
+        let ownOutcome = search.outcome
+        // A follow-up rarely says what it follows (Plan KE P1). A second search, with the job's
+        // subject beside the turn, can only add to what the turn found.
+        let kind = ManualTurnClassifier.classify(turn)
+        var outcome = ownOutcome
+        let assigned = Set(assignedDocuments.map(\.id))
+        if search.scopeNote == nil, kind != .jobBookkeeping, activeSession?.pausedAt == nil,
+           JobSearchContext.searchesAgain(after: ownOutcome, assigned: assigned), let said = technicianWords(),
+           let context = JobSearchContext.context(unit: activeEquipment?.stated, earlierTurns: heldJobTurns,
+                                                  current: said, otherModels: otherModelTokens) {
+            // The widened search reads the same words as the first (`search.request.turn`: a held
+            // rewrite when one stood in, Plan NY P2), so the two outcomes it merges were judged
+            // against the same query and the merge is like for like. The job's context beside it
+            // is still made from what the technician said.
+            let widened = retrieveByLanguage(.init(turn: search.request.turn, procedureStep: runner?.currentStep?.title,
+                                                   jobContext: context),
+                                             with: search.retriever, store: store,
+                                             editionRequest: search.editionRequest).outcome
+            outcome = JobSearchContext.merged(own: ownOutcome, context: widened, assigned: assigned)
+        }
+        return TurnManualEvidence(start: start, outcome: outcome)
+    }
 
     /// One search of the vault's manuals, before anything is done with it.
     struct ManualSearch {
-        /// The words searched: the turn without its job references.
+        /// The technician's words: the turn without its job references. Everything that reads the
+        /// turn's meaning reads these (the equipment check, the edition, the turn's kind, the page
+        /// and table decisions), even when a rewrite was searched in their place.
         let searchTurn: String
         /// Set when the words name another model the vault knows than the unit the job is on.
         let scopeNote: String?
         let editionRequest: EditionRequest
         let retriever: VaultRetriever
-        /// The request the retriever was given: the words, and the procedure step beside them.
+        /// The request the retriever was given: the words, and the procedure step beside them. Its
+        /// `turn` is the model's rewrite when one stood in (Plan NY P2), else `searchTurn`.
         let request: VaultRetriever.Request
         /// What the words found by themselves, gated.
         let outcome: RetrievalOutcome
@@ -2422,7 +2675,13 @@ final class FieldSessionService: ObservableObject {
     /// equipment checked, the edition read from the words, and the vault searched once per language.
     /// The per-turn block (`manualPassagesContext`) and live hints (`hintPassages`) both start here,
     /// and every side effect a turn has is the block's, after this returns.
-    func searchManuals(turn: String, store: VaultStore, procedureStep: String?) -> ManualSearchStart {
+    ///
+    /// `rewrite` is a model-written query for these words (Plan NY P2), given only by the per-turn
+    /// block. When `ManualQueryRewrite.standIn` accepts it, it is the request's `turn`, so the
+    /// search and the evidence gate both read it; the equipment check and the edition are read
+    /// from the technician's words either way. Live hints pass none and search the words as heard.
+    func searchManuals(turn: String, store: VaultStore, procedureStep: String?,
+                       rewrite: String? = nil, mergeWithWords: Bool = false) -> ManualSearchStart {
         // The job number is not evidence. "Open a new job 108" handed 108 to the exact-token search,
         // and a vent-length table with 108 in a cell opened on the phone (field report, build 420).
         let searchTurn = ManualTurnScope.removingJobReferences(from: turn)
@@ -2444,10 +2703,33 @@ final class FieldSessionService: ObservableObject {
         let retriever = manualRetriever(store: store, editionRequest: editionRequest)
         // Manuals in more than one language are searched once per language and merged by rank
         // (Plan JY P2); a library in one language is searched exactly as before.
-        let request = VaultRetriever.Request(turn: searchTurn, procedureStep: procedureStep)
-        let outcome = retrieveByLanguage(request, with: retriever, store: store, editionRequest: editionRequest).outcome
+        let standIn = ManualQueryRewrite.standIn(turn: searchTurn, rewrite: rewrite)
+        let searched = standIn ?? searchTurn
+        let request = VaultRetriever.Request(turn: searched, procedureStep: procedureStep)
+        var outcome = retrieveByLanguage(request, with: retriever, store: store, editionRequest: editionRequest).outcome
+        if standIn != nil, mergeWithWords {
+            // The words searched as well, the two merged by rank (Plan NY P2): the rewrite finds
+            // pages the words miss, and the words keep the pages the rewrite would drop.
+            let words = retrieveByLanguage(.init(turn: searchTurn, procedureStep: procedureStep), with: retriever,
+                                           store: store, editionRequest: editionRequest).outcome
+            outcome = Self.mergedRewriteAndWords(rewrite: outcome, words: words)
+        }
         return .searched(ManualSearch(searchTurn: searchTurn, scopeNote: scopeNote, editionRequest: editionRequest,
                                       retriever: retriever, request: request, outcome: outcome))
+    }
+
+    /// A rewrite's search and the words' merged by rank (`ManualLanguageSearch.merge`): the
+    /// rewrite's passage leads at equal rank, a passage both found rises, and as many are kept as
+    /// the larger of the two sent. **The rewrite's gate decides:** a rewrite that is refused stays
+    /// refused, whatever the words found. Merged with an ungated union, the words answered
+    /// out-of-scope questions the rewrite had refused (Mac eval: 64 → 57 and 63 → 52 of 107).
+    static func mergedRewriteAndWords(rewrite: RetrievalOutcome, words: RetrievalOutcome) -> RetrievalOutcome {
+        guard rewrite.answers else { return rewrite }
+        let limit = max(rewrite.passages.count, words.passages.count)
+        return ManualLanguageSearch.merge([
+            .init(language: "rewrite", documentCount: 0, rewritten: true, outcome: rewrite),
+            .init(language: "words", documentCount: 0, rewritten: false, outcome: words),
+        ], limit: limit)
     }
 
     /// The open job's manuals, as live hints searches them (Plan MO P2b): nil with no job, a paused
@@ -2600,9 +2882,10 @@ final class FieldSessionService: ObservableObject {
 
     // MARK: - Editions (Plan IV P2)
 
-    /// The works the vault holds in more than one edition, read off its manifest.
+    /// The works the vault holds in more than one edition, read off its manifest; with
+    /// `Config.manualRevisionsEnabled`, its indexed copies keyed by document id (Plan NY P4).
     func documentEditions(of store: VaultStore) -> DocumentEditions {
-        DocumentEditions(documents: store.manifest.documents)
+        Self.documentEditions(of: store.manifest)
     }
 
     /// What the model is told about editions beside a turn's passages, or nil when the vault holds
@@ -2613,6 +2896,19 @@ final class FieldSessionService: ObservableObject {
         let editions = documentEditions(of: store)
         guard !editions.isEmpty else { return nil }
         switch request {
+        case .newest where editions.keyedByDocumentId:
+            // Plan NY P4: copies can share a title, so each is named with its revision, and a copy
+            // a company pinned is said to be its choice rather than the newest.
+            let works = editions.works.map { work in
+                let pinned = work.contains { $0.order > work[0].order }
+                return "\(work[0].title) (\(work[0].label)) is "
+                    + (pinned ? "the edition your company chose" : "the newest edition") + "; "
+                    + work.dropFirst().map { "\($0.title) (\($0.label))" }.joined(separator: ", ")
+                    + (work.count > 2 ? " are" : " is") + " loaded as well"
+            }
+            return "EDITIONS: these passages are from the edition that answers by default. " + works.joined(separator: ". ")
+                + ". Use another edition only when the technician asks for it by its revision or year, as the previous edition, "
+                + "or to compare editions."
         case .newest:
             let works = editions.works.map { work in
                 "\(work[0].title) is the newest edition; "
@@ -2714,9 +3010,16 @@ final class FieldSessionService: ObservableObject {
     /// filter is on the vault's manual namespace only; learnings and photographed manuals are
     /// searched as before.
     func editionDocumentIds(store: VaultStore, documentStore: DocumentStore?, editionRequest: EditionRequest) -> [String]? {
-        guard let documentStore,
-              let titles = documentEditions(of: store).searchableTitles(for: editionRequest,
-                                                                         among: store.manifest.documents.map(\.title))
+        guard let documentStore else { return nil }
+        let editions = documentEditions(of: store)
+        // Plan NY P4: keyed by document id, so two copies with one title are told apart, and a
+        // duplicate copy is left out whatever the request.
+        if editions.keyedByDocumentId {
+            let stored = documentStore.list(namespace: DocumentStore.vaultNamespace(store.manifest.id))
+            guard let ids = editions.searchableKeys(for: editionRequest, among: stored.map(\.id)) else { return nil }
+            return stored.map(\.id).filter(ids.contains)
+        }
+        guard let titles = editions.searchableTitles(for: editionRequest, among: store.manifest.documents.map(\.title))
         else { return nil }
         return documentStore.list(namespace: DocumentStore.vaultNamespace(store.manifest.id))
             .filter { titles.contains($0.name) }.map(\.id)
@@ -2768,6 +3071,7 @@ final class FieldSessionService: ObservableObject {
         // A merge keeps the larger budget and is then shaped by its best passage (Plan JY P5a):
         // merged at the prose number, a Chinese manual's first passage — which alone takes six —
         // was cut to four as soon as a second language was searched.
+        let passageLimit = turnPassageLimit
         let result = ManualLanguageSearch.search(
             groups: groups, query: request.turn, rewrites: rewrites,
             limit: fixedLimit ?? max(passageLimit.prose, passageLimit.clauseNumbered),
@@ -2867,12 +3171,28 @@ final class FieldSessionService: ObservableObject {
                         .flatMap { $0.printedPage > 0 ? $0.printedPage : nil }
                 }
                 if space.source == .teamLearning {
-                    passage.subjectModelToken = TeamLearningSources.entry(forDocumentId: raw.documentId, reviewed: entries,
-                                                                          experience: experience).map { $0.subject.modelToken }
+                    let entry = TeamLearningSources.entry(forDocumentId: raw.documentId, reviewed: entries,
+                                                          experience: experience)
+                    passage.subjectModelToken = entry.map { $0.subject.modelToken }
                         ?? LearningCorpus.subjectModelToken(fromDocumentText: raw.text)
+                    // Plan IM: the symptom learning's equipment type, and whether it is a recollection
+                    // no job has confirmed — read from the entry, else from its own artefact (the
+                    // `Equipment:` line, the `Crew experience` citation).
+                    if let entry {
+                        if case .symptom(let type, _) = entry.subject { passage.subjectEquipmentType = type }
+                        passage.isUnconfirmedRecollection = Self.isUnconfirmedRecollection(entry)
+                    } else {
+                        passage.subjectEquipmentType = LearningCorpus.subjectEquipmentType(fromDocumentText: raw.text)
+                        passage.isUnconfirmedRecollection = TeamLearningCitation.isCrewExperience(raw.documentName)
+                    }
                 }
                 if labelsEditions, space.source == .manual {
-                    passage.editionLabel = editions.edition(of: raw.documentName)?.label
+                    passage.editionLabel = editions.edition(of: editions.key(documentId: raw.documentId,
+                                                                             title: raw.documentName))?.label
+                }
+                // Plan NY P4 item 6: the revision on the Source line whenever it is known.
+                if editions.keyedByDocumentId, space.source == .manual {
+                    passage.sourceEdition = editions.labels[raw.documentId]
                 }
                 return passage
             }
@@ -2945,6 +3265,9 @@ final class FieldSessionService: ObservableObject {
                                                documentIds: ids(for: space), alsoWithin: within) ?? [], space)
             }
         }))
+        retriever.equipmentTypes = Self.equipmentTypeScope(
+            vocabulary: store.manifest.equipmentTypeList, activeTokens: retrievalModelScope?.activeTokens ?? [],
+            entries: (entries?.entries ?? []) + (experience?.entries ?? []))
         // A section the turn names carries on past the passage found in it (Plan KR P3): the
         // manual's own chunks after it, read from the namespace that holds the document.
         retriever.followingChunks = { passage, limit in
@@ -2953,10 +3276,37 @@ final class FieldSessionService: ObservableObject {
                                                namespace: space.namespace, limit: limit) ?? [], space)
             }
         }
+        // Other wordings of a question that found little (Plan NY P2), behind its switch.
+        if Config.manualQueryVariantsEnabled { retriever.queryExpansion = VaultRetriever.QueryExpansion() }
         return retriever
     }
 
     // MARK: - Team learnings at answer time (Plan FP P2)
+
+    /// A recollection no recorded job has confirmed (Plan IM decision 5).
+    nonisolated static func isUnconfirmedRecollection(_ entry: LearningEntry) -> Bool {
+        entry.origin == .recollection && (entry.confirmedJobCount ?? 0) == 0
+    }
+
+    /// The retriever's equipment-type scope (Plan IM decision 4): the vault's closed list, and the
+    /// active unit's types as its live approved model entries name them (a model entry's
+    /// `equipmentType`, matched to the unit by identity, contract §7.2). Nil when there is neither,
+    /// so nothing is scoped.
+    nonisolated static func equipmentTypeScope(vocabulary: [String], activeTokens: Set<String>,
+                                               entries: [LearningEntry]) -> VaultRetriever.EquipmentTypeScope? {
+        var active: [String] = []
+        if !activeTokens.isEmpty {
+            for entry in entries where entry.isLive {
+                guard case .model(let token, _, let type?) = entry.subject,
+                      let identity = VaultRetriever.ModelScope.identity(token), activeTokens.contains(identity),
+                      !active.contains(where: { VaultPackRules.equipmentTypeKey($0) == VaultPackRules.equipmentTypeKey(type) })
+                else { continue }
+                active.append(type)
+            }
+        }
+        guard !vocabulary.isEmpty || !active.isEmpty else { return nil }
+        return VaultRetriever.EquipmentTypeScope(vocabulary: vocabulary, activeTypes: active)
+    }
 
     /// The evidence behind the latest answer: its basis and the team-learning badge flag the
     /// phone and the lens read. Published; the visible badge is P4's.
@@ -3278,6 +3628,55 @@ final class FieldSessionService: ObservableObject {
     /// What the turn's first build told the model about a page it put back, repeated on rebuilds.
     private var turnOpenNote: (turn: String, text: String)?
 
+    /// The turn a symptom question was asked on (Plan NY P6), held until the next turn, which is
+    /// searched whatever it says (`SymptomClarifier.asks`). Nil when the last turn searched.
+    private var symptomAskedOn: String?
+
+    // MARK: The turn's manual-search rewrite (Plan NY P2)
+
+    /// The model-written query `ManualQueryRewriteStep` got for a Direct turn, held for that turn
+    /// alone: keyed by the turn's id (`turnSourceID`) and by the technician's words it was written
+    /// for, so a later turn, or the same turn's words changing, never reads it. Every tool round's
+    /// rebuild of the turn reads the same one without another call. Nil `rewrite` records that the
+    /// turn asked and got nothing usable, so a cascade attempt does not ask again.
+    private var heldQueryRewrite: (turnID: String, words: String, rewrite: String?)?
+
+    /// The words a Direct turn's manual search would read, when that search would run on this
+    /// turn and the words are worth a rewrite (`ManualQueryRewrite.eligible`); nil otherwise. The
+    /// per-turn block's own gate, read the way live hints read it (`hintJobManuals`: an active,
+    /// unpaused job on an unlocked vault this phone has work access to, with a manual to search),
+    /// and a Direct turn in flight (`turnSourceID`): live modes have no per-turn rewrite.
+    func manualQueryRewriteWords(for turn: String) -> String? {
+        guard turnSourceID != nil, hintJobManuals != nil else { return nil }
+        let words = ManualTurnScope.removingJobReferences(from: turn.trimmingCharacters(in: .whitespacesAndNewlines))
+        return ManualQueryRewrite.eligible(turn: words) ? words : nil
+    }
+
+    /// Whether this turn already asked for a rewrite of `words` (got one or not).
+    func hasHeldManualQueryRewrite(for words: String) -> Bool {
+        guard let held = heldQueryRewrite, let id = turnSourceID else { return false }
+        return held.turnID == id && held.words == words
+    }
+
+    /// Hold `rewrite` for the Direct turn in flight and the words it was written for. Nothing is
+    /// held outside a Direct turn.
+    func holdManualQueryRewrite(_ rewrite: String?, for words: String) {
+        guard let id = turnSourceID else { heldQueryRewrite = nil; return }
+        heldQueryRewrite = (id, words, rewrite)
+    }
+
+    /// Drop whatever rewrite is held: the switch is off, or this attempt's model may not be asked.
+    func dropManualQueryRewrite() { heldQueryRewrite = nil }
+
+    /// The rewrite held for this Direct turn and these words (`turn` as the block receives it), or
+    /// nil: another turn's, a live mode's minute, or none.
+    func heldManualQueryRewrite(forTurn turn: String) -> String? {
+        guard Config.manualQueryRewriteEnabled, let held = heldQueryRewrite, let id = turnSourceID,
+              held.turnID == id else { return nil }
+        let words = ManualTurnScope.removingJobReferences(from: turn.trimmingCharacters(in: .whitespacesAndNewlines))
+        return held.words == words ? held.rewrite : nil
+    }
+
     /// The turn `table_lookup` last read a table in.
     private var lookupTurn: String?
 
@@ -3311,6 +3710,12 @@ final class FieldSessionService: ObservableObject {
     /// "Show me", "show me the", "show me that": put back the last source this job showed or
     /// cited, else stage nothing. Returns what the model is told.
     private func reopenForObjectlessShowMe() -> String {
+        // Plan MV P1: the last answer was a printed value whose page can't be opened here, so an
+        // older page isn't what was asked for.
+        if let place = unopenedFactReply(turn: TechnicianWords.currentTurn()) {
+            stageFigure(nil)
+            return "SHOW ME: nothing was opened. Tell the technician: " + place
+        }
         guard let reopened = reopenLastSource() else {
             stageFigure(nil)
             return Self.nothingToReopenNote
@@ -3514,7 +3919,7 @@ final class FieldSessionService: ObservableObject {
     /// otherwise the original bundled beside the extracted text (`source`). Nil when the vault
     /// holds neither — which is what "Original not bundled in this vault" is telling the reader.
     func manufacturerPDFURL(for figure: StagedFigure) -> URL? {
-        if !Config.fieldAssistActive { return PersonalManualLibrary.shared.sourceURL(for: figure) }
+        if !ManualAuthority.isWork { return PersonalManualLibrary.shared.sourceURL(for: figure) }
         guard let vault = activeVault, VaultRegistry.shared.isUnlocked(vault.manifest) else { return nil }
         if figure.documentId.hasPrefix("captured:") {
             guard let m = capturedManuals.historical(citation: figure.documentTitle) else { return nil }
@@ -3578,7 +3983,14 @@ final class FieldSessionService: ObservableObject {
         }
         let wanted = citation.title.lowercased()
         let entries = VaultImporter.documentLedger(for: store.manifest.id).entries
-        guard let entry = entries.first(where: { $0.title.lowercased() == wanted })
+        // Plan NY P4 item 6: two copies can share a title (the same PDF added twice, two
+        // revisions with one name); the citation's edition says which, else the copy that answers.
+        let sameTitle = entries.filter { $0.title.lowercased() == wanted }
+        let chosen = sameTitle.count > 1
+            ? documentEditions(of: store).preferredCopy(among: sameTitle.map(\.documentId), edition: citation.edition)
+                .flatMap { id in sameTitle.first { $0.documentId == id } }
+            : nil
+        guard let entry = chosen ?? sameTitle.first
                 ?? entries.first(where: { $0.title.lowercased().contains(wanted) }) else {
             let removed = removedManualTitles[store.manifest.id] ?? []
             return removed.contains(where: { $0.lowercased() == wanted || $0.lowercased().contains(wanted) })
@@ -3694,13 +4106,18 @@ final class FieldSessionService: ObservableObject {
         }
     }
 
-    /// The kind of the turn retrieval last ran for (Plan GB P1). `manual_figure` reads it: a page
-    /// the model opens during a turn that asked for one is the technician's request; one it opens
-    /// on its own initiative is the app's.
-    private(set) var lastTurnKind: ManualTurnKind?
+    /// The kind of the turn a prompt was last built for (Plan GB P1). A turn that builds none (a
+    /// Tier-0 route, a live session's later turns) leaves the kind before it, so `manual_figure`
+    /// reads the turn's own words and comes here only when there are none.
+    private(set) var lastTurnKind: ManualTurnKind? {
+        didSet { lastKindTurnID = turnSourceID }
+    }
 
-    /// Whether the turn in progress asked for a page.
-    var turnAskedForPage: Bool { lastTurnKind == .showMe }
+    /// The turn `lastTurnKind` was read in, so an earlier turn's kind is never taken for this one's.
+    private var lastKindTurnID: String?
+
+    /// Whether the turn in progress asked for a page, going by the kind its prompt was built for.
+    var turnAskedForPage: Bool { lastTurnKind == .showMe && lastKindTurnID == turnSourceID }
 
     /// The manual page on the technician's screen, while there is one (Plan GB P1). What a spoken
     /// "checked" is about.
@@ -3937,7 +4354,11 @@ final class FieldSessionService: ObservableObject {
     /// Read when a team learning is filed, so the turn that filed it can be withheld from the
     /// model's view of the job exactly — see `TeamLearningTurnWithholding`.
     var turnSourceID: String? {
-        didSet { turnSourceChanged() }
+        didSet {
+            // What each turn is given is filed under its id, for the cited-page check.
+            sourceCenter.enterTurn(turnSourceID)
+            turnSourceChanged()
+        }
     }
 
     /// `manual_lookup` searches that found nothing, in the turn in flight — keyed like a
@@ -4073,6 +4494,21 @@ final class FieldSessionService: ObservableObject {
                                                   query: query, offset: offset)
     }
 
+    /// The reply with each manual page it cites checked against the passages the model was given
+    /// in the turn in flight (Plan KR follow-up, build 808): a page of the same document, among
+    /// those given, that holds the cited words clearly better takes the cited page's place. Called
+    /// on the final reply of a Direct turn, before it is logged, shown, kept or spoken, so the
+    /// transcript, the job's record and "show me the page" all name the corrected page.
+    func checkCitedPages(in reply: String) -> CitedPageCheck.Result {
+        let given = sourceCenter.passagesGiven(inTurn: turnSourceID)
+        guard !given.isEmpty else { return .unchanged(reply) }
+        let result = CitedPageCheck.check(reply: reply, given: given)
+        if !result.corrections.isEmpty {
+            PrivacyLog.store(.ragDocuments, .citationPageCorrected, count: result.corrections.count, total: result.checked)
+        }
+        return result
+    }
+
     func logAssistantMessage(_ text: String, citations: [String]? = nil) {
         logger?.appendAssistantMessage(text, citations: citations)
     }
@@ -4184,21 +4620,19 @@ final class FieldSessionService: ObservableObject {
 
     /// Correct a reading: the new value supersedes the old one. It is **not** a second reading and
     /// never a second finished task — the record prints "140 °F (corrected to 135 °F at 5:28 PM)".
-    /// With no id, the latest reading of that quantity on this unit (or the latest at all).
+    /// `ReadingCorrection` picks the reading. When it can't pick one, nothing is changed.
     @discardableResult
     func correctReading(id: String? = nil, quantity: String? = nil, value: String, unit: String?,
-                        page: String? = nil, at: Date = Date()) -> SpokenReading? {
-        guard let session = activeSession else { return nil }
-        let wanted = quantity?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        // A chain's read-back is worked, not said: it is never what "no, 135" corrects.
-        let said = session.spokenReadings.filter { !$0.isRuleChain }
-        let candidates = said.filter { $0.unitScope == session.continuityScope }
-        let target = id.flatMap { id in said.first { $0.id == id } }
-            ?? candidates.last { wanted == nil || wanted?.isEmpty == true || $0.quantity.lowercased() == wanted }
-            ?? said.last
-        guard let target else { return nil }
+                        page: String? = nil, at: Date = Date()) -> Result<SpokenReading, ReadingCorrection.Refusal> {
+        guard let session = activeSession else { return .failure(.noneOnThisUnit(elsewhere: false)) }
+        let target: SpokenReading
+        switch ReadingCorrection.target(id: id, quantity: quantity, unit: unit, in: session.spokenReadings,
+                                        scope: session.continuityScope) {
+        case .success(let reading): target = reading
+        case .failure(let refusal): return .failure(refusal)
+        }
         let value = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !value.isEmpty else { return nil }
+        guard !value.isEmpty else { return .failure(.noValue) }
         let correction = SpokenReading(quantity: target.quantity, value: value,
                                        unit: SpokenReading.normalisedUnit(unit) ?? target.unit,
                                        unitScope: target.unitScope, taskId: target.taskId, at: at,
@@ -4211,7 +4645,7 @@ final class FieldSessionService: ObservableObject {
                                        procedureId: target.procedureId, procedureStepId: target.procedureStepId)
         mutateSession { $0.spokenReadings.append(correction) }
         logReading(correction, kind: .readingCorrected)
-        return correction
+        return .success(correction)
     }
 
     /// A page may be cited by a reading only once the technician verified it.
@@ -4254,6 +4688,9 @@ final class FieldSessionService: ObservableObject {
     /// disk durably by the logger; we additionally enqueue an upload op so the evidence syncs to a
     /// backend when one exists — best-effort, never blocking the capture.
     var offlineQueue: OfflineQueue?
+    /// Told once with each record `endSession` queues. The app uses it to queue the Workiz report
+    /// for a Workiz job; the sink decides whether anything is written.
+    var onRecordEnded: ((WorkRecord) -> Void)?
 
     /// Whether a job is open enough to take evidence. **Paused counts**: the billing clock has
     /// stopped, not the visit, and the same `endedAt` rule the rest of the guided flow keys on
@@ -4278,7 +4715,7 @@ final class FieldSessionService: ObservableObject {
             return nil
         }
         let name = url.lastPathComponent
-        let taskId = activeSession?.tasks.last { $0.status == .inProgress }?.id
+        let taskId = activeSession?.activeTask?.id
         attachEvidence { evidence in
             if !evidence.photos.contains(name) { evidence.photos.append(name) }
         }
@@ -4318,7 +4755,7 @@ final class FieldSessionService: ObservableObject {
                                            durationSeconds: durationSeconds,
                                            cutShort: cutShort) else { return nil }
         let name = url.lastPathComponent
-        let taskId = activeSession?.tasks.last { $0.status == .inProgress }?.id
+        let taskId = activeSession?.activeTask?.id
         mutateSession { session in
             session.media.append(JobMediaItem(
                 id: name, kind: .clip, capturedAt: Date(), origin: .clipRecord,
@@ -5214,6 +5651,8 @@ enum FieldSessionError: LocalizedError {
     case noActiveSession
     case unknownVault(String)
     case vaultLocked(String)
+    /// This phone doesn't offer the vault, named here, for new jobs (Plan NN).
+    case vaultNotOffered(String)
     case procedureAlreadyRunning
     case noProcedureRunning
     case unknownProcedure(String)
@@ -5239,6 +5678,7 @@ enum FieldSessionError: LocalizedError {
         case .noActiveSession: return "No active Field Assist session."
         case .unknownVault(let id): return "Unknown vault: \(id)"
         case .vaultLocked(let id): return "The '\(id)' vault is locked. Unlock the corresponding pack to use it."
+        case .vaultNotOffered(let name): return String(localized: "New jobs on this phone can't use \(name).")
         case .procedureAlreadyRunning: return "A procedure is already running. Complete it before starting another."
         case .noProcedureRunning: return "No procedure is currently running. Start one first."
         case .unknownProcedure(let id): return "Unknown procedure: \(id)"

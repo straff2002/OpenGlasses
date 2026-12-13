@@ -5,16 +5,16 @@ import Foundation
 ///
 /// **Native tool calls** — the turn's tools passed as `ToolSpec`s for the model's own chat template
 /// to render, its calls read from mlx-swift-lm's parsers, and the bounded `LocalToolLoop` in place
-/// of the single shot — run only when `Config.localNativeToolCallsEnabled` is on **and** the model
-/// is on its runtime's allowlist (decision 1: one model at a time, starting with Gemma 4 E2B on
+/// of the single shot — run only when `Config.localNativeToolCallsEnabled` is on (its default since
+/// 2026-12-01) **and** the model has passed the tool cases on a phone (`isPhoneTested`). Only a model
+/// on its runtime's allowlist is put through them (decision 1: one model at a time, starting with Gemma 4 E2B on
 /// MLX). GGUF models take their tools natively since P2, rendered and parsed by llama.cpp's
-/// `common/chat`, and only with GGUF switched on at all (`Config.ggufModelsEnabled`, which the
+/// `common/chat`, and only while GGUF is on at all (`Config.ggufModelsEnabled`, which the
 /// GGUF runtime enforces by refusing to load anything while it is off).
 ///
 /// **Field Assist tools** go to a model that has earned them on a phone
-/// (`LocalModelCatalog.qualifiesForFieldAssistTools`, evidence only) or, with the flag on, to an
-/// allowlisted model **under qualification**: the owner can try it on the job before any badge is
-/// earned. The badge rule is untouched; being under qualification shows nothing in the catalog.
+/// (`LocalModelCatalog.qualifiesForFieldAssistTools`, evidence only) or, with the flag on, to a
+/// phone-tested model still **under qualification**: it runs jobs before any badge is earned. The badge rule is untouched; being under qualification shows nothing in the catalog.
 enum LocalNativeToolPolicy {
 
     /// Decision 1: per model, starting with Gemma 4 E2B. Compared without case: the catalog spells
@@ -32,6 +32,22 @@ enum LocalNativeToolPolicy {
         "ggml-org/qwen3.5-4b-gguf#qwen3.5-4b-q4_k_m.gguf",
     ]
 
+    /// The allowlisted models that passed every tool case on a phone (326 of 326, 2026-11-25; the
+    /// plan has the runs), so native tool calls are on for them by default. Gemma 4 E4B (GGUF) has
+    /// had no run, so it keeps the single shot whatever the switch says. Add a model here only with
+    /// its run recorded in the plan.
+    static func isPhoneTested(_ modelID: String, runtime: LocalModelRuntime) -> Bool {
+        switch runtime {
+        case .mlx: return modelID.lowercased() == "mlx-community/gemma-4-e2b-it-4bit"
+        case .llamaCpp: return ggufPhoneTested.contains(modelID.lowercased())
+        }
+    }
+
+    private static let ggufPhoneTested: Set<String> = [
+        "ggml-org/gemma-4-e2b-it-gguf#gemma-4-e2b-it-q4_0.gguf",
+        "ggml-org/qwen3.5-4b-gguf#qwen3.5-4b-q4_k_m.gguf",
+    ]
+
     static func isAllowlisted(_ modelID: String) -> Bool {
         allowlist.contains(modelID.lowercased())
     }
@@ -46,11 +62,11 @@ enum LocalNativeToolPolicy {
 
     /// The turn runs native tool calls and the loop.
     static func usesNativeToolCalls(modelID: String, runtime: LocalModelRuntime, flagOn: Bool) -> Bool {
-        flagOn && isAllowlisted(modelID, runtime: runtime)
+        flagOn && isAllowlisted(modelID, runtime: runtime) && isPhoneTested(modelID, runtime: runtime)
     }
 
     /// The model is offered the Field Assist tools while Field Assist is on: qualified by evidence,
-    /// or under qualification with the flag on.
+    /// or phone-tested and under qualification with the flag on.
     static func offersFieldAssistTools(modelID: String, runtime: LocalModelRuntime, flagOn: Bool,
                                        qualified: Bool) -> Bool {
         qualified || usesNativeToolCalls(modelID: modelID, runtime: runtime, flagOn: flagOn)

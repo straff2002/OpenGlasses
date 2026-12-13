@@ -157,11 +157,13 @@ struct VaultModelIndex: Equatable {
 
     // MARK: - Building
 
+    #if !RETRIEVAL_EVAL
     init(store: VaultStore) {
         // A chain's heading names what it answers, never a machine (Plan JJ P2).
         self.init(vaultName: store.manifest.name,
                   files: store.readAll().filter { !VaultChains.isChainsFile($0.filename) })
     }
+    #endif
 
     init(vaultName: String, files: [(filename: String, contents: String)]) {
         self.vaultName = vaultName
@@ -226,6 +228,12 @@ struct VaultModelIndex: Equatable {
         let first = title.split(whereSeparator: \.isWhitespace).first.map(String.init)
             .flatMap { documentWords(in: $0).first }
         return Set((numbers + [first].compactMap { $0 }).map(key))
+    }
+
+    /// The documents no model section can be assigned (Plan NY): their titles carry no
+    /// `documentIdentifiers`.
+    static func unnumberedDocumentIds(among documents: [(id: String, title: String)]) -> Set<String> {
+        Set(documents.filter { documentIdentifiers(title: $0.title).isEmpty }.map(\.id))
     }
 
     /// At least six characters, hyphens aside, five of them digits. A designation or a size is

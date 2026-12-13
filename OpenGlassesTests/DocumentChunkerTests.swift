@@ -266,6 +266,41 @@ final class DocumentChunkerTests: XCTestCase {
         XCTAssertNil(chunks.first { $0.text.contains("<!--") }, "\(chunks)")
     }
 
+    func testADescribedDrawingIsProseCitedAtItsOwnPage() {
+        // Plan NY P5: `Scripts/describe-diagram-pages.py` writes a drawing's description as its page
+        // opened again after the labels. The labels stay a drawing (reached by exact token); the
+        // description is prose on the same page, so it is searched like any passage and cited where
+        // the drawing is.
+        let chunker = DocumentChunker(targetChars: 200, maxChars: 300, overlapChars: 0)
+        let chunks = chunker.chunk("""
+        Page 44
+
+        <!-- page: diagram -->
+        ### Figure 58
+        W1 LOW STAGE HEAT
+        C 24VAXC COMMON
+
+        Page 44
+
+        Drawing on this page: Wiring of the control board to the blower motor and the door switch.
+        Keywords: control board, blower motor, door switch.
+
+        Page 45
+
+        <!-- page: diagram -->
+        R Y1 G
+        """)
+        let labels = chunks.filter { $0.text.contains("24VAXC") }
+        XCTAssertEqual(labels.map(\.kind), [.diagram], "\(chunks)")
+        let described = chunks.filter { $0.text.contains("Drawing on this page") }
+        XCTAssertEqual(described.count, 1, "\(chunks)")
+        XCTAssertEqual(described.first?.page, 44)
+        XCTAssertEqual(described.first?.kind, .prose)
+        XCTAssertFalse(described.first?.text.contains("24VAXC") ?? true, "\(chunks)")
+        XCTAssertFalse(described.first?.text.contains("Page 44") ?? true, "\(chunks)")
+        XCTAssertTrue(chunks.contains { $0.page == 45 && $0.kind == .diagram }, "\(chunks)")
+    }
+
     func testCommentsAreStrippedAndOnlyTheDiagramOneMeansAnything() {
         let chunks = DocumentChunker().chunk("""
         Page 7

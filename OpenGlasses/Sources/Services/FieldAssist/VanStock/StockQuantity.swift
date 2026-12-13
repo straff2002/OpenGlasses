@@ -64,6 +64,14 @@ struct StockQuantity: Hashable, Comparable, Sendable {
         lhs = lhs - rhs
     }
 
+    /// Twice this amount, exactly, or nil when that is out of range (`isInRange`).
+    var doubled: StockQuantity? {
+        let (twice, overflowed) = scaled.multipliedReportingOverflow(by: 2)
+        guard !overflowed else { return nil }
+        let quantity = StockQuantity(scaled: twice)
+        return quantity.isInRange ? quantity : nil
+    }
+
     static func < (lhs: StockQuantity, rhs: StockQuantity) -> Bool {
         lhs.scaled < rhs.scaled
     }

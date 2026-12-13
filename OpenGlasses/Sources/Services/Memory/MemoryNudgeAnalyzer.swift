@@ -36,7 +36,7 @@ enum MemoryNudgeAnalyzer {
     /// First-person durable-statement openers (statement must *start* with one, for precision).
     static let durableOpeners = [
         "my ", "i live ", "i work ", "i prefer ", "i'm allergic", "im allergic",
-        "i am allergic", "i drive ", "i'm from ", "im from ", "i was born ", "call me ",
+        "i am allergic", "i drive ", "i'm from ", "im from ", "i was born ",
     ]
 
     /// Plan LN: never offer to keep what the write gate would refuse — a card number, someone
@@ -54,6 +54,9 @@ enum MemoryNudgeAnalyzer {
         guard raw.count >= 8 else { return nil }
         let lower = raw.lowercased()
 
+        // Plan NP: a name goes through its own confirm-then-save flow, never into memory.
+        if CallMeRequest.parse(raw) != nil { return nil }
+
         // Never nudge on a question.
         if lower.hasSuffix("?") { return nil }
         let questionStarts = ["what ", "when ", "where ", "who ", "why ", "how ", "which ",
@@ -65,6 +68,8 @@ enum MemoryNudgeAnalyzer {
             if let range = raw.range(of: cue, options: .caseInsensitive) {
                 let payload = String(raw[range.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
                 guard payload.count >= 3 else { continue }
+                // "Remember that my name is Sam" is a name request too.
+                if CallMeRequest.parse(Self.droppingThat(payload)) != nil { return nil }
                 return MemoryNudge(kind: .fact, prompt: "Want me to remember that?", payload: payload)
             }
         }
@@ -74,5 +79,10 @@ enum MemoryNudgeAnalyzer {
             return MemoryNudge(kind: .fact, prompt: "Want me to remember that?", payload: raw)
         }
         return nil
+    }
+
+    /// "that my name is Sam" → "my name is Sam".
+    private static func droppingThat(_ payload: String) -> String {
+        payload.lowercased().hasPrefix("that ") ? String(payload.dropFirst(5)) : payload
     }
 }

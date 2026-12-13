@@ -106,6 +106,24 @@ struct VaultRetriever {
         var pageBreaks: [DocumentChunker.PageBreak] = []
         /// What is printed on those pages, by physical page, where the manual's labels say.
         var printedLabels: [Int: String] = [:]
+        /// A team learning known from recollection that no recorded job has confirmed (Plan IM
+        /// decision 5): it gives way to any learning seen on a job (`learningsBySeenOnAJob`).
+        var isUnconfirmedRecollection = false
+        /// A symptom learning answering a turn for which no equipment type resolved (owner
+        /// decision 2026-11-27, Plan IM): nothing bounds it to this machine, so it gives way to
+        /// every other learning (`learningsBySeenOnAJob`). Never set when a type resolves: then a
+        /// symptom learning of another type is dropped and one of the turn's type ranks as any
+        /// learning does.
+        var isUnscopedSymptom = false
+        /// The revision or edition of the passage's document, on its `Source:` line whenever it is
+        /// known (Plan NY P4 item 6): "Title (edition: Rev C), page 12". The citation parser reads
+        /// the mark back off (`CitationEdition`), so a citation still opens its document by title,
+        /// and the edition picks between two copies with one title.
+        var sourceEdition: String?
+        /// Reached only by a query variant or a rewrite of the turn (Plan NY P2), never by the
+        /// turn's own words. The gate's relative criterion leaves it out of the best similarity, and
+        /// the eval counts it when sent. Always false with no `queryExpansion`.
+        var reachedByVariant = false
 
         typealias Source = RetrievalSource
 
@@ -129,7 +147,7 @@ struct VaultRetriever {
         /// A passage across a page break gives the range (Plan KE P2): one number would be wrong for
         /// some of its words, and the marks in `markedText` say which.
         var citation: String {
-            var parts = [documentName]
+            var parts = [CitationEdition.marked(documentName, edition: sourceEdition)]
             if let span = pageSpan {
                 parts.append("pages \(span.first)\u{2013}\(span.last)")
             } else if let page {
@@ -239,6 +257,35 @@ struct VaultRetriever {
     /// (Plan KR P3): how a section the turn named is carried on past the passage that was found.
     typealias FollowingChunks = (_ passage: Passage, _ limit: Int) -> [DocumentStore.Passage]
 
+    /// Extra ways of asking the turn's question from somewhere other than its own words — a later
+    /// model-written rewrite (Plan NY P2's decision) — returned at once: whatever is fetched is
+    /// fetched before retrieval. Called only when the turn found little, and treated as a query
+    /// variant: what it finds may be sent, and is judged by the gate on the turn's own words.
+    typealias QueryRewrite = (_ turn: String) -> [String]
+
+    /// Query variants on low recall (Plan FQ §2, built in Plan NY P2). Nil, the default, is today's
+    /// retrieval exactly: no variant is made, searched or counted.
+    ///
+    /// When set, and the turn's own search was enough to answer but found little
+    /// (`RetrievalQueryVariants.isLowRecall` over the passages the gate keeps), the turn's
+    /// variants and the rewrite's strings are each searched by meaning, as the turn was, and what
+    /// they find that the turn did not joins the candidates, ranked by the same rules. A passage
+    /// the turn already found keeps what the turn's search gave it.
+    struct QueryExpansion {
+        /// The deterministic variants (`RetrievalQueryVariants.variants(of:)`).
+        var variants: Bool
+        /// A rewrite of the turn, nil for none.
+        var rewrite: QueryRewrite?
+        /// Told how many extra queries were searched, each time any are (for the eval's counts).
+        var tried: ((_ queries: Int) -> Void)?
+
+        init(variants: Bool = true, rewrite: QueryRewrite? = nil, tried: ((_ queries: Int) -> Void)? = nil) {
+            self.variants = variants
+            self.rewrite = rewrite
+            self.tried = tried
+        }
+    }
+
     /// Whether a document (by id) was read by recognition. Nil means "unknown", treated as no.
     typealias Provenance = (_ documentId: String) -> Bool
 
@@ -278,6 +325,10 @@ struct VaultRetriever {
         /// page of another family's manual names no model, so `penalty(for:)` cannot see it; the
         /// vault's own list can. Empty means the section names none, and nothing is scored by it.
         var assignedDocumentIds: Set<String> = []
+        /// Documents no model can be assigned: their titles carry no document number
+        /// (`VaultModelIndex.documentIdentifiers`). Not being assigned says nothing about them, so
+        /// they are not ranked down for it (Plan NY). Empty keeps the earlier rule.
+        var unassignableDocumentIds: Set<String> = []
 
         init(activeTokens: Set<String>, otherTokens: Set<String>, penalty: Float = 0.5,
              assignedDocumentIds: Set<String> = []) {
@@ -300,7 +351,8 @@ struct VaultRetriever {
         /// chose, and never twice.
         func penalty(for text: String, documentId: String) -> Float {
             let named = penalty(for: text)
-            guard named == 0, !assignedDocumentIds.isEmpty, !assignedDocumentIds.contains(documentId) else { return named }
+            guard named == 0, !assignedDocumentIds.isEmpty, !assignedDocumentIds.contains(documentId),
+                  !unassignableDocumentIds.contains(documentId) else { return named }
             return penalty
         }
 
@@ -322,6 +374,80 @@ struct VaultRetriever {
         }
     }
 
+    /// The equipment a turn is about, for team learnings with a symptom subject (Plan IM decision
+    /// 4): a symptom recorded on a dryer never answers a dishwasher turn.
+    ///
+    /// The turn's type is resolved, in order, from the vault's closed list (`equipment_types`)
+    /// named in the turn, else named in the job's context, else the active unit's types — what its
+    /// approved model entries say it is. A symptom learning then answers only within one of them,
+    /// and is dropped otherwise, never ranked down: unlike another model's figure, another
+    /// equipment type's fix has nothing to say about this machine. With no type resolved, nothing
+    /// drops a symptom learning, but it ranks below the other learnings (`isUnscopedSymptom`,
+    /// owner decision 2026-11-27), and its passage names its equipment (`Equipment: …`) for the
+    /// answer to say.
+    struct EquipmentTypeScope: Equatable {
+        /// The vault's `equipment_types`, as it spells them.
+        var vocabulary: [String]
+        /// The active unit's equipment types, from its approved model entries; empty when none say.
+        var activeTypes: [String]
+
+        init(vocabulary: [String] = [], activeTypes: [String] = []) {
+            self.vocabulary = vocabulary
+            self.activeTypes = activeTypes
+        }
+
+        /// The turn's equipment types, as `VaultPackRules.equipmentTypeKey` compares them; nil when
+        /// nothing resolves one.
+        func resolved(turn: String?, jobContext: String? = nil) -> Set<String>? {
+            for text in [turn, jobContext] {
+                let named = Set(vocabulary.filter { Self.names($0, in: text ?? "") }.map(VaultPackRules.equipmentTypeKey))
+                if !named.isEmpty { return named }
+            }
+            let active = Set(activeTypes.map(VaultPackRules.equipmentTypeKey).filter { !$0.isEmpty })
+            return active.isEmpty ? nil : active
+        }
+
+        /// Whether a learning with this symptom equipment type (nil: not a symptom learning) may
+        /// answer a turn about `resolved`.
+        static func admits(_ subjectEquipmentType: String?, resolved: Set<String>?) -> Bool {
+            guard let subjectEquipmentType, let resolved else { return true }
+            return resolved.contains(VaultPackRules.equipmentTypeKey(subjectEquipmentType))
+        }
+
+        /// The text names the type as whole words, any case, any spacing, a plural `s`/`es` allowed:
+        /// "the Dryers", "walk-in  cooler", not "dryerless".
+        static func names(_ type: String, in text: String) -> Bool {
+            let words = type.split(whereSeparator: \.isWhitespace).map { NSRegularExpression.escapedPattern(for: String($0)) }
+            guard !words.isEmpty, !text.isEmpty else { return false }
+            let pattern = #"(?<![\p{L}\p{N}])"# + words.joined(separator: #"\s+"#) + #"(?:e?s)?(?![\p{L}\p{N}])"#
+            return text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+        }
+    }
+
+    /// Plan IM decision 5: within the slots team learnings hold, every learning seen on a job
+    /// (a `confirmedJobCount`, or any origin but `recollection`) goes ahead of a recollection no
+    /// job has confirmed, each group keeping its order; manual passages keep their places. Applied
+    /// before the gate, which judges each passage on its own, so of two learnings that both clear
+    /// the floor the job-confirmed one is the one a limit keeps.
+    ///
+    /// Within each of those two groups, a symptom learning no equipment type scoped
+    /// (`isUnscopedSymptom`, owner decision 2026-11-27) goes after the group's other learnings:
+    /// job-confirmed, then job-confirmed unscoped symptoms, then recollections, then unscoped
+    /// symptom recollections. Only learnings move, so a symptom learning never takes a manual
+    /// passage's place, and the safety-note rules are untouched.
+    static func learningsBySeenOnAJob(_ ranked: [Passage]) -> [Passage] {
+        let slots = ranked.indices.filter { ranked[$0].source == .teamLearning }
+        let learnings = slots.map { ranked[$0] }
+        func group(recalled: Bool, unscoped: Bool) -> [Passage] {
+            learnings.filter { $0.isUnconfirmedRecollection == recalled && $0.isUnscopedSymptom == unscoped }
+        }
+        let ordered = group(recalled: false, unscoped: false) + group(recalled: false, unscoped: true)
+            + group(recalled: true, unscoped: false) + group(recalled: true, unscoped: true)
+        var out = ranked
+        for (slot, passage) in zip(slots, ordered) { out[slot] = passage }
+        return out
+    }
+
     var query: QueryFunction
     var tokenSearch: TokenSearch?
     var clauseSearch: ClauseSearch?
@@ -333,10 +459,16 @@ struct VaultRetriever {
     var availability: Availability?
     var policy = RetrievalEvidencePolicy()
     var modelScope: ModelScope?
+    /// Bounds symptom learnings to the turn's equipment type (Plan IM decision 4). Nil scopes
+    /// nothing, as before.
+    var equipmentTypes: EquipmentTypeScope?
     var modelNames: ModelNames?
     var assignedSearch: AssignedSearch?
     /// Set by the session's factory; nil carries no section on (`continuingSection`).
     var followingChunks: FollowingChunks?
+    /// Set by a factory from `Config.manualQueryVariantsEnabled` (Plan NY P2); nil searches the
+    /// turn's own words only, as before.
+    var queryExpansion: QueryExpansion?
 
     init(query: @escaping QueryFunction, tokenSearch: TokenSearch? = nil,
          clauseSearch: ClauseSearch? = nil, termSearch: TermSearch? = nil,
@@ -399,7 +531,7 @@ struct VaultRetriever {
         guard let ranking = ranking(request, withFeatures: true) else {
             return (.insufficient(reason: RetrievalEvidencePolicy.insufficientSentence), [])
         }
-        let best = ranking.ranked.map(\.similarity).max()
+        let best = Self.gateBestSimilarity(ranking.ranked)
         let candidates = zip(ranking.ranked, ranking.features ?? []).map {
             RankedCandidate(passage: $0, features: $1,
                             isEvidence: policy.isEvidence($0, bestSimilarity: best, question: ranking.gateQuestion))
@@ -451,13 +583,42 @@ struct VaultRetriever {
     /// one- or two-word heading ("Wiring", "Gas Piping") is said in passing.
     static let sectionHeadingTerms = 3
 
-    /// Whether the turn's words hold every content word of `section`, a heading of at least
-    /// `sectionHeadingTerms` of them.
+    /// A two-word heading ("Startup checks") counts when the turn is little more than the heading:
+    /// at most this many content words beside it.
+    static let shortHeadingExtraTerms = 2
+
+    /// Whether the turn names `section`: by its number ("§7.3", "section 7.3"), or by every content
+    /// word of its heading, when the heading has at least `sectionHeadingTerms` of them or has two
+    /// and the turn says little else.
+    ///
+    /// A field report (2026-12-02) asked for a checklist section by its two-word heading. The list
+    /// ran over three chunks, nothing was carried on, and the answer stopped part way down it. The
+    /// model's own lookup named the section by number and heading, and the number now carries it
+    /// on whatever the heading's length.
     static func turnNamesSection(_ section: String?, turn: String, rule: TermRule = .english) -> Bool {
         guard let section, !section.isEmpty else { return false }
+        if turnNamesSectionNumber(section, turn: turn) { return true }
         let heading = LexicalSupport.contentTerms(section, rule: rule)
-        guard heading.count >= sectionHeadingTerms else { return false }
-        return heading.isSubset(of: LexicalSupport.contentTerms(turn, rule: rule))
+        guard heading.count >= 2 else { return false }
+        let said = LexicalSupport.contentTerms(turn, rule: rule)
+        guard heading.isSubset(of: said) else { return false }
+        return heading.count >= sectionHeadingTerms || said.subtracting(heading).count <= shortHeadingExtraTerms
+    }
+
+    /// The number a heading opens with ("7.3" in "7.3 Startup checks"), or nil.
+    static func sectionNumber(of section: String) -> String? {
+        guard let range = section.range(of: #"^\s*§?\s*\d+(?:\.\d+)*(?=\s|$)"#, options: .regularExpression) else { return nil }
+        return section[range].trimmingCharacters(in: CharacterSet(charactersIn: "§").union(.whitespaces))
+    }
+
+    /// Whether the turn names the heading's number as a section: after "§" or "section"/"sec.",
+    /// and not as the start of a longer number ("§7.31", "§7.3.2" do not name 7.3). A bare "7.3"
+    /// is a value as often as a section, so it names nothing.
+    static func turnNamesSectionNumber(_ section: String, turn: String) -> Bool {
+        guard let number = sectionNumber(of: section) else { return false }
+        let escaped = NSRegularExpression.escapedPattern(for: number)
+        let pattern = #"(?:§\s*|\bsec(?:tion|t\.|\.)?\s*)"# + escaped + #"(?!\d|\.\d)"#
+        return turn.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// Whether a chunk is mostly a table of contents (Plan KR P3): at least three lines, and most
@@ -496,12 +657,21 @@ struct VaultRetriever {
     }
 
     private func decide(_ ranking: Ranking, limit: Int) -> RetrievalOutcome {
-        let ranked = ranking.ranked
-        let outcome = policy.decide(ranked, limit: limit, question: ranking.gateQuestion)
+        let ranked = Self.learningsBySeenOnAJob(ranking.ranked)
+        let outcome = policy.decide(ranked, limit: limit, question: ranking.gateQuestion,
+                                    bestSimilarity: Self.gateBestSimilarity(ranked))
         if case .insufficient = outcome, ranked.contains(where: { !$0.matchedModels.isEmpty && $0.source.isReference }) {
             return .insufficient(reason: RetrievalEvidencePolicy.modelPageOnlySentence)
         }
         return outcome
+    }
+
+    /// The best similarity the gate's relative criterion measures from (Plan NY P2): the best of
+    /// the passages the turn's own words found. A variant's passage is not compared with the turn,
+    /// so its similarity never moves the bar for the others. With no variant passage it is the best
+    /// of all of them, as before.
+    static func gateBestSimilarity(_ ranked: [Passage]) -> Float? {
+        ranked.lazy.filter { !$0.reachedByVariant }.map(\.similarity).max()
     }
 
     /// Everything `retrieve` does before the gate. Nil for a request with nothing to search. With
@@ -636,8 +806,12 @@ struct VaultRetriever {
         // The routes that reached each candidate (Plan KN P1), keyed like `merged`; recorded only
         // for the features.
         var routes: [String: RankingFeatures.Routes] = [:]
+        // A symptom learning answers only within the turn's equipment type (Plan IM decision 4).
+        let turnTypes = equipmentTypes?.resolved(turn: request.turn, jobContext: request.jobContext)
         func consider(_ raw: DocumentStore.Passage, via route: RankingFeatures.Routes,
                       foundForClause searched: String? = nil, foundForTable table: String? = nil) {
+            if raw.source == .teamLearning,
+               !EquipmentTypeScope.admits(raw.subjectEquipmentType, resolved: turnTypes) { return }
             let key = "\(raw.documentId)#\(raw.chunkIndex)"
             if withFeatures { routes[key, default: []].insert(route) }
             var matched = boostTokens.filter { CodeTokenizer.contains(raw.text, token: $0) }
@@ -663,6 +837,9 @@ struct VaultRetriever {
                 tableMatch = true
             }
             var candidate = scored(raw, matched: matched)
+            // No type resolved: a symptom learning still answers, ranked below the others.
+            candidate.isUnscopedSymptom = raw.source == .teamLearning && raw.subjectEquipmentType != nil
+                && turnTypes == nil
             candidate.clauseMatch = clauseMatch
             candidate.tableMatch = tableMatch
             candidate.matchedModels = matched.filter(notEvidence.contains)
@@ -713,6 +890,42 @@ struct VaultRetriever {
             }
         }
 
+        // The candidates as gathered so far, before anything is decided: every route's, still
+        // available, never a table of contents (below).
+        func gathered() -> [Passage] {
+            (availability.map { check in Array(merged.values).filter { check($0.documentId) } }
+                ?? Array(merged.values)).filter { !Self.isContentsList($0.text) }
+        }
+
+        // Query variants (Plan FQ §2, built in Plan NY P2), only with `queryExpansion` set. Tried
+        // only when the turn's own words were enough to answer, so a variant can never turn a
+        // refusal into an answer, and only when they found little: fewer passages the gate keeps
+        // than were asked for, or fewer than twice that with none carrying a code the turn named.
+        // Each extra query is searched by meaning, as the turn was; a chunk the turn already found
+        // keeps what its own search gave it, and a new one is marked as the variant's. The gate
+        // below still judges every passage on the turn's words (`gateQuestion`).
+        if let expansion = queryExpansion,
+           let turn = request.turn?.trimmingCharacters(in: .whitespacesAndNewlines), !turn.isEmpty {
+            let first = gathered()
+            let best = first.map(\.similarity).max()
+            let kept = first.filter { policy.isEvidence($0, bestSimilarity: best, question: gateQuestion) }
+            if kept.contains(where: { $0.source.isReference }),
+               RetrievalQueryVariants.isLowRecall(found: kept.count, anyCarriesToken: kept.contains { !$0.matchedTokens.isEmpty },
+                                                  limit: request.limit) {
+                let extra = RetrievalQueryVariants.extraQueries(for: turn, deterministic: expansion.variants,
+                                                                rewrites: expansion.rewrite?(turn) ?? [])
+                if !extra.isEmpty { expansion.tried?(extra.count) }
+                for q in extra {
+                    for raw in searchByMeaning(q) {
+                        let key = "\(raw.documentId)#\(raw.chunkIndex)"
+                        guard merged[key] == nil else { continue }
+                        consider(raw, via: .meaning)
+                        merged[key]?.reachedByVariant = true
+                    }
+                }
+            }
+        }
+
         // Exact-token hits rank ahead of everything else, then words and score within each group. An
         // embedder scores a whole manual's prose alike (0.87–0.91 on the word-average backend), so
         // an additive boost cannot lift the row that actually names the code above prose that
@@ -728,8 +941,7 @@ struct VaultRetriever {
         // gone" rather than a quotation from it.
         // A table of contents names every section, so it shares the words of any question about
         // one and answers none (Plan KR P3): it is not a passage.
-        let candidates = (availability.map { check in Array(merged.values).filter { check($0.documentId) } }
-            ?? Array(merged.values)).filter { !Self.isContentsList($0.text) }
+        let candidates = gathered()
         //
         // A clause number ranks above both (Plan IN P3a), by how the passage holds the clause: the
         // passage that starts it, then its subclauses, then the text that carries it on, then the
@@ -919,7 +1131,9 @@ struct VaultRetriever {
                        recognisedFromScan: raw.source.isReference && (provenance?(raw.documentId) ?? false),
                        kind: raw.kind, figure: raw.figure, source: raw.source, printedPage:raw.printedPage,
                        editionLabel: raw.editionLabel, termRule: raw.termRule, vectorPending: raw.vectorPending,
-                       pageBreaks: raw.pageBreaks, printedLabels: raw.printedLabels)
+                       pageBreaks: raw.pageBreaks, printedLabels: raw.printedLabels,
+                       isUnconfirmedRecollection: raw.source == .teamLearning && raw.isUnconfirmedRecollection,
+                       sourceEdition: raw.source == .manual ? raw.sourceEdition : nil)
     }
 
     // MARK: - Rendering
@@ -930,11 +1144,18 @@ struct VaultRetriever {
     /// `leadIn` is the deterministic sentence a learning-only answer opens with
     /// (`TeamLearningDisclosure.leadIn`); the caller composes it because the entry's job count is
     /// not the retriever's to know.
-    static func promptBlock(_ outcome: RetrievalOutcome, characterLimit: Int = 12_000,
+    /// The per-turn block's passage budget, in characters: `promptBlock`'s default, and what the
+    /// developer's retrieval run (`RetrievalPhoneRun`) bounds its passages by.
+    static let promptBlockCharacterLimit = 12_000
+
+    static func promptBlock(_ outcome: RetrievalOutcome, characterLimit: Int = promptBlockCharacterLimit,
                             leadIn: String? = nil) -> String {
         let bounded = boundedOutcome(outcome, characterLimit: characterLimit)
         return unboundedPromptBlock(bounded.outcome, leadIn: leadIn) + bounded.notice
     }
+
+    /// How the refusal `boundedOutcome` returns begins, so a count can tell it apart (Plan NY P7).
+    static let didNotFitPrefix = "Retrieved evidence could not fit as complete passages."
 
     /// Select complete ranked passages, retaining citations, table headers and units together.
     /// Oversized evidence is explicitly unavailable; a partial warning must not look complete.
@@ -959,7 +1180,7 @@ struct VaultRetriever {
         guard omitted > 0 else { return (outcome, "") }
         let notice = "\n\n\(omitted) manual passages omitted by the context budget. Do not assume omitted warnings or evidence are absent; narrow the lookup or open the cited manual before relying on incomplete coverage."
         guard !selected.isEmpty else {
-            return (.insufficient(reason: "Retrieved evidence could not fit as complete passages. Narrow the lookup; do not diagnose from missing evidence."), notice)
+            return (.insufficient(reason: Self.didNotFitPrefix + " Narrow the lookup; do not diagnose from missing evidence."), notice)
         }
         if case .teamLearningOnly = outcome { return (.teamLearningOnly(selected), notice) }
         // A bounded `.sufficient` keeps its promise: a learning is never sufficient alone, so a
@@ -970,12 +1191,14 @@ struct VaultRetriever {
 
     /// One numbered passage as the model reads it: a team learning is labelled as one before its
     /// text, so it is never read as the manual's words.
-    static func passageLine(_ index: Int, _ p: Passage) -> String {
+    static func passageLine(_ index: Int, _ p: Passage, forReport: Bool = false) -> String {
         let label = p.source == .teamLearning ? Passage.teamLearningLabel + " "
             : (p.source == .capturedManual ? "PHOTOGRAPHED MANUAL (unreviewed; original job/date in citation) " : "")
                 + (p.kindLabel.map { $0 + " " } ?? "")
                 + (p.editionLabel.map { "(edition: \($0)) " } ?? "")
-        return "[\(index + 1)] \(label)\(p.markedText)\nSource: \(p.citation)"
+        // A support report shows where each passage is from, never its words (Plan NI).
+        let body = forReport ? "[passage left out of the report: \(p.markedText.count) characters]" : p.markedText
+        return "[\(index + 1)] \(label)\(body)\nSource: \(p.citation)"
             + (p.recognisedFromScan ? " " + Passage.provenanceNote : "")
     }
 
@@ -1048,17 +1271,28 @@ struct VaultRetriever {
     /// Tool-result rendering: same passages, numbered, with an instruction the model can act on.
     static func toolResult(_ outcome: RetrievalOutcome, query: String, leadIn: String? = nil) -> String {
         let bounded = boundedOutcome(outcome, characterLimit: 12_000)
-        return unboundedToolResult(bounded.outcome, query: query, leadIn: leadIn) + bounded.notice
+        return unboundedToolResult(bounded.outcome, query: query, leadIn: leadIn, forReport: false) + bounded.notice
     }
 
-    private static func unboundedToolResult(_ outcome: RetrievalOutcome, query: String, leadIn: String?) -> String {
+    /// `toolResult` as a support report may show it (Plan NI, owner decision D1): every passage's
+    /// words replaced by its size, its citation kept. `leftOut` is the characters replaced. Pure.
+    static func reportToolResult(_ outcome: RetrievalOutcome, query: String,
+                                 leadIn: String? = nil) -> (text: String, leftOut: Int) {
+        let bounded = boundedOutcome(outcome, characterLimit: 12_000)
+        let leftOut = bounded.outcome.passages.reduce(0) { $0 + $1.markedText.count }
+        return (unboundedToolResult(bounded.outcome, query: query, leadIn: leadIn, forReport: true) + bounded.notice,
+                leftOut)
+    }
+
+    private static func unboundedToolResult(_ outcome: RetrievalOutcome, query: String, leadIn: String?,
+                                            forReport: Bool) -> String {
         switch outcome {
         case .sufficient(let passages):
-            let body = passages.enumerated().map { passageLine($0, $1) }.joined(separator: "\n\n")
+            let body = passages.enumerated().map { passageLine($0, $1, forReport: forReport) }.joined(separator: "\n\n")
             let rule = rules(for: passages)
             return "Manual passages for '\(query)' — answer using only these and cite each Source line you rely on:\n\n\(body)" + rule
         case .teamLearningOnly(let passages):
-            let body = passages.enumerated().map { passageLine($0, $1) }.joined(separator: "\n\n")
+            let body = passages.enumerated().map { passageLine($0, $1, forReport: forReport) }.joined(separator: "\n\n")
             return "No manual passage for '\(query)'. " + teamLearningOnlyInstruction(leadIn: leadIn) + "\n\n" + body
         case .insufficient(let reason):
             return reason
@@ -1630,8 +1864,14 @@ struct RetrievalEvidencePolicy: Equatable {
     /// The gate with each passage's lexical criterion read under its own document's rule (Plan JY
     /// P0) — what retrieval runs.
     func decide(_ ranked: [VaultRetriever.Passage], limit: Int, question: LexicalSupport.QueryTerms) -> RetrievalOutcome {
-        let best = ranked.map(\.similarity).max()
-        return decide(limit: limit, evidence: ranked.filter { isEvidence($0, bestSimilarity: best, question: question) })
+        decide(ranked, limit: limit, question: question, bestSimilarity: ranked.map(\.similarity).max())
+    }
+
+    /// The same, with the relative criterion measured from `bestSimilarity` (Plan NY P2: the best
+    /// of the passages the turn's own words found, `VaultRetriever.gateBestSimilarity`).
+    func decide(_ ranked: [VaultRetriever.Passage], limit: Int, question: LexicalSupport.QueryTerms,
+                bestSimilarity best: Float?) -> RetrievalOutcome {
+        decide(limit: limit, evidence: ranked.filter { isEvidence($0, bestSimilarity: best, question: question) })
     }
 
     private func decide(limit: Int, evidence: [VaultRetriever.Passage]) -> RetrievalOutcome {

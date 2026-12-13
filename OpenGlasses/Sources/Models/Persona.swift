@@ -30,6 +30,10 @@ struct Persona: Codable, Identifiable, Equatable {
     /// Scheduled task IDs this persona owns. Tasks only run when this persona is active.
     var ownedTaskIds: [String]?
 
+    /// The project's tour (Plan NV): ordered stops with their documents, and the current stop.
+    /// Nil for a project that isn't one. Optional, so personas saved before it decode unchanged.
+    var tour: TourPlan?
+
     /// All phrases this persona responds to (primary + alternatives).
     var allPhrases: [String] {
         [wakePhrase] + alternativeWakePhrases

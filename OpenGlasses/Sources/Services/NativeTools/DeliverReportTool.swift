@@ -13,8 +13,9 @@ final class DeliverReportTool: NativeTool {
     let description = """
     Send the job report for the active Field Assist session — "send the job report to base", \
     "email this to the office", "message the job to Dave", "share the report". Pass 'channel' \
-    (email, messages, whatsapp, telegram, share, endpoint) when the technician names one; leave it \
-    out to use the organisation's default. Pass 'to' with a contact name, email address or phone \
+    (email, messages, whatsapp, telegram, share, endpoint, workiz) when the technician names one; \
+    omit it to use Workiz for an eligible finished job with no named recipient, or the organisation's \
+    default otherwise. Workiz receives report text. Pass 'to' with a contact name, email address or phone \
     number when they name somebody; leave it out to use the configured recipients. The report is \
     the deterministic work record — the same one 'read back the job' speaks — with the work order \
     PDF and the JSON record attached on channels that can carry a file; WhatsApp and Telegram get \
@@ -34,8 +35,8 @@ final class DeliverReportTool: NativeTool {
         "properties": [
             "channel": [
                 "type": "string",
-                "enum": ["email", "messages", "whatsapp", "telegram", "share", "endpoint"],
-                "description": "How to send it. Omit to use the organisation's default channel."
+                "enum": ["email", "messages", "whatsapp", "telegram", "share", "endpoint", "workiz"],
+                "description": "How to send it. Omit for the eligible Workiz job or the organisation's default."
             ],
             "to": [
                 "type": "string",
@@ -47,6 +48,7 @@ final class DeliverReportTool: NativeTool {
 
     /// Session to stage on; nil means the shared service. Injectable for tests.
     private let injectedSession: FieldSessionService?
+    private let flow: GuidedJobFlow?
     /// The delivery rules in force. Injectable so a test does not depend on this device's settings.
     private let settings: () -> DeliverySettings
     /// Contact-name → phone number resolution. Injected so a headless test never touches Contacts.
@@ -58,7 +60,7 @@ final class DeliverReportTool: NativeTool {
     private let thread: () -> ReportTargetResolver.Thread
     private let now: () -> Date
 
-    init(sessionService: FieldSessionService? = nil,
+    init(sessionService: FieldSessionService? = nil, flow: GuidedJobFlow? = nil,
          thread: @escaping () -> ReportTargetResolver.Thread = { .none },
          now: @escaping () -> Date = Date.init,
          settings: @escaping () -> DeliverySettings = { DeliverySettings.load() },
@@ -69,6 +71,7 @@ final class DeliverReportTool: NativeTool {
              ContactLookupHelper.resolveEmails(name: name)
          }) {
         self.injectedSession = sessionService
+        self.flow = flow
         self.thread = thread
         self.now = now
         self.settings = settings
@@ -78,16 +81,39 @@ final class DeliverReportTool: NativeTool {
 
     private var session: FieldSessionService { injectedSession ?? .shared }
 
+    private func reportTarget() -> ReportTargetResolver.Target {
+        let date = now()
+        return ReportTargetResolver.resolve(active: session.activeSession != nil,
+                                            recentEnded: session.recentlyEndedJobs(now: date),
+                                            thread: thread(), now: date)
+    }
+
+    func finishedReportForApproval() -> WorkRecord? {
+        guard Config.fieldAssistActive, flow?.hasPendingVoiceClose != true,
+              case .ended(let id) = reportTarget() else { return nil }
+        return session.workRecord(sessionId: id)
+    }
+
+    /// The Activity trail's titles. Staging is all this tool does. A report for the endpoint waits
+    /// for no tap, but it is still only on its way when the tool returns.
+    nonisolated static let notPreparedTitle = "Didn't prepare a report"
+    nonisolated static func preparedTitle(_ channel: DeliveryChannel) -> String {
+        channel == .endpoint ? "Prepared a report for the office" : "Prepared a report for you to send"
+    }
+
     func execute(args: [String: Any]) async throws -> String {
+        // Until one is staged: every other reply below is a refusal or a question.
+        ActivityToolReporting.record(.titled(Self.notPreparedTitle))
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
+        }
+        if flow?.hasPendingVoiceClose == true {
+            return "The job is waiting to close. Finish the technician's requested changes before preparing its report."
         }
         // The open job, or the one just closed in this conversation (Plan GB P0). A finished job's
         // report is built from the finished session through the same path its page uses.
         let endedSessionId: String?
-        switch ReportTargetResolver.resolve(active: session.activeSession != nil,
-                                            recentEnded: session.recentlyEndedJobs(now: now()),
-                                            thread: thread(), now: now()) {
+        switch reportTarget() {
         case .active: endedSessionId = nil
         case .ended(let sessionId): endedSessionId = sessionId
         case .refuse(let reason): return reason
@@ -97,6 +123,17 @@ final class DeliverReportTool: NativeTool {
             return "No active Field Assist session. Start a session — the report is the record of one visit."
         }
 
+        // No channel named (or Workiz named): a finished job with a Workiz reference goes to its
+        // own Workiz record. Nothing opens, nothing is shared; the job shows the delivery line.
+        let named = (args["channel"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+        if WorkizWriteBack.requested(by: args), endedSessionId != nil,
+           let line = session.sendReportToPlatform?(record) {
+            ActivityToolReporting.record(.titled(line))
+            return line
+        }
+        if named == "workiz" {
+            return "Workiz can receive a finished Workiz job's report at its linked job record. Open the job to check the report and destination."
+        }
         let policy = DeliveryPolicy(settings: settings())
         let requested = (args["channel"] as? String).flatMap { DeliveryChannel.named($0) }
         if let raw = args["channel"] as? String, requested == nil,
@@ -131,6 +168,7 @@ final class DeliverReportTool: NativeTool {
                     clipPlan: delivery.clipPlan, clipItems: delivery.clipItems,
                     transcript: delivery.transcript)
                 session.stageDelivery(request)
+                ActivityToolReporting.record(.titled(Self.preparedTitle(channel)))
                 return request.confirmation
             }
         }

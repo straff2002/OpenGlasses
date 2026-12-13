@@ -12,15 +12,15 @@ final class SupportReportRecipientTests: XCTestCase {
     }
 
     func testNothingSetFallsBackToTheDevelopersAddress() {
-        XCTAssertEqual(SupportReportRecipient.resolve(configured: ""), DiagnosticsReportBuilder.supportEmail)
-        XCTAssertEqual(SupportReportRecipient.resolve(configured: "   "), DiagnosticsReportBuilder.supportEmail)
+        XCTAssertEqual(SupportReportRecipient.resolve(configured: ""), DeveloperContact.supportEmail)
+        XCTAssertEqual(SupportReportRecipient.resolve(configured: "   "), DeveloperContact.supportEmail)
     }
 
     func testATypoFallsBackRatherThanBecomingTheRecipient() {
         for typo in ["support", "support@", "@partner.example", "support@partner", "support@@partner.example",
                      "sup port@partner.example", "support@partner.", "support@.example"] {
             XCTAssertFalse(SupportReportRecipient.isPlausible(typo), typo)
-            XCTAssertEqual(SupportReportRecipient.resolve(configured: typo), DiagnosticsReportBuilder.supportEmail, typo)
+            XCTAssertEqual(SupportReportRecipient.resolve(configured: typo), DeveloperContact.supportEmail, typo)
         }
     }
 

@@ -1,6 +1,10 @@
 # Plan GC — OpenAI API reasoning with tools via `/v1/responses`
 
 **Status:** ✅ Core shipped 2026-09-30 — P0–P3 in one PR (branch `feat/gc-openai-responses-reasoning`).
+The Responses stream is read off the main actor since 2026-11-30 (last section). The stalled replies
+on build 802 are **not proven fixed on a phone**.
+**Owed (phone, with manuals re-indexing):** one Field Assist question with web search on, to its
+answer; another cancelled mid-reply, which must end promptly with nothing more shown or spoken.
 **Owed (device, live key):** one reasoning tool turn each on `gpt-6-sol` and `gpt-5.5` over the API —
 latency and cost per turn from the tracker against the provider's bill; a Responses refusal observed
 live, if one exists.
@@ -362,3 +366,45 @@ the request options and the provider's name. **Surfaces (P3):** `LLM/ModelReason
 `OpenAIRouteSelectorTests`, `ResponsesTranslatorTests`, `RequestContextBudgetTests`,
 `UsageTrackerTests`, `OpenAIResponsesRouteTests` (fake transport through the real
 `sendOpenAICompatible` and the cloud-agent entry), `ModelReasoningReadoutTests`.
+
+## Stream read off the main actor (2026-11-30)
+
+Build 802's Responses turns stalled while manuals were re-indexing, and a cancelled one ended only as
+the re-indexing finished. `LLMService` is on the main actor, and its byte loop could wait for a
+main-actor turn on every byte while re-indexing held it in slices. That is a strong lead, not a
+proven cause: reply sizes on the phone were not measured. This builds on the change that stops at the
+terminal event and bounds the whole authorized transfer, and keeps both.
+
+- **Reading.** `LLM/ResponsesStreamReader.swift` reads, frames (CR, LF, CRLF) and parses the stream,
+  and reads a refusal's body, off the main actor. It looks for cancellation at every line end and
+  every 4 KB within a line. Permission, the transfer, error classification and logging stay in
+  `LLMService`.
+- **Delivery.** `ResponsesTurnMailbox` queues text deltas under a lock, and all that are waiting share
+  one main-actor turn: one `onToken` call each, in order, with the turn's task-locals. Text read
+  before a failure is delivered before the failure is thrown. Cancelling, or the deadline passing,
+  closes the mailbox at once from any thread.
+- **Deadline.** It still starts at authorization and covers the wait for headers, but it now sleeps
+  and fires off the main actor. If the read ended first, its result stands however late the main
+  actor gets to it. Otherwise the turn ends as `slowResponse`. A caller's cancellation still wins.
+- **Other streams.** The Chat Completions and Anthropic streams' refusal bodies are read the same way.
+  Their `.lines` loops are unchanged: they cost about one main-actor turn per line, not per byte,
+  which is better removed by pausing re-indexing during a turn.
+
+**Measured on a Mac** (optimised build, local server, another build running). "Busy" is a loop that
+holds the main actor for about 25 ms, then yields:
+
+| Read | On the main actor | Off it |
+|---|---|---|
+| 180 KB Responses reply, idle | 4.4–5.6 s | 0.03–0.04 s |
+| The same, busy | not done at 20 s; still running 5 s after a cancel | 0.15–0.18 s |
+| 2 KB refusal, busy | 27 s | 0.05 s |
+| 500 Chat Completions deltas sent over about 13 s, busy | 13.4 s | 13.5 s |
+| 500 Anthropic deltas sent over about 13 s, busy | 17.9 s | 13.4 s |
+| The same deltas sent at once, busy: Chat Completions / Anthropic | 11–12 s / 17–19 s | 0.05–0.09 s / 0.05 s |
+
+A provider that sends its reply faster than one delta every 25 ms falls between the paced rows and
+the last one.
+
+**Tests:** `ResponsesStreamReaderTests` (including one that blocks the main thread for a whole read),
+and busy-main-actor, deadline, permission and delivery tests in `ResponsesStreamingTests` and
+`LLMStreamingTests`.

@@ -243,7 +243,7 @@ final class SettingsIndexTests: XCTestCase {
         "model-fallback", "stuck-reply", "narrate-model-switches", "vision-images", "agentic-features",
         "let-agents-see", "run-on-device-model", "look-up-tools", "category-voice", "assistant-name",
         "listen-for-wake-phrase", "wake-phrase", "push-to-talk", "siri-questions", "quiet-after-actions",
-        "connecting-cue", "pause-before-answering", "interrupt-when-you-speak", "one-question-at-a-time",
+        "thinking-sound", "connecting-cue", "pause-before-answering", "interrupt-when-you-speak", "one-question-at-a-time",
         "check-before-sending", "ignore-nearby-chatter", "hands-free-triggers", "temple-taps",
         "category-everyday", "user-memory", "what-avenkin-remembers", "conversation-history",
         "remember-earlier", "conversation-notes", "memory-suggestions", "goals", "activity",
@@ -259,11 +259,11 @@ final class SettingsIndexTests: XCTestCase {
         "health-fitness-devices", "medical-compliance", "cloud-ai-sharing", "requests-processed",
         "category-accessibility", "reading-accessibility", "scene-narration", "blind-assistant-on-open",
         "readiness-check", "requests-processed-accessibility", "spoken-cues", "scan-assist",
-        "fingerspelling", "category-field-assist", "enable-field-assist", "workiz", "stock-system",
+        "fingerspelling", "category-field-assist", "enable-field-assist", "workiz", "stock-system", "supplier-stock",
         "default-vault", "reference-files", "manual-search", "field-sync", "default-session-mode",
         "time-billing", "experts", "expert-stream-transport", "category-assisting",
         "category-look-and-feel", "theme", "accent-colour", "languages", "category-tools", "quick-actions",
-        "tools", "offline-mode", "custom-vaults", "personal-notes", "study-mode", "reading",
+        "tools", "offline-mode", "custom-vaults", "personal-notes", "documents", "study-mode", "reading",
         "health-vault", "custom-tools", "skill-packs", "add-ons", "siri-search", "mcp-server", "playbooks",
         "skill-store", "voice-skills", "suggested-skills", "category-connections", "works-with-iphone",
         "weather-data", "services", "gateways", "mcp-servers", "category-capture", "recordings",
@@ -271,9 +271,9 @@ final class SettingsIndexTests: XCTestCase {
         "glasses-display-hud", "hud-choice-buttons", "lens-keeps-phone-mic", "display-busy-hint",
         "follow-ups-on-display", "answers-on-lens", "highlight-colour", "practise-band", "fit-check",
         "hud-mirror", "teleprompter", "category-advanced", "developer", "prompt-inspector",
-        "network-activity", "live-vision", "documents", "capture-flow", "category-diagnostics",
-        "simple-mode", "lock-settings", "support-email", "send-todays-activity", "run-diagnostics",
-        "report-a-problem", "export-diagnostics", "delete-ai-turn-records",
+        "network-activity", "live-vision", "capture-flow", "category-diagnostics",
+        "simple-mode", "lock-settings", "send-a-report", "support-email", "run-diagnostics",
+        "delete-ai-turn-records",
     ]
 
     func testIdsAreStableUniqueAndKebabCase() {
@@ -441,7 +441,7 @@ final class SettingsIndexTests: XCTestCase {
         .teleprompter: "TeleprompterSettingsView", .developer: "DeveloperPanelView",
         .promptInspector: "PromptInspectorView", .networkActivity: "NetworkMonitorView",
         .liveVision: "LiveVisionSettingsView", .documents: "DocumentsView", .captureFlow: "CaptureFlowAuthorView",
-        .diagnosticExport: "DiagnosticExportView",
+        .sendReport: "SendReportSettingsScreen",
     ]
 
     func testTheDestinationScreenBuildsEachScreensOwnType() throws {
@@ -478,12 +478,7 @@ final class SettingsIndexTests: XCTestCase {
         return result
     }
 
-    static let viewSources: [(file: String, text: String)] = {
-        let root = SettingsHubTests.repoRoot.appendingPathComponent("OpenGlasses/Sources/App/Views")
-        let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)?
-            .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" } ?? []
-        return files.compactMap { url in
-            (try? String(contentsOf: url, encoding: .utf8)).map { (url.lastPathComponent, $0) }
-        }
-    }()
+    /// The `.swift` files under `OpenGlasses/Sources/App/Views`, from the shared read of the tree.
+    static let viewSources: [(file: String, text: String)] =
+        SourceTree.appSources(under: "App/Views").map { (file: $0.name, text: $0.text) }
 }

@@ -62,8 +62,16 @@ extension AppState {
     /// the on-device voice. False with no procedure, or one running with the assistant: the words
     /// go on. The caller resumes listening.
     func answerProcedureWithoutModel(_ text: String) async -> Bool {
+        let loop = Self.procedureVoiceLoop
+        // The "next" that just moved the procedure, delivered a second time: it moves nothing, is
+        // not said again, and never reaches a model, even when the first one finished the procedure.
+        if loop.repeatsLastMove(text) {
+            PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("procedureRepeatedMove"))
+            return true
+        }
         guard procedureRunsWithoutModel,
-              let line = Self.procedureVoiceLoop.handle(text, locale: SpeechLocaleResolver.current) else { return false }
+              let reply = loop.respond(to: text, locale: SpeechLocaleResolver.current) else { return false }
+        guard case .say(let line) = reply else { return true }
         PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("procedureNoModel"))
         _ = await speechService.speakReporting(line, source: .job, onDeviceOnly: true)
         return true

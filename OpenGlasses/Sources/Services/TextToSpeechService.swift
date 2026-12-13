@@ -55,7 +55,12 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     }
     private var mediaResetObserver: NSObjectProtocol?
     private var audioPlayer: AVAudioPlayer?
-    private var tonePlayer: AVAudioPlayer?  // Separate ref so tone isn't killed by speech
+    /// The tones' players, kept apart from speech so neither ends the other.
+    private let tones = TonePlayerKeeper()
+    /// Builds a tone from its sound. Tests replace it to hold on to the tones the service plays.
+    var makeTone: @MainActor (_ data: Data, _ volume: Float) throws -> any ToneSound = {
+        try TonePlayer(data: $0, volume: $1)
+    }
     private var speechContinuation: CheckedContinuation<Void, Never>?
 
     /// Tracks the current speech task so concurrent calls can be cancelled
@@ -479,10 +484,11 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// with the answer.
     ///
     /// `source` says what kind of line this is (Plan KL P4) and is logged beside its length. It has
-    /// no default, so every caller names one.
+    /// no default, so every caller names one. Set `onDeviceOnly` to use a local voice.
     func speak(_ text: String, source: SpeechSource, urgency: SpeechUrgency = .low,
-               mirrorToHUD: Bool = true) async {
-        _ = await speakReporting(text, source: source, urgency: urgency, mirrorToHUD: mirrorToHUD)
+               mirrorToHUD: Bool = true, onDeviceOnly: Bool = false) async {
+        _ = await speakReporting(text, source: source, urgency: urgency, mirrorToHUD: mirrorToHUD,
+                                 onDeviceOnly: onDeviceOnly)
     }
 
     /// Speak `text` and report **how playback actually ended** (Plan FE P4).
@@ -980,10 +986,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     func playPhotoTone() {
         do {
             let toneData = try Self.generateToneData(frequency: 1200, duration: 0.12, sampleRate: 44100, peakVolume: 0.35)
-            let player = try AVAudioPlayer(data: toneData)
-            self.tonePlayer = player
-            player.volume = 0.45
-            Self.prepareAndPlayOffMain(player)
+            tones.play(try makeTone(toneData, 0.45))
         } catch {
             PrivacyLog.tts(.toneFailed, detail: PrivacyToken("photo"), error: SafeErrorSummary(error))
         }
@@ -1015,15 +1018,12 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
         try? await Task.sleep(nanoseconds: UInt64((QuietDoneCue.seconds + 0.15) * 1_000_000_000))
     }
 
-    /// Play a short earcon as one sound. One buffer rather than a tone per note: `tonePlayer` holds
-    /// one player, so a second note started on a timer would release the first mid-note.
+    /// Play a short earcon as one sound. One buffer rather than a tone per note: a new
+    /// tone cuts off the one before it, so a second note on a timer could cut the first short.
     private func playEarcon(_ notes: [GlassesLinkCuePolicy.Note], label: String, volume: Float = 0.7) {
         do {
             let toneData = try Self.generateEarconData(notes: notes, sampleRate: 44100)
-            let player = try AVAudioPlayer(data: toneData)
-            self.tonePlayer = player
-            player.volume = volume
-            Self.prepareAndPlayOffMain(player)
+            tones.play(try makeTone(toneData, volume))
         } catch {
             PrivacyLog.tts(.toneFailed, detail: PrivacyToken(label), error: SafeErrorSummary(error))
             if let first = notes.first { playTone(frequency: first.frequency, duration: first.duration) }
@@ -1039,10 +1039,7 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     func playDisconnectTone() {
         do {
             let toneData = try Self.generateDescendingToneData(sampleRate: 44100)
-            let player = try AVAudioPlayer(data: toneData)
-            self.tonePlayer = player
-            player.volume = 0.7
-            Self.prepareAndPlayOffMain(player)
+            tones.play(try makeTone(toneData, 0.7))
         } catch {
             PrivacyLog.tts(.toneFailed, detail: PrivacyToken("disconnect"), error: SafeErrorSummary(error))
             // Single-note fallback
@@ -1117,24 +1114,10 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     func playTone(frequency: Double, duration: Double) {
         do {
             let toneData = try Self.generateToneData(frequency: frequency, duration: duration, sampleRate: 44100)
-            let player = try AVAudioPlayer(data: toneData)
-            self.tonePlayer = player
-            player.volume = 0.7
-            Self.prepareAndPlayOffMain(player)
+            tones.play(try makeTone(toneData, 0.7))
         } catch {
             PrivacyLog.tts(.toneFailed, detail: PrivacyToken("simple"), error: SafeErrorSummary(error))
             AudioServicesPlaySystemSound(1054)
-        }
-    }
-
-    /// `prepareToPlay()` implicitly activates the audio session — synchronous I/O that
-    /// AVAudioSession warns can hang the UI when done on the main thread. AVAudioPlayer is
-    /// safe to drive from a background queue, so prepare + play happen there; the main-actor
-    /// `tonePlayer` reference (set by the caller) keeps the player alive.
-    private nonisolated static func prepareAndPlayOffMain(_ player: AVAudioPlayer) {
-        DispatchQueue.global(qos: .userInitiated).async {
-            player.prepareToPlay()
-            player.play()
         }
     }
 
@@ -1863,63 +1846,22 @@ class TextToSpeechService: NSObject, ObservableObject, AVSpeechSynthesizerDelega
     /// audible and the spoken line is the only signal left.
     @Published private(set) var isPlayingThinkingSound: Bool = false
 
+    /// Start the processing pad, unless the wearer has turned it off (`Config.thinkingSoundEnabled`).
+    ///
+    /// Off, nothing plays and `isPlayingThinkingSound` stays false, so the announcer still gives a
+    /// VoiceOver user its spoken "Thinking". The voicing is read from the route at every start: on a
+    /// Bluetooth call link the low pad turns into a buzz, so it plays in the speech band there
+    /// (`ThinkingSoundVoicing`).
     func startThinkingSound() {
         stopThinkingSound()
+        guard Config.thinkingSoundEnabled else { return }
 
-        // Gentle ambient breath — filtered noise-like texture, not a bleep
-        let sampleRate: Double = 44100
-        let duration: Double = 1.2
-        let amplitude: Float = 0.02
-        let frameCount = Int(sampleRate * duration)
-
-        var samples = [Float](repeating: 0, count: frameCount)
-        // Layer several detuned low frequencies for a soft pad-like hum
-        let freqs: [(Double, Float)] = [
-            (120, 1.0),   // deep fundamental
-            (180, 0.4),   // soft fifth
-            (240, 0.15),  // quiet octave
-        ]
-        for i in 0..<frameCount {
-            let t = Float(i) / Float(sampleRate)
-            let progress = t / Float(duration)
-            // Long, smooth fade in and out (no sharp attack)
-            let envelope = sin(Float.pi * progress)
-            var mix: Float = 0
-            for (freq, level) in freqs {
-                mix += level * sin(2 * Float.pi * Float(freq) * t)
-            }
-            samples[i] = amplitude * envelope * mix
-        }
-
-        // Convert to 16-bit PCM WAV
-        let dataSize = frameCount * 2
-        let headerSize = 44
-        var wav = Data(count: headerSize + dataSize)
-
-        // WAV header
-        wav.replaceSubrange(0..<4, with: "RIFF".data(using: .ascii)!)
-        var fileSize = UInt32(headerSize + dataSize - 8)
-        wav.replaceSubrange(4..<8, with: Data(bytes: &fileSize, count: 4))
-        wav.replaceSubrange(8..<12, with: "WAVE".data(using: .ascii)!)
-        wav.replaceSubrange(12..<16, with: "fmt ".data(using: .ascii)!)
-        var fmtSize: UInt32 = 16; wav.replaceSubrange(16..<20, with: Data(bytes: &fmtSize, count: 4))
-        var audioFormat: UInt16 = 1; wav.replaceSubrange(20..<22, with: Data(bytes: &audioFormat, count: 2))
-        var channels: UInt16 = 1; wav.replaceSubrange(22..<24, with: Data(bytes: &channels, count: 2))
-        var sr: UInt32 = UInt32(sampleRate); wav.replaceSubrange(24..<28, with: Data(bytes: &sr, count: 4))
-        var byteRate: UInt32 = UInt32(sampleRate) * 2; wav.replaceSubrange(28..<32, with: Data(bytes: &byteRate, count: 4))
-        var blockAlign: UInt16 = 2; wav.replaceSubrange(32..<34, with: Data(bytes: &blockAlign, count: 2))
-        var bitsPerSample: UInt16 = 16; wav.replaceSubrange(34..<36, with: Data(bytes: &bitsPerSample, count: 2))
-        wav.replaceSubrange(36..<40, with: "data".data(using: .ascii)!)
-        var ds: UInt32 = UInt32(dataSize); wav.replaceSubrange(40..<44, with: Data(bytes: &ds, count: 4))
-
-        for i in 0..<frameCount {
-            var sample = Int16(max(-32768, min(32767, samples[i] * 32767)))
-            wav.replaceSubrange((headerSize + i * 2)..<(headerSize + i * 2 + 2), with: Data(bytes: &sample, count: 2))
-        }
+        // Gentle ambient breath — a soft pad with a slow swell, not a bleep.
+        let wav = ThinkingSoundVoicing.current.wavData()
 
         do {
             thinkingPlayer = try AVAudioPlayer(data: wav)
-            thinkingPlayer?.volume = 0.35
+            thinkingPlayer?.volume = ThinkingSoundVoicing.playerVolume
 
             // Soft ambient breath every 2 seconds
             thinkingPlayer?.play()

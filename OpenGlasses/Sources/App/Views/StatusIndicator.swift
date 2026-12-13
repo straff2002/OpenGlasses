@@ -245,6 +245,11 @@ struct StatusIndicator: View {
                 if appState.instantReplay.isRunning {
                     replayMark
                 }
+                // Memory rewind is keeping the last minutes of what the microphone hears. Shown
+                // whenever the buffer runs, so it is never invisible.
+                if appState.memoryRewind.isActive {
+                    memoryRewindMark
+                }
                 if Config.isOpenClawConfigured {
                     openClawPill
                 }
@@ -848,6 +853,24 @@ struct StatusIndicator: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Instant Replay on")
         .accessibilityHint("Keeping recent video from the glasses camera on this phone.")
+    }
+
+    private var memoryRewindMark: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "waveform")
+                .accessibilityHidden(true)
+            Text("Rewind")
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(OGTheme.secondaryLabel)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .glassEffect(in: .capsule)
+        .frame(minHeight: OGMetrics.minTouchTarget)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Memory rewind on")
+        .accessibilityHint("Keeping the last few minutes of what the microphone hears on this phone.")
     }
 
     private var reconnectingLabel: some View {

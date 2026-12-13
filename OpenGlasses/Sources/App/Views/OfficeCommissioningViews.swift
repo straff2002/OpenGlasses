@@ -168,6 +168,10 @@ struct OfficeCommissioningSheet: View {
             return Text("This phone is managed by \(organization), which is a different organisation from this office. The device owner has to remove that first, from Settings.")
         case .enrolledElsewhere(nil):
             return Text("This phone is managed by a different organisation from this office. The device owner has to remove that first, from Settings.")
+        case .removedByOrganisation(let organization?):
+            return Text("\(organization) removed this phone from its office, so it can't pair again as it is. Leave \(organization) first: go to Settings › Organisation › \(organization) and choose Remove Profile under Leave \(organization). Then scan a new code.")
+        case .removedByOrganisation(nil):
+            return Text("Your organisation removed this phone from its office, so it can't pair again as it is. Leave the organisation first: go to Settings › Organisation, open it, and choose Remove Profile at the end of its page. Then scan a new code.")
         case .noIdentity:
             return Text("This phone couldn't read its own office identity. Restart Avenkin and scan the code again.")
         }

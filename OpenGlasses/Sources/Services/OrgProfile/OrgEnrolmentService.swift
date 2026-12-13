@@ -207,6 +207,16 @@ final class OrgEnrolmentService: ObservableObject {
         case enrolling(licensee: String)
         /// The licence names a profile address the link policy refuses.
         case refused(String)
+        /// An Avenkin Office company's licence: it names the company's identifiers and no profile
+        /// address, because the company's profile and licence reach its phones from the Office.
+        /// Typing it would leave the phone licensed but not set up for the company, so it is not
+        /// activated; the message says to add the phone from the Office instead.
+        case office(String)
+    }
+
+    /// What a technician is told when they type an Office company's key.
+    static func officeKeyMessage(licensee: String) -> String {
+        String(localized: "This key is for \(licensee), which uses Avenkin Office. Ask the office to add this phone, then scan the code Avenkin Office shows.")
     }
 
     /// A licence key entered by hand. When its signed `profile` claim names an address, the phone
@@ -215,8 +225,13 @@ final class OrgEnrolmentService: ObservableObject {
     /// verification, the review, one confirmation). Never held for onboarding: the person typed it.
     func openLicence(_ code: String) -> LicenceRoute {
         let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let payload = try? LicenseService.decode(code: trimmed, publicKeyBase64: licenceKey),
-              let address = payload.profile else {
+        guard let payload = try? LicenseService.decode(code: trimmed, publicKeyBase64: licenceKey) else {
+            return .plain
+        }
+        guard let address = payload.profile else {
+            if payload.organizationID != nil, payload.profileID != nil {
+                return .office(Self.officeKeyMessage(licensee: payload.licensee))
+            }
             return .plain
         }
         reset()

@@ -27,8 +27,8 @@ exact bytes and nonce; `OfficePairingService.renew(withResult:waiting:)` is §7 
 `remove(withRemoval:)` is §8. This is tested headless against an in-memory stand-in for the
 transport and the golden fixtures. **It has not been run on a physical phone against an
 office,** and the office app does not yet call the helper's operations, so no real phone has
-been renewed or removed this way. The default app build links no transport and does none of
-this.
+been renewed or removed this way. Every app build links the transport (since 2026-12-07), and does none of this
+until the phone joins an office.
 
 **Builds on, unchanged:** the vendor-signed schema-2 profile and licence pair, the
 administrator-signed peer binding and its generation rule ([README](README.md), "Office authority

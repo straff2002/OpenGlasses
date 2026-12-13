@@ -84,16 +84,15 @@ final class ReportedReplyScopeTests: XCTestCase {
                        ["And the radiator in the spare room is cold?", "Bleed it from the valve at the top."])
         XCTAssertEqual(selection.traces.map(\.model), ["claude-test-model"])
         XCTAssertEqual(selection.answeredBy, "Anthropic (Claude) / claude-test-model")
-        // The app's events and debug lines reach a minute either side of the turn, no further.
+        // The app's events reach a minute either side of the turn, no further.
         XCTAssertEqual(selection.window.start, Self.date(9, 1, 0))
         XCTAssertEqual(selection.window.end, Self.date(9, 3, 5))
 
-        let document = JobTranscriptExport.document(
-            scope: .reply(threadId: "t", messageId: "a2"), jobs: [], exportedAt: Self.date(18, 0),
-            timeZone: Self.utc, conversations: [conversation],
-            details: .init(traces: selection.traces, phone: ["App: 1.0 (729)"], app: "1.0 (729), TestFlight"),
-            answeredBy: selection.answeredBy)
-        let body = document.body
+        let report = try ReportFixtures.report(
+            .reply(threadId: "t", messageId: "a2"), conversations: [conversation],
+            details: .init(traces: selection.traces), app: "1.0 (729), TestFlight",
+            answeredBy: selection.answeredBy, at: Self.date(18, 0))
+        let body = ReportFixtures.text(report)
         XCTAssertTrue(body.contains("Technician: And the radiator in the spare room is cold?"))
         XCTAssertTrue(body.contains("Assistant: Bleed it from the valve at the top."))
         XCTAssertTrue(body.contains("Answered by: Anthropic (Claude) / claude-test-model"))
@@ -105,9 +104,9 @@ final class ReportedReplyScopeTests: XCTestCase {
                       "Boiler pressure and the cat"] {
             XCTAssertFalse(body.contains(other), "the report carries nothing else of the thread: \(other)")
         }
-        XCTAssertTrue(document.title.hasPrefix("Reported reply support report — 2026-11-19 09:02"))
-        XCTAssertEqual(document.lineCount, 2)
-        XCTAssertEqual(document.turnCount, 1)
+        XCTAssertEqual(report.title, "Reported reply — 2026-11-19 09:02")
+        XCTAssertEqual(report.lineCount, 2)
+        XCTAssertEqual(report.turnCount, 1)
     }
 
     func testTheReportStillMasksKeysAndConfiguredSecrets() throws {
@@ -120,14 +119,14 @@ final class ReportedReplyScopeTests: XCTestCase {
         let selection = JobTranscriptExport.replySelection(threadId: "t", messageId: "a",
                                                            threads: [Self.thread(messages)], traces: [],
                                                            now: Self.date(18, 0))
-        let document = JobTranscriptExport.document(
-            scope: .reply(threadId: "t", messageId: "a"), jobs: [], exportedAt: Self.date(18, 0),
-            timeZone: Self.utc, conversations: [try XCTUnwrap(selection.conversation)],
-            details: .init(), secrets: ["plover-quartz-lantern"], answeredBy: selection.answeredBy)
-        XCTAssertFalse(document.body.contains("plover-quartz-lantern"))
-        XCTAssertFalse(document.body.contains(keyShaped))
-        XCTAssertFalse(document.redactionHits.isEmpty)
-        XCTAssertTrue(document.body.contains("Answered by: not recorded on this phone"))
+        let report = try ReportFixtures.report(
+            .reply(threadId: "t", messageId: "a"), conversations: [try XCTUnwrap(selection.conversation)],
+            answeredBy: selection.answeredBy, secrets: ["plover-quartz-lantern"], at: Self.date(18, 0))
+        let body = ReportFixtures.text(report)
+        XCTAssertFalse(body.contains("plover-quartz-lantern"))
+        XCTAssertFalse(body.contains(keyShaped))
+        XCTAssertFalse(report.masked.isEmpty)
+        XCTAssertTrue(body.contains("Answered by: not recorded on this phone"))
     }
 
     // MARK: - Boundaries
@@ -209,20 +208,26 @@ final class ReportedReplyScopeTests: XCTestCase {
         XCTAssertTrue(ReportedReplyScope.offersReport(role: "assistant", isPrivate: false))
         XCTAssertNil(ReportedReplyScope.turn(in: Self.threeTurns, reportedId: "q2"))
         let question = Self.threeTurns[3]
-        XCTAssertNil(SupportReportRequest.reportedReply(threadId: "t", message: question, isPrivate: false))
+        XCTAssertNil(ReportScreenRequest.reply(threadId: "t", message: question, isPrivate: false))
     }
 
-    func testTheRequestOpensOnTheReplyWithTheConversationOneSwitchAway() throws {
+    func testTheRequestOpensOnTheReplyWithTheConversationOneChoiceAway() throws {
         let reply = Self.threeTurns[4]
-        let request = try XCTUnwrap(SupportReportRequest.reportedReply(threadId: "t", message: reply,
-                                                                       isPrivate: false))
-        XCTAssertEqual(request.scope, .reply(threadId: "t", messageId: "a2"))
-        XCTAssertTrue(request.options.troubleshooting, "the build identity and the masking come with it")
-        XCTAssertFalse(request.options.otherConversations)
-        XCTAssertEqual(request.widerThreadId, "t")
-        XCTAssertNil(request.widerDay, "the day is not on offer: it is far more than a reply")
+        let request = try XCTUnwrap(ReportScreenRequest.reply(threadId: "t", message: reply, isPrivate: false))
+        XCTAssertEqual(request.entry, .reply(threadId: "t", messageId: "a2"))
         XCTAssertNotNil(request.reason)
-        XCTAssertTrue(JobTranscriptExport.sessions(for: request.scope, in: [], calendar: Self.calendar).isEmpty)
+
+        let policy = ReportFixtures.policy()
+        let opened = try XCTUnwrap(policy.open(request.entry))
+        let contents = ReportContents.reply(threadId: "t", messageId: "a2")
+        XCTAssertEqual(opened.contents, contents)
+        XCTAssertTrue(contents.options.troubleshooting, "its AI turn comes with it")
+        XCTAssertFalse(contents.options.otherConversations)
+        XCTAssertNotNil(policy.changing(opened, to: .conversation(threadId: "t")))
+        XCTAssertNil(policy.changing(opened, to: .day(reply.timestamp, otherConversations: true)),
+                     "the day is not on offer: it is far more than a reply")
+        let scope = try XCTUnwrap(contents.scope)
+        XCTAssertTrue(JobTranscriptExport.sessions(for: scope, in: [], calendar: Self.calendar).isEmpty)
     }
 
     // MARK: - Private conversations (Plan LU)
@@ -233,8 +238,7 @@ final class ReportedReplyScopeTests: XCTestCase {
         XCTAssertEqual(PrivateConversationPolicy.rule(for: .supportReport), .skip)
         XCTAssertFalse(ReportedReplyScope.offersReport(role: "assistant", isPrivate: true))
         XCTAssertNil(ReportedReplyScope.turn(in: Self.threeTurns, reportedId: "a2", isPrivate: true))
-        XCTAssertNil(SupportReportRequest.reportedReply(threadId: "t", message: Self.threeTurns[4],
-                                                        isPrivate: true))
+        XCTAssertNil(ReportScreenRequest.reply(threadId: "t", message: Self.threeTurns[4], isPrivate: true))
 
         // The private page draws messages made on the spot from its in-memory transcript. They are
         // in no stored thread, so even a report asked for by id holds nothing of them.
@@ -246,22 +250,9 @@ final class ReportedReplyScopeTests: XCTestCase {
 
     // MARK: - The call sites
 
-    private static var sourcesRoot: URL {
-        URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("OpenGlasses/Sources")
-    }
-
+    /// Every `.swift` file under `OpenGlasses/Sources`, by file name, from the shared read of the tree.
     private func sources() throws -> [(name: String, text: String)] {
-        let enumerator = try XCTUnwrap(FileManager.default.enumerator(at: Self.sourcesRoot,
-                                                                      includingPropertiesForKeys: nil))
-        var files: [(String, String)] = []
-        for case let url as URL in enumerator where url.pathExtension == "swift" {
-            files.append((url.lastPathComponent, try String(contentsOf: url, encoding: .utf8)))
-        }
-        XCTAssertGreaterThan(files.count, 100, "the scan found the sources")
-        return files
+        SourceTree.appSources().map { (name: $0.name, text: $0.text) }
     }
 
     /// `onReport:` as an argument label, not the end of a longer name (`GenerationReport:`).
@@ -272,8 +263,11 @@ final class ReportedReplyScopeTests: XCTestCase {
     /// Every bubble that is handed a Report action gets it from `AppState.replyReportRequest`,
     /// which consults the private conversation; the private page's bubbles are handed none.
     func testEveryReportActionGoesThroughThePrivateCheckAndThePrivatePageHasNone() throws {
+        // One read of the tree, and the line-by-line regex only on files that mention the label:
+        // reading it three times and testing every line took 127 s on a slow CI runner.
+        let all = try sources()
         var passing: [String] = []
-        for (name, text) in try sources() where name != "MessageBubble.swift" {
+        for (name, text) in all where name != "MessageBubble.swift" && text.contains("onReport:") {
             let lines = text.components(separatedBy: .newlines)
             guard lines.contains(where: Self.passesReport) else { continue }
             passing.append(name)
@@ -285,12 +279,12 @@ final class ReportedReplyScopeTests: XCTestCase {
         }
         XCTAssertEqual(Set(passing), ["ChatThreadView.swift", "ConversationPageBody.swift", "JobTranscriptView.swift"])
 
-        let privatePage = try XCTUnwrap(try sources().first { $0.name == "PrivateConversationViews.swift" })
+        let privatePage = try XCTUnwrap(all.first { $0.name == "PrivateConversationViews.swift" })
         let bubbles = privatePage.text.components(separatedBy: .newlines).filter { $0.contains("MessageBubble(") }
         XCTAssertFalse(bubbles.isEmpty)
         XCTAssertFalse(bubbles.contains { $0.contains("onReport") }, "a private bubble is offered a report")
 
-        let reporting = try XCTUnwrap(try sources().first { $0.name == "SupportReporting.swift" })
+        let reporting = try XCTUnwrap(all.first { $0.name == "SupportReporting.swift" })
         XCTAssertTrue(reporting.text.contains("isPrivate: privateConversation.isActive || PrivateConversationGate.isActive"))
     }
 }

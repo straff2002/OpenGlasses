@@ -152,6 +152,22 @@ struct BoundedHTTPClient {
             readsOnlyTheStatusOfAnError: true
         )
 
+        /// A supplier's signed in-store card (Plan NS P5): one small JSON document from the licence
+        /// host, read by its id. No redirect is followed, so the card is read from the pinned host
+        /// only. An error answer reaches the caller as its status alone, so a 404 or 410 means the
+        /// host looked and there is no card, and a 5xx that it could not look.
+        static let supplierCard = Profile(
+            name: "supplierCard",
+            maximumBytes: SupplierCardContract.maximumDocumentBytes,
+            acceptedMIMETypes: ["application/json"],
+            maximumRedirects: 0,
+            allowsPrivateHTTP: false,
+            totalTimeout: 20,
+            firstByteTimeout: 8,
+            idleTimeout: 5,
+            readsOnlyTheStatusOfAnError: true
+        )
+
         /// A recipe add-on file from a link (Plan GF): one small JSON document — the bare file or
         /// its signed envelope, which wraps the file's bytes in base64 and so is the larger of the
         /// two. Static hosting often labels JSON `text/plain`; the bytes are decoded and validated

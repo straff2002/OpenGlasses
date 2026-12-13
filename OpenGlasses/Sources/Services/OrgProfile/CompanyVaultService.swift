@@ -160,6 +160,21 @@ final class CompanyVaultService: ObservableObject {
         seams.manager().record?.companyVaults?.failures[CompanyVaultState.catalogFailureKey]
     }
 
+    /// Plan NN: whether the company's list names `vaultId` as a vault of its own, for a default
+    /// waiting for it. A list the profile says is out of date can't rule a vault out.
+    func listing(of vaultId: String) -> CompanyVaultListing {
+        let manager = seams.manager()
+        guard let profile = manager.profile, let pointer = profile.companyVaults else { return .notListed }
+        guard let state = manager.record?.companyVaults, (state.highWater ?? 0) >= (pointer.generation ?? 0),
+              let catalog = verifiedCatalog(state, profile: profile) else { return .unknown(problem: listProblem()) }
+        // A row the phone refused is still the company's vault: its row says what is wrong.
+        guard catalog.problems[vaultId] != nil || catalog.vault(vaultId).map({ !$0.isCompanyLayer }) == true else {
+            return .notListed
+        }
+        let row = CompanyVaultRow.rows(state: state, catalog: catalog).first { $0.vaultId == vaultId }
+        return .listed(name: row?.name ?? vaultId, status: row?.status)
+    }
+
     /// *Download now* on a vault whose manuals wait for Wi-Fi: cellular, this once.
     func downloadNow(_ vaultId: String) async {
         cellularOnce.insert(vaultId)
@@ -852,7 +867,7 @@ final class LiveCompanyVaultInstaller: CompanyVaultInstalling {
             // Plan LV: the company's copy, with the revision its row names, so a published vault's
             // checklist can tell it from the technician's own and compare it with what is expected.
             let document = VaultDocument(file: manual.fileName, title: manual.title, kind: "company_manual",
-                                         revision: manual.revision, origin: .company)
+                                         revision: manual.revision, origin: .company, pinned: manual.pinned)
             switch manual.kind {
             case .pdf, .md:
                 kept.append(.init(document: document, files: [manual.fileName: item.file]))
@@ -866,7 +881,8 @@ final class LiveCompanyVaultInstaller: CompanyVaultInstalling {
                 let reading = manual.fileName + ".reading.pdf"
                 kept.append(.init(document: VaultDocument(file: manual.fileName, title: manual.title, kind: "company_manual",
                                                           source: reading, personalReadingCopy: true,
-                                                          revision: manual.revision, origin: .company),
+                                                          revision: manual.revision, origin: .company,
+                                                          pinned: manual.pinned),
                                   files: [manual.fileName: copy.original, reading: copy.readingPDF]))
             }
         }

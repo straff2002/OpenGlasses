@@ -86,6 +86,7 @@ final class LearningPortalTests: XCTestCase {
         outbox.route = { [unowned self] in self.route }
         outbox.capability = { [unowned self] in self.capability }
         outbox.exchange = { [unowned self] action, request in self.portal.exchange(action, request) }
+        outbox.hasSeat = { [unowned self] in self.portal.hasSeat }
         outbox.recordStatus = { [unowned self] in self.recorded.append($0) }
         let box = outbox!
         engine = SyncEngine(queue: queue, sink: LearningPortalSink(fallback: LocalSyncSink(), outbox: { box }))
@@ -321,6 +322,28 @@ final class LearningPortalTests: XCTestCase {
                        .permanent(reason: "this company no longer reviews team learnings in the portal; the team learning stays on this phone"))
         route = .office
         XCTAssertEqual(outbox.enqueueOwed(in: queue), 0)
+    }
+
+    func testALearningThatCantGoIsNotCountedAndSaysWhy() async throws {
+        portal.hasSeat = false
+        outbox.enqueue(file(11), in: queue)
+        XCTAssertEqual(engine.standing(of: pending[0]), .waiting(reason: LearningPortalOutbox.noSeatReason),
+                       "before it was ever tried")
+        portal.hasSeat = true
+        XCTAssertEqual(engine.sendableCount, 1)
+        hipaa = true
+        XCTAssertEqual(engine.standing(of: pending[0]), .waiting(reason: LearningPortalOutbox.hipaaReason))
+        hipaa = false
+
+        // Only a send shows a refusal. It is named in the job's own words, not by its code.
+        portal.refusal = .routeOff
+        await engine.flush()
+        XCTAssertEqual(engine.standing(of: pending[0]),
+                       .waiting(reason: "your company doesn't review team learnings in the portal"))
+        XCTAssertEqual(pending[0].attempts, 0)
+        portal.refusal = nil
+        await engine.flush()
+        XCTAssertTrue(pending.isEmpty, "still offered, and taken")
     }
 
     // MARK: - Hearing back

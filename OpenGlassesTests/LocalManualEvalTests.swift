@@ -112,6 +112,58 @@ final class LocalManualEvalTests: XCTestCase {
         XCTAssertTrue(questions.allSatisfy { $0.isScorable || $0.outOfScope == true })
     }
 
+    /// Plan NY P0: the passages sent from a document a newer copy has replaced, on questions that
+    /// do not ask for one. Two copies whose titles carry no year are not recognised as editions,
+    /// so both answer; the same copies under titles with a year answer from the newest only.
+    func testSupersededPassagesAreCountedOnlyWhenUnasked() async throws {
+        func copy(_ clearance: String) -> String {
+            Self.codeText.replacingOccurrences(of: "Page 3", with: "A socket is \(clearance) mm from the basin.\n\nPage 3")
+        }
+        let open = RetrievalEvidencePolicy(similarityFloor: 0)
+        let questions = RetrievalEval.loadAnswerKey("""
+            {"q": "rule 99-200 sink socket test button", "rules": ["99-200"]}
+            {"q": "weather forecast tomorrow afternoon", "outOfScope": true}
+            {"q": "rule 99-200 sink socket in the previous edition", "rules": ["99-200"], "asksOlder": true}
+            """)
+        XCTAssertEqual(questions.map(\.asksOlder), [nil, nil, true])
+
+        // Not recognised: nothing tells the app these are one work.
+        let plain = makeStore()
+        _ = await plain.ingest(name: "Fixture Code", text: copy("1500"), sourceType: "text")
+        _ = await plain.ingest(name: "Fixture Code (office copy)", text: copy("1000"), sourceType: "text")
+        let both = RetrievalEval.retriever(over: plain, policy: open)
+        let mixed = RetrievalEval.run(questions, gated: both, open: both, store: plain, superseded: ["Fixture Code (office copy)"])
+        XCTAssertTrue(mixed.supersededMeasured)
+        XCTAssertEqual(mixed.unaskedQuestions, 2, "the question that asks for the older edition is left out")
+        XCTAssertGreaterThan(mixed.supersededPassages, 0, "the old copy answers when nothing marks it old")
+        XCTAssertLessThanOrEqual(mixed.supersededPassages, mixed.unaskedPassages)
+        XCTAssertGreaterThan(mixed.supersededQuestions, 0)
+        let line = mixed.lines(label: "fixture", embedder: Embedder().modelId).first { $0.contains("superseded editions") }
+        XCTAssertEqual(line, "[EVAL]   superseded editions, unasked: \(mixed.supersededPassages) of \(mixed.unaskedPassages) passages sent "
+                       + "(\(String(format: "%.2f", Double(mixed.supersededPassages) / Double(mixed.unaskedPassages)))) · "
+                       + "\(mixed.supersededQuestions) of 2 questions")
+
+        // Recognised by the year in the title: the newest answers unless the turn reaches past it.
+        let dated = makeStore()
+        _ = await dated.ingest(name: "Fixture Code 2024", text: copy("1500"), sourceType: "text")
+        _ = await dated.ingest(name: "Fixture Code 2021", text: copy("1000"), sourceType: "text")
+        let editions = DocumentEditions(entries: [(title: "Fixture Code 2024", kind: "standard", edition: nil),
+                                                  (title: "Fixture Code 2021", kind: "standard", edition: nil)])
+        let newest = RetrievalEval.run(
+            questions, gatedFor: { RetrievalEval.retriever(over: dated, policy: open, editions: editions, turn: $0) },
+            openFor: { RetrievalEval.retriever(over: dated, policy: open, editions: editions, turn: $0) },
+            store: dated, superseded: ["Fixture Code 2021"])
+        XCTAssertEqual(newest.unaskedQuestions, 2)
+        XCTAssertGreaterThan(newest.unaskedPassages, 0)
+        XCTAssertEqual(newest.supersededPassages, 0, "the older edition never answers unasked")
+        XCTAssertEqual(newest.supersededQuestions, 0)
+
+        // Not told which documents are superseded: nothing is measured and no line is printed.
+        let untold = RetrievalEval.run(questions, gated: both, open: both, store: plain)
+        XCTAssertFalse(untold.supersededMeasured)
+        XCTAssertFalse(untold.lines(label: "fixture", embedder: Embedder().modelId).contains { $0.contains("superseded") })
+    }
+
     func testARuleCitedIsNotTheRulePrinted() {
         XCTAssertTrue(RetrievalEval.printsAsHeading("99-200", in: "Sockets 99-200 Sockets near sinks A socket", section: nil),
                       "after a group heading, joined by a space, the rule still prints as a heading")

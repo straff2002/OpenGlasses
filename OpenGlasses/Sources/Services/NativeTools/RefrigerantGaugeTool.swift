@@ -202,7 +202,7 @@ final class RefrigerantGaugeTool: NativeTool {
         // still. On the phone there is no cached frame, so nothing changes there.
         guard let jpeg = await cameraService.filteredStill(for: .visionAssessment, source: .photoOnly)
             .jpegData(compressionQuality: SharpStillCapture.jpegQuality) else {
-            return .failure(Problem(text: "I couldn't get a picture from the camera. Point it at the gauges and try again."))
+            return .failure(Problem(text: CameraRefusalReply.reply("I couldn't get a picture from the camera. Point it at the gauges and try again.", refusal: await cameraService.cameraRefusalNotice())))
         }
         let card: AssessmentCard
         do {

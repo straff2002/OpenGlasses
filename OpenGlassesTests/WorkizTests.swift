@@ -228,6 +228,23 @@ final class WorkizWriteBackTests: XCTestCase {
         XCTAssertThrowsError(try WorkizWriteBack.field(fields + fields, named: "Field Assist report"))
         XCTAssertThrowsError(try WorkizWriteBack.field(WorkizAPI.page(WorkizFixtures.data("customfields-missing"), decode: WorkizAPI.field).data, named: "Field Assist report"))
     }
+    func testAMissingOrWrongReportFieldNamesTheFieldAndWhatToChange() throws {
+        let fields = try WorkizAPI.page(WorkizFixtures.data("customfields"), decode: WorkizAPI.field).data
+        func failure(_ list: [WorkizCustomField], _ name: String) -> WorkizFailure? {
+            do { _ = try WorkizWriteBack.field(list, named: name); return nil } catch { return error as? WorkizFailure }
+        }
+        XCTAssertEqual(failure(fields, "Site notes"), .reportFieldMissing("Site notes"))
+        XCTAssertTrue(try XCTUnwrap(failure(fields, "Site notes")?.errorDescription).contains("\u{201C}Site notes\u{201D}"))
+        XCTAssertEqual(failure(fields + fields, "Field Assist report"), .reportFieldDuplicate("Field Assist report"))
+        let wrong = [WorkizCustomField(id: "CF-x", name: "Field Assist report", type: "Text", entityType: "JOB")]
+        XCTAssertEqual(failure(wrong, "Field Assist report"), .reportFieldWrongKind(name: "Field Assist report", kind: "a Text field"))
+        let onClients = [WorkizCustomField(id: "CF-y", name: "Field Assist report", type: "Large Text", entityType: "CLIENT")]
+        XCTAssertEqual(failure(onClients, "Field Assist report"), .reportFieldWrongKind(name: "Field Assist report", kind: "a Large Text field on clients"))
+        XCTAssertTrue(try XCTUnwrap(WorkizFailure.reportFieldNotText("Field Assist report").errorDescription).contains("left it alone"))
+        for f in [WorkizFailure.reportFieldMissing("k"), .reportFieldDuplicate("k"), .reportFieldWrongKind(name: "k", kind: "x")] {
+            XCTAssertFalse(try XCTUnwrap(f.errorDescription).contains("Bearer"))
+        }
+    }
 }
 
 @MainActor
@@ -246,8 +263,11 @@ private final class WorkizSpy: WorkizTransport {
     var replies: [(Data, Int)] = []
     var failAfter: Int?
     var cancelled = false
+    /// Runs while a request is out, before its reply arrives.
+    var onSend: ((URLRequest) -> Void)?
     func send(_ request: URLRequest) async throws -> (Data, Int) {
         requests.append(request)
+        onSend?(request)
         if requests.count == failAfter { throw WorkizFailure.offline }
         guard !replies.isEmpty else { throw WorkizFailure.malformed }
         return replies.removeFirst()
@@ -278,6 +298,100 @@ final class WorkizSyncSinkTests: XCTestCase {
         queue.enqueue(op)
         return (queue, connection, spy, sink, op)
     }
+    // MARK: - A closed Workiz job sends its own report (the sink is the only writer)
+    private func bare() throws -> (OfflineQueue, WorkizConnection, WorkizSpy, WorkizSyncSink) {
+        let connection = try WorkizMemory().connection()
+        let spy = WorkizSpy()
+        let client = WorkizAPIClient(connection: connection, transport: { spy })
+        let queue = OfflineQueue(path: directory.appendingPathComponent("queue.sqlite"))
+        let sink = WorkizSyncSink(queue: queue, connection: connection, client: client, fallback: LocalSyncSink(), now: { WorkizFixtures.now })
+        return (queue, connection, spy, sink)
+    }
+    private func puts(_ spy: WorkizSpy) -> Int { spy.requests.filter { $0.httpMethod == "PUT" }.count }
+    func testAClosedWorkizJobWithWorkizRunningWritesOnce() async throws {
+        let (queue, _, spy, sink) = try bare()
+        spy.replies = [(try WorkizFixtures.data("customfields"), 200), (try WorkizFixtures.data("job"), 200), (Data(), 200)]
+        let record = try WorkizFixtures.record()
+        sink.enqueue(record); sink.enqueue(record)
+        XCTAssertEqual(sink.queuedReportIDs.count, 1)
+        let engine = SyncEngine(queue: queue, sink: sink)
+        for _ in 0..<3 { await engine.flush() }
+        XCTAssertEqual(puts(spy), 1)
+        XCTAssertEqual(sink.deliveryLine(sessionID: record.sessionId), "Report sent to Workiz.")
+    }
+    func testAShareSendConfirmedAfterTheAutoQueueDoesNotQueueASecondReport() async throws {
+        let (_, _, _, sink) = try bare()
+        let closed = try WorkizFixtures.record()
+        sink.enqueue(closed)
+        // The send path rebuilds the record without what close added, so its bytes (and marker) differ.
+        var session = FieldSession(id: closed.sessionId, vaultId: "test", assetId: nil, mode: .aiOnly,
+            startedAt: WorkizFixtures.now, outcome: .resolved, escalations: [], billableSeconds: 60)
+        session.endedAt = closed.endedAt; session.jobReference = closed.jobReference; session.jobFile = closed.jobFile
+        session.reportedBy = closed.reportedBy
+        let rebuilt = WorkRecord(session: session, vaultName: "Other vault")
+        XCTAssertNotEqual(WorkizWriteBack.report(rebuilt)?.marker, WorkizWriteBack.report(closed)?.marker)
+        sink.enqueue(rebuilt)
+        XCTAssertEqual(sink.queuedReportIDs.count, 1, "one report per job, whatever the marker")
+    }
+    func testAnAlreadySentReportIsNotQueuedAgainByALaterSend() async throws {
+        let (queue, _, spy, sink) = try bare()
+        spy.replies = [(try WorkizFixtures.data("customfields"), 200), (try WorkizFixtures.data("job"), 200), (Data(), 200)]
+        let closed = try WorkizFixtures.record()
+        sink.enqueue(closed)
+        let engine = SyncEngine(queue: queue, sink: sink)
+        for _ in 0..<3 { await engine.flush() }
+        var session = FieldSession(id: closed.sessionId, vaultId: "test", assetId: nil, mode: .aiOnly,
+            startedAt: WorkizFixtures.now, outcome: .resolved, escalations: [], billableSeconds: 60)
+        session.endedAt = closed.endedAt; session.jobFile = closed.jobFile
+        sink.enqueue(WorkRecord(session: session, vaultName: "Other vault"))
+        for _ in 0..<3 { await engine.flush() }
+        XCTAssertEqual(puts(spy), 1)
+    }
+    func testAClosedJobWithWorkizNotRunningWritesNothing() async throws {
+        let (queue, _, spy, sink) = try bare()
+        UserDefaults.standard.set(false, forKey: "workizEnabled")
+        defer { UserDefaults.standard.removeObject(forKey: "workizEnabled") }
+        sink.enqueue(try WorkizFixtures.record())
+        XCTAssertTrue(sink.queuedReportIDs.isEmpty)
+        await SyncEngine(queue: queue, sink: sink).flush()
+        XCTAssertTrue(spy.requests.isEmpty)
+    }
+    func testAClosedJobAfterTheKeyWasRemovedWritesNothing() async throws {
+        let (queue, connection, spy, sink) = try bare()
+        try connection.remove()
+        XCTAssertFalse(connection.isRunning)
+        sink.enqueue(try WorkizFixtures.record())
+        XCTAssertTrue(sink.queuedReportIDs.isEmpty)
+        await SyncEngine(queue: queue, sink: sink).flush()
+        XCTAssertTrue(spy.requests.isEmpty)
+    }
+    func testAClosedJobOnTheOfficeRouteWritesNothing() async throws {
+        let (queue, _, spy, sink) = try bare()
+        var result = ProfileApplier.Result(); result.ceilings[.organizationFieldServiceRoute] = .string("office")
+        PolicyEnvelope.install(result, organizationName: "Office firm")
+        sink.enqueue(try WorkizFixtures.record())
+        XCTAssertTrue(sink.queuedReportIDs.isEmpty)
+        await SyncEngine(queue: queue, sink: sink).flush()
+        XCTAssertTrue(spy.requests.isEmpty)
+    }
+    func testAJobWithoutAWorkizSourceIsNotQueued() throws {
+        let (_, _, _, sink) = try bare()
+        var session = FieldSession(id: "typed", vaultId: "test", assetId: nil, mode: .aiOnly,
+            startedAt: WorkizFixtures.now, outcome: .resolved, escalations: [], billableSeconds: 60)
+        session.endedAt = WorkizFixtures.now
+        sink.enqueue(WorkRecord(session: session, vaultName: "Fixture"))
+        XCTAssertTrue(sink.queuedReportIDs.isEmpty)
+        XCTAssertNil(sink.deliveryLine(sessionID: "typed"))
+    }
+    func testTheJobLineSaysQueuedThenWhyItIsHeld() throws {
+        let (_, _, _, sink) = try bare()
+        let record = try WorkizFixtures.record()
+        sink.enqueue(record)
+        XCTAssertEqual(sink.deliveryLine(sessionID: record.sessionId), "Report queued for Workiz. It goes when there is a connection.")
+        sink.endForOffice()
+        XCTAssertEqual(sink.deliveryLine(sessionID: record.sessionId), WorkizSyncSink.officeHandover)
+    }
+
     func testAmbiguousOrTruncatedCustomFieldsNeverProduceAPUT() async throws {
         let tooMany: [[String: Any]] = (0..<100).map { ["id": "CF-other\($0)", "value": "Other field"] }
             + [["id": "CF-report", "value": "Existing report must stay"]]
@@ -338,6 +452,360 @@ final class WorkizSyncSinkTests: XCTestCase {
             let result = await sink.deliver(kept); XCTAssertEqual(result, .done)
             queue.deleteAll()
         }
+    }
+    func testAHeldReportSaysWhyAndNothingIsSentOrEnded() async throws {
+        let (queue, connection, spy, sink, op) = try harness()
+        XCTAssertNil(sink.holdReason(for: op))
+        let engine = SyncEngine(queue: queue, sink: sink)
+
+        // A refused key holds it until there is a new one.
+        spy.replies = [(Data(), 401)]
+        await engine.flush()
+        let blocked = try XCTUnwrap(queue.op(id: op.id))
+        XCTAssertEqual(engine.standing(of: blocked), .waiting(reason: "Needs attention — " + WorkizFailure.badKey.localizedDescription))
+        XCTAssertNil(blocked.lastWait, "the sink keeps this one itself")
+        XCTAssertEqual(blocked.attempts, 0)
+        try connection.pasteKey("rotated-key", administrator: true)
+        XCTAssertEqual(engine.sendableCount, 1, "a new key is seen at once")
+
+        // Removing Workiz holds the report. It neither ends it nor sends it.
+        try connection.remove()
+        XCTAssertEqual(sink.holdReason(for: blocked), WorkizFailure.disabled.localizedDescription)
+        for _ in 0..<(engine.maxAttempts * 2) { await engine.flush() }
+        XCTAssertEqual(spy.requests.count, 1)
+        XCTAssertEqual(queue.op(id: op.id)?.state, .pending)
+        XCTAssertEqual(queue.op(id: op.id)?.attempts, 0)
+        XCTAssertEqual(engine.sendableCount, 0)
+
+        // Back again: counted, and sent.
+        try connection.pasteKey("returned-key", administrator: true)
+        XCTAssertEqual(engine.sendableCount, 1)
+        spy.replies = [(try WorkizFixtures.data("customfields"), 200), (try WorkizFixtures.data("job"), 200), (Data(), 200)]
+        let delivered = await engine.flush()
+        XCTAssertEqual(delivered, 1)
+    }
+
+    // MARK: - Removing Workiz
+
+    private func sendReplies() throws -> [(Data, Int)] {
+        [(try WorkizFixtures.data("customfields"), 200), (try WorkizFixtures.data("job"), 200), (Data(), 200)]
+    }
+
+    private func delivery(_ queue: OfflineQueue, _ id: String) throws -> WorkizDelivery {
+        try JSONDecoder().decode(WorkizDelivery.self, from: try XCTUnwrap(queue.op(id: id)).payload)
+    }
+
+    /// The removal as the app wires it, over a real queue and engine.
+    private func makeRemoval(_ connection: WorkizConnection, _ sink: WorkizSyncSink, _ engine: SyncEngine,
+                             online: Bool = true, isFlushing: (() -> Bool)? = nil,
+                             pause: @escaping @MainActor () async -> Void = {}) -> WorkizRemoval {
+        WorkizRemoval(connection: connection, sink: sink, seams: .init(
+            removeKey: { try? connection.remove() },
+            isOnline: { online },
+            isFlushing: { isFlushing?() ?? engine.isFlushing },
+            flush: { _ = await engine.flush() },
+            pause: pause))
+    }
+
+    func testRemovingWithoutSendingEndsTheReportAndANewKeyDoesNotSendIt() async throws {
+        let (queue, connection, spy, sink, op) = try harness()
+        let engine = SyncEngine(queue: queue, sink: sink)
+        let removal = makeRemoval(connection, sink, engine)
+        XCTAssertEqual(removal.queuedReports, 1)
+        XCTAssertTrue(removal.canSend)
+        removal.removeWithoutSending()
+
+        XCTAssertNil(connection.credential)
+        XCTAssertEqual(queue.op(id: op.id)?.state, .failed)
+        XCTAssertEqual(sink.status(sessionID: op.sessionId), "Not sent to Workiz — the connection was removed")
+        XCTAssertEqual(sink.endedByRemoval, [op.sessionId])
+        XCTAssertEqual(removal.queuedReports, 0)
+
+        try connection.pasteKey("another-key", administrator: true)
+        for _ in 0..<3 { await engine.flush() }
+        XCTAssertTrue(spy.requests.isEmpty, "only the person can send it now")
+        let direct = await sink.deliver(try XCTUnwrap(queue.op(id: op.id)))
+        XCTAssertEqual(direct, .permanent(reason: "Not sent to Workiz — the connection was removed"))
+        XCTAssertTrue(spy.requests.isEmpty)
+    }
+
+    func testAnEndedReportIsSentAgainOnlyWhenAskedAndSurvivesARelaunch() async throws {
+        let (queue, connection, spy, sink, op) = try harness()
+        makeRemoval(connection, sink, SyncEngine(queue: queue, sink: sink)).removeWithoutSending()
+        XCTAssertFalse(sink.sendAgain(sessionID: op.sessionId), "nothing to send it over")
+
+        let reopened = OfflineQueue(path: directory.appendingPathComponent("queue.sqlite"))
+        let relaunched = WorkizSyncSink(queue: reopened, connection: connection,
+                                        client: WorkizAPIClient(connection: connection, transport: { spy }),
+                                        fallback: LocalSyncSink(), now: { WorkizFixtures.now })
+        XCTAssertEqual(relaunched.endedByRemoval, [op.sessionId])
+        try connection.pasteKey("returned-key", administrator: true)
+        XCTAssertFalse(relaunched.sendAgain(sessionID: "another-job"))
+        XCTAssertTrue(relaunched.sendAgain(sessionID: op.sessionId))
+        XCTAssertTrue(relaunched.endedByRemoval.isEmpty)
+        XCTAssertEqual(reopened.op(id: op.id)?.state, .pending)
+        XCTAssertFalse(relaunched.sendAgain(sessionID: op.sessionId), "already queued")
+
+        spy.replies = try sendReplies()
+        let delivered = await SyncEngine(queue: reopened, sink: relaunched).flush()
+        XCTAssertEqual(delivered, 1)
+        XCTAssertEqual(spy.requests.map(\.httpMethod), ["GET", "GET", "PUT"])
+        XCTAssertEqual(relaunched.status(sessionID: op.sessionId), "Sent to Workiz")
+        XCTAssertFalse(relaunched.sendAgain(sessionID: op.sessionId), "a sent report is never sent again")
+    }
+
+    func testOnlyAJobsLatestReportCanBeSentAgain() throws {
+        let (queue, connection, _, sink, op) = try harness()
+        sink.endForRemoval()
+        let newer = QueuedOp(id: "newer", kind: .workizReport, sessionId: op.sessionId, payload: op.payload,
+                             createdAt: op.createdAt.addingTimeInterval(60), state: .done)
+        queue.enqueue(newer)
+        sink.reloadStatuses()
+        XCTAssertTrue(connection.isRunning)
+        XCTAssertTrue(sink.endedByRemoval.isEmpty)
+        XCTAssertFalse(sink.sendAgain(sessionID: op.sessionId), "an earlier report must not replace a later one")
+    }
+
+    func testReportsAreSentBeforeTheKeyIsRemoved() async throws {
+        let (queue, connection, spy, sink, op) = try harness()
+        // A back-off and earlier attempts don't stop a person who asks for it now.
+        var waiting = try delivery(queue, op.id)
+        waiting.retryAfter = WorkizFixtures.now.addingTimeInterval(3600)
+        XCTAssertTrue(queue.replacePayload(op.id, data: try JSONEncoder().encode(waiting)))
+        queue.mark(op.id, state: .pending, attempts: 5)
+        spy.replies = try sendReplies()
+        spy.onSend = { _ in XCTAssertNotNil(connection.credential, "the key is needed until every report has gone") }
+
+        let removal = makeRemoval(connection, sink, SyncEngine(queue: queue, sink: sink))
+        let outcome = await removal.sendThenRemove()
+        XCTAssertEqual(outcome, .removed)
+        XCTAssertNil(connection.credential)
+        XCTAssertEqual(queue.op(id: op.id)?.state, .done)
+        XCTAssertEqual(sink.status(sessionID: op.sessionId), "Sent to Workiz")
+        XCTAssertNil(removal.note)
+        XCTAssertFalse(removal.isSending)
+    }
+
+    func testTheKeyStaysWhenAnyReportCantBeSent() async throws {
+        let cases: [(Int, OpState)] = [(401, .pending), (503, .pending), (404, .failed)]
+        for (status, state) in cases {
+            let (queue, connection, spy, sink, op) = try harness()
+            let generation = connection.credential?.generation
+            queue.mark(op.id, state: .pending, attempts: 5)
+            spy.replies = [(Data(), status)]
+            let removal = makeRemoval(connection, sink, SyncEngine(queue: queue, sink: sink))
+            let outcome = await removal.sendThenRemove()
+            let reason = try delivery(queue, op.id).status
+            XCTAssertEqual(outcome, .kept(WorkizRemoval.keptLine(reason: reason)), "\(status)")
+            XCTAssertEqual(removal.note, WorkizRemoval.keptLine(reason: reason))
+            XCTAssertEqual(connection.credential?.generation, generation)
+            XCTAssertEqual(queue.op(id: op.id)?.state, state, "\(status): a person's try is a fresh one")
+            XCTAssertNil(try delivery(queue, op.id).endedByRemoval, "keeping the key ends nothing")
+            queue.deleteAll()
+        }
+    }
+
+    func testOneReportSentAndOneNotKeepsTheKey() async throws {
+        let (queue, connection, spy, sink, op) = try harness()
+        queue.enqueue(QueuedOp(id: "second", kind: .workizReport, sessionId: "second-job", payload: op.payload,
+                               createdAt: op.createdAt.addingTimeInterval(60)))
+        spy.replies = try sendReplies() + [(Data(), 503)]
+        let removal = makeRemoval(connection, sink, SyncEngine(queue: queue, sink: sink))
+        guard case .kept = await removal.sendThenRemove() else { return XCTFail("one report is still here") }
+        XCTAssertEqual(queue.op(id: op.id)?.state, .done)
+        XCTAssertEqual(queue.op(id: "second")?.state, .pending)
+        XCTAssertNotNil(connection.credential)
+    }
+
+    func testAReportQueuedWhileSendingKeepsTheKey() async throws {
+        let (queue, connection, spy, sink, op) = try harness()
+        spy.replies = try sendReplies()
+        let removal = WorkizRemoval(connection: connection, sink: sink, seams: .init(
+            removeKey: { try? connection.remove() }, isOnline: { true }, isFlushing: { false },
+            flush: {
+                _ = await SyncEngine(queue: queue, sink: sink).flush()
+                queue.enqueue(QueuedOp(id: "late", kind: .workizReport, sessionId: "late-job", payload: op.payload))
+            }))
+        guard case .kept = await removal.sendThenRemove() else { return XCTFail("the late report hasn't gone") }
+        XCTAssertEqual(queue.op(id: op.id)?.state, .done)
+        XCTAssertNotNil(connection.credential)
+    }
+
+    func testNothingIsTriedOfflineOrWhileAnotherSyncNeverEnds() async throws {
+        let (queue, connection, spy, sink, op) = try harness()
+        queue.mark(op.id, state: .pending, attempts: 2)
+        let engine = SyncEngine(queue: queue, sink: sink)
+        let offline = await makeRemoval(connection, sink, engine, online: false).sendThenRemove()
+        XCTAssertEqual(offline, .kept(WorkizRemoval.keptLine(reason: WorkizRemoval.offlineReason)))
+        var pauses = 0
+        let busy = await makeRemoval(connection, sink, engine, isFlushing: { true }, pause: { pauses += 1 }).sendThenRemove()
+        XCTAssertEqual(busy, .kept(WorkizRemoval.keptLine(reason: WorkizRemoval.busyReason)))
+        XCTAssertEqual(pauses, WorkizRemoval.idleChecks)
+        XCTAssertTrue(spy.requests.isEmpty)
+        XCTAssertEqual(queue.op(id: op.id)?.attempts, 2)
+        XCTAssertNotNil(connection.credential)
+    }
+
+    func testItWaitsForASyncAlreadyRunningThenSends() async throws {
+        let (queue, connection, spy, sink, _) = try harness()
+        spy.replies = try sendReplies()
+        var busyFor = 3
+        let removal = makeRemoval(connection, sink, SyncEngine(queue: queue, sink: sink),
+                                  isFlushing: { busyFor > 0 }, pause: { busyFor -= 1; XCTAssertTrue(spy.requests.isEmpty) })
+        let outcome = await removal.sendThenRemove()
+        XCTAssertEqual(outcome, .removed)
+    }
+
+    func testANewKeyThatArrivesWhileSendingIsNotRemoved() async throws {
+        let (queue, connection, _, sink, _) = try harness()
+        var busy = true
+        let removal = makeRemoval(connection, sink, SyncEngine(queue: queue, sink: sink), isFlushing: { busy }, pause: {
+            try? connection.pasteKey("replacement-key", administrator: true)
+            busy = false
+        })
+        let outcome = await removal.sendThenRemove()
+        XCTAssertEqual(outcome, .changed)
+        XCTAssertEqual(connection.credential?.key, "replacement-key")
+    }
+
+    func testRemovingDuringASendStopsItAndSaysWhatIsKnown() async throws {
+        for (method, line) in [
+            ("GET", "Not sent to Workiz — the connection was removed"),
+            ("PUT", "The report may already be in Workiz. The connection was removed before that was confirmed."),
+        ] {
+            let (queue, connection, spy, sink, op) = try harness()
+            let engine = SyncEngine(queue: queue, sink: sink)
+            let removal = makeRemoval(connection, sink, engine)
+            spy.replies = try sendReplies()
+            spy.onSend = { request in
+                // Straight away, with a new key pasted before the reply arrives.
+                guard request.httpMethod == method, connection.credential?.key == "fixture-key" else { return }
+                removal.removeWithoutSending()
+                try? connection.pasteKey("new-key", administrator: true)
+            }
+            await engine.flush()
+            XCTAssertEqual(queue.op(id: op.id)?.state, .failed, method)
+            XCTAssertEqual(try delivery(queue, op.id).endedByRemoval, true, "the attempt's older copy can't undo it")
+            XCTAssertEqual(sink.status(sessionID: op.sessionId), line)
+            let sent = spy.requests.count
+            await engine.flush()
+            XCTAssertEqual(spy.requests.count, sent, "and the new key sends nothing")
+            queue.deleteAll()
+        }
+    }
+
+    /// The flush read both reports before the first was sent. The second must not go from that copy.
+    func testAReportEndedWhileAnEarlierOneIsSendingNeverGoes() async throws {
+        let (queue, connection, spy, sink, op) = try harness()
+        queue.enqueue(QueuedOp(id: "second", kind: .workizReport, sessionId: "second-job", payload: op.payload,
+                               createdAt: op.createdAt.addingTimeInterval(60)))
+        let engine = SyncEngine(queue: queue, sink: sink)
+        let removal = makeRemoval(connection, sink, engine)
+        spy.replies = try sendReplies() + sendReplies()
+        spy.onSend = { _ in
+            guard connection.credential?.key == "fixture-key" else { return }
+            removal.removeWithoutSending()
+            try? connection.pasteKey("new-key", administrator: true)
+        }
+        await engine.flush()
+        XCTAssertEqual(spy.requests.count, 1, "only the request already out")
+        XCTAssertEqual(queue.op(id: op.id)?.state, .failed)
+        XCTAssertEqual(queue.op(id: "second")?.state, .failed)
+        XCTAssertEqual(sink.endedByRemoval, [op.sessionId, "second-job"])
+    }
+
+    func testARefusedWriteForgetsOnlyItsOwnAttempt() async throws {
+        for earlier in [nil, true] as [Bool?] {
+            let (queue, _, spy, sink, op) = try harness()
+            var value = try delivery(queue, op.id)
+            value.fieldAttempted = earlier
+            XCTAssertTrue(queue.replacePayload(op.id, data: try JSONEncoder().encode(value)))
+            spy.replies = [(try WorkizFixtures.data("customfields"), 200), (try WorkizFixtures.data("job"), 200), (Data(), 403)]
+            _ = await sink.deliver(try XCTUnwrap(queue.op(id: op.id)))
+            XCTAssertEqual(try delivery(queue, op.id).fieldAttempted, earlier)
+            queue.deleteAll()
+        }
+    }
+
+    func testTheMessageSaysWhatReachedWorkiz() throws {
+        func line(notes: Bool = true, _ change: (inout WorkizDelivery) -> Void) throws -> String {
+            var value = WorkizDelivery(report: try XCTUnwrap(WorkizWriteBack.report(WorkizFixtures.record(), clientNote: notes)))
+            change(&value)
+            return value.removalStatus
+        }
+        XCTAssertEqual(try line { _ in }, "Not sent to Workiz — the connection was removed")
+        XCTAssertTrue(try line { $0.fieldAttempted = true }.hasPrefix("The report may already be in Workiz."))
+        XCTAssertTrue(try line { $0.fieldWritten = true }.contains("its client note wasn't sent"))
+        XCTAssertTrue(try line { $0.fieldWritten = true; $0.noteAttempted = true }.contains("its client note may be too"))
+        XCTAssertEqual(try line(notes: false) { $0.fieldWritten = true }, "The report is in Workiz. The connection was removed.")
+        XCTAssertEqual(try line { $0.fieldWritten = true; $0.noteID = "CLN-1" }, "The report is in Workiz. The connection was removed.")
+    }
+
+    func testSendingAgainNeverRepeatsWhatAlreadyReachedWorkiz() async throws {
+        let (queue, connection, spy, sink, op) = try harness(notes: true)
+        var value = try delivery(queue, op.id)
+        value.fieldWritten = true; value.noteAttempted = true
+        XCTAssertTrue(queue.replacePayload(op.id, data: try JSONEncoder().encode(value)))
+        sink.endForRemoval()
+        XCTAssertTrue(connection.isRunning)
+        XCTAssertTrue(sink.sendAgain(sessionID: op.sessionId))
+        spy.replies = [(try JSONSerialization.data(withJSONObject: ["hasMore": false, "data": [["id": "CLN-found", "note": value.report.marker]]]), 200)]
+        await SyncEngine(queue: queue, sink: sink).flush()
+        XCTAssertEqual(queue.op(id: op.id)?.state, .done)
+        XCTAssertEqual(spy.requests.map(\.httpMethod), ["GET"], "the note is looked for, and nothing is written")
+    }
+
+    func testAReportQueuedByAnEarlierBuildStillDecodes() throws {
+        let report = try XCTUnwrap(WorkizWriteBack.report(WorkizFixtures.record()))
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(WorkizDelivery(report: report))) as? [String: Any])
+        json["fieldAttempted"] = nil
+        json["endedByRemoval"] = nil
+        let old = try JSONDecoder().decode(WorkizDelivery.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(old.report, report)
+        XCTAssertNil(old.fieldAttempted)
+        XCTAssertNil(old.endedByRemoval)
+    }
+
+    func testAKeyTheProfileSuppliedIsNotThePersonsToRemoveAndItsRemovalEndsNothing() async throws {
+        let (queue, connection, _, sink, op) = try harness()
+        try connection.setManagedKey("managed-key", organization: "Fixture firm")
+        let removal = makeRemoval(connection, sink, SyncEngine(queue: queue, sink: sink))
+        removal.removeWithoutSending()
+        let outcome = await removal.sendThenRemove()
+        XCTAssertEqual(outcome, .changed)
+        XCTAssertTrue(connection.isManagedKey)
+        XCTAssertTrue(try connection.removeManagedKey())
+        XCTAssertEqual(queue.op(id: op.id)?.state, .pending, "it waits for the profile's next key")
+        XCTAssertNil(try delivery(queue, op.id).endedByRemoval)
+    }
+
+    func testOnlyThePersonsRemoveButtonEndsReports() throws {
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("OpenGlasses/Sources")
+        let files = try XCTUnwrap(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        var ending: Set<String> = [], removing: Set<String> = []
+        for case let file as URL in files where file.pathExtension == "swift" {
+            let text = try String(contentsOf: file, encoding: .utf8)
+            if text.contains(".endForRemoval()") { ending.insert(file.lastPathComponent) }
+            if text.contains("removal.removeWithoutSending()") || text.contains("removal.sendThenRemove()") {
+                removing.insert(file.lastPathComponent)
+            }
+        }
+        XCTAssertEqual(ending, ["WorkizRemoval.swift"])
+        XCTAssertEqual(removing, ["WorkizSettingsView.swift"])
+        let settings = try String(contentsOf: sources.appendingPathComponent("App/Views/WorkizSettingsView.swift"), encoding: .utf8)
+        XCTAssertFalse(settings.contains("controller.remove()"), "that would skip the choice")
+    }
+
+    func testABackOffHoldsTheReportOnlyUntilItsTime() async throws {
+        let (queue, connection, spy, sink, op) = try harness()
+        spy.replies = [(Data(), 503)]
+        _ = await sink.deliver(op)
+        let kept = try XCTUnwrap(queue.op(id: op.id))
+        XCTAssertNotNil(sink.holdReason(for: kept))
+        let later = WorkizSyncSink(queue: queue, connection: connection, client: WorkizAPIClient(connection: connection, transport: { spy }),
+                                   fallback: LocalSyncSink(), now: { WorkizFixtures.now.addingTimeInterval(3601) })
+        XCTAssertNil(later.holdReason(for: kept))
     }
     func testRateLimitBackoffPersistsAndDoesNotSpin() async throws {
         for code in [429, 503] {
@@ -484,5 +952,196 @@ final class WorkizRouteTests: XCTestCase {
             let envelope = try OfficeCheckInFixtures.signed(Data(bad.utf8), domain: OfficeCheckIn.checkInDomain, by: OfficeCheckInFixtures.phone())
             XCTAssertThrowsError(try OfficeCheckIn.checkIn(envelope, phoneApplicationKey: OfficeCheckInFixtures.phone().publicKey.rawRepresentation))
         }
+    }
+}
+
+// MARK: - Job end queues the Workiz report; destinations; readiness; plain approval card
+
+@MainActor
+final class WorkizJobEndWriteBackTests: XCTestCase {
+    private var directory: URL!
+    override func setUp() async throws {
+        PolicyEnvelope.clear()
+        UserDefaults.standard.removeObject(forKey: "workizEnabled")
+        UserDefaults.standard.removeObject(forKey: "workizClientNotes")
+        UserDefaults.standard.removeObject(forKey: "workizReportFieldName")
+        directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+    override func tearDown() async throws { PolicyEnvelope.clear(); try? FileManager.default.removeItem(at: directory) }
+    private func make() throws -> (OfflineQueue, WorkizSpy, WorkizSyncSink) {
+        let connection = try WorkizMemory().connection()
+        let spy = WorkizSpy()
+        let queue = OfflineQueue(path: directory.appendingPathComponent("queue.sqlite"))
+        let sink = WorkizSyncSink(queue: queue, connection: connection, client: WorkizAPIClient(connection: connection, transport: { spy }),
+                                  fallback: LocalSyncSink(), now: { WorkizFixtures.now })
+        return (queue, spy, sink)
+    }
+    private func reports(_ queue: OfflineQueue) -> [QueuedOp] { queue.all(limit: 1000).filter { $0.kind == .workizReport } }
+
+    func testClosingAJobWithAReferenceQueuesExactlyOneReport() throws {
+        let (queue, _, sink) = try make()
+        let record = try WorkizFixtures.record()
+        sink.enqueue(record)
+        sink.enqueue(record)   // the close, then a confirmed send of the same record
+        XCTAssertEqual(reports(queue).count, 1)
+        XCTAssertEqual(sink.statusLine(sessionID: record.sessionId), "Waiting to send to Workiz")
+    }
+    func testAJobWithoutAReferenceQueuesNothing() throws {
+        let (queue, _, sink) = try make()
+        var session = FieldSession(id: "no-ref", vaultId: "test", assetId: nil, mode: .aiOnly, startedAt: WorkizFixtures.now,
+                                   outcome: .resolved, escalations: [], billableSeconds: 60)
+        session.endedAt = WorkizFixtures.now.addingTimeInterval(60)
+        sink.enqueue(WorkRecord(session: session, vaultName: "Fixture"))
+        XCTAssertTrue(reports(queue).isEmpty)
+        XCTAssertNil(sink.statusLine(sessionID: "no-ref"))
+    }
+    func testARecordRebuiltLaterForTheSameJobDoesNotWriteTwice() throws {
+        let (queue, _, sink) = try make()
+        let record = try WorkizFixtures.record()
+        sink.enqueue(record)
+        var session = FieldSession(id: record.sessionId, vaultId: "test", assetId: nil, mode: .aiOnly, startedAt: WorkizFixtures.now,
+                                   outcome: .resolved, escalations: [], billableSeconds: 61)
+        session.endedAt = WorkizFixtures.now.addingTimeInterval(61)
+        session.jobReference = "1234"
+        session.jobFile = record.jobFile
+        sink.enqueue(WorkRecord(session: session, vaultName: "Fixture"))
+        XCTAssertEqual(reports(queue).count, 1, "one report per job end, even if the record's bytes differ")
+    }
+    func testSentOnceThenNoDuplicateAndTheLineSaysWhen() async throws {
+        let (queue, spy, sink) = try make()
+        let record = try WorkizFixtures.record()
+        sink.enqueue(record)
+        spy.replies = [(try WorkizFixtures.data("customfields"), 200), (try WorkizFixtures.data("job"), 200), (Data(), 200)]
+        let op = try XCTUnwrap(reports(queue).first)
+        let first = await sink.deliver(op)
+        XCTAssertEqual(first, .done)
+        queue.mark(op.id, state: .done)
+        sink.enqueue(record)
+        XCTAssertEqual(reports(queue).count, 1)
+        XCTAssertEqual(spy.requests.filter { $0.httpMethod == "PUT" }.count, 1)
+        let line = try XCTUnwrap(sink.statusLine(sessionID: record.sessionId))
+        XCTAssertTrue(line.hasPrefix("Sent to Workiz at "), line)
+        XCTAssertEqual(line.count, "Sent to Workiz at 00:00".count)
+    }
+    func testATransientFailureKeepsItQueuedAndTheNextTryWritesOnce() async throws {
+        let (queue, spy, sink) = try make()
+        sink.enqueue(try WorkizFixtures.record())
+        let op = try XCTUnwrap(reports(queue).first)
+        spy.failAfter = 1
+        let first = await sink.deliver(op)
+        XCTAssertEqual(first, .transient(reason: "Waiting for a connection"))
+        XCTAssertEqual(sink.statusLine(sessionID: op.sessionId), "Waiting to send to Workiz")
+        spy.failAfter = nil; spy.requests = []
+        spy.replies = [(try WorkizFixtures.data("customfields"), 200), (try WorkizFixtures.data("job"), 200), (Data(), 200)]
+        var kept = try XCTUnwrap(queue.op(id: op.id))
+        var progress = try JSONDecoder().decode(WorkizDelivery.self, from: kept.payload)
+        progress.retryAfter = nil; kept.payload = try JSONEncoder().encode(progress)
+        let second = await sink.deliver(kept)
+        XCTAssertEqual(second, .done)
+        XCTAssertEqual(spy.requests.filter { $0.httpMethod == "PUT" }.count, 1)
+    }
+    func testAMissingFieldSaysWhyStaysQueuedAndRetryPutsItBack() async throws {
+        let (queue, spy, sink) = try make()
+        sink.enqueue(try WorkizFixtures.record())
+        let op = try XCTUnwrap(reports(queue).first)
+        spy.replies = [(Data(#"{"hasMore":false,"data":[]}"#.utf8), 200)]
+        let outcome = await sink.deliver(op)
+        guard case .permanent = outcome else { return XCTFail("a missing field is not a success") }
+        queue.mark(op.id, state: .failed)
+        let line = try XCTUnwrap(sink.statusLine(sessionID: op.sessionId))
+        XCTAssertTrue(line.hasPrefix("Not sent: "), line)
+        XCTAssertTrue(line.hasSuffix("Tap to retry"), line)
+        XCTAssertFalse(line.contains("Needs attention"))
+        XCTAssertTrue(sink.canRetry(sessionID: op.sessionId))
+        XCTAssertTrue(sink.retry(sessionID: op.sessionId))
+        XCTAssertEqual(queue.op(id: op.id)?.state, .pending)
+        XCTAssertEqual(reports(queue).count, 1)
+    }
+
+    // MARK: Readiness
+
+    func testReadinessPassesAndFailsPlainly() {
+        var facts = WorkizReadiness.Facts()
+        facts.accountZoneChosen = true
+        let good = WorkizReadiness.evaluate(facts)
+        XCTAssertTrue(good.isReady)
+        XCTAssertEqual(good.checks.map(\.id), ["key", "permissions", "field", "timeZone", "reference"])
+        XCTAssertThrowsError(try WorkizWriteBack.field([], named: facts.fieldName)) {
+            facts.fieldFailure = $0 as? WorkizFailure
+        }
+        let noField = WorkizReadiness.evaluate(facts)
+        XCTAssertFalse(noField.isReady)
+        XCTAssertEqual(noField.checks.first { $0.id == "field" }?.state, .fail)
+        facts.fieldFailure = nil; facts.keyFailure = .badKey
+        let badKey = WorkizReadiness.evaluate(facts)
+        XCTAssertFalse(badKey.isReady)
+        XCTAssertTrue(badKey.statusLine.hasPrefix("Not ready: key."))
+        facts.keyFailure = nil; facts.permissionFailure = .permission("Jobs")
+        XCTAssertFalse(WorkizReadiness.evaluate(facts).isReady)
+    }
+    func testAnUnchosenTimeZoneIsFlaggedNotBlocking() {
+        var facts = WorkizReadiness.Facts()
+        facts.accountZoneChosen = false
+        let readiness = WorkizReadiness.evaluate(facts)
+        XCTAssertTrue(readiness.isReady)
+        XCTAssertEqual(readiness.checks.first { $0.id == "timeZone" }?.state, .unchecked)
+        XCTAssertTrue(readiness.hasWarning)
+    }
+    func testAJobWithoutItsReferenceFailsTheReferenceCheck() {
+        var facts = WorkizReadiness.Facts()
+        facts.accountZoneChosen = true; facts.jobsFromWorkiz = 3; facts.jobsWithReference = 2
+        XCTAssertEqual(WorkizReadiness.evaluate(facts).checks.first { $0.id == "reference" }?.state, .fail)
+    }
+
+    // MARK: Approval card
+
+    private let internalNames = ["deliver_report", "field_session", "parts_request", "escalate_to_expert", "procedure_runner",
+                                 "send_message", "send_via", "phone_call", "smart_home", "home_assistant", "run_shortcut",
+                                 "medical_export", "execute", "code_agent", "record_clip", "some_new_internal_tool"]
+
+    func testNoApprovalSummaryShowsAnInternalIdentifier() {
+        for name in internalNames {
+            let summary = PromptInjectionPolicy.actionSummary(toolName: name, args: ["channel": "email", "to": "Sam"])
+            XCTAssertFalse(summary.contains(name), "\(name) leaked: \(summary)")
+            XCTAssertFalse(summary.contains("_"), "an identifier leaked: \(summary)")
+        }
+    }
+    func testPlainNamesNeverCarryAnIdentifier() {
+        for name in internalNames {
+            XCTAssertFalse(ToolPlainName.label(for: name).contains("_"))
+            XCTAssertNotEqual(ToolPlainName.label(for: name), name)
+        }
+    }
+    func testTheJobReportCardShowsTheTextAndFieldActuallySentToWorkiz() {
+        let report = WorkizWriteBack.Report(
+            jobID: "JOB-123", clientID: "CLI-456", marker: "Avenkin ref 01234567",
+            text: "Avenkin ref 01234567\nWork: replaced igniter\nFinding: cracked\nParts: igniter\nExtra line",
+            noteHeading: "Job 6", fieldName: "Service findings", clientNote: true)
+        let card = ApprovalCardBuilder.workizReport(
+            report, jobNumber: "6", customer: "TEST Dana Morrow", address: "200 Test Ave")
+        XCTAssertEqual(card.title, "Send the report for Job 6?")
+        XCTAssertEqual(card.primary, "Send to Workiz")
+        XCTAssertEqual(card.alternative, "Choose another way…")
+        XCTAssertEqual(card.decline, "Not now")
+        XCTAssertEqual(card.preview, ["Work: replaced igniter", "Finding: cracked", "Parts: igniter"])
+        XCTAssertTrue(card.lines.contains { $0.contains("TEST Dana Morrow") && $0.contains("200 Test Ave") })
+        XCTAssertTrue(card.lines.contains { $0.contains("Workiz") && $0.contains("Service findings") })
+        XCTAssertTrue(card.lines.contains("Includes: Report text"))
+        XCTAssertTrue(card.lines.contains { $0.contains("client's notes") })
+        XCTAssertFalse(card.allText.joined().contains("Attached"))
+        XCTAssertEqual(card.workizReport, report)
+        for text in card.allText {
+            XCTAssertFalse(text.contains("deliver_report"), text)
+        }
+        XCTAssertTrue(card.spoken.contains("Workiz"))
+    }
+
+    func testWorkizDoesNotReplaceAnExplicitRecipientOrOtherChannel() {
+        XCTAssertTrue(WorkizWriteBack.requested(by: [:]))
+        XCTAssertTrue(WorkizWriteBack.requested(by: ["channel": " Workiz "]))
+        XCTAssertFalse(WorkizWriteBack.requested(by: ["to": "Dana"]))
+        XCTAssertFalse(WorkizWriteBack.requested(by: ["channel": "workiz", "to": "Dana"]))
+        XCTAssertFalse(WorkizWriteBack.requested(by: ["channel": "email"]))
     }
 }

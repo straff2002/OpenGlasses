@@ -14,8 +14,8 @@ enum HermesBridgeMessage: Equatable {
     case sessionReset
     case pong
     case error(message: String)
-    /// Forward-compatible: an unrecognised `type` is reported, not dropped
-    /// silently, so protocol drift shows up in the debug log.
+    /// Forward-compatible: an unrecognised `type` is noted in the debug log, so protocol drift
+    /// shows up there. The type itself isn't: the server wrote it.
     case unknown(type: String)
 }
 
@@ -93,18 +93,6 @@ enum HermesBridgeProtocol {
             components.queryItems = [URLQueryItem(name: "token", value: token)]
         }
         return components.url
-    }
-
-    /// The endpoint as a debug line may show it: the `?token=` value replaced, so a bridge token
-    /// never reaches the field log.
-    static func redactedForLog(_ url: URL) -> String {
-        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
-            return "(unreadable address)"
-        }
-        let hadToken = components.queryItems?.contains { $0.name == "token" } ?? false
-        components.query = nil
-        let shown = components.string ?? "(unreadable address)"
-        return hadToken ? "\(shown)?token=<redacted>" : shown
     }
 
     private static func encode(_ object: [String: Any]) -> String {

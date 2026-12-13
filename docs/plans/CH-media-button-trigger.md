@@ -10,6 +10,9 @@ pre-emptive stand-down before driving the user's player, `NowPlayingSnapshot` fi
 sentinel out of "what's playing?". Settings: "Temple Tap (Experimental)", off by default.
 Device-pending (P3): whether iOS grants Now Playing to a `mixWithOthers` session, which temple
 gestures arrive as which AVRCP commands on this firmware, double-tap latency.
+**P3 moved to Plan [GJ](GJ-remappable-temple-gestures.md) P2 (2026-10-01).** GJ's 2026-12-04 note
+adds two checks there: two taps during a glasses-mic session may arrive as an HFP hang-up rather than
+next-track, and a short silence left paused may hold Now Playing better than a looping player.
 
 The glasses expose no captouch remapping to third-party apps — but their temple gestures send
 standard AVRCP media commands (play/pause, next-track) to whatever app owns Now Playing. If

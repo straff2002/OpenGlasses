@@ -26,6 +26,7 @@ final class LocalToolEvalCorpusTests: XCTestCase {
 
     /// What the generator reads, in the order it hashes them (sorted by path).
     private static let generatorInputs = [
+        "Scripts/local-tool-eval/facts/lennox-slp99-facts.v1.json",
         "Scripts/local-tool-eval/generate-corpus.py",
         "examples/vaults/lennox-slp99/error_codes.md",
         "examples/vaults/lennox-slp99/eval/calibration.jsonl",
@@ -112,8 +113,10 @@ final class LocalToolEvalCorpusTests: XCTestCase {
         XCTAssertTrue(cases.contains { $0.group == .everyday && $0.category == .restraint })
     }
 
-    /// The corpus is generated; a vault edit (or a generator edit) without a regeneration fails
-    /// here. Fix: `python3 -I Scripts/local-tool-eval/generate-corpus.py`.
+    /// The corpus is generated; a vault edit (or a generator edit, or a change to how the app reads
+    /// the vault's tables) without a regeneration fails here. Fix: write the facts fixture first
+    /// when it is stale (`ManualFactFixtureTests`), then
+    /// `python3 -I Scripts/local-tool-eval/generate-corpus.py`.
     func testTheCorpusMatchesItsGeneratorInputs() throws {
         let text = try String(contentsOf: Self.corpusURL, encoding: .utf8)
         let lines = text.split(separator: "\n", omittingEmptySubsequences: true).map(String.init)

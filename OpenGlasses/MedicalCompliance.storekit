@@ -149,12 +149,12 @@
       "id": "field_assist",
       "localizations": [
         {
-          "description": "Standard, My Manuals and Field Assist plans, lowest to highest.",
-          "displayName": "Avenkin",
+          "description": "Field Assist plans, held alongside My Manuals or Standard.",
+          "displayName": "Field Assist",
           "locale": "en_US"
         }
       ],
-      "name": "Avenkin",
+      "name": "Field Assist",
       "subscriptions": [
         {
           "adHocOffers": [],
@@ -197,13 +197,26 @@
           "subscriptionGroupID": "field_assist",
           "type": "RecurringSubscription",
           "winbackOffers": []
-        },
+        }
+      ]
+    },
+    {
+      "id": "my_manuals",
+      "localizations": [
+        {
+          "description": "Standard and My Manuals plans, lowest to highest.",
+          "displayName": "My Manuals",
+          "locale": "en_US"
+        }
+      ],
+      "name": "My Manuals",
+      "subscriptions": [
         {
           "adHocOffers": [],
           "codeOffers": [],
           "displayPrice": "4.99",
           "familyShareable": false,
-          "groupNumber": 2,
+          "groupNumber": 1,
           "internalID": "my_manuals_monthly_001",
           "introductoryOffer": {
             "displayPrice": "0.00",
@@ -222,7 +235,7 @@
           "productID": "com.openglasses.my_manuals_monthly",
           "recurringSubscriptionPeriod": "P1M",
           "referenceName": "My Manuals Monthly",
-          "subscriptionGroupID": "field_assist",
+          "subscriptionGroupID": "my_manuals",
           "type": "RecurringSubscription",
           "winbackOffers": []
         },
@@ -231,7 +244,7 @@
           "codeOffers": [],
           "displayPrice": "49.99",
           "familyShareable": false,
-          "groupNumber": 2,
+          "groupNumber": 1,
           "internalID": "my_manuals_annual_001",
           "introductoryOffer": {
             "displayPrice": "0.00",
@@ -250,7 +263,7 @@
           "productID": "com.openglasses.my_manuals_annual",
           "recurringSubscriptionPeriod": "P1Y",
           "referenceName": "My Manuals Annual",
-          "subscriptionGroupID": "field_assist",
+          "subscriptionGroupID": "my_manuals",
           "type": "RecurringSubscription",
           "winbackOffers": []
         },
@@ -259,7 +272,7 @@
           "codeOffers": [],
           "displayPrice": "3.99",
           "familyShareable": false,
-          "groupNumber": 3,
+          "groupNumber": 2,
           "internalID": "standard_monthly_001",
           "localizations": [
             {
@@ -271,7 +284,7 @@
           "productID": "com.openglasses.standard_monthly",
           "recurringSubscriptionPeriod": "P1M",
           "referenceName": "Standard Monthly",
-          "subscriptionGroupID": "field_assist",
+          "subscriptionGroupID": "my_manuals",
           "type": "RecurringSubscription",
           "winbackOffers": []
         },
@@ -280,7 +293,7 @@
           "codeOffers": [],
           "displayPrice": "39.99",
           "familyShareable": false,
-          "groupNumber": 3,
+          "groupNumber": 2,
           "internalID": "standard_annual_001",
           "localizations": [
             {
@@ -292,7 +305,7 @@
           "productID": "com.openglasses.standard_annual",
           "recurringSubscriptionPeriod": "P1Y",
           "referenceName": "Standard Annual",
-          "subscriptionGroupID": "field_assist",
+          "subscriptionGroupID": "my_manuals",
           "type": "RecurringSubscription",
           "winbackOffers": []
         }

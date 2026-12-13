@@ -35,6 +35,11 @@ enum AuditEventKind: String, Codable, CaseIterable, Sendable {
     case clinicalExport
     case exportCreated
     case exportReleased
+    // A report with conversations, by how it was sent (Plan NO decision 10). `ReportAudit` makes
+    // these. The target is the kind of report and the result is how far it got.
+    case reportEmail
+    case reportShare
+    case reportSave
     case appLaunched
     // Vocabulary defined here for the sources that live in other change sets. Nothing on this
     // branch can emit them — the deletion coordinator, the consent store, the tool-definition
@@ -71,6 +76,9 @@ enum AuditEventKind: String, Codable, CaseIterable, Sendable {
         case .clinicalExport: return "CLINICAL_EXPORT"
         case .exportCreated: return "EXPORT_CREATED"
         case .exportReleased: return "EXPORT_RELEASED"
+        case .reportEmail: return "REPORT_EMAIL"
+        case .reportShare: return "REPORT_SHARE"
+        case .reportSave: return "REPORT_SAVE"
         case .appLaunched: return "APP_LAUNCHED"
         case .deletionCompleted: return "DELETION_COMPLETED"
         case .consentChanged: return "CONSENT_CHANGED"
@@ -96,11 +104,20 @@ enum AuditTargetClass: String, Codable, CaseIterable, Sendable {
     /// A store as a whole, rather than one record in it — what a retention sweep and a class
     /// erasure act on.
     case dataStore
+    /// What a report with conversations held (Plan NO): the kind, never which one.
+    case replyReport, conversationReport, dayReport, jobReport
 }
 
 /// How it ended.
 enum AuditResult: String, Codable, CaseIterable, Sendable {
     case succeeded, refused, failed
+    /// A report's email, share or save was opened (Plan NO). With nothing after it, how it ended
+    /// isn't known: the app may have closed first.
+    case started
+    /// The person kept a report's email as a draft, which Mail can still send later.
+    case draftSaved
+    /// The person closed it without sending or saving.
+    case cancelled
 }
 
 /// The owner-authorization outcome an operation was carried out under, where one was taken.

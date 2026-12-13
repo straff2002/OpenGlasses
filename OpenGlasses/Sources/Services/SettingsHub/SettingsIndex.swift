@@ -78,7 +78,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // Advanced
     case developer, promptInspector, networkActivity, liveVision, documents, captureFlow
     // Diagnostics & Support
-    case diagnosticExport
+    case sendReport
 
     /// The screen this one is reached through, below its category's own screen, where there is one.
     /// For the "where it lives" line.
@@ -359,6 +359,9 @@ enum SettingsIndex {
             setting("quiet-after-actions", String(localized: "Quiet After Actions"),
                     String(localized: "tone, done", comment: "Settings search keywords, comma-separated"),
                     in: .voice, gate: [.notSimpleMode]),
+            setting("thinking-sound", String(localized: "Thinking Sound"),
+                    String(localized: "thinking, processing, working, sound, tone, buzz", comment: "Settings search keywords, comma-separated"),
+                    in: .voice),
             setting("connecting-cue", String(localized: "Say \"Connecting to Avenkin AI\" at Voice Startup"),
                     String(localized: "startup, announcement", comment: "Settings search keywords, comma-separated"),
                     in: .voice, gate: [.managed(.key(.aiConnectionCueEnabled))]),
@@ -624,6 +627,9 @@ enum SettingsIndex {
             setting("stock-system", String(localized: "Stock system"),
                     String(localized: "stock, inventory, parts", comment: "Settings search keywords, comma-separated"),
                     in: .fieldAssist, gate: [.fieldAssistUnlocked]),
+            setting("supplier-stock", String(localized: "Supplier stock"),
+                    String(localized: "supplier, distributor, branch, counter, sheet", comment: "Settings search keywords, comma-separated"),
+                    in: .fieldAssist, gate: [.fieldAssistUnlocked]),
             setting("default-vault", String(localized: "Default Vault"), in: .fieldAssist, gate: on),
             setting("reference-files", String(localized: "Reference Files"), in: .fieldAssist, gate: on),
             setting("manual-search", String(localized: "Manual Search"),
@@ -686,6 +692,9 @@ enum SettingsIndex {
             screen("personal-notes", String(localized: "Personal Notes"),
                    String(localized: "notes", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.personalNotes)),
+            screen("documents", String(localized: "Documents"),
+                   String(localized: "files, PDF, itinerary, knowledge base", comment: "Settings search keywords, comma-separated"),
+                   in: .tools, opens: .screen(.documents)),
             screen("study-mode", String(localized: "Study Mode"),
                    String(localized: "flashcards, decks", comment: "Settings search keywords, comma-separated"),
                    in: .tools, opens: .screen(.studyMode)),
@@ -820,13 +829,36 @@ enum SettingsIndex {
                    String(localized: "network, requests, traffic", comment: "Settings search keywords, comma-separated"),
                    in: .advanced, opens: .screen(.networkActivity)),
             screen("live-vision", String(localized: "Live Vision"), in: .advanced, opens: .screen(.liveVision)),
-            screen("documents", String(localized: "Documents"), in: .advanced, opens: .screen(.documents)),
             screen("capture-flow", String(localized: "Author Capture-Flow"), in: .advanced,
                    opens: .screen(.captureFlow)),
         ]
     }
 
     // MARK: Diagnostics & Support
+
+    /// What replaced an entry, by the id it had (Plan NO). A pin for the old one opens the new one.
+    static let replacements: [String: String] = [
+        "send-todays-activity": "send-a-report",
+        "report-a-problem": "send-a-report",
+        "export-diagnostics": "send-a-report",
+    ]
+
+    /// The names of the six rows *Send a Report* replaced (Plan NO), so they still find it, and the
+    /// words that found those rows.
+    private static var reportKeywords: String {
+        let words: [String] = [
+            String(localized: "Send Last Conversation"),
+            String(localized: "Send Today's Activity"),
+            String(localized: "Send a Day's Activity…"),
+            String(localized: "Report a Problem"),
+            String(localized: "Copy Report"),
+            String(localized: "Export Diagnostics"),
+            String(localized: "Send to Support"),
+            String(localized: "bug, problem", comment: "Settings search keywords, comma-separated"),
+            String(localized: "diagnostics file, log", comment: "Settings search keywords, comma-separated"),
+        ]
+        return words.joined(separator: ", ")
+    }
 
     private static var diagnostics: [SettingsIndexEntry] {
         let ownerControls: [SettingsIndexGate] = [.managed(.area(.ownerControls)), .notSimpleMode]
@@ -838,17 +870,12 @@ enum SettingsIndex {
             setting("lock-settings", String(localized: "Lock Settings"),
                     String(localized: "Face ID, passcode", comment: "Settings search keywords, comma-separated"),
                     in: .diagnostics, gate: ownerControls),
+            screen("send-a-report", String(localized: "Send a Report"), reportKeywords,
+                   in: .diagnostics, opens: .screen(.sendReport)),
             setting("support-email", String(localized: "Support email"), in: .diagnostics),
-            setting("send-todays-activity", String(localized: "Send Today's Activity"), in: .diagnostics),
             setting("run-diagnostics", String(localized: "Run Diagnostics"),
                     String(localized: "self-test, test", comment: "Settings search keywords, comma-separated"),
                     in: .diagnostics),
-            setting("report-a-problem", String(localized: "Report a Problem"),
-                    String(localized: "bug, problem", comment: "Settings search keywords, comma-separated"),
-                    in: .diagnostics),
-            screen("export-diagnostics", String(localized: "Export Diagnostics"),
-                   String(localized: "diagnostics file, log", comment: "Settings search keywords, comma-separated"),
-                   in: .diagnostics, opens: .screen(.diagnosticExport)),
             setting("delete-ai-turn-records", String(localized: "Delete AI Turn Records"),
                     String(localized: "turn records, traces", comment: "Settings search keywords, comma-separated"),
                     in: .diagnostics),

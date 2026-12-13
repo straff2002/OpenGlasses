@@ -141,7 +141,7 @@ final class DisplayStartWaitTests: XCTestCase {
             .appendingPathComponent("OpenGlasses/Sources/Services/GlassesDisplayService.swift")
         let source = try String(contentsOf: url, encoding: .utf8)
         XCTAssertTrue(source.contains("if outcome == .sent { consecutiveSendTimeouts = 0 }"))
-        guard let start = source.range(of: "private func handleRenderError"),
+        guard let start = source.range(of: "func handleRenderError("),
               let keep = source.range(of: "HUDSendDeadline.rebuildsSession(afterConsecutiveTimeouts:", range: start.upperBound..<source.endIndex),
               let reset = source.range(of: "activeBackend.resetAfterError()", range: start.upperBound..<source.endIndex) else {
             return XCTFail("handleRenderError's timeout rule not found")

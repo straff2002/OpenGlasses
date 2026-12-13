@@ -241,6 +241,7 @@ final class LiveJobBridge {
         // The audit hook first, and unconditionally: a job's record is what was said on it,
         // whether or not the app's state machine had a use for the sentence.
         seams.recordTurn(trimmed, sourceID)
+        guard AppHelp.request(trimmed) == nil else { return false }
         return await seams.consumeUtterance(trimmed)
     }
 

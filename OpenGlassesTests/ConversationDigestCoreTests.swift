@@ -279,6 +279,46 @@ final class ConversationDigestCoreTests: XCTestCase {
 
     // MARK: - Acceptance
 
+    // MARK: - Nothing settled
+
+    private func accepted(settled: Any?) -> (kinds: [ConversationDigest.Kind], dropped: [String])? {
+        var object: [String: Any] = [
+            "headline": "Kitchen tap leaking",
+            "points": [["kind": "decided", "text": "Ring a plumber"],
+                       ["kind": "toDo", "text": "Book a visit"],
+                       ["kind": "learned", "text": "The cartridge may be worn"],
+                       ["kind": "askedAbout", "text": "Repair or replace"]],
+        ]
+        object["settled"] = settled
+        let completion = ConversationDigestCompletion(draft: ConversationDigestDraft(object: object),
+                                                      finishedNormally: true)
+        guard case .accepted(_, let points, let dropped) =
+            ConversationDigestAcceptance.evaluate(completion, messages: []) else { return nil }
+        return (points.map(\.kind), dropped.map(\.token))
+    }
+
+    func testNothingSettledDropsDecisionsAndToDos() {
+        for answer: Any in [false, "false", "False"] {
+            let result = accepted(settled: answer)
+            XCTAssertEqual(result?.kinds, [.learned, .askedAbout])
+            XCTAssertEqual(result?.dropped, ["notSettled", "notSettled"])
+        }
+    }
+
+    func testSettledOrUnansweredKeepsEveryPoint() {
+        for answer: Any? in [true, "true", "unsure", nil] {
+            let result = accepted(settled: answer)
+            XCTAssertEqual(result?.kinds, [.decided, .toDo, .learned, .askedAbout])
+            XCTAssertEqual(result?.dropped, [])
+        }
+    }
+
+    func testTheModelIsAskedWhetherAnythingWasSettled() {
+        let required = ConversationDigestInput.jsonSchema["required"] as? [String]
+        XCTAssertEqual(required?.first, "settled")
+        XCTAssertTrue(ConversationDigestInput.system.contains("\"settled\""))
+    }
+
     private func completion(headline: String?, points: [(String, String)]?,
                             finished: Bool = true) -> ConversationDigestCompletion {
         ConversationDigestCompletion(

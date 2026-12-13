@@ -95,7 +95,7 @@ struct MemoryView: View {
             }
         }
         .navigationTitle("Memory")
-        .searchable(text: $model.query, prompt: Text("Search memory"))
+        .searchable(text: $model.query)
         .ogFormStyle()
         .onAppear { model.reload() }
         .refreshable { model.reload() }
@@ -141,11 +141,12 @@ struct MemoryView: View {
             }
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                 if fact.capabilities.contains(.forget) {
-                    Button(role: .destructive) {
+                    Button {
                         model.requestForget(fact)
                     } label: {
                         Label("Forget", systemImage: "trash")
                     }
+                    .tint(.red)
                 }
             }
         }

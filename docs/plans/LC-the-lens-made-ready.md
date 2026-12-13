@@ -67,7 +67,18 @@ withholds elsewhere), and never spoken.
 4. **The send pump.** `HUDSendPacer` (pure): at least 0.4 s between text frames and 1 s after a frame
    with a picture; a send that takes longer than 4 s is treated as a render failure; a picture frame
    that fails is sent once more without its picture (the text lines). The last send's duration, kind
-   and outcome go to the support report and the Developer panel.
+   and outcome go to the support report and the Developer panel. Since build 799 the report also
+   counts each failed send with its reason, and a refusal by the SDK is read as
+   `DisplayRefusalReason`, a closed list that never keeps the SDK's text. **2026-11-30, build 802:** a
+   refused picture was reported as `unrecognised.len25`. In SDK 1.1.0, Display writes the glasses-side
+   app's answer as "DWA error: " and a case of its error enum, with no "DisplayChannel: " before it.
+   It is now read as `glassesAppError.<code>`, for example `glassesAppError.invalidRequest`. The build
+   802 report supports that code; the enum's other 14 named cases come only from the SDK binary. The
+   prefix must start the message, and one whole known code must follow it. Nothing else is kept, and
+   other messages are read as before. "DWA error: invalidRequest" is 25 characters, which fits the
+   report but doesn't prove its text, and the code doesn't say why the glasses refused the picture.
+   The debug log, which is saved to a file and goes out in a full support report, got the error as
+   written until this change. It now gets the same reason.
 5. **The mic stays on the iPhone while the lens is on.** `LensMicPolicy`: with the Meta Display on
    (HUD switch on, a display reported) and the conversation route **Glasses Mic**, capture uses the
    iPhone mic (**Headset** is unaffected: its hands-free link doesn't touch the lens). The stored
@@ -313,6 +324,14 @@ loaded: `HUDNowPlayingBuilder` draws the title (`HUDIcon.music`) and artist with
 from code is the private-API pattern App Review rejects — so the buttons would do nothing; volume
 stays on the glasses' touchpad and the phone's buttons, and four buttons stay inside focus reach.
 Another app's playback (Spotify, Podcasts) cannot be read or driven by a third-party app.
+**Changed 2026-11-30:** the Menu always offers Now Playing, whether or not the Music app has something
+loaded; the card says when nothing is. A build-802 support report showed why: opening the menu asked
+the Music app's player what was loaded, and was still waiting when the system ended the app
+(`0x8BADF00D`).
+Apple allows a music player on the main thread only, so the question cannot move to another thread.
+Now only the card asks, when it is opened or redrawn after a press. Why the player did not answer is
+unknown, so the card, its buttons and `music_control` can still wait on it. `LensRefinementsTests`
+fails if opening Today or the Menu asks the player.
 
 **Built 2026-11-11 (P5d, Home Assistant favourites).** Today › Menu › **Home** lists the wearer's
 Home Assistant quick actions (`HUDHomeFavouritesBuilder`, the ones naming a service, while Home

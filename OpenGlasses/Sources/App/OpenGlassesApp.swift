@@ -32,6 +32,7 @@ func privacyRoute(for url: URL) -> PrivacyLog.DeepLinkRoute {
     case "quickaction": return .quickAction
     case "enrol": return .enrol
     case "install-addon": return .addOn
+    case "add-supplier": return .addSupplier
     default: return .other
     }
 }
@@ -294,6 +295,9 @@ struct OpenGlassesApp: App {
         // The web mirror of the lens was retired (2026-11-23): delete its access token and its
         // preferences. Until it completes once.
         RetiredWebMirrorCleanup.run()
+        // And the encounter log face recognition filled: its rows can't be told from ones the
+        // wearer logged, so the log is emptied once; the people and their facts stay.
+        RetiredFaceDataCleanup.eraseEncounterLog()
         // Read the App Store storefront once for this launch (Plan HS P1 item 1), so the regional
         // defaults that depend on it answer synchronously from here on. Until it lands the
         // storefront is unknown, and unknown is never read as a particular market.
@@ -335,6 +339,12 @@ struct OpenGlassesApp: App {
         LicenseService.shared.loadStored()
         // Restore verified purchases at launch, before a settings screen first needs the gate.
         _ = StoreKitService.shared
+        // Plan NN §6: record once whether this phone was using the old Refrigeration fallback,
+        // before anything is shown. After the enrolment and the licence above, which it reads.
+        MainActor.assumeIsolated {
+            JobVaults.shared.recordKeptFallback(purchasesRead: StoreKitService.shared.hasCheckedEntitlements)
+            JobVaults.shared.recordReferenceVaults()
+        }
     }
 
     var body: some Scene {
@@ -348,9 +358,14 @@ struct OpenGlassesApp: App {
                 if UITestSupport.isSet(.vaultAuthoring) {
                     UITestVaultAuthoring()
                         .environmentObject(appState)
+                } else if UITestSupport.isSet(.vaultSetup) {
+                    UITestVaultSetup()
+                        .environmentObject(appState)
                 } else if UITestSupport.isSet(.procedureRules) {
                     UITestProcedureRules()
                         .environmentObject(appState)
+                } else if UITestSupport.isSet(.reportScreen) {
+                    UITestReportScreen()
                 } else {
                     RootView()
                         .environmentObject(appState)
@@ -391,6 +406,10 @@ struct OpenGlassesApp: App {
                             .environmentObject(appState)
                     }
 
+                // A supplier's in-store card opened by its link (Plan NS P5). Nothing is kept from the
+                // link itself: this raises the card's review, and only its Add keeps the supplier.
+                SupplierCardIntakeHost(intake: SupplierCardIntake.shared)
+
                 #if DEBUG
                 // Plan LV: a published vault's managed row, drawn over the app, for the UI test that
                 // photographs it.
@@ -400,16 +419,13 @@ struct OpenGlassesApp: App {
                 }
                 #endif
 
-                // A job file opened from Mail, Files or Messages (Plan FO P3c). Nothing is added
-                // from the file itself — this raises the review, and its one button is the write.
-                Color.clear
-                    .sheet(isPresented: Binding(
-                        get: { appState.jobFiles.stage != .idle },
-                        set: { if !$0 { appState.jobFiles.dismiss() } })) {
-                        JobFileReviewSheet(service: appState.jobFiles) {
-                            appState.openJobs(.list)
-                        }
-                    }
+                // A job file opened from Mail, Files or Messages (Plan FO P3c), or sent by the office
+                // over its connection. Nothing is added from the file itself — this raises the
+                // review, and its one button is the write. The host observes the service: this
+                // scene body observes only `appState`.
+                JobFileReviewHost(service: appState.jobFiles) {
+                    appState.openJobs(.list)
+                }
 
                 // A spreadsheet of van stock, opened from Mail or Files or picked on the Van Stock
                 // screen (Plan IH P3). Reading it changes nothing — this raises the review, and its
@@ -477,6 +493,13 @@ struct OpenGlassesApp: App {
                 appState.enforceWorkizRoute()
                 if scenePhase != .background { appState.officeField.appBecameActive(); await appState.workiz.refresh(); if appState.workizConnection.isRunning { await appState.syncEngine.flush() } }
                 if scenePhase != .background { await appState.stockSystem.appBecameActive() }
+                // Plan NS: the suppliers in force, and a read of any copy over an hour old. The phone's
+                // last location (read, never asked for) orders a supplier card's branches in its review.
+                SupplierStockService.shared.location = { [weak locationService = appState.locationService] in
+                    locationService?.currentLocation
+                }
+                SupplierStockService.shared.start()
+                if scenePhase != .background { await SupplierStockService.shared.appBecameActive() }
             }
             .onReceive(NotificationCenter.default.publisher(for: .orgPolicyDidChange)) { _ in appState.enforceWorkizRoute() }
             .onAppear {
@@ -486,10 +509,11 @@ struct OpenGlassesApp: App {
                 #endif
                 // Crash recovery: remove clinical export sessions a previous run abandoned.
                 appState.medicalExportService.leases.scavenge()
-                // Same, for a diagnostics bundle whose share never finished.
-                DiagnosticExportCoordinator.shared.scavenge()
-                // And for the agent archive, safety report and field session record.
+                // Same, for the agent archive, safety report, field session record, expert's reply
+                // and reports.
                 StagedExportCoordinator.scavengeAll()
+                // And anything Export Diagnostics left in an earlier build (Plan NO).
+                RetiredDiagnosticExports.removeAll()
                 // Plan BQ: refresh Siri's phrase predictions for the parameterized
                 // shortcuts (persona + action catalog) against current runtime data.
                 OpenGlassesShortcuts.updateAppShortcutParameters()
@@ -535,7 +559,22 @@ struct OpenGlassesApp: App {
                     // Plan GI: Health just became readable — refresh the locked-phone summary.
                     Task { await appState.refreshHealthSummaryCache() }
                 }
+                // A supplier's in-store code opened from the iPhone Camera (Plan NS P5): the code's
+                // address on the licence host is a universal link, which reaches the app as a
+                // browsing activity. Only `/s/<card>` raises anything, and only the card's review.
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    guard let url = activity.webpageURL, let cardId = SupplierCardAddress.cardId(fromUniversalLink: url) else { return }
+                    PrivacyLog.deepLink(route: .addSupplier, source: PrivacyToken("UniversalLink"), verdict: .received)
+                    Task { @MainActor in SupplierCardIntake.shared.start(cardId) }
+                }
                 .onOpenURL { url in
+                    // A supplier's in-store code as a universal link delivered here rather than as
+                    // an activity (Plan NS P5): the same review as the app's own link.
+                    if let cardId = SupplierCardAddress.cardId(fromUniversalLink: url) {
+                        PrivacyLog.deepLink(route: .addSupplier, source: PrivacyToken("UniversalLink"), verdict: .received)
+                        Task { @MainActor in SupplierCardIntake.shared.start(cardId) }
+                        return
+                    }
                     // A job file (Plan FO P3c). Files only — there is deliberately no
                     // `openglasses://job` link, because a link in an email that proposes a job is
                     // the shape of a phishing message.
@@ -684,6 +723,19 @@ struct OpenGlassesApp: App {
                         return
                     }
 
+                    // A supplier's in-store card (Plan NS P5), from its page's "Open in Avenkin". Outside
+                    // the DeepLinkTrust gate for the reason the vault and enrol routes are, with the
+                    // same control: the link never acts. It fetches the card by its id and raises a
+                    // review; only the review's Add keeps anything.
+                    if DeepLinkScheme.isApp(url), url.host == SupplierCardContract.deepLinkHost {
+                        Task { @MainActor in
+                            let opened = SupplierCardIntake.shared.open(link: url)
+                            PrivacyLog.deepLink(route: .addSupplier, source: PrivacyToken("SwiftUI"),
+                                                verdict: opened ? .received : .malformed)
+                        }
+                        return
+                    }
+
                     // Handle persona quick-launch from widget/watch
                     if DeepLinkScheme.isApp(url), url.host == "persona" {
                         let personaId = url.lastPathComponent
@@ -768,6 +820,8 @@ struct OpenGlassesApp: App {
             if newPhase == .active { Task { await appState.workiz.refresh(); if appState.workizConnection.isRunning { await appState.syncEngine.flush() } } }
             // Plan MM P2: the business's stock system, at most every 10 minutes; no background fetch.
             if newPhase == .active { Task { await appState.stockSystem.appBecameActive() } }
+            // Plan NS: a supplier's copy over an hour old is read once on foreground, never in the background.
+            if newPhase == .active { Task { await SupplierStockService.shared.appBecameActive() } }
             // Plan W: feed foreground state into the presence throttle (background ⇒ away ⇒ paused).
             appState.notePresenceForeground(newPhase == .active)
             // W04.1: the blur pass is unavailable while backgrounded and through the lock-screen
@@ -795,6 +849,8 @@ struct OpenGlassesApp: App {
                 appState.officeField.appEnteredBackground()
                 // Plan CT 3b: an administrator session never outlives the app leaving the screen.
                 AdminGate.shared.handleBackground()
+                // A stream whose picture stops off-screen says so where a pocketed phone can.
+                appState.postLiveStreamAwayNoticeIfNeeded()
                 // Don't end Live Activity here — it should persist on the Lock Screen.
                 // Ending it on background causes crashes (ActivityKit lifecycle conflict).
                 if appState.isConnected {
@@ -819,6 +875,7 @@ struct OpenGlassesApp: App {
                 _ = OrgProfileManager.shared.evaluateLease()
                 FieldSessionService.shared.reconcileAccess()
                 appState.restoreFromBackground()
+                AppState.clearLiveStreamAwayNotice()
                 // A paired phone reconnects to its office whenever the app is open.
                 appState.officeField.appBecameActive()
                 // A recorded job waiting to have faces blurred is prepared now: the blur runs only
@@ -1272,7 +1329,8 @@ class AppState: ObservableObject, AppStateProtocol {
             NoticeCenter.shared.clear(source: .glassesUpdate)
         }
         guard case .announce(let message) = compatibilityNotices.note(compatibility) else { return }
-        addDebugEvent(message)
+        let reading = compatibility.flatMap { PrivacyToken.caseName(of: $0)?.description }
+        addDebugEvent("Glasses update notice (\(reading ?? "none"))")
         compatibilityNoticeTask?.cancel()
         compatibilityNoticeTask = Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(CompatibilityNoticePolicy.settleSeconds * 1_000_000_000))
@@ -1336,7 +1394,8 @@ class AppState: ObservableObject, AppStateProtocol {
         errorMessage = RegistrationFlow.connectFailureMessage(reachability: reachability,
                                                               configStatus: configStatus)
         errorMessageIsGlassesConnection = true
-        addDebugEvent("connectGlasses gave up: \(reachability.diagnosis), config=\(configStatus)")
+        addDebugEvent("connectGlasses gave up: \(reachability.diagnosis), "
+                      + "config=\(PrivacyToken.caseName(of: configStatus)?.description ?? "unknown")")
         #endif
     }
 
@@ -1407,6 +1466,12 @@ class AppState: ObservableObject, AppStateProtocol {
     /// answer per turn, and never in the turn its question was put (Plan KD P2,
     /// `TechnicianWords.currentTurn()`).
     private(set) var turnSerial = 0
+    /// The words that opened the turn before this one, paired with `lastResponse` (the reply to
+    /// them): a rule chain asked for in one turn ("help me size this cable") and settled in the answer
+    /// to the assistant's question ("copper, three in the pipe") starts on that answer
+    /// (`TechnicianWords.previousUtterance()`). Set only when a fresh turn opens, and cleared with
+    /// the history.
+    private(set) var previousTurnUtterance: String = ""
     @Published var lastResponse: String = ""
     /// Plan LU: the private conversation — a conversation Avenkin keeps nothing of. Its state and
     /// in-memory transcript, observed by the phone and the watch. Started and ended only through
@@ -1637,6 +1702,8 @@ class AppState: ObservableObject, AppStateProtocol {
     /// power-state notifications.
     private var powerTimer: Timer?
     let memoryRewind = MemoryRewindService()
+    /// Redraws the status card when memory rewind starts or stops, so its mark never lags it.
+    private var memoryRewindObserver: AnyCancellable?
     let privacyFilter = PrivacyFilterService()
 
     /// Plan CP: one blur pass shared by every consumer that sends frames off the device. Outbound
@@ -1711,7 +1778,27 @@ class AppState: ObservableObject, AppStateProtocol {
     /// The queue's delivery target. `EndpointSyncSink` posts job records and stock checks to the
     /// organisation's endpoint when one is configured (Plan EM P2) and hands everything else — and
     /// everything, when no endpoint is set — to the local sink that was there before.
-    lazy var syncEngine = SyncEngine(queue: offlineQueue, sink: stockSystemSink)
+    lazy var syncEngine = SyncEngine(queue: offlineQueue, sink: clinicStockSink)
+    /// The clinic's shared stock count in its own Microsoft 365 workbook (Plan NK P1).
+    lazy var clinicWorkbook: ClinicWorkbookService = {
+        let service = ClinicWorkbookService()
+        service.sink = clinicStockSink
+        service.flush = { [weak self] in await self?.syncEngine.flush() }
+        // Decision 3: the end of the daily check is one of the moments the rows go.
+        ImmunisationCheckService.shared.onDone = { [weak service] in
+            Task { @MainActor in await service?.send(.dailyCheck) }
+        }
+        return service
+    }()
+    /// A clinical list's rows on their way to the clinic's workbook (Plan NK P1), in front of
+    /// every other sink.
+    lazy var clinicStockSink = ClinicStockSyncSink(
+        queue: offlineQueue, fallback: stockSystemSink,
+        seams: ClinicStockSyncSink.Seams(
+            connection: { [weak self] in self?.clinicWorkbook.queueConnection() ?? .removed },
+            retry: { [weak self] date in self?.scheduleStockSystemRetry(at: date) },
+            delivered: { [weak self] batch in self?.clinicWorkbook.delivered(batch) },
+            abandoned: { [weak self] workbook, keys in self?.clinicWorkbook.abandoned(keys, workbook: workbook) }))
     let workizConnection = WorkizConnection.forApp()
     lazy var workiz: WorkizController = {
         let controller = WorkizController(connection: workizConnection, jobs: upcomingJobs, started: {
@@ -1722,6 +1809,14 @@ class AppState: ObservableObject, AppStateProtocol {
     }()
     lazy var workizSink = WorkizSyncSink(queue: offlineQueue, connection: workizConnection,
         client: workiz.client, fallback: makeSyncSink(), retry: { [weak self] date in self?.scheduleWorkizRetry(at: date) })
+    /// A person removing the Workiz key: what is queued is sent first, or ended (Plan JR).
+    lazy var workizRemoval = WorkizRemoval(
+        connection: workizConnection, sink: workizSink,
+        seams: WorkizRemoval.Seams(
+            removeKey: { [weak self] in self?.workiz.remove() },
+            isOnline: { [weak self] in self?.reachability.isOnline ?? false },
+            isFlushing: { [weak self] in self?.syncEngine.isFlushing ?? true },
+            flush: { [weak self] in _ = await self?.syncEngine.flush() }))
     private var workizRetryTask: Task<Void, Never>?
     private var workizRetryDate: Date?
     private func scheduleWorkizRetry(at date: Date) {
@@ -1757,6 +1852,9 @@ class AppState: ObservableObject, AppStateProtocol {
             connection: { [weak self] connectorID in
                 self?.stockSystemConnection(for: connectorID) ?? .removed
             },
+            connectionState: { [weak self] connectorID in
+                self?.stockSystemConnectionState(for: connectorID) ?? .removed
+            },
             officeRoute: { [weak self] in self?.stockSystem.connection.officeRoute ?? false },
             retry: { [weak self] date in self?.scheduleStockSystemRetry(at: date) },
             linesChanged: { [weak self] lines in self?.stockSystem.staged.setDelivery(lines) },
@@ -1774,13 +1872,25 @@ class AppState: ObservableObject, AppStateProtocol {
     private var stockSystemRetryTask: Task<Void, Never>?
     private var stockSystemRetryDate: Date?
 
+    /// Whether a queued batch has a connection to go over, without making the connector for it.
+    private func stockSystemConnectionState(for connectorID: String) -> StockSystemSyncSink.ConnectionState {
+        let service = stockSystem
+        guard service.connection.selectedConnectorID == connectorID, let record = service.connection.record,
+              let registration = service.registration else { return .removed }
+        guard service.isRunning else { return .paused(StockSystemSyncSink.pausedLine) }
+        return .running(generation: record.generation, route: registration.route)
+    }
+
     /// The connection a queued batch is delivered over: the connector for the chosen system, or
     /// why there is none.
     private func stockSystemConnection(for connectorID: String) -> StockSystemSyncSink.Connection {
         let service = stockSystem
-        guard service.connection.selectedConnectorID == connectorID, let record = service.connection.record,
-              let registration = service.registration else { return .removed }
-        guard service.isRunning else { return .paused(StockSystemSyncSink.waitingLine) }
+        switch stockSystemConnectionState(for: connectorID) {
+        case .removed: return .removed
+        case .paused(let reason): return .paused(reason)
+        case .running: break
+        }
+        guard let record = service.connection.record, let registration = service.registration else { return .removed }
         guard let connector = StockSystemService.httpConnector(transport: URLSessionStockSystemTransport())(
             record, registration, service.effectiveReason) else { return .paused(StockSystemSyncSink.waitingLine) }
         return .connected(connector: connector, generation: record.generation, route: registration.route)
@@ -1811,9 +1921,57 @@ class AppState: ObservableObject, AppStateProtocol {
             workizSink.endForOffice()
         }
     }
+    /// A report that removing Workiz ended, sent again to Workiz and nowhere else.
+    func sendWorkizReportAgain(sessionID: String) {
+        guard workizSink.sendAgain(sessionID: sessionID) else { return }
+        Task { await syncEngine.flush() }
+    }
+    /// A finished job from Workiz that this phone could send to Workiz now.
+    func workizReportEligible(sessionID: String) -> Bool {
+        guard workizConnection.isRunning,
+              let record = FieldSessionService.shared.workRecord(sessionId: sessionID) else { return false }
+        return WorkizWriteBack.report(record) != nil
+    }
+    /// The send sheet's Workiz choice: the report goes through the same sink queue as every other
+    /// Workiz write (its dedupe, retry and removal rules). Nothing but the deterministic report text.
+    @discardableResult
+    func sendReportToWorkiz(sessionID: String) -> Bool {
+        guard workizConnection.isRunning,
+              let record = FieldSessionService.shared.workRecord(sessionId: sessionID) else { return false }
+        workizSink.enqueue(record)
+        Task { await syncEngine.flush() }
+        return true
+    }
     func queueWorkizReport(_ request: DeliveryRequest) {
         guard case .workRecord(let record, _) = request.payload else { return }
         workizSink.enqueue(record)
+        Task { await syncEngine.flush() }
+    }
+    /// Resolve the same visit the tool would send, including its conversation and time window.
+    private func workizApprovalRecord() -> WorkRecord? {
+        (nativeToolRegistry.tool(named: "deliver_report") as? DeliverReportTool)?.finishedReportForApproval()
+    }
+
+    func approvalCard(tool: String, args: [String: Any]) -> ApprovalCard? {
+        guard tool == "deliver_report", WorkizWriteBack.requested(by: args), workizConnection.isRunning,
+              let record = workizApprovalRecord(),
+              let report = workizSink.queuedReport(sessionID: record.sessionId)
+                ?? WorkizWriteBack.report(record, fieldName: workizConnection.fieldName,
+                                          clientNote: workizConnection.clientNotes) else { return nil }
+        return ApprovalCardBuilder.workizReport(
+            report, jobNumber: record.jobReference ?? record.jobFile?.external?.jobNumber,
+            customer: record.site?.customer, address: record.site?.address)
+    }
+
+    /// Open the send sheet for the same visit the technician approved viewing.
+    func chooseAnotherWay(for tool: String) -> String {
+        guard tool == "deliver_report", let record = workizApprovalRecord() else { return "Open the job from the Jobs tab to choose where its report goes." }
+        let said = prepareClosedJobReport(record.sessionId)
+        return "The technician chose to pick where the report goes. " + said
+    }
+    /// A person tapped "Tap to retry" on a job's Workiz line.
+    func retryWorkizReport(sessionID: String) {
+        guard workizSink.retry(sessionID: sessionID) else { return }
         Task { await syncEngine.flush() }
     }
 
@@ -1913,6 +2071,13 @@ class AppState: ObservableObject, AppStateProtocol {
         seams.opened = { JobUpdateNotifications.clear(jobID: $0) }
         seams.cleared = { JobUpdateNotifications.clearAll() }
         return OfficeJobUpdateService(seams: seams)
+    }()
+
+    /// The runs the office sends for this technician's days: kept, receipted and shown as
+    /// Today's run on the Jobs list. Nil in a build without the office transport.
+    lazy var officeDayRuns: OfficeDayRunService? = {
+        guard let transport = OfficeManagedFolderMobilecoreTransport.makeIfAvailable() else { return nil }
+        return OfficeDayRunService(seams: .app(transport: transport))
     }()
 
     /// The attachments that follow a job from the office. Nil in a build without the office
@@ -2039,8 +2204,9 @@ class AppState: ObservableObject, AppStateProtocol {
             // Through a relay the recording's manifest, timeline and transcript go and its video
             // waits for a connection straight to the office.
             officeIsThroughRelay: pairing.officeIsThroughRelay,
-            // Job reports and receipts go first.
-            smallerItemsWaiting: offlineQueue.pendingCount > 0)
+            // Job reports and receipts go first, except one that can't go at all: it would hold
+            // every recording for as long as it is held itself.
+            smallerItemsWaiting: syncEngine.hasWorkAheadOfRecordings)
     }
 
     /// The conditions when the app itself has gone: nothing may be sent.
@@ -2194,6 +2360,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 FieldSessionService.shared.eraseOfficeSuppliedContext()
                 // Team-learning candidates were filed for this organisation's supervisor (Plan FP).
                 LearningCandidateStore.shared.removeAll()
+                // …and so were the experience recordings, and their audio (Plan IM P1).
+                ExperienceRecordingStore.shared.removeAll()
                 // …and so were the approved entries and the corpus they answer from (Plan FP P2).
                 LearningEntryStore.shared.removeAll()
                 // …and so was the company's crew experience, delivered with its vaults (Plan NF).
@@ -2203,9 +2371,13 @@ class AppState: ObservableObject, AppStateProtocol {
                 // the office said about them.
                 self.officeJobAttachments?.removeAll()
                 self.officeJobUpdates?.removeAll()
+                self.officeDayRuns?.removeAll()
                 StagedExportCoordinator.fieldSession.revokeAll()
+                StagedExportCoordinator.report.revokeAll()
                 // The turn records name the organisation's manuals and jobs.
                 TurnTraceStore.shared.removeAll()
+                // …and so do a developer retrieval run's results and staged vault folders.
+                RetrievalPhoneRun.removeAll()
                 // Consent to record was given for this organisation's office. Another asks again.
                 Config.jobRecordingConsent = nil
             },
@@ -2348,6 +2520,8 @@ class AppState: ObservableObject, AppStateProtocol {
         jobSendNotificationRouter?.openCheckIn = { [weak self] dayKey in self?.openCheckInFromNotification(dayKey: dayKey) }
         // Plan NH: a tap on the allowance's notification opens the subscription sheet.
         jobSendNotificationRouter?.openSubscription = { [weak self] in self?.subscriptionSheetPresented = true }
+        // Plan MY §6: a tap on the weekly count reminder opens the stock screen's count sheet.
+        jobSendNotificationRouter?.openJobList = { [weak self] request in self?.openJobs(request) }
         UNUserNotificationCenter.current().delegate = jobSendNotificationRouter
         // Plan LM P2: the app's notification buttons, registered once, beside the one delegate that
         // routes their presses.
@@ -2376,7 +2550,11 @@ class AppState: ObservableObject, AppStateProtocol {
         let entitlementToken = StoreKitService.shared.$hasCheckedEntitlements
             .receive(on: RunLoop.main)
             .sink { checked in
-                if checked { FieldSessionService.shared.reconcileAccess() }
+                if checked {
+                    FieldSessionService.shared.reconcileAccess()
+                    // A phone with only an expired code is Solo if its owner bought Field Assist.
+                    JobVaults.shared.recordKeptFallback(purchasesRead: true)
+                }
             }
         cancellables.append(entitlementToken)
         let organisationLockToken = OrgProfileManager.shared.$contentLocked
@@ -2421,7 +2599,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 let number = FieldSessionService.shared.activeSession?.jobReference
                 return self.stockParts.confirm(.job(id), by: confirmation, jobNumber: number).sentence
             },
-            settlePartsAtClose: { [weak self] id in self?.stockParts.settleAtClose(sessionID: id) }))
+            settlePartsAtClose: { [weak self] id in self?.stockParts.settleAtClose(sessionID: id) },
+            prepareReport: { [weak self] id in self?.prepareClosedJobReport(id) ?? "" }))
         // Plan FO P3b — Direct mode's system prompt carries the debrief block while one runs.
         LLMService.debriefContext = { [weak self] in self?.guidedJobFlow.debriefBlock() }
         // Plan FY F3 — the device the identity line names. `isConnected` is the glasses link this
@@ -2495,10 +2674,13 @@ class AppState: ObservableObject, AppStateProtocol {
         currentLLMTask = nil
         speechService.stopSpeaking()
         llmService.clearHistory()
+        previousTurnUtterance = ""
         liveActivator.stop(currentMode, source: .appUI)
         manualFigureRequest = nil
         vaultFileRequest = nil
         deliveryComposerRequest = nil
+        closedJobReportReview = nil
+        approvedClosedJobReport = nil
         streamingTurn = nil
         pendingTranscript = nil
         transcriptionService.stopRecording()
@@ -2731,6 +2913,7 @@ class AppState: ObservableObject, AppStateProtocol {
             if let checkIn = self?.officeCheckIn, (try? await checkIn.sweep()) == .removed { return }
             try? await self?.officeJobs?.sweep()
             try? await self?.officeJobUpdates?.sweep()
+            try? await self?.officeDayRuns?.sweep()
             try? await self?.officeManuals?.sweep()
             await self?.officeReportPump?.tick()
             // Reports and receipts first; a recording is large and never urgent.
@@ -2825,6 +3008,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// A job file handed to the app, while it is being reviewed (Plan FO P3c). Nothing reaches
     /// `upcomingJobs` without the technician's tap on its sheet.
     let jobFiles = JobFileService()
+    /// "Record experience" on the phone and in the car (Plan IM P1). Its seams are in
+    /// `AppState+ExperienceRecorder.swift`.
+    lazy var experienceRecorder: ExperienceRecorder = makeExperienceRecorder()
     /// The lens cue last raised for an outstanding job question (Plan FO P3a). Held so the same
     /// question is not flashed again every time anything else about the session moves.
     private var lastJobQuestionCue: JobQuestionHUDCue.Cue?
@@ -2907,6 +3093,12 @@ class AppState: ObservableObject, AppStateProtocol {
     /// is on the phone at that moment where it lands (`JobListRouting`).
     @Published var jobListRequest: JobListRequest?
 
+    /// The stock screen should open its weekly count sheet when it next shows (Plan MY §6): set by
+    /// the Jobs tab when the reminder's request lands, consumed and cleared by the screen, which
+    /// decides against the list in front of it (`StockCountOpening`). Held here rather than in the
+    /// screen, so a tap that launched the app is still waiting when the screen first appears.
+    @Published var stockCountRequested = false
+
     /// Show the Jobs tab at `request`. Every surface that sends the wearer to a job comes through
     /// here, so a job's page is always pushed over the list and Back always returns to it.
     func openJobs(_ request: JobListRequest) {
@@ -2932,6 +3124,7 @@ class AppState: ObservableObject, AppStateProtocol {
         erasure.capturedManuals = CapturedManualStore.shared
         erasure.capturedManualDeliveryErasure = {CapturedManualOutbox.shared.forget($0)}
         erasure.learningCandidates = LearningCandidateStore.shared
+        erasure.experienceRecordings = ExperienceRecordingStore.shared
         erasure.learningEntries = LearningEntryStore.shared
         erasure.companyExperience = CompanyExperienceStore.shared
         // Plan IW P1: goals and the activity trail can name a person; forgetting them reaches both.
@@ -3082,42 +3275,36 @@ class AppState: ObservableObject, AppStateProtocol {
         Task { @MainActor in await self.runSpokenTurn(held.text) }
     }
 
-    var inConversation: Bool = false
+    var inConversation: Bool = false {
+        didSet {
+            guard inConversation != oldValue else { return }
+            if inConversation { recentConversation.began() } else { recentConversation.ended(at: Date()) }
+        }
+    }
 
+    /// When the wearer last took part in a conversation (Plan GE). Not `lastInteractionAt`, which
+    /// starts at launch and moves on a wake word heard by mistake.
+    private(set) var recentConversation = RecentConversation()
+
+    /// Fixed words, counts, the app's own case names and `SafeErrorSummary` only: never a name, a
+    /// part, a title, what was said or answered, an address, or an error's own words. The log is
+    /// saved to a file, shown in the Developer panel and goes in a day's or a job's support report.
+    /// `DebugEventGuardTests` lists every message built from a value, with why it's safe.
     func addDebugEvent(_ message: String) {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm:ss"
-        let timestamp = formatter.string(from: Date())
-        debugEvents.append("[\(timestamp)] \(message)")
+        let line = "[\(formatter.string(from: Date()))] \(message)"
+        debugEvents.append(line)
         if debugEvents.count > 80 {
             debugEvents.removeFirst(debugEvents.count - 80)
         }
-        Self.persistDebugEvent("[\(timestamp)] \(message)")
+        Self.persistDebugEvent(line)
     }
 
-    /// Append a debug event to Documents/debug-events.log (ring-capped at ~200 KB). Live console
-    /// attaches require an unlocked phone at the exact launch moment — this file can be pulled
-    /// off the device at leisure (`devicectl device copy from … Documents/debug-events.log`),
-    /// which makes field diagnosis survivable.
+    /// For the intents, which can run before there is an `AppState`. The same rule as
+    /// `addDebugEvent`.
     nonisolated static func persistDebugEvent(_ line: String) {
-        DispatchQueue.global(qos: .utility).async {
-            guard let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else { return }
-            let url = docs.appendingPathComponent("debug-events.log")
-            let data = Data((line + "\n").utf8)
-            if let handle = try? FileHandle(forWritingTo: url) {
-                defer { try? handle.close() }
-                if (try? handle.seekToEnd()) ?? 0 > 200_000 {
-                    // Cap: keep the newest half when the log outgrows ~200 KB.
-                    if let all = try? Data(contentsOf: url) {
-                        try? all.suffix(100_000).write(to: url)
-                    }
-                    _ = try? handle.seekToEnd()
-                }
-                try? handle.write(contentsOf: data)
-            } else {
-                try? data.write(to: url)
-            }
-        }
+        DebugEventLog.shared.append(line)
     }
 
     func recordCallback(url: URL, source: String) {
@@ -3235,6 +3422,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Wire the high-impact action confirmation gate (prompt-injection backstop) and have it
         // speak the prompt aloud so the user hears what they're approving while wearing the glasses.
         nativeToolRouter.confirmationCoordinator = toolConfirmationCoordinator
+        nativeToolRouter.approvalCardProvider = { [weak self] tool, args in self?.approvalCard(tool: tool, args: args) }
+        nativeToolRouter.onChooseAnotherWay = { [weak self] tool in self?.chooseAnotherWay(for: tool) ?? "" }
         // Plan GV: with the glasses away a camera tool may wait on a phone photo; its budget grows.
         nativeToolRouter.glassesCameraConnected = { [weak self] in self?.isConnected ?? false }
         // Plan LT §2: the private-span rule reads the Direct-mode turn's ledger.
@@ -3466,6 +3655,11 @@ class AppState: ObservableObject, AppStateProtocol {
         // Phase 4: glasses camera for OCR script capture (OCR uses the default OCRService seam).
         teleprompterService.camera = cameraService
         memoryRewind.wakeWordService = wakeWordService
+        // The status card reads `memoryRewind.isActive` through the app state, so a start or a
+        // stop redraws it: the room is never buffered without the card saying so.
+        memoryRewindObserver = memoryRewind.$isActive.removeDuplicates().dropFirst().sink { [weak self] _ in
+            Task { @MainActor in self?.objectWillChange.send() }
+        }
         videoRecorder.audioProvider = captureAudioRouter
         videoRecorder.ambientCaptionService = ambientCaptions
         // Stream-death auto-stop: announce it — the user can't tell from inside a pocket that
@@ -3515,11 +3709,14 @@ class AppState: ObservableObject, AppStateProtocol {
         retentionSources.conversations = conversationStore
         retentionSources.semanticMemory = userMemory
         retentionSources.sweepExportLeases = {
-            StagedExportCoordinator.scavengeAll() + DiagnosticExportCoordinator.shared.scavenge()
+            StagedExportCoordinator.scavengeAll() + RetiredDiagnosticExports.removeAll()
         }
         retentionSources.erasureLedger = erasureLedger
         // Plan KM P2: each handover sent to this phone's owner as an expert, on its own period.
         retentionSources.assistingHandovers = AssistingHandoverStore.shared
+        // Plan IM decision 2: experience-recording audio goes 30 days after it was recorded, on the
+        // scheduler's cadence as well as at launch and when the recorder opens.
+        retentionSources.experienceRecordings = ExperienceRecordingStore.shared
         let scheduler = RetentionScheduler(
             targets: RetentionScheduler.targets(sources: retentionSources),
             audit: hipaaService)
@@ -3547,6 +3744,7 @@ class AppState: ObservableObject, AppStateProtocol {
             erasureStores.capturedManuals = CapturedManualStore.shared
             erasureStores.capturedManualDeliveryErasure = {CapturedManualOutbox.shared.forget($0)}
             erasureStores.learningCandidates = LearningCandidateStore.shared
+            erasureStores.experienceRecordings = ExperienceRecordingStore.shared
             erasureStores.learningEntries = LearningEntryStore.shared
             erasureStores.companyExperience = CompanyExperienceStore.shared
             erasureStores.goals = GoalStore.shared
@@ -3571,6 +3769,8 @@ class AppState: ObservableObject, AppStateProtocol {
             }
             Task { @MainActor in await ErasureReplay.replay(ledger: ledger, sources: replaySources) }
         }
+        // Plan NJ §7: an organisation's pin on the mode, in force from the stored profile.
+        hipaaService.applyOrganisationPin()
         if Config.hipaaMode {
             hipaaService.log(action: "APP_LAUNCHED", detail: "HIPAA mode active, retention: \(Config.hipaaRetentionDays) days")
         }
@@ -3623,23 +3823,23 @@ class AppState: ObservableObject, AppStateProtocol {
         // Offline field queue (Plan T): feed captured photos into the durable queue, surface the
         // offline/reconnect state hands-free, and flush on the rising edge of connectivity.
         FieldSessionService.shared.offlineQueue = offlineQueue
-        _ = connectivityHandoff   // built before the first path edge, so it starts from the real state
-        // Plan GE: the offline announcement now belongs to the handoff, which says it once per
-        // episode (not on every flap) and mentions saved work only when the queue holds some. The
-        // rising-edge sync line stays here, and stays conditional on queued items.
-        reachability.onChange = { [weak self] online in
+        // A closed Workiz job queues its report on its own; no share is needed (the sink guards it).
+        FieldSessionService.shared.onRecordEnded = { [weak self] record in
             guard let self else { return }
-            if online {
-                let n = self.offlineQueue.pendingCount
-                if let line = HandoffAnnouncer.syncLine(queuedItems: n) {
-                    self.glassesDisplay.flash(n == 1
-                        ? String(localized: "Back online — syncing 1 item")
-                        : String(localized: "Back online — syncing \(n) items"))
-                    self.connectivityHandoff.noteSyncLineSpoken()
-                    Task { await self.speechService.speak(line, source: .statusNotice) }
-                }
-            }
-            Task { await self.connectivityHandoff.pathChanged(online: online) }
+            self.workizSink.enqueue(record)
+            Task { await self.syncEngine.flush() }
+        }
+        FieldSessionService.shared.sendReportToPlatform = { [weak self] record in
+            guard let self, self.workizReportEligible(sessionID: record.sessionId) else { return nil }
+            self.sendReportToWorkiz(sessionID: record.sessionId)
+            return self.workizSink.statusLine(sessionID: record.sessionId)
+        }
+        _ = connectivityHandoff   // built before the first path edge, so it starts from the real state
+        // Plan GE: every announcement the network causes belongs to the handoff, the sync line
+        // included. It speaks only when someone is likely to hear it (`HandoffAudience`). The flush
+        // chained below runs either way.
+        reachability.onChange = { [weak self] online in
+            self?.connectivityHandoff.connectionEdge(online: online)
         }
         llmService.onCloudAttempt = { [weak self] error in
             self?.connectivityHandoff.noteCloudAttempt(error: error)
@@ -3664,6 +3864,9 @@ class AppState: ObservableObject, AppStateProtocol {
             } else {
                 self.syncEngine.runMaintenance()
             }
+            // Plan NK, Decision 3: the first launch of a day sends what the last day left, through
+            // the queue (it waits there while offline).
+            await self.clinicWorkbook.sendOnLaunchIfDue()
         }
 
         // Register live translation tool with its service reference
@@ -3680,6 +3883,17 @@ class AppState: ObservableObject, AppStateProtocol {
         var teleprompterTool = TeleprompterTool(service: teleprompterService, documentStore: documentStore)
         teleprompterTool.activeNamespace = { memoryForNamespace.activePersonaId ?? "global" }
         nativeToolRegistry.register(teleprompterTool)
+
+        // Moving through the active tour by voice (Plan NV P2).
+        var tourTool = TourTool()
+        tourTool.activeTour = { [weak self] in
+            guard let persona = self?.activePersona, let plan = persona.tour else { return nil }
+            return (persona.id, persona.name, plan)
+        }
+        tourTool.save = { [weak self] plan, id in self?.setTour(plan, forPersonaId: id) }
+        tourTool.allTours = { Config.enabledPersonas.compactMap { p in p.tour.map { (p.id, p.name, $0) } } }
+        tourTool.start = { [weak self] id in self?.startTour(personaId: id) }
+        nativeToolRegistry.register(tourTool)
 
         // Wire translation output to TTS
         liveTranslation.onTranslation = { [weak self] translation in
@@ -3755,9 +3969,8 @@ class AppState: ObservableObject, AppStateProtocol {
         NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification,
                                                object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.medicalExportService.leases.handleBackground() }
-            // A diagnostics bundle is the same bargain: written for one share, gone when the
-            // screen that asked for it is.
-            Task { @MainActor in DiagnosticExportCoordinator.shared.handleBackground() }
+            // The other families, reports included, are the same bargain. A file that's still
+            // being shared or saved is kept until that ends.
             Task { @MainActor in StagedExportCoordinator.handleBackgroundAll() }
             // Plan JM P3: the question kept for the recogniser comparison is the same bargain.
             Task { @MainActor in self?.transcriptionService.forgetKeptUtterance() }
@@ -4058,7 +4271,8 @@ class AppState: ObservableObject, AppStateProtocol {
         ProjectContextService.shared.configure(
             documentStore: documentStore,
             activeProjectId: { [weak self] in self?.activePersona?.id },
-            activeProjectName: { [weak self] in self?.activePersona?.name }
+            activeProjectName: { [weak self] in self?.activePersona?.name },
+            activeTour: { [weak self] in self?.activePersona?.tour.flatMap { TourLock.isUsable($0) ? $0 : nil } }
         )
 
         // Configure Study Mode — generates decks from documents via the text→JSON LLM call;
@@ -4099,14 +4313,20 @@ class AppState: ObservableObject, AppStateProtocol {
             VaultEmbeddingUpgrade.start(store: documentStore)
         }
         ScriptModelAssets.shared.prepareForManualsIfInUse()
+        // A re-index stops for a live turn and carries on after it.
+        VaultEmbeddingUpgrade.shared.seams.isTurnLive = { [weak self] in self?.isTurnLiveForIndexing ?? false }
         Task { [documentStore] in
             // The search-trained model (Plan KQ P2) loads before the first re-index pass, so a
             // vault already on it isn't started towards the fallback during the ~3.5 s load.
             if Config.fieldAssistManualSearchModel == .searchTrained, await SearchModelRuntime.load() {
                 documentStore.fieldAssistEmbedder = Embedder.fieldAssist()
             }
+            await VaultEmbeddingUpgrade.shared.requestMissingModel()
             await PassageLocationMigration.run(store: documentStore)
             VaultEmbeddingUpgrade.start(store: documentStore)
+            // The developer's retrieval run (Plan NY P2), once the manual-search model and the
+            // re-index are under way: nothing at all unless its launch argument switched it on.
+            RetrievalPhoneRun.startIfEnabled(documentStore: documentStore, llm: self.llmService)
         }
         // Plan KQ P2b: a profile that pins (or stops pinning) the manual-search model moves the
         // vaults as the Settings picker would; a pass with nothing to do changes nothing.
@@ -4597,9 +4817,9 @@ class AppState: ObservableObject, AppStateProtocol {
             if !Config.organizationForbidsVanStock {
                 input.vanStock = VanStockStore.shared.log.items
             }
-            // The open job's vault, else the vault Field Assist opens on.
+            // The open job's vault, else the one new jobs start on, else none (Plan NN).
             if let vault = field.activeVault?.manifest
-                ?? VaultRegistry.shared.manifest(id: Config.fieldAssistDefaultVaultId) {
+                ?? JobVaults.shared.settledVaultId.flatMap({ VaultRegistry.shared.manifest(id: $0) }) {
                 input.vaults = [vault]
             }
             input.trades = FieldTradeSetting.current.trades
@@ -4987,7 +5207,7 @@ class AppState: ObservableObject, AppStateProtocol {
             .removeDuplicates()
             .sink { [weak self] notice in
                 guard let self else { return }
-                self.addDebugEvent(notice)
+                self.addDebugEvent("Camera: update notice")
                 guard self.compatibilityNotices.claim(notice) else { return }
                 Task { await self.speechService.speak(notice, source: .statusNotice) }
             }
@@ -5120,6 +5340,16 @@ class AppState: ObservableObject, AppStateProtocol {
             .removeDuplicates()
             .sink { _ in CarPlaySceneDelegate.current?.refreshJobsTab() }
         cancellables.append(upcomingJobsToken)
+
+        // The car's Jobs list carries "Record experience" (Plan IM P1), whose row reads Stop while
+        // a recording runs. The store's first touch also deletes audio past its 30 days.
+        let experienceToken = experienceRecorder.$phase
+            .map(\.isBusy)
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { _ in CarPlaySceneDelegate.current?.refreshJobsTab() }
+        cancellables.append(experienceToken)
+        ExperienceRecordingStore.shared.sweepExpiredAudio()
 
         // Auto-present the interactive HUD task card (Display Phase 3 / Plan X) when a
         // Playbook session starts; the router self-dismisses when the workflow ends.
@@ -5402,10 +5632,9 @@ class AppState: ObservableObject, AppStateProtocol {
         hudLauncher.startProcedure = { [weak self] id in
             guard let self else { return }
             do {
-                if FieldSessionService.shared.activeSession == nil {
-                    try FieldSessionService.shared.startSession(vaultId: Config.fieldAssistDefaultVaultId, assetId: nil)
-                }
-                _ = try FieldSessionService.shared.startProcedure(id: id)
+                try JobVaults.shared.startProcedureFromLens(id, sessions: .shared, showVault: { name in
+                    self.glassesDisplay.flash(name)
+                })
                 self.hudRouter.startTask(self.procedureHUDSource)
             } catch {
                 self.glassesDisplay.flash("⚠️ \(error.localizedDescription)")
@@ -6195,6 +6424,10 @@ class AppState: ObservableObject, AppStateProtocol {
     /// The picker edits this conversation even if the live thread changes while it is open.
     var manualPickerThreadID: String?
     @Published var showManualPicker = false
+    /// The Field Assist tile needs a vault for its job (Plan NN): the picker, and the tile to carry
+    /// on with once one is chosen.
+    @Published var jobVaultPickerPresented = false
+    private var quickActionAwaitingVault: QuickAction?
     /// Plan NH: the Standard subscription sheet, opened by a refusal at zero, by the Home line and
     /// by the allowance notification. Presented from the root, like the manual picker.
     @Published var subscriptionSheetPresented = false
@@ -6219,6 +6452,53 @@ class AppState: ObservableObject, AppStateProtocol {
 
     /// Non-nil while the Mail or Messages composer should be presented.
     @Published var deliveryComposerRequest: DeliveryComposerRequest?
+    @Published var closedJobReportReview: ClosedJobReportReview?
+    private var approvedClosedJobReport: (ClosedJobReportReview, ReportTranscriptPolicy.Choice)?
+
+    private func prepareClosedJobReport(_ sessionID: String) -> String {
+        let policy = DeliveryPolicy(settings: Config.deliverySettings)
+        guard let channel = policy.defaultChannel else {
+            return String(localized: "No channel is allowed for job reports. Set one up under Settings → Field Assist → Job Reports.")
+        }
+        switch policy.decide(channel: channel) {
+        case .refused(let reason): return reason
+        case .allowed(let recipients):
+            closedJobReportReview = ClosedJobReportReview(
+                sessionID: sessionID, plan: .make(channel: channel, recipients: recipients))
+            return String(localized: "The report is ready to review on this device.")
+        }
+    }
+
+    private func appendingPendingJobClose(to reply: String, after utterance: String,
+                                          generation: UInt64) -> String {
+        guard conversationReset.isCurrent(generation),
+              let line = guidedJobFlow.finishPendingVoiceClose(after: utterance) else { return reply }
+        return [reply, line].filter { !$0.isEmpty }.joined(separator: "\n\n")
+    }
+
+    func approveClosedJobReport(_ review: ClosedJobReportReview, choice: ReportTranscriptPolicy.Choice) {
+        guard closedJobReportReview?.id == review.id else { return }
+        approvedClosedJobReport = (review, choice)
+        closedJobReportReview = nil
+    }
+
+    func presentApprovedClosedJobReport() {
+        guard let (review, choice) = approvedClosedJobReport else { return }
+        approvedClosedJobReport = nil
+        guard let record = FieldSessionService.shared.workRecord(sessionId: review.sessionID) else { return }
+        presentJobReport(record, sessionID: review.sessionID, plan: review.plan, choice: choice)
+    }
+
+    func presentJobReport(_ record: WorkRecord, sessionID: String, plan: ReportSendPlan,
+                          choice: ReportTranscriptPolicy.Choice) {
+        let delivery = FieldSessionService.shared.reportDelivery(
+            for: plan.channel, canSendAttachments: plan.canSendAttachments, sessionId: sessionID,
+            recipients: plan.recipients, transcriptChoice: choice)
+        presentDelivery(DeliveryRequest.make(
+            record: record, channel: plan.channel, recipients: plan.recipients,
+            attachments: delivery.attachments, clipPlan: delivery.clipPlan,
+            clipItems: delivery.clipItems, transcript: delivery.transcript))
+    }
     /// A My Day card's draft in the platform composer (Plan KT §7.1), presented from the root.
     @Published var draftComposerRequest: DraftComposerRequest?
     /// The My Day page, asked for by a card's notification (Plan KT §5.3).
@@ -6252,8 +6532,12 @@ class AppState: ObservableObject, AppStateProtocol {
     @Published var deliveryShareItem: ShareItem?
     /// The offer to send a support report, raised when an AI turn fails (support ask 2026-09-26).
     @Published var supportPrompt: SupportPrompt?
-    /// The support report being reviewed before it is sent.
-    @Published var supportReportRequest: SupportReportRequest?
+    /// The report screen, from any way in but *Report this reply*, which opens it over the
+    /// conversation it's in.
+    @Published var reportRequest: ReportScreenRequest?
+    /// What the self-test last came to, by test, since the app opened. A report has each test's
+    /// name, pass or fail, time and fixed reason, and never its message.
+    var selfTestOutcomes: [String: SubsystemTestRunner.Outcome] = [:]
     @Published var pilotReportDays: [Date] = []
 
     // MARK: - Display offer (Plan LC §1)
@@ -6331,7 +6615,7 @@ class AppState: ObservableObject, AppStateProtocol {
         }
         request = CapturedManualOutbox.shared.forPresentation(request)
         if let note = resolution.note {
-            addDebugEvent(note)
+            addDebugEvent("Report route changed from \(staged.channel.rawValue) to \(resolution.channel.rawValue)")
             Task { await speechService.speak(note, source: .job) }
         }
         switch resolution.channel {
@@ -6365,7 +6649,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 ])
                 await MainActor.run {
                     guard let self else { return }
-                    if let reply { self.addDebugEvent(reply) }
+                    // Never the tool's reply, which can name who it went to.
+                    if reply != nil { self.addDebugEvent("Handed to \(channel)") }
                     self.finishDelivery(request, outcome: .handedOff)
                 }
             }
@@ -6480,7 +6765,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// A team-learning file opened from Mail, Messages, AirDrop or Files.
     func openTeamLearningFile(_ url: URL) {
         LearningBundleIntake.shared.open(url)
-        if let line = LearningBundleIntake.shared.lastMessage { addDebugEvent(line) }
+        addDebugEvent("Team-learning file opened")
     }
 
     /// A composer closed, a share finished, or a hand-off returned. One place, so the record's own
@@ -6493,7 +6778,7 @@ class AppState: ObservableObject, AppStateProtocol {
         if request.payload.learningBundle != nil {
             LearningBundleOutbox.shared.completed(request, outcome: outcome)
             addDebugEvent(outcome.isSent
-                ? "Team learnings sent by \(request.channel.label)."
+                ? "Team learnings sent by \(request.channel.rawValue)."
                 : "Team learnings not confirmed sent — they stay waiting on this phone.")
             return
         }
@@ -6502,27 +6787,27 @@ class AppState: ObservableObject, AppStateProtocol {
         if let sent = request.payload.expertHandover {
             ExpertHandoverService.shared.completed(request, outcome: outcome)
             addDebugEvent(outcome.isSent
-                ? "Job handover sent to \(sent.expert.name) by \(request.channel.label), update \(sent.generation)."
-                : "Job handover to \(sent.expert.name) not confirmed sent.")
+                ? "Job handover sent by \(request.channel.rawValue), update \(sent.generation)."
+                : "Job handover not confirmed sent.")
             return
         }
         // Kept rule chains belong to no job either (Plan JJ P3): no job's log or report flag
         // follows them, and the chains stay kept on the phone whatever happened to the share.
         if request.payload.ruleChains != nil {
             addDebugEvent(outcome.isSent
-                ? "Kept rule chains shared by \(request.channel.label)."
+                ? "Kept rule chains shared by \(request.channel.rawValue)."
                 : "Kept rule chains not shared; they stay kept on this phone.")
             return
         }
         FieldSessionService.shared.completeDelivery(request, outcome: outcome)
         // A parts order is not the job report: no send-queue entry follows it, and what is said
         // about it names the order, never the report.
-        if let order = request.payload.partsOrder {
+        if request.payload.partsOrder != nil {
             switch outcome {
             case .sent:
-                addDebugEvent("Parts order sent by \(request.channel.label): \(order.spokenList).")
-            case .failed(let reason):
-                addDebugEvent("Parts order failed: \(reason)")
+                addDebugEvent("Parts order sent by \(request.channel.rawValue).")
+            case .failed:
+                addDebugEvent("Parts order failed.")
                 Task { await speechService.speak("The parts order could not be sent. The request is still waiting on the job.", source: .job) }
             case .cancelled, .saved, .handedOff:
                 addDebugEvent("Parts order not confirmed sent — the request stays waiting on the job.")
@@ -6535,9 +6820,9 @@ class AppState: ObservableObject, AppStateProtocol {
         if jobSends.owns(request) { jobSends.completePresented(outcome: outcome) }
         switch outcome {
         case .sent:
-            addDebugEvent("Job report sent by \(request.channel.label).")
-        case .failed(let reason):
-            addDebugEvent("Job report failed: \(reason)")
+            addDebugEvent("Job report sent by \(request.channel.rawValue).")
+        case .failed:
+            addDebugEvent("Job report failed.")
             Task { await speechService.speak("The job report could not be sent. It is still saved and queued.", source: .job) }
         case .cancelled, .saved, .handedOff:
             addDebugEvent("Job report not confirmed sent — it stays in the queue.")
@@ -7097,6 +7382,9 @@ class AppState: ObservableObject, AppStateProtocol {
         if !(Config.agentModeEnabled && Config.mcpServerEnabled) {
             MCPGlassesServer.shared.stop()
         }
+        // Plan NJ §7: a profile that pins Medical Compliance or Local Only on, or stops pinning it.
+        hipaaService.applyOrganisationPin()
+        MedicalEgressCoordinator.announceModeChange()
     }
 
     /// Start the dev-only MCP glasses server (Plan E) with this AppState's services.
@@ -7110,6 +7398,19 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Capture a photo and send it to the LLM for analysis (manual camera button).
     /// Execute a QuickAction by type — used by widget deep links and overlay.
     func executeQuickAction(_ action: QuickAction) async {
+        await executeQuickAction(action, jobVaultId: nil)
+    }
+
+    /// The vault was picked on the phone for the tile that asked: carry on with it.
+    func continueQuickAction(jobVaultId: String) async {
+        guard let action = quickActionAwaitingVault else { return }
+        quickActionAwaitingVault = nil
+        errorMessage = nil
+        await executeQuickAction(action, jobVaultId: jobVaultId)
+    }
+
+    /// `jobVaultId` is the vault picked for the job this action starts; nil uses the settled one.
+    private func executeQuickAction(_ action: QuickAction, jobVaultId: String?) async {
         if action.id == QuickAction.myManuals.id {
             guard PersonalManualLibrary.canManage else { return }
             manualPickerThreadID = conversationStore.activeThreadId
@@ -7120,8 +7421,19 @@ class AppState: ObservableObject, AppStateProtocol {
         // on. The prompt that follows is only the introduction.
         if action.id == QuickAction.fieldAssist.id, Config.fieldAssistActive,
            FieldSessionService.shared.activeSession == nil {
+            let selection = JobVaults.shared.decision().selection
+            guard let vaultId = jobVaultId ?? selection.vaultId else {
+                // Plan NN: the phone asks, or says why not. The watch, a temple tap and the lens run
+                // this tile too, so it is also said where they show it.
+                errorMessage = JobVaults.shared.message(for: selection)
+                glassesDisplay.flash(JobVaults.shared.lensMessage(for: selection))
+                quickActionAwaitingVault = action
+                jobVaultPickerPresented = true
+                return
+            }
             do {
-                try guidedJobFlow.startJob(vaultId: Config.fieldAssistDefaultVaultId)
+                JobVaults.shared.showVault(vaultId)
+                try guidedJobFlow.startJob(vaultId: vaultId)
             } catch {
                 errorMessage = error.localizedDescription
                 return
@@ -7704,7 +8016,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // Pause proactive alerts (non-essential background work)
         proactiveAlerts.pauseAlerts()
 
-        // Suspend privacy filter (Gaussian blur is GPU-intensive, not visible when backgrounded)
+        // The blur needs the GPU, which a backgrounded app is refused. Suspended means the relay
+        // drops every frame while the blur is on, never that frames go out unblurred, so a stream
+        // with the blur on holds its last picture until the app is back
+        // (`BroadcastFrameKeepAlive`, `LiveStreamAwayNotice`).
         privacyFilter.suspend()
 
         // Log the optimization for diagnostics
@@ -7783,6 +8098,16 @@ class AppState: ObservableObject, AppStateProtocol {
                 SceneNarrationService.shared.noteInterruption(.realtimeSession, active: active)
             }
         cancellables.append(realtimeNarrationToken)
+        // Plan GE: a live session that has just ended is a conversation that has just ended. The
+        // first value is the state at launch, not an ending.
+        let realtimeEndedToken = Publishers.CombineLatest(
+            geminiLiveSession.$isActive, openAIRealtimeSession.$isActive)
+            .map { $0 || $1 }
+            .removeDuplicates()
+            .dropFirst()
+            .filter { !$0 }
+            .sink { [weak self] _ in self?.recentConversation.liveSessionEnded(at: Date()) }
+        cancellables.append(realtimeEndedToken)
         // …and the same omission again: `.cameraUnavailable` shipped with halt copy, a Settings
         // line and tests, and nothing raised it either. Narration reads `cameraService.latestFrame`
         // and never starts the camera, so with no stream the loop ticked against a nil or frozen
@@ -8626,15 +8951,35 @@ class AppState: ObservableObject, AppStateProtocol {
                 let turnGeneration = self.conversationReset.currentGeneration
                 // Which half failed decides what is spoken (see `capturePhotoAndSend`).
                 var photoCaptured = false
+                var devicePhoto: Data?
+                var photoFilingLine: String?
+                let photoTurnWasPrivate = PrivateConversationGate.skips(.photoTurnToLibrary)
                 self.didNarrateModelSwitchThisTurn = false
 
                 self.turnBackgroundTime.turnBegan(appInBackground: UIApplication.shared.applicationState == .background)
                 self.currentLLMTask = Task { [self] in
                     await ConversationTurnRunner.run(.init(
                         send: {
-                            // Capture and send to LLM concurrently — no extra round-trip speech
                             let grabStartedAt = Date()
-                            let photoData = try await self.cameraService.capturePhoto()
+                            let photoData: Data
+                            if self.isConnected {
+                                photoData = try await self.cameraService.capturePhoto()
+                            } else {
+                                let sessions = FieldSessionService.shared
+                                let jobID = sessions.activeSession?.id
+                                let outcome = await self.phonePhotos.preCapture(hint: PhoneCapturePolicy.framingHint(
+                                    forTool: jobID == nil ? nil : "photo_log"))
+                                try Task.checkCancellation()
+                                if outcome == .cancelled { throw CancellationError() }
+                                guard let captured = outcome.photo else { throw PhonePhotoError(outcome: outcome) }
+                                devicePhoto = captured
+                                photoData = captured
+                                PrivacyLog.camera(.phone, .photoCaptured, bytes: captured.count)
+                                if let jobID, sessions.activeSession?.id == jobID {
+                                    let result = self.jobPhotoEvidence.attach(imageData: captured, origin: .photoLog)
+                                    photoFilingLine = result.problem ?? String(localized: "The photo is on the job.")
+                                }
+                            }
                             TurnRecorder.addFrameGrabTime(since: grabStartedAt)
                             try Task.checkCancellation()
                             // Restore audio for wake word after camera capture (camera reconfigures for Bluetooth)
@@ -8642,24 +8987,31 @@ class AppState: ObservableObject, AppStateProtocol {
                             photoCaptured = true
                             self.stageAnswerPicture(photoData)   // Plan LC §5
 
-                            return try await self.llmService.sendMessageCascading(
-                                query,
-                                locationContext: self.locationService.locationContext,
-                                imageData: photoData,
-                                memoryContext: self.memoryContextForPrompt(query: query),
-                                onModelSwitch: { [weak self] from, to, failure, error in
-                                    await self?.narrateModelSwitch(from: from, to: to, failure: failure, error: error)
-                                }
-                            )
+                            return try await PhotoLogTool.$existingVoicePhoto.withValue(photoFilingLine) {
+                                try await self.llmService.sendMessageCascading(
+                                    query,
+                                    locationContext: self.locationService.locationContext,
+                                    imageData: photoData,
+                                    memoryContext: self.memoryContextForPrompt(query: query),
+                                    onModelSwitch: { [weak self] from, to, failure, error in
+                                        await self?.narrateModelSwitch(from: from, to: to, failure: failure, error: error)
+                                    }
+                                )
+                            }
                         },
                         postProcess: { rawResponse in
                             var response = Config.userMemoryEnabled ? self.userMemory.parseAndExecuteCommands(in: rawResponse, userUtterance: query, threadID: self.conversationStore.activeThreadId, readUntrustedOutput: self.llmService.turnToolLedger.readUntrustedOutput) : rawResponse
+                            // Plan NN §5: the model's own words, before the app's notices are added.
+                            response = self.screenDirectReply(response, question: query, noManualOnly: true)
                             // Phone-camera captures must announce themselves (see captureAndAnalyzePhoto).
-                            if GlassesSupportPolicy.isSupported, self.cameraService.lastCaptureSource == .phone {
+                            if devicePhoto != nil {
+                                let notice = String(localized: "Photo taken with this device's camera.")
+                                response = [notice, photoFilingLine, response].compactMap { $0 }.joined(separator: " ")
+                            } else if GlassesSupportPolicy.isSupported, self.cameraService.lastCaptureSource == .phone {
                                 response = "From the phone camera — the glasses weren't available. " + response
                             }
                             // Plan NA §4: a photo answer is a Direct reply too.
-                            return self.screenDirectReply(response, question: query)
+                            return self.screenDirectReply(response, question: query, noManualOnly: false)
                         },
                         accept: { response in
                             guard self.conversationReset.isCurrent(turnGeneration) else {
@@ -8696,7 +9048,7 @@ class AppState: ObservableObject, AppStateProtocol {
                             // Speak a human sentence; raw error internals (DecodingError
                             // paths, model module trees) go to the log only — live-traced:
                             // TTS once read out "keyNotFound(path: [language_model…".
-                            let line = SpokenErrorPolicy.photoFailureLine(
+                            let line = (error as? PhonePhotoError)?.outcome.userNotice ?? SpokenErrorPolicy.photoFailureLine(
                                 for: error, photoCaptured: photoCaptured,
                                 narrateModelFailures: Config.narrateModelSwitchesEnabled,
                                 gap: self.llmService.credentialGap(behind: error),
@@ -8704,7 +9056,8 @@ class AppState: ObservableObject, AppStateProtocol {
                             if photoCaptured {
                                 self.lastResponse = String(localized: "Photo analysis failed: \(error.localizedDescription)")
                             } else {
-                                PrivacyLog.camera(.glasses, .captureRejected, error: SafeErrorSummary(error))
+                                PrivacyLog.camera(error is PhonePhotoError ? .phone : .glasses,
+                                                  .captureRejected, error: SafeErrorSummary(error))
                                 self.lastResponse = String(localized: "Photo failed: \(error.localizedDescription)")
                             }
                             if let line { await self.speechService.speak(line, source: .errorLine) }
@@ -8715,6 +9068,10 @@ class AppState: ObservableObject, AppStateProtocol {
                             self.speechService.stopThinkingSound()
                             self.turnBackgroundTime.turnEnded()
                             await self.resumeListeningOrReturnToWakeWord(ensureEngine: true)
+                            // Ask for Photos access after this turn's camera and model have finished.
+                            if let devicePhoto {
+                                self.cameraService.fileCaptureToLibrary(devicePhoto, fromPrivateTurn: photoTurnWasPrivate)
+                            }
                         },
                         waitForAnnouncement: { await self.turnAnnouncement.waitUntilSpoken() },
                         utterance: query
@@ -8836,7 +9193,7 @@ class AppState: ObservableObject, AppStateProtocol {
         let context = smartCameraContext
         // Plan JW P0: "show me the table" with cited pages to show is `show_source`'s turn, and a
         // fault code to look up in the manuals is the manuals' turn.
-        if SmartCameraPolicy.isManualTurn(query, context: context) { return false }
+        if SmartCameraPolicy.isManualTurn(query, context: context) || readsSafetyNotes(for: query) { return false }
         if cameraService.readinessNow.hasFreshVisualEvidence { return true }
         let behavior = Config.activePresetCameraBehavior
         if behavior == "always" { return true }
@@ -8882,7 +9239,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // live one, not a capture, not the cooldown's follow-up. Nor does a fault code to look up
         // in the manuals there are to search.
         let context = smartCameraContext
-        if SmartCameraPolicy.isManualTurn(query, context: context) { return nil }
+        if SmartCameraPolicy.isManualTurn(query, context: context) || readsSafetyNotes(for: query) { return nil }
 
         // Already have a live frame? Use it (cheapest path).
         if let existing = currentVisionFrameDataIfAvailable(scope: scope,
@@ -9204,11 +9561,14 @@ class AppState: ObservableObject, AppStateProtocol {
 
     /// Plan GE: close a phone turn that needed no model — a deterministic tool answer or the hold
     /// line — in the tier-0 shape: record it (marked as answered on the phone), speak, resume.
-    private func finishPhoneTurnWithoutModel(_ reply: String, threadId: String?, admissionID: UUID) async {
+    private func finishPhoneTurnWithoutModel(_ reply: String, threadId: String?,
+                                             admissionID: UUID, useLocalVoice: Bool = false,
+                                             manual: ManualReply? = nil) async {
         lastResponse = reply
+        var messageID: String?
         if persistsConversation {
-            conversationStore.appendMessage(role: "assistant", content: reply, answeredOnDevice: true,
-                                            toThread: threadId)
+            messageID = conversationStore.appendMessage(role: "assistant", content: reply, answeredOnDevice: true,
+                                                        toThread: threadId)
         } else {
             notePrivateTurn(role: "assistant", content: reply)
         }
@@ -9217,7 +9577,7 @@ class AppState: ObservableObject, AppStateProtocol {
         guard spokenTurnGate.ownsRouting(admissionID) else { return }
         startStopListener()
         TurnRecorder.handOffToSpeech()
-        await speechService.speak(reply, source: .phoneAnswer)
+        await sayReply(reply, manual: manual, messageID: messageID, source: .phoneAnswer, onDeviceOnly: useLocalVoice)
         guard spokenTurnGate.ownsRouting(admissionID) else { return }
         stopStopListener()
         isProcessing = false
@@ -9421,6 +9781,10 @@ class AppState: ObservableObject, AppStateProtocol {
     }
 
     func handleTranscription(_ transcript: String) async {
+        // Plan GE: the wearer is here, and hears what the network does next.
+        if !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            recentConversation.wearerSpoke(at: Date())
+        }
         // The electrical trade's spoken sizes, written as printed (Plan KD P0), before anything
         // reads the words — the job question, the commands and the model alike.
         let heard = Config.fieldAssistEnabled
@@ -9448,6 +9812,7 @@ class AppState: ObservableObject, AppStateProtocol {
         }
 
         currentTranscription = heard
+        previousTurnUtterance = turnUtterance
         turnUtterance = heard
         isListening = false
         errorMessage = nil
@@ -9477,6 +9842,20 @@ class AppState: ObservableObject, AppStateProtocol {
         // Whether this turn is saved, decided once, now: a private conversation that ends while the
         // turn is still running (a disconnect) never lets its reply into the stored conversation.
         let turnPersists = persistsConversation
+
+        // Help questions get a phone answer before the job and action handlers see them.
+        if let request = AppHelp.request(text) {
+            pendingAgentTurn = false
+            let reply = AppHelpEnvironment.current().answer(request)
+            guidedJobFlow.prepareThreadForTurn(manuallyTriggered ? .tapToTalk : .wakeWord)
+            let (threadID, _) = recordVoiceQuestion(text)
+            isProcessing = true
+            TurnRecorder.beginTurn()
+            hudAnswerCard.beginTurn(question: text)
+            await finishPhoneTurnWithoutModel(reply, threadId: threadID, admissionID: admissionID,
+                                               useLocalVoice: true)
+            return
+        }
 
         // Pre-LLM voice-command chain (Plan BG P2): teleprompter, HUD task card, HUD launcher
         // selection/open, and the intent-ignore filter each get first crack at the transcript. The
@@ -9664,12 +10043,15 @@ class AppState: ObservableObject, AppStateProtocol {
         // can serve with no model is answered here; one nothing on the phone can think through is
         // held for the cloud; anything else goes to the on-device model through the route below.
         var handoffPlan = connectivityHandoff.planTurn(query)
-        if case .deterministic = handoffPlan {
+        if handoffPlan.answersWithoutModel {
             isProcessing = true
             TurnRecorder.beginTurn()
+            let generation = conversationReset.currentGeneration
             if let reply = await phoneReplyWithoutModel(handoffPlan, query: query) {
                 guard spokenTurnGate.ownsRouting(admissionID) else { return }
-                await finishPhoneTurnWithoutModel(reply, threadId: turnThreadId, admissionID: admissionID)
+                let reply = appendingPendingJobClose(to: reply, after: query, generation: generation)
+                await finishPhoneTurnWithoutModel(reply, threadId: turnThreadId, admissionID: admissionID,
+                                                  manual: handoffPlan.manualReply)
                 return
             }
             guard spokenTurnGate.ownsRouting(admissionID) else { return }
@@ -9704,6 +10086,7 @@ class AppState: ObservableObject, AppStateProtocol {
             agentModeEnabled: Config.agentModeEnabled,
             agentModelDownloaded: Config.agentModelDownloaded,
             cloudAgentId: cloudAgentId,
+            activeIsOnDevice: Config.activeModel.map { LLMService.isOnDeviceProvider($0.llmProvider) } ?? false,
             localAgentEnabled: Config.localAgentEnabled,
             isPhoto: hasImage,
             autoRoutingEnabled: Config.autoModelRoutingEnabled,
@@ -9777,6 +10160,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan LA: the quiet-ending verdict, decided once in `accept` (so the saved reply carries
         // its mark) and acted on in `speak`. Stays nil with the setting off.
         let quietEnding = QuietEndingBox()
+        // Plan MV P1: a reply the app wrote with safety notes in it, in pieces, for saying it.
+        let manualReply = ManualReplyScope.Box()
         let ledgerGenerationAtStart = llmService.turnToolLedger.generation
 
         // Run the turn inside a tracked, cancellable task (Plan BG P2). Barge-in / stop / cancel
@@ -9865,7 +10250,7 @@ class AppState: ObservableObject, AppStateProtocol {
                             // to Hermes, and hasn't agreed to their turn going elsewhere instead.
                             throw refusal
                         } catch {
-                            addDebugEvent("Hermes failed (\(error.localizedDescription)) — using normal path")
+                            addDebugEvent("Hermes failed (\(SafeErrorSummary(error))) — using normal path")
                         }
                     }
                     if useLocalAgent {
@@ -9909,7 +10294,11 @@ class AppState: ObservableObject, AppStateProtocol {
                     nowPlayingAtStart = nil  // consumed for this turn
                     return settlePhoneModelReply(rawResponse, query: query, answeredOnPhone: answeredOnPhone)
                 },
-                postProcess: { [self] rawResponse in
+                postProcess: { [self] sent in
+                    let rawResponse = appendingPendingJobClose(to: sent, after: query, generation: turnGeneration)
+                    // Plan MV P1: the app wrote it, so there is nothing in it to run or to check,
+                    // and its safety notes are kept word for word.
+                    if manualReply.holds(sent) { return rawResponse }
                     // Parse and execute memory commands from the response
                     guard Config.userMemoryEnabled else {
                         return screenDirectReply(rawResponse, question: query)   // Plan NA §4
@@ -9950,7 +10339,8 @@ class AppState: ObservableObject, AppStateProtocol {
                     // A brain that keeps no ledger (the Hermes agent runs its own tools) left the
                     // ledger as an earlier turn's: nothing is concluded from it, and the reply speaks.
                     let ledgerIsThisTurns = llmService.turnToolLedger.generation != ledgerGenerationAtStart
-                    quietEnding.verdict = !ledgerIsThisTurns ? nil : judgeQuietEnding(
+                    // A reply with safety notes is never ended with a tone (Plan MV P1).
+                    quietEnding.verdict = !ledgerIsThisTurns || manualReply.hasNotes ? nil : judgeQuietEnding(
                         utterance: query, reply: response,
                         hasFollowUps: !llmService.replyFollowUps.isEmpty || quietEnding.sawFollowUps)
 
@@ -9962,14 +10352,15 @@ class AppState: ObservableObject, AppStateProtocol {
                     } else {
                         // Plan KZ: the reply's web sources and Google's Search Suggestions go with it.
                         let attachments = llmService.takeReplyWebAttachments()
-                        conversationStore.appendMessage(role: "assistant", content: response,
-                                                        answeredOnDevice: answeredOnPhone,
-                                                        toolNames: usedToolNames,
-                                                        webSources: attachments.sources,
-                                                        searchSuggestions: attachments.suggestions,
-                                                        endedQuietly: quietEnding.verdict?.isQuiet == true,
-                                                        heldActions: heldActions,
-                                                        toThread: turnThreadId)
+                        manualReply.messageID = conversationStore.appendMessage(
+                            role: "assistant", content: response,
+                            answeredOnDevice: answeredOnPhone,
+                            toolNames: usedToolNames,
+                            webSources: attachments.sources,
+                            searchSuggestions: attachments.suggestions,
+                            endedQuietly: quietEnding.verdict?.isQuiet == true,
+                            heldActions: heldActions,
+                            toThread: turnThreadId)
                     }
 
                     // Memory loop (Phase 3), on the spoken path as on the typed one: a stated fact
@@ -10001,7 +10392,7 @@ class AppState: ObservableObject, AppStateProtocol {
                     if let replyStream, replyStream.didStream {
                         // Plan KP P1: the reply is final, so the whole card can show now.
                         hudAnswerCard.finishTurn(reply: response)
-                        await replyStream.finish(reply: response)
+                        await replyStream.finish(reply: response, pageCorrections: llmService.citedPageReplacements)
                         releaseReplyStreamStopListener(replyStream)
                         // A streamed reply reports no outcome: away from the screen on the
                         // phone's own speaker, it counts as unheard, and the conversation holds it.
@@ -10010,7 +10401,8 @@ class AppState: ObservableObject, AppStateProtocol {
                     }
                     // Start wake word listener during TTS so user can say "stop"
                     startStopListener()
-                    let outcome = await speechService.speakReporting(response, source: .reply)
+                    let outcome = await sayReply(response, manual: manualReply.reply, messageID: manualReply.messageID,
+                                                 source: .reply)
                     stopStopListener()
                     noteReplySpoken(.reported(outcome))
                 },
@@ -10055,7 +10447,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 onFollowUps: { [self] questions in
                     quietEnding.sawFollowUps = true
                     hudAnswerCard.offerFollowUps(questions)
-                }
+                },
+                manualReply: manualReply
             ))
         }
     }
@@ -10096,8 +10489,12 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan W: a typed turn is the person being here, as a spoken one is. A held question
         // replayed on return is not a fresh interaction.
         if recordUserTurn { noteUserInteraction() }
+        // Plan GE: an answer that isn't spoken (a Shortcut, possibly an automation) is no sign
+        // that anyone is listening.
+        if recordUserTurn, speakResponse { recentConversation.wearerSpoke(at: Date()) }
 
         currentTranscription = query
+        previousTurnUtterance = turnUtterance
         turnUtterance = query
         isListening = false
         errorMessage = nil
@@ -10106,6 +10503,24 @@ class AppState: ObservableObject, AppStateProtocol {
 
         // A typed turn belongs to the job's conversation exactly as a spoken one does (Plan FO P1).
         guidedJobFlow.prepareThreadForTurn(.typed)
+
+        if recordUserTurn, imageData == nil, let request = AppHelp.request(query) {
+            let reply = AppHelpEnvironment.current().answer(request)
+            let (threadID, _) = recordVoiceQuestion(query)
+            if persistsConversation, let threadID {
+                conversationStore.appendMessage(role: "assistant", content: reply, answeredOnDevice: true,
+                                                toThread: threadID)
+            } else {
+                notePrivateTurn(role: "assistant", content: reply)
+            }
+            lastResponse = reply
+            if speakResponse {
+                isProcessing = true
+                defer { isProcessing = false }
+                await speechService.speak(reply, source: .phoneAnswer, onDeviceOnly: true)
+            }
+            return
+        }
 
         // The app's job-number question, answered by typing (Plan KD P0). A spoken answer reaches
         // the flow through `preLLMHandlers`, which a typed turn never runs; without this, "job
@@ -10156,16 +10571,22 @@ class AppState: ObservableObject, AppStateProtocol {
 
         // Plan GE: a typed turn without signal is served on the phone exactly as a spoken one is.
         var handoffPlan = connectivityHandoff.planTurn(query)
-        if case .deterministic = handoffPlan {
+        if handoffPlan.answersWithoutModel {
+            let generation = conversationReset.currentGeneration
             if let reply = await phoneReplyWithoutModel(handoffPlan, query: query) {
+                guard conversationReset.isCurrent(generation) else { return }
+                let reply = appendingPendingJobClose(to: reply, after: query, generation: generation)
                 lastResponse = reply
+                var messageID: String?
                 if turnPersists {
-                    conversationStore.appendMessage(role: "assistant", content: reply, answeredOnDevice: true,
-                                                    toThread: turnThreadId)
+                    messageID = conversationStore.appendMessage(role: "assistant", content: reply,
+                                                                answeredOnDevice: true, toThread: turnThreadId)
                 } else {
                     notePrivateTurn(role: "assistant", content: reply)
                 }
-                if speakResponse { await speechService.speak(reply, source: .phoneAnswer) }
+                if speakResponse {
+                    await sayReply(reply, manual: handoffPlan.manualReply, messageID: messageID, source: .phoneAnswer)
+                }
                 return
             }
             handoffPlan = connectivityHandoff.modelPlan()
@@ -10215,6 +10636,7 @@ class AppState: ObservableObject, AppStateProtocol {
         beginDirectReplyCheck(question: query, stream: replyStream)
         // Plan KP P1: a spoken reply collects into one answer card, as on the voice path.
         if speakResponse { hudAnswerCard.beginTurn(question: turnUtterance) }
+        let manualReply = ManualReplyScope.Box()   // Plan MV P1: as on the voice path
 
         // Typed turns run the same skeleton as voice turns, tracked in `currentLLMTask` so
         // barge-in / cancel stops a typed turn too (Plan BG P2: every turn is cancellable).
@@ -10264,7 +10686,9 @@ class AppState: ObservableObject, AppStateProtocol {
                     }
                     return settlePhoneModelReply(reply, query: query, answeredOnPhone: answeredOnPhone)
                 },
-                postProcess: { [self] rawResponse in
+                postProcess: { [self] sent in
+                    let rawResponse = appendingPendingJobClose(to: sent, after: query, generation: turnGeneration)
+                    if manualReply.holds(sent) { return rawResponse }   // Plan MV P1: as on the voice path
                     let response = Config.userMemoryEnabled ? userMemory.parseAndExecuteCommands(in: rawResponse, userUtterance: query, threadID: conversationStore.activeThreadId, readUntrustedOutput: llmService.turnToolLedger.readUntrustedOutput) : rawResponse
                     return screenDirectReply(response, question: query)   // Plan NA §4
                 },
@@ -10290,13 +10714,14 @@ class AppState: ObservableObject, AppStateProtocol {
                     } else {
                         // Plan KZ: the reply's web sources and Google's Search Suggestions go with it.
                         let attachments = llmService.takeReplyWebAttachments()
-                        conversationStore.appendMessage(role: "assistant", content: response,
-                                                        answeredOnDevice: answeredOnPhone,
-                                                        toolNames: usedToolNames,
-                                                        webSources: attachments.sources,
-                                                        searchSuggestions: attachments.suggestions,
-                                                        heldActions: heldActions,
-                                                        toThread: turnThreadId)
+                        manualReply.messageID = conversationStore.appendMessage(
+                            role: "assistant", content: response,
+                            answeredOnDevice: answeredOnPhone,
+                            toolNames: usedToolNames,
+                            webSources: attachments.sources,
+                            searchSuggestions: attachments.suggestions,
+                            heldActions: heldActions,
+                            toThread: turnThreadId)
                     }
 
                     // Memory loop (Phase 3): spot a durable fact or a repeated multi-step request and
@@ -10327,12 +10752,12 @@ class AppState: ObservableObject, AppStateProtocol {
                     guard speakResponse, conversationReset.isCurrent(turnGeneration) else { return }
                     if let replyStream, replyStream.didStream {
                         hudAnswerCard.finishTurn(reply: response)
-                        await replyStream.finish(reply: response)
+                        await replyStream.finish(reply: response, pageCorrections: llmService.citedPageReplacements)
                         releaseReplyStreamStopListener(replyStream)
                         return
                     }
                     startStopListener()
-                    await speechService.speak(response, source: .reply)
+                    await sayReply(response, manual: manualReply.reply, messageID: manualReply.messageID, source: .reply)
                     stopStopListener()
                 },
                 onCancelled: { [self] in
@@ -10376,7 +10801,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 utterance: query,
                 onFollowUps: { [self] questions in
                     if speakResponse { hudAnswerCard.offerFollowUps(questions) }
-                }
+                },
+                manualReply: manualReply
             ))
         }
         currentLLMTask = turn

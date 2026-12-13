@@ -79,12 +79,13 @@ final class OutboundFrameConsumerTests: XCTestCase {
     /// doc comment naming `framePublisher` is a reference, not a subscription. Declarations of the
     /// searched API (`let framePublisher =`, `func filtered(`) are code but not taps either, and the
     /// declaring types are on the exempt list above.
-    private func hits(in file: URL) throws -> [Hit] {
-        let contents = try String(contentsOf: file, encoding: .utf8)
+    private static func hits(in file: SourceFile) -> [Hit] {
+        // A hit is a line holding a tap pattern, so a file whose text holds none has no hits.
+        guard tapPatterns.contains(where: file.mentions) else { return [] }
         var currentType = "<file scope>"
         var found: [Hit] = []
 
-        for (index, rawLine) in contents.components(separatedBy: .newlines).enumerated() {
+        for (index, rawLine) in file.lines.enumerated() {
             let line = rawLine.trimmingCharacters(in: .whitespaces)
             // Only column-zero declarations count. A nested type would otherwise be credited with
             // its enclosing type's subscriptions, and the roster would be policing a name nobody
@@ -92,7 +93,7 @@ final class OutboundFrameConsumerTests: XCTestCase {
             if rawLine == line, let declared = Self.declaredType(in: line) { currentType = declared }
             guard !line.hasPrefix("//"), !line.hasPrefix("*"), !line.hasPrefix("/*") else { continue }
             guard Self.tapPatterns.contains(where: { line.contains($0) }) else { continue }
-            found.append(Hit(file: file.lastPathComponent, line: index + 1,
+            found.append(Hit(file: file.name, line: index + 1,
                              type: currentType, text: line))
         }
         return found
@@ -114,19 +115,14 @@ final class OutboundFrameConsumerTests: XCTestCase {
         return nil
     }
 
+    /// Every hit in the sources. The scrape is a pure function of the tree, so it runs once per
+    /// test process over the shared read of it, not once per test.
     private func allHits() throws -> [Hit] {
-        let root = Self.sourcesRoot
-        guard let enumerator = FileManager.default.enumerator(at: root,
-                                                              includingPropertiesForKeys: nil) else {
-            XCTFail("Could not enumerate \(root.path)")
-            return []
-        }
-        var result: [Hit] = []
-        for case let url as URL in enumerator where url.pathExtension == "swift" {
-            result.append(contentsOf: try hits(in: url))
-        }
-        return result
+        _ = SourceTree.appSources()
+        return Self.everyHit
     }
+
+    private static let everyHit: [Hit] = SourceTree.appFiles.flatMap(hits(in:))
 
     // MARK: - The exhaustiveness claim
 
@@ -406,17 +402,16 @@ final class OutboundFrameConsumerTests: XCTestCase {
             // own and is tracked in the W04.1 roadmap row rather than settled here.
             "CameraService.swift",
         ]
-        guard let enumerator = FileManager.default.enumerator(at: Self.sourcesRoot,
-                                                              includingPropertiesForKeys: nil) else {
-            return XCTFail("Could not enumerate sources")
-        }
         var checked = 0
         var violations: [String] = []
-        for case let url as URL in enumerator where url.pathExtension == "swift" {
-            let name = url.lastPathComponent
+        for file in SourceTree.appSources() {
+            let name = file.name
             guard !exemptFiles.contains(name) else { continue }
-            let code = try String(contentsOf: url, encoding: .utf8)
-                .components(separatedBy: .newlines)
+            // The code below is the text's lines with comment lines dropped, and no pattern spans a
+            // line, so a file whose text lacks a sink or a source lacks it in the code too.
+            guard Self.sinkPatterns.contains(where: file.mentions),
+                  Self.stillSourcePatterns.contains(where: file.mentions) else { continue }
+            let code = file.lines
                 .map { $0.trimmingCharacters(in: .whitespaces) }
                 .filter { !$0.hasPrefix("//") && !$0.hasPrefix("*") && !$0.hasPrefix("/*") }
                 .joined(separator: "\n")
@@ -437,15 +432,7 @@ final class OutboundFrameConsumerTests: XCTestCase {
     /// Each new W04.1 scope has to be reachable through the accessor, not merely declared. A scope
     /// nobody requests is policy that does nothing — which is the exact failure CO Item 0 was.
     func testTheStillScopesAreActuallyRequestedInTheSources() throws {
-        let root = Self.sourcesRoot
-        guard let enumerator = FileManager.default.enumerator(at: root,
-                                                              includingPropertiesForKeys: nil) else {
-            return XCTFail("Could not enumerate sources")
-        }
-        var corpus = ""
-        for case let url as URL in enumerator where url.pathExtension == "swift" {
-            corpus += try String(contentsOf: url, encoding: .utf8)
-        }
+        let corpus = SourceTree.appSources().map(\.text).joined()
         for scope: PrivacyFilterScope in [.visionAssessment, .assistiveGuidance, .toolPhotoCapture,
                                           .photoLibrary, .remoteFrameRequest] {
             XCTAssertTrue(corpus.contains(".\(scope.rawValue)"),
@@ -472,17 +459,12 @@ final class OutboundFrameConsumerTests: XCTestCase {
     /// Phone frames do not pass the blur, so they go to the encoder and nowhere else: a second
     /// taker of them would be an unfiltered egress nobody argued for.
     func testPhoneCameraFramesReachOnlyTheEncoder() throws {
-        guard let enumerator = FileManager.default.enumerator(at: Self.sourcesRoot,
-                                                              includingPropertiesForKeys: nil) else {
-            return XCTFail("Could not enumerate sources")
-        }
         var takers: [String] = []
-        for case let url as URL in enumerator where url.pathExtension == "swift" {
-            let code = try String(contentsOf: url, encoding: .utf8)
-                .components(separatedBy: .newlines)
+        for file in SourceTree.appSources() where file.mentions(".claimFrames(") {
+            let code = file.lines
                 .map { $0.trimmingCharacters(in: .whitespaces) }
                 .filter { !$0.hasPrefix("//") }
-            if code.contains(where: { $0.contains(".claimFrames(") }) { takers.append(url.lastPathComponent) }
+            if code.contains(where: { $0.contains(".claimFrames(") }) { takers.append(file.name) }
         }
         XCTAssertEqual(takers, ["BroadcastService.swift"])
     }
@@ -554,18 +536,13 @@ final class OutboundFrameConsumerTests: XCTestCase {
     /// The viewfinder cannot blank itself — it is a layer — so it must only ever be drawn by the
     /// host that applies the policy.
     func testThePhoneViewfinderIsDrawnOnlyByThePolicyHost() throws {
-        guard let enumerator = FileManager.default.enumerator(at: Self.sourcesRoot,
-                                                              includingPropertiesForKeys: nil) else {
-            return XCTFail("Could not enumerate sources")
-        }
         var drawers: [String] = []
-        for case let url as URL in enumerator where url.pathExtension == "swift" {
-            let code = try String(contentsOf: url, encoding: .utf8)
-                .components(separatedBy: .newlines)
+        for file in SourceTree.appSources() where file.mentions("PhoneViewfinder(session:") {
+            let code = file.lines
                 .map { $0.trimmingCharacters(in: .whitespaces) }
                 .filter { !$0.hasPrefix("//") }
             if code.contains(where: { $0.contains("PhoneViewfinder(session:") }) {
-                drawers.append(url.deletingPathExtension().lastPathComponent)
+                drawers.append(file.url.deletingPathExtension().lastPathComponent)
             }
         }
         XCTAssertEqual(drawers, [OutboundFrameConsumer.capturedScreenPolicyHost])

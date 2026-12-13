@@ -94,6 +94,42 @@ final class BrainEncounterLogTests: XCTestCase {
         XCTAssertTrue(store.encounters(for: "Sam").isEmpty)
     }
 
+    // MARK: - The one-time erase of the log face recognition filled
+
+    /// Face recognition's rows (who, the phone's place and coordinates, no note) and the wearer's
+    /// own have one shape, so the whole log stored before the update goes, once; the people, their
+    /// facts and their follow-ups stay, and what is logged afterwards is kept.
+    func testTheEncounterLogIsErasedOnceAndNothingElse() async throws {
+        let suiteName = "BrainEncounterLogTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        // The shape the removed face path wrote, and two the wearer logged.
+        store.logEncounter(person: "Maria", locationName: "Wellington", latitude: -41.29, longitude: 174.78)
+        _ = try await tool().execute(args: ["action": "log_encounter", "person": "Sam", "place": "the depot"])
+        _ = try await tool().execute(args: ["action": "log_encounter", "person": "Dana"])
+        store.addNeed(person: "Sam", text: "send the quote")
+        store.addEdge(srcKind: "person", srcName: "Sam", relation: "works_at", dstKind: "org", dstName: "Acme")
+        XCTAssertEqual(store.encounters(limit: 50).count, 3)
+
+        let outcome = RetiredFaceDataCleanup.eraseEncounterLog(defaults: defaults, brain: { self.store })
+        XCTAssertEqual(outcome, .erased(rows: 3))
+        XCTAssertTrue(store.encounters(limit: 50).isEmpty)
+        XCTAssertTrue(defaults.bool(forKey: RetiredFaceDataCleanup.encounterLogDoneKey))
+
+        // Only encounter rows went.
+        XCTAssertEqual(store.needs(for: "Sam").count, 1)
+        XCTAssertFalse(store.neighbors(of: "Sam").isEmpty)
+        XCTAssertTrue(store.entityNames(mentionedIn: "Maria and Sam and Dana", kind: "person")
+            .contains("Sam"))
+
+        // Once: an encounter logged after the erase is kept on every later launch.
+        _ = try await tool().execute(args: ["action": "log_encounter", "person": "Priya"])
+        XCTAssertEqual(RetiredFaceDataCleanup.eraseEncounterLog(defaults: defaults, brain: { self.store }),
+                       .alreadyDone)
+        XCTAssertEqual(store.encounters(limit: 50).map(\.person), ["Priya"])
+    }
+
     func testTheActionIsDeclaredAndTitled() {
         let schema = BrainTool().parametersSchema
         let properties = schema["properties"] as? [String: Any]

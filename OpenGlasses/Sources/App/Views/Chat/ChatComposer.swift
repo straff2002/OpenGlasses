@@ -44,10 +44,6 @@ struct ChatComposer: View {
     @ScaledMetric(relativeTo: .title) private var sendGlyph: CGFloat = 32
 
     private var visionEnabled: Bool { Config.hasVisionCapableModel }
-    private var canSend: Bool {
-        !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !appState.isProcessing
-    }
-
     var body: some View {
         VStack(spacing: 8) {
             if let image = attachedImage { attachmentPreview(image) }
@@ -233,17 +229,15 @@ struct ChatComposer: View {
                 .glassEffect(in: .rect(cornerRadius: 20))
                 .onSubmit(send)
 
-            Button(action: send) {
-                Image(systemName: "arrow.up.circle.fill")
-                    .font(.system(size: sendGlyph))
-                    .foregroundStyle(canSend ? accent : Color(.tertiaryLabel))
-                    .overlay { countdownRing }
-                    .frame(minWidth: tapTarget, minHeight: tapTarget)
-                    .contentShape(Rectangle())
-            }
-            .disabled(!canSend)
-            .accessibilityLabel("Send message")
-            .accessibilityValue(sendAccessibilityValue(at: Date()))
+            ComposerActionButton(
+                speech: appState.speechService,
+                isProcessing: appState.isProcessing,
+                hasText: !messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                accent: accent, glyph: sendGlyph, tapTarget: tapTarget,
+                ring: AnyView(countdownRing),
+                sendValue: sendAccessibilityValue(at: Date()),
+                send: send,
+                stop: { appState.cancelCurrentResponse(source: .phoneButton) })
         }
         .padding(.horizontal, 16)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: isTextFieldFocused)
@@ -258,5 +252,48 @@ struct ChatComposer: View {
         attachedImage = nil
         attachedImageData = nil
         onSend(text, image)
+    }
+}
+
+
+/// What the composer's round button does right now. While the assistant is thinking or speaking
+/// it stops that turn, the same call the mic button's "Stop speaking" makes; a greyed-out send
+/// arrow offered no way to stop the audio from the chat.
+enum ComposerAction: Equatable {
+    case send, stop, disabled
+
+    static func decide(hasText: Bool, isProcessing: Bool, isSpeaking: Bool) -> ComposerAction {
+        if isProcessing || isSpeaking { return .stop }
+        return hasText ? .send : .disabled
+    }
+}
+
+private struct ComposerActionButton: View {
+    @ObservedObject var speech: TextToSpeechService
+    let isProcessing: Bool
+    let hasText: Bool
+    let accent: Color
+    let glyph: CGFloat
+    let tapTarget: CGFloat
+    let ring: AnyView
+    let sendValue: String
+    let send: () -> Void
+    let stop: () -> Void
+
+    var body: some View {
+        let action = ComposerAction.decide(hasText: hasText, isProcessing: isProcessing, isSpeaking: speech.isSpeaking)
+        Button(action: action == .stop ? stop : send) {
+            Image(systemName: action == .stop ? "stop.circle.fill" : "arrow.up.circle.fill")
+                .font(.system(size: glyph))
+                .foregroundStyle(action == .disabled ? Color(.tertiaryLabel) : (action == .stop ? OGTheme.warn : accent))
+                .overlay { ring }
+                .frame(minWidth: tapTarget, minHeight: tapTarget)
+                .contentShape(Rectangle())
+        }
+        .disabled(action == .disabled)
+        .accessibilityLabel(action == .stop
+            ? (speech.isSpeaking ? String(localized: "Stop speaking") : String(localized: "Cancel"))
+            : String(localized: "Send message"))
+        .accessibilityValue(action == .stop ? "" : sendValue)
     }
 }

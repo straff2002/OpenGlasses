@@ -75,12 +75,6 @@ enum UITestSupport {
         /// home screen's job-day card and the day view have a day to show. Written through the
         /// shipping upcoming-job store; nothing is started.
         case seedFieldDay = "-OGUITestSeedFieldDay"
-        /// A **narrowing** modifier on the Field Assist flags (Plan FS): the entitlement becomes
-        /// the retired one-time unlock instead of the internal grant, so screens render the state
-        /// a grandfathered owner sees — the bundled vaults, and the import button explaining that
-        /// vaults of your own come with a subscription. It can only ever take capabilities away,
-        /// which is why it is safe to have: there is no flag here that opens a gate.
-        case retiredUnlockOnly = "-OGUITestRetiredUnlockOnly"
         /// Plan FS PR2: the review sheet for a vault offered by a link, in its **signed** state.
         /// The archive is built in-process and goes through the whole pipeline — zip reader,
         /// header, per-file checksums, signature, publisher lookup. Only the transport is
@@ -119,10 +113,16 @@ enum UITestSupport {
         /// and its draft review screen drawn over the app, so a pasted reply can be checked and a row
         /// kept into the vault's file.
         case vaultAuthoring = "-OGUITestVaultAuthoring"
+        /// Plan NN P1: a subscriber's phone with no vault, showing the shipping rows that say so and
+        /// the setup they open, in place of the app's screens.
+        case vaultSetup = "-OGUITestVaultSetup"
         /// Plan MN P3: the procedure review screen on an invented procedure, with a reply from an
         /// author's own AI already read, so a suggested rule shows beside its sentence. Drawn in
         /// place of the app's screens; nothing is saved (there is no vault behind it).
         case procedureRules = "-OGUITestProcedureRules"
+        /// Plan NO P2: the report screen on made-up reports, opened by a button in place of the
+        /// app's screens. Nothing is read, and nothing can be sent (`UITestReportScreen`).
+        case reportScreen = "-OGUITestReportScreen"
         /// Plan ND P2: with `freshInstall`, the first run walks the managed route for an invented
         /// company that offers ChatGPT and the on-device model and pins no model. A profile is signed
         /// by a key this build cannot hold, so no enrolment is faked: only the route's inputs are the
@@ -286,10 +286,6 @@ enum UITestSupport {
             // Release binary. Nothing here weakens the shipped gate: `Config`, `VaultRegistry` and
             // every field tool still ask the same evaluator the same question.
             FieldAssistEntitlement.shared.setInternalDeveloperGrant(true)
-            if isSet(.retiredUnlockOnly) {
-                FieldAssistEntitlement.shared.setInternalDeveloperGrant(false)
-                FieldAssistEntitlement.shared.provider = RetiredUnlockOnlyProvider()
-            }
             applyFieldAssistSwitch()
         }
         // Finish the fixture transaction before MainView reads its initial onboarding state.
@@ -304,8 +300,12 @@ enum UITestSupport {
     /// showed the four personal tabs. Clear individual preferences above and reassert this
     /// after migrations have finished.
     /// `seedRuntime` asserts it a second time, once `AppState` exists.
+    private static let seededVaultId = "refrigeration"
+
     private static func applyFieldAssistSwitch() {
         Config.setFieldAssistEnabled(true)
+        // Nothing is the default until somebody chooses it (Plan NN), so a seeded technician has.
+        Config.setFieldAssistDefaultVaultId(seededVaultId)
         // The name the customer-facing sign-off sheet is headed with (Plan FO P2c). A real device
         // has none until an organisation profile sets one, and the sheet then omits the line — but
         // a screenshot of the line is the point of seeding it.
@@ -656,7 +656,7 @@ enum UITestSupport {
     @MainActor
     private static func seedFieldJobs(_ appState: AppState) {
         let sessions = FieldSessionService.shared
-        let vaultId = Config.fieldAssistDefaultVaultId
+        let vaultId = seededVaultId
         guard VaultRegistry.shared.isUnlocked(vaultId) else { return }
         guard sessions.activeSession == nil else { return }
 
@@ -900,18 +900,6 @@ enum UITestSupport {
         ]
         captions.currentCaption = "I'll send the details over this afternoon."
         captions.isActive = true
-    }
-}
-#endif
-
-#if DEBUG
-/// The retired one-time unlock, as evidence. Used only by `UITestSupport.retiredUnlockOnly`, to
-/// render the grandfathered owner's state; it grants strictly less than any live provider would.
-private struct RetiredUnlockOnlyProvider: FieldAssistEntitlementProvider {
-    func evidence() -> FieldAssistEntitlementEvidenceSet {
-        FieldAssistEntitlementEvidenceSet(evidence: [
-            .verifiedStoreProduct(productID: StoreKitService.fieldAssistId, expiration: nil)
-        ])
     }
 }
 #endif

@@ -64,22 +64,27 @@ final class DATExperimentalGuardTests: XCTestCase {
         try String(contentsOf: Self.repoRoot.appendingPathComponent(relativePath), encoding: .utf8)
     }
 
+    /// Every `.swift` file under `OpenGlasses/Sources` by its path from the repository root, from
+    /// the shared read of the tree.
     private func swiftSources() throws -> [(path: String, text: String)] {
-        let root = Self.repoRoot.appendingPathComponent("OpenGlasses/Sources")
-        guard let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) else {
-            XCTFail("no sources at \(root.path)"); return []
-        }
-        var files: [(String, String)] = []
-        for case let url as URL in walker where url.pathExtension == "swift" {
-            let relative = String(url.path.dropFirst(Self.repoRoot.path.count + 1))
-            files.append((relative, try String(contentsOf: url, encoding: .utf8)))
-        }
+        let files = SourceTree.appFiles.map { (path: $0.repoPath, text: $0.text) }
+        if files.isEmpty { XCTFail("no sources at \(SourceTree.appSourcesRoot.path)"); return [] }
         XCTAssertGreaterThan(files.count, 500, "the source scan found too few files to be the app")
         return files
     }
 
     private static func isComment(_ trimmed: String) -> Bool {
         trimmed.hasPrefix("//") || trimmed.hasPrefix("/*") || trimmed.hasPrefix("*")
+    }
+
+    /// The plain name a pattern can only match through: `\\bInputEvent\\b` → `InputEvent`,
+    /// `\\bimport\\s+MWDATInputs\\b` → `MWDATInputs`, `\\bCamera\\.photo\\b` → `Camera.photo`. Nil
+    /// when what is left is not plain text.
+    private static func requiredName(in pattern: String) -> String? {
+        let plain = pattern.replacingOccurrences(of: #"\b"#, with: "").replacingOccurrences(of: #"\."#, with: ".")
+        guard let longest = plain.components(separatedBy: #"\s+"#).max(by: { $0.count < $1.count }),
+              !longest.isEmpty, !longest.contains(where: { "\\[](){}*+?|^$".contains($0) }) else { return nil }
+        return longest
     }
 
     private func matches(_ pattern: String, _ line: String) -> Bool {
@@ -175,7 +180,13 @@ final class DATExperimentalGuardTests: XCTestCase {
         // One precompiled pass per file first: matching every pattern on every line of every
         // source file took minutes on CI, past the per-test allowance.
         let any = try NSRegularExpression(pattern: Self.experimentalAPIs.joined(separator: "|"))
-        for (path, text) in try swiftSources() where !path.hasPrefix(Self.folder) {
+        // And before that, a byte search for the name each pattern needs: a file holding none of
+        // them can match none of the patterns. Without a name for every pattern, every file is read.
+        let names = Self.experimentalAPIs.map(Self.requiredName(in:))
+        _ = try swiftSources()
+        for file in SourceTree.appFiles where !file.repoPath.hasPrefix(Self.folder) {
+            if !names.contains(nil), !names.contains(where: { file.mentions($0!) }) { continue }
+            let (path, text) = (file.repoPath, file.text)
             let whole = NSRange(text.startIndex..., in: text)
             guard any.firstMatch(in: text, range: whole) != nil else { continue }
             for line in text.components(separatedBy: .newlines) {
@@ -211,7 +222,9 @@ final class DATExperimentalGuardTests: XCTestCase {
     func testTheConditionAppearsOutsideTheFolderOnlyAtTheRosterCallSites() throws {
         var found: [String: [[String]]] = [:]
         var strays: [String] = []
-        for (path, text) in try swiftSources() where !path.hasPrefix(Self.folder) && matches(Self.condition, text) {
+        // `contains` first: the whole-word regex can only match a text that holds the word.
+        for (path, text) in try swiftSources()
+        where !path.hasPrefix(Self.folder) && text.contains("DAT_EXPERIMENTAL") && matches(Self.condition, text) {
             let scan = conditionals(in: text)
             if !scan.blocks.isEmpty { found[path] = scan.blocks }
             strays += scan.strays.map { "\(path): \($0)" }

@@ -322,6 +322,143 @@ final class VanStockSheetTests: XCTestCase {
         XCTAssertEqual(VanStockSheet.otherNames(in: String(repeating: "x", count: 61)), [], "a paragraph is not a name")
     }
 
+    // MARK: A clinic's own database layout: category and immunization number (Plan MY §8)
+
+    /// The fields a clinic named for its vaccine table: a five-character immunization number, a
+    /// category, a description, the tariff, brand names and the quantity on hand. Invented values.
+    private var clinicTable: [XLSXReader.Sheet] {
+        [XLSXReader.Sheet(name: "Table", isHidden: false, rows: [
+            ["Immunization #", "Category", "Description", "Tariff", "Brand Names", "Quantity on Hand"],
+            ["ZQ01A", "Respiratory", "Example respiratory vaccine", "9901", "Brandex, Brandix®", "12"],
+            ["ZQ02B", "Routine", "Example routine vaccine", "9902", "Routinol", ""],
+            ["ZQ03C", "", "Example other vaccine", "9903", "", "4"],
+        ])]
+    }
+
+    func testAClinicsTableReadsItsCategoryAndImmunizationNumber() throws {
+        let proposal = try VanStockSheet.proposal(from: clinicTable, log: VanStockLog()).get()
+        XCTAssertEqual(proposal.refusals, [])
+        XCTAssertEqual(proposal.newLines.map(\.number), ["9901", "9902", "9903"], "the tariff is still the line's number")
+        XCTAssertEqual(proposal.newLines.map(\.category), ["Respiratory", "Routine", nil])
+        XCTAssertEqual(proposal.newLines.map(\.otherNames), [["ZQ01A", "Brandex", "Brandix"], ["ZQ02B", "Routinol"], ["ZQ03C"]],
+                       "the immunization number is one of the line's codes, beside its brands")
+        XCTAssertEqual(proposal.newLines.map(\.onHand), [.whole(12), nil, .whole(4)])
+    }
+
+    func testACategoryIsKeptOnTheLineAndAnUndoTakesItBack() throws {
+        var log = VanStockLog()
+        VanStockSheet.apply(try VanStockSheet.proposal(from: clinicTable, log: log).get(), to: &log,
+                            at: time(0), batch: "import", verify: verify)
+        let line = try XCTUnwrap(log.items.first { $0.number == "9901" })
+        XCTAssertEqual(line.category, "Respiratory")
+        XCTAssertEqual(ImmunisationLineAliases.line(for: "zq01a", in: log.items)?.id, line.id,
+                       "the EMR check finds a line by its immunization number")
+        XCTAssertTrue(try VanStockSheet.proposal(from: clinicTable, log: log).get().changesNothing)
+
+        var rows = clinicTable[0].rows
+        rows[1][1] = "Respiratory  (seasonal)"
+        rows[2][1] = ""
+        let again = [XLSXReader.Sheet(name: "Table", isHidden: false, rows: rows)]
+        let proposal = try VanStockSheet.proposal(from: again, log: log).get()
+        XCTAssertEqual(proposal.edits.map(\.changes), [[.category("Respiratory (seasonal)")]],
+                       "a changed category is an edit; an emptied cell leaves the line's own")
+        VanStockSheet.apply(proposal, to: &log, at: time(60), batch: "again", verify: verify)
+        XCTAssertEqual(log.item(id: line.id)?.category, "Respiratory (seasonal)")
+        XCTAssertEqual(log.items.first { $0.number == "9902" }?.category, "Routine")
+
+        log.undoLastBatch(at: time(120), batch: "undo", source: .sheet)
+        XCTAssertEqual(log.item(id: line.id)?.category, "Respiratory")
+    }
+
+    // MARK: The category goes out and comes back
+
+    func testAListWithCategoriesWritesThemLastAndAnExportReadsBackUnchanged() throws {
+        var log = VanStockLog()
+        VanStockSheet.apply(try VanStockSheet.proposal(from: clinicTable, log: log).get(), to: &log,
+                            at: time(0), batch: "import", verify: verify)
+        let stock = try exported(log, at: time(10))[0].rows
+        XCTAssertEqual(stock[0], VanStockSheet.Column.allCases.map(\.rawValue) + ["Category"],
+                       "after the hidden Item ID, so every other column keeps its place")
+        let respiratory = try XCTUnwrap(stock.first { $0.count > 1 && $0[column(.partNumber)] == "9901" })
+        XCTAssertEqual(respiratory.last, "Respiratory")
+        let other = try XCTUnwrap(stock.first { $0.count > 1 && $0[column(.partNumber)] == "9903" })
+        XCTAssertEqual(other.count, stock[0].count - 1, "a line with no category leaves the cell empty")
+
+        let sheets = try exported(log, at: time(10))
+        let proposal = try VanStockSheet.proposal(from: sheets, log: log).get()
+        XCTAssertTrue(proposal.changesNothing, "its own export changes nothing: \(proposal)")
+        XCTAssertEqual(proposal.refusals, [])
+    }
+
+    func testAnExportedCategoryIsKeptWhenTheListIsTakenToAnotherPhone() throws {
+        var log = VanStockLog()
+        VanStockSheet.apply(try VanStockSheet.proposal(from: clinicTable, log: log).get(), to: &log,
+                            at: time(0), batch: "import", verify: verify)
+        var fresh = VanStockLog()
+        let proposal = try VanStockSheet.proposal(from: exported(log, at: time(10)), log: fresh).get()
+        VanStockSheet.apply(proposal, to: &fresh, at: time(20), batch: "takeover", verify: verify)
+        XCTAssertEqual(Dictionary(uniqueKeysWithValues: fresh.items.compactMap { item in item.number.map { ($0, item.category) } }),
+                       ["9901": "Respiratory", "9902": "Routine", "9903": nil])
+
+        let takeover = try VanStockHandover.takeover(from: exported(log, at: time(10)), at: time(30), batch: "t").get()
+        XCTAssertEqual(takeover.log.items.first { $0.number == "9901" }?.category, "Respiratory",
+                       "a takeover from the workbook keeps the category too")
+    }
+
+    func testACategoryChangedInTheSpreadsheetIsAnEdit() throws {
+        var log = VanStockLog()
+        VanStockSheet.apply(try VanStockSheet.proposal(from: clinicTable, log: log).get(), to: &log,
+                            at: time(0), batch: "import", verify: verify)
+        var sheets = try exported(log, at: time(10))
+        let header = sheets[0].rows[0]
+        let categoryIndex = try XCTUnwrap(header.firstIndex(of: "Category"))
+        sheets[0] = XLSXReader.Sheet(name: sheets[0].name, isHidden: sheets[0].isHidden, rows: sheets[0].rows.map { row in
+            guard row.count > categoryIndex, row[column(.partNumber)] == "9902" else { return row }
+            var row = row
+            row[categoryIndex] = "Travel"
+            return row
+        })
+        let proposal = try VanStockSheet.proposal(from: sheets, log: log).get()
+        XCTAssertEqual(proposal.edits.map(\.changes), [[.category("Travel")]])
+    }
+
+    func testAListNobodyGroupedWritesNoCategoryColumn() throws {
+        XCTAssertFalse(VanStockSheet.writesCategory(log))
+        let stock = try exported(log, at: time(10))[0].rows
+        XCTAssertFalse(stock[0].contains("Category"))
+        XCTAssertEqual(stock[0].count, VanStockSheet.Column.allCases.count)
+    }
+
+    func testOnlyANumberedImmunizationHeaderIsACode() throws {
+        for header in ["Immunization #", "Immunization#", "Immunisation No.", "Immunization Number", "Vaccine code"] {
+            XCTAssertTrue(VanStockSheet.immunisationCodeHeaders.contains(VanStockSheet.headerCode(header)), header)
+        }
+        XCTAssertFalse(VanStockSheet.immunisationCodeHeaders.contains(VanStockSheet.headerCode("Immunization")))
+
+        // A bare "Immunization" column may hold the vaccine's name; it is not read as codes.
+        let named = [XLSXReader.Sheet(name: "Stock", isHidden: false, rows: [
+            ["Immunization", "Tariff", "Qty"], ["Example vaccine", "9904", "3"],
+        ])]
+        let proposal = try VanStockSheet.proposal(from: named, log: VanStockLog()).get()
+        XCTAssertEqual(proposal.newLines.map(\.otherNames), [[]])
+    }
+
+    func testACategoryCellIsBounded() {
+        XCTAssertEqual(VanStockSheet.category(in: "  Routine \n "), "Routine")
+        XCTAssertNil(VanStockSheet.category(in: "   "))
+        XCTAssertNil(VanStockSheet.category(in: String(repeating: "x", count: 61)), "a paragraph is not a group")
+    }
+
+    func testALineStoredBeforeCategoriesReadsWithNone() throws {
+        let item = VanStockItem(id: "a", number: "9901", description: "Example", category: "Routine", createdBatch: "b")
+        let data = try JSONEncoder().encode(item)
+        XCTAssertEqual(try JSONDecoder().decode(VanStockItem.self, from: data).category, "Routine")
+        var stored = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        stored["category"] = nil
+        let older = try JSONSerialization.data(withJSONObject: stored)
+        XCTAssertNil(try JSONDecoder().decode(VanStockItem.self, from: older).category)
+    }
+
     // MARK: The list's place (Plan MK P0)
 
     private func meta(_ sheets: [XLSXReader.Sheet]) -> [[String]] {

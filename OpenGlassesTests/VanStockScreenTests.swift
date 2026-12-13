@@ -188,15 +188,20 @@ final class VanStockScreenTests: XCTestCase {
         XCTAssertEqual(VanStockItemView.amount(figure, unit: .l, locale: english), "4.25 l")
         XCTAssertEqual(VanStockItemView.amount(StockQuantity(scaled: 40_500), unit: .m, locale: german), "40,5 m")
 
+        // Compared by description, which carries the key and the figure: LocalizedStringKey's `==`
+        // also compares formatting state it doesn't print, and failed a CI run with both sides
+        // printing the same key and the same "4,25 l".
+        func text(_ key: LocalizedStringKey) -> String { String(describing: key) }
         let amount = "4,25 l"
-        XCTAssertEqual(VanStockItemView.message(.onHand(figure), unit: .l, locale: german),
-                       LocalizedStringKey("On hand is \(amount), not a whole number. Count it before changing the unit."))
-        XCTAssertEqual(VanStockItemView.message(.minimum(figure), unit: .l, locale: german),
-                       LocalizedStringKey("The minimum is \(amount), not a whole number. Change it before changing the unit."))
-        XCTAssertEqual(VanStockItemView.message(.standard(figure), unit: .l, locale: german),
-                       LocalizedStringKey("The standard is \(amount), not a whole number. Change it before changing the unit."))
-        XCTAssertNotEqual(VanStockItemView.message(.onHand(figure), unit: .l, locale: german),
-                          VanStockItemView.message(.minimum(figure), unit: .l, locale: german))
+        XCTAssertEqual(text(VanStockItemView.message(.onHand(figure), unit: .l, locale: german)),
+                       text(LocalizedStringKey("On hand is \(amount), not a whole number. Count it before changing the unit.")))
+        XCTAssertEqual(text(VanStockItemView.message(.minimum(figure), unit: .l, locale: german)),
+                       text(LocalizedStringKey("The minimum is \(amount), not a whole number. Change it before changing the unit.")))
+        XCTAssertEqual(text(VanStockItemView.message(.standard(figure), unit: .l, locale: german)),
+                       text(LocalizedStringKey("The standard is \(amount), not a whole number. Change it before changing the unit.")))
+        XCTAssertTrue(text(VanStockItemView.message(.onHand(figure), unit: .l, locale: german)).contains(amount))
+        XCTAssertNotEqual(text(VanStockItemView.message(.onHand(figure), unit: .l, locale: german)),
+                          text(VanStockItemView.message(.minimum(figure), unit: .l, locale: german)))
     }
 
     // MARK: Plan ML P2 — a measured figure typed on the line's page

@@ -121,6 +121,18 @@ protocol OfficeManagedFolderTransport: Sendable {
     /// the exact envelope published.
     func publishJobUpdateReceipt(updateID: String, signatureBase64: String) async throws -> String
 
+    /// `ManagedDayRunsPending`: the day runs in `control` that read as their own messages for
+    /// this phone now, as a JSON array of `OfficeManagedFolders.PendingEnvelope`.
+    func dayRunsPending() async throws -> String
+
+    /// `ManagedDayRunReceiptPayload`: the exact bytes (standard base64) of the receipt for one
+    /// day run, for the phone application key to sign. `standing` is `current` or `superseded`.
+    func dayRunReceiptPayload(runID: String, standing: String, at: Int64) async throws -> String
+
+    /// `PublishManagedDayRunReceipt`: publishes that receipt at `records/runs/` and returns the
+    /// exact envelope published.
+    func publishDayRunReceipt(runID: String, signatureBase64: String) async throws -> String
+
     /// `PublishManagedRecordingManifest`: publishes a sealed recorded-job bundle's manifest at
     /// `records/recordings/<bundleID>/` with the timeline and transcript it lists, and returns
     /// the exact envelope published. The payload is the manifest's one spelling and the

@@ -10,11 +10,62 @@ struct RemoteActionConsentView: View {
     /// Plan FE P1: what the wearer typed, for a question that wants words. Unused by an
     /// approve/deny card.
     var sendText: (String) -> Void = { _ in }
+    /// "Choose another way…" on a card that offers one.
+    var chooseAlternative: () -> Void = {}
 
     @State private var draft: String = ""
     @FocusState private var editing: Bool
 
     var body: some View {
+        if let card = pending.card { plainCard(card) } else { sharedCard }
+    }
+
+    /// The plain-language card (job report): what, for whom, where, a preview, and buttons that
+    /// name the result. No tool name appears anywhere on it.
+    private func plainCard(_ card: ApprovalCard) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(card.title, systemImage: "paperplane")
+                .font(.headline)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(card.lines, id: \.self) { line in
+                Text(line).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+            }
+            if !card.preview.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(card.preview, id: \.self) { Text($0).lineLimit(2) }
+                }
+                .font(.footnote).foregroundStyle(.secondary)
+                .padding(8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(.quaternary.opacity(0.5)))
+                .accessibilityLabel("Preview")
+            }
+            Button { respond(true) } label: { Text(card.primary).frame(maxWidth: .infinity) }
+                .buttonStyle(.ogProminent)
+                .accessibilityIdentifier("approval.primary")
+            HStack(spacing: 12) {
+                if let alternative = card.alternative {
+                    Button { chooseAlternative() } label: { Text(alternative).frame(maxWidth: .infinity) }
+                        .buttonStyle(.ogQuiet)
+                        .accessibilityIdentifier("approval.alternative")
+                }
+                Button { respond(false) } label: { Text(card.decline).frame(maxWidth: .infinity) }
+                    .buttonStyle(.ogQuiet)
+                    .accessibilityIdentifier("approval.decline")
+            }
+            Text("Say \"yes\" or \"no\", or tap.")
+                .font(.caption2).foregroundStyle(.tertiary)
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.regularMaterial))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(.quaternary))
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(card.spoken)
+    }
+
+    private var sharedCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             Label("\(pending.source.line) wants:", systemImage: sourceIcon)
                 .font(.footnote.weight(.semibold))

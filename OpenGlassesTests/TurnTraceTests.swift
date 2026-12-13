@@ -99,6 +99,75 @@ final class TurnTraceTests: XCTestCase {
         XCTAssertTrue(TurnTraceStore(url: url, clock: { [epoch] in epoch }).all.isEmpty)
     }
 
+    /// What *Delete AI Turn Records* says is kept: what lookups and rule chains were asked and what
+    /// came back, with secrets masked and a book's own text left out. It's saved on the phone, and
+    /// deleting the records deletes it.
+    func testLookupsAndRuleChainsAreKeptMaskedAndDeleted() throws {
+        let url = directory.appendingPathComponent("turn-traces.json")
+        let store = TurnTraceStore(url: url, clock: { [epoch] in epoch })
+        TurnRecorder.traceSink = { store.record($0) }
+        TurnRecorder.beginTurn()
+        TurnRecorder.noteToolResult(
+            name: "rule_chain", outcome: "completed", query: nil,
+            result: "Use the larger breaker. invented-secret-value",
+            arguments: ["action": "answer", "value": "32 amps invented-secret-value"],
+            turnID: TurnRecorder.toolTraceID, secrets: { ["invented-secret-value"] })
+        TurnRecorder.noteToolResult(
+            name: "table_lookup", outcome: "completed", query: nil, result: "Table 4, row 2: the cell itself",
+            arguments: ["table": "Invented ratings"], report: .bookTextLeftOut("Table 4, row 2", leftOut: 15),
+            turnID: TurnRecorder.toolTraceID, secrets: { [] })
+        TurnRecorder.noteToolResult(
+            name: "manual_lookup", outcome: "completed", query: nil, result: "the passage itself",
+            arguments: ["query": "Why is the flue blocked?"], turnID: TurnRecorder.toolTraceID, secrets: { [] })
+        TurnRecorder.endTurn()
+        store.waitForPendingWrites()
+
+        func saved() throws -> String { try String(contentsOf: url, encoding: .utf8) }
+        func opened() -> TurnTraceStore { TurnTraceStore(url: url, clock: { [epoch] in epoch }) }
+        let calls = try XCTUnwrap(opened().all.first).toolCalls
+        XCTAssertEqual(calls.map(\.name), ["rule_chain", "table_lookup", "manual_lookup"])
+        let chain = try XCTUnwrap(calls[0].detail), table = try XCTUnwrap(calls[1].detail)
+        let manual = try XCTUnwrap(calls[2].detail)
+        XCTAssertEqual(chain.arguments.map(\.name), ["action", "value"])
+        XCTAssertTrue(chain.arguments[1].value.hasPrefix("32 amps "))
+        XCTAssertTrue(chain.returned.hasPrefix("Use the larger breaker. "))
+        XCTAssertEqual(table.arguments.map(\.value), ["Invented ratings"])
+        XCTAssertEqual(table.returned, "Table 4, row 2")
+        XCTAssertEqual(table.bookTextLeftOut, 15)
+        XCTAssertEqual(manual.arguments.map(\.value), ["Why is the flue blocked?"])
+        XCTAssertEqual(manual.returned, "")
+        XCTAssertEqual(manual.notShownCharacters, "the passage itself".count, "only its size is kept")
+        for kept in ["32 amps", "Use the larger breaker", "Invented ratings", "flue blocked"] {
+            XCTAssertTrue(try saved().contains(kept), kept)
+        }
+        for left in ["invented-secret-value", "the cell itself", "the passage itself"] {
+            XCTAssertFalse(try saved().contains(left), left)
+        }
+
+        store.removeAll()
+        store.waitForPendingWrites()
+        XCTAssertTrue(store.all.isEmpty)
+        XCTAssertTrue(opened().all.isEmpty)
+        for gone in ["32 amps", "Use the larger breaker", "Invented ratings", "flue blocked"] {
+            XCTAssertFalse(try saved().contains(gone), gone)
+        }
+    }
+
+    /// The button deletes the records, and the words under it are the owner's (a source check).
+    /// The only tools whose questions and answers are kept are the ones it names.
+    func testDeleteAITurnRecordsSaysWhatIsKept() throws {
+        let settings = try ReportFixtures.source("App/Views/DiagnosticsSupportView.swift")
+        XCTAssertTrue(settings.contains("""
+                            TurnTraceStore.shared.removeAll()
+                            turnRecordsCleared = true
+                        } label: {
+                            OGRow("Delete AI Turn Records", icon: "trash", mutedIcon: true,
+                                  subtitle: "Kept on this phone for up to 14 days for support reports: models, timings, manual pages, errors, web search queries and the text or pages the search returned, and what Field Assist lookups and rule chains were asked and what came back. Keys and tokens are masked.",
+        """))
+        XCTAssertEqual(Set(ToolReportPolicy.argumentNames.keys), ["rule_chain", "table_lookup", "manual_lookup"])
+        XCTAssertEqual(TurnTraceStore.retention, 14 * 24 * 60 * 60)
+    }
+
     // MARK: - The recorder
 
     func testASealedTurnReachesTheSinkWithItsContextAndItsFailure() {

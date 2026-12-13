@@ -163,7 +163,7 @@ func TestAPhoneRedeemsWaitsAndIsApproved(t *testing.T) {
 		got["enrolmentID"] != "phone-enrolment" || got["existingEnrolment"] != "" || got["appBuild"] != "412" {
 		t.Fatal("redemption event does not describe the redemption", got)
 	}
-	approval, e := s.Approve("profile.signature", "licence.signature", `{"payload":"e30=","signature":"AA=="}`, "192.168.1.24:22000")
+	approval, e := s.Approve("profile.signature", "licence.signature", `{"payload":"e30=","signature":"AA=="}`, "192.168.1.24:22000", nil)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -230,7 +230,7 @@ func TestASecondRedemptionIsAlreadyUsedAndAnUnexpectedUse(t *testing.T) {
 		t.Fatal("the exchange is no longer the first phone's")
 	}
 	// After the decision the intruder is still refused, and nothing is delivered to it.
-	if _, e := s.Approve("profile.signature", "licence.signature", "binding", "192.168.1.24:22000"); e != nil {
+	if _, e := s.Approve("profile.signature", "licence.signature", "binding", "192.168.1.24:22000", nil); e != nil {
 		t.Fatal(e)
 	}
 	if a := exchange(t, s, second); a.Decision.Refusal == nil || a.Decision.Refusal.Reason != "already_used" {
@@ -254,7 +254,7 @@ func TestAnExpiredInvitationIsRefusedAndCannotBeDecided(t *testing.T) {
 	if first.Decision.Refusal == nil || first.Decision.Refusal.Reason != "expired" {
 		t.Fatal("expired invitation not refused as expired", first)
 	}
-	if _, e := s.Approve("profile.signature", "licence.signature", "binding", "192.168.1.24:22000"); e == nil {
+	if _, e := s.Approve("profile.signature", "licence.signature", "binding", "192.168.1.24:22000", nil); e == nil {
 		t.Fatal("approved after the phone was told the invitation expired")
 	}
 	if _, e := s.Refuse("refused_by_person"); e == nil {
@@ -265,7 +265,7 @@ func TestAnExpiredInvitationIsRefusedAndCannotBeDecided(t *testing.T) {
 	if e := s.Decidable(); e == nil {
 		t.Fatal("decidable after the phone was told the invitation expired")
 	}
-	if _, e := s.Approve("profile.signature", "licence.signature", "binding", "192.168.1.24:22000"); e == nil {
+	if _, e := s.Approve("profile.signature", "licence.signature", "binding", "192.168.1.24:22000", nil); e == nil {
 		t.Fatal("approved after the clock stepped back")
 	}
 	again := exchange(t, s, red)
@@ -283,7 +283,7 @@ func TestNobodyDecidesAfterExpiry(t *testing.T) {
 	s := start(t, clock, &recorder{})
 	exchange(t, s, redeem(t, s.Invitation(), "phone"))
 	clock.Add(900)
-	if _, e := s.Approve("profile.signature", "licence.signature", "binding", "192.168.1.24:22000"); e == nil {
+	if _, e := s.Approve("profile.signature", "licence.signature", "binding", "192.168.1.24:22000", nil); e == nil {
 		t.Fatal("approved after expiry")
 	}
 }
@@ -294,7 +294,7 @@ func TestADecisionMadeInTimeIsServedAfterExpiry(t *testing.T) {
 	s := start(t, clock, &recorder{})
 	red := redeem(t, s.Invitation(), "phone")
 	exchange(t, s, red)
-	if _, e := s.Approve("profile.signature", "licence.signature", "binding", "192.168.1.24:22000"); e != nil {
+	if _, e := s.Approve("profile.signature", "licence.signature", "binding", "192.168.1.24:22000", nil); e != nil {
 		t.Fatal(e)
 	}
 	clock.Add(900)
@@ -319,7 +319,7 @@ func TestABlockedEventReceiverStopsNothingElse(t *testing.T) {
 		t.Fatal("not awaiting")
 	}
 	exchange(t, s, redeem(t, s.Invitation(), "intruder"))
-	if _, e = s.Approve("profile.signature", "licence.signature", "binding", "192.168.1.24:22000"); e != nil {
+	if _, e = s.Approve("profile.signature", "licence.signature", "binding", "192.168.1.24:22000", nil); e != nil {
 		t.Fatal(e)
 	}
 	if exchange(t, s, red).Decision.Approval == nil {
@@ -491,5 +491,63 @@ func TestTheListenerHoldsFewConnectionsAtOnce(t *testing.T) {
 	}
 	if !exchange(t, s, red).Awaiting {
 		t.Fatal("listener did not recover when connections closed")
+	}
+}
+
+// A hosted office binds its container's private address and advertises the public name and
+// port its ingress forwards: the invitation names the advertised address, the phone dials that
+// name, and the exchange still completes against the pinned transport certificate.
+func TestAnAdvertisedPublicNameIsWhatThePhoneDials(t *testing.T) {
+	clock := clockAt(1_700_000_000)
+	now := clock.Load()
+	var bound net.Listener
+	listen := func(network, address string) (net.Listener, error) {
+		l, e := loopback(network, address)
+		bound = l
+		return l, e
+	}
+	events := &recorder{}
+	s, e := Listen(Config{Invitation: token("invitation"), OrganizationID: "test-organisation", Address: officeAddress,
+		Advertise: "acme.office.example.nz:40123", IssuedAt: now, ExpiresAt: now + 900, Certificate: certificate(t),
+		OfficeKey: officeKey, Notify: events.notify, Now: clock.Load, Listen: listen})
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() { s.Close() })
+	events.server, events.synced = s, make(chan struct{})
+	if s.Address() != "acme.office.example.nz:40123" {
+		t.Fatalf("the invitation names %q, not the advertised address", s.Address())
+	}
+	invitation, e := Invitation(s.Invitation())
+	if e != nil || invitation.Address != "acme.office.example.nz:40123" {
+		t.Fatalf("invitation address %q, %v", invitation.Address, e)
+	}
+	var dialled string
+	dial := func(ctx context.Context, network, address string) (net.Conn, error) {
+		dialled = address
+		return (&net.Dialer{}).DialContext(ctx, "tcp4", bound.Addr().String())
+	}
+	a, e := Exchange(context.Background(), dial, s.Invitation(), redeem(t, s.Invitation(), "phone"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	_ = a
+	if dialled != "acme.office.example.nz:40123" {
+		t.Fatalf("the phone dialled %q", dialled)
+	}
+}
+
+func TestAnAdvertisedAddressMustBeARouteHint(t *testing.T) {
+	for _, advertise := range []string{"8.8.8.8:40123", "localhost:40123", "office.local:40123", "ACME.example.nz:40123",
+		"acme.example.nz", "acme.example.nz:0", "https://acme.example.nz:40123", "127.0.0.1:40123"} {
+		clock := clockAt(1_700_000_000)
+		now := clock.Load()
+		s, e := Listen(Config{Invitation: token("invitation"), OrganizationID: "test-organisation", Address: officeAddress,
+			Advertise: advertise, IssuedAt: now, ExpiresAt: now + 900, Certificate: certificate(t), OfficeKey: officeKey,
+			Now: clock.Load, Listen: loopback})
+		if e == nil {
+			s.Close()
+			t.Errorf("advertised %q was accepted", advertise)
+		}
 	}
 }

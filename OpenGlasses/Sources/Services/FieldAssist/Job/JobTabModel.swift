@@ -66,7 +66,7 @@ protocol JobFlowHosting: AnyObject {
                   jobReference: String?) throws -> FieldSession
     /// Start a job ahead (Plan MD: today's job chosen on New job), as Scheduled's Start does.
     @discardableResult
-    func startUpcomingJob(id: String, vaultId: String, mode: FieldSession.Mode) throws -> FieldSession
+    func startUpcomingJob(id: String, vaultId: String?, mode: FieldSession.Mode) throws -> FieldSession
     @discardableResult
     func closeJob(outcome: FieldSession.Outcome) throws -> FieldSession
     func supplyJobReference(_ text: String)
@@ -118,18 +118,17 @@ struct JobTabModel {
 
     /// The empty state: which vault a new job would use, and whether one can be started at all.
     struct NoJob: Equatable {
-        let vaultId: String
-        let vaultName: String
-        let vaultUnlocked: Bool
+        /// The vault the job would start on: the one picked for it, else the one settled for new
+        /// jobs. Nil while none is (Plan NN).
+        let vaultId: String?
+        let vaultName: String?
+        /// Several vaults and no default: Start job asks which, then carries on.
+        let mustChoose: Bool
+        /// Why Start job is unavailable. Nil when it is available — a disabled button with no
+        /// reason beside it is a dead end.
+        let startBlockedReason: String?
 
-        var canStart: Bool { vaultUnlocked }
-
-        /// Why Start job is unavailable, in the vault's own terms. Nil when it is available —
-        /// a disabled button with no reason beside it is a dead end.
-        var startBlockedReason: String? {
-            vaultUnlocked ? nil
-                : String(localized: "\(vaultName) is locked. Unlock it under Settings → Field Assist before starting a job.")
-        }
+        var canStart: Bool { vaultId != nil || mustChoose }
     }
 
     /// The open job, as the tab shows it.
@@ -361,13 +360,14 @@ struct JobTabModel {
     /// a test states them rather than writing preferences and hoping a registry reads them.
     @MainActor
     struct Defaults {
-        var vaultId: () -> String = { Config.fieldAssistDefaultVaultId }
+        /// What new jobs may start on (Plan NN), and why they can't when no vault is settled.
+        var selection: () -> JobVaultPolicy.Selection = { JobVaults.shared.decision().selection }
+        var refusal: (JobVaultPolicy.Selection) -> String = { JobVaults.shared.message(for: $0) }
         var mode: () -> FieldSession.Mode = {
             FieldSession.Mode(rawValue: UserDefaults.standard.string(forKey: "fieldAssistDefaultMode")
                               ?? FieldSession.Mode.aiOnly.rawValue) ?? .aiOnly
         }
         var vaultName: (String) -> String = { VaultRegistry.shared.manifest(id: $0)?.name ?? $0 }
-        var vaultUnlocked: (String) -> Bool = { VaultRegistry.shared.isUnlocked($0) }
         /// The vault's documented sites (Plan MD §2). Empty for a locked or missing vault.
         var siteDocuments: (String) -> [SiteSystemDocument] = { id in
             guard let manifest = VaultRegistry.shared.manifest(id: id),
@@ -383,18 +383,32 @@ struct JobTabModel {
     private let host: JobTabHosting
     private let flow: JobFlowHosting
     private let defaults: Defaults
+    /// The vault picked for this job on the phone, which stands in for the settled one and is
+    /// stored nowhere (Plan NN §3).
+    private let pickedVaultId: String?
 
-    init(host: JobTabHosting, flow: JobFlowHosting, defaults: Defaults) {
+    init(host: JobTabHosting, flow: JobFlowHosting, defaults: Defaults, pickedVaultId: String? = nil) {
         self.host = host
         self.flow = flow
         self.defaults = defaults
+        self.pickedVaultId = pickedVaultId
     }
 
     /// The app's own settings and vault registry. Spelled as a second initialiser rather than a
     /// default argument because a default is evaluated outside the actor, and every one of these
     /// closures reads main-actor state.
-    init(host: JobTabHosting, flow: JobFlowHosting) {
-        self.init(host: host, flow: flow, defaults: Defaults())
+    init(host: JobTabHosting, flow: JobFlowHosting, pickedVaultId: String? = nil) {
+        self.init(host: host, flow: flow, defaults: Defaults(), pickedVaultId: pickedVaultId)
+    }
+
+    /// The vault this job would start on, or nil while none is settled or picked.
+    private var vaultId: String? { pickedVaultId ?? defaults.selection().vaultId }
+
+    private func vaultToStartOn() throws -> String {
+        if let pickedVaultId { return pickedVaultId }
+        let selection = defaults.selection()
+        guard let id = selection.vaultId else { throw JobVaultRefusal(defaults.refusal(selection)) }
+        return id
     }
 
     // MARK: - State
@@ -409,13 +423,21 @@ struct JobTabModel {
 
     var state: State {
         guard let session = openSession else {
-            let id = defaults.vaultId()
-            return .noJob(NoJob(vaultId: id,
-                                vaultName: defaults.vaultName(id),
-                                vaultUnlocked: defaults.vaultUnlocked(id)))
+            return .noJob(noJob)
         }
         let job = active(for: session)
         return session.pausedAt == nil ? .running(job) : .paused(job)
+    }
+
+    private var noJob: NoJob {
+        if let id = vaultId {
+            return NoJob(vaultId: id, vaultName: defaults.vaultName(id), mustChoose: false, startBlockedReason: nil)
+        }
+        let selection = defaults.selection()
+        if selection.mustChoose {
+            return NoJob(vaultId: nil, vaultName: nil, mustChoose: true, startBlockedReason: nil)
+        }
+        return NoJob(vaultId: nil, vaultName: nil, mustChoose: false, startBlockedReason: defaults.refusal(selection))
     }
 
     private func active(for session: FieldSession) -> Active {
@@ -532,15 +554,15 @@ struct JobTabModel {
 
     // MARK: - Controls
 
-    /// Start a job on the default vault, with the number the technician typed if they typed one.
+    /// Start a job on the vault picked for it, else the one settled for new jobs, with the number
+    /// the technician typed if they typed one. Throws `JobVaultRefusal` when there is neither.
     ///
     /// Through the flow, so the Job tab's button and `field_session start` cannot end up doing
     /// different things — and so whether a job starts is never the model's decision.
     @discardableResult
     func startJob(jobReference: String? = nil) throws -> FieldSession {
-        let vaultId = defaults.vaultId()
-        return try flow.startJob(vaultId: vaultId, assetId: nil, mode: defaults.mode(),
-                                 jobReference: JobIntakeState.cleaned(jobReference))
+        try flow.startJob(vaultId: vaultToStartOn(), assetId: nil, mode: defaults.mode(),
+                          jobReference: JobIntakeState.cleaned(jobReference))
     }
 
     /// Start a job from New job with the site the technician chose (Plan MD §2–§3).
@@ -552,7 +574,7 @@ struct JobTabModel {
     @discardableResult
     func startJob(jobReference: String?, site pick: NewJobSitePick?) throws -> FieldSession {
         guard let pick else { return try startJob(jobReference: jobReference) }
-        let vaultId = defaults.vaultId()
+        let vaultId = try vaultToStartOn()
         let typed = JobIntakeState.cleaned(jobReference)
         let session: FieldSession
         if let id = pick.upcomingJobId {
@@ -568,19 +590,25 @@ struct JobTabModel {
         return host.activeSession ?? session
     }
 
-    /// What New job's site picker offers (Plan MD §2): today's jobs, the default vault's documented
-    /// sites, and this phone's recent sites — each place once.
+    /// What New job's site picker offers (Plan MD §2): today's jobs, the job's vault's documented
+    /// sites, and this phone's recent sites — each place once. With no vault yet, there are no
+    /// documented sites and none is matched to a recent one.
     func siteChoices(upcoming: [UpcomingJob], now: Date = Date()) -> [NewJobSiteChoice] {
-        let vaultId = defaults.vaultId()
+        guard let vaultId else {
+            return NewJobSiteChoices.choices(.init(
+                upcoming: upcoming, documents: [], vaultId: "",
+                recent: NewJobSiteChoices.recentSites(from: host.history, vaultId: ""),
+                clientSites: [:], now: now))
+        }
         return NewJobSiteChoices.choices(.init(
             upcoming: upcoming, documents: defaults.siteDocuments(vaultId), vaultId: vaultId,
             recent: NewJobSiteChoices.recentSites(from: host.history, vaultId: vaultId),
             clientSites: defaults.clientSites(vaultId), now: now))
     }
 
-    /// The default vault's documented sites alone, for giving today's job one (Plan MD §4).
+    /// The job's vault's documented sites alone, for giving today's job one (Plan MD §4).
     func documentedSiteChoices() -> [NewJobSiteChoice] {
-        NewJobSiteChoices.documentedSites(defaults.siteDocuments(defaults.vaultId()))
+        NewJobSiteChoices.documentedSites(vaultId.map(defaults.siteDocuments) ?? [])
     }
 
     /// Record a number typed on this screen. Ignored when it is blank, so a stray tap on Done

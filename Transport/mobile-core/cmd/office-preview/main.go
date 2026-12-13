@@ -4,8 +4,8 @@
 // ("sign-managed-job" among them: it lends the office application key's signature to a managed-job
 // payload the desktop built, after checking it; "sign-check-in-challenge", "renew-peer-binding"
 // and "sign-office-removal" are the check-in contract's, each checked here before a key signs;
-// "sign-job-update", "sign-report-receipt", "sign-recording-receipt" and "sign-manual-assignment"
-// lend the office application key to one message each, and "sign-publisher-grant" the
+// "sign-job-update", "sign-day-run", "sign-report-receipt", "sign-recording-receipt" and
+// "sign-manual-assignment" lend the office application key to one message each, and "sign-publisher-grant" the
 // administrator key, on the same terms). The
 // exception is "commission-serve": a long-running, line-delimited conversation for one
 // commissioning invitation, whose protocol is documented at the top of
@@ -15,6 +15,7 @@ package main
 import (
 	"avenkin.dev/mobilecore/checkin"
 	"avenkin.dev/mobilecore/commission/bootstrap"
+	"avenkin.dev/mobilecore/dayrun"
 	"avenkin.dev/mobilecore/jobupdate"
 	"avenkin.dev/mobilecore/manageddelivery"
 	"avenkin.dev/mobilecore/manualassignment"
@@ -51,7 +52,7 @@ type Request struct {
 	PhoneTransportID    string     `json:"phoneTransportID"`
 	PhoneApplicationKey string     `json:"phoneApplicationKey"`
 	// Payload is the exact payload bytes to sign, base64 ("sign-managed-job",
-	// "sign-check-in-challenge", "sign-office-removal", "sign-job-update", "sign-report-receipt",
+	// "sign-check-in-challenge", "sign-office-removal", "sign-job-update", "sign-day-run", "sign-report-receipt",
 	// "sign-recording-receipt", "sign-manual-assignment", "sign-publisher-grant").
 	Payload string `json:"payload"`
 	// The exact envelopes of one check-in exchange ("renew-peer-binding").
@@ -66,10 +67,13 @@ type ServeRequest struct {
 	Invitation     string `json:"invitation"`
 	OrganizationID string `json:"organizationID"`
 	Address        string `json:"address"`
-	IssuedAt       int64  `json:"issuedAt"`
-	ExpiresAt      int64  `json:"expiresAt"`
-	Certificate    string `json:"certificate"`
-	Key            string `json:"key"`
+	// Advertise is the host:port the invitation names when the office is reached through an
+	// ingress (a public DNS name); empty names the bound address.
+	Advertise   string `json:"advertise"`
+	IssuedAt    int64  `json:"issuedAt"`
+	ExpiresAt   int64  `json:"expiresAt"`
+	Certificate string `json:"certificate"`
+	Key         string `json:"key"`
 }
 
 // listen is nil in the helper, which listens on the requested private address. Tests bind
@@ -155,6 +159,16 @@ func run(root string, b []byte) (any, error) {
 		}
 		envelope, e := jobupdate.SignPayload(raw, o.Key, o.ManagedOfficeID(), p.Now())
 		return map[string]string{"envelope": envelope}, e
+	case "sign-day-run":
+		// The office application key signs a technician's run for one day that the office built
+		// and recorded, after checking it is one, for this office, and live
+		// (Contracts/day-runs.md §3).
+		raw, e := base64.StdEncoding.Strict().DecodeString(r.Payload)
+		if e != nil {
+			return nil, errors.New("malformed day run payload")
+		}
+		envelope, e := dayrun.SignPayload(raw, o.Key, o.ManagedOfficeID(), p.Now())
+		return map[string]string{"envelope": envelope}, e
 	case "sign-report-receipt":
 		// The office application key signs the desktop's statement of how much of a report it
 		// has committed (Contracts/office-reports.md §8). The helper sees no report: that the
@@ -185,6 +199,27 @@ func run(root string, b []byte) (any, error) {
 		}
 		envelope, e := manualassignment.SignPayload(raw, o.Key, o.ManagedOfficeID(), p.Now())
 		return map[string]string{"envelope": string(envelope)}, e
+	case "office-sealing-signature":
+		// The administrator key's signature the office's sealing key is derived from
+		// (Contracts/office-ai-key.md), only under a vendor-signed profile that names this
+		// computer's administrator key. The desktop derives the key in memory and sends it nowhere.
+		signature, administrator, e := o.Authority().OfficeSealingSignature(r.ProfileDocument, p.Now())
+		if e != nil {
+			return nil, e
+		}
+		return map[string]string{"signature": base64.StdEncoding.EncodeToString(signature), "administratorPublicKey": administrator}, nil
+	case "sign-office-ai-key-request":
+		// The administrator key signs a request to the licence service about the company AI key
+		// that the desktop built, after checking it is one, for this profile and this key.
+		raw, e := base64.StdEncoding.Strict().DecodeString(r.Payload)
+		if e != nil {
+			return nil, errors.New("malformed office AI key request")
+		}
+		signature, e := o.Authority().SignOfficeAIKeyRequest(r.ProfileDocument, string(raw), p.Now())
+		if e != nil {
+			return nil, e
+		}
+		return map[string]string{"signature": base64.StdEncoding.EncodeToString(signature)}, nil
 	case "sign-publisher-grant":
 		// The administrator key signs a grant of the organisation's own publishing key
 		// (Contracts/office-bulk.md §3) only under a vendor-signed profile that names this
@@ -234,7 +269,7 @@ func serve(root string, first []byte, in io.Reader, out io.Writer) int {
 		}
 		return 1
 	}
-	cfg := bootstrap.Config{Invitation: r.Invitation, OrganizationID: r.OrganizationID, Address: r.Address,
+	cfg := bootstrap.Config{Invitation: r.Invitation, OrganizationID: r.OrganizationID, Address: r.Address, Advertise: r.Advertise,
 		IssuedAt: r.IssuedAt, ExpiresAt: r.ExpiresAt, Certificate: certificate, OfficeKey: o.Key, Listen: listen}
 	if bootstrap.Converse(cfg, o.IssuePeerBinding, in, out) != nil {
 		return 1

@@ -44,8 +44,13 @@ Leave customers, sites, addresses and phone numbers out. Site knowledge does not
 and the portal removes phone numbers, e-mail addresses and anything that looks like a password or key. It
 marks the row when it does, so nothing is changed without you seeing it.
 
-A row can be up to 500 characters in `symptom`, `checked` and `fix`, and 2,000 in `notes`. A sheet can hold up
-to 5,000 rows.
+`symptom`, `checked` and `fix` can hold up to 500 characters each. The fault code counts towards the symptom
+limit. `notes` can hold up to 2,000 characters.
+
+Each vault accepts one sheet with up to 5,000 non-blank rows and a maximum size of 2 MiB as CSV. The CSV
+limit also applies when the browser converts an `.xlsx` upload. The published set has its own 2 MiB limit,
+including its metadata, so a sheet with long entries can reach that limit before it reaches 5,000 rows. If
+publishing fails because the set is too large, the last published version stays in use.
 
 ## What makes a good row
 

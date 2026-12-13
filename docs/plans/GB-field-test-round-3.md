@@ -12,6 +12,15 @@ for `record_clip`'s stream claim. **Deferred:** the automatic unit split on firs
 [GD](GD-field-test-round-3-closeout.md) (ask, not guess), shipped 2026-09-30; a "shown automatically" section in
 the PDF (JSON only); a field-mode tool profile; per-job cost on the Job tab (the usage store now
 carries the job id) → Plan [GD](GD-field-test-round-3-closeout.md), shipped 2026-09-30; OpenAI API reasoning with tools via `/v1/responses`.
+**Follow-up 2026-11-30** (build 802, branch `fix/b802-small-gaps`): a spoken result with no number
+takes no photo and opens no page (P1), and a repeated task close no longer closes a different task
+(P3). Built headless. Both need a voice check on a phone, listed in
+[Consolidated Partials §B](consolidated-partials.md).
+**Follow-up 2026-12-01:** a single `done` or `abandon` no longer
+picks a task on a guess (P3, "The right task"). Checked with the real tool and a stand-in session
+service; phone checks owed, listed there.
+**Follow-up 2026-12-02:** a correction changes the reading it names, or nothing (P3, "Which reading a
+correction changes"). Built headless; a voice check on a phone is owed, listed there.
 **Trigger:** The field tester ran build 2026.9 (421) with the Lennox SLP99 vault on two test jobs,
 1010 and 1011, using OpenAI models over the OpenAI API (job 1010's record names `gpt-5.6-sol`, job
 1011's names `gpt-5.5`). He sent both jobs' JSON and PDF, a diagnostics export covering both, 14
@@ -349,6 +358,33 @@ OpenAI model on the API, confirming no 400 and a non-empty completion.
   is the one the technician opened, logs `pageVerified`. A voice-originated open cannot tell a
   technician's request from a model-initiated one, so it records `.opened` only when a
   technician-turn classifier says the turn asked for a page.
+- **When `manual_figure` may open a page nobody asked for** (owner's decision, 2026-11-30; pure
+  `UnaskedPagePolicy`). It may, for example after citing the page. It may not on a turn that gives a
+  reading, a correction or a job update, unless the technician's words ask for a page, name a page,
+  figure or table, or answer the question the tool asked (which manual, or which page or figure). A
+  number in the model's call is not evidence that they named it, and nor is a value with a unit.
+  - The check runs before every way the tool opens a page, My Manuals included. When it refuses,
+    nothing is shown, attached for the model or logged, the Activity trail gets no "Showed a figure"
+    row, and the model gets one fixed reply telling it to offer the page.
+  - It reads this turn's words. The kind left by the last prompt can be an earlier turn's. The
+    classifier calls finished work ("I replaced the igniter"), "pause the job" and "log that…"
+    statements, so the app's existing readers for those are used too.
+  - Only the turn in which a question was asked and the next one, on the same job (or My Manuals
+    selection), can answer it, and only with words that are nothing but the answer: "the 2021 one",
+    or the bare number the call then uses. "It's 47 ohms" is still a reading. A turn with no
+    captured words (a live session) is not checked, and `show_source` keeps its own stricter check.
+  - **The same fix, for who opened the page:** after a lookup, `manual_figure` opened the table
+    through `show_source`'s code, which always marked it requested and logged a voice open, even when
+    nobody asked to see it. The turn's real origin now goes through, in My Manuals too, and only a
+    requested page logs a voice open. An unasked one is recorded as shown, like any page the app puts
+    up. With no captured words, only a kind read in the same turn counts.
+  - **Phone check owed:** in a job, say "it's 47 ohms" and "I replaced the igniter": no page opens,
+    and the assistant may offer one. Then "Figure 58", "what's on page 44", "show me the wiring
+    diagram", and "yes" to an offer each open theirs. Ask for a page that is in two manuals, then
+    answer "the 2021 one". After a table lookup, ask a plain question: if its table opens, the job
+    log has `page_shown` and no voice `citation_opened`, and glasses with a display show **Show
+    here**, not the full page. Repeat the reading in My Manuals and, to check it isn't refused, a
+    page request in a live session.
 - `FieldSession.Evidence` gains `pagesShown` (decode-if-present). The report never lists shown pages
   as verified. It either omits them or prints them under "Shown automatically", as the owner prefers
   (default: omit from the PDF, keep them in the JSON). Labels are normalised to one form (title,
@@ -357,6 +393,41 @@ OpenAI model on the API, confirming no 400 and a non-empty completion.
   which turn put which page on screen.
 - Decision 1's rule lives here: `procedure_runner start` opens (or attaches to) a task scoped to the
   current unit.
+- **A result read out with "show me" in it** (`ShowMeReadout`). Speech recognition writes "shows me"
+  as "show me", which both this classifier and smart camera take as a request. Build 799 made one
+  followed by a number a reading. **2026-11-30, build 802:** "the measurement of the igniter
+  resistance show me shows me the open circuits" has no number, so it still took a photo and opened a
+  page. A turn with no number is now a reading only when all of it is, in order: a measurement, meter
+  or test as the subject, optionally with what was measured; the phrase, with any immediate repeat;
+  and one of a closed list of results (open, open circuit, open line, OL, short, shorted, short to
+  ground, continuity, no continuity, no voltage, infinite resistance). Any other word before or after
+  that ("… diagram", "… in the manual", "… so what next"), a question mark, or punctuation before the
+  phrase leaves it a request. With only "show me", the subject also needs its "the" or "my".
+  "Igniter resistance show me open circuits" could be a topic and then a request, so it stays a
+  request. A turn heard correctly as "shows me" was never a request; it stays a statement so the
+  finding still counts in the job's later searches (Plan KE P1). **2026-12-01: a request after a
+  reading.** The number rule took the whole turn as a reading, so "the meter show me 125 volts show me
+  the wiring diagram", "… 125 V pull up the wiring diagram", "the meter reads 125 show me 47" and "I
+  need the resistance table show me 47" opened no page, and `show_source` refused them. What follows
+  the last reading is now a request when it opens with one of this classifier's show phrases or page
+  verbs, and one of these is true. It names a page, table or drawing first; any opening but "show me"
+  must also start a clause, so "when I pull up the diagram cover" is not a request. Or it is "show me
+  where", "how", "what" or "which", starting a clause. Or a show phrase is asked outright ("can you",
+  "please"), whatever it names. A number after "show me" is a request when asked outright. Otherwise it
+  must be whole, with no hedge or unit, and end the turn (bar "please"), and all that comes before must
+  be a finished reading ("the meter reads 125") or a request for a page. The camera decides by the
+  request's own words, with and without pages to show: "show me the wiring diagram" takes a photo only
+  where it would alone, and "pull up the wiring diagram" takes none. Any other camera phrase in the
+  turn still counts. The page that opens by itself comes from a second search, of the request alone,
+  so the reading's words and number never choose it. The model's passages still come from the whole
+  turn and may not include that page. **Still a reading:** anything less clear ("… show me the
+  igniter", "… pull up the specs", "… show me the terminals on the wiring diagram", "it reads 125 show
+  me 47", "the meter reads 125 and show me 120"), and any turn whose last reading comes after the
+  request, because nothing says where the request ends. Corrections and job bookkeeping still open no
+  page. **Can be misread:** "… but the app show me the wrong diagram" counts as a request. **Not
+  covered:** a value written in words ("the meter show me one hundred twenty five volts") is still a
+  request, as before (fixed below). **Owed:** a phone check with the glasses on: say
+  each of the four turns, then "the meter shows me 125 volts", and check the photo and the page.
 
 Invariants: EJ/FQ ranking unchanged (the calibration harness must report identical `recall@4`, MRR
 and nDCG@4 before and after, except for the decimal-token change, whose effect is recorded); EK P2
@@ -419,11 +490,174 @@ single-unit legacy record is byte-identical; a legacy identity decodes; the dige
     Closing a fix that needs a retest leaves an open "Verify: …" task.
   - Tool results say "Not yet verified. Do not say resolved."
   - The job's outcome cannot be `resolved` while a verification task is open.
+- **A repeated close** (2026-11-30, build 802). The report's turn called `task` four times, then
+  asked whether the work was finished. It doesn't record the calls' arguments, so the exact sequence
+  isn't known. Two faults were found while testing repeats:
+  - After `done` closed the task in progress, a second `done` in the same turn with no `task_id` moved
+    on to the next open task, and the completion gate read the same words for it. "I replaced the
+    igniter" also closed a recommended or planned "Replace the flame sensor", and "that's done" closed
+    any recommendation, plan or other running task. Only words that didn't fit the next task's title
+    stopped it. `abandon` had no gate.
+  - With nothing else open, the reply invited a question about work just closed ("nothing is in
+    progress … say add a task"). Naming a closed task could even answer "It stays done. Close it when
+    they tell you the work is finished".
+
+  A repeat now changes nothing, writes nothing, and says the task is already closed. For `done`, it
+  also says not to ask whether it was finished. It still lists checks owed and work still open.
+  Another task closes only if it is named, or was added or started after the first close. The check a
+  fix leaves owed can still be closed as `verified` without a name; an older check must be named. Two
+  tasks added and then closed with two unnamed calls now need one more call that names the first. The
+  turn is `TechnicianWords.currentTurn()`, never the clock. A live session has none, so an older task
+  must be named there too, but nothing calls the close a repeat, because it may be from a later turn.
+- **A reading said in words** (2026-12-01). Reproduced first: "the meter show me one hundred twenty
+  five volts" took a photo, opened a page, and let `show_source` and `manual_figure` open one. "It's
+  forty seven ohms" let `manual_figure` open one, where "it's 47 ohms" does not.
+  - `ShowMeReadout` uses the app's spoken-number reader (`SpokenNumber`), for values ("three point
+    two"), digit groups ("one twenty five") and "a hundred and twenty".
+  - A number word is also a count ("show me two diagrams") or an item ("show me one"), so it takes
+    more than a figure does. What shows it is never a page. With a unit, what shows it must be a
+    measurement, "it" or something named ("the capacitor show me forty five microfarads"). A singular
+    unit must end there, so "twenty amp breakers" is not a reading. Without a unit, it must be "it" or
+    nothing but a measurement, with no pause before "show me", and the number has to end there and be
+    more than "one".
+  - Requests are unchanged: "show me forty seven", "show me page forty seven", "hey Sam show me forty
+    seven", "the resistance test, show me forty seven". After a reading in words, a request is taken by
+    its own words, as it is after figures. "The meter reads one hundred twenty five show me forty
+    seven" asks for 47.
+  - Outside a "show me", a short remark with a number in words and its unit is a reading for
+    `ManualTurnClassifier`. `UnaskedPagePolicy` counts it in a longer one too. A time is not a unit
+    here ("give me one second").
+  - **Still a request:** a value with no unit after a bare name ("igniter resistance show me forty
+    seven") or a name outside the measurement words ("the gauge show me sixty"). **Still a statement:**
+    a plain number in words with no unit ("it's forty seven"), so `manual_figure` may open a page on
+    it. English only.
+  - **Phone check owed, with the glasses on:** say "the meter shows me one hundred twenty five volts"
+    and "it's forty seven ohms": no photo, and no page opens. Then "show me page forty seven" and
+    "show me the wiring diagram": each opens its page. Check which form speech recognition writes,
+    since it may turn the words into figures.
+- **The right task** (2026-12-01, found while fixing the repeated close). One `done` could still
+  close the wrong task, and every case below was reproduced first:
+  - With nothing in progress, "I replaced the igniter" closed a recommended or planned "Replace the
+    flame sensor", because the gate compared verbs and not parts. "That's done", or no captured
+    words, took one of several waiting tasks. `abandon` did the same.
+  - With work in progress, "I replaced the flame sensor" closed the running igniter task while a
+    flame sensor task was open. A task passed as `task_id` had the same gap. After `start` picked up
+    an older task, `done` closed the newer one.
+  - A title took the first exact match on the job, including another unit's task, or a closed one in
+    front of an open one. An unknown title said nothing was in progress while work was running.
+  - An unnamed `verified` close could pass another unit's check, or one of several. On a task with
+    no check, "it works" counted as saying the work was done.
+
+  `StatedWork` (pure) reads what each completion word is said of. For `done`, in this order:
+  - **The words name one open task:** it closes. If they name several separately ("replaced the
+    igniter and cleaned the trap"), the running one closes first, otherwise the newest.
+  - **Otherwise, the task in progress.** With several running, that is still the newest (Plan EM),
+    unless the tool last started an older one; then it asks. The words mustn't name another open
+    task, or one already done. If the task's own verb (or another word for replacing) is said of a
+    different part, and its own part isn't named, it asks, even if no task has that part: "I
+    replaced the flame sensor" or "swapped the glow bar" for "Replace the igniter". Naming the task
+    in `task_id` doesn't get round this. General words still close it, whatever they mention:
+    "that's done", "the furnace is fixed", "fixed the leak". A part after "and" never rules it out.
+  - **Otherwise, the only waiting task that fits,** unless the words name a different part, even if
+    the task is passed as `task_id`.
+
+  If more than one could be meant, nothing changes and the reply lists them. A bare answer in the
+  next turn ("the trap") then closes that task, because the work was already said to be finished.
+  The gate used to refuse that answer. A plain yes closes a task only if all of these are true:
+  - it comes in the very next turn;
+  - the tool asked about only that task, and it's on this unit;
+  - the words that raised the question already said that kind of work was finished;
+  - the assistant's reply ended with its only question, which asked just whether that task was
+    finished, and the reply made no offer (`StatedWork.asksIfFinished`, a closed list of words).
+
+  It uses `TechnicianRequest.isShortAffirmative`, then refuses "yes but not the sensor", "ok" and
+  "do it". After a plain no to the same question, or an answer naming the part first said, `add`
+  then `done` records that work and the task asked about stays open. Turns are counted by
+  `AppState.turnSerial`: one for each turn that opens with the wearer's words, none for a model
+  retry. A private-mode turn that starts with a question counts twice, and a command the app handles
+  itself still counts. The answer then misses the next-turn check, and the tool asks again.
+
+  With no words, or for `abandon`, it's the task in progress,
+  or the only waiting one if that is a recommendation. A title means this unit's task; another
+  unit's needs its id. "It passed" means this unit's check, and with several owed, the last fix's or
+  the one named. One task still closes on "that's done", "put a new one in" or a spelling variant.
+
+  Known limits: it knows spelling variants, not other names. "Swapped the glow bar" is asked about,
+  and so is "checked the voltage" for "Check the igniter", even when that task is in progress.
+  General words said of other work ("fixed the leak") still close the task in progress. Subset
+  names pass ("the sensor" for "flame sensor"). A yes to a question worded any other way isn't
+  taken, so the technician has to name the part or say it's done. A bare part answer isn't checked
+  against the question's wording. English only, like the gate. Starting an older task on the Job tab isn't seen, and readings and photos
+  still go on the newest running task on the unit (the owner's choice, Plan
+  [EM](EM-work-record-and-parts.md), "Whose evidence it is").
+
+  **Phone checks owed:**
+  - With only "Replace the flame sensor" recommended, say "I replaced the igniter": the flame sensor
+    stays open, and the igniter is added or you are asked.
+  - With two tasks waiting, say "that's done", then answer with just the part's name: only that task
+    closes.
+  - With one task, "that's done" and "put a new one in" each close it with no question.
+  - With the igniter in progress, say "I replaced the flame sensor". Either the sensor is recorded
+    as its own work, or you are asked about the igniter. If asked, say "no": the igniter stays open
+    and the sensor can be recorded. Do it again with "I swapped the glow bar", and say "yes" if
+    asked whether you finished the igniter: it closes. Say "yes" to an offer to add work instead:
+    the igniter stays open.
+  - Put the same task on two units: closing it by name closes only the current unit's.
+  - In a live voice mode with two tasks waiting, "done" asks which one.
 - **Spoken readings.** Pure `SpokenReading { id, quantity, value, unit, unitScope, taskId, at, supersedes? }`
   with `record_reading` / `correct_reading` actions. Readings attach per Decision 1. A correction
   supersedes; it never adds a second finished task. The report prints "Supply air 140 °F (corrected
   to 135 °F at 5:28 PM)". Speech is recorded as the technician's report (FM), and a reading cites a
   page only when that page is verified (Decision 2).
+- **Which reading a correction changes** (2026-12-02, every model). `correctReading` fell back to the
+  latest reading of any kind, on any unit. Found in a phone test of Apple's model with a stand-in job:
+  with only supply air recorded, "Log return air" and then "120" drew a correction of return air, and
+  supply air became 120. Nothing relied on the fallback. `ReadingTool` is the only caller, for cloud,
+  live, downloaded and Apple models alike. No model is shown a reading's id, and a correction takes no
+  photo. Pure `ReadingCorrection` now picks the reading:
+  - **A name** picks from the current unit. The same name wins, and the latest reading with it. Case,
+    spacing and a hyphen don't matter. Otherwise the two names may differ only by a word for the kind
+    of measurement ("supply air" and "supply air temperature"). Every other word has to be there, in
+    order.
+  - **The kind** is temperature, pressure, voltage, current, resistance or capacitance. It comes from
+    the name, else the unit. Air with no unit is a temperature. A kind that is asked for has to be
+    known for the reading, so "suction temperature" never changes a "suction" in psig, or one with no
+    unit.
+  - **More than one match** is refused, and the reply lists up to three. A given unit can decide
+    between them ("suction", 45 °F). It can also point past a reading with the exact name to another
+    of that place. With nothing else it could be, the unit is corrected too ("volts, not amps").
+  - **No name** ("no, 135", or a name like "the last reading") is the latest on the current unit.
+  - **Another unit's reading** changes only with its id. An id still has to fit any name given with
+    it. One that isn't on the job is ignored when there's a name, and refused when there isn't.
+  - A rule chain's read-back is still never corrected. What a correction stores hasn't changed, and a
+    value already corrected is never a second match.
+  - **A refusal is not a save.** Each says what wasn't found and opens with words `AppleRecordCall`
+    already reads as a refusal. Other readings are named only when one has to be picked, so no model
+    is handed a wrong one to correct. `LocalToolLoop` counted any `reading` result without an error as
+    the save behind "I've logged it". It no longer counts a refusal, of a recording either. Activity
+    titled a refusal "Corrected a reading" (Plan [IW](IW-goals-and-activity-trail.md)). `reading`
+    isn't on the quiet-action list, so `ActionCompletion` never counted it as done, and the local
+    router's follow-up reads only a result that opens "Recorded".
+  - **What models are told is unchanged**: the tool's description and parameters are the same.
+  - **Stricter on purpose:** "supply temperature" doesn't match "supply air" (it could be the water),
+    nor "the temperature" a lone supply air. Kinds are read in English only. In another language the
+    name has to be the same.
+  - **Not fixed:** the tool sees the model's arguments, not the turn. "Return air should be 120" sent
+    with no name still corrects the latest reading. `LocalToolLoop` checks claims that something was
+    logged, not "I've changed it to 120". Cloud and live replies have no such check. A technician
+    can't correct an earlier unit's reading by voice, because no model is given its id.
+  - **Reconciled (2026-12-12):** the Apple model's own matcher, `AppleRecordCall.readingToCorrect`, is
+    looser: it leaves "air" out of a name, ignores word order, matches a reading whose kind isn't
+    known, and doesn't read units. It hands the tool the exact name of the reading it picks, which
+    the tool takes as it is. `AppleRecordCall.admit` is now given the job's readings and refuses a
+    named correction unless `ReadingCorrection.target` picks the same reading from the name the model
+    gave. Its check of the turn's own words, when no name is given, stays. Apple's model is read-only
+    on jobs today (owner decision, 2026-12-02), so this bites only if that changes.
+  - **Phone check owed, with a cloud model and a downloaded one:** record supply air as 140. Say "log
+    return air", then "120": supply air stays 140, and return air is recorded or asked about. Say "no,
+    135": the latest reading changes. Record suction pressure and suction temperature, then say
+    "correct suction to 120": it asks which. Say "next unit", then "no, 130": nothing on the first
+    unit changes. Check the Job tab and Activity after each.
 - **One close.** Pure `JobCloseSequence`: open work and verifications → evidence decision →
   `SignOffPolicy` → record snapshot → end → stage delivery. It runs inside `GuidedJobFlow.closeJob` as
   the single chokepoint, so voice close (`FieldSessionTool.endSession`) and the Job tab take the same

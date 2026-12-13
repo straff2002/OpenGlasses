@@ -65,6 +65,21 @@ permissions:
   contents: read
 
 jobs:
+  # The accessibility audit refuses to start unless every UI test class is in exactly one group.
+  # On a pull request, that audit runs only with the `accessibility` label, so a class added
+  # without a group passed its own PR and stopped the nightly audit. That cost every nightly run
+  # from 11 to 30 November 2026. This needs only Python, and it depends on neither the `scope` job
+  # nor the label. No `paths-ignore` pattern above matches OpenGlassesUITests or the script, so it
+  # runs on every PR that changes either one.
+  accessibility-groups:
+    name: UI test audit groups
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Every UI test class is in exactly one audit group
+        run: python3 Scripts/accessibility-groups.py --check
+
   licence-issuance:
     runs-on: macos-26
     timeout-minutes: 10
@@ -91,14 +106,26 @@ jobs:
   # The Mac eval harnesses (Scripts/*/run.sh) compile a hand-kept list of app sources, not the app
   # target, so a new type in a listed file breaks them without breaking anything else — all four
   # had drifted before this job existed. Compiling them needs only the runner's toolchain: no
-  # project generation, no packages, no simulator. Nothing is run; there is no vault on a runner.
+  # project generation, no packages, no simulator.
+  #
+  # Then the retrieval gate (Plan NY P7): the retrieval runner over the fictional manual in
+  # Scripts/retrieval-eval/fixtures/ci-gate, on a hashed embedder that needs no model, checked
+  # against the recorded floor in minimums.json. It fails when a change to the chunker, retriever,
+  # evidence gate or edition rules loses answers or answers out-of-scope questions. A tripwire,
+  # not a measure of retrieval quality. Under a minute locally.
   eval-harnesses:
     runs-on: macos-26
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Eval harnesses compile
         run: ./Scripts/check-eval-harnesses.sh
+      - name: Retrieval gate (fictional manual, recorded floor)
+        timeout-minutes: 5
+        run: ./Scripts/retrieval-eval/ci-gate.sh
+      # Plan NY P5: the publish-time diagram description step's pure parts (no model is called).
+      - name: Diagram description step
+        run: python3 -B -m unittest discover -s Scripts/tests -p test_describe_diagram_pages.py -v
 
   # The App Store build is the phone-only variant (OPENGLASSES_PHONE_ONLY=1, compile flag
   # AVENKIN_PHONE_ONLY), which only Xcode Cloud's store workflow used to compile. Every other job
@@ -176,8 +203,8 @@ jobs:
 
   test:
     runs-on: macos-26
-    # Setup before the build (~7 min) + the build's 60 + the tests' 50, with a little to spare.
-    timeout-minutes: 120
+    # Setup before the build (~7 min) + the build's 60 + the tests' 75, plus the uploads after them.
+    timeout-minutes: 150
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -209,13 +236,15 @@ jobs:
           python3 -B -m unittest discover -s Scripts/tests -p test_mediapipe_linking.py -v
           xcrun simctl bootstatus "${{ steps.project.outputs.simulator-udid }}" -b
           fixtures="$(mktemp -d)"
-          curl --fail --location --retry 3 --max-time 90 \
+          # `--retry` alone skips some dropped connections, such as curl 35, which failed this job
+          # before it built the app. The checksums below still decide whether a file is used.
+          curl --fail --location --retry 3 --retry-all-errors --max-time 90 \
             https://storage.googleapis.com/mediapipe-models/holistic_landmarker/holistic_landmarker/float16/1/holistic_landmarker.task \
             -o "$fixtures/holistic_landmarker.task"
           # A full-height figure with a visible face and both hands: the smoke asserts the face
           # and hand landmarks too, and a fixture showing only a body silently passes a graph
           # whose face registration has been stripped.
-          curl --fail --location --retry 3 --max-time 90 \
+          curl --fail --location --retry 3 --retry-all-errors --max-time 90 \
             https://storage.googleapis.com/mediapipe-assets/male_full_height_hands.jpg \
             -o "$fixtures/male_full_height_hands.jpg"
           echo "e2dab61191e2dcd0a15f943d8e3ed1dce13c82dfa597b9dd39f562975a50c3f8  $fixtures/holistic_landmarker.task" | shasum -a 256 -c -
@@ -301,8 +330,10 @@ jobs:
         # 2026, but a slow hosted runner runs every suite two to three times slower: run
         # 43355721534 was still passing tests when a 35-minute limit stopped it. Leave room for
         # that and for Xcode's result finalization while keeping this phase and the whole job
-        # bounded; a success line alone is not a pass.
-        timeout-minutes: 50
+        # bounded; a success line alone is not a pass. By early December 2026 green runs took
+        # 38-49 minutes, and runs 46951850883 (main) and 47010510209 (attempt 1: every test had
+        # passed) were stopped by a 50-minute limit, so it is 75.
+        timeout-minutes: 75
         run: |
           set -o pipefail
           # -skipPackagePluginValidation/-skipMacroValidation: a fresh runner has trusted no
@@ -313,9 +344,13 @@ jobs:
           # 2>&1: xcodebuild reports its errors on stderr — without merging, the failure tail
           # below shows package resolution instead of the actual cause.
           # -test-timeouts-enabled: a single wedged test fails itself, by name, instead of
-          # stalling the whole run behind it. No test here runs anywhere near 120s.
+          # stalling the whole run behind it. A few source scans take 60-85 s on a slow runner.
           # grep --line-buffered: without it the log streams a 4KB block at a time, so when a
           # run does stall the last visible line is minutes behind where it stopped.
+          # No parallel testing: two simulator clones (run 48181190462) cut the test phase only
+          # from 70 to 58 minutes, and on the hosted runner's few cores a 30 s Vision test then
+          # took over 120 s and was killed. The slow tests themselves are the thing to fix.
+          # grep -i keeps "Test case ... passed on 'Clone 1'" lines if parallel ever comes back.
           xcodebuild test-without-building \
             -project OpenGlasses.xcodeproj \
             -scheme OpenGlasses \
@@ -329,7 +364,7 @@ jobs:
             -test-timeouts-enabled YES \
             -default-test-execution-time-allowance 120 \
             SWIFT_EMIT_LOC_STRINGS=NO \
-            2>&1 | tee xcodebuild.log | grep --line-buffered -E "Test Suite|Test Case.*(passed|failed)|error:|\*\* TEST" \
+            2>&1 | tee xcodebuild.log | grep --line-buffered -iE "Test Suite|Test Case.*(passed|failed)|error:|\*\* TEST" \
             || { tail -100 xcodebuild.log; exit 1; }
 
       - name: Upload provenance
@@ -484,7 +519,7 @@ jobs:
     needs: scope
     if: needs.scope.outputs.security == 'true'
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 85
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -497,7 +532,11 @@ jobs:
         uses: ./.github/actions/xcode-project
 
       - name: Run the security regression suite
-        timeout-minutes: 45
+        # This builds the app before its tests start. Of 16 finished runs listed on 2026-12-02, 13
+        # passed in 19 to 44 minutes, and 3 hit the old 45-minute limit. The timeout logs checked
+        # showed no test starting. The job's limit is higher than this one, so it still has time to
+        # check out the code, prepare the project and upload its results.
+        timeout-minutes: 70
         run: |
           set -o pipefail
           xcodebuild test \

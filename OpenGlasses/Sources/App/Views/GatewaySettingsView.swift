@@ -257,6 +257,7 @@ struct GatewaySettingsView: View {
     private func save() {
         Config.setSavedGateways(gateways)
         appState.openClawBridge.clearCachedEndpoint()
+        appState.openClawEventClient.gatewaysDidChange()
     }
 }
 

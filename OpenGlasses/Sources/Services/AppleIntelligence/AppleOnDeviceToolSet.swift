@@ -24,10 +24,19 @@ enum AppleOnDeviceToolSet {
     ///
     /// `table_lookup` is (Plan JJ P1, decision 7): one cell with its headers, notes and page is a
     /// few hundred characters, which the window holds.
-    static let fieldAssistPriority: [String] = [
-        "field_session", "reading", "evidence", "deliver_report",
-        "parts_request", "van_stock", "table_lookup",
-    ]
+    ///
+    /// `manual_figure` is not offered either (budget): a page, figure or table asked for by number
+    /// is opened in code before the model runs (`ApplePageRoute`), and any other manual question
+    /// is answered with the app's own line (`AppleManualAsk`).
+    ///
+    /// **Nothing that saves to the job is offered** (owner decision, 2026-12-02): on four phone runs
+    /// this model saved wrong values in every one. Readings, photos, parts and stock are saved by a
+    /// downloaded or cloud model. `field_session` stays to start, pause, resume and end a job; its
+    /// other changes are refused (`AppleRecordCall.admit`, `readOnly`).
+    static let fieldAssistPriority: [String] = ["field_session", "deliver_report", "table_lookup"]
+
+    /// Whether this model saves nothing to the job (owner decision, 2026-12-02).
+    static let jobRecordIsReadOnly = true
 
     /// The everyday tools after the field set: the local MLX path's safe set, which each resolve
     /// their own inputs (`where_am_i`, `get_weather` read the location service directly), so the
@@ -53,17 +62,29 @@ enum AppleOnDeviceToolSet {
         let estimatedTokens: Int
     }
 
-    /// The priority order for a turn: Field Assist tools first when the feature is on (whether or
-    /// not a job is open — opening one is the point), then the everyday set, then the network set.
-    /// Only names in `registered` survive. An offline-handoff turn drops what needs the network.
+    /// The priority order for a turn: the tools the turn's own words point at (`hinted`,
+    /// `AppleEverydayAction.hintedTools`), then the Field Assist tools when the feature is on
+    /// (whether or not a job is open — opening one is the point), then the everyday set, then the
+    /// network set. Only names in `registered` survive. An offline-handoff turn drops what needs
+    /// the network.
+    ///
+    /// The hinted tools lead because the budget cuts from the end: on an iOS 27.3 phone run
+    /// `web_search`, last, was never offered, and every news, price and opening-hours question was
+    /// answered "I can't access that".
     static func priorityNames(registered: [String], fieldAssistActive: Bool,
-                              offlineHandoff: Bool, libraryHasManuals: Bool = false) -> [String] {
+                              offlineHandoff: Bool, libraryHasManuals: Bool = false,
+                              hinted: [String] = []) -> [String] {
         let available = Set(registered)
         var ordered: [String] = []
         if fieldAssistActive { ordered += fieldAssistPriority }
-        if !fieldAssistActive && libraryHasManuals { ordered += ["table_lookup", "manual_figure", "show_source"] }
+        // `libraryHasManuals` is only true while My Manuals answers (`ManualAuthority`): never in a
+        // job, and with Field Assist on only when no job is open.
+        if libraryHasManuals { ordered += ["table_lookup", "manual_figure", "show_source"].filter { !ordered.contains($0) } }
         ordered += everydayPriority
         ordered += networkPriority
+        // Only a tool this path offers anyway is moved up, never one it leaves out on purpose.
+        let lead = hinted.filter(ordered.contains)
+        ordered = lead + ordered.filter { !lead.contains($0) }
         let present = ordered.filter(available.contains)
         return offlineHandoff ? OfflineToolPolicy.offlineNames(present) : present
     }

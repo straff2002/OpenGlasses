@@ -18,7 +18,7 @@ enum FieldToolProfile {
     static let names: Set<String> = [
         "field_session", "manual_lookup", "manual_figure", "show_source", "table_lookup", "equipment_lookup",
         "procedure_runner", "rule_chain", "propose_chain",
-        "reading", "evidence", "parts_request", "van_stock", "deliver_report", "escalate_to_expert",
+        "reading", "evidence", "parts_request", "van_stock", "supplier_stock", "deliver_report", "escalate_to_expert",
         "team_learning", "service_history",
         "capture_photo", "record_clip", "photo_log", "pin_frame", "smart_capture", "vision_assess",
         "look_closely", "scan_document", "scan_code", "scan_badge", "qr_context", "domain_calc",
@@ -27,7 +27,7 @@ enum FieldToolProfile {
         "emergency_info", "task", "propose_task", "reminder", "set_timer", "save_note", "list_notes",
         "session_search", "summarize_conversation", "new_topic", "yield_to_human",
         "remember_scene", "memory_search", "my_memory",
-        "discover_capabilities", "get_datetime", "get_weather", "where_am_i", "navigate",
+        "discover_capabilities", "app_help", "get_datetime", "get_weather", "where_am_i", "navigate",
         "get_directions", "find_nearby", "phone_call", "lookup_contact", "send_message",
         "web_search", "flashlight", "device_info", "teleprompter", "playbook",
     ]

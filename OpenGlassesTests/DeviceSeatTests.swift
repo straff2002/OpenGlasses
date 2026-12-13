@@ -177,6 +177,40 @@ actor StubSeatService: DeviceSeatServer {
         }
     }
 
+    /// Plan NS: `/seats/supplier-token`, verified the way the service does — the lease opens, the
+    /// seat it names signed this action over this nonce — then granted by the core's assignment rule.
+    var supplierRequests: [Data] = []
+    var supplierConnections: [SupplierConnectionRecord] = []
+
+    func set(supplierConnections: [SupplierConnectionRecord]) { self.supplierConnections = supplierConnections }
+
+    func sendSupplierToken(envelope: DeviceSeatLease.Envelope, origin: URL) async throws -> Data {
+        guard reachable else { throw URLError(.notConnectedToInternet) }
+        let encoder = SeatSupplierWire.encoder()
+        func refuse(_ code: SeatSupplierTokenRefusal) -> Data { (try? encoder.encode(SeatSupplierTokenReply(refusal: code))) ?? Data() }
+        guard nonces.remove(envelope.nonce) != nil else { return refuse(.badNonce) }
+        guard let body = Data(base64Encoded: envelope.request),
+              let request = try? SeatSupplierWire.decoder().decode(SeatSupplierTokenRequest.self, from: body),
+              SeatSupplierTokenCheck.problem(request) == nil else { return refuse(.badRequest) }
+        guard let lease = try? SeatWire.openLease(request.lease, publicKeys: [leaseKey.publicKey]),
+              let seat = seats.last(where: { $0.deviceKeyHash == lease.deviceKeyHash && $0.freedAt == nil }),
+              let key = Data(base64Encoded: seat.devicePublicKey),
+              let keyObject = try? P256.Signing.PublicKey(x963Representation: key),
+              let signature = Data(base64Encoded: envelope.signature),
+              let ecdsa = try? P256.Signing.ECDSASignature(derRepresentation: signature),
+              keyObject.isValidSignature(ecdsa, for: SeatSupplierWire.signedBytes(action: .supplierToken, nonce: envelope.nonce,
+                                                                                  request: body))
+        else { return refuse(.freed) }
+        supplierRequests.append(body)
+        switch SupplierTokenGrant.decide(supplierId: request.supplierId, connection: request.connection, profileId: profileId,
+                                         connections: supplierConnections) {
+        case .refuse(let code): return refuse(code)
+        case .mint:
+            return try encoder.encode(SeatSupplierTokenReply(accessToken: "ya29.fixture-token",
+                                                             expiresAt: Int64(now.timeIntervalSince1970) + 3_600))
+        }
+    }
+
     private func record(_ outcome: SeatPolicy.Outcome) -> DeviceSeatLease.Reply {
         if case .grant(let seat, _) = outcome {
             if let index = seats.firstIndex(where: { $0.deviceKeyHash == seat.deviceKeyHash && $0.freedAt == nil }) {
@@ -876,6 +910,55 @@ final class DeviceSeatTests: XCTestCase {
         XCTAssertEqual(NetworkRoute.licenceSeatLease.dataClasses, [.deviceIdentifier])
         XCTAssertEqual(NetworkRoute.licenceSeatLease.owningTypes, ["DeviceSeatHTTPClient"])
         XCTAssertTrue(NetworkRouteRegistry.requiredPrivacyManifestTypes.contains("NSPrivacyCollectedDataTypeDeviceID"))
+    }
+
+    // MARK: - Supplier tokens over the seat (Plan NS)
+
+    func testASupplierTokenIsAskedForUnderTheSeatAndOnlyForAnAssignedSupplier() async throws {
+        let seats = service()
+        guard case .noSeat = await seats.supplierTokenExchange(supplierId: "northside") else {
+            return XCTFail("no claim yet: no seat to sign with")
+        }
+        await seats.checkIn(enrolment, force: true)
+        await server.set(supplierConnections: [
+            SupplierConnectionRecord(supplierId: "northside", access: .serviceAccount, assignedProfileIds: [enrolment.profileId],
+                                     source: .keyFile(keyId: "key-a1b2", clientEmail: "stock@fixture.invalid")),
+        ])
+        guard case .reply(let data) = await seats.supplierTokenExchange(supplierId: "northside") else {
+            return XCTFail("expected a reply")
+        }
+        let reply = try SeatSupplierWire.decoder().decode(SeatSupplierTokenReply.self, from: data)
+        XCTAssertEqual(reply.accessToken, "ya29.fixture-token")
+        let sent = await server.supplierRequests
+        XCTAssertEqual(sent.count, 1)
+        let request = try XCTUnwrap(JSONSerialization.jsonObject(with: sent[0]) as? [String: Any])
+        XCTAssertEqual(Set(request.keys), ["lease", "supplierId"], "the lease and the supplier's id, and nothing else")
+
+        guard case .reply(let refused) = await seats.supplierTokenExchange(supplierId: "southside") else {
+            return XCTFail("expected a reply")
+        }
+        XCTAssertEqual(try SeatSupplierWire.decoder().decode(SeatSupplierTokenReply.self, from: refused).refusal, .notAssigned)
+    }
+
+    func testAStaleNonceIsAskedForOnceMoreForASupplierToken() async throws {
+        let seats = service()
+        await seats.checkIn(enrolment, force: true)
+        await server.set(supplierConnections: [
+            SupplierConnectionRecord(supplierId: "northside", access: .serviceAccount, assignedProfileIds: [enrolment.profileId],
+                                     source: .keyFile(keyId: "k", clientEmail: "stock@fixture.invalid")),
+        ])
+        await server.set(staleNonceOnce: true)
+        guard case .reply(let data) = await seats.supplierTokenExchange(supplierId: "northside") else {
+            return XCTFail("expected a reply")
+        }
+        XCTAssertNotNil(try SeatSupplierWire.decoder().decode(SeatSupplierTokenReply.self, from: data).accessToken)
+    }
+
+    func testTheSupplierTokenRouteRidesTheSeatTransport() {
+        XCTAssertEqual(NetworkRoute.supplierSheetToken.dataClasses, [.deviceIdentifier])
+        XCTAssertEqual(NetworkRoute.supplierSheetToken.transportDelegatedTo, .licenceSeatLease)
+        XCTAssertEqual(NetworkRoute.supplierSheetToken.endpointClass, .firstPartyCloud)
+        XCTAssertTrue(NetworkRoute.supplierSheetToken.medicalPolicy.blocksLocalOnly)
     }
 }
 

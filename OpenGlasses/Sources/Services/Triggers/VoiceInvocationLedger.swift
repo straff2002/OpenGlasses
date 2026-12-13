@@ -102,22 +102,30 @@ final class VoiceInvocationLedger {
     // MARK: - Report
 
     /// Empty when nothing was recorded — always, in a build without the feature.
-    var reportLines: [String] {
+    var reportLines: [String] { Self.lines(entriesByDevice) }
+
+    /// Each device's entries, in the order the devices were first seen. No device is named.
+    var entriesByDevice: [[Entry]] { devices.map { entries[$0] ?? [] } }
+
+    /// `word` is how each recorded outcome is written.
+    nonisolated static func lines(_ devices: [[Entry]], timeZone: TimeZone? = nil,
+                                  word: (String) -> String = { $0 }) -> [String] {
         guard !devices.isEmpty else { return [] }
-        let received = entries.values.joined().filter { if case .received = $0.event { return true }; return false }
+        let received = devices.joined().filter { if case .received = $0.event { return true }; return false }
         var lines = ["Voice invocations: \(received.count) received since launch"]
         let clock = DateFormatter()
         clock.locale = Locale(identifier: "en_US_POSIX")
+        if let timeZone { clock.timeZone = timeZone }
         clock.dateFormat = "HH:mm:ss"
         for (index, device) in devices.enumerated() {
-            for entry in entries[device] ?? [] {
-                lines.append("  glasses \(index + 1) · \(clock.string(from: entry.at)) · \(Self.describe(entry.event))")
+            for entry in device {
+                lines.append("  glasses \(index + 1) · \(clock.string(from: entry.at)) · \(describe(entry.event, word: word))")
             }
         }
         return lines
     }
 
-    static func describe(_ event: Event) -> String {
+    nonisolated static func describe(_ event: Event, word: (String) -> String = { $0 }) -> String {
         func since(_ seconds: Int?) -> String {
             seconds.map { ", \($0) s after the last invocation" } ?? ""
         }
@@ -132,9 +140,9 @@ final class VoiceInvocationLedger {
             return "received (app \(arrival.runState.rawValue), phone \(arrival.protectedDataAvailable ? "unlocked" : "locked"))"
         case .answered(let outcome, let answer, let milliseconds, let delivered):
             let how = answer.success ? "success" : "failure (\(answer.refusal?.rawValue ?? "unknown"))"
-            return "answered \(how) after \(milliseconds) ms, outcome \(outcome), \(delivered ? "delivered" : "not delivered")"
+            return "answered \(how) after \(milliseconds) ms, outcome \(word(outcome)), \(delivered ? "delivered" : "not delivered")"
         case .lateOutcome(let outcome, let success, let milliseconds):
-            return "finished after the deadline: outcome \(outcome), \(success ? "listening" : "not listening") after \(milliseconds) ms"
+            return "finished after the deadline: outcome \(word(outcome)), \(success ? "listening" : "not listening") after \(milliseconds) ms"
         case .error(let failure, let seconds):
             return "stream error \(failure.rawValue)\(since(seconds))"
         }

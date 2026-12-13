@@ -25,13 +25,13 @@ extension GuidedJobFlow {
     // MARK: - The brief
 
     /// Assemble the brief for a job ahead from what this phone can cite: the job itself, this
-    /// phone's history, and the vault a new job would be started on. Saved onto the job, so the
-    /// Job tab shows the one that was heard and the visit starts from it.
+    /// phone's history, and the vault a new job would be started on — no vault when none is settled
+    /// (Plan NN). Saved onto the job, so the Job tab shows the one that was heard and the visit
+    /// starts from it.
     @discardableResult
-    func assembleBrief(jobId: String, vaultId: String = Config.fieldAssistDefaultVaultId,
-                       now: Date = Date()) -> JobBrief? {
+    func assembleBrief(jobId: String, vaultId: String? = nil, now: Date = Date()) -> JobBrief? {
         guard let job = upcoming?.job(id: jobId) else { return nil }
-        let inputs = briefInputs(for: job, vaultId: vaultId, now: now)
+        let inputs = briefInputs(for: job, vaultId: vaultId ?? jobVaults.settledVaultId, now: now)
         let brief = JobBriefAssembler.assemble(inputs)
         upcoming?.saveBrief(brief, jobId: jobId)
         // The site system the brief matched (Plan HV §3), kept on the job ahead so the visit
@@ -62,12 +62,13 @@ extension GuidedJobFlow {
         return line
     }
 
-    private func briefInputs(for job: UpcomingJob, vaultId: String, now: Date) -> JobBriefAssembler.Inputs {
+    private func briefInputs(for job: UpcomingJob, vaultId: String?, now: Date) -> JobBriefAssembler.Inputs {
         let history = JobHistoryIndex(sessions: sessions.history)
-        guard let manifest = VaultRegistry.shared.manifest(id: vaultId),
+        guard let vaultId, let manifest = VaultRegistry.shared.manifest(id: vaultId),
               VaultRegistry.shared.isUnlocked(manifest) else {
-            // A locked or missing vault contributes nothing, and every vault section says so.
-            return JobBriefAssembler.Inputs(job: job, history: history, vaultName: vaultId, now: now)
+            // No vault, or a locked or missing one, contributes nothing, and every vault section
+            // says so.
+            return JobBriefAssembler.Inputs(job: job, history: history, vaultName: vaultId ?? "", now: now)
         }
         let store = VaultRegistry.shared.store(for: manifest)
         let files = store.readAll()
@@ -93,12 +94,13 @@ extension GuidedJobFlow {
 
     /// Start the job ahead: the ordinary `startJob`, carrying its number, then its site, fault
     /// report, brief and provenance onto the new session. The job ahead leaves the list — it is the
-    /// job now.
+    /// job now. With no vault given it starts on the settled one, and with none settled it stays on
+    /// the list and throws `JobVaultRefusal`.
     @discardableResult
-    func startUpcomingJob(id: String, vaultId: String = Config.fieldAssistDefaultVaultId,
+    func startUpcomingJob(id: String, vaultId: String? = nil,
                           mode: FieldSession.Mode = .aiOnly) throws -> FieldSession {
         guard let job = upcoming?.job(id: id) else { throw UpcomingJobError.notFound }
-        let session = try startJob(vaultId: vaultId, assetId: nil, mode: mode,
+        let session = try startJob(vaultId: vaultId ?? jobVaults.vaultToStartOn(), assetId: nil, mode: mode,
                                    jobReference: job.jobReference)
         sessions.applyJobAhead(job)
         upcoming?.remove(id: id)

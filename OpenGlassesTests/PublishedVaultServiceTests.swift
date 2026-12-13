@@ -71,12 +71,14 @@ final class PublishedVaultServiceTests: XCTestCase {
 
     /// A signed EG pack: its zip and its signature by the test's pack key.
     private func signedPack(vaultId: String, name: String, version: String, files: [(String, String)],
-                            rules: [String]) throws -> (zip: Data, signature: String) {
+                            rules: [String], facts: String? = nil) throws -> (zip: Data, signature: String) {
         let packId = "com.openglasses.vault." + vaultId
-        let manifest: [String: Any] = ["id": vaultId, "name": name, "version": version, "files": files.map(\.0),
+        var manifest: [String: Any] = ["id": vaultId, "name": name, "version": version, "files": files.map(\.0),
                                        "documents": [], "gating": ["iap": packId], "prompt_rules": rules]
+        if facts != nil { manifest["facts"] = "facts.json" }
         var entries: [String: Data] = ["manifest.json": try JSONSerialization.data(withJSONObject: manifest, options: [.sortedKeys])]
         for (file, text) in files { entries[file] = Data(text.utf8) }
+        if let facts { entries["facts.json"] = Data(facts.utf8) }
         let packData = try JSONEncoder().encode(VaultPackManifest(id: packId, vaultId: vaultId, version: version, name: name))
         let signature = try VaultPackSignature.sign(packManifestData: packData, files: entries,
                                                     privateKeyBase64: packKey.rawRepresentation.base64EncodedString())
@@ -87,7 +89,7 @@ final class PublishedVaultServiceTests: XCTestCase {
     /// The partner's vault at `version`, sealed for the company (or for `secret`).
     private func published(version: String, partnerVersion: Int, faultCodes: String? = nil, frozen: Bool? = nil,
                            secret: Data? = nil, tamper: Bool = false,
-                           extra: [(String, String)] = []) throws -> CompanyVaultContract.Vault {
+                           extra: [(String, String)] = [], facts: String? = nil) throws -> CompanyVaultContract.Vault {
         let codes = faultCodes ?? """
             # Fault codes
 
@@ -100,7 +102,8 @@ final class PublishedVaultServiceTests: XCTestCase {
         let pack = try signedPack(vaultId: base, name: "Fixture Split Systems", version: version,
                                   files: [("fault_codes.md", codes),
                                           ("safety.md", "# Safety\n\nInvented fixture: isolate the QX-100 first.")] + extra,
-                                  rules: ["Invented fixture content.", "Never fabricate a value.", "Cite the source file for every claim."])
+                                  rules: ["Invented fixture content.", "Never fabricate a value.", "Cite the source file for every claim."],
+                                  facts: facts)
         var sealed = try CompanyCoreSeal.seal(pack.zip, context: .init(profileId: profileId, vaultId: base,
                                                                          packId: "com.openglasses.vault." + base, version: version),
                                               companySecret: secret ?? companySecret)
@@ -115,10 +118,11 @@ final class PublishedVaultServiceTests: XCTestCase {
     }
 
     /// The company's own layer over the partner's vault.
-    private func companyLayer(version: String, files: [(String, String)]? = nil) throws -> CompanyVaultContract.Vault {
+    private func companyLayer(version: String, files: [(String, String)]? = nil,
+                              facts: String? = nil) throws -> CompanyVaultContract.Vault {
         let pack = try signedPack(vaultId: layer, name: "Fixture Company Notes", version: version,
                                   files: files ?? [("site_notes.md", "# Site notes\n\nInvented: the company stocks part QX-100-F1.")],
-                                  rules: ["Prefer the company's own part numbers from site_notes.md."])
+                                  rules: ["Prefer the company's own part numbers from site_notes.md."], facts: facts)
         let url = "https://licence.example.test/v/\(layer)-\(version).zip"
         served[url] = pack.zip
         return .init(id: "com.openglasses.vault." + layer, vaultId: layer, version: version, name: "Fixture Company Notes",
@@ -255,6 +259,30 @@ final class PublishedVaultServiceTests: XCTestCase {
         XCTAssertEqual(documents.map(\.file).sorted(), ["Installation manual.md", "Service manual.md"])
         XCTAssertEqual(documents.map(\.origin), [.company, .company])
         XCTAssertEqual(documents.first { $0.file == "Installation manual.md" }?.revision, installRevision)
+    }
+
+    /// Plan MV P1: a sealed pack's fact words and a layer's, both named `facts.json`, each stay
+    /// their own. A layer's that can't be read is left out, and the layer still installs.
+    func testEachLayersFactWordsArriveAndStayItsOwn() async throws {
+        let partner = #"{"schema_version": "1.0"}"#
+        let company = #"{"schema_version": "1.0", "terms": []}"#
+        try publish(generation: 1, vaults: [try published(version: "1", partnerVersion: 5, facts: partner),
+                                            try companyLayer(version: "1", facts: company)], manuals: try manuals)
+        let m = manager()
+        try await enrol(m)
+        XCTAssertEqual(state?.failures, [:])
+        let words = try vaultStore().factWordsData()
+        XCTAssertEqual(words.vault, Data(partner.utf8))
+        XCTAssertEqual(words.company, Data(company.utf8))
+        XCTAssertEqual(try vaultStore().manifest.files, ["fault_codes.md", "safety.md", "site_notes.md"])
+
+        try publish(generation: 2, vaults: [try published(version: "1", partnerVersion: 5, facts: partner),
+                                            try companyLayer(version: "2", facts: "not json")], manuals: try manuals)
+        await renew(m)
+        XCTAssertEqual(VaultCompanyLayer.installed(baseId: base)?.pack.version, "2")
+        let later = try vaultStore().factWordsData()
+        XCTAssertEqual(later.vault, Data(partner.utf8))
+        XCTAssertNil(later.company)
     }
 
     func testThePublishedRowSaysWhoseItIsAndNamesEachManual() async throws {

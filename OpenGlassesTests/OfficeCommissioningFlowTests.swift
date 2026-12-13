@@ -68,6 +68,19 @@ final class OfficeCommissioningFlowTests: XCTestCase {
                        .enrolledElsewhere(organization: "Hosted Co"))
     }
 
+    func testAPhoneItsOrganisationRemovedRefusesBeforeConnecting() {
+        let code = invitation()
+        let removed = OfficeCommissioningFlow.CurrentEnrolment(isManaged: true, organizationID: "fixture-organisation",
+                                                               organizationName: "Fixture", removed: true)
+        XCTAssertEqual(OfficeCommissioningFlow.beforeConnecting(code, current: removed, now: now),
+                       .removedByOrganisation(organization: "Fixture"))
+        // Removed from another organisation: leaving that one is the first step either way.
+        let elsewhere = OfficeCommissioningFlow.CurrentEnrolment(isManaged: true, organizationID: "northbridge",
+                                                                 organizationName: "Northbridge", removed: true)
+        XCTAssertEqual(OfficeCommissioningFlow.beforeConnecting(code, current: elsewhere, now: now),
+                       .enrolledElsewhere(organization: "Northbridge"))
+    }
+
     func testACodeOutsideItsWindowRefusesBeforeConnecting() {
         let code = invitation()
         XCTAssertEqual(OfficeCommissioningFlow.beforeConnecting(code, current: .none, now: 1_800_000_900), .expired)
@@ -202,6 +215,17 @@ final class OfficeCommissioningFlowTests: XCTestCase {
     }
 
     // MARK: - The office connection
+
+    func testAHostedOfficesPublicNameIsDialledInTheEnginesForm() {
+        XCTAssertEqual(OfficeCommissioningFlow.managedOfficeAddress("acme.office.example.nz:22000"), "tcp://acme.office.example.nz:22000")
+        XCTAssertEqual(OfficeCommissioningFlow.managedOfficeAddress("a-b.example.com:65535"), "tcp://a-b.example.com:65535")
+        for refused in ["Acme.example.com:22000", "printer:22000", "localhost:22000", "acme.example.com", "acme.example.com:0",
+                        "acme.example.com:022000", "-a.example.com:22000", "a-.example.com:22000", "a..example.com:22000",
+                        "example.123:22000", "acme.internal:22000", "acme.example.com/x:22000", "user@acme.example.com:22000",
+                        "tcp://acme.example.com:22000", "acme_x.example.com:22000", "8.8.8.8:22000"] {
+            XCTAssertNil(OfficeCommissioningFlow.managedOfficeAddress(refused), refused)
+        }
+    }
 
     func testOnlyAPrivateIPv4AddressIsDialledInTheEnginesForm() {
         XCTAssertEqual(OfficeCommissioningFlow.managedOfficeAddress("192.168.1.24:22000"), "tcp://192.168.1.24:22000")

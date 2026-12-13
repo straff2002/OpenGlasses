@@ -297,7 +297,7 @@ final class VanStockToolTests: XCTestCase {
         _ = try await run(["action": "load", "description": "Igniter", "quantity": 1])
         let answer = try await run(["action": "check", "description": "thermostat"])
         XCTAssertTrue(answer.hasPrefix("Nothing on the van list matches thermostat, by part number or by name"), answer)
-        XCTAssertTrue(answer.contains("do not look it up again"), answer)
+        XCTAssertTrue(answer.lowercased().contains("do not look it up again"), answer)
         XCTAssertTrue(answer.hasSuffix("Nothing was changed."), answer)
     }
 
@@ -350,6 +350,51 @@ final class VanStockToolTests: XCTestCase {
         XCTAssertEqual(store.log, before)
     }
 
+    // MARK: A tester's report of 2026-11-28 — cable under its supplier's description
+
+    private func loadCables() async throws {
+        _ = try await run(["action": "load", "items": [
+            entry(["part": "NMD90-14-2", "description": "NMD90 14/2C", "quantity": 50, "unit": "m"]),
+            entry(["part": "NMD90-14-3", "description": "NMD90 14/3C", "quantity": 25, "unit": "m"]),
+        ]])
+        XCTAssertEqual(store.log.items.count, 2)
+        clock.addTimeInterval(60)
+    }
+
+    func testACableAskedForInItsSuppliersWordsGivesItsFigure() async throws {
+        try await loadCables()
+        for args in [["description": "NMD 90 14/2 wire"], ["part": "NMD90", "description": "14/2"],
+                     ["description": "NMD 90 14 x 2"], ["part": "NMD90", "description": "14 x 2"],
+                     ["part": "NMD90 14/2"]] {
+            let answer = try await run(args.merging(["action": "check"]) { first, _ in first })
+            XCTAssertTrue(answer.hasPrefix("50 metres of NMD90 14/2C (NMD90-14-2) on the van — "), answer)
+        }
+    }
+
+    func testARequestThatFitsSeveralCablesListsThemAndNeverSaysNone() async throws {
+        try await loadCables()
+        for said in ["NMD 90 14", "NMD90 wire"] {
+            let answer = try await run(["action": "check", "description": said])
+            XCTAssertTrue(answer.contains("NMD90 14/2C") && answer.contains("NMD90 14/3C"), answer)
+            XCTAssertTrue(answer.contains("50 metres") && answer.contains("25 metres"), answer)
+            XCTAssertFalse(answer.contains("there is none on the van."), answer)
+        }
+        let missing = try await run(["action": "check", "description": "NMD90 12/2"])
+        XCTAssertTrue(missing.hasPrefix("Nothing on the van list matches NMD90 12/2"), missing)
+    }
+
+    func testACableLoadedOrUsedInOtherWordsIsTheSameLine() async throws {
+        try await loadCables()
+        _ = try await run(["action": "load", "description": "NMD 90 14/2 wire", "quantity": 10, "unit": "m"])
+        XCTAssertEqual(store.log.items.count, 2, "no second line for the same cable")
+        XCTAssertEqual(onHand("NMD90 14/2C"), StockQuantity(whole: 60))
+        clock.addTimeInterval(60)
+        let before = store.log
+        let used = try await run(["action": "use", "description": "NMD 9014 2", "quantity": 5, "unit": "m"])
+        XCTAssertTrue(used.contains("Did they mean NMD90 14/2C (NMD90-14-2)"), used)
+        XCTAssertEqual(store.log, before, "a suggestion is asked about, never written to")
+    }
+
     func testALoadOrCountThatOnlySoundsLikeALineAsksBeforeStartingAnother() async throws {
         try await loadCouplings()
         let before = store.log
@@ -371,11 +416,11 @@ final class VanStockToolTests: XCTestCase {
         XCTAssertEqual(onHand("Kwartz Coupling 6 x 250 mm"), .whole(22))
     }
 
-    func testWhatMatchesNothingAtAllIsStillNoneOnTheVan() async throws {
+    func testAnUnmatchedCheckHasNoQuantity() async throws {
         try await loadCouplings()
         let check = try await run(["action": "check", "description": "thermostat cable 30 m"])
         XCTAssertTrue(check.hasPrefix("Nothing on the van list matches thermostat cable 30 m, by part number or by name"), check)
-        XCTAssertTrue(check.contains("do not look it up again"), check)
+        XCTAssertTrue(check.contains("No quantity was checked"), check)
         let used = try await run(["action": "use", "description": "kwartz coupling 8 x 250"])
         XCTAssertEqual(used, "Nothing on the van list matches kwartz coupling 8 x 250. Nothing was changed.",
                        "a different number is a different part, not a near miss")
@@ -388,6 +433,50 @@ final class VanStockToolTests: XCTestCase {
         _ = try await run(["action": "use", "description": "igniter"])
         let low = try await run(["action": "low"])
         XCTAssertEqual(low, "1 line is low: Igniter — none left.")
+    }
+
+    // MARK: A size in inches, said or heard another way
+
+    /// Invented stock: a junction box sold by its depth, and a plain one with no part number.
+    private func stockBoxes() async throws {
+        _ = try await run(["action": "load", "items": [
+            entry(["part": "QX-5510", "description": "Handy junction box 1-7/8 in", "quantity": 9]),
+            entry(["description": "Junction box", "quantity": 4, "new_line": true]),
+        ]])
+        clock.addTimeInterval(60)
+    }
+
+    func testAJunctionBoxAskedForByItsSizeGivesItsFigure() async throws {
+        try await stockBoxes()
+        for args in [["description": "1-7/8 junction box"], ["description": "junction box 1⅞"],
+                     ["part": "1 7/8", "description": "junction box"]] as [[String: Any]] {
+            let answer = try await run(["action": "check"].merging(args) { $1 })
+            XCTAssertTrue(answer.hasPrefix("9 × Handy junction box 1-7/8 in (QX-5510) on the van"), "\(args): \(answer)")
+        }
+        for args in [["description": "junction boxes 178"], ["part": "178 junction boxes"], ["part": 178, "description": "junction boxes"]]
+            as [[String: Any]] {
+            let answer = try await run(["action": "check"].merging(args) { $1 })
+            XCTAssertTrue(answer.contains("The closest on the van: 9 × Handy junction box 1-7/8 in (QX-5510)"), "\(args): \(answer)")
+        }
+        let another = try await run(["action": "check", "description": "1-1/8 junction box"])
+        XCTAssertFalse(another.contains("9 ×"), "another size's figure is never given: \(another)")
+    }
+
+    func testAWriteAsksBeforeTakingANumberForASize() async throws {
+        try await stockBoxes()
+        let before = store.log
+        for action in ["use", "remove", "load", "count"] {
+            for args in [["description": "178 junction boxes"], ["part": "178", "description": "junction box"],
+                         ["part": 178, "description": "junction boxes"]] as [[String: Any]] {
+                let answer = try await run(["action": action, "quantity": 2].merging(args) { $1 })
+                XCTAssertTrue(answer.contains("Did they mean"), "\(action) \(args): \(answer)")
+                XCTAssertTrue(answer.contains("Handy junction box 1-7/8 in"), "\(action) \(args): \(answer)")
+            }
+        }
+        XCTAssertEqual(store.log, before, "nothing is recorded, and 178 is nobody's part number")
+        let used = try await run(["action": "use", "description": "1-1/8 junction box"])
+        XCTAssertTrue(used.hasSuffix("Nothing was changed."), used)
+        XCTAssertEqual(store.log, before)
     }
 
     // MARK: Scanned codes

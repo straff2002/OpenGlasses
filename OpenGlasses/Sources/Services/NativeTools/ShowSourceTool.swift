@@ -1,6 +1,27 @@
 import Foundation
 import PDFKit
 
+/// What a call to open a page came to, for the Activity trail.
+enum PageOpening: Equatable, Sendable {
+    /// Nothing opened: a refusal, a question, or a source with no page.
+    case none
+    /// Put up on the phone.
+    case shown
+    /// Ready, and opens when the phone is unlocked.
+    case waiting
+
+    static let waitingTitle = "Left a manual page ready on your phone"
+
+    /// `shown` titles a page that was put up.
+    func trailReport(shown title: String) -> ActivityToolReport {
+        switch self {
+        case .none: return .unlisted
+        case .shown: return .titled(title)
+        case .waiting: return .titled(Self.waitingTitle)
+        }
+    }
+}
+
 /// Opens the page an answer cited, with the cited passage highlighted (Plan IN P2).
 ///
 /// Resolves against the citations of the most recent answer, by document and page — never by
@@ -41,12 +62,16 @@ final class ShowSourceTool: NativeTool {
     private let injectedSession: FieldSessionService?
     /// The technician's words this turn: a page opens only when they asked to see one (Plan KD P0).
     private let currentUtterance: @MainActor () -> String?
+    /// That turn's number, for a value given in it or the one before (Plan MV P1).
+    private let currentTurn: @MainActor () -> Int?
 
     init(documentStore: DocumentStore?, sessionService: FieldSessionService? = nil,
-         currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() }) {
+         currentUtterance: @escaping @MainActor () -> String? = { TechnicianWords.current() },
+         currentTurn: @escaping @MainActor () -> Int? = { TechnicianWords.currentTurn() }) {
         self.documentStore = documentStore
         self.injectedSession = sessionService
         self.currentUtterance = currentUtterance
+        self.currentTurn = currentTurn
     }
 
     /// What the model is told when the turn asked to see nothing (Plan KD P0).
@@ -62,10 +87,18 @@ final class ShowSourceTool: NativeTool {
         return TechnicianRequest.asksToSee(said)
     }
 
+    /// The Activity trail's row for pages this tool opened. Waiting for the phone to be unlocked
+    /// is not shown yet, and nothing opened has no row.
+    static func trailReport(_ opening: PageOpening) -> ActivityToolReport {
+        opening.trailReport(shown: "Showed you where an answer came from")
+    }
+
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.record(.unlisted)
         guard Self.mayOpen(said: currentUtterance()) else { return Self.notAskedReply }
-        if !Config.fieldAssistActive {
-            return PersonalManualLibrary.shared.show(args, documentStore: documentStore)
+        if !ManualAuthority.isWork {
+            return PersonalManualLibrary.shared.show(args, documentStore: documentStore,
+                                                     opened: { ActivityToolReporting.record(Self.trailReport($0)) })
         }
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
@@ -75,7 +108,18 @@ final class ShowSourceTool: NativeTool {
             return "No active Field Assist session. Start a session to show a page from its manuals."
         }
         guard VaultRegistry.shared.isUnlocked(store.manifest) else { return MyManualsPaywallCopy.locked }
-        return open(which: args["which"] as? String, document: args["document"] as? String, session: session).reply
+        let which = args["which"] as? String, document = args["document"] as? String
+        // A value whose page can't be opened here: say where it is printed, rather than open what an
+        // earlier answer cited. Asked for by a number or a book, it may be another page.
+        if document?.isEmpty != false, which?.contains(where: \.isNumber) != true,
+           let place = session.unopenedFactReply(turn: currentTurn()) {
+            ExactToolReply.record(.init(place), isRequired: true)
+            ToolReportText.record(.sizeOnly)
+            return place
+        }
+        let opened = open(which: which, document: document, session: session)
+        ActivityToolReporting.record(Self.trailReport(opened.opening))
+        return opened.reply
     }
 
     /// What `open` put on the phone, and what the model is told.
@@ -83,13 +127,20 @@ final class ShowSourceTool: NativeTool {
         let reply: String
         /// The pages presented, in order; empty when nothing opened.
         let pages: [FieldSessionService.StagedFigure]
+        /// Whether they are on screen, or waiting for the phone.
+        var opening = PageOpening.none
     }
 
     /// Resolve `which` against the last answer's sources and put the pages on the phone, each
     /// marking what was cited — a table lookup's rows among them. Not gated on the turn's words:
     /// `execute` checks those. `manual_figure` asked for the table a lookup read, and a show-me
     /// that names nothing, come through here too, so all three mark the same rows (Plan KR).
-    func open(which: String?, document: String?, session: FieldSessionService) -> Opened {
+    ///
+    /// `origin` is who opened the pages. This tool and the show-me run only because the technician
+    /// asked; `manual_figure` also opens pages nobody asked for, and those are never logged as a
+    /// voice open (Plan GB P1).
+    func open(which: String?, document: String?, session: FieldSessionService,
+              origin: PageOrigin = .requested) -> Opened {
         let center = session.sourceCenter
         let sources: [ShowSourceResolver.Source]
         switch ShowSourceResolver.resolve(which: which, document: document, memory: center.memory) {
@@ -109,8 +160,7 @@ final class ShowSourceTool: NativeTool {
             case .removed: removed.append(source.citation.label); continue
             case .unknown: notPages.append(source.citation.label); continue
             }
-            // Asked for by the technician: that is the only reason this tool runs.
-            resolved.origin = .requested
+            resolved.origin = origin
             resolved.presentOnPhone = true
             // Plan JW P1a: rows of a table the answer read without a lookup — say so, and how to
             // mark one row.
@@ -123,7 +173,9 @@ final class ShowSourceTool: NativeTool {
             // would say "2 of the passages couldn't be marked" over a page whose marks are the
             // answer's. The reply still names what was not marked.
             resolved.citedPassages = check.kept
-            session.logCitationOpened(resolved.opened(from: source.citation), origin: .voice)
+            if origin == .requested {
+                session.logCitationOpened(resolved.opened(from: source.citation), origin: .voice)
+            }
             pages.append(resolved)
             checked.append(check)
         }
@@ -139,7 +191,7 @@ final class ShowSourceTool: NativeTool {
                                         removed: removed, notPages: notPages,
                                         unmarkedPassages: checked.reduce(0) { $0 + $1.unmarkedText },
                                         retrievedRowsOf: retrievedRowsOf),
-                      pages: pages)
+                      pages: pages, opening: onScreen ? .shown : .waiting)
     }
 
     /// What marking one staged page came to.

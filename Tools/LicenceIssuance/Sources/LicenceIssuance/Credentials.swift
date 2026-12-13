@@ -20,12 +20,16 @@ extension ProfileContract {
     public enum Credential {
         /// The credentials a profile may carry, by name. The app ignores any other. `aiModel` (Plan ND
         /// decision 9) is the key for the provider `aiModel` pins, so no one types it on the phone.
-        public static let names: Set<String> = ["workiz", "aiModel"]
+        /// `supplierSheet1`…`supplierSheet20` (Plan NS) are the sheet links of the profile's suppliers'
+        /// sheets, by slot (`SupplierContract.credentialName(slot:)`): a link to a link-shared sheet is as good
+        /// as a key, and the profile is public.
+        public static let names: Set<String> = Set(["workiz", "aiModel"]).union(SupplierContract.credentialNames)
         public static let secretLength = 32
         /// **Signing domain.** Never change it: every sealed credential already published would stop opening.
         public static let sealingDomain = "openglasses.org-credential.v1"
         public static let secretIdDomain = "openglasses.company-secret-id.v1\n"
-        /// The bounds of the credential itself: a Workiz API key is a few dozen printable characters.
+        /// The bounds of the credential itself: a Workiz API key is a few dozen printable characters, a
+        /// sheet link about a hundred.
         public static let valueLength = 8...256
         static let boxOverhead = 12 + 16 // AES-GCM's nonce and tag
 
@@ -81,8 +85,15 @@ extension ProfileContract {
         static func checkBoxes(_ boxes: [String: String]) throws {
             if boxes.isEmpty { throw Invalid(message: "credentials is empty (leave it out)") }
             for (name, box) in boxes {
+                if OfficeCredential.officeNames.contains(name) {
+                    // Sealed to the office's own key (`OfficeAIKey`), so its box is a different size.
+                    guard OfficeCredential.isWellFormed(box) else {
+                        throw Invalid(message: "credentials.\(name) is not a credential sealed to an office")
+                    }
+                    continue
+                }
                 guard names.contains(name) else {
-                    throw Invalid(message: "credentials names \(name), which is not one of \(names.sorted().joined(separator: ", "))")
+                    throw Invalid(message: "credentials names \(name), which is not one of \((names.union(OfficeCredential.officeNames)).sorted().joined(separator: ", "))")
                 }
                 guard let data = Data(base64Encoded: box), data.base64EncodedString() == box,
                       (boxOverhead + valueLength.lowerBound...boxOverhead + valueLength.upperBound).contains(data.count) else {

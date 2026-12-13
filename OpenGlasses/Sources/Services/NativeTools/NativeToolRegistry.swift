@@ -62,6 +62,7 @@ final class NativeToolRegistry {
         // privacy question that is only reachable on a screen is not reachable at all for
         // the wearer this exists for.
         register(ProcessingSummaryTool())
+        register(AppHelpTool())
         // Scan Assist (Plan FB): deterministic start/pause/resume/stop and side control for
         // the accessibility reminder session. Registered unconditionally — the feature is off
         // by default and the tool reports that honestly rather than being invisible.
@@ -274,12 +275,15 @@ final class NativeToolRegistry {
             // The technician's own van stock (Plan IH): loaded at the shop with no job open, so
             // it needs Field Assist and nothing else.
             register(VanStockTool())
+            // What a supplier's branch has (Plan NS): read from the supplier's own sheet, offered
+            // only while a supplier is set (`ConditionallyOfferedTool`).
+            register(SupplierStockTool(location: { [weak locationService] in locationService?.currentLocation }))
             // "Note this for the team" (Plan FP P1): a finding filed for a supervisor's review. The
             // tool checks Field Assist; the team-learning capability is checked by its service.
             register(TeamLearningTool())
             // deliver_report stages the finished record for the composer; iOS makes the technician
             // tap Send, which is the human-in-the-loop step rather than an obstacle.
-            register(DeliverReportTool(thread: { [weak conversationStore] in
+            register(DeliverReportTool(flow: guidedJobFlow, thread: { [weak conversationStore] in
                 // The conversation the request came in, so a report asked for just after a close
                 // goes to that job and not to one from another chat (Plan GB P0).
                 guard let store = conversationStore, let id = store.activeThreadId else { return .none }

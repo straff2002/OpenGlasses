@@ -129,7 +129,8 @@ final class OpenAIResponsesRouteTests: XCTestCase {
         let (svc, tracker) = service()
 
         let reply = try await svc.sendOpenAICompatibleForTesting(
-            "what time is it", volatileTail: "Now: test", config: config())
+            "what time is it",
+            volatileTail: "Now: test\n<field_assist_context>closed job</field_assist_context>", config: config())
 
         XCTAssertEqual(reply, "It is noon.")
         let requests = RecordingQueueProtocol.requests
@@ -149,8 +150,11 @@ final class OpenAIResponsesRouteTests: XCTestCase {
         let input1 = body1["input"] as? [[String: Any]] ?? []
         XCTAssertEqual(input1.last?["role"] as? String, "developer",
                        "the volatile tail rides last, after the history")
+        XCTAssertFalse(first.bodyText.contains("closed job"))
 
         let body2 = try XCTUnwrap(requests[1].json)
+        XCTAssertEqual(body2["instructions"] as? String, body1["instructions"] as? String)
+        XCTAssertFalse(requests[1].bodyText.contains("closed job"))
         let input2 = body2["input"] as? [[String: Any]] ?? []
         let reasoningIndex = try XCTUnwrap(input2.firstIndex { $0["type"] as? String == "reasoning" })
         XCTAssertTrue(NSDictionary(dictionary: input2[reasoningIndex]).isEqual(to: reasoningItem),

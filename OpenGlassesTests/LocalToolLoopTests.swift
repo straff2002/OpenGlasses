@@ -725,6 +725,59 @@ final class LocalToolLoopTests: XCTestCase {
         XCTAssertNil(LocalToolLoop.unbackedClaim(in: "I've logged 120 volts.", executed: [ran]))
     }
 
+    /// Build 802: both were said with no call made, and the job kept no number.
+    func testAJobNumberSaidToBeSetNeedsACallThatSetOne() {
+        func ran(_ arguments: [String: Any], _ text: String = "Job reference 1005 is recorded.",
+                 isError: Bool = false) -> [LocalToolLoop.Executed] {
+            [.init(call: .init(id: "call_1", name: "field_session", arguments: arguments),
+                   result: .init(text: text, isError: isError))]
+        }
+        let claim = "I have set the job reference to Gemma 4 E2B local test 01 for the Lennox equipment."
+        let set: [String: Any] = ["action": "set_job_reference", "job_reference": "1005"]
+        XCTAssertNotNil(LocalToolLoop.unbackedClaim(in: claim, executed: []))
+        XCTAssertNotNil(LocalToolLoop.unbackedClaim(in: claim, executed: ran(["action": "status"])),
+                        "another field_session call sets no number")
+        XCTAssertNotNil(LocalToolLoop.unbackedClaim(in: claim, executed: ran(set, "Error", isError: true)))
+        XCTAssertNotNil(LocalToolLoop.unbackedClaim(
+            in: claim, executed: ran(set, "Could not record job reference: no Field Assist session is active.")))
+        XCTAssertNil(LocalToolLoop.unbackedClaim(in: claim, executed: ran(set)))
+        XCTAssertNil(LocalToolLoop.unbackedClaim(in: claim, executed: ran(["action": "start", "job_reference": 1005])))
+
+        for said in ["I have updated the job reference to Gemma 4 E2B test 01.", "I\u{2019}ve set the job number.",
+                     "I recorded the work order number.", "The job number has been set to 1005.",
+                     "I have set 1005 as the job number.", "Avenkin has set your job number."] {
+            XCTAssertNotNil(LocalToolLoop.unbackedClaim(in: said, executed: [], assistantName: "Avenkin"), said)
+        }
+        for said in ["Should I set the job number?", "The job number is 1005.", "What is the job number?",
+                     "The job number has not been set.", "I have not set the job number.",
+                     "Tell me the job number and I can set it."] {
+            XCTAssertNil(LocalToolLoop.unbackedClaim(in: said, executed: [], assistantName: "Avenkin"), said)
+        }
+    }
+
+    func testAReplyAboutTheCorrectionIsNotSpoken() async throws {
+        let outcome = try await run(ScriptedModel([
+            "I have noted the unit you mentioned.",
+            "I apologize if my previous response was unclear. I did not call a tool on that last turn. What would you like me to do?",
+        ]), ToolLog(), message: "That's the one in the cellar")
+        XCTAssertTrue(outcome.usedCorrection)
+        XCTAssertEqual(outcome.text, "What would you like me to do?")
+
+        let nothingElse = try await run(ScriptedModel(["I have noted it.", "I did not call a tool."]), ToolLog(),
+                                        message: "That's the one in the cellar")
+        XCTAssertEqual(nothingElse.text, LLMService.localMissMessage)
+        XCTAssertEqual(nothingElse.endReason, .protocolOnly)
+    }
+
+    func testOnlyTalkAboutTheCorrectionIsTakenOut() {
+        for kept in ["No tool was called, so nothing was logged.", "It has not been done.",
+                     "It wasn\u{2019}t saved, because no tool was called.", "Use a torque tool. Set it to 0.68.",
+                     "I\u{2019}m sorry, the manual doesn't say."] {
+            XCTAssertEqual(LocalToolLoop.withoutCorrectionTalk(kept), kept)
+        }
+        XCTAssertEqual(LocalToolLoop.withoutCorrectionTalk("I didn\u{2019}t use a tool. Which unit is it?"), "Which unit is it?")
+    }
+
     func testClaimsAndWhatIsNotAClaim() {
         for claim in ["I have logged the line voltage as 120 volts.", "I've recorded it.", "Logged 120 volts.",
                       "Okay, logged.", "Avenkin is logging the line voltage reading.", "That's been recorded.",

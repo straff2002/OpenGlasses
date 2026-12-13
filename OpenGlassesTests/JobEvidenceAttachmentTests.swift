@@ -167,6 +167,23 @@ final class JobEvidenceAttachmentTests: XCTestCase {
         XCTAssertTrue(service.jobMedia.isEmpty)
     }
 
+    func testPhotoLogDoesNotCaptureAgainWhenTheVoiceTurnAlreadyFiledItsPhoto() async throws {
+        _ = try startJob()
+        let evidence = evidenceService(filter: FakeStillFilter(replacement: filteredCanary), filterOn: true)
+        let attached = evidence.attach(imageData: try jpeg(rawCanary), origin: .photoLog)
+        let provider = FakeStillProvider(.unavailable(.noStill))
+        let tool = PhotoLogTool(cameraService: provider, jobEvidence: service)
+
+        let reply = try await PhotoLogTool.$existingVoicePhoto.withValue("The photo is on the job.") {
+            try await tool.execute(args: [:])
+        }
+
+        XCTAssertEqual(reply, "The photo is on the job.")
+        XCTAssertTrue(provider.requests.isEmpty)
+        XCTAssertEqual(service.jobMedia.count, 1)
+        assertStoredIsFiltered(try XCTUnwrap(attached.itemId))
+    }
+
     // MARK: - capture_photo
 
     /// A plain capture during a visit is evidence of that visit — and it is *offered*, not

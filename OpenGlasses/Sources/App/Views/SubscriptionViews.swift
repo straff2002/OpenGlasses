@@ -170,7 +170,9 @@ struct SubscriptionSettingsView: View {
     private var currentPlan: String {
         let fieldAssist = FieldAssistEntitlement.shared.decision()
         if fieldAssist.isGranted, let tier = fieldAssist.tier, tier >= .solo {
-            return String(localized: "Field Assist · \(tier.label)")
+            let name = String(localized: "Field Assist · \(tier.label)")
+            // Someone holding both uses both (My Manuals outside a job), so both are named.
+            return store.myManualsSubscription != nil ? String(localized: "\(name) and My Manuals") : name
         }
         if store.myManualsSubscription != nil { return String(localized: "My Manuals") }
         if store.isMedicalComplianceActive { return String(localized: "Medical Compliance") }

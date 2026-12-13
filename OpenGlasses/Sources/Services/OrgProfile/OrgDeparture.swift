@@ -15,10 +15,20 @@ final class UndeliveredHandoverSink: SyncSink {
         self.ownedIDs = ownedIDs
     }
 
+    static let waitingReason = String(localized: "waiting for somewhere approved to send this job's work",
+                                      comment: "Why work a job's organisation owns has not been sent. Shown as a sentence.")
+
+    /// Whether `op` is owed to someone, so the local fallback can't count it as delivered.
+    private func isOwed(_ op: QueuedOp) -> Bool {
+        ownedIDs().contains(op.sessionId) || op.payloadJSON["access_closure"] != nil
+    }
+
+    func holdReason(for op: QueuedOp) -> String? {
+        isOwed(op) ? Self.waitingReason : fallback.holdReason(for: op)
+    }
+
     func deliver(_ op: QueuedOp) async -> SyncOutcome {
-        guard !ownedIDs().contains(op.sessionId), op.payloadJSON["access_closure"] == nil else {
-            return .waiting(reason: "waiting for an authorised report destination to accept the handover record")
-        }
+        guard !isOwed(op) else { return .waiting(reason: Self.waitingReason) }
         return await fallback.deliver(op)
     }
 }
@@ -213,6 +223,11 @@ final class OrgDepartureService: ObservableObject {
     nonisolated static func loadStored() -> OrgDeparture? {
         guard let data = UserDefaults.standard.data(forKey: storageKey) else { return nil }
         return try? ProfileVerification.decoder.decode(OrgDeparture.self, from: data)
+    }
+
+    /// A departure is stored but can't be read, so whether it is finished isn't known.
+    nonisolated static var hasUnreadableStored: Bool {
+        UserDefaults.standard.data(forKey: storageKey) != nil && loadStored() == nil
     }
 
     nonisolated static func saveStored(_ departure: OrgDeparture?) {

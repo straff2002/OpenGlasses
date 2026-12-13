@@ -16,6 +16,12 @@ from before ND ignore both.
 | `profileGeneration` | integer ≥ 1 | Rises by at least one with **every** re-sign of a `profileId`, whoever made the change (partner, administrator, vendor, a new licence code). Never reused. The signer sets it with `ProfileContract.nextGeneration(after:)`; an edit never carries its own. |
 | `aiChoices` | list of `chatgpt`, `local`, `appleOnDevice` | What a person may pick on a managed phone when `aiModel` names no model. Non-empty, no repeats, and refused beside `aiModel`. Absent means the phone's full provider list. |
 
+**Plan [NU](../docs/plans/NU-office-edition-in-the-signed-profile.md)** adds one more, on the same terms:
+
+| Field | Type | Rule |
+|---|---|---|
+| `officeEdition` | one of `connect`, `knowledge`, `complete` (`ProfileContract.officeEditions`) | The Avenkin Office edition the company bought. Set only for a company on an office preset (`ProfilePreset.office`), from the partner's pick (`PresetSelection.officeEdition`). Absent means `complete` to an Office; any other value is refused by `check` and by Office. Phones ignore it. |
+
 ## What an administrator may edit
 
 `ProfileContract.administratorEditableSettings` and `administratorEditableFields`. A preset may narrow
@@ -30,11 +36,20 @@ them (fewer keys, fewer values) and never widen them. The partner edits the same
 - **Never:** any ceiling; `organizationJobSigningKey`; `organizationToolDefinitionsMode`; the
   per-person `technicianFullName`, `technicianDisplayName` and `technicianID`; `lockdown.closedTools`;
   and every other top-level field (`edition`, the lease and erasure windows, `licenceCode`,
-  `officeAuthority`, `credentials`, `companyVaults`, `vaultPack`, `skillPacks`,
+  `officeAuthority`, `officeEdition`, `credentials`, `companyVaults`, `vaultPack`, `skillPacks`,
   `revokedEnrolmentIds`, `profileId`, `organizationName`, `profileGeneration`).
 
 `ProfileContract.checkAdministratorEdit(from:to:)` refuses an edit that changes anything else, naming
 the field.
+
+**Typed values.** A preset offers a setting either as a list (`values`, one of which is chosen) or
+**typed** (`ProfilePreset.SettingOption.typed`): any value of the setting's type that passes
+`ProfileContract.checkSetting`, for what no preset can list in advance, such as the company's own report
+recipients or support address. A typed option may list values as suggestions, and an absent `typed` is
+false, so a preset written before it keeps its digest. A switch cannot be typed, nor can a setting the
+contract cannot check (`phoneCheckedSettings`) except the two addresses in `typedWhenPhoneChecked`,
+whose shape the contract checks (`plausibleEmail`, one `@`, a dotted domain, no whitespace). A typed
+value the contract refuses is `PresetRefusal.invalidValue(key, message)`, with the contract's words.
 
 ## Before signing
 
@@ -104,6 +119,9 @@ takes a key (`checkSealedModelKey`; `keylessProviders` take none). It is set thr
 edit: `credentials` stays outside `administratorEditableFields`. A phone that holds the company secret (enrolled
 with the activation key) installs the model with it and asks nothing; any other phone asks for the key as before.
 A re-sealed key replaces the one in use; a profile that stops carrying one leaves it in place until removal.
+
+An Avenkin Office gets the same key sealed to its own key as `credentials.officeAiModel`, and its administrator
+can replace or remove the key for the phones and the office ([office AI key](office-ai-key.md)). Phones ignore that name.
 
 ## Managed App Configuration
 

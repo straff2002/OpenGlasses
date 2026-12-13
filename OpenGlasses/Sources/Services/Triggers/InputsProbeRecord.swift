@@ -326,14 +326,27 @@ final class InputsProbeLedger: ObservableObject {
 
     // MARK: - Report
 
+    /// The runs kept, and how many there have been.
+    struct Record: Equatable {
+        var totalRuns = 0
+        var runs: [Run] = []
+    }
+
+    var record: Record { Record(totalRuns: totalRuns, runs: runs) }
+
     /// Empty until a run has started — always, in a build without the probe.
-    var reportLines: [String] {
+    var reportLines: [String] { Self.lines(for: record) }
+
+    nonisolated static func lines(for record: Record, timeZone: TimeZone? = nil) -> [String] {
+        let runs = record.runs
+        let totalRuns = record.totalRuns
         guard !runs.isEmpty else { return [] }
         let config = InputsProbePolicy.origins.map(\.rawValue).sorted().joined(separator: "+")
         var lines = ["Glasses inputs probe: \(totalRuns) run\(totalRuns == 1 ? "" : "s") since launch"
                      + " (sources \(config), Back \(InputsProbePolicy.consumesBack ? "consumed" : "left to Meta"))"]
         let clock = DateFormatter()
         clock.locale = Locale(identifier: "en_US_POSIX")
+        if let timeZone { clock.timeZone = timeZone }
         clock.dateFormat = "HH:mm:ss"
         let first = totalRuns - runs.count + 1
         for (offset, run) in runs.enumerated() {
@@ -342,7 +355,7 @@ final class InputsProbeLedger: ObservableObject {
         return lines
     }
 
-    static func lines(for run: Run, number: Int, clock: DateFormatter) -> [String] {
+    nonisolated static func lines(for run: Run, number: Int, clock: DateFormatter) -> [String] {
         let prefix = "  run \(number)"
         var lines = ["\(prefix) · \(clock.string(from: run.startedAt)) · started, battery \(percent(run.batteryAtStart))"]
         for entry in run.entries {
@@ -367,7 +380,7 @@ final class InputsProbeLedger: ObservableObject {
         return lines
     }
 
-    static func describe(_ entry: Entry) -> String {
+    nonisolated static func describe(_ entry: Entry) -> String {
         switch entry {
         case .input(let input, let ms, let audio):
             // A drag's down or up says how far it moved only when it did.
@@ -386,7 +399,7 @@ final class InputsProbeLedger: ObservableObject {
     }
 
     /// Every input by kind and source, most frequent first: "42 inputs: select (captouch) 20, …".
-    static func tally(_ run: Run) -> String {
+    nonisolated static func tally(_ run: Run) -> String {
         var counts: [String: Int] = [:]
         var audio = 0
         for entry in run.entries {
@@ -408,13 +421,13 @@ final class InputsProbeLedger: ObservableObject {
             + " · \(audio) with audio playing"
     }
 
-    private static func percent(_ level: Int?) -> String {
+    private nonisolated static func percent(_ level: Int?) -> String {
         level.map { "\($0) %" } ?? "not known"
     }
 
     /// The battery's fall over the run, as points per hour. Coarse: the reading moves in whole
     /// points, so a short run says little; nil without both readings or a run of under a minute.
-    static func batteryPerHour(from start: Int?, to end: Int?, milliseconds: Int) -> String? {
+    nonisolated static func batteryPerHour(from start: Int?, to end: Int?, milliseconds: Int) -> String? {
         guard let start, let end, milliseconds >= 60_000 else { return nil }
         let perHour = Double(start - end) * 3_600_000 / Double(milliseconds)
         return String(format: "%.1f points per hour", locale: Locale(identifier: "en_US_POSIX"), perHour)

@@ -81,6 +81,62 @@ enum BroadcastVideoSource: String, CaseIterable, Codable {
     }
 }
 
+/// What to tell a wearer who leaves the app with a stream on air (pure).
+///
+/// Sound carries on in the background. The picture does only from the glasses with the face blur
+/// off: iOS pauses the phone camera off-screen, and the blur needs the GPU, which a backgrounded
+/// app is refused, so those frames are dropped, never sent unblurred. Viewers then see the
+/// last frame held still. The phone is likely in a pocket, so a notification is the one thing
+/// that reaches it; it is taken down when the app comes back.
+enum LiveStreamAwayNotice {
+    enum Reason: Equatable {
+        case phoneCamera
+        case faceBlur
+    }
+
+    static let identifier = "live-stream.picture-paused"
+
+    static func reason(isBroadcasting: Bool, sourceIsPhone: Bool, faceBlurOn: Bool) -> Reason? {
+        guard isBroadcasting else { return nil }
+        if sourceIsPhone { return .phoneCamera }
+        return faceBlurOn ? .faceBlur : nil
+    }
+
+    static var title: String { String(localized: "Live picture paused") }
+
+    static func body(for reason: Reason) -> String {
+        switch reason {
+        case .phoneCamera:
+            return String(localized: "iOS pauses the phone camera while Avenkin is in the background. Viewers see a still picture, and your sound is still live. Open Avenkin to carry on.")
+        case .faceBlur:
+            return String(localized: "Blur Bystander Faces can't run while Avenkin is in the background. Viewers see a still picture, and your sound is still live. Open Avenkin to carry on.")
+        }
+    }
+}
+
+/// What the live preview's close button does (pure).
+///
+/// A stream is meant to outlive the preview: the wearer closes it and carries on, live, with the
+/// LIVE button on the main screen to end it. Closing without a word, though, reads as stopping.
+/// So with a stream on air the button asks, and off air it just closes.
+enum LivePreviewClose {
+    enum Decision: Equatable {
+        case close
+        case askAboutStream
+    }
+
+    /// `isBroadcasting` covers a stream that is reconnecting: it still wants the air.
+    static func decision(isBroadcasting: Bool) -> Decision {
+        isBroadcasting ? .askAboutStream : .close
+    }
+
+    static var title: String { String(localized: "You're still live") }
+
+    static var message: String {
+        String(localized: "Closing the preview doesn't end the stream. Your camera and microphone stay live until you end it.")
+    }
+}
+
 /// What Go Live does, and what may reach the encoder while a stream runs (pure).
 ///
 /// **Phone frames are never blurred** (`PhoneVideoSource` hands them straight to the encoder, and

@@ -539,7 +539,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
                 // generic failure.
                 if let notice = DATCompatibilityMessage.message(for: error) {
                     compatibilityNotice = notice
-                    debug(notice)
+                    debug("Camera: session refused (\(SafeErrorSummary(error)))")
                 }
                 if DATCompatibilityMessage.isSDKRefusal(error) { events.send(.sdkRefused) }
                 throw error
@@ -640,14 +640,14 @@ final class MetaCameraBackend: GlassesCameraBackend {
                 // DAT 1.0: an advisory (`.dwaOutOfStuRange`) arrives here too, but the session
                 // carries on. Recording it as `lastSessionError` would make the start wait throw
                 // it as the reason a perfectly healthy start "failed".
-                if let advisory = DATCompatibilityMessage.advisory(for: error) {
-                    self.debug(advisory)
+                if DATCompatibilityMessage.advisory(for: error) != nil {
+                    self.debug("Camera: compatibility advisory (\(SafeErrorSummary(error)))")
                     continue
                 }
                 self.lastSessionError = error
                 if let notice = DATCompatibilityMessage.message(for: error) {
                     self.compatibilityNotice = notice
-                    self.debug(notice)
+                    self.debug("Camera: session ended (\(SafeErrorSummary(error)))")
                 }
                 // HX P1: this one is not a notice for the next cycle to clear. The glasses refuse
                 // the build, so the coordinator stops asking them for the rest of the process.
@@ -891,7 +891,7 @@ final class MetaCameraBackend: GlassesCameraBackend {
                 guard let self, self.listenerGeneration.accepts(generation) else { return }
                 let message = CameraErrorPolicy.message(for: error)
                 PrivacyLog.camera(.glasses, .streamError, error: SafeErrorSummary(error))
-                self.debug("Camera error: \(message)")
+                self.debug("Camera error: \(CameraErrorPolicy.token(for: error))")
                 self.lastStreamError = error
 
                 // Device-traced 2026-08-23: this copy already said exactly what was wrong

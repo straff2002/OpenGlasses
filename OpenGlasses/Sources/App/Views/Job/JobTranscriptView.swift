@@ -15,9 +15,9 @@ struct JobTranscriptView: View {
     let threadId: String
 
     @EnvironmentObject private var appState: AppState
-    /// A reply's support report, asked for from its bubble (Plan MH P1). Reporting reads the
+    /// The report screen for one reply, asked for from its bubble (Plan MH P1). Reporting reads the
     /// thread and writes nothing, so a read-only transcript offers it.
-    @State private var replyReport: SupportReportRequest?
+    @State private var replyReport: ReportScreenRequest?
 
     private var thread: ConversationThread? {
         appState.conversationStore.threads.first { $0.id == threadId }

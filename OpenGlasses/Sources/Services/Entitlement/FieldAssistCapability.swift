@@ -4,7 +4,7 @@ import Foundation
 ///
 /// A tier says what a licence *is*; a capability says what code may do with it. Those were the same
 /// question for as long as every gate read `tier >= .team`, and they stopped being the same question
-/// the day a subscriber was allowed to build their own vaults while the retired one-time unlock was
+/// the day a subscriber was allowed to build their own vaults while a solo-tier licence code was
 /// not: both grant `solo`, so no ordering over tiers can separate them. Gates therefore ask for a
 /// capability, and nothing outside this file compares tiers.
 enum FieldAssistCapability: String, CaseIterable, Sendable {
@@ -33,14 +33,15 @@ enum FieldAssistCapability: String, CaseIterable, Sendable {
     static func capabilities(for evidence: FieldAssistEntitlementEvidence) -> Set<FieldAssistCapability> {
         switch evidence {
         case .verifiedStoreProduct(let productID, _):
-            // A subscription is the store product that includes vaults of your own. The retired
-            // one-time unlock grants exactly what it was sold as — the bundled vaults — and so does
-            // any store product this build does not recognise.
+            // A subscription is the only store product that grants anything here, and it includes
+            // vaults of your own. Any other id grants nothing: the one-time unlock retired before
+            // release (never sold), or a product this build does not recognise. Vault packs are
+            // not evidence; they are recorded apart (`VerifiedStorePurchaseRecorder.packProductIds`).
             if StoreKitService.myManualsSubscriptionIds.contains(productID) { return [.personalManuals] }
             if StoreKitService.fieldAssistSubscriptionIds.contains(productID) {
                 return [.fieldWork, .bundledVaults, .ownVaults]
             }
-            return productID == StoreKitService.fieldAssistId ? [.fieldWork, .bundledVaults] : [.bundledVaults]
+            return []
         case .verifiedOrganizationLicense(_, _, let tier, _):
             switch tier {
             case .solo:
@@ -79,8 +80,8 @@ enum FieldAssistCapability: String, CaseIterable, Sendable {
 
 /// What a capability gate learned: yes, entitled-but-not-this, or not entitled at all.
 ///
-/// The middle case is the one a screen has to be able to explain — "your purchase covers the
-/// bundled vaults; vaults of your own come with a subscription" — instead of a generic lock.
+/// The middle case is the one a screen has to be able to explain — "your licence covers the
+/// reference vaults; vaults of your own come with a subscription" — instead of a generic lock.
 enum FieldAssistCapabilityCheck: Equatable, Sendable {
     case granted
     /// Entitled, but this entitlement does not include the capability asked for. `held` is

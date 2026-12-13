@@ -14,24 +14,37 @@ extension AppState {
             seams: .init(
                 isEnabled: { OfflineHandoffAvailability.isEffectivelyEnabled() },
                 isAppActive: { UIApplication.shared.applicationState != .background },
+                audience: { [weak self] in self?.handoffAudience ?? HandoffAudience() },
                 availableBrains: { OfflineHandoffAvailability.current() },
                 probe: {
                     // The cloud model the conversation returns to — never the on-device one a phone
                     // turn temporarily made active, since turns restore it before the tick runs.
                     await ConnectivityProbe.probe(ConnectivityProbe.probeURL(for: Config.activeModel))
                 },
-                queuedItems: { [weak self] in self?.offlineQueue.pendingCount ?? 0 },
+                // Only work a connection would send: an item waiting for something else isn't
+                // syncing, and won't when the signal is back (`QueuedWork`).
+                queuedItems: { [weak self] in self?.syncEngine.sendableCount ?? 0 },
                 isBusy: { [weak self] in
                     guard let self else { return false }
                     return self.isProcessing || self.speechService.isSpeaking
                 },
+                isMicOpen: { [weak self] in self?.isListening ?? false },
                 liveSessionActive: { [weak self] in
                     guard let self else { return false }
                     return self.geminiLiveSession.isActive || self.openAIRealtimeSession.isActive
                 },
+                manualFact: { [weak self] utterance in
+                    guard Config.manualFactsEnabled, let self else { return nil }
+                    return FieldSessionService.shared.factReplyWithoutModel(utterance, turn: self.turnSerial)
+                },
                 speak: { [weak self] line in await self?.speechService.speak(line, source: .statusNotice) },
                 showStatus: { [weak self] text in
                     self?.glassesDisplay.showNotification(title: nil, body: text, icon: .info, duration: 5)
+                },
+                showSyncing: { [weak self] count in
+                    self?.glassesDisplay.flash(count == 1
+                        ? String(localized: "Back online — syncing 1 item")
+                        : String(localized: "Back online — syncing \(count) items"))
                 },
                 notify: { title, body in
                     let content = UNMutableNotificationContent()
@@ -51,8 +64,23 @@ extension AppState {
                 }))
     }
 
+    /// Who is likely to hear a network announcement, for the rule in `HandoffAudience`. Only
+    /// `.active` counts as the foreground: an inactive app is on its way to the lock screen.
+    private var handoffAudience: HandoffAudience {
+        HandoffAudience(
+            appInForeground: UIApplication.shared.applicationState == .active,
+            inConversation: inConversation,
+            lastConversationAt: recentConversation.lastAt,
+            // Every session the wearer starts and stays in: Gemini Live and OpenAI Realtime (and
+            // the interpreter on them), Assistive Mode, live hints and talk-through.
+            liveSessionActive: geminiLiveSession.isActive || openAIRealtimeSession.isActive
+                || AssistiveModeService.shared.isActive || hintSessionOwner != nil,
+            glassesConnected: isConnected,
+            glassesWorn: glassesService.isWorn)
+    }
+
     /// Back on the cloud: tell the model which answers came from the phone (one line), then answer
-    /// the held question or say, once, that it was too old.
+    /// the held question or say, once, that it was too old (a notification if nobody is there).
     private func carryOutReturnToCloud(_ context: ConnectivityHandoffController.ReturnContext) async {
         // Plan GE P3: a live session handed to the phone starts again, opening with the turns the
         // phone answered (and a still-fresh held question as the last thing the wearer said).
@@ -85,7 +113,7 @@ extension AppState {
         case .none:
             break
         case .expired:
-            await speechService.speak(HandoffAnnouncer.heldExpiredLine, source: .statusNotice)
+            await connectivityHandoff.heldQuestionExpiredOnReturn()
         case .fresh(let question):
             // The question is already in the saved conversation from when it was asked; the replay
             // only adds the answer.
@@ -138,6 +166,13 @@ extension AppState {
             connectivityHandoff.recordOnDeviceAnswer(question: query, answer: result)
             PrivacyLog.model(.offlineTurn, detail: PrivacyToken("deterministic"))
             return result
+        case .manualFact(let manual):
+            let reply = manual.text
+            llmService.recordExternalExchange(user: query, assistant: reply)
+            connectivityHandoff.recordOnDeviceAnswer(question: query, answer: reply)
+            FieldSessionService.shared.noteGiven(manual)
+            PrivacyLog.model(.offlineTurn, detail: PrivacyToken("manualFact"))
+            return reply
         case .hold:
             PrivacyLog.model(.offlineTurn, detail: PrivacyToken("held"))
             return connectivityHandoff.hold(query)
@@ -156,13 +191,10 @@ enum OfflineHandoffAvailability {
         var localId: String?
         var isGGUF = false
         if let local = saved.first(where: { $0.llmProvider == .local }) {
-            let repository = LocalModelRepository()
-            let selected = LocalModelSelection.store(repository: repository).selectedID()
-                ?? LocalModelID(local.model)
-            if repository.isInstalled(selected)
-                || LocalLLMService.downloadedModelIdsOnDisk().contains(selected.rawValue) {
+            // The model the turn itself will use, so what is offered without signal can run.
+            if let model = LocalModelSelection.modelForTurn(configured: local.model) {
                 localId = local.id
-                isGGUF = LocalModelSelection.runtime(for: selected, repository: repository) == .llamaCpp
+                isGGUF = LocalModelSelection.runtime(for: model) == .llamaCpp
             }
         }
         let apple = FirstRunDefaults.appleIntelligenceAvailable

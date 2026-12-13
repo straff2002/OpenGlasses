@@ -24,9 +24,9 @@ typealias MedicalExportProtecting = ProtectedExportProtecting
 /// error vocabulary, and the display-name fallback, and owns none of the mechanism.
 ///
 /// The session directory, the protect-before-write ordering, the completion marker, the
-/// crash-recovery scavenge and the containment checks all live in the shared store, because the
-/// diagnostics export (Plan DM P3) needs precisely those guarantees and a second copy of them
-/// would be a second thing to keep correct.
+/// crash-recovery scavenge and the containment checks all live in the shared store, because every
+/// other export needs precisely those guarantees and a second copy of them would be a second thing
+/// to keep correct.
 final class MedicalExportFileStore {
     /// Crash-recovery window for a completed session whose share never released it.
     static let completedSessionTTL: TimeInterval = ProtectedExportFileStore.completedSessionTTL

@@ -215,7 +215,7 @@ struct ClawHubBrowserView: View {
         }
         .navigationTitle("Skill Store")
         .ogFormStyle()
-        .searchable(text: $searchText, prompt: "Search skills...")
+        .searchable(text: $searchText)
         .onSubmit(of: .search) {
             Task { await searchSkills() }
         }

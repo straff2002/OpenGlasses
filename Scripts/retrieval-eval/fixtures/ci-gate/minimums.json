@@ -1,0 +1,11 @@
+{
+  "embedder": "hash-bow.512",
+  "scored": 32,
+  "outOfScope": 10,
+  "hit1": 19,
+  "hit4": 22,
+  "outOfScopeRefused": 9,
+  "falsePremiseHit4": 2,
+  "inScopeRefusedMax": 5,
+  "supersededPassagesMax": 0
+}

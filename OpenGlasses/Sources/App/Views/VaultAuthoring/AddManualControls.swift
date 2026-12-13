@@ -42,7 +42,7 @@ struct AddManualControls: View {
                 Button("Use a publisher link or code") { openLink() }
                 Button("Photograph pages") { photographing = true }
             } label: {
-                Label("Add manual", systemImage: "doc.badge.plus")
+                WrappingRowLabel(title: "Add manual", systemImage: "doc.badge.plus")
             }
             .disabled(disabled || preparing)
             .accessibilityIdentifier("vaultAuthoring.addManual")

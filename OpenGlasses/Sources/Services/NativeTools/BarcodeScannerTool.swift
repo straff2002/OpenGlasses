@@ -30,7 +30,7 @@ struct BarcodeScannerTool: NativeTool {
         // scope passes the pixels through — but the still comes from the chokepoint like every
         // other (W04.1).
         guard let frame = await cameraService.filteredStill(for: .onDeviceVision).image else {
-            return "No picture from the camera. Point it at the code and try again."
+            return CameraRefusalReply.reply("No picture from the camera. Point it at the code and try again.", refusal: await cameraService.cameraRefusalNotice())
         }
 
         guard let cgImage = frame.cgImage else {

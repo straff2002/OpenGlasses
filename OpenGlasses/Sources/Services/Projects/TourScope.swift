@@ -1,0 +1,65 @@
+import Foundation
+
+/// Pure decisions for searching a tour's documents (Plan NV P0).
+///
+/// A question is searched across the whole project once, then ranked so the current stop's
+/// passages lead when they are about as relevant as anything else. A passage from another stop is
+/// still returned, labelled with its stop, so a question only another day's plan answers is not
+/// lost ("that's on your Thursday plan"). Documents outside the project are never searched; that
+/// is the namespace's job, not this one's.
+enum TourScope {
+
+    /// How much a current-stop passage's similarity is raised for ranking only. Small on purpose:
+    /// it decides between passages that are close, and never lets a weak current-stop passage
+    /// push out a clearly better one from another stop.
+    static let currentStopBonus: Float = 0.05
+
+    /// How many passages to fetch across the project before ranking, for a result of `limit`.
+    static func fetchLimit(for limit: Int) -> Int {
+        min(max(limit, 1) * 3, 30)
+    }
+
+    /// The ids of the current stop's documents.
+    static func currentDocumentIds(in plan: TourPlan) -> Set<String> {
+        Set(plan.currentStop?.documentIds ?? [])
+    }
+
+    /// Ranks items so current-stop documents lead among close matches, and keeps `limit`. Stable:
+    /// items that tie keep the order they came in.
+    static func rank<Item>(_ items: [Item], limit: Int, in plan: TourPlan,
+                           documentId: (Item) -> String, similarity: (Item) -> Float) -> [Item] {
+        let current = currentDocumentIds(in: plan)
+        func score(_ item: Item) -> Float {
+            similarity(item) + (current.contains(documentId(item)) ? currentStopBonus : 0)
+        }
+        return items.enumerated()
+            .sorted { a, b in
+                let sa = score(a.element), sb = score(b.element)
+                return sa != sb ? sa > sb : a.offset < b.offset
+            }
+            .prefix(max(limit, 0))
+            .map(\.element)
+    }
+
+    /// The stop label for a document, or nil when the document belongs to no stop. A document in
+    /// the current stop says so; one in several stops names them in tour order.
+    static func label(forDocument id: String, in plan: TourPlan) -> String? {
+        let current = plan.currentStop?.id
+        let stops = plan.stops.filter { $0.documentIds.contains(id) }
+        guard !stops.isEmpty else { return nil }
+        if let current, stops.contains(where: { $0.id == current }) {
+            return "current stop: \(plan.currentStop?.title ?? "")"
+        }
+        return "stop: " + stops.map(\.title).joined(separator: ", ")
+    }
+
+    /// One line for the prompt naming the tour and its current stop, or nil with no stops.
+    static func promptLine(projectName: String, plan: TourPlan) -> String? {
+        guard let stop = plan.currentStop, let position = plan.currentPosition else { return nil }
+        let count = plan.stops.count
+        let noun = count == 1 ? "stop" : "stops"
+        return "This project is a tour, \"\(projectName)\", with \(count) \(noun). The current stop is " +
+            "\(position) of \(count): \"\(stop.title)\". Answer from the current stop's documents first; " +
+            "when a passage comes from another stop, say which."
+    }
+}

@@ -119,17 +119,11 @@ struct LocalModelSelectionStore: Sendable {
         return self.record()?.id == id
     }
 
-    /// Forget the selection — used when the selected model is removed, so nothing keeps pointing at
-    /// files that are gone.
-    func clearSelection() {
-        // Read before removing: the legacy field is cleared only when it named the model being
-        // forgotten, and after the record is gone there is nothing left to compare it against. An
-        // MLX id left there by an earlier selection is still a usable answer for an older build.
-        let forgotten = record()?.id
-        defaults.removeObject(forKey: Self.recordKey)
-        if let forgotten, legacySelection() == forgotten.rawValue {
-            setLegacySelection("")
-        }
+    /// Forget `id` wherever it is chosen, once its files are gone: the record, and the legacy field
+    /// even when no record was ever written. A different model in either stays chosen.
+    func forget(_ id: LocalModelID) {
+        if record()?.id == id { defaults.removeObject(forKey: Self.recordKey) }
+        if legacySelection() == id.rawValue { setLegacySelection("") }
     }
 
     /// The synchronization rule. Its whole content is the divergence documented above.
@@ -228,6 +222,48 @@ enum LocalModelSelection {
             legacySelection: { legacyModelString() },
             setLegacySelection: { setLegacyModelString($0) },
             runtimeForID: { runtime(for: $0, repository: repository) })
+    }
+
+    // MARK: - The model a turn uses
+
+    /// The models on this phone, by runtime. A record of an MLX model isn't enough: its files live
+    /// in the hub cache and can be gone.
+    struct OnPhone: Equatable, Sendable {
+        var mlx: Set<LocalModelID> = []
+        var gguf: Set<LocalModelID> = []
+
+        var all: [LocalModelID] { mlx.union(gguf).sorted { $0.rawValue < $1.rawValue } }
+        func contains(_ id: LocalModelID) -> Bool { mlx.contains(id) || gguf.contains(id) }
+    }
+
+    static func onPhone(repository: LocalModelRepository = LocalModelRepository()) -> OnPhone {
+        OnPhone(mlx: Set(LocalLLMService.downloadedModelIdsOnDisk().map { LocalModelID($0) }),
+                gguf: Set(repository.installedModels().filter { $0.runtime == .llamaCpp }.map(\.id)))
+    }
+
+    /// The model a turn on a local configuration uses, or nil when the technician has to choose one.
+    /// Only ever one that is on the phone, so a turn never downloads a model. Pure.
+    ///
+    /// On build 808 a deleted MLX model stayed chosen. With a GGUF model loaded and no signal, the
+    /// turns went to Apple's model or failed trying to download the deleted one.
+    ///
+    /// 1. The chosen model, when it is GGUF: `configured` can't name one.
+    /// 2. The configuration's own MLX model.
+    /// 3. The chosen model.
+    /// 4. The only model there is. With several, none is a guess worth making.
+    static func modelForTurn(configured: LocalModelID, selected: LocalModelID?, onPhone: OnPhone) -> LocalModelID? {
+        if let selected, onPhone.gguf.contains(selected) { return selected }
+        if onPhone.contains(configured) { return configured }
+        if let selected, onPhone.contains(selected) { return selected }
+        let all = onPhone.all
+        return all.count == 1 ? all[0] : nil
+    }
+
+    /// The same, read from this phone.
+    static func modelForTurn(configured: String) -> LocalModelID? {
+        let repository = LocalModelRepository()
+        return modelForTurn(configured: LocalModelID(configured), selected: store(repository: repository).selectedID(),
+                            onPhone: onPhone(repository: repository))
     }
 
     /// Resolve the installation a load should be given for an id.

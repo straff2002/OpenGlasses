@@ -59,6 +59,8 @@ struct Config {
            let credential = try? JSONDecoder().decode(WorkizCredential.self, from: data) { values.append(credential.key) }
         // Every stock system key pasted on this phone (Plan MM P2), one Keychain item per system.
         values.append(contentsOf: StockSystemConnectionStore.knownKeys())
+        // The clinic workbook's sign-in (Plan NK P1).
+        values.append(contentsOf: ClinicWorkbookConnectionStore.knownTokens())
         // A licence is a bearer credential too; support files carry only its fingerprint.
         if let code = UserDefaults.standard.string(forKey: LicenseService.storageKey) { values.append(code) }
         // FHIR credentials live in their own protected store rather than the migration list, but a
@@ -939,6 +941,34 @@ struct Config {
 
     static func resetAssistantDisplayName() {
         UserDefaults.standard.removeObject(forKey: assistantDisplayNameKey)
+    }
+
+    // MARK: - What the assistant calls the user (Plan NP)
+
+    static let preferredNameKey = "preferredName"
+
+    /// What the assistant calls the person using it, or `nil` when they haven't chosen a name. A
+    /// per-person setting: an organisation profile can neither set nor lock it, and it never falls
+    /// back to the technician names. Re-validated on every read (against the assistant's current
+    /// name too), so a hand-edited preference, or an assistant renamed to the stored name, can't put
+    /// anything into a prompt that `PreferredName.validate` refuses.
+    static var preferredName: String? {
+        PreferredName.sanitized(UserDefaults.standard.string(forKey: preferredNameKey),
+                                assistantName: assistantName)
+    }
+
+    /// Store a name the person agreed to. Blank clears it; a name that breaks a rule is refused and
+    /// the stored value is left as it was. Callers that change the name on someone's behalf must go
+    /// through `PreferredNameChange`, which saves only on an approved confirmation.
+    @discardableResult
+    static func setPreferredName(_ raw: String) -> Result<String?, PreferredName.Problem> {
+        let result = PreferredName.validate(raw, assistantName: assistantName)
+        switch result {
+        case .success(let name?): UserDefaults.standard.set(name, forKey: preferredNameKey)
+        case .success(nil): UserDefaults.standard.removeObject(forKey: preferredNameKey)
+        case .failure: break
+        }
+        return result
     }
 
     /// The id of the persona the app is currently routed to, mirrored here by `AppState` so the
@@ -2398,7 +2428,7 @@ struct Config {
 
     // MARK: - Local runtime and durable agent loops (Plan DZ)
 
-    // All four default OFF and fail closed. Off is not "broken": with the coordinator flag off the
+    // All default OFF and fail closed, but for `ggufModelsEnabled` and `localNativeToolCallsEnabled`. Off is not "broken": with the coordinator flag off the
     // MLX path runs exactly as it always has, and none of these flags deletes anything when turned
     // back off — they stop new work, they do not undo old work.
 
@@ -2408,17 +2438,30 @@ struct Config {
     @UserDefaultsBacked("localRuntimeCoordinatorEnabled", default: false)
     static var localRuntimeCoordinatorEnabled: Bool
 
-    /// Plan MQ P1: native tool calls on a downloaded model on `LocalNativeToolPolicy`'s allowlists
-    /// (MLX, and GGUF since P2 with `ggufModelsEnabled` on too) —
+    /// Plan MQ P1: native tool calls on a downloaded model `LocalNativeToolPolicy` lists as tested on a phone
+    /// (MLX, and GGUF since P2) —
     /// tools rendered by the model's own chat template, calls read from the runtime's parsers, the
     /// bounded `LocalToolLoop` in place of the single shot, and the Field Assist tools while a model
-    /// is under qualification. Off by default (Developer panel); off is today's path.
-    @UserDefaultsBacked("localNativeToolCallsEnabled", default: false)
+    /// is under qualification. On by default since 2026-12-01 (owner); a choice made with the switch in
+    /// Local Models is kept. Off is the single shot, with no job tools.
+    @UserDefaultsBacked("localNativeToolCallsEnabled", default: true)
     static var localNativeToolCallsEnabled: Bool
 
-    /// Offer, install and load GGUF models. Off leaves MLX untouched and leaves any installed GGUF
-    /// files on disk for re-enabling or explicit removal.
-    @UserDefaultsBacked("ggufModelsEnabled", default: false) static var ggufModelsEnabled: Bool
+    /// Plan MV P1: Field Assist answers from a vault's printed values (`ManualFactBook`).
+    /// `table_lookup` also reads the vault's own tables and takes `what` and `condition`. On a
+    /// downloaded model the app says a value itself, answers a manual question from checked
+    /// passages, and compares a reading with its printed range; without signal it says a value with
+    /// no model at all. Off by default (Local Models) until its values have been checked in a
+    /// TestFlight build: with it off, every prompt, tool, result and route is as it was.
+    @UserDefaultsBacked("manualFactsEnabled", default: false)
+    static var manualFactsEnabled: Bool
+
+    /// Offer, install and load GGUF models. On, with no switch, since 2026-12-01 (owner). Nothing in
+    /// the app turns it off; it stays so the runtime can refuse to load, and for tests. Its key is
+    /// new on purpose: the old one (`ggufModelsEnabled`) was a Developer switch, and an "off" saved
+    /// there would otherwise keep GGUF off with no way to turn it on. Off leaves MLX untouched and
+    /// any installed GGUF files on disk.
+    @UserDefaultsBacked("ggufRuntimeEnabled", default: true) static var ggufModelsEnabled: Bool
 
     /// Use the durable scheduled-task store and typed run outcomes. Turning it off pauses scheduled
     /// execution; it must never reactivate the legacy success-on-error executor.
@@ -2898,6 +2941,15 @@ struct Config {
                                    stored: UserDefaults.standard.object(forKey: "organizationTeamLearningsInPortal") as? Bool ?? true)
     }
 
+    /// Whether a company phone may add a supplier's stock list from the supplier's in-store code
+    /// (Plan NS P5, decision 12): true unless the organisation's profile says false. A phone with no
+    /// company always may. Written only by a profile; there is no setter on purpose.
+    static var organizationAllowsSupplierCards: Bool {
+        guard PolicyEnvelope.isLocked(.organizationAllowsSupplierCards) else { return true }
+        return PolicyEnvelope.bool(.organizationAllowsSupplierCards,
+                                   stored: UserDefaults.standard.object(forKey: "organizationAllowsSupplierCards") as? Bool ?? true)
+    }
+
     /// Whether the organisation's profile says the stock list is a clinic's (Plan MY §9): doses
     /// given and wasted, by lot. Nil with no profile, or one that does not say; the list's own
     /// choice then stands. Written only by a profile; there is no setter on purpose.
@@ -3293,9 +3345,16 @@ struct Config {
     /// Master toggle for HIPAA-compliant mode.
     /// When enabled: encrypts files at rest, disables cloud memory sync, prefers local LLM,
     /// disables web search, excludes data from iCloud backup, enforces retention policies.
+    ///
+    /// An organisation's profile may pin it on (Plan NJ §7), never off: the getter is clamped, and
+    /// while it is pinned the setter is refused, so the person's own choice is there again when
+    /// the profile goes.
     static var hipaaMode: Bool {
-        get { UserDefaults.standard.bool(forKey: "hipaaMode") }
-        set { UserDefaults.standard.set(newValue, forKey: "hipaaMode") }
+        get { PolicyEnvelope.bool(.hipaaMode, stored: UserDefaults.standard.bool(forKey: "hipaaMode")) }
+        set {
+            guard !PolicyEnvelope.isLocked(.hipaaMode) else { return }
+            UserDefaults.standard.set(newValue, forKey: "hipaaMode")
+        }
     }
 
     /// Data retention period in days. Transcripts/recordings older than this are auto-purged.
@@ -3304,10 +3363,22 @@ struct Config {
         get {
             // Unset → default 90. An explicit 0 is preserved and means "no auto-purge"
             // (enforceRetentionPolicy guards on > 0).
-            guard UserDefaults.standard.object(forKey: "hipaaRetentionDays") != nil else { return 90 }
-            return max(0, UserDefaults.standard.integer(forKey: "hipaaRetentionDays"))
+            let stored = UserDefaults.standard.object(forKey: "hipaaRetentionDays") == nil
+                ? 90 : max(0, UserDefaults.standard.integer(forKey: "hipaaRetentionDays"))
+            // Plan NJ §7: an organisation's figure is the longest this phone keeps them.
+            return HIPAARetentionCeiling.effective(stored: stored, ceiling: hipaaRetentionCeilingDays)
         }
-        set { UserDefaults.standard.set(newValue, forKey: "hipaaRetentionDays") }
+        set {
+            guard !PolicyEnvelope.isLocked(.hipaaRetentionDays) else { return }
+            UserDefaults.standard.set(newValue, forKey: "hipaaRetentionDays")
+        }
+    }
+
+    /// The organisation's longest retention for Medical Compliance, in days, or nil with no
+    /// profile setting one (Plan NJ §7).
+    static var hipaaRetentionCeilingDays: Int? {
+        guard case .string(let raw)? = PolicyEnvelope.current.ceilings[.hipaaRetentionDays] else { return nil }
+        return HIPAARetentionCeiling.days(raw)
     }
 
     /// How long the wearer's own history is kept, in days; 0 (the default) keeps everything.
@@ -3323,9 +3394,13 @@ struct Config {
 
     /// Force all LLM queries through local on-device model when HIPAA mode is active.
     /// If false, cloud LLMs can still be used but a BAA warning is shown.
+    /// An organisation's profile may pin it on (Plan NJ §7), never off.
     static var hipaaLocalOnly: Bool {
-        get { UserDefaults.standard.bool(forKey: "hipaaLocalOnly") }
-        set { UserDefaults.standard.set(newValue, forKey: "hipaaLocalOnly") }
+        get { PolicyEnvelope.bool(.hipaaLocalOnly, stored: UserDefaults.standard.bool(forKey: "hipaaLocalOnly")) }
+        set {
+            guard !PolicyEnvelope.isLocked(.hipaaLocalOnly) else { return }
+            UserDefaults.standard.set(newValue, forKey: "hipaaLocalOnly")
+        }
     }
 
     /// Tools disabled under HIPAA mode to prevent PHI leakage.
@@ -3338,6 +3413,7 @@ struct Config {
         "manual_capture",      // Paper manuals must not become clinical capture records.
         "team_learning",        // A clinical site's "learning" is a patient note wearing a different hat
         "build_addon",          // Researching, reading pages and test-calling a new service are all egress
+        "memory_rewind",        // A rolling buffer of the room's audio can hold a patient's words
     ]
 
     // MARK: - Medical Export
@@ -4125,6 +4201,11 @@ struct Config {
     static func setReplyAudioMode(_ mode: ReplyAudioMode) {
         UserDefaults.standard.set(mode.rawValue, forKey: "replyAudioMode")
     }
+
+    /// Whether the soft pad plays while the assistant works on a request
+    /// (`TextToSpeechService.startThinkingSound()`). Default on. Off, nothing plays and VoiceOver
+    /// says "Thinking" instead. Asked for after a support report heard it as a buzz on a call link.
+    @UserDefaultsBacked("thinkingSoundEnabled", default: true) static var thinkingSoundEnabled: Bool
 
     /// "Switch time limit" for Automatic reply audio, seconds, clamped to 0.3–2.0. Default 0.7.
     static var replySwitchTimeLimit: Double {
@@ -5116,6 +5197,79 @@ struct Config {
         set { UserDefaults.standard.set(newValue, forKey: "myManualsEnabled") }
     }
 
+    /// Plan NY P4: copies of one manual are told apart by the revision printed on them. With it
+    /// on, the newest copy of a work answers (or the one a company pinned), a copy at the same
+    /// revision or with the same text answers once, a `Source:` line names the revision, My
+    /// Manuals says once when a book is older than (or the same as) another copy, and a vault's
+    /// sync forgets indexed manuals its ledger no longer lists. Off by default until its phone
+    /// run; Settings › Advanced & Support › Advanced › Developer. The revision is read and stored
+    /// at import either way, which changes nothing by itself.
+    @UserDefaultsBacked("manualRevisionsEnabled", default: false)
+    static var manualRevisionsEnabled: Bool
+
+    /// Plan NY P2: when a manual search finds little, it also searches shorter ways of asking the
+    /// same question, made from the question's own words (`RetrievalQueryVariants`): its content
+    /// words, a quoted span, the question without "what is" and the filler before it, each of its
+    /// clauses. At most three, only when the question's own words were enough to answer, and every
+    /// passage is still judged on those words, so a refusal stays a refusal. Off by default until
+    /// it is measured and tried on a phone; Settings › Advanced & Support › Advanced › Developer.
+    @UserDefaultsBacked("manualQueryVariantsEnabled", default: false)
+    static var manualQueryVariantsEnabled: Bool
+
+    /// Plan NY P2 (the owner's decision of 2026-12-08): before a Direct turn on a job searches its
+    /// manuals, the turn's own cloud model writes a short manual-worded query for the question
+    /// (`ManualQueryRewrite`), and the turn's passage block searches that instead of the words as
+    /// said, the evidence gate judging passages against it too. Cloud models only, never a local
+    /// or on-device one; under a 2.5 s limit, after which the words are searched as said. A turn
+    /// naming a clause, table, page or code is never reworded. Adds a model call to every turn it
+    /// applies to. Off by default; Settings › Advanced & Support › Advanced › Developer.
+    @UserDefaultsBacked("manualQueryRewriteEnabled", default: false)
+    static var manualQueryRewriteEnabled: Bool
+
+    /// Plan NY P2: with a rewrite used, search the technician's words as well and merge the two
+    /// by rank (`ManualLanguageSearch.merge`, the rewrite's first at equal rank), rather than
+    /// searching the rewrite alone. On the phone the rewrite alone found 14 questions the words
+    /// missed and lost 5 they found. No setting in the app; a launch argument
+    /// (`-manualQueryRewriteMerge '<true/>'`). Off by default.
+    @UserDefaultsBacked("manualQueryRewriteMerge", default: false)
+    static var manualQueryRewriteMerge: Bool
+
+    /// Plan NY: six passages from a prose manual instead of four, for a turn whose model is a cloud
+    /// model with a full context (`FieldSessionService.turnPassageLimit`). On the Mac eval the
+    /// right page sits fifth or sixth for 4 of 54 spoken questions. On-device and small-context
+    /// models keep four. No setting in the app; a launch argument (`-manualSixProsePassages '<true/>'`).
+    /// Off by default.
+    @UserDefaultsBacked("manualSixProsePassages", default: false)
+    static var manualSixProsePassages: Bool
+
+    /// Plan NY: with a job's unit set, a manual whose title carries no document number is not
+    /// ranked down for not being assigned to the unit (`ModelScope.unassignableDocumentIds`): no
+    /// unit can be assigned it, so not being assigned says nothing. A passage naming another model
+    /// is still ranked down. Acts only in a vault that has such manuals. No setting in the app; a
+    /// launch argument (`-manualSpareUnnumbered '<true/>'`). Off by default.
+    @UserDefaultsBacked("manualSpareUnnumbered", default: false)
+    static var manualSpareUnnumbered: Bool
+
+    /// Plan NY P6: a Field Assist turn that describes a symptom without naming a part, a fault code
+    /// or a model or reading (`SymptomClarifier`) is not searched: the model asks one short
+    /// question first, or offers the vault's procedure whose title matches, and the next turn is
+    /// searched whatever it says. A known unit on the job is never a reason to ask. Everything on
+    /// the phone, no model call. No setting in the app; a launch argument
+    /// (`-manualSymptomClarify '<true/>'`). Off by default.
+    @UserDefaultsBacked("manualSymptomClarify", default: false)
+    static var manualSymptomClarify: Bool
+
+    /// Plan NY P2: the developer's retrieval run on the phone (`RetrievalPhoneRun`). With it on, the
+    /// app reads `Documents/retrieval-phone-run/questions.jsonl` once after launch, imports any vault
+    /// folders staged beside it, and searches each question both as said and as the cloud model
+    /// rewrites it, through the per-turn block's own search, writing which pages would be sent to
+    /// `results.jsonl` (never a question, a rewrite or a passage's words). With it off nothing is
+    /// read and nothing runs. No setting in the app: set it for one launch only, with the launch
+    /// argument `-retrievalPhoneRunEnabled '<true/>'` (a plain `YES` arrives as a string and reads
+    /// as off). Off by default.
+    @UserDefaultsBacked("retrievalPhoneRunEnabled", default: false)
+    static var retrievalPhoneRunEnabled: Bool
+
     /// Display mirror of the last license validation. **Not authoritative** — it is a plain mutable
     /// preference, so it is exactly as forgeable as any other. Entitlement decisions re-verify the
     /// stored license code itself; this only drives settings copy.
@@ -5158,11 +5312,15 @@ struct Config {
         return PolicyEnvelope.string(.capturedManualsPolicy, stored: fallback)
     }
 
-    /// Preferred vault for new Field Assist sessions (defaults to refrigeration).
-    static var fieldAssistDefaultVaultId: String {
-        UserDefaults.standard.string(forKey: "fieldAssistDefaultVaultId") ?? "refrigeration"
+    /// The **stored** default vault: the person's choice, or the company's once it was written. Nil
+    /// when nothing is stored, with no fallback. The vault new jobs use is `JobVaults`' to say
+    /// (Plan NN), and nothing else reads this (`JobVaultGuardTests`).
+    static var fieldAssistDefaultVaultId: String? {
+        let stored = UserDefaults.standard.string(forKey: "fieldAssistDefaultVaultId")
+        return stored?.isEmpty == false ? stored : nil
     }
 
+    /// `JobVaults.choose` is the only caller: it also ends the kept fallback and a held default.
     static func setFieldAssistDefaultVaultId(_ id: String) {
         UserDefaults.standard.set(id, forKey: "fieldAssistDefaultVaultId")
     }

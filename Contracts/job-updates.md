@@ -30,7 +30,7 @@ mark on the job's row until the technician has the job open. Neither is a messag
 learns nothing from them (§9.1).
 
 **Not built on the phone:** the update in the visit's exported record, reading an update aloud,
-and anything that applies an update to the job. The default app build links no transport and takes in no updates.
+and anything that applies an update to the job. Every app build links the transport (since 2026-12-07), and takes in no updates until the phone joins an office.
 
 **Builds on, unchanged:** the [managed folders](office-folders.md) and the peer binding they
 are opened under, the [job file](job-file.md) (format 2's `job_id` is what an update names),

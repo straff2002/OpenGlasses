@@ -55,6 +55,9 @@ final class ChatGPTOAuthService: ObservableObject {
         ChatGPTContextCatalog.hydrateImageInput(accountID: credentials?.accountID)
     }
 
+    /// Bumped whenever a device-code attempt is abandoned, so one still waiting is discarded.
+    private var deviceSignInGeneration = 0
+
     // MARK: - Sign-in flow
 
     /// Start a sign-in attempt: mint a fresh PKCE verifier/state and return the browser URL.
@@ -78,13 +81,16 @@ final class ChatGPTOAuthService: ObservableObject {
         isDeviceCodeSigningIn = true
         lastError = nil
 
+        let generation = deviceSignInGeneration
         do {
             let authorization = try await requestDeviceAuthorization()
+            guard generation == deviceSignInGeneration else { return }
             deviceAuthorization = authorization
             devicePollingTask = Task { [weak self] in
                 await self?.pollDeviceAuthorization(authorization)
             }
         } catch {
+            guard generation == deviceSignInGeneration else { return }
             isDeviceCodeSigningIn = false
             deviceAuthorization = nil
             lastError = error.localizedDescription
@@ -94,6 +100,7 @@ final class ChatGPTOAuthService: ObservableObject {
     /// Stop polling and discard the one-time code. Tokens already stored by a completed sign-in
     /// are unaffected.
     func cancelDeviceCodeSignIn() {
+        deviceSignInGeneration += 1
         devicePollingTask?.cancel()
         devicePollingTask = nil
         deviceAuthorization = nil
@@ -123,12 +130,15 @@ final class ChatGPTOAuthService: ObservableObject {
         do {
             let response = try await performTokenRequest(
                 ChatGPTOAuth.tokenExchangeRequest(code: parsed.code, verifier: verifier))
+            // Signed out or started again while the exchange was out: leave it discarded.
+            guard pendingVerifier == verifier else { return false }
             adoptSignIn(ChatGPTOAuth.Credentials(response: response))
             pendingVerifier = nil
             pendingState = nil
             lastError = nil
             return true
         } catch {
+            guard pendingVerifier == verifier else { return false }
             lastError = String(localized: "Sign-in failed: \(error.localizedDescription)")
             return false
         }
@@ -245,8 +255,15 @@ final class ChatGPTOAuthService: ObservableObject {
         return try JSONDecoder().decode(ChatGPTOAuth.TokenResponse.self, from: data)
     }
 
+    /// Every request of a device-code sign-in passes the same gates as the token exchange.
+    private func sendSignInRequest(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        try MedicalEgressGuard.check(.chatGPTOAuthToken)
+        _ = try EndpointPolicy.require(url: request.url ?? URL(fileURLWithPath: "/"), for: .chatGPTOAuthToken)
+        return try await session.data(for: request)
+    }
+
     private func requestDeviceAuthorization() async throws -> ChatGPTOAuth.DeviceAuthorization {
-        let (data, response) = try await URLSession.shared.data(for: ChatGPTOAuth.deviceCodeRequest())
+        let (data, response) = try await sendSignInRequest(ChatGPTOAuth.deviceCodeRequest())
         let status = (response as? HTTPURLResponse)?.statusCode ?? -1
         guard (200..<300).contains(status) else {
             if status == 404 || status == 403 {
@@ -275,7 +292,7 @@ final class ChatGPTOAuthService: ObservableObject {
                     deviceAuthID: authorization.deviceAuthID,
                     userCode: authorization.userCode
                 )
-                let (data, response) = try await URLSession.shared.data(for: request)
+                let (data, response) = try await sendSignInRequest(request)
                 let status = (response as? HTTPURLResponse)?.statusCode ?? -1
 
                 switch ChatGPTOAuth.parseDevicePoll(statusCode: status, body: data) {
@@ -286,6 +303,8 @@ final class ChatGPTOAuthService: ObservableObject {
                             verifier: approval.codeVerifier
                         )
                     )
+                    // Signed out or started again while the exchange was out.
+                    try Task.checkCancellation()
                     adoptSignIn(ChatGPTOAuth.Credentials(response: token))
                     deviceAuthorization = nil
                     isDeviceCodeSigningIn = false
@@ -306,6 +325,7 @@ final class ChatGPTOAuthService: ObservableObject {
             } catch is CancellationError {
                 return
             } catch {
+                if Task.isCancelled { return }
                 deviceAuthorization = nil
                 isDeviceCodeSigningIn = false
                 devicePollingTask = nil

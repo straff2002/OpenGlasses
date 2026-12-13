@@ -39,6 +39,7 @@ final class VaultAuthoringPureTests: XCTestCase {
 
     func testTheTradeIsInferredFromTheManifestsTrades() {
         XCTAssertEqual(VaultAuthoring.inferredTemplate(trades: ["refrigeration_hvac"]).id, .hvacR)
+        XCTAssertEqual(VaultAuthoring.inferredTemplate(trades: ["electrical"]).id, .electrical)
         XCTAssertEqual(VaultAuthoring.inferredTemplate(trades: nil).id, .general)
         XCTAssertEqual(VaultAuthoring.inferredTemplate(trades: ["plumbing"]).id, .general)
     }

@@ -1,10 +1,14 @@
 # FX1 manual assignment contract — draft v1
 
+**"The opt-in build" in these documents** means a build that links the office transport. Since
+2026-12-07 every app build does (`OPENGLASSES_OFFICE_TRANSPORT=0` leaves it out of a checkout), and
+none of it runs until the phone joins an office.
+
 Other contracts in this folder: [company vaults](company-vaults.md) (a company's own vaults and
 sealed manuals from the licence service, and the seat renewal's installed versions; reference code
 in the licence core, fixtures, and the phone's half), [company settings](company-settings.md) (what a company's
 administrator may change in the portal, the profile generation, the conditional fetch, and the Managed App
-Configuration keys; reference code in the licence core and the phone's half), [crew experience](crew-experience.md)
+Configuration keys; reference code in the licence core and the phone's half), [office AI key](office-ai-key.md) (the company AI key sealed to an Avenkin Office as well, and the office administrator replacing or removing it for the phones and the office; reference code in the licence core and fixtures), [crew experience](crew-experience.md)
 (a company's own fixes kept in a spreadsheet: the template, the CSV dialect, every row refusal by name, the
 row-to-entry mapping, the sealed set and its `experience` catalog field, and `crew-models.md`; reference code in
 the licence core and fixtures, and the phone's half), [activation lookup](activation-lookup.md) (where
@@ -18,12 +22,18 @@ implementation, fixtures and the phone's import), [office commissioning](commiss
 and the two signed messages have reference code and fixtures; nothing records or sends),
 [team learning](team-learning.md) (§12, Plan NG: the portal binding and the two seat actions a
 portal company's phones send candidates and fetch statuses on; reference code in the licence core, fixtures in
-`fixtures/team-learning-portal-v1/`, and the phone's half), [managed office folders](office-folders.md),
+`fixtures/team-learning-portal-v1/`, and the phone's half; §13, Plan IM: a candidate's recording evidence,
+`tried` and `outcome`, the manifest's `equipment_types` and the symptom subject's retrieval, fixtures in
+`fixtures/team-learning-v1/` and the phone's half; §13.1, the drafting pass an office intake shares with the
+reviewer's phone: its schema and ten scripted recollections in `fixtures/team-learning-v1/recollection-draft*-v1.json`,
+checked by `tests/test_recollection_drafts.py`), [managed office folders](office-folders.md),
 [bulk content](office-bulk.md) (an organisation's own publisher, the assignment receipt, and what
 a job names; messages, fixtures, and the phone's half in the opt-in build),
 [office reports](office-reports.md) (messages, fixtures and the phone's half in the opt-in
 build; no office reads a report yet), [job updates](job-updates.md) (an update on a job the phone
 already has, and the phone's receipt; messages, fixtures, and the phone's half in the opt-in
+build), [day runs](day-runs.md) (a technician's stops for one business day, replaced by a later
+revision, and the phone's receipt; messages, fixtures, and the phone's half in the opt-in
 build) and [office check-in, renewal and removal](office-check-in.md) (team learning is design only; the
 folders carry managed jobs and check-in in the opt-in phone build; check-in has its messages,
 key-holder operations and fixtures, the phone's half in that build, and no office app caller),
@@ -177,19 +187,20 @@ key belongs to, then returns the same envelope `Sign` produces for those bytes. 
 re-encoded, so the office's record of a message and what a phone verifies are the same bytes. The
 helper exposes it as the one-shot operation `sign-managed-job`; its reply carries the envelope and
 no key. The other messages an office signs for the managed folders are lent a key the same way,
-one operation each: `sign-job-update`, `sign-report-receipt`, `sign-recording-receipt` and
+one operation each: `sign-job-update`, `sign-day-run`, `sign-report-receipt`, `sign-recording-receipt` and
 `sign-manual-assignment` (office application key, for the office it belongs to), and
 `sign-publisher-grant` (administrator key, for the organisation and profile of a vendor-signed
 profile that names it). Each signs the exact payload it is handed, only its own kind, under its
 own domain, in form, and dated no more than five minutes ahead. What "live" means differs by
-message and is each contract's: an update and an assignment must not have expired, a receipt
+message and is each contract's: an update, a day run and an assignment must not have expired, a receipt
 has no expiry, and a revocation of a grant is signed whatever its dates.
 
 The Go transport takes managed jobs out of the `control` folder, keeps the high-water mark and
 commits them. In the opt-in phone build `OfficeManagedJobIntake` then hands each committed job's
 exact bytes to `JobFileService` — the same validation, signature rule and review as a file opened
-from Mail — and only a job that import would offer is receipted. The default build has none of
-this, and no physical-phone run is claimed. The fixture contains public test
+from Mail — and only a job that import would offer is receipted. Every build links the transport
+since 2026-12-07, and does none of this until the phone joins an office. No physical-phone run is
+claimed. The fixture contains public test
 keys and a synthetic unsigned `.ogjob`; it cannot satisfy an organisation policy requiring a
 separately signed job file. The Device Lab preview signature must not be treated as this contract.
 

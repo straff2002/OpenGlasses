@@ -30,8 +30,8 @@ final class VerifiedStorePurchaseRecorder: @unchecked Sendable {
         record(products: [(productID, expiration)])
     }
 
-    /// Record every entitling transaction observed this check — a non-consumable beside a
-    /// subscription is two pieces of evidence, and the evaluator picks the one that lasts.
+    /// Record every entitling transaction observed this check — a Field Assist subscription beside
+    /// a My Manuals one is two pieces of evidence, and the evaluator picks the winner.
     func record(products: [(productID: String, expiration: Date?)]) {
         lock.lock()
         defer { lock.unlock() }

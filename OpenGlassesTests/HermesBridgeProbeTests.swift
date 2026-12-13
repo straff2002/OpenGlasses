@@ -21,11 +21,13 @@ final class HermesBridgeProbeTests: XCTestCase {
         var sent: [String] { lock.withLock { _sent } }
 
         init(greet: Bool, answersPing: Bool = true, failWith failure: Error? = nil,
-             evidence: HermesSocketDiagnostics = HermesSocketDiagnostics()) {
+             evidence: HermesSocketDiagnostics = HermesSocketDiagnostics(),
+             then frames: [String] = []) {
             self.answersPing = answersPing
             self.failure = failure
             self.evidence = evidence
             if greet { inbound.append(#"{"type":"welcome"}"#) }
+            inbound.append(contentsOf: frames)
         }
 
         func diagnostics() -> HermesSocketDiagnostics { evidence }
@@ -118,6 +120,23 @@ final class HermesBridgeProbeTests: XCTestCase {
         super.tearDown()
     }
 
+    func testAPhotoRequestWithNoQuestionPendingIsRefused() async {
+        let socket = ProbeSocket(greet: true, then: [#"{"type":"capture_photo"}"#])
+        let bridge = HermesBridgeService(socketFactory: { _ in socket })
+        var photos = 0
+        bridge.photoProvider = { photos += 1; return Data([0xFF]) }
+
+        bridge.connect()
+        let deadline = Date().addingTimeInterval(2)
+        while !socket.sent.contains(where: { $0.contains("photo_error") }), Date() < deadline {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+
+        XCTAssertEqual(photos, 0, "the camera must not be asked")
+        XCTAssertTrue(socket.sent.contains { $0.contains("photo_error") })
+        bridge.disconnect()
+    }
+
     func testAWelcomeIsSuccess() async {
         let bridge = HermesBridgeService(socketFactory: { _ in ProbeSocket(greet: true) })
         let diagnosis = await bridge.checkConnection(timeout: 2)
@@ -189,18 +208,9 @@ final class HermesBridgeProbeTests: XCTestCase {
         XCTAssertFalse(dialled)
     }
 
-    // MARK: - Token redaction (fold-in)
+    // MARK: - The debug line
 
-    func testTheConnectingDebugLineNeverCarriesTheToken() {
-        let url = HermesBridgeProtocol.endpointURL(host: "192.168.1.9", port: 8765, token: "s3cret-token")!
-        let shown = HermesBridgeProtocol.redactedForLog(url)
-        XCTAssertFalse(shown.contains("s3cret-token"))
-        XCTAssertEqual(shown, "ws://192.168.1.9:8765/?token=<redacted>")
-        let plain = HermesBridgeProtocol.endpointURL(host: "192.168.1.9", port: 8765, token: nil)!
-        XCTAssertEqual(HermesBridgeProtocol.redactedForLog(plain), "ws://192.168.1.9:8765/")
-    }
-
-    func testConnectLogsTheRedactedAddress() {
+    func testConnectLogsNeitherTheAddressNorTheToken() {
         let savedToken = Config.hermesBridgeToken
         Config.setHermesBridgeToken("s3cret-token")
         defer { Config.setHermesBridgeToken(savedToken) }
@@ -209,7 +219,8 @@ final class HermesBridgeProbeTests: XCTestCase {
         bridge.onDebugEvent = { events.append($0) }
         bridge.connect()
         bridge.disconnect()
-        XCTAssertTrue(events.contains { $0.contains("connecting to") })
-        XCTAssertFalse(events.contains { $0.contains("s3cret-token") })
+        XCTAssertTrue(events.contains("Hermes bridge: connecting"), "\(events)")
+        XCTAssertFalse(events.contains { $0.contains("s3cret-token") || $0.contains("://") })
+        XCTAssertFalse(events.contains { $0.contains(Config.hermesBridgeHost) })
     }
 }

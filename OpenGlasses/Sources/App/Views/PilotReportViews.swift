@@ -40,7 +40,7 @@ struct PilotReportSettings: View {
     }
     var body: some View {
         OGSection(header: "Pilot reports",
-                  footer: "On the first open after a day with activity, offers that day's conversations, jobs, AI turn details and app events. Company and technician details are included; keys are masked. You review the file and send it yourself. You can always turn this off.") {
+                  footer: "On the first open after a day with activity, offers that day's conversations, jobs, job logs, AI turn details, activity trail, app events and recent debug messages. Company and technician details are included. Anything that looks like a key or token is masked, but names aren't. You review the file and send it yourself. While Medical Compliance is on, the developer's addresses are left out. You can always turn this off.") {
             Toggle("Pilot reports", isOn: $enabled)
                 .padding(14)
                 .onChange(of: enabled) { _, on in
@@ -70,32 +70,6 @@ struct PilotReportSettings: View {
         }
         .onAppear {
             addresses = (PilotReportStore.shared.recipients ?? []).joined(separator: ", ")
-        }
-    }
-}
-
-/// Unlock only after a tap; building the list must not raise Face ID on every Settings visit.
-struct ActivityDayMenu: View {
-    @ObservedObject var appState: AppState
-    @ObservedObject var store: ConversationStore
-    @State private var unlocked = false
-
-    var body: some View {
-        if store.isLocked && !unlocked {
-            Button("Unlock to Send a Day's Activity…") {
-                Task { unlocked = await store.unlock() }
-            }.padding(14)
-        } else {
-            Menu {
-                ForEach(appState.reportActivityDays) { entry in
-                    Button(entry.day.formatted(date: .abbreviated, time: .omitted) + " — " + entry.summary) {
-                        appState.openSupportReport(.day(entry.day))
-                    }
-                }
-                if appState.reportActivityDays.isEmpty { Text("No activity in the last 14 days") }
-            } label: {
-                OGRow("Send a Day's Activity…", icon: "calendar", subtitle: "Choose an earlier day to review")
-            }
         }
     }
 }

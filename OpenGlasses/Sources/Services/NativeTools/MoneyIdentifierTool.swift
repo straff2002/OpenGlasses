@@ -24,7 +24,7 @@ final class MoneyIdentifierTool: NativeTool {
                                                      source: .cachedFrameThenPhoto)
             .jpegData(compressionQuality: 0.85)
         guard let data else {
-            return "I couldn't capture the note. Hold it flat in view and try again."
+            return CameraRefusalReply.reply("I couldn't capture the note. Hold it flat in view and try again.", refusal: await cameraService.cameraRefusalNotice())
         }
         let directive = "Identify this banknote for a low-vision user: state the currency and " +
             "denomination in one short sentence (e.g. 'This is a US 20 dollar bill'). If it isn't a " +

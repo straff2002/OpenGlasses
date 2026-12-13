@@ -31,6 +31,28 @@ final class ProcedureVoiceLoopTests: XCTestCase {
         ProcedureVoiceDecider.decide(text, on: try XCTUnwrap(h.activeProcedurePresentation), locale: en)
     }
 
+    /// A clock that moves on ten seconds every time it is read: each utterance is its own.
+    private func spacedClock() -> () -> Date {
+        var at = Date(timeIntervalSince1970: 1_800_000_000)
+        return {
+            at = at.addingTimeInterval(10)
+            return at
+        }
+    }
+
+    /// Three plain steps and an end, and a clock the test sets.
+    private func threeSteps() throws -> (ProcedureRunnerHost, ProcedureVoiceLoop, (TimeInterval) -> Void) {
+        let h = try host(Procedure(id: "three", title: "Three", version: "1", steps: [
+            .init(id: "a", title: "A", instruction: "First.", defaultNext: "b"),
+            .init(id: "b", title: "B", instruction: "Second.", defaultNext: "c"),
+            .init(id: "c", title: "C", instruction: "Third.", defaultNext: "end"),
+            .init(id: "end", title: "End", instruction: "Done.", terminal: true, outcome: "resolved"),
+        ]))
+        var at = Date(timeIntervalSince1970: 1_800_000_000)
+        let loop = ProcedureVoiceLoop(host: h, supportsOnDeviceRecognition: { true }, now: { at })
+        return (h, loop, { at = at.addingTimeInterval($0) })
+    }
+
     /// The example, moved on to its CO2 step.
     private func atCO2() throws -> ProcedureRunnerHost {
         let h = try host()
@@ -158,7 +180,7 @@ final class ProcedureVoiceLoopTests: XCTestCase {
             .init(id: "end", title: "End", instruction: "Done.", terminal: true, outcome: "resolved"),
         ])
         let h = try host(procedure)
-        let loop = ProcedureVoiceLoop(host: h, supportsOnDeviceRecognition: { true })
+        let loop = ProcedureVoiceLoop(host: h, supportsOnDeviceRecognition: { true }, now: spacedClock())
         XCTAssertEqual(loop.handle("next", locale: en), "This step needs a photo; none taken so far.")
         h.photoIds = ["p1"]
         let end = try XCTUnwrap(loop.handle("next", locale: en))
@@ -172,6 +194,69 @@ final class ProcedureVoiceLoopTests: XCTestCase {
         let loop = ProcedureVoiceLoop(host: h, supportsOnDeviceRecognition: { false })
         XCTAssertTrue(loop.handle("repeat", locale: en)?.hasPrefix(ProcedureVoiceDecider.screenIsTheWayInLine) == true)
         XCTAssertFalse(loop.handle("repeat", locale: en)?.hasPrefix(ProcedureVoiceDecider.screenIsTheWayInLine) == true)
+    }
+
+    // MARK: - One "next", delivered twice
+
+    func testTheSameNextDeliveredTwiceMovesOnce() throws {
+        let (h, loop, wait) = try threeSteps()
+        let first = try XCTUnwrap(loop.handle("Next step", locale: en))
+        XCTAssertEqual(h.activeProcedureStep?.id, "b")
+        wait(0.05)
+        XCTAssertTrue(loop.repeatsLastMove("next step."))
+        XCTAssertEqual(loop.respond(to: "Next step", locale: en), .repeatedMove)
+        XCTAssertEqual(h.activeProcedureStep?.id, "b", "the second delivery moved the procedure again")
+        XCTAssertEqual(loop.handle("Next step", locale: en), first, "the same words get the same line")
+        XCTAssertEqual(h.activeProcedureStep?.id, "b")
+    }
+
+    func testASecondNextAfterTheWindowIsTheWearersOwn() throws {
+        let (h, loop, wait) = try threeSteps()
+        _ = loop.handle("next", locale: en)
+        wait(ProcedureVoiceLoop.repeatedMoveWindow)
+        XCTAssertFalse(loop.repeatsLastMove("next"))
+        _ = loop.handle("next", locale: en)
+        XCTAssertEqual(h.activeProcedureStep?.id, "c")
+    }
+
+    func testOtherWordsInsideTheWindowAreCarriedOut() throws {
+        let (h, loop, wait) = try threeSteps()
+        _ = loop.handle("next", locale: en)
+        wait(0.1)
+        XCTAssertEqual(loop.respond(to: "go on", locale: en).map { $0 != .repeatedMove }, true)
+        XCTAssertEqual(h.activeProcedureStep?.id, "c", "different words are a different command")
+        wait(0.1)
+        _ = loop.handle("back", locale: en)
+        XCTAssertEqual(h.activeProcedureStep?.id, "b")
+        wait(0.1)
+        XCTAssertEqual(loop.respond(to: "back", locale: en), .repeatedMove)
+        XCTAssertEqual(h.activeProcedureStep?.id, "b", "a repeated back goes back once")
+    }
+
+    func testANextThatWasRefusedIsNotHeldAgainstTheNextOne() throws {
+        let h = try atCO2()
+        var at = Date(timeIntervalSince1970: 1_800_000_000)
+        let loop = ProcedureVoiceLoop(host: h, supportsOnDeviceRecognition: { true }, now: { at })
+        let refused = try XCTUnwrap(loop.handle("next", locale: en))
+        XCTAssertTrue(refused.contains("needs the CO2"), refused)
+        at = at.addingTimeInterval(0.1)
+        XCTAssertFalse(loop.repeatsLastMove("next"), "nothing moved, so there is no move to repeat")
+        XCTAssertEqual(loop.handle("next", locale: en), refused)
+    }
+
+    func testTheNextThatFinishesDeliveredTwiceDoesNotGoOnToAModel() throws {
+        let h = try host(Procedure(id: "one", title: "One", version: "1", steps: [
+            .init(id: "a", title: "A", instruction: "i", terminal: true, outcome: "resolved"),
+        ]))
+        var at = Date(timeIntervalSince1970: 1_800_000_000)
+        let loop = ProcedureVoiceLoop(host: h, supportsOnDeviceRecognition: { true }, now: { at })
+        XCTAssertEqual(loop.handle("next", locale: en), "The procedure is finished.")
+        at = at.addingTimeInterval(0.05)
+        XCTAssertTrue(loop.repeatsLastMove("next"))
+        XCTAssertEqual(loop.respond(to: "next", locale: en), .repeatedMove,
+                       "nil here would hand the second delivery to the assistant as a question")
+        at = at.addingTimeInterval(5)
+        XCTAssertNil(loop.respond(to: "next", locale: en), "later, with nothing running, the words go on")
     }
 
     func testNoProcedureLeavesTheWordsAlone() throws {

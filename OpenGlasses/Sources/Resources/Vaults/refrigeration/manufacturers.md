@@ -4,15 +4,15 @@
 
 Commercial chiller and rooftop unit lines commonly encountered in field service.
 
-- **30RB / 30RAP / 30XA** — Air-cooled scroll/screw chillers. Common controller: Carrier ComfortLink. Error codes appear on the front display as `Exx` or `Txx`.
-- **WeatherMaker rooftop units** (48/50 series) — Light commercial rooftops. ComfortLink controller. Error codes `T01`–`T26` for sensor and refrigerant circuit faults.
+- **30RB / 30RAP / 30XA** — Air-cooled scroll/screw chillers. Common controller: Carrier ComfortLink.
+- **WeatherMaker rooftop units** (48/50 series) — Light commercial rooftops. ComfortLink controller.
 - **Aquasnap (30RA/30RAP)** — Outdoor air-cooled. Pre-2010 units may have legacy controller without alphanumeric display.
 
 Carrier uses R-410A in most post-2010 small/medium commercial systems. New deployments may use R-32 or R-454B. Confirm refrigerant from nameplate before service.
 
 ## Trane
 
-- **Voyager rooftop series** — Common DX rooftop. Reliatel or Symbio controller. Trane "Active Alarm" displays as `A`-prefixed codes (`A100`, `A200` ranges).
+- **Voyager rooftop series** — Common DX rooftop. Reliatel or Symbio controller.
 - **Intellipak** (commercial rooftop) — Symbio 800 controller. Touchscreen interface.
 - **CGAM / CGAF / RTAC** — Air-cooled scroll chillers. Tracer SC+ or Symbio controller.
 
@@ -28,14 +28,14 @@ VRV systems are highly proprietary — always have manufacturer service tool ava
 
 ## Lennox
 
-- **Energence rooftop units** — Light commercial. M3 / Prodigy controller. Codes display as `E_xx` or `A_xx`.
+- **Energence rooftop units** — Light commercial. M3 / Prodigy controller.
 - **Strata rooftop chillers** — Larger commercial. Newer units use Lennox iComfort controller.
 
 R-410A is dominant; R-454B introduced 2024 in some Energence units.
 
 ## Mitsubishi Electric
 
-- **Mr. Slim / City Multi VRF** — Light commercial split / VRF. Codes are 4-character alphanumeric (e.g. `P8`, `U1`, `FB`).
+- **Mr. Slim / City Multi VRF** — Light commercial split / VRF.
 - **Mr. Slim P-Series** — Larger ductless commercial.
 
 R-410A standard. R-32 in newer City Multi G generation.

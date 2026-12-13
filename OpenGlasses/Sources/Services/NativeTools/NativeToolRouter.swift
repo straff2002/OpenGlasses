@@ -27,6 +27,11 @@ final class NativeToolRouter: ToolExecutionAuthority {
     /// When agent mode is on, destructive actions are confirmed by the user before running —
     /// the backstop against a prompt-injected instruction driving the model to act unprompted.
     var confirmationCoordinator: ToolConfirmationCoordinator?
+    /// The plain-language card for a call that has one (the job report's), built by the app from
+    /// what it knows of the job. Nil for every other call, which keeps the shared card.
+    var approvalCardProvider: ((_ tool: String, _ args: [String: Any]) -> ApprovalCard?)?
+    /// "Choose another way…" was picked on a card: the app opens where-it-goes and says what it did.
+    var onChooseAnotherWay: ((_ tool: String) -> String)?
 
     /// Builds the live `SafetyContext` for the deterministic supervisor (Plan S). Injected by
     /// AppState from current location + clock + persisted rules. When nil, the router falls back
@@ -301,6 +306,12 @@ final class NativeToolRouter: ToolExecutionAuthority {
         var gate: ActivityGateRecord?
         let outcome = await authorizeAndDispatch(call, gate: &gate)
         recordActivity(call, gate: gate, outcome: outcome)
+        // Plan NN §5: what the app worked out may be said on a job whose vault has no manual.
+        if outcome.isCompleted {
+            NoManualEvidenceBoard.shared.noteTool(
+                call.name, arguments: call.arguments.rawValues.values.map { "\($0)" }.joined(separator: " "),
+                result: outcome.text, jobId: FieldSessionService.shared.activeSession?.id)
+        }
         return outcome
     }
 
@@ -312,6 +323,8 @@ final class NativeToolRouter: ToolExecutionAuthority {
         let effectClass: ToolEffectClass
         /// What a held call was held for (Plan LE P1); nil for every other gate.
         var holdKey: String? = nil
+        /// Where a native tool said what its call came to; nil for every other seam.
+        var toolReport: ActivityToolReporting.Slot? = nil
     }
 
     private func authorizeAndDispatch(_ call: ResolvedToolCall,
@@ -457,9 +470,18 @@ final class NativeToolRouter: ToolExecutionAuthority {
             let asked = coordinator.approvalGrants.binding(
                 seam: profile.seam, toolName: name, definitionDigest: profile.definitionDigest,
                 args: args)
-            let decision = await coordinator.requestApproval(toolName: name, summary: summary,
-                                                             binding: asked)
+            let card = approvalCardProvider?(name, args)
+            let decision = await coordinator.requestApproval(toolName: name, summary: summary, binding: asked, card: card)
             switch decision {
+            case .chooseAnother:
+                PrivacyLog.toolGate(.declinedByUser, tool: name)
+                gate = stopped(.declined)
+                answerHold(holdKey, .declined)
+                guard card == approvalCardProvider?(name, args) else {
+                    return .rejected(reason: "The job report changed. Open the current job to choose how to send it.")
+                }
+                let said = onChooseAnotherWay?(name) ?? "The technician chose another way."
+                return .rejected(reason: said + " Nothing was sent by this call. Do not retry it.")
             case .consentWithdrawn:
                 gate = stopped(.refused(code: ActivityFeed.RefusalCode.consentWithdrawn))
                 return .rejected(reason: RemoteActionConsentGate.withdrawnMessage(tool: name))
@@ -494,6 +516,10 @@ final class NativeToolRouter: ToolExecutionAuthority {
                     gate = stopped(.refused(code: refusal.rawValue))
                     return .rejected(reason: ApprovalGrantStore.refusalMessage(refusal, tool: name))
                 }
+                guard card == approvalCardProvider?(name, args) else {
+                    gate = stopped(.refused(code: ActivityFeed.RefusalCode.noConfirmation))
+                    return .rejected(reason: "The job report or its destination changed. Confirm the current report before sending.")
+                }
                 dispatchGate.gate = .ran(approvalSummary: summary)
                 answerHold(holdKey, .approved)
             }
@@ -514,6 +540,8 @@ final class NativeToolRouter: ToolExecutionAuthority {
         // 1. Check native tools first.
         if let tool = registry.tool(named: name) {
             PrivacyLog.toolDispatch(.native, tool: name)
+            let toolReport = ActivityToolReporting.Slot()
+            dispatchGate.toolReport = toolReport
             gate = dispatchGate
             let semantics = Self.semantics(tool.executionSemantics, toolName: name,
                                            glassesConnected: glassesCameraConnected(),
@@ -532,7 +560,9 @@ final class NativeToolRouter: ToolExecutionAuthority {
                 try await ToolInvocationScope.$current.withValue(call) {
                     try await OperationScope.$idempotencyKey.withValue(key) {
                         try await ActionCompletionReport.capture(isRoot: call.context.depth == 0) {
-                            try await PhoneCaptureScope.run { try await tool.execute(args: args) }
+                            try await ActivityToolReporting.$slot.withValue(toolReport) {
+                                try await PhoneCaptureScope.run { try await tool.execute(args: args) }
+                            }
                         }
                     }
                 }
@@ -605,7 +635,7 @@ final class NativeToolRouter: ToolExecutionAuthority {
             scheduledTask: ActivityScope.scheduledTask, plannedStep: plannedStep,
             operationID: call.context.invocationID, jobThreadID: activityJobThread(),
             goalStep: call.context.depth == 0 ? ActivityScope.goalStep : nil,
-            holdKey: gate.holdKey,
+            holdKey: gate.holdKey, report: gate.toolReport?.report,
             at: Date()) else { return }
         activityRecorder.record(entry)
     }

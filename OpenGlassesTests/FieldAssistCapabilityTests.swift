@@ -51,19 +51,19 @@ final class FieldAssistCapabilityTests: XCTestCase {
     // MARK: - The table
 
     func testEveryEvidenceKindMapsToItsCapabilities() {
-        // The two store products that are both `solo` and are not the same entitlement.
-        XCTAssertEqual(capabilities(.verifiedStoreProduct(productID: StoreKitService.fieldAssistId, expiration: nil)),
-                       Self.bundled, "the retired one-time unlock buys the bundled vaults and nothing more")
+        // The two `solo` entitlements that are not the same entitlement: a subscription, and a
+        // solo-tier licence code without vaults of your own.
         XCTAssertEqual(capabilities(.verifiedStoreProduct(productID: StoreKitService.fieldAssistMonthlyId, expiration: future)),
                        Self.subscription)
         XCTAssertEqual(capabilities(.verifiedStoreProduct(productID: StoreKitService.fieldAssistAnnualId, expiration: future)),
                        Self.subscription)
-        // A product id this build does not know is treated as the weakest thing it could be.
-        XCTAssertEqual(capabilities(.verifiedStoreProduct(productID: "com.openglasses.some_future_product", expiration: nil)),
-                       [.bundledVaults])
-
         XCTAssertEqual(capabilities(.verifiedOrganizationLicense(licenseIDHash: "s", expiration: nil, tier: .solo)),
                        Self.bundled)
+        // Any other store product id grants nothing: the one-time unlock retired before release
+        // (never sold), or a product this build does not know.
+        XCTAssertEqual(capabilities(.verifiedStoreProduct(productID: "com.openglasses.field_assist", expiration: nil)), [])
+        XCTAssertEqual(capabilities(.verifiedStoreProduct(productID: "com.openglasses.some_future_product", expiration: nil)), [])
+
         XCTAssertEqual(capabilities(.verifiedOrganizationLicense(licenseIDHash: "t", expiration: future, tier: .team)),
                        Self.team)
         XCTAssertEqual(capabilities(.verifiedOrganizationLicense(licenseIDHash: "e", expiration: nil, tier: .enterprise)),
@@ -90,7 +90,7 @@ final class FieldAssistCapabilityTests: XCTestCase {
                                     .verifiedOrganizationLicense(licenseIDHash: "t", expiration: past, tier: .team)),
                        Self.subscription)
         // Both live: everything either one includes.
-        XCTAssertEqual(capabilities(.verifiedStoreProduct(productID: StoreKitService.fieldAssistId, expiration: nil),
+        XCTAssertEqual(capabilities(.verifiedOrganizationLicense(licenseIDHash: "s", expiration: nil, tier: .solo),
                                     .verifiedOrganizationLicense(licenseIDHash: "t", expiration: future, tier: .team)),
                        Self.team)
     }
@@ -101,7 +101,6 @@ final class FieldAssistCapabilityTests: XCTestCase {
     func testEveryCapabilityIsGrantedBySomeEvidenceAndWithheldBySomeOther() {
         let kinds: [FieldAssistEntitlementEvidence] = [
             .verifiedStoreProduct(productID: StoreKitService.myManualsMonthlyId, expiration: future),
-            .verifiedStoreProduct(productID: StoreKitService.fieldAssistId, expiration: nil),
             .verifiedStoreProduct(productID: StoreKitService.fieldAssistMonthlyId, expiration: future),
             .verifiedStoreProduct(productID: StoreKitService.fieldAssistAnnualId, expiration: future),
             .verifiedOrganizationLicense(licenseIDHash: "s", expiration: nil, tier: .solo),
@@ -147,10 +146,17 @@ final class FieldAssistCapabilityTests: XCTestCase {
         XCTAssertNil(CustomVaultGateState.current().explanation)
         XCTAssertTrue(CustomVaultGateState.current().allowsImport)
 
-        use(StubEntitlementProvider.retiredUnlock())
+        use(StubEntitlementProvider.soloLicence())
         XCTAssertEqual(CustomVaultGateState.current(), .bundledOnly)
         XCTAssertEqual(CustomVaultGateState.current().explanation, FieldAssistPaywallCopy.bundledVaultsOnly)
         XCTAssertFalse(CustomVaultGateState.current().allowsImport)
+
+        // My Manuals alone is not Field Assist: the plain "needs Field Assist" line, never "your
+        // licence covers the reference vaults".
+        use(StubEntitlementProvider(.init(evidence: [.verifiedStoreProduct(
+            productID: StoreKitService.myManualsMonthlyId, expiration: future)])))
+        XCTAssertEqual(CustomVaultGateState.current(), .locked)
+        XCTAssertEqual(CustomVaultGateState.current().explanation, FieldAssistPaywallCopy.ownVaultsLocked)
 
         use(StubEntitlementProvider.subscriber(expiring: past))
         XCTAssertEqual(CustomVaultGateState.current(), .lapsed(past))
@@ -169,6 +175,9 @@ final class FieldAssistCapabilityTests: XCTestCase {
 
     func testCopyNamesTheSubscriptionAndCarriesNoPrice() {
         XCTAssertTrue(FieldAssistPaywallCopy.bundledVaultsOnly.contains("subscription"))
+        // A solo licence holder bought nothing, so the line under their import button says so.
+        XCTAssertTrue(FieldAssistPaywallCopy.bundledVaultsOnly.hasPrefix("Your licence covers"))
+        XCTAssertFalse(FieldAssistPaywallCopy.bundledVaultsOnly.lowercased().contains("purchase"))
         XCTAssertTrue(VaultImporter.ImportError.notEntitled.localizedDescription.contains("subscription"),
                       "the importer's refusal has to name what would fix it")
         let priced = ["$", "£", "€", "per month", "a month", "a year", "99"]
@@ -207,13 +216,13 @@ final class FieldAssistCapabilityTests: XCTestCase {
 
     private func namespace() -> String { DocumentStore.vaultNamespace("capability_test") }
 
-    func testSubscriberIngestsManualsAndRetiredUnlockCannot() async throws {
+    func testSubscriberIngestsManualsAndSoloLicenceCannot() async throws {
         let manual = VaultDocument(file: "manual.txt", title: "RTU-500 Service Manual")
         let source = writeVault(documents: [manual])
 
-        // The retired one-time unlock: the folder still installs — an import is a file operation —
+        // A solo-tier licence code: the folder still installs — an import is a file operation —
         // but the manual does not go into the index, and the refusal names the subscription.
-        use(StubEntitlementProvider.retiredUnlock())
+        use(StubEntitlementProvider.soloLicence())
         let manifest = try VaultImporter.install(from: source)
         VaultRegistry.shared.reloadUserManifests()
         let documentStore = store()

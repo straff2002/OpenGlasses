@@ -22,6 +22,17 @@ final class JobFileService: ObservableObject {
         /// This exact job is already on this phone: the same office job at the same revision.
         /// Nothing to review and nothing added.
         case alreadyHeld(String)
+
+        /// The stage's name for the device log: never the job's title or what the file says.
+        var logName: String {
+            switch self {
+            case .idle: return "idle"
+            case .review: return "review"
+            case .refused: return "refused"
+            case .added: return "added"
+            case .alreadyHeld: return "alreadyHeld"
+            }
+        }
     }
 
     struct Seams {
@@ -81,13 +92,47 @@ final class JobFileService: ObservableObject {
         case .held(let title):
             stage = .alreadyHeld(title)
         case .offer(let file, let signature, let signer, let revises):
-            let provenance = JobFileProvenance(fileName: fileName, signature: signature, signer: signer,
-                                               receivedAt: seams.now(), digest: JobFile.digest(data),
-                                               identity: file.identity, external: file.format3?.external)
-            stage = .review(JobFileReview.make(file: file, provenance: provenance,
-                                               existing: seams.store()?.jobs ?? [], revises: revises,
-                                               now: seams.now()))
+            stage = .review(review(of: file, data: data, fileName: fileName, signature: signature,
+                                   signer: signer, revises: revises))
         }
+    }
+
+    /// What `raise(data:fileName:)` did.
+    enum RaiseOutcome: Equatable {
+        case raised
+        /// The review is showing something else, named by `Stage.logName`.
+        case busy(String)
+        case refused(String)
+        /// The same office job at the same revision is already on this phone.
+        case held
+    }
+
+    /// Raises the review of a file nobody opened — a job the office sent over its connection —
+    /// only when the review is free and the import would offer it. Unlike `handle`, a refusal or
+    /// a job already here sets no stage: the caller records those, and a stage set and taken
+    /// back in the same breath is a sheet that flashes up, or one left up with nothing in it.
+    func raise(data: Data, fileName: String) -> RaiseOutcome {
+        guard stage == .idle else { return .busy(stage.logName) }
+        switch assess(data) {
+        case .refuse(let message):
+            return .refused(message)
+        case .held:
+            return .held
+        case .offer(let file, let signature, let signer, let revises):
+            stage = .review(review(of: file, data: data, fileName: fileName, signature: signature,
+                                   signer: signer, revises: revises))
+            return .raised
+        }
+    }
+
+    private func review(of file: JobFile, data: Data, fileName: String,
+                        signature: JobFileProvenance.Signature, signer: String?,
+                        revises: UpcomingJob?) -> JobFileReview {
+        let provenance = JobFileProvenance(fileName: fileName, signature: signature, signer: signer,
+                                           receivedAt: seams.now(), digest: JobFile.digest(data),
+                                           identity: file.identity, external: file.format3?.external)
+        return JobFileReview.make(file: file, provenance: provenance,
+                                  existing: seams.store()?.jobs ?? [], revises: revises, now: seams.now())
     }
 
     /// Why `handle` would refuse these bytes now, or nil when it would not. Raises nothing and

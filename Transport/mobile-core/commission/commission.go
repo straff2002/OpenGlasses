@@ -82,6 +82,9 @@ type Redemption struct {
 	AppBuild            string `json:"appBuild"`
 	ExistingEnrolment   string `json:"existingEnrolment"`
 	CreatedAt           int64  `json:"createdAt"`
+	// PhoneSealingKey is version 2 only: the X25519 public key, standard base64 of 32 bytes,
+	// the phone made for this one exchange. The approval seals the company secret to it.
+	PhoneSealingKey string `json:"phoneSealingKey,omitempty"`
 }
 
 // Approval carries the three artefacts the phone already knows how to verify, as their exact
@@ -101,6 +104,10 @@ type Approval struct {
 	PeerBinding         string `json:"peerBinding"`
 	OfficeAddress       string `json:"officeAddress"`
 	IssuedAt            int64  `json:"issuedAt"`
+	// CompanySecretBox is version 2 only, and then always present: the company secret sealed to
+	// the redemption's phoneSealingKey (SealCompanySecret), or the empty string when the office
+	// has none to give. Nil in version 1.
+	CompanySecretBox *string `json:"companySecretBox,omitempty"`
 }
 
 // Refusal ends an exchange without artefacts.
@@ -121,7 +128,23 @@ type Decision struct {
 
 var invitationFields = []string{"version", "kind", "invitation", "organizationID", "officeID", "officeApplicationKey", "officeTransportID", "address", "issuedAt", "expiresAt"}
 var redemptionFields = []string{"version", "kind", "invitationSHA256", "invitation", "enrolmentID", "phoneTransportID", "phoneApplicationKey", "appVersion", "appBuild", "existingEnrolment", "createdAt"}
+var redemptionFieldsV2 = append(append([]string{}, redemptionFields...), "phoneSealingKey")
 var approvalFields = []string{"version", "kind", "invitationSHA256", "redemptionSHA256", "enrolmentID", "phoneTransportID", "phoneApplicationKey", "profileDocument", "licenceCode", "peerBinding", "officeAddress", "issuedAt"}
+var approvalFieldsV2 = append(append([]string{}, approvalFields...), "companySecretBox")
+
+// flatFor is Flat (every listed field exactly once, nothing else) against the version 1 list or
+// the version 2 list, which adds one field, and says which matched. The caller checks the
+// payload's own version field against it.
+func flatFor(payload []byte, v1, v2 []string) (version int, ok bool) {
+	if officepreview.Flat(payload, v1) {
+		return 1, true
+	}
+	if officepreview.Flat(payload, v2) {
+		return 2, true
+	}
+	return 0, false
+}
+
 var refusalFields = []string{"version", "kind", "invitationSHA256", "redemptionSHA256", "reason", "issuedAt"}
 
 // RefusalReasons is the closed set a refusal may give.
@@ -245,6 +268,61 @@ func token(s string) bool {
 // invitation's address and an approval's office address. Either is a route hint.
 func PrivateAddress(s string) bool { return privateAddress(s) }
 
+// RouteAddress says whether s is a route hint an invitation's address or an approval's office
+// address may carry: `host:port`, the host being a private IPv4 address in canonical dotted form
+// (the office network) or a public DNS name (a hosted office reached over the internet), and the
+// port 1-65535 in canonical spelling. A public IP literal, loopback, wildcard, link-local and
+// single-label or local-only names are refused. It is never authority: the phone pins the office
+// transport identity whatever the address.
+func RouteAddress(s string) bool {
+	host, port, e := net.SplitHostPort(s)
+	if e != nil {
+		return false
+	}
+	n, e := strconv.Atoi(port)
+	if e != nil || n < 1 || n > 65535 || strconv.Itoa(n) != port {
+		return false
+	}
+	return privateHost(host) || publicName(host)
+}
+
+func privateHost(host string) bool {
+	ip := net.ParseIP(host)
+	return ip != nil && ip.To4() != nil && ip.To4().String() == host && ip.IsPrivate()
+}
+
+// publicName accepts a lower-case DNS name of at least two labels: letters, digits and hyphens,
+// no label starting or ending with a hyphen, the last label not all digits (so no IP literal),
+// at most 253 bytes. Names that only mean something on one network are refused.
+func publicName(host string) bool {
+	if len(host) < 4 || len(host) > 253 || strings.ToLower(host) != host {
+		return false
+	}
+	labels := strings.Split(host, ".")
+	if len(labels) < 2 {
+		return false
+	}
+	for _, label := range labels {
+		if len(label) < 1 || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
+			return false
+		}
+		for _, c := range label {
+			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
+				return false
+			}
+		}
+	}
+	last := labels[len(labels)-1]
+	if _, e := strconv.Atoi(last); e == nil {
+		return false
+	}
+	switch last {
+	case "local", "localhost", "internal", "lan", "home", "invalid", "test", "example":
+		return false
+	}
+	return true
+}
+
 // privateAddress accepts only `a.b.c.d:port` on a private IPv4 network. It is a route hint.
 func privateAddress(s string) bool {
 	host, port, e := net.SplitHostPort(s)
@@ -274,7 +352,7 @@ func (i Invitation) valid() bool {
 	key, ok := publicKey(i.OfficeApplicationKey)
 	return ok && i.Version == 1 && i.Kind == InvitationKind && token(i.Invitation) &&
 		safeIdentifier(i.OrganizationID) && i.OfficeID == OfficeID(key) && transportID(i.OfficeTransportID) &&
-		privateAddress(i.Address) && instant(i.IssuedAt) && instant(i.ExpiresAt) &&
+		RouteAddress(i.Address) && instant(i.IssuedAt) && instant(i.ExpiresAt) &&
 		i.ExpiresAt > i.IssuedAt && i.ExpiresAt-i.IssuedAt <= MaximumLifetime
 }
 
@@ -327,7 +405,8 @@ func ReadInvitation(invitationEnvelope string, now int64) (Invitation, error) {
 
 func (r Redemption) valid() bool {
 	_, ok := publicKey(r.PhoneApplicationKey)
-	return ok && r.Version == 1 && r.Kind == RedemptionKind && hexDigest(r.InvitationSHA256) && token(r.Invitation) &&
+	sealing := (r.Version == 1 && r.PhoneSealingKey == "") || (r.Version == 2 && SealingKey(r.PhoneSealingKey))
+	return ok && sealing && r.Kind == RedemptionKind && hexDigest(r.InvitationSHA256) && token(r.Invitation) &&
 		safeIdentifier(r.EnrolmentID) && transportID(r.PhoneTransportID) &&
 		printable(r.AppVersion, 64) && printable(r.AppBuild, 64) &&
 		(r.ExistingEnrolment == "" || safeIdentifier(r.ExistingEnrolment)) && instant(r.CreatedAt)
@@ -381,7 +460,8 @@ func SealRedemption(payload, signature []byte, invitationEnvelope string) (strin
 func ReadRedemption(redemptionEnvelope, invitationEnvelope string) (Redemption, error) {
 	var r Redemption
 	payload, signature, e := open(redemptionEnvelope, MaximumRedemption)
-	if e != nil || !officepreview.Flat(payload, redemptionFields) || json.Unmarshal(payload, &r) != nil || !r.valid() {
+	version, flat := flatFor(payload, redemptionFields, redemptionFieldsV2)
+	if e != nil || !flat || json.Unmarshal(payload, &r) != nil || !r.valid() || r.Version != version {
 		return Redemption{}, errors.New("invalid redemption")
 	}
 	key, _ := publicKey(r.PhoneApplicationKey)
@@ -430,11 +510,13 @@ func Comparison(invitationSHA256, redemptionSHA256 string) (string, error) {
 
 func (a Approval) valid() bool {
 	_, ok := publicKey(a.PhoneApplicationKey)
-	return ok && a.Version == 1 && a.Kind == ApprovalKind && hexDigest(a.InvitationSHA256) && hexDigest(a.RedemptionSHA256) &&
+	box := (a.Version == 1 && a.CompanySecretBox == nil) ||
+		(a.Version == 2 && a.CompanySecretBox != nil && (*a.CompanySecretBox == "" || wellFormedSecretBox(*a.CompanySecretBox)))
+	return ok && box && a.Kind == ApprovalKind && hexDigest(a.InvitationSHA256) && hexDigest(a.RedemptionSHA256) &&
 		safeIdentifier(a.EnrolmentID) && transportID(a.PhoneTransportID) &&
 		len(a.ProfileDocument) > 0 && len(a.ProfileDocument) <= maximumProfile &&
 		len(a.LicenceCode) > 0 && len(a.LicenceCode) <= maximumLicence &&
-		len(a.PeerBinding) > 0 && len(a.PeerBinding) <= maximumPeerBinding && privateAddress(a.OfficeAddress) &&
+		len(a.PeerBinding) > 0 && len(a.PeerBinding) <= maximumPeerBinding && RouteAddress(a.OfficeAddress) &&
 		instant(a.IssuedAt)
 }
 
@@ -492,8 +574,12 @@ func ReadDecision(decisionEnvelope, invitationEnvelope, redemptionEnvelope strin
 		return Decision{Refusal: &r}, nil
 	}
 	var a Approval
-	if !officepreview.Flat(payload, approvalFields) || json.Unmarshal(payload, &a) != nil || !a.valid() {
+	version, flat := flatFor(payload, approvalFields, approvalFieldsV2)
+	if !flat || json.Unmarshal(payload, &a) != nil || !a.valid() || a.Version != version {
 		return Decision{}, errors.New("invalid approval")
+	}
+	if a.Version != sent.Version {
+		return Decision{}, errors.New("approval is in another version than the redemption")
 	}
 	if a.InvitationSHA256 != invitationSHA256 || a.RedemptionSHA256 != redemptionSHA256 {
 		return Decision{}, errors.New("approval is for another exchange")

@@ -12,29 +12,7 @@ import UIKit
 /// can do, ship the adapter dark where the wire is not yet recovered, and let the app's existing
 /// gates turn that into something a user can read. See `docs/rokid-rv101.md`.
 
-/// Which device family serves the camera (Plan AH P2). Camera only — display and audio run on
-/// their own services.
-enum CameraBackendChoice: String, CaseIterable {
-    case metaRayBan
-    case rokidRV101
-
-    var displayName: String {
-        switch self {
-        case .metaRayBan: return "Ray-Ban Meta"
-        case .rokidRV101: return "Rokid RV101"
-        }
-    }
-}
-
-extension Config {
-    static var cameraBackend: CameraBackendChoice {
-        get {
-            UserDefaults.standard.string(forKey: "cameraBackend")
-                .flatMap(CameraBackendChoice.init(rawValue:)) ?? .metaRayBan
-        }
-        set { UserDefaults.standard.set(newValue.rawValue, forKey: "cameraBackend") }
-    }
-}
+// The choice of camera backend, `.rokidRV101` among them, is `CameraBackendChoice`.
 
 /// How still bytes move between the app and Rokid glasses.
 ///

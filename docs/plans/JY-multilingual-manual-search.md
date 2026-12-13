@@ -241,7 +241,9 @@ a Chinese passage is still read as Latin.
 
 - **Never another script's model.** "Lexical only" means the passages are stored without a vector
   and tagged so the existing `EmbeddingVersion` self-heal embeds them once the asset lands. Until
-  then the gate judges them under the stricter lexical rule (decision 6).
+  then the gate judges them under the stricter lexical rule (decision 6). Since 2026-11-30 the
+  same rule covers a Latin vault passage whose vector came from a model that isn't here now
+  (Plan [IV](IV-manual-retrieval-rounds.md), under P4).
 - **Mixed libraries already work.** `DocumentStore.QueryVectors` already embeds the question once
   per stored version tag, so each passage is compared with a question vector from its own model.
 

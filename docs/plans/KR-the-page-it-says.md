@@ -22,7 +22,9 @@ own AI turns, and a figure line says where the page went; every `van_stock` writ
 reply must say. **P1–P7 built headless; P8 device re-run owed.** **Follow-up built 2026-11-09:** the
 conduit-fill chain starts — a short table's counted headings, a heading that wraps and a heading over
 the rows are read (measured on the simulator's import of both editions); the corrected chain file is
-local, for the owner to send with the build that carries it.
+local, for the owner to send with the build that carries it. **Follow-up built 2026-11-27:** a
+walk-through asked in one turn and settled in the answer to the assistant's question starts the chain,
+and a refused start is no longer recorded as started.
 **Track:** Field Assist. Every turn that opens a manual page; every table lookup; every rule chain;
 every job close; the support report.
 **Related:** Plan [GB](GB-field-test-round-3.md) P1 (`FigureAutoOpenPolicy`), Plan
@@ -324,6 +326,107 @@ P3's "mm2" fold settled the chain's area step; its fill and conductor-area steps
   PDF text layer, a first row that names a row, the wrap rule's cases, a group heading over the rows on
   one page and on a concluded or carried-on page, and a chain over the fill table that starts — and
   is flagged in the list when the counts are not read.
+
+### Follow-up — a walk-through asked over two turns (build 770 report, 2026-11-26)
+
+A sizing request on build 770, phone only, asked to be helped through sizing a cable without naming
+its material; the assistant asked which case it was, and the answer settled it. Every `rule_chain`
+start was refused with the not-asked text (the report's three 217-character results): the first turn
+named no material, the second asked for nothing, and only a short yes counted as agreeing. The model
+then worked the table itself with `table_lookup`, could not settle it and said so. The Activity trail
+read "Started a rule chain" three times although nothing had run.
+
+- **Built:** `TechnicianRequest.asksToBeWalkedThrough(chain:request:answer:)` — a walk-through asked
+  for last turn, answered with a question by the assistant, and settled by this turn's answer starts
+  the chain; the two turns together must carry its task and material, as one turn must, and an
+  answer that opens by turning it down asks for nothing. "Help me" with the chain's task is a
+  walk-through request in one turn as well. `AppState.previousTurnUtterance` holds the turn before
+  (set only when a fresh turn opens, cleared with the history), read through
+  `TechnicianWords.previousUtterance()`. A refused `start` is recorded in the trail as "Didn't start a
+  rule chain" (`RuleChainTool.trailTitle`).
+- **Unchanged:** the chain still asks its own questions, the load included, and takes each answer
+  from the turn after its question (Plan KD P2), so a load said before the chain started is asked
+  again.
+- Tests: `ChainTwoTurnRequestTests` — the reported turns start the chain; the same answer with no
+  request, with no question in between, after a plain question, or turning it down, does not; the
+  wrong material or task does not; and the trail title.
+
+### Follow-up — a question ends the round, and a short heading is a section (build 808 report, 2026-12-02)
+
+A commissioning job on build 808 (gpt-6-luna over Chat Completions, phone only) was worked step by
+step. The technician expected one step, a wait for their answer, then the next.
+
+- **What happened:** one request to start the sequence was answered six times in one turn. In each
+  round of the tool loop the model wrote a whole reply ending on a question beside another tool call;
+  each round's words were spoken as they streamed, and a tool having answered was enough for the loop
+  to ask for another round. Later the first round asked whether a checklist was done and the next
+  three went on to the following step without the answer. Separately, a checklist section asked for
+  by its two-word heading stopped part way down the list: P3's carry-on needs three heading words, so
+  only the top passages reached the model.
+- **Built:** `RoundQuestion` — once a round's words end on a question to the technician (follow-up
+  tail and trailing "Source:" lines taken off), its calls run, and that round is the turn's reply; no
+  further round is asked for. Only when every call of the round completed: a refused or failed call
+  still gets its next round to be corrected. Set for every cloud path through `notingStalls`
+  (`ProviderLoopAdapter.endsOnQuestion`); `yield_to_human` and P2/P5's turn-ending results come first
+  as before. Logged as `roundEndedOnQuestion` (call count and provider label). In the retriever, a
+  section is named by its number after "§" or "section" whatever its heading's length, and a
+  two-word heading counts when the turn says at most two other content words.
+- **Unchanged:** a question in the middle of a round's words ends nothing; a model that asks twice in
+  one reply with no tool call is still said as written (`RepeatedReplyCollapse` only takes exact
+  repeats). The wrong page cited on one answer was the model's choice among the pages it was given,
+  and is not addressed here.
+- Tests: `RoundQuestionTests` (what counts as a question, citations and tails, the loop ending after
+  the round's calls run, a failed call going on, the flag off, a yield still winning) and
+  `SectionNamedByNumberTests` (numbers, longer numbers, two-word headings, a section carried on by
+  number).
+### Follow-up — a job closed as failed, and the page a citation names (build 808 report, 2026-12-03)
+
+Two findings from one field report on build 808, phone only, a cloud model.
+
+**A job closed as failed was recorded as deferred.** The technician said to close the job as failed;
+the model passed `deferred`, the record said Deferred, and the spoken confirmation said "failed". The
+app had no outcome for a job closed without the fault fixed and with no return visit or handover, and
+an outcome the tool did not know was recorded as resolved.
+
+- **Built:** `FieldSession.Outcome.unresolved` ("Unresolved"): the job is closed, the fault is not
+  fixed, and nobody is coming back or has it in hand (`deferred` is a return visit, `escalated` a
+  handover). It is closed like `resolved` — billing, the close sequence, the job lists — and never
+  counted as fixed: a check still owed does not hold it, as it holds `resolved`.
+- `field_session end` offers it and says when to use it; `failed`, `not_fixed`, `unsuccessful` (any
+  case, spaces or hyphens) mean it. Any other value is refused with the valid outcomes listed, never
+  recorded as resolved (`FieldSession.Outcome.closing`, `FieldSessionTool.closingOutcome`).
+- **The technician's word wins:** an outcome named in the closing request ("as failed", "couldn't fix
+  it", "not fixed", "I'll come back tomorrow", "escalated", "it's fixed") is recorded whatever the
+  model passed (`TechnicianRequest.statedOutcome`). Narrow and English; words that cancel name
+  nothing, so cancelling stays with the cancel rules; "the test failed" and "the fault keeps coming
+  back" name nothing.
+- An unknown outcome value now decodes as `unresolved` (it claims neither a fix, a return nor a
+  handover) rather than failing the whole record. A build before this one still fails to read a
+  record that says `unresolved`.
+- The evening check-in lists a job closed unresolved today ("the Smith job was closed unresolved";
+  My Day: "Closed unresolved"), opening the finished job.
+
+**The page a citation named was not the page that held the words.** Viewing one page of a manual, the
+technician asked how to change one of the unit's settings. The turn's search gave the model passages
+from several pages of the manual, the instruction on one of them; the answer was right, but its
+`Source:` line named two of the other given pages, so the chip, the job's record and "show me the
+page" opened a page without the instruction.
+
+- **Built:** `CitedPageCheck`, run on a Direct turn's final reply before it is logged, shown, kept or
+  spoken. Each manual page the reply cites is scored against the passages the model was given that
+  turn — the turn's own block and every lookup's result, filed by turn in `ShowSourceCenter` — split
+  page by page on their page breaks or `[page N]` marks. The score is the cited text's content words
+  and codes found on the page, each worth less the more given pages print it (a code twice a word).
+- A page of the **same document**, among those given, replaces the cited page only when it scores at
+  least 2, at least twice the cited page and at least 1.5 more, and the next best page scores at most
+  three quarters of it; a cited page that was never given is replaced only by one scoring at least 3.
+  Anything in doubt is left as written. Never a page that was not given, never another document,
+  never a table, a range or a drawing, never a core file or a team learning.
+- The corrected line is what the transcript, the job's record, the model's history and "show me the
+  page" read. A `Source:` line already spoken as written is recognised by the speech stream, so the
+  reply is not said again. Logged as a count (`citationPageCorrected`).
+- Tests: `UnresolvedOutcomeTests`, `CitedPageCheckTests`, `CitedPageCheckSessionTests` — an invented
+  manual and invented closing phrases.
 
 ### P8 — Device re-run (owed)
 

@@ -125,9 +125,17 @@ enum FilteredStillResult {
 protocol FilteredStillProviding: AnyObject {
     func filteredStill(for scope: PrivacyFilterScope,
                        source: FilteredStillSource) async -> FilteredStillResult
+
+    /// What the wearer must do before the camera can work again, when the glasses refuse it: an
+    /// update the glasses ask for, or a build they refuse. Nil when nothing is known to block it.
+    /// A reader that gets `.unavailable` passes this on, so the model says what the wearer can do
+    /// rather than "try again", which cannot help while the refusal stands.
+    func cameraRefusalNotice() async -> String?
 }
 
 extension FilteredStillProviding {
+    func cameraRefusalNotice() async -> String? { nil }
+
     /// The common case: whatever the stream last delivered, filtered for `scope`.
     func filteredStill(for scope: PrivacyFilterScope) async -> FilteredStillResult {
         await filteredStill(for: scope, source: .cachedFrameOnly)

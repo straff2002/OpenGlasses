@@ -479,7 +479,14 @@ class RealtimeSessionManager: ObservableObject {
                 let interpreting = self.interpreterRouter != nil
                 // Plan NA: the answer's last sentence is checked, then the turn's owed line and note.
                 self.applyReplyWatch(self.replyWatch?.turnComplete(
-                    question: self.userTranscript, evidence: ReadingEvidenceBoard.shared.current))
+                    question: self.userTranscript, evidence: ReadingEvidenceBoard.shared.current,
+                    noManual: FieldSessionService.shared.noManualEvidence(
+                        question: self.userTranscript, canSee: self.isCameraStreaming)))
+                // Plan NN §5: after the check, so these words and tools were this answer's.
+                if !interpreting {
+                    NoManualEvidenceBoard.shared.noteTurn(words: self.userTranscript,
+                                                          jobId: FieldSessionService.shared.activeSession?.id)
+                }
                 if !interpreting { self.conversationRecorder.completeTurn() }
                 // Plan LC §5: the idle warning is the session talking, not an answer.
                 if !interpreting { self.onAnswerEvent?(.turnComplete(publishes: !self.idleWarningInTurn)) }
@@ -578,7 +585,9 @@ class RealtimeSessionManager: ObservableObject {
                 self.aiTranscript = ScriptAwareJoiner.join(self.aiTranscript, text)
                 self.applyReplyWatch(self.replyWatch?.outputTranscript(
                     self.aiTranscript, question: self.userTranscript,
-                    evidence: ReadingEvidenceBoard.shared.current))
+                    evidence: ReadingEvidenceBoard.shared.current,
+                    noManual: FieldSessionService.shared.noManualEvidence(
+                        question: self.userTranscript, canSee: self.isCameraStreaming)))
                 if self.replyWatch?.isMuted == true { return }
                 if self.interpreterRouter != nil {
                     self.applyInterpreter(self.interpreterRouter?.transcript(text, now: Date()))
@@ -676,17 +685,22 @@ class RealtimeSessionManager: ObservableObject {
             providerSession.onToolCall = { [weak self] toolCall in
                 guard let self, self.isActive, self.sessionIdentity == identity else { return }
                 Task { @MainActor in
-                guard self.isActive, self.sessionIdentity == identity else { return }
+                    guard self.isActive, self.sessionIdentity == identity else { return }
                     // A tool call after a turn boundary belongs to a new turn.
                     self.noteNewTurnBegan(identity: identity)
                     // Plan HY P1: a tool call is the session doing the wearer's work, and so is its
                     // result coming back below.
                     self.idleClock.noteActivity()
+                    // Input transcription can lag tool calls. A lookup in this batch also
+                    // identifies the turn as help, including on providers sending calls together.
+                    let appHelpTurn = self.interpreterRouter == nil
+                        && (AppHelp.request(self.userTranscript) != nil
+                            || toolCall.functionCalls.contains { $0.name == AppHelpTool.toolName })
                     for call in toolCall.functionCalls {
                         // `self` is already strongly held by the enclosing handler (guard let self
                         // above) for the duration of this response, so a redundant inner [weak self]
                         // only tripped the ownership-mismatch warning.
-                        self.toolCallRouter?.handleToolCall(call) { response in
+                        self.toolCallRouter?.handleToolCall(call, appHelpTurn: appHelpTurn) { response in
                             guard self.isActive, self.sessionIdentity == identity else { return }
                             self.idleClock.noteActivity()
                             self.providerSession.sendToolResponse(response)
@@ -1497,6 +1511,14 @@ extension RealtimeSessionManager: LiveSessionInjecting {
     /// Gemini reports assistant activity; JSON adapters also expose input speech activity.
     var isBusyForInjection: Bool { (providerSession?.isModelSpeaking ?? false) || (providerSession?.isUserSpeaking ?? false) }
 
+    /// Whether the session is in the middle of something now (someone speaking, a tool running),
+    /// as opposed to merely open. Gemini reports no speech of the wearer's, so there it starts
+    /// with the reply. Audio already handed to the player plays off the main thread and isn't
+    /// asked about: that answer waits on the audio queue, and this is read between passages.
+    var isExchangeUnderWay: Bool {
+        isActive && (isBusyForInjection || toolCallRouter?.hasInFlightCalls == true)
+    }
+
     func injectSharpImage(jpegData: Data) {
         guard supportsVision else { errorMessage = String(localized: "This realtime model does not support images."); return }
         providerSession?.sendHighResImage(jpegData: jpegData)
@@ -1526,8 +1548,10 @@ extension RealtimeSessionManager: LiveSessionInjecting {
 
     private func makeReplyWatch(interpreting: Bool, model: RealtimeModelConfig) -> LiveReplyWatch? {
         guard !interpreting else { return nil }
-        let scope = BlindReplyScreen.Scope.forTurn(activeModeId: Config.activeLiveAIModeId,
+        var scope = BlindReplyScreen.Scope.forTurn(activeModeId: Config.activeLiveAIModeId,
                                                    enabled: Config.blindReplyCheckEnabled)
+        // Plan NN §5. A job can start mid-session, so whether one needs it is asked as it goes.
+        scope.noManual = Config.fieldAssistActive
         guard !scope.isOff else { return nil }
         return LiveReplyWatch(provider: model.profile == .geminiLiveV1 ? .gemini : .json, scope: scope,
                               appLanguageIsEnglish: BlindReplyScreen.appLanguageIsEnglish)

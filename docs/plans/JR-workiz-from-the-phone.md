@@ -250,6 +250,10 @@ feedback comes through the partner. Plan JQ's daily report carries the evidence.
 
 ## Decisions owed
 
+**A report queued when Workiz is removed (decided 2026-12-01):** the person removing the key sends the queued
+reports first or ends them, and can send an ended one again to Workiz only. A key taken away by a profile, or
+by leaving the organisation, ends nothing. See Plan [T](T-offline-field-queue-and-sync.md), "Decided".
+
 1. **The risk.** A company-wide key on each technician's phone (above), accepted for firms without
    Avenkin Office. *Proposed: yes, with the mitigations listed.*
 2. **How the key reaches each phone.** *Proposed: pasted on each phone* (behind the admin passcode
@@ -352,3 +356,9 @@ Live qualification remains **unrun**. In particular, do not infer from fixtures 
 `customFields`-only PUT preserves every other field in a real account, that created-date scanning
 covers every unscheduled job, or that the report field is visible in Workiz mobile. The timed
 11-step walkthrough and subsequent tester week above are still owed before production rollout.
+
+## The Jobs audit exception (2026-12-02)
+
+The audit exception on the two Jobs screens is narrower: clipping findings with no element are let
+through only on `jr-assigned-jobs-*-default`. The search box stays, with its reason corrected. See
+[Plan NE, "The other search boxes"](NE-settings-search-and-pins.md#the-other-search-boxes-2026-12-02).

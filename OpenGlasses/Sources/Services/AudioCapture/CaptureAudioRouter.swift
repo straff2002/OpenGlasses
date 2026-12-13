@@ -184,7 +184,7 @@ final class CaptureAudioRouter: ObservableObject, BroadcastAudioProviding, Assis
                 standalone.removeAudioBufferConsumer(id: Self.sourceConsumerId)
                 PrivacyLog.audio(.captureRouter, .engineStartFailed,
                                  error: SafeErrorSummary(error))
-                onDebugEvent?("Capture audio engine failed to start: \(error.localizedDescription)")
+                onDebugEvent?("Capture audio engine failed to start (\(SafeErrorSummary(error)))")
             }
         case .stopStandalone:
             standalone?.removeAudioBufferConsumer(id: Self.sourceConsumerId)

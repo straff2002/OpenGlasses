@@ -8,6 +8,8 @@ enum AgentSummarizer {
     /// Hard cap on a spoken line so TTS stays brief on the glasses.
     static let maxLength = 320
 
+    static let cancelUnconfirmedLine = "Couldn't confirm the agent run was cancelled. It may still be running."
+
     /// Who stopped a cancelled run. We cancelled it on the wearer's instruction, or it stopped at
     /// the far end — two different sentences, and saying the first when the second happened puts
     /// words in the wearer's mouth.

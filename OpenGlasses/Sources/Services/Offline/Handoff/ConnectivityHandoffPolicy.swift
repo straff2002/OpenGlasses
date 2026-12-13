@@ -173,6 +173,13 @@ struct ConnectivityHandoffPolicy: Equatable {
         return now >= nextProbeAt
     }
 
+    /// On the phone with the path up and no probe failed since it came up: the conversation is
+    /// probably about to move back, so this is no moment to say the signal is gone.
+    var isReturnLikely: Bool {
+        guard case .returning = state else { return false }
+        return probeBackoff <= max(tuning.initialProbeBackoff, tuning.returnStableSeconds)
+    }
+
     // MARK: - Private
 
     private mutating func startWindow(now: Date) {

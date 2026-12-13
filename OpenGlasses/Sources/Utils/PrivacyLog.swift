@@ -1012,6 +1012,8 @@ enum PrivacyLog {
         case wearablesCallback, enrol, other
         /// `install-addon` (Plan GF): offers an add-on file for review. Never the link's address.
         case addOn
+        /// `add-supplier` (Plan NS P5): offers a supplier's in-store card for review. Never the card id.
+        case addSupplier
     }
 
     enum DeepLinkVerdict: String {
@@ -1309,6 +1311,8 @@ enum PrivacyLog {
         case connecting, connected, publishing, reconnected, reconnectFailed, failed, stalled
         case encoderConfigured, encoderPrimed, audioAttached, audioUnavailable
         case sourceSwitched, bitrateAdjusted
+        /// Frames reach the encoder and only the sound's worth of bytes leaves.
+        case videoSilent, frameRepeated
     }
 
     /// Geometry, frame rate, bitrate and queue depth are the whole diagnostic vocabulary of a
@@ -1687,7 +1691,7 @@ enum PrivacyLog {
     // and the useful diagnostics are its shape, not its substance.
 
     enum ModelEvent: String {
-        case turnStarted, turnCompleted, requestSent, contextBudget, contextRecovery
+        case turnStarted, turnCompleted, requestSent, responseHeaders, contextBudget, contextRecovery
         case historyLoaded, historyCleared, compressionFailed
         // A scheduled task's run was stopped for the wearer's own turn or another write to the
         // conversation (`LLMService.sendOffConversation`); no fields.
@@ -1749,6 +1753,10 @@ enum PrivacyLog {
         // A turn made the same call with the same input and got the same answer twice over, so
         // the loop stopped offering rounds and went to the wrap-up. Count and provider label only.
         case toolRepeatsStopped
+        // A tool round's own words ended on a question to the technician, so the turn ended there
+        // with that question as the reply (`RoundQuestion`). The round's call count and the
+        // provider label only.
+        case roundEndedOnQuestion
         // After a tool had answered, the model replied with a promise to look it up instead of
         // the answer (`StallReplyPolicy`); it was asked once more with the results still in
         // history. The character count of the stalled reply only.
@@ -1767,6 +1775,11 @@ enum PrivacyLog {
         // An on-device session rebuilt after a full window asked for a tool it had already run;
         // the first result was replayed instead. Tool name only.
         case toolResultReplayed
+        // A record call by Apple's on-device model was not run (`AppleRecordCall`): the tool, the
+        // reason (`notAsked`, `notSaid`) and how many values nobody said. `appleReplyReplaced`: its
+        // reply was not said (`AppleReplyCheck`), with the verdict, the turn's calls and the reply's
+        // length. Never an argument, a result or a word of either.
+        case appleCallRefused, appleReplyReplaced
         // Plan KD P3 — a reply that repeated its own last part was said and kept once. The number
         // of characters removed only.
         case replyRepeatCollapsed
@@ -2126,6 +2139,10 @@ enum PrivacyLog {
         /// The handovers an expert was sent (Plan KM P2): whether one was added or replaced, how
         /// many photos, how many clocks a relaunch recovered. Never an organisation, a job or a name.
         case assistingHandovers
+        /// Suppliers added from their in-store cards (Plan NS P5): a card refused or kept on a
+        /// refresh, by the failure's name (`declined` with a detail like `badSignature`). Never a
+        /// card id, a supplier's name or a link.
+        case supplierCards
         /// The expert's own ledger of the time replies they sent (Plan KM P4): how many rows, and
         /// failures. Never an organisation, a job or a minute figure.
         case expertLedger
@@ -2158,12 +2175,23 @@ enum PrivacyLog {
         /// many chunks, which model family, how long. Never a title or a question.
         case indexed, queryEmbedded
         /// A script's embedding model asked for from Apple, and whether it landed (Plan JY P1):
-        /// which script, how long. Never a document or a question.
+        /// which script, how long. Also the chosen manual-search model found missing, and why, and
+        /// back, and after how long (Plan IV P4): its family and an `EmbeddingUnavailability`.
+        /// Never a document or a question.
         case modelRequested, modelArrived, modelUnavailable
+        /// A vault re-index (Plan IV P4): held on the better index while the chosen model is
+        /// missing, that hold ended, or given up for the next model down (how many vaults, which
+        /// family); and paused for a live turn, then carried on (how far it had got). Never a
+        /// vault, a title or a question.
+        case reindexHeld, reindexReleased, reindexFellBack, reindexPaused, reindexResumed
         /// A manual lookup over manuals in more than one language, searched once per language
         /// (Plan JY P2): how many languages, how many rewrites, whether it answered. Never a
         /// question or a passage.
         case searchedByLanguage
+        /// A reply's cited manual page replaced with the page of the same manual, among the
+        /// passages the model was given, that holds the cited words (Plan KR follow-up): how many
+        /// pages changed, of how many citations weighed. Never a title, a page or a word.
+        case citationPageCorrected
         /// A distillation pass over the knowledge graph: how many rows it changed, of how many
         /// considered. Counts only — which fact was promoted or retired is the wearer's content.
         case distilled
@@ -2228,6 +2256,9 @@ enum PrivacyLog {
         /// An expert's time reply to a handover (Plan KM P2), by its lease. The reply names a job
         /// and an organisation; only the lifecycle is logged.
         case assistingReply
+        /// A report from the report screen (Plan NO), by its lease, and Mail opening with one. It
+        /// can hold conversations, so only the lifecycle is logged: never who it's addressed to.
+        case reportExport
         /// The company vault pass (Plan LR): why it ran, the list it read, what each vault and
         /// manual waited for, and how each download ended. A vault id and a manual's file name are
         /// the company's own words, so both are fingerprinted; the reason, the hold and the error
@@ -2239,6 +2270,11 @@ enum PrivacyLog {
         /// `operation` is a closed vocabulary; `count` is how many keys were ignored, never their
         /// names. Nothing else is recorded.
         case companyProfile
+        /// A job the office sent over its connection, on its way to the technician's review: what
+        /// became of raising it, and how its review ended. `item` is the transport message id,
+        /// fingerprinted; `count` is the office's sequence number; `operation` names what a busy
+        /// review was showing, or which step refused or failed. Never the job or its file.
+        case officeJob
     }
 
     enum TransferEvent: String {
@@ -2269,6 +2305,11 @@ enum PrivacyLog {
         /// names which); the address could not be fetched, or the delivery was refused.
         case managedEnrolled, managedRenewed, managedMoved, managedAbsent, managedLeft
         case managedIgnoredKeys, managedUnreadable, managedFetchFailed, managedRefused
+        /// An office job's review: raised, held off by another review (`operation` says which),
+        /// already on this phone, refused (`operation`: `import` or `notTheJobSent`), not raised
+        /// because a step failed (`operation`, `error`); and answered or put aside.
+        case reviewRaised, reviewBusy, reviewHeld, reviewRefused, reviewFailed
+        case reviewAnswered, reviewPutAside
     }
 
     /// `operation` is a queued op's kind — `OfflineQueue.OpKind`, a fixed enum — and never its
@@ -2431,9 +2472,11 @@ enum PrivacyLog {
         /// case); `motionProbeStopped` the end (`reason`: why, `count`: seconds). `lensWristChannel`
         /// the page view's Motion opening or closing (`state`: `active`, `failed`, `stopped`;
         /// `reason`: the failure's case; `count`: samples heard). Case names and counts only; never
-        /// a sample, an angle stream or a device's name.
+        /// a sample, an angle stream or a device's name. `lensBandChannel` the page view's Inputs
+        /// the same way (`state`: `active`, `failed`, `ended`; `reason`: the failure's case, or
+        /// `sessionEnded` / `inputsEnded`); build 799 counted four failures and kept no reason.
         case motionProbeStarted, motionProbeRefused, motionProbePrompt, motionProbeError, motionProbeStopped
-        case lensWristChannel
+        case lensWristChannel, lensBandChannel
         /// Plan MZ, the smart ring. `ringPaired` (`success` false when the ring was found through
         /// another app's connection), `ringForgotten`, `ringSynced`, `ringStepSkipped` (`state`: the
         /// sync step's name), `ringStoredHistory` (`count`: chunks, `success`: the end marker came),

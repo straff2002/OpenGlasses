@@ -106,10 +106,10 @@ enum FieldTradeSetting {
         defaults.stringArray(forKey: organizationKey)
     }
 
-    /// The trades the vault Field Assist opens on declares, or nil when it declares none (or is
-    /// not installed). The vault is the default one — the vault the Field Assist tile starts a
-    /// job on — so the grid does not change shape mid-job.
-    static func vaultDeclaredTrades(vaultId: String = Config.fieldAssistDefaultVaultId) -> [String]? {
+    /// The trades the vault new jobs start on declares, or nil when it declares none or no vault
+    /// is settled (Plan NN). Not the open job's vault, so the grid does not change shape mid-job.
+    static func vaultDeclaredTrades(vaultId: String? = JobVaults.settledVaultIdAnywhere()) -> [String]? {
+        guard let vaultId else { return nil }
         if let builtIn = VaultRegistry.builtInManifest(id: vaultId) { return builtIn.trades }
         return VaultImporter.installedManifest(id: vaultId)?.trades
     }

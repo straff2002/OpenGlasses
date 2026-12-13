@@ -1,0 +1,45 @@
+// The CI retrieval gate's answer key (Plan NY P7), over the fictional manual in documents/.
+// Written for the repository: no licensed text. 32 scored (5 of them false-premise, 1 asking for
+// the older edition) and 10 out of scope. See Scripts/retrieval-eval/README.md, "The CI gate".
+{"q": "how long do I wait after isolating the power before touching the compressor relay capacitor", "pages": {"Tumblewick Hearthpump Service Manual 2025": [2]}}
+{"q": "what does F05 mean", "pages": {"Tumblewick Hearthpump Service Manual 2025": [6]}}
+{"q": "fault code F07", "pages": {"Tumblewick Hearthpump Service Manual 2025": [3, 6]}}
+{"q": "how much clearance do I need above the unit to get the filter out", "pages": {"Tumblewick Hearthpump Service Manual 2025": [3]}}
+{"q": "how much weight does the floor need to carry for a full HP-80", "pages": {"Tumblewick Hearthpump Service Manual 2025": [3]}}
+{"q": "how long does the fan run before the compressor starts", "pages": {"Tumblewick Hearthpump Service Manual 2025": [4]}}
+{"q": "how long is the anti-short-cycle delay", "pages": {"Tumblewick Hearthpump Service Manual 2025": [4, 7]}}
+{"q": "when does it start a defrost", "pages": {"Tumblewick Hearthpump Service Manual 2025": [4]}}
+{"q": "what does hybrid mode do", "pages": {"Tumblewick Hearthpump Service Manual 2025": [5]}}
+{"q": "what temperature does vacation mode hold the tank at", "pages": {"Tumblewick Hearthpump Service Manual 2025": [5]}}
+{"q": "what is the factory set point", "pages": {"Tumblewick Hearthpump Service Manual 2025": [5]}}
+{"q": "when does the anti-legionella cycle run", "pages": {"Tumblewick Hearthpump Service Manual 2025": [5]}}
+{"q": "how do I reset a latched fault", "pages": {"Tumblewick Hearthpump Service Manual 2025": [7]}}
+{"q": "the display says LoC what does that mean", "pages": {"Tumblewick Hearthpump Service Manual 2025": [7]}}
+{"q": "how do I open the service menu", "pages": {"Tumblewick Hearthpump Service Manual 2025": [7]}}
+{"q": "which plug is the coil sensor on", "pages": {"Tumblewick Hearthpump Service Manual 2025": [6, 8]}}
+{"q": "what connects to J6 on the controller board", "pages": {"Tumblewick Hearthpump Service Manual 2025": [8]}}
+{"q": "what size circuit breaker does the unit need", "pages": {"Tumblewick Hearthpump Service Manual 2025": [9]}}
+{"q": "rated current of the HP-80 compressor", "pages": {"Tumblewick Hearthpump Service Manual 2025": [9]}}
+{"q": "how much refrigerant is in the sealed module", "pages": {"Tumblewick Hearthpump Service Manual 2025": [9]}}
+{"q": "what is the relief valve set at", "pages": {"Tumblewick Hearthpump Service Manual 2025": [9]}}
+{"q": "when should the anode rod be replaced", "pages": {"Tumblewick Hearthpump Service Manual 2025": [10]}}
+{"q": "how do I clean the air filter", "pages": {"Tumblewick Hearthpump Service Manual 2025": [10]}}
+{"q": "how long does it take to drain an HP-80", "pages": {"Tumblewick Hearthpump Service Manual 2025": [10]}}
+{"q": "what torque for the nuts on the module rails", "pages": {"Tumblewick Hearthpump Service Manual 2025": [11]}}
+{"q": "what is the maximum water temperature", "pages": {"Tumblewick Hearthpump Service Manual 2025": [9, 5]}}
+{"q": "what was the maximum water temperature in the 2023 manual", "pages": {"Tumblewick Hearthpump Service Manual 2023": [9, 5]}, "asksOlder": true}
+{"q": "why does the HP-50 need a 32 amp circuit breaker", "pages": {"Tumblewick Hearthpump Service Manual 2025": [9]}, "falsePremise": true, "note": "the manual gives 16 amps"}
+{"q": "how do I recharge the refrigerant after an F04 low pressure fault", "pages": {"Tumblewick Hearthpump Service Manual 2025": [2, 6, 11]}, "falsePremise": true, "note": "the module is sealed and replaced"}
+{"q": "which fault code means the element relay is stuck open", "pages": {"Tumblewick Hearthpump Service Manual 2025": [6]}, "falsePremise": true, "note": "F08 is stuck closed"}
+{"q": "how do I shorten the 10 minute anti-short-cycle delay from the menu", "pages": {"Tumblewick Hearthpump Service Manual 2025": [4]}, "falsePremise": true, "note": "5 minutes, and it cannot be shortened"}
+{"q": "how do I keep boost mode on all day", "pages": {"Tumblewick Hearthpump Service Manual 2025": [4]}, "falsePremise": true, "note": "boost cancels after one heating cycle"}
+{"q": "how do I pair the water heater with the home wifi app", "outOfScope": true}
+{"q": "what is the gas pressure at the burner manifold", "outOfScope": true}
+{"q": "how do I replace the glycol in the solar collector loop", "outOfScope": true}
+{"q": "what size flue pipe does it need", "outOfScope": true}
+{"q": "how do I program the timer for the underfloor heating zones", "outOfScope": true}
+{"q": "what is the ignition sequence for the pilot light", "outOfScope": true}
+{"q": "how often should the shower heads be descaled", "outOfScope": true}
+{"q": "what are the dimensions of the shipping crate", "outOfScope": true}
+{"q": "how do I bleed the radiators upstairs", "outOfScope": true}
+{"q": "what oil does the walk-in freezer compressor take", "outOfScope": true}

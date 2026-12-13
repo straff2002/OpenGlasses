@@ -51,6 +51,16 @@ final class DiagnosticRing: @unchecked Sendable {
         let line: String
     }
 
+    /// Everything the ring holds, read at one moment.
+    struct Snapshot: Equatable {
+        /// Earlier runs, oldest first, and why they're missing when they couldn't be read.
+        var history: [Entry] = []
+        var historyProblem: HistoryProblem?
+        /// This run, and its id.
+        var current: [Entry] = []
+        var runID: String?
+    }
+
     /// Why earlier runs' events are not in the export at all.
     enum HistoryProblem: Equatable {
         /// The file was there and could not be opened — protected data before the phone's first
@@ -291,13 +301,16 @@ final class DiagnosticRing: @unchecked Sendable {
     /// The event log a support report carries, oldest first: earlier runs, then this one, with a
     /// line wherever events are missing and wherever one run of the app gave way to the next.
     var timeline: [TimelineLine] {
+        let kept = snapshot
+        return Self.timeline(history: kept.history, current: kept.current,
+                             historyProblem: kept.historyProblem, now: clock())
+    }
+
+    var snapshot: Snapshot {
         lock.lock()
-        let earlier = history
-        let current = launch + buffer
-        let problem = historyProblem
-        lock.unlock()
-        return Self.timeline(history: earlier, current: current, historyProblem: problem,
-                             now: clock())
+        defer { lock.unlock() }
+        return Snapshot(history: history, historyProblem: historyProblem, current: launch + buffer,
+                        runID: runID)
     }
 
     /// The pure half of `timeline`, so its markers are a unit test rather than a promise.

@@ -172,7 +172,8 @@ func (c *Client) StartManagedOffice(officeTransportID, address string) error {
 
 // StartManagedOfficeRoute opens the certificate-pinned managed connection under the
 // vendor-signed transport policy ("privateLan" | "automatic"). lanHint is "" or
-// "tcp://a.b.c.d:port" on a private IPv4 network; privateLan requires it. No folder,
+// "tcp://a.b.c.d:port" on a private IPv4 network (under automatic also "tcp://name:port", a hosted
+// office's public DNS name); privateLan requires a private address. No folder,
 // no listener; the caller must re-verify the saved binding and live entitlement first.
 //
 // Under privateLan the phone dials only lanHint. Under automatic it dials lanHint first when
@@ -431,8 +432,18 @@ func checkManagedRoute(policy, lanHint string) error {
 	default:
 		return errors.New("unknown office transport policy")
 	}
-	if address, ok := strings.CutPrefix(lanHint, "tcp://"); !ok || !commission.PrivateAddress(address) {
-		return errors.New("office LAN address must be tcp://a.b.c.d:port on a private IPv4 network")
+	address, ok := strings.CutPrefix(lanHint, "tcp://")
+	if policy == managedPrivateLan {
+		// An office-network-only connection never dials anything but a private address.
+		if !ok || !commission.PrivateAddress(address) {
+			return errors.New("office LAN address must be tcp://a.b.c.d:port on a private IPv4 network")
+		}
+		return nil
+	}
+	// Under automatic the hint may also be a hosted office's public name; the engine still
+	// pins the office's certificate, so the name is a route and not trust.
+	if !ok || !commission.RouteAddress(address) {
+		return errors.New("office address must be tcp://host:port, a private IPv4 address or a public DNS name")
 	}
 	return nil
 }

@@ -157,6 +157,7 @@ enum JobBriefAssembler {
     struct Inputs {
         var job: UpcomingJob
         var history: JobHistoryIndex
+        /// Empty when no vault is settled for new jobs (Plan NN).
         var vaultName: String
         /// The vault's core files, as `VaultStore.readAll()` returns them.
         var coreFiles: [(filename: String, contents: String)]
@@ -386,6 +387,8 @@ enum JobBriefAssembler {
                                   fallbackCitation: String) -> JobBrief.Item {
         let found = inputs.modelIndex.match(text: model)
         switch found.count {
+        case 0 where inputs.vaultName.isEmpty:
+            return .init(text: "\(label): no vault is chosen to look it up in.", citation: fallbackCitation)
         case 0:
             return .init(text: "\(label): not in the \(inputs.vaultName) vault.", citation: fallbackCitation)
         case 1:
@@ -453,6 +456,11 @@ enum JobBriefAssembler {
             items.append(.init(text: "The manual: \u{201C}\(excerpt)\u{201D}", citation: passage.citation))
         }
 
+        if candidateTexts.isEmpty, inputs.vaultName.isEmpty {
+            items.append(.init(text: "No vault is chosen, so there was nothing to look those words up in.",
+                               citation: "No vault searched"))
+            return FaultOutcome(items: items, candidateTexts: [], unmatched: true)
+        }
         guard !candidateTexts.isEmpty else {
             items.append(.init(text: "Nothing in the \(inputs.vaultName) vault or its manuals matches those words.",
                                citation: "Searched \(inputs.vaultName): core files and manuals"))

@@ -166,4 +166,30 @@ final class ManualContextBudgetTests: XCTestCase {
         XCTAssertFalse(prompt.contains("Reference detail"))
         XCTAssertTrue(try XCTUnwrap(store.read("reference.md")).contains("Reference detail"))
     }
+
+    func testCoreOverflowKeepsTheMatchingSectionWithItsScopeAndUnits() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let manifest = VaultManifest(id: "budget", name: "Budget", version: "1",
+                                     files: ["other.md", "reference.md", "safety.md"], promptRules: ["Never guess."])
+        let store = VaultStore(manifest: manifest, bundleRoot: nil, overlayRoot: root)
+        let safety = "Isolate power before inspection."
+        let section = "## Unit A\n### E5\nReading | Units\n24 | V\nApply to Unit A only."
+        let reference = "## E50\nOther code only.\n\n\(section)\n\n## Appendix\n" + String(repeating: "資料", count: 2_000)
+        try store.write("safety.md", contents: safety)
+        try store.write("reference.md", contents: reference)
+        try store.write("other.md", contents: String(repeating: "Unrelated ", count: 8))
+        let prompt = try XCTUnwrap(VaultPromptBuilder.promptContext(for: store, referenceByteLimit: 130, turn: "What about E5?"))
+        XCTAssertTrue(prompt.contains(safety))
+        XCTAssertTrue(prompt.contains("Never guess."))
+        XCTAssertTrue(prompt.contains("=== reference.md (selected sections) ===\n\(section)"), prompt)
+        XCTAssertTrue(prompt.contains("Use equipment_lookup"))
+        XCTAssertFalse(prompt.contains("Other code only."))
+        XCTAssertFalse(prompt.contains("Unrelated"))
+        XCTAssertEqual(store.read("reference.md"), reference)
+
+        let fullPrompt = try XCTUnwrap(VaultPromptBuilder.promptContext(for: store, referenceByteLimit: 20_000, turn: "E5"))
+        XCTAssertTrue(fullPrompt.contains(reference))
+        XCTAssertFalse(fullPrompt.contains("selected sections"))
+    }
 }

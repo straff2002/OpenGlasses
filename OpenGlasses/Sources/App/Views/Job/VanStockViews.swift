@@ -16,6 +16,11 @@ struct VanStockView: View {
     /// The business's own stock system, when one is connected (Plan MM P2): the screen pulls its
     /// figures when it opens (at most every 10 minutes) and on pull-to-refresh.
     var stockSystem: StockSystemService? = nil
+    /// The clinic's own Microsoft 365 workbook (Plan NK P1), shown for a clinical list only.
+    var clinicWorkbook: ClinicWorkbookService? = nil
+    /// Set when the weekly count reminder was tapped (Plan MY §6): the screen clears it and opens
+    /// the count sheet when it offers one (`StockCountOpening`).
+    var countRequested: Binding<Bool> = .constant(false)
     /// Open one line's page.
     let onOpen: (String) -> Void
 
@@ -30,6 +35,8 @@ struct VanStockView: View {
     @State private var counting = false
     @State private var reporting = false
     @State private var checkingEMR = false
+    @State private var checkingBilling = false
+    @State private var workbookSettings = false
 
     private var rows: [VanStockRow] { VanStockRows.rows(store.log, query: search) }
 
@@ -48,16 +55,20 @@ struct VanStockView: View {
     /// here loads, counts, adjusts, imports or takes over: the system holds the count.
     private func heldScreen(_ stockSystem: StockSystemService) -> some View {
         List {
+            SearchHelpLine("Search by part number or description", query: search)
             StockSystemStatusSection(service: stockSystem)
             StockSystemHeldSections(service: stockSystem, search: search, kind: store.resolvedPlace.kind,
                                     job: FieldSessionService.shared.activeSession.map { ($0.id, $0.jobReference) })
             if !store.isUnreadable, !store.log.isEmpty {
                 PreviousListSection(store: store)
             }
+            if !store.resolvedClinical.clinical {
+                SupplierCodeSection(service: .shared)
+            }
         }
         .ogFormStyle()
         .modifier(StockSystemPull(service: stockSystem))
-        .searchable(text: $search, prompt: Text("Part number or description"))
+        .searchable(text: $search)
         .navigationTitle(store.screenTitle)
         .toolbar {
             ToolbarItem(placement: .secondaryAction) {
@@ -70,12 +81,30 @@ struct VanStockView: View {
             }
         }
         .sheet(isPresented: $namingPlace) {
-            VanStockPlaceSheet(store: store, books: VanStockPlaceSheet.installedBooks())
+            VanStockPlaceSheet(store: store, books: VanStockPlaceSheet.installedBooks(saved: store.van?.checkVaultID))
+        }
+        // The system holds the count, so there is no count to open: the request is spent.
+        .onChange(of: countRequested.wrappedValue, initial: true) { _, asked in
+            if asked { countRequested.wrappedValue = false }
+        }
+    }
+
+    /// Take the reminder's request: cleared at once, and the count sheet opened only where the
+    /// screen offers it. A moment's wait lets the push that brought the screen finish first.
+    private func takeCountRequest() {
+        guard countRequested.wrappedValue else { return }
+        countRequested.wrappedValue = false
+        guard StockCountOpening.opens(clinical: store.resolvedClinical.clinical, unreadable: store.isUnreadable,
+                                      empty: store.log.isEmpty, systemHoldsCount: false) else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            counting = true
         }
     }
 
     private var phoneScreen: some View {
         List {
+            SearchHelpLine("Search by part number or description", query: search)
             if let stockSystem {
                 StockSystemStatusSection(service: stockSystem)
             }
@@ -97,6 +126,13 @@ struct VanStockView: View {
                     Text("Tap a line to set its count or change its details. Anything said to the assistant shows here too.")
                 }
             }
+            if store.resolvedClinical.clinical, !store.isUnreadable, let clinicWorkbook {
+                ClinicWorkbookStockSection(service: clinicWorkbook) { workbookSettings = true }
+            }
+            // Plan NS P5: a supplier's code, one tap to the scanner, where a technician looks for stock.
+            if !store.resolvedClinical.clinical {
+                SupplierCodeSection(service: .shared)
+            }
             if store.resolvedClinical.clinical, !store.isUnreadable {
                 Section {
                     EmptyView()
@@ -107,7 +143,7 @@ struct VanStockView: View {
         }
         .ogFormStyle()
         .modifier(StockSystemPull(service: stockSystem))
-        .searchable(text: $search, prompt: Text("Part number or description"))
+        .searchable(text: $search)
         .navigationTitle(store.screenTitle)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -149,6 +185,23 @@ struct VanStockView: View {
                         Label("Check against the EMR…", systemImage: "checkmark.rectangle.stack")
                     }
                     .disabled(store.isUnreadable || store.log.isEmpty)
+                }
+                ToolbarItem(placement: .secondaryAction) {
+                    Button {
+                        checkingBilling = true
+                    } label: {
+                        Label("Check against billing…", systemImage: "dollarsign.arrow.circlepath")
+                    }
+                    .disabled(store.isUnreadable || store.log.isEmpty)
+                }
+                if clinicWorkbook != nil {
+                    ToolbarItem(placement: .secondaryAction) {
+                        Button {
+                            workbookSettings = true
+                        } label: {
+                            Label("Clinic's workbook…", systemImage: "tablecells")
+                        }
+                    }
                 }
             }
             ToolbarItem(placement: .secondaryAction) {
@@ -192,7 +245,7 @@ struct VanStockView: View {
             }
         }
         .sheet(isPresented: $namingPlace) {
-            VanStockPlaceSheet(store: store, books: VanStockPlaceSheet.installedBooks())
+            VanStockPlaceSheet(store: store, books: VanStockPlaceSheet.installedBooks(saved: store.van?.checkVaultID))
         }
         .sheet(isPresented: $scanning) {
             StockScanSheet(store: store, service: service)
@@ -200,11 +253,18 @@ struct VanStockView: View {
         .sheet(isPresented: $counting) {
             StockCountSheet(store: store, service: service)
         }
+        .onChange(of: countRequested.wrappedValue, initial: true) { _, _ in takeCountRequest() }
         .sheet(isPresented: $reporting) {
             StockReportView(store: store, service: service)
         }
         .sheet(isPresented: $checkingEMR) {
             ImmunisationCheckSheet(store: store)
+        }
+        .sheet(isPresented: $checkingBilling) {
+            BillingCheckSheet(store: store)
+        }
+        .sheet(isPresented: $workbookSettings) {
+            if let clinicWorkbook { ClinicWorkbookSettingsView(service: clinicWorkbook) }
         }
         .confirmationDialog("Go back to the list from before the last takeover?",
                             isPresented: $confirmingRestore, titleVisibility: .visible) {
@@ -356,10 +416,11 @@ private struct VanStockRowLabel: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    /// The part number and where it lives, when the description is not already the number.
+    /// The part number, its category and where it lives, when the description is not already
+    /// the number.
     private var detail: String? {
         let number = row.item.description.isEmpty ? nil : row.item.number
-        let parts = [number, row.item.bin].compactMap { $0 }
+        let parts = [number, row.item.category, row.item.bin].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -405,6 +466,9 @@ struct VanStockItemView: View {
     @State private var description = ""
     @State private var number = ""
     @State private var bin = ""
+    @State private var category = ""
+    /// A clinic's line shown by the week in reports and exports (Plan NJ §6).
+    @State private var sensitive = false
     @State private var minimum = ""
     @State private var unit = VanStockUnit.each
     @State private var loaded = false
@@ -586,12 +650,25 @@ struct VanStockItemView: View {
                 refusalText(minimumRefusal, unit: unit)
             }
             TextField("Where it lives", text: $bin)
+            // Only a line given a category has one to change: a clinic's imported vaccine list.
+            if item.category != nil {
+                TextField("Category", text: $category)
+            }
+            // Plan NJ §6: only a clinic's list has reports that small figures could point to a patient in.
+            if store.resolvedClinical.clinical {
+                Toggle("Sensitive: report by the week", isOn: $sensitive)
+            }
             Button("Save details") { saveDetails() }
                 .disabled(changes(to: item).isEmpty && minimumIsTaken)
         } header: {
             Text("Details")
         } footer: {
-            Text("The assistant warns at or below the minimum. Leave it empty for no warning until the last one is used.")
+            VStack(alignment: .leading, spacing: 4) {
+                Text("The assistant warns at or below the minimum. Leave it empty for no warning until the last one is used.")
+                if store.resolvedClinical.clinical {
+                    Text("A sensitive line (rabies, travel vaccines, HPV, hepatitis B, or any the clinic chooses) appears in reports and exports by the week, never the day. This screen still shows its exact count.")
+                }
+            }
         }
     }
 
@@ -672,6 +749,8 @@ struct VanStockItemView: View {
         description = item.description
         number = item.number ?? ""
         bin = item.bin ?? ""
+        category = item.category ?? ""
+        sensitive = item.isSensitive
         minimum = item.minimum.map { VanStockEntry.text($0, locale: locale) } ?? ""
         minimumRefusal = nil
         unit = item.unit
@@ -765,6 +844,9 @@ struct VanStockItemView: View {
         }
         let newBin = bin.trimmingCharacters(in: .whitespacesAndNewlines)
         if newBin != (item.bin ?? "") { changes.append(.bin(newBin.isEmpty ? nil : newBin)) }
+        let newCategory = category.trimmingCharacters(in: .whitespacesAndNewlines)
+        if newCategory != (item.category ?? "") { changes.append(.category(newCategory.isEmpty ? nil : newCategory)) }
+        if store.resolvedClinical.clinical, sensitive != item.isSensitive { changes.append(.sensitive(sensitive)) }
         return changes
     }
 

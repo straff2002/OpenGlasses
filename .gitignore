@@ -134,3 +134,9 @@ examples/vaults/**/*.epub
 
 # Derived build-variant metadata; generated from committed sources.
 /.generated/
+
+# Private reports — research, partner and tester write-ups, compliance notes, App Store kits. Only the
+# dated model qualification records (JSON at the top of reports/) are tracked: LocalModelCatalog's
+# evidence names them and LocalModelQualificationRecordTests checks they are in git.
+/reports/*
+!/reports/*.json

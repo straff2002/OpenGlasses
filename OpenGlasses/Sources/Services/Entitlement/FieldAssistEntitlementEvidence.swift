@@ -14,7 +14,7 @@ import Foundation
 /// team.
 enum FieldAssistEntitlementEvidence: Equatable, Sendable {
     /// A StoreKit transaction verified and observed unrevoked in this process.
-    /// `expiration` is nil for the non-consumable unlock and the renewal date for a subscription.
+    /// `expiration` is the subscription's renewal date.
     case verifiedStoreProduct(productID: String, expiration: Date?)
 
     /// An organization license code whose signature and feature claim verified. `licenseIDHash`
@@ -46,7 +46,17 @@ enum FieldAssistEntitlementEvidence: Equatable, Sendable {
         return []
     }
 
-    /// The tier this evidence grants.
+    /// Whether this evidence can grant anything at all. A store product is evidence only when it
+    /// is a subscription this build sells; any other id — the one-time unlock retired before
+    /// release (never sold), or a product this build does not know — grants no tier and no
+    /// capability, so the evaluator passes over it rather than reading it as solo.
+    var isRecognised: Bool {
+        guard case .verifiedStoreProduct(let productID, _) = self else { return true }
+        return StoreKitService.fieldAssistSubscriptionIds.contains(productID)
+            || StoreKitService.myManualsSubscriptionIds.contains(productID)
+    }
+
+    /// The tier this evidence grants. Meaningful only for recognised evidence (`isRecognised`).
     var tier: FieldAssistTier {
         switch self {
         case .verifiedStoreProduct(let productID, _):
@@ -155,8 +165,8 @@ struct FieldAssistEntitlementDecision: Equatable, Sendable {
 }
 
 /// What a tiered gate learned: granted at some tier, granted but not high enough, or not granted.
-/// The middle case is the one a paywall must be able to explain — "your purchase covers the bundled
-/// vaults; your own vaults need a team licence" — instead of a generic lock.
+/// The middle case is the one a paywall must be able to explain — "your licence covers the reference
+/// vaults; your own vaults need a subscription or a team licence" — instead of a generic lock.
 enum FieldAssistTierCheck: Equatable, Sendable {
     case granted(FieldAssistTier)
     case insufficientTier(required: FieldAssistTier, held: FieldAssistTier)

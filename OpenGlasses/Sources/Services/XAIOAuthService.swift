@@ -97,12 +97,15 @@ final class XAIOAuthService: ObservableObject {
             let endpoints = await resolvedEndpoints()
             let response = try await performTokenRequest(
                 XAIOAuth.tokenExchangeRequest(code: parsed.code, verifier: verifier, endpoints: endpoints))
+            // Signed out or started again while the exchange was out: leave it discarded.
+            guard pendingVerifier == verifier else { return false }
             adoptSignIn(XAIOAuth.Credentials(response: response))
             pendingVerifier = nil
             pendingState = nil
             lastError = nil
             return true
         } catch {
+            guard pendingVerifier == verifier else { return false }
             lastError = String(localized: "Sign-in failed: \(error.localizedDescription)")
             return false
         }

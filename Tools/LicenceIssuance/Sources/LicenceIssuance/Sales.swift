@@ -53,7 +53,7 @@ public struct SalesBook {
                       operatorId: String, now: Date, signer: ByteSigner) throws -> (Order, Invoice?, IssuedCode?) {
         guard !id.isEmpty, !profileId.isEmpty, !operatorId.isEmpty,
               !ledger.orders.contains(where: { $0.id == id }), request.replaces == nil,
-              request.profile != nil, let days = request.termDays, request.expiry == nil else {
+              request.profile != nil || request.isDesktopLicence, let days = request.termDays, request.expiry == nil else {
             throw SalesError.invalidOrder
         }
         _ = try IssuancePolicy.validate(request, grant: grant, ledger: ledger, catalog: catalog, now: now).get()
@@ -61,7 +61,7 @@ public struct SalesBook {
         if let renewalOf {
             guard request.plan != "pilot", let prior = ledger.orders.first(where: { $0.id == renewalOf }),
                   prior.partnerId == grant.partnerId, prior.request.licensee == request.licensee,
-                  prior.profileId == profileId, prior.request.profile == request.profile, prior.customerId == customerId,
+                  prior.profileId == profileId, Order.sameRoute(prior.request, request), prior.customerId == customerId,
                   ledger.invoices.first(where: { $0.orderId == prior.id }).map(ledger.isPaid) == true,
                   now <= prior.fullExpiry.addingTimeInterval(-35 * IssuancePolicy.day),
                   !ledger.orders.contains(where: { $0.renewalOf == prior.id }) else { throw SalesError.invalidRenewal }
@@ -91,6 +91,7 @@ public struct SalesBook {
             let payload = IssuedLicensePayload(licensee: request.licensee, issued: now, expires: expiry,
                                                tier: request.tier, plan: request.plan, seats: request.seats, reference: id,
                                                packs: request.packs.isEmpty ? nil : request.packs.sorted(), profile: request.profile,
+                                               organizationID: request.organizationID, profileID: request.profileID,
                                                seatCheck: request.seatCheck == true ? true : nil)
             issued = try mint(payload, id: id + "/initial", grant: grant, operatorId: operatorId, replaces: nil,
                               orderId: id, phase: request.plan == "pilot" ? .pilot : .provisional, signer: signer)
@@ -126,6 +127,7 @@ public struct SalesBook {
                                                tier: order.request.tier, plan: order.request.plan, seats: seats,
                                                reference: order.id, packs: order.request.packs.isEmpty ? nil : order.request.packs.sorted(),
                                                profile: order.request.profile,
+                                               organizationID: order.request.organizationID, profileID: order.request.profileID,
                                                seatCheck: order.request.seatCheck == true ? true : nil)
             let previous = base ?? ledger.issuances.last { $0.orderId == order.id }
             issued = try mint(payload, id: order.id + "/full", grant: order.grant, operatorId: operatorId,

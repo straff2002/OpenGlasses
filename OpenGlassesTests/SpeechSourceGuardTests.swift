@@ -62,8 +62,10 @@ final class SpeechSourceGuardTests: XCTestCase {
 
     /// Every call in one file, with its receiver (the identifier before the `.`, or "" for a bare
     /// call) and its argument text up to the matching parenthesis.
-    private func calls(in file: URL) throws -> [Call] {
-        let contents = try String(contentsOf: file, encoding: .utf8)
+    private func calls(in file: SourceFile) throws -> [Call] {
+        // Every entry point starts `speak`: a file without it holds no call to walk for.
+        guard file.mentions("speak") else { return [] }
+        let contents = file.text
         // Comments are documentation, not calls: blank every comment line so lines still count.
         let code = contents.components(separatedBy: "\n").map { line -> String in
             let trimmed = line.trimmingCharacters(in: .whitespaces)
@@ -118,20 +120,18 @@ final class SpeechSourceGuardTests: XCTestCase {
                 if depth == 0 { break }
                 cursor += 1
             }
-            found.append(Call(file: file.lastPathComponent, line: line, receiver: receiver,
+            found.append(Call(file: file.name, line: line, receiver: receiver,
                               arguments: arguments))
             index = end
         }
         return found
     }
 
-    private func swiftFiles() throws -> [URL] {
-        guard let enumerator = FileManager.default.enumerator(at: Self.sourcesRoot,
-                                                              includingPropertiesForKeys: nil) else {
-            XCTFail("Could not enumerate \(Self.sourcesRoot.path)")
-            return []
-        }
-        return enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+    /// Every `.swift` file under `OpenGlasses/Sources`, from the shared read of the tree.
+    private func swiftFiles() throws -> [SourceFile] {
+        let files = SourceTree.appFiles
+        if files.isEmpty { XCTFail("Could not enumerate \(Self.sourcesRoot.path)") }
+        return files
     }
 
     private func allCalls() throws -> [Call] {
@@ -180,13 +180,14 @@ final class SpeechSourceGuardTests: XCTestCase {
     func testNoDeclarationDefaultsTheSource() throws {
         let defaulted = try NSRegularExpression(pattern: #":\s*SpeechSource\??\s*="#)
         var hits: [String] = []
-        for file in try swiftFiles() {
-            let contents = try String(contentsOf: file, encoding: .utf8)
+        // The pattern names `SpeechSource`, so only files that do are searched line by line.
+        for file in try swiftFiles() where file.mentions("SpeechSource") {
+            let contents = file.text
             for (index, line) in contents.components(separatedBy: "\n").enumerated() {
                 let trimmed = line.trimmingCharacters(in: .whitespaces)
                 guard !trimmed.hasPrefix("//") else { continue }
                 if defaulted.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)) != nil {
-                    hits.append("\(file.lastPathComponent):\(index + 1)")
+                    hits.append("\(file.name):\(index + 1)")
                 }
             }
         }

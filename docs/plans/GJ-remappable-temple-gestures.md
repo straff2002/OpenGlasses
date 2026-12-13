@@ -29,6 +29,27 @@ condition behind every release, every command that fired nothing and why, every 
 the session's shape (`playAndRecord-mixable`) beside each claim. **Owed:** a fresh report from the
 same tester, which says whether the player was stopped (fixed) or iOS took Now Playing from a
 live mixable claim (then the remaining fix is in the wake word's session shape, not here).
+**2026-12-04 — two more P2 checks, from field notes on Android with Ray-Ban Meta.** Android, not
+iOS, so these are things to look for on the device run, not findings for this app.
+1. *Two taps while the glasses mic is open as a call may never be a `nextTrack`.* There, an
+   assistant session that used the glasses mic ran as a call, and two taps were taken by the glasses
+   as the headset's hang-up: the call audio link dropped (audio fell back to the phone) and no media
+   command arrived. Our Direct transcription, Gemini Live and OpenAI Realtime all open the glasses
+   mic over HFP, so "2 = hang up" in session control may depend on that path, not on AVRCP. On the
+   device run, watch for the HFP input leaving the route (`routeChangeNotification`) on two taps
+   mid-session. If it does, treat a glasses-mic drop to the phone's own mic or earpiece during our
+   own session as the wearer's hang-up. A move to the speaker, a car or another headset is not a
+   hang-up. This also touches the DAT field report that opening and closing the glasses' HFP link
+   can end DAT sessions.
+2. *How the standby claim is held.* There, of four claim styles tried (a quiet tone on loop, silence
+   on loop shown playing, a short silence once shown playing, a short silence once shown paused),
+   only the last received taps reliably. That fits the open question above, whether iOS took Now
+   Playing from a live claim. A candidate to try if the fresh report points that way: play a short
+   silence, stop the player, and publish a paused rate, so there is no running player for the wake
+   word's session change to break. iOS's Now Playing rules differ from Android's media-session
+   rules, so try it in test mode before changing the claim.
+The same notes yield to music for 30 s after the wearer pauses it. The 2026-10-30 rule above is
+already stricter: the wearer's player keeps Now Playing until the glasses next arrive.
 **Continues:** Plan [CH](CH-media-button-trigger.md) (media-button trigger). CH's P1 policy and P2
 wiring shipped 2026-08-02; its P3 device smoke — *which temple gestures arrive as which AVRCP
 commands* — was never run, and this plan cannot be finished without it.
@@ -144,8 +165,10 @@ the old single binding). Tests: `TempleGestureSettingsMigrationTests`, dispatche
 **P2 — Device run (owed; this is CH P3).** Ray-Ban Meta (and any other supported model): which
 command each of one/two/three taps sends, whether a single tap is delayed while the firmware waits
 for a second, behaviour with the phone locked, with music playing, during a Gemini Live and an
-OpenAI Realtime session, and glasses-camera capture from a locked phone. Results go into the
-calibration table and this plan's status.
+OpenAI Realtime session, and glasses-camera capture from a locked phone. During each session, also
+check whether two taps arrive as `nextTrack` or drop the glasses' HFP mic link instead, and which
+standby claim style keeps receiving taps after the wake word reconfigures the session (both from the
+2026-12-04 status note). Results go into the calibration table and this plan's status.
 
 **P3 — In-session mute.** Mute seams on both live session managers and Direct-mode transcription.
 

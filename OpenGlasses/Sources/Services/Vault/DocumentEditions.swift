@@ -24,14 +24,55 @@ struct DocumentEditions: Equatable {
         let label: String
         /// Higher is newer.
         let order: Int
+        /// The document's identity, the key every lookup below takes: its title when built from
+        /// titles (`init(entries:)`), its document id when built from copies (Plan NY P4,
+        /// `init(copies:)`), so two documents with one title stay two.
+        let id: String
+        /// Other ways a turn may name this edition, normalised as `EditionRequest` reads a turn
+        /// ("rev c", "march 2021"). Empty when built from titles.
+        let spoken: [String]
+
+        init(title: String, label: String, order: Int, id: String? = nil, spoken: [String] = []) {
+            self.title = title
+            self.label = label
+            self.order = order
+            self.id = id ?? title
+            self.spoken = spoken
+        }
+
+        /// Whether `said` names this edition: its label, or one of its spoken forms.
+        func isNamed(by said: String) -> Bool {
+            DocumentEditions.sameLabel(said, label) || spoken.contains { DocumentEditions.sameLabel(said, $0) }
+        }
     }
 
-    /// Each work loaded in more than one edition, newest first.
+    /// Each work loaded in more than one edition, the one that answers by default first: the
+    /// newest, or the copy a company pinned (Plan NY P4).
     let works: [[Edition]]
+
+    /// Copies that never answer, by key, each with the key of the copy that answers for it: the
+    /// same work at the same revision, or the same content (Plan NY P4). Empty when built from
+    /// titles.
+    var duplicates: [String: String] = [:]
+
+    /// Every copy's revision label by key, whether or not another edition is loaded: what its
+    /// `Source:` line names (Plan NY P4 item 6). Empty when built from titles.
+    var labels: [String: String] = [:]
+
+    /// The keys are document ids rather than titles (`init(copies:)`, Plan NY P4). A caller with a
+    /// stored document in hand asks `key(documentId:title:)` for the one to pass.
+    var keyedByDocumentId = false
 
     static let none = DocumentEditions(works: [])
 
     init(works: [[Edition]]) { self.works = works }
+
+    /// The key a stored document is looked up by here: its id when keyed by document id, else its
+    /// title.
+    func key(documentId: String, title: String) -> String { keyedByDocumentId ? documentId : title }
+
+    /// Nothing is filtered: no work in more than one edition and no duplicate copy.
+    var filtersNothing: Bool { works.isEmpty && duplicates.isEmpty }
 
     /// From each document's title, kind and edition label. `init(documents:)` (beside
     /// `VaultDocument`) reads them off a manifest; a reader that doesn't decode a whole manifest
@@ -54,30 +95,62 @@ struct DocumentEditions: Equatable {
 
     var isEmpty: Bool { works.isEmpty }
 
-    /// The work a title belongs to, newest first, when it is one of several editions.
-    func work(of title: String) -> [Edition]? { works.first { $0.contains { $0.title == title } } }
+    /// The work a key (a title, or a document id when keyed by id) belongs to, the default edition
+    /// first, when it is one of several editions.
+    func work(of key: String) -> [Edition]? { works.first { $0.contains { $0.id == key } } }
 
-    func edition(of title: String) -> Edition? { work(of: title)?.first { $0.title == title } }
+    func edition(of key: String) -> Edition? { work(of: key)?.first { $0.id == key } }
 
     /// The titles a request may search, or nil when nothing is filtered (no editions). A document
-    /// that isn't an edition of anything is always searched.
+    /// that isn't an edition of anything is always searched. Keyed by document id when built from
+    /// copies: `searchableKeys` is the same call under its general name.
     func searchableTitles(for request: EditionRequest, among titles: [String]) -> Set<String>? {
-        guard !isEmpty else { return nil }
-        var allowed = Set(titles.filter { work(of: $0) == nil })
+        searchableKeys(for: request, among: titles)
+    }
+
+    /// The keys a request may search, or nil when nothing is filtered. A duplicate copy is never
+    /// searched; a document that isn't an edition of anything always is.
+    func searchableKeys(for request: EditionRequest, among keys: [String]) -> Set<String>? {
+        guard !filtersNothing else { return nil }
+        var allowed = Set(keys.filter { work(of: $0) == nil && duplicates[$0] == nil })
         for work in works {
             switch request {
             case .newest:
-                allowed.insert(work[0].title)
+                allowed.insert(work[0].id)
             case .compare:
-                allowed.formUnion(work.map(\.title))
+                allowed.formUnion(work.map(\.id))
             case .previous:
-                allowed.insert(work.count > 1 ? work[1].title : work[0].title)
+                allowed.insert(Self.previous(in: work).id)
             case .named(let labels):
-                let named = work.filter { edition in labels.contains { Self.sameLabel($0, edition.label) } }
-                allowed.formUnion(named.isEmpty ? [work[0].title] : named.map(\.title))
+                let named = work.filter { edition in labels.contains { edition.isNamed(by: $0) } }
+                allowed.formUnion(named.isEmpty ? [work[0].id] : named.map(\.id))
             }
         }
         return allowed
+    }
+
+    /// The edition "the previous edition" means: the newest one older than the default. With no
+    /// pin that is the second (the works are newest first, as before).
+    private static func previous(in work: [Edition]) -> Edition {
+        guard work.count > 1 else { return work[0] }
+        return work.dropFirst().filter { $0.order < work[0].order }.max { $0.order < $1.order } ?? work[1]
+    }
+
+    /// Which of several copies sharing one title a citation opens (Plan NY P4 item 6): the one its
+    /// edition names, else the one that answers by default, else the first. Nil for no copies.
+    func preferredCopy(among keys: [String], edition: String?) -> String? {
+        guard let first = keys.first else { return nil }
+        guard keys.count > 1 else { return first }
+        if let edition {
+            if let named = keys.first(where: { key in
+                labels[key].map { CitationEdition.same($0, edition) } == true
+                    || self.edition(of: key).map { CitationEdition.same($0.label, edition) } == true
+            }) { return named }
+        }
+        if let answering = searchableKeys(for: .newest, among: keys), let key = keys.first(where: answering.contains) {
+            return key
+        }
+        return first
     }
 
     // MARK: - Recognition
@@ -143,7 +216,7 @@ enum EditionRequest: Equatable {
             .replacingOccurrences(of: "\u{2019}", with: "'").replacingOccurrences(of: "'", with: "")
             .split(whereSeparator: { !$0.isLetter && !$0.isNumber }).joined(separator: " ") + " "
 
-        let labels = Set(editions.works.flatMap { $0.map(\.label) })
+        let labels = Set(editions.works.flatMap { $0.flatMap { [$0.label] + $0.spoken } })
         let spoken = labels.filter { said.contains(" " + $0.lowercased() + " ") }
 
         if changePhrases.contains(where: { said.contains(" \($0) ") }) { return .compare }
@@ -151,10 +224,15 @@ enum EditionRequest: Equatable {
            !spoken.isEmpty || editionWords.contains(where: { said.contains(" \($0) ") }) {
             return .compare
         }
-        if spoken.count > 1 { return .named(spoken) }
+        // Two editions named. Built from copies an edition has several spoken forms ("rev c",
+        // "march 2021"), so editions are counted rather than the words that named them.
+        let named = editions.keyedByDocumentId
+            ? Set(editions.works.flatMap { $0 }.filter { edition in spoken.contains { edition.isNamed(by: $0) } }.map(\.id)).count
+            : spoken.count
+        if named > 1 { return .named(spoken) }
         if previousPhrases.contains(where: { said.contains(" \($0) ") }) { return .previous }
         // Naming the newest edition asks for nothing the default doesn't give.
-        let newest = Set(editions.works.map { $0[0].label.lowercased() })
+        let newest = Set(editions.works.flatMap { ([$0[0].label] + $0[0].spoken).map { $0.lowercased() } })
         let older = spoken.filter { !newest.contains($0.lowercased()) }
         return older.isEmpty ? .newest : .named(older)
     }

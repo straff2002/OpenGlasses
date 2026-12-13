@@ -69,7 +69,11 @@ final class FilteredStillRoutingTests: XCTestCase {
         var result: FilteredStillResult
         private(set) var requests: [(scope: PrivacyFilterScope, source: FilteredStillSource)] = []
 
+        var refusal: String?
+
         init(_ result: FilteredStillResult) { self.result = result }
+
+        func cameraRefusalNotice() async -> String? { refusal }
 
         convenience init(returning image: UIImage, scope: PrivacyFilterScope) {
             self.init(.still(FilteredStill(image: image, scope: scope)))
@@ -371,6 +375,23 @@ final class FilteredStillRoutingTests: XCTestCase {
         XCTAssertTrue(result.contains("Could not capture"), "unexpected reply: \(result)")
     }
 
+    /// Field report (build 821): the glasses refused every camera start with an update required,
+    /// and the model, told only "could not capture", asked the wearer to look again. The refusal
+    /// and its fix go to the model, still with no image.
+    func testCapturePhotoToolPassesTheGlassesRefusalToTheModel() async throws {
+        let provider = unavailableProvider()
+        provider.refusal = "The glasses' companion app needs updating — Settings › Devices & Privacy › Glasses › Update Glasses App."
+        let result = try await CapturePhotoTool(cameraService: provider).execute(args: [:])
+        XCTAssertNil(ToolResultImage.extract(from: result).image, "no image may reach the model")
+        XCTAssertTrue(result.contains("Update Glasses App"), "the fix must reach the model: \(result)")
+        XCTAssertTrue(result.contains("try again will not help"), "unexpected reply: \(result)")
+    }
+
+    func testCapturePhotoToolKeepsThePlainReplyWithoutARefusal() {
+        XCTAssertEqual(CapturePhotoTool.unavailableReply(refusal: nil), "Could not capture a photo from the camera.")
+        XCTAssertEqual(CapturePhotoTool.unavailableReply(refusal: ""), "Could not capture a photo from the camera.")
+    }
+
     /// Plan IS P1: `refrigerant_gauges` sends the filtered still to the model and files the same
     /// filtered bytes on the job — and with the filter unavailable, sends and files nothing.
     func testRefrigerantGaugeToolSendsAndFilesOnlyTheFilteredStill() async throws {
@@ -411,6 +432,40 @@ final class FilteredStillRoutingTests: XCTestCase {
         let blocked = unavailableProvider()
         let reply = try await BarcodeScannerTool(cameraService: blocked).execute(args: [:])
         XCTAssertTrue(reply.contains("No picture from the camera"), "unexpected reply: \(reply)")
+    }
+
+    /// Every camera tool that has no picture gives the model the refusal and its fix, not advice
+    /// to point the camera and try again (field report, build 821). With no refusal standing each
+    /// keeps its own wording.
+    func testCameraToolsPassTheGlassesRefusalToTheModel() async throws {
+        let fix = "The glasses' companion app needs updating — Settings › Devices & Privacy › Glasses › Update Glasses App."
+        let tools: [(String, (FakeStillProvider) -> any NativeTool)] = [
+            ("barcode_scan", { BarcodeScannerTool(cameraService: $0) }),
+            ("qr_context", { QRContextTool(cameraService: $0) }),
+            ("identify_money", { MoneyIdentifierTool(cameraService: $0) }),
+            ("identify_color", { ColorIdentifierTool(cameraService: $0) }),
+            ("smart_capture", { SmartCaptureTool(cameraService: $0) }),
+        ]
+        for (label, make) in tools {
+            let refused = unavailableProvider()
+            refused.refusal = fix
+            let args: [String: Any] = switch label {
+            case "smart_capture": ["mode": "contact"]
+            default: [:]
+            }
+            let reply = try await make(refused).execute(args: args)
+            XCTAssertTrue(reply.contains("Update Glasses App"), "\(label) dropped the refusal: \(reply)")
+            XCTAssertTrue(reply.contains("try again will not help"), "\(label): \(reply)")
+
+            let plain = try await make(unavailableProvider()).execute(args: args)
+            XCTAssertFalse(plain.contains("refusing the camera"), "\(label) invented a refusal: \(plain)")
+        }
+    }
+
+    func testCameraRefusalReplyKeepsThePlainReplyWithoutARefusal() {
+        XCTAssertEqual(CameraRefusalReply.reply("plain", refusal: nil), "plain")
+        XCTAssertEqual(CameraRefusalReply.reply("plain", refusal: ""), "plain")
+        XCTAssertTrue(CameraRefusalReply.reply("plain", refusal: "Update it.").contains("Update it."))
     }
 
     // MARK: - Dwell capture

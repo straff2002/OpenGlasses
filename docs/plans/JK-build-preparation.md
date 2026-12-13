@@ -18,8 +18,8 @@
 **Readiness:** P0 and P1 phone code is implemented in the working tree. Validation and device/store
 qualification are in progress. Purchase offers remain disabled. The supplied workshop pair has
 7,595 and 466 pages. A five-slot 9,459-page phone run completed; provisional ceilings are
-8,000 per manual / 10,000 total, pending older-device qualification. See the [implementation and measurement
-report](../../reports/my-manuals-build-2026-10-25.md) for current evidence and remaining acceptance.
+8,000 per manual / 10,000 total, pending older-device qualification. See the implementation and measurement
+report (`reports/my-manuals-build-2026-10-25.md`, private, not in the repository) for current evidence and remaining acceptance.
 **Product plan:** [JK — My Manuals](JK-my-manuals.md). This document supplies the implementation
 contracts and smaller build steps for that plan.
 

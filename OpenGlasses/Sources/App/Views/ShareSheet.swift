@@ -29,9 +29,9 @@ struct ShareSheet: UIViewControllerRepresentable {
 }
 
 /// Supplies a protected export to the share sheet: the file keeps its generic on-disk name, while
-/// the UI is offered the human-readable one as the item's title/subject. Used by both protected
-/// export paths — clinical bundles and the diagnostics bundle — because the property that matters
-/// (the filename never carries the title) is the same for both.
+/// the UI is offered the human-readable one as the item's title/subject. Used by every protected
+/// export, because the property that matters (the filename never carries the title) is the same for
+/// all of them. A report's file has its own name, which can't hold anyone's (`SendableReport`).
 class ProtectedExportActivityItem: NSObject, UIActivityItemSource {
     private let fileURL: URL
     private let displayName: String
@@ -59,13 +59,6 @@ class ProtectedExportActivityItem: NSObject, UIActivityItemSource {
 /// A protected clinical export, by its lease.
 final class MedicalExportActivityItem: ProtectedExportActivityItem {
     init(lease: MedicalExportLease) {
-        super.init(fileURL: lease.fileURL, displayName: lease.displayName)
-    }
-}
-
-/// A diagnostics bundle, by its lease.
-final class DiagnosticExportActivityItem: ProtectedExportActivityItem {
-    init(lease: DiagnosticExportLease) {
         super.init(fileURL: lease.fileURL, displayName: lease.displayName)
     }
 }

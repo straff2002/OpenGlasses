@@ -37,6 +37,7 @@ struct OnboardingView: View {
 
     @State private var page: OnboardingFlow.Page = .welcome
     @State private var selectedProvider: LLMProvider?
+    @State private var showingHelp = false
     @State private var apiKey = ""
     @State private var modelName = ""
     @State private var isValidating = false
@@ -466,7 +467,8 @@ struct OnboardingView: View {
 
     /// A licence entered on the welcome page (Plan CT 3a). One that names its organisation's
     /// profile is activated at once — it is verified offline — and the page holds on "Setting up
-    /// for …" until the profile is in force; one that names none activates as it always has.
+    /// for …" until the profile is in force; an Avenkin Office company's is not activated (its phones
+    /// are added from the Office); one that names none activates as it always has.
     private func startOrgLicence(_ code: String) {
         switch appState.orgEnrolment.openLicence(code) {
         case .enrolling:
@@ -478,7 +480,7 @@ struct OnboardingView: View {
             } catch {
                 orgEntryMessage = error.localizedDescription
             }
-        case .refused(let message):
+        case .refused(let message), .office(let message):
             orgEntryMessage = message
         }
     }
@@ -504,11 +506,13 @@ struct OnboardingView: View {
                         _ = appState.orgEnrolment.openLicence(code)
                     }
                 }
-                Button("Use a different key") {
+                RemoveLicenceCodeButton {
                     license.clear()
                     appState.orgEnrolment.dismiss()
                     tookCompanyRoute = true
                     showingOrgKeyEntry = true
+                } label: {
+                    Text("Use a different key")
                 }
                 .buttonStyle(.ogQuiet)
             }
@@ -534,11 +538,16 @@ struct OnboardingView: View {
 
     @ViewBuilder
     private var providerPage: some View {
-        if let choices = offeredChoices {
-            companyChoicesPage(choices)
-        } else {
-            fullProviderPage
+        VStack(spacing: 0) {
+            if let choices = offeredChoices {
+                companyChoicesPage(choices)
+            } else {
+                fullProviderPage
+            }
+            Button("Help choosing an AI") { showingHelp = true }
+                .padding(.vertical, 8)
         }
+        .sheet(isPresented: $showingHelp) { AppHelpSheet(startingTopic: AppHelp.topic("models")) }
     }
 
     /// Plan ND P2: the assistants the company offers, and nothing else. Only on a managed phone
@@ -1869,6 +1878,14 @@ struct OnboardingView: View {
                     Text("Say \"\(Config.wakePhraseDisplayName)\" or tap the mic to start a conversation.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
+                }
+
+                if let line = ManagedOnboardingPlan.workizReadyLine(
+                    managedKeyRunning: appState.workizConnection.isRunning && appState.workizConnection.isManagedKey) {
+                    Text(line)
+                        .font(.subheadline)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 20)
                 }

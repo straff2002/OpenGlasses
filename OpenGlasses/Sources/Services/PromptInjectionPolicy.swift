@@ -50,7 +50,16 @@ enum PromptInjectionPolicy {
     static func isHighImpact(toolName: String, args: [String: Any]) -> Bool {
         if highImpactTools.contains(toolName) { return true }
         if toolName == "code_agent" { return isDispatchingAgentRun(args) }
+        if toolName == "openclaw_skills" { return mayPromptGatewayAgent(args) }
         return false
+    }
+
+    /// Whether an `openclaw_skills` call can put the model's own words to the gateway's agent:
+    /// a gateway without the skill methods is asked in free text. `list_skills` asks a fixed
+    /// question and `gateway_status` is a health read. A missing action is read as the worst case.
+    static func mayPromptGatewayAgent(_ args: [String: Any]) -> Bool {
+        let action = args["action"] as? String
+        return action != "list_skills" && action != "gateway_status"
     }
 
     /// Whether a `code_agent` call would start a run.
@@ -100,14 +109,32 @@ enum PromptInjectionPolicy {
             return shortcutSummary(args)
         case "medical_export":
             return "Export / share clinical data (\(str("action") ?? "export"))"
+        case "openclaw_skills":
+            return "Ask the OpenClaw gateway about: \(preview(str("skill_name") ?? str("query") ?? "its skills"))"
         case "execute":
             return "Ask the OpenClaw gateway to: \(preview(str("task") ?? compactArgs(args)))"
         case "code_agent":
             // Only `start` reaches a confirmation prompt (see `isDispatchingAgentRun`).
             let project = str("project").map { " on \($0)" } ?? ""
             return "Start a coding-agent run\(project): \(preview(str("prompt") ?? compactArgs(args)))"
+        case "deliver_report":
+            // Plain words, with the destination: the card never shows the tool's name.
+            let channel = str("channel")?.lowercased()
+            let place = switch channel {
+            case "workiz": "Workiz"
+            case "endpoint": "the office"
+            case nil: "your report channel"
+            default: DeliveryChannel.named(channel ?? "")?.spokenName ?? "your chosen channel"
+            }
+            return "Send the job report to \(place)\(to.map { " (\($0))" } ?? "")"
         default:
-            return "Run \(toolName): \(compactArgs(args))"
+            // An external tool (an MCP server's, "server__tool") keeps its own name: that is the
+            // only thing that tells the person which server is asking. Ours are named in words.
+            if toolName.contains("__") { return "Run \(toolName): \(compactArgs(args))" }
+            let values = args.sorted { $0.key < $1.key }.prefix(3)
+                .compactMap { ($0.value as? String).map { preview($0, max: 40) } }.filter { !$0.isEmpty }
+            let label = ToolPlainName.label(for: toolName)
+            return values.isEmpty ? label : "\(label): \(values.joined(separator: ", "))"
         }
     }
 

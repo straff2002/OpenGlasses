@@ -464,3 +464,41 @@ final class OfficeFieldConnectionTests: XCTestCase {
         XCTAssertNil(Policy.status(.unavailable))
     }
 }
+
+/// The office transport is in every build, so what keeps it off a phone with no office is this:
+/// the refusal comes before anything asks the engine for its identity, which is what creates it.
+@MainActor
+final class OfficeTransportStaysIdleTests: XCTestCase {
+    func testAPhoneWithNoOfficeNeverAsksTheEngineForItsIdentity() async {
+        var seams = OrgProfileManager.Seams()
+        seams.loadRecord = { nil }
+        seams.saveRecord = { _ in }
+        var identityAsked = 0
+        let service = OfficePairingService(
+            manager: OrgProfileManager(seams: seams),
+            transportID: { identityAsked += 1; return "unused" })
+        do {
+            _ = try await service.currentApprovedPeer()
+            XCTFail("a phone with no office has no approved peer")
+        } catch {
+            XCTAssertEqual(error as? OfficePairingService.Refusal, .noDesktopEnrolment)
+        }
+        XCTAssertEqual(identityAsked, 0)
+    }
+
+    /// Starts the real engine, which opens its database on the system's SQLite. The office is
+    /// fictional and its address unrouted, so nothing connects.
+    func testTheEngineStartsAndStopsInThisApp() async throws {
+        let engine = OfficeTransportIdentity.shared
+        try await engine.startManagedOffice(transportID: "7R2MCXV-RYODC7J-KGEDTBI-7TFJZGF-DWXJXW4-QXV2TE7-R2VZ6EI-HUYABQ7",
+                                            policy: .privateLan, lanHint: "tcp://10.255.255.1:22000")
+        let status = try await engine.snapshot()
+        await engine.stop()
+        XCTAssertTrue(status.contains(#""running":true"#), status)
+    }
+
+    func testThisBuildLinksTheTransport() {
+        XCTAssertTrue(OfficeTransportIdentity.isAvailable,
+                      "generated without the office transport (OPENGLASSES_OFFICE_TRANSPORT=0)")
+    }
+}

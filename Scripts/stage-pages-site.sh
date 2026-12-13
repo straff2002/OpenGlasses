@@ -52,6 +52,10 @@ out="${1:-$repo_root/_site}"
 # point here, so leaving them out made both catalogs 404 in every build. Pack source (src/), the
 # unsigned index.json copies and the READMEs stay unpublished. Publishing a new pack zip means
 # adding its path below; the signed catalog is what makes it installable, not its presence here.
+#
+# Also deliberately absent: docs/opportunity-assessment.md and docs/cross-vendor-ai-glasses-research.md.
+# They are internal strategy and research notes (August 2026, still under the OpenGlasses name), not
+# guides, nothing on the site or in the app links to them, and they stay readable in the repository.
 ALLOW=(
   index.html
   privacy.html
@@ -65,12 +69,10 @@ ALLOW=(
   README.zh-CN.md
   docs/BUILDING.md
   docs/CAPABILITIES.md
-  docs/cross-vendor-ai-glasses-research.md
-  docs/deployer-information-sheet.md
+    docs/deployer-information-sheet.md
   docs/field-assist-vault-guide.md
   docs/field-assist-vault-guide.pdf
-  docs/opportunity-assessment.md
-  docs/skillpack-authoring.md
+    docs/skillpack-authoring.md
   docs/support-reports-guide.md
   docs/support-reports-guide.pdf
   docs/webrtc/expert-client.html

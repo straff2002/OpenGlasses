@@ -42,8 +42,9 @@ its way* or *not yet available* for each manual set. Tested headless against the
 the in-memory stand-in. **No attachment has reached a physical phone from an office.**
 
 **Not built on the phone:** a person's choice to start `bulk` on a metered or relayed route,
-and a free-space check before a manual archive. The default app build links no transport and
-opens no `bulk` folder: there a job shows what it names and fetches nothing.
+and a free-space check before a manual archive. Every app build links the transport (since 2026-12-07), and opens
+no `bulk` folder until the phone joins an office: until then a job shows what it names and
+fetches nothing.
 
 **Builds on, unchanged:** the [manual assignment](README.md) (which phone may receive which
 archive), the vault archive and its publisher signature, the administrator key the vendor-signed

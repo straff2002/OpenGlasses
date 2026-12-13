@@ -234,9 +234,9 @@ final class OpenLoopCollectorTests: XCTestCase {
         XCTAssertEqual(OpenLoopSource.allCases, [
             .approval, .reminder, .goalStep, .digest, .agentResult, .draft, .waitingOnOthers,
             .watcherFinding, .askAgain, .jobReport, .jobCloseHeld, .partsRequest, .deferredTask,
-            .expertOrEscalation,
+            .expertOrEscalation, .unresolvedJob,
         ])
-        XCTAssertEqual(OpenLoopSource.allCases.compactMap(\.jobOrder), [0, 1, 2, 3, 4])
+        XCTAssertEqual(OpenLoopSource.allCases.compactMap(\.jobOrder), [0, 1, 2, 3, 4, 5])
         XCTAssertEqual(OpenLoopSource.allCases.filter { !$0.hasProducer },
                        [.draft, .waitingOnOthers, .watcherFinding, .askAgain])
     }

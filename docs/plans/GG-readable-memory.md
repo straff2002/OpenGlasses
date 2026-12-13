@@ -195,3 +195,10 @@ Where the code differed from this plan:
 
 Conversation search and export (DX), HUD browsing, cloud sync of memory, importing memories, and
 face or voice enrolments (their own screens already manage them).
+
+## Search box and large text (2026-12-02)
+
+The Memory search box now shows iOS's own "Search"; "Search memory" shrank at the largest text size.
+Nothing on the empty Memory screen is cut off from the default text size to the largest (simulator
+screenshots), though Apple's audit predicts it may be. See [Plan NE, "The other search boxes"](NE-settings-search-and-pins.md#the-other-search-boxes-2026-12-02).
+The phone check at the largest sizes is still owed.
