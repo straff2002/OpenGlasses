@@ -62,6 +62,12 @@ final class DirectReplySpeechStream {
     private var readingEvidence: @MainActor () -> ReadingEvidence? = { nil }
     /// Plan NN §5: what the reply may draw on while the job's vault has no manual. Nil otherwise.
     private var noManualEvidence: @MainActor () -> NoManualEvidence? = { nil }
+    /// A sentence that may not be said until the turn is over (`CloudSaveClaim`: one that says
+    /// something was saved, before the loop knows a call backs it). It and the rest of its
+    /// iteration are held back; `finish(reply:)` says what of the final reply is left. Nil — nothing held.
+    var holdSentence: (@MainActor (String) -> Bool)?
+    /// A sentence of this iteration was held, so nothing more of it is queued.
+    private var holdingIteration = false
 
     init(speaker: any StreamedReplySpeaking, rules: StreamSpeechGate.Rules = .default,
          isCurrent: @escaping @MainActor () -> Bool = { true },
@@ -127,6 +133,7 @@ final class DirectReplySpeechStream {
         }
         iterationSentences = []
         iterationStart = queue?.sentenceCount ?? 0
+        holdingIteration = false
     }
 
     /// `speak:` — the reply is final. `pageCorrections` are the `Source:` lines the cited-page check
@@ -207,6 +214,12 @@ final class DirectReplySpeechStream {
     }
 
     private func enqueue(_ released: [String]) {
+        guard !holdingIteration else { return }
+        var released = released
+        if let holdSentence, let held = released.firstIndex(where: { holdSentence($0) }) {
+            holdingIteration = true
+            released = Array(released[..<held])
+        }
         let sentences = screened(released)
         guard !sentences.isEmpty, let speaker else { return }
         if queue == nil {

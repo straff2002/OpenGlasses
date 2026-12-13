@@ -44,6 +44,18 @@ final class PhoneOnlyBuildTests: XCTestCase {
         XCTAssertFalse(display.hasDisplayCapability)
     }
 
+    /// Plan IG: a saved HeyCyan camera choice cannot bring the BLE glasses camera into this binary.
+    func testSavedHeyCyanChoiceCannotEnableTheBLECamera() async {
+        let stored = UserDefaults.standard.object(forKey: "cameraBackend")
+        defer { UserDefaults.standard.set(stored, forKey: "cameraBackend") }
+        Config.cameraBackend = .heyCyan
+        let camera = GlassesBackendFactory.camera()
+        XCTAssertFalse(camera.isReady(configuringIfNeeded: true))
+        XCTAssertFalse(camera.judgesItsOwnLink)
+        do { _ = try await camera.capturePhoto(); XCTFail("No glasses in this binary") }
+        catch { XCTAssertTrue(error is WearablesBootstrap.Unavailable) }
+    }
+
     // MARK: - Nothing a person can reach or hear says glasses
 
     func testNoRegisteredToolMentionsGlasses() {

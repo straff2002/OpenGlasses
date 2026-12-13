@@ -1,0 +1,166 @@
+# HeyCyan glasses: hardware check (tester checklist)
+
+For whoever holds a pair of HeyCyan-compatible glasses and a build of the app with the glasses features
+(not the phone-only store build). Nothing here has been run yet; every step is owed. The protocol is
+described in `docs/heycyan-protocol.md` and the plan in `docs/plans/IG-heycyan-glasses-backend.md`.
+
+Work through the steps in order: each one depends on the one before. When a step does not give the
+expected result, stop there and send back what it asks for.
+
+**What never to send back:** hotspot names or passwords, Bluetooth addresses, serial numbers, keys, or
+photos of people. The frame log already withholds photo and audio contents and hotspot announcements; do
+not paste anything it withheld from another tool.
+
+**Where things are:** Settings → Advanced & Support → Advanced → Developer → HeyCyan Glasses. "HeyCyan glasses check" is the
+check screen; "Use the HeyCyan camera" switches the app's camera to the glasses from the next launch.
+
+## 0. Before you start
+
+- Charge the glasses above 30 % (photos are refused at about 20 %, and the glasses say "battery low").
+- Pair them in the vendor's own app once, and note whether that app asked you to bind or authorise them.
+- Note: the glasses model as sold, the firmware the vendor's app shows, the iPhone model and iOS version.
+
+**Send back:** those four facts.
+
+## 1. Scan
+
+Open the check screen and tap **Scan for glasses**.
+
+**Expected:** the glasses appear by name within about 10 s. If not, turn on **Show every named device**.
+
+**Send back:** the advertised name pattern (for example `M02_` followed by four characters; leave the
+four characters out), and whether it appeared only with **Show every named device** on.
+
+## 2. Connect and identify
+
+Tap the glasses' row. Watch **Link**.
+
+**Expected:** `connecting` → `discovering` → `opening` → `ready` within about 10 s. The **Glasses** section
+fills in: Bluetooth and Wi-Fi firmware and hardware strings, battery, a model byte and **Write size**.
+If **Link** shows `notThisFamily`, the glasses lack the expected service: stop here.
+
+**Send back:** the final link phase; the four firmware/hardware strings; the battery reading; the model
+byte; the write size and type; and the first 20 lines of the frame log (copy them by selecting the text).
+
+## 3. Lock state
+
+Read **Lock**.
+
+**Expected:** `open`, or `unknown` if no control reply has come yet. If it shows `locked`, the screen shows
+the unlock instruction.
+
+If locked: open the vendor's app, let it connect, close it, return, and tap **Check again**. Expected: the
+lock reads `open`. Then restart the glasses and check again: we expect `locked` to come back.
+
+**Send back:** the lock state before and after, and whether a restart brought the lock back.
+
+## 4. First test photo (default sequence)
+
+Leave **Capture sequence** on "AI photo only" and **Quality** on 2. Tap **Take test photo** with the
+glasses pointed at something without people in view.
+
+**Expected:** a photo appears within about 10 s with its size, kilobytes and seconds, for example
+"512×384, 22.0 KB in 5.1 s". If it fails, the message says why (locked, microphone on, not taken,
+transfer failed).
+
+**Send back:** the summary line or the error, and the frame log lines from the `0x41` request to the end
+of the transfer (block bodies are already withheld).
+
+## 5. The other sequence and qualities
+
+Switch **Capture sequence** to "Quality, then shutter" and take one photo. Then back to "AI photo only"
+and take one each at quality 0, 3 and 5.
+
+**Expected:** each photo or a clear error. One of the two sequences may not store a photo on some firmware
+(that is what the switch is for).
+
+**Send back:** for each, the summary line or the error, and whether the glasses made a shutter sound twice
+for a single tap (they must not).
+
+## 6. Two taps in a row
+
+Tap **Take test photo** twice quickly.
+
+**Expected:** the second waits for the first; both arrive, or the second fails "busy" after 15 s. Never
+two photos for one tap, and never the first photo shown again as the second.
+
+**Send back:** what each tap returned.
+
+## 7. Short request forms
+
+Turn on **Short request forms**, tap **Disconnect**, then **Connect**.
+
+**Expected:** the same readings as step 2.
+
+**Send back:** whether version, battery and model still filled in, and the first 20 log lines.
+
+## 8. Microphone
+
+Turn **Short request forms** off again. Tap **Start the glasses microphone**.
+
+**Expected:** a beep from the glasses; **Audio packets** climbs by about 50 a second. Tap **Take test
+photo** while it runs: it is refused, saying the microphone is in use. Tap **Stop the glasses microphone**: the
+count stops. A test photo right after the stop works.
+
+**Send back:** the packet rate you saw over about 10 s, any "stopped sending audio" message, the refusal
+text, and whether the photo after stopping worked.
+
+## 9. The glasses' own voice
+
+Say the glasses' own wake word (or press their AI button) and wait for them to finish. Then take a test
+photo.
+
+**Expected:** **Last event** shows the voice activation and then the end of the voice window; the photo
+works, or is delayed about a second while the app releases the voice mode.
+
+**Send back:** the events seen and the photo result.
+
+## 10. Losing the link
+
+Start a test photo and, while it transfers, walk out of range or switch the glasses off.
+
+**Expected:** the photo fails "not connected" within a few seconds, **Link** shows `disconnected`, and
+the app does not reconnect by itself. **Connect** brings it back.
+
+**Send back:** the error text and how long it took.
+
+## 11. The app's camera
+
+Turn on **Use the HeyCyan camera**, quit the app fully, reopen it, and connect on the check screen. Then
+ask the assistant to take a photo, or use the app's photo button.
+
+**Expected:** the photo comes from the glasses after a few seconds. Live preview, recording and
+broadcasting say the glasses have no live camera feed.
+
+**Send back:** what the assistant said and whether the photo was the glasses' view. Turn the switch back
+off afterwards and relaunch.
+
+## 12. Audio route
+
+With the glasses paired as a Bluetooth headset in iOS Settings, start a voice session in the app.
+
+**Expected:** the app's microphone route names the glasses and the wearer is heard.
+
+**Send back:** the route name the app shows and whether speech was recognised.
+
+## 13. Things other clients reported — confirm or refute
+
+Each of these is a reading from someone else's glasses. Note the model and firmware with each answer.
+
+1. **One app at a time.** With the vendor's app open in the background, does our scan find the
+   glasses and does connect succeed? Then force-quit the vendor's app and repeat.
+2. **After unlocking.** On a locked unit: open the vendor's app until it shows connected, force-quit
+   it, return to the check screen. Does the lock state change to open without restarting the glasses?
+3. **Photo times by quality.** Ten test photos at each quality: size in bytes, pixel size, seconds.
+   Reported: about 4–6 s at the lowest, 12–23 s at the next.
+4. **Microphone then photo.** Start the microphone, stop it, take a photo at once, then again after
+   one second. Which succeed, and how long does each take?
+5. **Wake word.** Say the glasses' wake word with the check screen open. Which event appears in the
+   frame log, and does a test photo work straight after? After 10 s?
+6. **Call route.** Take a phone call through the glasses, hang up, then press the glasses' camera
+   button. Does a photo-ready event still appear?
+7. **Screen off.** Start the microphone, lock the phone for 30 s, unlock. Did the packet count keep
+   rising while locked?
+8. **Bluetooth settings.** Do the glasses appear in the phone's Bluetooth settings as an audio
+   device if they were never paired with the vendor's app?
+

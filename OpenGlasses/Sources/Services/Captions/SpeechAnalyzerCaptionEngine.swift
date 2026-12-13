@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreMedia
 import Foundation
 import Speech
 
@@ -183,9 +184,10 @@ final class CaptionAnalyzerAudioFeed: @unchecked Sendable {
 
 /// Long-form on-device captions through `SpeechAnalyzer` + `SpeechTranscriber` (iOS 26). One
 /// engine per recognition session: `start` checks the locale and its model, then runs until
-/// `stop`, with no restart between results. Volatile results are the live line; finals are
-/// committed captions. The live engine needs a device; the policy and the result mapping it
-/// relies on are tested (`CaptionEnginePolicy`).
+/// `stop`, with no restart between results. Results are assembled by audio range
+/// (`CaptionSegmentAssembler`): what is finalised is committed, what is not is the live line.
+/// The live engine needs a device; the policy and the assembly it relies on are tested
+/// (`CaptionEnginePolicy`, `CaptionSegmentAssembler`).
 @MainActor
 final class SpeechAnalyzerCaptionEngine {
 
@@ -212,6 +214,7 @@ final class SpeechAnalyzerCaptionEngine {
 
     /// The live line not yet finalised, which `stop` hands back so the caller can commit it.
     private(set) var volatileText = ""
+    private var assembler = CaptionSegmentAssembler()
 
     private var analyzer: SpeechAnalyzer?
     private var setupTask: Task<Void, Never>?
@@ -274,7 +277,12 @@ final class SpeechAnalyzerCaptionEngine {
                 do {
                     for try await result in transcriber.results {
                         guard let self, !self.stopped else { return }
-                        self.handle(text: String(result.text.characters), isFinal: result.isFinal)
+                        self.handle(CaptionSegmentAssembler.Result(
+                            start: Self.seconds(result.range.start),
+                            end: Self.seconds(result.range.end),
+                            text: String(result.text.characters),
+                            isFinal: result.isFinal,
+                            finalizedThrough: Self.seconds(result.resultsFinalizationTime)))
                     }
                 } catch {
                     self?.fail(error)
@@ -290,16 +298,18 @@ final class SpeechAnalyzerCaptionEngine {
         }
     }
 
-    private func handle(text: String, isFinal: Bool) {
-        guard let event = CaptionEnginePolicy.event(text: text, isFinal: isFinal) else {
-            if isFinal { volatileText = "" }
-            return
-        }
-        switch event {
-        case .volatile(let line): volatileText = line
-        case .final: volatileText = ""
-        }
-        onEvent?(event)
+    /// One result through the assembler: what it commits, then the live line. The assembler keeps
+    /// results by audio range, so a clause the transcriber finalised without sending again is
+    /// committed and not overwritten by the next volatile result.
+    private func handle(_ result: CaptionSegmentAssembler.Result) {
+        let events = assembler.apply(result)
+        volatileText = assembler.liveText
+        for event in events { onEvent?(event) }
+    }
+
+    /// A `CMTime` as seconds, or nil when it is not a number (invalid, indefinite, infinite).
+    private nonisolated static func seconds(_ time: CMTime) -> Double? {
+        time.isValid && time.isNumeric ? time.seconds : nil
     }
 
     private func fail(_ error: Error) {

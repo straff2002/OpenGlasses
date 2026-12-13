@@ -828,7 +828,12 @@ enum LocalToolLoop {
     /// ordinary result, so a refused correction backed "I've logged it". `ReadingCorrectionTests`
     /// runs the real tool's refusals against this.
     static func isRefusedReading(_ executed: Executed) -> Bool {
-        executed.call.name == "reading" && readingRefusals.contains(where: executed.result.text.hasPrefix)
+        executed.call.name == "reading" && isReadingRefusal(executed.result.text)
+    }
+
+    /// Whether a `reading` tool's answer is one of its worded refusals.
+    static func isReadingRefusal(_ result: String) -> Bool {
+        readingRefusals.contains(where: result.hasPrefix)
     }
 
     private static let readingRefusals = [

@@ -477,3 +477,24 @@ under the switch that already writes the same words as a kept session.
 - A setting for the analyzer: the switch has no UI.
 - New user-facing strings: none in P0–P2. P5 adds the Action items section's strings, the
   reminder notes' labels and two messages; the catalog sync is a separate PR.
+
+## Follow-up 2026-12-13: results assembled by audio range
+
+Status unchanged; P3's device pass is still owed and gains one check.
+
+`SpeechAnalyzerCaptionEngine` read each volatile result as the whole live line and committed text
+only on a result marked final. Apple's contract allows otherwise: a transcriber need not send a
+volatile result again when finalising it left it unchanged, and a later result's
+`resultsFinalizationTime` passing the end of its range is the only notice. Such a clause was
+overwritten by the next volatile result and never reached the transcript, the summary or the kept
+session.
+
+`CaptionSegmentAssembler` (pure) now keeps unfinalised results by `range`. A new result replaces
+the ones it overlaps; anything the finalization time has passed is committed, in audio order;
+what is left is the live line. A result for audio already final is not committed again, and a
+result with no usable range is read the old way. `CaptionSegmentAssemblerTests` (12 cases).
+
+**P3 gains:** over a long meeting, compare the kept transcript with what was said for dropped or
+doubled clauses, in a language whose model finalises in long segments as well as in English. How
+often `SpeechTranscriber` finalises without resending is not known; the fix is to the contract,
+not to a measured rate.
