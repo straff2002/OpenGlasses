@@ -114,13 +114,19 @@ Only once a tester's hardware pass has shown the family works.
 Rokid and Android XR are a case each in `GlassesFamily` and `CameraBackendChoice`, a descriptor, a
 backend in `GlassesBackendFactory` and a `GlassesFamilyStatus` reading. The screens need no rewrite.
 
+## Camera turns on glasses that only take photos
+
+"What am I looking at" works on HeyCyan glasses. Smart camera asks `SmartCameraPolicy.captureRoute` how
+the reachable glasses give a picture: Meta's glasses give a frame from a stream started for the turn;
+glasses with stills and no stream are asked for one photo, through the same privacy chokepoint
+(`filteredStill(for:source: .photoOnly)`). It costs the glasses' photo time (4–6 s measured by others
+at the default size) on every camera turn, and a pair that is away sends no picture and never the
+phone's. The voice design around that wait (a sound while the photo comes, IG P6) is still later work.
+
 ## Not in this plan
 
 - Any change to `CameraService`'s structure, or a live backend swap.
 - Teaching `GlassesConnectionService` or `AppState.isConnected` about HeyCyan.
-- Smart-camera vision turns on HeyCyan glasses: `SmartCameraPolicy` asks Meta's link, and a photo per
-  turn is IG P6's design. With HeyCyan chosen, a vision turn gets no glasses picture; the explicit photo
-  ("take a photo") uses the glasses.
 - Managed (organisation) onboarding's glasses page, which stays Meta's.
 
 ## Meta sites gated on the chosen family

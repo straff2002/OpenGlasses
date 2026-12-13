@@ -9325,6 +9325,26 @@ class AppState: ObservableObject, AppStateProtocol {
             if still.unavailableReason?.mayFallBackToCapture != true { return nil }
         }
 
+        // Plan OC: glasses that take photos and stream nothing have no frame to wait for and are
+        // not on Meta's link. Reachable ones are asked for one photo, through the same chokepoint;
+        // `activeCapabilities` is nil for a pair that is away, so this never reaches for the phone.
+        let reachable = cameraService.activeCapabilities
+        if SmartCameraPolicy.captureRoute(liveFrames: reachable?.liveFrames,
+                                          stillCapture: reachable?.stillCapture) == .photo {
+            let grabStartedAt = Date()
+            defer { TurnRecorder.addFrameGrabTime(since: grabStartedAt) }
+            let captured = await cameraService.filteredStill(for: scope, source: .photoOnly)
+            guard cameraService.lastCaptureSource == .glasses,
+                  let photoData = captured.jpegData(compressionQuality: Config.geminiLiveVideoJPEGQuality),
+                  !LLMImagePreparer.isDegenerate(photoData) else {
+                PrivacyLog.camera(.glasses, .captureRejected,
+                                  detail: PrivacyToken(captured.unavailableReason?.rawValue ?? "noStill"))
+                return nil
+            }
+            PrivacyLog.camera(.glasses, .photoCaptured)
+            return photoData
+        }
+
         // Plan JW P0: with the glasses link down a glasses capture cannot succeed, and trying ran
         // the three-attempt permission check (about eight seconds) before the model was called. No
         // picture, at once — and never the phone camera in its place for a capture nobody framed.
