@@ -45,6 +45,13 @@ enum GlassesSupportPolicy {
     }
     static var overrideForTesting: Verdict?
 
+    /// Plan OC: whether Meta's side may run unattended now — the launch configure, observing Meta's
+    /// link, the launch and foreground registration reads, the permission reads. False on a copy
+    /// without glasses, and while a family that does not use Meta's SDK is chosen.
+    static var metaLinkRuns: Bool {
+        GlassesFamilyGate.metaLinkRuns(family: GlassesFamily.chosen, glassesSupported: isSupported)
+    }
+
     // The fragments tool descriptions and model prompts share. Spelled here so a description stays
     // one literal, and so the beta's wording is the same text it always was.
     #if AVENKIN_PHONE_ONLY

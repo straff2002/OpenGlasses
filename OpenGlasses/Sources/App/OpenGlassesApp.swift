@@ -331,7 +331,8 @@ struct OpenGlassesApp: App {
         // state check behave exactly as before. Everything else goes through
         // WearablesBootstrap.ensureConfigured() on demand, so a user who never reaches here can
         // still connect without trapping — see WearablesBootstrap for the desync this fixes.
-        if Config.isPastOnboarding {
+        // Plan OC: not while another glasses family is chosen; Meta's SDK has no part in it.
+        if Config.isPastOnboarding, GlassesSupportPolicy.metaLinkRuns {
             configureWearables()
         }
         NetworkMonitorService.register()
@@ -940,7 +941,8 @@ struct OpenGlassesApp: App {
                     appState.liveActivityManager.start(glassesName: appState.glassesService.deviceName ?? "Avenkin")
                     appState.updateLiveActivity()
                 }
-                if Config.isPastOnboarding {
+                // Plan OC: Meta's registration is read only for Meta's glasses.
+                if Config.isPastOnboarding, GlassesSupportPolicy.metaLinkRuns {
                     Task { @MainActor in
                         // Give onOpenURL time to process any pending Meta Auth callbacks
                         try? await Task.sleep(nanoseconds: 1_500_000_000)
@@ -1368,6 +1370,17 @@ class AppState: ObservableObject, AppStateProtocol {
     ///   or after re-pairing) for the link to come up, and report it if it does not. Onboarding
     ///   passes `false`: it is after the registration, and reports that itself.
     func connectGlasses(awaitLink: Bool = true) async {
+        #if !AVENKIN_PHONE_ONLY
+        // Plan OC: with HeyCyan glasses chosen, Connect means them — one connect to the remembered
+        // pair, and nothing of Meta's (no registration, no permission, no wait on Meta's link).
+        if !GlassesFamily.chosen.descriptor.usesMetaSDK {
+            if !HeyCyanGlassesSession.shared.connectRemembered() {
+                errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
+                errorMessageIsGlassesConnection = true
+            }
+            return
+        }
+        #endif
         resumeGlasses()
         guard !isConnected else { return }
         isConnectingGlasses = true
@@ -4755,7 +4768,9 @@ class AppState: ObservableObject, AppStateProtocol {
         // The route-change observer is SDK-free and wanted on every copy; the SDK observers and
         // the automatic connect are not started on a copy that offers no glasses.
         observeGlassesConnection()
-        if GlassesSupportPolicy.isSupported {
+        // Plan OC: Meta's observers and launch check only for Meta's glasses. Another family's
+        // link is its own (HeyCyan glasses connect only when the wearer presses Connect).
+        if GlassesSupportPolicy.metaLinkRuns {
             // Start glasses observers (requires Wearables.configure() first)
             glassesService.startObserving()
             autoConnectGlasses()
@@ -6044,6 +6059,9 @@ class AppState: ObservableObject, AppStateProtocol {
         }
 
         #if !AVENKIN_PHONE_ONLY
+        // Plan OC: the registration listener is Meta's. With another family chosen at launch it
+        // stays off, and the SDK unconfigured, for this run; the route observer above still runs.
+        guard GlassesSupportPolicy.metaLinkRuns else { return }
         // Every SDK access below traps if configure() never succeeded. Registration stays at 0 and
         // the UI shows the unregistered state, which is the honest outcome.
         guard WearablesBootstrap.ensureConfigured() else {
@@ -6137,7 +6155,9 @@ class AppState: ObservableObject, AppStateProtocol {
             // Bluetooth route churn can destabilize registration state transitions. Only someone
             // with glasses has a registration to protect, and the wait never cancels the start:
             // phone-first, the wake word comes up on whatever mic there is (`WakeLaunchPolicy`).
-            if WakeLaunchPolicy.awaitsRegistrationOnLaunch(stateRaw: registrationStateRaw,
+            // Plan OC: there is no Meta registration to protect while another family is chosen.
+            if GlassesSupportPolicy.metaLinkRuns,
+               WakeLaunchPolicy.awaitsRegistrationOnLaunch(stateRaw: registrationStateRaw,
                                                            glassesAdded: glassesAdded) {
                 addDebugEvent("Wake word auto-start deferred: registration state=\(registrationStateRaw)")
                 let settled = await waitForRegistration(minState: 3, timeoutSeconds: 20)

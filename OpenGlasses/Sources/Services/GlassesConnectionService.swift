@@ -80,13 +80,17 @@ class GlassesConnectionService: ObservableObject {
     /// - Parameters:
     ///   - source: `nil` means the Meta SDK. Built here rather than as a default argument because
     ///     a default argument is evaluated nonisolated and the source is main-actor bound.
-    ///   - observeNow: start observing at once. `nil` means "when the user is past onboarding", so
+    ///   - observeNow: start observing at once. `nil` means "when the user is past onboarding, with
+    ///     Meta's glasses chosen", so
     ///     the SDK's Bluetooth prompt still waits until they've reached for the glasses.
     ///     `isPastOnboarding` rather than `hasCompletedOnboarding`: the narrower flag left anyone
     ///     who saved an API key without finishing onboarding permanently unobserved.
     init(source: GlassesLinkSource? = nil, observeNow: Bool? = nil) {
         self.source = source ?? GlassesBackendFactory.link()
-        if observeNow ?? Config.isPastOnboarding {
+        // Plan OC: this service is Meta's link, so it watches only while Meta's glasses are the
+        // family chosen. With another family chosen it stays at "no glasses added" and never
+        // configures Meta's SDK; choosing Meta's glasses starts it (`startObserving()`).
+        if observeNow ?? (Config.isPastOnboarding && GlassesFamily.chosen.descriptor.usesMetaSDK) {
             startObserving()
         }
     }

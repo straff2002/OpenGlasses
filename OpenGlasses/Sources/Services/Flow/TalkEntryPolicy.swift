@@ -236,6 +236,9 @@ enum SessionCardGlassesPill {
         case hint
         /// Connecting: nothing to do but wait.
         case none
+        /// Connect the chosen pair, once: HeyCyan glasses, which never reconnect by themselves and
+        /// whose connect is a moment's Bluetooth link, not Meta's registration wait (Plan OC).
+        case connect
     }
 
     struct Presentation: Equatable {
@@ -248,6 +251,8 @@ enum SessionCardGlassesPill {
         /// VoiceOver label matches the visible word exactly; the hint names the tap action.
         var accessibilityLabel: String { word }
         let accessibilityHint: String
+        /// What a `.hint` says, when it is not Meta's away hint (Plan OC).
+        var hint: String? = nil
     }
 
     /// Whether the card mentions glasses at all: only while this phone has a pair added — registered
@@ -313,6 +318,41 @@ enum SessionCardGlassesPill {
             return "Glasses are out of reach — put them on, or see \(glassesSettings)."
         }
         #endif
+    }
+}
+
+// MARK: - Session card: glasses pill for the chosen family (Plan OC)
+
+extension SessionCardGlassesPill {
+
+    /// The pill for whichever glasses family is chosen. Meta's is exactly
+    /// `presentation(link:stoodDown:glassesSupported:)`, read from Meta's link; HeyCyan's is read from
+    /// the HeyCyan session (`GlassesFamilyStatus`), and never from Meta's.
+    static func presentation(family: GlassesFamily, link: GlassesConnectionPhase, stoodDown: Bool,
+                             glassesSupported: Bool, heyCyan: HeyCyanLinkReading) -> Presentation? {
+        switch family {
+        case .meta:
+            return presentation(link: link, stoodDown: stoodDown, glassesSupported: glassesSupported)
+        case .heyCyan:
+            guard let pill = GlassesFamilyStatus.heyCyanPill(heyCyan, glassesSupported: glassesSupported) else {
+                return nil
+            }
+            let tint: SessionCardTint
+            switch pill.tone {
+            case .ok: tint = .ok
+            case .warn: tint = .warn
+            case .quiet: tint = .quiet
+            }
+            let action: Action
+            switch pill.action {
+            case .disconnect: action = .disconnect
+            case .connect: action = .connect
+            case .hint: action = .hint
+            case .none: action = .none
+            }
+            return Presentation(word: pill.word, tint: tint, showsLiveDot: pill.showsLiveDot, action: action,
+                                accessibilityHint: pill.accessibilityHint, hint: pill.hint)
+        }
     }
 }
 

@@ -33,6 +33,21 @@ final class HeyCyanGlassesSession: ObservableObject {
     @Published private(set) var microphonePackets = 0
     @Published private(set) var captureInProgress = false
 
+    // MARK: What a tester's report says (Plan OC P2)
+
+    /// How the last connect the wearer pressed ended.
+    @Published private(set) var lastConnect: HeyCyanConnectOutcome?
+    /// How the lock state was learnt.
+    @Published private(set) var lockSource: HeyCyanLockSource = .notYet
+    /// "Check again" presses on this connection.
+    @Published private(set) var lockChecks = 0
+    /// The last photo attempts, from the check screen and the app's camera alike.
+    @Published private(set) var captureAttempts = HeyCyanCaptureAttemptLog()
+    /// Blocks announced by the photo in flight, from its first block's header.
+    private var photoBlockTotal: Int?
+    /// A "Check again" is waiting for the glasses' answer.
+    private var lockCheckPending = false
+
     // MARK: Settings (the diagnostics screen changes them)
 
     var captureStrategy: HeyCyanCaptureMachine.Strategy {
@@ -93,6 +108,10 @@ final class HeyCyanGlassesSession: ObservableObject {
     // MARK: - Connection (explicit, wearer-chosen)
 
     func connect(to peripheralID: UUID) {
+        lastConnect = .inProgress
+        lockSource = .notYet
+        lockChecks = 0
+        lockCheckPending = false
         apply(session.handle(.connectRequested, at: clock()))
         assembler.reset()
         note("connecting to the chosen glasses")
@@ -101,18 +120,41 @@ final class HeyCyanGlassesSession: ObservableObject {
     }
 
     func disconnect() {
+        let wasLinked = session.phase != .idle && session.phase != .disconnected
         transport.disconnect()
         linkDown(reason: "disconnected by the wearer")
+        if wasLinked { lastConnect = .disconnectedByWearer }
     }
 
     /// Ask the glasses once more whether they are still locked (after the wearer returns).
     func reprobeLock() {
+        lockChecks += 1
+        lockCheckPending = true
         apply(session.handle(.reprobeLock, at: clock()))
     }
 
     // MARK: - Capture
 
     func capturePhoto() async throws -> Data {
+        let started = clock()
+        let quality = capture.quality.rawValue
+        let strategy = "\(capture.strategy)"
+        photoBlockTotal = nil
+        do {
+            let data = try await requestPhoto()
+            captureAttempts.record(HeyCyanCaptureAttempt(quality: quality, strategy: strategy, blocks: photoBlockTotal,
+                                                         seconds: clock() - started, outcome: .photo(bytes: data.count)))
+            return data
+        } catch {
+            // The case name of a typed error only, never an error's text.
+            let reason = (error as? HeyCyanCaptureError).map { "\($0)" } ?? "other"
+            captureAttempts.record(HeyCyanCaptureAttempt(quality: quality, strategy: strategy, blocks: photoBlockTotal,
+                                                         seconds: clock() - started, outcome: .failed(reason: reason)))
+            throw error
+        }
+    }
+
+    private func requestPhoto() async throws -> Data {
         let id = nextRequestID
         nextRequestID += 1
         return try await withTaskCancellationHandler {
@@ -198,6 +240,8 @@ final class HeyCyanGlassesSession: ObservableObject {
     private func linkDown(reason: String?) {
         // The wearer's disconnect and the transport's own report of it arrive one after the other.
         guard session.phase != .disconnected, session.phase != .idle else { return }
+        lastConnect = session.phase == .ready ? .droppedAfterReady : .droppedBeforeReady
+        lockCheckPending = false
         let now = clock()
         assembler.reset()
         microphone.disconnected()
@@ -231,6 +275,7 @@ final class HeyCyanGlassesSession: ObservableObject {
         case .control(let reply):
             runCapture(.controlReply(reply))
         case .photoBlock(let block):
+            photoBlockTotal = Int(block.total)
             runCapture(.block(block))
         case .microphone(let frame):
             apply(microphone.receive(frame, at: now))
@@ -250,8 +295,14 @@ final class HeyCyanGlassesSession: ObservableObject {
             case .photoTaken: runCapture(.photoTaken)
             case .voiceActivated: note("glasses voice mode on")
             case .voiceWindowEnded: note("glasses voice mode ended")
-            case .lockChanged(let state): lock = state
-            case .phaseChanged(let next): phase = next
+            case .lockChanged(let state):
+                lock = state
+                lockSource = lockCheckPending ? .checkAgain : .reply
+                lockCheckPending = false
+            case .phaseChanged(let next):
+                phase = next
+                if next == .ready { lastConnect = .ready }
+                if next == .notThisFamily { lastConnect = .notThisFamily }
             }
         }
         battery = session.battery
@@ -342,5 +393,33 @@ final class HeyCyanGlassesSession: ObservableObject {
     }
 
     func clearLog() { log.clear() }
+}
+
+// MARK: - Readings for the glasses screens and the report (Plan OC)
+
+extension HeyCyanGlassesSession {
+
+    /// The link as the family-aware status reads it.
+    var linkReading: HeyCyanLinkReading {
+        HeyCyanLinkReading(hasChosenGlasses: Config.heyCyanPeripheralID != nil, phase: phase, lock: lock,
+                           microphoneOpen: microphoneOpen, batteryLevel: battery.map { Int($0.level) })
+    }
+
+    /// Connect the remembered pair, once. Nothing when no pair has been chosen.
+    @discardableResult
+    func connectRemembered() -> Bool {
+        guard let stored = Config.heyCyanPeripheralID, let id = UUID(uuidString: stored) else { return false }
+        connect(to: id)
+        return true
+    }
+
+    /// The support report's HeyCyan section, read now.
+    func reportRecord(cameraIsTheseGlasses: Bool) -> HeyCyanReportRecord {
+        HeyCyanReportRecord(
+            cameraIsTheseGlasses: cameraIsTheseGlasses, phase: phase, lock: lock, lockSource: lockSource,
+            lockChecks: lockChecks, version: version, deviceInformation: deviceInformation, battery: battery,
+            modelByte: capability?.model, maximumWriteLength: maximumWriteLength, writeType: writeType?.rawValue,
+            lastConnect: lastConnect, captures: captureAttempts.attempts, frameLog: log.entries)
+    }
 }
 #endif

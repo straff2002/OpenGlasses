@@ -1003,6 +1003,21 @@ struct GlassesSettingsView: View {
     @AppStorage("displayOfferAnswered") private var displayOfferAnswered = false
     @AppStorage("displayBackend") private var displayBackendRaw = DisplayBackendChoice.metaRayBan.rawValue
     @AppStorage("simpleModeEnabled") private var simpleModeEnabled = false
+    /// Plan OC: which glasses this person has, on its own key (`Config.cameraBackend`).
+    @AppStorage("cameraBackend") private var cameraBackendRaw = CameraBackendChoice.metaRayBan.rawValue
+
+    private var family: GlassesFamily {
+        GlassesFamily(CameraBackendChoice(rawValue: cameraBackendRaw) ?? .metaRayBan)
+    }
+
+    /// The family choice can be changed: drawn read-only where an organisation draws the glasses
+    /// area read-only.
+    private var familyChoiceEditable: Bool {
+        let area = adminGate.presentation(.area(.glasses))
+        return GlassesFamilyGate.choiceEditable(glassesSupported: GlassesSupportPolicy.isSupported,
+                                                glassesAreaShown: area.isShown,
+                                                glassesAreaEditable: area.isEditable)
+    }
 
     /// Display & HUD is among the hub's visible categories: not in Simple Mode, not where a
     /// lockdown locks it.
@@ -1057,7 +1072,10 @@ struct GlassesSettingsView: View {
     /// What shows above the settings while the glasses are not connected: the row to press, if
     /// there is one, and why they are not connected (Plan HX P3).
     private var connectRow: GlassesConnectRow? {
-        GlassesConnectRow(appState.glassesReachability)
+        // Meta's row, for Meta's glasses only: with another family chosen it would offer Meta AI
+        // to someone whose glasses have nothing to do with it (Plan OC).
+        guard family == .meta else { return nil }
+        return GlassesConnectRow(appState.glassesReachability)
     }
 
     /// Why the last glasses connect gave up, while nothing has fixed it since. Only the error class
@@ -1116,6 +1134,12 @@ struct GlassesSettingsView: View {
 
     var body: some View {
         Form {
+            // Plan OC: which glasses, first, then that family's own section.
+            GlassesFamilyChoiceSection(appState: appState, editable: familyChoiceEditable)
+            if family == .heyCyan {
+                HeyCyanGlassesSection(appState: appState)
+            }
+
             // The only way back while the glasses are not connected: the session card's pill no
             // longer starts a connect, so without this row there is nowhere to ask. What it is,
             // and the line under it that says why the glasses are not connected, is
@@ -1287,8 +1311,12 @@ struct GlassesSettingsView: View {
                     ),
                     info: "Only while the wake word listens on the glasses' own mic (Listen for the wake word on: Same as Microphone, with Glasses Mic) — that is what keeps their mic open. Listening on the iPhone holds nothing open on the glasses, so they never sleep and the wake word keeps listening on the phone when you take them off. Glasses you take off sleep after 30 seconds and wake when you put them back on. Glasses you're wearing stay awake however quiet it gets, unless this is on: then they also sleep after \(Config.autoSleepMinutes) minutes of silence, and wake when you take them off and put them on again, or tap to talk. Glasses that can't tell whether they're worn always sleep after that much silence. With push-to-talk, or listening off, nothing is held open and the glasses never sleep."
                 )
-                Button("Update Glasses App") { Task { await openGlassesAppUpdate() } }
-                Button("Update Glasses Firmware") { Task { await openGlassesFirmwareUpdate() } }
+                // Meta's own update screens, for Meta's glasses. HeyCyan glasses are updated in
+                // the HeyCyan app.
+                if family == .meta {
+                    Button("Update Glasses App") { Task { await openGlassesAppUpdate() } }
+                    Button("Update Glasses Firmware") { Task { await openGlassesFirmwareUpdate() } }
+                }
                 if let glassesUpdateError {
                     Text(glassesUpdateError)
                         .font(.caption)
@@ -1297,7 +1325,9 @@ struct GlassesSettingsView: View {
             } header: {
                 Text("Connected Glasses")
             } footer: {
-                Text("The glasses run their own companion app for developer access, updated separately from the firmware and from the Meta AI app on your phone. If streaming is refused as needing an update, this is usually the one to open.")
+                if family == .meta {
+                    Text("The glasses run their own companion app for developer access, updated separately from the firmware and from the Meta AI app on your phone. If streaming is refused as needing an update, this is usually the one to open.")
+                }
             }
 
             // Instant Replay rides the glasses camera's stream, so its switch lives here too.
@@ -1312,7 +1342,12 @@ struct GlassesSettingsView: View {
         // Opening this screen is when the line above is read, so the permission it is built on
         // is read again: it may have been allowed or taken back in Meta AI since launch. A read
         // only. It never leaves the app, and it does nothing unless the app is registered.
-        .task { await appState.glassesService.checkCameraPermission() }
+        // Not with another family chosen: Meta's permission is nothing to it (Plan OC).
+        .task {
+            guard GlassesFamilyGate.metaLinkRuns(family: family, glassesSupported: GlassesSupportPolicy.isSupported)
+            else { return }
+            await appState.glassesService.checkCameraPermission()
+        }
     }
 }
 #endif
