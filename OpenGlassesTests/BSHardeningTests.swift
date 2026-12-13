@@ -1,5 +1,6 @@
 import XCTest
 import UIKit
+import AVFoundation
 @testable import OpenGlasses
 
 /// Plan BS — transcript guard, broadcast geometry/clock/selector/compositor.
@@ -91,6 +92,96 @@ final class BSHardeningTests: XCTestCase {
         XCTAssertEqual(clock.take(frames: 1024), 1024)
         XCTAssertEqual(clock.take(frames: 512), 2048)
         XCTAssertEqual(clock.sampleTime, 2560)
+    }
+
+    /// Feeds `count` buffers of `frames` at `rate`, one buffer-length apart, from `start`.
+    /// Returns the arrival time the next buffer would have.
+    @discardableResult
+    private func feed(_ clock: inout BroadcastAudioClock, count: Int, frames: AVAudioFrameCount = 1600,
+                      rate: Double = 16_000, from start: TimeInterval) -> TimeInterval {
+        var arrival = start
+        for _ in 0..<count {
+            _ = clock.take(frames: frames, sampleRate: rate, arrival: arrival)
+            arrival += Double(frames) / rate
+        }
+        return arrival
+    }
+
+    func testAudioClockSteadyDeliveryNeverJumps() {
+        var clock = BroadcastAudioClock()
+        feed(&clock, count: 600, from: 1_000)   // a minute of 100 ms buffers
+        XCTAssertEqual(clock.sampleTime, 600 * 1600)
+        XCTAssertEqual(clock.gapsFilled, 0)
+    }
+
+    func testAudioClockFillsAConfirmedGap() {
+        var clock = BroadcastAudioClock()
+        let next = feed(&clock, count: 20, from: 50)          // 2 s of audio
+        // Two seconds with no buffers at all (a source handover), then steady delivery again.
+        let resumed = next + 2.0
+        feed(&clock, count: 20, from: resumed)
+        XCTAssertEqual(clock.gapsFilled, 1)
+        XCTAssertEqual(clock.samplesSkipped, 32_000, "the whole two seconds, as silence")
+        XCTAssertEqual(clock.sampleTime, 40 * 1600 + 32_000)
+    }
+
+    func testAudioClockDoesNotJumpBeforeTheGapIsConfirmed() {
+        var clock = BroadcastAudioClock()
+        let next = feed(&clock, count: 20, from: 50)
+        // Four buffers after the gap span 0.3 s of arrivals: not yet half a second.
+        feed(&clock, count: 4, from: next + 2.0)
+        XCTAssertEqual(clock.gapsFilled, 0)
+        XCTAssertEqual(clock.sampleTime, 24 * 1600)
+    }
+
+    func testAudioClockIgnoresALateDeliveryThatCatchesUp() {
+        var clock = BroadcastAudioClock()
+        let next = feed(&clock, count: 20, from: 50)
+        // Delivery stalls for 0.8 s and the eight held buffers then arrive together, followed by
+        // steady delivery. Nothing was lost, so nothing may be inserted.
+        let burst = next + 0.8
+        for _ in 0..<8 { _ = clock.take(frames: 1600, sampleRate: 16_000, arrival: burst) }
+        feed(&clock, count: 20, from: burst)
+        XCTAssertEqual(clock.gapsFilled, 0)
+        XCTAssertEqual(clock.sampleTime, 48 * 1600)
+    }
+
+    func testAudioClockJumpsByTheSmallestShortfallSeen() {
+        var clock = BroadcastAudioClock()
+        let next = feed(&clock, count: 20, from: 50)
+        // A one-second gap, and the first buffer after it is itself 0.3 s late on top.
+        _ = clock.take(frames: 1600, sampleRate: 16_000, arrival: next + 1.3)
+        feed(&clock, count: 10, from: next + 1.1)
+        XCTAssertEqual(clock.gapsFilled, 1)
+        XCTAssertEqual(clock.samplesSkipped, 16_000, "the gap, not the gap plus the jitter")
+    }
+
+    func testAudioClockToleratesJitterUnderTheTolerance() {
+        var clock = BroadcastAudioClock()
+        var arrival: TimeInterval = 10
+        for index in 0..<300 {
+            // Every third buffer is 80 ms late; the count never falls 100 ms behind.
+            let late = index % 3 == 1 ? 0.08 : 0
+            _ = clock.take(frames: 1600, sampleRate: 16_000, arrival: arrival + late)
+            arrival += 0.1
+        }
+        XCTAssertEqual(clock.gapsFilled, 0)
+    }
+
+    func testAudioClockRestartsItsMeasureWhenTheRateChanges() {
+        var clock = BroadcastAudioClock()
+        let next = feed(&clock, count: 10, from: 5)
+        // A different rate is a different count: no jump is read into the change itself.
+        feed(&clock, count: 20, frames: 4800, rate: 48_000, from: next + 3.0)
+        XCTAssertEqual(clock.gapsFilled, 0)
+        XCTAssertEqual(clock.sampleTime, 10 * 1600 + 20 * 4800)
+    }
+
+    func testAudioClockWithoutAnArrivalTimeOnlyCounts() {
+        var clock = BroadcastAudioClock()
+        XCTAssertEqual(clock.take(frames: 1024, sampleRate: 0, arrival: 5), 0)
+        XCTAssertEqual(clock.take(frames: 1024, sampleRate: 16_000, arrival: .nan), 1024)
+        XCTAssertEqual(clock.gapsFilled, 0)
     }
 
     // MARK: P3 — source selector
