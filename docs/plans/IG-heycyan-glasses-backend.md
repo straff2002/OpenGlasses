@@ -1,6 +1,7 @@
 # Plan IG — HeyCyan Glasses Connectivity
 
-**Status:** 📝 Drafted 2026-10-11 — no implementation. Hardware, firmware, protocol details,
+**Status:** 📝 Drafted 2026-10-11 — no implementation. Amended 2026-12-13 (the media index, a
+still over BLE, the two integration routes). Hardware, firmware, protocol details,
 vendor SDK redistribution terms, and the media-transfer flow need verification before a backend is
 selected. The first useful target is BLE control plus retrieval of a captured still; live frames
 are not part of the claim.
@@ -173,3 +174,50 @@ app reliably and pass through the same freshness and privacy boundaries as Meta 
    the existing filtered-still path express the correct treatment without exempting them?
 7. Is there a locally consumable video stream at all? P5 is a measurement decision, not a promised
    feature.
+
+## Amendment 2026-12-13: the media index, a still over BLE, and what is now known about each route
+
+Status unchanged: 📝 drafted, nothing implemented, no hardware. Since the draft, three independent
+working implementations of this glasses family have become readable: one over the vendor's iOS
+binary, one cross-platform wrapper of the vendor's binaries, and one in plain CoreBluetooth with no
+vendor code. None is ours, none was run by us, and the P0 gate (no guessed transport) stands. What
+they change:
+
+**Open decision 3 is mostly answered.** All three fetch `http://<address>/files/media.config`.
+Nothing reads `/manifest.json`. Record `media.config` as the expected index and keep the hardware
+check; the address still comes from the glasses over BLE, and one implementation probes several
+candidate hosts, so P3's host validation must allow a short allow-list rather than one fixed address.
+
+**The transfer sequence, as implemented by others** (P3 takes the shape, not the code): ask the
+glasses over BLE to raise Wi-Fi in transfer mode; join with `NEHotspotConfiguration` and `joinOnce`;
+make the glasses-side requests on a session with `allowsCellularAccess = false` and no proxy, bound
+to the hotspot interface; fetch the index; download; leave. Two reported limits to design for: the
+hotspot join needs a paid developer account's entitlement (a manual join in Settings is the
+fallback), and the glasses refuse to raise Wi-Fi under about 20% battery, so the failure message
+needs that reason.
+
+**A still can arrive over BLE.** The vendor's iOS binary exposes a callback that delivers an
+"AI photo" image over the BLE link with no Wi-Fi hop, and the plain-CoreBluetooth implementation
+receives a JPEG the same way. Size, resolution and latency are unmeasured. If it is a usable still
+and not a thumbnail, P4's still-only backend could ship without P3. That makes it the first thing to
+measure on hardware, ahead of the Wi-Fi flow. A thumbnail must never be presented as the photo.
+
+**Open decision 2, the two routes.**
+
+- *Vendor binary.* It exists for iOS (a static framework, device architecture only, so simulator
+  builds need a stub behind the seam). One wrapper redistributes it and says it has the vendor's
+  written permission. That permission is theirs. Ours would have to be asked for, and the
+  non-goal stands until it is.
+- *Clean-room CoreBluetooth.* Shown feasible by a working implementation: service `FEA8`, with
+  characteristics `FE10`/`FE11` reported, a short framed command format, and JPEG reassembly over
+  BLE. That description carries a copyleft licence, so it is a statement of wire facts to verify on
+  hardware and nothing more; P2's transport is written from our own captures.
+
+**Open decision 7 (live frames).** An RTSP client for a live preview has been written against this
+family (H.264 over RTP, interleaved on TCP, port and path taken from a per-device profile), and its
+authors say no model has been physically validated with it. P5 stays optional and unapproved; this
+only means the spike has something concrete to test.
+
+**Smaller facts.** The vendor's iOS binary has no callback for the glasses' voice button (the
+Android one does), so P1 cannot assume a hardware trigger on iOS; wearing detection and a
+voice-wakeup toggle are exposed.

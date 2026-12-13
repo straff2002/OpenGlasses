@@ -1,7 +1,8 @@
 # Plan GX — Photo-Checked Procedure Steps
 
-**Status:** 📝 Drafted 2026-10-02 — nothing implemented. Amended 2026-10-10 (reference photo) and
-2026-11-14 (how the model is asked, settle time, before/after rule, P3 scoring).
+**Status:** 📝 Drafted 2026-10-02 — nothing implemented. Amended 2026-10-10 (reference photo),
+2026-11-14 (how the model is asked, settle time, before/after rule, P3 scoring) and 2026-12-13 (late
+verdicts, work-area crop, common mistakes, a second look before a pass).
 **Track:** Field Assist (B2B). One of three gaps found when Field Assist was compared feature by
 feature against industrial remote-assistance products (with [GY](GY-procedure-from-narrated-recording.md)
 and [GZ](GZ-expert-annotations.md)).
@@ -368,3 +369,43 @@ run. **Tests:** `StepConditionAnswer` decoding for the three-way answer and `loc
 before/after rule with fixture frames); `StepCheckEvaluatorTests` (early photo is couldn't tell; a
 location `no` is couldn't tell; `refutes` is a fail, `inconclusive` is couldn't tell);
 `StepCheckPhrasingTests` (the remaining-time line).
+
+## Amendment 2026-12-13: a verdict for the step it was asked about, and three ways to ask better
+
+From a second look at adjacent step-checking work. Status unchanged: 📝 drafted, nothing
+implemented. That work checks continuously; this plan's spot-check decision stands, and its own notes
+back it (asking whether hands were on the part meant a step never finished).
+
+**1. A verdict belongs to the step it was asked about.** A cloud `condition` check can take seconds,
+and the technician can say "next" or "back" meanwhile. `StepCheckEvaluator` takes the step index and
+the procedure run's revision the check was started with, and a verdict that returns for any other
+step is recorded as a `step_check` event against its own step and **not applied or spoken as the
+current step's result**. The spoken line for a late verdict names its step ("Step 4's check came
+back: …") and is dropped if the wearer is mid-sentence.
+
+**2. Crop to the work area, and upscale a small crop.** A check may carry an optional `region`
+(a normalised rectangle, or a named anchor the reference photo defines). The still is cropped to it
+before assessment; a crop under 640 px on its long edge is upscaled to 640. The whole filtered frame
+is kept as the evidence photo, so the record shows what the camera saw, and the crop is taken from
+the filtered still, never the source pixels. Without `region`, nothing changes.
+
+**3. Common mistakes, stated to the model.** A check may carry `common_mistakes` (up to five short
+strings: "condensate trap fitted backwards"). They are appended to the `step_condition` instruction
+as things to look for, and a `refutes` answer says which one it saw when it matches. The validator
+bounds the count and length. They are also what the 2026-11-14 before/after rule's failing frames
+are usually examples of.
+
+**4. A second look before a pass, on the checks that warrant it.** For a `condition` check marked
+`confirm: true`, or on any step flagged safety-relevant, a `supports` answer is asked once more with
+the question inverted ("is there anything in this photo that shows the statement is false?"). A
+disagreement makes the verdict couldn't tell. A pass costs two calls on those checks only; fails and
+couldn't-tells cost one. This does not change the rule that a safety-critical step is never cleared
+by an AI verdict alone.
+
+**Phase.** Item 1 is P0 (the evaluator and the event) and must be in the first PR: it is a
+correctness rule, not a refinement. Items 2–4 are schema additions in P0 with their instruction text
+in P1. **Tests:** `StepCheckEvaluatorTests` (a verdict for a step the run has left is recorded and
+not applied; a verdict for a restarted step with a newer revision is not applied);
+`ProcedureCheckValidatorTests` (`region` bounds, `common_mistakes` limits); a crop test over a
+fixture image (the upscale threshold; the evidence photo is the whole frame);
+`StepConditionAnswer` tests for the disagreement rule.
