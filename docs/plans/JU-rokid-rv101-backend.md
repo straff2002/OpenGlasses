@@ -16,6 +16,12 @@ Rokid's own app's. We do not ship another app's identity, so this branch leaves 
 message and the session layer out. The lens also draws text only inside the AI scene the wearer
 opens with "Hi Rokid". Details: `docs/rokid-hardware-validation.md`, "Settled on hardware".
 
+**Glasses choice, 2026-12-14 (owner decision):** with Plan OC's "Which glasses" choice on main,
+Rokid is one of its families (`GlassesFamily.rokid`, stored as `CameraBackendChoice.rokidRV101`),
+offered in Devices & Privacy › Glasses and in onboarding, with its connection shown as not
+available yet (`Connection.notAvailableYet`: no setup steps, no Connect, no card pill, Meta's side
+off while chosen). The Developer panel keeps only the link probe.
+
 **Design added 2026-10-26 (no code):** three routes to the Rokid display, including an on-glasses
 AIUI agent with the phone as a Bluetooth LE peripheral, which needs no MFi; and a shared on-glasses
 HUD format, promoted from Plan BP's `WebHUDPayload`, for Meta's Web App surface and Rokid alike.
@@ -288,7 +294,8 @@ Agent Store reaches wearers outside mainland China, and under what agreement.
 - Failing that, whether to keep Rokid support to the BLE path and the Bluetooth-headset voice
   loop.
 - Whether Rokid appears in the public Display Backend picker before Phase 1, as EVEN G2 does, or
-  moves under Developer with the camera switch.
+  moves under Developer with the camera switch. (The camera side is settled: Rokid is in Plan OC's
+  glasses choice, shown as not available to connect yet; owner, 2026-12-14.)
 - ~~Which Rokid route leads~~ — **decided 2026-10-26:** B (CXR-L), with A only if B fails and C as
   the fallback, because the target is wearers outside mainland China (see "Three routes"). C0, the
   shared payload, is still worth building for Meta's Web App surface on its own.

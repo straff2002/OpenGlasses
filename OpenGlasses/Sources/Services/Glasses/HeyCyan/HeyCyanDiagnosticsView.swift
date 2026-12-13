@@ -3,10 +3,11 @@
 import SwiftUI
 import UIKit
 
-/// The Developer panel's HeyCyan glasses check (Plan IG). A plain hardware check screen for a
-/// tester holding a pair: choose and connect, read what the glasses say about themselves, see the
-/// lock, take a test photo and watch the frames go by. The ordered checklist that goes with it is
-/// `docs/heycyan-hardware-validation.md`.
+/// The HeyCyan "Glasses check" (Plan IG, wearer-facing since Plan OC): choose and connect, read what
+/// the glasses say about themselves, see the lock, take a test photo, and — behind a disclosure —
+/// watch the frames go by. Reached from Devices & Privacy › Glasses with HeyCyan chosen, and from the
+/// Developer panel. The ordered checklist that goes with it is `docs/heycyan-hardware-validation.md`;
+/// the wearer's own pairing flow is `HeyCyanPairingView`.
 ///
 /// The test photo is shown here and nowhere else: it is not saved, not sent and not filed to
 /// Photos. App captures go through `CameraService`, which applies the usual rules.
@@ -23,6 +24,7 @@ struct HeyCyanDiagnosticsView: View {
     @State private var photoError: String?
     @State private var microphoneError: String?
     @State private var chosenID: String? = Config.heyCyanPeripheralID
+    @State private var showsFrameLog = false
 
     @MainActor
     init(session: HeyCyanGlassesSession? = nil) {
@@ -39,7 +41,7 @@ struct HeyCyanDiagnosticsView: View {
             microphoneSection
             logSection
         }
-        .navigationTitle("HeyCyan glasses")
+        .navigationTitle("Glasses check")
         .onAppear {
             strategy = session.captureStrategy
             quality = session.photoQuality
@@ -58,9 +60,8 @@ struct HeyCyanDiagnosticsView: View {
 
     private var linkSection: some View {
         Section {
-            LabeledContent("Link") { Text(verbatim: session.phase.rawValue) }
+            LabeledContent("Link") { Text(HeyCyanPhaseWords.phase(session.phase)) }
             if let chosenID {
-                LabeledContent("Chosen glasses") { Text(verbatim: String(chosenID.prefix(8))) }
                 if session.phase == .idle || session.phase == .disconnected || session.phase == .notThisFamily {
                     Button("Connect") {
                         if let id = UUID(uuidString: chosenID) { session.connect(to: id) }
@@ -125,7 +126,7 @@ struct HeyCyanDiagnosticsView: View {
             if let length = session.maximumWriteLength, let type = session.writeType {
                 LabeledContent("Write size") { Text(verbatim: "\(length) bytes, \(type.rawValue)") }
             }
-            LabeledContent("Lock") { Text(verbatim: session.lock.rawValue) }
+            LabeledContent("Lock") { Text(HeyCyanPhaseWords.lock(session.lock)) }
             if session.lock == .locked {
                 Text(HeyCyanLockState.instruction)
                 Button("Check again") { session.reprobeLock() }
@@ -214,18 +215,42 @@ struct HeyCyanDiagnosticsView: View {
 
     // MARK: - Log
 
+    /// Behind a disclosure: the hex is for whoever reads a report, not for the wearer.
     private var logSection: some View {
         Section {
-            Button("Clear log") { session.clearLog() }
-            ForEach(session.log.entries.reversed()) { entry in
-                Text(verbatim: String(format: "%.2f ", entry.at) + entry.direction.rawValue + " " + entry.text)
-                    .font(.caption.monospaced())
-                    .textSelection(.enabled)
+            DisclosureGroup("Frame log", isExpanded: $showsFrameLog) {
+                Button("Clear log") { session.clearLog() }
+                ForEach(session.log.entries.reversed()) { entry in
+                    Text(verbatim: String(format: "%.2f ", entry.at) + entry.direction.rawValue + " " + entry.text)
+                        .font(.caption.monospaced())
+                        .textSelection(.enabled)
+                }
             }
-        } header: {
-            Text("Frame log")
         } footer: {
-            Text("The last 300 frames, newest first. Photo and audio contents are left out.")
+            Text("The last 300 frames, newest first. Photo and audio contents are left out. A support report carries the last 80.")
+        }
+    }
+}
+
+/// The link and lock in words, for the wearer-facing screens.
+enum HeyCyanPhaseWords {
+    static func phase(_ phase: HeyCyanLinkPhase) -> String {
+        switch phase {
+        case .idle: return String(localized: "Not connected")
+        case .connecting: return String(localized: "Connecting…")
+        case .discovering: return String(localized: "Finding the glasses' services…")
+        case .opening: return String(localized: "Reading the glasses…")
+        case .ready: return String(localized: "Connected")
+        case .notThisFamily: return String(localized: "Not HeyCyan glasses")
+        case .disconnected: return String(localized: "Disconnected")
+        }
+    }
+
+    static func lock(_ lock: HeyCyanLockState) -> String {
+        switch lock {
+        case .unknown: return String(localized: "Not known yet")
+        case .open: return String(localized: "Open")
+        case .locked: return String(localized: "Locked")
         }
     }
 }

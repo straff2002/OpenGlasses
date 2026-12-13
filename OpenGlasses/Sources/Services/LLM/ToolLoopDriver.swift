@@ -188,6 +188,10 @@ struct ProviderLoopAdapter {
     /// run (`RoundQuestion`): the question is the reply, and the answer comes next turn. Off means
     /// the loop asks for another round whatever the round's words say, as before.
     var endsOnQuestion = false
+    /// Hold a final reply to the save-claim rule (`CloudSaveClaim`): one that says something was
+    /// recorded when no call this turn backs it is asked for once more, and a second such reply has
+    /// the claim taken out. Set only on a job turn that did more than ask a question.
+    var checksSaveClaims = false
 }
 
 /// Whether the request being built is the loop's wrap-up, which offers the model no tool.
@@ -291,6 +295,25 @@ func runToolLoop(
                     return try adapter.finalize(AssistantTurn(
                         text: ToolLoopBudget.spoken(from: turnOutcomes, readsOnly: adapter.readsOnly)))
                 }
+            }
+            // "I've recorded that" with nothing this turn having recorded it. Asked once more with
+            // the tools still offered, and the claiming reply is not kept. A reply that still claims
+            // is said without the claim: the wearer is told it was not saved.
+            if adapter.checksSaveClaims,
+               CloudSaveClaim.isUnbacked(turn.text, calls: CloudSaveClaim.calls(from: turnOutcomes,
+                                                                               readsOnly: adapter.readsOnly)) {
+                if !reasked, let appendUserNote = adapter.appendUserNote {
+                    reasked = true
+                    PrivacyLog.model(.saveClaimReasked, characters: turn.text.count,
+                                     detail: PrivacyToken(adapter.label))
+                    appendUserNote(CloudSaveClaim.correction)
+                    continue
+                }
+                PrivacyLog.model(.saveClaimReplaced, characters: turn.text.count,
+                                 detail: PrivacyToken(adapter.label))
+                let text = try adapter.finalize(AssistantTurn(text: CloudSaveClaim.withoutClaims(turn.text)))
+                setStatus(.idle)
+                return text
             }
             let text = try adapter.finalize(turn)
             setStatus(.idle)

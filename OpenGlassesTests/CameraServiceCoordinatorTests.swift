@@ -425,6 +425,31 @@ final class CameraServiceCoordinatorTests: XCTestCase {
         XCTAssertEqual(backend.ensureCount, 0, "and it is never turned into the call that asks")
     }
 
+    // MARK: - Handing the camera to another backend (Plan OC)
+
+    func testAnIdleCameraIsHandedToAnotherBackend() async {
+        let first = MockCameraBackend(isReady: true)
+        let service = CameraService(backend: first)
+        let second = MockCameraBackend(isReady: false)
+        let swapped = await service.replaceBackendIfIdle { second }
+        XCTAssertTrue(swapped)
+        XCTAssertNil(service.activeCapabilities, "the camera now answers from the second backend")
+        second.ready = true
+        XCTAssertNotNil(service.activeCapabilities)
+    }
+
+    func testACameraWithAClaimKeepsItsBackend() async throws {
+        let first = MockCameraBackend(isReady: true)
+        let service = CameraService(backend: first)
+        try await service.claimStream(for: .smartCamera)
+        var made = false
+        let swapped = await service.replaceBackendIfIdle { made = true; return MockCameraBackend(isReady: false) }
+        XCTAssertFalse(swapped)
+        XCTAssertFalse(made, "no backend is built for a swap that does not happen")
+        XCTAssertNotNil(service.activeCapabilities, "still the first backend")
+        await service.releaseStream(for: .smartCamera)
+    }
+
     func testActiveCapabilitiesReflectReadiness() {
         let backend = MockCameraBackend(isReady: false)
         let service = CameraService(backend: backend)

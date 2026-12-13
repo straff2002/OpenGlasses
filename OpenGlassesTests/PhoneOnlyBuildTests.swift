@@ -56,6 +56,25 @@ final class PhoneOnlyBuildTests: XCTestCase {
         catch { XCTAssertTrue(error is WearablesBootstrap.Unavailable) }
     }
 
+    /// Plan OC: a saved glasses family cannot surface here. The stored answer reads as Meta's (the
+    /// default, which this binary has no SDK for), nothing of Meta's runs, the choice is not drawn,
+    /// and the card has no pill for HeyCyan glasses even with a pair remembered.
+    func testSavedGlassesFamilyCannotSurfaceTheChoiceOrAPill() {
+        let stored = UserDefaults.standard.object(forKey: "cameraBackend")
+        defer { UserDefaults.standard.set(stored, forKey: "cameraBackend") }
+        Config.cameraBackend = .heyCyan
+        XCTAssertEqual(GlassesFamily.chosen, .meta)
+        XCTAssertFalse(GlassesSupportPolicy.metaLinkRuns)
+        XCTAssertFalse(GlassesFamilyGate.choiceShown(glassesSupported: GlassesSupportPolicy.isSupported,
+                                                     glassesAreaShown: true))
+        let remembered = HeyCyanLinkReading(hasChosenGlasses: true, phase: .ready, lock: .open,
+                                            microphoneOpen: false, batteryLevel: 80)
+        XCTAssertNil(GlassesFamilyStatus.heyCyanPill(remembered, glassesSupported: GlassesSupportPolicy.isSupported))
+        XCTAssertNil(SessionCardGlassesPill.presentation(family: .heyCyan, link: .noGlassesAdded, stoodDown: false,
+                                                         glassesSupported: GlassesSupportPolicy.isSupported,
+                                                         heyCyan: remembered))
+    }
+
     // MARK: - Nothing a person can reach or hear says glasses
 
     func testNoRegisteredToolMentionsGlasses() {

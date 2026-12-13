@@ -1,0 +1,331 @@
+import Foundation
+import XCTest
+@testable import OpenGlasses
+
+/// Plan OC P0 — the glasses family: the descriptor table, the storage mapping, the gates that keep
+/// Meta quiet for another family, where the choice is drawn, and the family-aware status words.
+final class GlassesFamilyTests: XCTestCase {
+
+    // MARK: - Descriptor
+
+    func testMetaIsWhatTheAppWasWrittenAgainst() {
+        let meta = GlassesFamily.meta.descriptor
+        XCTAssertEqual(meta.capabilities, .meta)
+        XCTAssertEqual(meta.connection, .throughMetaAI)
+        XCTAssertTrue(meta.usesMetaSDK)
+        XCTAssertTrue(meta.reconnectsByItself)
+        XCTAssertTrue(meta.testedByUs)
+        XCTAssertTrue(meta.streamsLiveVideo)
+        XCTAssertEqual(meta.setupSteps, [.cameraPermission, .registerInMetaAI])
+    }
+
+    func testHeyCyanIsStillsOnlySlowNoLensAndUntested() {
+        let heyCyan = GlassesFamily.heyCyan.descriptor
+        XCTAssertFalse(heyCyan.streamsLiveVideo)
+        XCTAssertTrue(heyCyan.takesPhotos)
+        XCTAssertTrue(heyCyan.photosTakeSeconds)
+        XCTAssertFalse(heyCyan.capabilities.concurrentWithMic)
+        XCTAssertEqual(heyCyan.lens, .none)
+        XCTAssertEqual(heyCyan.connection, .bluetoothFromThisApp)
+        XCTAssertFalse(heyCyan.usesMetaSDK)
+        XCTAssertFalse(heyCyan.reconnectsByItself)
+        XCTAssertFalse(heyCyan.testedByUs)
+        XCTAssertEqual(heyCyan.setupSteps, [.closeTheirOwnApp, .pairAudioInBluetoothSettings, .scanAndConnect, .testPhoto])
+        // Nothing that needs live frames can run on it; a photo runs, announced as slow.
+        for feature in CameraDependentFeature.allCases where feature.requiresLiveFrames {
+            XCTAssertFalse(CameraFeatureGate.availability(of: feature, given: heyCyan.capabilities).isUsable,
+                           feature.rawValue)
+        }
+        XCTAssertEqual(CameraFeatureGate.availability(of: .photoCapture, given: heyCyan.capabilities),
+                       .degraded(String(localized: "Captures from these glasses take several seconds — they're fetched from the glasses rather than streamed.")))
+    }
+
+    /// Plan JU: Rokid glasses can be chosen, but nothing connects them yet, nothing is asked of the
+    /// wearer, and Meta's side stays quiet while they are chosen.
+    func testRokidCanBeChosenButNotConnected() {
+        let rokid = GlassesFamily.rokid.descriptor
+        XCTAssertEqual(rokid.connection, .notAvailableYet)
+        XCTAssertEqual(rokid.setupSteps, [])
+        XCTAssertEqual(rokid.lens, .allModels)
+        XCTAssertFalse(rokid.usesMetaSDK)
+        XCTAssertFalse(rokid.reconnectsByItself)
+        XCTAssertFalse(rokid.testedByUs)
+        XCTAssertFalse(rokid.streamsLiveVideo)
+    }
+
+    #if !AVENKIN_PHONE_ONLY
+    /// The table restates the backend's own declaration; the two must not drift.
+    @MainActor
+    func testTheTableMatchesTheHeyCyanBackend() {
+        XCTAssertEqual(GlassesFamily.heyCyan.descriptor.capabilities, HeyCyanCameraBackend.declaredCapabilities)
+    }
+
+    @MainActor
+    func testTheTableMatchesTheRokidBackend() {
+        XCTAssertEqual(GlassesFamily.rokid.descriptor.capabilities,
+                       RokidCameraBackend(transport: RokidCameraTransport()).capabilities)
+    }
+
+    /// A family the app cannot connect says only that, not what the glasses could do.
+    func testRokidWordsSayOnlyThatItCannotConnectYet() {
+        XCTAssertEqual(GlassesFamily.rokid.descriptor.abilityLines, [GlassesFamilyDescriptor.notAvailableYetLine])
+        XCTAssertTrue(GlassesFamily.rokid.choiceSubtitle.contains("Connecting isn't available yet"))
+        XCTAssertFalse(GlassesFamilyDescriptor.notAvailableYetLine.lowercased().contains("beta"))
+    }
+
+    func testTheWordsNameNoBetaAndSayEarlySupport() {
+        for family in GlassesFamily.allCases {
+            let words = [family.displayName, family.choiceSubtitle] + family.descriptor.abilityLines
+            for line in words {
+                XCTAssertFalse(line.lowercased().contains("beta"), line)
+            }
+        }
+        XCTAssertTrue(GlassesFamily.heyCyan.descriptor.abilityLines.contains(GlassesFamilyDescriptor.earlySupportLine))
+        XCTAssertFalse(GlassesFamily.meta.descriptor.abilityLines.contains(GlassesFamilyDescriptor.earlySupportLine))
+        XCTAssertTrue(GlassesFamilyDescriptor.earlySupportLine.contains("not yet tested on these glasses by us"))
+    }
+    #endif
+
+    // MARK: - Storage
+
+    func testTheFamilyIsStoredOnTheCameraBackendKeyOneToOne() {
+        for family in GlassesFamily.allCases {
+            XCTAssertEqual(GlassesFamily(family.cameraBackend), family)
+        }
+        for choice in CameraBackendChoice.allCases {
+            XCTAssertEqual(GlassesFamily(choice).cameraBackend, choice)
+        }
+        XCTAssertEqual(GlassesFamily.allCases.count, CameraBackendChoice.allCases.count)
+    }
+
+    #if !AVENKIN_PHONE_ONLY
+    func testChoosingWritesTheKeyAndTheDefaultIsMeta() {
+        let key = "cameraBackend"
+        let saved = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(saved, forKey: key) }
+        UserDefaults.standard.removeObject(forKey: key)
+        XCTAssertEqual(GlassesFamily.chosen, .meta, "nothing changes for anyone who never chooses")
+        GlassesFamily.choose(.heyCyan)
+        XCTAssertEqual(UserDefaults.standard.string(forKey: key), "heyCyan")
+        XCTAssertEqual(GlassesFamily.chosen, .heyCyan)
+        GlassesFamily.choose(.meta)
+        XCTAssertEqual(UserDefaults.standard.string(forKey: key), "metaRayBan")
+    }
+    #endif
+
+    // MARK: - Gates
+
+    func testMetaRunsOnlyForMetaOnACopyWithGlasses() {
+        let table: [(GlassesFamily, Bool, Bool)] = [
+            (.meta, true, true),
+            (.meta, false, false),
+            (.heyCyan, true, false),
+            (.heyCyan, false, false),
+            (.rokid, true, false),
+            (.rokid, false, false),
+        ]
+        for (family, supported, expected) in table {
+            XCTAssertEqual(GlassesFamilyGate.metaLinkRuns(family: family, glassesSupported: supported), expected,
+                           "\(family) supported=\(supported)")
+        }
+    }
+
+    func testTheCameraWaitsForARelaunchOnlyWhenTheChoiceMovedAwayFromIt() {
+        XCTAssertFalse(GlassesFamilyGate.cameraWaitsForRelaunch(chosen: .meta, cameraBuiltFor: nil))
+        XCTAssertFalse(GlassesFamilyGate.cameraWaitsForRelaunch(chosen: .meta, cameraBuiltFor: .meta))
+        XCTAssertFalse(GlassesFamilyGate.cameraWaitsForRelaunch(chosen: .heyCyan, cameraBuiltFor: .heyCyan))
+        XCTAssertTrue(GlassesFamilyGate.cameraWaitsForRelaunch(chosen: .heyCyan, cameraBuiltFor: .meta))
+        XCTAssertTrue(GlassesFamilyGate.cameraWaitsForRelaunch(chosen: .meta, cameraBuiltFor: .heyCyan))
+    }
+
+    /// Glasses chosen in onboarding work without reopening the app. Meta's glasses take the camera
+    /// in the same run only if Meta's launch setup was not skipped in it, and never a busy camera.
+    func testWhenTheCameraFollowsTheChoiceInTheSameRun() {
+        XCTAssertTrue(GlassesFamilyGate.cameraFollowsNow(to: .heyCyan, metaSetupSkipped: false, cameraIdle: true))
+        XCTAssertTrue(GlassesFamilyGate.cameraFollowsNow(to: .heyCyan, metaSetupSkipped: true, cameraIdle: true))
+        XCTAssertTrue(GlassesFamilyGate.cameraFollowsNow(to: .meta, metaSetupSkipped: false, cameraIdle: true))
+        XCTAssertFalse(GlassesFamilyGate.cameraFollowsNow(to: .meta, metaSetupSkipped: true, cameraIdle: true))
+        for family in GlassesFamily.allCases {
+            for skipped in [false, true] {
+                XCTAssertFalse(GlassesFamilyGate.cameraFollowsNow(to: family, metaSetupSkipped: skipped,
+                                                                  cameraIdle: false))
+            }
+        }
+    }
+
+    /// The phone-only build, and an organisation that hides the glasses area, never see the choice;
+    /// an organisation that draws it read-only sees it and cannot change it.
+    func testWhereTheChoiceIsDrawnAndChangeable() {
+        for supported in [false, true] {
+            for shown in [false, true] {
+                for editable in [false, true] {
+                    let drawn = GlassesFamilyGate.choiceShown(glassesSupported: supported, glassesAreaShown: shown)
+                    let changeable = GlassesFamilyGate.choiceEditable(glassesSupported: supported, glassesAreaShown: shown,
+                                                                      glassesAreaEditable: editable)
+                    XCTAssertEqual(drawn, supported && shown)
+                    XCTAssertEqual(changeable, supported && shown && editable)
+                }
+            }
+        }
+    }
+
+    /// The managed lockdown never hides the glasses area today (a technician still has to get the
+    /// glasses working), so the choice follows it wherever it stands.
+    func testTheGlassesAreaFollowsTheLockdown() {
+        let lockdown = ManagedLockdown.standard
+        XCTAssertFalse(SettingsLockPolicy.isLocked(.glasses, lockdown: lockdown, restricted: true))
+    }
+}
+
+/// Plan OC P0 — the status words for the chosen family: the card's pill and the glasses settings'
+/// top row, over every HeyCyan phase × lock × microphone, and Meta's words unchanged.
+final class GlassesFamilyStatusTests: XCTestCase {
+
+    private static let phases: [HeyCyanLinkPhase] = [.idle, .connecting, .discovering, .opening, .ready,
+                                                     .notThisFamily, .disconnected]
+    private static let locks: [HeyCyanLockState] = [.unknown, .open, .locked]
+
+    private func reading(_ phase: HeyCyanLinkPhase, _ lock: HeyCyanLockState = .unknown, microphone: Bool = false,
+                         chosen: Bool = true, battery: Int? = nil) -> HeyCyanLinkReading {
+        HeyCyanLinkReading(hasChosenGlasses: chosen, phase: phase, lock: lock, microphoneOpen: microphone,
+                           batteryLevel: battery)
+    }
+
+    func testNoPillWithoutAChosenPairOrOnACopyWithoutGlasses() {
+        for phase in Self.phases {
+            XCTAssertNil(GlassesFamilyStatus.heyCyanPill(reading(phase, chosen: false), glassesSupported: true))
+            XCTAssertNil(GlassesFamilyStatus.heyCyanPill(reading(phase), glassesSupported: false))
+        }
+    }
+
+    func testThePillOverEveryPhaseLockAndMicrophone() {
+        for phase in Self.phases {
+            for lock in Self.locks {
+                for microphone in [false, true] {
+                    let pill = GlassesFamilyStatus.heyCyanPill(reading(phase, lock, microphone: microphone),
+                                                               glassesSupported: true)
+                    let label = "\(phase)/\(lock)/\(microphone)"
+                    guard let pill else { return XCTFail(label) }
+                    switch phase {
+                    case .ready where lock == .locked:
+                        XCTAssertEqual(pill.word, "Glasses locked", label)
+                        XCTAssertEqual(pill.tone, .warn, label)
+                        XCTAssertEqual(pill.action, .hint, label)
+                        XCTAssertEqual(pill.hint, HeyCyanLockState.instruction, label)
+                    case .ready:
+                        XCTAssertEqual(pill.word, "Glasses attached", label)
+                        XCTAssertEqual(pill.tone, .ok, label)
+                        XCTAssertTrue(pill.showsLiveDot, label)
+                        XCTAssertEqual(pill.action, .disconnect, label)
+                    case .connecting, .discovering, .opening:
+                        XCTAssertEqual(pill.word, "Connecting…", label)
+                        XCTAssertEqual(pill.action, .none, label)
+                    case .notThisFamily:
+                        XCTAssertEqual(pill.action, .hint, label)
+                        XCTAssertEqual(pill.hint, GlassesFamilyStatus.notThisFamilyDetail, label)
+                    case .idle, .disconnected:
+                        XCTAssertEqual(pill.word, "Glasses away", label)
+                        XCTAssertEqual(pill.action, .connect, "\(label): they never reconnect by themselves")
+                    }
+                    // Not colour alone: a pill that is not fine also says so in its word.
+                    if pill.tone != .ok { XCTAssertNotEqual(pill.word, "Glasses attached", label) }
+                    XCTAssertFalse(pill.accessibilityHint.isEmpty, label)
+                }
+            }
+        }
+    }
+
+    func testTheSettingsRowOverEveryPhaseLockAndMicrophone() {
+        XCTAssertEqual(GlassesFamilyStatus.heyCyanRow(reading(.idle, chosen: false)).action, .pair)
+        for phase in Self.phases {
+            for lock in Self.locks {
+                for microphone in [false, true] {
+                    let row = GlassesFamilyStatus.heyCyanRow(reading(phase, lock, microphone: microphone, battery: 64))
+                    let label = "\(phase)/\(lock)/\(microphone)"
+                    switch phase {
+                    case .ready where lock == .locked:
+                        XCTAssertEqual(row.status, "Locked", label)
+                        XCTAssertEqual(row.action, .checkAgain, "\(label): one check per press, from a button")
+                        XCTAssertEqual(row.detail, HeyCyanLockState.instruction, label)
+                    case .ready:
+                        XCTAssertEqual(row.status, "Connected", label)
+                        XCTAssertEqual(row.action, .disconnect, label)
+                        if microphone {
+                            XCTAssertTrue(row.detail?.contains("microphone") == true, label)
+                        } else {
+                            XCTAssertNotNil(row.detail, label)
+                            XCTAssertEqual(row.detail?.contains("locked") == true, lock == .unknown, label)
+                        }
+                    case .connecting, .discovering, .opening:
+                        XCTAssertEqual(row.action, nil, label)
+                    case .notThisFamily:
+                        XCTAssertEqual(row.action, .pair, label)
+                    case .idle, .disconnected:
+                        XCTAssertEqual(row.status, "Not connected", label)
+                        XCTAssertEqual(row.action, .connect, label)
+                        XCTAssertEqual(row.detail, GlassesFamilyStatus.notConnectedDetail, label)
+                    }
+                    // Never Meta's words for HeyCyan glasses.
+                    for text in [row.status, row.detail ?? ""] {
+                        XCTAssertFalse(text.contains("Meta"), label)
+                    }
+                }
+            }
+        }
+    }
+
+    /// The Devices & Privacy row: Meta's words exactly as before for Meta, the HeyCyan session's for
+    /// HeyCyan — and a HeyCyan link never moves Meta's words, nor Meta's phase HeyCyan's.
+    func testTheDevicesRowFollowsTheChosenFamily() {
+        let meta: [(GlassesConnectionPhase, String)] = [(.connected, "Connected"), (.connecting, "Connecting…"),
+                                                        (.addedDisconnected, "Not connected"),
+                                                        (.noGlassesAdded, "Not added")]
+        for (phase, word) in meta {
+            for heyCyanPhase in Self.phases {
+                XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .meta, metaPhase: phase, metaPaused: false,
+                                                             heyCyan: reading(heyCyanPhase, .open)), word)
+            }
+            XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .meta, metaPhase: phase, metaPaused: true,
+                                                         heyCyan: .nothingChosen), "Paused")
+        }
+        for (phase, _) in meta {
+            XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .heyCyan, metaPhase: phase, metaPaused: true,
+                                                         heyCyan: reading(.ready, .locked)), "Locked")
+            XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .heyCyan, metaPhase: phase, metaPaused: false,
+                                                         heyCyan: .nothingChosen), "Not set up")
+            XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .rokid, metaPhase: phase, metaPaused: false,
+                                                         heyCyan: reading(.ready, .open)), "Not available yet")
+        }
+    }
+
+    /// The card: Meta's pill is exactly the existing one; HeyCyan's comes from its own reading and
+    /// ignores Meta's phase.
+    func testTheCardPillForEachFamily() {
+        let phases: [GlassesConnectionPhase] = [.noGlassesAdded, .addedDisconnected, .connecting, .connected]
+        for phase in phases {
+            for stoodDown in [false, true] {
+                XCTAssertEqual(
+                    SessionCardGlassesPill.presentation(family: .meta, link: phase, stoodDown: stoodDown,
+                                                        glassesSupported: true, heyCyan: reading(.ready, .open)),
+                    SessionCardGlassesPill.presentation(link: phase, stoodDown: stoodDown, glassesSupported: true))
+                let heyCyan = SessionCardGlassesPill.presentation(family: .heyCyan, link: phase, stoodDown: stoodDown,
+                                                                  glassesSupported: true, heyCyan: reading(.idle))
+                XCTAssertEqual(heyCyan?.word, "Glasses away")
+                XCTAssertEqual(heyCyan?.action, .connect)
+                XCTAssertEqual(heyCyan?.accessibilityLabel, heyCyan?.word)
+            }
+        }
+        let locked = SessionCardGlassesPill.presentation(family: .heyCyan, link: .connected, stoodDown: false,
+                                                         glassesSupported: true, heyCyan: reading(.ready, .locked))
+        XCTAssertEqual(locked?.tint, .warn)
+        XCTAssertEqual(locked?.hint, HeyCyanLockState.instruction)
+        XCTAssertNil(SessionCardGlassesPill.presentation(family: .heyCyan, link: .connected, stoodDown: false,
+                                                         glassesSupported: true, heyCyan: .nothingChosen),
+                     "no pair chosen: the card says nothing about glasses, even with Meta's linked")
+        for phase in phases {
+            XCTAssertNil(SessionCardGlassesPill.presentation(family: .rokid, link: phase, stoodDown: false,
+                                                             glassesSupported: true, heyCyan: reading(.ready, .open)),
+                         "Rokid glasses can't connect yet: the card says nothing about glasses")
+        }
+    }
+}

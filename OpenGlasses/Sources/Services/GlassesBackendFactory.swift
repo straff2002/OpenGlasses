@@ -8,6 +8,9 @@ enum GlassesBackendFactory {
         #if AVENKIN_PHONE_ONLY
         return UnsupportedGlassesCameraBackend()
         #else
+        // Plan OC: which family this camera is for, so the glasses screens can say when the
+        // chosen family differs and the camera follows at the next launch.
+        GlassesFamily.cameraBuiltFor = GlassesFamily(Config.cameraBackend)
         switch Config.cameraBackend {
         case .metaRayBan:
             return MetaCameraBackend()

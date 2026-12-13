@@ -628,9 +628,12 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         // next round) never finds the slot still taken.
         generationID &+= 1
         let id = generationID
+        // The loop runs off the main thread; the preview's callers expect the main thread
+        // (`LocalPreviewDelivery`).
+        let preview = request.previewSink.map(LocalPreviewDelivery.onMain)
         activeGeneration = Task { [weak self] in
             guard let self else { return }
-            let (kept, failure) = await self.runLoop(plan, preview: request.previewSink, output: output)
+            let (kept, failure) = await self.runLoop(plan, preview: preview, output: output)
             await self.finishGeneration(id, kept)
             output.finish(failure)
         }
@@ -668,21 +671,16 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
     ///    templates: its tools then go as the Hermes instruction, as MLX does with no format.
     private func preparePrompt(_ request: LocalGenerationRequest, resources: Resources,
                                budget: Int) throws -> PreparedPrompt {
-        // A cache that cannot be cut back keeps the system/tools section as a snapshot, restored
-        // only for a prompt that starts with exactly those tokens: the minute-by-minute date line
-        // goes to the turn instead, so the section stays the same from one turn to the next.
-        var requestMessages = request.messages
-        var dateLine: String?
-        if !resources.memoryCanTrim {
-            (requestMessages, dateLine) = LlamaPromptCache.movingDateLine(request.messages)
-        }
-        let system = Self.systemText(requestMessages)
+        // The date line stays in the system prompt even for a cache that cannot be cut back.
+        // Moved onto the turn (PR 1412), Qwen 3.5 read the time as something the technician said
+        // and recorded it as a reading: restraint fell from 43/43 to 37/43 on the phone
+        // (2026-12-13), for a handful of extra snapshot restores.
+        let system = Self.systemText(request.messages)
         if let templates = resources.chatTemplates {
             if let toolTurn = request.toolTurn {
-                let turn = dateLine.map { LlamaPromptCache.prefixing($0, toFirstUserIn: toolTurn.turn) } ?? toolTurn.turn
                 do {
                     return try prepareChat(templates: templates, system: system, history: toolTurn.history,
-                                           turn: turn, toolTurn: toolTurn, resources: resources,
+                                           turn: toolTurn.turn, toolTurn: toolTurn, resources: resources,
                                            budget: budget)
                 } catch let overflow as PromptOverflow {
                     throw overflow
@@ -694,7 +692,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
                 }
             }
             if resources.templateProfile == nil {
-                let messages = Self.loopMessages(requestMessages)
+                let messages = Self.loopMessages(request.messages)
                 return try prepareChat(templates: templates, system: system,
                                        history: Array(messages.dropLast()), turn: Array(messages.suffix(1)),
                                        toolTurn: nil, resources: resources, budget: budget)
@@ -702,7 +700,7 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         }
         guard let profile = resources.templateProfile else { throw LlamaEngineError.noChatTemplate }
 
-        var messages = requestMessages
+        var messages = request.messages
         var fit: LocalToolFit.Report?
         if let toolTurn = request.toolTurn {
             // No `common/chat` for this model: the transcript in `messages` is already flattened by

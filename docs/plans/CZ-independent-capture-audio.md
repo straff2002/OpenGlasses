@@ -243,3 +243,24 @@ service:
   recording with auto-transcription currently gets no captions in that state)? That is a bigger
   question about what "listening off" means, and it should be answered deliberately rather than as a
   side effect of this plan.
+
+## Follow-up 2026-12-13: the broadcast audio clock fills a gap
+
+Status unchanged; P5's owed device checks gain one.
+
+The router hands consumers silence, never a gap, while the assistant speaks, because the
+broadcast's audio time was a bare sample count and video is stamped with the host clock. That
+left every other gap uncovered: a stretch with no buffers at all (a source handover, a route
+change, an interruption) put every later sample early against the picture for the rest of the
+broadcast.
+
+`BroadcastAudioClock` now checks its count against when each buffer arrived. When the count has
+been behind by more than 100 ms on every buffer for half a second, it jumps forward by the
+smallest shortfall it saw, and the streaming library's ring buffer fills the jump with silence. A
+late delivery that catches up is left alone, so jitter never pushes the audio late. Each filled
+gap is logged as `audioGapFilled` with its length and the running count. Tests in
+`BSHardeningTests` (8 new cases). The recorder is not affected: it already stamps audio with the
+host clock.
+
+**P5 gains:** during a broadcast, turn listening off and on and take a voice turn, then check the
+log for `audioGapFilled` lines and the stream for lip sync at the end against the start.

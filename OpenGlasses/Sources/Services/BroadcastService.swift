@@ -671,10 +671,20 @@ class BroadcastService: ObservableObject {
         }
     }
 
-    /// BS P2: routed mic buffer → the mixer's audio track (PTS from a running
-    /// sample-count clock; MediaMixer routes AVAudioPCMBuffer appends to the audio IO).
+    /// BS P2: routed mic buffer → the mixer's audio track (PTS from a sample-count clock that
+    /// jumps over a confirmed gap in delivery, which the mixer fills with silence; MediaMixer
+    /// routes AVAudioPCMBuffer appends to the audio IO).
     private nonisolated func appendAudio(_ buffer: AVAudioPCMBuffer) {
-        let sampleTime = audioClock.take(frames: buffer.frameLength)
+        let filledBefore = audioClock.samplesSkipped
+        let sampleTime = audioClock.take(frames: buffer.frameLength,
+                                         sampleRate: buffer.format.sampleRate,
+                                         arrival: CACurrentMediaTime())
+        let filled = audioClock.samplesSkipped - filledBefore
+        if filled > 0 {
+            // One line per gap: how much silence went in, and how many gaps so far.
+            PrivacyLog.stream(.rtmpBroadcast, .audioGapFilled, count: audioClock.gapsFilled,
+                              seconds: Double(filled) / buffer.format.sampleRate)
+        }
         let when = AVAudioTime(sampleTime: sampleTime, atRate: buffer.format.sampleRate)
         Task { @MainActor [weak self] in
             guard let self, self.isBroadcasting, let mixer = self.mediaMixer else { return }

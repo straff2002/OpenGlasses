@@ -83,6 +83,11 @@ extension AppState {
         glasses.voiceInvocations = VoiceInvocationLedger.shared.entriesByDevice
         glasses.inputsProbe = InputsProbeLedger.shared.record
         glasses.motionProbe = MotionProbeLedger.shared.record
+        // Plan OC: the HeyCyan section, only while that family is chosen.
+        if GlassesFamily.chosen == .heyCyan {
+            glasses.heyCyan = HeyCyanGlassesSession.shared.reportRecord(
+                cameraIsTheseGlasses: GlassesFamily.cameraBuiltFor == .heyCyan)
+        }
         return glasses
         #endif
     }

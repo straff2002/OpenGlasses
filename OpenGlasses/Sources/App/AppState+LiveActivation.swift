@@ -94,7 +94,8 @@ extension AppState: LiveSessionActivationOwner {
             : Config.isGeminiLiveConfigured
 
         var glassesReady = registrationStateRaw >= 3
-        if awaitRegistration, !glassesReady {
+        // Plan OC: no Meta registration to wait for while another glasses family is chosen.
+        if awaitRegistration, !glassesReady, GlassesSupportPolicy.metaLinkRuns {
             let settled = await waitForRegistration(minState: 3, timeoutSeconds: 20)
             registrationStateRaw = settled
             glassesReady = settled >= 3

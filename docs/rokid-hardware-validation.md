@@ -84,7 +84,7 @@ Set the team in *Signing & Capabilities*, select the iPhone, run. Then:
 
 1. **Settings → Display Backend → "Rokid RV101" → Scan for Glasses → Pair.** Note the peripheral
    UUID stored in `Config.rokidPeripheralID`.
-2. **Settings → Advanced → Developer → Rokid Glasses → "Use the Rokid camera"** (read once at `CameraService` init — relaunch to apply).
+2. **Settings → Devices & Privacy → Glasses → Which glasses → "Rokid glasses"** (the camera follows at once when idle, else at the next launch). The link probe stays under Settings → Advanced → Developer → Rokid Glasses.
 
 ## Per-surface pass criteria
 
