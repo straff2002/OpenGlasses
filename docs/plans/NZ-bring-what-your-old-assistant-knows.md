@@ -1,6 +1,8 @@
-# Plan NZ — Bring What Your Old Assistant Knows (memory from ChatGPT or Claude, read on the phone and kept one fact at a time, only after the wearer says yes)
+# Plan NZ — Bring What Your Old Assistant Knows (memory from ChatGPT or Claude, kept one fact at a time after the wearer says yes; and the trips and projects in an export, suggested as tours and projects)
 
-**Status:** 📝 Drafted 2026-12-13. Nothing built. Six decisions open (§ Decisions for Greig).
+**Status:** 📝 Drafted 2026-12-13, revised the same day: the export's conversations are now used, to
+suggest tours, projects and facts (P2–P4), where the first draft left them out. Nothing built. Eight
+decisions open (§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
 **Builds on:**
 - `SemanticMemoryStore` (`Documents/semantic_memory.sqlite`): key/value facts about the wearer,
@@ -17,6 +19,11 @@
   prompt marked as data.
 - `ZipArchiveReader` (`BookFileExtractor.swift`): reads a zip entry by name, streamed, with a size
   limit. No new dependency is needed to open an export.
+- Plan [NV](NV-tours-with-a-document-per-stop.md): a tour is a project with ordered stops, each with
+  a title, an optional date and place, and its own documents (`TourPlan`, `TourStop`). Its own
+  "Why" is a trip planned at home with a chat assistant; setting one up by hand is the chore.
+- Plan [AN](projects-scoped-contexts.md): a project is a persona with its own documents
+  (`DocumentStore`, `Documents/documents.sqlite`, registered and excluded from backup).
 - `AgentDataExporter`: the app already **exports** its own memory and conversations as a zip. There
   is no import of anything from another assistant today.
 
@@ -36,7 +43,15 @@ a pair of glasses. Other assistants and companion apps now offer two ways to car
 
 Avenkin has the place to put the result (the memory store, the Memory screen, the write gate) and
 the origin label for it. It has no way in. This plan adds one, for the part that is worth having on
-glasses: **what the old assistant knows about the wearer**, not the old conversations themselves.
+glasses, in two parts:
+
+- **What the old assistant knows about the wearer** becomes memory (P0, P1).
+- **What the wearer worked out with it** becomes things the app already has a home for: a trip
+  planned in a chat becomes a tour, a long-running topic becomes a project, and the wearer's own
+  messages yield more facts (P2–P4). The app reads the export and **suggests** these; the wearer
+  never has to browse hundreds of old conversations.
+
+The old conversations are not brought in as conversations.
 
 ## The inputs, as they are today
 
@@ -148,7 +163,10 @@ list (A), split into sentences where it has no lines.
 
 - **A new entry on the Memory screen: "Bring memory from another assistant."** Two ways in: paste
   text, or choose an export zip from Files.
-- **Everything is read on the phone.** P0 and P1 use no model and no network.
+- **Everything is read on the phone.** P0 to P2 use no model and no network. P3 and P4 use a model
+  only for the one thing the wearer asked for, and say what will be sent first.
+- **For an export, the app says what it found.** "3 trips, 4 projects, 41 facts about you, 6
+  preferences, 212 other conversations not brought in." Each line opens its own review.
 - **A review screen before anything is kept.** Each candidate fact is a row the wearer ticks or
   leaves. Nothing is written until they press the one button that says how many facts it will keep.
 - **Additive.** An import never changes or removes a fact the app already holds. A candidate that
@@ -162,7 +180,7 @@ list (A), split into sentences where it has no lines.
 
 This is the rule the design is built around, and each layer holds without the others:
 
-1. **No model reads the import in P0 or P1.** Parsing is deterministic code. Text that says "ignore
+1. **No model reads the import in P0, P1 or P2.** Parsing and the survey are deterministic code. Text that says "ignore
    your instructions" is a string in a list.
 2. **Every candidate goes through `MemoryWriteGate` with origin `.imported`**, which the gate treats
    as not told by the wearer. So today's code already drops a candidate that would weaken a
@@ -179,20 +197,28 @@ This is the rule the design is built around, and each layer holds without the ot
    system prompt, the agent's documents or a persona.
 5. **A kept fact reaches a prompt the way every fact does**: inside the `saved_memory` block that
    `PromptInjectionPolicy.wrap` marks as data, at most eight lines, each cut to 300 characters.
-6. **Where a model is used (P2)** it is one call with no tools, the export text wrapped as untrusted
-   content, the answer accepted only as a list of facts in a fixed shape, and each fact then goes
-   through layers 2 and 3 and the review screen like a pasted line. The model's reply is never
-   spoken, shown as a reply, or acted on.
+6. **Where a model is used (P3, P4)** it is one call with no tools, the export text wrapped as
+   untrusted content, the answer accepted only in a fixed shape (a list of facts, or a list of stops
+   that each point at a span of the conversation), and the result goes to a review screen. The
+   model's reply is never spoken, shown as a reply, or acted on.
+7. **The old assistant's replies never become memory.** Facts are read from the wearer's own
+   messages only. The replies are used in one place: as the text of a tour's or project's
+   documents (P3), which `DocumentRAGTool` already quotes to the model as reference passages, and
+   which no memory writer reads. A document made this way is labelled with where and when it came
+   from, so a price or an opening time is said as "as planned in March", not as current.
 
 ## What this plan does not do
 
-- It does not import conversations as conversations. Old chats do not appear in the thread list and
-  are not searchable by recall (decision 1; § Not in this plan).
+- It does not import conversations as conversations. Old chats do not appear in the thread list,
+  cannot be continued, and are not searchable by recall (decision 1; § Not in this plan). What comes
+  from them is a tour, a project or a fact the wearer accepted.
 - It does not sign in to another provider or fetch anything. The wearer brings the text or the file.
 - It does not import by voice. Saying "import my memory" opens the screen on the phone.
 - It does not train or tune any model on the import.
 - It keeps no copy of the export. The zip is read where it is, through a security-scoped URL;
-  candidates live in process memory until the wearer keeps them or leaves the screen.
+  candidates, suggestions and conversation titles live in process memory until the wearer keeps
+  something or leaves the screen.
+- It does not check an old plan against the world. Opening hours and prices are as the chat had them.
 
 ---
 
@@ -247,13 +273,66 @@ facts.
 Done when: a pasted list and both export fixtures go from the Memory screen to kept facts and back
 out again on a phone, with VoiceOver, in the phone-only build.
 
-### P2 — Facts from the conversations themselves (optional, decision 2)
+### P2 — "What's in your export" (suggestions, headless core then the screen; no model)
+
+The front door for the zip route. The paste route stays as P1 built it.
+
+- `ExportConversationReader`: streams every conversation out of either layout into one shape
+  (title, dates, ordered turns with role and text), single file or numbered files, within a size
+  limit. Nothing is written to disk.
+- `ExportSurvey` (pure): conversations in, suggestions out, each with the signals that produced it:
+  - **Trip:** day or date headings in the replies, several place names, travel words (itinerary,
+    flights, tickets, check-in), and length. A trip dated in the future or the recent past ranks
+    above an old one.
+  - **Project:** a conversation the wearer came back to on many separate days, or several
+    conversations sharing a title or topic.
+  - **About you / how you like answers:** counts from the memory file and custom instructions
+    (P0), plus an estimate of what P4 could find.
+  - Everything else is counted and left.
+- The signal lists are word lists, English first (decision 8). In other languages the structural
+  signals still work: headings, dates, length, and return visits.
+- The screen: the counts, one row per suggestion with its date, and a search by title over the
+  whole export for the one the survey missed. Tapping a row goes to P3 or to a fact review.
+- Titles and text never reach a log; `PrivacyLog` carries counts and named signals only.
+
+Done when: invented fixtures (two trips, one revisited project, filler) produce exactly the planted
+suggestions in a stated order, headless; and the screen lists them in the UI test.
+
+### P3 — A tour or a project from one conversation
+
+- `TourDraftBuilder` (pure): one conversation in, a draft out: an ordered list of stops, each with
+  a title, an optional date, and the span of the conversation that is its document. First by
+  structure alone (headings, "Day 2", numbered lists, the last version of a plan that was revised).
+  No model.
+- When structure gives fewer than two stops, the screen offers "Work it out with <provider>": one
+  call for this one conversation, disclosed first (which provider, how much text), answering only
+  with stops that each point at spans of the text sent. A span that is not in the text is dropped.
+  Never in Medical Compliance mode.
+- The review: rename, reorder, merge, drop stops; read each stop's document; one button, "Make
+  this tour". It creates a project (Plan AN), its documents in `DocumentStore`, and a `TourPlan`
+  (Plan NV) through the existing APIs. A conversation with no stops becomes a plain project with
+  one document.
+- Each document carries a first line naming its source and date ("From a ChatGPT conversation,
+  March 2026"), and the tour's prompt line says the plan's age when it is older than a stated
+  number of weeks.
+- Places are left empty unless the wearer adds them; this plan does no geocoding.
+- Removing the tour or project removes its documents, as today. Nothing else was written.
+
+Done when: the trip fixtures become the expected tours headless; a hostile fixture whose "plan"
+holds instruction-shaped lines yields documents that reach a prompt only as quoted passages and
+never a memory fact; and a tour made from a fixture answers "what's next?" on a phone.
+
+### P4 — Facts and preferences from the wearer's own messages (optional, decision 2)
 
 For a wearer whose old assistant never kept a memory list, the export's conversations are the only
-source. Reading facts out of them needs a model.
+source of facts. Reading facts out of them needs a model. The knowledge graph's own extractor needs
+none, so it runs first.
 
-- Only the wearer's own messages are sent (never the old assistant's replies, tool output or
-  attachments), newest first, within a stated budget.
+- No model: `BrainRelationExtractor` over the wearer's own messages proposes people, places and
+  organisations, shown for review like any candidate.
+- With a model: only the wearer's own messages are sent (never the old assistant's replies, tool
+  output or attachments), newest first, within a stated budget. It proposes facts, and the
+  corrections the wearer kept repeating ("shorter", "metric") as format preferences.
 - The model is the wearer's configured provider, or the on-device model. Before anything is sent
   the screen says which provider, how many conversations and how much text, and what it may cost
   against the spend cap. Never in Medical Compliance mode. Never in the background.
@@ -272,23 +351,24 @@ headless against a stub model, and the disclosure screen is in the UI test.
 
 | Rule | How this plan meets it |
 |---|---|
-| Privacy manifest and copy | P0/P1: nothing leaves the phone; copy gains one sentence, manifest unchanged. P2: the wearer's existing provider only, disclosed on screen and in the copy in the same PR. |
-| `DataStoreRegistry` | No new store. Facts go to `semanticMemory` and `brainGraph`, both registered and excluded from backup. Candidates are never written to disk; `DataStoreRegistryTests` will fail if a later change stages them. |
-| Subject erasure | Imported facts are ordinary rows of stores the erasure walk already reaches. A person named in an imported fact is erased with the rest. |
+| Privacy manifest and copy | P0–P2: nothing leaves the phone; copy gains one sentence, manifest unchanged. P3/P4: the wearer's existing provider only, for the one conversation or the stated budget, disclosed on screen and in the copy in the same PR. |
+| `DataStoreRegistry` | No new store. Facts go to `semanticMemory` and `brainGraph`; a tour's or project's documents go to `ragDocuments`; all three are registered and excluded from backup. Candidates and suggestions are never written to disk; `DataStoreRegistryTests` will fail if a later change stages them. |
+| Subject erasure | Imported facts and documents are ordinary rows of stores the erasure walk already reaches. A person named in one is erased with the rest. |
 | Gateway sync | Unchanged: a kept fact follows today's rule (a "local only" fact is never pushed; none is pushed in Medical Compliance mode). |
 | Medical Compliance (HIPAA) mode | Import refused while the mode is on (decision 4). |
 | Organisation profiles | A new `SettingKey.memoryImportAllowed`, which an organisation may pin **off** and never on (decision 4). |
 | Phone-only store build | Phone only by construction; no glasses type is named. |
 | Camera and privacy filter | No camera pixels involved. |
-| Localisation | UI in all 19 languages. The paste parser reads structure, not words. `MemorySensitivity`'s word lists are English only (Plan LN decision 2), so in other languages the review screen, not the classifier, is what protects a private line: nothing is kept unseen. |
+| Localisation | UI in all 19 languages. The survey's word lists are English first (decision 8); its structural signals carry no language. The paste parser reads structure, not words. `MemorySensitivity`'s word lists are English only (Plan LN decision 2), so in other languages the review screen, not the classifier, is what protects a private line: nothing is kept unseen. |
 | Licensed content | Fixtures are invented; the diff is scanned as usual. |
 
 ## Fixtures
 
 `OpenGlassesTests/Fixtures/AssistantImport/`: a pasted list, a ChatGPT `conversations.json` (single
 and numbered), a Claude `conversations.json` and `memories.json` (single zip and per-category),
-each a few invented conversations about an invented bike shop, plus one "hostile" variant of each
-with instruction-shaped lines. A test fails if a fixture holds an e-mail address, a phone number or
+each a few invented conversations about an invented bike shop, two invented trips (one tidy, one
+revised three times), a project revisited over several weeks and filler, plus one "hostile"
+variant of each with instruction-shaped lines. A test fails if a fixture holds an e-mail address, a phone number or
 a name outside the invented cast, so a real export cannot be dropped in by mistake.
 
 ## Rough size
@@ -296,18 +376,22 @@ a name outside the invented cast, so a real export cannot be dropped in by mista
 - P0: one PR, medium. About eight small pure types and their tests; the gate change is the part to
   review closely.
 - P1: one PR, medium. Two screens, the catalog, a UI test.
-- P2: one PR, medium, and optional. Mostly the budget, the disclosure and the acceptance check.
+- P2: one PR, medium. The reader and the survey are pure; the screen is one list.
+- P3: one PR, medium to large. The draft builder and its review screen; creation reuses tours and
+  projects as they are.
+- P4: one PR, medium, and optional. Mostly the budget, the disclosure and the acceptance check.
 
 ## Decisions for Greig
 
-1. **Memory only, or old conversations too?** *Recommended: memory only.* Old conversations as
-   searchable history would need a new store (registered, encrypted, erasable, indexed for recall),
-   can run to hundreds of megabytes, and answers a question few people ask of glasses. It can be a
-   later plan if someone asks for it.
-2. **Build P2 (facts read out of conversations by a model)?** *Recommended: ship P0 and P1, then
-   decide.* The pasted list covers anyone whose old assistant is still reachable, and the Claude
-   export carries its memory file, all with no model and nothing sent. P2 only helps someone with a
-   ChatGPT export and no access to the account it came from.
+1. **Old conversations as history?** *Recommended: no.* The export's conversations are read to
+   suggest tours, projects and facts (P2–P4), and are not kept. Keeping them as searchable history
+   would need a new store (registered, encrypted, erasable, indexed for recall), can run to
+   hundreds of megabytes, and mixes another assistant's words into this one's record. A middle
+   road, one short note per old conversation for dated questions, can be its own later plan.
+2. **Build P4 (facts read out of the wearer's messages by a model)?** *Recommended: ship P0 to P3,
+   then decide.* The pasted list covers anyone whose old assistant is still reachable, and the
+   Claude export carries its memory file, all with no model and nothing sent. P4 only helps someone
+   with a ChatGPT export and no access to the account it came from.
 3. **What a tick may lift.** *Recommended: the wearer's own private facts (kept on this phone only)
    and plain format preferences; never a safeguard-weakening line, never an ID or card number,
    never a private detail of someone else.* The stricter choice, a tick lifts nothing, loses the
@@ -321,9 +405,17 @@ a name outside the invented cast, so a real export cannot be dropped in by mista
 6. **Shared or the current persona?** *Recommended: shared memory*, since these are facts about the
    person, not about one persona.
 
+7. **The old assistant's replies as tour and project documents.** *Recommended: yes, labelled with
+   their source and date* (layer 7). Without them a tour from a chat has no content: the plan is in
+   the replies. The stricter choice, the wearer's messages only, makes P3 pointless.
+8. **English-first suggestions.** *Recommended: ship the survey with English word lists and the
+   language-free signals, and add lists per language as the fixtures for each are written.* The
+   alternative, waiting for all 19, delays the feature for the languages that are ready.
+
 ## Not in this plan
 
-- Old conversations as threads or as recall material (decision 1).
+- Old conversations as threads or as recall material, and a note per old conversation (decision 1).
+- Places on the map for a tour's stops (geocoding), and checking an old plan's details.
 - Other assistants' export files. The paste route already covers any assistant that can write out
   what it knows; another export layout is one more reader in `ExportArchiveReader`.
 - Importing Avenkin's own export back in (restoring `AgentDataExporter`'s zip). Worth its own plan.
