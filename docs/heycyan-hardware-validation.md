@@ -11,8 +11,11 @@ expected result, stop there and send back what it asks for.
 photos of people. The frame log already withholds photo and audio contents and hotspot announcements; do
 not paste anything it withheld from another tool.
 
-**Where things are:** Settings → Advanced & Support → Advanced → Developer → HeyCyan Glasses. "HeyCyan glasses check" is the
-check screen; "Use the HeyCyan camera" switches the app's camera to the glasses from the next launch.
+**Where things are:** Settings › Devices & Privacy › Glasses → choose **HeyCyan glasses** (or answer the
+same question in onboarding). The HeyCyan section there has **Pair glasses** (notes, scan, connect, lock,
+test photo), **Glasses check** (the check screen; the frame log is under the "Frame log" disclosure) and
+**What to try** (a tick list ending in Send report). The app's camera follows the choice from the next
+launch. The check screen is also linked from the Developer panel.
 
 ## 0. Before you start
 
@@ -126,14 +129,15 @@ the app does not reconnect by itself. **Connect** brings it back.
 
 ## 11. The app's camera
 
-Turn on **Use the HeyCyan camera**, quit the app fully, reopen it, and connect on the check screen. Then
+Choose **HeyCyan glasses** in Settings › Devices & Privacy › Glasses, quit the app fully, reopen it, and
+connect (the glasses section or the card's glasses pill). Then
 ask the assistant to take a photo, or use the app's photo button.
 
 **Expected:** the photo comes from the glasses after a few seconds. Live preview, recording and
 broadcasting say the glasses have no live camera feed.
 
-**Send back:** what the assistant said and whether the photo was the glasses' view. Turn the switch back
-off afterwards and relaunch.
+**Send back:** what the assistant said and whether the photo was the glasses' view. Choose Meta glasses
+again afterwards, if that is what you use, and relaunch.
 
 ## 12. Audio route
 

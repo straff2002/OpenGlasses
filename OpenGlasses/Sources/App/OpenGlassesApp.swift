@@ -1376,7 +1376,6 @@ class AppState: ObservableObject, AppStateProtocol {
         if !GlassesFamily.chosen.descriptor.usesMetaSDK {
             if !HeyCyanGlassesSession.shared.connectRemembered() {
                 errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
-                errorMessageIsGlassesConnection = true
             }
             return
         }
