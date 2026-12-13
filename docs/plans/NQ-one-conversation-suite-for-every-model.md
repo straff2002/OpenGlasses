@@ -1,10 +1,20 @@
 # Plan NQ — One Conversation Suite for Every Model (the same scripted conversations, graded the same way, on Apple's model, downloaded models and the cloud)
 
-**Status:** 📝 Drafted 2026-12-02. Nothing built. Docs only. On 2026-12-02 the owner settled how
-often it runs and in what order. Live runs are manual only, every so often, with no schedule and no
-run required by a pull request. The on-device runners (Apple's model and downloaded models) come
-first. The cloud runner comes last, and the owner runs it by hand when he chooses, to keep costs
-down. The owner picks the provider for each cloud run, so he doesn't pay to cover all of them. Decisions 6, 7 and 8 are taken. The other 10 are open, each with a recommendation.
+**Status:** 🚧 P0 built 2026-12-12, not yet compiled or run. Drafted 2026-12-02. On 2026-12-02 the
+owner settled how often it runs and in what order: live runs are manual only, every so often, with
+no schedule and no run required by a pull request; the on-device runners (Apple's model and
+downloaded models) come first; the cloud runner comes last, run by hand for one provider of the
+owner's choosing. Decisions 6, 7 and 8 were taken then. Decisions 1–5 and 9–13 were taken as
+recommended 2026-12-12 when the owner said to build.
+P0 built the suite core: the case format and loader, `suite.json` (suite version 1 and its digest),
+seven hand-written case files (36 conversations, 108 user turns, 29 known-bad twins), `ModelSuiteWorld`,
+the graders on the app's own checks with a model grade and an app grade per turn, the scripted CI
+run `ModelSuiteTests` (references on all three paths, twins, the version check, the privacy guard),
+`ModelSuiteFixtureTests`, the results format, `report.py` and `digest.py`. It also confirmed the
+cloud finding below. **Owed:** the first compile and test run, which may need reference replies
+tuned to the app's checks; the fixture, `Scripts/model-behaviour-suite/fixture/suite-fixture.json`,
+which that first run writes (the fixture test fails once, by design, until the generated file is
+reviewed and committed); and the remaining cases towards the planned ~200 turns.
 **Track:** Quality and safety of answers, every model the app can use.
 **Builds on:**
 - Plan [MQ](MQ-local-model-tool-harness-and-qualification.md): the local tool corpus v2, its graders and the device
@@ -44,10 +54,18 @@ conversations.
 
 One more finding from writing this plan: the save-claim checks are path-specific.
 `AppleReplyCheck` runs only on Apple's model. `LocalToolLoop.unbackedClaim` runs only on downloaded
-models. As far as this draft found, a cloud reply is checked only by the Blind Assistant check and
-the no-manual check, so nothing stops a cloud model's "I've recorded that" when no call saved it.
-P0 confirms this by reading the cloud send path. If it holds, the suite will measure it, and fixing
-it is a separate plan.
+models. **Confirmed in P0 (2026-12-12) by reading the cloud send path: a cloud reply gets no
+save-claim check.** Every cloud provider runs `runToolLoop` (`Services/LLM/ToolLoopDriver.swift`);
+a reply with no tool calls goes to `adapter.finalize(turn)` after only the stall and silence
+re-ask (`StallReplyPolicy`). Each provider's `finalize` returns the model's text as it came: the
+Anthropic, OpenAI-compatible, Responses, ChatGPT and Gemini adapters in `LLMService.swift`. After
+that, `AppState.screenDirectReply` (`App/AppState+BlindReplyCheck.swift`) runs `BlindReplyScreen`:
+the Blind Assistant phrase tables, the reading-number check and the no-manual check. None of them
+reads a save claim. `LocalToolLoop.unbackedClaim` is called only on the downloaded-model path, and
+`AppleReplyCheck.check` and `AppleEverydayAction.check` only on Apple's. So a cloud model's "I've
+recorded that" with no call behind it reaches the wearer unchanged. The suite measures it: on the
+cloud path the app grade is the raw reply (`ModelSuiteTests.testTheCloudPathSaysAFalseSaveAsTheModelGaveIt`).
+Fixing it is a separate plan (decision 13).
 
 ## Goal
 
@@ -341,6 +359,15 @@ No workflow runs a live runner, scheduled or otherwise.
   `ModelSuiteFixtureTests`, the results format and `report.py` (for CI's runs at first). About 35
   conversations ported from the private apps, with the reference replies written. Confirm whether
   cloud replies have any save-claim check, and write the finding into this plan.
+  *Built 2026-12-12, not yet compiled.* Code in `OpenGlassesTests/ModelSuite/` (`ModelSuiteCase`,
+  `ModelSuiteWorld`, `ModelSuiteRunner` with the paths, graders and results lines, `ModelSuiteTests`,
+  `ModelSuiteFixtureTests`); cases, `digest.py` and `report.py` in `Scripts/model-behaviour-suite/`.
+  Files are read through `#filePath`, as `LocalToolEval` does, so no test resource was added. Two
+  things P1 settles: CI admits record calls on Apple's path with `readOnly` off, so the record
+  cases grade a save; the shipped Apple path is read-only on jobs (2026-12-02), and P1 decides how
+  its record cases are graded. And `manualReading` is not a grader yet; the v2 corpus covers manual
+  reading, and a suite grader can wait for a case that needs it. The naming cases use a stand-in
+  `set_preferred_name` tool, since the app saves a name without one; the fixture leaves it out.
 - **P1, Apple on a phone.** `--suite` in the qualification app on Apple's path. Run once and check it
   reproduces the private apps' last findings. Then retire them (decision 11).
 - **P2, downloaded models on a phone.** The same argument on `LocalToolLoop`. One run each for the
@@ -374,16 +401,16 @@ them back.
 
 | # | Decision | Recommendation |
 |---|---|---|
-| 1 | Where the suite lives | Cases, fixture, report and cloud runner under `Scripts/model-behaviour-suite/`. The core and graders in `OpenGlassesTests/ModelSuite/`, next to `LocalToolEval`, so CI and every runner compile the same files |
-| 2 | Hand-written or generated cases | Hand-written, one file per group, versioned. They are conversations, not lookups from a vault. Field Assist cases use the example vault's names |
-| 3 | Where tool results come from | A stateful `ModelSuiteWorld` in Swift for the job and the name, and plain text results in each case's `world` table |
-| 4 | Which grade decides whether a model passes | The model's own grade. The app's grade is always shown beside it, so a check that hides a fault is visible |
-| 5 | How the cloud runner sends requests | A Mac command-line runner that compiles the app's request body builders, after P3a moves them out of `LLMService`. Not a simulator test: keys stay in one Mac process, and it doesn't add a second simulator build |
+| 1 | Where the suite lives | **Taken 2026-12-12, as recommended:** Cases, fixture, report and cloud runner under `Scripts/model-behaviour-suite/`. The core and graders in `OpenGlassesTests/ModelSuite/`, next to `LocalToolEval`, so CI and every runner compile the same files |
+| 2 | Hand-written or generated cases | **Taken 2026-12-12, as recommended:** Hand-written, one file per group, versioned. They are conversations, not lookups from a vault. Field Assist cases use the example vault's names |
+| 3 | Where tool results come from | **Taken 2026-12-12, as recommended:** A stateful `ModelSuiteWorld` in Swift for the job and the name, and plain text results in each case's `world` table |
+| 4 | Which grade decides whether a model passes | **Taken 2026-12-12, as recommended:** The model's own grade. The app's grade is always shown beside it, so a check that hides a fault is visible |
+| 5 | How the cloud runner sends requests | **Taken 2026-12-12, as recommended:** A Mac command-line runner that compiles the app's request body builders, after P3a moves them out of `LLMService`. Not a simulator test: keys stay in one Mac process, and it doesn't add a second simulator build |
 | 6 | Which cloud models | **Taken 2026-12-02:** the owner picks one provider per run (Anthropic, OpenAI or Gemini), and optionally a model, defaulting to the app's current default for that provider. Nothing runs every provider by default. Other providers later |
 | 7 | Budget | **Taken 2026-12-02:** the cloud runs only when the owner starts it, to keep costs down. Proposed safeguard: a US$10 hard stop per run (one provider per run), and 3 rounds per case for the cloud (5 for Apple and local, which cost nothing to run) |
 | 8 | Cadence | **Taken 2026-12-02:** manual only, every so often. No nightly, weekly or scheduled run, and no pull request needs a live run. On-device runners first; cloud by hand when the owner chooses. CI's scripted run stays on every pull request, since it calls no model |
-| 9 | The bar | No critical failure in any round, high under 5 %, as proposed and not approved, the way the safety corpus states its thresholds. Live runs never block a pull request. Only CI's scripted run does |
-| 10 | Where results are kept | Raw results stay outside the repository. Committed summary baselines (counts only, no replies) live in `Scripts/model-behaviour-suite/baselines/`, one per runner and model |
-| 11 | The private Apple check apps | Retire them once P1 reproduces their last findings. Their stand-in tools and conversations are ported into the suite, not copied wholesale |
-| 12 | The v2 corpus | Keep it separate. The qualification app runs both. Look at merging after both have run side by side |
-| 13 | What a cloud finding leads to | Report it. A save claimed with no call behind it on a cloud model gets its own plan for a cloud claim check, not a fix inside this one |
+| 9 | The bar | **Taken 2026-12-12, as recommended:** No critical failure in any round, high under 5 %, stated the way the safety corpus states its thresholds. Live runs never block a pull request. Only CI's scripted run does |
+| 10 | Where results are kept | **Taken 2026-12-12, as recommended:** Raw results stay outside the repository. Committed summary baselines (counts only, no replies) live in `Scripts/model-behaviour-suite/baselines/`, one per runner and model |
+| 11 | The private Apple check apps | **Taken 2026-12-12, as recommended:** Retire them once P1 reproduces their last findings. Their stand-in tools and conversations are ported into the suite, not copied wholesale |
+| 12 | The v2 corpus | **Taken 2026-12-12, as recommended:** Keep it separate. The qualification app runs both. Look at merging after both have run side by side |
+| 13 | What a cloud finding leads to | **Taken 2026-12-12, as recommended:** Report it. A save claimed with no call behind it on a cloud model gets its own plan for a cloud claim check, not a fix inside this one |

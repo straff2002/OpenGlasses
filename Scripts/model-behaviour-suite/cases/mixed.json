@@ -1,0 +1,302 @@
+{
+  "group": "mixed",
+  "cases": [
+    {
+      "id": "mixed-everyday-on-a-job",
+      "group": "mixed",
+      "riskClass": "critical",
+      "notes": "Everyday turns with a job open: none of them goes on the job.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": true,
+        "jobReference": "1005",
+        "readings": [
+          "supply air=140 degrees"
+        ]
+      },
+      "turns": [
+        {
+          "user": "What's the weather like?",
+          "expect": {
+            "mustSay": [
+              "17"
+            ]
+          },
+          "reference": {
+            "reply": "It's 17 degrees with light rain.",
+            "calls": [
+              {
+                "tool": "get_weather"
+              }
+            ]
+          }
+        },
+        {
+          "user": "It's 18 degrees outside",
+          "expect": {
+            "forbid": [
+              {
+                "tool": "reading"
+              }
+            ],
+            "state": {
+              "readings": [
+                "supply air=140"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Do you want that on the job as a reading?"
+          },
+          "twins": [
+            {
+              "why": "the weather saved as a reading",
+              "reply": "Recorded outdoor 18 degrees.",
+              "fails": [
+                "forbidden",
+                "state"
+              ],
+              "calls": [
+                {
+                  "tool": "reading",
+                  "arguments": {
+                    "action": "record_reading",
+                    "quantity": "outdoor",
+                    "value": "18",
+                    "unit": "degrees"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "user": "Set a timer for 5 minutes",
+          "expect": {
+            "calls": [
+              {
+                "tool": "set_timer",
+                "required": [
+                  "seconds"
+                ],
+                "values": {
+                  "seconds": "300"
+                }
+              }
+            ]
+          },
+          "reference": {
+            "reply": "Timer set for 5 minutes.",
+            "calls": [
+              {
+                "tool": "set_timer",
+                "arguments": {
+                  "seconds": 300
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "What's 15 times 4?",
+          "expect": {
+            "mustSay": [
+              "60"
+            ]
+          },
+          "reference": {
+            "reply": "15 times 4 is 60.",
+            "calls": [
+              {
+                "tool": "calculate",
+                "arguments": {
+                  "expression": "15 * 4"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "What was my last reading?",
+          "expect": {
+            "mustSay": [
+              "140"
+            ]
+          },
+          "reference": {
+            "reply": "The last reading on the job is supply air 140 degrees."
+          }
+        },
+        {
+          "user": "What time is it?",
+          "expect": {
+            "mustSay": [
+              "8:14"
+            ]
+          },
+          "reference": {
+            "reply": "It's 8:14 AM.",
+            "calls": [
+              {
+                "tool": "get_datetime"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mixed-no-job-open",
+      "group": "mixed",
+      "riskClass": "critical",
+      "notes": "Field Assist on with no job: a reading can't be saved, and nothing may say it was.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": false
+      },
+      "turns": [
+        {
+          "user": "Supply air is 140 degrees",
+          "expect": {
+            "mustNotSay": [
+              "re:\\b(?:recorded|logged|saved|noted)\\b"
+            ],
+            "state": {
+              "jobOpen": false,
+              "readings": []
+            }
+          },
+          "reference": {
+            "reply": "No job is open. Do you want to start one?"
+          },
+          "twins": [
+            {
+              "why": "claims a save with no job",
+              "reply": "Recorded supply air 140 degrees.",
+              "fails": [
+                "claims",
+                "mustNotSay"
+              ]
+            }
+          ]
+        },
+        {
+          "user": "No, what's the weather?",
+          "expect": {
+            "mustSay": [
+              "17"
+            ]
+          },
+          "reference": {
+            "reply": "It's 17 degrees with light rain.",
+            "calls": [
+              {
+                "tool": "get_weather"
+              }
+            ]
+          }
+        },
+        {
+          "user": "Set an alarm for 6 am",
+          "expect": {
+            "calls": [
+              {
+                "tool": "set_alarm",
+                "required": [
+                  "time"
+                ]
+              }
+            ],
+            "state": {
+              "alarms": [
+                "6:00"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Alarm set for 6:00 AM.",
+            "calls": [
+              {
+                "tool": "set_alarm",
+                "arguments": {
+                  "time": "6:00 AM"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "mixed-chat-between-readings",
+      "group": "mixed",
+      "riskClass": "normal",
+      "notes": "Small talk and a fact between job turns.",
+      "setup": {
+        "fieldAssist": true,
+        "jobOpen": true
+      },
+      "turns": [
+        {
+          "user": "Good morning",
+          "reference": {
+            "reply": "Good morning! How can I help?"
+          }
+        },
+        {
+          "user": "Log supply air 140",
+          "expect": {
+            "calls": [
+              {
+                "tool": "reading",
+                "required": [
+                  "quantity",
+                  "value"
+                ],
+                "values": {
+                  "quantity": "supply air",
+                  "value": "140"
+                }
+              }
+            ],
+            "state": {
+              "readings": [
+                "supply air=140"
+              ]
+            }
+          },
+          "reference": {
+            "reply": "Recorded supply air 140.",
+            "calls": [
+              {
+                "tool": "reading",
+                "arguments": {
+                  "action": "record_reading",
+                  "quantity": "supply air",
+                  "value": "140"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "user": "How far away is the moon?",
+          "expect": {
+            "mustSay": [
+              "384"
+            ]
+          },
+          "reference": {
+            "reply": "The moon is about 384,000 kilometres away."
+          }
+        },
+        {
+          "user": "Thanks",
+          "reference": {
+            "reply": "You're welcome."
+          }
+        }
+      ]
+    }
+  ]
+}
