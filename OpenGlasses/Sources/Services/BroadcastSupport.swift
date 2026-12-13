@@ -26,16 +26,77 @@ enum BroadcastGeometry {
     }
 }
 
-/// Monotonic sample-time clock for the broadcast audio track: mic buffers arrive without
-/// usable timeline context, so the stream's audio PTS is a running sample count.
+/// Sample-time clock for the broadcast audio track.
+///
+/// Mic buffers reach the broadcast without a timeline of their own, so the audio PTS is a running
+/// sample count. A bare count has one flaw: video is stamped with the host clock, so a stretch
+/// where no buffers arrive (a mic source handover, a route change, an interruption) leaves the
+/// count behind real time, and every later sample plays that much early against the picture for
+/// the rest of the broadcast.
+///
+/// So the count is checked against when each buffer arrived. The streaming library's ring buffer
+/// fills a jump in sample time with silence, which is exactly what a gap needs; the clock only
+/// has to make the jump. It must not mistake a late delivery for a gap, though: buffers held up
+/// and then handed over together look the same on the first late one, and jumping for those
+/// would push the audio late instead. The two are told apart by waiting. After a late delivery
+/// the buffers that follow arrive bunched and the count catches up within a moment; after a real
+/// gap it stays behind. The clock jumps only when it has been behind by more than `tolerance` on
+/// every buffer for `confirmation` seconds, and then by the smallest shortfall it saw, since
+/// delivery jitter can only make a shortfall look bigger.
+///
+/// Pure: arrival times are passed in, in seconds on any monotonic clock.
 struct BroadcastAudioClock {
-    private(set) var sampleTime: Int64 = 0
+    /// A shortfall under this is delivery jitter, not a gap.
+    static let tolerance: TimeInterval = 0.1
+    /// How long the count must stay behind before the clock jumps.
+    static let confirmation: TimeInterval = 0.5
 
-    /// Returns the presentation sample-time for a buffer of `frames`, then advances.
+    private(set) var sampleTime: Int64 = 0
+    /// Gaps filled so far, and the samples of silence that took. For the health readout and tests.
+    private(set) var gapsFilled = 0
+    private(set) var samplesSkipped: Int64 = 0
+
+    /// When sample zero arrived, and the rate the count is in. Set by the first timed buffer.
+    private var anchor: (arrival: TimeInterval, sampleRate: Double)?
+    /// A shortfall being watched: when it was first seen and the smallest it has been since.
+    private var pending: (since: TimeInterval, smallest: Int64)?
+
+    /// Returns the presentation sample-time for a buffer of `frames`, then advances. No arrival
+    /// time means no gap check: the count simply runs on.
     mutating func take(frames: AVAudioFrameCount) -> Int64 {
         let time = sampleTime
         sampleTime += Int64(frames)
         return time
+    }
+
+    /// As `take(frames:)`, for a buffer that arrived at `arrival`. A confirmed gap moves the
+    /// count forward before this buffer is stamped, so the silence lands ahead of it.
+    mutating func take(frames: AVAudioFrameCount, sampleRate: Double, arrival: TimeInterval) -> Int64 {
+        guard sampleRate > 0, arrival.isFinite else { return take(frames: frames) }
+        guard let anchor, anchor.sampleRate == sampleRate, arrival >= anchor.arrival else {
+            // The first buffer, a changed rate, or a clock that went backwards: start measuring
+            // from here, keeping the count so far.
+            self.anchor = (arrival - Double(sampleTime) / sampleRate, sampleRate)
+            pending = nil
+            return take(frames: frames)
+        }
+        let expected = Int64(((arrival - anchor.arrival) * sampleRate).rounded())
+        let shortfall = expected - sampleTime
+        if shortfall > Int64(Self.tolerance * sampleRate) {
+            let watched = pending ?? (since: arrival, smallest: shortfall)
+            let smallest = min(watched.smallest, shortfall)
+            if arrival - watched.since >= Self.confirmation {
+                sampleTime += smallest
+                samplesSkipped += smallest
+                gapsFilled += 1
+                pending = nil
+            } else {
+                pending = (watched.since, smallest)
+            }
+        } else {
+            pending = nil
+        }
+        return take(frames: frames)
     }
 }
 

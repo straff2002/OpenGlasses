@@ -1309,7 +1309,7 @@ enum PrivacyLog {
         case negotiationFailed, sendFailed, receiveFailed
         case joined, connectionLost, reconnectScheduled
         case connecting, connected, publishing, reconnected, reconnectFailed, failed, stalled
-        case encoderConfigured, encoderPrimed, audioAttached, audioUnavailable
+        case encoderConfigured, encoderPrimed, audioAttached, audioUnavailable, audioGapFilled
         case sourceSwitched, bitrateAdjusted
     }
 
