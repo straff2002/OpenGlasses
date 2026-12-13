@@ -123,6 +123,18 @@ backend in `GlassesBackendFactory` and a `GlassesFamilyStatus` reading. The scre
   ("take a photo") uses the glasses.
 - Managed (organisation) onboarding's glasses page, which stays Meta's.
 
+## Meta sites gated on the chosen family
+
+Each runs only while `GlassesSupportPolicy.metaLinkRuns` (glasses supported and Meta's glasses chosen):
+the launch `configureWearables()`; the foreground registration read; `startPermissionRequiringServices`
+(observing Meta's link and the launch auto-connect); the registration listener in
+`observeGlassesConnection` (the audio-route observer still runs); the wake word's and the Blind
+Assistant's launch wait for registration; `GlassesConnectionService.init`'s default observe; the glasses
+settings' camera-permission read; onboarding's configure on finish. `connectGlasses()` with HeyCyan chosen
+makes one connect to the remembered pair and nothing of Meta's. Choosing Meta's glasses starts observing
+Meta's link at once; the registration listener follows at the next launch. Wearer-initiated Meta steps
+(the Meta AI row, a Meta AI callback URL) are untouched and only shown for Meta's glasses.
+
 ## Open decisions
 
 1. Should the HeyCyan pill tap connect (built) or only hint, as Meta's does? Built as connect because
@@ -135,5 +147,6 @@ backend in `GlassesBackendFactory` and a `GlassesFamilyStatus` reading. The scre
 
 `GlassesFamilyTests` (descriptor, storage mapping, gates, visibility, relaunch), `GlassesFamilyStatusTests`
 (the pill and row over every HeyCyan phase × lock × microphone, and Meta's row words), `HeyCyanPairingFlowTests`
-(the flow with a fake session: one effect per press, no loop), `HeyCyanReportTests` (lines, cap, no
+(the flow, one effect per press, no loop) and `HeyCyanPairingFlowSessionTests` (the flow over the real
+session and a fake transport), `HeyCyanReportTests` (lines, cap, no
 identifier-shaped strings), `HeyCyanTryListTests`, and a `PhoneOnlyBuildTests` case.
