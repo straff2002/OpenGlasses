@@ -44,7 +44,7 @@ and P6/P7 additionally gated on the cellular experiment).
 **Companion to:** Plan AH, which did this for the *display* half (`GlassesDisplayBackend`, EVEN G2
 as the first second-renderer). This plan does it for the *camera* half, and generalises "which
 glasses can OpenGlasses drive?" into a stated device-tier model.
-**Shape:** P0 and P1 are shared foundations. Then two tracks — **Track A** a documented, MIT-licensed
+**Shape:** P0 and P1 are shared foundations. Then two tracks — **Track A** a documented, Apache-2.0-licensed
 vendor SDK; **Track B** a reconstructed OEM protocol on ~NZ$100 retail hardware. One PR per phase.
 
 ---
@@ -54,7 +54,7 @@ vendor SDK; **Track B** a reconstructed OEM protocol on ~NZ$100 retail hardware.
 Two things landed at once. A ~NZ$100 OEM camera-glasses platform is on retail shelves under a dozen
 brand names, with an AI service its own listing says expires **six months after activation** — a
 dated, well-defined population of people with working camera glasses and no assistant. And a
-developer-oriented camera-glasses vendor now ships an **MIT-licensed native iOS Bluetooth SDK** for
+developer-oriented camera-glasses vendor now ships an **Apache-2.0-licensed native iOS Bluetooth SDK** (this plan said MIT until 2026-12-13) for
 direct phone-to-glasses connection: no vendor cloud, no account, and critically **no permission
 gate** of the kind that has blocked our own Meta on-glasses testing for months
 (`reference_dat_glasses_gotchas`).
@@ -90,7 +90,7 @@ on the OEM class there is only an unverified one. That asymmetry drives the orde
 | Live frames → `framePublisher` | 🟡 P3 loopback spike — plausible | 🟡 P7 spike — unverified, may not exist |
 | Button / touch / wear events | ✅ P2, richer than DAT | ❌ not exposed |
 | Mic PCM into our ASR | ✅ P2 (16 kHz PCM or LC3 + VAD) | ❌ mode-exclusive with camera |
-| Licence | MIT, actively maintained | none detectable — clean-room only |
+| Licence | Apache-2.0, actively maintained | none detectable — clean-room only |
 | Entitlements / store paperwork | none | Hotspot Configuration |
 
 ## The blocking device experiment (Track B only)
@@ -174,7 +174,7 @@ camera device in (including Plan BA's Android DAT) without touching 50 call site
 
 ## Track A — documented-SDK camera glasses (do this first)
 
-The vendor ships `mentra-bluetooth-sdk-ios` via SwiftPM, MIT, iOS 15.1+, currently beta and actively
+The vendor ships `mentra-bluetooth-sdk-ios` via SwiftPM, Apache-2.0, iOS 15.1+, currently beta and actively
 pushed. Direct BLE from our app to the glasses; no vendor app, cloud, or account in the path.
 
 ### P2 — Backend over the vendor SDK
@@ -314,7 +314,8 @@ safely**. Run only if P6 came back green and a device is in hand. Expect nothing
 
 Two different regimes, and the plan must not blur them.
 
-- **Track A** depends on a real MIT-licensed vendor SwiftPM package. Normal dependency hygiene
+- **Track A** depends on a real Apache-2.0-licensed vendor SwiftPM package (corrected 2026-12-13;
+  see the amendment of that date for the telemetry it ships). Normal dependency hygiene
   applies: pin it exactly (per Plan CD P3's lesson — `from:` admits breaking minors, and this package
   is pre-1.0 *and* beta), refresh `ci_scripts/Package.resolved` per
   `project_xcode_cloud_resolved`, and attribute in About.
@@ -379,3 +380,80 @@ community reconstruction of that handshake — seven packets, reported working �
 independently of us. That is the single blocker between Plan AH step 5 and our HUD rendering on real
 shipping hardware. Same Track B licensing rider applies. It is cheaper than anything here and should
 be scheduled ahead of both tracks.
+
+## Amendment 2026-12-13: Track A's licence and telemetry, deferred photos, the route experiment, and a second OEM family
+
+Status unchanged: P0, P1 and B/P4 built; nothing below is built. From a re-read of the vendor's
+package (`mentra-bluetooth-sdk-ios` at `3.5.0-beta`, 2026-12-12) and of adjacent multi-glasses work.
+
+**1. The Track A package is Apache-2.0, not MIT.** Corrected in place above. In practice: keep the
+licence text, state changes if we ever patch it, and carry a `NOTICE` if a later release adds one
+(none in the package today).
+
+**2. It sends telemetry by default. P2 does not link it until this is handled.** Read in source:
+
+- `BluetoothSdkAnalyticsConfiguration.init(enabled: Bool = true)`: product analytics are **on**
+  unless the host passes `.disabled`, posted to a PostHog host (`us.i.posthog.com`) with an install
+  id the SDK generates.
+- `BluetoothSdkUpdateCheck` calls the vendor (`core.mentraglass.com/api/client/bluetooth-sdk/update-check`),
+  reported to start at `init` whatever the analytics setting is. Confirm when P2 starts.
+- OTA manifests are fetched from the vendor's hosts.
+
+Our rule is off by default, disclosed by exception, never silent. So P2's first PR, before any
+capture work: construct the SDK with analytics `.disabled`; add a `URLProtocol` backstop for the
+analytics and update-check hosts, registered before the SDK is initialised, the same shape as
+`MetaTelemetryBlock` and counted the same way; decide OTA separately (it is the wearer's action, so
+allowed when they ask for it and disclosed); extend `TelemetryOptOutGuardTests` to cover the new
+dependency; and update `PrivacyInfo.xcprivacy` and the in-app privacy copy in that PR. Plan
+[DQ](DQ-third-party-telemetry-opt-out.md) is the procedure.
+
+**3. Deferred photos may replace the loopback webhook receiver.** The package now has a capture mode
+that returns a small preview first (at most 500 px on the long edge) and fetches the full photo on
+demand as a local file. If that holds in the pinned version, P2's `PhotoWebhookReceiver` is not
+needed: no localhost HTTP endpoint, no Local Network exposure, and open question 2 (does the
+receiver survive backgrounding) goes away. P2 starts by checking this, and builds the receiver only
+if deferred capture cannot meet `stillLatency: .subSecond`. Either way the full photo passes
+`CameraService.filteredStill(for:source:)` like any other still.
+
+**4. The blocking device experiment has an outside answer; it is still ours to run.** Shipping
+multi-glasses code now states that iOS keeps cellular as the default route while Wi-Fi is joined to
+a glasses hotspot with no internet, watches the path with `NWPathMonitor`, and binds the transfer to
+the hotspot interface rather than relying on the default route. That is the outcome P6 hoped for.
+It does not close the experiment: one 20-minute run on our phone and the Track B glasses does. P6's
+transfer design takes the two techniques regardless: an explicit interface binding for the
+glasses-side requests (`allowsCellularAccess = false`, no proxy), and a path check before any image
+is handed to a model.
+
+**5. A second OEM family exists beside Track B's.** Glasses sold as "M98" and paired with the EYEVUE
+app use different framing from Track B's platform. Reported from a device, not verified by us and
+with no licence on the description (wire facts only, per the licensing rider): service `AA12`, write
+`AA13`, notify `AA14` (audio and status) and `AA15` (photo); frames `AB 55 00 <len> <cmd…> <sum>`
+with replies `AC 55`; the microphone arrives as 16 kHz mono Opus in 40-byte frames **over BLE**; a
+photo over BLE is a 320×180 JPEG; full resolution needs the glasses' own Wi-Fi. Under the tier model
+that is audio plus a thumbnail camera, and notably a glasses microphone that does not depend on HFP.
+Not scheduled. It is recorded because "one platform, many badges" in the device landscape below is
+now two platforms, and `MicRoutePolicy.glassesNameMarkers` has no marker for it (add one only with
+an observed route name and the false-positive corpus).
+
+**6. What a second camera vendor needs beyond P1's seam.** `GlassesBackendFactory.camera()` and
+`.link()` still return Meta's. Adjacent two-vendor code shows the smallest extra surface, and P2
+should build exactly this and no more:
+
+- a pure eligibility rule (which vendor is selected, is its link up, is it in a state that needs a
+  power cycle), so "use the glasses camera" has one answer;
+- an external PCM ingest on the audio side, for glasses whose microphone arrives over BLE rather
+  than as an audio route (Track A's `mic_pcm`, item 5's Opus);
+- a button map from the vendor's press types to our trigger surfaces;
+- a per-vendor **sequencing plan** as a pure function: what must be closed, and for how long, before
+  a still or a stream starts. On some hardware a still requested while the microphone is open
+  wedges the device until it is restarted; the plan returns the steps and delays, and a violation is
+  latched and said, not retried.
+
+**7. Where other families stand** (for the device landscape; no work implied):
+
+| Family | What a phone app gets | Route on iOS |
+|---|---|---|
+| Rokid | Nothing from a phone companion. Its developer route is an agent that runs on the glasses, with the camera, speech and IMU there. | A different architecture: an on-glasses agent calling our gateway. Out of scope here. |
+| Brilliant Labs Halo | Display, stills, microphone and taps over BLE, programmed in Lua on the device. | The vendor SDK is BSD-3-Clause but has no Swift package. |
+| Even G2 | Display, microphone, input. | See Plan [AH](even-display-backend.md)'s amendment of this date; the rider above about a reconstructed handshake is superseded by it. |
+| Even R1 ring | Tap, hold, swipe. | Only a reverse-engineered description exists; would sit behind the ring event seam. Not scheduled. |

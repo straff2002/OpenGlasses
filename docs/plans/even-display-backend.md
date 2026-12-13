@@ -1,6 +1,8 @@
 # Plan AH — EVEN Realities G2 Display Backend (second HUD target)
 
-**Status:** ✅ Steps 1–4 shipped + step 5 dark (2026-08-02). The widened `GlassesDisplayBackend`
+**Status:** ✅ Steps 1–4 shipped + step 5 dark (2026-08-02). **Amended 2026-12-13:** the vendor now
+publishes a native SDK whose contract contradicts the transport's placeholder service id and
+characteristics; step 5 has a decision to make (see the amendment at the end). The widened `GlassesDisplayBackend`
 seam is real: `MetaDisplayBackend` extracted as a pure refactor (render queue / interactive gate /
 flash-then-restore stay backend-neutral in `GlassesDisplayService`; all pre-existing HUD tests
 green untouched), `HUDIcon` + condensing moved next to the DSL (`HUDTextShaper`; nested typealias
@@ -247,3 +249,58 @@ waiting on Meta's permission flow — and it forces the HUD layer to become genu
 backend-agnostic, which is good hygiene regardless of whether EVEN ever ships. Cost is bounded and
 front-loaded into deterministic, testable code; the only hardware-gated piece (BLE transport) is
 isolated behind a flag at the very end.
+
+## Amendment 2026-12-13: the vendor now publishes an SDK, and its contract disagrees with our placeholders
+
+Status unchanged: ✅ for what was built (the seam, the codec, the renderer, the dark transport).
+This amendment is about step 5, which was waiting on capture logs. It no longer has to.
+
+**What changed.** Even Realities published `even-realities/enterprise_sdk` on 2026-11-11
+(Apache-2.0, with a `NOTICE`; SwiftPM product `EvenDevicesSDK`, read at `0.1.0-beta.17`). It is a
+native Swift and Kotlin SDK with a machine-readable protocol contract (`native/protocol/contract.json`,
+`evenhub_commands.json`). It covers scan, dual-temple connection, authentication, ten Even Hub
+display commands (text, list and image containers), input, menu and IMU events, the glasses
+microphone (LC3 decoded to 16 kHz mono PCM16), and OTA.
+
+**What it confirms.** `EvenPacket`'s framing is right: the `0xAA` header, `len` = payload + 2, and
+CRC-16/CCITT-FALSE over the payload, little-endian. The contract's vectors can be added to
+`EvenPacketTests` as a second independent source beside the published CRC vectors.
+
+**What it contradicts** (our code read on `main`, 2026-12-13):
+
+| Ours | The contract |
+|---|---|
+| `EvenDisplayBackend.renderServiceId = 0x0001` (a declared placeholder) | The display service is Even Hub, business service id `0xE0`, with protobuf payloads. The SDK owns session ids, fragments, ACKs and timeouts. |
+| `EvenBLETransport.renderCharUUID` = `…6402`, "display rendering" in the protocol section above | `…6402` is the stream notify characteristic carrying raw LC3 microphone audio. It never carries display content. |
+| Write `…5401`, notify `…5402` | The enterprise service is `…8450` with `…8401` (write), `…8402` (notify) and `…8403` (enterprise verification). The SDK states it never falls back to the older services. |
+| Auth handshake stubbed, expected to be seven fixed packets | Two steps on **both** temples: enterprise verification of a signed licence for the exact glasses serial number, then business auth. Only both temples completing both makes the pair ready. |
+
+So the dark transport would not draw on an enterprise G2 as written, and replaying a captured
+handshake is not the route.
+
+**Limits, stated by the vendor.** Enterprise-authorised G2 only: the firmware must expose the
+enterprise service, and the app needs a signed licence for each glasses serial number, issued through
+the vendor's portal. First-time pairing on physical glasses is still listed as unverified. It is a
+beta and its API will move. Consumer G2s on the older services are outside its scope, so the
+community reconstruction in the section above remains the only description of those, and remains
+unverified.
+
+**Decision needed (new open question 6).** Three ways forward for step 5:
+
+1. **Adopt the SDK** behind `EvenDisplayBackend`, replacing `EvenBLETransport` for enterprise
+   glasses. Least protocol risk; gains the microphone and input events (which closes the Phase 2
+   input gap); costs a licence process per pair and a beta dependency. Recommended, if a licence for
+   a test pair can be had.
+2. **Keep our own transport** and correct it from the contract. No dependency, but the signed
+   licence check still applies, so it saves nothing on access and takes on the protobuf surface.
+3. **Leave it dark** until there is a pair to test on.
+
+Before any of them: the telemetry review every newly linked SDK gets (what `EvenDevicesSDK` sends
+home by default, its privacy manifest), in the same PR that links it; an exact version pin; and
+attribution in About with the `NOTICE` text.
+
+**Until that decision,** nothing in the tree changes except the two comments that call `…6402` a
+render characteristic, which should say what it is. The mono text renderer and the frame model are
+unaffected: Even Hub's text and list containers are what `EvenScreenRenderer`'s `.lines` output maps
+to. Its limits, for the renderer contract: at most 12 containers on a page (8 text, 4 image), an
+image at most 288×144, text at most 2,000 characters.
