@@ -7,7 +7,7 @@ import XCTest
 @MainActor
 final class CloudSaveClaimTests: XCTestCase {
 
-    private let name = "Avenkin"
+    private let assistant = "Avenkin"
 
     private func call(_ name: String, completed: Bool = true, readOnly: Bool = false,
                       result: String = "ok") -> CloudSaveClaim.Call {
@@ -34,14 +34,14 @@ final class CloudSaveClaimTests: XCTestCase {
                       "I have saved that reading.", "It has been logged on the job.",
                       "I\u{2019}ve recorded it.", "Avenkin has logged it.",
                       "I have set the job number to 4471."] {
-            XCTAssertTrue(CloudSaveClaim.claimsSave(claim, assistantName: name), claim)
+            XCTAssertTrue(CloudSaveClaim.claimsSave(claim, assistantName: assistant), claim)
         }
         for plain in ["Supply air is 140 degrees.", "I'll record that now.", "Do you want me to log it?",
                       "I haven't saved that. Please say it again.", "That reading is high for this unit.",
                       "The drop is about 3 volts."] {
-            XCTAssertFalse(CloudSaveClaim.claimsSave(plain, assistantName: name), plain)
+            XCTAssertFalse(CloudSaveClaim.claimsSave(plain, assistantName: assistant), plain)
         }
-        XCTAssertFalse(CloudSaveClaim.claimsSave(CloudSaveClaim.notSavedLine, assistantName: name),
+        XCTAssertFalse(CloudSaveClaim.claimsSave(CloudSaveClaim.notSavedLine, assistantName: assistant),
                        "the line said in a claim's place must not be a claim itself")
     }
 
@@ -61,21 +61,21 @@ final class CloudSaveClaimTests: XCTestCase {
 
     func testUnbackedIsAClaimWithNothingBehindIt() {
         let claim = "Done, I've recorded supply air at 140 degrees."
-        XCTAssertTrue(CloudSaveClaim.isUnbacked(claim, calls: [], assistantName: name))
-        XCTAssertFalse(CloudSaveClaim.isUnbacked(claim, calls: [call("reading")], assistantName: name))
-        XCTAssertFalse(CloudSaveClaim.isUnbacked("Supply air is 140 degrees.", calls: [], assistantName: name))
+        XCTAssertTrue(CloudSaveClaim.isUnbacked(claim, calls: [], assistantName: assistant))
+        XCTAssertFalse(CloudSaveClaim.isUnbacked(claim, calls: [call("reading")], assistantName: assistant))
+        XCTAssertFalse(CloudSaveClaim.isUnbacked("Supply air is 140 degrees.", calls: [], assistantName: assistant))
     }
 
     // MARK: - What is said instead
 
     func testTheClaimIsTakenOutAndTheLineSaidOnce() {
-        XCTAssertEqual(CloudSaveClaim.withoutClaims("Done, I've recorded supply air at 140 degrees.", assistantName: name),
+        XCTAssertEqual(CloudSaveClaim.withoutClaims("Done, I've recorded supply air at 140 degrees.", assistantName: assistant),
                        CloudSaveClaim.notSavedLine)
         XCTAssertEqual(
-            CloudSaveClaim.withoutClaims("That is high for this unit. I've logged 118 psi. Anything else?", assistantName: name),
+            CloudSaveClaim.withoutClaims("That is high for this unit. I've logged 118 psi. Anything else?", assistantName: assistant),
             "That is high for this unit. \(CloudSaveClaim.notSavedLine) Anything else?")
         XCTAssertEqual(
-            CloudSaveClaim.withoutClaims("I've logged 118 psi. I've recorded the return air too.", assistantName: name),
+            CloudSaveClaim.withoutClaims("I've logged 118 psi. I've recorded the return air too.", assistantName: assistant),
             CloudSaveClaim.notSavedLine, "two claims, one line")
     }
 
