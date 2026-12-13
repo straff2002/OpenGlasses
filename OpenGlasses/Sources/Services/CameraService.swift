@@ -252,8 +252,10 @@ class CameraService: ObservableObject, FilteredStillProviding {
 
     /// The glasses camera can serve this request: the link is up and the backend is ready.
     /// The link is asked first, so a pair that is away never configures the SDK to find out.
+    /// A backend with a link of its own (Plan IG P4) is not on Meta's connection owner's books, so
+    /// its readiness alone answers.
     private func glassesCameraReachable(configuringIfNeeded: Bool) -> Bool {
-        isGlassesLinkUp() && backend.isReady(configuringIfNeeded: configuringIfNeeded)
+        (backend.judgesItsOwnLink || isGlassesLinkUp()) && backend.isReady(configuringIfNeeded: configuringIfNeeded)
     }
 
     /// Whether a feature that needs the camera can run on the connected glasses, and if not,

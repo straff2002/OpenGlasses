@@ -1,0 +1,346 @@
+// Glasses-only, like the EVEN display backend: the phone-only product has no glasses transport.
+#if !AVENKIN_PHONE_ONLY
+import Combine
+import Foundation
+
+/// One HeyCyan-family connection: the transport, the frame assembler and the three pure state
+/// machines (session, capture, microphone), wired together (Plan IG P1/P2/P4).
+///
+/// All decisions live in the machines; this class moves bytes and time between them and the
+/// transport, and is the single write path, where the do-not-send list is checked once more on
+/// every frame (`CaptureCommand.refusal(for:)`).
+///
+/// It owns nothing of Meta's: no `GlassesConnectionService`, no DAT registration, no
+/// `AppState.isConnected`. Those describe Meta's link only.
+@MainActor
+final class HeyCyanGlassesSession: ObservableObject {
+
+    // MARK: Published state (diagnostics and the backends read these)
+
+    @Published private(set) var phase: HeyCyanLinkPhase = .idle
+    @Published private(set) var lock: HeyCyanLockState = .unknown
+    /// The lock instruction, set once per connection when a lock is first seen.
+    @Published private(set) var lockNotice: String?
+    @Published private(set) var battery: HeyCyanBattery?
+    @Published private(set) var version: HeyCyanVersion?
+    @Published private(set) var deviceInformation: String?
+    @Published private(set) var capability: HeyCyanCapability?
+    @Published private(set) var lastEvent: HeyCyanDeviceEvent?
+    @Published private(set) var maximumWriteLength: Int?
+    @Published private(set) var writeType: HeyCyanWriteQueue.WriteType?
+    @Published private(set) var log = HeyCyanFrameLog()
+    @Published private(set) var microphoneOpen = false
+    @Published private(set) var microphonePackets = 0
+    @Published private(set) var captureInProgress = false
+
+    // MARK: Settings (the diagnostics screen changes them)
+
+    var captureStrategy: HeyCyanCaptureMachine.Strategy {
+        get { capture.strategy }
+        set { capture.strategy = newValue }
+    }
+
+    var photoQuality: HeyCyanPhotoQuality {
+        get { capture.quality }
+        set { capture.quality = newValue }
+    }
+
+    /// Which form of the read requests to send. Changing it never retries anything by itself.
+    var requestForm: CaptureCommand.ReadForm {
+        get { session.requestForm }
+        set {
+            session.requestForm = newValue
+            microphone.heartbeatForm = newValue
+        }
+    }
+
+    /// Encoded Opus packets from the glasses' microphone, 40 bytes each, as received.
+    var onMicrophonePackets: (([Data]) -> Void)?
+    var onMicrophoneProblem: ((String) -> Void)?
+    /// The link went down.
+    var onDisconnect: ((String?) -> Void)?
+
+    // MARK: Internals
+
+    private let transport: HeyCyanTransport
+    private let clock: () -> TimeInterval
+    private var assembler = CaptureFrameAssembler()
+    private var session = HeyCyanSessionMachine()
+    private var capture = HeyCyanCaptureMachine()
+    private var microphone = HeyCyanMicrophoneStream()
+    private var continuations: [HeyCyanCaptureMachine.RequestID: CheckedContinuation<Data, Error>] = [:]
+    private var nextRequestID = 1
+    private var ticker: Task<Void, Never>?
+    private let autoTick: Bool
+
+    /// - Parameters:
+    ///   - autoTick: run a 100 ms timer while connected. Tests pass false and call ``tick()``.
+    init(transport: HeyCyanTransport,
+         clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
+         autoTick: Bool = true) {
+        self.transport = transport
+        self.clock = clock
+        self.autoTick = autoTick
+        transport.onEvent = { [weak self] event in self?.handle(event) }
+        transport.onNotify = { [weak self] bytes in self?.receive(bytes) }
+    }
+
+    var isConnected: Bool { session.isReady }
+
+    /// The transport, for the diagnostics screen's scan list.
+    var transportForDiagnostics: HeyCyanTransport { transport }
+
+    // MARK: - Connection (explicit, wearer-chosen)
+
+    func connect(to peripheralID: UUID) {
+        apply(session.handle(.connectRequested, at: clock()))
+        assembler.reset()
+        note("connecting to the chosen glasses")
+        transport.connect(peripheralID: peripheralID)
+        startTicker()
+    }
+
+    func disconnect() {
+        transport.disconnect()
+        linkDown(reason: "disconnected by the wearer")
+    }
+
+    /// Ask the glasses once more whether they are still locked (after the wearer returns).
+    func reprobeLock() {
+        apply(session.handle(.reprobeLock, at: clock()))
+    }
+
+    // MARK: - Capture
+
+    func capturePhoto() async throws -> Data {
+        let id = nextRequestID
+        nextRequestID += 1
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Data, Error>) in
+                continuations[id] = continuation
+                runCapture(.request(id))
+            }
+        } onCancel: {
+            Task { @MainActor [weak self] in self?.runCapture(.cancel(id)) }
+        }
+    }
+
+    // MARK: - Microphone
+
+    enum MicrophoneError: Error, Equatable, LocalizedError {
+        case notConnected
+        case cameraBusy
+
+        var errorDescription: String? {
+            switch self {
+            case .notConnected: return String(localized: "The glasses aren't connected.")
+            case .cameraBusy: return String(localized: "The glasses are taking a photo. Try again when it's done.")
+            }
+        }
+    }
+
+    func startMicrophone() throws {
+        guard session.isReady else { throw MicrophoneError.notConnected }
+        guard !capture.isBusy else { throw MicrophoneError.cameraBusy }
+        apply(microphone.start(at: clock()))
+        microphonePackets = 0
+        syncMicrophone()
+    }
+
+    func stopMicrophone() {
+        apply(microphone.stop(at: clock()))
+        session.noteVoiceReleased()
+        syncMicrophone()
+    }
+
+    // MARK: - Time
+
+    /// Advance every machine to now. The ticker calls this every 100 ms while connected.
+    func tick() {
+        let now = clock()
+        if assembler.expireStale(at: now) { note("a partial frame went stale and was dropped") }
+        apply(session.handle(.tick, at: now))
+        apply(microphone.tick(at: now))
+        syncMicrophone()
+        runCapture(.tick)
+    }
+
+    // MARK: - Transport events
+
+    private func handle(_ event: HeyCyanTransportEvent) {
+        let now = clock()
+        switch event {
+        case .connecting:
+            note("link: connecting")
+        case .connected:
+            note("link: connected")
+            apply(session.handle(.linkConnected, at: now))
+        case .services(let uuids):
+            note("services: " + uuids.joined(separator: ", "))
+        case .serialServiceMissing:
+            note("no serial service: not this protocol family")
+            apply(session.handle(.serialServiceMissing, at: now))
+        case .serialChannelReady(let type, let length):
+            writeType = type
+            maximumWriteLength = length
+            note("serial channel ready, \(type.rawValue), maximum write \(length) bytes")
+            apply(session.handle(.maximumWriteLength(length), at: now))
+            apply(session.handle(.serialChannelReady, at: now))
+        case .deviceInformation(let firmware, let hardware, let software):
+            apply(session.handle(.deviceInformation(firmware: firmware, hardware: hardware, software: software), at: now))
+            deviceInformation = [firmware.map { "firmware \($0)" }, hardware.map { "hardware \($0)" },
+                                 software.map { "software \($0)" }].compactMap { $0 }.joined(separator: ", ")
+        case .disconnected(let reason):
+            linkDown(reason: reason)
+        }
+    }
+
+    private func linkDown(reason: String?) {
+        // The wearer's disconnect and the transport's own report of it arrive one after the other.
+        guard session.phase != .disconnected, session.phase != .idle else { return }
+        let now = clock()
+        assembler.reset()
+        microphone.disconnected()
+        apply(session.handle(.disconnected, at: now))
+        runCapture(.disconnected)
+        syncMicrophone()
+        ticker?.cancel()
+        ticker = nil
+        note("link down" + (reason.map { ": \($0)" } ?? ""))
+        onDisconnect?(reason)
+    }
+
+    // MARK: - Inbound
+
+    private func receive(_ bytes: [UInt8]) {
+        let now = clock()
+        for output in assembler.append(bytes, at: now) {
+            switch output {
+            case .unframed(let stray):
+                log.record(.received, HeyCyanFrameLog.describeUnframed(stray), at: now)
+            case .frame(let packet, let crcMatches):
+                log.record(.received, HeyCyanFrameLog.describe(packet, crcMatches: crcMatches), at: now)
+                route(CaptureNotification.from(packet), at: now)
+            }
+        }
+    }
+
+    private func route(_ notification: CaptureNotification, at now: TimeInterval) {
+        apply(session.handle(.notification(notification), at: now))
+        switch notification {
+        case .control(let reply):
+            runCapture(.controlReply(reply))
+        case .photoBlock(let block):
+            runCapture(.block(block))
+        case .microphone(let frame):
+            apply(microphone.receive(frame, at: now))
+            syncMicrophone()
+        default:
+            break
+        }
+    }
+
+    // MARK: - Effects
+
+    private func apply(_ effects: [HeyCyanSessionMachine.Effect]) {
+        for effect in effects {
+            switch effect {
+            case .send(let command): send(command)
+            case .reportLock(let message): lockNotice = message
+            case .photoTaken: runCapture(.photoTaken)
+            case .voiceActivated: note("glasses voice mode on")
+            case .voiceWindowEnded: note("glasses voice mode ended")
+            case .lockChanged(let state): lock = state
+            case .phaseChanged(let next): phase = next
+            }
+        }
+        battery = session.battery
+        version = session.version
+        capability = session.capability
+        lastEvent = session.lastEvent
+    }
+
+    private func apply(_ effects: [HeyCyanMicrophoneStream.Effect]) {
+        for effect in effects {
+            switch effect {
+            case .send(let command): send(command)
+            case .audio(let packets):
+                microphonePackets += packets.count
+                onMicrophonePackets?(packets)
+            case .failedToStart:
+                note("microphone: no audio within 3 s")
+                onMicrophoneProblem?(String(localized: "The glasses' microphone didn't start."))
+            case .stalled:
+                note("microphone: stalled")
+                onMicrophoneProblem?(String(localized: "The glasses' microphone stopped sending audio."))
+            case .resumed:
+                note("microphone: resumed")
+            }
+        }
+    }
+
+    private func runCapture(_ input: HeyCyanCaptureMachine.Input) {
+        capture.conditions = HeyCyanCaptureMachine.Conditions(
+            isConnected: session.isReady,
+            isLocked: session.lock == .locked,
+            microphoneStreamOpen: microphone.isOpen,
+            transferMode: session.transferMode,
+            glassesVoiceActive: session.glassesVoiceActive,
+            photoBlockedUntil: microphone.photoBlockedUntil
+        )
+        for effect in capture.handle(input, at: clock()) {
+            switch effect {
+            case .send(let command):
+                if command == .control(.setMode(.speechRecognitionStop)) { session.noteVoiceReleased() }
+                send(command)
+            case .note(let text):
+                note(text)
+            case .finished(let id, let result):
+                guard let continuation = continuations.removeValue(forKey: id) else { continue }
+                switch result {
+                case .success(let data):
+                    note("photo complete, \(data.count) bytes")
+                    continuation.resume(returning: data)
+                case .failure(let error):
+                    note("photo failed: \(error)")
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
+        captureInProgress = capture.isBusy || capture.queuedCount > 0
+    }
+
+    private func syncMicrophone() {
+        microphoneOpen = microphone.isOpen
+    }
+
+    /// The one write path. Every frame is checked against the do-not-send list here, whatever
+    /// built it.
+    private func send(_ command: CaptureCommand) {
+        let now = clock()
+        do {
+            let packet = try command.packet()
+            log.record(.sent, HeyCyanFrameLog.describe(packet), at: now)
+            transport.write(frame: packet.encoded)
+        } catch {
+            log.record(.refused, "refused \(command.opcode): \(error)", at: now)
+        }
+    }
+
+    private func note(_ text: String) {
+        log.record(.note, text, at: clock())
+    }
+
+    private func startTicker() {
+        guard autoTick, ticker == nil else { return }
+        ticker = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                self?.tick()
+            }
+        }
+    }
+
+    func clearLog() { log.clear() }
+}
+#endif

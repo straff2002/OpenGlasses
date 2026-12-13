@@ -289,6 +289,15 @@ enough to prove the round trip, not enough to answer a question about what the u
 Capabilities declared: `liveFrames: false`, `stillCapture: true`, `stillLatency: .seconds`,
 `concurrentWithMic: false`, `hardwareEvents: false`. That last pair is what the P1 gate exists for.
 
+**Delivered by Plan [IG](IG-heycyan-glasses-backend.md) (2026-12-13, headless, nothing run on glasses).**
+The transport is `HeyCyanBLETransport` behind a `HeyCyanTransport` seam (foreground only, no state
+restoration, no automatic reconnect), and the backend is `HeyCyanCameraBackend`, chosen on the Developer
+panel rather than beside the EVEN pairing. P4's codec was corrected against the protocol reference on the
+way: the CRC mismatch is logged rather than dropped, reassembly resynchronises only when idle, the
+`0x41` reply is read with the layout and lengths the reference gives, and the unattested `0x67` live
+stream and raw-command cases are gone. `hardwareEvents` is `true` (button and voice events arrive on
+`0x73`), and the still is the AI-photo JPEG fetched in `0xFD` blocks, not only a thumbnail.
+
 ### P6 — Media transfer (gated on the device experiment above)
 
 `NEHotspotConfiguration` join, candidate-IP probe, manifest fetch, concurrent HTTP file pull, rejoin.
