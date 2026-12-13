@@ -213,54 +213,6 @@ enum LlamaPromptCache {
         return min(shared, max(0, prompt.count - 1))
     }
 
-    // MARK: - The date line (a cache that cannot be cut back)
-
-    /// Moves the system prompt's date line (`LLMService.dateTimeLabel`, to the minute) onto the
-    /// start of the last user message. The stable start is the system/tools section, and the
-    /// snapshot is restored only for a prompt that begins with exactly its tokens; with the date
-    /// inside that section every snapshot went stale at the next minute, and each turn re-read
-    /// the whole prompt (≈13 s for Qwen 3.5 4B on the phone, 2026-12-12). Unchanged when there is
-    /// no date line or no user message to carry it.
-    static func movingDateLine(_ messages: [LocalChatMessage]) -> (messages: [LocalChatMessage], line: String?) {
-        guard let lastUser = messages.lastIndex(where: { $0.role == .user }) else { return (messages, nil) }
-        var moved: [LocalChatMessage] = []
-        var line: String?
-        for message in messages {
-            guard line == nil, message.role == .system,
-                  let found = dateLine(in: message.content) else { moved.append(message); continue }
-            line = found.line
-            moved.append(.system(found.rest))
-        }
-        guard let line else { return (messages, nil) }
-        moved[lastUser] = .user(prefixed(line, messages[lastUser].content))
-        return (moved, line)
-    }
-
-    /// `line` at the start of the first user message of `turn` (a tool turn's current exchange).
-    static func prefixing(_ line: String, toFirstUserIn turn: [LocalToolLoop.Message]) -> [LocalToolLoop.Message] {
-        guard let first = turn.firstIndex(where: { $0.role == .user }) else { return turn }
-        var turn = turn
-        turn[first] = .user(prefixed(line, turn[first].content))
-        return turn
-    }
-
-    private static func prefixed(_ line: String, _ text: String) -> String { line + "\n\n" + text }
-
-    /// The first line starting with the label, and the text without it (and the blank line that
-    /// set it off).
-    private static func dateLine(in text: String) -> (line: String, rest: String)? {
-        var lines = text.components(separatedBy: "\n")
-        guard let index = lines.firstIndex(where: { $0.hasPrefix(LLMService.dateTimeLabel) }) else { return nil }
-        let line = lines.remove(at: index)
-        if index > 0, index <= lines.count, lines[index - 1].isEmpty,
-           index == lines.count || lines[index].isEmpty {
-            lines.remove(at: index - 1)
-        } else if index == 0, lines.first?.isEmpty == true {
-            lines.removeFirst()
-        }
-        return (line, lines.joined(separator: "\n"))
-    }
-
     /// What to do with the one snapshot before a prompt's prefill.
     struct SnapshotStep: Equatable {
         /// The snapshot holds the prompt's first tokens: restore it and prefill from its end.
