@@ -1,6 +1,6 @@
 # Plan NT — Hands-Free Field Assist Reliability and Practice
 
-**Status** 🚧 Drafted 2026-12-04. P0 built 2026-12-12, not yet compiled or run. P1 and P2 not started.
+**Status** 🚧 Drafted 2026-12-04. P0 merged 2026-12-13. P1 and P2 not started.
 
 **P0 as built.** `OpenGlassesTests/HandsFreeReplay/` replays the scenario below on one injected
 clock. Camera freshness runs through the real `CameraService` over the test camera backend
@@ -15,6 +15,15 @@ per label. The assistant's live field turn (smart camera and the tool loop) is n
 known-bad twins (reusing the old still, taking a late photo, delivering every final, letting the
 acknowledgement claim first audio) must each be caught. The paired phone and glasses baseline is
 owed.
+
+**P0 finding, fixed 2026-12-13.** The replay showed `ProcedureVoiceLoop` had no protection of its
+own: a "next" that reached it twice moved the procedure twice, and the only guard was upstream in
+the transcription service. The loop now takes the same "next" or "back" arriving again within two
+seconds of the move it made as that move delivered twice: nothing moves, nothing is said again, and
+the words never go on to a model, even when the first one finished the procedure. A move is always
+followed by the step read aloud before the microphone listens again, so the wearer's own second
+"next" lands outside the window. The twin that delivers every final is now caught by the event
+order alone, and the procedure still moves once.
 
 Start with one repeatable test of a technician reading an equipment label, asking a follow-up,
 and moving to the next step. Use the same timed test approach to develop an explicit way to finish

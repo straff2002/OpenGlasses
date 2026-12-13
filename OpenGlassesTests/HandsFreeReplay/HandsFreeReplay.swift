@@ -49,7 +49,8 @@ final class HandsFreeReplay {
         case reusesHeldStill
         /// Hands a photo the ledger drained as late to the capture that is waiting.
         case takesLatePhoto
-        /// Delivers every recogniser final, not only the one that settles the turn.
+        /// Delivers every recogniser final, not only the one that settles the turn. The voice loop
+        /// holds the procedure to one move all the same; the wearer's words are still heard twice.
         case deliversEveryFinal
         /// Opens the reply's speech window before the acknowledgement plays.
         case acknowledgementCountsAsAnswer
@@ -284,7 +285,7 @@ final class HandsFreeReplay {
         turnLedger = TurnLedger()
         camera = CameraService(backend: backend, phoneCamera: MockPhoneCamera())
         procedureHost = try ProcedureRunnerHost(Self.procedure, logger: logger)
-        voiceLoop = ProcedureVoiceLoop(host: procedureHost, supportsOnDeviceRecognition: { true })
+        voiceLoop = ProcedureVoiceLoop(host: procedureHost, supportsOnDeviceRecognition: { true }, now: { [clock] in clock.date })
         backend.emitsStreamingEvents = true
         camera.monotonicClock = { [clock] in clock.seconds }
         camera.privacyFilter = filter
