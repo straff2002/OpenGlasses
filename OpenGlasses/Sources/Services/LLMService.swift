@@ -959,7 +959,7 @@ class LLMService: ObservableObject {
         // Models have no clock — without this one ~15-token line they answer date/time
         // reasoning from their training cutoff, confidently wrong ("local LLM doesn't
         // know day or time"). Unconditional: cheap enough for every turn, both paths.
-        prompt += "\n\nCURRENT DATE & TIME: \(Self.currentDateTimeLine())"
+        prompt += "\n\n\(Self.dateTimeLabel) \(Self.currentDateTimeLine())"
         closeBlock("date and time")
 
         if let location = locationContext {

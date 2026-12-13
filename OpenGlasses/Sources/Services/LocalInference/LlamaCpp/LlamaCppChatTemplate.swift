@@ -36,6 +36,22 @@ struct LlamaChatTemplateProfile: Equatable, Sendable {
     let rendersSystemRole: Bool
 
     var mergesSystemIntoFirstUser: Bool { !rendersSystemRole }
+
+    /// What the template itself writes after the assistant header when asked for no thinking, or
+    /// nil when it has no such switch. The fixed-list path (`llama_chat_apply_template`) never sets
+    /// `enable_thinking`, so a template that thinks unless told not to (Qwen 3.5's opens
+    /// `<think>\n` by default) left every ordinary GGUF turn thinking until the token cap: on the
+    /// phone (2026-12-12) Qwen 3.5 4B ran 147 of 218 manual readings to 512 tokens with nothing
+    /// to read. Appending the template's own empty block is the render `enable_thinking: false`
+    /// gives through `common/chat`.
+    var thinkingOffOpener: String? {
+        template.contains("enable_thinking") && template.contains(Self.emptyThinkBlockLiteral)
+            ? Self.emptyThinkBlock : nil
+    }
+
+    /// The empty block, and how a Jinja template spells it in source.
+    static let emptyThinkBlock = "<think>\n\n</think>\n\n"
+    static let emptyThinkBlockLiteral = #"'<think>\n\n</think>\n\n'"#
 }
 
 enum LlamaCppChatTemplate {
