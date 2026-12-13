@@ -628,9 +628,12 @@ actor LlamaCppLocalInferenceBackend: LocalInferenceBackend {
         // next round) never finds the slot still taken.
         generationID &+= 1
         let id = generationID
+        // The loop runs off the main thread; the preview's callers expect the main thread
+        // (`LocalPreviewDelivery`).
+        let preview = request.previewSink.map(LocalPreviewDelivery.onMain)
         activeGeneration = Task { [weak self] in
             guard let self else { return }
-            let (kept, failure) = await self.runLoop(plan, preview: request.previewSink, output: output)
+            let (kept, failure) = await self.runLoop(plan, preview: preview, output: output)
             await self.finishGeneration(id, kept)
             output.finish(failure)
         }

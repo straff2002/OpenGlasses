@@ -506,6 +506,21 @@ struct LocalGenerationRequest: @unchecked Sendable {
     }
 }
 
+/// Where `previewSink` is called: **on the main thread, in order.** Its callers rely on it —
+/// `AppState`'s streamed reply asserts the main actor (`MainActor.assumeIsolated`) and
+/// `LLMService`'s preview filter is main-actor state. The MLX backend calls it from
+/// `LocalLLMService`, which is main-actor already. A backend that produces chunks elsewhere (the
+/// llama.cpp loop runs off its actor) wraps the sink with `onMain(_:)` before calling it; build 821
+/// trapped in `assumeIsolated` when the GGUF loop called the sink from its own task.
+enum LocalPreviewDelivery {
+    /// The sink, called asynchronously on the main queue. Always asynchronous, so chunks keep their
+    /// order whichever thread sends them, and all of them run before the main-actor code that
+    /// awaits the end of the same generation resumes (the main actor runs on the main queue).
+    static func onMain(_ sink: @escaping (String) -> Void) -> (String) -> Void {
+        { chunk in DispatchQueue.main.async { sink(chunk) } }
+    }
+}
+
 // MARK: - Tool calls (Plan MQ P1)
 
 /// A tool call the runtime's own parser read out of the generation (mlx-swift-lm's `.toolCall`
