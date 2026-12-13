@@ -536,3 +536,78 @@ enum BroadcastStallPolicy {
         return String(localized: "Connected to the streaming server, but nothing is reaching it. If that server is on your own network, allow Avenkin to use it in Settings, under Privacy & Security, Local Network.")
     }
 }
+
+// MARK: - A picture when the source goes quiet
+
+/// Whether to send the last frame again because no new one has come (pure).
+///
+/// The mixer passes frames straight through, one out per frame in, so a source that goes quiet
+/// sends no video at all: glasses folded or taken off, a camera reconnect, the phone camera
+/// paused by iOS off-screen, or the face blur unavailable there. The ingest then holds a stream
+/// that is sound only, and some platforms end one after a while. Repeating the last frame keeps a
+/// picture on air: viewers see a still, which is what has happened. The frame repeated has
+/// already been sent once, so it is as blurred as it ever was.
+enum BroadcastFrameKeepAlive {
+
+    /// How long without a new frame before the last one is sent again. The service asks once a
+    /// second, so a quiet source repeats at about one frame a second.
+    static let quietSeconds: TimeInterval = 1
+
+    /// `secondsSinceLastFrame` is nil when no frame has been sent yet: there is nothing to repeat.
+    ///
+    /// A frame sent while the face blur was off is never repeated once it is on. It went out
+    /// once, as the wearer then had it; holding it on air after they asked for the blur would be
+    /// a frame of unblurred faces shown for as long as the source stays quiet.
+    static func shouldRepeat(secondsSinceLastFrame: TimeInterval?,
+                             heldFrameBlurred: Bool,
+                             faceBlurOn: Bool,
+                             quietSeconds: TimeInterval = quietSeconds) -> Bool {
+        guard let secondsSinceLastFrame else { return false }
+        guard heldFrameBlurred || !faceBlurOn else { return false }
+        return secondsSinceLastFrame >= quietSeconds
+    }
+}
+
+/// Frames are going to the encoder and only the sound's worth of bytes is leaving (pure).
+///
+/// The encoder is the one stage whose output this app cannot count: HaishinKit logs a failed
+/// conversion and carries on. So the two numbers either side are compared. Camera frames at a
+/// working rate cannot be encoded into nothing, so a measured bitrate no bigger than the audio
+/// track's, held for `silentSeconds`, means the picture is not leaving the phone. It reports once
+/// per episode and again only after the picture has come back. It only reports: a still scene on
+/// a thin link could look the same for a moment, and a reconnect would cost a working stream.
+struct BroadcastVideoSilencePolicy {
+
+    /// Below this many pushed frames a second there is too little video to judge by. The
+    /// repeated last frame (about one a second) is not counted as pushed.
+    static let minimumFrameRate: Double = 5
+    /// Consecutive one-second readings before it is worth saying.
+    static let silentSeconds = 10
+    /// How far above the audio track's own bitrate still counts as sound only: containers and
+    /// the audio encoder's swing. A field report of sound only measured 137 kbps on 128 kbps audio.
+    static let audioHeadroom = 1.5
+
+    private var silentReadings = 0
+    private var reported = false
+
+    /// One reading a second. True the first time the silence has lasted `silentSeconds`.
+    /// A `measuredBitrate` of 0 is the transport not having reported, and counts for nothing.
+    mutating func note(pushedFrameRate: Double, measuredBitrate: Int, audioBitrate: Int) -> Bool {
+        guard measuredBitrate > 0 else { return false }
+        let soundOnly = Double(measuredBitrate) < Double(audioBitrate) * Self.audioHeadroom
+        guard pushedFrameRate >= Self.minimumFrameRate, soundOnly else {
+            silentReadings = 0
+            reported = false
+            return false
+        }
+        silentReadings += 1
+        guard silentReadings >= Self.silentSeconds, !reported else { return false }
+        reported = true
+        return true
+    }
+
+    mutating func reset() {
+        silentReadings = 0
+        reported = false
+    }
+}

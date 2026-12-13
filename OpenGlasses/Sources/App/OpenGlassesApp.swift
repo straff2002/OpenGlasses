@@ -849,6 +849,8 @@ struct OpenGlassesApp: App {
                 appState.officeField.appEnteredBackground()
                 // Plan CT 3b: an administrator session never outlives the app leaving the screen.
                 AdminGate.shared.handleBackground()
+                // A stream whose picture stops off-screen says so where a pocketed phone can.
+                appState.postLiveStreamAwayNoticeIfNeeded()
                 // Don't end Live Activity here — it should persist on the Lock Screen.
                 // Ending it on background causes crashes (ActivityKit lifecycle conflict).
                 if appState.isConnected {
@@ -873,6 +875,7 @@ struct OpenGlassesApp: App {
                 _ = OrgProfileManager.shared.evaluateLease()
                 FieldSessionService.shared.reconcileAccess()
                 appState.restoreFromBackground()
+                AppState.clearLiveStreamAwayNotice()
                 // A paired phone reconnects to its office whenever the app is open.
                 appState.officeField.appBecameActive()
                 // A recorded job waiting to have faces blurred is prepared now: the blur runs only
@@ -8013,7 +8016,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // Pause proactive alerts (non-essential background work)
         proactiveAlerts.pauseAlerts()
 
-        // Suspend privacy filter (Gaussian blur is GPU-intensive, not visible when backgrounded)
+        // The blur needs the GPU, which a backgrounded app is refused. Suspended means the relay
+        // drops every frame while the blur is on, never that frames go out unblurred, so a stream
+        // with the blur on holds its last picture until the app is back
+        // (`BroadcastFrameKeepAlive`, `LiveStreamAwayNotice`).
         privacyFilter.suspend()
 
         // Log the optimization for diagnostics

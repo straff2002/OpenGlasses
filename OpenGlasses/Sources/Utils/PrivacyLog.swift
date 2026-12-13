@@ -1311,6 +1311,8 @@ enum PrivacyLog {
         case connecting, connected, publishing, reconnected, reconnectFailed, failed, stalled
         case encoderConfigured, encoderPrimed, audioAttached, audioUnavailable
         case sourceSwitched, bitrateAdjusted
+        /// Frames reach the encoder and only the sound's worth of bytes leaves.
+        case videoSilent, frameRepeated
     }
 
     /// Geometry, frame rate, bitrate and queue depth are the whole diagnostic vocabulary of a

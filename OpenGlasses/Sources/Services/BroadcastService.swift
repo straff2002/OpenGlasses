@@ -10,8 +10,9 @@ import RTMPHaishinKit
 
 /// RTMP live broadcast service using HaishinKit v2.
 ///
-/// Subscribes to the CameraService framePublisher and encodes UIImage frames
-/// as H.264 video over RTMP to YouTube, Twitch, Kick, or any custom endpoint.
+/// Takes the frames it is handed (`AppState` passes the outbound relay's, so they have been
+/// through the face blur) and encodes them as H.264 video over RTMP to YouTube, Twitch, Kick, or
+/// any custom endpoint.
 ///
 /// Architecture:
 ///   UIImage → CVPixelBuffer → CMSampleBuffer → MediaMixer → RTMPStream → RTMP server
@@ -85,6 +86,16 @@ class BroadcastService: ObservableObject {
     // never from the frame queue itself.
     private var pushedFrameCount = 0
     private var unsentFrameCount = 0
+
+    /// The last frame handed to the mixer and when, so a source that goes quiet still has a
+    /// picture on air (`BroadcastFrameKeepAlive`). Main actor, written on the same hop as the
+    /// counters above.
+    private var lastVideoBuffer: CVPixelBuffer?
+    private var lastVideoAt: Date?
+    /// Whether the face blur was on when that frame was sent.
+    private var lastVideoBlurred = false
+    private var repeatingLastFrame = false
+    private var videoSilence = BroadcastVideoSilencePolicy()
 
     // HaishinKit components
     private var rtmpConnection: RTMPConnection?
@@ -232,6 +243,10 @@ class BroadcastService: ObservableObject {
         frameCount = 0
         pushedFrameCount = 0
         unsentFrameCount = 0
+        lastVideoBuffer = nil
+        lastVideoAt = nil
+        repeatingLastFrame = false
+        videoSilence.reset()
         droppedFrameBaseline = droppedFrameSource?() ?? 0
         startTime = Date()
         markLive()
@@ -608,6 +623,9 @@ class BroadcastService: ObservableObject {
         activeSource = source
         mainSourceMirror = source
         latestSecondaryFrame = nil
+        // The old camera's last frame is not held on air in place of the new camera's first.
+        lastVideoBuffer = nil
+        lastVideoAt = nil
         startPhoneSourceIfNeeded()
         PrivacyLog.stream(.rtmpBroadcast, .sourceSwitched,
                           detail: PrivacyToken(source.rawValue))
@@ -633,6 +651,9 @@ class BroadcastService: ObservableObject {
                               detail: PrivacyToken(BroadcastVideoSource.glasses.rawValue))
         }
         latestSecondaryFrame = nil
+        // The phone's frames never passed the blur: none is held on air after it leaves.
+        lastVideoBuffer = nil
+        lastVideoAt = nil
         phoneVideoSource.releaseFrames()
     }
 
@@ -678,6 +699,8 @@ class BroadcastService: ObservableObject {
         durationTimer?.invalidate()
         durationTimer = nil
         pixelBufferPool = nil
+        lastVideoBuffer = nil
+        lastVideoAt = nil
 
         Task {
             // Stop feeding the stream before closing it (`cleanup` would stop it too, but only
@@ -719,8 +742,46 @@ class BroadcastService: ObservableObject {
         }
         frameRateMeter.record(frames: pushedFrameCount, at: Date())
         pushedFrameCount = 0
+        repeatLastFrameIfQuiet()
         checkForStall()
+        checkForSilentVideo()
         publishHealth()
+    }
+
+    /// No new frame for a second: send the last one again, so the stream keeps a picture.
+    ///
+    /// The repeat is not counted as a pushed frame. The frame rate on show stays the source's,
+    /// and falls to zero when the source has, which is the truth.
+    private func repeatLastFrameIfQuiet() {
+        let quietFor = lastVideoAt.map { Date().timeIntervalSince($0) }
+        guard BroadcastFrameKeepAlive.shouldRepeat(secondsSinceLastFrame: quietFor,
+                                                   heldFrameBlurred: lastVideoBlurred,
+                                                   faceBlurOn: faceBlurOn()),
+              let buffer = lastVideoBuffer, let mixer = mediaMixer,
+              let sampleBuffer = Self.createSampleBuffer(from: buffer, timescale: frameTimescale)
+        else {
+            repeatingLastFrame = false
+            return
+        }
+        if !repeatingLastFrame {
+            // Once per quiet spell, not once a second.
+            repeatingLastFrame = true
+            PrivacyLog.stream(.rtmpBroadcast, .frameRepeated, seconds: quietFor)
+            onDebugEvent?("Broadcast: no new frame, holding the last picture")
+        }
+        Task { await mixer.append(sampleBuffer) }
+    }
+
+    /// Frames are going in and only the sound is coming out: say so in the log, once.
+    private func checkForSilentVideo() {
+        let rate = frameRateMeter.rate()
+        guard videoSilence.note(pushedFrameRate: rate,
+                                measuredBitrate: measuredBitrate,
+                                audioBitrate: Config.broadcastAudioBitrate) else { return }
+        PrivacyLog.stream(.rtmpBroadcast, .videoSilent,
+                          seconds: Double(BroadcastVideoSilencePolicy.silentSeconds),
+                          frameRate: Int(rate.rounded()), measuredBitrate: measuredBitrate)
+        onDebugEvent?("Broadcast: frames reach the encoder but only audio is leaving")
     }
 
     /// A connection that believes it is publishing but has never put a byte on the wire is dead,
@@ -844,6 +905,10 @@ class BroadcastService: ObservableObject {
         // Feed to MediaMixer → RTMPStream
         Task { @MainActor [weak self] in
             guard let self else { return }
+            // Kept whether or not there is a connection, so a reconnect has a picture to hold.
+            self.lastVideoBuffer = sampleBuffer.imageBuffer
+            self.lastVideoAt = Date()
+            self.lastVideoBlurred = self.faceBlurOn()
             // CY: no mixer means the connection is down (a reconnect is in flight). The frame is
             // gone either way; counting it is what makes the gap visible in the health readout
             // instead of silently shortening the stream.
