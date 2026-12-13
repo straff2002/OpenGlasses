@@ -12,10 +12,15 @@ import HaishinKit
 /// appended media to its outputs only from loops that `startRunning()` opens.
 ///
 /// These drive the mixer exactly as `BroadcastService` builds it
-/// (`makeRunningMixer(feeding:size:frameRate:)`) with a recording output in place of the
-/// `RTMPStream`, and check that an appended frame actually reaches the output, that it would not without the start, that a stopped mixer
-/// lets go, and that the offscreen canvas is the broadcast's own size and rate rather than
-/// HaishinKit's 1280×720 landscape default.
+/// (`makeRunningMixer(feeding:)`) with a recording output in place of the `RTMPStream`, and
+/// check that an appended frame actually reaches the output, that it would not without the start,
+/// and that a stopped mixer lets go.
+///
+/// A later report: the picture stopped whenever the app left the screen, while the sound carried
+/// on. The mixer was compositing offscreen, which draws on a display link with the GPU, and iOS
+/// gives a backgrounded app neither. The mixer now passes frames straight through, and these
+/// check that the frame a stream receives is the appended frame itself, handed over as it is
+/// appended and not on a display link.
 @MainActor
 final class BroadcastMixerTests: XCTestCase {
 
@@ -26,6 +31,13 @@ final class BroadcastMixerTests: XCTestCase {
         private let received: XCTestExpectation
         private let lock = NSLock()
         private var _firstFrameSize: CGSize?
+        private var _buffers: [CVPixelBuffer] = []
+
+        /// Every video buffer delivered, in order.
+        var buffers: [CVPixelBuffer] {
+            lock.lock(); defer { lock.unlock() }
+            return _buffers
+        }
 
         /// The pixel size of the first video buffer delivered.
         var firstFrameSize: CGSize? {
@@ -34,7 +46,8 @@ final class BroadcastMixerTests: XCTestCase {
         }
 
         /// `videoTrackId` 0 receives track 0's input as it is appended; `UInt8.max` (what an
-        /// `RTMPStream` asks for) receives the offscreen composite on the mixer's display link.
+        /// `RTMPStream` asks for) receives the mixer's output, which in passthrough is that
+        /// same buffer.
         init(videoTrackId: UInt8, received: XCTestExpectation) {
             self.videoTrackId = videoTrackId
             self.received = received
@@ -43,6 +56,7 @@ final class BroadcastMixerTests: XCTestCase {
         func mixer(_ mixer: MediaMixer, didOutput sampleBuffer: CMSampleBuffer) {
             if let image = sampleBuffer.imageBuffer {
                 lock.lock()
+                _buffers.append(image)
                 if _firstFrameSize == nil {
                     _firstFrameSize = CGSize(width: CVPixelBufferGetWidth(image),
                                              height: CVPixelBufferGetHeight(image))
@@ -67,16 +81,8 @@ final class BroadcastMixerTests: XCTestCase {
         try await super.tearDown()
     }
 
-    /// The service's default output: portrait 720×1280.
-    private static let portrait = CGSize(width: 720, height: 1280)
-
-    private func runningMixer(
-        feeding output: RecordingOutput,
-        size: CGSize = BroadcastMixerTests.portrait,
-        frameRate: Double = 30
-    ) async -> MediaMixer {
-        let mixer = await BroadcastService.makeRunningMixer(
-            feeding: output, size: size, frameRate: frameRate)
+    private func runningMixer(feeding output: RecordingOutput) async -> MediaMixer {
+        let mixer = await BroadcastService.makeRunningMixer(feeding: output)
         mixers.append(mixer)
         return mixer
     }
@@ -95,32 +101,35 @@ final class BroadcastMixerTests: XCTestCase {
         XCTAssertEqual(mode, .manual)
     }
 
-    // MARK: - Canvas size and rate
+    // MARK: - Nothing that needs the screen
 
-    func testServiceMixerCanvasIsTheOutputSizeAndRate() async {
+    /// Offscreen mode draws on a display link with the GPU. A backgrounded app has neither, so a
+    /// broadcast mixer in that mode sends sound and no picture once the wearer switches apps.
+    func testServiceMixerPassesFramesThrough() async {
         let output = RecordingOutput(videoTrackId: 0, received: XCTestExpectation(description: "unused"))
-        let mixer = await runningMixer(feeding: output, size: Self.portrait, frameRate: 15)
+        let mixer = await runningMixer(feeding: output)
 
-        let canvas = await Task { @ScreenActor in mixer.screen.size }.value
-        XCTAssertEqual(canvas, Self.portrait, "HaishinKit's default canvas is 1280×720 landscape")
-        let frameRate = await mixer.frameRate
-        XCTAssertEqual(frameRate, 15)
+        let mode = await mixer.videoMixerSettings.mode
+        XCTAssertEqual(mode, .passthrough)
     }
 
-    /// The composite an `RTMPStream` is handed has the output's pixel dimensions, so a portrait
-    /// broadcast is not drawn onto a landscape canvas and squashed back into the encoder.
-    func testOffscreenCompositeHasTheOutputPixelSize() async throws {
-        for size in [Self.portrait, CGSize(width: 1280, height: 720)] {
-            let received = expectation(description: "a composite at \(size)")
-            received.assertForOverFulfill = false
-            let output = RecordingOutput(videoTrackId: UInt8.max, received: received)
-            let mixer = await runningMixer(feeding: output, size: size)
+    /// What a stream is handed is the appended buffer itself, at the size the service drew it:
+    /// not a redraw onto a canvas of some other size, and not a repeat on a timer.
+    func testStreamShapedOutputReceivesTheAppendedBufferItself() async throws {
+        let received = expectation(description: "the appended frame reaches the stream's track")
+        let output = RecordingOutput(videoTrackId: UInt8.max, received: received)
+        let mixer = await runningMixer(feeding: output)
+        let frame = try Self.blankFrame()
 
-            await mixer.append(try Self.blankFrame())
+        await mixer.append(frame)
 
-            await fulfillment(of: [received], timeout: 5)
-            XCTAssertEqual(output.firstFrameSize, size)
-        }
+        await fulfillment(of: [received], timeout: 2)
+        XCTAssertEqual(output.firstFrameSize, CGSize(width: 64, height: 64))
+        XCTAssertTrue(output.buffers.first === frame.imageBuffer)
+        // A display link would have gone on delivering the last frame; passthrough delivers one
+        // buffer per append.
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertEqual(output.buffers.count, 1)
     }
 
     // MARK: - Appended media reaches the output
@@ -135,25 +144,13 @@ final class BroadcastMixerTests: XCTestCase {
         await fulfillment(of: [received], timeout: 2)
     }
 
-    /// The path an `RTMPStream` takes: offscreen composite on the display link, `UInt8.max` track.
-    func testOffscreenCompositeReachesAStreamShapedOutput() async throws {
-        let received = expectation(description: "the offscreen composite reaches the output")
-        received.assertForOverFulfill = false
-        let mixer = await runningMixer(
-            feeding: RecordingOutput(videoTrackId: UInt8.max, received: received))
-
-        await mixer.append(try Self.blankFrame())
-
-        await fulfillment(of: [received], timeout: 5)
-    }
-
     /// The control: the same wiring without `startRunning()` is the bug, and delivers nothing.
     func testUnstartedMixerDeliversNothing() async throws {
         let received = expectation(description: "nothing reaches the output")
         received.isInverted = true
         let mixer = MediaMixer(captureSessionMode: .manual)
         await mixer.addOutput(RecordingOutput(videoTrackId: 0, received: received))
-        await mixer.setVideoMixerSettings(VideoMixerSettings(mode: .offscreen, isMuted: false))
+        await mixer.setVideoMixerSettings(VideoMixerSettings(mode: .passthrough, isMuted: false))
 
         await mixer.append(try Self.blankFrame())
 
