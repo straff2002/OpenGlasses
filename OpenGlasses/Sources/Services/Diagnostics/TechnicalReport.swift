@@ -70,6 +70,9 @@ struct TechnicalReport {
         var voiceInvocations: [[VoiceInvocationLedger.Entry]] = []
         var inputsProbe = InputsProbeLedger.Record()
         var motionProbe = MotionProbeLedger.Record()
+        /// HeyCyan glasses, while that family is chosen (Plan OC): readings, counts, typed
+        /// reasons and the hex frame log, never an identifier (`HeyCyanReport`).
+        var heyCyan: HeyCyanReportRecord?
 
         enum Link {
             case connected(battery: Int?, hasDisplay: Bool)
@@ -178,6 +181,7 @@ extension TechnicalReport {
                                              word: TechnicalWord.voiceOutcome)
         lines += InputsProbeLedger.lines(for: glasses.inputsProbe, timeZone: timeZone)
         lines += MotionProbeLedger.lines(for: glasses.motionProbe, word: TechnicalWord.motionProbeError)
+        lines += HeyCyanReport.lines(for: glasses.heyCyan)
         return lines
     }
 

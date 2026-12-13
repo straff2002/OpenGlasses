@@ -40,16 +40,6 @@ struct DeveloperPanelView: View {
     @AppStorage("manualQueryRewriteEnabled") private var manualQueryRewriteEnabled = false
     /// Plan NH: count this test build's assistant time as an App Store install would.
     @AppStorage(Config.meterAsStoreBuildKey) private var meterAsStoreBuild = false
-    /// `Config.cameraBackend`, the same key and default (Ray-Ban Meta).
-    @AppStorage("cameraBackend") private var cameraBackend: CameraBackendChoice = .metaRayBan
-
-    private var heyCyanCameraBinding: Binding<Bool> {
-        Binding(
-            get: { cameraBackend == .heyCyan },
-            set: { cameraBackend = $0 ? .heyCyan : .metaRayBan }
-        )
-    }
-
     init(appState: AppState) {
         self.appState = appState
     }
@@ -268,20 +258,18 @@ struct DeveloperPanelView: View {
             NotificationButtonTestSection(log: NotificationButtonTestLog.shared)
 
             #if !AVENKIN_PHONE_ONLY
-            // HeyCyan-family support is unproven on hardware, so its camera switch and the check
-            // screen live here rather than in the glasses settings everyone sees. Not in the
+            // Plan OC moved the HeyCyan choice to the glasses settings, where a tester looks for it;
+            // the check screen stays reachable here too, whichever glasses are chosen. Not in the
             // phone-only build, which has no glasses and no Bluetooth glasses transport.
             OGSection(
                 header: "HeyCyan Glasses",
-                footer: "Early support that has not been tested on the glasses yet. The camera choice applies from the next launch. These glasses take photos only, a few seconds each, and no live video."
+                footer: "Choose HeyCyan glasses, and pair them, in Devices & Privacy › Glasses. The check works whichever glasses are chosen."
             ) {
-                OGRow("Use the HeyCyan camera", isOn: heyCyanCameraBinding, icon: "camera")
-                OGDivider()
                 NavigationLink {
                     HeyCyanDiagnosticsView()
                 } label: {
                     OGRow(
-                        "HeyCyan glasses check", icon: "antenna.radiowaves.left.and.right",
+                        "Glasses check", icon: "antenna.radiowaves.left.and.right",
                         subtitle: "Connect, battery, lock, test photo and the frame log"
                     )
                 }

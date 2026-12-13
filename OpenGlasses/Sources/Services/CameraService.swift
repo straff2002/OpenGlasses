@@ -151,7 +151,8 @@ class CameraService: ObservableObject, FilteredStillProviding {
 
     /// The device-facing half. Injectable so tests can drive the coordinator without hardware
     /// (and without touching `Wearables`, which traps in a unit-test process).
-    private let backend: GlassesCameraBackend
+    /// Replaced only by `replaceBackendIfIdle(with:)` (Plan OC).
+    private var backend: GlassesCameraBackend
     private var backendEvents: AnyCancellable?
 
     /// Callback for continuous video frames (used by Gemini Live mode)
@@ -221,6 +222,36 @@ class CameraService: ObservableObject, FilteredStillProviding {
     }
 
     // MARK: - Capabilities (Plan CQ P1)
+
+    /// Whether nothing of the camera is running, starting, claimed or scheduled.
+    var isIdle: Bool {
+        !isStreaming && !isCaptureInProgress && !hasStreamClaims && scheduledCameraWorkCount == 0
+    }
+
+    /// Hand the camera to another backend, when the wearer chooses another glasses family and the
+    /// camera is idle (Plan OC). The old backend is torn down first and keeps nothing; a camera
+    /// with anything running, starting, claimed or scheduled is left as it is, and the answer is
+    /// false. The maker runs only for a swap that happens.
+    @discardableResult
+    func replaceBackendIfIdle(with makeBackend: () -> GlassesCameraBackend) async -> Bool {
+        guard isIdle else { return false }
+        await tearDown()
+        // The teardown suspends: something may have claimed the camera meanwhile.
+        guard isIdle else { return false }
+        let next = makeBackend()
+        // A refusal or update notice belongs to the glasses that gave it, not to the next ones.
+        sdkRefusalStandDown?.cancel()
+        sdkRefusalStandDown = nil
+        sdkRefusal = SDKRefusalLatch()
+        compatibilityNotice = nil
+        backend = next
+        backendEvents = next.events.sink { [weak self] event in
+            self?.handle(event)
+        }
+        next.readConnectedDevice(from: connectedGlassesDeviceId)
+        refreshReadiness()
+        return true
+    }
 
     /// What the current backend can do. Static per backend.
     var capabilities: CameraCapabilities { backend.capabilities }

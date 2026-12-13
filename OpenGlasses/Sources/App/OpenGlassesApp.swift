@@ -331,7 +331,8 @@ struct OpenGlassesApp: App {
         // state check behave exactly as before. Everything else goes through
         // WearablesBootstrap.ensureConfigured() on demand, so a user who never reaches here can
         // still connect without trapping — see WearablesBootstrap for the desync this fixes.
-        if Config.isPastOnboarding {
+        // Plan OC: not while another glasses family is chosen; Meta's SDK has no part in it.
+        if Config.isPastOnboarding, GlassesSupportPolicy.metaLinkRuns {
             configureWearables()
         }
         NetworkMonitorService.register()
@@ -940,7 +941,8 @@ struct OpenGlassesApp: App {
                     appState.liveActivityManager.start(glassesName: appState.glassesService.deviceName ?? "Avenkin")
                     appState.updateLiveActivity()
                 }
-                if Config.isPastOnboarding {
+                // Plan OC: Meta's registration is read only for Meta's glasses.
+                if Config.isPastOnboarding, GlassesSupportPolicy.metaLinkRuns {
                     Task { @MainActor in
                         // Give onOpenURL time to process any pending Meta Auth callbacks
                         try? await Task.sleep(nanoseconds: 1_500_000_000)
@@ -1368,6 +1370,16 @@ class AppState: ObservableObject, AppStateProtocol {
     ///   or after re-pairing) for the link to come up, and report it if it does not. Onboarding
     ///   passes `false`: it is after the registration, and reports that itself.
     func connectGlasses(awaitLink: Bool = true) async {
+        #if !AVENKIN_PHONE_ONLY
+        // Plan OC: with HeyCyan glasses chosen, Connect means them — one connect to the remembered
+        // pair, and nothing of Meta's (no registration, no permission, no wait on Meta's link).
+        if !GlassesFamily.chosen.descriptor.usesMetaSDK {
+            if !HeyCyanGlassesSession.shared.connectRemembered() {
+                errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
+            }
+            return
+        }
+        #endif
         resumeGlasses()
         guard !isConnected else { return }
         isConnectingGlasses = true
@@ -4755,7 +4767,9 @@ class AppState: ObservableObject, AppStateProtocol {
         // The route-change observer is SDK-free and wanted on every copy; the SDK observers and
         // the automatic connect are not started on a copy that offers no glasses.
         observeGlassesConnection()
-        if GlassesSupportPolicy.isSupported {
+        // Plan OC: Meta's observers and launch check only for Meta's glasses. Another family's
+        // link is its own (HeyCyan glasses connect only when the wearer presses Connect).
+        if GlassesSupportPolicy.metaLinkRuns {
             // Start glasses observers (requires Wearables.configure() first)
             glassesService.startObserving()
             autoConnectGlasses()
@@ -6012,6 +6026,9 @@ class AppState: ObservableObject, AppStateProtocol {
     }
 
     private var glassesObserversInstalled = false
+    /// Plan OC: Meta's registration listener was left out of this run because another glasses
+    /// family was chosen when the observers were installed. It is not installed later.
+    private var metaSetupSkippedThisRun = false
 
     private func observeGlassesConnection() {
         guard !glassesObserversInstalled else { return }
@@ -6044,6 +6061,12 @@ class AppState: ObservableObject, AppStateProtocol {
         }
 
         #if !AVENKIN_PHONE_ONLY
+        // Plan OC: the registration listener is Meta's. With another family chosen at launch it
+        // stays off, and the SDK unconfigured, for this run; the route observer above still runs.
+        guard GlassesSupportPolicy.metaLinkRuns else {
+            metaSetupSkippedThisRun = GlassesSupportPolicy.isSupported
+            return
+        }
         // Every SDK access below traps if configure() never succeeded. Registration stays at 0 and
         // the UI shows the unregistered state, which is the honest outcome.
         guard WearablesBootstrap.ensureConfigured() else {
@@ -6137,7 +6160,9 @@ class AppState: ObservableObject, AppStateProtocol {
             // Bluetooth route churn can destabilize registration state transitions. Only someone
             // with glasses has a registration to protect, and the wait never cancels the start:
             // phone-first, the wake word comes up on whatever mic there is (`WakeLaunchPolicy`).
-            if WakeLaunchPolicy.awaitsRegistrationOnLaunch(stateRaw: registrationStateRaw,
+            // Plan OC: there is no Meta registration to protect while another family is chosen.
+            if GlassesSupportPolicy.metaLinkRuns,
+               WakeLaunchPolicy.awaitsRegistrationOnLaunch(stateRaw: registrationStateRaw,
                                                            glassesAdded: glassesAdded) {
                 addDebugEvent("Wake word auto-start deferred: registration state=\(registrationStateRaw)")
                 let settled = await waitForRegistration(minState: 3, timeoutSeconds: 20)
@@ -9276,6 +9301,25 @@ class AppState: ObservableObject, AppStateProtocol {
         return await smartCameraCapture(reason: "vision query detected", scope: scope)
     }
 
+    #if !AVENKIN_PHONE_ONLY
+    /// The wearer chose a glasses family (Plan OC), in onboarding or in the glasses settings. The
+    /// answer is stored at once. The camera is handed to that family now when it is idle and the
+    /// gate allows, so glasses chosen in onboarding work without reopening the app; otherwise it
+    /// follows at the next launch, and the screens say so (`cameraWaitsForRelaunch`).
+    func chooseGlassesFamily(_ family: GlassesFamily) {
+        GlassesFamily.choose(family)
+        Task { @MainActor [weak self] in
+            guard let self,
+                  GlassesFamily.cameraBuiltFor != family,
+                  GlassesFamilyGate.cameraFollowsNow(to: family, metaSetupSkipped: self.metaSetupSkippedThisRun,
+                                                     cameraIdle: self.cameraService.isIdle) else { return }
+            // Re-read at the swap: a second choice may have landed while this one waited.
+            let swapped = await self.cameraService.replaceBackendIfIdle { GlassesBackendFactory.camera() }
+            if swapped { self.objectWillChange.send() }
+        }
+    }
+    #endif
+
     /// Attempt to activate the camera and capture a frame for smart camera.
     /// Returns nil on failure (doesn't crash the flow — text-only fallback).
     private func smartCameraCapture(reason: String,
@@ -9304,6 +9348,26 @@ class AppState: ObservableObject, AppStateProtocol {
             // A picture that could not be prepared for privacy reasons is the end of the road; one
             // that was merely absent or stale still has the capture path below.
             if still.unavailableReason?.mayFallBackToCapture != true { return nil }
+        }
+
+        // Plan OC: glasses that take photos and stream nothing have no frame to wait for and are
+        // not on Meta's link. Reachable ones are asked for one photo, through the same chokepoint;
+        // `activeCapabilities` is nil for a pair that is away, so this never reaches for the phone.
+        let reachable = cameraService.activeCapabilities
+        if SmartCameraPolicy.captureRoute(liveFrames: reachable?.liveFrames,
+                                          stillCapture: reachable?.stillCapture) == .photo {
+            let grabStartedAt = Date()
+            defer { TurnRecorder.addFrameGrabTime(since: grabStartedAt) }
+            let captured = await cameraService.filteredStill(for: scope, source: .photoOnly)
+            guard cameraService.lastCaptureSource == .glasses,
+                  let photoData = captured.jpegData(compressionQuality: Config.geminiLiveVideoJPEGQuality),
+                  !LLMImagePreparer.isDegenerate(photoData) else {
+                PrivacyLog.camera(.glasses, .captureRejected,
+                                  detail: PrivacyToken(captured.unavailableReason?.rawValue ?? "noStill"))
+                return nil
+            }
+            PrivacyLog.camera(.glasses, .photoCaptured)
+            return photoData
         }
 
         // Plan JW P0: with the glasses link down a glasses capture cannot succeed, and trying ran

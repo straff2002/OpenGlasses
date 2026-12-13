@@ -92,6 +92,14 @@ final class SmartCameraPolicyTests: XCTestCase {
         XCTAssertFalse(SmartCameraPolicy.mayStartGlassesCapture(linkUp: false))
     }
 
+    func testGlassesThatOnlyTakePhotosAreAskedForOne() {
+        XCTAssertEqual(SmartCameraPolicy.captureRoute(liveFrames: false, stillCapture: true), .photo)
+        XCTAssertEqual(SmartCameraPolicy.captureRoute(liveFrames: true, stillCapture: true), .liveFrame)
+        XCTAssertEqual(SmartCameraPolicy.captureRoute(liveFrames: false, stillCapture: false), .liveFrame)
+        // Glasses that cannot be reached: the link rule decides, and it sends no picture.
+        XCTAssertEqual(SmartCameraPolicy.captureRoute(liveFrames: nil, stillCapture: nil), .liveFrame)
+    }
+
     // MARK: - A fault code to look up in the manuals (2026-11-07)
 
     private let vault = SmartCameraPolicy.Context(manualsToSearch: true)

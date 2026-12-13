@@ -96,6 +96,11 @@ struct OnboardingView: View {
     @State private var showingGlassesSetup = OnboardingFlow.glassesStartOpen(
         fieldAssistSetUp: LicenseService.shared.activeLicense != nil || OrgProfileManager.shared.isManaged,
         glassesSupported: GlassesSupportPolicy.isSupported)
+    #if !AVENKIN_PHONE_ONLY
+    // Plan OC: which glasses, asked first once the glasses rows are open. Starts at the stored
+    // answer (Meta's glasses for a new phone), so the Meta rows show as they always did.
+    @State private var glassesFamilyAnswer: OnboardingGlassesFamilyRows.Answer? = .family(GlassesFamily.chosen)
+    #endif
     @State private var cameraGranted = false
     @State private var metaRegistered = false
     @State private var registrationStatus = ""
@@ -1590,6 +1595,10 @@ struct OnboardingView: View {
                 if GlassesSupportPolicy.isSupported {
                     Section {
                         if showingGlassesSetup {
+                            OnboardingGlassesFamilyRows(answer: $glassesFamilyAnswer,
+                                                        choose: { appState.chooseGlassesFamily($0) })
+                        }
+                        if showingGlassesSetup, glassesFamilyAnswer == .family(.meta) {
                             // iOS Camera permission — what the glasses' video arrives through
                             permissionRow(
                                 icon: "camera.fill",
@@ -1609,13 +1618,13 @@ struct OnboardingView: View {
                             ) {
                                 await connectToMetaAI()
                             }
-                        } else {
+                        } else if !showingGlassesSetup {
                             addGlassesRow
                         }
                     } header: {
                         Text("Smart glasses")
                     } footer: {
-                        if showingGlassesSetup {
+                        if showingGlassesSetup, glassesFamilyAnswer == .family(.meta) {
                             registrationFooter
                         }
                     }
@@ -1627,7 +1636,7 @@ struct OnboardingView: View {
 
             pageFooter {
                 if showingGlassesSetup {
-                    primaryButton("Continue") { finishDeviceStep(.glasses) }
+                    primaryButton("Continue") { finishDeviceStep(glassesStepAnswer) }
                     Button("Use this phone") { finishDeviceStep(.thisPhone) }
                         .buttonStyle(.ogQuiet)
                 } else {
@@ -1681,7 +1690,7 @@ struct OnboardingView: View {
                     Text("Add smart glasses")
                         .font(.body)
                         .foregroundStyle(.primary)
-                    Text("Meta glasses, linked through the Meta AI app")
+                    Text("Meta glasses, or HeyCyan glasses with early support")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1698,9 +1707,17 @@ struct OnboardingView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Shows the camera and Meta AI steps for connecting glasses.")
+        .accessibilityHint("Asks which glasses you have, then shows the steps for connecting glasses.")
     }
     #endif
+
+    /// Continue with the glasses rows open: "not sure yet" is this phone, anything else is glasses.
+    private var glassesStepAnswer: OnboardingFlow.DeviceAnswer {
+        #if !AVENKIN_PHONE_ONLY
+        if glassesFamilyAnswer == .later { return .thisPhone }
+        #endif
+        return .glasses
+    }
 
     /// Either answer ends the step. Glasses are recorded as a device this person uses, so the
     /// session card reports them; this phone records nothing, so nothing is left half-set-up.
@@ -2259,8 +2276,9 @@ struct OnboardingView: View {
         Config.setHasCompletedOnboarding(true)
         CloudSharingReview.shared.run()
 
-        // Ensure Wearables SDK is configured (may already be done from permissions page)
-        if !bluetoothConfigured {
+        // Ensure Wearables SDK is configured (may already be done from permissions page).
+        // Plan OC: only for Meta's glasses; HeyCyan glasses never touch Meta's SDK.
+        if !bluetoothConfigured, GlassesSupportPolicy.metaLinkRuns {
             configureWearablesSDK()
         }
 

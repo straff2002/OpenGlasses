@@ -25,6 +25,11 @@ struct StatusIndicator: View {
     @ObservedObject private var fieldSessions = FieldSessionService.shared
     /// Plan NH: the daily allowance's "n min left today" line.
     @ObservedObject private var allowance = AllowanceService.shared
+    #if !AVENKIN_PHONE_ONLY
+    /// Plan OC: HeyCyan glasses' own link, for the glasses pill when that family is chosen. Watched
+    /// here only; Meta's link stays `appState.glassesPhase`.
+    @ObservedObject private var heyCyanSession = HeyCyanGlassesSession.shared
+    #endif
 
     /// The status tile, and the glyph inside it. Scaled rather than fixed so the
     /// tile keeps its proportion to the two lines of text beside it at every
@@ -320,9 +325,17 @@ struct StatusIndicator: View {
 
     /// `nil` while this phone has no glasses added — the card then says nothing about glasses.
     private var glassesPillPresentation: SessionCardGlassesPill.Presentation? {
-        SessionCardGlassesPill.presentation(link: appState.glassesPhase,
-                                            stoodDown: appState.glassesStoodDown,
-                                            glassesSupported: GlassesSupportPolicy.isSupported)
+        // Plan OC: the chosen family's link. Meta's reads Meta's phase exactly as before.
+        #if AVENKIN_PHONE_ONLY
+        let heyCyan = HeyCyanLinkReading.nothingChosen
+        #else
+        let heyCyan = heyCyanSession.linkReading
+        #endif
+        return SessionCardGlassesPill.presentation(family: GlassesFamily.chosen,
+                                                   link: appState.glassesPhase,
+                                                   stoodDown: appState.glassesStoodDown,
+                                                   glassesSupported: GlassesSupportPolicy.isSupported,
+                                                   heyCyan: heyCyan)
     }
 
     @ViewBuilder
@@ -371,6 +384,12 @@ struct StatusIndicator: View {
             .buttonStyle(.plain)
             .confirmationDialog("Disconnect Glasses", isPresented: $showDisconnectConfirm) {
                 Button("Disconnect", role: .destructive) {
+                    #if !AVENKIN_PHONE_ONLY
+                    if GlassesFamily.chosen == .heyCyan {
+                        heyCyanSession.disconnect()
+                        return
+                    }
+                    #endif
                     appState.disconnectGlasses()
                 }
                 Button("Cancel", role: .cancel) {}
@@ -401,8 +420,14 @@ struct StatusIndicator: View {
             appState.resumeGlasses()
         case .hint:
             NoticeCenter.shared.post(
-                SessionCardGlassesPill.awayHint(for: appState.glassesReachability.diagnosis),
+                glassesPillPresentation?.hint
+                    ?? SessionCardGlassesPill.awayHint(for: appState.glassesReachability.diagnosis),
                 severity: .advisory, source: .glasses)
+        case .connect:
+            // HeyCyan glasses: one connect to the remembered pair; the pill shows it coming up.
+            #if !AVENKIN_PHONE_ONLY
+            heyCyanSession.connectRemembered()
+            #endif
         case .none:
             break
         }

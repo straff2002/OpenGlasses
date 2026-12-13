@@ -161,6 +161,21 @@ enum SmartCameraPolicy {
     /// Whether the glasses camera may be started for an automatic capture: only with the link up.
     static func mayStartGlassesCapture(linkUp: Bool) -> Bool { linkUp }
 
+    /// How an automatic capture gets its picture from the glasses that are reachable now.
+    enum GlassesCaptureRoute: Equatable {
+        /// A frame from the glasses' stream, started for the turn (Meta's glasses).
+        case liveFrame
+        /// One photo, asked for and waited on: glasses that take stills and stream nothing
+        /// (Plan OC). It costs the glasses' photo time, seconds, on every camera turn.
+        case photo
+    }
+
+    /// The route for glasses with these capabilities; nil capabilities are glasses that cannot be
+    /// reached, which take the live-frame route so the link rule above still decides.
+    static func captureRoute(liveFrames: Bool?, stillCapture: Bool?) -> GlassesCaptureRoute {
+        liveFrames == false && stillCapture == true ? .photo : .liveFrame
+    }
+
     // MARK: - The words
 
     /// "Show me the table", "open the page", "bring up the second source", "show me" on its own:
