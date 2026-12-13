@@ -58,8 +58,29 @@ https://<relay host>/a/<mailbox id>.<secret>/mcp
   The relay stores a hash of it, never the secret itself.
 - No accounts, no email addresses, no user table. The phone makes the mailbox; the wearer copies the
   address; rotating makes a new one and deletes the old mailbox.
+- **Only a subscriber gets one (owner decision 2026-12-13).** Any active subscription counts, or a
+  team licence. See "Who gets an address" below.
 - Treat the address like a password. Anyone holding it can do what the agent can do. The screen
   says so, and offers Rotate next to Copy.
+
+### Who gets an address
+
+An address can be made only while the wearer is on a subscription (owner decision 2026-12-13). Any
+active Avenkin subscription counts, as does a team licence code. The relay checks this itself,
+offline, with no call to Apple and no account:
+
+- **Store subscription:** the phone sends the signed transaction StoreKit 2 already holds
+  (`jwsRepresentation`). The relay checks Apple's signature, the bundle id, the product's
+  subscription group and the expiry date. It keeps the expiry date and the original transaction id
+  only, so one subscription cannot mint a crowd of mailboxes (a small cap per original transaction).
+- **Team licence:** the phone sends its signed licence code, which the relay checks with the same
+  public key the app uses.
+
+The phone re-sends its proof at check-in, at least weekly. When the subscription lapses, the
+mailbox stops taking new messages (the agent is told "this address is paused"), the waiting ones
+can still be read, and the mailbox is deleted after 30 days unless the subscription returns. The
+proof also replaces any separate anti-abuse step: a stranger without a subscription cannot fill the
+relay.
 
 ### Encrypted at rest, in both directions
 
@@ -142,7 +163,9 @@ the measured load. **Go only if Duet calls it unprompted.**
 
 **P1: the pure core (headless).** `AgentRelayAddress` (make, parse, rotate), `AgentRelaySealing` (open
 sealed messages; fixtures sealed by the relay code), `AgentRelayMessage` (schema, size limits,
-untrusted framing), `AgentRelayDeliveryPolicy` (worn, quiet hours, urgency, de-duplication). The relay
+untrusted framing), `AgentRelayDeliveryPolicy` (worn, quiet hours, urgency, de-duplication), `AgentRelayEligibility`
+(which subscriptions and licences qualify; lapse, pause and deletion dates). Subscription-proof
+checking in the relay, tested against StoreKit test transactions and a test licence. The relay
 Worker with its own tests, in a private repository like the licence server's.
 
 **P2: app wiring.** Settings › Agent Mode › Your agent address: make, copy, rotate, delete, last
@@ -165,8 +188,11 @@ new target needs. Only if P2 shows check-ins are too slow.
 
 ## Decisions owed
 
-1. **Who may make a mailbox.** App Attest (any genuine install), or a licence signature (paid users
-   only). This also stops strangers filling the relay.
-2. **Price.** Included for every user, or part of a paid tier.
-3. **The relay's host name.**
-4. **Whether P3 read tools are wanted at all**, or the relay stays write-only.
+Decided 2026-12-13: **an address needs an active subscription** (any subscription, or a team
+licence). That settles who may make a mailbox and the price question together.
+
+Still owed:
+
+1. **The relay's host name.**
+2. **Whether P3 read tools are wanted at all**, or the relay stays write-only.
+3. **How many mailboxes one subscription may hold** (one per phone is the suggestion).
