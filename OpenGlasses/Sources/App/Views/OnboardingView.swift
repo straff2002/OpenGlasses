@@ -1595,7 +1595,8 @@ struct OnboardingView: View {
                 if GlassesSupportPolicy.isSupported {
                     Section {
                         if showingGlassesSetup {
-                            OnboardingGlassesFamilyRows(answer: $glassesFamilyAnswer)
+                            OnboardingGlassesFamilyRows(answer: $glassesFamilyAnswer,
+                                                        choose: { appState.chooseGlassesFamily($0) })
                         }
                         if showingGlassesSetup, glassesFamilyAnswer == .family(.meta) {
                             // iOS Camera permission — what the glasses' video arrives through

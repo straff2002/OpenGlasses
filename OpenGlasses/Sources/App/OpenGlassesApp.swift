@@ -9295,6 +9295,25 @@ class AppState: ObservableObject, AppStateProtocol {
         return await smartCameraCapture(reason: "vision query detected", scope: scope)
     }
 
+    #if !AVENKIN_PHONE_ONLY
+    /// The wearer chose a glasses family (Plan OC), in onboarding or in the glasses settings. The
+    /// answer is stored at once. The camera is handed to that family now when it is idle and the
+    /// gate allows, so glasses chosen in onboarding work without reopening the app; otherwise it
+    /// follows at the next launch, and the screens say so (`cameraWaitsForRelaunch`).
+    func chooseGlassesFamily(_ family: GlassesFamily) {
+        GlassesFamily.choose(family)
+        Task { @MainActor [weak self] in
+            guard let self,
+                  GlassesFamily.cameraBuiltFor != family,
+                  GlassesFamilyGate.cameraFollowsNow(to: family, pastOnboarding: Config.isPastOnboarding,
+                                                     cameraIdle: self.cameraService.isIdle) else { return }
+            // Re-read at the swap: a second choice may have landed while this one waited.
+            let swapped = await self.cameraService.replaceBackendIfIdle { GlassesBackendFactory.camera() }
+            if swapped { self.objectWillChange.send() }
+        }
+    }
+    #endif
+
     /// Attempt to activate the camera and capture a frame for smart camera.
     /// Returns nil on failure (doesn't crash the flow — text-only fallback).
     private func smartCameraCapture(reason: String,

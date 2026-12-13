@@ -7,7 +7,7 @@ code with no vendor binary. Since Plan OC (2026-12-13) a tester chooses them as 
 Settings › Devices & Privacy › Glasses or in onboarding (the Developer switch is gone): a pairing flow
 scans, connects, reads the lock and takes a test photo; the "Glasses check" screen keeps the frame log
 behind a disclosure; the support report carries a HeyCyan section; Meta's link stays off while they are
-chosen, and the camera follows the choice at the next launch. Every hardware step is owed (`docs/heycyan-hardware-validation.md`). Wi-Fi retrieval (P3),
+chosen, and the camera follows the choice at once when it is idle, else at the next launch. Every hardware step is owed (`docs/heycyan-hardware-validation.md`). Wi-Fi retrieval (P3),
 live frames (P5) and the voice-loop wiring of the glasses microphone are not built. The protocol
 reference is `docs/heycyan-protocol.md`.
 **Origin:** Drafted 2026-10-11 to see whether HeyCyan-compatible glasses can work beside Meta's,

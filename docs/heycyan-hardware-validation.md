@@ -129,9 +129,9 @@ the app does not reconnect by itself. **Connect** brings it back.
 
 ## 11. The app's camera
 
-Choose **HeyCyan glasses** in Settings › Devices & Privacy › Glasses, quit the app fully, reopen it, and
-connect (the glasses section or the card's glasses pill). Then
-ask the assistant to take a photo, or use the app's photo button.
+Choose **HeyCyan glasses** in Settings › Devices & Privacy › Glasses. If the screen says the app's camera
+switches the next time you open Avenkin, quit the app fully and reopen it. Then connect (the glasses section or the card's glasses pill). Then
+ask the assistant to take a photo, ask it what you are looking at, or use the app's photo button.
 
 **Expected:** the photo comes from the glasses after a few seconds. Live preview, recording and
 broadcasting say the glasses have no live camera feed.

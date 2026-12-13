@@ -110,6 +110,20 @@ final class GlassesFamilyTests: XCTestCase {
         XCTAssertTrue(GlassesFamilyGate.cameraWaitsForRelaunch(chosen: .meta, cameraBuiltFor: .heyCyan))
     }
 
+    /// Glasses chosen in onboarding work without reopening the app; after it, only a family with
+    /// no launch setup of Meta's can take the camera in the same run, and never a busy camera.
+    func testWhenTheCameraFollowsTheChoiceInTheSameRun() {
+        XCTAssertTrue(GlassesFamilyGate.cameraFollowsNow(to: .heyCyan, pastOnboarding: false, cameraIdle: true))
+        XCTAssertTrue(GlassesFamilyGate.cameraFollowsNow(to: .meta, pastOnboarding: false, cameraIdle: true))
+        XCTAssertTrue(GlassesFamilyGate.cameraFollowsNow(to: .heyCyan, pastOnboarding: true, cameraIdle: true))
+        XCTAssertFalse(GlassesFamilyGate.cameraFollowsNow(to: .meta, pastOnboarding: true, cameraIdle: true))
+        for family in GlassesFamily.allCases {
+            for past in [false, true] {
+                XCTAssertFalse(GlassesFamilyGate.cameraFollowsNow(to: family, pastOnboarding: past, cameraIdle: false))
+            }
+        }
+    }
+
     /// The phone-only build, and an organisation that hides the glasses area, never see the choice;
     /// an organisation that draws it read-only sees it and cannot change it.
     func testWhereTheChoiceIsDrawnAndChangeable() {

@@ -141,6 +141,13 @@ enum GlassesFamilyGate {
         return chosen != cameraBuiltFor
     }
 
+    /// Whether the app's camera may be handed to the newly chosen family now, in this run. Only an
+    /// idle camera. And to Meta's glasses only before onboarding is finished: after it, Meta's
+    /// launch setup (its registration listener) was skipped for this run and comes at the next.
+    static func cameraFollowsNow(to family: GlassesFamily, pastOnboarding: Bool, cameraIdle: Bool) -> Bool {
+        cameraIdle && (!family.descriptor.usesMetaSDK || !pastOnboarding)
+    }
+
     /// Whether the family choice is drawn at all: on a copy that offers glasses, where the glasses'
     /// own settings area is shown (an organisation that hid it hides this with it).
     static func choiceShown(glassesSupported: Bool, glassesAreaShown: Bool) -> Bool {
@@ -167,8 +174,9 @@ extension GlassesFamily {
         #endif
     }
 
-    /// Store a new answer. Nothing else happens here: the camera follows from the next launch, and
-    /// each gate reads `chosen` when it next runs.
+    /// Store a new answer. Nothing else happens here: each gate reads `chosen` when it next runs,
+    /// and `AppState.chooseGlassesFamily(_:)`, which the screens call, hands the camera over when
+    /// `GlassesFamilyGate.cameraFollowsNow` allows, else it follows from the next launch.
     static func choose(_ family: GlassesFamily) {
         #if !AVENKIN_PHONE_ONLY
         Config.cameraBackend = family.cameraBackend

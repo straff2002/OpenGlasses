@@ -18,7 +18,7 @@ here.
 A TestFlight tester who owns HeyCyan-family glasses picks "HeyCyan glasses" in the glasses settings or
 in onboarding, pairs them from the app with plain before-you-start notes, sees what the glasses say about
 themselves (firmware, battery, lock), takes a test photo with its size and time, uses the assistant's
-photo with the glasses from the next launch, and sends a support report whose HeyCyan section tells us
+photo with the glasses (at once when chosen in onboarding or with the camera idle), and sends a support report whose HeyCyan section tells us
 what happened. Everywhere the app talks about the glasses, it talks about the chosen family's link. With
 HeyCyan chosen, nothing of Meta's starts by itself. Nothing changes for anyone who never chooses.
 
@@ -32,12 +32,16 @@ HeyCyan chosen, nothing of Meta's starts by itself. Nothing changes for anyone w
    The camera backend is the family today; testers who used the Developer switch keep their answer with
    no migration; the other glasses branch adds its case to the same key. A separate key would have to be
    kept in step with this one for no gain. Default Meta.
-3. **The camera follows at the next launch, and the app says so.** `CameraService` holds its backend for
-   the life of the process (`private let backend`); swapping it under a stream claim, the recovery ladder
-   or Meta's shared device session is not safe, and restructuring it is out of scope. The gates and the
-   words follow the choice at once. The glasses screen and the pairing flow say "The app's camera
-   switches to these glasses the next time you open Avenkin" while the two differ. Pairing and the test
-   photo work at once, because they use the HeyCyan session directly.
+3. **The camera follows at once when it is idle, else at the next launch, and the app says which.**
+   Swapping `CameraService`'s backend under a stream claim, the recovery ladder or Meta's shared device
+   session is not safe, so `replaceBackendIfIdle(with:)` swaps only a camera with nothing running,
+   starting, claimed or scheduled, after a full teardown. `GlassesFamilyGate.cameraFollowsNow` adds one
+   rule: to Meta's glasses only before onboarding is finished, because after it Meta's launch setup (its
+   registration listener) was skipped for the run. So glasses chosen in onboarding work without
+   reopening the app, and HeyCyan glasses chosen in settings work at once unless the camera is busy.
+   Where the camera did not follow, the glasses screen and the pairing flow say "The app's camera
+   switches to these glasses the next time you open Avenkin". The gates and the words follow the choice
+   at once in every case, and pairing and the test photo use the HeyCyan session directly.
 4. **Meta's link stays Meta's.** `GlassesConnectionService`, `AppState.isConnected`, `glassesPhase` and
    `applyGlassesPhase` describe Meta's link only and learn nothing of HeyCyan. A pure presentation layer
    (`GlassesFamilyStatus`) gives the card's pill and the glasses settings' top row from the family, Meta's
@@ -145,8 +149,8 @@ Meta's link at once; the registration listener follows at the next launch. Weare
 
 1. Should the HeyCyan pill tap connect (built) or only hint, as Meta's does? Built as connect because
    these glasses never reconnect by themselves.
-2. Should a family change offer to close the app so the camera follows at once? iOS gives an app no way
-   to relaunch itself; the screens say it instead.
+2. Should choosing Meta's glasses in settings start Meta's registration listener in the same run, so
+   that direction needs no relaunch either? Not built: the listener's setup is not written to run twice.
 3. Is ten photo attempts and 80 log lines the right size for a report? Measured on nothing yet.
 
 ## Tests

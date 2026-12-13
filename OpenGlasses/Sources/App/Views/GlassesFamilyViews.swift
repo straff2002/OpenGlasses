@@ -7,8 +7,9 @@ import UIKit
 // MARK: - The choice
 
 /// "Which glasses": the family choice, first on Devices & Privacy › Glasses. The answer is stored
-/// at once and the Meta gates read it at once; the app's camera follows from the next launch, and
-/// the footer says so while the two differ.
+/// at once and the Meta gates read it at once; the app's camera follows now when it is idle
+/// (`AppState.chooseGlassesFamily`), else from the next launch, and the footer says so while the
+/// two differ.
 struct GlassesFamilyChoiceSection: View {
     @ObservedObject var appState: AppState
     /// Read-only where an organisation draws the glasses area read-only.
@@ -65,7 +66,7 @@ struct GlassesFamilyChoiceSection: View {
 
     private func choose(_ family: GlassesFamily) {
         guard family != chosen else { return }
-        GlassesFamily.choose(family)
+        appState.chooseGlassesFamily(family)
         // Choosing Meta is the wearer reaching for Meta's glasses: start watching Meta's link,
         // which launch skipped while another family was chosen. Nothing is asked of Meta AI here.
         if family.descriptor.usesMetaSDK { appState.glassesService.startObserving() }
@@ -457,6 +458,8 @@ struct OnboardingGlassesFamilyRows: View {
     }
 
     @Binding var answer: Answer?
+    /// Stores the answer and hands the camera over (`AppState.chooseGlassesFamily`).
+    let choose: (GlassesFamily) -> Void
     @State private var showsPairing = false
 
     var body: some View {
@@ -468,7 +471,7 @@ struct OnboardingGlassesFamilyRows: View {
         }
         .pickerStyle(.inline)
         .onChange(of: answer) { _, newValue in
-            if case .family(let family)? = newValue { GlassesFamily.choose(family) }
+            if case .family(let family)? = newValue { choose(family) }
         }
         if case .family(.heyCyan)? = answer {
             Text(GlassesFamily.heyCyan.descriptor.abilityLines.joined(separator: " "))
