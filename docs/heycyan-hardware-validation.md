@@ -142,3 +142,25 @@ With the glasses paired as a Bluetooth headset in iOS Settings, start a voice se
 **Expected:** the app's microphone route names the glasses and the wearer is heard.
 
 **Send back:** the route name the app shows and whether speech was recognised.
+
+## 13. Things other clients reported — confirm or refute
+
+Each of these is a reading from someone else's glasses. Note the model and firmware with each answer.
+
+1. **One app at a time.** With the vendor's app open in the background, does our scan find the
+   glasses and does connect succeed? Then force-quit the vendor's app and repeat.
+2. **After unlocking.** On a locked unit: open the vendor's app until it shows connected, force-quit
+   it, return to the check screen. Does the lock state change to open without restarting the glasses?
+3. **Photo times by quality.** Ten test photos at each quality: size in bytes, pixel size, seconds.
+   Reported: about 4–6 s at the lowest, 12–23 s at the next.
+4. **Microphone then photo.** Start the microphone, stop it, take a photo at once, then again after
+   one second. Which succeed, and how long does each take?
+5. **Wake word.** Say the glasses' wake word with the check screen open. Which event appears in the
+   frame log, and does a test photo work straight after? After 10 s?
+6. **Call route.** Take a phone call through the glasses, hang up, then press the glasses' camera
+   button. Does a photo-ready event still appear?
+7. **Screen off.** Start the microphone, lock the phone for 30 s, unlock. Did the packet count keep
+   rising while locked?
+8. **Bluetooth settings.** Do the glasses appear in the phone's Bluetooth settings as an audio
+   device if they were never paired with the vendor's app?
+

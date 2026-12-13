@@ -994,3 +994,85 @@ total) up to 30 s; a photo still owed after a capture gave up is waited out (12 
 event is dropped, never handed to the next capture; release of the glasses' voice mode waits 700 ms (field
 report) rather than 300 ms (source); mode 7 is sent once, not retried 12 times; a CRC mismatch is logged and
 the frame still delivered (§3.2).
+
+## 11. Field report (iPhone client, device logs), 2026-12-13
+
+A third set of readings, from an iPhone client's dated device logs (October to December 2026, M02
+family, through the vendor's iOS SDK). Not reproduced by us. Where they disagree with sections above,
+both readings stand until a hardware run.
+
+### 11.1 Photo size and time over iPhone Bluetooth
+
+| Quality | Size | Bytes | Arrival |
+|---|---|---|---|
+| Lowest ("quick") | 320×240 | 9–22 KB | 3.6–6 s |
+| SDK AI photo | 512×384 | 25–36 KB | 4–9 s |
+| Next up ("clearer") | 640×480 | 33–64 KB | 12–23 s |
+
+A client that needed the photo inside a 6.5 s window lost it 9 times in 13 at 640×480 and 3 in 5 at
+512×384. For a conversational turn the lowest quality is the only one that arrives reliably; a higher
+one suits a deliberate "read this" capture where the wearer will wait.
+
+### 11.2 Camera against microphone
+
+- The glasses refuse the camera while their microphone stream is open. Confirmed again.
+- The stream has to be closed only until the shutter fires (the photo-ready event). One log shows the
+  block transfer running with the stream reopened. A later log from the same client shows the
+  opposite: reopening at the shutter stalled the transfer (9 of 14 blocks in 17 s). **Unreconciled.**
+  We keep the stream closed until the photo is in.
+- Take the photo about 400 ms after the wearer stops speaking, and cancel it if speech resumes.
+- A photo request sent while another photo's blocks are still arriving cuts that transfer. A loop
+  must wait for each photo (15 s cap) before asking for the next.
+
+### 11.3 The glasses' own AI voice mode
+
+- The wake word or AI button is reported as device event `0x03`. While that mode is active the
+  glasses reject AI photos.
+- Send speech-recognition stop (`02 01 0B`) before acting on the wake event and again after every
+  answer. Without it the camera button reported one photo per launch and then went quiet.
+- The glasses sometimes refuse to leave the mode and keep streaming their microphone; photos then
+  took 11–12 s or stalled (5 of 14). Asking up to three times, 300 ms apart, fixed the logged cases.
+- Sending the AI-speak state changes (`0x48`) while a reply is playing cuts the sentence short. Send
+  them only outside speech, or not at all, and leave 500 ms after a spoken reply before the next cue.
+
+### 11.4 Audio route
+
+Leaving the hands-free (call) audio route open after listening makes the glasses behave like a
+headset in a call: the camera button and wake word stop responding. Play answers over ordinary
+Bluetooth audio and release the call route when a turn ends.
+
+### 11.5 Microphone stream with the screen off
+
+iOS does not let a backgrounded app start recording from an audio route, but it does deliver the
+glasses' Opus stream over the Bluetooth data link with the screen off. That makes this stream the
+only way to hear the wearer from a locked phone on this family. The stream opens with the glasses'
+own beep, which a client trims before recognition.
+
+### 11.6 Battery limits for Wi-Fi
+
+The glasses refuse to start Wi-Fi at or below 15 % while not charging, and end a Wi-Fi session at or
+below 9 %. A transfer that never sees the hotspot should be explained by the battery reading first.
+
+### 11.7 Shutter sequence
+
+The quality command with non-default quality bytes makes the glasses shoot. The vendor SDK does not
+download a photo it did not ask for, which is why a client built on it saw a stray extra picture; a
+client that pulls blocks itself, as ours does, simply receives it. This supports AI-photo-only as the
+default sequence (section 10).
+
+### 11.8 Pairing and identification
+
+- Before trusting the wearer's choice of family, list the GATT services over a short link: another
+  family's service means the wrong backend was chosen; no known service means unsupported glasses.
+- Glasses paired only through a third-party app never get the classic Bluetooth bond, so they are
+  missing from the phone's Bluetooth settings and carry no call or media audio. The vendor app starts
+  a classic scan after connecting. On iPhone the wearer pairs the audio side in Settings.
+- The glasses hold one app connection at a time: the vendor's app must be fully closed.
+- A VPN on the phone can block the glasses' Wi-Fi link.
+
+### 11.9 Authorisation gate
+
+That client now ships a way to open a gated unit without the vendor's app. We have not adopted it
+and this reference does not describe it: section 2.3's policy stands (detect, tell the wearer, never
+work around).
+

@@ -19,6 +19,10 @@ One PR per phase; pure decision cores first, hardware edges behind seams.
 
 ## Where it stands (2026-12-13)
 
+Follow-on phases P6–P9 were drafted the same day from another client's device logs (voice turns with
+a photo, wake word and button events, hearing the wearer with the phone locked, Lock Screen status).
+None is built; all wait on the first hardware pass.
+
 **Built (headless, tested):**
 
 - *Codec* (`Services/Camera/CaptureProtocol/`): the frame (`BC cmd len crc payload`, CRC-16/MODBUS over the
@@ -219,6 +223,71 @@ notification does not satisfy `CameraService.framePublisher`. Time-box the exper
 measured in-process frame rate, end-to-end latency, decode cost, thermals, battery, audio
 coexistence and background behavior. Do not change `liveFrames` to true unless frames reach the
 app reliably and pass through the same freshness and privacy boundaries as Meta frames.
+
+## P6 — Voice turns with a photo (after the first hardware pass)
+
+Bring the camera and microphone into the assistant's turn. All timings below come from another
+client's device logs (protocol reference §11) and are starting values, not ours.
+
+- **Photo at the end of speech.** Close the glasses' microphone stream, shoot 400 ms after the wearer
+  stops speaking (speech that resumes cancels it), keep the stream closed until the photo is in.
+- **Two photo tiers.** A conversational turn takes the lowest quality (320×240, about 4–6 s). A
+  deliberate "read this" capture takes a higher one and tells the wearer it will take longer. The
+  capability gate already reports stills as taking seconds; this adds the tier to the request.
+- **One photo at a time for loops.** Any repeating reader (scene narration, a walking aid) waits for
+  each photo before asking for the next, start to start.
+- **Leave the glasses' AI voice mode.** Send speech-recognition stop before acting on a wake event
+  and after every answer, up to three times 300 ms apart when refused. Never send the AI-speak state
+  changes while a reply is playing.
+- **Release the call audio route after each turn**, or the glasses' button and wake word stop
+  responding.
+
+Pure core first: a turn coordinator with injected time, tested against scripted event orders
+(speech resumes, refusal to leave the mode, stalled blocks, a second request mid-transfer).
+
+## P7 — The glasses' wake word and button as hardware events
+
+Device event `0x03` (wake word or AI button) and the camera button's photo-ready event become
+`CameraBackendEvent`s the app can bind to an action: ask a question, or ask about what the wearer is
+looking at. Off by default. The glasses' own wake word stays switched off unless the wearer turns it
+on, since it competes with ours.
+
+## P8 — Hearing the wearer with the phone locked
+
+On this family the Opus stream arrives over the Bluetooth data link with the screen off, which the
+phone's own microphone route does not allow from the background. Wire `HeyCyanMicrophoneBackend`
+into the wake-word and question path as the capture source while these glasses are connected and
+the app is backgrounded. Needs: the decoder feeding the recogniser, the opening beep trimmed, stall
+recovery (reopen twice, then end), and a clear statement in the privacy copy that the glasses'
+microphone is the source. Depends on P6's exclusivity rules.
+
+## P9 — Glasses status on the Lock Screen (small)
+
+Battery and link state for these glasses in the existing Live Activity and widget, and a capture
+action as an App Intent. Only what the existing surfaces already show for Meta glasses; no new
+surface.
+
+## Notes for P3 (transfer) from field reports
+
+- Offer a manual join when the hotspot join fails: show the network name, copy the password, continue
+  when the wearer returns.
+- Take the glasses' address from the Bluetooth event first; probe a short list of usual gateway
+  addresses only as a fallback.
+- Two reports disagree on whether the system HTTP stack works on the no-internet hotspot or a
+  connection pinned to Wi-Fi is needed. Build behind a seam and settle it on hardware.
+- Check battery before starting: the glasses refuse Wi-Fi at or below 15 % off charge and end a
+  session at 9 %. Say so instead of "restart the glasses".
+- Name an active VPN as a likely cause when the link never comes up.
+- Fetching a file removed it from the glasses on one unit: treat a fetch as a move until shown
+  otherwise, and never fetch without saving.
+
+## Not bringing in
+
+- **Opening a gated unit without the vendor's app.** Another client now does this. It stays out: it
+  defeats a control the vendor put there, it would break on the next firmware, and it is the kind of
+  thing that gets an app pulled. Our handling is the lock notice.
+- **Live video.** Still needs the phone to own a Wi-Fi Direct group, which iPhone cannot do.
+- **Firmware updates.** The vendor's app owns them.
 
 ## Non-goals
 
