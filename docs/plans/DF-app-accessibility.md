@@ -570,6 +570,13 @@ was raised.
   "text clipped" finding that has no element, and only that. The readiness rows, which were below
   the fold in every AX5 capture, now have a capture of their own (`jr-readiness-*-ax5`).
 
+One more showed up while the groups were re-run. The default-size Workiz walk sometimes reports
+the note under the time zone as text that "may be clipped at larger Dynamic Type sizes": on CI on
+2026-12-07 and 2026-12-12 out of the last thirteen nights, with nothing changed in between, and in
+every local run. A fixed vertical size on the text made no difference, so the app is unchanged. The
+AX5 walk of the same screen draws the whole note and passes, which is the check the default-size
+captures already rely on for the remove button. That deferral now names the note as well.
+
 Found on the way, local only: when several `xcodebuild test-without-building` runs are chained on
 one simulator, the first launch of a later run sometimes comes up as the previous run's app, with
 its state and none of the new launch arguments. Uninstalling the app between runs stops it. CI
