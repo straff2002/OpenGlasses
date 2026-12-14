@@ -1,6 +1,6 @@
 # Plan OD — The Capture Button to Talk (press to talk, double press to talk about what you see)
 
-**Status:** 📝 Drafted 2026-12-14. Nothing built.
+**Status:** 🚧 P0–P2 built headless 2026-12-14 (one branch, one PR); P3 device pass owed. See *As built*.
 **Track:** Glasses. Flagged TestFlight builds only (`AVENKIN_DAT_EXPERIMENTAL=1`, Plan
 [JV](JV-dat-experimental-testflight-lane.md)); the store build and the phone-only build have none of it.
 **Comes from:** the owner, 2026-12-14, after seeing another glasses app use the capture button this
@@ -87,6 +87,49 @@ is listening, when the request went (the thinking sound) and when it stopped lis
   a locked phone; music playing; the wake word beside it; battery per hour with the channel standing;
   whether Meta enables Inputs for release-channel testers or only Developer Mode glasses (JV's open
   question).
+
+## As built (2026-12-14)
+
+Built as written; where the plan left a choice open, or the code differs:
+
+- **The look turn rides the spoken photo turn.** The flag (`TalkAboutViewFlag`) is taken at the top of
+  the Direct-mode routing of the next question, whatever handles it, so it never outlives that turn;
+  it is also cleared where the agent-turn flag is (the conversation ending). The photo handler then
+  takes the turn with the wearer's persona-stripped words as the prompt (`TalkAboutViewTurn.prompt`),
+  a still from `capturePhoto(allowPhoneFallback: false)` (the same deliberate shutter path as a spoken
+  "take a picture", so the same privacy-filter standing), and no shutter tone (decision 5). With no
+  link, or a still the glasses would not take, the question goes alone and the reply begins "I couldn't
+  get a picture from the glasses, so this answer is without one." A model failure after that is spoken
+  as a model failure, not a camera one.
+- **An interruption carries the look too.** `.talkAboutView` resolves to
+  `TempleEffect.talkAboutView(interrupting:)`: in standby it listens (the listening tone is its cue),
+  while a reply is spoken it barges in as Start talking does (the accepted tone) and arms the flag. In a
+  live mode it starts or interrupts the session as Start talking does and arms nothing.
+- **A ring clench needs a double for it**, as for the other actions that take a picture.
+- **Held behind, in practice.** `DeviceSessionCoordinator` records holders as a set, so two holders of
+  `.inputs` would collapse into one and the first release would hand the session's Inputs back for
+  both. The channel therefore never holds Inputs beside another: before the band channel opens (the
+  page view coming onto the lens with the band switched on, or a settings change that reopens it) and
+  before either probe starts, the capture button `yield()`s and waits for any open in flight; it comes
+  back once no probe runs and the band channel is not listening (including when the band failed or
+  ended for that view). One narrow window is left: the band channel stopping while its own open is
+  still in flight (the view leaving the lens within a moment of arriving) can let the capture button
+  ask before the band's late open has taken its Inputs off again; the capture button's add would then
+  fail and stay held off for that connection. The device pass should watch for it.
+- **Held off for the connection.** A failure or an end (including `inputsEnded`, which Meta's guide says
+  also comes when the glasses are taken off) holds the channel off until the link changes; switching the
+  feature off and on again asks again. Whether taking the glasses off and on should reopen it is a P3
+  question.
+- **The report.** A `Capture button:` line in every glasses build (full report and technical details):
+  "not in this build", or the verdict, the channel (`idle`, `opening`, `listening`, `heldBehind`,
+  `failed (case)`, `ended (reason)`), what press and double press are set to, the press count and holds
+  left to Meta; then up to five presses with the time, the gesture, the action and what it did (the
+  temple taps' log token). A Quick Action is named only as `quickAction`, never by id.
+- **Settings.** The switch "Capture button to talk"; the pickers (Press, Double press) show while it is
+  on and offer the temple taps' list (the picker logic now shared as `TempleActionPicker`); the footnote
+  reads "Press the capture button on your glasses to talk to Avenkin. Holding it stays with your
+  glasses. Meta may also take a photo when you press. Keeps the glasses' session open, which uses some
+  battery." New strings are not yet in the catalog (a separate catalog sync).
 
 ## Risks
 
