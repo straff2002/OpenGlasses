@@ -36,9 +36,31 @@ class WorkizAccessibilityCase: AccessibilityAuditCase {
             // labels wrap. The same controls are audited WITHOUT this deferral at AX5, and the
             // jr-writeback-*-ax5 screenshots show both time-zone and remove-key text in full.
             // Keep this limited to those predictions; a labelled text node still fails normally.
+            // One is named: the note under the time zone. The audit says it "may be clipped at
+            // larger Dynamic Type sizes" on some CI nights (7 and 12 December 2026, with nothing
+            // changed in between) and in all three local runs, light and dark, with and without
+            // a fixed vertical size on the text. jr-writeback-*-ax5 draws the whole note at the
+            // largest size and passes with no such deferral.
             deferrals.append(AuditDeferral(types: .textClipped,
                 reason: "Native Form control prediction at default size; verified by the unfiltered AX5 walk and screenshots.",
-                matches: { $0.element == nil || $0.element?.identifier == "workiz.remove" }))
+                matches: {
+                    $0.element == nil || $0.element?.identifier == "workiz.remove"
+                        || $0.element?.label.hasPrefix("Use the same time zone as your Workiz account") == true
+                }))
+        }
+        if name.hasSuffix("-ax5"), name.hasPrefix("jr-settings-") || name.hasPrefix("jr-readiness-") {
+            // Since the readiness rows (5 December 2026) the key field, the report field's name
+            // and the technician and time-zone rows are off the screen at AX5. The audit also
+            // draws the screen at smaller sizes, where they are on it, and predicts clipping for
+            // them with no element to name. Measured on an iPhone 16e (iOS 26.5): 3 findings on
+            // the connected screen, still 3 with every readiness row swapped for a blank spacer,
+            // 2 without the key field, 2 without the report field's name, 0 without those four
+            // controls. The same controls are on screen in jr-technician-*-ax5 and
+            // jr-writeback-*-ax5 and pass there with no deferral. Only a finding with no element
+            // is let through: clipped text on the screen has one, and still fails.
+            deferrals.append(AuditDeferral(types: .textClipped,
+                reason: "Prediction about native Form controls below the fold at AX5; the same controls pass on screen in the technician and write-back captures.",
+                matches: { $0.element == nil }))
         }
         if name.hasPrefix("jr-jobs-offline-") || name.hasPrefix("jr-assigned-jobs-") {
             // The audit reports any search box iOS can hide on scrolling, whatever its prompt says,
@@ -104,6 +126,17 @@ class WorkizAccessibilityCase: AccessibilityAuditCase {
         }
         capture(app, "jr-settings-\(state)-\(suffix)")
         if state == "connected" {
+            if large {
+                // At AX5 the readiness rows are below the fold in the capture above, so they get
+                // one of their own: text that clips in a row on screen is a finding with an
+                // element. The audit leaves the form wherever its own size steps scrolled it, so
+                // the row is looked for in both directions.
+                let check = app.staticTexts.matching(NSPredicate(format: "label == %@", "Report field")).firstMatch
+                for _ in 0..<6 where !(check.exists && check.isHittable) { app.swipeUp() }
+                for _ in 0..<12 where !(check.exists && check.isHittable) { app.swipeDown() }
+                XCTAssertTrue(check.exists && check.isHittable, "The readiness rows never came on screen")
+                capture(app, "jr-readiness-\(suffix)")
+            }
             let person = app.buttons["workiz.user.USR-jamie"]
             visible(person, in: app)
             capture(app, "jr-technician-\(suffix)")

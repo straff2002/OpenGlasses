@@ -80,18 +80,22 @@ final class ConversationPageTests: AccessibilityAuditCase {
 
     // MARK: - Driving the pager
 
-    /// The grid is the pager's home page and the conversation is one swipe left of it.
+    /// The conversation is the Voice tab's first page (Plan KX, 2026-11-10); the grid of actions
+    /// is the other one, and the strip's buttons button moves between them.
     ///
-    /// Swiped up to three times before giving up. A paging `TabView` under a loaded machine drops
-    /// the occasional gesture, and a dropped swipe is not the thing this file is here to catch —
-    /// it would fail as "no header", which reads exactly like the bug and is not it.
+    /// This used to wait for the dock panel and swipe it, from when the grid was the home page.
+    /// The panel is only on screen while the grid is up now, so on a launch that opens on the
+    /// conversation the wait failed before the page was looked at. The button says which page is
+    /// up: "Show actions" on the conversation, "Show conversation" on the grid.
     private func openConversationPage(_ app: XCUIApplication) {
-        let dock = app.otherElements["Dock"]
-        XCTAssertTrue(dock.waitForExistence(timeout: 30), "The dock panel never appeared")
-        for _ in 0..<3 {
-            if conversationHeader(app).waitForExistence(timeout: 3) { return }
-            dock.swipeRight()
-        }
+        let showActions = app.buttons["Show actions"]
+        let showConversation = app.buttons["Show conversation"]
+        let either = app.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Show actions", "Show conversation"])).firstMatch
+        XCTAssertTrue(either.waitForExistence(timeout: 60),
+                      "The Voice tab's page button never appeared")
+        guard showConversation.exists else { return }
+        tap(showConversation, until: showActions, named: "The conversation page")
     }
 
     private func conversationHeader(_ app: XCUIApplication) -> XCUIElement {

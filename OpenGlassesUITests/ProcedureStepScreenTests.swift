@@ -55,10 +55,26 @@ final class ProcedureStepScreenTests: AccessibilityAuditCase {
     }
 
     /// Every button and field on the screen says what it is.
+    ///
+    /// One shape is excused, and only that one. SwiftUI puts a `Toggle` in the tree as a switch
+    /// that carries the label and the value, with the system's own switch control nested inside it
+    /// and no label of its own: on iOS 26, `Switch 'Talk me through it', value: 0` holding
+    /// `Switch, value: 0` (63×28, the drawn control). VoiceOver stops on the outer one. So a
+    /// switch with no label passes when it sits inside a switch that has one, matched by frame; a
+    /// switch with no labelled switch around it still fails, as does every button and field.
     private func assertEveryControlIsLabelled(_ app: XCUIApplication) {
+        func isUnlabelled(_ element: XCUIElement) -> Bool {
+            element.label.trimmingCharacters(in: .whitespaces).isEmpty
+        }
+        let switches = app.switches.allElementsBoundByIndex.filter(\.exists)
+        let insideALabelledSwitch = switches.filter { !isUnlabelled($0) }.flatMap {
+            $0.descendants(matching: .switch).allElementsBoundByIndex.filter(\.exists).map(\.frame)
+        }
         for element in app.buttons.allElementsBoundByIndex + app.textFields.allElementsBoundByIndex
-            + app.switches.allElementsBoundByIndex where element.exists {
-            XCTAssertFalse(element.label.trimmingCharacters(in: .whitespaces).isEmpty,
+            + switches where element.exists {
+            if element.elementType == .switch, isUnlabelled(element),
+               insideALabelledSwitch.contains(element.frame) { continue }
+            XCTAssertFalse(isUnlabelled(element),
                            "an unlabelled control: \(element.identifier) \(element.elementType.rawValue)")
         }
     }

@@ -3,7 +3,9 @@
 **Status:** 🚧 P0–P2 built headless 2026-12-13 on `feat/glasses-family-choice`, nothing run on a phone
 or on HeyCyan glasses. The family is chosen in Devices & Privacy › Glasses and in onboarding's device
 step; the Developer switch is gone. P3 (the glasses' microphone, wake word and button) and P4 (a store
-build with Bluetooth glasses and no Meta SDK) are written up below and not built.
+build with Bluetooth glasses and no Meta SDK) are written up below and not built. The choice in
+settings, the HeyCyan section with its pairing and "What to try" screens, and the onboarding step are
+in the nightly accessibility audit since 2026-12-14 (`GlassesFamilyAccessibilityTests`).
 **Track:** Glasses. TestFlight builds only; the phone-only store build has none of it.
 **Comes from:** [Plan IG](IG-heycyan-glasses-backend.md), which built a HeyCyan backend that ships dark
 behind a Developer switch. We own no HeyCyan pair, so the people who do are the hardware check. This
