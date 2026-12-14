@@ -241,7 +241,8 @@ unflagged app runs.
   (likely `select`, `back` and the swipes) can be set to a `TempleAction`. The list reuses
   `TempleActionResolver`, so the actions, earcons and Agent Mode rule are GJ's. Every gesture
   defaults to *nothing*.
-- **Never:** `captureButton` (Meta's camera), `consumeBack: true`, or any gesture the probe saw
+- **Never:** `captureButton` (Meta's camera; **2026-12-14:** except Plan [OD](OD-capture-button-to-talk.md)'s one
+  configuration `[.captureButton]`, off by default, owner's decision), `consumeBack: true`, or any gesture the probe saw
   Meta also handle. The probe now records the Neural Band too (2026-11-19, for a Ray-Ban
   Display run), but this plan's map stays the Gen 2's touchpad; mapping the band is Plan MG P5's.
   The action button is out of scope until someone has the hardware.

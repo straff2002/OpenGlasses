@@ -1,0 +1,102 @@
+# Plan OD — The Capture Button to Talk (press to talk, double press to talk about what you see)
+
+**Status:** 📝 Drafted 2026-12-14. Nothing built.
+**Track:** Glasses. Flagged TestFlight builds only (`AVENKIN_DAT_EXPERIMENTAL=1`, Plan
+[JV](JV-dat-experimental-testflight-lane.md)); the store build and the phone-only build have none of it.
+**Comes from:** the owner, 2026-12-14, after seeing another glasses app use the capture button this
+way: "if we can now use it even experimentally, then sure."
+**Related:** [Plan JV](JV-dat-experimental-testflight-lane.md) (the flagged lane, the Inputs probe, and
+the rule this plan changes), [Plan GJ](GJ-remappable-temple-gestures.md) (temple taps, whose actions,
+earcons and resolver this reuses), [Plan MU](MU-the-lens-read-at-work.md) §7 and
+[Plan NB](NB-twist-to-zoom.md) §6 (the other holders of the session's one Inputs capability),
+[Plan FF](FF-blind-assistant-readiness.md) (the lifecycle earcons).
+
+## Outcome
+
+On a flagged TestFlight build with **Capture button to talk** switched on, a short press of the
+glasses' capture button starts a conversation, exactly as the wake word or a temple tap does. A double
+press starts one about what the wearer is looking at: the glasses camera takes a still when the
+question is sent, and the question goes to the model with it. Holding the button is left to Meta
+(video). The wake word keeps working beside it, and the tones the wearer already hears say when the app
+is listening, when the request went (the thinking sound) and when it stopped listening.
+
+## What exists (checked 2026-12-14)
+
+- **The SDK side is built.** `MetaInputsSource` (flagged) adds Meta's Inputs capability on the pair's
+  shared `DeviceSession` and already maps `.capture(.shortPress / .doublePress / .hold)` to
+  `GlassesInputKind.capture(_)` with origin `.captureButton`.
+- **It is never asked for.** Plan JV P2 says "**Never:** `captureButton` (Meta's camera)", and
+  `DATExperimentalGuardTests` pins the three configurations that exist (the probe's, and the page
+  view's two), none with the capture button.
+- **The session has one Inputs capability.** The probe, the Motion probe and the page view's band
+  channel already take turns with it (`LensBandNavService.yield()`).
+- **Talking is built.** `TempleActionResolver` decides what "talk" means now (start, interrupt a reply,
+  ignore while thinking), `performTempleEffect(.startListening)` starts it in every mode, and
+  `TempleEarcon` / `playLifecycleEarcon` carry the tones. A wake word with a custom phrase exists
+  (`Config.wakePhrase`).
+- **Talking about a picture is half built.** `captureAndAnalyzePhoto(glassesOnly:)` takes a glasses
+  still and asks a fixed prompt; nothing joins a still to the wearer's own spoken question.
+
+## Decisions taken (owner, 2026-12-14, as recommended)
+
+1. **JV's rule changes for this one use.** The capture button may be asked for, in a flagged build, by
+   one configuration only: `InputsConfiguration(sources: [.captureButton], consumeBack: false)`. The
+   probe's configuration is unchanged; the action button and `consumeBack: true` stay never.
+2. **Off by default** (`DATExperimentalPolicy.Feature.captureButtonTalk`, `defaultOn: false`). Nobody
+   knows yet whether Meta still takes its own photo on a press while an app listens; until the device
+   pass says, the wearer opts in knowing it might.
+3. **Short press = Talk, double press = Talk about what I see, hold = nothing.** Short and double are
+   each a picker over the temple-tap actions (GJ's list plus the new one), so a tester whose short press
+   also takes Meta's photo can move talking to the double press. Hold stays Meta's video and is not
+   offered.
+4. **"Talk about what I see" is a new `TempleAction`, in every build.** `.talkAboutView` resolves like
+   `.startTalking`, and also needs `glassesCameraReady` (else `.ignored(.noGlassesCamera)`, the
+   existing spoken line). It sets a one-turn flag; when that turn's question is sent, a still is taken
+   from the glasses only (no phone fallback, as for every tap photo) through the existing photo-turn
+   path with the wearer's words as the prompt. If the still fails, the question goes without it and the
+   reply says so. In a live mode it starts the session as Talk does (they already see). The temple taps
+   can be set to it too, so store builds get it without the button.
+5. **No new tones.** Listening start, the thinking sound when the request goes, and the end-of-listening
+   tone are the three the wearer asked for; adding a fourth would double the "sent" cue.
+6. **Who holds Inputs, first wins:** a probe run, then the page view's band channel, then the capture
+   button. The capture-button channel yields to either and comes back when they hand the capability
+   back. A combined configuration (button and band in one) is left for after the device pass.
+7. **A standing session costs battery, and that is the opt-in's price.** The channel keeps the pair's
+   session started while the glasses are connected and the switch is on. The device pass measures it
+   (JV's battery rule); if it is costly the switch's footnote says so.
+8. **The support report says what happened**: the switch's verdict, whether the channel is listening,
+   held or failed (with `InputsProbeFailure`'s case), and the last few presses with what each did
+   (`TempleOutcome`, case names only).
+
+## Phases (one PR)
+
+- **P0 — core, every build.** `TempleAction.talkAboutView` and its resolver rule; the one-turn look
+  flag and the still joined to the spoken question; `CaptureButtonMap` (short, double → action; hold
+  never) with its defaults and storage; a pure `CaptureButtonPolicy` that turns a `GlassesInputKind`
+  into a gesture; the report lines. Headless tests.
+- **P1 — the flagged channel.** `CaptureButtonTalkService` under `Sources/Glasses/Experimental/`
+  (`#if DAT_EXPERIMENTAL`), modelled on `LensBandNavService`: opens when connected, switched on and
+  nobody ahead of it holds Inputs, yields to the probes and the band channel, never reopens a failed
+  channel for the same connection, and hands every press to the temple dispatcher's resolver and
+  earcons. `DATExperimentalFeatures` wires it. The guard tests' configuration pins gain the one line;
+  the JV plan and `dat-conventions.md` record the changed rule.
+- **P2 — settings.** In Devices & Privacy › Glasses › Experimental (flagged builds only): the switch,
+  its footnote (Meta may also take a photo; it keeps the glasses' session open), and the two pickers.
+- **P3 — device pass (owed).** On Gen 2 and Ray-Ban Display: does Meta also take a photo or video on
+  each press while subscribed; do short and double presses both arrive; latency press → listening tone;
+  a locked phone; music playing; the wake word beside it; battery per hour with the channel standing;
+  whether Meta enables Inputs for release-channel testers or only Developer Mode glasses (JV's open
+  question).
+
+## Risks
+
+- **Meta takes the photo anyway.** Then a short press both talks and photographs. Decision 3's pickers
+  are the fallback; the device pass decides the defaults.
+- **Meta changes the experimental API in a minor.** The lane is pinned and flagged; a bump rereads it.
+- **Testers without Developer Mode may get nothing.** The channel then fails with a case the report
+  names; the switch changes nothing else.
+
+## Out of scope
+
+The action button (no hardware), Back, a combined button-and-band configuration, any store-build path
+to the capture button (there is none: Inputs is experimental).
