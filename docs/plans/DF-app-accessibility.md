@@ -527,6 +527,59 @@ the CI log shows how often the sweep is caught mid-reflow. The rule is `AuditCon
 in `OpenGlassesUITests/AuditTimingPolicy.swift`, unit-tested beside the others; the case-level
 reasons are on the two tests in `SettingsAccessibilityTests`.
 
+### Gate maintenance (2026-12-14)
+
+The nightly failed on `main` every night from at least 2026-11-24. On run 49119707026 (a67d39108)
+five of the seven groups failed, fifteen tests. Each was reproduced on an iPhone 16e simulator
+(iOS 26.5) before anything changed. None was an accessibility defect in the app, and no timeout
+was raised.
+
+- **Ten tests were behind a deliberate change.**
+  - `ConversationPageTests` (2) and `SessionSurfaceAccessibilityTests` (3): the conversation has
+    been the Voice tab's first page since Plan KX, and the grid of actions comes up from the
+    buttons button. The tests still waited for the dock panel on launch. They now ask for the page
+    they check.
+  - `VaultLinkScreenshotTests` (2): the Custom Vaults row counted as hittable while it sat under
+    the bottom strip (Plan KY), and the tap landed on the strip. The row is scrolled clear of the
+    strip first (`scrollClearOfTheBottomStrip`).
+  - `ProcedureStepScreenTests` (3): XCUITest reports a SwiftUI `Toggle` as a switch with the label
+    and the value, holding the system's own switch with no label. The "every control is labelled"
+    check failed on the inner one. It now passes a switch with no label only when a labelled switch
+    holds it, matched by frame. Buttons, fields and any other switch are checked as before.
+- **One test raced the screen it audited, and deferred nothing.** `LiveHintsAccessibilityTests`'
+  demo test (added 2026-11-21) started its audit two seconds into a script that adds a hint every
+  ten seconds and then ends itself, with no deferrals. Two of its seven findings came from the
+  moving screen: the first hint landed while the audit walked the screen and was read as failing
+  contrast, and the Stop button was read as "nearly passed" while the start-of-session notice was
+  still up. Neither is reported once the screen is still. A UI-test launch can now hold the demo
+  after its first question (`-OGUITestLiveHintsDemoHeld`, Debug only), and the test waits for the
+  hint and for the notice to go. The rest are kinds every other screen here defers, but the
+  session screen is a scroll view of cards, not a `Form`, so it has three narrow deferrals of its
+  own: the system navigation bar's Close button (Dynamic Type), a disabled button (contrast), and
+  `.secondary` copy read as "nearly passed" (contrast, static text only).
+- **Four tests failed on a prediction about controls that are off the screen.** The Workiz
+  settings captures at AX5 (`WorkizLargestLight…` and `WorkizLargestDark…`,
+  `testConnectionAndOfflineJobs` and `testConnectionStates`) have reported two or three "text
+  clipped" findings with no element since the readiness rows shipped on 2026-12-05. The rows are
+  not the text in question. With every row swapped for a blank spacer the connected screen still
+  gave 3 findings; without the key field, 2; without the report field's name, 2; without those two,
+  the technician buttons and the time-zone link, 0. The rows push those controls off the screen at
+  AX5, the audit also draws the screen at smaller sizes where they are on it, and it predicts
+  clipping for them with nothing to attach the finding to. The same controls pass on screen at AX5
+  in the technician and write-back captures with no deferral. So the AX5 settings captures defer a
+  "text clipped" finding that has no element, and only that. The readiness rows, which were below
+  the fold in every AX5 capture, now have a capture of their own (`jr-readiness-*-ax5`).
+
+Found on the way, local only: when several `xcodebuild test-without-building` runs are chained on
+one simulator, the first launch of a later run sometimes comes up as the previous run's app, with
+its state and none of the new launch arguments. Uninstalling the app between runs stops it. CI
+boots a new simulator per job, so it does not happen there.
+
+The which-glasses choice (Plan OC) had no audit. `GlassesFamilyAccessibilityTests` covers the choice
+in Devices & Privacy › Glasses, the HeyCyan section with its pairing and "What to try" screens, and
+the onboarding step with each of its three answers. It runs in the `vaults` group and carries only
+the deferrals every `Form` screen here carries.
+
 ### MockDeviceKit, and why it is not here
 
 `MockDeviceKit` is the SDK's mock-device kit and this target is the first place in the repo that
