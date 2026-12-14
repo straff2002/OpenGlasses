@@ -57,6 +57,8 @@ enum LaunchState: String {
     case vaultAuthoring = "-OGUITestVaultAuthoring"
     /// A subscriber's phone with no vault, and the setup it offers (Plan NN P1).
     case vaultSetup = "-OGUITestVaultSetup"
+    /// The live-hints demo asks its first question and then stays as it is, for an audit.
+    case liveHintsDemoHeld = "-OGUITestLiveHintsDemoHeld"
     /// The report screen on made-up reports (Plan NO P2).
     case reportScreen = "-OGUITestReportScreen"
     /// Plan ND P2: with `freshInstall`, the managed first run for an invented company.
@@ -614,6 +616,36 @@ class AccessibilityAuditCase: XCTestCase {
             print("[a11y-audit] \(name) had not appeared after tap \(attempt) of \(attempts)")
         }
         XCTFail("\(name) never appeared", file: file, line: line)
+    }
+
+    /// Whether `element` can be tapped where it sits: on screen, hittable, and above the strip
+    /// that rides over the tab bar on every tab (Plan KY).
+    ///
+    /// `isHittable` alone is not enough since that strip arrived. A row at rest underneath it
+    /// still reports hittable, and a tap at its centre lands on the strip: on an iPhone 16e the
+    /// Connections page's Custom Vaults row rests at y 701 to 753 with the strip's mic at 707 to
+    /// 751, so the tap never opened the row and the case failed as "Custom Vaults never appeared"
+    /// from 2026-11-10. A wearer sees the row is half covered and scrolls; so does the test.
+    func isClearOfTheBottomStrip(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard element.exists, element.isHittable else { return false }
+        var floor = app.frame.maxY
+        let tabBar = app.tabBars.firstMatch
+        if tabBar.exists { floor = min(floor, tabBar.frame.minY) }
+        // The strip's mic, by any of its spoken names; it is on the strip in every placement.
+        let mic = app.buttons.matching(NSPredicate(
+            format: "label IN %@",
+            ["Start talking", "Resume glasses and start talking", "End voice session",
+             "Stop speaking", "Cancel"])).firstMatch
+        if mic.exists { floor = min(floor, mic.frame.minY) }
+        return element.frame.maxY <= floor
+    }
+
+    /// Scroll up, slowly so nothing flings past, until `element` is clear of the bottom strip.
+    func scrollClearOfTheBottomStrip(_ element: XCUIElement, in app: XCUIApplication,
+                                     swipes: Int = 12) {
+        for _ in 0..<swipes where !isClearOfTheBottomStrip(element, in: app) {
+            app.swipeUp(velocity: .slow)
+        }
     }
 
     /// Bring the dock panel to its grid of actions, and return once it is there.

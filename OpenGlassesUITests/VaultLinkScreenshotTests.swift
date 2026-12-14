@@ -87,8 +87,9 @@ final class VaultLinkScreenshotTests: AccessibilityAuditCase {
         tapRow(startingWith: "Connections", in: app)
         awaitScreen(app.navigationBars["Connections"], named: "Connections")
         let vaults = app.buttons["Custom Vaults"]
-        for _ in 0..<12 where !(vaults.exists && vaults.isHittable) { app.swipeUp() }
-        XCTAssertTrue(vaults.exists && vaults.isHittable, "The Custom Vaults row never came into reach")
+        scrollClearOfTheBottomStrip(vaults, in: app)
+        XCTAssertTrue(isClearOfTheBottomStrip(vaults, in: app),
+                      "The Custom Vaults row never came into reach")
         vaults.tap()
         awaitScreen(app.navigationBars["Custom Vaults"], named: "Custom Vaults")
         awaitScreen(app.staticTexts["Unverified source"], named: "The unverified-source badge")
