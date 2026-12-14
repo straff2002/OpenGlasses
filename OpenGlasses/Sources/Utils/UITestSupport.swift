@@ -128,6 +128,12 @@ enum UITestSupport {
         /// by a key this build cannot hold, so no enrolment is faked: only the route's inputs are the
         /// fixture's, and every page is the shipping one. Debug builds only.
         case managedOnboarding = "-OGUITestManagedOnboarding"
+        /// The live-hints demo asks its first question and then stays as it is. The full script
+        /// adds a hint every ten seconds and ends itself, so a screen an audit was walking moved
+        /// under it: the first hint landed two seconds into the audit, and was measured against a
+        /// picture taken before it arrived. The session, the search and the hint are the shipping
+        /// ones; only the script is shorter (`LiveHintsDemo.script`).
+        case liveHintsDemoHeld = "-OGUITestLiveHintsDemoHeld"
     }
 
     #if DEBUG
