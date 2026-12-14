@@ -541,7 +541,10 @@ was raised.
     they check.
   - `VaultLinkScreenshotTests` (2): the Custom Vaults row counted as hittable while it sat under
     the bottom strip (Plan KY), and the tap landed on the strip. The row is scrolled clear of the
-    strip first (`scrollClearOfTheBottomStrip`).
+    strip first (`scrollClearOfTheBottomStrip`). That failure had hidden a second one, which the
+    first CI run of the fix showed: the authoring suite leaves its fixture vault installed on the
+    same simulator, it is listed first, and the received vault's badge starts below the fold where
+    a `Form` has not built it. The test scrolls to the badge.
   - `ProcedureStepScreenTests` (3): XCUITest reports a SwiftUI `Toggle` as a switch with the label
     and the value, holding the system's own switch with no label. The "every control is labelled"
     check failed on the inner one. It now passes a switch with no label only when a labelled switch
