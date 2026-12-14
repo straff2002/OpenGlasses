@@ -2246,6 +2246,10 @@ class AppState: ObservableObject, AppStateProtocol {
     /// The next utterance goes to the wearer's agent rather than the model (a temple tap assigned
     /// to "ask my agent"). One-shot; cleared when the conversation ends.
     var pendingAgentTurn = false
+    /// Plan OD: the next question goes to the model with a still from the glasses camera ("talk
+    /// about what I see"). Taken by the turn whose question is sent; cleared when the conversation
+    /// ends, as `pendingAgentTurn` is.
+    var talkAboutView = TalkAboutViewFlag()
 
     /// Pending item to show in the share sheet
     @Published var pendingShareItem: ShareItem?
@@ -8936,7 +8940,10 @@ class AppState: ObservableObject, AppStateProtocol {
     /// the user's turn is persisted to the conversation store and after persona detection, so the
     /// photo handler prompts the LLM with the persona-stripped `query` while command matching uses
     /// the raw transcript. Same first-consumer-wins contract as `preLLMHandlers`.
-    private func postStoreHandlers(query: String, threadId: String?, admissionID: UUID) -> [VoiceCommandHandler] {
+    /// `talksAboutView`: Plan OD, a "talk about what I see" turn. The photo handler takes it
+    /// whatever was said, from the glasses camera only, with the wearer's words as the prompt.
+    private func postStoreHandlers(query: String, threadId: String?, admissionID: UUID,
+                                   talksAboutView: Bool = false) -> [VoiceCommandHandler] {
         [
             // "stop" — interrupt TTS, stay in conversation
             VoiceCommandHandler(label: "stop") { [weak self] text in
@@ -8959,16 +8966,22 @@ class AppState: ObservableObject, AppStateProtocol {
             },
             // "take a picture" — capture photo from glasses camera, describe via the vision LLM
             VoiceCommandHandler(label: "photo") { [weak self] text in
-                guard let self, self.isPhotoCommand(text) else { return false }
-                PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("photo"))
+                guard let self, talksAboutView || self.isPhotoCommand(text) else { return false }
+                PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken(talksAboutView ? "talkAboutView" : "photo"))
                 self.isProcessing = true
                 // Plan HP P2 item 10: the first answer of the launch is preceded by "Connecting to
                 // Avenkin AI." — before the shutter tone and the thinking sound, not after.
                 await self.speakConversationCueIfDue()
                 guard self.spokenTurnGate.ownsRouting(admissionID) else { return true }
-                // Start capture immediately — play the shutter tone, no spoken "taking a picture"
-                self.speechService.playAcknowledgmentTone()
+                // Start capture immediately — play the shutter tone, no spoken "taking a picture".
+                // Plan OD decision 5: a "talk about what I see" turn adds no tone; the thinking
+                // sound says the question went.
+                if !talksAboutView { self.speechService.playAcknowledgmentTone() }
                 self.speechService.startThinkingSound()
+                // Plan OD: the wearer's own words are the prompt either way; this says whether the
+                // still went with them.
+                let prompt = talksAboutView ? TalkAboutViewTurn.prompt(for: query) : query
+                var stillTaken = true
 
                 // The conversation this answer will belong to. A reset advances the generation,
                 // so an answer that arrives after one is stale and must reach neither the
@@ -8986,8 +8999,11 @@ class AppState: ObservableObject, AppStateProtocol {
                     await ConversationTurnRunner.run(.init(
                         send: {
                             let grabStartedAt = Date()
-                            let photoData: Data
-                            if self.isConnected {
+                            let photoData: Data?
+                            if talksAboutView {
+                                // The glasses camera or nothing, as for every tap photo.
+                                photoData = try await self.talkAboutViewStill()
+                            } else if self.isConnected {
                                 photoData = try await self.cameraService.capturePhoto()
                             } else {
                                 let sessions = FieldSessionService.shared
@@ -9009,15 +9025,22 @@ class AppState: ObservableObject, AppStateProtocol {
                             try Task.checkCancellation()
                             // Restore audio for wake word after camera capture (camera reconfigures for Bluetooth)
                             self.cameraService.restoreAudioForWakeWord()
-                            photoCaptured = true
-                            self.stageAnswerPicture(photoData)   // Plan LC §5
+                            if let photoData {
+                                photoCaptured = true
+                                self.stageAnswerPicture(photoData)   // Plan LC §5
+                            } else {
+                                // Plan OD: no still, so the question goes alone and the reply says so.
+                                // The camera half is over: a failure from here on is the model's.
+                                stillTaken = false
+                                photoCaptured = true
+                            }
 
                             return try await PhotoLogTool.$existingVoicePhoto.withValue(photoFilingLine) {
                                 try await self.llmService.sendMessageCascading(
-                                    query,
+                                    prompt,
                                     locationContext: self.locationService.locationContext,
                                     imageData: photoData,
-                                    memoryContext: self.memoryContextForPrompt(query: query),
+                                    memoryContext: self.memoryContextForPrompt(query: prompt),
                                     onModelSwitch: { [weak self] from, to, failure, error in
                                         await self?.narrateModelSwitch(from: from, to: to, failure: failure, error: error)
                                     }
@@ -9032,9 +9055,12 @@ class AppState: ObservableObject, AppStateProtocol {
                             if devicePhoto != nil {
                                 let notice = String(localized: "Photo taken with this device's camera.")
                                 response = [notice, photoFilingLine, response].compactMap { $0 }.joined(separator: " ")
-                            } else if GlassesSupportPolicy.isSupported, self.cameraService.lastCaptureSource == .phone {
+                            } else if stillTaken, GlassesSupportPolicy.isSupported,
+                                      self.cameraService.lastCaptureSource == .phone {
                                 response = "From the phone camera — the glasses weren't available. " + response
                             }
+                            // Plan OD: an answer given without the picture the wearer asked about says so.
+                            response = TalkAboutViewTurn.reply(response, stillTaken: stillTaken)
                             // Plan NA §4: a photo answer is a Direct reply too.
                             return self.screenDirectReply(response, question: query, noManualOnly: false)
                         },
@@ -9105,6 +9131,26 @@ class AppState: ObservableObject, AppStateProtocol {
                 return true
             },
         ]
+    }
+
+    /// Plan OD: the still for a "talk about what I see" turn, from the glasses camera only (no
+    /// phone fallback, as for every tap photo), through the same `capturePhoto` path as a spoken
+    /// "take a picture". Nil when the glasses are not connected or would not take it: the question
+    /// then goes without it. A cancellation still ends the turn.
+    func talkAboutViewStill() async throws -> Data? {
+        guard isConnected else {
+            PrivacyLog.camera(.glasses, .captureRejected, detail: PrivacyToken("talkAboutViewNoLink"))
+            return nil
+        }
+        do {
+            return try await cameraService.capturePhoto(allowPhoneFallback: false)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            try Task.checkCancellation()
+            PrivacyLog.camera(.glasses, .captureRejected, error: SafeErrorSummary(error))
+            return nil
+        }
     }
 
     /// Reuse an already-available live frame for vision-capable models without trying to
@@ -9907,6 +9953,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // turn is still running (a disconnect) never lets its reply into the stored conversation.
         let turnPersists = persistsConversation
 
+        // Plan OD: this is the turn a "talk about what I see" action asked for, whatever handles
+        // it; the photo handler below takes the still. Taken now, so it never outlives this turn.
+        let talksAboutView = talkAboutView.take()
+
         // Help questions get a phone answer before the job and action handlers see them.
         if let request = AppHelp.request(text) {
             pendingAgentTurn = false
@@ -9970,7 +10020,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // detection (the photo prompt uses the persona-stripped `query`). The first consumer
         // short-circuits before the LLM; order is preserved from the original if-ladder.
         if await ConversationFlowEngine(handlers: postStoreHandlers(query: query, threadId: turnThreadId,
-                                                                   admissionID: admissionID))
+                                                                   admissionID: admissionID,
+                                                                   talksAboutView: talksAboutView))
             .route(text) != nil {
             return
         }
@@ -11619,6 +11670,7 @@ class AppState: ObservableObject, AppStateProtocol {
         activePersona = nil
         manuallyTriggered = false
         pendingAgentTurn = false
+        talkAboutView.clear()
         wakeWordService.listenForStop = false
         let resumedMedia = nowPlayingAtStart
         nowPlayingAtStart = nil

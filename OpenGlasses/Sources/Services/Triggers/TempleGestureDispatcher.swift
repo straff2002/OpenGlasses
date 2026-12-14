@@ -96,12 +96,14 @@ final class TempleGestureDispatcher: ObservableObject {
     }
 
     /// Log shape: the effect or refusal reason, never an id or anything the wearer said.
-    static func logToken(_ outcome: TempleOutcome) -> String {
+    nonisolated static func logToken(_ outcome: TempleOutcome) -> String {
         switch outcome {
         case .ignored(let reason): return "ignored.\(reason.rawValue)"
         case .run(let effect):
             switch effect {
             case .startListening: return "startListening"
+            case .talkAboutView(let interrupting):
+                return interrupting ? "interruptAndTalkAboutView" : "talkAboutView"
             case .interruptAndListen: return "interruptAndListen"
             case .endConversation: return "endConversation"
             case .endLiveSession: return "endLiveSession"

@@ -28,6 +28,8 @@ enum DATExperimentalPolicy {
         case lensTwistZoom
         /// Plan NB (owner, 2026-11-23): pinch and move the arm to pan the manual page view.
         case lensArmPan
+        /// Plan OD: the glasses' capture button to talk (Inputs, the capture button alone).
+        case captureButtonTalk
 
         /// Where the wearer's switch is kept.
         var defaultsKey: String { "datExperimental.\(rawValue)" }
@@ -36,10 +38,12 @@ enum DATExperimentalPolicy {
         /// the phrase. Page swipes do: the band is listened to only while a page view is on the lens,
         /// and only left and right are acted on. The wrist gestures do not (Plan NB decisions 2
         /// and 7): which way is clockwise, and whether a held pinch lasts, wait for the device pass.
+        /// The capture button does not (Plan OD decision 2): whether Meta still takes its own photo
+        /// on a press while the app listens waits for the device pass, so the wearer opts in.
         var defaultOn: Bool {
             switch self {
             case .voiceInvocation, .lensPageSwipes: return true
-            case .lensTwistZoom, .lensArmPan: return false
+            case .lensTwistZoom, .lensArmPan, .captureButtonTalk: return false
             }
         }
     }
