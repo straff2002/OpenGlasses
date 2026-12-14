@@ -269,6 +269,11 @@ struct OnboardingView: View {
     }
 
     /// The title block every page opens with — the VoiceOver landing point.
+    ///
+    /// A page whose body is a `List` puts this in the list's `.safeAreaBar(edge: .top)`, not above
+    /// it in the stack: the rows then scroll under the title behind the soft scroll-edge effect.
+    /// Stacked above, the list's top edge cut a half-scrolled section header in two right under
+    /// the subtitle, which read as garbled text (TestFlight screenshot, build 846).
     private func pageTitle(_ title: LocalizedStringKey, _ subtitle: LocalizedStringKey? = nil, page index: OnboardingFlow.Page) -> some View {
         VStack(spacing: 6) {
             Text(title)
@@ -559,8 +564,6 @@ struct OnboardingView: View {
     /// whose profile names `aiChoices` and pins no model.
     private func companyChoicesPage(_ choices: [LLMProvider]) -> some View {
         VStack(spacing: 0) {
-            pageTitle("Choose your assistant", "Your company offers these.", page: .provider)
-
             List {
                 Section {
                     ForEach(choices, id: \.self) { provider in
@@ -585,6 +588,9 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .safeAreaBar(edge: .top) {
+                pageTitle("Choose your assistant", "Your company offers these.", page: .provider)
+            }
             .ogFormStyle()
 
             if selectedProvider != nil {
@@ -600,8 +606,6 @@ struct OnboardingView: View {
 
     private var fullProviderPage: some View {
         VStack(spacing: 0) {
-            pageTitle("Choose your AI", "Pick a provider. You can add more later in Settings.", page: .provider)
-
             List {
                 Section {
                     // The keyless path, first because it is the one that needs nothing.
@@ -702,6 +706,9 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .safeAreaBar(edge: .top) {
+                pageTitle("Choose your AI", "Pick a provider. You can add more later in Settings.", page: .provider)
+            }
             .ogFormStyle()
 
             if selectedProvider != nil {
@@ -724,8 +731,6 @@ struct OnboardingView: View {
         let claudeConnected = provider == .anthropic && claudeOAuth.isConnected
 
         return VStack(spacing: 0) {
-            pageTitle(keyPageTitle(provider), keyPageSubtitle(provider, name: selectedTemplate?.name), page: .accessKey)
-
             List {
                 if needsKey {
                     // Sign in with Claude — the subscription path; hides the key field once connected.
@@ -767,6 +772,9 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .safeAreaBar(edge: .top) {
+                pageTitle(keyPageTitle(provider), keyPageSubtitle(provider, name: selectedTemplate?.name), page: .accessKey)
+            }
             .ogFormStyle()
             .onAppear { refreshOfflineOffer() }
 
@@ -1231,12 +1239,6 @@ struct OnboardingView: View {
 
     private var servicesPage: some View {
         VStack(spacing: 0) {
-            pageTitle(
-                "Enhance your experience",
-                "Optional — add these later in Settings if you prefer.",
-                page: .services
-            )
-
             List {
                 if let keyCard {
                     ModelRoleSuggestionCard(title: keyCard.title, suggestions: keyCard.suggestions,
@@ -1315,6 +1317,13 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .safeAreaBar(edge: .top) {
+                pageTitle(
+                    "Enhance your experience",
+                    "Optional — add these later in Settings if you prefer.",
+                    page: .services
+                )
+            }
             .ogFormStyle()
 
             pageFooter {
@@ -1345,8 +1354,6 @@ struct OnboardingView: View {
 
     private var permissionsPage: some View {
         VStack(spacing: 0) {
-            pageTitle("Permissions", "Avenkin needs a few permissions to work.", page: .permissions)
-
             List {
                 Section {
                     permissionRow(
@@ -1400,6 +1407,9 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .safeAreaBar(edge: .top) {
+                pageTitle("Permissions", "Avenkin needs a few permissions to work.", page: .permissions)
+            }
             .ogFormStyle()
 
             pageFooter {
@@ -1576,14 +1586,6 @@ struct OnboardingView: View {
     /// Assist). There is no "skip": nobody here is missing anything.
     private var addDevicePage: some View {
         VStack(spacing: 0) {
-            pageTitle(
-                "Add a device",
-                GlassesSupportPolicy.isSupported
-                    ? "Avenkin works on this iPhone. Add glasses now, or whenever you like in Settings."
-                    : "Avenkin works on this iPhone.",
-                page: .addDevice
-            )
-
             List {
                 Section {
                     thisPhoneRow
@@ -1632,6 +1634,15 @@ struct OnboardingView: View {
                 #endif
             }
             .listStyle(.insetGrouped)
+            .safeAreaBar(edge: .top) {
+                pageTitle(
+                    "Add a device",
+                    GlassesSupportPolicy.isSupported
+                        ? "Avenkin works on this iPhone. Add glasses now, or whenever you like in Settings."
+                        : "Avenkin works on this iPhone.",
+                    page: .addDevice
+                )
+            }
             .ogFormStyle()
 
             pageFooter {
@@ -1788,12 +1799,6 @@ struct OnboardingView: View {
     /// answer.
     private var assistantNamePage: some View {
         VStack(spacing: 0) {
-            pageTitle(
-                "Name Your Assistant",
-                "What would you like to call your assistant?",
-                page: .assistantName
-            )
-
             List {
                 Section {
                     TextField(AssistantIdentity.defaultName, text: $assistantName)
@@ -1815,6 +1820,13 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .safeAreaBar(edge: .top) {
+                pageTitle(
+                    "Name Your Assistant",
+                    "What would you like to call your assistant?",
+                    page: .assistantName
+                )
+            }
             .ogFormStyle()
 
             pageFooter {
@@ -1837,8 +1849,6 @@ struct OnboardingView: View {
     private var languagePage: some View {
         let line = OnboardingLanguage.current
         return VStack(spacing: 0) {
-            pageTitle("Language", page: .language)
-
             List {
                 Section {
                     HStack {
@@ -1860,6 +1870,9 @@ struct OnboardingView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .safeAreaBar(edge: .top) {
+                pageTitle("Language", page: .language)
+            }
             .ogFormStyle()
 
             pageFooter {
