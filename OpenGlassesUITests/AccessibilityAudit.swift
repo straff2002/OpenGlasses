@@ -291,10 +291,18 @@ class AccessibilityAuditCase: XCTestCase {
     }
 
     private static func declineUnusedPermission(_ alert: XCUIElement) -> Bool {
-        // These workflows use seeded media and never need live audio or HomeKit.
+        // These workflows use seeded media and never need live audio, HomeKit or a position.
         // A fresh Jobs runner can show microphone permission after the HomeKit alert.
+        //
+        // The app asks for location at every launch until it is answered. XCTest's own handler
+        // usually declines it at the first tap, so it went unnoticed; but when it comes up
+        // straight after the HomeKit alert XCTest can fail to see whose alert it is ("Failed to
+        // construct element query matching interruption"), runs no handler at all, and the alert
+        // then covers the app for the rest of the group: every tap misses and an audit reports
+        // "Invalid target app". Declining it here does not depend on that handler.
         let known = alert.staticTexts.matching(NSPredicate(
-            format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "Home data", "microphone"))
+            format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@ OR label CONTAINS[c] %@",
+            "Home data", "microphone", "your location"))
         guard known.firstMatch.exists else { return false }
         let decline = alert.buttons.matching(NSPredicate(
             format: "label IN %@", ["Don’t Allow", "Don't Allow"])).firstMatch

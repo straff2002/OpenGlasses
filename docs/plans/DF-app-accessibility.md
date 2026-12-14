@@ -580,6 +580,23 @@ every local run. A fixed vertical size on the text made no difference, so the ap
 AX5 walk of the same screen draws the whole note and passes, which is the check the default-size
 captures already rely on for the remove button. That deferral now names the note as well.
 
+The largest cause was not in the run this repair started from. On five of the six nights before it,
+one whole group failed with "never appeared" in test after test: `jobs` on 2026-12-08 and
+2026-12-12, `vaults` on 2026-12-09 and 2026-12-10, `signoff-settings` on 2026-12-11. It happened
+again on this branch, and that run's recording shows why. The app asks for location at every
+launch until it is answered. XCTest's own handler usually declines the alert at the first tap,
+which is why nobody had seen it. When the alert comes up straight after the HomeKit one, XCTest
+logs "Failed to construct element query matching interruption" and runs no handler, and the alert
+then covers the app for the rest of the group: taps miss, and an audit reports "Invalid target
+app". The test helper that already declines the HomeKit and microphone alerts now declines this
+one too, and the job's setup revokes location for the app before the first launch, as it already
+did for the microphone. The recording was read for the branch's run only; the five nights are
+matched by their failure lines.
+
+Not fixed, and not ours: about one group job in thirty fails its first test or two with "Failed to
+get background assertion for target app", which is the runner failing to bring the app up on a
+simulator made seconds earlier. Seen on 2026-12-09 and once on this branch.
+
 Found on the way, local only: when several `xcodebuild test-without-building` runs are chained on
 one simulator, the first launch of a later run sometimes comes up as the previous run's app, with
 its state and none of the new launch arguments. Uninstalling the app between runs stops it. CI
