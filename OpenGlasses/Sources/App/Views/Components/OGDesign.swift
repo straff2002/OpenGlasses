@@ -1066,10 +1066,13 @@ extension View {
             PrivacyLog.app(.screenAppeared, detail: token)
             // Plan MB: written at once, so the last screen survives a crash.
             LastScreensStore.shared.record(String(name), appeared: true)
+            // Plan MB P4: and Apple's own crash log names the screens that are open.
+            CrashScreenMarker.shared.record(String(name), appeared: true)
         }
         .onDisappear {
             PrivacyLog.app(.screenDisappeared, detail: token)
             LastScreensStore.shared.record(String(name), appeared: false)
+            CrashScreenMarker.shared.record(String(name), appeared: false)
         }
     }
 }

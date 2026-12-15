@@ -12,7 +12,8 @@
 > from the exporter. `TechnicalReport` prints the crash section now, and `CrashReportRoute` stays. See
 > NO's *P3 as built*.
 
-**Status:** 🚧 P0–P2 built 2026-11-26 (one branch); P3 device pass owed. All six decisions taken
+**Status:** 🚧 P0–P2 built 2026-11-26 (one branch); P4 (Apple's crash logs name the open screens)
+built 2026-11-29; P3 device pass owed, and P4's first TestFlight log. All six decisions taken
 (five as recommended, the sixth by the owner). See *Built* at the end.
 **Track:** Diagnostics, every build and every channel (store, TestFlight, phone-only).
 **Builds on:**
@@ -235,6 +236,43 @@ On a phone: Xcode's *Debug › Simulate MetricKit Payloads* for the banner, the 
 crashed-run section; then the next real crash a tester sends, for the last screens and the
 symbolicated frames against the archive. No deliberate-crash control is added to the app.
 
+### P4 — Apple's crash logs name the open screens
+
+Build 799 crashed with UIKit's *invalid number of items in section* again, on a phone whose owner we
+could not identify, so no support report was coming. Everything in P0–P3 needs one. Apple's log
+reaches us without it, and although it carries no breadcrumbs it names our functions on **every**
+thread, not only the one that crashed. It came back on build 846 (2026-12-14, a TestFlight tester
+whose feedback gave no email), with every earlier fix in place and still no screen.
+P4 was written 2026-11-29 but left uncommitted; it was moved onto build 851's code on 2026-12-15.
+The marker is fed only by `.diagnosticScreen`, and none of the five tab roots had it, so a crash on
+the home screen would have named only screens already closed. The six tab roots (Avenkin, Modes,
+Field Assist, Job, History, Settings) now carry it too. A Release simulator build aborted on the home
+screen gave a log that `Scripts/crash-log-screens.py` read as `VoiceTab`; the Modes tab reads as
+`PersonaPickerSheet`, the file `PersonaPickerTab` lives in.
+
+- `LocalPackages/CrashScreenMark` (C, first-party): one function for each letter, digit, `_`, the
+  separator and "other", 65 in all. It is C because each must stay a separate, named function in a
+  Release build.
+- `OpenScreens` (pure): the open screens, so a list under a sheet is still named. It spells the
+  newest four different names, newest first.
+- `CrashScreenMarker`: one parked thread with those names on its stack, fed only by
+  `.diagnosticScreen`. The names are source file names. Nothing is stored or sent by the app.
+- `Scripts/crash-log-screens.py` reads the names from a `.crash`, `.ips` or `.xccrashpoint`.
+  `Scripts/check-crash-screen-symbols.sh` fails unless all 65 functions have their own addresses;
+  **run it on every archive before uploading it.**
+- Disclosure: one line in the in-app privacy footer, and `privacy.html`. `PrivacyInfo.xcprivacy` is
+  unchanged, because the app collects nothing new.
+
+Checked 2026-11-29: all 65 functions have their own addresses in a Release app and its dSYM. A signed
+Release build was aborted from the Mac on the Chat list in the iOS 26.5 simulator, and its log read
+back as `ChatListView`. `CrashScreenMarkerTests` (14) and 15 related classes pass in Debug. Not
+checked yet: a TestFlight log, a physical phone, or a crash with more than one screen open. The
+new in-app privacy line still needs its translations.
+
+Limits: it names screens, not the cause. The thread updates just after a change, so a crash in that
+moment can show the previous screens. Only tracked screens are named. It needs a symbolicated log,
+and Apple to have received one.
+
 ## Risks
 
 - **MetricKit delivery is the OS's to time.** Payloads usually arrive on the next launch, sometimes
@@ -248,7 +286,8 @@ symbolicated frames against the archive. No deliberate-crash control is added to
 ## Out of scope
 
 - **Any crash-reporting SDK or server.** Nothing is uploaded on its own, as in Plan DC.
-- **Apple's TestFlight and Organizer crash logs.** Unchanged; they cannot carry app breadcrumbs.
+- **Sending anything through Apple's TestFlight and Organizer crash logs beyond the open screens'
+  names.** They carry no breadcrumbs, only code; P4 uses that for the screen names and nothing else.
 - **Hang, CPU and disk diagnostics** from the same payloads. Kept for a later plan if crashes prove
   the shape works.
 - **Symbolicating on the phone.** Release builds carry no symbols; the Mac does it.

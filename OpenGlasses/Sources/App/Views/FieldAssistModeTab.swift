@@ -20,6 +20,8 @@ struct FieldAssistModeTab: View {
         // Read once a redraw: the decision checks the licence, and the tab names the vault often.
         FieldAssistModeTabContent(appState: appState, showsOtherModes: showsOtherModes,
                                   jobVaults: jobVaults, decision: jobVaults.decision())
+        // Plan MB: a tab root, so a crash on it names it.
+        .diagnosticScreen()
     }
 }
 
