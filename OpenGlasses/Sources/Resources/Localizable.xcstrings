@@ -164526,6 +164526,94 @@
         }
       }
     },
+    "Capture button to talk" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زر الالتقاط للتحدث"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botón de captura para hablar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouton de capture pour parler"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rögzítőgomb a beszédhez"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsante di acquisizione per parlare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャプチャボタンで話す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡처 버튼으로 말하기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnameknop om te praten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botão de captura para falar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка съёмки для разговора"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка зйомки для розмови"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بات کرنے کے لیے کیپچر بٹن"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按拍摄按钮说话"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按拍攝按鈕說話"
+          }
+        }
+      }
+    },
     "Capture Flow" : {
       "localizations" : {
         "ar" : {
@@ -241532,6 +241620,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Doubao 拒絕了語音工作階段。請檢查其 API 金鑰、模型版本和聲音。"
+          }
+        }
+      }
+    },
+    "Double press" : {
+      "comment" : "Capture button setting: what two quick presses of the glasses' capture button do.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضغطتان"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doble pulsación"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Double appui"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dupla nyomás"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doppia pressione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2回押し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 번 누르기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dubbel drukken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressionar duas vezes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двойное нажатие"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подвійне натискання"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دو بار دبانا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按两下"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按兩下"
           }
         }
       }
@@ -345148,6 +345325,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我無法忘記那個——它仍然被保存。請從你手機的記憶中再次嘗試。"
+          }
+        }
+      }
+    },
+    "I couldn't get a picture from the glasses, so this answer is without one." : {
+      "comment" : "Spoken before an answer when the wearer asked about what they see and the glasses camera took no picture.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم أتمكن من الحصول على صورة من النظارات، لذا هذه الإجابة بدون صورة."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pude obtener una foto de los lentes, así que esta respuesta va sin ella."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je n’ai pas pu obtenir de photo des lunettes, alors cette réponse est sans image."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem sikerült képet kapnom a szemüvegtől, így ez a válasz kép nélkül készült."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non sono riuscito a ottenere un’immagine dagli occhiali, quindi questa risposta è senza."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メガネから画像を取得できなかったため、画像なしで回答します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안경에서 사진을 가져오지 못해 사진 없이 답변합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ik kon geen foto van de bril krijgen, dus dit antwoord is zonder foto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não consegui uma foto dos óculos, então esta resposta vem sem imagem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось получить снимок с очков, поэтому ответ без изображения."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося отримати знімок з окулярів, тому відповідь без зображення."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مجھے عینک سے تصویر نہیں مل سکی، اس لیے یہ جواب تصویر کے بغیر ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法从眼镜获取图片，所以这次回答没有图片。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法從眼鏡取得圖片，所以這次回答沒有圖片。"
           }
         }
       }
@@ -554986,6 +555252,95 @@
         }
       }
     },
+    "Press" : {
+      "comment" : "Capture button setting: what a single short press of the glasses' capture button does.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضغطة"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsación"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appui"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyomás"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1回押し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 번 누르기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drukken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressionar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажатие"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натискання"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دبانا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下"
+          }
+        }
+      }
+    },
     "Press again to cancel" : {
       "comment" : "Glasses: the Thinking card's button after one press; a second press drops the question.",
       "localizations" : {
@@ -555599,6 +555954,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "依序按下按鈕，從 1 到 6。"
+          }
+        }
+      }
+    },
+    "Press the capture button on your glasses to talk to Avenkin. Holding it stays with your glasses. Meta may also take a photo when you press. Keeps the glasses' session open, which uses some battery." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط زر الالتقاط في نظاراتك للتحدث إلى Avenkin. يبقى الضغط المطوّل مع نظاراتك. قد تلتقط Meta أيضًا صورة عند الضغط. يُبقي جلسة النظارات مفتوحة، مما يستهلك بعض البطارية."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presiona el botón de captura de tus lentes para hablar con Avenkin. Mantenerlo presionado sigue siendo de tus lentes. Meta también puede tomar una foto cuando lo presionas. Mantiene abierta la sesión de los lentes, lo que usa algo de batería."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez sur le bouton de capture de vos lunettes pour parler à Avenkin. L’appui long reste à vos lunettes. Meta peut aussi prendre une photo quand vous appuyez. Garde la session des lunettes ouverte, ce qui consomme un peu de batterie."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyomja meg a szemüveg rögzítőgombját, hogy beszéljen az Avenkinnel. A nyomva tartás a szemüvegnél marad. A Meta is készíthet fényképet, amikor megnyomja. Nyitva tartja a szemüveg munkamenetét, ami némi akkumulátort fogyaszt."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premi il pulsante di acquisizione degli occhiali per parlare con Avenkin. La pressione prolungata resta agli occhiali. Meta potrebbe anche scattare una foto quando premi. Tiene aperta la sessione degli occhiali, il che consuma un po’ di batteria."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メガネのキャプチャボタンを押すと Avenkin と話せます。長押しは引き続きメガネ側の操作です。押したときに Meta が写真を撮ることもあります。メガネのセッションを開いたままにするため、バッテリーを少し消費します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안경의 캡처 버튼을 눌러 Avenkin과 대화하세요. 길게 누르기는 계속 안경에서 처리합니다. 누를 때 Meta가 사진을 찍을 수도 있습니다. 안경 세션을 열어 두므로 배터리를 약간 사용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Druk op de opnameknop van je bril om met Avenkin te praten. Ingedrukt houden blijft bij je bril. Meta kan ook een foto maken als je drukt. Houdt de sessie van de bril open, wat wat batterij kost."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pressione o botão de captura dos seus óculos para falar com o Avenkin. Manter pressionado continua com os óculos. A Meta também pode tirar uma foto quando você pressiona. Mantém a sessão dos óculos aberta, o que gasta um pouco de bateria."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите кнопку съёмки на очках, чтобы поговорить с Avenkin. Удержание остаётся за очками. При нажатии Meta тоже может сделать снимок. Сеанс очков остаётся открытым, что расходует немного заряда."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть кнопку зйомки на окулярах, щоб поговорити з Avenkin. Утримання залишається за окулярами. Під час натискання Meta теж може зробити знімок. Сеанс окулярів залишається відкритим, що витрачає трохи заряду."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin سے بات کرنے کے لیے اپنی عینک کا کیپچر بٹن دبائیں۔ دبائے رکھنا آپ کی عینک کے پاس ہی رہتا ہے۔ دبانے پر Meta بھی تصویر لے سکتا ہے۔ عینک کا سیشن کھلا رکھتا ہے، جس سے کچھ بیٹری خرچ ہوتی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按眼镜上的拍摄按钮即可与 Avenkin 对话。长按仍由眼镜负责。按下时 Meta 也可能会拍照。会保持眼镜会话开启，这会消耗一些电量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按眼鏡上的拍攝按鈕即可與 Avenkin 對話。長按仍由眼鏡負責。按下時 Meta 也可能會拍照。會保持眼鏡工作階段開啟，這會消耗一些電量。"
           }
         }
       }
@@ -719427,6 +719870,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "說話"
+          }
+        }
+      }
+    },
+    "Talk about what I see" : {
+      "comment" : "Temple tap or capture button action: start talking, and the question goes with a picture from the glasses camera.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحدّث عمّا أراه"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hablar de lo que veo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parler de ce que je vois"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beszélgetés arról, amit látok"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parla di ciò che vedo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見ているものについて話す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내가 보는 것에 대해 말하기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Praten over wat ik zie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falar sobre o que eu vejo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поговорить о том, что я вижу"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поговорити про те, що я бачу"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میرے سامنے موجود چیز کے بارے میں بات کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "谈谈我看到的东西"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "談談我看到的東西"
           }
         }
       }
