@@ -29,7 +29,12 @@ modules we already link, so the compiler cannot stop them; `DATExperimentalGuard
 fails the ordinary suite on any of them named outside that folder or its `#if`, on any other spec
 naming an experimental module, and on a `DAT_EXPERIMENTAL` call site missing from its roster. Check
 an archive with `Scripts/check-archive-dat-experimental.sh` (`STORE-SAFE` / `TESTFLIGHT ONLY — DO
-NOT SUBMIT`) before uploading it. The package stays pinned exact in `project.glasses-sdk.yml` so a
+NOT SUBMIT`) before uploading it.
+Inputs never asks for the capture button (Meta's camera), with one exception (Plan
+[OD](../../docs/plans/OD-capture-button-to-talk.md), owner 2026-12-14): `CaptureButtonConfiguration`,
+the capture button alone with `consumeBack: false`, for "Capture button to talk", off by default
+and last in line for the session's one Inputs capability; the action button and `consumeBack: true`
+stay never. The package stays pinned exact in `project.glasses-sdk.yml` so a
 1.y is read and adopted deliberately.
 
 ## Swift Patterns

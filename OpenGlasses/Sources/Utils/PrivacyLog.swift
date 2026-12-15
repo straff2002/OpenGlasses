@@ -2484,6 +2484,12 @@ enum PrivacyLog {
         /// `sessionEnded` / `inputsEnded`); build 799 counted four failures and kept no reason.
         case motionProbeStarted, motionProbeRefused, motionProbePrompt, motionProbeError, motionProbeStopped
         case lensWristChannel, lensBandChannel
+        /// Plan OD, the capture button (flagged TestFlight builds only). `captureButtonChannel` its
+        /// Inputs opening or closing as `lensBandChannel` does (`state`: `active`, `failed`,
+        /// `ended`; `reason`: the failure's case, or `sessionEnded` / `inputsEnded`);
+        /// `captureButtonPress` a press (`state`: `shortPress` / `doublePress` / `hold`, `reason`:
+        /// what it did, as the temple taps log it). Case names only.
+        case captureButtonChannel, captureButtonPress
         /// Plan MZ, the smart ring. `ringPaired` (`success` false when the ring was found through
         /// another app's connection), `ringForgotten`, `ringSynced`, `ringStepSkipped` (`state`: the
         /// sync step's name), `ringStoredHistory` (`count`: chunks, `success`: the end marker came),

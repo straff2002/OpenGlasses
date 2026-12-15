@@ -53,6 +53,7 @@ final class TechnicalReportGuardTests: XCTestCase {
         "var voiceInvocations: [[VoiceInvocationLedger.Entry]] = []",
         "var inputsProbe = InputsProbeLedger.Record()",
         "var motionProbe = MotionProbeLedger.Record()",
+        "var captureButton = CaptureButtonLedger.Record()",
         "var heyCyan: HeyCyanReportRecord?",
         "case connected(battery: Int?, hasDisplay: Bool)",
         "case notConnected(GlassesReachability)",

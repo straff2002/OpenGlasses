@@ -43,7 +43,7 @@ struct RingTriggerSetting: Equatable, Sendable {
     /// movement never takes one; everything else takes a single.
     static func needsDoubleClench(_ action: TempleAction) -> Bool {
         switch action {
-        case .photoDescribe, .photoToCameraRoll, .toggleRecording: return true
+        case .photoDescribe, .photoToCameraRoll, .toggleRecording, .talkAboutView: return true
         default: return false
         }
     }

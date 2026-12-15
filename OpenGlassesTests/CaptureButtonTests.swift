@@ -1,0 +1,144 @@
+import XCTest
+@testable import OpenGlasses
+
+/// Plan OD P0: the capture button's map and its storage, the press policy, the support report's
+/// lines, and the one-turn "talk about what I see" flag with what that turn asks and says. Every
+/// build; nothing here touches the SDK.
+@MainActor
+final class CaptureButtonTests: XCTestCase {
+
+    private func defaults() -> UserDefaults {
+        let name = "CaptureButtonTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        addTeardownBlock { defaults.removePersistentDomain(forName: name) }
+        return defaults
+    }
+
+    // MARK: - The map (decision 3)
+
+    func testAPressTalksAndADoublePressTalksAboutWhatTheWearerSees() {
+        XCTAssertEqual(CaptureButtonMap.defaults.shortPress, .startTalking)
+        XCTAssertEqual(CaptureButtonMap.defaults.doublePress, .talkAboutView)
+        XCTAssertEqual(CaptureButtonMap.defaults.action(for: .shortPress), .startTalking)
+        XCTAssertEqual(CaptureButtonMap.defaults.action(for: .doublePress), .talkAboutView)
+    }
+
+    func testHoldIsNeverMapped() {
+        XCTAssertEqual(CaptureButtonGesture.allCases, [.shortPress, .doublePress])
+        XCTAssertNil(CaptureButtonPolicy.gesture(for: GlassesInput(kind: .capture(.hold), origin: .captureButton)))
+    }
+
+    func testAMissingKeyIsThatPresssDefault() {
+        XCTAssertEqual(CaptureButtonMapStore(defaults: defaults()).load(), .defaults)
+    }
+
+    func testTheMapRoundTripsEachPressOnItsOwnKey() {
+        let defaults = defaults()
+        let store = CaptureButtonMapStore(defaults: defaults)
+        var map = CaptureButtonMap.defaults
+        map.set(.talkAboutView, for: .shortPress)
+        map.set(.quickAction("qa-1"), for: .doublePress)
+        store.save(map)
+        XCTAssertEqual(store.load(), map)
+        XCTAssertEqual(defaults.string(forKey: "captureButton.shortPress"), "talkAboutView")
+        XCTAssertEqual(defaults.string(forKey: "captureButton.doublePress"), "quickAction:qa-1")
+        XCTAssertNil(defaults.object(forKey: "captureButton.hold"), "a hold has no key: it is never mapped")
+        // Separate from the temple taps' keys.
+        XCTAssertNotEqual(CaptureButtonMapStore.key(for: .shortPress), TempleGestureMapStore.key(for: .one))
+    }
+
+    func testAnUnreadableValueIsNothingNotSomeOtherAction() {
+        let defaults = defaults()
+        defaults.set("fromANewerBuild", forKey: CaptureButtonMapStore.key(for: .doublePress))
+        let map = CaptureButtonMapStore(defaults: defaults).load()
+        XCTAssertEqual(map.doublePress, .nothing)
+        XCTAssertEqual(map.shortPress, .startTalking)
+    }
+
+    // MARK: - The policy
+
+    func testOnlyShortAndDoublePressesOfTheCaptureButtonAreGestures() {
+        XCTAssertEqual(CaptureButtonPolicy.gesture(for: GlassesInput(kind: .capture(.shortPress), origin: .captureButton)),
+                       .shortPress)
+        XCTAssertEqual(CaptureButtonPolicy.gesture(for: GlassesInput(kind: .capture(.doublePress), origin: .captureButton)),
+                       .doublePress)
+        // Another source sending a capture kind, or the button sending anything else, is nothing.
+        XCTAssertNil(CaptureButtonPolicy.gesture(for: GlassesInput(kind: .capture(.shortPress), origin: .neuralBand)))
+        XCTAssertNil(CaptureButtonPolicy.gesture(for: GlassesInput(kind: .capture(.shortPress), origin: .unknown)))
+        for kind: GlassesInputKind in [.select, .back, .actionButton, .nav(.left), .drag(.down), .unknown] {
+            XCTAssertNil(CaptureButtonPolicy.gesture(for: GlassesInput(kind: kind, origin: .captureButton)), "\(kind)")
+        }
+        XCTAssertEqual(CaptureButtonPolicy.origins, [.captureButton])
+        XCTAssertFalse(CaptureButtonPolicy.consumesBack)
+    }
+
+    // MARK: - The report (decision 8)
+
+    func testABuildWithoutTheFeatureSaysSoInOneLine() {
+        XCTAssertEqual(CaptureButtonLedger.lines(for: .init()), ["Capture button: not in this build"])
+    }
+
+    func testTheReportSaysTheVerdictTheChannelTheMapAndEachPress() {
+        let clock = Date(timeIntervalSince1970: 3_600)
+        let ledger = CaptureButtonLedger(now: { clock })
+        ledger.noteChannel(.listening)
+        ledger.notePress(.shortPress, action: .startTalking, outcome: .run(.startListening))
+        ledger.notePress(.doublePress, action: .talkAboutView, outcome: .ignored(.noGlassesCamera))
+        ledger.notePress(.doublePress, action: .quickAction("secret-id"), outcome: .run(.quickAction("secret-id")))
+        ledger.noteHold()
+        let lines = CaptureButtonLedger.lines(for: ledger.snapshot(verdict: .runs), map: .defaults,
+                                              timeZone: TimeZone(identifier: "UTC"))
+        XCTAssertEqual(lines, [
+            "Capture button: runs · channel listening · press startTalking, double talkAboutView · 3 presses, 1 hold left to Meta",
+            "Capture button presses: 01:00:00 shortPress startTalking → startListening, "
+                + "01:00:00 doublePress talkAboutView → ignored.noGlassesCamera, "
+                + "01:00:00 doublePress quickAction → quickAction",
+        ])
+        XCTAssertFalse(lines.joined().contains("secret-id"), "a Quick Action's id is never in the report")
+    }
+
+    func testAFailureKeepsItsCaseAndOnlyTheLastFewPressesAreKept() {
+        let ledger = CaptureButtonLedger()
+        ledger.noteChannel(.failed(.permissionDenied))
+        for _ in 0..<(CaptureButtonLedger.pressCapacity + 3) {
+            ledger.notePress(.shortPress, action: .startTalking, outcome: .ignored(.busy))
+        }
+        let record = ledger.snapshot(verdict: .runs)
+        XCTAssertEqual(record.presses.count, CaptureButtonLedger.pressCapacity)
+        XCTAssertEqual(record.totalPresses, CaptureButtonLedger.pressCapacity + 3)
+        let first = CaptureButtonLedger.lines(for: record, map: .defaults)[0]
+        XCTAssertTrue(first.contains("channel failed (permissionDenied)"), first)
+        XCTAssertTrue(first.hasSuffix("8 presses"), first)
+        XCTAssertEqual(CaptureButtonLedger.ChannelState.ended(.inputsEnded).reportToken, "ended (inputsEnded)")
+        XCTAssertEqual(CaptureButtonLedger.ChannelState.heldBehind.reportToken, "heldBehind")
+        XCTAssertTrue(CaptureButtonLedger.lines(for: ledger.snapshot(verdict: .switchedOff), map: .defaults)[0]
+            .hasPrefix("Capture button: switchedOff"))
+    }
+
+    // MARK: - The one-turn flag and the turn (decision 4)
+
+    func testTheFlagIsTakenByOneTurnOnly() {
+        var flag = TalkAboutViewFlag()
+        XCTAssertFalse(flag.take(), "nothing armed: an ordinary turn")
+        flag.arm()
+        XCTAssertTrue(flag.isArmed)
+        XCTAssertTrue(flag.take(), "the turn the action asked for")
+        XCTAssertFalse(flag.take(), "the next turn is ordinary again")
+        flag.arm()
+        flag.clear()
+        XCTAssertFalse(flag.take(), "the conversation ended before a question: nothing carries over")
+    }
+
+    func testTheWearersOwnWordsAreThePrompt() {
+        XCTAssertEqual(TalkAboutViewTurn.prompt(for: "  what model is this unit? \n"), "what model is this unit?")
+        XCTAssertEqual(TalkAboutViewTurn.prompt(for: "   "), TalkAboutViewTurn.describePrompt)
+    }
+
+    func testAnAnswerWithoutThePictureSaysSo() {
+        XCTAssertEqual(TalkAboutViewTurn.reply("It is a compressor.", stillTaken: true), "It is a compressor.")
+        let without = TalkAboutViewTurn.reply("I can't tell without seeing it.", stillTaken: false)
+        XCTAssertTrue(without.hasPrefix(TalkAboutViewTurn.noPictureNotice), without)
+        XCTAssertTrue(without.hasSuffix("I can't tell without seeing it."), without)
+        XCTAssertFalse(TalkAboutViewTurn.noPictureNotice.isEmpty)
+    }
+}

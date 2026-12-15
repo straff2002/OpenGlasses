@@ -2,13 +2,17 @@ import Foundation
 
 /// What a temple tap can be assigned to do (Plan GJ).
 ///
-/// The glasses maker's own gestures — the long press that summons their assistant and the capture
-/// button — never reach the app and are not in this list. "Read my digest" is the honest version of
+/// The glasses maker's own gestures — the long press that summons their assistant, and the capture
+/// button outside the flagged TestFlight lane (Plan OD) — never reach the app and are not in this
+/// list. "Read my digest" is the honest version of
 /// "read my messages": iOS does not let an app read other apps' messages, so the tap reads the
 /// app's own digest of what it has collected.
 enum TempleAction: Hashable, Identifiable {
     case nothing
     case startTalking
+    /// Plan OD: start talking about what the glasses see. The turn's question goes to the model
+    /// with a still from the glasses camera, taken when the question is sent.
+    case talkAboutView
     case hangUp
     case mute
     case photoDescribe
@@ -36,7 +40,7 @@ enum TempleAction: Hashable, Identifiable {
 
     /// Every assignable action that is not a Quick Action, in picker order.
     static let builtIns: [TempleAction] = [
-        .startTalking, .hangUp, .mute, .photoDescribe, .photoToCameraRoll,
+        .startTalking, .talkAboutView, .hangUp, .mute, .photoDescribe, .photoToCameraRoll,
         .readDigest, .toggleRecording, .musicPlayPause, .askAgent,
         .answerNextPage, .answerPreviousPage, .saveReplay, .today, .nothing,
     ]
@@ -46,6 +50,7 @@ enum TempleAction: Hashable, Identifiable {
         switch self {
         case .nothing: return "none"
         case .startTalking: return "startTalking"
+        case .talkAboutView: return "talkAboutView"
         case .hangUp: return "hangUp"
         case .mute: return "mute"
         case .photoDescribe: return "photoDescribe"
@@ -77,11 +82,19 @@ enum TempleAction: Hashable, Identifiable {
 
     var requiresAgentMode: Bool { self == .askAgent }
 
+    /// For the support report: the persisted form, but a Quick Action without its id.
+    var reportToken: String {
+        if case .quickAction = self { return "quickAction" }
+        return rawValue
+    }
+
     /// Picker label. Quick Actions are labelled by the caller, which knows their names.
     var displayName: String {
         switch self {
         case .nothing: return String(localized: "Nothing")
         case .startTalking: return String(localized: "Start talking")
+        case .talkAboutView: return String(localized: "Talk about what I see",
+                                           comment: "Temple tap or capture button action: start talking, and the question goes with a picture from the glasses camera.")
         case .hangUp: return String(localized: "Hang up")
         case .mute: return String(localized: "Mute or unmute the mic")
         case .photoDescribe: return String(localized: "Photo and describe")

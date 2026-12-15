@@ -64,6 +64,7 @@ final class TechnicalDetailsTests: XCTestCase {
         case .voiceInvocations: return .glassesBuild("Voice invocations: ")
         case .inputsProbe: return .glassesBuild("Glasses inputs probe: ")
         case .motionProbe: return .glassesBuild("Glasses motion probe: ")
+        case .captureButton: return .glassesBuild("Capture button: ")
         case .replyCheck: return .technical("Reply check: ")
         case .manualLanguages: return .technical("Document languages: ")
         case .manualLookups: return .technical("Manual lookups: ")

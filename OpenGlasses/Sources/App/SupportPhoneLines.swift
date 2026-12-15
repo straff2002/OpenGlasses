@@ -13,6 +13,8 @@ enum SupportPhoneLine: CaseIterable {
     case sender
     case glasses, displayReadings, bandCheck, lensPage, lensFitCheck, lensAnswers, glassesVideoLink
     case voiceInvocations, inputsProbe, motionProbe
+    /// Plan OD: the capture button to talk.
+    case captureButton
     case replyCheck, manualLanguages
     /// Manual search since the app started: lookups, refusals by reason, second misses, older editions.
     case manualLookups
@@ -74,7 +76,7 @@ extension AppState {
         case .glasses:
             return glassesPhoneLines()
         case .displayReadings, .bandCheck, .lensPage, .lensFitCheck, .lensAnswers, .glassesVideoLink,
-             .voiceInvocations, .inputsProbe, .motionProbe:
+             .voiceInvocations, .inputsProbe, .motionProbe, .captureButton:
             return glassesRecordLines(for: line)
         case .replyCheck:
             // Plan NA §6: the reply check since the app started — sentences checked, each flag by
@@ -192,6 +194,11 @@ extension AppState {
             // selects with their times, and whether the phone's volume moved. Empty in a build
             // without the probe. Aggregates only; never a sample, and no device is named.
             return MotionProbeLedger.shared.reportLines
+        case .captureButton:
+            // Plan OD decision 8: the switch's verdict, whether the channel listens, is held behind
+            // a probe or the band or failed (with the case), and the last few presses with what
+            // each did. "Not in this build" in a build without it. Case names only.
+            return CaptureButtonLedger.shared.reportLines
         default:
             return []
         }

@@ -50,6 +50,21 @@ extension AppState: TempleActionPerforming {
             } else {
                 await requestLiveSession(currentMode, source: .templeTap)
             }
+        case .talkAboutView(let interrupting):
+            // Plan OD decision 4: in Direct mode the next question goes with a glasses still
+            // (`TalkAboutViewFlag`). A live session already sees, so it starts as Start talking.
+            if currentMode == .direct {
+                talkAboutView.arm()
+                if interrupting {
+                    await interruptSpeechAndListen()
+                } else {
+                    await handleWakeWordDetected(manual: true)
+                }
+            } else if interrupting {
+                await interruptSpeechAndListen()
+            } else {
+                await requestLiveSession(currentMode, source: .templeTap)
+            }
         case .interruptAndListen:
             await interruptSpeechAndListen()
         case .endConversation:
