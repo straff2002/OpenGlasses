@@ -39,7 +39,9 @@ final class HistorySizeCapTests: XCTestCase {
     func testMarkerCountsTheCharactersLeftOut() throws {
         let text = String(repeating: "a", count: 100_000)
         let shortened = try XCTUnwrap(HistorySizeCap.shortenedText(text, limitBytes: 1_000))
-        let kept = shortened.filter { $0 == "a" }.count
+        // The head and the tail, not the marker's own letters.
+        let kept = shortened.prefix { $0 == "a" }.count + shortened.reversed().prefix { $0 == "a" }.count
+        XCTAssertGreaterThan(kept, 0)
         XCTAssertTrue(shortened.contains("[… \(100_000 - kept) characters left out here"))
     }
 
