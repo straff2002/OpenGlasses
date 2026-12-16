@@ -41,7 +41,10 @@ struct SecretInputField: View {
             }
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
-            .font(.body.monospaced())
+            // Monospaced only once there is a key to check character by character. The field's
+            // font is also the placeholder's, and the wide monospaced face cut translated
+            // placeholders short ("Chave de API do ElevenL…", pt-BR build 846).
+            .font(text.isEmpty ? .body : .body.monospaced())
 
             Button {
                 if let pasted = UIPasteboard.general.string {

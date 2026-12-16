@@ -8105,7 +8105,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tasto %1$@ API"
+            "value" : "Chiave API %1$@"
           }
         },
         "ja" : {
@@ -89705,7 +89705,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungi un tasto ElevenLabs API per voci dal suono naturale. Senza uno, viene utilizzata la voce iOS incorporata."
+            "value" : "Aggiungi una chiave API di ElevenLabs per voci dal suono naturale. Senza, viene usata la voce integrata di iOS."
           }
         },
         "ja" : {
@@ -89723,13 +89723,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voeg een ElevenLabs API-toets toe voor natuurlijk klinkende stemmen. Zonder één wordt de ingebouwde iOS-stem gebruikt."
+            "value" : "Voeg een ElevenLabs-API-sleutel toe voor natuurlijk klinkende stemmen. Zonder sleutel wordt de ingebouwde iOS-stem gebruikt."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicione uma tecla ElevenLabs API para vozes com som natural. Sem ele, a voz iOS integrada é usada."
+            "value" : "Adicione uma chave de API do ElevenLabs para vozes com som natural. Sem ela, a voz integrada do iOS é usada."
           }
         },
         "ru" : {
@@ -114329,7 +114329,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tasti API"
+            "value" : "Chiavi API"
           }
         },
         "ja" : {
@@ -114347,7 +114347,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "API-toetsen"
+            "value" : "API-sleutels"
           }
         },
         "pt-BR" : {
@@ -146572,7 +146572,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "coraggioso.com"
+            "value" : "brave.com"
           }
         },
         "ja" : {
@@ -146584,19 +146584,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brave.com"
+            "value" : "brave.com"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "dapper.com"
+            "value" : "brave.com"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "corajoso.com"
+            "value" : "brave.com"
           }
         },
         "ru" : {
@@ -224710,7 +224710,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diepgram"
+            "value" : "Deepgram"
           }
         },
         "pt-BR" : {
@@ -225020,7 +225020,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deepgram.com"
+            "value" : "deepgram.com"
           }
         },
         "es-MX" : {
@@ -258496,7 +258496,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voci ElevenLabs, ricerca perplessità, obiettivi di trasmissione e streaming live nella sezione Servizi. I gateway connettono l'app ad agenti esterni: i tool bridge OpenClaw e il bridge degli agenti Hermes. I server MCP espongono server di strumenti esterni che l'intelligenza artificiale può chiamare."
+            "value" : "Voci ElevenLabs, ricerca Perplexity, destinazioni di trasmissione e streaming live si trovano in Servizi. I gateway connettono l'app ad agenti esterni: i tool bridge OpenClaw e il bridge degli agenti Hermes. I server MCP espongono server di strumenti esterni che l'intelligenza artificiale può chiamare."
           }
         },
         "ja" : {
@@ -258514,7 +258514,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ElevenLabs-stemmen, zoeken naar perplexiteit, uitzenddoelen en livestreaming onder Services. Gateways verbinden de app met externe agenten: OpenClaw-toolbruggen en de Hermes-agentbrug. MCP-servers stellen externe toolservers bloot die de AI kan aanroepen."
+            "value" : "ElevenLabs-stemmen, zoeken met Perplexity, uitzenddoelen en livestreaming staan onder Services. Gateways verbinden de app met externe agenten: OpenClaw-toolbruggen en de Hermes-agentbrug. MCP-servers stellen externe toolservers beschikbaar die de AI kan aanroepen."
           }
         },
         "pt-BR" : {
@@ -258673,7 +258673,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "undicilabs.io"
+            "value" : "elevenlabs.io"
           }
         },
         "ja" : {
@@ -258685,19 +258685,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elevenlabs.io"
+            "value" : "elevenlabs.io"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "elflabs.io"
+            "value" : "elevenlabs.io"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "onzelabs.io"
+            "value" : "elevenlabs.io"
           }
         },
         "ru" : {
@@ -264549,7 +264549,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Melhore a sua experiência"
+            "value" : "Melhore sua experiência"
           }
         },
         "ru" : {
@@ -292377,7 +292377,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trova un'istanza pubblica su seax.space"
+            "value" : "Trova un'istanza pubblica su searx.space"
           }
         },
         "ja" : {
@@ -292401,7 +292401,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encontre uma instância pública em searchx.space"
+            "value" : "Encontre uma instância pública em searx.space"
           }
         },
         "ru" : {
@@ -311998,7 +311998,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ottieni la chiave da Elevenlabs.io"
+            "value" : "Ottieni la chiave da elevenlabs.io"
           }
         },
         "ja" : {
@@ -312010,13 +312010,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elevenlabs.io에서 키 가져오기"
+            "value" : "elevenlabs.io에서 키 가져오기"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haal de sleutel op van elflabs.io"
+            "value" : "Haal de sleutel op van elevenlabs.io"
           }
         },
         "pt-BR" : {
@@ -334376,7 +334376,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oi Cláudio"
+            "value" : "Oi Claude"
           }
         },
         "ru" : {
@@ -338429,7 +338429,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otthoni asszisztens"
+            "value" : "Home Assistant"
           }
         },
         "it" : {
@@ -338507,7 +338507,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مساعد المنزل لا يحتوي على مشغلات وسائط."
+            "value" : "لا يحتوي Home Assistant على مشغلات وسائط."
           }
         },
         "es-MX" : {
@@ -338685,7 +338685,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مساعد المنزل غير مُعد، لذلك يتم تشغيل الموسيقى على هاتفك حتى تضيفه ضمن الخدمات."
+            "value" : "Home Assistant غير مُعد، لذلك تُشغَّل الموسيقى على هاتفك حتى تضيفه ضمن الخدمات."
           }
         },
         "es-MX" : {
@@ -338703,7 +338703,7 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Az Otthoni asszisztens nincs beállítva, így zene szól a telefonon, amíg hozzá nem ad a Szolgáltatások alatt."
+            "value" : "A Home Assistant nincs beállítva, így a zene a telefonon szól, amíg hozzá nem adja a Szolgáltatások alatt."
           }
         },
         "it" : {
@@ -338775,7 +338775,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مكبر صوت مساعد المنزل"
+            "value" : "مكبر صوت Home Assistant"
           }
         },
         "es-MX" : {
@@ -338793,13 +338793,13 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otthoni asszisztens hangszóró"
+            "value" : "Home Assistant hangszóró"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relatore assistente domestico"
+            "value" : "Altoparlante Home Assistant"
           }
         },
         "ja" : {
@@ -338823,7 +338823,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alto-falante assistente doméstico"
+            "value" : "Alto-falante do Home Assistant"
           }
         },
         "ru" : {
@@ -338865,7 +338865,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مكبرات صوت مساعد المنزل"
+            "value" : "مكبرات صوت Home Assistant"
           }
         },
         "es-MX" : {
@@ -338883,13 +338883,13 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otthoni asszisztens hangszórók"
+            "value" : "Home Assistant hangszórók"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Altoparlanti dell'assistente domestico"
+            "value" : "Altoparlanti Home Assistant"
           }
         },
         "ja" : {
@@ -338913,7 +338913,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alto-falantes assistentes domésticos"
+            "value" : "Alto-falantes do Home Assistant"
           }
         },
         "ru" : {
@@ -383811,13 +383811,13 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Étiquette (par ex. Assistant Domestique)"
+            "value" : "Étiquette (par ex. Home Assistant)"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Címke (pl. Otthoni asszisztens)"
+            "value" : "Címke (pl. Home Assistant)"
           }
         },
         "it" : {
@@ -383871,7 +383871,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "标签（例如家庭助理）"
+            "value" : "标签（例如 Home Assistant）"
           }
         },
         "zh-Hant" : {
@@ -421546,7 +421546,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "元数据 / Facebook 通话"
+            "value" : "Meta / Facebook 通话"
           }
         },
         "zh-Hant" : {
@@ -512141,7 +512141,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Klauw"
+            "value" : "OpenClaw"
           }
         },
         "pt-BR" : {
@@ -519585,13 +519585,13 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nem kötelező. Semmi hozzáadás nélkül a webes keresés a Tavily ingyenes szintjét (regisztráció nélkül, díjkorlátozott), majd a DuckDuckGo-t használja. A perplexity idézett AI válaszokat ad; A SearXNG nyílt forráskódú, ha van példány URL-je."
+            "value" : "Nem kötelező. Ha semmit nem ad meg, a webes keresés a Tavily ingyenes szintjét (regisztráció nélkül, korlátozott használattal), majd a DuckDuckGo-t használja. A Perplexity forrásokkal ellátott AI-válaszokat ad; a SearXNG nyílt forráskódú, ha van egy példány URL-je."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Facoltativo. Senza aggiungere nulla, la ricerca web utilizza il livello gratuito di Tavily (nessuna registrazione, velocità limitata), quindi DuckDuckGo. La perplessità fornisce le risposte dell'IA citate; SearXNG è open source se disponi di un URL di istanza."
+            "value" : "Facoltativo. Senza aggiungere nulla, la ricerca web usa il livello gratuito di Tavily (nessuna registrazione, con limiti di utilizzo), poi DuckDuckGo. Perplexity fornisce risposte dell'IA con fonti; SearXNG è open source, se disponi dell'URL di un'istanza."
           }
         },
         "ja" : {
@@ -519609,13 +519609,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Optioneel. Zonder iets toegevoegd, gebruikt zoeken op internet het gratis niveau van Tavily (geen aanmelding, beperkt tarief) en vervolgens DuckDuckGo. Verbijstering geeft geciteerde AI-antwoorden; SearXNG is open-source als u een instantie-URL heeft."
+            "value" : "Optioneel. Zonder iets toegevoegd gebruikt zoeken op internet het gratis niveau van Tavily (geen aanmelding, met gebruikslimiet) en daarna DuckDuckGo. Perplexity geeft AI-antwoorden met bronnen; SearXNG is open source als je de URL van een instantie hebt."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opcional. Sem nada adicionado, a pesquisa na web usa o nível gratuito do Tavily (sem inscrição, com taxa limitada) e depois o DuckDuckGo. A perplexidade dá respostas citadas à IA; SearXNG é de código aberto se você tiver um URL de instância."
+            "value" : "Opcional. Sem nada adicionado, a pesquisa na web usa o nível gratuito do Tavily (sem cadastro, com limite de uso) e depois o DuckDuckGo. O Perplexity dá respostas de IA com fontes; o SearXNG é de código aberto, se você tiver o URL de uma instância."
           }
         },
         "ru" : {
@@ -520767,7 +520767,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ordem: Perplexidade → Tavily → Bravo → SearXNG → Tavily grátis → DuckDuckGo. Sem chaves configuradas, o Tavily Free é executado automaticamente (taxa limitada, sem inscrição). Adicione uma chave Tavily para aumentar o limite de taxa gratuita."
+            "value" : "Ordem: Perplexity → Tavily → Brave → SearXNG → Tavily grátis → DuckDuckGo. Sem chaves configuradas, o Tavily Free é executado automaticamente (taxa limitada, sem inscrição). Adicione uma chave Tavily para aumentar o limite de taxa gratuita."
           }
         },
         "ru" : {
@@ -537341,13 +537341,13 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tanácstalanság.ai"
+            "value" : "perplexity.ai"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "perplessità.ai"
+            "value" : "perplexity.ai"
           }
         },
         "ja" : {
@@ -537359,19 +537359,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "당황.ai"
+            "value" : "perplexity.ai"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "perplexiteit.ai"
+            "value" : "perplexity.ai"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "perplexidade.ai"
+            "value" : "perplexity.ai"
           }
         },
         "ru" : {
@@ -631582,7 +631582,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قل “على سماعة المطبخ” لاختيار واحدة. الأوامر تذهب فقط إلى مساعدك المنزلي الخاص. يتصل المساعد المنزلي المرتبط بسماعة بمزود خدمة البث ويشغل المحتوى عبر رابط المساعد الخاص بالخدمة — لا يقوم Avenkin بتسجيل الدخول إليها أبداً."
+            "value" : "قل “على سماعة المطبخ” لاختيار واحدة. تذهب الأوامر فقط إلى Home Assistant الخاص بك. السماعة التي يربطها Home Assistant بخدمة بث تُشغِّل المحتوى عبر رابط Home Assistant نفسه بتلك الخدمة — لا يسجّل Avenkin الدخول إليها أبداً."
           }
         },
         "es-MX" : {
@@ -631594,7 +631594,7 @@
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dites « sur le haut-parleur de la cuisine » pour en choisir un. Les commandes vont uniquement à votre propre Assistant Domestique. Un haut-parleur connecté à un service de streaming diffuse via le lien de l'Assistant Domestique vers ce service — Avenkin ne s'y connecte jamais."
+            "value" : "Dites « sur le haut-parleur de la cuisine » pour en choisir un. Les commandes vont uniquement à votre propre Home Assistant. Un haut-parleur que Home Assistant relie à un service de streaming joue par le propre lien de Home Assistant vers ce service — Avenkin ne s'y connecte jamais."
           }
         },
         "hu" : {
@@ -640090,13 +640090,13 @@
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "seax.space"
+            "value" : "searx.space"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "seax.space"
+            "value" : "searx.space"
           }
         },
         "ja" : {
@@ -640108,7 +640108,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "검색.공간"
+            "value" : "searx.space"
           }
         },
         "nl" : {
@@ -640120,7 +640120,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "pesquisarx.espaço"
+            "value" : "searx.space"
           }
         },
         "ru" : {
