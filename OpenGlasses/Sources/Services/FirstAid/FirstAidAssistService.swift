@@ -49,7 +49,7 @@ final class FirstAidAssistService: ObservableObject {
     func next() {
         guard var current = runner else { return }
         guard let step = current.advance() else {
-            announce(text: "Keep going until help arrives or they start breathing normally.")
+            announce(text: String(localized: "Keep going until help arrives or they start breathing normally."))
             return
         }
         runner = current
@@ -78,22 +78,23 @@ final class FirstAidAssistService: ObservableObject {
     @discardableResult
     func findNearestAED() async -> String {
         guard let coordinate = location?.currentLocation?.coordinate else {
-            announce(text: "I can't get your location right now.")
+            announce(text: String(localized: "I can't get your location right now."))
             return "Location unavailable."
         }
         do {
             guard let aed = try await aedFinder.nearestAED(latitude: coordinate.latitude, longitude: coordinate.longitude) else {
-                announce(text: "No defibrillator found nearby.")
+                announce(text: String(localized: "No defibrillator found nearby."))
                 return "No AED found within range."
             }
             let metres = Int(AEDFinder.distanceMeters(fromLat: coordinate.latitude, lon: coordinate.longitude,
                                                        toLat: aed.latitude, lon: aed.longitude))
             let place = aed.name ?? "a defibrillator"
-            announce(text: "Nearest defibrillator: \(place), about \(metres) metres away.")
+            let spokenPlace = aed.name ?? String(localized: "a defibrillator")
+            announce(text: String(localized: "Nearest defibrillator: \(spokenPlace), about \(metres) metres away."))
             openWalkingRoute(toLat: aed.latitude, lon: aed.longitude)
             return "Nearest AED: \(place), ~\(metres) m. Walking route opened."
         } catch {
-            announce(text: "I couldn't search for a defibrillator right now.")
+            announce(text: String(localized: "I couldn't search for a defibrillator right now."))
             return "AED search failed: \(error.localizedDescription)"
         }
     }
@@ -122,7 +123,7 @@ final class FirstAidAssistService: ObservableObject {
             case .compression:
                 tts?.playMetronomeTick()
             case .breathBreak:
-                Task { await tts?.speak("Two breaths, then keep going.", source: .coaching, urgency: .high, mirrorToHUD: false) }
+                Task { await tts?.speak(String(localized: "Two breaths, then keep going."), source: .coaching, urgency: .high, mirrorToHUD: false) }
             }
         }
     }

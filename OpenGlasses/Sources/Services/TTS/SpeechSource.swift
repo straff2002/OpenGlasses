@@ -17,6 +17,11 @@ import Foundation
 /// The set is coarse on purpose: a kind of line, not a call site. A report reader needs to tell the
 /// answer from the app talking about itself, and the app's own lines from one another; a token per
 /// file would be noise. Each is a case name: an enum token, PrivacyLog-safe, and never text.
+///
+/// **Every token but `reply`, `agent` and `translation` is the app talking.** Those lines are
+/// `String(localized:)`, so they are said in the language the app's screens are in; a bare English
+/// literal is said in English on every phone, and the voice follows it (`TTSVoiceResolver`).
+/// `SpokenLineLanguageGuardTests` holds the call sites and the line builders to it.
 enum SpeechSource: String, CaseIterable, Sendable {
     /// The model's answer to the wearer: a Direct turn's reply, spoken whole or a sentence at a
     /// time, a photo answer, the agent's or the gateway's reply, a tool's own spoken result.

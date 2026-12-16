@@ -3875,7 +3875,7 @@ class AppState: ObservableObject, AppStateProtocol {
             if online { self?.officeField.networkBecameAvailable() }
         }
         syncEngine.onConflict = { [weak self] _, reason in
-            Task { @MainActor in await self?.speechService.speak("Heads up — \(reason).", source: .statusNotice) }
+            Task { @MainActor in await self?.speechService.speak(String(localized: "Heads up — \(reason)."), source: .statusNotice) }
         }
         // Launch-time flush (Plan BM P1): a relaunch that comes up already-online produces no
         // reachability edge, so bind() alone would never sync work captured before the last quit.
@@ -6844,7 +6844,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 addDebugEvent("Parts order sent by \(request.channel.rawValue).")
             case .failed:
                 addDebugEvent("Parts order failed.")
-                Task { await speechService.speak("The parts order could not be sent. The request is still waiting on the job.", source: .job) }
+                Task { await speechService.speak(String(localized: "The parts order could not be sent. The request is still waiting on the job."), source: .job) }
             case .cancelled, .saved, .handedOff:
                 addDebugEvent("Parts order not confirmed sent — the request stays waiting on the job.")
             }
@@ -6859,7 +6859,7 @@ class AppState: ObservableObject, AppStateProtocol {
             addDebugEvent("Job report sent by \(request.channel.rawValue).")
         case .failed:
             addDebugEvent("Job report failed.")
-            Task { await speechService.speak("The job report could not be sent. It is still saved and queued.", source: .job) }
+            Task { await speechService.speak(String(localized: "The job report could not be sent. It is still saved and queued."), source: .job) }
         case .cancelled, .saved, .handedOff:
             addDebugEvent("Job report not confirmed sent — it stays in the queue.")
         }
@@ -8967,7 +8967,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 self.speechService.stopSpeaking()
                 self.inConversation = false
                 self.lastResponse = String(localized: "Goodbye!")
-                await self.speechService.speak("Goodbye!", source: .acknowledgement)
+                await self.speechService.speak(String(localized: "Goodbye!"), source: .acknowledgement)
                 await self.returnToWakeWord()
                 return true
             },
@@ -11183,7 +11183,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 // this correction tells them.
                 if GlassesSupportPolicy.isSupported, self.cameraService.lastCaptureSource == .phone {
                     await self.speechService.speak(
-                        "That photo came from the phone camera — the glasses weren't available.", source: .statusNotice)
+                        String(localized: "That photo came from the phone camera — the glasses weren't available."), source: .statusNotice)
                 }
             },
             startAudioRecording: { [weak self] in
@@ -11701,7 +11701,7 @@ class AppState: ObservableObject, AppStateProtocol {
             announceResumingMedia: { [self] in
                 // Announce what's resuming (e.g. "Resuming Hardcore History by Dan Carlin")
                 guard let media = resumedMedia else { return false }
-                await speechService.speak("Resuming \(media.displayName).", source: .acknowledgement)
+                await speechService.speak(String(localized: "Resuming \(media.displayName)."), source: .acknowledgement)
                 return true
             },
             settle: {

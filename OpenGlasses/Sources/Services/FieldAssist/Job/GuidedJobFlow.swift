@@ -667,7 +667,7 @@ final class GuidedJobFlow: ObservableObject {
                                                             raisedAt: pending.raisedAt,
                                                             asked: max(pending.asked, 1)))
             pendingUnitQuestion = nil
-            await seams.speak("Leaving it as it is for now.")
+            await seams.speak(String(localized: "Leaving it as it is for now."))
 
         case .sameJob:
             // The re-scope happens exactly as it does today (FM): new continuity scope, procedure
@@ -675,7 +675,7 @@ final class GuidedJobFlow: ObservableObject {
             sessions.setPendingUnitChange(nil)
             pendingUnitQuestion = nil
             setEquipmentRecordingUnit(pending.candidate, serial: pending.candidateSerial)
-            await seams.speak("Same job, then — I've added \(pending.candidate.modelToken) to it.")
+            await seams.speak(String(localized: "Same job, then — I've added \(pending.candidate.modelToken) to it."))
 
         case .jobFinished:
             sessions.setPendingUnitChange(nil)
@@ -693,7 +693,7 @@ final class GuidedJobFlow: ObservableObject {
                     return
                 } catch {}
             }
-            await seams.speak("Closed that one off. Starting a new job on \(pending.candidate.modelToken).")
+            await seams.speak(String(localized: "Closed that one off. Starting a new job on \(pending.candidate.modelToken)."))
         }
     }
 
