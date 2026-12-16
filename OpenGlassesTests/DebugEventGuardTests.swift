@@ -181,6 +181,7 @@ final class DebugEventGuardTests: XCTestCase {
         ],
         "Services/VideoRecordingService.swift": [
             .init(message: #""Recording dropped \(mismatchedAudioBuffers) mis-formatted audio buffer(s)""#, reason: numbers),
+            .init(message: #""Recording dropped \(unbuildableAudioBuffers) audio buffer(s) it could not wrap""#, reason: numbers),
             .init(message: #""Recording filed — app folder: \(outcome.savedToLibrary ? "yes" : "no"), " + "photos: \(photosState), " + "chosen folder: \(outcome.folderCopyURL == nil ? (outcome.folderRequested ? "failed" : "none") : "yes")""#,
                   reason: "fixed words for what was saved; never a file or a folder"),
         ],
