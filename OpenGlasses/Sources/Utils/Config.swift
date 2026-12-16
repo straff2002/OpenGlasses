@@ -3267,19 +3267,31 @@ struct Config {
         guard let bookmark = transcriptFolderBookmark else { return nil }
         var isStale = false
         guard let url = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale) else { return nil }
-        if isStale {
-            // Re-bookmark if stale
-            if let fresh = try? url.bookmarkData() {
-                transcriptFolderBookmark = fresh
-            }
+        if isStale, let fresh = scopedBookmarkData(for: url) {
+            transcriptFolderBookmark = fresh
         }
         return url
     }
 
     static func setTranscriptFolderURL(_ url: URL) {
-        if let bookmark = try? url.bookmarkData() {
+        if let bookmark = scopedBookmarkData(for: url) {
             transcriptFolderBookmark = bookmark
         }
+    }
+
+    /// A bookmark for a folder the wearer picked, made while its security scope is held.
+    ///
+    /// A picker's URL carries its access only while `startAccessingSecurityScopedResource()` is
+    /// in effect, and a bookmark made outside that is a bookmark to the folder without the right
+    /// to write there: it resolves, and every write then fails with 513
+    /// (`NSFileWriteNoPermissionError`). Both chosen folders were bookmarked that way at pick time
+    /// and again whenever a stale bookmark was refreshed — the likely cause of build 846's
+    /// `recordingFile copyFailed 513`. A URL that is not security-scoped (a folder inside the
+    /// app's own container) answers false and needs no scope; it is bookmarked all the same.
+    static func scopedBookmarkData(for url: URL) -> Data? {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        return try? url.bookmarkData()
     }
 
     static func clearTranscriptFolder() {
@@ -3310,16 +3322,14 @@ struct Config {
         guard let bookmark = recordingFolderBookmark else { return nil }
         var isStale = false
         guard let url = try? URL(resolvingBookmarkData: bookmark, bookmarkDataIsStale: &isStale) else { return nil }
-        if isStale {
-            if let fresh = try? url.bookmarkData() {
-                recordingFolderBookmark = fresh
-            }
+        if isStale, let fresh = scopedBookmarkData(for: url) {
+            recordingFolderBookmark = fresh
         }
         return url
     }
 
     static func setRecordingFolderURL(_ url: URL) {
-        if let bookmark = try? url.bookmarkData() {
+        if let bookmark = scopedBookmarkData(for: url) {
             recordingFolderBookmark = bookmark
         }
     }

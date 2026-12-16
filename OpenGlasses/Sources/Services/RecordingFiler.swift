@@ -78,6 +78,10 @@ struct RecordingFiler {
         /// not checked. "Nothing was lost" is said only when this is true (Plan GB P4) — a file
         /// that is on disk but won't open *is* a loss, whatever else landed.
         var playable: Bool? = nil
+        /// The chosen-folder copy was refused for want of permission (513 and kin): the app no
+        /// longer holds access to the folder the wearer picked. The one copy failure the wearer
+        /// can fix — by choosing the folder again — so it is said as such.
+        var folderAccessDenied: Bool = false
 
         /// The end of a "safe in …" sentence: the reassurance only for a file known to play.
         private var lossClause: String { playable == true ? String(localized: " — nothing was lost.") : "." }
@@ -119,6 +123,9 @@ struct RecordingFiler {
                 return String(localized: "Couldn't save the recording to Photos. The recording is safe in \(location)\(lossClause)")
             }
             if folderRequested && folderCopyURL == nil {
+                if folderAccessDenied {
+                    return String(localized: "Avenkin no longer has permission to save in your chosen folder — choose it again in Settings. The recording is safe in \(location)\(lossClause)")
+                }
                 return String(localized: "Couldn't copy the recording to your chosen folder. The recording is safe in \(location)\(lossClause)")
             }
             return nil
@@ -203,6 +210,23 @@ struct RecordingFiler {
         return named(UUID().uuidString)
     }
 
+    /// Whether a filesystem error means "not allowed" rather than "went wrong": Foundation's
+    /// no-permission codes (513 write, 257 read) or POSIX EACCES/EPERM, directly or underneath.
+    static func isAccessDenied(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        if nsError.domain == NSCocoaErrorDomain,
+           nsError.code == NSFileWriteNoPermissionError || nsError.code == NSFileReadNoPermissionError {
+            return true
+        }
+        if nsError.domain == NSPOSIXErrorDomain, nsError.code == Int(EACCES) || nsError.code == Int(EPERM) {
+            return true
+        }
+        if let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? Error {
+            return isAccessDenied(underlying)
+        }
+        return false
+    }
+
     // MARK: - Filing
 
     /// Move `source` out of temporary storage and into every on-disk destination.
@@ -257,6 +281,7 @@ struct RecordingFiler {
                 // The chosen folder is a security-scoped location the wearer picked — often
                 // iCloud Drive or a named project folder — so the path never reaches the log.
                 PrivacyLog.transfer(.recordingFile, .copyFailed, error: SafeErrorSummary(error))
+                outcome.folderAccessDenied = Self.isAccessDenied(error)
             }
         }
 
