@@ -104,6 +104,8 @@ final class SpokenLineLanguageGuardTests: XCTestCase {
             await seams.speak(done ? "All done here." : String(localized: "Still going."))
             let line = "Heads up — \(reason == "x" ? "one thing" : "another")."
             if provider == "ChatGPT" { }
+            guard message["tool_calls"] == nil, let id = values["session.id"] else { return }
+            let reason = "Sorry, I couldn't take a photo."
             """#
         let calls = SwiftLiteralScanner.calls(named: ["speak"], in: code)
         XCTAssertEqual(calls.count, 3, "the commented call is not a call")
@@ -117,6 +119,10 @@ final class SpokenLineLanguageGuardTests: XCTestCase {
                        "an interpolation's own literals stay inside the outer one")
         XCTAssertEqual(all.first { $0.text == "ChatGPT" }?.isComparison, true)
         XCTAssertFalse(all.contains { $0.text == "in a comment" })
+        XCTAssertEqual(all.filter(\.hasWords).map(\.text).sorted(),
+                       ["All done here.", "Heads up — \\(reason == \"x\" ? \"one thing\" : \"another\").",
+                        "Sorry, I couldn't take a photo.", "Still going."],
+                       "identifiers and key paths are not sentences; a contraction still is")
     }
 }
 
@@ -158,9 +164,10 @@ enum SwiftLiteralScanner {
             return result
         }
 
-        /// Two words of letters: a sentence, not an identifier, a symbol or a format.
+        /// Two words of letters with whitespace between them: a sentence, not an identifier
+        /// (`tool_calls`), a key path, a symbol or a format.
         var hasWords: Bool {
-            prose.range(of: #"[A-Za-z]{2,}[^A-Za-z]+[A-Za-z]{2,}"#, options: .regularExpression) != nil
+            prose.range(of: #"[A-Za-z]{2,}\S*\s+\S*?[A-Za-z]{2,}"#, options: .regularExpression) != nil
         }
 
         /// Any word at all ("Goodbye!"): enough for a line handed straight to the speaker.
