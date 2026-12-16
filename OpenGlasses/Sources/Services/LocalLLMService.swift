@@ -777,14 +777,14 @@ final class LocalLLMService: ObservableObject {
         //   explicit (1, L) batch axis (their forward pass indexes dim(2)).
         // Keyed off the factory that ACTUALLY loaded the model, never the id's nominal
         // capability — after a VLM→text demotion, a (1, L) batch here is the fatal crash.
-        let tokenIDs = Self.tokenBatch(tokens, isVisionModel: loadedViaVLMFactory)
+        // The array itself is built inside the prefill guard below (`Self.tokenBatch`).
+        let isVisionModel = loadedViaVLMFactory
         // Emitted before the prefill so it survives a fatal MLX crash in the unified log,
         // confirming what shape reaches the model.
+        let tokenShape = isVisionModel ? [1, tokens.count] : [tokens.count]
         PrivacyLog.localModel(.tokenShape, model: PrivacyToken(modelName: loadedModelId ?? "unknown"),
                               tokens: tokens.count,
-                              shape: PrivacyToken(tokenIDs.shape.map(String.init).joined(separator: "x")))
-
-        let input = LMInput(text: .init(tokens: tokenIDs))
+                              shape: PrivacyToken(tokenShape.map(String.init).joined(separator: "x")))
 
         // Watch for backgrounding *during* generation. The pre-check above covers
         // the already-backgrounded case; this covers the app being sent to the
@@ -802,7 +802,15 @@ final class LocalLLMService: ObservableObject {
 
         // Generate — sampling and token cap are per-model (reasoning models differ)
         let parameters = Self.generateParameters(for: loadedModelId, toolTurn: toolTurn != nil)
-        let stream = try await container.generate(input: input, parameters: parameters)
+        // The prompt is prefilled inside `generate`, chunk by chunk, before the first token. The
+        // guard stops it between chunks if the app goes to the background (build 821 aborted
+        // here: a conversation note's prefill still running after the phone was put away).
+        // `LMInput` isn't `Sendable`, so the input is built inside from the token ids.
+        let stream = try await LocalPrefillBackgroundGuard.run {
+            try await container.generate(
+                input: LMInput(text: .init(tokens: Self.tokenBatch(tokens, isVisionModel: isVisionModel))),
+                parameters: parameters)
+        }
 
         // Reasoning models (LFM2.5) spend the start of every completion thinking. From mlx-swift-lm
         // 4c21c84 the library routes that thinking to `.reasoning` events for any model it resolves
@@ -1002,7 +1010,12 @@ final class LocalLLMService: ObservableObject {
         let compactPhotoSystem = Config.compactVisionTurnPrompt(from: systemPrompt)
         // `UserInput` (and any `CIImage` in it) isn't `Sendable`, so it is built inside the
         // `@Sendable` closure from Sendable ingredients only.
-        let output = try await container.perform { context -> String in
+        // The prefill runs inside `MLXLMCommon.generate`, before the first token; the guard stops
+        // it between chunks if the app goes to the background. Once a token has arrived the drain
+        // below stops on its own and keeps the partial reply, so the guard stands down then.
+        let output = try await LocalPrefillBackgroundGuard.run(
+            stillPrefilling: { report.firstTokenAt == nil }
+        ) { try await container.perform { context -> String in
             var keptHistory = effectiveHistory
             var usesCompactSystem = effectiveSystem == compactPhotoSystem
             var lmInput: LMInput
@@ -1119,7 +1132,7 @@ final class LocalLLMService: ObservableObject {
                     onToken?(chunk)
                 }
             )
-        }
+        } }
         if let firstTokenAt = report.firstTokenAt { TurnRecorder.mark(.firstToken, at: firstTokenAt) }
         if let completion = router.completion {
             TurnRecorder.addGeneration(tokens: completion.generationTokenCount, seconds: completion.generateTime)
@@ -1196,7 +1209,12 @@ final class LocalLLMService: ObservableObject {
         // and the history — rather than constructed out here and captured across the boundary.
         let report = LockedGenerationReport()
         let router = LocalStreamRouter<GenerateCompletionInfo>()
-        let output = try await container.perform { context -> String in
+        // Same prefill guard as the Gemma path. A photo prefill is one forward with no chunk
+        // boundary, so the guard can only stop the work around it (the photo's preparation, the
+        // first tokens); once a token has arrived the drain below keeps the partial reply.
+        let output = try await LocalPrefillBackgroundGuard.run(
+            stillPrefilling: { report.firstTokenAt == nil }
+        ) { try await container.perform { context -> String in
             guard let ciImage = CIImage(data: imageData) else {
                 throw LocalLLMError.generationFailed("Couldn't decode the photo.")
             }
@@ -1228,7 +1246,7 @@ final class LocalLLMService: ObservableObject {
                     onToken?(chunk)
                 }
             )
-        }
+        } }
         // Plan CU P1: applied on this side of `container.perform`, where the main actor is ours
         // again. First token is the wall-clock stamp the drain took; the token/decode pair is MLX's
         // own report, the only pair `TurnTimeline.tokensPerSecond` will divide.
