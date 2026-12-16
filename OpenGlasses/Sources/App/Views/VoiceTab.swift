@@ -273,6 +273,8 @@ struct VoiceTab: View {
                              set: { appState.pendingShareItem = $0 })) { item in
             ShareSheet(items: item.items, onComplete: item.onComplete)
         }
+        // Plan MB: a tab root, so a crash on it names it.
+        .diagnosticScreen()
     }
 
     private func leavePreview() {

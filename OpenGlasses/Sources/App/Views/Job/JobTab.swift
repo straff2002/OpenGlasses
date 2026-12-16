@@ -27,6 +27,8 @@ struct JobTab: View {
         JobTabContent(appState: appState, flow: appState.guidedJobFlow, sends: appState.jobSends,
                       upcoming: appState.upcomingJobs, embedded: embedded,
                       focusesEvidence: focusesEvidence)
+        // Plan MB: a tab root, so a crash on it names it.
+        .diagnosticScreen()
     }
 }
 

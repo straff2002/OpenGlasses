@@ -130,6 +130,10 @@ packages:
   # nothing, sends nothing.
   ObjCExceptionCatcher:
     path: LocalPackages/ObjCExceptionCatcher
+  # First-party C (Plan MB P4): puts the names of the open screens on a parked thread's stack, so
+  # Apple's crash logs name them. Not vendored; see the note in its Package.swift.
+  CrashScreenMark:
+    path: LocalPackages/CrashScreenMark
 
 targets:
   OpenGlasses:
@@ -298,6 +302,8 @@ targets:
         product: LlamaCppWrapper
       - package: ObjCExceptionCatcher
         product: ObjCExceptionCatcher
+      - package: CrashScreenMark
+        product: CrashScreenMark
       - target: GlassesActivityWidget
       - target: OpenGlassesShareExtension
 

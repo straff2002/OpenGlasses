@@ -170,6 +170,8 @@ struct PersonaPickerTab: View {
         .onChange(of: strip.request) { _, _ in
             if strip.take(.activeMode) { editingPersona = appState.activePersona }
         }
+        // Plan MB: a tab root, so a crash on it names it.
+        .diagnosticScreen()
     }
 }
 
