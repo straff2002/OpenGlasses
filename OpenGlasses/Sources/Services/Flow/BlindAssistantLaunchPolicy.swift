@@ -142,18 +142,18 @@ enum BlindAssistantLaunchPolicy {
             case .settingOff, .sessionAlreadyRunning, .stoppedByUser, .silentMode:
                 return nil
             case .setupNotFinished:
-                return "setup isn't finished yet."
+                return String(localized: "setup isn't finished yet.")
             case .differentAssistantSelected:
-                return "Blind Assistant isn't the selected live mode."
+                return String(localized: "Blind Assistant isn't the selected live mode.")
             case .microphonePermissionOff:
-                return "microphone permission is off. Turn it on in iOS Settings, under Avenkin."
+                return String(localized: "microphone permission is off. Turn it on in iOS Settings, under Avenkin.")
             case .speechPermissionOff:
-                return "speech recognition permission is off. Turn it on in iOS Settings, under Avenkin."
+                return String(localized: "speech recognition permission is off. Turn it on in iOS Settings, under Avenkin.")
             case .providerNotConfigured(let provider):
                 if provider == .openAICompatibleRealtime {
-                    return "OpenAI-compatible Realtime needs an endpoint, API key and model in Avenkin settings."
+                    return String(localized: "OpenAI-compatible Realtime needs an endpoint, API key and model in Avenkin settings.")
                 }
-                return "there's no \(provider.displayName) API key yet. Add one in Avenkin settings."
+                return String(localized: "there's no \(provider.displayName) API key yet. Add one in Avenkin settings.")
             }
         }
 
@@ -162,7 +162,7 @@ enum BlindAssistantLaunchPolicy {
 
         /// The spoken line, or `nil` when this reason is one of the silent ones.
         var spokenReason: String? {
-            spokenClause.map { "Not starting the assistant: \($0)" }
+            spokenClause.map { String(localized: "Not starting the assistant: \($0)") }
         }
     }
 

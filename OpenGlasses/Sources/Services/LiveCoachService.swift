@@ -220,7 +220,7 @@ final class LiveCoachService: ObservableObject {
         // Safety cap on session duration.
         if let startedAt, Date().timeIntervalSince(startedAt) >= maxDuration {
             stop()
-            await tts.speak("Coaching session complete.", source: .coaching, urgency: .low)
+            await tts.speak(String(localized: "Coaching session complete."), source: .coaching, urgency: .low)
             return
         }
         if tts.isSpeaking { return }

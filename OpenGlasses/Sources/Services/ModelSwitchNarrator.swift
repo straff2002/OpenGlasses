@@ -40,39 +40,39 @@ enum ModelSwitchNarrator {
                                gap: CredentialGap? = nil, perMinute: PerMinuteNotice? = nil) -> String {
         if let gap {
             return to.isOnDevice
-                ? "\(gap.sentenceOpening), so I'm answering on this phone."
-                : "\(gap.sentenceOpening), so I'm using \(to.name)."
+                ? String(localized: "\(gap.sentenceOpening), so I'm answering on this phone.")
+                : String(localized: "\(gap.sentenceOpening), so I'm using \(to.name).")
         }
         if let perMinute {
             return perMinute.switchPhrase(toName: to.name, onDevice: to.isOnDevice)
         }
         switch failure {
         case .visionUnavailable:
-            return "\(from.name) can't analyze photos — using \(to.name) for this picture."
+            return String(localized: "\(from.name) can't analyze photos — using \(to.name) for this picture.")
         case .needsBiggerWindow:
             return from.isLocal
-                ? "That's a bit much for the on-device model — switching to \(to.name)."
-                : "That's too long for \(from.name) — switching to \(to.name)."
+                ? String(localized: "That's a bit much for the on-device model — switching to \(to.name).")
+                : String(localized: "That's too long for \(from.name) — switching to \(to.name).")
         case .retryOtherModel, .terminalForCandidate:
             return from.isLocal
-                ? "The on-device model couldn't handle that — switching to \(to.name)."
-                : "\(from.name) is unavailable — switching to \(to.name)."
+                ? String(localized: "The on-device model couldn't handle that — switching to \(to.name).")
+                : String(localized: "\(from.name) is unavailable — switching to \(to.name).")
         case .terminalForTurn:
             // No hop happens on a turn-terminal failure; defensive only.
-            return "Switching to \(to.name)."
+            return String(localized: "Switching to \(to.name).")
         }
     }
 
     /// Spoken when auto-routing (not a failure) deliberately switches to a tier model for this turn.
     static func routingPhrase(to: Model) -> String {
-        "Switching to \(to.name) for this."
+        String(localized: "Switching to \(to.name) for this.")
     }
 
     /// Spoken instead of the generic error line when the whole chain is exhausted — the real reason.
     static func exhaustionPhrase(lastError: Error, gap: CredentialGap? = nil,
                                  perMinute: PerMinuteNotice? = nil) -> String {
         if let refusal = permissionLine(lastError) { return refusal }
-        return "I couldn't get a response — \(exhaustionReason(lastError: lastError, gap: gap, perMinute: perMinute))."
+        return String(localized: "I couldn't get a response — \(exhaustionReason(lastError: lastError, gap: gap, perMinute: perMinute)).")
     }
 
     /// A service the person hasn't allowed isn't a failure to wait out, and only they can fix it,
@@ -80,14 +80,14 @@ enum ModelSwitchNarrator {
     static func permissionLine(_ error: Error) -> String? {
         switch error as? CloudProcessingRefusal {
         case .permissionRequired:
-            return "I need your permission to use this service. Open Avenkin and allow it, then ask me again."
+            return String(localized: "I need your permission to use this service. Open Avenkin and allow it, then ask me again.")
         case .declined:
             // Asking again is refused the same way until it is allowed, so name where.
-            return "You chose Not now for this service. To use it, allow it in Avenkin under Cloud AI Sharing."
+            return String(localized: "You chose Not now for this service. To use it, allow it in Avenkin under Cloud AI Sharing.")
         case .withdrawn:
-            return "Sharing with this service is turned off. You can turn it back on in Avenkin, under Cloud AI Sharing."
+            return String(localized: "Sharing with this service is turned off. You can turn it back on in Avenkin, under Cloud AI Sharing.")
         case .unavailable:
-            return "Sharing permissions aren't available right now, so nothing was sent."
+            return String(localized: "Sharing permissions aren't available right now, so nothing was sent.")
         case .invalidDestination, nil:
             return nil
         }
@@ -100,7 +100,7 @@ enum ModelSwitchNarrator {
         // A model server on the wearer's own network that iOS may have kept the app from reaching:
         // the fix is a switch in Settings, so it is said whether or not narration is on.
         if let hint = LocalNetworkAccessHint.line(for: error, target: .aiServer) { return hint }
-        return narrate ? exhaustionPhrase(lastError: error, gap: gap, perMinute: perMinute) : "Sorry, I encountered an error."
+        return narrate ? exhaustionPhrase(lastError: error, gap: gap, perMinute: perMinute) : String(localized: "Sorry, I encountered an error.")
     }
 
     /// The reason half of `exhaustionPhrase`, for a caller that frames it itself (a photo turn
@@ -128,12 +128,12 @@ enum ModelSwitchNarrator {
         }
         // Nothing about the service or the network: "they're all unavailable" was said offline.
         if lastError is AppleModelFailure {
-            return "Apple Intelligence stopped before it answered"
+            return String(localized: "Apple Intelligence stopped before it answered")
         }
         // Too large is its own reason whichever way it was classified: before a tool ran it may
         // have hopped, after one it ended the turn — either way "unavailable" would be untrue.
         if lastError is RequestContextBudget.CapacityError || RequestContextBudget.isOverflow(error: lastError) {
-            return "the request was too large for this model"
+            return String(localized: "the request was too large for this model")
         }
         // So is a model the service would not serve, whatever status carried it (a 400 from the
         // ChatGPT backend, a 404 elsewhere). On the subscription the same refusal comes back both
@@ -143,8 +143,8 @@ enum ModelSwitchNarrator {
            rejection.reason == .modelNotAvailable {
             // "ChatGPT" is the label the subscription's send path throws under.
             return provider == "ChatGPT"
-                ? "the chosen model isn't available on your ChatGPT account right now — it may have reached its usage limit, so try again later or pick another model"
-                : "the chosen model isn't available on this account, so pick another in Settings"
+                ? String(localized: "the chosen model isn't available on your ChatGPT account right now — it may have reached its usage limit, so try again later or pick another model")
+                : String(localized: "the chosen model isn't available on this account, so pick another in Settings")
         }
         // "Unavailable" would send the wearer to wait it out; the same request fails every time.
         // Plan KL P1: the line names the allowance, and tells the wearer to turn on Small context
@@ -155,31 +155,31 @@ enum ModelSwitchNarrator {
         let reason: String
         switch ModelFallbackChain.classify(lastError) {
         case .visionUnavailable:
-            reason = "no model could analyze the picture"
+            reason = String(localized: "no model could analyze the picture")
         case .needsBiggerWindow:
-            reason = "that was too long for all of them"
+            reason = String(localized: "that was too long for all of them")
         case .retryOtherModel:
             if case LLMError.apiError(_, 429, _, _) = lastError {
-                reason = "the last one was rate-limited"
+                reason = String(localized: "the last one was rate-limited")
             } else {
-                reason = "they're all unavailable right now"
+                reason = String(localized: "they're all unavailable right now")
             }
         case .terminalForCandidate:
             // A refusal that names the model's own contract is not a credential problem, and
             // saying it was sends the wearer to the wrong setting (Plan IE P0).
             if case LLMError.apiError(_, _, _, let rejection?) = lastError, rejection.reason.isModelContract {
-                reason = "the model didn't accept the request, so try another model"
+                reason = String(localized: "the model didn't accept the request, so try another model")
             } else if case LLMError.apiError(_, _, _, let rejection?) = lastError,
                       rejection.reason == .credentialNotAccepted || rejection.reason == .betaHeaderUnknown {
-                reason = "the AI service didn't accept the key or sign-in"
+                reason = String(localized: "the AI service didn't accept the key or sign-in")
             } else if case LLMError.modelDeclined = lastError {
                 // Nor is a model that declined (Plan IE P3).
-                reason = "the model declined to answer that"
+                reason = String(localized: "the model declined to answer that")
             } else {
-                reason = "I don't have working credentials for them"
+                reason = String(localized: "I don't have working credentials for them")
             }
         case .terminalForTurn:
-            reason = "the request couldn't be processed"
+            reason = String(localized: "the request couldn't be processed")
         }
         return reason
     }

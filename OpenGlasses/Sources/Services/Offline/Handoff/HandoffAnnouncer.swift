@@ -44,22 +44,22 @@ struct HandoffAnnouncer: Equatable {
     // MARK: - Copy
 
     /// Entering the phone with an on-device brain available.
-    static let lostSignalLine = "I've lost signal. I'm running on the phone now, so I can do a bit less."
+    static let lostSignalLine = String(localized: "I've lost signal. I'm running on the phone now, so I can do a bit less.")
     /// Entering the phone with no way to think on it (handoff off, or nothing installed).
-    static let lostSignalPlainLine = "I've lost signal."
+    static let lostSignalPlainLine = String(localized: "I've lost signal.")
     /// Back on the cloud.
-    static let backOnlineLine = "Back online."
+    static let backOnlineLine = String(localized: "Back online.")
     /// Added only when queued work is waiting for the connection.
-    static let workSavedSentence = "Your work is saved and will sync when you're back online."
+    static let workSavedSentence = String(localized: "Your work is saved and will sync when you're back online.")
 
     /// The first time a question is held because nothing on the phone can think it through.
-    static let heldFirstLine = "I can't think that through without signal while the phone is locked. I'll answer when we're back online."
+    static let heldFirstLine = String(localized: "I can't think that through without signal while the phone is locked. I'll answer when we're back online.")
     /// The first time a question is held because the on-device model couldn't answer it.
-    static let heldAfterMissLine = "I couldn't answer that on the phone. I'll answer it when we're back online."
+    static let heldAfterMissLine = String(localized: "I couldn't answer that on the phone. I'll answer it when we're back online.")
     /// A later question in the same episode replaces the held one.
-    static let heldReplacedLine = "Got it. I'll answer that one instead when we're back online."
+    static let heldReplacedLine = String(localized: "Got it. I'll answer that one instead when we're back online.")
     /// A held question older than its time-to-live is dropped on return with one line.
-    static let heldExpiredLine = "I didn't get to the question you asked while we were offline. It's been over half an hour, so ask again if you still need it."
+    static let heldExpiredLine = String(localized: "I didn't get to the question you asked while we were offline. It's been over half an hour, so ask again if you still need it.")
 
     /// The notification body when a held question expires while still offline. Deliberately
     /// carries no question text: it lands on a lock screen.
@@ -67,7 +67,7 @@ struct HandoffAnnouncer: Equatable {
     static let heldExpiredNotificationBody = String(localized: "A question you asked while offline wasn't answered. Ask again when you're back online.")
 
     /// A live session lost its connection for good and the conversation moved to the phone.
-    static let liveHandoffLine = "The live session lost its connection. I'll carry on here on the phone and reconnect when the signal's back."
+    static let liveHandoffLine = String(localized: "The live session lost its connection. I'll carry on here on the phone and reconnect when the signal's back.")
 
     /// The HUD status chip while on the phone.
     static let phoneStatusChip = String(localized: "Offline — running on the phone")
@@ -157,7 +157,9 @@ struct HandoffAnnouncer: Equatable {
     /// ``lineForSync(now:queuedItems:someoneListening:)``.
     static func syncLine(queuedItems: Int) -> String? {
         guard queuedItems > 0 else { return nil }
-        return "Back online. Syncing \(queuedItems) item\(queuedItems == 1 ? "" : "s")."
+        return queuedItems == 1
+            ? String(localized: "Back online. Syncing 1 item.")
+            : String(localized: "Back online. Syncing \(queuedItems) items.")
     }
 
     private mutating func sayLoss(now: Date, canThinkOnPhone: Bool, queuedItems: Int) -> String {

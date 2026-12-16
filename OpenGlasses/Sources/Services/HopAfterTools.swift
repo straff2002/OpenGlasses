@@ -81,12 +81,14 @@ enum HopAfterTools {
 
         /// The reason half of the line, framed by `ModelSwitchNarrator.exhaustionPhrase`.
         var reason: String {
-            let pronoun = tools.count == 1 ? "it" : "them"
-            return "\(HopAfterTools.spokenList(tools)) had already run, so I didn't run \(pronoun) again on another model"
+            let list = HopAfterTools.spokenList(tools)
+            return tools.count == 1
+                ? String(localized: "\(list) had already run, so I didn't run it again on another model")
+                : String(localized: "\(list) had already run, so I didn't run them again on another model")
         }
 
         var errorDescription: String? {
-            "The answer stopped after \(HopAfterTools.spokenList(tools)) had run, so it wasn't run again on another model."
+            String(localized: "The answer stopped after \(HopAfterTools.spokenList(tools)) had run, so it wasn't run again on another model.")
         }
     }
 
@@ -94,19 +96,19 @@ enum HopAfterTools {
     /// ("save_note" → "save note"); anything else — an MCP server's tool, the gateway — is not this
     /// app's to name, so it is "a connected tool".
     static func spokenToolName(_ name: String, isNative: Bool) -> String {
-        guard isNative else { return "a connected tool" }
+        guard isNative else { return String(localized: "a connected tool") }
         let spoken = name.split(separator: "_").joined(separator: " ")
-        return spoken.isEmpty ? "a tool" : spoken
+        return spoken.isEmpty ? String(localized: "a tool") : spoken
     }
 
     /// "save note", "save note and set timer", "save note, set timer and 2 other tools".
     static func spokenList(_ names: [String]) -> String {
         switch names.count {
-        case 0: return "a tool"
+        case 0: return String(localized: "a tool")
         case 1: return names[0]
-        case 2: return "\(names[0]) and \(names[1])"
-        case 3: return "\(names[0]), \(names[1]) and \(names[2])"
-        default: return "\(names[0]), \(names[1]) and \(names.count - 2) other tools"
+        case 2: return String(localized: "\(names[0]) and \(names[1])")
+        case 3: return String(localized: "\(names[0]), \(names[1]) and \(names[2])")
+        default: return String(localized: "\(names[0]), \(names[1]) and \(names.count - 2) other tools")
         }
     }
 

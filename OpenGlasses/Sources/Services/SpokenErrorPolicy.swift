@@ -10,7 +10,7 @@ enum SpokenErrorPolicy {
     /// looks like prose; otherwise a generic line.
     static func spokenReason(for error: Error) -> String {
         let description = error.localizedDescription
-        return looksHuman(description) ? description : "Something went wrong on the device — check the debug log for details."
+        return looksHuman(description) ? description : String(localized: "Something went wrong on the device — check the debug log for details.")
     }
 
     /// What a failed photo turn says, or nil when the wearer cancelled it (a barge-in is not a
@@ -25,11 +25,11 @@ enum SpokenErrorPolicy {
     static func photoFailureLine(for error: Error, photoCaptured: Bool, narrateModelFailures: Bool,
                                  gap: CredentialGap? = nil, perMinute: PerMinuteNotice? = nil) -> String? {
         if isCancellation(error) { return nil }
-        guard photoCaptured else { return "Sorry, I couldn't take a photo. \(spokenReason(for: error))" }
+        guard photoCaptured else { return String(localized: "Sorry, I couldn't take a photo. \(spokenReason(for: error))") }
         guard narrateModelFailures else {
-            return "I took the photo, but couldn't get an answer about it. \(spokenReason(for: error))"
+            return String(localized: "I took the photo, but couldn't get an answer about it. \(spokenReason(for: error))")
         }
-        return "I took the photo, but couldn't get an answer about it — \(ModelSwitchNarrator.exhaustionReason(lastError: error, gap: gap, perMinute: perMinute))."
+        return String(localized: "I took the photo, but couldn't get an answer about it — \(ModelSwitchNarrator.exhaustionReason(lastError: error, gap: gap, perMinute: perMinute)).")
     }
 
     static func isCancellation(_ error: Error) -> Bool {

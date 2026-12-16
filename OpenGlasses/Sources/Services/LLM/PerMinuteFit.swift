@@ -232,23 +232,23 @@ struct PerMinuteNotice: Equatable, Sendable {
     /// "8 thousand", or the number itself under a thousand.
     static func amount(_ limit: Int) -> String {
         guard limit >= 1_000 else { return "\(limit)" }
-        return "\(Int((Double(limit) / 1_000).rounded())) thousand"
+        return String(localized: "\(Int((Double(limit) / 1_000).rounded())) thousand")
     }
 
     /// What the account allows, opening a clause in lower case where it can.
     private var allowance: String {
         if let limit {
-            return "\(serviceName)'s plan allows about \(Self.amount(limit)) tokens a minute, and this question needs more"
+            return String(localized: "\(serviceName)'s plan allows about \(Self.amount(limit)) tokens a minute, and this question needs more")
         }
-        return "this question is bigger than \(serviceName) allows per minute on this account"
+        return String(localized: "this question is bigger than \(serviceName) allows per minute on this account")
     }
 
     /// The reason half of the exhaustion line: what the account allows and what to do about it.
     var reason: String {
         if limit == nil, !carriedTools {
-            return "\(allowance), so turn on Small context for that model in Settings, or pick another"
+            return String(localized: "\(allowance), so turn on Small context for that model in Settings, or pick another")
         }
-        return "\(allowance), so pick another model in Settings"
+        return String(localized: "\(allowance), so pick another model in Settings")
     }
 
     /// The reason as its own sentence.
@@ -256,7 +256,9 @@ struct PerMinuteNotice: Equatable, Sendable {
 
     /// Spoken when the turn moves on to another model.
     func switchPhrase(toName name: String, onDevice: Bool) -> String {
-        Self.capitalised(allowance) + (onDevice ? ", so I'm answering on this phone." : ", so I'm using \(name).")
+        onDevice
+            ? String(localized: "\(Self.capitalised(allowance)), so I'm answering on this phone.")
+            : String(localized: "\(Self.capitalised(allowance)), so I'm using \(name).")
     }
 
     private static func capitalised(_ text: String) -> String {

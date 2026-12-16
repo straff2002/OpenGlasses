@@ -182,7 +182,7 @@ enum DATCompatibilityMessage {
     /// Shared by the two "this build is too old" signals — `Compatibility.sdkUpdateRequired` and
     /// DAT 1.0's `DeviceSessionError.insufficientSDKVersion` — so they read the same.
     static let appUpdateRequired =
-        "This version of Avenkin is too old for your glasses — update Avenkin from the App Store."
+        String(localized: "This version of Avenkin is too old for your glasses — update Avenkin from the App Store.")
 
     #if !AVENKIN_PHONE_ONLY
     static func message(for error: DeviceSessionError) -> String? {
@@ -193,7 +193,7 @@ enum DATCompatibilityMessage {
             // app is a different artefact from the phone app and the firmware. Point at the screen
             // that actually opens it (Settings → Devices & Privacy → Glasses → Update Glasses App, which
             // deep-links via the SDK) rather than sending the user hunting.
-            return "The glasses' companion app needs updating — Settings › Devices & Privacy › Glasses › Update Glasses App."
+            return String(localized: "The glasses' companion app needs updating — Settings › Devices & Privacy › Glasses › Update Glasses App.")
         case .insufficientSDKVersion:
             // DAT 1.0, terminal: the glasses need an app built against a newer SDK. Nothing on
             // the glasses or in Meta AI fixes this — only an OpenGlasses update does.
@@ -221,7 +221,7 @@ enum DATCompatibilityMessage {
     #if !AVENKIN_PHONE_ONLY
     static func advisory(for error: DeviceSessionError) -> String? {
         guard isAdvisory(error) else { return nil }
-        return "A newer Avenkin may work better with these glasses — update from the App Store when convenient."
+        return String(localized: "A newer Avenkin may work better with these glasses — update from the App Store when convenient.")
     }
     #endif
 
@@ -255,7 +255,7 @@ enum DATCompatibilityMessage {
             #if AVENKIN_PHONE_ONLY
             return GlassesSupportPolicy.unavailableReason()
             #else
-            return "Your glasses need a firmware update — open the Meta AI app to update them."
+            return String(localized: "Your glasses need a firmware update — open the Meta AI app to update them.")
             #endif
         case .sdkUpdateRequired:
             return appUpdateRequired
