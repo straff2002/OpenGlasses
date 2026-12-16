@@ -5776,10 +5776,14 @@ class LLMService: ObservableObject {
                 requestsSent += 1
                 // As the Chat Completions path logs it: without this line a Gemini request that
                 // timed out could not be told from one never sent (support report, build 728).
+                // `withImage` also when a photo rides in its history (a capture tool's, or an
+                // earlier turn's), as on that path: build 846's 825 KB request read `textOnly`
+                // from this turn's `imageData` alone, which said nothing about what it carried.
                 PrivacyLog.model(.requestSent, provider: PrivacyToken(config.llmProvider.rawValue),
                                  model: PrivacyToken(modelName: config.model), count: contents.count,
                                  bytes: request.httpBody?.count ?? 0,
-                                 detail: PrivacyToken(imageData != nil ? "withImage" : "textOnly"))
+                                 detail: PrivacyToken(imageData != nil || ToolResultImage.historyCarriesImage(contents)
+                                                      ? "withImage" : "textOnly"))
 
                 // One bounded retry when the service says it is busy (503 UNAVAILABLE, 429, 5xx),
                 // and on Vertex one forced refresh of the Google token on a 401 (Plan FG P1a).
