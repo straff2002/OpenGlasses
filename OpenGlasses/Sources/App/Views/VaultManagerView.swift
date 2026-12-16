@@ -9,6 +9,9 @@ import UniformTypeIdentifiers
 struct VaultManagerView: View {
     @EnvironmentObject private var appState: AppState
     @State private var installed: [VaultManifest] = VaultImporter.installedManifests().filter { !$0.isPersonalLibrary }
+    /// Vaults swiped away whose uninstall has not finished. Their rows leave the list in the swipe
+    /// itself, and a re-read of the disk in the meantime must not bring them back.
+    @State private var uninstalling: Set<String> = []
     @State private var ledgers: [String: VaultDocumentLedger] = [:]
     @State private var importing = false
     /// The folder being checked before it is installed (the check runs off the main thread).
@@ -576,7 +579,8 @@ struct VaultManagerView: View {
     // MARK: - Actions
 
     private func reloadLedgers() {
-        installed = VaultImporter.installedManifests().filter { !$0.isPersonalLibrary }
+        installed = Self.listed(VaultImporter.installedManifests().filter { !$0.isPersonalLibrary },
+                                uninstalling: uninstalling)
         ledgers = Dictionary(uniqueKeysWithValues: installed.map { ($0.id, VaultImporter.documentLedger(for: $0.id)) })
         pendingRemovals = Dictionary(uniqueKeysWithValues: installed.map {
             ($0.id, VaultManualRemoval.pendingFiles(for: $0.id))
@@ -681,15 +685,30 @@ struct VaultManagerView: View {
     }
 
     private func remove(at offsets: IndexSet) {
+        // The swipe has already taken the rows off the list, so the data loses them here, in the
+        // same update. Left until the uninstall below returned, the list would hold rows its data
+        // still had, and the later re-read would remove them a second time: UIKit's list asserts on
+        // that mismatch.
+        let ids = offsets.map { installed[$0].id }
+        uninstalling.formUnion(ids)
+        installed.remove(atOffsets: offsets)
         // Uninstall is serialised against an in-flight index or manual removal for the same vault,
         // so it awaits rather than running straight through the swipe handler.
-        let ids = offsets.map { installed[$0].id }
         Task {
             for id in ids {
                 await VaultImporter.uninstall(id: id, documentStore: appState.documentStore)
             }
+            uninstalling.subtract(ids)
             VaultRegistry.shared.reloadUserManifests()
+            // Read from the disk, so a vault the uninstall could not remove comes back as a row.
             reloadLedgers()
         }
+    }
+
+    /// The vaults the list shows: those installed, less any whose uninstall is still running, and
+    /// each id once. Two folders claiming one id would be two rows under one id, and the ledgers
+    /// built from this list (`Dictionary(uniqueKeysWithValues:)`) would trap on it.
+    nonisolated static func listed(_ manifests: [VaultManifest], uninstalling: Set<String>) -> [VaultManifest] {
+        RowIdentity.firstOfEach(manifests.filter { !uninstalling.contains($0.id) }, id: \.id)
     }
 }

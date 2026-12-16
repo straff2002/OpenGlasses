@@ -273,6 +273,32 @@ Limits: it names screens, not the cause. The thread updates just after a change,
 moment can show the previous screens. Only tracked screens are named. It needs a symbolicated log,
 and Apple to have received one.
 
+### P5 — rows that came back in the same update (2026-12-16)
+
+Without a log naming the screen, the screens where people add and remove rows were reviewed and
+driven in a Korean-language simulator. **Advanced Actions reproduced the assert**, and the P4
+marker named `QuickActionsSettingsView` in the simulator's log. The screen offered Delete on the
+app's own actions (Record and the travel templates), which `SpeedDialEditor.isDeletable` already
+says cannot be deleted. The swipe removed the row, the reload merged the action straight back
+(`mergeBuiltInQuickActions`), and the count UIKit expected was wrong. Delete is now offered only
+where `isDeletable` allows, and a swipe removes exactly the rows it took
+(`AdvancedQuickActionsView.deleting(at:from:)`). Checked on the fixed Release build in the same
+simulator: Record offers no Delete, and an added template deletes cleanly. The field logs reach the
+assert through SwiftUI's deferred batch update rather than the swipe itself, so this is a
+confirmed cause of the same kind, not proof it was the tester's. It is not specific to Korean.
+
+The same pass fixed four screens where rows and data could fall out of step:
+- **Custom Vaults** takes a swiped vault out at once, and a re-read during its uninstall does not
+  bring it back. Each vault id is listed once, so the ledgers built from the list cannot trap on a
+  repeat.
+- **ClawHub** keeps each skill's slug once across pages, sort and search. Compatibility answers are
+  written back by slug, not by position.
+- **On-device models** keep a row for every model while a download runs, dimmed rather than
+  removed.
+- **The home grid and the dock** list each id once (`RowIdentity.firstOfEach`).
+
+Tests: `ListRowsInStepTests`, `HomeGridTests` and `RowIdentityGuardTests`.
+
 ## Risks
 
 - **MetricKit delivery is the OS's to time.** Payloads usually arrive on the next launch, sometimes
