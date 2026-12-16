@@ -6603,6 +6603,13 @@ class LLMService: ObservableObject {
         //
         // Plan MQ P1: every pass returns the runtime's parsed tool calls beside the text
         // (`generateTurn`); `generate` is its text. `toolTurn` is set only on a native tool turn.
+        //
+        // Every preview handed to a backend goes through `previewDelivery` first, so the caller's
+        // `onToken`, the preview filter and the claim gate all run on the main thread, in token
+        // order, whichever backend answers. The llama.cpp loop and `LocalLLMService`'s Gemma 4 and
+        // vision paths send from their own threads (builds 821 and 846 trapped in `AppState`'s
+        // `assumeIsolated`). One per turn, so the flushes below queue behind its chunks.
+        let previewDelivery = LocalPreviewDelivery.Serial()
         let generateTurn: (_ message: String,
                            _ turnHistory: [(role: String, content: String)],
                            _ image: Data?,
@@ -6623,7 +6630,7 @@ class LLMService: ObservableObject {
                     images: image.map { [LocalImageInput(data: $0)] } ?? [],
                     maxOutputTokens: maxOutputTokens,
                     sampling: toolTurn == nil ? sampling : toolSampling,
-                    previewSink: preview,
+                    previewSink: preview.map(previewDelivery.deliver),
                     toolTurn: toolTurn)
                 let stream = try await inferenceCoordinator.generateEvents(request, expecting: selectedID)
                 var assembled = ""
@@ -6644,7 +6651,7 @@ class LLMService: ObservableObject {
             generateTurn = { message, turnHistory, image, preview, systemOverride, toolTurn in
                 let output = try await localService.generateTurn(MLXTurnInput(
                     userMessage: message, systemPrompt: systemOverride ?? prompt, history: turnHistory,
-                    imageData: image, onToken: preview, toolTurn: toolTurn))
+                    imageData: image, onToken: preview.map(previewDelivery.deliver), toolTurn: toolTurn))
                 return LocalToolLoop.Generation(text: output.text, toolCalls: output.toolCalls, stats: output.stats,
                                                 toolFit: output.toolFit)
             }
@@ -6690,7 +6697,14 @@ class LLMService: ObservableObject {
                 compactToolSpecs: compactToolSpecs, contextWindow: toolTurnWindow?.tokens, toolRoots: toolRoots,
                 grounding: Self.localGroundingText(systemPrompt: prompt),
                 router: router, selectedID: selectedID, manual: open, preview: containedPreview,
-                flushPreview: { if let onToken { let tail = previewFilter.flush(); if !tail.isEmpty { onToken(tail) } } },
+                previewDelivery: previewDelivery,
+                flushPreview: {
+                    guard let onToken else { return }
+                    previewDelivery.run {
+                        let tail = previewFilter.flush()
+                        if !tail.isEmpty { onToken(tail) }
+                    }
+                },
                 generateTurn: { message, turnHistory, preview, toolTurn in
                     try await generateTurn(message, turnHistory, nil, preview, nil, toolTurn)
                 })
@@ -6719,9 +6733,12 @@ class LLMService: ObservableObject {
             }
             if let onToken {
                 // Release whatever the filter was still holding and that never became protocol,
-                // so ordinary text is not left out of the preview at end of stream.
-                let tail = previewFilter.flush()
-                if !tail.isEmpty { onToken(tail) }
+                // so ordinary text is not left out of the preview at end of stream. Behind the
+                // generation's chunks, on the main thread, like them.
+                previewDelivery.run {
+                    let tail = previewFilter.flush()
+                    if !tail.isEmpty { onToken(tail) }
+                }
             }
         } catch is CancellationError {
             // BK P4: a barge-in cancels the local generation. Propagate CancellationError UNWRAPPED
@@ -6976,6 +6993,7 @@ class LLMService: ObservableObject {
                                  selectedID: LocalModelID,
                                  manual: LocalManual?,
                                  preview: ((String) -> Void)?,
+                                 previewDelivery: LocalPreviewDelivery.Serial,
                                  flushPreview: () -> Void,
                                  generateTurn: (_ message: String,
                                                 _ history: [(role: String, content: String)],
@@ -7030,8 +7048,11 @@ class LLMService: ObservableObject {
                 let generation = try await generateTurn(flat.last?.content ?? text, Array(flat.dropLast()),
                                                         gated, toolTurn)
                 if isFirst {
-                    let tail = gate.flush()
-                    if !tail.isEmpty { preview?(tail) }
+                    // The gate's chunks ran through `previewDelivery`; its tail queues behind them.
+                    previewDelivery.run {
+                        let tail = gate.flush()
+                        if !tail.isEmpty { preview?(tail) }
+                    }
                     flushPreview()
                 }
                 if request.toolsOffered {
