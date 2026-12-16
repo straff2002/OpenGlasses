@@ -10332,8 +10332,13 @@ class AppState: ObservableObject, AppStateProtocol {
                             backgrounded: backgrounded,
                             // Plan HZ P1: tokens are only asked for when the reply will be streamed
                             // to speech; with the switch off both stay nil, as before.
-                            // `LLMService` calls both on the main actor; this nested function is
-                            // not itself isolated, so the hop is asserted rather than assumed.
+                            // `LLMService` delivers both on the main thread, in order. A cloud
+                            // reply calls them from its own main-actor code. A local backend can
+                            // produce tokens on its own thread (llama.cpp, MLX Gemma 4 and vision),
+                            // so `sendLocal` hops them through `LocalPreviewDelivery.Serial`
+                            // (builds 821 and 846 trapped here on a GGUF reply). This nested
+                            // function is not itself isolated, so the hop is asserted rather than
+                            // assumed.
                             onToken: replyStream.map { stream in
                                 { chunk in MainActor.assumeIsolated { stream.ingest(chunk) } }
                             },
