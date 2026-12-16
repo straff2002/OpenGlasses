@@ -165,6 +165,11 @@ final class ConversationDigestPass {
         let completion: ConversationDigestCompletion
         do {
             completion = try await summarise(request)
+        } catch ConversationDigestError.backgrounded {
+            // The app left while an on-device model was prefilling or answering. The runtime
+            // stopped before the GPU was refused; the thread waits for the next foreground, and the
+            // backlog run ends here rather than trying the next thread in the background.
+            return .deferred
         } catch {
             let reason = (error as? ConversationDigestError)?.rawValue ?? "error"
             return failed(reason, threadID: threadID, error: SafeErrorSummary(error))

@@ -3234,6 +3234,19 @@ class LLMService: ObservableObject {
     /// the offline path works. Returns the JSON object, or nil on failure. Used by Study Mode generation.
     func completeStructured(systemPrompt: String, userText: String, jsonSchema: [String: Any],
                             toolName: String = "result", maxTokens: Int = 2048) async -> [String: Any]? {
+        try? await completeStructuredThrowingBackgrounded(
+            systemPrompt: systemPrompt, userText: userText, jsonSchema: jsonSchema,
+            toolName: toolName, maxTokens: maxTokens)
+    }
+
+    /// `completeStructured`, except that an on-device model refused because the app is (or went)
+    /// in the background throws `LocalLLMError.backgrounded` instead of returning nil, so a caller
+    /// that runs again later (the conversation-note backlog) can defer rather than count a failure.
+    /// Every other failure is still nil.
+    func completeStructuredThrowingBackgrounded(
+        systemPrompt: String, userText: String, jsonSchema: [String: Any],
+        toolName: String = "result", maxTokens: Int = 2048
+    ) async throws -> [String: Any]? {
         guard let requestedModel = Config.activeModel,
               let modelConfig = try? medicalInferenceModel(requested: requestedModel) else { return nil }
         let provider = modelConfig.llmProvider
@@ -3310,6 +3323,10 @@ class LLMService: ObservableObject {
                 let text = try await sendLocal(userText, systemPrompt: prompt, config: modelConfig, includeTools: false)
                 return AssessmentJSON.object(fromText: text)
             }
+        } catch LocalLLMError.backgrounded {
+            PrivacyLog.model(.requestFailed, detail: PrivacyToken("completeStructured"),
+                             error: SafeErrorSummary(LocalLLMError.backgrounded))
+            throw LocalLLMError.backgrounded
         } catch {
             PrivacyLog.model(.requestFailed, detail: PrivacyToken("completeStructured"),
                              error: SafeErrorSummary(error))

@@ -2995,12 +2995,19 @@ class AppState: ObservableObject, AppStateProtocol {
     lazy var conversationDigestPass = ConversationDigestPass(
         store: conversationStore,
         summarise: { [weak self] request in
-            guard let self, let object = await self.llmService.completeStructured(
-                systemPrompt: request.system, userText: request.user,
-                jsonSchema: ConversationDigestInput.jsonSchema,
-                toolName: ConversationDigestInput.toolName, maxTokens: request.maxTokens) else {
-                throw ConversationDigestError.unavailable
+            guard let self else { throw ConversationDigestError.unavailable }
+            let answer: [String: Any]?
+            do {
+                answer = try await self.llmService.completeStructuredThrowingBackgrounded(
+                    systemPrompt: request.system, userText: request.user,
+                    jsonSchema: ConversationDigestInput.jsonSchema,
+                    toolName: ConversationDigestInput.toolName, maxTokens: request.maxTokens)
+            } catch LocalLLMError.backgrounded {
+                // The app went to the background under an on-device model: a deferral, not a
+                // failure, so the thread is not backed off.
+                throw ConversationDigestError.backgrounded
             }
+            guard let object = answer else { throw ConversationDigestError.unavailable }
             return ConversationDigestCompletion(draft: ConversationDigestDraft(object: object),
                                                 finishedNormally: true)
         },
