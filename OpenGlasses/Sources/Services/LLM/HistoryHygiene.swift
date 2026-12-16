@@ -229,6 +229,14 @@ enum HistoryHygiene {
                 tokens += imageTokens(base64Length: (inline["data"] as? String ?? "").count)
                 continue
             }
+            // A Gemini tool result. It used to fall through to the 1-token default, so a tool that
+            // returned a whole document never moved the estimate on the Gemini path.
+            if let call = block["functionResponse"] as? [String: Any] {
+                let response = call["response"] as? [String: Any] ?? [:]
+                let text = (response["result"] as? String ?? "") + (response["error"] as? String ?? "")
+                tokens += max(text.count / 4, 1)
+                continue
+            }
             switch block["type"] as? String {
             case "text":
                 tokens += max((block["text"] as? String ?? "").count / 4, 1)

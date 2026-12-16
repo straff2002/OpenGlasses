@@ -1810,6 +1810,14 @@ enum PrivacyLog {
         // messages were converted out of how many sent, and the shape (`anthropic`, `openAIChat`,
         // `gemini`) as the detail. Counts only, never a message.
         case historyConverted
+        // A text was too long for the model's history and kept its beginning and end
+        // (`HistorySizeCap`): `historyMessageShortened` where it entered the history or was
+        // restored into it (reason `entered`/`restored`), `requestShortened` in one request copy
+        // held to the model's ceiling (estimated tokens before and after). `historyLargest`: the
+        // largest text the history holds, at a compaction or a request trimmed for size. Each
+        // carries the message's role and where the text sat as the detail (`user-text`,
+        // `tool-toolResult`) and character counts; never a word of it.
+        case historyMessageShortened, requestShortened, historyLargest
     }
 
     /// How an utterance was classified. The utterance itself, and the classifier's free-form

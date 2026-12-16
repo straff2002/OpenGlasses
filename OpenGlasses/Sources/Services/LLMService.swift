@@ -428,9 +428,52 @@ class LLMService: ObservableObject {
     /// No artificial turn limit — history persists for the full conversation session.
     /// Context window is managed by token-aware compaction, not a fixed turn count.
     /// Inside a `completeStateless` call it is that call's own (`TurnWorkspace`).
+    ///
+    /// Every write goes through `admitted(_:)`, so no text in it is longer than
+    /// `HistorySizeCap.messageLimitBytes`, whichever producer wrote it.
     private var conversationHistory: [[String: Any]] {
         get { workspace.history }
-        set { workspace.history = newValue }
+        set { workspace.history = admitted(newValue) }
+    }
+
+    /// The history's one way in: every text held to `HistorySizeCap.messageLimitBytes`, keeping its
+    /// beginning and end. Each text shortened is logged by role, kind and size. A turn's own user
+    /// message shortened is said to the wearer once per conversation (`shortenedMessageNotice`);
+    /// a restored thread's is only logged.
+    private func admitted(_ history: [[String: Any]], restored: Bool = false) -> [[String: Any]] {
+        let capped = HistorySizeCap.capped(history)
+        guard !capped.shortened.isEmpty else { return history }
+        for item in capped.shortened {
+            PrivacyLog.model(.historyMessageShortened, total: item.keptCharacters,
+                             characters: item.originalCharacters,
+                             detail: PrivacyToken(HistorySizeCap.logDetail(role: item.role, kind: item.kind)),
+                             reason: PrivacyToken(restored ? "restored" : "entered"))
+        }
+        // Only the wearer's own words: a scheduled task's prompt or the notification digest is
+        // the app's, and the wearer did not send it.
+        if !restored, !isStatelessCall, !OffConversationScope.isActive, !TurnRecorder.isOffTurnWork,
+           capped.shortened.contains(where: { $0.role == "user" }) {
+            shortenedNoticePending = true
+        }
+        return capped.history
+    }
+
+    /// A user message in this turn was too long to keep whole; the reply says so once.
+    private var shortenedNoticePending = false
+    /// The notice has been said in this conversation (reset when the history is cleared or loaded).
+    private var shortenedNoticeSaid = false
+
+    static let shortenedMessageNotice = String(
+        localized: "That was too long for me to keep whole, so I kept its beginning and end.",
+        comment: "Said once before a reply when the wearer's message was shortened to fit the conversation.")
+
+    /// The notice to say before this reply, or nil: once per conversation.
+    private func takeShortenedNotice() -> String? {
+        guard shortenedNoticePending else { return nil }
+        shortenedNoticePending = false
+        guard !shortenedNoticeSaid else { return nil }
+        shortenedNoticeSaid = true
+        return Self.shortenedMessageNotice
     }
     /// Plan LE P2: a short, content-free note for the wearer's next turn — something the app said
     /// outside any turn that the wearer may now be answering. Nil when there is none.
@@ -1694,7 +1737,8 @@ class LLMService: ObservableObject {
         }
         // The job's log keeps the model's reply, not the app's spend notice in front of it.
         recordFieldAssistantReply(spoken)
-        let reply = ([modelNotice, spendCapNotice].compactMap { $0 } + [spoken]).joined(separator: " ")
+        let reply = ([modelNotice, spendCapNotice, takeShortenedNotice()].compactMap { $0 } + [spoken])
+            .joined(separator: " ")
         return withJobRouteNotice(jobRouteNotice, reply)
     }
 
@@ -2760,7 +2804,7 @@ class LLMService: ObservableObject {
         cancelOffConversationRun()
         if historyBeforePrivate == nil { historyBeforePrivate = conversationHistory }
         pendingPrivateRestore = false
-        conversationHistory = messages.map { ["role": $0.role, "content": $0.content] }
+        conversationHistory = admitted(messages.map { ["role": $0.role, "content": $0.content] }, restored: true)
         toolExposureMemory.removeAll()   // Plan IU: what was looked up belongs to the conversation
         PrivacyLog.model(.historyLoaded, count: conversationHistory.count, total: messages.count)
     }
@@ -2802,6 +2846,8 @@ class LLMService: ObservableObject {
         cancelOffConversationRun()
         conversationHistory.removeAll()
         toolExposureMemory.removeAll()   // Plan IU: what was looked up belongs to the conversation
+        shortenedNoticePending = false
+        shortenedNoticeSaid = false
         // Plan KK P3: a fresh start for the timeline too, while the saved thread stays open (a model
         // or persona switch). A new topic also starts a new thread; this covers the case where it
         // does not, and a relaunch, which replays the whole thread, clears it again.
@@ -2814,16 +2860,18 @@ class LLMService: ObservableObject {
     /// preserving key signals from earlier messages.
     func loadConversationHistory(_ messages: [(role: String, content: String)]) {
         cancelOffConversationRun()
-        conversationHistory.removeAll()
         toolExposureMemory.removeAll()   // Plan IU
-        for msg in messages {
-            conversationHistory.append(["role": msg.role, "content": msg.content])
-        }
+        shortenedNoticePending = false
+        shortenedNoticeSaid = false
+        // One assignment, each text held to the cap as it is restored: a thread saved before the
+        // cap may hold a message of any size, and the ChatGPT route never compacts a load.
+        conversationHistory = admitted(messages.map { ["role": $0.role, "content": $0.content] }, restored: true)
         jobHistoryFloor.historyReplaced(sessionId: FieldSessionService.shared.activeSession?.id)
         // ChatGPT budgets a copy at submission, retaining the restored evidence.
         if Config.activeModel?.llmProvider != .chatgpt { compressContextWindowIfNeeded() }
         PrivacyLog.model(.historyLoaded, count: conversationHistory.count,
                          total: messages.count)
+        logLargest(HistorySizeCap.largest(in: conversationHistory))
     }
 
     /// Compress the context window when estimated token count exceeds the budget.
@@ -2836,74 +2884,28 @@ class LLMService: ObservableObject {
     /// This ensures the agent doesn't "forget" mid-conversation decisions or user facts
     /// even as the raw message history is trimmed for token budget.
     private func compressContextWindowIfNeeded() {
-        // Image-aware estimate (Plan BF): a base64 image block is counted by its payload size, not
-        // the old 50-token floor, so image-heavy conversations actually trigger compaction.
-        let estimatedTokens = HistoryHygiene.estimatedTokens(conversationHistory)
-
-        guard estimatedTokens > maxEstimatedTokens, conversationHistory.count > 6 else { return }
-
+        // Image-aware estimate (Plan BF), and size-aware keeping: the newest part is held to half
+        // the trigger, not just the newest third of the messages (`HistoryCompaction`).
+        guard let result = HistoryCompaction.compact(conversationHistory,
+                                                     maxEstimatedTokens: maxEstimatedTokens) else { return }
         let originalCount = conversationHistory.count
-
-        // Keep the most recent messages (at least 6 to preserve current thread)
-        let keepCount = max(6, conversationHistory.count / 3)
-        let messagesToCompress = Array(conversationHistory.prefix(conversationHistory.count - keepCount))
-        let messagesToKeep = Array(conversationHistory.suffix(keepCount))
-
-        // Extract key signals from the messages we're about to compress
-        var signals: [String] = []
-        for msg in messagesToCompress {
-            let role = msg["role"] as? String ?? ""
-            let content: String
-            if let text = msg["content"] as? String {
-                content = text
-            } else if let parts = msg["content"] as? [[String: Any]] {
-                content = parts.compactMap { $0["text"] as? String }.joined(separator: " ")
-            } else {
-                continue
-            }
-
-            // Preserve memory commands (they represent decisions the agent made)
-            if content.contains("[REMEMBER") || content.contains("[FORGET") {
-                let memoryLines = content.components(separatedBy: "\n")
-                    .filter { $0.contains("[REMEMBER") || $0.contains("[FORGET") }
-                signals.append(contentsOf: memoryLines)
-            }
-
-            // Preserve user-stated facts and decisions (short user messages are often important)
-            if role == "user" && content.count < 200 {
-                signals.append("User said: \(content)")
-            }
-
-            // Preserve tool call results (summarized)
-            if role == "assistant" && content.contains("tool_use") {
-                // Just note which tools were called
-                let toolMentions = content.components(separatedBy: "\n")
-                    .filter { $0.contains("tool_use") || $0.contains("tool_call") }
-                    .prefix(3)
-                signals.append(contentsOf: toolMentions)
-            }
-        }
-
-        // Build a compact summary as a system-role message
-        if !signals.isEmpty {
-            let summaryContent = "[Earlier conversation context — \(messagesToCompress.count) messages compressed]\n"
-                + signals.prefix(20).joined(separator: "\n")
-            conversationHistory = [["role": "user", "content": summaryContent]] + messagesToKeep
-        } else {
-            conversationHistory = messagesToKeep
-        }
+        let largest = HistorySizeCap.largest(in: conversationHistory)
+        conversationHistory = result.history
         jobHistoryFloor.historyCompacted(before: originalCount, after: conversationHistory.count,
-                                         insertedSummary: signals.isEmpty ? 0 : 1)
-
-        let newTokens = conversationHistory.reduce(0) { total, msg in
-            let content = msg["content"] as? String ?? ""
-            return total + max(content.count / 4, 50)
-        }
-
+                                         insertedSummary: result.insertedSummary)
         PrivacyLog.modelCompaction(messagesBefore: originalCount,
                                    messagesAfter: conversationHistory.count,
-                                   tokensBefore: estimatedTokens, tokensAfter: newTokens,
-                                   signals: signals.count, detail: PrivacyToken("heuristic"))
+                                   tokensBefore: result.tokensBefore, tokensAfter: result.tokensAfter,
+                                   signals: result.signals,
+                                   detail: PrivacyToken(result.trimmedForSize ? "heuristicSize" : "heuristic"))
+        logLargest(largest)
+    }
+
+    /// The largest text a history holds, for the conversation report: role, kind and size only.
+    private func logLargest(_ largest: HistorySizeCap.Largest?) {
+        guard let largest else { return }
+        PrivacyLog.model(.historyLargest, characters: largest.characters, bytes: largest.bytes,
+                         detail: PrivacyToken(HistorySizeCap.logDetail(role: largest.role, kind: largest.kind)))
     }
 
     // MARK: - Timeline summaries (Plan KK P2)
@@ -3558,7 +3560,7 @@ class LLMService: ObservableObject {
                     self.conversationHistory = HistoryHygiene.repairDanglingToolUse(
                         HistoryHygiene.pruneImages(self.conversationHistory, keepLast: 1))
 
-                    var historyForRequest = self.requestHistory(for: config.llmProvider, smallContext: smallContext)
+                    var historyForRequest = self.requestHistory(for: config, smallContext: smallContext)
                     let reasoning = config.reasoningResolution(toolsAttached: includeTools)
                     Self.noteReasoning(reasoning, provider: .anthropic, model: config.model)
 
@@ -3592,7 +3594,7 @@ class LLMService: ObservableObject {
                         }
                         // Dropped mid-turn: the copy above still carries the search's blocks.
                         if searchTurn.takeHistoryChanged() {
-                            historyForRequest = self.requestHistory(for: config.llmProvider, smallContext: smallContext)
+                            historyForRequest = self.requestHistory(for: config, smallContext: smallContext)
                         }
                         // How many definitions went, and how many of them an MCP server wrote — the
                         // one part of the body that differs between installations. Counts only.
@@ -3620,7 +3622,7 @@ class LLMService: ObservableObject {
                        !ThinkingReplayGuard.prefixUnchanged(since: lastSent, system: systemBlocks,
                                                             tools: tools, messages: historyForRequest) {
                         self.conversationHistory = HistoryHygiene.stripThinkingBlocks(self.conversationHistory)
-                        historyForRequest = self.requestHistory(for: config.llmProvider, smallContext: smallContext)
+                        historyForRequest = self.requestHistory(for: config, smallContext: smallContext)
                         system = self.requestSystemParts(stable: promptForRound, volatileTail: tailForRound,
                                                          recallOffered: recallOffered)
                         systemBlocks = PromptLayout.anthropicSystem(stable: system.stable, volatile: system.volatile)
@@ -4271,7 +4273,7 @@ class LLMService: ObservableObject {
                 // Plan GC Decision 4: a Responses turn's raw output items (encrypted reasoning)
                 // never reach a Chat Completions body — including a fallback retry's.
                 let historySlice = HistoryHygiene.stripResponsesItems(
-                    self.requestHistory(for: provider, smallContext: smallContext))
+                    self.requestHistory(for: config, smallContext: smallContext))
 
                 // Only attach Tools if the provider reliably supports function calling.
                 let providerSupportsTools = Self.providerSupportsTools(
@@ -4701,7 +4703,7 @@ class LLMService: ObservableObject {
                 let (promptForRound, tailForRound) = Self.withProviderSearchSentence(
                     attachedSearch, systemPrompt: systemPrompt, volatileTail: volatileTail)
                 // GB's request copy, then its prompt parts (the omission note depends on the copy).
-                let historySlice = self.requestHistory(for: provider, smallContext: smallContext)
+                let historySlice = self.requestHistory(for: config, smallContext: smallContext)
                 let system = self.requestSystemParts(
                     stable: promptForRound, volatileTail: tailForRound,
                     recallOffered: !withholding.active && APIHistoryBudget.declaresRecall(tools))
@@ -5037,9 +5039,21 @@ class LLMService: ObservableObject {
             }
             // Plan GC: `options` (the API route's extra fields and trailing developer message) are
             // inside the estimate; the default is the subscription body, byte for byte.
-            let selected = try RequestContextBudget.build(model: model, instructions: instructions(),
-                history: history, tools: tools, protectedStart: protectedStart, allowance: allowance,
-                options: options, recallOffered: recallOffered, workingContext: workingContext)
+            let selected: RequestContextBudget.Selection
+            do {
+                selected = try RequestContextBudget.build(model: model, instructions: instructions(),
+                    history: history, tools: tools, protectedStart: protectedStart, allowance: allowance,
+                    options: options, recallOffered: recallOffered, workingContext: workingContext)
+            } catch {
+                // Too large to send: which text was the largest, by role, kind and size.
+                logLargest(HistorySizeCap.largest(in: history))
+                throw error
+            }
+            // Every older exchange left out: the model answers without the conversation. Say which
+            // text was the largest, so a report shows what pushed them out.
+            if protectedStart > 0, selected.omittedMessages >= protectedStart {
+                logLargest(HistorySizeCap.largest(in: history))
+            }
             // Plan KK P2: what this copy kept, which may be less than `history` held.
             if timeline != .off {
                 noteTimelineReading(kept: Array(history.dropFirst(selected.omittedMessages)),
@@ -5691,7 +5705,7 @@ class LLMService: ObservableObject {
 
                 // Gemini format: system instruction + contents array
                 var contents: [[String: Any]] = []
-                for msg in self.requestHistory(for: config.llmProvider, smallContext: smallContext) {
+                for msg in self.requestHistory(for: config, smallContext: smallContext) {
                     let role = msg["role"] as? String ?? "user"
                     if role == "user" || role == "model" {
                         let geminiRole = role == "assistant" ? "model" : role
@@ -5779,10 +5793,14 @@ class LLMService: ObservableObject {
                 requestsSent += 1
                 // As the Chat Completions path logs it: without this line a Gemini request that
                 // timed out could not be told from one never sent (support report, build 728).
+                // `withImage` also when a photo rides in its history (a capture tool's, or an
+                // earlier turn's), as on that path: build 846's 825 KB request read `textOnly`
+                // from this turn's `imageData` alone, which said nothing about what it carried.
                 PrivacyLog.model(.requestSent, provider: PrivacyToken(config.llmProvider.rawValue),
                                  model: PrivacyToken(modelName: config.model), count: contents.count,
                                  bytes: request.httpBody?.count ?? 0,
-                                 detail: PrivacyToken(imageData != nil ? "withImage" : "textOnly"))
+                                 detail: PrivacyToken(imageData != nil || ToolResultImage.historyCarriesImage(contents)
+                                                      ? "withImage" : "textOnly"))
 
                 // One bounded retry when the service says it is busy (503 UNAVAILABLE, 429, 5xx),
                 // and on Vertex one forced refresh of the Google token on a 401 (Plan FG P1a).
@@ -7328,8 +7346,10 @@ class LLMService: ObservableObject {
     /// conversation — a ChatGPT turn's `role: "tool"` result reaching the Vision model's photo turn
     /// on Anthropic, a cascade hop, a change of model — are converted for this request
     /// (`CrossProviderHistory`). The stored history is left as it was written.
-    private func requestHistory(for provider: LLMProvider, smallContext: Bool) -> [[String: Any]] {
-        let copy = budgetedRequestHistory(for: provider, smallContext: smallContext)
+    private func requestHistory(for config: ModelConfig, smallContext: Bool) -> [[String: Any]] {
+        let provider = config.llmProvider
+        let copy = withinRequestCeiling(budgetedRequestHistory(for: provider, smallContext: smallContext),
+                                        config: config)
         guard let shape = CrossProviderHistory.shape(for: provider) else { return copy }
         let normalised = CrossProviderHistory.normalised(copy, for: shape)
         if normalised.converted > 0 {
@@ -7338,6 +7358,28 @@ class LLMService: ObservableObject {
                              detail: PrivacyToken(shape.rawValue))
         }
         return normalised.history
+    }
+
+    /// A request copy held to the model's ceiling (`HistorySizeCap.fitting`): the budgets before
+    /// it drop older exchanges, and this shortens what is left, the current turn included, when it
+    /// is still over. ChatGPT and the on-device models have their own budgets and pass through.
+    private func withinRequestCeiling(_ copy: [[String: Any]], config: ModelConfig) -> [[String: Any]] {
+        let provider = config.llmProvider
+        guard provider != .chatgpt, provider != .local, provider != .appleOnDevice else { return copy }
+        let window = ModelContextWindow.resolve(provider: provider, model: config.model, baseURL: config.baseURL)
+        let ceiling = HistorySizeCap.requestCeilingTokens(contextWindow: window?.tokens)
+        let largest = HistorySizeCap.largest(in: copy)
+        let fitted = HistorySizeCap.fitting(copy, ceilingTokens: ceiling)
+        guard !fitted.shortened.isEmpty else { return copy }
+        for item in fitted.shortened {
+            PrivacyLog.model(.requestShortened, provider: PrivacyToken(provider.rawValue),
+                             total: item.keptCharacters, characters: item.originalCharacters,
+                             tokens: fitted.tokensAfter,
+                             detail: PrivacyToken(HistorySizeCap.logDetail(role: item.role, kind: item.kind)),
+                             limit: ceiling, requested: fitted.tokensBefore)
+        }
+        logLargest(largest)
+        return fitted.history
     }
 
     private func budgetedRequestHistory(for provider: LLMProvider, smallContext: Bool) -> [[String: Any]] {
