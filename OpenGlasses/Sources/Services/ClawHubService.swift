@@ -33,6 +33,23 @@ struct ClawHubSkill: Codable, Identifiable {
         case description = "summary"
         case version, downloads, stars, owner, updatedAt, score
     }
+
+    /// The skills with each slug kept once, the first time it appears. The browser's list keys its
+    /// rows on the slug, and ClawHub's pages can repeat one, within a page as well as across pages.
+    static func firstOfEachSlug(_ skills: [ClawHubSkill]) -> [ClawHubSkill] {
+        RowIdentity.firstOfEach(skills, id: { $0.slug })
+    }
+
+    /// Writes a compatibility answer to the skill with `slug`, wherever it sits in `skills` now,
+    /// and nowhere when it is no longer listed. The answer arrives after awaits, by which time a
+    /// sort, a search or Load More may have replaced the list; by position, it would land on
+    /// another skill's row.
+    static func record(metadata: ClawHubSkillMetadata?, compatibility: SkillCompatibility,
+                       forSlug slug: String, in skills: inout [ClawHubSkill]) {
+        guard let index = skills.firstIndex(where: { $0.slug == slug }) else { return }
+        skills[index].metadata = metadata
+        skills[index].compatibility = compatibility
+    }
 }
 
 /// Parsed metadata from SKILL.md frontmatter.
