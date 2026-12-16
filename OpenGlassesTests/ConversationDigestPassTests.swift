@@ -201,6 +201,25 @@ final class ConversationDigestPassTests: XCTestCase {
         XCTAssertNil(digest(id))
     }
 
+    /// An on-device call the app's move to the background stopped is a deferral, not a failure:
+    /// no backoff, and the next run (back in front) writes the note.
+    func testACallStoppedByTheBackgroundDefersWithoutBackingOff() async {
+        let pass = makePass()
+        let id = seedTap()
+        store.endThread()
+        let normal = answer
+        answer = { _ in throw ConversationDigestError.backgrounded }
+        let left = await pass.run(threadID: id) { self.settings }
+        XCTAssertEqual(left, .deferred)
+        XCTAssertNil(digest(id))
+
+        answer = normal
+        let next = await pass.run(threadID: id) { self.settings }
+        guard case .written = next else { return XCTFail("expected a written note, got \(next)") }
+        XCTAssertEqual(calls.count, 2)
+        XCTAssertNotNil(digest(id))
+    }
+
     // MARK: - Forgotten and erased
 
     func testAForgottenNoteIsNotRewrittenAfterAResume() async {
