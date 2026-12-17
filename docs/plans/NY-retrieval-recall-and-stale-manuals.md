@@ -2,7 +2,7 @@
 
 **Status:** 🚧 P0 done 2026-12-07 (survey, baseline, the superseded-edition count in the eval; no
 behaviour change). P4 built 2026-12-07 behind `Config.manualRevisionsEnabled` (off by default),
-measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122), not yet tried on a phone. P2's deterministic variants built 2026-12-08 behind
+measured on the two-edition questions (superseded passages sent 63 of 125 → 0 of 122); on a phone 2026-12-17 it did nothing (61 of 125 either way), because a fresh import read a manual with no page breaks as one page; fixed the same day, and on the phone a fresh import then sent 0 of 122. P2's deterministic variants built 2026-12-08 behind
 `Config.manualQueryVariantsEnabled` (off by default) and measured: no change on any key, so not shipped; the model-written rewrite built 2026-12-08 behind
 `Config.manualQueryRewriteEnabled` (off by default, cloud models only): standing in for the question it takes spoken hit@4 from 29 to 42 of 60
 with out-of-scope refusals 63 → 64 of 107; on a phone the rewrite took 0.8–1.4 s a turn (4 of 4 used), and the 60 spoken questions run on the phone went 18 → 27 hit@4 (contextual) and 28 → 33, or 36 with the rewrite merged with the words and gated on the rewrite (search-trained; out-of-scope refusals held on the Mac), and 37 with six prose passages behind `Config.manualSixProsePassages` (off by default, cloud models with a full context only). P1 measured 2026-12-08: larger chunks and context around a hit both rejected, neither beats two more passages at the same size. The job's unit measured 2026-12-08: as scoped today it gains nothing (hit@4 49 → 49 of 110 on a second set), and with manuals that carry no document number spared it gains a little (51), behind `Config.manualSpareUnnumbered` (off by default). P6 built 2026-12-09 behind `Config.manualSymptomClarify` (off by default): a symptom that names no part, code or model asks one question, or offers the matching procedure, before searching; on a 12-question symptom key passes go 2 → 9 of 12 with the job's unit applied (0 → 8 without), counting a correct clarifying question, and none of the 438 questions in the ten other keys is sent to one; not yet tried on a phone. P7 built 2026-12-09: a retrieval gate in CI over a fictional manual written for the repository (hit@4 23 of 32, out-of-scope refusals 10 of 10, floor one question below; a deliberately broken retriever fails it), and manual lookup counts in the support report. P3 measured 2026-12-09 (no behaviour change, nothing shipped): ranking misses the gate keeps are 9.1% of questions at depth 30 (12.1% at 50) on the ten keys; a small English cross-encoder gains on the ten keys (hit@4 243 → 253, +25 / −15) but loses on the public quality set (49 → 46) and on table rows, and the turn's cloud model, measured on the public set only, gains (49 → 54 small tier, 57 middle tier) at a second call of about 2 s; refusals and the supersession metric unchanged; an office-side rerank or publish-time signals weighed as the route for a stronger model; P5 measured 2026-12-09 (a Mac-side publish step, no app change): diagram pages described by a cloud model at publish time take a 30-question diagram key from hit@4 4 to 20 (+16 / −0) and the public quality set from 49 to 62 (+17 / −4), refusals held, about 1 cent a page. Local vision models measured 2026-12-11 on the same pages, all on the Mac: Qwen3-VL 8B matches the cloud on the diagram key (hit@4 20) and reaches 58 on the public set, at about 41 s a page and a 7.8 GB peak; Gemma 4 E2B, the app's 8 GB-phone model, reaches 12 and 56, at about 7 s a page and a 5.1 GB peak, about 1 GB over the app's budget for those phones; E4B stopped as too big for the target phones. Office model (Qwen3-VL 8B or the company's cloud model) and the review before signing open; describing on a solo user's phone not recommended as it stands. Findings under P0; what P1, P2 and P4 measured or built under each.
@@ -851,6 +851,32 @@ none failing) covering the manual, vault, citation and guard suites.
 
 Known gap: a company catalog row that changes only `pinned`, with the same revision, is not applied,
 because manuals are staged by comparing revisions. It goes with the portal side of the pin.
+
+**Tried on a phone (2026-12-17), and it did nothing there.** The same 24 questions and the same two
+Markdown copies with no year in their titles, imported on an iPhone Air (main at build 853,
+contextual embedder) through the developer's phone run, once with the switch off and once on.
+Both runs sent the old edition 61 of 125 times unasked, on all 21 questions that did not ask for
+it, with hit@1 12 and hit@4 21 of 24: the switch changed nothing. The phone had read an edition
+number off one copy and nothing off the other, and copies that printed different kinds of thing
+are not ordered. The Mac had read a month and year off both. The cause: a fresh import read the
+revision from the extracted text split at page breaks, and Markdown, plain text and EPUB have none,
+so the import saw one page, read only its first 6,000 characters, and no footer could repeat. The
+Mac runner, like the backfill, reads the stored chunks, where the footer repeats chunk after chunk.
+PDFs carry their page breaks and were not affected. The rewrite arm did not run (the dev build had
+no cloud model), and P4 is measured on the words as said.
+
+Fixed 2026-12-17: a manual with no page breaks is read from its stored chunks at import
+(`VaultImporter.printedRevision(of:chunks:)`), and a ledger entry that read such a manual as one
+page (no page count, not marked `printedRevisionReadByChunks`) is read again from its chunks once,
+at the next sync with the switch on, without re-indexing. Tested headlessly on a synthetic manual
+dated only in its footer.
+
+**On the phone again with the fix (2026-12-17, same phone, same 24 questions, switch on).** A copy
+of the vault imported fresh read a month and year off both books from their chunks and sent the old
+edition **0 of 122** times unasked, with hit@1 12 → 18 and hit@4 21 of 24: the Mac's numbers. The
+copy already installed was not read again and still sent 61 of 125: the run only searches it, and a
+custom vault is synced again only when it is imported again (a company vault when its update
+arrives), so the re-read reaches it then, the same reach as the backfill had.
 
 ### P5 — Diagram pages described when a vault is published
 

@@ -202,6 +202,16 @@ final class ManualCopyEditionsTests: XCTestCase {
         XCTAssertEqual(VaultDocumentLedger.unlisted(storedIds: ["doc-a", "doc-orphan"], ledger: ledger), ["doc-orphan"])
     }
 
+    /// A manual with no page breaks (no `physicalPageCount`) whose revision was read as one page
+    /// is read again from its chunks, once; a paged manual's empty reading stands.
+    func testAnEmptyReadingIsReadAgainOnlyForAManualWithNoPageBreaksNotYetReadByChunks() throws {
+        let json = #"{"entries":[{"file":"a.md","title":"A","documentId":"a","contentHash":"h","chunkCount":3,"printedRevision":{}},"#
+            + #"{"file":"b.pdf","title":"B","documentId":"b","contentHash":"h","chunkCount":3,"physicalPageCount":12,"printedRevision":{}},"#
+            + #"{"file":"c.md","title":"C","documentId":"c","contentHash":"h","chunkCount":3,"printedRevision":{},"printedRevisionReadByChunks":true}]}"#
+        let ledger = try JSONDecoder().decode(VaultDocumentLedger.self, from: Data(json.utf8))
+        XCTAssertEqual(ledger.entriesMissingPrintedRevision.map(\.documentId), ["a"])
+    }
+
     func testPinnedIsReadWhenPresentAndAbsentWhenNil() throws {
         let plain = VaultDocument(file: "a.pdf", title: "A")
         let json = String(decoding: try JSONEncoder().encode(plain), as: UTF8.self)

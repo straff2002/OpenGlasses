@@ -415,8 +415,8 @@ enum VaultImporter {
         }
 
         var ledger = VaultDocumentLedger.load(from: ledgerDir)
-        // Plan NY P4: the revision printed on a manual indexed before it was read, from the text
-        // already stored. Nothing is re-indexed.
+        // Plan NY P4: the revision printed on a manual indexed before it was read, or a manual
+        // with no page breaks read as one page, from the text already stored. Nothing is re-indexed.
         if Config.manualRevisionsEnabled {
             ledger = backfillPrintedRevisions(ledger, store: store, directory: ledgerDir)
         }
@@ -531,16 +531,18 @@ enum VaultImporter {
             // recognising the scan again. Removed with the manual (`VaultManualRemoval`).
             if !extracted.usedRecognition { OCRCheckpoint.remove(from: ledgerDir, contentHash: want.contentHash) }
             PictureTableCheckpoint.remove(from: ledgerDir, contentHash: tablesHash)
-            entries.append(.init(file: want.file, title: want.title, documentId: ref.id,
-                                 contentHash: want.contentHash, chunkCount: ref.chunkCount,
-                                 ocrPages: extracted.ocrPages, lowConfidencePages: extracted.lowConfidencePages,
-                                 structuredHeadings: extracted.structuredHeadings,
-                                 diagramPages: extracted.diagramPages,
-                                 sourceContentHash: want.sourceContentHash,
-                                 physicalPageCount: extracted.pageCount,
-                                 // Plan NY P4: the revision printed on its first pages and footer.
-                                 printedRevision: PrintedRevision.read(
-                                    pages: extracted.text.components(separatedBy: VaultDocumentExtractor.pageSeparator))))
+            var entry = VaultDocumentLedger.Entry(
+                file: want.file, title: want.title, documentId: ref.id,
+                contentHash: want.contentHash, chunkCount: ref.chunkCount,
+                ocrPages: extracted.ocrPages, lowConfidencePages: extracted.lowConfidencePages,
+                structuredHeadings: extracted.structuredHeadings,
+                diagramPages: extracted.diagramPages,
+                sourceContentHash: want.sourceContentHash,
+                physicalPageCount: extracted.pageCount)
+            // Plan NY P4: the revision printed on its first pages and footer.
+            (entry.printedRevision, entry.printedRevisionReadByChunks) = printedRevision(
+                of: extracted, chunks: { store.chunkTexts(documentId: ref.id) })
+            entries.append(entry)
         }
         ledger.entries = entries
         try ledger.save(to: ledgerDir)
@@ -551,6 +553,22 @@ enum VaultImporter {
 
     // MARK: - Plan NY P4: revisions read, rows reconciled
 
+    /// The revision printed on a manual just extracted, and whether it was read from its chunks.
+    /// By its pages when its text carries page breaks (a PDF). Markdown, plain text and EPUB come
+    /// out as one run of text with no page breaks (`pageCount` nil): read as one page, only its
+    /// first `PrintedRevision.frontCharacters` are seen and no line can repeat, so a revision
+    /// printed only in its running footer was never read (on a phone, 2026-12-17: one of two
+    /// editions of a code book read as nothing, and the two copies were never ordered). The store
+    /// has already cut such a manual into chunks, and a footer repeats chunk after chunk.
+    static func printedRevision(of extracted: VaultDocumentExtractor.Extracted,
+                                chunks: () -> [String]) -> (PrintedRevision, Bool) {
+        if extracted.pageCount == nil {
+            let stored = chunks()
+            if !stored.isEmpty { return (PrintedRevision.read(chunks: stored), true) }
+        }
+        return (PrintedRevision.read(pages: extracted.text.components(separatedBy: VaultDocumentExtractor.pageSeparator)), false)
+    }
+
     /// Read the printed revision of every ledger entry written before it was read, from the text
     /// the store already holds for it, and save the ledger when anything was read. A document the
     /// store no longer holds is left for the sync's own plan.
@@ -559,10 +577,11 @@ enum VaultImporter {
                                          directory: URL) -> VaultDocumentLedger {
         var ledger = ledger
         var changed = false
-        for index in ledger.entries.indices where ledger.entries[index].printedRevision == nil {
+        for index in ledger.entries.indices where ledger.entries[index].needsPrintedRevisionRead {
             let chunks = store.chunkTexts(documentId: ledger.entries[index].documentId)
             guard !chunks.isEmpty else { continue }
             ledger.entries[index].printedRevision = PrintedRevision.read(chunks: chunks)
+            ledger.entries[index].printedRevisionReadByChunks = true
             changed = true
         }
         if changed { try? ledger.save(to: directory) }
