@@ -35,6 +35,13 @@ enum RequestContextBudget {
         /// start. After one, restarting the turn elsewhere could repeat a state-changing tool, so
         /// the turn ends. Defaults to the safe reading.
         var toolsRanThisTurn = true
+        /// The smallest request tried, with every older exchange left out, and the allowance it
+        /// missed: what a report needs to say which part was too large. Counts only. nil when
+        /// raised without a request (a test, a caller that never built one).
+        var smallestEstimate: Estimate?
+        var allowance: Int?
+        /// How many older messages that smallest request left out.
+        var omittedMessages = 0
 
         var errorDescription: String? {
             String(localized: "The current question, equipment context or tool evidence is too large for this model. Your conversation and field session are saved. Narrow the manual lookup or choose a model with a larger context window.")
@@ -171,6 +178,7 @@ enum RequestContextBudget {
             if estimate.total <= allowance { return Selection(body: body, estimate: estimate, omittedMessages: removed) }
             let remainingOld = boundary - removed
             guard remainingOld > 0 else {
+                var smallest = estimate
                 if workingContext != nil {
                     let plain = makeBody(removed: removed, context: plainNote)
                     let plainEstimate = Self.estimate(plain)
@@ -178,8 +186,10 @@ enum RequestContextBudget {
                         return Selection(body: plain, estimate: plainEstimate, omittedMessages: removed,
                                          fellBackToPlainNote: true)
                     }
+                    if plainEstimate.total < smallest.total { smallest = plainEstimate }
                 }
-                throw CapacityError(toolsRanThisTurn: toolsRan(in: history, since: boundary))
+                throw CapacityError(toolsRanThisTurn: toolsRan(in: history, since: boundary),
+                                    smallestEstimate: smallest, allowance: allowance, omittedMessages: removed)
             }
             let next = nextExchangeBoundary(in: selected, remainingOld: remainingOld)
             selected.removeFirst(next)

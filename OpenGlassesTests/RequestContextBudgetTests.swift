@@ -517,6 +517,58 @@ final class ChatGPTUnknownModelCapacityTests: XCTestCase {
         XCTAssertTrue(RequestContextBudget.toolsRan(in: history, since: 0))
     }
 
+    // MARK: - A refusal says which part was too large
+
+    /// The refused turn's report carried no breakdown: the error now carries the smallest request
+    /// tried (every older exchange left out), its allowance and how many messages it left out.
+    func testCapacityCarriesTheSmallestRequestsBreakdown() {
+        let tools: [[String: Any]] = [["type": "function", "name": "big",
+                                       "description": String(repeating: "T", count: 6_000)]]
+        let history: [[String: Any]] = [
+            ["role": "user", "content": "older question"],
+            ["role": "assistant", "content": String(repeating: "A", count: 3_000)],
+            ["role": "user", "content": "now"],
+        ]
+        do {
+            _ = try RequestContextBudget.build(model: "m", instructions: "policy", history: history,
+                                               tools: tools, protectedStart: 2, allowance: 4_000)
+            XCTFail("expected a capacity error")
+        } catch let error as RequestContextBudget.CapacityError {
+            XCTAssertEqual(error.allowance, 4_000)
+            XCTAssertEqual(error.omittedMessages, 2, "every older message was left out before refusing")
+            let estimate = error.smallestEstimate
+            XCTAssertNotNil(estimate)
+            XCTAssertGreaterThan(estimate?.total ?? 0, 4_000)
+            XCTAssertGreaterThan(estimate?.tools ?? 0, 6_000, "the tools are what would not fit")
+            XCTAssertLessThan(estimate?.input ?? .max, 1_000, "the older reply is not in the smallest request")
+        } catch {
+            XCTFail("unexpected \(error)")
+        }
+    }
+
+    /// With a timeline offered, the smallest request is the one with the plain note when that is
+    /// smaller: the breakdown never blames the timeline for a refusal it did not cause.
+    func testCapacityBreakdownIsTheSmallerOfTimelineAndPlainNote() {
+        let history: [[String: Any]] = [
+            ["role": "user", "content": "older"],
+            ["role": "assistant", "content": "reply"],
+            ["role": "user", "content": String(repeating: "Q", count: 5_000)],
+        ]
+        let timeline = String(repeating: "N", count: 3_000)
+        do {
+            _ = try RequestContextBudget.build(model: "m", instructions: "policy", history: history,
+                                               tools: nil, protectedStart: 2, allowance: 2_000,
+                                               workingContext: { _ in timeline })
+            XCTFail("expected a capacity error")
+        } catch let error as RequestContextBudget.CapacityError {
+            let instructions = error.smallestEstimate?.instructions ?? .max
+            XCTAssertLessThan(instructions, 3_000, "the plain note, not the timeline, is the smallest")
+            XCTAssertGreaterThan(error.smallestEstimate?.input ?? 0, 5_000)
+        } catch {
+            XCTFail("unexpected \(error)")
+        }
+    }
+
     func testThePreToolCapacityFailureHopsToTheNextCandidate() async throws {
         func cloud(_ id: String) -> ModelFallbackChain.Candidate {
             .init(id: id, isLocalMLX: false, supportsVision: false, contextTokens: ModelFallbackChain.cloudContextTokens)
