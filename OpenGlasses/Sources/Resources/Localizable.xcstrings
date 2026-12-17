@@ -147821,6 +147821,12 @@
             "value" : "Avenkin no longer has permission to save in your chosen folder — choose it again in Settings. The recording is safe in %1$@%2$@"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin ya no tiene permiso para guardar en la carpeta que elegiste — vuelve a elegirla en Ajustes. La grabación está a salvo en %1$@%2$@"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -516072,6 +516078,12 @@
             "value" : "تعذّر حفظ أي شيء."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar nada."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -819567,6 +819579,12 @@
             "value" : "توقفت النظارات عن إرسال الفيديو وتعذّر حفظ التسجيل."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las gafas dejaron de enviar vídeo y no se pudo guardar la grabación."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -819655,6 +819673,12 @@
             "value" : "توقفت النظارات عن إرسال الفيديو، لذا أنهيت التسجيل وحفظت ما تم التقاطه حتى الآن (%@)."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las gafas dejaron de enviar vídeo, así que terminé la grabación y guardé los %@ grabados hasta ahora."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -819741,6 +819765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "توقفت النظارات عن إرسال الفيديو، لذا أنهيت التسجيل."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las gafas dejaron de enviar vídeo, así que terminé la grabación."
           }
         },
         "es-MX" : {
@@ -842849,6 +842879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "توقف التسجيل لأنه تعذّرت كتابة الفيديو."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La grabación se detuvo porque no se pudo escribir el vídeo."
           }
         },
         "es-MX" : {
