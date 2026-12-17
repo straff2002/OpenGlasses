@@ -1052,27 +1052,43 @@ struct GlassesSettingsView: View {
 
     /// Deep-link to the glasses-side DAT app update flow. Failure is reported rather than
     /// swallowed: the whole point is that the user could not find this screen on their own, so a
-    /// button that silently does nothing is worse than the copy it replaced.
+    /// button that silently does nothing is worse than the copy it replaced. Both presses are
+    /// logged (`GlassesUpdateScreen`), so a support report says whether the wearer reached Meta's
+    /// screen.
     @MainActor
     private func openGlassesAppUpdate() async {
         glassesUpdateError = nil
+        GlassesUpdateScreen.logPress(.glassesApp)
         guard WearablesBootstrap.ensureConfigured() else {
+            GlassesUpdateScreen.logOutcome(.glassesApp, .sdkUnavailable)
             glassesUpdateError = String(localized: "Meta SDK unavailable — connect the glasses first.")
             return
         }
-        do { try await Wearables.shared.openDATGlassesAppUpdate() }
-        catch { glassesUpdateError = String(localized: "Couldn't open the update screen: \(error.localizedDescription)") }
+        do {
+            try await Wearables.shared.openDATGlassesAppUpdate()
+            GlassesUpdateScreen.logOutcome(.glassesApp, .opened)
+        } catch {
+            GlassesUpdateScreen.logOutcome(.glassesApp, .failed(SafeErrorSummary(error)))
+            glassesUpdateError = String(localized: "Couldn't open the update screen: \(error.localizedDescription)")
+        }
     }
 
     @MainActor
     private func openGlassesFirmwareUpdate() async {
         glassesUpdateError = nil
+        GlassesUpdateScreen.logPress(.firmware)
         guard WearablesBootstrap.ensureConfigured() else {
+            GlassesUpdateScreen.logOutcome(.firmware, .sdkUnavailable)
             glassesUpdateError = String(localized: "Meta SDK unavailable — connect the glasses first.")
             return
         }
-        do { try await Wearables.shared.openFirmwareUpdate() }
-        catch { glassesUpdateError = String(localized: "Couldn't open the firmware screen: \(error.localizedDescription)") }
+        do {
+            try await Wearables.shared.openFirmwareUpdate()
+            GlassesUpdateScreen.logOutcome(.firmware, .opened)
+        } catch {
+            GlassesUpdateScreen.logOutcome(.firmware, .failed(SafeErrorSummary(error)))
+            glassesUpdateError = String(localized: "Couldn't open the firmware screen: \(error.localizedDescription)")
+        }
     }
 
     /// What shows above the settings while the glasses are not connected: the row to press, if
