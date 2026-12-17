@@ -2511,6 +2511,12 @@ enum PrivacyLog {
         /// an identifier or a packet's bytes.
         case ringPaired, ringForgotten, ringSynced, ringStepSkipped, ringStoredHistory, ringMeasured
         case ringWriteRefused, ringUnknownPacket, ringTrigger, ringRestored, ringRelaunch
+        /// A press of "Update Glasses App" or "Update Glasses Firmware" (`GlassesUpdateScreen`).
+        /// `updateScreenPressed` is logged as the button is pressed (`state`: `glassesApp` or
+        /// `firmware`). `updateScreenResult` says how the press ended (`state`: the screen,
+        /// `reason`: `opened`, `sdkUnavailable` or `failed`, `success`, `error`: the SDK's
+        /// error case). Case names only.
+        case updateScreenPressed, updateScreenResult
     }
 
     /// `state` is a registration or activation state — a small fixed SDK vocabulary. `command` is
