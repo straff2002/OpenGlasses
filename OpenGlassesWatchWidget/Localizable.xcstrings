@@ -121,6 +121,12 @@
             "value" : "اضبط تعقيد الاستماع."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura la complicación de Escuchar."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -207,6 +213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اضبط تعقيد ملاحظة الصورة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura la complicación de Nota con foto."
           }
         },
         "es-MX" : {
@@ -297,6 +309,12 @@
             "value" : "اضبط تعقيد النسخ الصوتي."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura la complicación de Transcribir."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الاستماع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchar"
           }
         },
         "es-MX" : {
@@ -473,6 +497,12 @@
             "value" : "إعدادات الاستماع"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuración de Escuchar"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -559,6 +589,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا رد من الذكاء الاصطناعي"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin respuesta de IA"
           }
         },
         "es-MX" : {
@@ -761,6 +797,12 @@
             "value" : "ملاحظة صورة"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota con foto"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -847,6 +889,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إعدادات ملاحظة الصورة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuración de Nota con foto"
           }
         },
         "es-MX" : {
@@ -937,6 +985,12 @@
             "value" : "صامت · أُضيف إلى النص"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silencioso · añadido a la transcripción"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1025,6 +1079,12 @@
             "value" : "التقط صورة بصمت وأضفها إلى نص الاجتماع."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Captura una foto en silencio y la añade a la transcripción de la reunión."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1111,6 +1171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ابدأ/أوقف النسخ الصوتي دون رد من الذكاء الاصطناعي."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia o detiene la transcripción sin respuesta de IA."
           }
         },
         "es-MX" : {
@@ -1313,6 +1379,12 @@
             "value" : "تبديل الاستماع"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar Escuchar"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1399,6 +1471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بدّل الاستماع على نظاراتك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa o desactiva la escucha en tus gafas."
           }
         },
         "es-MX" : {
@@ -1489,6 +1567,12 @@
             "value" : "تبديل النسخ الصوتي"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar Transcribir"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1577,6 +1661,12 @@
             "value" : "نسخ صوتي"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcribir"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1663,6 +1753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إعدادات النسخ الصوتي"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuración de Transcribir"
           }
         },
         "es-MX" : {

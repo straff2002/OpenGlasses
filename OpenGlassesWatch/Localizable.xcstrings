@@ -24,6 +24,12 @@
             "value" : "%@ على iPhone"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ en el iPhone"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -110,6 +116,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "منذ %lld دقيقة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace %lld min"
           }
         },
         "es-MX" : {
@@ -200,6 +212,12 @@
             "value" : "%lld دقيقة بالدراجة"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min en bici"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -286,6 +304,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld دقيقة بالسيارة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min en coche"
           }
         },
         "es-MX" : {
@@ -376,6 +400,12 @@
             "value" : "%lld دقيقة سيرًا"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min a pie"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -464,6 +494,12 @@
             "value" : "المزيد على iPhone: %lld"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld más en tu iPhone"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -550,6 +586,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "المزيد اليوم على iPhone: %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld más hoy en tu iPhone."
           }
         },
         "es-MX" : {
@@ -644,6 +686,12 @@
             "value" : "طوال اليوم"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo el día"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -730,6 +778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حتى %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a las %@"
           }
         },
         "es-MX" : {
@@ -820,6 +874,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسأل Avenkin"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar a Avenkin"
           }
         },
         "es-MX" : {
@@ -1022,6 +1082,12 @@
             "value" : "لا يستطيع Avenkin قراءة تقويمك. اسمح بالوصول على iPhone."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin no puede leer tu calendario. Permite el acceso en tu iPhone."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1105,6 +1171,12 @@
     "Avenkin: %@" : {
       "localizations" : {
         "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin: %@"
+          }
+        },
+        "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avenkin: %@"
@@ -1198,6 +1270,12 @@
             "value" : "البطارية %lld بالمئة"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batería al %lld por ciento"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1284,6 +1362,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "التقويم"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendario"
           }
         },
         "es-MX" : {
@@ -1374,6 +1458,12 @@
             "value" : "التقويم متوقف في «يومي» على iPhone."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El calendario está desactivado en Mi día en tu iPhone."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1460,6 +1550,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الاتصال"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar"
           }
         },
         "es-MX" : {
@@ -1550,6 +1646,12 @@
             "value" : "إملاء"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dictar"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1636,6 +1738,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بدأت الاتجاهات على iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indicaciones iniciadas en tu iPhone."
           }
         },
         "es-MX" : {
@@ -1728,6 +1836,12 @@
             "value" : "إغلاق"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descartar"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1814,6 +1928,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إنهاء"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar"
           }
         },
         "es-MX" : {
@@ -1904,6 +2024,12 @@
             "value" : "إنهاء المحادثة الخاصة"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar privada"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1991,6 +2117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إنهاء المحادثة الخاصة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar la conversación privada"
           }
         },
         "es-MX" : {
@@ -2193,6 +2325,12 @@
             "value" : "أسماء الأحداث وأماكنها مخفية ما دام وضع «الامتثال الطبي» مفعّلًا."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los nombres y lugares de los eventos se ocultan mientras Cumplimiento médico está activado."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2393,6 +2531,12 @@
             "value" : "انطلق"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2487,6 +2631,12 @@
             "value" : "H %1$@  L %2$@"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máx. %1$@  Mín. %2$@"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2573,6 +2723,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "في خط مستقيم"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en línea recta"
           }
         },
         "es-MX" : {
@@ -2775,6 +2931,12 @@
             "value" : "iPhone غير متاح"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone no disponible"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2861,6 +3023,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إبقاء على الشاشة الرئيسية"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener en la pantalla principal"
           }
         },
         "es-MX" : {
@@ -2951,6 +3119,12 @@
             "value" : "لاحقًا"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3037,6 +3211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "النسب القانونية"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atribución legal"
           }
         },
         "es-MX" : {
@@ -3127,6 +3307,12 @@
             "value" : "القائمة"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3213,6 +3399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الاستماع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchar"
           }
         },
         "es-MX" : {
@@ -3303,6 +3495,12 @@
             "value" : "جارٍ الاستماع"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchando"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3391,6 +3589,12 @@
             "value" : "الخرائط متوقفة ما دام وضع «الطبي المحلي فقط» مفعّلًا."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mapas están desactivados mientras Solo local médico está activado."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3477,6 +3681,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "المزيد"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
           }
         },
         "es-MX" : {
@@ -3569,6 +3779,12 @@
             "value" : "التالي"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3655,6 +3871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا يمكن الوصول إليه"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No accesible"
           }
         },
         "es-MX" : {
@@ -3745,6 +3967,12 @@
             "value" : "لا شيء آخر في تقويمك اليوم."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay nada más en tu calendario hoy."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3831,6 +4059,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الآن"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora"
           }
         },
         "es-MX" : {
@@ -3921,6 +4155,12 @@
             "value" : "التشغيل الحالي"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora suena"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4007,6 +4247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "التشغيل الحالي، التقويم، الطقس"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora suena, calendario, clima"
           }
         },
         "es-MX" : {
@@ -4097,6 +4343,12 @@
             "value" : "المعروض الآن"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrando ahora"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4183,6 +4435,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الآن: %1$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora: %@"
           }
         },
         "es-MX" : {
@@ -4273,6 +4531,12 @@
             "value" : "افتح Avenkin على iPhone لرؤية هذا."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Avenkin en tu iPhone para ver esto."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4361,6 +4625,12 @@
             "value" : "افتح Avenkin على iPhone لتحديث اليوم."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Avenkin en tu iPhone para actualizar hoy."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4447,6 +4717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "افتح Avenkin على iPhone، ثم حاول مجددًا."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Avenkin en tu iPhone y vuelve a intentarlo."
           }
         },
         "es-MX" : {
@@ -4762,6 +5038,12 @@
             "value" : "خاصة"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privada"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4849,6 +5131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "محادثة خاصة. لا يُحفظ أي شيء منها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversación privada. No se guarda nada de ella."
           }
         },
         "es-MX" : {
@@ -4939,6 +5227,12 @@
             "value" : "إجراءات سريعة"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acciones rápidas"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5027,6 +5321,12 @@
             "value" : "اقرأ الرسالة على iPhone."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee el mensaje en tu iPhone."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5113,6 +5413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جاهز"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo"
           }
         },
         "es-MX" : {
@@ -5205,6 +5511,12 @@
             "value" : "الأحدث"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recientes"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5291,6 +5603,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تسجيل فيديو"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabar vídeo"
           }
         },
         "es-MX" : {
@@ -5381,6 +5699,12 @@
             "value" : "جار التسجيل"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabación"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5469,6 +5793,12 @@
             "value" : "تسجيل الفيديو"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grabando vídeo"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5555,6 +5885,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إزالة من الشاشة الرئيسية"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar de la pantalla principal"
           }
         },
         "es-MX" : {
@@ -5757,6 +6093,12 @@
             "value" : "يعمل على iPhone."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ejecuta en tu iPhone."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5845,6 +6187,12 @@
             "value" : "يحفظ صورة من نظارتك."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda una foto de tus gafas."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5931,6 +6279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "السكون"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suspender"
           }
         },
         "es-MX" : {
@@ -6022,6 +6376,12 @@
             "value" : "ابدأ محادثة خاصة"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar una conversación privada"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6108,6 +6468,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يبدأ اتجاهات المشي على iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia las indicaciones a pie en tu iPhone."
           }
         },
         "es-MX" : {
@@ -6198,6 +6564,12 @@
             "value" : "إيقاف الاستماع"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de escuchar"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6284,6 +6656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إيقاف النسخ"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener la transcripción"
           }
         },
         "es-MX" : {
@@ -6374,6 +6752,12 @@
             "value" : "إيقاف الفيديو"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener vídeo"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6460,6 +6844,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "التقاط صورة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomar una foto"
           }
         },
         "es-MX" : {
@@ -6550,6 +6940,12 @@
             "value" : "يلتقط صورة بنظارتك، ثم يسأل عنها."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toma una foto con tus gafas y luego pregunta sobre ella."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6636,6 +7032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اضغط على الدبوس لإبقاء عنصر على الشاشة الرئيسية أيضًا."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el pin para mantener un elemento también en la pantalla principal."
           }
         },
         "es-MX" : {
@@ -6726,6 +7128,12 @@
             "value" : "لم ينجح ذلك."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso no funcionó."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6812,6 +7220,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اليوم"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy"
           }
         },
         "es-MX" : {
@@ -6902,6 +7316,12 @@
             "value" : "ميزة «اليوم على ساعتك» متوقفة. شغّلها في Avenkin على iPhone، ضمن Apple Watch."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy en tu reloj está desactivado. Actívalo en Avenkin en tu iPhone, en Apple Watch."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6988,6 +7408,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نسخ صوتي"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcribir"
           }
         },
         "es-MX" : {
@@ -7078,6 +7504,12 @@
             "value" : "افتح قفل iPhone لتحديث اليوم."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desbloquea tu iPhone para actualizar hoy."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7164,6 +7596,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تم التحديث %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizado %@"
           }
         },
         "es-MX" : {
@@ -7254,6 +7692,12 @@
             "value" : "فيديو"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vídeo"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7340,6 +7784,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الطقس"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clima"
           }
         },
         "es-MX" : {
@@ -7430,6 +7880,12 @@
             "value" : "مصادر بيانات الطقس مُدرجة هناك وضمن «يومي» في Avenkin على iPhone."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las fuentes de datos del clima aparecen ahí y en Mi día, en Avenkin en tu iPhone."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7516,6 +7972,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الطقس متوقف في «يومي» على iPhone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El clima está desactivado en Mi día en tu iPhone."
           }
         },
         "es-MX" : {
@@ -7606,6 +8068,12 @@
             "value" : "الطقس متوقف ما دام وضع «الطبي المحلي فقط» مفعّلًا."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El clima está desactivado mientras Solo local médico está activado."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7692,6 +8160,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الطقس غير متاح الآن."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El clima no está disponible en este momento."
           }
         },
         "es-MX" : {
@@ -7782,6 +8256,12 @@
             "value" : "يحتاج الطقس إلى موقعك على iPhone."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El clima necesita tu ubicación en tu iPhone."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7870,6 +8350,12 @@
             "value" : "مكانك"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dónde estás"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7956,6 +8442,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تعذّرت قراءة تقويمك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer tu calendario."
           }
         },
         "es-MX" : {
