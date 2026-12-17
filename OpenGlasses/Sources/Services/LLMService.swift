@@ -2908,6 +2908,24 @@ class LLMService: ObservableObject {
                          detail: PrivacyToken(HistorySizeCap.logDetail(role: largest.role, kind: largest.kind)))
     }
 
+    /// A Responses request's size, whole and by part: the request sent, or, with `refused`, the
+    /// smallest one tried before the turn was refused as too large (reason `refused` on every
+    /// line). A sent turn's lines are unchanged.
+    private func logContextBudget(_ estimate: RequestContextBudget.Estimate, omitted: Int, allowance: Int,
+                                  provider: String, model: String, provenance: String, refused: Bool) {
+        let reason = refused ? PrivacyToken("refused") : nil
+        PrivacyLog.model(.contextBudget, provider: PrivacyToken(provider), model: PrivacyToken(modelName: model),
+                         count: omitted, total: allowance, tokens: estimate.total,
+                         detail: PrivacyToken(provenance), reason: reason)
+        for (component, count) in [("instructions", estimate.instructions),
+                                   ("input", estimate.input),
+                                   ("tools", estimate.tools),
+                                   ("framing", estimate.framing)] {
+            PrivacyLog.model(.contextBudget, provider: PrivacyToken(provider),
+                             tokens: count, detail: PrivacyToken(component), reason: reason)
+        }
+    }
+
     // MARK: - Timeline summaries (Plan KK P2)
 
     /// One summary call for the conversation timeline: tools off, no conversation history, sent to
@@ -5045,7 +5063,15 @@ class LLMService: ObservableObject {
                     history: history, tools: tools, protectedStart: protectedStart, allowance: allowance,
                     options: options, recallOffered: recallOffered, workingContext: workingContext)
             } catch {
-                // Too large to send: which text was the largest, by role, kind and size.
+                // Too large to send: the smallest request's parts, as a sent turn logs them, then
+                // which text was the largest, by role, kind and size.
+                if let refusal = error as? RequestContextBudget.CapacityError,
+                   let estimate = refusal.smallestEstimate {
+                    logContextBudget(estimate, omitted: refusal.omittedMessages,
+                                     allowance: refusal.allowance ?? allowance,
+                                     provider: providerToken, model: model,
+                                     provenance: limit.provenance, refused: true)
+                }
                 logLargest(HistorySizeCap.largest(in: history))
                 throw error
             }
@@ -5070,16 +5096,8 @@ class LLMService: ObservableObject {
                 }
                 recordTimeline(decision, omitted: selected.omittedMessages)
             }
-            PrivacyLog.model(.contextBudget, provider: PrivacyToken(providerToken), model: PrivacyToken(modelName: model),
-                             count: selected.omittedMessages, total: allowance, tokens: selected.estimate.total,
-                             detail: PrivacyToken(limit.provenance))
-            for (component, count) in [("instructions", selected.estimate.instructions),
-                                       ("input", selected.estimate.input),
-                                       ("tools", selected.estimate.tools),
-                                       ("framing", selected.estimate.framing)] {
-                PrivacyLog.model(.contextBudget, provider: PrivacyToken(providerToken),
-                                 tokens: count, detail: PrivacyToken(component))
-            }
+            logContextBudget(selected.estimate, omitted: selected.omittedMessages, allowance: allowance,
+                             provider: providerToken, model: model, provenance: limit.provenance, refused: false)
             var request = template
             // Plan GB P0: `reasoning.effort` rides outside the budget — it is a few bytes of
             // request shape, not context.
