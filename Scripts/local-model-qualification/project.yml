@@ -74,6 +74,7 @@ targets:
       - ../../OpenGlasses/Sources/Services/LocalInference/LocalModelSampling.swift
       - ../../OpenGlasses/Sources/Services/LocalInference/LocalStreamRouter.swift
       - ../../OpenGlasses/Sources/Services/LocalInference/MLXLocalInferenceBackend.swift
+      - ../../OpenGlasses/Sources/Services/LocalInference/LocalPrefillBackgroundGuard.swift
       - ../../OpenGlasses/Sources/Services/LocalInference/LocalInferenceBackend.swift
       - ../../OpenGlasses/Sources/Services/LocalInference/LocalModelPreparationPhase.swift
       # Plan MQ P2: the GGUF runtime and the bundled GGUF catalog it loads from.
