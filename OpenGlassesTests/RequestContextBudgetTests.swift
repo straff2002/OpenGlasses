@@ -522,8 +522,10 @@ final class ChatGPTUnknownModelCapacityTests: XCTestCase {
     /// The refused turn's report carried no breakdown: the error now carries the smallest request
     /// tried (every older exchange left out), its allowance and how many messages it left out.
     func testCapacityCarriesTheSmallestRequestsBreakdown() {
-        let tools: [[String: Any]] = [["type": "function", "name": "big",
-                                       "description": String(repeating: "T", count: 6_000)]]
+        // The chat shape the service passes; the translator turns it into a Responses tool.
+        let tools: [[String: Any]] = [["type": "function",
+                                       "function": ["name": "big",
+                                                    "description": String(repeating: "T", count: 6_000)]]]
         let history: [[String: Any]] = [
             ["role": "user", "content": "older question"],
             ["role": "assistant", "content": String(repeating: "A", count: 3_000)],
