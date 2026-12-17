@@ -39,6 +39,12 @@ struct VaultDocumentLedger: Codable, Equatable {
         /// sync with `Config.manualRevisionsEnabled` reads it from the stored text, without
         /// re-indexing); an empty value means it was read and nothing was printed.
         var printedRevision: PrintedRevision?
+        /// Whether `printedRevision` was read from the stored chunks: a manual whose text has no
+        /// page breaks (Markdown, plain text, EPUB), and one backfilled. Nil on entries that read a
+        /// manual with no page breaks as a single page, before 2026-12-17: only its first
+        /// characters were seen and no running footer could repeat, so a sync with
+        /// `Config.manualRevisionsEnabled` reads it again, once.
+        var printedRevisionReadByChunks: Bool?
 
         init(file: String, title: String, documentId: String, contentHash: String, chunkCount: Int,
              ocrPages: Int? = nil, lowConfidencePages: Int? = nil,
@@ -61,6 +67,12 @@ struct VaultDocumentLedger: Codable, Equatable {
         }
 
         var usedRecognition: Bool { capturedManual != nil || (ocrPages ?? 0) > 0 }
+
+        /// Not read yet, or a manual with no page breaks read as one page (see
+        /// `printedRevisionReadByChunks`): the backfill reads it from the stored chunks.
+        var needsPrintedRevisionRead: Bool {
+            printedRevision == nil || (physicalPageCount == nil && printedRevisionReadByChunks != true)
+        }
     }
 
     /// What the manifest wants installed, with the hash of the file as it is on disk now.
@@ -214,7 +226,7 @@ struct VaultDocumentLedger: Codable, Equatable {
     }
 
     /// Entries whose printed revision has not been read: written before it was read at import.
-    var entriesMissingPrintedRevision: [Entry] { entries.filter { $0.printedRevision == nil } }
+    var entriesMissingPrintedRevision: [Entry] { entries.filter(\.needsPrintedRevisionRead) }
 
     static func hash(of data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
