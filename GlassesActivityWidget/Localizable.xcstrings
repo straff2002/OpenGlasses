@@ -9,6 +9,12 @@
             "value" : "، البطارية %@"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", batería %@"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -95,6 +101,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "، قيد الشحن"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", cargando"
           }
         },
         "es-MX" : {
@@ -192,6 +204,12 @@
             "value" : "زر سريع لتبديل الاستماع، واتصال نظاراتك وبطاريتها عند استخدامها."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un interruptor rápido de Escuchar, y la conexión y la batería de tus gafas cuando las usas."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -280,6 +298,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسأل Avenkin"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preguntar a Avenkin"
           }
         },
         "es-MX" : {
@@ -482,6 +506,12 @@
             "value" : "استماع Avenkin"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escucha de Avenkin"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -568,6 +598,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الاتصال"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectar"
           }
         },
         "es-MX" : {
@@ -770,6 +806,12 @@
             "value" : "جارٍ الاتصال…"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectando…"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -856,6 +898,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تعطيل الاستماع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar la escucha"
           }
         },
         "es-MX" : {
@@ -946,6 +994,12 @@
             "value" : "إنهاء جلسة التلميحات المباشرة."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina la sesión de pistas en vivo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1032,6 +1086,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "النظارات متصلة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gafas conectadas"
           }
         },
         "es-MX" : {
@@ -1122,6 +1182,12 @@
             "value" : "جارٍ توصيل النظارات"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conectando las gafas"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1208,6 +1274,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "آخر ظهور للنظارات متصلة في %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las gafas se vieron conectadas por última vez a las %@"
           }
         },
         "es-MX" : {
@@ -1298,6 +1370,12 @@
             "value" : "النظارات غير متصلة"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gafas no conectadas"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1384,6 +1462,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "النظارات متوقفة مؤقتًا"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gafas en pausa"
           }
         },
         "es-MX" : {
@@ -1474,6 +1558,12 @@
             "value" : "آخر ظهور متصلاً %@"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visto conectado por última vez %@"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1562,6 +1652,12 @@
             "value" : "الاستماع"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchar"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1648,6 +1744,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جارٍ الاستماع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchando"
           }
         },
         "es-MX" : {
@@ -1739,6 +1841,12 @@
             "value" : "التلميحات المباشرة: جارٍ الاستماع"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pistas en vivo: escuchando"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1825,6 +1933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لم تُضَف نظارات"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se añadieron gafas"
           }
         },
         "es-MX" : {
@@ -1917,6 +2031,12 @@
             "value" : "إيقاف"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivado"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2003,6 +2123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تشغيل"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activado"
           }
         },
         "es-MX" : {
@@ -2095,6 +2221,12 @@
             "value" : "افتح Avenkin وابدأ بالاستماع فورًا، دون كلمة الاستيقاظ."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Avenkin y empieza a escuchar de inmediato, sin la palabra de activación."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2181,6 +2313,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "افتح Avenkin وشغّل الاستماع بكلمة التنبيه."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Avenkin y activa la escucha de la palabra de activación."
           }
         },
         "es-MX" : {
@@ -2383,6 +2521,12 @@
             "value" : "تكرار"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2469,6 +2613,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تكرار التلميح"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetir pista"
           }
         },
         "es-MX" : {
@@ -2559,6 +2709,12 @@
             "value" : "إعادة"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetición"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2645,6 +2801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نطق آخر تلميح مباشر أو عرضه مرة أخرى."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a decir o mostrar la última pista en vivo."
           }
         },
         "es-MX" : {
@@ -2735,6 +2897,12 @@
             "value" : "ضبط حالة الاستماع"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Establecer estado de escucha"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2823,6 +2991,12 @@
             "value" : "تخطَّ"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2909,6 +3083,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تخطي التلميح"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir pista"
           }
         },
         "es-MX" : {
@@ -3111,6 +3291,12 @@
             "value" : "إيقاف"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3197,6 +3383,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "توقف عن الاستماع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de escuchar"
           }
         },
         "es-MX" : {
@@ -3287,6 +3479,12 @@
             "value" : "إيقاف التلميحات المباشرة"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detener pistas en vivo"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3375,6 +3573,12 @@
             "value" : "إيقاف نطق التلميح المباشر الحالي."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detiene la pista en vivo que se está diciendo."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3461,6 +3665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أوقف اكتشاف كلمة التنبيه."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detiene la detección de la palabra de activación."
           }
         },
         "es-MX" : {
@@ -3552,6 +3762,12 @@
             "value" : "أرشدك خطوة بخطوة في المهمة"
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guiándote en el trabajo"
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3638,6 +3854,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تبديل الاستماع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar o desactivar la escucha"
           }
         },
         "es-MX" : {
@@ -3728,6 +3950,12 @@
             "value" : "شغّل الاستماع بكلمة التنبيه أو أوقفه."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa o desactiva la escucha de la palabra de activación."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3816,6 +4044,12 @@
             "value" : "شغّل الاستماع بكلمة التنبيه أو أوقفه. يبقى Avenkin في الخلفية."
           }
         },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa o desactiva la escucha de la palabra de activación. Avenkin se queda en segundo plano."
+          }
+        },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3902,6 +4136,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شغّل الاستماع بكلمة التنبيه أو أوقفه. يؤدي تشغيله إلى فتح Avenkin."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa o desactiva la escucha de la palabra de activación. Al activarla, se abre Avenkin."
           }
         },
         "es-MX" : {
