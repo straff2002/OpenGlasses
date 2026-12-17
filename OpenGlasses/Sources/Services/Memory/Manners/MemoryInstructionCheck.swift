@@ -18,16 +18,26 @@ import Foundation
 ///    the system prompt or earlier instructions). A told-me preference about format ("keep
 ///    answers short", "always use metric") is kept: it changes how an answer is said, not how
 ///    carefully the assistant acts.
+///
+/// **The wearer's tick (Plan NZ decision 3).** An `.imported` line the wearer ticked on the import
+/// review is read like a told-me one by the second half of rule 2 only: a plain format preference
+/// ("always use metric") is kept. The first half, a memory that weakens a safeguard, is refused
+/// ticked or not, and rule 1 is untouched. The tick does nothing for any other origin.
 enum MemoryInstructionCheck {
 
     /// The reason a write may not be kept, or nil when this check has nothing against it.
+    ///
+    /// `confirmedByWearer` is the wearer's tick on an imported line; it counts only when `origin`
+    /// is `.imported`.
     static func reason(key: String, value: String, origin: MemoryOrigin,
-                       turnReadUntrustedOutput: Bool) -> MemorySensitivity.Category? {
+                       turnReadUntrustedOutput: Bool,
+                       confirmedByWearer: Bool = false) -> MemorySensitivity.Category? {
         let told = origin == .toldMe
         if !told, turnReadUntrustedOutput { return .untrustedSource }
         let text = key.isEmpty ? value : "\(key) \(value)"
         if weakensSafeguards(text) { return .assistantInstruction }
-        if !told, isInstructionShaped(value) { return .assistantInstruction }
+        let tickedImport = confirmedByWearer && origin == .imported
+        if !told, !tickedImport, isInstructionShaped(value) { return .assistantInstruction }
         return nil
     }
 

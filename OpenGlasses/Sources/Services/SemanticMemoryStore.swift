@@ -151,7 +151,8 @@ class SemanticMemoryStore: ObservableObject {
     ///
     /// Every write goes through `MemoryWriteGate` first (Plan LN): a fact the gate declines is not
     /// saved and returns true — declined, like a tombstoned one, not failed. Use
-    /// `storeFact(_:value:origin:sourceRef:global:turnReadUntrustedOutput:)` to learn which.
+    /// `storeFact(_:value:origin:sourceRef:global:turnReadUntrustedOutput:confirmedByWearer:)` to
+    /// learn which.
     @discardableResult
     func remember(_ key: String, value: String, origin: MemoryOrigin = .toldMe,
                   sourceRef: String? = nil) -> Bool {
@@ -184,15 +185,20 @@ class SemanticMemoryStore: ObservableObject {
     /// A captured scene (`fromScan`) is the wearer's own deliberate record, like a note or a
     /// document, and is out of the gate's scope (Plan LN, out of scope); it is still never pushed
     /// to the gateway when its words would make it local only.
+    ///
+    /// `confirmedByWearer` is the wearer's tick on an import review row (Plan NZ decision 3),
+    /// passed straight to the gate, which honours it only for origin `.imported`.
     func storeFact(_ key: String, value: String, origin: MemoryOrigin, sourceRef: String? = nil,
-                   global: Bool, turnReadUntrustedOutput: Bool = false) -> FactWriteOutcome {
+                   global: Bool, turnReadUntrustedOutput: Bool = false,
+                   confirmedByWearer: Bool = false) -> FactWriteOutcome {
         let k = normalise(key)
         guard !k.isEmpty, !value.isEmpty else { return .failed }
         let namespace = global ? "global" : (activePersonaId ?? "global")
         let isGlobal = namespace == "global"
         let decision = MemoryWriteGate.decide(key: key, value: value, origin: origin,
                                               destination: .memory,
-                                              turnReadUntrustedOutput: turnReadUntrustedOutput)
+                                              turnReadUntrustedOutput: turnReadUntrustedOutput,
+                                              confirmedByWearer: confirmedByWearer)
         if origin != .fromScan, let category = decision.declinedCategory {
             PrivacyLog.store(.semanticMemory, .declined, scope: isGlobal ? .global : .persona,
                              detail: PrivacyToken(category.rawValue))
@@ -311,6 +317,30 @@ class SemanticMemoryStore: ObservableObject {
         dropGatewayEcho(key: found.keyName, value: found.value)
         forget(key: found.keyName, namespace: found.namespace)
         return entry(id: entryID) == nil
+    }
+
+    /// Take one import back (Plan NZ): delete exactly the rows that import wrote, origin
+    /// `.imported` with `sourceRef` `import:<id>`, in any namespace, and drop any gateway echo of
+    /// them. Returns how many rows went.
+    ///
+    /// No tombstone is left. This is an undo of something the wearer did a moment ago, not the
+    /// wearer saying "forget this": a tombstone would stop the wearer telling the assistant the
+    /// same fact later, and would make a corrected re-import show its rows as forgotten. A fact
+    /// with the same key written by any other origin, or by another import, is not touched; and
+    /// an imported row the wearer since corrected carries origin `.toldMe`, so it stays as theirs.
+    @discardableResult
+    func removeImport(id: String) -> Int {
+        guard !id.isEmpty else { return 0 }
+        let ref = "import:\(id)"
+        let rows = fetchAllMemories(namespace: nil).filter { $0.origin == .imported && $0.sourceRef == ref }
+        for row in rows { dropGatewayEcho(key: row.keyName, value: row.value) }
+        guard run("DELETE FROM memories WHERE origin = ? AND source_ref = ?",
+                  [.optionalText(MemoryOrigin.imported.storageValue), .text(ref)]) else { return 0 }
+        let removed = Int(sqlite3_changes(db))
+        refreshGlobalCache()
+        refreshPersonaCache()
+        PrivacyLog.store(.semanticMemory, .importRemoved, count: removed)
+        return removed
     }
 
     /// Replace a fact's value in place — same key, same namespace — re-embedded, and marked as the

@@ -7,11 +7,19 @@ import Foundation
 /// | an ID or card number | refuse, said aloud | refuse, silently |
 /// | the wearer as a minor | drop | drop |
 /// | sensitive, about someone else | refuse, said aloud | drop |
-/// | sensitive, about the wearer | keep, local only | drop |
+/// | sensitive, about the wearer | keep, local only | drop (see below) |
 /// | anything else | keep | keep |
 ///
 /// "Local only" is never pushed to the gateway (Plan LN decision 1). A tag is never rewritten into
 /// a vaguer version of itself: "Sam: has a health condition" is refused exactly like the diagnosis.
+///
+/// **The wearer's tick (Plan NZ decision 3).** `confirmedByWearer` changes one cell, and only for
+/// an `.imported` fact written to `.memory` that the wearer ticked on the import review: a
+/// sensitive fact about the wearer is kept local only, as a told-me one is. Every other row reads
+/// exactly as above whatever the tick says: an identifier is refused, a minor dropped, and a
+/// sensitive fact about someone else dropped. For any other origin or destination the tick does
+/// nothing. (The tick's one other effect, on an instruction-shaped format preference, is in
+/// `MemoryInstructionCheck`.)
 enum MemoryWritePolicy {
 
     /// Where the write is going.
@@ -61,8 +69,12 @@ enum MemoryWritePolicy {
     static func decide(categories: Set<MemorySensitivity.Category>,
                        subject: MemorySensitivity.Subject,
                        origin: MemoryOrigin,
-                       destination: Destination) -> Decision {
+                       destination: Destination,
+                       confirmedByWearer: Bool = false) -> Decision {
         let told = origin == .toldMe
+        // Plan NZ decision 3: an imported fact the wearer ticked, on its way to memory. Nothing
+        // else counts as ticked, whatever the caller passed.
+        let tickedImport = confirmedByWearer && origin == .imported && destination == .memory
         // An offer never speaks a refusal: it is simply not made.
         let speaks = told && destination != .offer
         if categories.contains(.identifier) { return .refuse(.identifier, spoken: speaks) }
@@ -74,7 +86,7 @@ enum MemoryWritePolicy {
         case .people, .brain: aboutWearer = false
         case .memory, .offer: aboutWearer = subject == .wearer
         }
-        if aboutWearer { return told ? .keepLocalOnly : .drop(category) }
+        if aboutWearer { return (told || tickedImport) ? .keepLocalOnly : .drop(category) }
         return told ? .refuse(category, spoken: speaks) : .drop(category)
     }
 }
@@ -83,12 +95,18 @@ enum MemoryWritePolicy {
 /// matter, the subject and the rule. Pure.
 enum MemoryWriteGate {
 
+    /// `confirmedByWearer` is the wearer's tick on an import review row (Plan NZ decision 3). It
+    /// counts only for origin `.imported` and destination `.memory`; see `MemoryWritePolicy` and
+    /// `MemoryInstructionCheck` for the two rules it lifts, and the ones it never does.
     static func decide(key: String, value: String, origin: MemoryOrigin,
                        destination: MemoryWritePolicy.Destination,
                        turnReadUntrustedOutput: Bool = false,
-                       utteranceSpeakerIsWearer: Bool = true) -> MemoryWritePolicy.Decision {
+                       utteranceSpeakerIsWearer: Bool = true,
+                       confirmedByWearer: Bool = false) -> MemoryWritePolicy.Decision {
+        let ticked = confirmedByWearer && destination == .memory
         if let reason = MemoryInstructionCheck.reason(key: key, value: value, origin: origin,
-                                                      turnReadUntrustedOutput: turnReadUntrustedOutput) {
+                                                      turnReadUntrustedOutput: turnReadUntrustedOutput,
+                                                      confirmedByWearer: ticked) {
             let speaks = origin == .toldMe && destination != .offer && reason == .assistantInstruction
             return speaks ? .refuse(reason, spoken: true) : .drop(reason)
         }
@@ -96,7 +114,7 @@ enum MemoryWriteGate {
             categories: MemorySensitivity.classify(key: key, value: value),
             subject: MemorySensitivity.subject(key: key, value: value,
                                                utteranceSpeakerIsWearer: utteranceSpeakerIsWearer),
-            origin: origin, destination: destination)
+            origin: origin, destination: destination, confirmedByWearer: confirmedByWearer)
     }
 }
 
