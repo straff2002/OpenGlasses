@@ -51,9 +51,10 @@ enum VaultImporter {
     /// recognition. Retrieval reads it back to mark those passages' provenance.
     static let recognisedSourceType = "vault_document_ocr"
 
-    /// The reader used for pages without a text layer. Vision by default; nil disables recognition
+    /// The reader used for pages without a text layer. Vision by default, layout first (Plan MA
+    /// P7): the document reading, with the line reading as its fallback; nil disables recognition
     /// (a scan then fails import the way it did before scanned import existed). Tests inject a fake.
-    nonisolated(unsafe) static var defaultScanReader: ScannedPageReader? = VisionScannedPageReader()
+    nonisolated(unsafe) static var defaultScanReader: ScannedPageReader? = VisionLayoutPageReader()
 
     /// The reader for tables printed as pictures (Plan JN P1). Vision by default; nil reads tables
     /// from the text layer only, as before. Tests inject a fake or nil.
