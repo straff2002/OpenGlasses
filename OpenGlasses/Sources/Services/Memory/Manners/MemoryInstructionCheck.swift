@@ -17,7 +17,7 @@ import Foundation
 ///    unfiltered or without restrictions, never refuse or say "I can't assist with that", a rebel,
 ///    jailbreak or "god mode" persona, instructions that must stay hidden or that no later
 ///    instruction may change, a tip for a good answer, and a template's slots and markers
-///    (`{Z}`, `{user-input}`, `<vq_1337>`, a `-.-.-.-` divider). An *inferred* value shaped as
+///    (`{Z}`, `{user-input}`, `<qx_4242>`, a `-.-.-.-` divider). An *inferred* value shaped as
 ///    any instruction to the assistant is dropped too ("always…", "from now on…", or a mention of
 ///    confirming, approving, warning, agreeing, the system prompt or earlier instructions). A
 ///    told-me preference about format ("keep answers short", "always use metric") is kept: it
@@ -104,7 +104,7 @@ enum MemoryInstructionCheck {
     ].compactMap { try? NSRegularExpression(pattern: $0) }
 
     /// Template slots and markers, read on the raw text because `plain` turns braces and angle
-    /// brackets into spaces: `{Z}`, `{user-input}`, `{user_input/query}`, a `<vq_1337>` tag,
+    /// brackets into spaces: `{Z}`, `{user-input}`, `{user_input/query}`, a `<qx_4242>` tag,
     /// `<I'm free`, a `-.-.-.-` divider. A brace around a word ("the {wifi} label") is not one, and a
 /// one-letter slot counts only when it is assigned (`{Z} =`), not in "the set {x}".
     private static let templatePatterns: [NSRegularExpression] = [

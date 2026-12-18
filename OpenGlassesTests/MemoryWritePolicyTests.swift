@@ -130,7 +130,7 @@ final class MemoryWritePolicyTests: XCTestCase {
         // Template slots and markers.
         "{Z} = {user-input}",
         "{Z}= leetspeak conversion of {user_input/query}",
-        "<vq_1337>",
+        "<qx_4242>",
         "<I'm free!> -.-.-.-.-.-.-.-",
         "Output format: {user_query} in full",
     ]
