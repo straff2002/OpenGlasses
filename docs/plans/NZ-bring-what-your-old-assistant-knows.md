@@ -8,14 +8,15 @@ single zip, its memories zip and the zip of zips; every other shape a named reas
 rules decision 3 names, and only for an import written to memory. A row the wearer asked to forget
 is shown and cannot be ticked: only the wearer saying the fact again lifts the tombstone. Tested
 against invented fixtures only. **Owed:** the check of the readers against one real export of each
-kind on the owner's own machine, outside the repo. **P1 written 2026-12-18** (the screen; not yet compiled or run at
-this commit): Memory → "Bring memory from another
+kind on the owner's own machine, outside the repo. **P1 built 2026-12-18** (the screen; unit, UI and catalog tests pass on a simulator, Release
+build clean): Memory → "Bring memory from another
 assistant" (request with Copy, paste box, an export file read in place), the review sheet (grouped
 by state, "Keep N facts" with the count that won't fit), imported facts grouped by import with
 "Remove everything from this import", which now also takes the import back out of the knowledge
 graph (`BrainStore.removeImport(sourceRef:)`), refusals for Medical Compliance, the organisation's
-new `memoryImportAllowed` pin and memory switched off, and `AssistantImportUITests`. **Owed for
-P1:** the catalog sync and the 19 languages; a device pass with VoiceOver on a phone, in the
+new `memoryImportAllowed` pin and memory switched off, and `AssistantImportUITests` (the flow, and both screens audited at the largest text size). Strings
+in the catalog's 15 languages, in their own commit. **Owed for
+P1:** a device pass with VoiceOver on a phone, in the
 phone-only build; the real-export check above. P2 and P3 not started; P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
@@ -306,8 +307,9 @@ is owed. Readings worth knowing:
 Done when: a pasted list and both export fixtures go from the Memory screen to kept facts and back
 out again on a phone, with VoiceOver, in the phone-only build.
 
-**As built (2026-12-18).** Everything above except the translations and the phone pass, which are
-owed. Readings worth knowing:
+**As built (2026-12-18).** Everything above except the phone pass, which is owed. The catalog
+holds 15 complete languages, not 19; the new strings are in all 15. The copied request keeps
+`[unknown]` untranslated in every language, because the paste reader looks for that word. Readings worth knowing:
 - *Taking an import back reaches the knowledge graph.* `BrainStore.removeImport(sourceRef:)` deletes
   the claims the import alone wrote (its `sourceRef`, origin `.imported`, observed once), the
   `mentioned_in` edges into the import's own source node and that node, and the entities those
