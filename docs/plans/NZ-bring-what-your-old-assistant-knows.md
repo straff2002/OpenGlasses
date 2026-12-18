@@ -22,7 +22,14 @@ graph (`BrainStore.removeImport(sourceRef:)`), refusals for Medical Compliance, 
 new `memoryImportAllowed` pin and memory switched off, and `AssistantImportUITests` (the flow, and both screens audited at the largest text size). Strings
 in the catalog's 15 languages, in their own commit. **Owed for
 P1:** a device pass with VoiceOver on a phone, in the
-phone-only build; the Claude export check above. P2 and P3 not started; P4 deferred. Drafted 2026-12-13, revised the same day
+phone-only build; the Claude export check above. **P2 built 2026-12-18** (no model): an export
+file now opens "What's in your export": the counts, the lines about the wearer (opening P1's review,
+unchanged from there), the trips and projects the survey noticed, and a search by title over every
+conversation. `ExportConversationReader` reads every conversation of either layout into one shape
+(the thread the wearer saw, text only); `ExportSurvey` is pure and states its signals, thresholds,
+scores and order. Unit and UI tests pass on a simulator, Release build clean. **Owed for P2:** the
+catalog (the new strings in every language), a phone pass with VoiceOver on a real export, and the
+Claude layout checked against a real Claude export. P3 not started; P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
@@ -381,6 +388,47 @@ The front door for the zip route. The paste route stays as P1 built it.
 
 Done when: invented fixtures (two trips, one revisited project, filler) produce exactly the planted
 suggestions in a stated order, headless; and the screen lists them in the UI test.
+
+**As built (2026-12-18).** Everything above except the estimate of what P4 could find, which
+waits for P4 (decision 2). Readings worth knowing:
+- *The reader.* `ExportConversationReader` shares `ExportArchiveReader`'s entry handling and
+  limits, and reads ChatGPT's single and numbered files and Claude's single zip, conversations zip
+  and zip of zips (one nested conversations zip at most 512 MB). One file's JSON is held at a time;
+  each turn keeps at most 8,000 characters and each conversation 80,000 (later turns keep their
+  role and time with no text). ChatGPT: the walk from `current_node` up through `parent`, so a
+  regenerated-away reply is never read (with no usable `current_node`, the latest message);
+  `text` and `multimodal_text` string parts only; system, tool and hidden messages,
+  `user_editable_context`, code, browsing and reasoning are not turns. Claude: `content` blocks of
+  type `text`, else `text`; ISO times with any fractional digits. A conversation of neither shape
+  is skipped and counted. Both fixtures read as the same conversations, field for field.
+- *The file is read twice*, once by P0's reader for memory and once for conversations, because
+  the two readings fail differently: a file with conversations and no memory (any ChatGPT export
+  without custom instructions, a Claude conversations zip) and one with memory and unreadable
+  conversations both open the screen, each with a sentence for what is missing. Only a file with
+  neither gives P1's sentence instead.
+- *The survey's rules* (`ExportSurvey`, all in one place; word lists in `ExportSurvey.Words`,
+  English first). A trip needs two of: at least 2 distinct day markers opening a short line
+  (at most 160 characters) of a reply ("Day 2", a weekday, an ISO, numeric or month-name date);
+  at least 3 place-like names (one to three capitalised words after a place preposition, or alone
+  after a day marker; no gazetteer); at least 2 travel-word groups. Its date is the earliest date
+  written in it on or after the day it began and within two years, else its last activity;
+  today or later is upcoming, within 90 days before now is recent. A project is a conversation
+  the wearer wrote in on at least 4 separate days, or at least 2 conversations with the same
+  normalised title (case, accents and punctuation folded; trailing numbers and "part",
+  "continued" dropped; "New chat" never grouped). A trip is never also a project. Scores: trip
+  3 per day marker (≤10), 2 per place (≤10), 2 per travel word (≤8), 3 if long (3,000 characters
+  or 8 turns); project 2 per day (≤30) when revisited, 5 per conversation (≤10) when sharing a
+  title, 3 if long. Order: trips upcoming, recent, old; then score; then date (upcoming soonest
+  first, others newest first); then place in the export. Then projects by score, newest, place.
+- *Trip and project rows are informational.* Each shows its title, its date ("Coming up" or
+  "Recent" after it) and what was noticed in plain words; it acts on nothing and offers no button.
+  P3 starts from `ExportSurvey.Suggestion.conversationIDs`, which name conversations in
+  `PreparedExportSurvey.conversations`, held only while the screen is open.
+- *Search* is by title only, every word, case and accents ignored, newest first, 50 listed.
+- *Logs:* `conversationsRead` and `conversationsFailed` (whose export, counts, the named reason)
+  and `surveyed` (the kind of suggestion and how many). Never a title or a line.
+- *A hostile conversation* (instruction-shaped lines and an instruction-shaped title) is at most
+  a trip suggestion: no candidate, no memory write, no model.
 
 ### P3 — A tour or a project from one conversation
 
