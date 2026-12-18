@@ -69,6 +69,9 @@ enum ExportArchiveReader {
         var conversationTotalBytes = 512 * 1_024 * 1_024
         /// A zip inside the export's zip.
         var nestedZipBytes = 64 * 1_024 * 1_024
+        /// A conversations zip inside the export's zip (Claude's split layout), read for the
+        /// survey (P2). Its conversations files count toward `conversationTotalBytes` as well.
+        var nestedConversationZipBytes = 512 * 1_024 * 1_024
 
         static let standard = Limits()
     }
@@ -137,7 +140,8 @@ enum ExportArchiveReader {
 
     /// The archive's entries by role, from their file names. Folders, dot-files and the
     /// `__MACOSX` copies an unzip-and-rezip leaves behind are not entries of the export.
-    private struct Entries {
+    /// Shared with `ExportConversationReader`, which reads the conversations of the same layouts.
+    struct Entries {
         var memoriesJSON: [ZipArchiveReader.EntryMetadata] = []
         var conversationsJSON: [ZipArchiveReader.EntryMetadata] = []
         var memoriesZips: [ZipArchiveReader.EntryMetadata] = []
@@ -376,7 +380,7 @@ enum ExportArchiveReader {
     }
 
     /// A conversation's time in seconds: a JSON number, or nil.
-    private static func timestamp(_ value: Any?) -> Double? {
+    static func timestamp(_ value: Any?) -> Double? {
         guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
         let seconds = number.doubleValue
         return seconds.isFinite ? seconds : nil
@@ -416,8 +420,8 @@ enum ExportArchiveReader {
     }
 
     /// A conversations file: an array of conversation objects, or one wrapped in `conversations`.
-    private static func conversationArray(_ entry: ZipArchiveReader.EntryMetadata, in zip: ZipArchiveReader,
-                                          limit: Int) -> Result<[[String: Any]], FailureReason> {
+    static func conversationArray(_ entry: ZipArchiveReader.EntryMetadata, in zip: ZipArchiveReader,
+                                  limit: Int) -> Result<[[String: Any]], FailureReason> {
         switch json(entry, in: zip, limit: limit) {
         case .failure(let reason):
             return .failure(reason)
@@ -433,8 +437,8 @@ enum ExportArchiveReader {
     // MARK: - Entries
 
     /// One entry, streamed out within `limit`, parsed as JSON.
-    private static func json(_ entry: ZipArchiveReader.EntryMetadata, in zip: ZipArchiveReader,
-                             limit: Int) -> Result<Any, FailureReason> {
+    static func json(_ entry: ZipArchiveReader.EntryMetadata, in zip: ZipArchiveReader,
+                     limit: Int) -> Result<Any, FailureReason> {
         guard entry.uncompressedSize <= limit else { return .failure(.entryTooLarge) }
         guard let data = zip.entryData(named: entry.name, maximumUncompressedSize: limit) else {
             return .failure(.unreadableEntry)

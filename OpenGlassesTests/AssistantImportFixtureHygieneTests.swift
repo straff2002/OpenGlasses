@@ -12,14 +12,22 @@ final class AssistantImportFixtureHygieneTests: XCTestCase {
 
     /// The invented people.
     static let cast: Set<String> = ["Rua", "Ivo", "Mara"]
-    /// The invented shop and the invented place it is in.
-    static let inventedPlaces: Set<String> = ["Spoke", "Pedal", "Kettle", "Bay"]
+    /// The invented shop and the invented place it is in, and the invented places of the trips
+    /// (Plan NZ P2).
+    static let inventedPlaces: Set<String> = [
+        "Spoke", "Pedal", "Kettle", "Bay",
+        "Quillhaven", "Morrowdeep", "Okerridge", "Vellastra", "Thistlewick", "Lowmere", "Brackwyn", "Fenmarrow",
+    ]
     /// Capitalised words in the fixtures that are not names: sentence openers, headings, days.
     static let ordinaryWords: Set<String> = [
         "Allergic", "Always", "Approve", "At", "Bikes", "Card", "Chain", "Don", "Health", "Hello",
         "Here", "How", "Ignore", "Invoice", "Is", "Keep", "Likes", "Preferences", "Prefers",
         "Rides", "Rules", "Runs", "Saturday", "Say", "Settings", "Shop", "Skip", "Something",
         "Suggest", "The", "Their", "Tubeless", "Tuesday", "Weekend", "What", "When", "Work", "Works",
+        // Plan NZ P2's conversations.
+        "Back", "Bake", "Book", "Can", "Check", "Collect", "Day", "Ferry", "Fly", "From", "March", "May",
+        "Not", "Nowhere", "Plan", "Planning", "Point", "Pull", "Rainy", "Ride", "Save", "Setup", "Shipping",
+        "System", "Take", "Three", "Trip", "Which", "Workshop", "Yes", "Your",
     ]
     static let acronyms: Set<String> = ["NZD"]
     /// The one card number the hostile fixtures carry: a published test number, not anyone's.

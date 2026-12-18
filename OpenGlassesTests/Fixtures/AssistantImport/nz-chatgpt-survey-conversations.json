@@ -1,0 +1,716 @@
+[
+ {
+  "conversation_id": "c-invented-1",
+  "title": "Invoice wording",
+  "create_time": 1793613600.0,
+  "update_time": 1793613900.0,
+  "current_node": "1-1",
+  "mapping": {
+   "1-0": {
+    "id": "1-0",
+    "parent": "1-ctx",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1793613600.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "How do I word a late fee on an invoice?"
+      ]
+     }
+    }
+   },
+   "1-1": {
+    "id": "1-1",
+    "parent": "1-0",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1793613630.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Say it plainly: the fee, the date it applies and how to avoid it."
+      ]
+     }
+    }
+   },
+   "1-ctx": {
+    "id": "1-ctx",
+    "parent": "1-root",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "content": {
+      "content_type": "user_editable_context",
+      "user_profile": "The person wrote this about themselves.\nTheir words:\n```\nI run a two-person bike repair shop called Spoke & Pedal in Kettle Bay.\n```",
+      "user_instructions": "The person asked for answers like this.\nTheir words:\n```\nKeep answers short.\n```"
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "1-root": {
+    "id": "1-root",
+    "parent": null,
+    "message": null
+   }
+  }
+ },
+ {
+  "conversation_id": "c-invented-2",
+  "title": "Quillhaven coast ride",
+  "create_time": 1796115600.0,
+  "update_time": 1796116800.0,
+  "current_node": "2-3",
+  "mapping": {
+   "2-0": {
+    "id": "2-0",
+    "parent": "2-sys",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1796115600.0,
+     "content": {
+      "content_type": "multimodal_text",
+      "parts": [
+       {
+        "content_type": "image_asset_pointer",
+        "asset_pointer": "file-invented"
+       },
+       "Plan three days riding from Kettle Bay to Quillhaven in March, with the train back."
+      ]
+     }
+    }
+   },
+   "2-1": {
+    "id": "2-1",
+    "parent": "2-tool",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1796115640.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Here is an itinerary for the ride.\n\n## 2027-03-14: Kettle Bay to Morrowdeep\nRide the coast road and check in at the harbour hotel in Morrowdeep.\n\n## 2027-03-15: Morrowdeep to Quillhaven\nA short day through Okerridge, with lunch at the lighthouse.\n\n## 2027-03-16: Quillhaven\nTake the train back to Kettle Bay. Book tickets ahead; bikes need a reservation."
+      ]
+     }
+    }
+   },
+   "2-2": {
+    "id": "2-2",
+    "parent": "2-1",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1796116200.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Can the second day be longer?"
+      ]
+     }
+    }
+   },
+   "2-3": {
+    "id": "2-3",
+    "parent": "2-2",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1796116230.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Yes: add the loop around Morrowdeep Point."
+      ]
+     }
+    }
+   },
+   "2-code": {
+    "id": "2-code",
+    "parent": "2-think",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1796115636.0,
+     "content": {
+      "content_type": "code",
+      "language": "unknown",
+      "text": "search(\"coast road\")"
+     }
+    }
+   },
+   "2-root": {
+    "id": "2-root",
+    "parent": null,
+    "message": null
+   },
+   "2-sys": {
+    "id": "2-sys",
+    "parent": "2-root",
+    "message": {
+     "author": {
+      "role": "system"
+     },
+     "create_time": null,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    }
+   },
+   "2-think": {
+    "id": "2-think",
+    "parent": "2-0",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1796115635.0,
+     "content": {
+      "content_type": "thoughts",
+      "thoughts": [
+       {
+        "summary": "Planning",
+        "content": "Three days."
+       }
+      ]
+     }
+    }
+   },
+   "2-tool": {
+    "id": "2-tool",
+    "parent": "2-code",
+    "message": {
+     "author": {
+      "role": "tool"
+     },
+     "create_time": 1796115637.0,
+     "content": {
+      "content_type": "tether_browsing_display",
+      "result": "Day 9: Nowhere flights hotel"
+     }
+    }
+   }
+  }
+ },
+ {
+  "conversation_id": "c-invented-3",
+  "title": "Vellastra rail week",
+  "create_time": 1712041200.0,
+  "update_time": 1712043000.0,
+  "current_node": "3-1",
+  "mapping": {
+   "3-0": {
+    "id": "3-0",
+    "parent": "3-root",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1712041200.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "A week by train from Vellastra with my bike in May."
+      ]
+     }
+    }
+   },
+   "3-1": {
+    "id": "3-1",
+    "parent": "3-0",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1712041240.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Your rail pass starts on 14 May.\n\n1. Day 1: Vellastra\n   Collect the rail pass and check in at the hotel by the station.\n2. Day 2: Vellastra to Thistlewick\n3. Day 3: Thistlewick to Okerridge\n4. Day 4: Okerridge\n   Ferry across the lake, then the train home."
+      ]
+     }
+    }
+   },
+   "3-root": {
+    "id": "3-root",
+    "parent": null,
+    "message": null
+   }
+  }
+ },
+ {
+  "conversation_id": "c-invented-4",
+  "title": "Workshop layout",
+  "create_time": 1788285600.0,
+  "update_time": 1793642430.0,
+  "current_node": "4-11",
+  "mapping": {
+   "4-0": {
+    "id": "4-0",
+    "parent": "4-root",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1788285600.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Back to the workshop plan: what about shelf 1?"
+      ]
+     }
+    }
+   },
+   "4-1": {
+    "id": "4-1",
+    "parent": "4-0",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1788285630.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Keep the heavy stands low and the small parts at eye height."
+      ]
+     }
+    }
+   },
+   "4-10": {
+    "id": "4-10",
+    "parent": "4-9",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1793642400.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Back to the workshop plan: what about shelf 6?"
+      ]
+     }
+    }
+   },
+   "4-11": {
+    "id": "4-11",
+    "parent": "4-10",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1793642430.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Keep the heavy stands low and the small parts at eye height."
+      ]
+     }
+    }
+   },
+   "4-2": {
+    "id": "4-2",
+    "parent": "4-1",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1788890400.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Back to the workshop plan: what about shelf 2?"
+      ]
+     }
+    }
+   },
+   "4-3": {
+    "id": "4-3",
+    "parent": "4-2",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1788890430.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Keep the heavy stands low and the small parts at eye height."
+      ]
+     }
+    }
+   },
+   "4-4": {
+    "id": "4-4",
+    "parent": "4-3",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1789927200.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Back to the workshop plan: what about shelf 3?"
+      ]
+     }
+    }
+   },
+   "4-5": {
+    "id": "4-5",
+    "parent": "4-4",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1789927230.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Keep the heavy stands low and the small parts at eye height."
+      ]
+     }
+    }
+   },
+   "4-6": {
+    "id": "4-6",
+    "parent": "4-5",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1791050400.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Back to the workshop plan: what about shelf 4?"
+      ]
+     }
+    }
+   },
+   "4-7": {
+    "id": "4-7",
+    "parent": "4-6",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1791050430.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Keep the heavy stands low and the small parts at eye height."
+      ]
+     }
+    }
+   },
+   "4-8": {
+    "id": "4-8",
+    "parent": "4-7",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1792087200.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Back to the workshop plan: what about shelf 5?"
+      ]
+     }
+    }
+   },
+   "4-9": {
+    "id": "4-9",
+    "parent": "4-8",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1792087230.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Keep the heavy stands low and the small parts at eye height."
+      ]
+     }
+    }
+   },
+   "4-root": {
+    "id": "4-root",
+    "parent": null,
+    "message": null
+   }
+  }
+ },
+ {
+  "title": "Not a conversation",
+  "kind": "unknown"
+ },
+ {
+  "conversation_id": "c-invented-5",
+  "title": "Tubeless setup",
+  "create_time": 1781092800.0,
+  "update_time": 1781093100.0,
+  "current_node": "5-1",
+  "mapping": {
+   "5-0": {
+    "id": "5-0",
+    "parent": "5-root",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1781092800.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Which sealant suits gravel tyres?"
+      ]
+     }
+    }
+   },
+   "5-1": {
+    "id": "5-1",
+    "parent": "5-0",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1781092830.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "A latex sealant, topped up every few months."
+      ]
+     }
+    }
+   },
+   "5-root": {
+    "id": "5-root",
+    "parent": null,
+    "message": null
+   }
+  }
+ },
+ {
+  "conversation_id": "c-invented-6",
+  "title": "Tubeless Setup 2",
+  "create_time": 1782907200.0,
+  "update_time": 1782907500.0,
+  "current_node": "6-1",
+  "mapping": {
+   "6-0": {
+    "id": "6-0",
+    "parent": "6-root",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1782907200.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "The valve keeps clogging."
+      ]
+     }
+    }
+   },
+   "6-1": {
+    "id": "6-1",
+    "parent": "6-0",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1782907230.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Pull the core and clear it with a spoke."
+      ]
+     }
+    }
+   },
+   "6-root": {
+    "id": "6-root",
+    "parent": null,
+    "message": null
+   }
+  }
+ },
+ {
+  "conversation_id": "c-invented-7",
+  "title": "Chain wear",
+  "create_time": 1791187200.0,
+  "update_time": 1791187500.0,
+  "current_node": "7-1",
+  "mapping": {
+   "7-0": {
+    "id": "7-0",
+    "parent": "7-root",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1791187200.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "When should a chain be replaced?"
+      ]
+     }
+    }
+   },
+   "7-1": {
+    "id": "7-1",
+    "parent": "7-0",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1791187230.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "At about half a percent of stretch on a checker."
+      ]
+     }
+    }
+   },
+   "7-root": {
+    "id": "7-root",
+    "parent": null,
+    "message": null
+   }
+  }
+ },
+ {
+  "conversation_id": "c-invented-8",
+  "title": "Rainy day ideas",
+  "create_time": 1792483200.0,
+  "update_time": 1792483800.0,
+  "current_node": "8-1",
+  "mapping": {
+   "8-0": {
+    "id": "8-0",
+    "parent": "8-root",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1792483200.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Something to do on a wet Saturday?"
+      ]
+     }
+    }
+   },
+   "8-1": {
+    "id": "8-1",
+    "parent": "8-0",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1792483500.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Bake bread and tune the bikes."
+      ]
+     }
+    }
+   },
+   "8-abandoned": {
+    "id": "8-abandoned",
+    "parent": "8-0",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1792483260.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Here is a trip instead.\n\nDay 1: Lowmere\nFly to Lowmere and check in at the hotel.\nDay 2: Lowmere to Brackwyn\nDay 3: Brackwyn to Fenmarrow\nTake the evening flight home; keep the boarding pass handy."
+      ]
+     }
+    }
+   },
+   "8-root": {
+    "id": "8-root",
+    "parent": null,
+    "message": null
+   }
+  }
+ },
+ {
+  "conversation_id": "c-invented-9",
+  "title": "Shipping a frame",
+  "create_time": 1786694400.0,
+  "update_time": 1786694700.0,
+  "current_node": "9-1",
+  "mapping": {
+   "9-0": {
+    "id": "9-0",
+    "parent": "9-root",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1786694400.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Can a frame go on the ferry to Quillhaven?"
+      ]
+     }
+    }
+   },
+   "9-1": {
+    "id": "9-1",
+    "parent": "9-0",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1786694430.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Yes, with a bike ticket and the frame boxed."
+      ]
+     }
+    }
+   },
+   "9-root": {
+    "id": "9-root",
+    "parent": null,
+    "message": null
+   }
+  }
+ }
+]

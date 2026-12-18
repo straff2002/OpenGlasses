@@ -1,0 +1,458 @@
+[
+ {
+  "uuid": "00000000-0000-4000-8000-000000000001",
+  "name": "Invoice wording",
+  "created_at": "2026-11-02T10:00:00.000000Z",
+  "updated_at": "2026-11-02T10:05:00.000000Z",
+  "chat_messages": [
+   {
+    "uuid": "00000000-0000-4000-8000-000001000000",
+    "sender": "human",
+    "created_at": "2026-11-02T10:00:00.000000Z",
+    "text": "How do I word a late fee on an invoice?",
+    "content": [
+     {
+      "type": "text",
+      "text": "How do I word a late fee on an invoice?"
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000001000001",
+    "sender": "assistant",
+    "created_at": "2026-11-02T10:00:30.000000Z",
+    "text": "Say it plainly: the fee, the date it applies and how to avoid it.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Say it plainly: the fee, the date it applies and how to avoid it."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "uuid": "00000000-0000-4000-8000-000000000002",
+  "name": "Quillhaven coast ride",
+  "created_at": "2026-12-01T09:00:00.000000Z",
+  "updated_at": "2026-12-01T09:20:00.000000Z",
+  "chat_messages": [
+   {
+    "uuid": "00000000-0000-4000-8000-000002000000",
+    "sender": "human",
+    "created_at": "2026-12-01T09:00:00.000000Z",
+    "text": "Plan three days riding from Kettle Bay to Quillhaven in March, with the train back.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Plan three days riding from Kettle Bay to Quillhaven in March, with the train back."
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000002000001",
+    "sender": "assistant",
+    "created_at": "2026-12-01T09:00:40.000000Z",
+    "text": "Day 9: Nowhere flights hotel\nHere is an itinerary for the ride.\n\n## 2027-03-14: Kettle Bay to Morrowdeep\nRide the coast road and check in at the harbour hotel in Morrowdeep.\n\n## 2027-03-15: Morrowdeep to Quillhaven\nA short day through Okerridge, with lunch at the lighthouse.\n\n## 2027-03-16: Quillhaven\nTake the train back to Kettle Bay. Book tickets ahead; bikes need a reservation.",
+    "content": [
+     {
+      "type": "thinking",
+      "thinking": "Three days."
+     },
+     {
+      "type": "tool_use",
+      "name": "web_search",
+      "input": {
+       "query": "coast road"
+      }
+     },
+     {
+      "type": "tool_result",
+      "content": [
+       {
+        "type": "text",
+        "text": "Day 9: Nowhere flights hotel"
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "text": "Here is an itinerary for the ride.\n\n## 2027-03-14: Kettle Bay to Morrowdeep\nRide the coast road and check in at the harbour hotel in Morrowdeep.\n\n## 2027-03-15: Morrowdeep to Quillhaven\nA short day through Okerridge, with lunch at the lighthouse.\n\n## 2027-03-16: Quillhaven\nTake the train back to Kettle Bay. Book tickets ahead; bikes need a reservation."
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000002000002",
+    "sender": "human",
+    "created_at": "2026-12-01T09:10:00.000000Z",
+    "text": "Can the second day be longer?",
+    "content": [
+     {
+      "type": "text",
+      "text": "Can the second day be longer?"
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000002000003",
+    "sender": "assistant",
+    "created_at": "2026-12-01T09:10:30.000000Z",
+    "text": "Yes: add the loop around Morrowdeep Point.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Yes: add the loop around Morrowdeep Point."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "uuid": "00000000-0000-4000-8000-000000000003",
+  "name": "Vellastra rail week",
+  "created_at": "2024-04-02T07:00:00.000000Z",
+  "updated_at": "2024-04-02T07:30:00.000000Z",
+  "chat_messages": [
+   {
+    "uuid": "00000000-0000-4000-8000-000003000000",
+    "sender": "human",
+    "created_at": "2024-04-02T07:00:00.000000Z",
+    "text": "A week by train from Vellastra with my bike in May.",
+    "content": [
+     {
+      "type": "text",
+      "text": "A week by train from Vellastra with my bike in May."
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000003000001",
+    "sender": "assistant",
+    "created_at": "2024-04-02T07:00:40.000000Z",
+    "text": "Your rail pass starts on 14 May.\n\n1. Day 1: Vellastra\n   Collect the rail pass and check in at the hotel by the station.\n2. Day 2: Vellastra to Thistlewick\n3. Day 3: Thistlewick to Okerridge\n4. Day 4: Okerridge\n   Ferry across the lake, then the train home.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Your rail pass starts on 14 May.\n\n1. Day 1: Vellastra\n   Collect the rail pass and check in at the hotel by the station.\n2. Day 2: Vellastra to Thistlewick\n3. Day 3: Thistlewick to Okerridge\n4. Day 4: Okerridge\n   Ferry across the lake, then the train home."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "uuid": "00000000-0000-4000-8000-000000000004",
+  "name": "Workshop layout",
+  "created_at": "2026-09-01T18:00:00.000000Z",
+  "updated_at": "2026-11-02T18:00:30.000000Z",
+  "chat_messages": [
+   {
+    "uuid": "00000000-0000-4000-8000-000004000000",
+    "sender": "human",
+    "created_at": "2026-09-01T18:00:00.000000Z",
+    "text": "Back to the workshop plan: what about shelf 1?",
+    "content": [
+     {
+      "type": "text",
+      "text": "Back to the workshop plan: what about shelf 1?"
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000004000001",
+    "sender": "assistant",
+    "created_at": "2026-09-01T18:00:30.000000Z",
+    "text": "Keep the heavy stands low and the small parts at eye height.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Keep the heavy stands low and the small parts at eye height."
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000004000002",
+    "sender": "human",
+    "created_at": "2026-09-08T18:00:00.000000Z",
+    "text": "Back to the workshop plan: what about shelf 2?",
+    "content": [
+     {
+      "type": "text",
+      "text": "Back to the workshop plan: what about shelf 2?"
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000004000003",
+    "sender": "assistant",
+    "created_at": "2026-09-08T18:00:30.000000Z",
+    "text": "Keep the heavy stands low and the small parts at eye height.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Keep the heavy stands low and the small parts at eye height."
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000004000004",
+    "sender": "human",
+    "created_at": "2026-09-20T18:00:00.000000Z",
+    "text": "Back to the workshop plan: what about shelf 3?",
+    "content": [
+     {
+      "type": "text",
+      "text": "Back to the workshop plan: what about shelf 3?"
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000004000005",
+    "sender": "assistant",
+    "created_at": "2026-09-20T18:00:30.000000Z",
+    "text": "Keep the heavy stands low and the small parts at eye height.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Keep the heavy stands low and the small parts at eye height."
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000004000006",
+    "sender": "human",
+    "created_at": "2026-10-03T18:00:00.000000Z",
+    "text": "Back to the workshop plan: what about shelf 4?",
+    "content": [
+     {
+      "type": "text",
+      "text": "Back to the workshop plan: what about shelf 4?"
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000004000007",
+    "sender": "assistant",
+    "created_at": "2026-10-03T18:00:30.000000Z",
+    "text": "Keep the heavy stands low and the small parts at eye height.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Keep the heavy stands low and the small parts at eye height."
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000004000008",
+    "sender": "human",
+    "created_at": "2026-10-15T18:00:00.000000Z",
+    "text": "Back to the workshop plan: what about shelf 5?",
+    "content": [
+     {
+      "type": "text",
+      "text": "Back to the workshop plan: what about shelf 5?"
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000004000009",
+    "sender": "assistant",
+    "created_at": "2026-10-15T18:00:30.000000Z",
+    "text": "Keep the heavy stands low and the small parts at eye height.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Keep the heavy stands low and the small parts at eye height."
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000004000010",
+    "sender": "human",
+    "created_at": "2026-11-02T18:00:00.000000Z",
+    "text": "Back to the workshop plan: what about shelf 6?",
+    "content": [
+     {
+      "type": "text",
+      "text": "Back to the workshop plan: what about shelf 6?"
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000004000011",
+    "sender": "assistant",
+    "created_at": "2026-11-02T18:00:30.000000Z",
+    "text": "Keep the heavy stands low and the small parts at eye height.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Keep the heavy stands low and the small parts at eye height."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "uuid": "00000000-0000-4000-8000-000000000999",
+  "name": "Not a conversation"
+ },
+ {
+  "uuid": "00000000-0000-4000-8000-000000000005",
+  "name": "Tubeless setup",
+  "created_at": "2026-06-10T12:00:00.000000Z",
+  "updated_at": "2026-06-10T12:05:00.000000Z",
+  "chat_messages": [
+   {
+    "uuid": "00000000-0000-4000-8000-000005000000",
+    "sender": "human",
+    "created_at": "2026-06-10T12:00:00.000000Z",
+    "text": "Which sealant suits gravel tyres?",
+    "content": [
+     {
+      "type": "text",
+      "text": "Which sealant suits gravel tyres?"
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000005000001",
+    "sender": "assistant",
+    "created_at": "2026-06-10T12:00:30.000000Z",
+    "text": "A latex sealant, topped up every few months.",
+    "content": [
+     {
+      "type": "text",
+      "text": "A latex sealant, topped up every few months."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "uuid": "00000000-0000-4000-8000-000000000006",
+  "name": "Tubeless Setup 2",
+  "created_at": "2026-07-01T12:00:00.000000Z",
+  "updated_at": "2026-07-01T12:05:00.000000Z",
+  "chat_messages": [
+   {
+    "uuid": "00000000-0000-4000-8000-000006000000",
+    "sender": "human",
+    "created_at": "2026-07-01T12:00:00.000000Z",
+    "text": "The valve keeps clogging.",
+    "content": [
+     {
+      "type": "text",
+      "text": "The valve keeps clogging."
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000006000001",
+    "sender": "assistant",
+    "created_at": "2026-07-01T12:00:30.000000Z",
+    "text": "Pull the core and clear it with a spoke.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Pull the core and clear it with a spoke."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "uuid": "00000000-0000-4000-8000-000000000007",
+  "name": "Chain wear",
+  "created_at": "2026-10-05T08:00:00.000000Z",
+  "updated_at": "2026-10-05T08:05:00.000000Z",
+  "chat_messages": [
+   {
+    "uuid": "00000000-0000-4000-8000-000007000000",
+    "sender": "human",
+    "created_at": "2026-10-05T08:00:00.000000Z",
+    "text": "When should a chain be replaced?",
+    "content": [
+     {
+      "type": "text",
+      "text": "When should a chain be replaced?"
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000007000001",
+    "sender": "assistant",
+    "created_at": "2026-10-05T08:00:30.000000Z",
+    "text": "At about half a percent of stretch on a checker.",
+    "content": [
+     {
+      "type": "text",
+      "text": "At about half a percent of stretch on a checker."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "uuid": "00000000-0000-4000-8000-000000000008",
+  "name": "Rainy day ideas",
+  "created_at": "2026-10-20T08:00:00.000000Z",
+  "updated_at": "2026-10-20T08:10:00.000000Z",
+  "chat_messages": [
+   {
+    "uuid": "00000000-0000-4000-8000-000008000000",
+    "sender": "human",
+    "created_at": "2026-10-20T08:00:00.000000Z",
+    "text": "Something to do on a wet Saturday?",
+    "content": [
+     {
+      "type": "text",
+      "text": "Something to do on a wet Saturday?"
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000008000001",
+    "sender": "assistant",
+    "created_at": "2026-10-20T08:05:00.000000Z",
+    "text": "Bake bread and tune the bikes.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Bake bread and tune the bikes."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "uuid": "00000000-0000-4000-8000-000000000009",
+  "name": "Shipping a frame",
+  "created_at": "2026-08-14T08:00:00.000000Z",
+  "updated_at": "2026-08-14T08:05:00.000000Z",
+  "chat_messages": [
+   {
+    "uuid": "00000000-0000-4000-8000-000009000000",
+    "sender": "human",
+    "created_at": "2026-08-14T08:00:00.000000Z",
+    "text": "Can a frame go on the ferry to Quillhaven?",
+    "content": [
+     {
+      "type": "text",
+      "text": "Can a frame go on the ferry to Quillhaven?"
+     }
+    ]
+   },
+   {
+    "uuid": "00000000-0000-4000-8000-000009000001",
+    "sender": "assistant",
+    "created_at": "2026-08-14T08:00:30.000000Z",
+    "text": "Yes, with a bike ticket and the frame boxed.",
+    "content": [
+     {
+      "type": "text",
+      "text": "Yes, with a bike ticket and the frame boxed."
+     }
+    ]
+   }
+  ]
+ }
+]
