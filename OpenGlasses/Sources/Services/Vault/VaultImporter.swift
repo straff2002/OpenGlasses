@@ -53,6 +53,9 @@ enum VaultImporter {
 
     /// The reader used for pages without a text layer. Vision by default; nil disables recognition
     /// (a scan then fails import the way it did before scanned import existed). Tests inject a fake.
+    /// Still the line reading: the layout-first reader (`VisionLayoutPageReader`, Plan MA P7) takes
+    /// over only once the Mac measurement shows no page reads worse with it — its confidences sit on
+    /// a lower scale than the 0.5 floor was set for.
     nonisolated(unsafe) static var defaultScanReader: ScannedPageReader? = VisionScannedPageReader()
 
     /// The reader for tables printed as pictures (Plan JN P1). Vision by default; nil reads tables
