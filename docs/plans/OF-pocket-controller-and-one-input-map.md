@@ -1,6 +1,7 @@
 # Plan OF — A Pocket Controller, and One Map of What Every Button Does
 
-**Status:** 📝 Drafted 2026-12-18. Nothing built. Six decisions are owed (see *Decisions owed*).
+**Status:** 📝 Drafted 2026-12-18. Nothing built. All six decisions taken as recommended by the owner
+2026-12-18 (see *Decisions taken*); ready for P0.
 **Track:** Input and accessibility. Every build, including the phone-only store build: the controller
 lane uses Apple's public GameController framework and nothing from Meta's SDK.
 **Comes from:** the owner, 2026-12-18, after a survey of other smart-glasses platforms. Several of
@@ -185,17 +186,15 @@ carries the temple tap decisions.
   - Check whether iOS Switch Control, when the wearer has it on, takes the pad's buttons before the
     app sees them.
 
-## Decisions owed
+## Decisions taken (owner, 2026-12-18, as recommended)
 
-1. **The camera on a controller.** Recommended: a hold. A single press is too easy in a pocket or
-   with gloves.
-2. **Keep the screen on.** Recommended: a toggle, off by default.
-3. **Media remotes.** Recommended: say in the help text that they act as temple taps. The other
-   choice is to leave them unmentioned.
-4. **Where Buttons and Gestures sits.** Recommended: Voice & Triggers, beside Temple Taps.
-5. **The default bindings** in §4. Recommended as listed.
-6. **The phone-only store build.** Recommended: include it. It needs no glasses and uses a public
-   framework.
+1. **The camera on a controller needs a hold.** A single press is too easy in a pocket or with
+   gloves.
+2. **Keep the screen on is a toggle, off by default.**
+3. **Media remotes are named in the help text** as acting like temple taps.
+4. **Buttons and Gestures sits in Voice & Triggers,** beside Temple Taps.
+5. **The default bindings are the ones in §4.**
+6. **The phone-only store build includes it.** It needs no glasses and uses a public framework.
 
 ## Risks
 
