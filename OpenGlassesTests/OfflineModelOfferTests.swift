@@ -9,10 +9,10 @@ import XCTest
 /// told before a multi-gigabyte download starts is a promise, and on a device with no Apple
 /// Intelligence it is a different promise from the one on a device that has it.
 ///
-/// The third is the fallback: only the primary model carries an 8 GB floor, and a phone under it
-/// was being told no model runs on-device at all — untrue on any iPhone that can hold SmolVLM2.
-/// The tests below pin which model such a phone is offered, and that the fallback is subject to
-/// every check the primary is.
+/// The third is the fallback: a phone under the primary's 8 GB floor was being told no model runs
+/// on-device at all, and then, once that was fixed, was offered SmolVLM2 2.2B, which its memory
+/// refuses to load. The tests below pin which model such a phone is offered, that it fits a 6 GB
+/// phone's memory, and that the fallback is subject to every check the primary is.
 ///
 /// Nothing here touches the network, the filesystem or a real download: every input is a value.
 final class OfflineModelOfferTests: XCTestCase {
@@ -23,11 +23,11 @@ final class OfflineModelOfferTests: XCTestCase {
     /// the shipping catalog cannot quietly describe different phones.
     private let sizeBytes: Int64 = 3_583_088_661   // 3.6 GB
 
-    /// What a phone under the primary's floor should be offered: the first catalog entry after
-    /// the primary whose RAM floor it clears. Its measured download is *larger* than the
-    /// primary's — "smaller model" here means smaller memory floor, not a smaller file.
-    private let fallbackId = "mlx-community/SmolVLM2-2.2B-Instruct-mlx"
-    private let fallbackSize: Int64 = 4_498_568_233   // 4.5 GB
+    /// What a phone under the primary's floor should be offered: the first entry of
+    /// `LocalModelCatalog.smallPhonePreference` whose RAM floor it clears, a chat model that can
+    /// use tools and answers without a reasoning pause.
+    private let fallbackId = "mlx-community/Qwen2.5-3B-Instruct-4bit"
+    private let fallbackSize: Int64 = 1_747_851_324   // 1.7 GB
 
     private func inputs(ramGB: Double,
                         downloaded: [String] = [],
@@ -71,17 +71,58 @@ final class OfflineModelOfferTests: XCTestCase {
                                      primaryRequiredRAMGB: OfflineModelOffer.minimumRAMGB))
     }
 
-    /// The fallback is the first catalog entry, in picker order, that fits — not the smallest, not
-    /// an arbitrary one. Excluding the primary and the entry with the even higher floor, that is
-    /// SmolVLM2 2.2B on a 6 GB iPhone.
+    /// The fallback follows the small-phone preference, not picker order. Picker order put
+    /// SmolVLM2 2.2B first on a 6 GB iPhone (build 858): a vision model with no tool calling whose
+    /// 4.5 GB of weights the phone then refused to load.
     @MainActor
-    func testTheFallbackIsTheFirstCatalogEntryThatFits() {
-        let expected = LocalModelCatalog.entries.first {
-            $0.id.rawValue != modelId && $0.minimumRAMGB <= 6
+    func testTheFallbackIsTheFirstPreferredModelThatFits() {
+        let expected = OfflineModelOffer.catalogCandidates.first {
+            $0.modelId != modelId && $0.minimumRAMGB <= 6
         }
-        XCTAssertEqual(expected?.id.rawValue, fallbackId)
-        XCTAssertEqual(fallbackId, "mlx-community/SmolVLM2-2.2B-Instruct-mlx")
+        XCTAssertEqual(expected?.modelId, fallbackId)
+        XCTAssertEqual(LocalModelCatalog.smallPhonePreference.first?.rawValue, fallbackId)
         XCTAssertEqual(LocalLLMService.expectedDownloadBytes(for: fallbackId), fallbackSize)
+    }
+
+    /// Every preferred fallback is in the catalog and is one the catalog lists as trained for tool
+    /// calls, so the preference can't name a model that was removed or a vision-only one.
+    func testEveryPreferredFallbackIsACataloguedToolCandidate() {
+        XCTAssertFalse(LocalModelCatalog.smallPhonePreference.isEmpty)
+        for id in LocalModelCatalog.smallPhonePreference {
+            XCTAssertNotNil(LocalModelCatalog.entry(for: id), "\(id) is not in the catalog")
+            XCTAssertTrue(LocalModelCatalog.toolCandidateModelIDs.contains(id.rawValue),
+                          "\(id) is not a tool candidate")
+        }
+    }
+
+    /// The candidates are the whole catalog, each entry once: the preference reorders, never drops.
+    func testTheCandidatesAreTheWholeCatalogReordered() {
+        let candidates = OfflineModelOffer.catalogCandidates.map(\.modelId)
+        XCTAssertEqual(candidates.sorted(), LocalModelCatalog.entries.map(\.id.rawValue).sorted())
+        XCTAssertEqual(Set(candidates).count, candidates.count)
+    }
+
+    /// Every model a 6 GB iPhone can be offered fits that phone's memory once loaded: weights,
+    /// working set, the footprint already held and the gigabyte a small phone keeps back, under a
+    /// 4 GB kill limit. 4 GB is the 6 GB phone `LocalMemoryBudgetTests` uses, not a figure measured
+    /// on our hardware. SmolVLM2 2.2B was offered here before it carried an 8 GB floor and fails it.
+    func testEveryModelOfferedToASixGigabytePhoneFitsItsMemory() {
+        let gib: Int64 = 1_024 * 1_024 * 1_024
+        let held: Int64 = 300 * 1_024 * 1_024
+        let sixGBPhone = LocalMemoryBudget.Readings(availableBytes: 4 * gib - held, footprintBytes: held,
+                                                    recommendedWorkingSetBytes: 0, marketingRAMGB: 6)
+        let offered = LocalModelCatalog.entries.filter {
+            LocalLLMService.deviceMeetsRAMFloor($0.minimumRAMGB, marketingRAMGB: 6)
+        }
+        XCTAssertFalse(offered.isEmpty)
+        for entry in offered {
+            let fit = LocalMemoryBudget.fit(weightsBytes: entry.snapshot.weightsBytes,
+                                            workingBytes: MemoryHeadroom.workingOverheadBytes,
+                                            backing: .copied, readings: sixGBPhone)
+            XCTAssertTrue(fit.fits, "\(entry.id) is offered to a 6 GB phone but needs \(fit.neededBytes) bytes")
+        }
+        let smol = LocalModelCatalog.entry(for: LocalModelID("mlx-community/SmolVLM2-2.2B-Instruct-mlx"))
+        XCTAssertEqual(smol?.minimumRAMGB, 8)
     }
 
     /// `deviceTooSmall` survives, for the one device that deserves it: nothing in the catalog
@@ -122,22 +163,22 @@ final class OfflineModelOfferTests: XCTestCase {
                        .alreadyDownloaded(modelId: qwen))
     }
 
-    /// Storage is measured against what is actually being fetched. With the corrected sizes the
-    /// fallback is the bigger download of the two, so room enough for the primary is *not* room
-    /// enough for it — which is exactly the mistake a leaked primary size would make here.
+    /// Storage is measured against what is actually being fetched. The fallback is the smaller
+    /// download of the two, so room short of the primary is still room enough for it, which a
+    /// leaked primary size would refuse.
     func testTheFallbackStorageCheckUsesTheFallbacksOwnSize() {
         let tooLittle = fallbackSize + OfflineModelOffer.storageMarginBytes - 1
         XCTAssertEqual(verdict(inputs(ramGB: 6, freeDisk: tooLittle)),
                        .notEnoughStorage(neededBytes: fallbackSize + OfflineModelOffer.storageMarginBytes,
                                          freeBytes: tooLittle))
 
-        // Enough for the primary, short of the fallback: still a refusal, and the numbers quoted
-        // are the fallback's.
-        let enoughForPrimaryOnly = sizeBytes + OfflineModelOffer.storageMarginBytes
-        XCTAssertLessThan(enoughForPrimaryOnly, fallbackSize + OfflineModelOffer.storageMarginBytes)
-        XCTAssertEqual(verdict(inputs(ramGB: 6, freeDisk: enoughForPrimaryOnly)),
-                       .notEnoughStorage(neededBytes: fallbackSize + OfflineModelOffer.storageMarginBytes,
-                                         freeBytes: enoughForPrimaryOnly))
+        // Short of the primary, enough for the fallback: an offer, not a refusal.
+        let shortOfPrimary = sizeBytes + OfflineModelOffer.storageMarginBytes - 1
+        XCTAssertGreaterThan(shortOfPrimary, fallbackSize + OfflineModelOffer.storageMarginBytes)
+        XCTAssertEqual(verdict(inputs(ramGB: 6, freeDisk: shortOfPrimary)),
+                       .offerSmaller(modelId: fallbackId,
+                                     sizeBytes: fallbackSize,
+                                     primaryRequiredRAMGB: OfflineModelOffer.minimumRAMGB))
 
         // Exactly enough for the fallback is a yes.
         let justEnough = fallbackSize + OfflineModelOffer.storageMarginBytes
@@ -264,7 +305,7 @@ final class OfflineModelOfferTests: XCTestCase {
                                                           sizeBytes: fallbackSize)
         XCTAssertTrue(detail.contains("8 GB"),
                       "The full-size model's requirement is not named: \(detail)")
-        XCTAssertTrue(detail.contains("4.5 GB"),
+        XCTAssertTrue(detail.contains("1.7 GB"),
                       "The smaller download's size is not stated: \(detail)")
         XCTAssertTrue(detail.lowercased().contains("smaller"),
                       "The user must not think this is the full-size model: \(detail)")
