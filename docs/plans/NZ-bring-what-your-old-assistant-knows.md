@@ -8,8 +8,15 @@ single zip, its memories zip and the zip of zips; every other shape a named reas
 rules decision 3 names, and only for an import written to memory. A row the wearer asked to forget
 is shown and cannot be ticked: only the wearer saying the fact again lifts the tombstone. Tested
 against invented fixtures only. **Owed:** the check of the readers against one real export of each
-kind on the owner's own machine, outside the repo; P1 (the screen, Medical Compliance refusal and
-the organisation pin). P2 and P3 not started; P4 deferred. Drafted 2026-12-13, revised the same day
+kind on the owner's own machine, outside the repo. **P1 written 2026-12-18** (the screen; not yet compiled or run at
+this commit): Memory → "Bring memory from another
+assistant" (request with Copy, paste box, an export file read in place), the review sheet (grouped
+by state, "Keep N facts" with the count that won't fit), imported facts grouped by import with
+"Remove everything from this import", which now also takes the import back out of the knowledge
+graph (`BrainStore.removeImport(sourceRef:)`), refusals for Medical Compliance, the organisation's
+new `memoryImportAllowed` pin and memory switched off, and `AssistantImportUITests`. **Owed for
+P1:** the catalog sync and the 19 languages; a device pass with VoiceOver on a phone, in the
+phone-only build; the real-export check above. P2 and P3 not started; P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
@@ -298,6 +305,31 @@ is owed. Readings worth knowing:
 
 Done when: a pasted list and both export fixtures go from the Memory screen to kept facts and back
 out again on a phone, with VoiceOver, in the phone-only build.
+
+**As built (2026-12-18).** Everything above except the translations and the phone pass, which are
+owed. Readings worth knowing:
+- *Taking an import back reaches the knowledge graph.* `BrainStore.removeImport(sourceRef:)` deletes
+  the claims the import alone wrote (its `sourceRef`, origin `.imported`, observed once), the
+  `mentioned_in` edges into the import's own source node and that node, and the entities those
+  claims made that nothing else uses (no other edge, encounter or follow-up, and made no earlier
+  than the claim). A claim heard again since stays, with the import's observation taken off and
+  its citation cleared. No tombstone, as for the saved facts. Known limit: one import that states
+  the same claim twice leaves it observed once and uncited, because the schema does not count
+  observations per source. `ImportApplier.takeBack` calls both stores.
+- *The organisation's pin* is `SettingKey.memoryImportAllowed`, a ceiling that may only pin it off
+  (decision 4), in the app and the licence contract's allow-list. It has no settings row: the
+  import screen states the refusal.
+- *Order of refusals:* Medical Compliance, then the organisation, then memory switched off; each
+  is one sentence in place of the inputs (`AssistantImportAvailability`, pure). Every unreadable
+  input has its own sentence (`AssistantImportProblem`); a file over 4 GB, or an entry too large,
+  is "too large". Availability is asked again at Keep.
+- *The Memory screen* lists imported facts only under their import, never among the everyday
+  groups; after Keep it shows that import alone, with "Show everything". A fact corrected since is
+  the wearer's and leaves the group.
+- *The export file* is read where it is, inside its security scope and off the main thread, and
+  never copied into the app. Its conversations are counted and said, never brought in.
+- *Privacy copy:* the Memory screen's footer says an import is read on this phone and nothing is
+  sent. `PrivacyInfo.xcprivacy` is unchanged.
 
 ### P2 — "What's in your export" (suggestions, headless core then the screen; no model)
 
