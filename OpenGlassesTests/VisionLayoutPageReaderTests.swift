@@ -57,9 +57,13 @@ final class VisionLayoutPageReaderTests: XCTestCase {
         XCTAssertTrue(on.text.hasPrefix("## Blorvex Unit Servicing"))
     }
 
-    func testImportReadsScannedPagesLayoutFirstWithHeadingsOff() throws {
-        let reader = try XCTUnwrap(VaultImporter.defaultScanReader as? VisionLayoutPageReader,
-                                   "every scanned PDF page is read layout first")
+    func testImportKeepsTheLineReadingUntilTheMeasurement() {
+        XCTAssertTrue(VaultImporter.defaultScanReader is VisionScannedPageReader,
+                      "the layout-first reader takes over only on the Mac measurement (Plan MA P7)")
+    }
+
+    func testTheLayoutReadersDefaultsAreHeadingsOffAndTheLineReadingAsFallback() {
+        let reader = VisionLayoutPageReader()
         XCTAssertFalse(reader.headingPolicy.writesHeadings, "decision 8: headings written only on a measurement")
         XCTAssertTrue(reader.fallback is VisionScannedPageReader, "the line reading stays the fallback")
     }
