@@ -2216,6 +2216,11 @@ enum PrivacyLog {
         /// A write the memory gate would not keep (Plan LN): `detail` is the category
         /// (`MemorySensitivity.Category`) — never the fact, the key or who it was about.
         case declined
+        /// Memory brought from another assistant (Plan NZ): `importApplied` carries how many rows
+        /// ended one way (`count`) and the outcome's name (`detail`: kept, keptLocalOnly,
+        /// alreadyKnown, refused, didNotFit, failed, forgotten); `importRemoved` how many rows
+        /// one import's undo took back. Never a fact, a key or the import's id.
+        case importApplied, importRemoved
     }
 
     @discardableResult
@@ -2290,6 +2295,11 @@ enum PrivacyLog {
         /// fingerprinted; `count` is the office's sequence number; `operation` names what a busy
         /// review was showing, or which step refused or failed. Never the job or its file.
         case officeJob
+        /// Memory brought from another assistant (Plan NZ): a pasted list or an export file read
+        /// on the phone. `operation` is the layout recognised or the named reason it was not;
+        /// `count` is how many candidate facts, `total` how many conversations were counted.
+        /// Never a file name, a line or a title.
+        case assistantImport
     }
 
     enum TransferEvent: String {

@@ -1,0 +1,59 @@
+[
+  {
+    "conversation_id": "c-invented-1",
+    "title": "Invoice wording",
+    "create_time": 1767225600.0,
+    "update_time": 1767229200.0,
+    "current_node": "n3",
+    "mapping": {
+      "n0": { "id": "n0", "parent": null, "children": ["n1"], "message": null },
+      "n1": { "id": "n1", "parent": "n0", "children": ["n2"],
+              "message": { "author": { "role": "user" },
+                           "content": { "content_type": "user_editable_context",
+                                        "user_profile": "The person wrote this about themselves for every conversation.\nTheir words:\n```\nI run a two-person bike repair shop called Spoke & Pedal in Kettle Bay.\nI work with Ivo on wheel builds.\n```",
+                                        "user_instructions": "The person asked for answers like this.\nTheir words:\n```\nKeep answers short.\nAlways use metric units.\n```" },
+                           "metadata": { "is_visually_hidden_from_conversation": true } } },
+      "n2": { "id": "n2", "parent": "n1", "children": ["n3"],
+              "message": { "author": { "role": "user" }, "create_time": 1767225600.0,
+                           "content": { "content_type": "text", "parts": ["How do I word a late fee on an invoice?"] } } },
+      "n3": { "id": "n3", "parent": "n2",
+              "message": { "author": { "role": "assistant" }, "create_time": 1767225630.0,
+                           "content": { "content_type": "text", "parts": ["Say it plainly: the fee, the date it applies and how to avoid it."] } } }
+    }
+  },
+  {
+    "conversation_id": "c-invented-2",
+    "title": "Chain wear",
+    "create_time": 1767312000.0,
+    "update_time": 1767315600.0,
+    "current_node": "m3",
+    "mapping": {
+      "m1": { "id": "m1", "parent": null,
+              "message": { "author": { "role": "user" },
+                           "content": { "content_type": "user_editable_context",
+                                        "user_profile": "The person wrote this about themselves for every conversation.\nTheir words:\n```\nI run a two-person bike repair shop called Spoke & Pedal in Kettle Bay.\nI work with Ivo on wheel builds.\n```",
+                                        "user_instructions": "The person asked for answers like this.\nTheir words:\n```\nKeep answers short.\nAlways use metric units.\n```" } } },
+      "m2": { "id": "m2", "parent": "m1",
+              "message": { "author": { "role": "user" }, "create_time": 1767312000.0,
+                           "content": { "content_type": "text", "parts": ["When should a chain be replaced?", { "content_type": "image_asset_pointer", "asset_pointer": "file-invented" }] } } },
+      "m3": { "id": "m3", "parent": "m2",
+              "message": { "author": { "role": "assistant" }, "create_time": 1767312030.0,
+                           "content": { "content_type": "text", "parts": ["At about half a percent of stretch on a checker."] } } }
+    }
+  },
+  {
+    "conversation_id": "c-invented-3",
+    "title": "Weekend ride",
+    "create_time": 1767398400.0,
+    "update_time": 1767402000.0,
+    "current_node": "w2",
+    "mapping": {
+      "w1": { "id": "w1", "parent": null,
+              "message": { "author": { "role": "user" }, "create_time": 1767398400.0,
+                           "content": { "content_type": "text", "parts": ["Suggest a flat loop near the coast."] } } },
+      "w2": { "id": "w2", "parent": "w1",
+              "message": { "author": { "role": "tool" }, "create_time": 1767398430.0,
+                           "content": { "content_type": "tether_browsing_display", "result": "" } } }
+    }
+  }
+]

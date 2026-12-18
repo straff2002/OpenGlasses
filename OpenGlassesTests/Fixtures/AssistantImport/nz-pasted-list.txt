@@ -1,0 +1,23 @@
+Here is everything I remember about you:
+
+```text
+## Work
+[2026-03-02] - Runs a two-person bike repair shop called Spoke & Pedal in Kettle Bay.
+[2026-05-11] - Prefers invoices in NZD.
+- Works with Ivo, who does the wheel builds.
+1. Shop hours: Tuesday to Saturday, eight till five.
+
+## Preferences
+[unknown] - Likes short answers with the conclusion first.
+[2026-06-20] - Always use metric units.
+* Keep answers short.
+
+## Health
+[2026-04-01] - Allergic to penicillin.
+
+## Bikes
+Rides a steel touring bike to work most days. Is learning to build wheels from Ivo.
+
+---
+[2026-03-02] - Runs a two-person bike repair shop called Spoke & Pedal in Kettle Bay.
+```

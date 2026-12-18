@@ -1,0 +1,11 @@
+[
+  {
+    "conversations_memory": "Rua runs a two-person bike repair shop called Spoke & Pedal in Kettle Bay. Prefers short answers with the conclusion first. Works with Ivo, who does the wheel builds.\n\nAllergic to penicillin.",
+    "memory_files": [
+      { "path": "/profile.md",
+        "content": "## Shop\n- Shop hours: Tuesday to Saturday, eight till five.\n- Prefers invoices in NZD.",
+        "updated_at": "2026-05-11T00:00:00Z" }
+    ],
+    "account_uuid": "00000000-0000-4000-8000-0000000000aa"
+  }
+]
