@@ -29,9 +29,9 @@ conversation. `ExportConversationReader` reads every conversation of either layo
 (the thread the wearer saw, text only); `ExportSurvey` is pure and states its signals, thresholds,
 scores and order. Unit and UI tests pass on a simulator, Release build clean. Strings in the catalog's 15
 languages, in their own commit. Run over one real ChatGPT export (540 conversations, read in about
-11 s on a Mac): every conversation read, 38 trips and 3 projects suggested; how many of the 38 are
-real trips is not yet checked. **Owed for P2:** that check, a phone pass with VoiceOver on a real
-export, and the Claude layout checked against a real Claude export. P3 not started; P4 deferred. Drafted 2026-12-13, revised the same day
+11 s on a Mac): every conversation read, 3 projects, and 9 trips after the rule was tightened
+against the wearer's marks (6 of them real, every real trip found). **Owed for P2:** a phone pass
+with VoiceOver on a real export, and the Claude layout checked against a real Claude export. P3 not started; P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
@@ -409,16 +409,22 @@ waits for P4 (decision 2). Readings worth knowing:
   conversations both open the screen, each with a sentence for what is missing. Only a file with
   neither gives P1's sentence instead.
 - *The survey's rules* (`ExportSurvey`, all in one place; word lists in `ExportSurvey.Words`,
-  English first). A trip needs two of: at least 2 distinct day markers opening a short line
-  (at most 160 characters) of a reply ("Day 2", a weekday, an ISO, numeric or month-name date);
-  at least 3 place-like names (one to three capitalised words after a place preposition, or alone
-  after a day marker; no gazetteer); at least 2 travel-word groups. Its date is the earliest date
+  English first). A trip needs somewhere to stay mentioned at least twice (hotel, accommodation,
+  Airbnb…), a way of getting there at least once (flight, airport, ferry, itinerary…), and one
+  of: at least 2 distinct day markers opening a short line (at most 160 characters) of a reply
+  ("Day 2", a weekday, an ISO, numeric or month-name date); at least 3 place-like names (one to
+  three capitalised words after a place preposition, or alone after a day marker; no gazetteer).
+  "Train", "ticket", "check-in" and "boarding" alone are not travel words: each also names
+  everyday work. The rule was first "two of day markers, places and two travel words"; on one
+  real ChatGPT export that suggested 38 trips, of which the wearer marked 7 as real (two of them
+  one trip). With the stay-and-getting-there gate it suggests 9, every real trip among them (the
+  second conversation of the two-conversation trip drops out), and 3 that are not. Its date is the earliest date
   written in it on or after the day it began and within two years, else its last activity;
   today or later is upcoming, within 90 days before now is recent. A project is a conversation
   the wearer wrote in on at least 4 separate days, or at least 2 conversations with the same
   normalised title (case, accents and punctuation folded; trailing numbers and "part",
   "continued" dropped; "New chat" never grouped). A trip is never also a project. Scores: trip
-  3 per day marker (≤10), 2 per place (≤10), 2 per travel word (≤8), 3 if long (3,000 characters
+  3 per day marker (≤10), 2 per place (≤10), 2 per travel-word group (≤8), 3 if long (3,000 characters
   or 8 turns); project 2 per day (≤30) when revisited, 5 per conversation (≤10) when sharing a
   title, 3 if long. Order: trips upcoming, recent, old; then score; then date (upcoming soonest
   first, others newest first); then place in the export. Then projects by score, newest, place.
