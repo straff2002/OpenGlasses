@@ -17,6 +17,11 @@ struct AssistantImportSession {
     var availability: @MainActor () -> AssistantImportAvailability = { .current }
     /// Debug builds' UI test only: text already in the paste box when the screen opens.
     var initialPaste: String = ""
+    #if DEBUG
+    /// Debug builds' UI test only: an invented export the file button reads in place of Files,
+    /// which a UI test cannot drive.
+    var fixtureExport: Data?
+    #endif
 
     /// The review of `candidates` against what the shared set holds now (decision 6: shared).
     func review(_ candidates: [ImportCandidate]) -> ImportReview {
