@@ -34,6 +34,22 @@ struct MemoryView: View {
                 }
             }
 
+            if model.importFilter != nil {
+                Section {
+                    Button("Show everything") { model.showEverything() }
+                } footer: {
+                    Text("Showing only the facts this import brought.")
+                }
+            }
+
+            if let removal = model.lastImportRemoval {
+                Section {
+                    OGNotice(text: MemoryScreenModel.removedImportMessage(removal), systemImage: "checkmark.circle")
+                        .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+                        .accessibilityIdentifier("memory.import.removed")
+                }
+            }
+
             if model.showingSensitiveOnly {
                 Section {
                     Button("Show everything") { model.finishSensitiveReview() }
@@ -48,7 +64,7 @@ struct MemoryView: View {
                 } description: {
                     Text("Say \u{201C}remember that…\u{201D} and Avenkin will keep it here, where you can correct or forget it.")
                 }
-            } else if model.sections.isEmpty {
+            } else if model.showsNoResults {
                 ContentUnavailableView.search(text: model.query)
             }
 
@@ -80,7 +96,26 @@ struct MemoryView: View {
                 }
             }
 
-            if model.query.isEmpty, !model.sections.contains(where: { $0.group == .unfinished }) {
+            // Plan NZ P1: what each import brought, together, so it can be taken back whole.
+            ForEach(model.importGroups) { group in
+                Section {
+                    rows(group.facts)
+                    Button(role: .destructive) {
+                        model.requestRemoveImport(group)
+                    } label: {
+                        Label("Remove everything from this import", systemImage: "trash")
+                    }
+                    .accessibilityHint(Text(verbatim: MemoryScreenModel.removeImportMessage(group)))
+                    .accessibilityIdentifier("memory.import.remove")
+                } header: {
+                    Text(verbatim: MemoryScreenModel.importTitle(group))
+                } footer: {
+                    Text("Brought from another assistant.")
+                }
+            }
+
+            if model.query.isEmpty, model.importFilter == nil,
+               !model.sections.contains(where: { $0.group == .unfinished }) {
                 Section {
                     goalsLink
                 } header: {
@@ -88,16 +123,47 @@ struct MemoryView: View {
                 }
             }
 
+            if model.offersImport, let session = model.importSession {
+                Section {
+                    NavigationLink {
+                        AssistantImportView(session: session) { importID in
+                            model.reload()
+                            if let importID { model.showImport(importID) }
+                        }
+                    } label: {
+                        Label("Bring memory from another assistant", systemImage: "square.and.arrow.down")
+                    }
+                    .accessibilityHint("Paste what another assistant remembers about you, or choose its export file. You choose each fact before anything is kept.")
+                    .accessibilityIdentifier("memory.import")
+                }
+            }
+
             Section {
                 EmptyView()
             } footer: {
-                Text("Stored on this iPhone. Forgetting removes a fact from every place Avenkin keeps it and says where a copy may remain. Conversations are kept separately in History.")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Stored on this iPhone. Forgetting removes a fact from every place Avenkin keeps it and says where a copy may remain. Conversations are kept separately in History.")
+                    Text("Memory brought from another assistant is read on this iPhone, and nothing is sent anywhere.")
+                }
             }
         }
         .navigationTitle("Memory")
         .searchable(text: $model.query)
         .ogFormStyle()
         .onAppear { model.reload() }
+        .onDisappear { model.lastImportRemoval = nil }
+        .confirmationDialog(Text("Remove this import?"),
+                            isPresented: Binding(get: { model.pendingImportRemoval != nil },
+                                                 set: { if !$0 { model.cancelRemoveImport() } }),
+                            titleVisibility: .visible,
+                            presenting: model.pendingImportRemoval) { group in
+            Button("Remove \(group.facts.count) facts", role: .destructive) {
+                model.confirmRemoveImport()
+            }
+            Button("Cancel", role: .cancel) { model.cancelRemoveImport() }
+        } message: { group in
+            Text(verbatim: MemoryScreenModel.removeImportMessage(group))
+        }
         .refreshable { model.reload() }
         .sheet(item: Binding(get: { model.pendingForget.map(ForgetSheetItem.init) },
                              set: { if $0 == nil { model.cancelForget() } })) { item in

@@ -80,7 +80,7 @@ enum AssistantImportProblem: Equatable, Sendable {
     }
 
     /// The problem with a file's reading, or nil when it gave candidates to review.
-    static func file(_ result: Result<ExportArchiveReader.Reading, ExportArchiveReader.FailureReason>) -> AssistantImportProblem? {
+    static func reading(_ result: Result<ExportArchiveReader.Reading, ExportArchiveReader.FailureReason>) -> AssistantImportProblem? {
         switch result {
         case .failure(.entryTooLarge):
             return .fileTooLarge

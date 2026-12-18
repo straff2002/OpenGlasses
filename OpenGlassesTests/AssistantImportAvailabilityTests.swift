@@ -59,12 +59,12 @@ final class AssistantImportAvailabilityTests: XCTestCase {
 
     func testEveryFileFailureHasASentenceAndTooLargeIsOne() {
         for reason in ExportArchiveReader.FailureReason.allCases {
-            let problem = AssistantImportProblem.file(.failure(reason))
+            let problem = AssistantImportProblem.reading(.failure(reason))
             XCTAssertNotNil(problem, reason.rawValue)
             XCTAssertFalse(problem?.sentence.isEmpty ?? true, reason.rawValue)
         }
-        XCTAssertEqual(AssistantImportProblem.file(.failure(.entryTooLarge)), .fileTooLarge)
-        XCTAssertEqual(AssistantImportProblem.file(.failure(.notAZip)), .file(.notAZip))
+        XCTAssertEqual(AssistantImportProblem.reading(.failure(.entryTooLarge)), .fileTooLarge)
+        XCTAssertEqual(AssistantImportProblem.reading(.failure(.notAZip)), .file(.notAZip))
     }
 
     func testTheMemoryElsewhereSentencesNameTheMemoriesFile() {
@@ -75,13 +75,13 @@ final class AssistantImportAvailabilityTests: XCTestCase {
     func testAnExportWithNothingToBringIsSaidPerKind() throws {
         let empty = ExportArchiveReader.Reading(kind: .chatGPT, layout: .chatGPTSingleFile, candidates: [],
                                                 leftOut: 0, conversationCount: 3)
-        XCTAssertEqual(AssistantImportProblem.file(.success(empty)), .nothingFoundInExport(.chatGPT))
+        XCTAssertEqual(AssistantImportProblem.reading(.success(empty)), .nothingFoundInExport(.chatGPT))
         XCTAssertTrue(AssistantImportProblem.nothingFoundInExport(.chatGPT).sentence.contains("paste"),
                       "a ChatGPT export with nothing in it points at the paste route")
 
         let reading = try ExportArchiveReader.read(data: AssistantImportFixtures.claudeSingle()).get()
         XCTAssertFalse(reading.candidates.isEmpty)
-        XCTAssertNil(AssistantImportProblem.file(.success(reading)))
+        XCTAssertNil(AssistantImportProblem.reading(.success(reading)))
     }
 
     func testAFileOverFourGigabytesIsTooLarge() {

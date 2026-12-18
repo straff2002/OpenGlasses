@@ -33,6 +33,18 @@ final class MemoryScreenModel: ObservableObject {
     /// out once per load (read-only — nothing is deleted or moved by it).
     @Published private(set) var sensitiveFactIDs: Set<MemoryFactID> = []
 
+    /// Plan NZ P1: one import's facts, which the screen shows on their own when set — the way
+    /// back from a Keep. Cleared by "Show everything".
+    @Published private(set) var importFilter: String?
+    /// The import the wearer asked to remove and has not yet confirmed.
+    @Published var pendingImportRemoval: ImportGroup?
+    /// The outcome of the last import removal, shown until dismissed.
+    @Published var lastImportRemoval: ImportApplier.Removal?
+
+    /// Where "Bring memory from another assistant" reads and writes. Nil when there is no
+    /// semantic store, which hides the row.
+    var importSession: AssistantImportSession?
+
     private let repository: MemoryFactRepository
     private let forgetter: MemoryFactForgetter?
     /// The saved threads, for the "From this conversation" row. Empty when no conversation store
@@ -47,12 +59,14 @@ final class MemoryScreenModel: ObservableObject {
 
     init(repository: MemoryFactRepository, forgetter: MemoryFactForgetter?,
          corrector: MemoryFactCorrector?, initialQuery: String = "",
-         reviewDefaults: UserDefaults = .standard) {
+         reviewDefaults: UserDefaults = .standard,
+         importSession: AssistantImportSession? = nil) {
         self.repository = repository
         self.forgetter = forgetter
         self.corrector = corrector
         self.query = initialQuery
         self.reviewDefaults = reviewDefaults
+        self.importSession = importSession
     }
 
     func reload() {
@@ -95,12 +109,109 @@ final class MemoryScreenModel: ObservableObject {
         return MemoryFactRepository.search(pool, query: query)
     }
 
+    /// The everyday groups. Imported facts are not here: they are listed under their import
+    /// (`importGroups`), so one import can be seen, and taken back, as a whole. While the screen
+    /// shows one import (`importFilter`), there are no other groups.
     var sections: [Section] {
-        MemoryFactGrouper.grouped(visibleFacts).map { Section(group: $0.group, facts: $0.facts) }
+        guard importFilter == nil else { return [] }
+        let everyday = visibleFacts.filter { Self.importID(of: $0) == nil }
+        return MemoryFactGrouper.grouped(everyday).map { Section(group: $0.group, facts: $0.facts) }
+    }
+
+    // MARK: - Imports (Plan NZ P1)
+
+    /// The facts one import brought, from the saved facts and the knowledge graph alike.
+    struct ImportGroup: Identifiable, Equatable {
+        let importID: String
+        /// Newest first, as every group.
+        let facts: [MemoryFact]
+        /// When the import was kept: its earliest fact.
+        let keptAt: Date
+        var id: String { importID }
+    }
+
+    /// The import a fact came from: origin `.imported` and `sourceRef` `import:<id>`. A fact the
+    /// wearer corrected since is theirs (origin `.toldMe`) and belongs to no import.
+    nonisolated static func importID(of fact: MemoryFact) -> String? {
+        guard fact.origin == .imported, let ref = fact.sourceRef else { return nil }
+        let prefix = ImportApplier.sourceRef(importID: "")
+        guard ref.hasPrefix(prefix) else { return nil }
+        let id = String(ref.dropFirst(prefix.count))
+        return id.isEmpty ? nil : id
+    }
+
+    /// One group per import among the visible facts, the newest import first; only the shown
+    /// import while `importFilter` is set.
+    var importGroups: [ImportGroup] {
+        let tagged: [(id: String, fact: MemoryFact)] = visibleFacts.compactMap { fact in
+            guard let id = Self.importID(of: fact) else { return nil }
+            return (id: id, fact: fact)
+        }
+        let byImport = Dictionary(grouping: tagged, by: { $0.id })
+        return byImport.compactMap { id, members -> ImportGroup? in
+            if let importFilter, importFilter != id { return nil }
+            let facts = MemoryFactRepository.ordered(members.map { $0.fact })
+            let keptAt = facts.map(\.createdAt).min() ?? .distantPast
+            return ImportGroup(importID: id, facts: facts, keptAt: keptAt)
+        }
+        .sorted { $0.keptAt != $1.keptAt ? $0.keptAt > $1.keptAt : $0.importID < $1.importID }
+    }
+
+    /// Show only this import's facts: the way back from a Keep.
+    func showImport(_ importID: String) {
+        query = ""
+        importFilter = importID
+    }
+
+    func showEverything() { importFilter = nil }
+
+    /// Whether the "Bring memory from another assistant" row is offered: there is somewhere to
+    /// write, and the wearer is looking at the whole list.
+    var offersImport: Bool { importSession != nil && importFilter == nil && query.isEmpty && !showingSensitiveOnly }
+
+    func requestRemoveImport(_ group: ImportGroup) {
+        guard importSession != nil else { return }
+        pendingImportRemoval = group
+    }
+
+    func cancelRemoveImport() { pendingImportRemoval = nil }
+
+    /// Remove everything the pending import wrote: its facts and what it fed the knowledge graph.
+    @discardableResult
+    func confirmRemoveImport() -> ImportApplier.Removal? {
+        guard let group = pendingImportRemoval, let importSession else { return nil }
+        pendingImportRemoval = nil
+        let removal = importSession.takeBack(importID: group.importID)
+        if importFilter == group.importID { importFilter = nil }
+        lastImportRemoval = removal
+        reload()
+        return removal
+    }
+
+    /// The import group's heading: "Imported 18 Dec 2026".
+    static func importTitle(_ group: ImportGroup) -> String {
+        let day = group.keptAt.formatted(date: .abbreviated, time: .omitted)
+        return String(localized: "Imported \(day)",
+                      comment: "Memory screen: heading of the facts brought from another assistant in one import. The value is the date the import was kept.")
+    }
+
+    /// The confirmation's message: how many facts the removal takes.
+    static func removeImportMessage(_ group: ImportGroup) -> String {
+        String(localized: "This removes the \(group.facts.count) facts this import brought. Facts you corrected since stay.",
+               comment: "Memory screen: confirmation before removing everything one import from another assistant brought. The number is how many facts it removes.")
+    }
+
+    /// What the removal did, said after it.
+    static func removedImportMessage(_ removal: ImportApplier.Removal) -> String {
+        String(localized: "Removed \(removal.facts + removal.connections) facts from this import.",
+               comment: "Memory screen: shown after removing one import from another assistant. The number is how many facts and connections were removed.")
     }
 
     /// Nothing saved anywhere and nothing unreadable: the teaching empty state.
     var showsEmptyState: Bool { listing.facts.isEmpty && listing.isComplete }
+
+    /// Facts are saved, and none matches what is shown: the search found nothing.
+    var showsNoResults: Bool { !showsEmptyState && sections.isEmpty && importGroups.isEmpty }
 
     /// One line per source that could not be read, so a partial list never reads as the whole.
     var statusMessages: [String] {

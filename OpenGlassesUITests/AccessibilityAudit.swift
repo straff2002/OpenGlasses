@@ -57,6 +57,8 @@ enum LaunchState: String {
     case vaultAuthoring = "-OGUITestVaultAuthoring"
     /// A subscriber's phone with no vault, and the setup it offers (Plan NN P1).
     case vaultSetup = "-OGUITestVaultSetup"
+    /// The Memory screen over the run's own stores, with an invented paste ready to import (Plan NZ P1).
+    case assistantImport = "-OGUITestAssistantImport"
     /// The live-hints demo asks its first question and then stays as it is, for an audit.
     case liveHintsDemoHeld = "-OGUITestLiveHintsDemoHeld"
     /// The report screen on made-up reports (Plan NO P2).
