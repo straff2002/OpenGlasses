@@ -27,9 +27,11 @@ file now opens "What's in your export": the counts, the lines about the wearer (
 unchanged from there), the trips and projects the survey noticed, and a search by title over every
 conversation. `ExportConversationReader` reads every conversation of either layout into one shape
 (the thread the wearer saw, text only); `ExportSurvey` is pure and states its signals, thresholds,
-scores and order. Unit and UI tests pass on a simulator, Release build clean. **Owed for P2:** the
-catalog (the new strings in every language), a phone pass with VoiceOver on a real export, and the
-Claude layout checked against a real Claude export. P3 not started; P4 deferred. Drafted 2026-12-13, revised the same day
+scores and order. Unit and UI tests pass on a simulator, Release build clean. Strings in the catalog's 15
+languages, in their own commit. Run over one real ChatGPT export (540 conversations, read in about
+11 s on a Mac): every conversation read, 38 trips and 3 projects suggested; how many of the 38 are
+real trips is not yet checked. **Owed for P2:** that check, a phone pass with VoiceOver on a real
+export, and the Claude layout checked against a real Claude export. P3 not started; P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
