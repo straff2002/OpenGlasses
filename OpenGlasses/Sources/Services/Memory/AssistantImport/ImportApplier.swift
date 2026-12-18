@@ -107,6 +107,34 @@ enum ImportApplier {
         return counts
     }
 
+    // MARK: - Taking one import back (Plan NZ P1)
+
+    /// Takes back what one import fed the knowledge graph; returns how many edges went.
+    /// Injectable like `BrainFeed`; the app passes `brainRemoval(BrainStore.shared)`.
+    typealias BrainRemoval = @MainActor (_ sourceRef: String) -> Int
+
+    static func brainRemoval(_ brain: BrainStore) -> BrainRemoval {
+        { sourceRef in brain.removeImport(sourceRef: sourceRef) }
+    }
+
+    /// What taking one import back removed.
+    struct Removal: Equatable, Sendable {
+        /// Saved facts (`SemanticMemoryStore.removeImport(id:)`).
+        var facts = 0
+        /// Knowledge-graph edges (`BrainStore.removeImport(sourceRef:)`).
+        var connections = 0
+    }
+
+    /// "Remove everything from this import": the facts it wrote and what it fed the knowledge
+    /// graph, both by its `sourceRef`. An undo, not a forget: no tombstone is left in either store.
+    static func takeBack(importID: String, from store: SemanticMemoryStore,
+                         brain: BrainRemoval) -> Removal {
+        guard !importID.isEmpty else { return Removal() }
+        let facts = store.removeImport(id: importID)
+        let connections = brain(sourceRef(importID: importID))
+        return Removal(facts: facts, connections: connections)
+    }
+
     /// Counts and outcome names only; never a line, a key or the import's id.
     private static func log(_ counts: Counts) {
         let outcomes: [(String, Int)] = [

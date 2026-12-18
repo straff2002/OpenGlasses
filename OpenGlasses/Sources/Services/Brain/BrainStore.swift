@@ -392,6 +392,112 @@ final class BrainStore: ObservableObject {
         """).first?.id
     }
 
+    /// Take back what one import fed the graph (Plan NZ P1): the claims `ingest` wrote with
+    /// `sourceRef` (`import:<id>`), the `mentioned_in` edges that point at the import, and the
+    /// entities only those edges used. Returns how many edges went.
+    ///
+    /// Only what the import alone put there goes:
+    /// - A claim is deleted when it carries this `sourceRef`, was written as `.imported` and was
+    ///   observed once. A claim heard again since (from another source, or the wearer saying it)
+    ///   stays, with the import's observation taken off its count and its citation of the import
+    ///   cleared, because `addEdge` keeps the first source only and the other is not recorded.
+    ///   A claim another source wrote first never carried this `sourceRef` and is not touched.
+    /// - An entity goes only when it is an end of a claim that went, was made by that claim
+    ///   (`upsertEntity` stamps it just after the claim's time is taken, so one made earlier was
+    ///   already here), and nothing else uses it: no remaining edge, encounter or follow-up. So a
+    ///   node another source also references, or that was here before, stays. The people a
+    ///   `mentioned_in` edge starts from were known before the import by construction, and stay.
+    ///
+    /// No tombstone is left: this is an undo, not a forget, as in
+    /// `SemanticMemoryStore.removeImport(id:)`. Known limit: one import that states the same claim
+    /// twice leaves it observed once and uncited, since the schema does not count observations per
+    /// source.
+    @discardableResult
+    func removeImport(sourceRef: String) -> Int {
+        guard !sourceRef.isEmpty else { return 0 }
+        let ref = escapedSQL(sourceRef)
+        let imported = escapedSQL(MemoryOrigin.imported.storageValue ?? "")
+        /// Each end of a claim that goes, with the earliest time a claim using it was written.
+        var ends: [String: Double] = [:]
+        var doomed: [String] = []
+        var detached: [String] = []
+
+        var stmt: OpaquePointer?
+        let claims = """
+        SELECT id, src_id, dst_id, observations, origin, created_at FROM edges
+        WHERE source_ref = '\(ref)'
+        """
+        if sqlite3_prepare_v2(db, claims, -1, &stmt, nil) == SQLITE_OK {
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                let id = String(cString: sqlite3_column_text(stmt, 0))
+                let observations = Int(sqlite3_column_int(stmt, 3))
+                let origin = sqlite3_column_type(stmt, 4) != SQLITE_NULL
+                    ? String(cString: sqlite3_column_text(stmt, 4)) : nil
+                if observations <= 1, origin == imported {
+                    doomed.append(id)
+                    let written = sqlite3_column_double(stmt, 5)
+                    for end in [String(cString: sqlite3_column_text(stmt, 1)),
+                                String(cString: sqlite3_column_text(stmt, 2))] {
+                        ends[end] = min(ends[end] ?? written, written)
+                    }
+                } else {
+                    detached.append(id)
+                }
+            }
+        }
+        sqlite3_finalize(stmt)
+
+        // The import's own source node, and every "mentioned in this import" edge into it.
+        let sourceNode = entityId(kind: "import", name: sourceRef)
+        var mentions: [String] = []
+        if let sourceNode {
+            stmt = nil
+            let sql = "SELECT id FROM edges WHERE dst_id = ? AND relation = 'mentioned_in'"
+            if sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK {
+                sqlite3_bind_text(stmt, 1, sourceNode, -1, SQLITE_TRANSIENT)
+                while sqlite3_step(stmt) == SQLITE_ROW {
+                    mentions.append(String(cString: sqlite3_column_text(stmt, 0)))
+                }
+            }
+            sqlite3_finalize(stmt)
+        }
+
+        exec("BEGIN IMMEDIATE")
+        var applied = true
+        for id in doomed + mentions where applied {
+            applied = exec("DELETE FROM edges WHERE id = '\(escapedSQL(id))'")
+        }
+        for id in detached where applied {
+            applied = exec("""
+            UPDATE edges SET source_ref = NULL, observations = MAX(1, observations - 1)
+            WHERE id = '\(escapedSQL(id))'
+            """)
+        }
+        if applied, let sourceNode {
+            applied = exec("DELETE FROM entities WHERE id = '\(escapedSQL(sourceNode))'")
+        }
+        // A claim's ends that it made and nothing else uses. 50 ms covers a wall clock that
+        // steps between the claim's stamp and the entity's.
+        for (entity, written) in ends.sorted(by: { $0.key < $1.key }) where applied && entity != sourceNode {
+            let id = escapedSQL(entity)
+            applied = exec("""
+            DELETE FROM entities WHERE id = '\(id)' AND created_at >= \(Self.number(written - 0.05))
+              AND NOT EXISTS (SELECT 1 FROM edges WHERE src_id = '\(id)' OR dst_id = '\(id)')
+              AND NOT EXISTS (SELECT 1 FROM encounters WHERE lower(person) = entities.normalized)
+              AND NOT EXISTS (SELECT 1 FROM needs WHERE lower(person) = entities.normalized)
+            """)
+        }
+        guard applied else {
+            exec("ROLLBACK")
+            PrivacyLog.store(.brain, .deleteFailed, count: doomed.count + mentions.count)
+            return 0
+        }
+        exec("COMMIT")
+        let removed = doomed.count + mentions.count
+        PrivacyLog.store(.brain, .importRemoved, count: removed, total: detached.count)
+        return removed
+    }
+
     private func edgeSourceID(_ id: String) -> String? {
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, "SELECT src_id FROM edges WHERE id = ?", -1, &stmt, nil) == SQLITE_OK else { return nil }
