@@ -50,8 +50,8 @@ enum PastedMemoryParser {
         var leftOut = 0
         var cut = 0
         var duplicates = 0
-        for piece in pieces {
-            for candidate in lines(of: piece) {
+        for (pieceIndex, piece) in pieces.enumerated() {
+            for candidate in lines(of: piece, index: pieceIndex) {
                 let fingerprint = MemoryTombstone.normalise(candidate.text)
                 guard !fingerprint.isEmpty else { continue }
                 guard seen.insert(fingerprint).inserted else {
@@ -71,14 +71,15 @@ enum PastedMemoryParser {
 
     // MARK: - Lines
 
-    /// Every candidate line of one piece, in order, before de-duplication and the limit.
-    static func lines(of piece: Piece) -> [ImportCandidate] {
+    /// Every candidate line of one piece, in order, before de-duplication and the limit. `index`
+    /// is the piece's place among the pieces of one import.
+    static func lines(of piece: Piece, index: Int = 0) -> [ImportCandidate] {
         let unified = piece.text
             .replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
         var category = cleanedHeading(piece.category ?? "")
         var out: [ImportCandidate] = []
-        for (index, raw) in unified.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
+        for (number, raw) in unified.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
             var line = String(raw).trimmingCharacters(in: .whitespaces)
             if line.isEmpty || isFence(line) || isRule(line) { continue }
             if let heading = markdownHeading(line) {
@@ -109,8 +110,8 @@ enum PastedMemoryParser {
             for sentence in marked ? [line] : sentences(in: line) {
                 let (text, wasCut) = cutToLimit(sentence)
                 out.append(ImportCandidate(text: text, category: category, savedOn: savedOn,
-                                           lineNumber: index + 1, source: piece.source,
-                                           wasCut: wasCut))
+                                           lineNumber: number + 1, source: piece.source,
+                                           wasCut: wasCut, pieceIndex: index))
             }
         }
         return out
