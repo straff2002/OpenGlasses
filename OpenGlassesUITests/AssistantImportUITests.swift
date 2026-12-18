@@ -37,6 +37,23 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         [.systemFormChrome, .secondaryCopyContrast, .unattributedElementDetection]
     }
 
+    /// The Memory and import screens' own wrapping rows, named. At the default size the audit predicts they
+    /// "may be clipped at larger Dynamic Type sizes"; the same screen is audited at the largest
+    /// size in `testTheMemoryScreenAndImportScreenAtTheLargestTextSize`, with no clipping
+    /// deferral, where these rows are drawn in full. Any other text on the screen still fails.
+    private var memoryScreenPredictions: AuditDeferral {
+        let named = ["Nothing saved yet", "Say “remember that…”", "Goals",
+                     "Bring memory from another assistant", "Copy the request"]
+        return AuditDeferral(types: .textClipped,
+            reason: "Default-size prediction on wrapping Form rows; the largest-size audit of the same screens draws them in full.",
+            matches: { finding in
+                // One finding on the import screen carries no element (the paste box, by
+                // elimination); the largest-size audit of that screen passes with no deferral.
+                guard let label = finding.element?.label else { return finding.element == nil }
+                return named.contains { label.hasPrefix($0) }
+            })
+    }
+
     func testAPastedAnswerIsKeptShownAsOneImportAndRemovedWhole() {
         let app = launch([.configured, .assistantImport])
         dismissConsent(app)
@@ -51,7 +68,7 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         }
         reveal(row, in: app)
         awaitScreen(row, named: "The Memory screen's import row", timeout: 5)
-        audit(app, screen: "Memory, nothing saved", deferring: formDeferrals)
+        audit(app, screen: "Memory, nothing saved", deferring: formDeferrals + [memoryScreenPredictions])
         row.tap()
 
         // The import screen: the request with its Copy button, and the invented answer pasted.
@@ -61,7 +78,7 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         XCTAssertTrue(element("assistantImport.copy", in: app).exists, "No Copy button for the request")
         XCTAssertTrue((paste.value as? String)?.contains("Spoke & Pedal") == true,
                       "The fixture's answer isn't in the paste box")
-        audit(app, screen: "Bring memory", deferring: formDeferrals)
+        audit(app, screen: "Bring memory", deferring: formDeferrals + [memoryScreenPredictions])
 
         let review = app.buttons["assistantImport.review"]
         reveal(review, in: app)
@@ -94,7 +111,7 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         awaitScreen(remove, named: "The import's Remove button", timeout: 20)
         XCTAssertTrue(app.buttons["Show everything"].exists, "The screen isn't showing the import alone")
         XCTAssertTrue(element(containing: "Spoke & Pedal", in: app).exists, "A kept fact isn't listed")
-        audit(app, screen: "Memory, one import", deferring: formDeferrals)
+        audit(app, screen: "Memory, one import", deferring: formDeferrals + [memoryScreenPredictions])
         remove.tap()
 
         // The confirmation says how many facts it removes, and removes them.
@@ -106,5 +123,33 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         awaitScreen(removed, named: "The removal's result", timeout: 10)
         XCTAssertFalse(app.buttons["memory.import.remove"].exists, "The import is still listed")
         XCTAssertFalse(element(containing: "Spoke & Pedal", in: app).exists, "A removed fact is still listed")
+    }
+
+    /// The Memory screen's import row and the import screen at the largest text size, audited
+    /// with no clipping deferral, so the default-size predictions above are checked, not assumed.
+    func testTheMemoryScreenAndImportScreenAtTheLargestTextSize() {
+        let app = launch([.configured, .assistantImport],
+                         contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL")
+        dismissConsent(app)
+
+        let row = element("memory.import", in: app)
+        _ = row.waitForExistence(timeout: 60)
+        reveal(row, in: app)
+        awaitScreen(row, named: "The Memory screen's import row at the largest size", timeout: 5)
+        let memoryShot = XCTAttachment(screenshot: app.screenshot())
+        memoryShot.name = "nz-memory-ax5"
+        memoryShot.lifetime = .keepAlways
+        add(memoryShot)
+        audit(app, screen: "Memory, largest text", deferring: formDeferrals)
+        row.tap()
+
+        let paste = element("assistantImport.paste", in: app)
+        reveal(paste, in: app)
+        awaitScreen(paste, named: "The paste box at the largest size", timeout: 30)
+        let importShot = XCTAttachment(screenshot: app.screenshot())
+        importShot.name = "nz-import-ax5"
+        importShot.lifetime = .keepAlways
+        add(importShot)
+        audit(app, screen: "Bring memory, largest text", deferring: formDeferrals + [.singleLineTextEntry])
     }
 }
