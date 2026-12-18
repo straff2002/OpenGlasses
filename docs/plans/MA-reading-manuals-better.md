@@ -5,10 +5,12 @@ Amended 2026-12-18: recognised pages are read layout first (§5, P7, built first
 regions read badly (§3); the page-image model re-reads regions, not pages (§4); the bench and P4 count
 words found and words added (§1, P4). Built: `WordsFoundAdded`, `RecognisedLayout` and its rendering,
 `LayoutHeadingPolicy` (headings found, **not written**: `writesHeadings` is off pending the paired
-measurement), `RegionReadingMeasure` (not wired) and `VisionLayoutPageReader`, now the production
-reader for scanned PDF pages with the line reading as its fallback. Owed: the Mac measurement (words
+measurement), `RegionReadingMeasure` (not wired) and `VisionLayoutPageReader`, with the line reading
+as its fallback — **built, not yet switched on**: import still reads scanned pages a line at a time
+until the measurement shows no page reads worse. Owed: the Mac measurement (words
 found and added on degraded born-digital pages; `retrieval-eval` with `RETRIEVAL_EVAL_RECOGNISE=layout`
-paired, headings off and on), table regions to JN's grid reading, photographed pages, the device pass.
+paired, headings off and on) and then the one-line switch, table regions to JN's grid reading,
+photographed pages, the device pass.
 **Track:** Manuals, for Field Assist and My Manuals alike: every PDF a vault or a personal library
 imports, every scanned page and every photographed page.
 **Builds on:**
@@ -556,9 +558,10 @@ foreground, the cell cross-check, the privacy copy, `AIFeature` registration.
   word, an invented word, repeated words counted with multiplicity, case and punctuation ignored).
 - **Later in P7, on measurement:** table regions to JN's grid reading without a caption;
   photographed pages through the same reader.
-- **Built 2026-12-18 (🚧, headless):** the four cores and `VisionLayoutPageReader`, behind
-  `VaultImporter.defaultScanReader` (`PersonalManualPageReader` still wraps it for personal scans;
-  photographed pages unchanged). Reading order is the document reading's own paragraph order, which
+- **Built 2026-12-18 (🚧, headless):** the four cores and `VisionLayoutPageReader`, **not switched
+  on**: `VaultImporter.defaultScanReader` stays the line reading until the measurement, and switching
+  is one line there (`PersonalManualPageReader` wraps whichever it is for personal scans; photographed
+  pages unchanged). Reading order is the document reading's own paragraph order, which
   follows columns; a list or table takes the place of the first paragraph inside it. Sorting by top
   then left was not taken: it interleaves a two-column page. `RegionReadingMeasure` is not stored or
   shown, and `ScannedPageText` and the checkpoint keep their format. Seen on the Mac while building,
@@ -566,8 +569,8 @@ foreground, the cell cross-check, the privacy copy, `AIFeature` registration.
   on a lower scale than the line reading's (about 0.65 on clean prose, 0.3–0.5 on short cells, where
   the line reading gives 1.0), so the 0.5 floor counts more pages and regions low than it did and its
   breakpoint needs setting against this reading (P3); and under heavy blur the document reading lost
-  characters at line ends that the line reading kept. The measurement decides whether the switch
-  stays. A numbered step written `- 1. Close…` is split by the chunker's sentence tokenizer after
+  characters at line ends that the line reading kept. The measurement decides whether it is
+  switched on. A numbered step written `- 1. Close…` is split by the chunker's sentence tokenizer after
   "1.", as today's flat lines are; a chunk can end on a bare step number.
 
 ### P6 — device pass (owed)
