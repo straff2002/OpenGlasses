@@ -157,6 +157,16 @@ struct RetrievalEvalMain {
         case "words": pictures = .init(reader: VisionTableReader(), reading: .words)
         default: fail("RETRIEVAL_EVAL_RECOGNISE is off, grid or words")
         }
+        // Plan MA P7: RETRIEVAL_EVAL_SCAN=line|layout|layout-headings indexes every PDF as the app's
+        // scanned import would read it if it had no text layer: each page rendered and read by the
+        // app's line reading or its layout reading (headings off, or written), the text layer
+        // ignored, so no table is read from it either. `layout-candidate[-headings]` is the layout
+        // reading with the scan bench's candidate changes. `off`, the default, is the text layer.
+        let scan = env["RETRIEVAL_EVAL_SCAN"] ?? "off"
+        guard ["off", "line", "layout", "layout-headings", "layout-candidate", "layout-candidate-headings"].contains(scan) else {
+            fail("RETRIEVAL_EVAL_SCAN is off, line, layout, layout-headings, layout-candidate or layout-candidate-headings")
+        }
+        guard scan == "off" || pictures == nil else { fail("RETRIEVAL_EVAL_SCAN reads no text layer, so it is not measured with RETRIEVAL_EVAL_RECOGNISE") }
         // Plan JY P5a: RETRIEVAL_EVAL_RELOCATE=1 re-chunks an indexed document's text and, where it
         // chunks as stored, rewrites only its pages, sections and figures (`writeLocations`, the
         // app's location migration), so a change that moves only citations is measured on the
@@ -167,7 +177,7 @@ struct RetrievalEvalMain {
             if let existing = store.document(named: document.title) {
                 if relocate {
                     let isPDF = document.url.pathExtension.lowercased() == "pdf"
-                    let file = isPDF ? extractedText(of: document.url, into: work) : document.url
+                    let file = isPDF ? extractedText(of: document.url, into: work, scan: scan) : document.url
                     let raw = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
                     let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
                     let chunks = RetrievalEval.chunker(named: env["RETRIEVAL_EVAL_CHUNKER"])
@@ -184,7 +194,7 @@ struct RetrievalEvalMain {
             let pdf = isPDF ? file : document.source.flatMap { $0.pathExtension.lowercased() == "pdf" ? $0 : nil }
             let textFile: URL
             if isPDF {
-                textFile = extractedText(of: file, into: work)
+                textFile = extractedText(of: file, into: work, scan: scan)
             } else {
                 guard ["md", "txt"].contains(file.pathExtension.lowercased()) else {
                     fail("document \(store.documents.count + 1): the Mac runner reads a PDF or extracted text")
@@ -194,7 +204,7 @@ struct RetrievalEvalMain {
             guard let text = try? String(contentsOf: textFile, encoding: .utf8) else { fail("can't read document \(store.documents.count + 1)") }
             FileHandle.standardError.write("indexing document \(store.documents.count + 1)…\n".data(using: .utf8)!)
             var tables: [ManualTable] = []
-            if let pdf, let doc = PDFDocument(url: pdf) {
+            if scan == "off", let pdf, let doc = PDFDocument(url: pdf) {
                 tables = await PDFTableReader.read(document: doc, printedLabels: printedLabels(of: doc), pictures: pictures).stored
             }
             _ = await store.ingest(name: document.title, text: text, sourceType: "vault_document", tables: tables)
@@ -337,6 +347,8 @@ struct RetrievalEvalMain {
                "RETRIEVAL_EVAL_NEIGHBOURS", "RETRIEVAL_EVAL_NEIGHBOUR_BUDGET"]
                 .compactMap { name in env[name].map { " \(name.dropFirst(15).lowercased())=\($0)" } }.joined()
             + " table_rows=\(RetrievalEval.tableRows.rawValue)"
+            + (scan == "off" ? "" : " scan=\(scan)")
+            + (env["RETRIEVAL_EVAL_SCAN_PAGES"].map { scan == "off" ? "" : " scan_pages=\($0)" } ?? "")
         for line in report.lines(label: label, embedder: embedder.modelId) {
             print(line)
         }
@@ -503,8 +515,11 @@ struct RetrievalEvalMain {
     struct Document { let title: String; let url: URL; let kind: String?; let edition: String?; let source: URL?; var pinned = false }
 
     /// The text of a PDF as `Scripts/extract-manual-text.swift` writes it, extracted once into the
-    /// work folder (never the repository) and reused.
-    static func extractedText(of pdf: URL, into work: URL) -> URL {
+    /// work folder (never the repository) and reused. With `scan` other than `off`, the text the
+    /// app's scanned import would make (`ScanExtract.swift`), cached in RETRIEVAL_EVAL_SCAN_CACHE
+    /// (the work folder unless given), so a layout run and a layout-headings run share one reading.
+    static func extractedText(of pdf: URL, into work: URL, scan: String = "off") -> URL {
+        if scan != "off" { return scannedText(of: pdf, into: work, scan: scan) }
         let digest = pdf.lastPathComponent.unicodeScalars.reduce(UInt32(5381)) { ($0 &* 33) &+ $1.value }
         let out = work.appendingPathComponent("text-\(String(digest, radix: 16)).md")
         if FileManager.default.fileExists(atPath: out.path) { return out }
@@ -523,6 +538,41 @@ struct RetrievalEvalMain {
             fail("the text extractor failed")
         }
         return out
+    }
+
+    static func scannedText(of pdf: URL, into work: URL, scan: String) -> URL {
+        let env = ProcessInfo.processInfo.environment
+        let cache = env["RETRIEVAL_EVAL_SCAN_CACHE"].map { URL(fileURLWithPath: ($0 as NSString).expandingTildeInPath, isDirectory: true) } ?? work
+        try? FileManager.default.createDirectory(at: cache, withIntermediateDirectories: true)
+        if EvalOutcomes.isInsideGitWorkingTree(cache) { fail("RETRIEVAL_EVAL_SCAN_CACHE must be outside every git working tree") }
+        let key = pdf.standardizedFileURL.path + "|" + (env["RETRIEVAL_EVAL_SCAN_PAGES"] ?? "all")
+            + (scan.hasPrefix("layout-candidate") ? "|" + (env["RETRIEVAL_EVAL_SCAN_MIN_TEXT"] ?? "0.005") : "")
+        let digest = String(key.unicodeScalars.reduce(UInt32(5381)) { ($0 &* 33) &+ $1.value }, radix: 16)
+        func named(_ mode: String) -> URL { cache.appendingPathComponent("scan-\(mode)-\(digest).md") }
+        let out = named(scan)
+        if FileManager.default.fileExists(atPath: out.path) { return out }
+        let reader = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appendingPathComponent("retrieval-eval-scan")
+        let reading = scan.hasPrefix("layout-candidate") ? "layout-candidate" : scan.hasPrefix("layout") ? "layout" : "line"
+        FileHandle.standardError.write("reading every page (\(scan))…\n".data(using: .utf8)!)
+        // Vision can stop answering in a long-running process; the reader then exits 75 and is run
+        // again, resuming from its checkpoint.
+        for attempt in 0..<30 {
+            let process = Process()
+            process.executableURL = reader
+            process.arguments = reading == "line" ? [pdf.path, "line", out.path]
+                : [pdf.path, reading, named(reading).path, named(reading + "-headings").path]
+            process.standardOutput = FileHandle.nullDevice
+            do { try process.run() } catch { fail("can't run the scan reader (build it with run.sh)") }
+            process.waitUntilExit()
+            if process.terminationStatus == 75 {
+                FileHandle.standardError.write("scan reader restarted (\(attempt + 1))\n".data(using: .utf8)!)
+                Thread.sleep(forTimeInterval: 5)
+                continue
+            }
+            guard process.terminationStatus == 0, FileManager.default.fileExists(atPath: out.path) else { fail("the scan reader failed") }
+            return out
+        }
+        fail("the scan reader stopped 30 times")
     }
 
     /// The printed page numbers, read as the phone reads them (`VaultDocumentExtractor.pageLabels`,
