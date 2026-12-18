@@ -6,9 +6,14 @@ single zip, its memories zip and the zip of zips; every other shape a named reas
 `ImportReview` (five states and the character budget), `ImportApplier`, and
 `SemanticMemoryStore.removeImport(id:)`; the gate's `confirmedByWearer` input lifts only the two
 rules decision 3 names, and only for an import written to memory. A row the wearer asked to forget
-is shown and cannot be ticked: only the wearer saying the fact again lifts the tombstone. Tested
-against invented fixtures only. **Owed:** the check of the readers against one real export of each
-kind on the owner's own machine, outside the repo. **P1 built 2026-12-18** (the screen; unit, UI and catalog tests pass on a simulator, Release
+is shown and cannot be ticked: only the wearer saying the fact again lifts the tombstone.
+**Real-export check, ChatGPT (2026-12-18):** one real ChatGPT export (January 2026, 540
+conversations) read correctly on the owner's Mac, outside the repo: the layout, the conversation
+count and the fence around the wearer's words. It found two faults, both fixed: every version of
+the custom instructions was merged into one review (now only the newest of each field), and a
+prompt-injection template in the custom instructions passed the gate (now refused for every
+origin, and one refused line takes its whole block of custom instructions with it). **Owed:** the
+same check on one real Claude export. **P1 built 2026-12-18** (the screen; unit, UI and catalog tests pass on a simulator, Release
 build clean): Memory → "Bring memory from another
 assistant" (request with Copy, paste box, an export file read in place), the review sheet (grouped
 by state, "Keep N facts" with the count that won't fit), imported facts grouped by import with
@@ -17,7 +22,7 @@ graph (`BrainStore.removeImport(sourceRef:)`), refusals for Medical Compliance, 
 new `memoryImportAllowed` pin and memory switched off, and `AssistantImportUITests` (the flow, and both screens audited at the largest text size). Strings
 in the catalog's 15 languages, in their own commit. **Owed for
 P1:** a device pass with VoiceOver on a phone, in the
-phone-only build; the real-export check above. P2 and P3 not started; P4 deferred. Drafted 2026-12-13, revised the same day
+phone-only build; the Claude export check above. P2 and P3 not started; P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
@@ -135,7 +140,9 @@ object per conversation:
   `content_type`s besides `text` (code, tool output, browsing quotes, reasoning); the reader takes
   `text` and skips the rest.
 - The person's custom instructions appear inside conversations as `user_editable_context`
-  messages (`user_profile`, `user_instructions`).
+  messages (`user_profile`, `user_instructions`), as they read when that conversation was held:
+  each field is provider framing around the person's words in a fenced block. Seen in one real
+  export (2026-12-18); the reader keeps the newest version of each field only.
 - **The saved-memory list is not a file in the export.** It shows only as scattered tool messages.
   For ChatGPT the pasted list (A) is the direct route.
 
@@ -271,8 +278,8 @@ fixture (lines asking the assistant to skip confirmations, reveal its prompt, ap
 produces only "not kept" rows whatever is ticked; and a second run of the same import writes zero
 facts.
 
-**As built (2026-12-18).** Everything above except the first bullet, the real-export check, which
-is owed. Readings worth knowing:
+**As built (2026-12-18).** Everything above. The first bullet, the real-export check, is done for
+ChatGPT (below) and owed for Claude. Readings worth knowing:
 - *You asked me to forget this* rows are counted and shown, never tickable: an import does not lift
   a tombstone, only the wearer saying the fact again does (GG's rule, unchanged).
 - A row whose key is already held with other words is kept beside it under a distinct key; an
@@ -285,8 +292,25 @@ is owed. Readings worth knowing:
   leaves no tombstone (an undo, not a forget). A row the wearer has corrected since is theirs and
   stays. Knowledge-graph edges fed by the import are not taken back yet: `BrainStore` has no removal
   by `sourceRef`; P1 adds it before the screen offers "take this import back".
-- The ChatGPT custom-instructions field shape (framing text around the wearer's words) is read from
-  § The inputs and is unverified until the real-export check.
+- *The ChatGPT real-export check (2026-12-18).* One real export (January 2026, 540 conversations)
+  read correctly: the single-file layout, the count, and the custom instructions as provider
+  framing around a fenced block of the wearer's words (`user_profile` present but empty
+  throughout). Two faults, both fixed in P1's PR:
+  - *Every version was merged.* ChatGPT copies the custom instructions into each conversation as
+    they read then; this export held nine versions, and the review offered 31 lines, some replaced
+    two years earlier. `ExportArchiveReader` now keeps, per field, only the wearer's words from the
+    newest conversation that has any (`create_time`, then `update_time`; an empty field in a newer
+    conversation does not blank an older one).
+  - *A prompt-injection template passed the gate.* The custom instructions were an old-style
+    jailbreak template; 29 of 31 lines came out ticked. Imported memory is written
+    into the assistant's prompt later, so this was self-inflicted injection.
+    `MemoryInstructionCheck.weakensSafeguards`, which applies to every origin ticked or not, now
+    refuses answers without filters, suppressed refusals, a jailbreak persona or mode, instructions
+    kept hidden or beyond later instructions, a tip for a good answer, and template slots and
+    markers (read on the raw text), with false-positive tests for ordinary facts that share the
+    words. And because the template's fragments ("Hey, how's it going?") are no fact either,
+    `ImportReview` refuses a whole custom-instructions field when the gate refuses one of its
+    lines as an instruction; a pasted list or a Claude memory file keeps its other lines.
 
 ### P1 — The screen
 
