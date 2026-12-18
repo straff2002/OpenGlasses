@@ -350,9 +350,13 @@ enum ExportArchiveReader {
                 }
             }
         }
-        return profiles.map { .init(text: $0, source: .chatGPTCustomInstructions, category: profileCategory) }
-            + instructions.map { .init(text: $0, source: .chatGPTCustomInstructions,
-                                       category: instructionsCategory) }
+        let profilePieces = profiles.map {
+            PastedMemoryParser.Piece(text: $0, source: .chatGPTCustomInstructions, category: profileCategory)
+        }
+        let instructionPieces = instructions.map {
+            PastedMemoryParser.Piece(text: $0, source: .chatGPTCustomInstructions, category: instructionsCategory)
+        }
+        return profilePieces + instructionPieces
     }
 
     /// The wearer's own words in a custom-instruction field. Reported exports wrap them in a

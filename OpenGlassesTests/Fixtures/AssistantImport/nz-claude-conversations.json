@@ -1,0 +1,35 @@
+[
+  {
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "name": "Invoice wording",
+    "created_at": "2026-01-01T00:00:00.000000Z",
+    "updated_at": "2026-01-01T01:00:00.000000Z",
+    "chat_messages": [
+      { "uuid": "00000000-0000-4000-8000-000000000002", "sender": "human",
+        "created_at": "2026-01-01T00:00:00.000000Z", "text": "How do I word a late fee on an invoice?",
+        "content": [{ "type": "text", "text": "How do I word a late fee on an invoice?" }],
+        "attachments": [], "files": [] },
+      { "uuid": "00000000-0000-4000-8000-000000000003", "sender": "assistant",
+        "created_at": "2026-01-01T00:00:30.000000Z", "text": "Say it plainly: the fee, the date it applies and how to avoid it.",
+        "content": [{ "type": "thinking", "thinking": "" }, { "type": "text", "text": "Say it plainly: the fee, the date it applies and how to avoid it." }] }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-4000-8000-000000000004",
+    "name": "Chain wear",
+    "created_at": "2026-01-02T00:00:00.000000Z",
+    "updated_at": "2026-01-02T01:00:00.000000Z",
+    "chat_messages": [
+      { "uuid": "00000000-0000-4000-8000-000000000005", "sender": "human",
+        "created_at": "2026-01-02T00:00:00.000000Z", "text": "When should a chain be replaced?",
+        "content": [{ "type": "text", "text": "When should a chain be replaced?" }] }
+    ]
+  },
+  {
+    "uuid": "00000000-0000-4000-8000-000000000006",
+    "name": "Weekend ride",
+    "created_at": "2026-01-03T00:00:00.000000Z",
+    "updated_at": "2026-01-03T01:00:00.000000Z",
+    "chat_messages": []
+  }
+]
