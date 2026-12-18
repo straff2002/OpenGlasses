@@ -1,7 +1,10 @@
 # Plan OB: Your Own Agent Address (a small encrypted relay so a personal AI agent can reach the glasses)
 
 **Status:** 📝 Drafted 2026-12-13. Nothing built. P0 is a spike with no app code; it decides whether
-the rest is worth building.
+the rest is worth building. Revised 2026-12-19: one address per agent; a grant per agent and per tool
+(Ask first, Always, Never); approval by voice or by notification; the reason the wearer can't be
+reached goes back to the agent; one activity list; desk coding agents as callers; agent-run
+Shortcuts as P5, after a spike (P0b).
 **Gate:** Agent Mode, like every feature that lets something outside the phone act on it. Off in
 Medical and HIPAA modes. Personal use first: this is not a Field Assist feature, though Field Assist
 can add read tools to it later.
@@ -19,11 +22,18 @@ Personal AI agents now run on their own cloud computers and watch the wearer's a
 already read the wearer's email, calendar and chats. What they lack is a way to say something in the
 wearer's ear while their hands are full.
 
-The wearer gets one private address. They paste it into the agent as a connector, and from then on
-the agent can:
+The wearer gets a private address for each agent they connect. They paste it into the agent as a
+connector, and from then on the agent can:
 
 - tell them something through the glasses ("the 3 pm moved to 4");
-- leave a note or a reminder in Avenkin.
+- leave a note or a reminder in Avenkin;
+- later (P5), ask to run one of the wearer's Shortcuts that they have allowed by name, and get its
+  result back.
+
+**Desk agents count too.** A coding agent on the wearer's computer (Claude Code, Codex) takes a remote
+MCP server by URL as well. "The build finished" or "the tests failed" said into the glasses is useful
+on its own, whatever Duet turns out to do. It is the other direction of Plan
+[IC](IC-desk-coding-agent-bridge.md), where the glasses drive the desk agent.
 
 **Personal email is the first use.** The agent reads the mail itself, under Anthropic's or OpenAI's
 own mailbox approval. Avenkin never holds a mail password or token, which keeps the 2026-10-31
@@ -44,6 +54,13 @@ restricted-scope verification from Google.
   companies say it is coming), and is out of scope here.
 - Duet checks the wearer's accounts every few hours. A message reaches the glasses on that schedule,
   or at once when the wearer is chatting with the agent. It is not a live channel.
+- Claude Code and Codex both take remote MCP servers over HTTP. Whether they reach ours with no
+  sign-in and the secret in the path is for P0 to confirm (added 2026-12-19).
+- **Running a Shortcut without Avenkin in front: not available to us today.** iOS opens Shortcuts
+  only for an app in the foreground, so `ShortcutRunner` refuses and says so when Avenkin is in the
+  background. Other iOS 27 apps say they run some Shortcuts while the phone is locked, and mark the
+  ones that need it unlocked. We have not found the path they use. P0b looks for it (added
+  2026-12-19).
 
 ## Design
 
@@ -58,10 +75,14 @@ https://<relay host>/a/<mailbox id>.<secret>/mcp
   The relay stores a hash of it, never the secret itself.
 - No accounts, no email addresses, no user table. The phone makes the mailbox; the wearer copies the
   address; rotating makes a new one and deletes the old mailbox.
+- **One address per agent (revised 2026-12-19).** The wearer names each one when they make it
+  ("Claude", "ChatGPT", "desk"). Each has its own grants, its own activity, and its own Rotate and
+  Delete, so dropping one agent leaves the others alone. Messages are labelled with the address's
+  name: "From Claude: …".
 - **Only a subscriber gets one (owner decision 2026-12-13).** Any active subscription counts, or a
   team licence. See "Who gets an address" below.
-- Treat the address like a password. Anyone holding it can do what the agent can do. The screen
-  says so, and offers Rotate next to Copy.
+- Treat the address like a password. Anyone holding it can do what that address is allowed to do.
+  The screen says so, and offers Rotate next to Copy.
 
 ### Who gets an address
 
@@ -93,8 +114,8 @@ Said plainly in the plan and in the app: the relay process holds the plaintext f
 request, because the agent sends it in the clear over TLS. The agent's own company already has it, as
 it wrote it. That is the honest limit; nothing is stored readable.
 
-**Wearer → agent (read tools, P3 only).** The phone uploads a small snapshot encrypted with a key
-derived from the secret (HKDF). The relay can open it only while a request carrying the address is in
+**Wearer → agent (P3 read tools, P5 Shortcut results and Shortcut names).** The phone uploads a
+small snapshot encrypted with a key derived from the secret (HKDF). The relay can open it only while a request carrying the address is in
 flight, and keeps neither the secret nor the key. A leaked database is useless; a leaked address
 reads what that address can read, which is why read tools are opt-in by category and rotation is one
 tap.
@@ -108,6 +129,8 @@ tap.
 | Message life | 7 days | Old news is not read out |
 | Idle mailbox | Deleted after 60 days without the phone checking in | No forgotten data |
 | Calls | 60 an hour per address | An agent in a loop cannot flood the glasses |
+| Waiting requests (P5) | 10 per address | Requests for a Shortcut run that wait for the wearer |
+| Unanswered request | Expires after 1 hour | The agent is told "no answer", never "allowed" |
 
 A busy mailbox is tens of kilobytes. Nothing larger is ever kept.
 
@@ -135,16 +158,71 @@ numbers.
 | `tell_wearer(text, urgency)` | Queues something to say through the glasses | `urgency`: `now` / `soon` / `whenever`; the phone decides when |
 | `add_note(text)` | Adds a note | Lands marked as from the agent |
 | `add_reminder(text, when)` | Proposes a reminder | The wearer confirms it before it is set |
-| `mailbox_status()` | Says whether the glasses picked up the last message | So the agent does not repeat itself |
+| `mailbox_status()` | Says whether the glasses picked up the last message, and if the wearer can't be reached now, why | So the agent does not repeat itself, and knows when to try again |
+| `run_shortcut(name, input)` (P5) | Asks to run one of the wearer's Shortcuts that this address may use | Returns a request id at once; the run happens on the phone |
+| `request_status(id)` (P5) | Says whether the request is waiting, allowed and run (with its result), refused, or expired | The result is the Shortcut's output, at most 2 KB |
 
-Every tool description says what it is for and that it reaches one person's glasses. No camera, no
-location, no device control: those stay with Plan BH's gateway, which has its own consent.
+Every tool description says what it is for and that it reaches one person's glasses. An address is
+shown only the tools it is allowed (below); a tool set to Never is not listed at all. Avenkin itself
+offers no camera, location or device control here: those stay with Plan BH's gateway, which has its
+own consent. A Shortcut the wearer allows can do whatever that Shortcut does, which is why each one
+is allowed by name and the first run is always the wearer's.
+
+### Grants: per agent and per tool (added 2026-12-19)
+
+Each address has a grant for each tool, and in P5 for each Shortcut by name. There are three:
+
+| Grant | Means |
+|---|---|
+| **Ask first** | The wearer is asked every time (see "Asking the wearer"). Nothing runs until they say yes. |
+| **Always** | Runs without asking, within the limits above. |
+| **Never** | Refused at the relay. The tool is not listed for this address. |
+
+- Defaults: `tell_wearer`, `add_note` and `mailbox_status` are Always; `add_reminder` is Ask first;
+  each Shortcut is Never until the wearer adds it, and then Ask first. P3 read categories are Never
+  until turned on.
+- **The first run of anything newly allowed is always asked, even under Always.** For a Shortcut this
+  is also when Shortcuts asks its own permissions, so it has to happen with the wearer there. A
+  Shortcut that has not run yet is marked "not run yet" in the list.
+- The phone keeps the grants and decides. It also leaves the relay the list of tool names each
+  address may use, so a Never is refused at once rather than queued, and `tools/list` shows only what
+  is allowed. Shortcut names are sealed under the address's read key (the same as P3's snapshot), so
+  the relay reads them only while a request carrying the address is in flight.
+- The pure core is `AgentGrant` (address × tool × grant, the first-run rule).
+
+### Asking the wearer (added 2026-12-19)
+
+- **Glasses worn, no quiet hours:** asked by voice through the existing remote-action voice consent
+  (`RemoteActionVoiceConsent`): "Claude wants to run Log water. Allow?" A new
+  `RemoteActionSource` case names the address.
+- **Otherwise:** a notification with Allow and Don't allow. Allow brings Avenkin forward, which asks
+  for the phone to be unlocked. That is needed anyway, because Shortcuts opens only for an app in
+  front.
+- **No answer within an hour:** the request expires, and the agent hears "no answer".
+- **Without push (P4), a request is only seen at the next check-in.** Ask first is only as quick as
+  check-ins until P4. The pure core is `AgentApprovalRoute` (worn, quiet hours, locked → voice,
+  notification or wait).
+
+### Why the wearer can't be reached (added 2026-12-19)
+
+The agent hears a reason, not a bare failure. `mailbox_status()` and `request_status(id)` carry one
+word from a fixed list: `quiet_hours`, `glasses_off`, `phone_locked`, `needs_first_run`,
+`not_checked_in_since <time>`. Nothing finer: no place, no activity. One switch per address turns
+the reasons off, leaving "not now". The pure core is `AgentReachabilityReason`.
+
+### One activity list (added 2026-12-19)
+
+Settings › Agent Mode › Agent activity lists every call from every address, grouped by day. Each
+entry shows the tool, the grant that applied and how it was decided (allowed, asked and allowed,
+refused, expired). Input and result are kept on the phone only. A Shortcut entry has **Run again**
+for the wearer. The gateway's own activity log (Plan BH) can move into this list later; that is not
+part of this plan.
 
 ### On the phone
 
 - Messages are framed as untrusted text (the same envelope as Shortcut and MCP output) and are only
-  ever spoken or shown, never run as instructions. They are labelled with their source: "From your
-  agent: …".
+  ever spoken or shown, never run as instructions. They are labelled with the address's name:
+  "From Claude: …".
 - When to speak: `now` is said at the next quiet moment while the glasses are worn; `soon` and
   `whenever` wait for a pause, and fall back to the notification list. Quiet hours are kept. The pure
   core is `AgentRelayDeliveryPolicy`.
@@ -159,17 +237,26 @@ location, no device control: those stay with Plan BH's gateway, which has its ow
 **P0: spike, no app code.** Deploy a throwaway endpoint with one tool, `tell_wearer`, that only logs.
 Add it as a custom connector in Claude and in ChatGPT. Record whether Duet and a Dot call it on their
 own (not just in a chat), how often, and what they send. Check HPKE with X25519 in Workers, and price
-the measured load. **Go only if Duet calls it unprompted.**
+the measured load. Also add it to Claude Code and Codex on a computer, and record whether they call it
+with the secret in the path and no sign-in. **Go only if Duet calls it unprompted** (decision 4 asks
+whether desk agents alone are enough).
+
+**P0b: spike, Shortcuts without Avenkin in front.** On iOS 27, find out whether any public path runs one
+of the wearer's Shortcuts while the phone is locked or Avenkin is in the background: App Intents, a
+Shortcuts automation, or a notification action. Record which Shortcuts need the phone unlocked. If no
+path exists, P5 ships with Ask first only, and Allow brings Avenkin forward.
 
 **P1: the pure core (headless).** `AgentRelayAddress` (make, parse, rotate), `AgentRelaySealing` (open
 sealed messages; fixtures sealed by the relay code), `AgentRelayMessage` (schema, size limits,
 untrusted framing), `AgentRelayDeliveryPolicy` (worn, quiet hours, urgency, de-duplication), `AgentRelayEligibility`
-(which subscriptions and licences qualify; lapse, pause and deletion dates). Subscription-proof
+(which subscriptions and licences qualify; lapse, pause and deletion dates), `AgentGrant`,
+`AgentApprovalRoute`, `AgentReachabilityReason`. Subscription-proof
 checking in the relay, tested against StoreKit test transactions and a test licence. The relay
 Worker with its own tests, in a private repository like the licence server's.
 
-**P2: app wiring.** Settings › Agent Mode › Your agent address: make, copy, rotate, delete, last
-message received. Check-ins. Delivery through the existing notification queue
+**P2: app wiring.** Settings › Agent Mode › Your agents: one row per address, each with make, name,
+copy, rotate, delete, last message received, and its grants. Asking the wearer (voice, then
+notification). Agent activity. Check-ins. Delivery through the existing notification queue
 (`AgentNotificationQueue`). Privacy text and manifest.
 
 **P3: read tools, opt-in by category.** Notes and day summaries (Plan NX) for everyone; jobs, van
@@ -177,13 +264,25 @@ stock and reports only with Field Assist. Each category is off until the wearer 
 
 **P4: push (optional).** APNs with an alert sealed to the phone, opened by a Notification Service
 Extension. A new extension target and the push entitlement, so expect the Xcode Cloud signing step a
-new target needs. Only if P2 shows check-ins are too slow.
+new target needs. Only if P2 shows check-ins are too slow. P5's Ask first is a strong reason to build it.
+
+**P5: Shortcuts an agent may run (added 2026-12-19, after P0b).** `run_shortcut` and
+`request_status`. The wearer adds Shortcuts by name to an address's list, each starting at Ask first.
+The run goes through `ShortcutRunner`, so its output is framed as untrusted, cut to 2 KB, and sealed
+under the address's read key for the agent to collect. A Shortcut template made for agents ("text in,
+short text out"), offered from the settings screen, gives a clean contract. Custom Shortcut tools can
+use the same template.
 
 ## Not in this plan
 
 - Holding any mail password or token, or sending mail.
 - Avenkin sending anything to Duet or a Dot (they cannot receive it yet).
-- Camera, location or device control through the relay.
+- Camera, location or device control of Avenkin's own through the relay. A Shortcut the wearer
+  allowed by name (P5) is the only way an agent acts on the phone.
+- Shortcuts shared between wearers, or downloaded into an agent's list: a shared Shortcut is someone
+  else's code.
+- Accounts, or a claim that the relay cannot see what it carries. It sees plaintext for the length
+  of one request, as said above.
 - Identifying anyone from what the glasses see or hear.
 
 ## Decisions owed
@@ -195,4 +294,12 @@ Still owed:
 
 1. **The relay's host name.**
 2. **Whether P3 read tools are wanted at all**, or the relay stays write-only.
-3. **How many mailboxes one subscription may hold** (one per phone is the suggestion).
+3. **How many mailboxes one subscription may hold.** Revised suggestion (2026-12-19): one per
+   connected agent, up to 5 per subscription, so each agent is granted and revoked on its own.
+4. **Whether desk agents alone are enough for P0 to go.** Suggestion: yes. If Duet does not call
+   unprompted but Claude Code or Codex calls reliably, build P1–P2 for desk use and keep watching
+   Duet.
+5. **Whether agent-run Shortcuts (P5) are wanted**, and if P0b finds no background path, whether Ask
+   first alone is worth it. Suggestion: yes to both; it is the step from "tells me" to "does it for me".
+6. **Whether the agent hears why the wearer can't be reached** by default. Suggestion: on, coarse
+   words only, with one switch per address.
