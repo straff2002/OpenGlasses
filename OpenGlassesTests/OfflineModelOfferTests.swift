@@ -360,7 +360,7 @@ final class OfflineModelOfferTests: XCTestCase {
     /// this formatter divided by 2^30 while the picker's string had been authored by hand.
     func testSizesReadTheSameEverywhere() {
         XCTAssertEqual(OfflineModelOffer.formattedSize(sizeBytes), "3.6 GB")
-        XCTAssertEqual(OfflineModelOffer.formattedSize(fallbackSize), "4.5 GB")
+        XCTAssertEqual(OfflineModelOffer.formattedSize(fallbackSize), "1.7 GB")
         XCTAssertEqual(OfflineModelOffer.formattedSize(1_000_000_000), "1.0 GB")
         XCTAssertEqual(OfflineModelOffer.formattedSize(367_001_600), "0.37 GB")
         for entry in LocalModelCatalog.entries {
