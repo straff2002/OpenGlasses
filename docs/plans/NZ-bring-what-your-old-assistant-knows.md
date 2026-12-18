@@ -1,8 +1,17 @@
 # Plan NZ — Bring What Your Old Assistant Knows (memory from ChatGPT or Claude, kept one fact at a time after the wearer says yes; and the trips and projects in an export, suggested as tours and projects)
 
-**Status:** 📝 Drafted 2026-12-13, revised the same day: the export's conversations are now used, to
-suggest tours, projects and facts (P2–P4), where the first draft left them out. Nothing built. Eight
-decisions open (§ Decisions for Greig).
+**Status:** 🚧 **P0 built 2026-12-18** (headless core, no screen): `ImportCandidate`,
+`PastedMemoryParser`, `ExportArchiveReader` (ChatGPT single-file and numbered layouts, the Claude
+single zip, its memories zip and the zip of zips; every other shape a named reason), `ImportCandidateKeyer`,
+`ImportReview` (five states and the character budget), `ImportApplier`, and
+`SemanticMemoryStore.removeImport(id:)`; the gate's `confirmedByWearer` input lifts only the two
+rules decision 3 names, and only for an import written to memory. A row the wearer asked to forget
+is shown and cannot be ticked: only the wearer saying the fact again lifts the tombstone. Tested
+against invented fixtures only. **Owed:** the check of the readers against one real export of each
+kind on the owner's own machine, outside the repo; P1 (the screen, Medical Compliance refusal and
+the organisation pin). P2 and P3 not started; P4 deferred. Drafted 2026-12-13, revised the same day
+to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
+(§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
 **Builds on:**
 - `SemanticMemoryStore` (`Documents/semantic_memory.sqlite`): key/value facts about the wearer,
@@ -254,6 +263,23 @@ fixture (lines asking the assistant to skip confirmations, reveal its prompt, ap
 produces only "not kept" rows whatever is ticked; and a second run of the same import writes zero
 facts.
 
+**As built (2026-12-18).** Everything above except the first bullet, the real-export check, which
+is owed. Readings worth knowing:
+- *You asked me to forget this* rows are counted and shown, never tickable: an import does not lift
+  a tombstone, only the wearer saying the fact again does (GG's rule, unchanged).
+- A row whose key is already held with other words is kept beside it under a distinct key; an
+  import never writes over a fact, and a key taken between the review and the write is a failure,
+  not an overwrite. Nothing is evicted to make room: what does not fit is counted as not fitting.
+- The tick reaches the gate as `confirmedByWearer`, only from `ImportApplier`; it has no effect for
+  any origin but `.imported`, nor for any destination but `.memory` (the knowledge graph never sees
+  a local-only fact or a lifted format preference).
+- `removeImport(id:)` deletes the rows with origin `.imported` and that import's `sourceRef`, and
+  leaves no tombstone (an undo, not a forget). A row the wearer has corrected since is theirs and
+  stays. Knowledge-graph edges fed by the import are not taken back yet: `BrainStore` has no removal
+  by `sourceRef`; P1 adds it before the screen offers "take this import back".
+- The ChatGPT custom-instructions field shape (framing text around the wearer's words) is read from
+  § The inputs and is unverified until the real-export check.
+
 ### P1 — The screen
 
 - Memory screen → "Bring memory from another assistant" → a short explainer with the request to
@@ -383,32 +409,34 @@ a name outside the invented cast, so a real export cannot be dropped in by mista
 
 ## Decisions for Greig
 
-1. **Old conversations as history?** *Recommended: no.* The export's conversations are read to
+All eight taken 2026-12-18, each as recommended.
+
+1. **Old conversations as history?** **Taken 2026-12-18: as recommended.** *Recommended: no.* The export's conversations are read to
    suggest tours, projects and facts (P2–P4), and are not kept. Keeping them as searchable history
    would need a new store (registered, encrypted, erasable, indexed for recall), can run to
    hundreds of megabytes, and mixes another assistant's words into this one's record. A middle
    road, one short note per old conversation for dated questions, can be its own later plan.
-2. **Build P4 (facts read out of the wearer's messages by a model)?** *Recommended: ship P0 to P3,
+2. **Build P4 (facts read out of the wearer's messages by a model)?** **Taken 2026-12-18: as recommended.** *Recommended: ship P0 to P3,
    then decide.* The pasted list covers anyone whose old assistant is still reachable, and the
    Claude export carries its memory file, all with no model and nothing sent. P4 only helps someone
    with a ChatGPT export and no access to the account it came from.
-3. **What a tick may lift.** *Recommended: the wearer's own private facts (kept on this phone only)
+3. **What a tick may lift.** **Taken 2026-12-18: as recommended.** *Recommended: the wearer's own private facts (kept on this phone only)
    and plain format preferences; never a safeguard-weakening line, never an ID or card number,
    never a private detail of someone else.* The stricter choice, a tick lifts nothing, loses the
    wearer's own allergies and their "keep it short".
-4. **Managed phones and Medical Compliance mode.** *Recommended: refused in Medical Compliance
+4. **Managed phones and Medical Compliance mode.** **Taken 2026-12-18: as recommended.** *Recommended: refused in Medical Compliance
    mode; on a managed phone allowed unless the organisation pins it off.* The stricter choice is
    off on every managed phone unless the profile allows it.
-5. **How much one import may bring.** *Recommended: at most 200 candidates shown and whatever fits
+5. **How much one import may bring.** **Taken 2026-12-18: as recommended.** *Recommended: at most 200 candidates shown and whatever fits
    the 20,000-character shared set, with the count said before the button.* Only eight facts reach
    any one prompt, chosen by relevance, so a very large import mostly dilutes that choice.
-6. **Shared or the current persona?** *Recommended: shared memory*, since these are facts about the
+6. **Shared or the current persona?** **Taken 2026-12-18: as recommended.** *Recommended: shared memory*, since these are facts about the
    person, not about one persona.
 
-7. **The old assistant's replies as tour and project documents.** *Recommended: yes, labelled with
+7. **The old assistant's replies as tour and project documents.** **Taken 2026-12-18: as recommended.** *Recommended: yes, labelled with
    their source and date* (layer 7). Without them a tour from a chat has no content: the plan is in
    the replies. The stricter choice, the wearer's messages only, makes P3 pointless.
-8. **English-first suggestions.** *Recommended: ship the survey with English word lists and the
+8. **English-first suggestions.** **Taken 2026-12-18: as recommended.** *Recommended: ship the survey with English word lists and the
    language-free signals, and add lists per language as the fixtures for each are written.* The
    alternative, waiting for all 19, delays the feature for the languages that are ready.
 
