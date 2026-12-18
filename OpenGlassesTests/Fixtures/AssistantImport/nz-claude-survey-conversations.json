@@ -53,7 +53,7 @@
     "uuid": "00000000-0000-4000-8000-000002000001",
     "sender": "assistant",
     "created_at": "2026-12-01T09:00:40.000000Z",
-    "text": "Day 9: Nowhere flights hotel\nHere is an itinerary for the ride.\n\n## 2027-03-14: Kettle Bay to Morrowdeep\nRide the coast road and check in at the harbour hotel in Morrowdeep.\n\n## 2027-03-15: Morrowdeep to Quillhaven\nA short day through Okerridge, with lunch at the lighthouse.\n\n## 2027-03-16: Quillhaven\nTake the train back to Kettle Bay. Book tickets ahead; bikes need a reservation.",
+    "text": "Day 9: Nowhere flights hotel\nHere is an itinerary for the ride.\n\n## 2027-03-14: Kettle Bay to Morrowdeep\nRide the coast road and check in at the harbour hotel in Morrowdeep; the hotel keeps bikes overnight.\n\n## 2027-03-15: Morrowdeep to Quillhaven\nA short day through Okerridge, with lunch at the lighthouse.\n\n## 2027-03-16: Quillhaven\nTake the train back to Kettle Bay. Book tickets ahead; bikes need a reservation.",
     "content": [
      {
       "type": "thinking",
@@ -77,7 +77,7 @@
      },
      {
       "type": "text",
-      "text": "Here is an itinerary for the ride.\n\n## 2027-03-14: Kettle Bay to Morrowdeep\nRide the coast road and check in at the harbour hotel in Morrowdeep.\n\n## 2027-03-15: Morrowdeep to Quillhaven\nA short day through Okerridge, with lunch at the lighthouse.\n\n## 2027-03-16: Quillhaven\nTake the train back to Kettle Bay. Book tickets ahead; bikes need a reservation."
+      "text": "Here is an itinerary for the ride.\n\n## 2027-03-14: Kettle Bay to Morrowdeep\nRide the coast road and check in at the harbour hotel in Morrowdeep; the hotel keeps bikes overnight.\n\n## 2027-03-15: Morrowdeep to Quillhaven\nA short day through Okerridge, with lunch at the lighthouse.\n\n## 2027-03-16: Quillhaven\nTake the train back to Kettle Bay. Book tickets ahead; bikes need a reservation."
      }
     ]
    },
@@ -129,11 +129,11 @@
     "uuid": "00000000-0000-4000-8000-000003000001",
     "sender": "assistant",
     "created_at": "2024-04-02T07:00:40.000000Z",
-    "text": "Your rail pass starts on 14 May.\n\n1. Day 1: Vellastra\n   Collect the rail pass and check in at the hotel by the station.\n2. Day 2: Vellastra to Thistlewick\n3. Day 3: Thistlewick to Okerridge\n4. Day 4: Okerridge\n   Ferry across the lake, then the train home.",
+    "text": "Your rail pass starts on 14 May.\n\n1. Day 1: Vellastra\n   Collect the rail pass and check in at the hotel by the station; the hotel has a bike room.\n2. Day 2: Vellastra to Thistlewick\n3. Day 3: Thistlewick to Okerridge\n4. Day 4: Okerridge\n   Ferry across the lake, then the train home.",
     "content": [
      {
       "type": "text",
-      "text": "Your rail pass starts on 14 May.\n\n1. Day 1: Vellastra\n   Collect the rail pass and check in at the hotel by the station.\n2. Day 2: Vellastra to Thistlewick\n3. Day 3: Thistlewick to Okerridge\n4. Day 4: Okerridge\n   Ferry across the lake, then the train home."
+      "text": "Your rail pass starts on 14 May.\n\n1. Day 1: Vellastra\n   Collect the rail pass and check in at the hotel by the station; the hotel has a bike room.\n2. Day 2: Vellastra to Thistlewick\n3. Day 3: Thistlewick to Okerridge\n4. Day 4: Okerridge\n   Ferry across the lake, then the train home."
      }
     ]
    }

@@ -11,15 +11,21 @@ import Foundation
 /// **Signals.** Word lists are English first, all in `Words` (decision 8). Dates in ISO form,
 /// numbered day lines, line structure, length and return visits read the same in any language.
 ///
-/// *Trip* (one conversation): at least two of
+/// *Trip* (one conversation): somewhere to stay mentioned at least `Rule.stayMentions` times
+/// (`Words.stay`: hotel, accommodation, Airbnb…) and a way of getting there at least once
+/// (`Words.gettingThere`: flight, airport, ferry, itinerary…), and at least one of
 /// - `dayHeadings`: at least `Rule.dayHeadings` distinct day markers opening a short line of a
 ///   reply ("Day 2", "**Monday**", "2027-03-14:", "14/3 –", "14 March"), after list and heading
 ///   marks are taken off;
 /// - `places`: at least `Rule.places` distinct place-like names: one to three capitalised words
 ///   after a place preposition ("in", "to", "from", "via"…), or alone after a day marker
 ///   ("Day 2: Morrowdeep"). No gazetteer, no geocoding;
-/// - `travelWords`: at least `Rule.travelWords` distinct travel words (itinerary, flight, ticket,
-///   check-in, hotel, train, boarding…).
+///
+/// The stay-and-getting-there gate came from one real ChatGPT export (540 conversations): place
+/// names with two travel words suggested 38 trips, of which the wearer marked 7 as real; with the
+/// gate, 9, holding every real trip. Words that also name everyday work ("train" a model, a support
+/// "ticket", "check-in", "boarding") are not travel words. `travelWords` is the number of distinct
+/// groups of either list seen, shown as "travel details".
 ///
 /// It also carries `long` (at least `Rule.longCharacters` characters or `Rule.longTurns` turns),
 /// and `upcoming` or `recent` from its date: the earliest date written in the conversation that
@@ -32,7 +38,7 @@ import Foundation
 /// together. A trip is never also a project.
 ///
 /// **Scores.** Trip: 3 per day marker (at most 10), 2 per place (at most 10), 2 per travel word
-/// (at most 8), 3 if long; only signals that reached their threshold count. Project: 2 per day
+/// group (at most 8), 3 if long; day markers and places count only once at their threshold. Project: 2 per day
 /// (at most 30) when it reached `returnVisits`, 5 per conversation (at most 10) when it shares a
 /// title, 3 if long.
 ///
@@ -92,8 +98,10 @@ struct ExportSurvey: Equatable, Sendable {
     enum Rule {
         static let dayHeadings = 2
         static let places = 3
-        static let travelWords = 2
-        static let tripSignalsNeeded = 2
+        /// Mentions of somewhere to stay, counted with repeats, across the whole conversation.
+        static let stayMentions = 2
+        /// Distinct ways of getting there.
+        static let gettingThere = 1
         static let headingCharacters = 160
         static let longCharacters = 3_000
         static let longTurns = 8
@@ -195,11 +203,13 @@ struct ExportSurvey: Equatable, Sendable {
         }
         for text in everything { places.formUnion(placeNames(in: text)) }
         let travel = travelWords(in: everything)
+        guard stayMentions(in: everything) >= Rule.stayMentions,
+              travel.intersection(Words.gettingThereGroups).count >= Rule.gettingThere else { return nil }
+        let travelCount = travel.count
 
         let days = markers.count >= Rule.dayHeadings ? markers.count : 0
         let placeCount = places.count >= Rule.places ? places.count : 0
-        let travelCount = travel.count >= Rule.travelWords ? travel.count : 0
-        guard [days, placeCount, travelCount].filter({ $0 > 0 }).count >= Rule.tripSignalsNeeded else { return nil }
+        guard days > 0 || placeCount > 0 else { return nil }
 
         let long = isLong([conversation])
         let date = tripDate(conversation, calendar: calendar) ?? conversation.lastActivity
@@ -265,7 +275,14 @@ struct ExportSurvey: Equatable, Sendable {
         return name.lowercased()
     }
 
-    /// The travel word groups seen, by their first word.
+    /// How many times somewhere to stay is mentioned, repeats included.
+    static func stayMentions(in texts: [String]) -> Int {
+        let text = texts.joined(separator: "\n").lowercased()
+        return Patterns.travel.filter { Words.stayGroups.contains($0.0) }
+            .reduce(0) { $0 + $1.1.matches(in: text).count }
+    }
+
+    /// The travel word groups seen (somewhere to stay, or a way of getting there), by their name.
     static func travelWords(in texts: [String]) -> Set<String> {
         let text = texts.joined(separator: "\n").lowercased()
         var found = Set<String>()
@@ -421,22 +438,32 @@ extension ExportSurvey {
             "day", "morning", "afternoon", "evening", "night", "noon", "breakfast", "lunch", "dinner",
             "check", "least", "first", "last", "home", "work",
         ])
-        /// Travel words, grouped so a singular and a plural count once.
-        static let travel: [(group: String, words: [String])] = [
-            ("itinerary", ["itinerary", "itineraries"]),
+        /// Somewhere to stay, grouped so a singular and a plural count as one group.
+        static let stay: [(group: String, words: [String])] = [
+            ("hotel", ["hotel", "hotels", "motel", "motels", "hostel", "hostels", "resort", "resorts"]),
+            ("accommodation", ["accommodation", "accommodations"]),
+            ("airbnb", ["airbnb", "airbnbs"]),
+            ("bed and breakfast", ["bed and breakfast", "b&b", "b&bs"]),
+            ("campsite", ["campsite", "campsites", "campground", "campgrounds"]),
+            ("holiday rental", ["holiday home", "holiday homes", "holiday rental", "holiday rentals",
+                                "holiday park", "holiday parks"]),
+        ]
+        /// A way of getting there. Not "train", "ticket", "check-in" or "boarding" alone: each also
+        /// names everyday work.
+        static let gettingThere: [(group: String, words: [String])] = [
             ("flight", ["flight", "flights"]),
-            ("ticket", ["ticket", "tickets"]),
-            ("check-in", ["check-in", "check in", "checkin"]),
-            ("hotel", ["hotel", "hotels", "hostel", "hostels"]),
-            ("train", ["train", "trains", "rail pass"]),
-            ("boarding", ["boarding", "boarding pass"]),
             ("airport", ["airport", "airports"]),
             ("ferry", ["ferry", "ferries"]),
-            ("luggage", ["luggage", "baggage"]),
-            ("passport", ["passport", "passports"]),
-            ("accommodation", ["accommodation"]),
-            ("layover", ["layover", "stopover"]),
+            ("boarding pass", ["boarding pass", "boarding passes"]),
+            ("layover", ["layover", "layovers", "stopover", "stopovers"]),
+            ("rail pass", ["rail pass", "rail passes", "train station", "train stations"]),
+            ("itinerary", ["itinerary", "itineraries"]),
+            ("rental car", ["rental car", "rental cars", "car hire", "hire car"]),
+            ("road trip", ["road trip", "road trips"]),
         ]
+        static let travel = stay + gettingThere
+        static let stayGroups = Set(stay.map(\.group))
+        static let gettingThereGroups = Set(gettingThere.map(\.group))
         /// Default titles a provider gives a conversation, never grouped.
         static let genericTitles: Set<String> = ["new chat", "untitled", "new conversation", "untitled conversation", "chat"]
         /// Words a repeated title ends with, dropped before grouping.
