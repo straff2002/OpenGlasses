@@ -290,16 +290,19 @@ use the same template.
 Decided 2026-12-13: **an address needs an active subscription** (any subscription, or a team
 licence). That settles who may make a mailbox and the price question together.
 
+Decided 2026-12-19 (owner, all as suggested):
+
+3. **Mailboxes per subscription:** one per connected agent, up to 5 per subscription, so each agent
+   is granted and revoked on its own.
+4. **Desk agents alone are enough for P0 to go.** If Duet does not call unprompted but Claude Code
+   or Codex calls reliably, build P1–P2 for desk use and keep watching Duet. P1 (the headless core)
+   starts now, ahead of P0's result.
+5. **Agent-run Shortcuts (P5) are wanted**, and Ask first alone is worth it if P0b finds no
+   background path.
+6. **The agent hears why the wearer can't be reached** by default: coarse words only, with one
+   switch per address.
+
 Still owed:
 
 1. **The relay's host name.**
 2. **Whether P3 read tools are wanted at all**, or the relay stays write-only.
-3. **How many mailboxes one subscription may hold.** Revised suggestion (2026-12-19): one per
-   connected agent, up to 5 per subscription, so each agent is granted and revoked on its own.
-4. **Whether desk agents alone are enough for P0 to go.** Suggestion: yes. If Duet does not call
-   unprompted but Claude Code or Codex calls reliably, build P1–P2 for desk use and keep watching
-   Duet.
-5. **Whether agent-run Shortcuts (P5) are wanted**, and if P0b finds no background path, whether Ask
-   first alone is worth it. Suggestion: yes to both; it is the step from "tells me" to "does it for me".
-6. **Whether the agent hears why the wearer can't be reached** by default. Suggestion: on, coarse
-   words only, with one switch per address.
