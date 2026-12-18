@@ -1,6 +1,8 @@
 # Plan MA — Reading Manuals Better (section levels from the bookmarks, a grade for every page, and a second reader that finds our mistakes)
 
-**Status:** 📝 Drafted 2026-11-15 — nothing implemented.
+**Status:** 📝 Drafted 2026-11-15 — nothing implemented. Amended 2026-12-18: recognised pages are read
+layout first (§5, P7, built first); the grade counts regions read badly (§3); the page-image model
+re-reads regions, not pages (§4); the bench and P4 count words found and words added (§1, P4).
 **Track:** Manuals, for Field Assist and My Manuals alike: every PDF a vault or a personal library
 imports, every scanned page and every photographed page.
 **Builds on:**
@@ -105,7 +107,10 @@ technician does.
 
 **Doesn't exist:** heading levels; a section path; any use of a PDF's bookmarks; a per-page measure of
 how well a page was read, beyond recognition confidence; a grade shown at import; a passage label for
-a badly read page; any second reading to compare ours with; any page-image model.
+a badly read page; any second reading to compare ours with; any page-image model; **any structure
+from a recognised page** — `VisionScannedPageReader` and `CapturedManualMedia` return flat lines, so a
+scanned manual has no paragraphs, lists, headings or tables except the pictured tables JN reads
+region by region (amended 2026-12-18).
 
 ## Design
 
@@ -156,6 +161,14 @@ company's manuals.
   of their union.
 - **Words:** words one reader got from the page that the other didn't, which catches a broken text
   layer.
+- **Words found and words added** (amended 2026-12-18), the two counts that need no reading order.
+  Both readings' words are normalised (case-folded, punctuation trimmed) and counted with
+  multiplicity. *Found* is the sum over words of the smaller of the two counts, over the reference
+  reading's total: how much of the page came through. *Added* is the sum of how far each word's
+  count in the reading under test exceeds the reference's, over that reading's total: how much of the
+  output isn't on the page. Against the second reader neither side is truth, so both directions are
+  printed; against a text layer (P4, P7) the text layer is the reference. `WordsFoundAdded` is pure
+  and shared by the bench, P4 and P7.
 
 **What it prints: counts and classes, never text** (the numbers below are an invented example):
 
@@ -278,6 +291,14 @@ if the paired comparison says *better* on hit@4 without a worse hit@1 (decision 
 - **Tables:** the share of a recognised table's cells `CellCertainty` marked uncertain, and captioned
   tables on the page that gave no grid.
 - **Pictures:** captioned figures whose region `PictureRegion` didn't find.
+- **Regions** (recognised pages, amended 2026-12-18): with §5's layout reading, the share of the
+  page's regions (paragraphs, list items, tables, title) that came back empty or under the
+  low-confidence floor. One unreadable paragraph in twenty is a *fair* page; a page-wide mean hides
+  it. **Two readings agreeing is the certainty** for a region under the floor: it is read a second
+  time with words only and language correction off (JN's `words` reading), and the share of its words
+  the two readings agree on is recorded. Agreement never changes what a region reads, as
+  `CellCertainty` never changes a cell; it only moves the region's grade. Only regions under the floor
+  are read twice, so a clean page costs one reading.
 
 **Graded (`PageReadingGrade`, `DocumentReadingGrade`, pure):**
 - Each component maps to a score from 0 to 1 by fixed breakpoints, and the score to **poor, fair, good
@@ -321,14 +342,60 @@ grade) is unchanged.
 page images, judged by a paired bootstrap per page and per question. Then the deciding numbers on an
 iPhone: memory, seconds per page and heat.
 
+**Regions, not pages** (amended 2026-12-18). With §5's layout reading every recognised page already
+has regions with their own confidence, so the model is given **the crop of each poor or fair region**,
+never the whole page. A crop is a few hundred tokens of output against a page's thousands: less
+memory, less heat, a smaller token cap, and less room to invent. Whole-page readers are good at
+leaving nothing out of the words and poor at structure and tables; crops keep the structure Vision
+found and ask the model only for the words inside it. A region's new reading is kept only when its
+words added (§1), measured against Vision's reading of the same region, stay under a fixed share;
+otherwise Vision's reading stays and the region keeps its grade.
+
 **If it ships** (decision 6), the import is unchanged: every page is read by Vision as today, so the
-manual is searchable at once. Then, **in the foreground only**, the model re-reads the recognised pages
-graded poor or fair, and those pages' chunks are replaced. MLX runs on the GPU, which iOS forbids in the
+manual is searchable at once. Then, **in the foreground only**, the model re-reads the poor and fair
+regions of recognised pages, and those pages' chunks are replaced. MLX runs on the GPU, which iOS forbids in the
 background, and an MLX call made there ends the app with no chance to catch it: the reader checks the
 app is active before loading and before every page, and stops between pages when the app leaves the
 foreground, keeping what it finished. A cell the model reads is certain only when Vision's words in
 the same cell agree (`CellCertainty`), since the model gives no confidence of its own. A page whose
 reply repeats or runs to the token cap keeps Vision's reading.
+
+### 5 · Layout first for recognised pages (amended 2026-12-18)
+
+**Find the regions, then read them.** A scanned or photographed page today is one recognition pass
+that returns lines in Vision's order, joined into one block of text. Vision on iOS 26 also has a
+document reading (`RecognizeDocumentsRequest`, on the device, already used by `VisionTableReader`)
+that returns the page as a container: a title where it finds one, paragraphs, lists with their items,
+and tables with their cells, each with its box. P7 makes that the first reading of every recognised
+page, so a scanned manual gets the structure a born-digital one gets from its type.
+
+**`VisionLayoutPageReader`, one more `ScannedPageReader`.** Same seam, same checkpoints, same
+progress; `VaultDocumentExtractor` doesn't change. It runs the document reading with the options the
+scanned path uses today (accurate, language correction on: prose wants the dictionary), maps the
+container to a pure `RecognisedLayout` (blocks in reading order: title, paragraph, list item, table,
+each with its page box, its words and their confidences), and returns the layout's rendering and its
+mean confidence. When the document reading fails or finds nothing, it falls back to today's text
+reading, so no page reads worse than it does now.
+
+**`RecognisedLayout.render`, pure, in the grammar `DocumentChunker` already reads:**
+- paragraphs separated by a blank line, so the chunker's packing sees real paragraph ends rather than
+  one run of lines;
+- list items as `- ` lines, keeping a numbered item's own number;
+- a table's words as its rows, one line per row with cells separated as today's recognised text runs
+  them together, **never as a recognised grid**: cells read with language correction on break JN's
+  rule that a value read from a picture keeps its glyphs. The table's box is recorded as a region, and
+  handing it to JN's `documentGrid` reading (language correction off, `CellCertainty`) without a
+  caption is measured, not assumed (P7, decision 8);
+- **headings, by measure:** Vision's title, and a block that is one short line standing alone whose
+  line height is at least 1.2 times the page's median body line height, the recognised-page version of
+  `ManualStructure`'s size rule. Written as `## ` only where P7's paired `retrieval-eval` comparison
+  shows no loss, because a document with any `## ` stops getting lexical headings (decision 8).
+
+**Regions are what the grade and the model use.** Each block is a region for §3's *Regions* component
+and the unit §4's model re-reads. A region's confidence is the mean of its words'.
+
+**Photographed pages** (`CapturedManualMedia`) move to the same reader once scanned pages have been
+measured, since a photo's perspective and lighting make the document reading's regions less certain.
 
 **Delivered as a download**, never bundled: a `DownloadableModelBundle` through `ModelDownloader` on a
 new route, with its size shown first, like the search model. The privacy copy says what it does; it
@@ -360,6 +427,16 @@ sends nothing anywhere.
 7. **Who sees the grade.** *Recommended:* whoever imports or manages the manual (My Manuals, the vault
    manager, LW's authoring); a technician using a company vault sees only the labelled passages.
    *Alternative:* show it to everyone who opens the manual.
+8. **Layout first for recognised pages** (amended 2026-12-18). *Recommended:* the document reading is
+   the first reading of every scanned page, with today's text reading as the fallback; paragraphs and
+   lists written always; headings by line height and Vision's title written only on a paired
+   `retrieval-eval` result with no loss; table regions passed to JN's grid reading without a caption
+   only on the same kind of result. *Alternative:* keep flat lines and leave structure to the
+   page-image model, which may never ship.
+9. **What the page-image model reads** (amended 2026-12-18). *Recommended:* crops of poor and fair
+   regions, each kept only when its words added stay under a fixed share against Vision's reading.
+   *Alternative:* whole pages, as first drafted: more memory and heat on the phone, and more room for
+   the model to write what isn't there.
 
 ## Phases
 
@@ -437,6 +514,11 @@ converter's own run of the model is kept as a reference output only.
 - **Retrieval:** `retrieval-eval` with a new `RETRIEVAL_EVAL_RECOGNISE=page-model` beside `grid` and
   `words`, over the developer's scanned manuals, in its own work folder, paired against Vision.
 - Repetition and token-cap runs counted per page.
+- **Words found and words added** (§1) against the text layer, per region and per page, for Vision
+  and the model alike. A go needs the model's words added no worse than Vision's on the paired
+  interval, as well as better character error (amended 2026-12-18).
+- **Regions, as §4 amended:** the model is given the crops of §5's regions, not pages, and the
+  per-region acceptance share is set here from the degraded pages.
 
 **On the phone, deciding.** A developer check in the style of `SearchModelPhoneCheck`: files copied by
 hand, nothing in the product. It reports peak memory, seconds per page at 200 dpi, heat over 50 pages,
@@ -449,11 +531,33 @@ card before a go.
 The download route and Settings row, the reader re-reading poor and fair recognised pages in the
 foreground, the cell cross-check, the privacy copy, `AIFeature` registration.
 
+### P7 — layout first for recognised pages (amended 2026-12-18; independent of P1–P6, built first)
+
+- **Core (headless):** `RecognisedLayout` (blocks, boxes, words, confidences), `RecognisedLayout.render`
+  (paragraphs, list items, table rows, headings by line height behind `LayoutHeadingPolicy`),
+  `RegionReadingMeasure` (regions empty or under the floor, for §3), `WordsFoundAdded` (§1).
+- **Reader:** `VisionLayoutPageReader` mapping Vision's document container to `RecognisedLayout`, with
+  the text reading as fallback; the production reader for scanned pages, wrapped by
+  `PersonalManualPageReader` as today.
+- **Measured on the Mac:** born-digital pages rendered and degraded as in P4, the text layer as
+  reference; words found and words added for the flat reading and the layout reading, paired by page;
+  `retrieval-eval` paired with `RETRIEVAL_EVAL_RECOGNISE=layout` against the flat reading, once with
+  headings off and once on (decision 8).
+- **Tests:** `RecognisedLayoutTests` (reading order kept, paragraphs separated, a numbered list keeps
+  its numbers, a table written as rows, an empty layout), `LayoutHeadingPolicyTests` (a tall short
+  standalone line is a heading, a tall long line isn't, one line height on the page gives none, a
+  title always is), `RegionReadingMeasureTests`, `WordsFoundAddedTests` (identical readings, a dropped
+  word, an invented word, repeated words counted with multiplicity, case and punctuation ignored).
+- **Later in P7, on measurement:** table regions to JN's grid reading without a caption;
+  photographed pages through the same reader.
+
 ### P6 — device pass (owed)
 
 On the phone with manuals the owner holds: a vault with bookmarks and one without, citations checked
 against the pages; a scanned manual's grade and its ranges opened; a passage from a poor page in an
-answer; with a P4 go, the model re-reading pages and the app sent to the background part-way.
+answer; with a P4 go, the model re-reading regions and the app sent to the background part-way; a
+scanned manual imported layout first (P7), its paragraphs, lists and import time checked against the
+flat reading on the oldest supported phone.
 
 ## Risks
 
