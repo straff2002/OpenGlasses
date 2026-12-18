@@ -30,6 +30,21 @@ struct ImportCandidate: Equatable, Hashable, Sendable {
     let source: Source
     /// Whether the line was longer than `maximumCharacters` and cut.
     let wasCut: Bool
+    /// Which piece of text, from 0, the line was read from (`PastedMemoryParser.parse(_:)`): one
+    /// paste, or one field of an export. `ImportReview` reads a block of custom instructions as a
+    /// whole by it.
+    let pieceIndex: Int
+
+    init(text: String, category: String?, savedOn: String?, lineNumber: Int, source: Source,
+         wasCut: Bool, pieceIndex: Int = 0) {
+        self.text = text
+        self.category = category
+        self.savedOn = savedOn
+        self.lineNumber = lineNumber
+        self.source = source
+        self.wasCut = wasCut
+        self.pieceIndex = pieceIndex
+    }
 
     /// Plan NZ decision 5: each candidate is cut to this many characters.
     static let maximumCharacters = 300

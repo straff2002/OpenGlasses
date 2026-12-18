@@ -25,6 +25,13 @@ import Foundation
 ///
 /// The import is additive: a candidate whose key already holds a different value is given a
 /// distinct key (`ImportCandidateKeyer.distinctKey`), never written over it.
+///
+/// **A block of custom instructions is kept or refused whole.** When the gate refuses one line of
+/// a ChatGPT custom-instructions field as an instruction to the assistant, every line of that
+/// field is `notKept(.assistantInstruction)` (`refusedInstructionBlocks`). One real export's
+/// custom instructions were a jailbreak template; its harmless-looking fragments ("Hey, how's it
+/// going?") are no fact about the wearer either. Only custom instructions: a pasted list and a
+/// memory file are separate facts, and one refused line there leaves the rest.
 struct ImportReview: Sendable {
 
     enum State: Equatable, Sendable {
@@ -78,6 +85,36 @@ struct ImportReview: Sendable {
          isTombstoned: (_ key: String, _ value: String) -> Bool) {
         self.capacity = capacity
         usedCharacters = existingShared.reduce(0) { $0 + $1.key.count + $1.value.count }
+        // One refused line takes its whole block of custom instructions with it. A row refused
+        // for the block is never tickable, so it must not take a key from a later row either:
+        // the rows are built again without it until no new block is refused. Blocks only grow,
+        // so this ends.
+        var refusedBlocks = Set<Int>()
+        var built: [Row]
+        repeat {
+            built = Self.buildRows(candidates, existingShared: existingShared,
+                                   refusedBlocks: refusedBlocks, isTombstoned: isTombstoned)
+            let found = Self.refusedInstructionBlocks(built)
+            if found.isSubset(of: refusedBlocks) { break }
+            refusedBlocks.formUnion(found)
+        } while true
+        rows = built
+    }
+
+    /// Custom instructions are one block written to steer the old assistant, not a list of
+    /// separate facts: when the gate refuses one line of a block as an instruction to the
+    /// assistant, the rest of it (a greeting, "USER INSTRUCTIONS:", "highly creative") is a
+    /// fragment of the same template, meaningless and unsafe on its own. A pasted list and a
+    /// memory file are lists of separate facts, so one refused line there leaves the others.
+    static func refusedInstructionBlocks(_ rows: [Row]) -> Set<Int> {
+        Set(rows.filter { $0.candidate.source == .chatGPTCustomInstructions
+                && $0.state == .notKept(.assistantInstruction) }
+            .map(\.candidate.pieceIndex))
+    }
+
+    private static func buildRows(_ candidates: [ImportCandidate], existingShared: [String: String],
+                                  refusedBlocks: Set<Int>,
+                                  isTombstoned: (_ key: String, _ value: String) -> Bool) -> [Row] {
         let knownValues = Set(existingShared.values.map(MemoryTombstone.normalise))
         var taken = existingShared
         var built: [Row] = []
@@ -89,7 +126,10 @@ struct ImportReview: Sendable {
             let unticked = MemoryWriteGate.decide(key: key, value: fact.value, origin: .imported,
                                                   destination: .memory, confirmedByWearer: false)
             let state: State
-            if let category = ticked.declinedCategory {
+            if candidate.source == .chatGPTCustomInstructions,
+               refusedBlocks.contains(candidate.pieceIndex) {
+                state = .notKept(.assistantInstruction)
+            } else if let category = ticked.declinedCategory {
                 state = .notKept(category)
             } else if isTombstoned(fact.key, fact.value) || isTombstoned(key, fact.value) {
                 state = .forgotten
@@ -107,7 +147,7 @@ struct ImportReview: Sendable {
                              keptLocalOnlyWhenTicked: state == .privateYoursToChoose
                                  && ticked == .keepLocalOnly))
         }
-        rows = built
+        return built
     }
 
     /// The rows ticked when the review opens: every `new` row.

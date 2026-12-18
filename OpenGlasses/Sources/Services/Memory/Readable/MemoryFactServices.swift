@@ -37,6 +37,12 @@ final class MemoryFactServices {
 
     func makeScreenModel(query: String = "") -> MemoryScreenModel {
         MemoryScreenModel(repository: repository, forgetter: forgetter, corrector: corrector,
-                          initialQuery: query)
+                          initialQuery: query, importSession: importSession)
+    }
+
+    /// Plan NZ P1: where "Bring memory from another assistant" writes — the same semantic store
+    /// and knowledge graph this screen reads. Nil without a semantic store.
+    var importSession: AssistantImportSession? {
+        stores.semantic.map { AssistantImportSession(store: $0, brain: stores.brain) }
     }
 }

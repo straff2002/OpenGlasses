@@ -359,6 +359,9 @@ struct OpenGlassesApp: App {
                 if UITestSupport.isSet(.vaultAuthoring) {
                     UITestVaultAuthoring()
                         .environmentObject(appState)
+                } else if UITestSupport.isSet(.assistantImport) {
+                    UITestAssistantImport()
+                        .environmentObject(appState)
                 } else if UITestSupport.isSet(.vaultSetup) {
                     UITestVaultSetup()
                         .environmentObject(appState)

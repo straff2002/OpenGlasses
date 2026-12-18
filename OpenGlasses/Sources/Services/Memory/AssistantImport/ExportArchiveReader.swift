@@ -3,17 +3,17 @@ import Foundation
 /// Reads a ChatGPT or Claude account export, on the phone, into candidate lines and a count of
 /// conversations (Plan NZ § The inputs, B and C). No model, no network, nothing written to disk.
 ///
-/// **The layouts are third-party descriptions, not checked against a real export.** So the reader
-/// recognises a layout from its entry names (and, where those do not settle it, the shape of the
-/// first conversation), reads only the entries it needs through `ZipArchiveReader` with a size
+/// **The Claude layouts are third-party descriptions, not yet checked against a real export; the
+/// ChatGPT one is seen in one real export (January 2026).** So the reader recognises a layout
+/// from its entry names (and, where those do not settle it, the shape of the first
+/// conversation), reads only the entries it needs through `ZipArchiveReader` with a size
 /// limit, ignores every field it does not use, and returns a named `FailureReason` for anything it
 /// does not recognise, never a guess.
 ///
 /// What it takes from each:
 /// - **ChatGPT** (`conversations.json`, or `conversations-000.json`… beside a manifest): the
 ///   custom instructions (`user_editable_context` messages' `user_profile` and
-///   `user_instructions`), once each however many conversations repeat them, and the number of
-///   conversations. The saved-memory list is not in this export; the pasted list is its route.
+///   `user_instructions`), the newest version of each only, and the number of conversations. The saved-memory list is not in this export; the pasted list is its route.
 /// - **Claude, one zip** (`conversations.json`, `users.json`, `projects.json`, `memories.json`):
 ///   the memory file's `conversations_memory` prose and each `memory_files[].content`, read like a
 ///   pasted list, and the number of conversations.
@@ -329,39 +329,62 @@ enum ExportArchiveReader {
         return nil
     }
 
-    /// The custom instructions, each distinct text once, in the order first met. ChatGPT repeats
-    /// them in every conversation they applied to. Nodes are read in key order so the result does
-    /// not depend on dictionary order; `children` is never needed.
+    /// The custom instructions as they stand now: for each field (`user_profile`,
+    /// `user_instructions`), the wearer's words from the newest conversation that carries any, so at
+    /// most one profile piece and one instructions piece.
+    ///
+    /// ChatGPT copies the custom instructions into every conversation they applied to, as they read
+    /// at the time. One real export (January 2026) held nine versions across its conversations, so
+    /// keeping every distinct text brought back wording the wearer had long since replaced. Newest
+    /// is by the conversation's `create_time` (seconds), then `update_time`; a conversation with
+    /// neither counts as the oldest, and of two equally new the later in the file wins. A field
+    /// that is empty in a newer conversation (that export had some in the middle of its timeline)
+    /// does not blank an older one that says something; each field is chosen on its own. Nodes are
+    /// read in key order so the result does not depend on dictionary order; `children` is never
+    /// needed.
     private static func customInstructionPieces(_ conversations: [[String: Any]]) -> [PastedMemoryParser.Piece] {
-        var profiles: [String] = []
-        var instructions: [String] = []
+        var profile: (time: Double, text: String)?
+        var instructions: (time: Double, text: String)?
+        func newer(_ current: (time: Double, text: String)?, _ time: Double, _ text: String?)
+            -> (time: Double, text: String)? {
+            guard let text else { return current }
+            guard let current else { return (time, text) }
+            return time >= current.time ? (time, text) : current
+        }
         for conversation in conversations {
             guard let mapping = conversation["mapping"] as? [String: Any] else { continue }
+            let time = timestamp(conversation["create_time"]) ?? timestamp(conversation["update_time"])
+                ?? -Double.infinity
             for nodeID in mapping.keys.sorted() {
                 guard let node = mapping[nodeID] as? [String: Any],
                       let message = node["message"] as? [String: Any],
                       let content = message["content"] as? [String: Any],
                       content["content_type"] as? String == "user_editable_context" else { continue }
-                if let profile = wearersWords(content["user_profile"]), !profiles.contains(profile) {
-                    profiles.append(profile)
-                }
-                if let rules = wearersWords(content["user_instructions"]), !instructions.contains(rules) {
-                    instructions.append(rules)
-                }
+                profile = newer(profile, time, wearersWords(content["user_profile"]))
+                instructions = newer(instructions, time, wearersWords(content["user_instructions"]))
             }
         }
-        let profilePieces = profiles.map {
-            PastedMemoryParser.Piece(text: $0, source: .chatGPTCustomInstructions, category: profileCategory)
+        var pieces: [PastedMemoryParser.Piece] = []
+        if let profile {
+            pieces.append(.init(text: profile.text, source: .chatGPTCustomInstructions, category: profileCategory))
         }
-        let instructionPieces = instructions.map {
-            PastedMemoryParser.Piece(text: $0, source: .chatGPTCustomInstructions, category: instructionsCategory)
+        if let instructions {
+            pieces.append(.init(text: instructions.text, source: .chatGPTCustomInstructions,
+                                category: instructionsCategory))
         }
-        return profilePieces + instructionPieces
+        return pieces
     }
 
-    /// The wearer's own words in a custom-instruction field. Reported exports wrap them in a
-    /// fenced block after the provider's own framing text; when there is a fence, only what is
-    /// inside it is the wearer's. Unverified against a real export (P0's owed check).
+    /// A conversation's time in seconds: a JSON number, or nil.
+    private static func timestamp(_ value: Any?) -> Double? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+        let seconds = number.doubleValue
+        return seconds.isFinite ? seconds : nil
+    }
+
+    /// The wearer's own words in a custom-instruction field. ChatGPT wraps them in a fenced block
+    /// after its own framing text; when there is a fence, only what is inside it is the wearer's.
+    /// The fence is seen in one real ChatGPT export (January 2026).
     static func wearersWords(_ field: Any?) -> String? {
         guard let text = field as? String else { return nil }
         let words: String

@@ -80,6 +80,98 @@ final class ExportArchiveReaderTests: XCTestCase {
         XCTAssertNil(ExportArchiveReader.wearersWords(nil))
     }
 
+    // MARK: - ChatGPT: the newest custom instructions only
+
+    /// One conversation carrying custom instructions, framed and fenced the way ChatGPT stores
+    /// them. A nil field is left out; a nil time is left out.
+    private func conversation(created: Double? = nil, updated: Double? = nil,
+                              profile: String? = nil, instructions: String? = nil) -> [String: Any] {
+        var content: [String: Any] = ["content_type": "user_editable_context"]
+        if let profile {
+            content["user_profile"] = "The person wrote this about themselves.\n```\n\(profile)\n```"
+        }
+        if let instructions {
+            content["user_instructions"] = "The person asked for answers like this.\n```\n\(instructions)\n```"
+        }
+        var conversation: [String: Any] = [
+            "title": "Settings",
+            "mapping": ["n1": ["id": "n1", "message": ["content": content], "children": [String]()]],
+        ]
+        if let created { conversation["create_time"] = created }
+        if let updated { conversation["update_time"] = updated }
+        return conversation
+    }
+
+    private func readConversations(_ conversations: [[String: Any]]) throws -> ExportArchiveReader.Reading {
+        let json = try JSONSerialization.data(withJSONObject: conversations)
+        return try readOK(Fixtures.zip([("conversations.json", json), ("chat.html", Fixtures.bytes("<html></html>"))]))
+    }
+
+    func testOnlyTheNewestCustomInstructionsAreRead() throws {
+        let reading = try readConversations([
+            conversation(created: 300, instructions: "Answer in short paragraphs."),
+            conversation(created: 100, instructions: "Answer in French."),
+            conversation(created: 500, instructions: "Use metric units.\nKeep answers short."),
+            conversation(created: 200, instructions: "Answer like a pirate."),
+            conversation(created: 400, instructions: "Answer with bullet points."),
+        ])
+        XCTAssertEqual(reading.candidates.map(\.text), ["Use metric units.", "Keep answers short."],
+                       "the newest version by create_time, wherever it sits in the file")
+        XCTAssertEqual(reading.conversationCount, 5)
+        XCTAssertTrue(reading.candidates.allSatisfy { $0.category == ExportArchiveReader.instructionsCategory })
+    }
+
+    func testAnEmptyNewerFieldDoesNotBlankAnOlderOne() throws {
+        let reading = try readConversations([
+            conversation(created: 100, instructions: "Answer in French."),
+            conversation(created: 200, instructions: "Keep answers short."),
+            conversation(created: 300, instructions: ""),
+            conversation(created: 400, profile: "", instructions: "   "),
+            conversation(created: 500),
+        ])
+        XCTAssertEqual(reading.candidates.map(\.text), ["Keep answers short."])
+    }
+
+    func testProfileAndInstructionsAreChosenOnTheirOwn() throws {
+        let reading = try readConversations([
+            conversation(created: 200, profile: "I run a two-person bike repair shop in Kettle Bay.",
+                         instructions: "Answer in French."),
+            conversation(created: 300, profile: "", instructions: "Keep answers short."),
+            conversation(created: 100, profile: "I work with Ivo on wheel builds.",
+                         instructions: "Answer like a pirate."),
+        ])
+        XCTAssertEqual(reading.candidates.map(\.text), [
+            "I run a two-person bike repair shop in Kettle Bay.",
+            "Keep answers short.",
+        ])
+        XCTAssertEqual(reading.candidates.map(\.category), [
+            ExportArchiveReader.profileCategory, ExportArchiveReader.instructionsCategory,
+        ])
+        XCTAssertEqual(reading.candidates.map(\.pieceIndex), [0, 1], "one piece each, profile first")
+    }
+
+    func testNewestFallsBackToUpdateTimeAndTiesKeepTheLaterInTheFile() throws {
+        let fallback = try readConversations([
+            conversation(created: 50, updated: 5_000, instructions: "Answer in French."),
+            conversation(updated: 60, instructions: "Keep answers short."),
+            conversation(instructions: "Answer like a pirate."),
+        ])
+        XCTAssertEqual(fallback.candidates.map(\.text), ["Keep answers short."],
+                       "create_time first, then update_time; a conversation with neither is the oldest")
+
+        let tie = try readConversations([
+            conversation(created: 100, instructions: "Answer in French."),
+            conversation(created: 100, instructions: "Keep answers short."),
+        ])
+        XCTAssertEqual(tie.candidates.map(\.text), ["Keep answers short."], "a tie keeps the later one")
+
+        let undated = try readConversations([
+            conversation(instructions: "Answer in French."),
+            conversation(instructions: "Keep answers short."),
+        ])
+        XCTAssertEqual(undated.candidates.map(\.text), ["Keep answers short."])
+    }
+
     // MARK: - Claude
 
     func testClaudeSingleZip() throws {

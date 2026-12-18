@@ -254,6 +254,7 @@ public enum ProfileContract {
         "preparedCardCustomerTexts": "ceiling:false",
         "conversationDigestsEnabled": "ceiling:false",
         "privateConversationsAllowed": "ceiling:false",
+        "memoryImportAllowed": "ceiling:false",
         // Plan NJ §7: Medical Compliance pinned on, never off; retention held to at most N days.
         "hipaaMode": "ceiling:true",
         "hipaaLocalOnly": "ceiling:true",
