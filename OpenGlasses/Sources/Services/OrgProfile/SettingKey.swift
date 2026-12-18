@@ -161,6 +161,11 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
     /// and the buttons start none on its phones, and never on — whether a wearer may keep a
     /// conversation out of the record is theirs to choose. Jobs refuse them whatever this says.
     case privateConversationsAllowed
+    /// Bringing memory from another assistant (Plan NZ decision 4): an organisation may pin it
+    /// off, so no pasted list or export is read into memory on its phones, and never on: what the
+    /// wearer brings from their own old assistant is theirs to choose. Medical Compliance mode
+    /// refuses it whatever this says.
+    case memoryImportAllowed
     /// Medical Compliance mode (Plan CT, built by Plan NJ §7): an organisation may pin it on, so a
     /// clinic's phone is always in it, and never off.
     case hipaaMode
@@ -244,7 +249,7 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
         case .remoteInvokeObserveEnabled, .remoteInvokeOutputEnabled, .remoteInvokeCaptureEnabled,
              .mcpServerEnabled, .agentModeEnabled, .teamLearningReviewerDevice,
              .cloudDictationEnabled, .interpreterEnabled, .instantReplayEnabled, .preparedCardCustomerTexts,
-             .conversationDigestsEnabled, .privateConversationsAllowed:
+             .conversationDigestsEnabled, .privateConversationsAllowed, .memoryImportAllowed:
             return .ceiling(pinnedTo: false)
         case .pilotReportRecipients:
             return .startingValue(.strings)

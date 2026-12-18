@@ -4448,6 +4448,16 @@ struct Config {
 
     static func setPrivateConversationsAllowed(_ allowed: Bool) { privateConversationsAllowed = allowed }
 
+    /// Plan NZ decision 4: whether memory may be brought from another assistant (a pasted list or
+    /// an export file, on the Memory screen). Allowed by default; an organisation profile may pin
+    /// it off (`SettingKey.memoryImportAllowed`), never on. There is no switch of the wearer's own:
+    /// nothing is brought in unless they start it. Medical Compliance mode refuses an import
+    /// whatever this says (`AssistantImportAvailability`).
+    static var memoryImportAllowed: Bool {
+        PolicyEnvelope.bool(.memoryImportAllowed,
+                            stored: UserDefaults.standard.object(forKey: "memoryImportAllowed") as? Bool ?? true)
+    }
+
     // MARK: - Teleprompter
 
     /// Default pacing mode for new teleprompter sessions.
