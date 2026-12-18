@@ -115,10 +115,10 @@ request, because the agent sends it in the clear over TLS. The agent's own compa
 it wrote it. That is the honest limit; nothing is stored readable.
 
 **Wearer → agent (P3 read tools, P5 Shortcut results and Shortcut names).** The phone uploads a
-small snapshot encrypted with a key derived from the secret (HKDF). The relay can open it only while a request carrying the address is in
-flight, and keeps neither the secret nor the key. A leaked database is useless; a leaked address
-reads what that address can read, which is why read tools are opt-in by category and rotation is one
-tap.
+small snapshot encrypted with a key derived from the secret (HKDF). The relay can open it only while
+a request carrying the address is in flight, and keeps neither the secret nor the key. A leaked
+database is useless; a leaked address reads what that address can read, which is why read tools are
+opt-in by category and rotation is one tap.
 
 ### Small on purpose
 
