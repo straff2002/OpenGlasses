@@ -67,6 +67,46 @@ enum AssistantImportFixtures {
              ("memories-000.zip", try claudeMemoriesZip(hostile: hostile))])
     }
 
+    // MARK: - The survey's conversations (P2)
+
+    /// ChatGPT, the survey's conversations in one file beside the viewer page. Two trips (one
+    /// planned for March 2027, one from 2024), a conversation come back to on six days, two with
+    /// one title, filler, a regenerated reply, non-text content and one object of no known shape.
+    static func chatGPTSurvey(hostile: Bool = false) throws -> Data {
+        zip([("conversations.json", try data(hostile ? "nz-chatgpt-survey-hostile-conversations.json"
+                                                     : "nz-chatgpt-survey-conversations.json")),
+             ("chat.html", bytes("<html></html>"))])
+    }
+
+    /// Claude, everything in one zip, with the same planted conversations as `chatGPTSurvey`.
+    static func claudeSurveySingle() throws -> Data {
+        zip([("conversations.json", try data("nz-claude-survey-conversations.json")),
+             ("users.json", bytes("[]")),
+             ("projects.json", bytes("[]")),
+             ("memories.json", try data("nz-claude-memories.json"))])
+    }
+
+    /// Claude, the conversations zip of an export split by category, picked on its own.
+    static func claudeSurveyConversationsZip() throws -> Data {
+        zip([("conversations.json", try data("nz-claude-survey-conversations.json"))])
+    }
+
+    /// Claude, one zip holding the manifest and every category's zip, the survey's conversations
+    /// among them.
+    static func claudeSurveyAllCategories() throws -> Data {
+        zip([("manifest.json", bytes("{}")),
+             ("conversations-000.zip", try claudeSurveyConversationsZip()),
+             ("memories-000.zip", try claudeMemoriesZip())])
+    }
+
+    /// The moment the survey tests are run as of, and their calendar (UTC).
+    static let surveyNow = Date(timeIntervalSince1970: 1_797_595_200) // 2026-12-18T12:00:00Z
+    static let surveyCalendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .current
+        return calendar
+    }()
+
     // MARK: - Expected lines
 
     static let chatGPTCandidates = [

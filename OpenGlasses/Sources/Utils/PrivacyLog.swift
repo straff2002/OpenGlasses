@@ -2298,7 +2298,10 @@ enum PrivacyLog {
         /// Memory brought from another assistant (Plan NZ): a pasted list or an export file read
         /// on the phone. `operation` is the layout recognised or the named reason it was not;
         /// `count` is how many candidate facts, `total` how many conversations were counted.
-        /// Never a file name, a line or a title.
+        /// P2 reads the conversations for suggestions: `conversationsRead` (`operation` whose export,
+        /// `count` conversations, `total` skipped as of no known shape), `conversationsFailed`
+        /// (`operation` the named reason), and `surveyed` (`operation` the kind of suggestion,
+        /// `count` how many, `total` conversations surveyed). Never a file name, a line or a title.
         case assistantImport
     }
 
@@ -2335,6 +2338,8 @@ enum PrivacyLog {
         /// because a step failed (`operation`, `error`); and answered or put aside.
         case reviewRaised, reviewBusy, reviewHeld, reviewRefused, reviewFailed
         case reviewAnswered, reviewPutAside
+        /// Plan NZ P2: an export's conversations read (or not) and surveyed for suggestions.
+        case conversationsRead, conversationsFailed, surveyed
     }
 
     /// `operation` is a queued op's kind — `OfflineQueue.OpKind`, a fixed enum — and never its

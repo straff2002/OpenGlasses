@@ -2,7 +2,8 @@
 import SwiftUI
 
 /// Plan NZ P1 — the shipping Memory screen over stores made for the UI-test run only, with an
-/// invented answer from an old assistant already in the import screen's paste box.
+/// invented answer from an old assistant already in the import screen's paste box, and (P2) an
+/// invented ChatGPT export that "Choose an export file" reads in place of Files.
 ///
 /// **This whole file is behind `#if DEBUG`, so a Release binary contains none of it.** The saved
 /// facts and the knowledge graph live in a fresh temporary folder each launch, so the test keeps
@@ -60,8 +61,103 @@ struct UITestAssistantImport: View {
             // The fixture's own stores, whatever the simulator's settings were left as.
             model.importSession?.availability = { .available }
             model.importSession?.initialPaste = UITestAssistantImport.paste
+            model.importSession?.fixtureExport = UITestAssistantImport.export(now: Date())
             return model
         }
+    }
+
+    // MARK: - The invented export (P2)
+
+    /// The trip, project and filler titles the UI test looks for.
+    static let upcomingTripTitle = "Quillhaven coast ride"
+    static let oldTripTitle = "Vellastra rail week"
+    static let revisitedProjectTitle = "Workshop layout"
+    static let sharedProjectTitle = "Tubeless setup"
+
+    /// A ChatGPT export, dated around `now`: a trip planned for two months ahead, one from two
+    /// years ago, a conversation come back to on five days, two with one title, filler, and the
+    /// custom instructions in one conversation. Every word is invented.
+    static func export(now: Date) -> Data {
+        let day: TimeInterval = 86_400
+        let iso = Date.ISO8601FormatStyle().year().month().day()
+        let tripStart = now.addingTimeInterval(60 * day)
+        let tripDays = (0..<3).map { iso.format(tripStart.addingTimeInterval(Double($0) * day)) }
+        let conversations: [[String: Any]] = [
+            conversation(title: "Invoice wording", at: now.addingTimeInterval(-30 * day), turns: [
+                ("user", "How do I word a late fee on an invoice?", 0),
+                ("assistant", "Say it plainly: the fee, the date it applies and how to avoid it.", 0),
+            ], instructions: true),
+            conversation(title: upcomingTripTitle, at: now.addingTimeInterval(-5 * day), turns: [
+                ("user", "Plan three days riding from Kettle Bay to Quillhaven, with the train back.", 0),
+                ("assistant", """
+                Here is an itinerary.
+                \(tripDays[0]): Kettle Bay to Morrowdeep
+                Ride the coast road and check in at the harbour hotel in Morrowdeep.
+                \(tripDays[1]): Morrowdeep to Quillhaven
+                A short day through Okerridge.
+                \(tripDays[2]): Quillhaven
+                Take the train back to Kettle Bay; book tickets ahead.
+                """, 0),
+            ]),
+            conversation(title: oldTripTitle, at: now.addingTimeInterval(-730 * day), turns: [
+                ("user", "A week by train from Vellastra with my bike.", 0),
+                ("assistant", """
+                Day 1: Vellastra
+                Collect the rail pass and check in at the hotel.
+                Day 2: Vellastra to Thistlewick
+                Day 3: Thistlewick to Okerridge
+                """, 0),
+            ]),
+            conversation(title: revisitedProjectTitle, at: now.addingTimeInterval(-40 * day),
+                         turns: (0..<5).flatMap { visit -> [(String, String, Double)] in
+                             [("user", "More thoughts on the bench and the stand.", Double(visit * 6)),
+                              ("assistant", "Keep the stand near the door and the bench under the window.", Double(visit * 6))]
+                         }),
+            conversation(title: sharedProjectTitle, at: now.addingTimeInterval(-20 * day), turns: [
+                ("user", "Which sealant suits gravel tyres?", 0),
+                ("assistant", "A latex sealant, topped up every few months.", 0),
+            ]),
+            conversation(title: sharedProjectTitle, at: now.addingTimeInterval(-10 * day), turns: [
+                ("user", "The valve keeps clogging.", 0),
+                ("assistant", "Pull the core and clear it with a spoke.", 0),
+            ]),
+            conversation(title: "Chain wear", at: now.addingTimeInterval(-3 * day), turns: [
+                ("user", "When should a chain be replaced?", 0),
+                ("assistant", "At about half a percent of stretch on a checker.", 0),
+            ]),
+        ]
+        let json = (try? JSONSerialization.data(withJSONObject: conversations, options: [.sortedKeys])) ?? Data()
+        return StoredZipWriter.zip([(name: "conversations.json", data: json),
+                                    (name: "chat.html", data: Data("<html></html>".utf8))])
+    }
+
+    /// One ChatGPT conversation: a chain of messages from the root, each turn `offset` days after
+    /// `start`. With `instructions`, custom instructions open it.
+    private static func conversation(title: String, at start: Date, turns: [(String, String, Double)],
+                                     instructions: Bool = false) -> [String: Any] {
+        var mapping: [String: Any] = [:]
+        var parent: String?
+        var nodes: [(String, [String: Any])] = []
+        if instructions {
+            nodes.append(("user", ["content_type": "user_editable_context",
+                                   "user_profile": "Their words:\n```\nI run a bike repair shop in Kettle Bay.\n```",
+                                   "user_instructions": "Their words:\n```\nKeep answers short.\n```"]))
+        }
+        for turn in turns {
+            nodes.append((turn.0, ["content_type": "text", "parts": [turn.1],
+                                   "time": start.timeIntervalSince1970 + turn.2 * 86_400]))
+        }
+        for (index, node) in nodes.enumerated() {
+            let id = "n\(index)"
+            var content = node.1
+            let time = content.removeValue(forKey: "time") as? Double ?? start.timeIntervalSince1970
+            mapping[id] = ["id": id, "parent": parent.map { $0 as Any } ?? NSNull(),
+                           "message": ["author": ["role": node.0], "create_time": time, "content": content]]
+            parent = id
+        }
+        let last = turns.map { start.timeIntervalSince1970 + $0.2 * 86_400 }.max() ?? start.timeIntervalSince1970
+        return ["title": title, "create_time": start.timeIntervalSince1970, "update_time": last,
+                "current_node": parent.map { $0 as Any } ?? NSNull(), "mapping": mapping]
     }
 }
 #endif

@@ -3,7 +3,8 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// Memory → "Bring memory from another assistant" (Plan NZ P1): what it does, the request to copy
-/// into the old assistant, a paste box, and an export file. Both inputs open the same review.
+/// into the old assistant, a paste box, and an export file. A paste opens the review; an export
+/// file opens "What's in your export" (P2), whose lines about the wearer open the same review.
 ///
 /// Everything is read on this phone: the paste is parsed in memory, and an export is read where
 /// it is through its security-scoped URL, never copied into the app's container. Nothing is
@@ -22,7 +23,8 @@ struct AssistantImportView: View {
     @State private var readingFile = false
     @State private var copied = false
     @State private var prepared: PreparedAssistantImport?
-    /// Set by the review's "Back to Memory", acted on once the sheet has gone.
+    @State private var survey: PreparedExportSurvey?
+    /// Set by the review's "Back to Memory", acted on once the sheet (or the survey) has gone.
     @State private var leaving: LeavingImport?
     @Environment(\.dismiss) private var dismiss
 
@@ -88,13 +90,13 @@ struct AssistantImportView: View {
 
                 Section {
                     Button {
-                        fileProblem = nil
-                        choosingFile = true
+                        chooseFile()
                     } label: {
                         Label("Choose an export file", systemImage: "doc.zipper")
                     }
                     .disabled(readingFile)
                     .accessibilityHint("Opens Files to choose the .zip file from a ChatGPT or Claude export.")
+                    .accessibilityIdentifier("assistantImport.chooseFile")
                     if readingFile {
                         HStack(spacing: 8) {
                             ProgressView()
@@ -120,15 +122,27 @@ struct AssistantImportView: View {
         .navigationTitle("Bring memory")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
-        .onAppear { availability = session.availability() }
+        .onAppear {
+            availability = session.availability()
+            // Back from the survey after its review kept something: on to Memory.
+            if leaving != nil { finishIfLeaving() }
+        }
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.zip],
                       allowsMultipleSelection: false) { result in
             switch result {
             case .success(let urls):
                 guard let url = urls.first else { return }
-                Task { await read(url) }
+                Task { await read(.file(url)) }
             case .failure:
                 fileProblem = .file(.unreadableFile)
+            }
+        }
+        .navigationDestination(item: $survey) { survey in
+            ExportSurveyView(prepared: survey, session: session) { importID in
+                // Back off the survey first; this screen leaves once it is on top again
+                // (`onAppear`). Dismissing it from under the survey left the survey showing.
+                leaving = LeavingImport(importID: importID)
+                self.survey = nil
             }
         }
         .sheet(item: $prepared, onDismiss: finishIfLeaving) { prepared in
@@ -154,34 +168,57 @@ struct AssistantImportView: View {
                                            leftOut: parsed.leftOut)
     }
 
-    /// Reads the chosen export where it is, off the main thread, inside its security scope.
-    private func read(_ url: URL) async {
+    private func chooseFile() {
+        fileProblem = nil
+        #if DEBUG
+        // Debug builds' UI test only: an invented export read in place of one chosen in Files.
+        if let fixture = session.fixtureExport {
+            Task { await read(.data(fixture)) }
+            return
+        }
+        #endif
+        choosingFile = true
+    }
+
+    private enum ExportSource: Sendable {
+        case file(URL)
+        case data(Data)
+    }
+
+    /// Reads the chosen export where it is, off the main thread, inside its security scope, and
+    /// opens "What's in your export" on it.
+    private func read(_ source: ExportSource) async {
         availability = session.availability()
         guard availability == .available else { return }
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
+        var scopedURL: URL?
+        if case .file(let url) = source, url.startAccessingSecurityScopedResource() { scopedURL = url }
+        defer { scopedURL?.stopAccessingSecurityScopedResource() }
+        if case .file(let url) = source,
+           let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
            Int64(size) > AssistantImportProblem.maximumFileBytes {
             fileProblem = .fileTooLarge
             return
         }
         readingFile = true
+        let now = Date()
+        let calendar = Calendar.current
         let result = await Task.detached(priority: .userInitiated) {
-            ExportArchiveReader.read(fileAt: url)
+            switch source {
+            case .file(let url): return PreparedExportSurvey.read(fileAt: url, now: now, calendar: calendar)
+            case .data(let data): return PreparedExportSurvey.read(data: data, now: now, calendar: calendar)
+            }
         }.value
         readingFile = false
-        if let problem = AssistantImportProblem.reading(result) {
+        switch result {
+        case .failure(let problem):
             fileProblem = problem
-            return
+        case .success(let prepared):
+            fileProblem = nil
+            survey = prepared
         }
-        guard case .success(let reading) = result else { return }
-        fileProblem = nil
-        prepared = PreparedAssistantImport(review: session.review(reading.candidates),
-                                           origin: .export(reading.kind, conversations: reading.conversationCount),
-                                           leftOut: reading.leftOut)
     }
 
-    /// After the review sheet has gone: back to the Memory screen, showing the import.
+    /// After the review sheet or the survey has gone: back to the Memory screen, showing the import.
     private func finishIfLeaving() {
         // A review closed by a refusal at Keep shows that refusal here.
         availability = session.availability()
