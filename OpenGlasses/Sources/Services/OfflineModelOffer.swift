@@ -69,13 +69,20 @@ enum OfflineModelOffer {
         }
     }
 
-    /// The catalog in picker order, as candidates. The order is the contract: the fallback is the
-    /// first entry that fits, so the list stays the one place the preference is expressed.
+    /// The catalog as candidates, in fallback order. The order is the contract: the fallback is
+    /// the first entry that fits. `LocalModelCatalog.smallPhonePreference` comes first, then the
+    /// rest of the catalog in picker order. Picker order alone put SmolVLM2 2.2B first on a 6 GB
+    /// phone: a vision model with no tool calling and the biggest download in the list.
     static var catalogCandidates: [Candidate] {
-        LocalModelCatalog.entries.map {
-            Candidate(modelId: $0.id.rawValue,
-                      minimumRAMGB: $0.minimumRAMGB,
-                      sizeBytes: LocalLLMService.expectedDownloadBytes(for: $0.id.rawValue) ?? 0)
+        let preferred = LocalModelCatalog.smallPhonePreference
+        let rank = { (id: LocalModelID) in preferred.firstIndex(of: id) ?? preferred.count }
+        let ordered = LocalModelCatalog.entries.enumerated().sorted {
+            (rank($0.element.id), $0.offset) < (rank($1.element.id), $1.offset)
+        }
+        return ordered.map { pair in
+            Candidate(modelId: pair.element.id.rawValue,
+                      minimumRAMGB: pair.element.minimumRAMGB,
+                      sizeBytes: LocalLLMService.expectedDownloadBytes(for: pair.element.id.rawValue) ?? 0)
         }
     }
 

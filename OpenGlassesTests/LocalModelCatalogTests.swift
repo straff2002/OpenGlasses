@@ -57,7 +57,8 @@ final class LocalModelCatalogTests: XCTestCase {
             hasToolCalling: false,
             notes: "Vision model — sees photos and video frames. Its weights are unquantized, so "
                 + "both the download and the memory it needs are large for its parameter count.",
-            minimumRAMGB: 0),
+            // Was 0 until build 858: 4.5 GB of unquantized weights doesn't fit a 6 GB phone.
+            minimumRAMGB: 8),
         PreSeamModel(
             id: "mlx-community/SmolVLM2-500M-Video-Instruct-mlx",
             name: "SmolVLM2 500M (Vision)",
