@@ -65,6 +65,10 @@ struct MyManualsView: View {
                             if library.isIndexed(manual), let id = manual.entry?.documentId {
                                 ManualLanguageLine(diagnostic: appState.documentStore.languageDiagnostic(documentId: id))
                             }
+                            if library.isIndexed(manual), let unread = manual.entry?.unreadPages {
+                                UnreadPagesNotice(title: manual.document.title, pages: unread, isBusy: library.isIndexing,
+                                                  readAgain: readAgainAction(manual))
+                            }
                             if manual.document.personalReadingCopy == true {
                                 Text("Citations refer to the text reading copy. Original file retained.")
                                     .font(.caption).foregroundStyle(.secondary)
@@ -234,6 +238,12 @@ struct MyManualsView: View {
                 Task { await library.remove(manual) }
             }
         }
+    }
+
+    /// What "Read these pages again" does under a manual, or nil where the pages can't be.
+    private func readAgainAction(_ manual: PersonalManualLibrary.Manual) -> (() -> Void)? {
+        guard PersonalManualLibrary.canManage, UnreadManualPages.canReadAgain(manual.entry) else { return nil }
+        return { Task { await library.readUnreadPages(manual) } }
     }
 
     private func request(_ action: LibraryAction) {

@@ -55,6 +55,9 @@ struct VaultManualRowState: Equatable, Identifiable {
     /// Why the offered action is greyed out, shown under it — never a disabled button with no
     /// reason. Nil when it is enabled, or when the status already says why ("Removing…").
     var disabledReason: String? = nil
+    /// The PDF pages the import could not read, while the manual is indexed (Plan MA P7); empty
+    /// when every page was read. The row says so for as long as the ledger lists them.
+    var unreadPages: [Int] = []
 
     var id: String { file }
 
@@ -89,6 +92,12 @@ struct VaultManualRowState: Equatable, Identifiable {
     /// What a screen reader says for the row, which has to carry the same two facts the sighted
     /// row carries in two separate labels: which manual, and what state it is in.
     var accessibilityLabel: String {
+        guard !unreadPages.isEmpty else { return statusLabel }
+        return String(localized: "\(statusLabel). \(UnreadManualPages.warning(unreadPages))",
+                      comment: "Read by VoiceOver: a manual's title and state, then the sentence naming its unread pages")
+    }
+
+    private var statusLabel: String {
         switch status {
         case .indexed(let summary): return String(localized: "\(title), \(summary)")
         case .notIndexed: return String(localized: "\(title), not indexed")
@@ -170,6 +179,7 @@ struct VaultManualRowState: Equatable, Identifiable {
         if action != nil, !enabled, !isInFlight {
             row.disabledReason = busyReason(isIndexing: indexingTitle != nil)
         }
+        if case .indexed = status { row.unreadPages = ledgerEntry?.unreadPages ?? [] }
         return row
     }
 
