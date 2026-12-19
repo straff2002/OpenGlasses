@@ -20,6 +20,7 @@ struct SpokenLanguagesView: View {
 
     var body: some View {
         Form {
+            SearchHelpLine("Search languages", query: query)
             if query.isEmpty {
                 Section {
                     OGSelectionRow(title: noneTitle, subtitle: noneDetail, isSelected: selection == nil,
@@ -52,7 +53,7 @@ struct SpokenLanguagesView: View {
                 Section { ProgressView("Looking for languages…") }
             }
         }
-        .searchable(text: $query, prompt: "Search languages")
+        .searchable(text: $query)
         .navigationTitle("Language to Listen For")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()

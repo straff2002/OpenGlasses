@@ -355,6 +355,7 @@ final class TechnicalDetailsTests: XCTestCase {
             "MemoryContextRecorder.swift|availability|snapshot.availability.label": "fixed words",
             "MemoryContextRecorder.swift|freshness|snapshot.freshness.label": "fixed words",
             "MemoryContextRecorder.swift|truncation|snapshot.truncation.label": "fixed words",
+            "SpokenLanguageStore.swift|language|id": "a language code from Apple's own list",
             "StoreKitService.swift|product|product.id": "the app's own product ids",
             "TextToSpeechService.swift|detail|label": "the tones' fixed names",
         ]
