@@ -46,6 +46,25 @@ final class RecognisedLayoutTests: XCTestCase {
         XCTAssertEqual(layout.blocks.map(\.kind), [.paragraph, .listItem(marker: "1."), .listItem(marker: "2."), .paragraph])
     }
 
+    func testAListInsideATableIsNotWrittenAgain() {
+        // The table's cells, read as a list too: the list's centre lies inside the table.
+        let before = F.paragraph("Set the drift before the flow.", y: 100)
+        let cells = [F.paragraph("Setting", x: 110, y: 210), F.paragraph("Drift 4 mm", x: 110, y: 240)]
+        let table = Block.table(rows: [["Setting"], ["Drift 4 mm"]], rect: CGRect(x: 100, y: 200, width: 1000, height: 80))
+        let inside = RecognisedLayout.List(rect: CGRect(x: 105, y: 205, width: 400, height: 60),
+                                           items: [F.item("Setting", marker: "", y: 210), F.item("Drift 4 mm", marker: "", y: 240)])
+        let after = F.paragraph("Then close the housing.", y: 400)
+        let outside = RecognisedLayout.List(rect: CGRect(x: 110, y: 495, width: 520, height: 30),
+                                            items: [F.item("Wipe the vane.", marker: "1.", y: 500)])
+        let layout = RecognisedLayout(title: nil, paragraphs: [before] + cells + [after], lists: [inside, outside], tables: [table])
+        XCTAssertEqual(layout.blocks.map(\.kind), [.paragraph, table.kind, .paragraph, .listItem(marker: "1.")],
+                       "the table's words once, as its rows; a list outside every table is kept")
+        XCTAssertEqual(layout.render().components(separatedBy: "Drift 4 mm").count, 2, "written once")
+
+        XCTAssertEqual(RecognisedLayout.listsOutsideTables([inside, outside], tables: [table]), [outside])
+        XCTAssertEqual(RecognisedLayout.listsOutsideTables([inside], tables: []), [inside])
+    }
+
     func testTheTitleReplacesItsParagraphOrGoesFirst() {
         let title = F.title("Blorvex Unit Servicing")
         let titleParagraph = F.paragraph("Blorvex Unit Servicing", y: 45)
@@ -102,6 +121,24 @@ final class RecognisedLayoutTests: XCTestCase {
         XCTAssertEqual(RecognisedLayout.listMarker("b)"), "b)")
         XCTAssertEqual(RecognisedLayout.listMarker("•"), "")
         XCTAssertEqual(RecognisedLayout.listMarker("-"), "")
+    }
+
+    func testAListItemIsItsContentWithTheMarkerTakenOffOnlyWhenItBeginsIt() {
+        XCTAssertEqual(RecognisedLayout.listItemText(content: "3. Close the zentor valve.", marker: "3."),
+                       "Close the zentor valve.", "a marker read into the content is taken off")
+        XCTAssertEqual(RecognisedLayout.listItemText(content: "Close the zentor valve.", marker: "•"),
+                       "Close the zentor valve.", "a drawn bullet never read into the content cuts nothing")
+        XCTAssertEqual(RecognisedLayout.listItemText(content: "Lift the clips.", marker: " 2. "),
+                       "Lift the clips.", "a marker the content doesn't begin with cuts nothing")
+        XCTAssertEqual(RecognisedLayout.listItemText(content: "• Keep the frimble lamp dark.", marker: " • "),
+                       "Keep the frimble lamp dark.")
+        XCTAssertEqual(RecognisedLayout.listItemText(content: "Wipe the vane.", marker: ""), "Wipe the vane.")
+    }
+
+    func testAPageTheLayoutReadingMakesCarriesItsFloor() {
+        let page = RecognisedLayout(blocks: [F.paragraph("The housing keeps the quandle clear.", y: 100)]).scannedPageText()
+        XCTAssertEqual(page?.lowConfidenceFloor, RecognisedLayout.lowConfidenceFloor)
+        XCTAssertEqual(RecognisedLayout.lowConfidenceFloor, 0.45, "measured 2026-12-19; the line reading keeps 0.5")
     }
 
     func testATableIsWrittenAsRowsNeverAsAGrid() {

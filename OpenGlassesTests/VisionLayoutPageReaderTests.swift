@@ -57,9 +57,58 @@ final class VisionLayoutPageReaderTests: XCTestCase {
         XCTAssertTrue(on.text.hasPrefix("## Blorvex Unit Servicing"))
     }
 
-    func testImportKeepsTheLineReadingUntilTheMeasurement() {
-        XCTAssertTrue(VaultImporter.defaultScanReader is VisionScannedPageReader,
-                      "the layout-first reader takes over only on the Mac measurement (Plan MA P7)")
+    func testImportReadsLayoutFirstWithHeadingsOffAndTheLineReadingAsFallback() throws {
+        let reader = try XCTUnwrap(VaultImporter.defaultScanReader as? VisionLayoutPageReader,
+                                   "switched on after the Mac measurement (Plan MA P7, 2026-12-19)")
+        XCTAssertFalse(reader.headingPolicy.writesHeadings, "decision 8: headings stay unwritten")
+        XCTAssertTrue(reader.fallback is VisionScannedPageReader, "the line reading stays the fallback")
+    }
+
+    func testTheSmallestTextTheDocumentReadingReadsIsPinned() {
+        XCTAssertEqual(VisionLayoutPageReader.minimumTextHeightFraction, 0.005,
+                       "Vision's default, 1/32 of the image's height, skips small print (measured 2026-12-19)")
+    }
+
+    // MARK: - The floor travels with the page
+
+    func testAPageTheLayoutReadingReadCarriesTheLayoutFloor() async throws {
+        let layout = RecognisedLayout(blocks: [F.paragraph("Close the zentor valve.", y: 100, confidence: 0.47)])
+        let page = await VisionLayoutPageReader(fallback: FallbackReader(), layoutSource: { _ in layout }).recognise(try image())
+        XCTAssertEqual(page.lowConfidenceFloor, RecognisedLayout.lowConfidenceFloor)
+        XCTAssertEqual(RecognisedLayout.lowConfidenceFloor, 0.45)
+        XCTAssertFalse(ScanRenderPolicy().isLowConfidence(page), "0.47 is over the layout reading's 0.45")
+    }
+
+    func testAPageHandedToTheLineReadingKeepsTheLineFloor() async throws {
+        struct LowLine: ScannedPageReader {
+            func recognise(_ image: CGImage) async -> ScannedPageText { ScannedPageText(text: "line reading", confidence: 0.47) }
+        }
+        let blank = RecognisedLayout(blocks: [RecognisedLayout.Block(.paragraph, text: " ")])
+        let sources: [VisionLayoutPageReader.LayoutSource] = [{ _ in nil }, { _ in blank }]
+        for source in sources {
+            let page = await VisionLayoutPageReader(fallback: LowLine(), layoutSource: source).recognise(try image())
+            XCTAssertEqual(page.text, "line reading")
+            XCTAssertNil(page.lowConfidenceFloor)
+            XCTAssertTrue(ScanRenderPolicy().isLowConfidence(page), "0.47 is under the line reading's 0.5")
+        }
+    }
+
+    // MARK: - Vision stopped answering
+
+    func testADocumentReadingThatThrewAndAnEmptyLineReadingIsAFailedReading() async throws {
+        struct Empty: ScannedPageReader {
+            func recognise(_ image: CGImage) async -> ScannedPageText { .empty }
+        }
+        let threw = await VisionLayoutPageReader(fallback: Empty(), layoutSource: { _ in nil }).recognise(try image())
+        XCTAssertTrue(threw.readingFailed, "Vision not answering is not a page with no text")
+        XCTAssertEqual(threw.text, "")
+
+        let blank = RecognisedLayout(blocks: [])
+        let read = await VisionLayoutPageReader(fallback: Empty(), layoutSource: { _ in blank }).recognise(try image())
+        XCTAssertFalse(read.readingFailed, "both readings answered and found nothing: a blank page")
+
+        let answered = await VisionLayoutPageReader(fallback: FallbackReader(), layoutSource: { _ in nil }).recognise(try image())
+        XCTAssertFalse(answered.readingFailed, "the line reading read the page")
     }
 
     func testTheLayoutReadersDefaultsAreHeadingsOffAndTheLineReadingAsFallback() {

@@ -18,6 +18,11 @@ Documents directory, then launch it on an unlocked phone. The bundle identifier 
 `com.openglasses.manualbenchmark`. Keep it foreground while measuring. Each launch removes only
 its own generated index and starts a cold import; input PDFs remain. Leave the run uninterrupted.
 
+Scanned pages are read by the app's production reader, the layout reading (Plan MA P7). `--line`
+reads them with the line reading instead, so the two can be compared on one fixture. Each fixture's
+row names its reader and counts the pages recognised, under the low-confidence floor, empty, failed
+(Vision did not answer) and, for the layout reading, handed to the line reading.
+
 `Documents/results.json` records counts, stage timings, thermal state and sampled resident bytes.
 It contains no manual text, titles, source file paths, table cells or answers. Resident samples
 are not peak memory or the OS memory-pressure footprint. `--standard` disables the contextual

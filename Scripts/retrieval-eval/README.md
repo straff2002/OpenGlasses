@@ -150,14 +150,16 @@ Scripts/retrieval-eval/run.sh
   is read from it either. Each page is rendered as the import renders a scan (`PDFPageRasterizer` at
   `ScanRenderPolicy`'s 200 dpi). It is then read by the app's own reader, compiled unchanged into a
   second binary, `retrieval-eval-scan`:
-  - `line`: the line reading, `VisionScannedPageReader` through `OCRService`, which is the production
-    reader today.
-  - `layout`: `VisionLayoutPageReader` with headings off, as built. The line reading is its fallback.
+  - `line`: the line reading, `VisionScannedPageReader` through `OCRService`, the production reader
+    until 2026-12-19 and the layout reading's fallback since.
+  - `layout`: `VisionLayoutPageReader` with headings off, the production reader since 2026-12-19
+    (with the three changes Plan MA P7 measured). The line reading is its fallback.
   - `layout-headings`: the same reading with `LayoutHeadingPolicy(writesHeadings: true)`.
-  - `layout-candidate` and `layout-candidate-headings`: the layout reading with the scan bench's
-    candidate changes (`Scripts/scan-reading-bench/LayoutPrototype.swift`). These read a list item
-    from its content, write a list inside a table once, and set the smallest text the document
-    reading reads to `RETRIEVAL_EVAL_SCAN_MIN_TEXT` (a share of the image height, default 0.005).
+  - `layout-candidate` and `layout-candidate-headings`: the app's layout reading with the smallest
+    text the document reading reads set to `RETRIEVAL_EVAL_SCAN_MIN_TEXT` (a share of the image
+    height, default 0.005, which reads as `layout`), through the scan bench's
+    `Scripts/scan-reading-bench/LayoutVariants.swift`. The 2026-12-19 `layout` runs were the reader
+    as built, before the changes; those numbers are in Plan MA P7.
 
   Each page's text is trimmed as `VaultDocumentExtractor` trims a recognised page. It is written in
   the page structure `extract-manual-text.swift` writes ("Page N" before each page, "(no text on

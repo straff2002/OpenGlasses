@@ -153,7 +153,10 @@ struct Fixed: ScannedPageReader {
 
 let headingsOn = LayoutHeadingPolicy(writesHeadings: true)
 
-/// The readers reported, in order: the two the app has, then the prototypes.
+/// The readers reported, in order: the two the app has, then the variants (`LayoutVariants.swift`).
+/// Since the switch (2026-12-19) `layout` is the app's reader with the three measured changes, so
+/// `layout-h005` reads the same and is a check on it; `layout-mapfix` is it at Vision's default
+/// smallest text.
 let readerNames = ["line", "layout", "layout-mapfix", "layout-h0", "layout-h005", "container-h005", "layout-drop03"]
 /// The readers the floor and the fallback are worked out for.
 let layoutReaders = ["layout", "layout-h0", "layout-h005"]
@@ -203,18 +206,18 @@ func readings(of image: CGImage, reference: String, doc: Int, page: Int, degrada
     layout = await VisionLayoutPageReader.documentLayout(of: image)
     rows.append(await layoutRow("layout", layout, seconds: Date().timeIntervalSince(start)))
 
-    guard let mapfix = await Prototype.documentLayout(of: image, .init(fixMapping: true, minimumTextHeight: nil)) else { return nil }
+    guard let mapfix = await LayoutVariants.documentLayout(of: image, minimumTextHeight: nil) else { return nil }
     rows.append(await layoutRow("layout-mapfix", mapfix.layout, seconds: 0))
     start = Date()
-    guard let h0 = await Prototype.documentLayout(of: image, .init(fixMapping: true, minimumTextHeight: 0)) else { return nil }
+    guard let h0 = await LayoutVariants.documentLayout(of: image, minimumTextHeight: 0) else { return nil }
     rows.append(await layoutRow("layout-h0", h0.layout, seconds: Date().timeIntervalSince(start)))
     start = Date()
-    guard let h005 = await Prototype.documentLayout(of: image, .init(fixMapping: true, minimumTextHeight: 0.005)) else { return nil }
+    guard let h005 = await LayoutVariants.documentLayout(of: image, minimumTextHeight: 0.005) else { return nil }
     rows.append(await layoutRow("layout-h005", h005.layout, seconds: Date().timeIntervalSince(start)))
     rows.append(row("container-h005", ScannedPageText(text: h005.container, confidence: h005.layout.meanConfidence), seconds: 0))
     // Regions under 0.3 left out of the app's layout, as the line reading leaves out lines.
     if let layout {
-        let pruned = Prototype.dropping(layout, under: 0.3)
+        let pruned = LayoutVariants.dropping(layout, under: 0.3)
         rows.append(row("layout-drop03", await VisionLayoutPageReader(fallback: Fixed(page: line), layoutSource: { _ in pruned }).recognise(image), seconds: 0))
     }
     return rows
