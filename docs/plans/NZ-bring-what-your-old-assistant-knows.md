@@ -40,9 +40,8 @@ import. Each document's first line says which assistant and when; a tour's promp
 plan's age past 4 weeks. When structure finds fewer than two stops, "Work it out with <provider>"
 asks the wearer's model once, after a disclosure, and keeps only stops whose quoted words are in
 the text sent. Live, through `LLMService.completeStructured`; never in Medical Compliance mode or at
-the spend cap. Unit and UI tests pass on a simulator, Release build clean. **Owed for P3:** the
-catalog (new strings in English only), and a tour made from a real export answering "what's next?"
-on a phone. P4 deferred. Drafted 2026-12-13, revised the same day
+the spend cap. Unit and UI tests pass on a simulator, Release build clean. Strings in the catalog's 15 languages, in their own commit. **Owed for P3:** a
+tour made from a real export answering "what's next?" on a phone, and a VoiceOver pass. P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
