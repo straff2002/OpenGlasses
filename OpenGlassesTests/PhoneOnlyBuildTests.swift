@@ -1,4 +1,5 @@
 #if AVENKIN_PHONE_ONLY
+import AVFoundation
 import XCTest
 @testable import OpenGlasses
 

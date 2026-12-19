@@ -1,4 +1,5 @@
 import AVFoundation
+import Combine
 import XCTest
 @testable import OpenGlasses
 
@@ -50,13 +51,19 @@ final class AudioGlassesPresenceTests: XCTestCase {
     // MARK: - The monitor
 
     @MainActor
+    private final class Session {
+        var ports: [BluetoothAudioPort]
+        init(_ ports: [BluetoothAudioPort]) { self.ports = ports }
+    }
+
+    @MainActor
     func testTheMonitorFollowsRouteChanges() async {
         let center = NotificationCenter()
-        var now = [port("AirPods Pro")]
-        let monitor = BluetoothAudioPortMonitor(center: center, read: { now })
+        let session = Session([port("AirPods Pro")])
+        let monitor = BluetoothAudioPortMonitor(center: center, read: { session.ports })
         XCTAssertEqual(monitor.ports.map(\.name), ["AirPods Pro"])
 
-        now = [port("XR-1042")]
+        session.ports = [port("XR-1042")]
         let changed = expectation(description: "ports published")
         let watch = monitor.$ports.dropFirst().sink { _ in changed.fulfill() }
         center.post(name: AVAudioSession.routeChangeNotification, object: nil)
