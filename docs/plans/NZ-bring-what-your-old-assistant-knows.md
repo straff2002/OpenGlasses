@@ -44,7 +44,10 @@ the spend cap. Unit and UI tests pass on a simulator, Release build clean. Strin
 tour made from a real export answering "what's next?" on a phone, and a VoiceOver pass. **Folder or zip
 built 2026-12-19:** the export button takes the `.zip` or the folder it unpacked to
 (§ Folder or zip). **Owed for it:** a phone check of the picker with a folder, and one of a folder in
-iCloud Drive that is not downloaded yet. P4 deferred. Drafted 2026-12-13, revised the same day
+iCloud Drive that is not downloaded yet. **Fewer, whole suggestions built 2026-12-19:** a trip needs
+a day plan, a destination in its title or a trip word there; conversations about one trip are one
+row and one tour; language tasks are no projects; a swipe takes a row off the list (§ Fewer, whole
+suggestions). **Owed for it:** VoiceOver's Remove action on a phone. P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
@@ -576,6 +579,49 @@ layout is now seen in a second real export (December 2026), and no Claude export
 
 **Owed.** On a phone: the Files picker offering both a zip and a folder, the reading of a folder
 chosen there, and a folder in iCloud Drive whose files are not downloaded.
+
+### Fewer, whole suggestions
+
+The first run of "What's in your export" on a real export, by the person whose export it was, showed
+four faults: conversations about things to buy listed as trips, because the replies mention hotels
+and airports; one trip planned over several conversations listed as several rows; conversations that
+translate messages listed as projects; and no way to take a wrong suggestion off the list.
+
+**As built (2026-12-19).** The rules are stated in full on `ExportSurvey`.
+- *A second gate for trips.* Past P2's gate, a conversation is a trip only if its replies set out
+  days, or its title names a destination, or its title has a trip word (`Words.trip`: trip,
+  itinerary, holiday, vacation, getaway, road trip, honeymoon). "Travel" is not one: it names products.
+- *Destination.* The names written after a place preposition are counted over every conversation that
+  passes P2's gate, together, so a title finds its place even when only another conversation writes it
+  out. A name written at least 3 times is the destination of a conversation when a capitalised word
+  of the title is that name, or that name with at most 3 letters more. Words that only describe a place
+  ("North", "City", "Street") never are, alone; "New Zealand" in a title is the whole name, not
+  "Zealand". The most written wins, then the alphabet. No gazetteer.
+- *One trip, one row.* Trips to the same destination are one suggestion while at most 180 days pass
+  between one's last activity and the next one's start, so the same place two years later is another
+  trip. The row is titled with the place and says how many conversations it stands for. No
+  destination, or no date: never grouped.
+- *One tour.* Its stops come from one conversation only, the one with the best plan: a plan set out
+  by day first, then the most stops, then the newest (`TourDraftBuilder.bestPlanFirst`, which also
+  orders the suggestion's conversations). Every other conversation is kept whole as a document with
+  its own date. With no stops in any, a project with a document each. The model is not offered for
+  several: it is asked about one conversation, and a title search opens one alone.
+- *Language tasks.* A title with translate, proofread, rewrite, grammar check and the like
+  (`Words.languageTasks`) is no project and counts toward none. Only the title is read.
+- *Swipe to remove.* A trip or project row swipes away without a question, and one button shows the
+  removed ones again. Nothing is deleted: the conversations count among the others and a title
+  search still finds them. The list of what was removed lives with the screen and is not saved
+  (`ShownSuggestions`).
+
+**Known limits.** A product named after "from" or "in" three times, with that name in its title and
+hotels in its replies, still reads as a destination. Destinations and trip words are English first
+and read capitals, so titles in scripts without them are grouped by nothing and pass on their day
+plans alone.
+
+Tests: `ExportSurveyTripTests`, `ShownSuggestionsTests`, `TourDraftGroupTests`, and the swipe in
+`AssistantImportUITests`.
+
+**Owed.** On a phone with VoiceOver: the Remove action on a row. The new strings in the catalog.
 
 ### P4 — Facts and preferences from the wearer's own messages (optional, decision 2)
 
