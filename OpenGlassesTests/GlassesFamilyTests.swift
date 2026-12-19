@@ -40,11 +40,37 @@ final class GlassesFamilyTests: XCTestCase {
                        .degraded(String(localized: "Captures from these glasses take several seconds — they're fetched from the glasses rather than streamed.")))
     }
 
+    /// Plan JU: Rokid glasses can be chosen, but nothing connects them yet, nothing is asked of the
+    /// wearer, and Meta's side stays quiet while they are chosen.
+    func testRokidCanBeChosenButNotConnected() {
+        let rokid = GlassesFamily.rokid.descriptor
+        XCTAssertEqual(rokid.connection, .notAvailableYet)
+        XCTAssertEqual(rokid.setupSteps, [])
+        XCTAssertEqual(rokid.lens, .allModels)
+        XCTAssertFalse(rokid.usesMetaSDK)
+        XCTAssertFalse(rokid.reconnectsByItself)
+        XCTAssertFalse(rokid.testedByUs)
+        XCTAssertFalse(rokid.streamsLiveVideo)
+    }
+
     #if !AVENKIN_PHONE_ONLY
     /// The table restates the backend's own declaration; the two must not drift.
     @MainActor
     func testTheTableMatchesTheHeyCyanBackend() {
         XCTAssertEqual(GlassesFamily.heyCyan.descriptor.capabilities, HeyCyanCameraBackend.declaredCapabilities)
+    }
+
+    @MainActor
+    func testTheTableMatchesTheRokidBackend() {
+        XCTAssertEqual(GlassesFamily.rokid.descriptor.capabilities,
+                       RokidCameraBackend(transport: RokidCameraTransport()).capabilities)
+    }
+
+    /// A family the app cannot connect says only that, not what the glasses could do.
+    func testRokidWordsSayOnlyThatItCannotConnectYet() {
+        XCTAssertEqual(GlassesFamily.rokid.descriptor.abilityLines, [GlassesFamilyDescriptor.notAvailableYetLine])
+        XCTAssertTrue(GlassesFamily.rokid.choiceSubtitle.contains("Connecting isn't available yet"))
+        XCTAssertFalse(GlassesFamilyDescriptor.notAvailableYetLine.lowercased().contains("beta"))
     }
 
     func testTheWordsNameNoBetaAndSayEarlySupport() {
@@ -95,6 +121,8 @@ final class GlassesFamilyTests: XCTestCase {
             (.meta, false, false),
             (.heyCyan, true, false),
             (.heyCyan, false, false),
+            (.rokid, true, false),
+            (.rokid, false, false),
         ]
         for (family, supported, expected) in table {
             XCTAssertEqual(GlassesFamilyGate.metaLinkRuns(family: family, glassesSupported: supported), expected,
@@ -265,6 +293,8 @@ final class GlassesFamilyStatusTests: XCTestCase {
                                                          heyCyan: reading(.ready, .locked)), "Locked")
             XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .heyCyan, metaPhase: phase, metaPaused: false,
                                                          heyCyan: .nothingChosen), "Not set up")
+            XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .rokid, metaPhase: phase, metaPaused: false,
+                                                         heyCyan: reading(.ready, .open)), "Not available yet")
         }
     }
 
@@ -292,5 +322,10 @@ final class GlassesFamilyStatusTests: XCTestCase {
         XCTAssertNil(SessionCardGlassesPill.presentation(family: .heyCyan, link: .connected, stoodDown: false,
                                                          glassesSupported: true, heyCyan: .nothingChosen),
                      "no pair chosen: the card says nothing about glasses, even with Meta's linked")
+        for phase in phases {
+            XCTAssertNil(SessionCardGlassesPill.presentation(family: .rokid, link: phase, stoodDown: false,
+                                                             glassesSupported: true, heyCyan: reading(.ready, .open)),
+                         "Rokid glasses can't connect yet: the card says nothing about glasses")
+        }
     }
 }

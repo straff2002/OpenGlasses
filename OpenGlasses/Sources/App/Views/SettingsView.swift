@@ -1161,6 +1161,9 @@ struct GlassesSettingsView: View {
             if family == .heyCyan {
                 HeyCyanGlassesSection(appState: appState)
             }
+            if family == .rokid {
+                RokidGlassesSection()
+            }
 
             // The only way back while the glasses are not connected: the session card's pill no
             // longer starts a connect, so without this row there is nowhere to ask. What it is,

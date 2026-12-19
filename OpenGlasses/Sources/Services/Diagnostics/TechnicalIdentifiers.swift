@@ -108,7 +108,7 @@ enum TechnicalWord {
 
     /// A display backend (`BandPracticeSession.activeBackendToken`).
     static func backend(_ word: String) -> String {
-        keep(word, ["metaRayBan", "evenG2", "none"].contains(word))
+        keep(word, ["metaRayBan", "evenG2", "rokidRV101", "none"].contains(word))
     }
 
     /// A pair's model, as `DeviceType` names it. A phone-only build has none.

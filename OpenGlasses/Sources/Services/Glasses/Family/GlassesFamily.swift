@@ -4,8 +4,10 @@ import Foundation
 ///
 /// A family is a way of connecting and a set of abilities, not a model: "Meta" is every pair that
 /// reaches the app through Meta AI and its SDK; "HeyCyan" is every pair that speaks the HeyCyan
-/// Bluetooth protocol and is connected by this app itself. Another family (Rokid, Android XR) is
-/// one more case and one more descriptor here; the screens read the descriptor, not the case.
+/// Bluetooth protocol and is connected by this app itself; "Rokid" is the Rokid Glasses (RV101),
+/// which can be chosen but not yet connected (Plan JU: the glasses answer only an app Rokid has
+/// registered). Another family (Android XR) is one more case and one more descriptor here; the
+/// screens read the descriptor, not the case.
 ///
 /// **Storage.** The answer is kept on the existing `cameraBackend` key through
 /// `CameraBackendChoice` rather than a key of its own: the camera backend *is* the family today,
@@ -22,6 +24,7 @@ import Foundation
 enum GlassesFamily: String, CaseIterable, Sendable, Identifiable {
     case meta
     case heyCyan
+    case rokid
 
     var id: String { rawValue }
 
@@ -29,6 +32,7 @@ enum GlassesFamily: String, CaseIterable, Sendable, Identifiable {
         switch choice {
         case .metaRayBan: self = .meta
         case .heyCyan: self = .heyCyan
+        case .rokidRV101: self = .rokid
         }
     }
 
@@ -37,6 +41,7 @@ enum GlassesFamily: String, CaseIterable, Sendable, Identifiable {
         switch self {
         case .meta: return .metaRayBan
         case .heyCyan: return .heyCyan
+        case .rokid: return .rokidRV101
         }
     }
 
@@ -54,10 +59,14 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
         /// Chosen and connected over Bluetooth by this app, only when the wearer presses Connect,
         /// and only while the app is open.
         case bluetoothFromThisApp
+        /// Not yet: the app cannot connect these glasses at all, and the screens say so. Choosing
+        /// them stores the answer and stops Meta's side, and nothing else.
+        case notAvailableYet
     }
 
     /// Whether any model of the family can draw on a lens.
     enum Lens: Equatable, Sendable {
+        case allModels
         case someModels
         case none
     }
@@ -108,6 +117,15 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
                                                  concurrentWithMic: false, hardwareEvents: true),
                 connection: .bluetoothFromThisApp, lens: .none,
                 setupSteps: [.closeTheirOwnApp, .pairAudioInBluetoothSettings, .scanAndConnect, .testPhoto],
+                usesMetaSDK: false, reconnectsByItself: false, testedByUs: false)
+        case .rokid:
+            // `RokidCameraBackend`'s declaration, restated for the same reason. No setup steps:
+            // there is nothing the wearer can do until the connection exists.
+            return GlassesFamilyDescriptor(
+                family: .rokid,
+                capabilities: CameraCapabilities(liveFrames: false, stillCapture: true, stillLatency: .seconds,
+                                                 concurrentWithMic: true, hardwareEvents: false),
+                connection: .notAvailableYet, lens: .allModels, setupSteps: [],
                 usesMetaSDK: false, reconnectsByItself: false, testedByUs: false)
         }
     }
@@ -198,6 +216,7 @@ extension GlassesFamily {
         switch self {
         case .meta: return String(localized: "Meta glasses")
         case .heyCyan: return String(localized: "HeyCyan glasses")
+        case .rokid: return String(localized: "Rokid glasses")
         }
     }
 
@@ -208,6 +227,8 @@ extension GlassesFamily {
             return String(localized: "Linked through the Meta AI app.")
         case .heyCyan:
             return String(localized: "Glasses that work with the HeyCyan app. Early support: not yet tested on these glasses by us.")
+        case .rokid:
+            return String(localized: "Rokid Glasses, with the in-lens display. Connecting isn't available yet.")
         }
     }
 }
@@ -216,6 +237,10 @@ extension GlassesFamilyDescriptor {
     /// What the glasses can do, one plain line each, for the choice and the glasses screen.
     var abilityLines: [String] {
         var lines: [String] = []
+        if connection == .notAvailableYet {
+            // What they could do means nothing yet; say only that they can't connect.
+            return [GlassesFamilyDescriptor.notAvailableYetLine]
+        }
         if streamsLiveVideo {
             lines.append(String(localized: "Live video and photos."))
         } else if photosTakeSeconds {
@@ -223,6 +248,8 @@ extension GlassesFamilyDescriptor {
             lines.append(String(localized: "No live video, so live preview, recording and broadcasting use the phone's camera or don't run."))
         }
         switch lens {
+        case .allModels:
+            lines.append(String(localized: "An in-lens display."))
         case .someModels:
             lines.append(String(localized: "An in-lens display on the models that have one."))
         case .none:
@@ -233,12 +260,17 @@ extension GlassesFamilyDescriptor {
             lines.append(String(localized: "Connected through the Meta AI app; they reconnect by themselves."))
         case .bluetoothFromThisApp:
             lines.append(String(localized: "Connected from this app when you press Connect, and only while the app is open."))
+        case .notAvailableYet:
+            break
         }
         if !testedByUs {
             lines.append(GlassesFamilyDescriptor.earlySupportLine)
         }
         return lines
     }
+
+    /// Said wherever a family the app cannot connect yet is offered, in place of what it can do.
+    static let notAvailableYetLine = String(localized: "Connecting isn't available yet: these glasses answer only apps Rokid has registered, and Avenkin isn't one yet. Until then the app uses your iPhone's camera, and doesn't use Meta glasses while these are chosen.")
 
     /// Said wherever a family we have not run on glasses ourselves is offered.
     static let earlySupportLine = String(localized: "Early support — not yet tested on these glasses by us. What you try and send back is how we find out.")

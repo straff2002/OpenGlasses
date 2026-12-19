@@ -137,6 +137,26 @@ struct HeyCyanGlassesSection: View {
     }
 }
 
+// MARK: - Rokid on the glasses screen
+
+/// The Rokid part of Devices & Privacy › Glasses (Plan JU). Nothing to press: the app cannot
+/// connect these glasses yet, and the section says so rather than offering a Connect that fails.
+struct RokidGlassesSection: View {
+    var body: some View {
+        Section {
+            LabeledContent("Rokid glasses") {
+                Text(GlassesFamilyStatus.rokidStatus)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        } header: {
+            Text("Your glasses")
+        } footer: {
+            Text(GlassesFamily.rokid.descriptor.abilityLines.joined(separator: " "))
+        }
+    }
+}
+
 // MARK: - Pairing
 
 /// The wearer's pairing flow for HeyCyan glasses: the notes, scan and pick, connect, what the
@@ -453,7 +473,7 @@ struct HeyCyanTryListView: View {
 
 /// Onboarding's "Which glasses do you have?" (Plan OC P1), shown once the wearer taps Add smart
 /// glasses. Meta keeps the existing camera and Meta AI rows (drawn by the onboarding page); HeyCyan
-/// offers the pairing flow; "not sure yet" records nothing.
+/// offers the pairing flow; Rokid says it can't connect yet; "not sure yet" records nothing.
 struct OnboardingGlassesFamilyRows: View {
     enum Answer: Hashable {
         case family(GlassesFamily)
@@ -496,6 +516,12 @@ struct OnboardingGlassesFamilyRows: View {
                         }
                 }
             }
+        }
+        if case .family(.rokid)? = answer {
+            Text(GlassesFamily.rokid.descriptor.abilityLines.joined(separator: " "))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         if case .later? = answer {
             Text("Add them whenever you like in Settings › Devices & Privacy › Glasses.")

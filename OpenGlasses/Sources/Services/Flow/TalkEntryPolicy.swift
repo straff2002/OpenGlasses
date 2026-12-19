@@ -352,6 +352,10 @@ extension SessionCardGlassesPill {
             }
             return Presentation(word: pill.word, tint: tint, showsLiveDot: pill.showsLiveDot, action: action,
                                 accessibilityHint: pill.accessibilityHint, hint: pill.hint)
+        case .rokid:
+            // Nothing to connect yet, so the card says nothing about glasses (Plan JU); the
+            // glasses settings say why.
+            return nil
         }
     }
 }
