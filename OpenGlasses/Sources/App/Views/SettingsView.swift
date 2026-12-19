@@ -133,12 +133,7 @@ struct SettingsView: View {
                     dot: appState.isConnected ? OGTheme.ok
                         : (appState.glassesPhase.isConnecting ? OGTheme.warn : Color.secondary),
                     batteryPercent: appState.glassesService.batteryLevel,
-                    chips: [
-                        (String(localized: "Camera"), appState.isConnected),
-                        (String(localized: "Display"), appState.glassesDisplay.hasDisplayCapability),
-                        (glassesDisplayEnabled ? String(localized: "HUD on") : String(localized: "HUD off"),
-                         glassesDisplayEnabled),
-                    ]
+                    chips: glassesChips
                 )
                 #endif
             }
@@ -294,6 +289,19 @@ struct SettingsView: View {
         row.children.map(\.id) == [.devices] && !GlassesSupportPolicy.isSupported
             ? String(localized: "Hardware, privacy, and medical compliance") : row.subtitle
     }
+
+    #if !AVENKIN_PHONE_ONLY
+    /// What these glasses can do. The display is only mentioned to someone who has one.
+    private var glassesChips: [(label: String, available: Bool)] {
+        let camera = (label: String(localized: "Camera"), available: appState.isConnected)
+        let hasDisplay = appState.glassesDisplay.hasDisplayCapability
+        guard hasDisplay || Config.glassesDisplayChoice != .none else { return [camera] }
+        return [camera,
+                (label: String(localized: "Display"), available: hasDisplay),
+                (label: glassesDisplayEnabled ? String(localized: "HUD on") : String(localized: "HUD off"),
+                 available: glassesDisplayEnabled)]
+    }
+    #endif
 
     /// The hero card's glasses status, from the link's phase.
     private var glassesStatus: String {
@@ -1007,7 +1015,9 @@ struct GlassesSettingsView: View {
     @AppStorage("glassesDisplayEnabled") private var glassesDisplayEnabled = false
     @AppStorage("displayGlassesSeen") private var displayGlassesSeen = false
     @AppStorage("displayOfferAnswered") private var displayOfferAnswered = false
-    @AppStorage("displayBackend") private var displayBackendRaw = DisplayBackendChoice.metaRayBan.rawValue
+    /// Nil until chosen by hand, so camera-only glasses aren't shown with a display.
+    @AppStorage("displayBackend") private var displayBackendRaw: String?
+    @AppStorage("displayDeclined") private var displayDeclined = false
     @AppStorage("simpleModeEnabled") private var simpleModeEnabled = false
     /// Plan OC: which glasses this person has, on its own key (`Config.cameraBackend`).
     @AppStorage("cameraBackend") private var cameraBackendRaw = CameraBackendChoice.metaRayBan.rawValue
@@ -1033,7 +1043,9 @@ struct GlassesSettingsView: View {
     }
 
     private var displayedDisplayBackendName: String {
-        DisplayBackendChoice(rawValue: displayBackendRaw)?.displayName ?? Config.displayBackend.displayName
+        GlassesDisplayChoice.shown(stored: displayBackendRaw.flatMap(DisplayBackendChoice.init(rawValue:)),
+                                   declined: displayDeclined, displaySeen: displayGlassesSeen,
+                                   displayEnabled: glassesDisplayEnabled).displayName
     }
 
     /// Whether this page carries the link to Display & HUD: only for someone with display glasses,
@@ -1046,7 +1058,7 @@ struct GlassesSettingsView: View {
                 displayGlassesSeen: displayGlassesSeen || appState.glassesDisplay.hasDisplayCapability,
                 displayEnabled: glassesDisplayEnabled,
                 displayOfferAnswered: displayOfferAnswered,
-                evenBackendChosen: DisplayBackendChoice(rawValue: displayBackendRaw) == .evenG2,
+                evenBackendChosen: displayBackendRaw == DisplayBackendChoice.evenG2.rawValue,
                 organisationOpensDisplay: DisplaySettingsPlacement.organisationOpensDisplay(context.lockdown)))
     }
 
@@ -1234,7 +1246,7 @@ struct GlassesSettingsView: View {
                         }
                     }
                     NavigationLink {
-                        EvenDisplaySettingsView()
+                        EvenDisplaySettingsView(appState: appState)
                     } label: {
                         HStack {
                             Label("Display Backend", systemImage: "display")
