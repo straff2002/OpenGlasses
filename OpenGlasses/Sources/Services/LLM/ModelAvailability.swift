@@ -176,7 +176,7 @@ enum ModelTransport {
         guard kind == role.kind else { return false }
         let words = ModelKindClassifier.words(in: id)
         switch role {
-        case .assistant, .vision:
+        case .assistant, .vision, .translation:
             return true
         case .images:
             // No image tool yet (Design 12).

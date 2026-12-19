@@ -10,6 +10,7 @@ struct TranslationSettingsView: View {
     @State private var languageA = Config.translationLanguageA
     @State private var languageB = Config.translationLanguageB
     @State private var interpreter = Config.interpreterEnabled
+    @State private var heardLanguage = Config.heardLanguage
 
     /// A live caption session must re-pick its backend when these settings change.
     var onBackendChange: () -> Void = {
@@ -36,6 +37,19 @@ struct TranslationSettingsView: View {
                     }
             } footer: {
                 Text("Ambient captions render in your language while someone speaks another — \u{201C}they speak Spanish, you read English\u{201D}. When off, captions transcribe exactly as today.")
+            }
+
+            Section {
+                SpokenLanguageLink(title: "They Speak", selection: $heardLanguage,
+                                   noneTitle: String(localized: "Detect it"),
+                                   noneDetail: String(localized: "Needs Gemini Live, or the downloaded speech model for Chinese, Japanese, Korean and English"))
+                    .onChange(of: heardLanguage) { _, newValue in
+                        Config.heardLanguage = newValue
+                        onBackendChange()
+                    }
+                LabeledContent("Translated By", value: translatorName)
+            } footer: {
+                Text("Choose a language to download it and listen for it on this phone. It stays chosen until you change it. Change what translates it under Assistant, then Roles.")
             }
 
             Section {
@@ -115,11 +129,11 @@ struct TranslationSettingsView: View {
                     Label("Using your Gemini API key", systemImage: "checkmark.circle")
                         .foregroundStyle(.secondary)
                 } else {
-                    Label("Add a Gemini API key in AI Models to enable translation", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(OGTheme.warnLabel)
+                    Label("Add a Gemini API key in AI Models to use Gemini Live", systemImage: "key")
+                        .foregroundStyle(.secondary)
                 }
             } header: {
-                Text("Provider")
+                Text("Gemini Live")
             } footer: {
                 Text("""
                 Raw audio is streamed to Google's Gemini API for transcription and translation — \
@@ -147,6 +161,10 @@ struct TranslationSettingsView: View {
         }
         .navigationTitle("Translation")
         .ogFormStyle()
+    }
+
+    private var translatorName: String {
+        ModelRoleCatalog.summary(of: .translation, state: .live, inputs: .live)
     }
 
     private var onDeviceModelReady: Bool { ASRModelStore().isModelPresent }

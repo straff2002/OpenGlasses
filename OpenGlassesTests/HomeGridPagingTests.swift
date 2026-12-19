@@ -216,8 +216,8 @@ final class HomeGridPagingTests: XCTestCase {
         XCTAssertEqual(paging.rowsDrawn(onPage: 3), 1, "A short last page draws only its rows")
     }
 
-    /// The shipped grid of eighteen at four rows: twelve, then six — and three dots.
-    func testTheDefaultGridIsTwoPagesAtFourRows() {
+    /// A grid of eighteen at four rows: twelve, then six — and three dots.
+    func testAGridOfEighteenIsTwoPagesAtFourRows() {
         let paging = HomeGridPaging(tileCount: 18, columns: 3, rows: 4)
         XCTAssertEqual(paging.tileRange(onPage: 0), 0..<12)
         XCTAssertEqual(paging.tileRange(onPage: 1), 12..<18)

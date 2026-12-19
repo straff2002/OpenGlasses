@@ -13,6 +13,8 @@ enum ModelRole: String, CaseIterable, Identifiable, Sendable {
     case voice
     case live
     case dictation
+    /// Who translates captions once the phone has heard them (Plan OH).
+    case translation
     /// Defined so the kinds line up, never shown: no cloud image tool exists yet, and the tool —
     /// with its camera, privacy and cost wording — is its own plan (Design 12).
     case images
@@ -20,12 +22,12 @@ enum ModelRole: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
 
     /// The roles Settings shows, in order. Images waits for its tool.
-    static let shown: [ModelRole] = [.assistant, .vision, .voice, .live, .dictation]
+    static let shown: [ModelRole] = [.assistant, .vision, .voice, .live, .dictation, .translation]
 
     /// The kind of model the role takes.
     var kind: ModelKind {
         switch self {
-        case .assistant, .vision: return .chat
+        case .assistant, .vision, .translation: return .chat
         case .voice: return .speech
         case .live: return .realtime
         case .dictation: return .transcription
@@ -40,6 +42,7 @@ enum ModelRole: String, CaseIterable, Identifiable, Sendable {
         case .voice: return String(localized: "Voice")
         case .live: return String(localized: "Live")
         case .dictation: return String(localized: "Dictation")
+        case .translation: return String(localized: "Translation")
         case .images: return String(localized: "Images")
         }
     }
@@ -51,6 +54,7 @@ enum ModelRole: String, CaseIterable, Identifiable, Sendable {
         case .voice: return "speaker.wave.2"
         case .live: return "waveform"
         case .dictation: return "mic"
+        case .translation: return "globe"
         case .images: return "photo"
         }
     }
@@ -68,6 +72,8 @@ enum ModelRole: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "The model Live mode talks to. In Live mode your voice, and the camera when you share it, stream to that provider on its key. Add or edit live models under Realtime Models.")
         case .dictation:
             return String(localized: "The recogniser that turns your questions into text. A cloud recogniser is sent the audio of each question and uses that provider's key.")
+        case .translation:
+            return String(localized: "What translates captions. Your phone listens, and a model you choose is sent the words, never the sound, on its own key. Gemini Live is different: it is sent the sound of everyone nearby and does both. Turn translation on, and choose the language, under Translation.")
         case .images:
             return ""
         }
@@ -105,6 +111,8 @@ struct ModelRoleInputs: Equatable {
     var voiceCredentials: Set<TTSEngine> = []
     /// Cloud recognisers whose key is saved.
     var dictationCredentials: Set<CloudDictationProvider> = []
+    /// A Gemini key that can run a live session, for the Translation role.
+    var geminiLiveReady: Bool = false
     var restrictions: ModelRoleRestrictions = .none
     /// The downloaded model each local configuration runs, by its id. A configuration can't name a
     /// GGUF model itself.
@@ -122,6 +130,7 @@ struct ModelRoleState: Equatable {
     /// The live model Live mode uses, or nil when none is saved.
     var liveModelId: String? = nil
     var dictation: ASREnginePreference = .auto
+    var translation: TranslationRoleChoice = .automatic
 }
 
 // MARK: - Options
@@ -142,6 +151,8 @@ struct ModelRoleOption: Identifiable, Equatable {
         /// A live model made from a saved chat key on the tap that chooses it.
         case newLiveModel(providerID: String, model: String, sourceConfigId: String)
         case dictation(ASREnginePreference)
+        /// A way to translate that isn't a saved model; a saved model is `.model`.
+        case translation(TranslationRoleChoice)
 
         var id: String {
             switch self {
@@ -152,6 +163,7 @@ struct ModelRoleOption: Identifiable, Equatable {
             case .liveModel(let id): return "live:\(id)"
             case .newLiveModel(let provider, let model, let source): return "new-live:\(provider):\(model):\(source)"
             case .dictation(let preference): return "dictation:\(preference.rawValue)"
+            case .translation(let choice): return "translation:\(choice.stored)"
             }
         }
     }
@@ -249,6 +261,9 @@ enum ModelRoleDefaults {
             }
         case .dictation:
             return provider == .openai ? OpenAIDictationRequest.model : nil
+        case .translation:
+            // Any saved chat model can translate; nothing is made for it.
+            return nil
         case .images:
             // No image tool yet (Design 12).
             return nil
@@ -328,7 +343,7 @@ enum ModelRoleCatalog {
         return all.filter { option in
             if restrictions.localOnly && option.leavesPhone { return false }
             if restrictions.orgCloudOff.contains(role) && option.leavesPhone { return false }
-            if role == .dictation && restrictions.hipaa && option.leavesPhone { return false }
+            if role == .dictation || role == .translation, restrictions.hipaa, option.leavesPhone { return false }
             return true
         }
     }
@@ -401,6 +416,26 @@ enum ModelRoleCatalog {
                 return ModelRoleOption(choice: .dictation(preference), title: preference.displayName,
                                        subtitle: dictationSubtitle(preference), leavesPhone: preference.isCloud)
             }
+        case .translation:
+            var options = [
+                ModelRoleOption(choice: .translation(.automatic), title: String(localized: "Automatic"),
+                                subtitle: String(localized: "Your phone for a language you've downloaded, otherwise Gemini Live"),
+                                leavesPhone: false),
+                ModelRoleOption(choice: .translation(.onPhone), title: String(localized: "On this phone"),
+                                subtitle: String(localized: "Apple's translation, with no key"), leavesPhone: false),
+            ]
+            if inputs.geminiLiveReady {
+                options.append(ModelRoleOption(choice: .translation(.geminiLive), title: String(localized: "Gemini Live"),
+                                               subtitle: String(localized: "Listens and translates, and works out the language"),
+                                               leavesPhone: true))
+            }
+            // Apple's translation is the on-phone answer; a small local model would be slower and worse.
+            options += inputs.savedModels.filter { !isOnDevice($0.llmProvider) }.map { config in
+                ModelRoleOption(choice: .model(configId: config.id), title: config.name,
+                                subtitle: subtitle(of: config, inputs: inputs), leavesPhone: true)
+                    .applying(savedModelStatus(config, role: .translation, today: inputs.today))
+            }
+            return options
         case .images:
             return []
         }
@@ -430,6 +465,9 @@ enum ModelRoleCatalog {
         case .voice: return .voice(state.voice)
         case .live: return state.liveModelId.map { .liveModel(id: $0) }
         case .dictation: return .dictation(state.dictation)
+        case .translation:
+            if case .model(let id) = state.translation { return .model(configId: id) }
+            return .translation(state.translation)
         case .images: return nil
         }
     }
@@ -442,6 +480,10 @@ enum ModelRoleCatalog {
         if role == .dictation, let stored,
            !options(for: role, inputs: inputs).contains(where: { $0.choice == stored }) {
             return .dictation(.auto)
+        }
+        if role == .translation, let stored,
+           !options(for: role, inputs: inputs).contains(where: { $0.choice == stored }) {
+            return .translation(.automatic)
         }
         return stored
     }
@@ -472,6 +514,7 @@ enum ModelRoleCatalog {
         case .voice: return state.voice != .auto
         case .live: return state.liveModelId != nil || !inputs.realtimeModels.isEmpty
         case .dictation: return state.dictation != .auto
+        case .translation: return state.translation != .automatic
         case .images: return true
         }
     }
@@ -534,7 +577,7 @@ enum ModelRoleCatalog {
                 suggestions.append(.init(
                     role: role, choice: .dictation(.openAI), summary: String(localized: "Take dictation"),
                     destination: String(localized: "The audio of each question you ask goes to \(vendor), charged to this key.")))
-            case .assistant, .images:
+            case .assistant, .translation, .images:
                 continue
             }
         }
@@ -708,6 +751,7 @@ extension ModelRoleInputs {
         }
         return ModelRoleInputs(savedModels: saved, realtimeModels: Config.savedRealtimeModels,
                                voiceCredentials: voices, dictationCredentials: recognisers,
+                               geminiLiveReady: Config.isGeminiLiveConfigured,
                                restrictions: restrictions,
                                localModelNames: Dictionary(localNames, uniquingKeysWith: { first, _ in first }))
     }
@@ -720,6 +764,7 @@ extension ModelRoleState {
                        visionModelId: Config.visionRoleModelId,
                        voice: Config.ttsEnginePreference,
                        liveModelId: Config.liveRoleModelId,
-                       dictation: Config.asrEnginePreference)
+                       dictation: Config.asrEnginePreference,
+                       translation: Config.translationRole)
     }
 }

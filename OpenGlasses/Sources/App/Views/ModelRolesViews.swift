@@ -120,6 +120,8 @@ struct ModelRolePickerScreen: View {
                     Text("Medical local-only is on, so only choices that stay on this phone are listed.")
                 } else if role == .dictation, inputs.restrictions.hipaa {
                     Text("HIPAA mode is on, so dictation stays on this phone.")
+                } else if role == .translation, inputs.restrictions.hipaa {
+                    Text("HIPAA mode is on, so translation stays on this phone.")
                 }
             }
         }

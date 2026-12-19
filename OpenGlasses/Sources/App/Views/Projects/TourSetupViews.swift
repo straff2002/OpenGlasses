@@ -42,6 +42,14 @@ struct TourStopsSection: View {
         }
 
         Section {
+            SpokenLanguageLink(title: "Language spoken", selection: $tour.spokenLanguage,
+                               noneTitle: String(localized: "Not set"),
+                               noneDetail: String(localized: "Captions use your Translation settings"))
+        } footer: {
+            Text("While you use this tour, captions listen for this language and translate it. A stop can have its own. Download it before you travel.")
+        }
+
+        Section {
             if isInUse {
                 Label("This tour is in use", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.secondary)
@@ -128,6 +136,10 @@ struct TourStopEditor: View {
                                                                  set: { tour.setDate($0, forStop: stopId) }),
                                        displayedComponents: .date)
                         }
+                        SpokenLanguageLink(title: "Language spoken", selection: $tour.stops[index].spokenLanguage,
+                                           noneTitle: String(localized: "Same as the tour"),
+                                           noneDetail: tour.spokenLanguage.map { SpokenLanguageCatalog.name($0) }
+                                               ?? String(localized: "Not set"))
                         if tour.currentStop?.id == stopId {
                             Label("This is the current stop", systemImage: "checkmark.circle.fill")
                                 .foregroundStyle(.secondary)
@@ -283,6 +295,7 @@ struct TourHomeCard: View {
     var onOpen: () -> Void
 
     @Environment(\.appAccent) private var accent
+    @ObservedObject private var languages = SpokenLanguageStore.shared
 
     private var position: String {
         guard let stop = tour.currentStop, let place = tour.currentPosition else { return "" }
@@ -326,6 +339,11 @@ struct TourHomeCard: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .frame(minHeight: OGMetrics.minTouchTarget)
+            if let language = tour.currentSpokenLanguage, !languages.isInstalled(language) {
+                TourLanguageDownloadRow(language: language)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+            }
         }
         .padding(.horizontal, 16)
     }
@@ -527,6 +545,9 @@ struct SignedTourSections: View {
             if let provenance = plan.provenance {
                 LabeledContent("Issued by", value: provenance.issuer)
             }
+            if let language = plan.spokenLanguage {
+                LabeledContent("Language spoken", value: SpokenLanguageCatalog.name(language))
+            }
             if let term = TourLock.summary(of: plan) {
                 Label(term, systemImage: expired ? "clock.badge.exclamationmark" : "clock")
                     .foregroundStyle(expired ? Color.red : Color.secondary)
@@ -587,6 +608,9 @@ struct SignedStopView: View {
                     Section {
                         if let date = stop.date {
                             LabeledContent("Day", value: date.formatted(date: .complete, time: .omitted))
+                        }
+                        if let language = stop.spokenLanguage {
+                            LabeledContent("Language spoken", value: SpokenLanguageCatalog.name(language))
                         }
                         if plan.currentStop?.id == stop.id {
                             Label("This is the current stop", systemImage: "checkmark.circle.fill")

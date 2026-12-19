@@ -31,8 +31,15 @@ final class DockLayoutTests: XCTestCase {
 
     func testEncodeDecodeRoundTrip() {
         let shuffled: [DockItem] = [.disconnect, .camera, .model,
-                                    .preview, .type, .micMode, .assistive]
+                                    .preview, .type, .captions, .micMode, .assistive]
         XCTAssertEqual(DockLayout.decode(DockLayout.encode(shuffled)), shuffled)
+    }
+
+    /// An order stored before the Captions button existed keeps what the wearer arranged and still
+    /// gets the button.
+    func testAnOrderFromBeforeCaptionsGainsTheButton() {
+        let order = DockLayout.decode("micMode,camera,model,preview,type,assistive,disconnect")
+        XCTAssertEqual(order, [.micMode, .camera, .model, .preview, .type, .assistive, .disconnect, .captions])
     }
     #endif
 

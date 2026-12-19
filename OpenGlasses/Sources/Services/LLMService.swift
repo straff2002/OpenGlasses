@@ -2670,6 +2670,18 @@ class LLMService: ObservableObject {
         guard let requested = Config.activeModel else {
             throw LLMError.missingAPIKey(String(localized: "No model configured"))
         }
+        return try await completeStateless(text, system: system, requested: requested)
+    }
+
+    /// The same, from one saved model rather than the active one: a role's model (Plan OH P1).
+    func completeStateless(_ text: String, system: String, modelId: String) async throws -> String {
+        guard let requested = Config.savedModels.first(where: { $0.id == modelId }) else {
+            throw LLMError.missingAPIKey(String(localized: "No model configured"))
+        }
+        return try await completeStateless(text, system: system, requested: requested)
+    }
+
+    private func completeStateless(_ text: String, system: String, requested: ModelConfig) async throws -> String {
         let config = try medicalInferenceModel(requested: requested)
         return try await StatelessScope.$workspace.withValue(TurnWorkspace()) {
             switch config.llmProvider {
