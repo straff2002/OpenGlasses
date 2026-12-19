@@ -17,7 +17,7 @@ import Foundation
 /// one of
 /// - `dayHeadings`: at least `Rule.dayHeadings` distinct day markers opening a short line of a
 ///   reply ("Day 2", "**Monday**", "2027-03-14:", "14/3 –", "14 March"), after list and heading
-///   marks are taken off;
+///   marks and any emoji it opens with are taken off;
 /// - `places`: at least `Rule.places` distinct place-like names: one to three capitalised words
 ///   after a place preposition ("in", "to", "from", "via"…), or alone after a day marker
 ///   ("Day 2: Morrowdeep"). No gazetteer, no geocoding.
@@ -237,9 +237,11 @@ struct ExportSurvey: Equatable, Sendable {
         init?(_ line: String) {
             var text = line.replacingOccurrences(of: "*", with: "")
                 .trimmingCharacters(in: CharacterSet(charactersIn: " \t#>-•|_"))
+            text = ExportSurvey.withoutLeadingEmoji(text)
             if let numbering = Patterns.listNumber.firstRange(in: text) {
                 text.removeSubrange(numbering)
             }
+            text = ExportSurvey.withoutLeadingEmoji(text)
             guard !text.isEmpty, text.count <= Rule.headingCharacters else { return nil }
             var found: (marker: String, end: String.Index)?
             for (pattern, key) in Patterns.dayMarkers {
@@ -255,6 +257,18 @@ struct ExportSurvey: Equatable, Sendable {
                 .flatMap { $0.groups.first }
                 .flatMap(ExportSurvey.placeKey)
         }
+    }
+
+    /// A heading without the emoji it opens with, and the space after them: an old assistant often
+    /// decorates one ("🌿 Day 1: Vellastra"). Plain digits and "#" are kept; a keycap ("1️⃣") is not.
+    static func withoutLeadingEmoji(_ text: String) -> String {
+        let rest = text.drop { character in
+            guard let first = character.unicodeScalars.first else { return false }
+            return character.isWhitespace || first.properties.isEmojiPresentation
+                || (first.properties.isEmoji && character.unicodeScalars.count > 1)
+                || (first.properties.isEmoji && !first.isASCII)
+        }
+        return rest.isEmpty ? text : String(rest)
     }
 
     /// Distinct place-like names after a place preposition, lowercased.

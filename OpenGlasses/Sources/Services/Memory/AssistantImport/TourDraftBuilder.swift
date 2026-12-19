@@ -24,7 +24,7 @@ import Foundation
 ///
 /// **A stop** runs from its heading line to the next heading that ends it, or to the end of the
 /// reply, trimmed; that text, heading line included, is its document, as written. Its title is the
-/// heading line with heading, list and emphasis marks taken off, and with a date that opens it
+/// heading line with heading, list and emphasis marks and any emoji it opens with taken off, and with a date that opens it
 /// taken off as well when something follows. Its date is the first date written in the heading
 /// line (ISO, or a day and a month name, `ExportSurvey.writtenDates`), its year from the line or the
 /// first that puts it on or after the day the conversation began. "Day 2" and a numeric "14/3"
@@ -378,7 +378,7 @@ enum TourDraftBuilder {
             .replacingOccurrences(of: "*", with: "")
         if let marks = headingMarks.firstRange(in: text) { text.removeSubrange(marks) }
         if let closing = closingHashes.firstRange(in: text) { text.removeSubrange(closing) }
-        text = text.trimmingCharacters(in: .whitespaces)
+        text = ExportSurvey.withoutLeadingEmoji(text.trimmingCharacters(in: .whitespaces))
 
         let date = ExportSurvey.writtenDates(in: text).lazy
             .compactMap { ExportSurvey.resolve($0, anchor: anchor, calendar: calendar) }.first
