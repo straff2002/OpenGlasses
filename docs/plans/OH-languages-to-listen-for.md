@@ -49,4 +49,7 @@ transcriber the captions already use lists 45 and has neither. Apple Translation
 - A phone: which languages Apple lists there, the download sheets, quality on real Vietnamese speech
   outdoors, and how far behind the speaker each translator runs.
 - A Display pair: the translated line on the lens.
+- Plan [OG](OG-sharing-a-tour.md)'s tour file names its fields one by one, so it has to carry
+  `spokenLanguage` for the tour and each stop, or a sent tour loses its language. Whichever of the two
+  merges second adds it.
 - Letting an OpenAI key do the listening, which could detect the language. Not started.
