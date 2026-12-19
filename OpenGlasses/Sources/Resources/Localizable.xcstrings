@@ -202697,6 +202697,100 @@
         }
       }
     },
+    "Choose the .zip file, or the folder if it has been unpacked. If you open the link on this iPhone, the download goes to Files." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر ملف .zip، أو المجلد إذا كان قد فُك ضغطه. إذا فتحت الرابط على هذا iPhone، فسيُحفظ التنزيل في تطبيق «الملفات»."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige el archivo .zip, o la carpeta si ya se ha descomprimido. Si abres el enlace en este iPhone, la descarga se guarda en Archivos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige el archivo .zip, o la carpeta si ya se descomprimió. Si abres el enlace en este iPhone, la descarga se guarda en Archivos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez le fichier .zip, ou le dossier s’il a été décompressé. Si vous ouvrez le lien sur cet iPhone, le téléchargement est enregistré dans Fichiers."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Válassza ki a .zip fájlt, vagy ha már ki van csomagolva, a mappát. Ha ezen az iPhone-on nyitja meg a hivatkozást, a letöltés a Fájlok appba kerül."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli il file .zip, o la cartella se è già stato decompresso. Se apri il link su questo iPhone, il download viene salvato in File."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ".zipファイルを選んでください。展開済みの場合はフォルダを選んでください。このiPhoneでリンクを開くと、ダウンロードしたものは「ファイル」に保存されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ".zip 파일을 선택하세요. 이미 압축이 풀렸다면 폴더를 선택하세요. 이 iPhone에서 링크를 열면 다운로드한 항목이 파일 앱에 저장됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies het .zip-bestand, of de map als het al is uitgepakt. Als u de link op deze iPhone opent, komt de download in Bestanden terecht."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha o arquivo .zip, ou a pasta se ele já tiver sido descompactado. Se você abrir o link neste iPhone, o download vai para o Arquivos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите файл .zip или папку, если он уже распакован. Если открыть ссылку на этом iPhone, загрузка сохранится в «Файлах»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть файл .zip або папку, якщо його вже розпаковано. Якщо відкрити посилання на цьому iPhone, завантаження збережеться у «Файлах»."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ".zip فائل منتخب کریں، یا اگر اسے ان پیک کیا جا چکا ہے تو فولڈر منتخب کریں۔ اگر آپ لنک اس iPhone پر کھولیں تو ڈاؤن لوڈ Files میں محفوظ ہوتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择 .zip 文件；如果已解压，请选择文件夹。如果在这部 iPhone 上打开链接，下载内容会保存到“文件”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請選擇 .zip 檔案；如果已解壓縮，請選擇資料夾。如果在這支 iPhone 上開啟連結，下載內容會儲存到「檔案」。"
+          }
+        }
+      }
+    },
     "Choose the %@ locations whose stock is this place's. The choice is kept with this connection, on this phone only." : {
       "localizations" : {
         "ar" : {
@@ -203069,6 +203163,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇電子病歷的清單…"
+          }
+        }
+      }
+    },
+    "Choose the export file or folder" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختيار ملف التصدير أو مجلده"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir el archivo o la carpeta de exportación"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir el archivo o la carpeta de exportación"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir le fichier ou le dossier d’exportation"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportfájl vagy -mappa kiválasztása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli il file o la cartella di esportazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エクスポートのファイルまたはフォルダを選ぶ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내보내기 파일 또는 폴더 선택"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies het exportbestand of de exportmap"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher o arquivo ou a pasta de exportação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать файл или папку экспорта"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрати файл або папку експорту"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایکسپورٹ فائل یا فولڈر منتخب کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择导出文件或文件夹"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇匯出檔案或資料夾"
           }
         }
       }
@@ -565974,6 +566162,100 @@
         }
       }
     },
+    "Opens Files to choose the .zip file from a ChatGPT or Claude export, or the folder it unpacked to." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح تطبيق «الملفات» لاختيار ملف .zip من تصدير ChatGPT أو Claude، أو المجلد الناتج عن فك ضغطه."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Archivos para elegir el archivo .zip de una exportación de ChatGPT o Claude, o la carpeta en la que se descomprimió."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Archivos para elegir el archivo .zip de una exportación de ChatGPT o Claude, o la carpeta en la que se descomprimió."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Fichiers pour choisir le fichier .zip d’une exportation ChatGPT ou Claude, ou le dossier dans lequel il a été décompressé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megnyitja a Fájlok appot, hogy kiválaszthassa egy ChatGPT- vagy Claude-export .zip fájlját, vagy azt a mappát, amelybe kicsomagolták."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre File per scegliere il file .zip di un’esportazione di ChatGPT o Claude, o la cartella in cui è stato decompresso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」を開いて、ChatGPTまたはClaudeのエクスポートの.zipファイル、またはそれを展開したフォルダを選びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 앱을 열어 ChatGPT 또는 Claude 내보내기의 .zip 파일이나 압축이 풀린 폴더를 선택합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent Bestanden om het .zip-bestand van een ChatGPT- of Claude-export te kiezen, of de map waarin het is uitgepakt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o Arquivos para escolher o arquivo .zip de uma exportação do ChatGPT ou do Claude, ou a pasta em que ele foi descompactado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает «Файлы», чтобы выбрать файл .zip из экспорта ChatGPT или Claude либо папку, в которую он распакован."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває «Файли», щоб вибрати файл .zip з експорту ChatGPT або Claude чи папку, у яку його розпаковано."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT یا Claude ایکسپورٹ کی .zip فائل، یا وہ فولڈر جس میں اسے ان پیک کیا گیا، منتخب کرنے کے لیے Files کھولتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“文件”，选择 ChatGPT 或 Claude 导出的 .zip 文件，或其解压后的文件夹。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟「檔案」，選擇 ChatGPT 或 Claude 匯出的 .zip 檔案，或其解壓縮後的資料夾。"
+          }
+        }
+      }
+    },
     "Opens Files to choose the .zip file from a ChatGPT or Claude export." : {
       "localizations" : {
         "ar" : {
@@ -573422,6 +573704,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "或手動輸入名稱"
+          }
+        }
+      }
+    },
+    "Or use an export" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أو استخدم تصديرًا"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O usa una exportación"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O usa una exportación"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou utilisez une exportation"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vagy használjon exportot"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppure usa un’esportazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "またはエクスポートを使う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "또는 내보내기 사용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Of gebruik een export"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou use uma exportação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Или используйте экспорт"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Або скористайтеся експортом"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یا ایکسپورٹ استعمال کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "或使用导出内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "或使用匯出內容"
           }
         }
       }
@@ -582893,6 +583269,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "該匯出的一部分格式不符合預期，因此未從中讀取任何內容。"
+          }
+        }
+      }
+    },
+    "Part of that folder couldn't be opened. If it's in iCloud Drive, wait for it to finish downloading, then choose it again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر فتح جزء من هذا المجلد. إذا كان في iCloud Drive، فانتظر حتى يكتمل تنزيله، ثم اختره مرة أخرى."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo abrir parte de esa carpeta. Si está en iCloud Drive, espera a que termine de descargarse y vuelve a elegirla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo abrir parte de esa carpeta. Si está en iCloud Drive, espera a que termine de descargarse y vuelve a elegirla."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une partie de ce dossier n’a pas pu être ouverte. S’il se trouve dans iCloud Drive, attendez la fin de son téléchargement, puis choisissez-le de nouveau."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mappa egy részét nem sikerült megnyitni. Ha az iCloud Drive-ban van, várja meg, amíg befejeződik a letöltése, majd válassza ki újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile aprire una parte di quella cartella. Se si trova in iCloud Drive, attendi che finisca di scaricarsi, poi sceglila di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのフォルダの一部を開けませんでした。iCloud Driveにある場合は、ダウンロードが終わるまで待ってから、もう一度選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더의 일부를 열 수 없습니다. 폴더가 iCloud Drive에 있다면 다운로드가 끝날 때까지 기다린 다음 다시 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een deel van die map kon niet worden geopend. Als de map in iCloud Drive staat, wacht dan tot het downloaden klaar is en kies de map opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível abrir parte dessa pasta. Se ela estiver no iCloud Drive, espere o download terminar e escolha-a de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть часть этой папки. Если она находится в iCloud Drive, дождитесь окончания загрузки и выберите её снова."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося відкрити частину цієї папки. Якщо вона в iCloud Drive, дочекайтеся завершення завантаження й виберіть її ще раз."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس فولڈر کا کچھ حصہ کھولا نہیں جا سکا۔ اگر یہ iCloud Drive میں ہے تو ڈاؤن لوڈ مکمل ہونے کا انتظار کریں، پھر اسے دوبارہ منتخب کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开该文件夹的部分内容。如果它位于 iCloud Drive，请等待下载完成，然后重新选择该文件夹。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法開啟該資料夾的部分內容。如果它位於 iCloud Drive，請等待下載完成，然後重新選擇該資料夾。"
           }
         }
       }
@@ -806556,6 +807026,194 @@
         }
       }
     },
+    "That export holds conversations, not memory. The memory is in the file whose name starts with \"memories\"." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتوي هذا التصدير على محادثات، لا على ذاكرة. الذاكرة موجودة في الملف الذي يبدأ اسمه بـ «memories»."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa exportación contiene conversaciones, no memoria. La memoria está en el archivo cuyo nombre empieza por “memories”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa exportación contiene conversaciones, no memoria. La memoria está en el archivo cuyo nombre empieza por “memories”."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette exportation contient des conversations, pas la mémoire. La mémoire se trouve dans le fichier dont le nom commence par « memories »."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez az export beszélgetéseket tartalmaz, nem memóriát. A memória abban a fájlban van, amelynek a neve „memories” szóval kezdődik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quell’esportazione contiene conversazioni, non la memoria. La memoria è nel file il cui nome inizia con «memories»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのエクスポートに含まれているのは会話で、メモリではありません。メモリは名前が「memories」で始まるファイルにあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 내보내기에는 메모리가 아니라 대화가 들어 있습니다. 메모리는 이름이 \"memories\"로 시작하는 파일에 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die export bevat gesprekken, geen geheugen. Het geheugen staat in het bestand waarvan de naam begint met “memories”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa exportação contém conversas, não memória. A memória está no arquivo cujo nome começa com “memories”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом экспорте разговоры, а не память. Память находится в файле, имя которого начинается с «memories»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому експорті розмови, а не пам’ять. Пам’ять міститься у файлі, назва якого починається з «memories»."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس ایکسپورٹ میں گفتگو ہے، میموری نہیں۔ میموری اس فائل میں ہے جس کا نام “memories” سے شروع ہوتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该导出包含的是对话，而不是记忆。记忆位于名称以“memories”开头的文件中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該匯出包含的是對話，而不是記憶。記憶位於名稱以「memories」開頭的檔案中。"
+          }
+        }
+      }
+    },
+    "That export is too large to read on this phone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا التصدير أكبر من أن يُقرأ على هذا الهاتف."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa exportación es demasiado grande para leerla en este móvil."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa exportación es demasiado grande para leerla en este celular."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette exportation est trop volumineuse pour être lue sur ce téléphone."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez az export túl nagy ahhoz, hogy ezen a telefonon beolvasható legyen."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quell’esportazione è troppo grande per essere letta su questo telefono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのエクスポートは大きすぎて、このiPhoneでは読み取れません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내보내기가 너무 커서 이 휴대폰에서 읽을 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die export is te groot om op deze telefoon te lezen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa exportação é grande demais para ser lida neste telefone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот экспорт слишком велик, чтобы прочитать его на этом телефоне."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей експорт завеликий, щоб прочитати його на цьому телефоні."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ ایکسپورٹ اس فون پر پڑھنے کے لیے بہت بڑی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该导出太大，无法在这部手机上读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該匯出太大，無法在這支手機上讀取。"
+          }
+        }
+      }
+    },
     "that feature is off" : {
       "comment" : "Activity screen: refusal reason.",
       "localizations" : {
@@ -807967,6 +808625,100 @@
         }
       }
     },
+    "That file or folder couldn't be opened." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر فتح هذا الملف أو المجلد."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo abrir ese archivo o carpeta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo abrir ese archivo o carpeta."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier ou ce dossier n’a pas pu être ouvert."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fájlt vagy mappát nem sikerült megnyitni."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile aprire quel file o quella cartella."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのファイルまたはフォルダを開けませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 또는 폴더를 열 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat bestand of die map kon niet worden geopend."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível abrir esse arquivo ou pasta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть этот файл или папку."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося відкрити цей файл або папку."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وہ فائل یا فولڈر کھولا نہیں جا سکا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开该文件或文件夹。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法開啟該檔案或資料夾。"
+          }
+        }
+      }
+    },
     "That file says it updates a handover you hold, but it comes from someone else, so it wasn't opened." : {
       "localizations" : {
         "ar" : {
@@ -808057,6 +808809,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "該檔案聲稱會更新您持有的交接，但它來自其他人，因此未開啟。"
+          }
+        }
+      }
+    },
+    "That folder holds more than one export. Choose the folder of the one you want." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتوي هذا المجلد على أكثر من تصدير. اختر مجلد التصدير الذي تريده."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa carpeta contiene más de una exportación. Elige la carpeta de la que quieras."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa carpeta contiene más de una exportación. Elige la carpeta de la que quieras."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce dossier contient plus d’une exportation. Choisissez le dossier de celle que vous voulez."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ebben a mappában több export is van. Válassza ki annak az exportnak a mappáját, amelyiket használni szeretné."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quella cartella contiene più di un’esportazione. Scegli la cartella di quella che vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのフォルダには複数のエクスポートが入っています。使いたいエクスポートのフォルダを選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 폴더에는 내보내기가 두 개 이상 있습니다. 원하는 내보내기의 폴더를 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die map bevat meer dan één export. Kies de map van de export die u wilt gebruiken."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa pasta contém mais de uma exportação. Escolha a pasta da que você quer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой папке несколько экспортов. Выберите папку того, который вам нужен."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цій папці кілька експортів. Виберіть папку того, який вам потрібен."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس فولڈر میں ایک سے زیادہ ایکسپورٹس ہیں۔ جو ایکسپورٹ آپ چاہتے ہیں اس کا فولڈر منتخب کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该文件夹包含多个导出。请选择你想要的那个导出的文件夹。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該資料夾包含多個匯出。請選擇你想要的那個匯出的資料夾。"
           }
         }
       }
@@ -808715,6 +809561,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "該邀請已過期。請讓 %@ 重新傳送一個。"
+          }
+        }
+      }
+    },
+    "That isn't a ChatGPT or Claude export this recognises." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا ليس تصديرًا معروفًا من ChatGPT أو Claude."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa no es una exportación de ChatGPT ni de Claude que se reconozca aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa no es una exportación de ChatGPT ni de Claude que se reconozca aquí."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas une exportation ChatGPT ou Claude reconnue ici."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez nem felismerhető ChatGPT- vagy Claude-export."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è un’esportazione di ChatGPT o Claude riconosciuta qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "認識できるChatGPTまたはClaudeのエクスポートではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인식할 수 있는 ChatGPT 또는 Claude 내보내기가 아닙니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is geen ChatGPT- of Claude-export die hier wordt herkend."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa não é uma exportação do ChatGPT ou do Claude reconhecida aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не распознано как экспорт ChatGPT или Claude."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не розпізнано як експорт ChatGPT або Claude."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ کوئی پہچانی جانے والی ChatGPT یا Claude ایکسپورٹ نہیں ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是可识别的 ChatGPT 或 Claude 导出。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是可辨識的 ChatGPT 或 Claude 匯出。"
           }
         }
       }
@@ -809849,6 +810789,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這不是可讀取的匯出檔案。請選擇匯出連結提供給你的 .zip 檔案。"
+          }
+        }
+      }
+    },
+    "That isn't an export this can read. Choose the .zip file the export link gave you, or the folder it unpacked to." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا ليس تصديرًا يمكن قراءته. اختر ملف .zip الذي حصلت عليه من رابط التصدير، أو المجلد الناتج عن فك ضغطه."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa no es una exportación que se pueda leer aquí. Elige el archivo .zip que te dio el enlace de exportación, o la carpeta en la que se descomprimió."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa no es una exportación que se pueda leer aquí. Elige el archivo .zip que te dio el enlace de exportación, o la carpeta en la que se descomprimió."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas une exportation lisible ici. Choisissez le fichier .zip obtenu par le lien d’exportation, ou le dossier dans lequel il a été décompressé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez nem olvasható export. Válassza ki azt a .zip fájlt, amelyet az export hivatkozásán kapott, vagy azt a mappát, amelybe kicsomagolták."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è un’esportazione leggibile qui. Scegli il file .zip che ti ha dato il link di esportazione, o la cartella in cui è stato decompresso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取れるエクスポートではありません。エクスポートのリンクから入手した.zipファイル、またはそれを展開したフォルダを選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽을 수 있는 내보내기가 아닙니다. 내보내기 링크로 받은 .zip 파일이나 압축이 풀린 폴더를 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is geen export die hier gelezen kan worden. Kies het .zip-bestand dat u via de exportlink hebt gekregen, of de map waarin het is uitgepakt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essa não é uma exportação que possa ser lida aqui. Escolha o arquivo .zip que o link de exportação forneceu, ou a pasta em que ele foi descompactado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не экспорт, который можно прочитать. Выберите файл .zip, полученный по ссылке на экспорт, или папку, в которую он распакован."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не експорт, який можна прочитати. Виберіть файл .zip, отриманий за посиланням на експорт, або папку, у яку його розпаковано."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ ایسی ایکسپورٹ نہیں جو پڑھی جا سکے۔ وہ .zip فائل منتخب کریں جو ایکسپورٹ لنک سے آپ کو ملی تھی، یا وہ فولڈر جس میں اسے ان پیک کیا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是可读取的导出。请选择导出链接提供给你的 .zip 文件，或其解压后的文件夹。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是可讀取的匯出。請選擇匯出連結提供給你的 .zip 檔案，或其解壓縮後的資料夾。"
           }
         }
       }
@@ -812012,6 +813046,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這需要內建工具；我無法將其製作為附加功能。"
+          }
+        }
+      }
+    },
+    "That only lists the export's parts. Choose the file whose name starts with \"memories\"." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يحتوي هذا إلا على قائمة بأجزاء التصدير. اختر الملف الذي يبدأ اسمه بـ «memories»."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso solo enumera las partes de la exportación. Elige el archivo cuyo nombre empieza por “memories”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso solo enumera las partes de la exportación. Elige el archivo cuyo nombre empieza por “memories”."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela ne fait qu’énumérer les parties de l’exportation. Choisissez le fichier dont le nom commence par « memories »."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez csak az export részeit sorolja fel. Válassza azt a fájlt, amelynek a neve „memories” szóval kezdődik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene solo l’elenco delle parti dell’esportazione. Scegli il file il cui nome inizia con «memories»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これはエクスポートの構成の一覧にすぎません。名前が「memories」で始まるファイルを選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에는 내보내기의 구성 목록만 있습니다. 이름이 \"memories\"로 시작하는 파일을 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is alleen een lijst met de onderdelen van de export. Kies het bestand waarvan de naam begint met “memories”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso só lista as partes da exportação. Escolha o arquivo cujo nome começa com “memories”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь только перечень частей экспорта. Выберите файл, имя которого начинается с «memories»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тут лише перелік частин експорту. Виберіть файл, назва якого починається з «memories»."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ صرف ایکسپورٹ کے حصوں کی فہرست ہے۔ وہ فائل منتخب کریں جس کا نام “memories” سے شروع ہوتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这里只列出了导出的组成部分。请选择名称以“memories”开头的文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這裡只列出了匯出的組成部分。請選擇名稱以「memories」開頭的檔案。"
           }
         }
       }
