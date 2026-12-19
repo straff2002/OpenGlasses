@@ -207,12 +207,12 @@ struct TourFileReviewSheet: View {
     @ViewBuilder
     private func addedSections(_ added: TourFileService.Added) -> some View {
         Section {
-            OGStatusLabel("\(added.name) was added with its documents.", kind: .ok)
+            OGStatusLabel("\(added.name) was added.", kind: .ok)
                 .accessibilityIdentifier("tourFile.added")
             if !added.canAnswer { Text(verbatim: TourFileWording.noAI) }
         }
         Section {
-            Button("Use it now") {
+            Button("Use this tour now") {
                 service.dismiss()
                 start(added.id)
             }
