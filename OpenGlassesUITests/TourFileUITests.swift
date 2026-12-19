@@ -78,10 +78,26 @@ final class TourFileUITests: AccessibilityAuditCase {
         reason: "The system navigation bar doesn't scale its buttons with the text size.",
         matches: { issue in issue.element?.identifier == "tourFile.close" })
 
+    private static let senderWarning = "This file doesn't say who made it."
+
+    /// The audit predicts clipping "at larger Dynamic Type sizes", but this runs at the largest,
+    /// where the recording of the CI run that reported it shows the warning drawn in full. The test
+    /// measures the row instead. Any other clipped text still fails.
+    private static let senderWarningPrediction = AuditDeferral(
+        types: .textClipped,
+        reason: "A prediction about larger text, made at the largest size, on a row drawn in full there.",
+        matches: { $0.element?.label.hasPrefix(senderWarning) == true })
+
     func testTheReviewPassesTheAuditAtTheLargestTextSize() {
         continueAfterFailure = true
         let app = openFile(size: Self.largestText)
-        audit(app, screen: "Tour review, AX5", deferring: [Self.barButton, .secondaryCopyContrast])
+        let warning = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", Self.senderWarning)).firstMatch
+        XCTAssertTrue(warning.exists, "the review doesn't say the sender is unknown")
+        // Four or five lines at this size on a phone; a cut-off one would be one or two.
+        XCTAssertGreaterThan(warning.frame.height, 150, "the warning is cut off")
+        attach(app, "review-top-ax5")
+        audit(app, screen: "Tour review, AX5",
+              deferring: [Self.barButton, .secondaryCopyContrast, Self.senderWarningPrediction])
         let add = reach("tourFile.add", in: app)
         XCTAssertGreaterThanOrEqual(add.frame.height, 44)
         attach(app, "review-ax5")
