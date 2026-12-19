@@ -122,7 +122,7 @@ final class TourFileService: ObservableObject {
                 finish(url, stage)
                 onProject(bundle)
             } else {
-                finish(url, .refused(String(localized: "This file is a project, not a tour. To add it, use Import project in Settings › Personas.")))
+                finish(url, .refused(String(localized: "This file is a project, not a tour. To add it, use Import project in Settings › Assistant › Personas.")))
             }
         case .success(.tour(let tour)):
             finish(url, reviewStage(for: tour))

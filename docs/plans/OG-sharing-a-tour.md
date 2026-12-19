@@ -178,7 +178,7 @@ Medical Compliance and where the profile says so.
 - **Any persona naming a model this phone doesn't have leaves the model in use alone**
   (`Config.adoptPersonaModel`), at every place a persona is picked. Projects imported before this had
   their sender's model id, and picking one changed the phone to its first saved model.
-- **A plain project opened by a tap** is sent to Import project in Settings › Personas; it was refused
+- **A plain project opened by a tap** is sent to Import project in Settings › Assistant › Personas; it was refused
   as an unreadable team file before.
 - **The organisation's switch** is `organizationAllowsReceivedTours`, absent meaning allowed. The portal
   has no control for it yet.

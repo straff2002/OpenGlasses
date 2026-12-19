@@ -156,7 +156,7 @@ struct TourFileReviewSheet: View {
             if let phrase = review.wakePhrase {
                 Text("Say \u{201C}\(phrase)\u{201D} to start it once it's added.")
             } else {
-                Text("Another persona already uses this tour's wake phrase, so it gets none. You can give it one in Settings › Personas.")
+                Text("Another persona already uses this tour's wake phrase, so it gets none. You can give it one in Settings › Assistant › Personas.")
                     .accessibilityIdentifier("tourFile.noPhrase")
             }
             if !review.canAnswer { Text(verbatim: TourFileWording.noAI) }

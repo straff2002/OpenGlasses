@@ -126888,96 +126888,96 @@
         }
       }
     },
-    "Another persona already uses this tour's wake phrase, so it gets none. You can give it one in Settings › Personas." : {
+    "Another persona already uses this tour's wake phrase, so it gets none. You can give it one in Settings › Assistant › Personas." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تستخدم شخصية أخرى عبارة التنبيه الخاصة بهذه الجولة، لذا لن تكون للجولة عبارة تنبيه. يمكنك تعيين واحدة لها في الإعدادات › الشخصيات."
+            "value" : "تستخدم شخصية أخرى عبارة التنبيه الخاصة بهذه الجولة، لذا لن تكون للجولة عبارة تنبيه. يمكنك تعيين واحدة لها في الإعدادات › المساعد › الشخصيات."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otra persona ya usa la frase de activación de este recorrido, así que el recorrido no tendrá ninguna. Puedes asignarle una en Ajustes › Personas."
+            "value" : "Otra persona ya usa la frase de activación de este recorrido, así que el recorrido no tendrá ninguna. Puedes asignarle una en Ajustes › Asistente › Personas."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otra persona ya usa la frase de activación de este recorrido, así que el recorrido no tendrá ninguna. Puedes asignarle una en Configuración › Personas."
+            "value" : "Otra persona ya usa la frase de activación de este recorrido, así que el recorrido no tendrá ninguna. Puedes asignarle una en Configuración › Asistente › Personas."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un autre personnage utilise déjà la phrase d’activation de ce circuit; le circuit n’en aura donc pas. Vous pouvez lui en donner une dans Réglages › Personnages."
+            "value" : "Un autre personnage utilise déjà la phrase d’activation de ce circuit; le circuit n’en aura donc pas. Vous pouvez lui en donner une dans Réglages › Assistant › Personnages."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Egy másik persona már használja a túra ébresztőkifejezését, ezért a túra nem kap ilyet. A Beállítások › Personák részben megadhat neki egyet."
+            "value" : "Egy másik persona már használja a túra ébresztőkifejezését, ezért a túra nem kap ilyet. A Beállítások › Asszisztens › Personák részben megadhat neki egyet."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un’altra personalità usa già la frase di attivazione di questo tour, quindi il tour non ne avrà una. Puoi assegnargliela in Impostazioni › Personalità."
+            "value" : "Un’altra personalità usa già la frase di attivazione di questo tour, quindi il tour non ne avrà una. Puoi assegnargliela in Impostazioni › Assistente › Personalità."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このツアーのウェイクフレーズは別のペルソナがすでに使っているため、このツアーには設定されません。設定 › ペルソナ で設定できます。"
+            "value" : "このツアーのウェイクフレーズは別のペルソナがすでに使っているため、このツアーには設定されません。設定 › アシスタント › ペルソナ で設定できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "다른 페르소나가 이 투어의 웨이크 문구를 이미 사용하고 있어 이 투어에는 웨이크 문구가 지정되지 않습니다. 설정 › 페르소나에서 지정할 수 있습니다."
+            "value" : "다른 페르소나가 이 투어의 웨이크 문구를 이미 사용하고 있어 이 투어에는 웨이크 문구가 지정되지 않습니다. 설정 › 어시스턴트 › 페르소나에서 지정할 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een andere persona gebruikt de activeringszin van deze tour al, dus deze tour krijgt er geen. U kunt er een instellen via Instellingen › Persona's."
+            "value" : "Een andere persona gebruikt de activeringszin van deze tour al, dus deze tour krijgt er geen. U kunt er een instellen via Instellingen › Assistent › Persona's."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Outra persona já usa a frase de ativação deste roteiro, então ele fica sem nenhuma. Você pode definir uma em Configurações › Personas."
+            "value" : "Outra persona já usa a frase de ativação deste roteiro, então ele fica sem nenhuma. Você pode definir uma em Configurações › Assistente › Personas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фраза активации этого тура уже используется другой персоной, поэтому у него её не будет. Задать фразу можно в разделе «Настройки › Персоны»."
+            "value" : "Фраза активации этого тура уже используется другой персоной, поэтому у него её не будет. Задать фразу можно в разделе «Настройки › Ассистент › Персоны»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Фразу активації цього туру вже використовує інша персона, тому в нього її не буде. Задати фразу можна в «Налаштування › Персони»."
+            "value" : "Фразу активації цього туру вже використовує інша персона, тому в нього її не буде. Задати фразу можна в «Налаштування › Асистент › Персони»."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اس ٹور کا ویک فریز پہلے ہی ایک اور پرسونا استعمال کر رہا ہے، اس لیے اسے کوئی ویک فریز نہیں ملے گا۔ آپ ترتیبات › پرسوناز میں اسے ایک دے سکتے ہیں۔"
+            "value" : "اس ٹور کا ویک فریز پہلے ہی ایک اور پرسونا استعمال کر رہا ہے، اس لیے اسے کوئی ویک فریز نہیں ملے گا۔ آپ ترتیبات › اسسٹنٹ › پرسوناز میں اسے ایک دے سکتے ہیں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "另一个角色已在使用此行程的唤醒短语，因此此行程没有唤醒短语。你可以在“设置 › 角色”中为它设置一个。"
+            "value" : "另一个角色已在使用此行程的唤醒短语，因此此行程没有唤醒短语。你可以在“设置 › 助手 › 角色”中为它设置一个。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "另一個角色已在使用此行程的喚醒短語，因此此行程沒有喚醒短語。你可以在「設定 › 角色」中為它設定一個。"
+            "value" : "另一個角色已在使用此行程的喚醒短語，因此此行程沒有喚醒短語。你可以在「設定 › 助理 › 角色」中為它設定一個。"
           }
         }
       }
@@ -887919,96 +887919,96 @@
         }
       }
     },
-    "This file is a project, not a tour. To add it, use Import project in Settings › Personas." : {
+    "This file is a project, not a tour. To add it, use Import project in Settings › Assistant › Personas." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هذا الملف مشروع وليس جولة. لإضافته، استخدم «استيراد المشروع» في الإعدادات › الشخصيات."
+            "value" : "هذا الملف مشروع وليس جولة. لإضافته، استخدم «استيراد المشروع» في الإعدادات › المساعد › الشخصيات."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este archivo es un proyecto, no un recorrido. Para añadirlo, usa Importar proyecto en Ajustes › Personas."
+            "value" : "Este archivo es un proyecto, no un recorrido. Para añadirlo, usa Importar proyecto en Ajustes › Asistente › Personas."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este archivo es un proyecto, no un recorrido. Para agregarlo, usa Importar proyecto en Configuración › Personas."
+            "value" : "Este archivo es un proyecto, no un recorrido. Para agregarlo, usa Importar proyecto en Configuración › Asistente › Personas."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce fichier est un projet, pas un circuit. Pour l’ajouter, utilisez Importer le projet dans Réglages › Personnages."
+            "value" : "Ce fichier est un projet, pas un circuit. Pour l’ajouter, utilisez Importer le projet dans Réglages › Assistant › Personnages."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ez a fájl projekt, nem túra. A hozzáadásához használja a Projekt importálása lehetőséget a Beállítások › Personák részben."
+            "value" : "Ez a fájl projekt, nem túra. A hozzáadásához használja a Projekt importálása lehetőséget a Beállítások › Asszisztens › Personák részben."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo file è un progetto, non un tour. Per aggiungerlo, usa Importa progetto in Impostazioni › Personalità."
+            "value" : "Questo file è un progetto, non un tour. Per aggiungerlo, usa Importa progetto in Impostazioni › Assistente › Personalità."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このファイルはツアーではなくプロジェクトです。追加するには、設定 › ペルソナ の「プロジェクトをインポート」を使ってください。"
+            "value" : "このファイルはツアーではなくプロジェクトです。追加するには、設定 › アシスタント › ペルソナ の「プロジェクトをインポート」を使ってください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 파일은 투어가 아니라 프로젝트입니다. 추가하려면 설정 › 페르소나에서 프로젝트 가져오기를 사용하세요."
+            "value" : "이 파일은 투어가 아니라 프로젝트입니다. 추가하려면 설정 › 어시스턴트 › 페르소나에서 프로젝트 가져오기를 사용하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dit bestand is een project, geen tour. Gebruik Project importeren in Instellingen › Persona's om het toe te voegen."
+            "value" : "Dit bestand is een project, geen tour. Gebruik Project importeren in Instellingen › Assistent › Persona's om het toe te voegen."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este arquivo é um projeto, não um roteiro. Para adicioná-lo, use Importar projeto em Configurações › Personas."
+            "value" : "Este arquivo é um projeto, não um roteiro. Para adicioná-lo, use Importar projeto em Configurações › Assistente › Personas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот файл — проект, а не тур. Чтобы добавить его, используйте «Импортировать проект» в разделе «Настройки › Персоны»."
+            "value" : "Этот файл — проект, а не тур. Чтобы добавить его, используйте «Импортировать проект» в разделе «Настройки › Ассистент › Персоны»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цей файл — проєкт, а не тур. Щоб додати його, скористайтеся «Імпортувати проєкт» у «Налаштування › Персони»."
+            "value" : "Цей файл — проєкт, а не тур. Щоб додати його, скористайтеся «Імпортувати проєкт» у «Налаштування › Асистент › Персони»."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "یہ فائل پروجیکٹ ہے، ٹور نہیں۔ اسے شامل کرنے کے لیے ترتیبات › پرسوناز میں “پروجیکٹ امپورٹ کریں” استعمال کریں۔"
+            "value" : "یہ فائل پروجیکٹ ہے، ٹور نہیں۔ اسے شامل کرنے کے لیے ترتیبات › اسسٹنٹ › پرسوناز میں “پروجیکٹ امپورٹ کریں” استعمال کریں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此文件是项目，不是行程。要添加它，请使用“设置 › 角色”中的“导入项目”。"
+            "value" : "此文件是项目，不是行程。要添加它，请使用“设置 › 助手 › 角色”中的“导入项目”。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此檔案是專案，不是行程。若要加入，請使用「設定 › 角色」中的「匯入專案」。"
+            "value" : "此檔案是專案，不是行程。若要加入，請使用「設定 › 助理 › 角色」中的「匯入專案」。"
           }
         }
       }
