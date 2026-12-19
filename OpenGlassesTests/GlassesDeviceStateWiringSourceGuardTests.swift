@@ -142,6 +142,44 @@ final class GlassesDeviceStateWiringSourceGuardTests: XCTestCase {
                           "an advisory must leave the loop before anything is latched on it")
     }
 
+    // MARK: - A connect's failure message goes when it stops being true
+
+    func testAConnectsFailureIsClearedByTheReadingMovingOn() throws {
+        let appState = try code(Self.appState)
+        let sink = try slice(of: appState, from: "let glassesReachabilityToken = glassesService.$reachability",
+                             to: "cancellables.append(glassesReachabilityToken)", "the reachability sink")
+        XCTAssertTrue(sink.contains("reachability.outdatesConnectFailure(wordedFrom: wordedFrom)"),
+                      "only the link coming up clears the message: \"couldn't check camera access\" "
+                          + "stays on screen after camera access is allowed")
+        XCTAssertTrue(sink.contains("self.errorMessage = nil"))
+
+        let connect = try slice(of: appState, from: "func connectGlasses(awaitLink: Bool = true) async {",
+                                to: "\n    }\n", "`connectGlasses()`")
+        let message = try XCTUnwrap(connect.range(of: "errorMessage = RegistrationFlow.connectFailureMessage("))
+        let reading = try XCTUnwrap(connect.range(of: "connectFailureReading = reachability"),
+                                    "the reading the message was worded from is no longer kept")
+        XCTAssertLessThan(message.lowerBound, reading.lowerBound,
+                          "assigning `errorMessage` forgets the reading, so it is kept after it")
+    }
+
+    func testTryingAgainDropsTheLastConnectsFailure() throws {
+        let appState = try code(Self.appState)
+        let connect = try slice(of: appState, from: "func connectGlasses(awaitLink: Bool = true) async {",
+                                to: "await glassesService.connect()", "`connectGlasses()`")
+        XCTAssertTrue(connect.contains("dropGlassesConnectionError()"))
+        let access = try slice(of: appState, from: "func requestGlassesCameraAccess() async {",
+                               to: "\n    }\n", "`requestGlassesCameraAccess()`")
+        XCTAssertTrue(access.contains("dropGlassesConnectionError()"))
+        let drop = try slice(of: appState, from: "private func dropGlassesConnectionError() {",
+                             to: "\n    }\n", "`dropGlassesConnectionError()`")
+        XCTAssertTrue(drop.contains("if errorMessageIsGlassesConnection { errorMessage = nil }"),
+                      "an error that is not about the glasses' connection is not this one's to clear")
+        let settings = try code("OpenGlasses/Sources/App/Views/SettingsView.swift")
+        XCTAssertTrue(settings.contains("appState.requestGlassesCameraAccess()"))
+        XCTAssertFalse(settings.contains("glassesService.requestCameraAccess()"),
+                       "the row must go through AppState, which drops the old message")
+    }
+
     func testThePerCycleClearIsStillThere() throws {
         let retry = try slice(of: try code(Self.metaBackend),
                               from: "private func ensureSessionWithRetry() async throws {",
