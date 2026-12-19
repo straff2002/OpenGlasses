@@ -492,7 +492,7 @@ enum VaultImporter {
                 try? ledger.save(to: ledgerDir)
                 throw ImportError.documentFailed(error.localizedDescription)
             }
-            let sourceType = extracted.usedRecognition ? recognisedSourceType : "vault_document"
+            let sourceType = sourceType(of: extracted)
             // The document's tables (Plan JJ P0), read from its PDF — the document itself, or the
             // original a text import was made from — off the main actor. A page with no text layer
             // has none to read; a vault with no PDF at all has no tables, and the log says so.
@@ -514,10 +514,7 @@ enum VaultImporter {
             let charts: [ChartCandidate]? = await Task.detached(priority: .utility) {
                 tablesPDF.flatMap(VaultDocumentExtractor.charts(from:))
             }.value
-            // A one-page PDF has no form feed to establish pagination. Its physical page is
-            // known, so establish it explicitly instead of returning a citation without a page.
-            let indexedText = extracted.pageCount == 1 ? "Page 1\n" + extracted.text : extracted.text
-            let ref = await store.ingest(name: want.title, text: indexedText,
+            let ref = await store.ingest(name: want.title, text: extracted.indexedText,
                                          sourceType: sourceType, namespace: namespace,
                                          pageLabels: extracted.pageLabels,
                                          tables: tables?.stored ?? [],
@@ -526,6 +523,7 @@ enum VaultImporter {
             }
             VaultDocumentExtractor.logTables(tables, rowsDropped: store.lastTableRowsDropped)
             VaultDocumentExtractor.logCharts(charts)
+            VaultDocumentExtractor.logUnreadPages(extracted)
             guard let ref else {
                 ledger.entries = entries
                 try? ledger.save(to: ledgerDir)
@@ -543,7 +541,8 @@ enum VaultImporter {
                 structuredHeadings: extracted.structuredHeadings,
                 diagramPages: extracted.diagramPages,
                 sourceContentHash: want.sourceContentHash,
-                physicalPageCount: extracted.pageCount)
+                physicalPageCount: extracted.pageCount,
+                unreadPages: extracted.unreadPages)
             // Plan NY P4: the revision printed on its first pages and footer.
             (entry.printedRevision, entry.printedRevisionReadByChunks) = printedRevision(
                 of: extracted, chunks: { store.chunkTexts(documentId: ref.id) })
@@ -554,6 +553,11 @@ enum VaultImporter {
         if Config.manualRevisionsEnabled { try forgetUnlisted(ledger: ledger, namespace: namespace, store: store) }
         try capturedCatalog.reconcileReviewedVault(manifest.id)
         return ledger
+    }
+
+    /// The source type a manual just extracted is stored under.
+    static func sourceType(of extracted: VaultDocumentExtractor.Extracted) -> String {
+        extracted.usedRecognition ? recognisedSourceType : "vault_document"
     }
 
     // MARK: - Plan NY P4: revisions read, rows reconciled

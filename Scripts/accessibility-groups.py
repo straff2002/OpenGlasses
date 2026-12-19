@@ -20,10 +20,11 @@ ROOT = Path(__file__).resolve().parents[1]
 GROUPS = {
     "jobs": ["JobTabAccessibilityTests"],
     "workiz-dark": ["WorkizDarkAccessibilityTests", "WorkizLargestDarkAccessibilityTests"],
-    # About 19 minutes, 20 at its longest, before the report screen's suite. That's estimated at 4
-    # (4 launches, 2 audits), so 23 expected and 24 at its longest.
-    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests",
-                     "ReportScreenUITests"],
+    # 20-22 minutes in four runs, 17-20 December 2026.
+    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests"],
+    # Memory import takes 10-11 minutes and the report screen 5-9 (17-20 December 2026). Each was
+    # first estimated at 3-4 and added to a fuller group, which then ran out of its 35 minutes.
+    "import-report": ["AssistantImportUITests", "ReportScreenUITests"],
     "signoff-settings": ["JobSignOffScreenshotTests", "SettingsAccessibilityTests",
                          "ProcedureStepScreenTests"],
     "day-debrief": ["GoalsActivityAccessibilityTests", "JobDebriefScreenshotTests",
@@ -32,13 +33,10 @@ GROUPS = {
                            "SessionSurfaceAccessibilityTests", "ConversationPageTests",
                            "PrivateConversationUITests", "LiveHintsAccessibilityTests",
                            "RealtimeModelSetupUITests"],
-    # The shortest group: 18-19 minutes for the whole job on 2 and 13 December 2026. The glasses
-    # family suite is estimated at 5 (3 launches, 8 audits); the memory import suite at 3
-    # (1 launch, 4 audits).
+    # About 22 minutes on 17 December 2026, with the glasses family suite at 5.
     "vaults": ["VaultSetupUITests", "VaultLinkScreenshotTests", "VaultAuthoringUITests",
                "PublishedVaultRowUITests", "FieldAssistModeUITests",
-               "DynamicTypeAccessibilityTests", "GlassesFamilyAccessibilityTests",
-               "AssistantImportUITests"],
+               "DynamicTypeAccessibilityTests", "GlassesFamilyAccessibilityTests"],
 }
 
 

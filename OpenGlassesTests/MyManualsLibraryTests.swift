@@ -127,6 +127,53 @@ final class MyManualsLibraryTests: XCTestCase {
         } catch { }
     }
 
+    /// Plan MA P7: the library says which pages could not be read instead of "Manual ready" alone,
+    /// and "Retry indexing" reads them, though the file has not changed.
+    func testAManualWithUnreadPagesSaysSoUntilTheyAreRead() async throws {
+        final class Reader: ScannedPageReader, @unchecked Sendable {
+            var answer = ScannedPageText.failed
+            func recognise(_ image: CGImage) async -> ScannedPageText { answer }
+        }
+        let reader = Reader()
+        let (previousReader, previousPictures) = (VaultImporter.defaultScanReader, VaultImporter.defaultPictureReader)
+        VaultImporter.defaultScanReader = reader
+        VaultImporter.defaultPictureReader = nil
+        defer { (VaultImporter.defaultScanReader, VaultImporter.defaultPictureReader) = (previousReader, previousPictures) }
+
+        let (folder, _) = try fixture(title: "Boiler handbook")
+        let data = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 612, height: 792)).pdfData { context in
+            context.beginPage()
+            ("Boiler installation. The relief valve opens at 3 bar." as NSString)
+                .draw(in: CGRect(x: 40, y: 40, width: 520, height: 650), withAttributes: [.font: UIFont.systemFont(ofSize: 16)])
+            context.beginPage()
+            UIGraphicsImageRenderer(size: CGSize(width: 200, height: 200)).image { image in
+                UIColor.gray.setFill(); image.fill(CGRect(x: 0, y: 0, width: 200, height: 200))
+            }.draw(in: CGRect(x: 40, y: 40, width: 400, height: 400))
+        }
+        try data.write(to: folder.appendingPathComponent("book-0.pdf"))
+        let manifest = try install(folder)
+        let library = PersonalManualLibrary.shared
+        func manual() throws -> PersonalManualLibrary.Manual {
+            try XCTUnwrap(library.manuals.first { $0.manifest.id == manifest.id })
+        }
+
+        await library.index(manifest)
+        XCTAssertEqual(try manual().entry?.unreadPages, [2])
+        XCTAssertTrue(library.status.contains("“Boiler handbook” isn't complete. PDF page 2 couldn't be read"), library.status)
+
+        await library.readUnreadPages(try manual())
+        XCTAssertTrue(library.status.contains("nothing was changed"), library.status)
+        XCTAssertFalse(library.isIndexing)
+
+        let id = try manual().entry?.documentId
+        reader.answer = .init(text: "Fault code QK7 means the fan has stopped.", confidence: 0.9)
+        await library.index(try manual())
+        XCTAssertEqual(library.status, "Every page of “Boiler handbook” has now been read.")
+        XCTAssertNil(try manual().entry?.unreadPages)
+        XCTAssertEqual(try manual().entry?.documentId, id)
+        XCTAssertFalse(store.passages(containingToken: "QK7", namespace: try manual().namespace).isEmpty)
+    }
+
     func testSixManualSetIsRefusedBeforeDurableInstall() throws {
         let (folder, manifest) = try fixture(count: 6)
         XCTAssertThrowsError(try install(folder)) { XCTAssertTrue($0.localizedDescription.contains("5 manuals")) }
