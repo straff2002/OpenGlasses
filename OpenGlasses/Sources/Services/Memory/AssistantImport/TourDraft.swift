@@ -1,6 +1,7 @@
 import Foundation
 
-/// A tour or a project, drafted from one old conversation (Plan NZ P3), before the wearer makes it.
+/// A tour or a project, drafted from one old conversation, or from several about one trip or with
+/// one title (Plan NZ P3), before the wearer makes it.
 ///
 /// Held in the review screen's state only: nothing here is written until "Make this tour" (or
 /// "Make this project"), which turns the draft into a `ProjectBundle` (`TourDraftMaker`) and hands
@@ -49,13 +50,17 @@ struct TourDraft: Equatable, Sendable {
     }
 
     /// A document that belongs to no stop: for a tour, what the plan's reply said before its
-    /// first stop and what the old assistant said after it; for a project, the replies.
+    /// first stop and what the old assistant said after it, and each other conversation about the same
+    /// trip, whole; for a project, the replies.
     struct Document: Equatable, Sendable {
         var name: String
         var text: String
+        /// When it was written, for its first line, when it is not from the plan's conversation;
+        /// nil means the draft's `plannedOn`.
+        var writtenOn: Date?
     }
 
-    /// The project's name, from the conversation's title (or a stand-in, `TourDraftBuilder`).
+    /// The project's name, from the conversation's title, or the place several are about (or a stand-in, `TourDraftBuilder`).
     var name: String
     /// Whose export the conversation came from, for each document's first line.
     let source: ExportArchiveReader.Kind
