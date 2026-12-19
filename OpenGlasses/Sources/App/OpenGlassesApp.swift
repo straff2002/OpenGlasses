@@ -1531,7 +1531,7 @@ class AppState: ObservableObject, AppStateProtocol {
             Config.setActivePersonaId(activePersona?.id)
             // A tour or a stop in another language: captions already running change over (Plan OH).
             if tourSpokenLanguage(oldValue) != tourSpokenLanguage(activePersona), ambientCaptions.isActive {
-                NotificationCenter.default.post(name: .captionBackendChanged, object: nil)
+                ambientCaptions.tourLanguageChanged()
             }
         }
     }
@@ -3641,7 +3641,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 try await llmService.completeStateless(text, system: system, modelId: modelId)
             }
         }
-        Task { await SpokenLanguageStore.shared.refresh() }
+        Task { await SpokenLanguageStore.shared.refreshIfUsed(tours: Config.savedPersonas.compactMap(\.tour)) }
         // Plan CV: a live transcript takes the ear from continuous scene narration. Captions never
         // speak, so this is not two voices — it is narration's own synthesized voice being
         // transcribed into the wearer's caption history (no voice processing on this capture path)

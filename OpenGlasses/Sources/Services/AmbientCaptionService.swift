@@ -650,10 +650,15 @@ class AmbientCaptionService: ObservableObject {
                                    tour: tourLanguage(), override: languageOverride)
     }
 
+    /// The tour moved somewhere with another language: a switch made for the last place is over.
+    func tourLanguageChanged() {
+        languageOverride = nil
+        reconfigureForModeChange()
+    }
+
     /// Listen for another language until these captions stop (Plan OH §8). Nil detects it.
     func listen(for language: String?) {
         languageOverride = language ?? HeardLanguagePolicy.detect
-        guard isActive else { return }
         reconfigureForModeChange()
     }
 

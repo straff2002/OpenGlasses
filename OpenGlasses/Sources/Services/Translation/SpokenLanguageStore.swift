@@ -18,6 +18,8 @@ final class SpokenLanguageStore: ObservableObject {
     private static let installedKey = "spokenLanguagesInstalled"
     private let defaults: UserDefaults
 
+    private enum DownloadError: Error { case full }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
     }
@@ -32,6 +34,14 @@ final class SpokenLanguageStore: ObservableObject {
     func noteMissing(_ id: String) { setInstalled(installedIds.subtracting([id])) }
 
     private func setInstalled(_ ids: Set<String>) { defaults.set(ids.sorted(), forKey: Self.installedKey) }
+
+    /// At launch, only for someone who listens for a language: the look costs a question to the
+    /// system for every language it has.
+    func refreshIfUsed(tours: [TourPlan]) async {
+        let used = Config.heardLanguage != nil || !installedIds.isEmpty
+            || tours.contains { $0.spokenLanguage != nil || $0.stops.contains { $0.spokenLanguage != nil } }
+        if used { await refresh() }
+    }
 
     func refresh() async {
         var speech: [String] = []
@@ -65,6 +75,11 @@ final class SpokenLanguageStore: ObservableObject {
             guard let listener = await SpeechAnalyzerCaptionEngine.listener(for: Locale(identifier: id)) else {
                 throw SpeechAnalyzerCaptionEngine.EngineError.localeUnsupported
             }
+            let reserved = await AssetInventory.reservedLocales
+            if reserved.count >= AssetInventory.maximumReservedLocales,
+               !reserved.contains(where: { $0.identifier(.bcp47) == listener.locale.identifier(.bcp47) }) {
+                throw DownloadError.full
+            }
             if let request = try await AssetInventory.assetInstallationRequest(supporting: [listener.module]) {
                 let watched = request.progress
                 let watcher = Task { @MainActor [weak self] in
@@ -82,6 +97,10 @@ final class SpokenLanguageStore: ObservableObject {
         } catch {
             PrivacyLog.speech(.liveTranslation, .assetsFailed, language: PrivacyToken(id), error: SafeErrorSummary(error))
             markState(id, .available)
+            if case DownloadError.full = error {
+                failure = String(localized: "This phone can't hold another language for captions. Remove one first.")
+                return false
+            }
             failure = String(localized: "\(SpokenLanguageCatalog.name(id)) couldn't be downloaded. Check your connection and free space, then try again.")
             return false
         }

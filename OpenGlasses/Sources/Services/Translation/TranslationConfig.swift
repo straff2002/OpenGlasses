@@ -10,10 +10,16 @@ extension Config {
         set { UserDefaults.standard.set(newValue, forKey: "translationCaptionsEnabled") }
     }
 
-    /// BCP-47 code the captions render in.
+    /// BCP-47 code the captions render in. Until it is chosen, the phone's own language: someone sent
+    /// a tour may never open these settings (Plan OH).
     static var translationTargetLanguage: String {
-        get { UserDefaults.standard.string(forKey: "translationTargetLanguage") ?? "en" }
+        get { UserDefaults.standard.string(forKey: "translationTargetLanguage") ?? phoneLanguage }
         set { UserDefaults.standard.set(newValue, forKey: "translationTargetLanguage") }
+    }
+
+    private static var phoneLanguage: String {
+        let code = Locale.current.language.languageCode?.identifier ?? "en"
+        return TranslationLanguages.curated.contains { $0.code == code } ? code : "en"
     }
 
     /// The language people nearby are speaking (Plan OH), as a recogniser locale such as "vi-VN".

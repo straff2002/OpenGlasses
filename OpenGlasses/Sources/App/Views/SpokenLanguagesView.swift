@@ -9,7 +9,7 @@ struct SpokenLanguagesView: View {
     let noneTitle: String
     let noneDetail: String
     /// The language captions are written in, for Apple's translation download.
-    var target = Config.translationWearerLanguage
+    var target = Config.translationTargetLanguage
 
     @ObservedObject private var store = SpokenLanguageStore.shared
     @State private var query = ""
@@ -105,6 +105,47 @@ struct SpokenLanguagesView: View {
 
     private func download(_ language: SpokenLanguage) {
         Task { if await store.download(language.id) { choose(language.id) } }
+    }
+}
+
+/// On a tour in use whose language isn't on this phone: says so and downloads it. Someone who was
+/// sent a tour meets it here, because they never chose the language.
+struct TourLanguageDownloadRow: View {
+    let language: String
+    @ObservedObject private var store = SpokenLanguageStore.shared
+    @State private var translationPair: TranslationSession.Configuration?
+
+    private var name: String { SpokenLanguageCatalog.shortName(language) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Download \(name) to translate captions here, with no connection.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                if let progress = store.progress[language] {
+                    ProgressView(value: progress).frame(width: 72)
+                        .accessibilityLabel("Downloading \(name)")
+                } else {
+                    Button("Download") { download() }
+                        .buttonStyle(.ogProminentCompact)
+                        .accessibilityLabel("Download \(name)")
+                }
+            }
+            if let failure = store.failure { OGStatusLabel(failure, kind: .error) }
+        }
+        .translationTask(translationPair) { session in
+            try? await session.prepareTranslation()
+        }
+    }
+
+    private func download() {
+        let target = Config.translationTargetLanguage
+        Task {
+            guard await store.download(language), !SpokenLanguageCatalog.sameLanguage(language, target) else { return }
+            translationPair = .init(source: Locale.Language(identifier: language),
+                                    target: Locale.Language(identifier: target))
+        }
     }
 }
 
