@@ -692,7 +692,7 @@ final class DocumentStore: ObservableObject {
     }
 
     /// Run `body` between BEGIN IMMEDIATE and COMMIT, rolling back on any throw. Nested use is not
-    /// supported and is not needed: the one caller is the checked delete above.
+    /// supported and is not needed: its callers are the checked delete above and `replaceText`.
     private func transaction(_ body: () throws -> Void) throws {
         try execChecked("BEGIN IMMEDIATE")
         do {
@@ -1820,6 +1820,101 @@ final class DocumentStore: ObservableObject {
         guard exec("COMMIT") else { exec("ROLLBACK"); return false }
         refresh()
         return true
+    }
+
+    /// Replace a stored document's own text with a fuller reading of the same file, under its
+    /// document id (Plan MA P7): the manual whose unread pages have now been read. Unlike `rechunk`,
+    /// which drops the passages of its tables and charts for the caller to write again, they are
+    /// kept, as they are, and only renumbered after the new text, so a checked table stays checked.
+    ///
+    /// Everything is embedded first and then written in one transaction with the document's page
+    /// labels and source type, its rows counted before the commit: until then, and after any
+    /// failure, the old text answers. A passage whose text did not change keeps its vector, so a
+    /// long manual with a few pages to add is not embedded again. Returns the document's passage
+    /// count, or nil when nothing was written.
+    func replaceText(documentId: String, text: String, sourceType: String, pageLabels: [PageLabel],
+                     progress: ((Int, Int) -> Void)? = nil) async -> Int? {
+        let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleaned.isEmpty, let namespace = storedNamespace(documentId: documentId) else { return nil }
+        let profile = DocumentLanguageProfile.detect(cleaned)
+        let chunks = chunker.sized(for: profile, text: cleaned).chunk(cleaned)
+        guard !chunks.isEmpty else { return nil }
+        let script = EmbeddingScript(profile: profile)
+        if script != .latin, scriptEmbedder(for: script) == nil, let scriptModelRequest {
+            await scriptModelRequest(script)
+        }
+        // The vault's serving model, this document's own passages counted, so the new ones join
+        // the ones that stay.
+        let chunkEmbedder = ingestEmbedder(namespace: namespace, script: script)
+        let versionTag = chunkEmbedder?.version.tag
+        let id = escapedSQL(documentId)
+        func stored(_ filter: String) -> [(id: String, text: String, vector: Data?, version: String?)] {
+            rows("SELECT id, text, embedding, embedding_version FROM doc_chunks WHERE document_id = '\(id)' "
+                 + "AND \(filter) ORDER BY chunk_index ASC") { stmt in
+                (String(cString: sqlite3_column_text(stmt, 0)), String(cString: sqlite3_column_text(stmt, 1)),
+                 sqlite3_column_blob(stmt, 2).map { Data(bytes: $0, count: Int(sqlite3_column_bytes(stmt, 2))) },
+                 sqlite3_column_text(stmt, 3).map { String(cString: $0) })
+            }
+        }
+        var reusable: [String: Data] = [:]
+        for row in stored(Self.notTableRow) where versionTag != nil && row.version == versionTag {
+            reusable[row.text] = row.vector
+        }
+        var vectors: [Data?] = []
+        for chunk in chunks {
+            if let kept = reusable[chunk.text] {
+                vectors.append(kept)
+            } else {
+                vectors.append(await chunkEmbedder?.embedPassage(chunk.text, priority: .userInitiated).map(vecToData))
+            }
+            progress?(vectors.count, chunks.count)
+            await Task.yield()
+        }
+        // The tables' and charts' passages keep their vectors, unless the pages just read turned
+        // the document into one another script's model reads.
+        let written = stored("NOT \(Self.notTableRow)")
+        var moved: [String: Data] = [:]
+        let changesModel = embeddingScript(documentId: documentId) != script
+        if changesModel, let chunkEmbedder {
+            for row in written {
+                moved[row.id] = await chunkEmbedder.embedPassage(row.text, priority: .userInitiated).map(vecToData)
+                await Task.yield()
+            }
+        }
+        // The document may have been removed while its text was embedded.
+        guard storedNamespace(documentId: documentId) == namespace else { return nil }
+        let total = chunks.count + written.count
+        do {
+            try transaction {
+                try execChecked("DELETE FROM doc_chunks WHERE document_id = '\(id)' AND \(Self.notTableRow)")
+                let now = Date().timeIntervalSince1970
+                for (chunk, vector) in zip(chunks, vectors) {
+                    insertChunk(documentId: documentId, index: chunk.index, text: chunk.text, embedding: vector,
+                                page: chunk.page, section: chunk.section, kind: chunk.kind, figure: chunk.figure,
+                                createdAt: now, version: vector == nil ? nil : versionTag, location: chunk)
+                }
+                for (offset, row) in written.enumerated() {
+                    try execChecked("UPDATE doc_chunks SET chunk_index = \(chunks.count + offset)"
+                                    + (changesModel ? ", embedding = NULL, embedding_version = NULL" : "")
+                                    + " WHERE id = '\(escapedSQL(row.id))'")
+                    if let vector = moved[row.id], let versionTag {
+                        writeBackEmbedding(chunkId: row.id, vector: dataToVec(vector), versionTag: versionTag)
+                    }
+                }
+                setPageLabels(pageLabels, documentId: documentId)
+                recordLanguageProfile(profile, documentId: documentId)
+                try execChecked("UPDATE documents SET chunk_count = \(total), char_count = \(cleaned.count), "
+                                + "source_type = '\(escapedSQL(sourceType))' WHERE id = '\(id)'")
+                let remaining = chunkCount(documentId: documentId)
+                guard remaining == total else { throw DeletionError.rowsRemain(documents: 1, chunks: remaining) }
+            }
+        } catch {
+            refresh()
+            return nil
+        }
+        refresh()
+        PrivacyLog.store(.ragDocuments, .indexed, count: total, characters: cleaned.count, detail: PrivacyToken(sourceType))
+        return total
     }
 
     /// Replace the printed page labels recorded for a document.

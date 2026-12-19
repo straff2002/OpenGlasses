@@ -14,18 +14,18 @@ struct VaultDocumentLedger: Codable, Equatable {
         let title: String
         let documentId: String
         let contentHash: String
-        let chunkCount: Int
+        var chunkCount: Int
         /// Pages read by recognition rather than a text layer; nil on entries written before
         /// scanned import existed (which means zero).
-        let ocrPages: Int?
+        var ocrPages: Int?
         /// Of the recognised pages, how many fell below the confidence floor.
-        let lowConfidencePages: Int?
+        var lowConfidencePages: Int?
         /// Section headings the extractor read off the document's type; nil on entries written
         /// before structure existed. Zero means the chunker's lexical rules are what named the
         /// sections.
-        let structuredHeadings: Int?
+        var structuredHeadings: Int?
         /// Pages that came out as drawings rather than prose.
-        let diagramPages: Int?
+        var diagramPages: Int?
         /// Hash of the manufacturer's original (`source`) as it was at import; nil when the
         /// document bundles none. This is what "unmodified since import" is checked against, so it
         /// is recorded even though the original is never indexed (Plan EK P3).
@@ -45,12 +45,19 @@ struct VaultDocumentLedger: Codable, Equatable {
         /// characters were seen and no running footer could repeat, so a sync with
         /// `Config.manualRevisionsEnabled` reads it again, once.
         var printedRevisionReadByChunks: Bool?
+        /// Pages the import could not read, by PDF page (1-based), so their text is not indexed
+        /// (Plan MA P7). Nil when every page was read, and on entries written before they were
+        /// recorded; never written empty. `UnreadManualPages` reads them again.
+        private(set) var unreadPages: [Int]?
+
+        mutating func setUnreadPages(_ pages: [Int]) { unreadPages = pages.isEmpty ? nil : pages }
 
         init(file: String, title: String, documentId: String, contentHash: String, chunkCount: Int,
              ocrPages: Int? = nil, lowConfidencePages: Int? = nil,
              structuredHeadings: Int? = nil, diagramPages: Int? = nil,
              sourceContentHash: String? = nil,capturedManual:CapturedManualReview? = nil,capturedBinding:String? = nil,
-             physicalPageCount: Int? = nil, printedRevision: PrintedRevision? = nil) {
+             physicalPageCount: Int? = nil, printedRevision: PrintedRevision? = nil,
+             unreadPages: [Int] = []) {
             self.physicalPageCount = physicalPageCount
             self.printedRevision = printedRevision
             self.file = file
@@ -64,6 +71,7 @@ struct VaultDocumentLedger: Codable, Equatable {
             self.diagramPages = diagramPages
             self.sourceContentHash = sourceContentHash
             self.capturedManual = capturedManual;self.capturedBinding = capturedBinding
+            setUnreadPages(unreadPages)
         }
 
         var usedRecognition: Bool { capturedManual != nil || (ocrPages ?? 0) > 0 }

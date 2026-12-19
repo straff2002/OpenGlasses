@@ -123,6 +123,7 @@ final class ScannedManualImportTests: XCTestCase {
         let extracted = try await VaultDocumentExtractor.extract(from: url, reader: reader, thermal: .nominal)
         XCTAssertEqual(extracted.text, "Alpha\u{0C}")
         XCTAssertEqual(extracted.lowConfidencePages, 1, "an empty page counts as low confidence")
+        XCTAssertEqual(extracted.unreadPages, [], "it was read, and nothing was on it")
     }
 
     func testNoReaderKeepsTheOldRefusal() async throws {
@@ -174,6 +175,9 @@ final class ScannedManualImportTests: XCTestCase {
         let extracted = try await VaultDocumentExtractor.extract(from: url, reader: first, thermal: .nominal,
                                                                  checkpoint: checkpointStore(dir, hash: hash))
         XCTAssertEqual(extracted.text, "Alpha\u{0C}")
+        XCTAssertEqual(extracted.unreadPages, [2])
+        XCTAssertEqual(extracted.lowConfidencePages, 0, "an unread page is not also counted low confidence")
+        XCTAssertEqual(extracted.ocrPages, 1)
         XCTAssertEqual(OCRCheckpoint.load(from: dir, contentHash: hash).pages.keys.sorted(), [0],
                        "Vision not answering is not kept as a page with no text")
 
@@ -182,6 +186,7 @@ final class ScannedManualImportTests: XCTestCase {
                                                                checkpoint: checkpointStore(dir, hash: hash))
         XCTAssertEqual(second.calls, 1)
         XCTAssertEqual(resumed.text, "Alpha\u{0C}Bravo")
+        XCTAssertEqual(resumed.unreadPages, [])
     }
 
     // MARK: - The floor travels with the page (Plan MA P7)
