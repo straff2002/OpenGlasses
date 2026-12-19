@@ -2295,7 +2295,7 @@ enum PrivacyLog {
         /// fingerprinted; `count` is the office's sequence number; `operation` names what a busy
         /// review was showing, or which step refused or failed. Never the job or its file.
         case officeJob
-        /// Memory brought from another assistant (Plan NZ): a pasted list or an export file read
+        /// Memory brought from another assistant (Plan NZ): a pasted list or an export read
         /// on the phone. `operation` is the layout recognised or the named reason it was not;
         /// `count` is how many candidate facts, `total` how many conversations were counted.
         /// P2 reads the conversations for suggestions: `conversationsRead` (`operation` whose export,

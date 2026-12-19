@@ -2,13 +2,14 @@ import Foundation
 
 /// Reads a ChatGPT or Claude account export, on the phone, into candidate lines and a count of
 /// conversations (Plan NZ § The inputs, B and C). No model, no network, nothing written to disk.
+/// The export is the zip or the folder it unpacked to; both are read through `ExportEntrySource`.
 ///
 /// **The Claude layouts are third-party descriptions, not yet checked against a real export; the
-/// ChatGPT one is seen in one real export (January 2026).** So the reader recognises a layout
-/// from its entry names (and, where those do not settle it, the shape of the first
-/// conversation), reads only the entries it needs through `ZipArchiveReader` with a size
-/// limit, ignores every field it does not use, and returns a named `FailureReason` for anything it
-/// does not recognise, never a guess.
+/// ChatGPT ones are seen in real exports (January 2026, and the numbered layout again in a second
+/// one, December 2026).** So the reader recognises a layout from its entry names (and, where those
+/// do not settle it, the shape of the first conversation), reads only the entries it needs with a
+/// size limit, ignores every field it does not use, and returns a named `FailureReason` for
+/// anything it does not recognise, never a guess.
 ///
 /// What it takes from each:
 /// - **ChatGPT** (`conversations.json`, or `conversations-000.json`… beside a manifest): the
@@ -18,8 +19,8 @@ import Foundation
 ///   the memory file's `conversations_memory` prose and each `memory_files[].content`, read like a
 ///   pasted list, and the number of conversations.
 /// - **Claude, one zip per category** (`memories-000.zip`, `conversations-000.zip`, …): the
-///   memories zip, picked on its own or inside the zip that holds them all. A conversations zip on
-///   its own is answered with `conversationsOnlyMemoryElsewhere`.
+///   memories zip, picked on its own or inside the zip or folder that holds them all. A
+///   conversations zip on its own is answered with `conversationsOnlyMemoryElsewhere`.
 ///
 /// Old conversations are counted and nothing more (decision 1). Their text is never kept.
 enum ExportArchiveReader {
@@ -33,7 +34,7 @@ enum ExportArchiveReader {
         case chatGPTSingleFile
         /// ChatGPT, numbered `conversations-000.json`… files.
         case chatGPTNumberedFiles
-        /// Claude, everything in one zip.
+        /// Claude, everything in one zip, or the folder that zip unpacked to.
         case claudeSingleZip
         /// Claude, the memories zip of an export split by category.
         case claudeMemoriesZip
@@ -41,11 +42,11 @@ enum ExportArchiveReader {
 
     /// Why a file could not be read as an export. P1 words each one; none is ever shown as-is.
     enum FailureReason: String, Error, CaseIterable, Sendable {
-        /// Not a zip, or one `ZipArchiveReader` refuses (damaged, encrypted, ZIP64).
+        /// Neither a folder nor a zip, or a zip `ZipArchiveReader` refuses (damaged, encrypted, ZIP64).
         case notAZip
-        /// The file could not be opened.
+        /// The file could not be opened, or the folder could not be listed.
         case unreadableFile
-        /// A zip, but not a layout this reader knows.
+        /// A zip or a folder, but not a layout this reader knows.
         case unknownLayout
         /// Only the export's list of its files. The memory is in the file named memories.
         case manifestOnly
@@ -57,6 +58,12 @@ enum ExportArchiveReader {
         case unreadableEntry
         /// An entry the reader needs is not the JSON it should be.
         case malformedJSON
+        /// The chosen folder holds two or more folders that are each an export. They are never
+        /// mixed, and neither is picked for the wearer.
+        case severalExports
+        /// A file the reader needs in the chosen folder could not be opened: not downloaded from
+        /// iCloud Drive, gone, or not readable.
+        case folderFileUnavailable
     }
 
     /// Size limits, in uncompressed bytes.
@@ -67,9 +74,9 @@ enum ExportArchiveReader {
         var conversationEntryBytes = 256 * 1_024 * 1_024
         /// Every conversations file of a numbered set, together.
         var conversationTotalBytes = 512 * 1_024 * 1_024
-        /// A zip inside the export's zip.
+        /// A zip inside the export.
         var nestedZipBytes = 64 * 1_024 * 1_024
-        /// A conversations zip inside the export's zip (Claude's split layout), read for the
+        /// A conversations zip inside the export (Claude's split layout), read for the
         /// survey (P2). Its conversations files count toward `conversationTotalBytes` as well.
         var nestedConversationZipBytes = 512 * 1_024 * 1_024
 
@@ -94,18 +101,20 @@ enum ExportArchiveReader {
 
     // MARK: - Entry points
 
-    /// Reads the export at `url` where it is (mapped, not copied). The caller holds any
+    /// Reads the export at `url`, a zip or a folder, where it is (mapped, not copied). Off the main
+    /// thread: a file in iCloud Drive may have to download first. The caller holds any
     /// security-scoped access.
     static func read(fileAt url: URL, limits: Limits = .standard) -> Result<Reading, FailureReason> {
-        guard let data = try? Data(contentsOf: url, options: .alwaysMapped) else {
-            return logged(.failure(.unreadableFile))
-        }
-        return read(data: data, limits: limits)
+        read(ExportEntries.open(url), limits: limits)
     }
 
     static func read(data: Data, limits: Limits = .standard) -> Result<Reading, FailureReason> {
-        let scanned = scan(data, limits: limits, nested: false)
-        switch scanned {
+        read(ExportEntries.open(data), limits: limits)
+    }
+
+    static func read(_ opened: Result<any ExportEntrySource, FailureReason>,
+                     limits: Limits = .standard) -> Result<Reading, FailureReason> {
+        switch opened.flatMap({ scan($0, limits: limits, nested: false) }) {
         case .failure(let reason):
             return logged(.failure(reason))
         case .success(let found):
@@ -130,7 +139,7 @@ enum ExportArchiveReader {
 
     // MARK: - Recognition
 
-    /// What one archive yielded before the pieces are parsed.
+    /// What one export yielded before the pieces are parsed.
     private struct Scan {
         let kind: Kind
         let layout: Layout
@@ -138,20 +147,20 @@ enum ExportArchiveReader {
         let conversationCount: Int?
     }
 
-    /// The archive's entries by role, from their file names. Folders, dot-files and the
+    /// The export's entries by role, from their file names. Folders, dot-files and the
     /// `__MACOSX` copies an unzip-and-rezip leaves behind are not entries of the export.
     /// Shared with `ExportConversationReader`, which reads the conversations of the same layouts.
     struct Entries {
-        var memoriesJSON: [ZipArchiveReader.EntryMetadata] = []
-        var conversationsJSON: [ZipArchiveReader.EntryMetadata] = []
-        var memoriesZips: [ZipArchiveReader.EntryMetadata] = []
-        var conversationsZips: [ZipArchiveReader.EntryMetadata] = []
+        var memoriesJSON: [ExportEntry] = []
+        var conversationsJSON: [ExportEntry] = []
+        var memoriesZips: [ExportEntry] = []
+        var conversationsZips: [ExportEntry] = []
         var claudeMarkers = 0
         var chatGPTMarkers = 0
         var manifests = 0
         var numberedConversations = false
 
-        init(_ metadata: [ZipArchiveReader.EntryMetadata]) {
+        init(_ metadata: [ExportEntry]) {
             for entry in metadata.sorted(by: { $0.name < $1.name }) {
                 let name = entry.name
                 guard !name.hasSuffix("/"), !name.hasPrefix("__MACOSX/"),
@@ -191,18 +200,18 @@ enum ExportArchiveReader {
         }
     }
 
-    private static func scan(_ data: Data, limits: Limits, nested: Bool) -> Result<Scan, FailureReason> {
-        guard let zip = ZipArchiveReader(data: data) else { return .failure(.notAZip) }
-        let entries = Entries(zip.entryMetadata)
+    private static func scan(_ source: any ExportEntrySource, limits: Limits,
+                             nested: Bool) -> Result<Scan, FailureReason> {
+        let entries = Entries(source.exportEntries)
 
         if !entries.memoriesJSON.isEmpty {
-            return readClaudeMemories(zip, entries: entries, limits: limits, nested: nested)
+            return readClaudeMemories(source, entries: entries, limits: limits, nested: nested)
         }
         if !entries.memoriesZips.isEmpty, !nested {
-            return readNestedMemories(zip, entries: entries, limits: limits)
+            return readNestedMemories(source, entries: entries, limits: limits)
         }
         if !entries.conversationsJSON.isEmpty {
-            return readConversationsOnly(zip, entries: entries, limits: limits)
+            return readConversationsOnly(source, entries: entries, limits: limits)
         }
         if !entries.conversationsZips.isEmpty { return .failure(.conversationsOnlyMemoryElsewhere) }
         if entries.manifests > 0 { return .failure(.manifestOnly) }
@@ -211,11 +220,11 @@ enum ExportArchiveReader {
 
     // MARK: - Claude
 
-    private static func readClaudeMemories(_ zip: ZipArchiveReader, entries: Entries, limits: Limits,
+    private static func readClaudeMemories(_ source: any ExportEntrySource, entries: Entries, limits: Limits,
                                            nested: Bool) -> Result<Scan, FailureReason> {
         var pieces: [PastedMemoryParser.Piece] = []
         for entry in entries.memoriesJSON {
-            switch json(entry, in: zip, limit: limits.memoryEntryBytes) {
+            switch json(entry, in: source, limit: limits.memoryEntryBytes) {
             case .failure(let reason): return .failure(reason)
             case .success(let object):
                 guard let memories = memoryObjects(object) else { return .failure(.malformedJSON) }
@@ -225,23 +234,20 @@ enum ExportArchiveReader {
         // The count is a courtesy: conversations too large to count do not stop the memory.
         let count = entries.conversationsJSON.isEmpty
             ? nil
-            : countConversations(entries.conversationsJSON, in: zip, limits: limits)
+            : countConversations(entries.conversationsJSON, in: source, limits: limits)
         let single = !nested && (entries.claudeMarkers > 0 || !entries.conversationsJSON.isEmpty)
         return .success(Scan(kind: .claude, layout: single ? .claudeSingleZip : .claudeMemoriesZip,
                              pieces: pieces, conversationCount: count))
     }
 
-    /// The memories zip inside the zip that holds every category.
-    private static func readNestedMemories(_ zip: ZipArchiveReader, entries: Entries,
+    /// The memories zip inside the zip or the folder that holds every category.
+    private static func readNestedMemories(_ source: any ExportEntrySource, entries: Entries,
                                            limits: Limits) -> Result<Scan, FailureReason> {
         var pieces: [PastedMemoryParser.Piece] = []
         for entry in entries.memoriesZips {
-            guard entry.uncompressedSize <= limits.nestedZipBytes else { return .failure(.entryTooLarge) }
-            guard let inner = zip.entryData(named: entry.name,
-                                            maximumUncompressedSize: limits.nestedZipBytes) else {
-                return .failure(.unreadableEntry)
-            }
-            switch scan(inner, limits: limits, nested: true) {
+            let inner = source.contents(of: entry, limit: limits.nestedZipBytes)
+                .flatMap { ExportEntries.open($0) }
+            switch inner.flatMap({ scan($0, limits: limits, nested: true) }) {
             case .failure(let reason): return .failure(reason)
             case .success(let found):
                 guard found.kind == .claude else { return .failure(.unknownLayout) }
@@ -286,9 +292,9 @@ enum ExportArchiveReader {
 
     /// Conversations without a memory file: a ChatGPT export, an old Claude zip from an account
     /// with no memory, or a Claude conversations zip that was picked instead of the memories one.
-    private static func readConversationsOnly(_ zip: ZipArchiveReader, entries: Entries,
+    private static func readConversationsOnly(_ source: any ExportEntrySource, entries: Entries,
                                               limits: Limits) -> Result<Scan, FailureReason> {
-        let total = entries.conversationsJSON.reduce(0) { $0 + $1.uncompressedSize }
+        let total = entries.conversationsJSON.reduce(0) { $0 + $1.size }
         var kind: Kind?
         if entries.chatGPTMarkers > 0 { kind = .chatGPT } else if entries.claudeMarkers > 0 { kind = .claude }
 
@@ -296,11 +302,13 @@ enum ExportArchiveReader {
         if kind != .claude {
             // ChatGPT keeps its custom instructions inside the conversations, so every file is read.
             guard total <= limits.conversationTotalBytes else { return .failure(.entryTooLarge) }
+            var room = limits.conversationTotalBytes
             for entry in entries.conversationsJSON {
-                switch conversationArray(entry, in: zip, limit: limits.conversationEntryBytes) {
+                switch conversationArray(entry, in: source, limit: min(limits.conversationEntryBytes, room)) {
                 case .failure(let reason): return .failure(reason)
-                case .success(let array):
-                    conversations += array
+                case .success(let file):
+                    room -= file.bytes
+                    conversations += file.conversations
                 }
             }
             if kind == nil { kind = shape(of: conversations) }
@@ -317,7 +325,7 @@ enum ExportArchiveReader {
             // The single-zip layout from an account with no memory: recognised, nothing to bring.
             return .success(Scan(kind: .claude, layout: .claudeSingleZip, pieces: [],
                                  conversationCount: countConversations(entries.conversationsJSON,
-                                                                       in: zip, limits: limits)))
+                                                                       in: source, limits: limits)))
         case .claude:
             return .failure(.conversationsOnlyMemoryElsewhere)
         case nil:
@@ -404,31 +412,36 @@ enum ExportArchiveReader {
     }
 
     /// How many conversations, or nil when a file is too large or not the expected JSON.
-    private static func countConversations(_ files: [ZipArchiveReader.EntryMetadata], in zip: ZipArchiveReader,
+    private static func countConversations(_ files: [ExportEntry], in source: any ExportEntrySource,
                                            limits: Limits) -> Int? {
-        let total = files.reduce(0) { $0 + $1.uncompressedSize }
+        let total = files.reduce(0) { $0 + $1.size }
         guard total <= limits.conversationTotalBytes else { return nil }
         var count = 0
+        var room = limits.conversationTotalBytes
         for entry in files {
-            guard case .success(let array) = conversationArray(entry, in: zip,
-                                                               limit: limits.conversationEntryBytes) else {
+            guard case .success(let file) = conversationArray(entry, in: source,
+                                                              limit: min(limits.conversationEntryBytes, room)) else {
                 return nil
             }
-            count += array.count
+            room -= file.bytes
+            count += file.conversations.count
         }
         return count
     }
 
-    /// A conversations file: an array of conversation objects, or one wrapped in `conversations`.
-    static func conversationArray(_ entry: ZipArchiveReader.EntryMetadata, in zip: ZipArchiveReader,
-                                  limit: Int) -> Result<[[String: Any]], FailureReason> {
-        switch json(entry, in: zip, limit: limit) {
+    /// A conversations file: an array of conversation objects, or one wrapped in `conversations`;
+    /// and how many bytes it really was, for the caller's total.
+    static func conversationArray(_ entry: ExportEntry, in source: any ExportEntrySource, limit: Int)
+        -> Result<(conversations: [[String: Any]], bytes: Int), FailureReason> {
+        switch contents(entry, in: source, limit: limit) {
         case .failure(let reason):
             return .failure(reason)
-        case .success(let object):
-            if let array = object as? [Any] { return .success(array.compactMap { $0 as? [String: Any] }) }
+        case .success(let (object, bytes)):
+            if let array = object as? [Any] {
+                return .success((array.compactMap { $0 as? [String: Any] }, bytes))
+            }
             if let wrapped = (object as? [String: Any])?["conversations"] as? [Any] {
-                return .success(wrapped.compactMap { $0 as? [String: Any] })
+                return .success((wrapped.compactMap { $0 as? [String: Any] }, bytes))
             }
             return .failure(.malformedJSON)
         }
@@ -436,16 +449,19 @@ enum ExportArchiveReader {
 
     // MARK: - Entries
 
-    /// One entry, streamed out within `limit`, parsed as JSON.
-    static func json(_ entry: ZipArchiveReader.EntryMetadata, in zip: ZipArchiveReader,
-                     limit: Int) -> Result<Any, FailureReason> {
-        guard entry.uncompressedSize <= limit else { return .failure(.entryTooLarge) }
-        guard let data = zip.entryData(named: entry.name, maximumUncompressedSize: limit) else {
-            return .failure(.unreadableEntry)
+    /// One entry within `limit`, parsed as JSON.
+    private static func json(_ entry: ExportEntry, in source: any ExportEntrySource,
+                             limit: Int) -> Result<Any, FailureReason> {
+        contents(entry, in: source, limit: limit).map { $0.object }
+    }
+
+    private static func contents(_ entry: ExportEntry, in source: any ExportEntrySource, limit: Int)
+        -> Result<(object: Any, bytes: Int), FailureReason> {
+        source.contents(of: entry, limit: limit).flatMap { data in
+            guard let object = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else {
+                return .failure(.malformedJSON)
+            }
+            return .success((object, data.count))
         }
-        guard let object = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else {
-            return .failure(.malformedJSON)
-        }
-        return .success(object)
     }
 }

@@ -64,14 +64,22 @@ enum AssistantImportProblem: Equatable, Sendable {
     /// The export was recognised and held nothing to bring (a ChatGPT export with no custom
     /// instructions, a Claude export from an account with no memory).
     case nothingFoundInExport(ExportArchiveReader.Kind)
-    /// The file is larger than an export this reader can open, or an entry it needs is.
+    /// The chosen file, or a file the reader needs from it or from the folder, is too large to read.
     case fileTooLarge
-    /// The file is not a recognised export.
+    /// The file or folder is not a recognised export, or not one that could be read.
     case file(ExportArchiveReader.FailureReason)
 
     /// The largest file the reader is offered: a zip past 4 GB needs ZIP64, which
     /// `ZipArchiveReader` refuses, so a larger file is said to be too large rather than not a zip.
     static let maximumFileBytes: Int64 = 0xFFFF_FFFF
+
+    /// Whether the chosen file is past `maximumFileBytes`. A folder never is: its own size says
+    /// nothing about the few files read from it, which have their own limits.
+    static func isTooLarge(fileAt url: URL) -> Bool {
+        guard !ExportEntries.isFolder(url),
+              let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize else { return false }
+        return Int64(size) > maximumFileBytes
+    }
 
     /// The problem with a paste, or nil when it gave candidates to review.
     static func paste(_ text: String, parsed: PastedMemoryParser.Result) -> AssistantImportProblem? {
@@ -106,8 +114,8 @@ enum AssistantImportProblem: Equatable, Sendable {
             return String(localized: "This Claude export holds no memory about you.",
                           comment: "Bring memory from another assistant: a Claude export was read, and its account had no memory. 'Claude' is a product name.")
         case .fileTooLarge:
-            return String(localized: "That file is too large to read on this phone.",
-                          comment: "Bring memory from another assistant: the chosen export file, or a file inside it, is larger than the app reads.")
+            return String(localized: "That export is too large to read on this phone.",
+                          comment: "Bring memory from another assistant: the chosen export (a .zip file or a folder), or a file inside it, is larger than the app reads.")
         case .file(let reason):
             return Self.sentence(for: reason)
         }
@@ -116,29 +124,34 @@ enum AssistantImportProblem: Equatable, Sendable {
     private static func sentence(for reason: ExportArchiveReader.FailureReason) -> String {
         switch reason {
         case .notAZip:
-            return String(localized: "That isn't an export file this can read. Choose the .zip file the export link gave you.",
-                          comment: "Bring memory from another assistant: the chosen file is not a zip, or is a damaged or locked one.")
+            return String(localized: "That isn't an export this can read. Choose the .zip file the export link gave you, or the folder it unpacked to.",
+                          comment: "Bring memory from another assistant: the chosen file is neither a zip nor a folder, or is a damaged or locked zip.")
         case .unreadableFile:
-            return String(localized: "That file couldn't be opened.",
-                          comment: "Bring memory from another assistant: the chosen file could not be read at all.")
+            return String(localized: "That file or folder couldn't be opened.",
+                          comment: "Bring memory from another assistant: what the wearer chose in Files, a .zip file or a folder, could not be read at all.")
         case .unknownLayout:
-            return String(localized: "That zip isn't a ChatGPT or Claude export this recognises.",
-                          comment: "Bring memory from another assistant: a zip file whose contents are not a known export. 'ChatGPT' and 'Claude' are product names.")
+            return String(localized: "That isn't a ChatGPT or Claude export this recognises.",
+                          comment: "Bring memory from another assistant: a .zip file or a folder whose contents are not a known export. 'ChatGPT' and 'Claude' are product names.")
         case .manifestOnly:
-            return String(localized: "That file only lists the export's parts. Choose the file whose name starts with \"memories\".",
-                          comment: "Bring memory from another assistant: the chosen file is only the export's list of files; the memory is in another file. Keep the quoted word \"memories\" as it is: it is the start of a file name.")
+            return String(localized: "That only lists the export's parts. Choose the file whose name starts with \"memories\".",
+                          comment: "Bring memory from another assistant: the chosen .zip file or folder holds only the export's list of files; the memory is in another file. Keep the quoted word \"memories\" as it is: it is the start of a file name.")
         case .conversationsOnlyMemoryElsewhere:
-            return String(localized: "That file holds conversations, not memory. The memory is in the file whose name starts with \"memories\".",
-                          comment: "Bring memory from another assistant: a Claude export's conversations file was chosen; the memory is in another file. Keep the quoted word \"memories\" as it is: it is the start of a file name.")
+            return String(localized: "That export holds conversations, not memory. The memory is in the file whose name starts with \"memories\".",
+                          comment: "Bring memory from another assistant: the chosen .zip file or folder holds only a Claude export's conversations; the memory is in another file. Keep the quoted word \"memories\" as it is: it is the start of a file name.")
         case .entryTooLarge:
-            return String(localized: "That file is too large to read on this phone.",
-                          comment: "Bring memory from another assistant: the chosen export file, or a file inside it, is larger than the app reads.")
+            return AssistantImportProblem.fileTooLarge.sentence
         case .unreadableEntry:
             return String(localized: "Part of that export couldn't be unpacked. Download the export again and choose the new file.",
                           comment: "Bring memory from another assistant: a file inside the export zip could not be decompressed.")
         case .malformedJSON:
             return String(localized: "Part of that export isn't in the form this expects, so nothing was read from it.",
                           comment: "Bring memory from another assistant: a file inside the export is not the JSON it should be.")
+        case .severalExports:
+            return String(localized: "That folder holds more than one export. Choose the folder of the one you want.",
+                          comment: "Bring memory from another assistant: the folder chosen in Files has two or more folders inside it that are each a ChatGPT or Claude export.")
+        case .folderFileUnavailable:
+            return String(localized: "Part of that folder couldn't be opened. If it's in iCloud Drive, wait for it to finish downloading, then choose it again.",
+                          comment: "Bring memory from another assistant: a file the app needs in the chosen folder could not be read, often because iCloud Drive hasn't downloaded it to this phone yet. 'iCloud Drive' is a product name.")
         }
     }
 }
