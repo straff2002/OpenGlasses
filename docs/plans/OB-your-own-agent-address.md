@@ -1,10 +1,22 @@
 # Plan OB: Your Own Agent Address (a small encrypted relay so a personal AI agent can reach the glasses)
 
-**Status:** 📝 Drafted 2026-12-13. Nothing built. P0 is a spike with no app code; it decides whether
-the rest is worth building. Revised 2026-12-19: one address per agent; a grant per agent and per tool
-(Ask first, Always, Never); approval by voice or by notification; the reason the wearer can't be
-reached goes back to the agent; one activity list; desk coding agents as callers; agent-run
-Shortcuts as P5, after a spike (P0b).
+**Status:** 🚧 P1 app-side core built headless 2026-12-19, under
+`Services/AgentRelay/`: `AgentRelayLimits` (every number below in one place),
+`AgentRelayAddress` (make, strict parse, rotate, the wearer's name, the secret redacted from every
+printout, the HKDF read key), `AgentRelaySealing` (the phone's X25519 key, HPKE base mode opening,
+the read-key boxes, the wire format documented and pinned by fixed test vectors computed outside
+CryptoKit), `AgentRelayMessage` (schema, the 2 KB limit, "From Claude: …", the untrusted envelope),
+`AgentRelayDeliveryPolicy`, `AgentRelayEligibility`, `AgentGrant`, `AgentApprovalRoute` and
+`AgentReachabilityReason`, each with its own test class. One P1 choice the plan did not state: a
+`soon` message waits 15 minutes for a pause before it falls back to the notification list
+(`whenever` does not wait; `now` waits however long). The tools a default grant allows from the
+start (`tell_wearer`, `add_note`, `mailbox_status`) owe no first-run ask; anything moved from Never
+does. **Not done:** the relay Worker and its subscription-proof check (private repository); P0 (does
+Duet, or a desk agent, call it) and P0b (Shortcuts without Avenkin in front) are still owed; nothing
+is wired into the app (P2). Drafted 2026-12-13. Revised 2026-12-19: one address per agent; a grant
+per agent and per tool (Ask first, Always, Never); approval by voice or by notification; the reason
+the wearer can't be reached goes back to the agent; one activity list; desk coding agents as
+callers; agent-run Shortcuts as P5, after a spike (P0b).
 **Gate:** Agent Mode, like every feature that lets something outside the phone act on it. Off in
 Medical and HIPAA modes. Personal use first: this is not a Field Assist feature, though Field Assist
 can add read tools to it later.
