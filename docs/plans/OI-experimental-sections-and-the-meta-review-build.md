@@ -1,6 +1,6 @@
 # Plan OI — Experimental Features in Their Own Section, and a Build for Meta's Review
 
-**Status:** 🚧 P0 and P1 written 2026-12-20, being built and tested. P2 and P3 not started.
+**Status:** 🚧 P0 and P1 in draft [PR 1476](https://github.com/straff2002/OpenGlasses/pull/1476), 2026-12-20; the flagged and Release builds are owed. P2 and P3 not started.
 **Origin:** the owner, 2026-12-20. Experimental features are hard to find in Advanced › Developer. They
 should sit under an Experimental header in the area they belong to, and a build should be possible with
 or without them. The first use is the build Meta reviews, so what is finished and what is not has to be
