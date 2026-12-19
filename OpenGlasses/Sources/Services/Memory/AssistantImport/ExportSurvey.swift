@@ -337,7 +337,9 @@ struct ExportSurvey: Equatable, Sendable {
         return dates
     }
 
-    private static func resolve(_ written: WrittenDate, anchor: Date?, calendar: Calendar) -> Date? {
+    /// A written date as a day: its own year, else the first year that puts it on or after `anchor`
+    /// (Plan NZ P3 dates a tour's stops with it too).
+    static func resolve(_ written: WrittenDate, anchor: Date?, calendar: Calendar) -> Date? {
         func date(_ year: Int) -> Date? {
             let components = DateComponents(year: year, month: written.month, day: written.day)
             guard components.isValidDate(in: calendar) else { return nil }

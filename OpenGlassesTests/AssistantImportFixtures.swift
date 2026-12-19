@@ -99,6 +99,15 @@ enum AssistantImportFixtures {
              ("memories-000.zip", try claudeMemoriesZip())])
     }
 
+    // MARK: - A tour from one conversation (P3)
+
+    /// ChatGPT, one conversation: a three-day ride planned, then revised three times (three
+    /// days, a new start, then dates and a packing list), and a last reply after the plan.
+    static func chatGPTTour() throws -> Data {
+        zip([("conversations.json", try data("nz-chatgpt-tour-conversations.json")),
+             ("chat.html", bytes("<html></html>"))])
+    }
+
     /// The moment the survey tests are run as of, and their calendar (UTC).
     static let surveyNow = Date(timeIntervalSince1970: 1_797_595_200) // 2026-12-18T12:00:00Z
     static let surveyCalendar: Calendar = {

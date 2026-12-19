@@ -3168,12 +3168,16 @@ class AppState: ObservableObject, AppStateProtocol {
         erasure.owedMeetingNotes = MeetingNotesOwedStore.shared
         // Instant Replay: the rolling buffer has bystanders in it, and is cleared whole.
         erasure.instantReplay = instantReplay
-        return MemoryFactServices(
+        let services = MemoryFactServices(
             stores: MemoryFactStores(semantic: userMemory, brain: BrainStore.shared,
                                      agentDocuments: agentDocs, objects: .shared,
                                      savedPlaces: .shared, conversations: conversationStore),
             coordinator: SubjectErasureCoordinator(stores: erasure, ledger: erasureLedger),
             protectedDataAvailable: { UIApplication.shared.isProtectedDataAvailable })
+        // Plan NZ P3: a tour or a project made from an old conversation goes into the app's own
+        // documents and personas, and only the wearer's configured model may be asked.
+        services.projectMaker = .live(documentStore: documentStore, llm: llmService)
+        return services
     }()
 
     /// Set when a spoken forget or correction matched several facts: the phrase the wearer used,

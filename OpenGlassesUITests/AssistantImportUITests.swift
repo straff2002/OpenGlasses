@@ -270,4 +270,93 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         add(tripShot)
         audit(app, screen: "What's in your export, trips, largest text", deferring: formDeferrals)
     }
+
+    // MARK: - Plan NZ P3: a tour from one conversation
+
+    /// The trip row opens the review of a tour made from it: three stops from the plan's dated
+    /// lines, one button. "Make this tour" makes it, over the run's own stores, and the result
+    /// names the new project and its stops.
+    func testATripRowBecomesATourWithMakeThisTour() {
+        let app = launch([.configured, .assistantImport])
+        dismissConsent(app)
+        openSurvey(app)
+
+        let trip = app.descendants(matching: .any).matching(identifier: "exportSurvey.trip").firstMatch
+        reveal(trip, in: app)
+        awaitScreen(trip, named: "The upcoming trip's row", timeout: 10)
+        XCTAssertTrue(trip.label.hasPrefix(Planted.upcomingTrip), trip.label)
+        trip.tap()
+
+        let make = app.buttons["tourDraft.make"]
+        let stops = app.descendants(matching: .any).matching(identifier: "tourDraft.stop")
+        awaitScreen(stops.firstMatch, named: "The draft's first stop", timeout: 20)
+        XCTAssertEqual(stops.count, 3, "Not the trip's three days")
+        XCTAssertTrue(stops.element(boundBy: 0).label.hasPrefix("Kettle Bay to Morrowdeep"), stops.element(boundBy: 0).label)
+        XCTAssertTrue(stops.element(boundBy: 2).label.hasPrefix("Quillhaven"), stops.element(boundBy: 2).label)
+        audit(app, screen: "A tour from an old conversation", deferring: formDeferrals + [tourDraftPredictions])
+
+        // A stop opens its document, as the old assistant wrote it.
+        stops.element(boundBy: 0).tap()
+        let stopName = element("tourDraft.stopName", in: app)
+        awaitScreen(stopName, named: "The stop's document", timeout: 10)
+        XCTAssertTrue(element(containing: "check in at the harbour hotel", in: app).exists, "The stop's text isn't shown")
+        app.buttons["Done"].firstMatch.tap()
+
+        reveal(make, in: app)
+        awaitScreen(make, named: "The Make this tour button", timeout: 10)
+        XCTAssertEqual(make.label, "Make this tour")
+        make.tap()
+
+        let made = element("tourDraft.made", in: app)
+        awaitScreen(made, named: "The made tour", timeout: 60)
+        XCTAssertTrue(made.label.contains(Planted.upcomingTrip), "The result doesn't name the new project: \(made.label)")
+        XCTAssertTrue(made.label.contains("3 stops"), "The result doesn't count the stops: \(made.label)")
+        audit(app, screen: "A tour made", deferring: formDeferrals)
+
+        app.buttons["tourDraft.back"].tap()
+        awaitScreen(element("exportSurvey.summary", in: app), named: "Back on What's in your export", timeout: 10)
+    }
+
+    /// The tour review at the largest text size, audited with no clipping deferral.
+    func testATourFromAConversationAtTheLargestTextSize() {
+        let app = launch([.configured, .assistantImport],
+                         contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL")
+        dismissConsent(app)
+        openSurvey(app)
+        let trip = app.descendants(matching: .any).matching(identifier: "exportSurvey.trip").firstMatch
+        reveal(trip, in: app)
+        awaitScreen(trip, named: "The upcoming trip's row", timeout: 10)
+        trip.tap()
+        // The top first: the name, which wraps at this size, and its footer.
+        let name = element("tourDraft.name", in: app)
+        awaitScreen(name, named: "The draft's name", timeout: 20)
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "nz-tour-draft-ax5"
+        shot.lifetime = .keepAlways
+        add(shot)
+        audit(app, screen: "A tour from an old conversation, largest text", deferring: formDeferrals)
+        let stop = app.descendants(matching: .any).matching(identifier: "tourDraft.stop").firstMatch
+        reveal(stop, in: app)
+        awaitScreen(stop, named: "The draft's first stop", timeout: 20)
+        audit(app, screen: "A tour from an old conversation, stops, largest text", deferring: formDeferrals)
+        let make = app.buttons["tourDraft.make"]
+        reveal(make, in: app)
+        XCTAssertTrue(make.exists, "No Make button at the largest size")
+        audit(app, screen: "A tour from an old conversation, Make, largest text", deferring: formDeferrals)
+    }
+
+    /// The draft's wrapping rows, named, at the default size only; the largest-size test above
+    /// audits the same screen with no clipping deferral.
+    private var tourDraftPredictions: AuditDeferral {
+        AuditDeferral(types: .textClipped,
+            reason: "Default-size prediction on wrapping Form rows; the largest-size audit of the same screen draws them in full.",
+            matches: { finding in
+                // One finding carries no element: the name field, which wraps (by elimination,
+                // as for the paste box above); the largest-size audit of the top of the screen
+                // passes with no deferral.
+                guard let label = finding.element?.label else { return finding.element == nil }
+                return ["Kettle Bay", "Morrowdeep", "Quillhaven", "Notes from the conversation", "Make this tour"]
+                    .contains { label.hasPrefix($0) }
+            })
+    }
 }

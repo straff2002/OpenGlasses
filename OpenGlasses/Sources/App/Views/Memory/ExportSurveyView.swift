@@ -4,8 +4,10 @@ import SwiftUI
 /// the wearer (opening P1's review, unchanged from there), the trips and projects the survey
 /// noticed, and a search by title over every conversation for one it missed.
 ///
-/// Trip and project rows say what was noticed and act on nothing. P3 makes a tour or a project
-/// from one: it starts from `ExportSurvey.Suggestion.conversationIDs`, which name conversations in
+/// Trip and project rows say what was noticed. With a place to make projects
+/// (`AssistantImportSession.projectMaker`), each of them, and each title search result, opens P3's
+/// review of a tour or a project made from it (`TourDraftReviewView`), from
+/// `ExportSurvey.Suggestion.conversationIDs`, which name conversations in
 /// `PreparedExportSurvey.conversations`. Nothing on this screen is written anywhere; the
 /// conversations are dropped with it.
 struct ExportSurveyView: View {
@@ -79,7 +81,11 @@ struct ExportSurveyView: View {
                     .accessibilityIdentifier("exportSurvey.note")
             }
         } footer: {
-            Text("Read on this iPhone, and nothing is sent. The old conversations are only read to make these suggestions, and aren't kept.")
+            if session.projectMaker != nil {
+                Text("Read on this iPhone, and nothing is sent unless you ask your AI model to find a tour's stops in one conversation. The old conversations aren't kept, except the replies you make into a tour or a project.")
+            } else {
+                Text("Read on this iPhone, and nothing is sent. The old conversations are only read to make these suggestions, and aren't kept.")
+            }
         }
     }
 
@@ -119,11 +125,12 @@ struct ExportSurveyView: View {
         if !suggestions.isEmpty {
             Section {
                 ForEach(suggestions) { suggestion in
-                    row(title: suggestion.title,
-                        dateLine: ExportSurveyWording.dateLine(suggestion.date,
-                                                               timing: ExportSurveyWording.timing(suggestion)),
-                        detail: ExportSurveyWording.noticed(suggestion))
-                        .accessibilityIdentifier(identifier)
+                    opening(suggestion.conversationIDs, identifier: identifier) {
+                        row(title: suggestion.title,
+                            dateLine: ExportSurveyWording.dateLine(suggestion.date,
+                                                                   timing: ExportSurveyWording.timing(suggestion)),
+                            detail: ExportSurveyWording.noticed(suggestion))
+                    }
                 }
             } header: {
                 header
@@ -143,10 +150,11 @@ struct ExportSurveyView: View {
                     .accessibilityIdentifier("exportSurvey.noResults")
             }
             ForEach(found.prefix(ExportSurveyWording.resultLimit)) { conversation in
-                row(title: conversation.title,
-                    dateLine: ExportSurveyWording.dateLine(conversation.lastActivity, timing: nil),
-                    detail: nil)
-                    .accessibilityIdentifier("exportSurvey.result")
+                opening([conversation.id], identifier: "exportSurvey.result") {
+                    row(title: conversation.title,
+                        dateLine: ExportSurveyWording.dateLine(conversation.lastActivity, timing: nil),
+                        detail: nil)
+                }
             }
             if found.count > ExportSurveyWording.resultLimit {
                 Text(verbatim: ExportSurveyWording.moreResults(found.count - ExportSurveyWording.resultLimit))
@@ -155,6 +163,27 @@ struct ExportSurveyView: View {
             }
         } header: {
             Text("Old conversations")
+        }
+    }
+
+    /// A row that opens the tour-or-project review of these conversations (P3), or the row alone
+    /// when there is nowhere to make one or a conversation is missing.
+    @ViewBuilder
+    private func opening<Label: View>(_ ids: [Int], identifier: String,
+                                      @ViewBuilder label: () -> Label) -> some View {
+        let conversations = ids.compactMap { id in prepared.conversations.first { $0.id == id } }
+        if let maker = session.projectMaker, !conversations.isEmpty, conversations.count == ids.count {
+            NavigationLink {
+                TourDraftReviewView(conversations: conversations, source: prepared.kind,
+                                    session: session, maker: maker)
+            } label: {
+                label()
+            }
+            .accessibilityHint(Text("Opens a tour or a project made from it, to review before anything is made."))
+            .accessibilityIdentifier(identifier)
+        } else {
+            label()
+                .accessibilityIdentifier(identifier)
         }
     }
 

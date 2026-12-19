@@ -16,13 +16,19 @@ struct TourPlan: Codable, Equatable {
     /// Where a signed tour came from and how long it may be used (`TourLock`). Nil for a tour the
     /// person made, which is theirs to edit and send.
     var provenance: TourProvenance?
+    /// When the plan was written, for a tour made from an old conversation with another assistant
+    /// (Plan NZ P3). Its prompt line then says the plan's age once it is older than
+    /// `TourScope.planAgeNoticeWeeks`, so a price or an opening time is given as planned, not as
+    /// current. Nil for a tour made here, which says nothing of its age.
+    var plannedOn: Date?
 
     init(stops: [TourStop] = [], currentStopId: String? = nil, handMovedOn: Date? = nil,
-         provenance: TourProvenance? = nil) {
+         provenance: TourProvenance? = nil, plannedOn: Date? = nil) {
         self.stops = stops
         self.currentStopId = currentStopId
         self.handMovedOn = handMovedOn
         self.provenance = provenance
+        self.plannedOn = plannedOn
     }
 
     /// The current stop: the one named by `currentStopId`, else the first, else nil for no stops.

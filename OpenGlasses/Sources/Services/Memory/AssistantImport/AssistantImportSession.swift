@@ -15,6 +15,9 @@ struct AssistantImportSession {
     let brain: BrainStore?
     /// Read each time the screen appears, so a profile or a setting that changed since is honoured.
     var availability: @MainActor () -> AssistantImportAvailability = { .current }
+    /// Where a tour or a project made from one old conversation goes (P3), and the model that may
+    /// be asked to find its stops. Nil: the survey's trip and project rows act on nothing, as in P2.
+    var projectMaker: AssistantImportProjectMaker?
     /// Debug builds' UI test only: text already in the paste box when the screen opens.
     var initialPaste: String = ""
     #if DEBUG

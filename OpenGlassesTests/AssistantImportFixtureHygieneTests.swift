@@ -28,6 +28,8 @@ final class AssistantImportFixtureHygieneTests: XCTestCase {
         "Back", "Bake", "Book", "Can", "Check", "Collect", "Day", "Ferry", "Fly", "From", "March", "May",
         "Not", "Nowhere", "Plan", "Planning", "Point", "Pull", "Rainy", "Ride", "Save", "Setup", "Shipping",
         "System", "Take", "Three", "Trip", "Which", "Workshop", "Yes", "Your",
+        // Plan NZ P3's revised trip.
+        "Enjoy", "Make", "Packing", "Start", "Thanks",
     ]
     static let acronyms: Set<String> = ["NZD"]
     /// The one card number the hostile fixtures carry: a published test number, not anyone's.

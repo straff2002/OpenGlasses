@@ -39,17 +39,23 @@ struct UITestAssistantImport: View {
         let memory: SemanticMemoryStore
         let brain: BrainStore
         let services: MemoryFactServices
+        /// Plan NZ P3: the tours and projects made in this run, and their documents, in the same
+        /// temporary folder; never the app's own personas or documents.
+        let documents: DocumentStore
+        private(set) var madeProjects: [Persona] = []
 
         init() {
             folder = FileManager.default.temporaryDirectory
                 .appendingPathComponent("UITestAssistantImport-\(UUID().uuidString)", isDirectory: true)
             let memoryFolder = folder.appendingPathComponent("memory", isDirectory: true)
             let brainFolder = folder.appendingPathComponent("brain", isDirectory: true)
-            for made in [memoryFolder, brainFolder] {
+            let documentsFolder = folder.appendingPathComponent("documents", isDirectory: true)
+            for made in [memoryFolder, brainFolder, documentsFolder] {
                 try? FileManager.default.createDirectory(at: made, withIntermediateDirectories: true)
             }
             memory = SemanticMemoryStore(directory: memoryFolder)
             brain = BrainStore(directory: brainFolder)
+            documents = DocumentStore(directory: documentsFolder)
             var erasure = SubjectErasureCoordinator.Stores()
             erasure.semanticMemory = memory
             services = MemoryFactServices(stores: MemoryFactStores(semantic: memory, brain: brain),
@@ -62,6 +68,16 @@ struct UITestAssistantImport: View {
             model.importSession?.availability = { .available }
             model.importSession?.initialPaste = UITestAssistantImport.paste
             model.importSession?.fixtureExport = UITestAssistantImport.export(now: Date())
+            // No model is offered: the fixture's trip has its stops in its headings.
+            let documents = documents
+            model.importSession?.projectMaker = AssistantImportProjectMaker(
+                make: { [weak self] bundle in
+                    await ProjectExporter.importBundle(bundle, into: documents,
+                                                       addPersona: { self?.madeProjects.append($0) })
+                },
+                modelId: { "" },
+                modelAvailability: { .refused(.noModel) },
+                askModel: nil)
             return model
         }
     }
@@ -75,7 +91,7 @@ struct UITestAssistantImport: View {
     static let sharedProjectTitle = "Tubeless setup"
 
     /// A ChatGPT export, dated around `now`: a trip planned for two months ahead, one from two
-    /// years ago, a conversation come back to on five days, two with one title, filler, and the
+    /// years ago (each with a hotel twice and a way of getting there, P2's trip gate), a conversation come back to on five days, two with one title, filler, and the
     /// custom instructions in one conversation. Every word is invented.
     static func export(now: Date) -> Data {
         let day: TimeInterval = 86_400
@@ -88,7 +104,7 @@ struct UITestAssistantImport: View {
                 ("assistant", "Say it plainly: the fee, the date it applies and how to avoid it.", 0),
             ], instructions: true),
             conversation(title: upcomingTripTitle, at: now.addingTimeInterval(-5 * day), turns: [
-                ("user", "Plan three days riding from Kettle Bay to Quillhaven, with the train back.", 0),
+                ("user", "Plan three days riding from Kettle Bay to Quillhaven, a hotel each night and the ferry back.", 0),
                 ("assistant", """
                 Here is an itinerary.
                 \(tripDays[0]): Kettle Bay to Morrowdeep
@@ -100,7 +116,7 @@ struct UITestAssistantImport: View {
                 """, 0),
             ]),
             conversation(title: oldTripTitle, at: now.addingTimeInterval(-730 * day), turns: [
-                ("user", "A week by train from Vellastra with my bike.", 0),
+                ("user", "A week by train from Vellastra with my bike, and a hotel each night.", 0),
                 ("assistant", """
                 Day 1: Vellastra
                 Collect the rail pass and check in at the hotel.

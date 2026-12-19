@@ -2302,6 +2302,11 @@ enum PrivacyLog {
         /// `count` conversations, `total` skipped as of no known shape), `conversationsFailed`
         /// (`operation` the named reason), and `surveyed` (`operation` the kind of suggestion,
         /// `count` how many, `total` conversations surveyed). Never a file name, a line or a title.
+        /// P3 makes a tour or a project from one conversation: `drafted` (`operation` how the stops
+        /// were found, `count` stops, `total` other documents), `modelAsked` (`count` characters
+        /// sent, `total` replies), `modelAnswered` (`count` stops accepted, `total` dropped),
+        /// `modelRefused` and `modelFailed` (`operation` the named reason), and `made`
+        /// (`operation` tour or project, `count` stops, `total` documents).
         case assistantImport
     }
 
@@ -2340,6 +2345,9 @@ enum PrivacyLog {
         case reviewAnswered, reviewPutAside
         /// Plan NZ P2: an export's conversations read (or not) and surveyed for suggestions.
         case conversationsRead, conversationsFailed, surveyed
+        /// Plan NZ P3: a tour or a project drafted from one conversation, the model asked to find
+        /// its stops (or refused, or failed), and the project made.
+        case drafted, modelAsked, modelAnswered, modelRefused, modelFailed, made
     }
 
     /// `operation` is a queued op's kind — `OfflineQueue.OpKind`, a fixed enum — and never its
