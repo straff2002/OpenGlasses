@@ -40,6 +40,9 @@ shows).
    for Meta's review too.** Only Meta's own experimental APIs are left out of that one.
 3. **The on-device model is not experimental, and is on by default.**
 4. **Temple Taps is experimental**, beside Capture button to talk in Glasses › Experimental.
+5. **HeyCyan glasses stay a choice in onboarding**, labelled experimental there, in Glasses settings and
+   in the support report, because we have not tested them ourselves. It is a choice of glasses, not a
+   feature, so `AVENKIN_EXPERIMENTAL=0` does not remove it.
 
 ## Where each one goes
 
@@ -161,9 +164,6 @@ there is not supported with this SDK, so the store build stays phone-only.
 
 ## Decisions still needed
 
-5. **HeyCyan glasses in the review build.** Onboarding offers "Meta glasses, or HeyCyan glasses with early
-   support", and we have not tested them ourselves. *Recommended: take the choice out of onboarding and
-   put it behind a switch in Glasses › Experimental, off until it is turned on.*
 6. **Speaker names in captions.** Diarization numbers the speakers, and a name typed for Speaker 1 is
    saved and given to Speaker 1 next time, whoever that is. The app does not recognise voices, but it can
    put the wrong person's name on somebody, and to a reviewer it looks like identification by voice, which
@@ -173,7 +173,7 @@ there is not supported with this SDK, so the store build stays phone-only.
 
 ## Order
 
-P0 and P1 in one PR, then P2, then P3. Decisions 5 to 7 are small and go in before the review build is
+P0 and P1 in one PR, then P2, then P3. Decisions 6 and 7 are small and go in before the review build is
 made. DAT 1.2.0 (2026-12-17) is out and we pin 1.1.1; nothing read says a review needs it, so adopting it
 is separate work.
 

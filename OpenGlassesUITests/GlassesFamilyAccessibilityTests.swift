@@ -110,7 +110,7 @@ final class GlassesFamilyAccessibilityTests: AccessibilityAuditCase {
 
         // The question's answers are one tap away: Add smart glasses opens them.
         let meta = app.buttons["Meta glasses"]
-        let heyCyan = app.buttons["HeyCyan glasses"]
+        let heyCyan = app.buttons["HeyCyan glasses (experimental)"]
         let notSure = app.buttons["Not sure yet"]
         let addGlasses = app.buttons.matching(
             NSPredicate(format: "label BEGINSWITH 'Add smart glasses'")).firstMatch

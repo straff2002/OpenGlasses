@@ -201,13 +201,20 @@ extension GlassesFamily {
         }
     }
 
+    /// The name in onboarding's list, whose rows are one line each, so HeyCyan says there that it is
+    /// experimental (Plan OI). Settings says it in the line under the name.
+    var onboardingName: String {
+        guard self == .heyCyan else { return displayName }
+        return String(localized: "HeyCyan glasses (experimental)")
+    }
+
     /// One line under the name in the choice.
     var choiceSubtitle: String {
         switch self {
         case .meta:
             return String(localized: "Linked through the Meta AI app.")
         case .heyCyan:
-            return String(localized: "Glasses that work with the HeyCyan app. Early support: not yet tested on these glasses by us.")
+            return String(localized: "Glasses that work with the HeyCyan app. Experimental: not yet tested on these glasses by us.")
         }
     }
 }
@@ -235,12 +242,12 @@ extension GlassesFamilyDescriptor {
             lines.append(String(localized: "Connected from this app when you press Connect, and only while the app is open."))
         }
         if !testedByUs {
-            lines.append(GlassesFamilyDescriptor.earlySupportLine)
+            lines.append(GlassesFamilyDescriptor.experimentalLine)
         }
         return lines
     }
 
     /// Said wherever a family we have not run on glasses ourselves is offered.
-    static let earlySupportLine = String(localized: "Early support — not yet tested on these glasses by us. What you try and send back is how we find out.")
+    static let experimentalLine = String(localized: "Experimental — not yet tested on these glasses by us. What you try and send back is how we find out.")
 }
 #endif

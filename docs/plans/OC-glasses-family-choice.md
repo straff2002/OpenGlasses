@@ -59,7 +59,8 @@ HeyCyan chosen, nothing of Meta's starts by itself. Nothing changes for anyone w
    Meta's pill keeps its hint: its connect is a fifteen-second registration wait.
 7. **The lock is the vendor's.** "Check again" asks the glasses once per press whether they are still
    locked. Nothing loops, retries or touches the authorisation.
-8. **Early support, said plainly:** "Early support — not yet tested on these glasses by us." No "beta".
+8. **Not tested by us, said plainly:** "Experimental — not yet tested on these glasses by us." No "beta".
+   (It said "Early support" until Plan OI, 2026-12-20, which uses one word everywhere.)
 
 ## P0 — the family, the gates, the status (built)
 
