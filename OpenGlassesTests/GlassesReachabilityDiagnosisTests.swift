@@ -181,6 +181,61 @@ final class GlassesReachabilityDiagnosisTests: XCTestCase {
             .waitsOnCameraAccess, "an approval that is late may still land")
     }
 
+    // MARK: - When a connect's failure message stops being true
+
+    private let failedCheck = GlassesCameraPermission.failed(
+        SafeErrorSummary(category: .unknown, detail: PrivacyToken("noDevice")))
+
+    func testAReadingNeverOutdatesTheMessageWordedFromIt() {
+        for registration in everyRegistration {
+            for links in [[], [.disconnected], [.connecting], [.connected]] as [[GlassesLinkState]] {
+                for permission in everyPermission {
+                    let reading = GlassesReachability(registration: registration, links: links, permission: permission)
+                    XCTAssertFalse(reading.outdatesConnectFailure(wordedFrom: reading), reading.reportLine)
+                }
+            }
+        }
+    }
+
+    func testAFailedCheckIsOutdatedOnceThePermissionAnswers() {
+        let failed = GlassesReachability(registration: .registered, permission: failedCheck)
+        for answer in [GlassesCameraPermission.granted, .notGranted, .declined, .phoneCameraDenied] {
+            XCTAssertTrue(GlassesReachability(registration: .registered, permission: answer)
+                .outdatesConnectFailure(wordedFrom: failed),
+                          "\(answer): \"couldn't check camera access\" is no longer so")
+        }
+        let failedAgain = GlassesReachability(registration: .registered,
+                                              permission: .failed(SafeErrorSummary(category: .timedOut)))
+        XCTAssertFalse(failedAgain.outdatesConnectFailure(wordedFrom: failed), "still not answered")
+    }
+
+    func testARefusalOutlivesALaterReadButNotAGrant() {
+        for refusal in [GlassesCameraPermission.declined, .phoneCameraDenied, .notGranted] {
+            let refused = GlassesReachability(registration: .registered, permission: refusal)
+            XCTAssertFalse(GlassesReachability(registration: .registered, permission: .notGranted)
+                .outdatesConnectFailure(wordedFrom: refused),
+                           "\(refusal): opening the screen reads it again, and it is still refused")
+            XCTAssertTrue(GlassesReachability(registration: .registered, permission: .granted)
+                .outdatesConnectFailure(wordedFrom: refused), "\(refusal)")
+        }
+    }
+
+    func testARegistrationThatTimesOutKeepsItsExplanation() {
+        let waiting = GlassesReachability(registration: .registering)
+        XCTAssertFalse(GlassesReachability(registration: .notRegistered).outdatesConnectFailure(wordedFrom: waiting),
+                       "the same message covers both, and falling back is not progress")
+        XCTAssertTrue(GlassesReachability(registration: .registered).outdatesConnectFailure(wordedFrom: waiting),
+                      "\"registration didn't complete\" is wrong once it has")
+    }
+
+    func testAMessageAboutTheGlassesIsOutdatedWhenTheirLinkMoves() {
+        let unseen = GlassesReachability(registration: .registered, permission: .granted)
+        let down = GlassesReachability(registration: .registered, links: [.disconnected], permission: .granted)
+        let comingUp = GlassesReachability(registration: .registered, links: [.connecting], permission: .granted)
+        XCTAssertTrue(down.outdatesConnectFailure(wordedFrom: unseen), "Meta AI shows them now")
+        XCTAssertTrue(comingUp.outdatesConnectFailure(wordedFrom: down))
+    }
+
     // MARK: - The support report's line
 
     func testTheReportLineCarriesTheDiagnosisAndTheFactsBehindIt() {

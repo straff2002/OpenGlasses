@@ -169,6 +169,26 @@ struct GlassesReachability: Equatable, Sendable {
         diagnosis == .permissionNeeded && permission.isKnownNotGranted
     }
 
+    /// Whether a connect's failure message, worded from `earlier`, no longer describes where things
+    /// stand now.
+    ///
+    /// The message was cleared only by the link coming up. A connect that gave up because the
+    /// permission check failed therefore kept saying so after the wearer had allowed camera access,
+    /// above a line saying it was allowed (2026-12-19).
+    ///
+    /// - A different diagnosis outdates it, except between never added and awaiting approval: one
+    ///   message covers both, and a registration that times out moves from one to the other.
+    /// - With the diagnosis the same, only a failed check that has since been answered does. A
+    ///   refusal that now reads "not granted" is still a refusal.
+    func outdatesConnectFailure(wordedFrom earlier: GlassesReachability) -> Bool {
+        let unregistered: Set<GlassesReachabilityDiagnosis> = [.notAdded, .awaitingApproval]
+        if unregistered.contains(diagnosis), unregistered.contains(earlier.diagnosis) { return false }
+        guard diagnosis == earlier.diagnosis else { return true }
+        guard diagnosis == .permissionNeeded, case .failed = earlier.permission else { return false }
+        if case .failed = permission { return false }
+        return true
+    }
+
     /// The support report's line for glasses that are not in use: the diagnosis, then the four
     /// facts it was read from. Case names and a count only. A device's name or identifier never
     /// reaches this type, so it cannot reach the line.
