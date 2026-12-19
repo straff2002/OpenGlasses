@@ -370,6 +370,9 @@ struct OpenGlassesApp: App {
                         .environmentObject(appState)
                 } else if UITestSupport.isSet(.reportScreen) {
                     UITestReportScreen()
+                } else if UITestSupport.isSet(.tourFile) {
+                    UITestTourFile()
+                        .environmentObject(appState)
                 } else {
                     RootView()
                         .environmentObject(appState)
