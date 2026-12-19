@@ -315,6 +315,8 @@ final class ExportArchiveReaderTests: XCTestCase {
         XCTAssertEqual(Set(ExportArchiveReader.FailureReason.allCases), [
             .notAZip, .unreadableFile, .unknownLayout, .manifestOnly, .conversationsOnlyMemoryElsewhere,
             .entryTooLarge, .unreadableEntry, .malformedJSON,
+            // A folder's own, in `ExportFolderSourceTests`.
+            .severalExports, .folderFileUnavailable,
         ])
     }
 }

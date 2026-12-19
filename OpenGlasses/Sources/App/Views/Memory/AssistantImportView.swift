@@ -3,12 +3,13 @@ import UIKit
 import UniformTypeIdentifiers
 
 /// Memory → "Bring memory from another assistant" (Plan NZ P1): what it does, the request to copy
-/// into the old assistant, a paste box, and an export file. A paste opens the review; an export
-/// file opens "What's in your export" (P2), whose lines about the wearer open the same review.
+/// into the old assistant, a paste box, and an export: its .zip file or the folder it unpacked to.
+/// A paste opens the review; an export opens "What's in your export" (P2), whose lines about the
+/// wearer open the same review.
 ///
 /// Everything is read on this phone: the paste is parsed in memory, and an export is read where
 /// it is through its security-scoped URL, never copied into the app's container. Nothing is
-/// written until the review's one button, and nothing of the paste or the file is kept after
+/// written until the review's one button, and nothing of the paste or the export is kept after
 /// this screen closes.
 struct AssistantImportView: View {
     let session: AssistantImportSession
@@ -92,10 +93,13 @@ struct AssistantImportView: View {
                     Button {
                         chooseFile()
                     } label: {
-                        Label("Choose an export file", systemImage: "doc.zipper")
+                        Label(String(localized: "Choose the export file or folder",
+                                     comment: "Bring memory from another assistant: the button that opens Files to choose a ChatGPT or Claude export, either its .zip file or the folder it unpacked to."),
+                              systemImage: "doc.zipper")
                     }
                     .disabled(readingFile)
-                    .accessibilityHint("Opens Files to choose the .zip file from a ChatGPT or Claude export.")
+                    .accessibilityHint(Text("Opens Files to choose the .zip file from a ChatGPT or Claude export, or the folder it unpacked to.",
+                                            comment: "Bring memory from another assistant: VoiceOver hint on the button 'Choose the export file or folder'. 'Files' is the iPhone app; 'ChatGPT' and 'Claude' are product names."))
                     .accessibilityIdentifier("assistantImport.chooseFile")
                     if readingFile {
                         HStack(spacing: 8) {
@@ -110,11 +114,14 @@ struct AssistantImportView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } header: {
-                    Text("Or use an export file")
+                    Text("Or use an export",
+                         comment: "Bring memory from another assistant: heading of the section for a ChatGPT or Claude account export, after the sections about copying and pasting an answer.")
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("ChatGPT: Settings › Data controls › Export data, then open the link it emails you.")
                         Text("Claude: Settings › Privacy › Export data, on the web or in the desktop app.")
+                        Text("Choose the .zip file, or the folder if it has been unpacked. If you open the link on this iPhone, the download goes to Files.",
+                             comment: "Bring memory from another assistant: under the button that chooses an export, after how to ask ChatGPT and Claude for one. 'The link' is the download link they email. 'Files' is the iPhone app.")
                     }
                 }
             }
@@ -127,7 +134,7 @@ struct AssistantImportView: View {
             // Back from the survey after its review kept something: on to Memory.
             if leaving != nil { finishIfLeaving() }
         }
-        .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.zip],
+        .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.zip, .folder],
                       allowsMultipleSelection: false) { result in
             switch result {
             case .success(let urls):
@@ -185,17 +192,16 @@ struct AssistantImportView: View {
         case data(Data)
     }
 
-    /// Reads the chosen export where it is, off the main thread, inside its security scope, and
-    /// opens "What's in your export" on it.
+    /// Reads the chosen zip or folder where it is, off the main thread, inside its security scope
+    /// (a folder's covers what is in it), held until the reading is done, and opens "What's in your
+    /// export" on it.
     private func read(_ source: ExportSource) async {
         availability = session.availability()
         guard availability == .available else { return }
         var scopedURL: URL?
         if case .file(let url) = source, url.startAccessingSecurityScopedResource() { scopedURL = url }
         defer { scopedURL?.stopAccessingSecurityScopedResource() }
-        if case .file(let url) = source,
-           let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
-           Int64(size) > AssistantImportProblem.maximumFileBytes {
+        if case .file(let url) = source, AssistantImportProblem.isTooLarge(fileAt: url) {
             fileProblem = .fileTooLarge
             return
         }

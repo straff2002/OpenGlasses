@@ -48,10 +48,10 @@ struct ExportConversation: Equatable, Sendable, Identifiable {
 /// Reads every conversation out of a ChatGPT or Claude export into `ExportConversation`s (Plan NZ
 /// P2), on the phone, with no model and no network, and writes nothing.
 ///
-/// It reads the same layouts as `ExportArchiveReader` and shares its entry handling (`Entries`,
-/// `json`, `conversationArray`) and its `Limits`: ChatGPT's `conversations.json` or numbered
-/// `conversations-000.json`…; Claude's single zip, its conversations zip picked on its own, and the
-/// zip that holds every category's zip. Each conversations file is decompressed within its limit,
+/// It reads the same layouts as `ExportArchiveReader`, from a zip or a folder, and shares its entry
+/// handling (`Entries`, `conversationArray`) and its `Limits`: ChatGPT's `conversations.json` or
+/// numbered `conversations-000.json`…; Claude's single zip, its conversations zip picked on its own, and the
+/// zip or folder that holds every category's zip. Each conversations file is read within its limit,
 /// parsed, reduced to the compact shape and let go before the next, so at most one file's JSON is
 /// held at a time.
 ///
@@ -98,24 +98,31 @@ enum ExportConversationReader {
 
     // MARK: - Entry points
 
-    /// Reads the export at `url` where it is (mapped, not copied). The caller holds any
+    /// Reads the export at `url`, a zip or a folder, where it is (mapped, not copied). Off the main
+    /// thread: a file in iCloud Drive may have to download first. The caller holds any
     /// security-scoped access.
     static func read(fileAt url: URL, limits: Limits = .standard) -> Result<Reading, FailureReason> {
-        guard let data = try? Data(contentsOf: url, options: .alwaysMapped) else {
-            return logged(.failure(.unreadableFile))
-        }
-        return read(data: data, limits: limits)
+        read(ExportEntries.open(url), limits: limits)
     }
 
     static func read(data: Data, limits: Limits = .standard) -> Result<Reading, FailureReason> {
+        read(ExportEntries.open(data), limits: limits)
+    }
+
+    static func read(_ opened: Result<any ExportEntrySource, FailureReason>,
+                     limits: Limits = .standard) -> Result<Reading, FailureReason> {
+        let source: any ExportEntrySource
+        switch opened {
+        case .failure(let reason): return logged(.failure(reason))
+        case .success(let found): source = found
+        }
         var builder = Builder(limits: limits)
-        guard let zip = ZipArchiveReader(data: data) else { return logged(.failure(.notAZip)) }
-        let entries = ExportArchiveReader.Entries(zip.entryMetadata)
-        if let failure = collect(zip, entries: entries, nested: false, into: &builder) {
+        let entries = ExportArchiveReader.Entries(source.exportEntries)
+        if let failure = collect(source, entries: entries, nested: false, into: &builder) {
             return logged(.failure(failure))
         }
         if !builder.sawConversations {
-            // No conversations in this file: an export all the same when it is one by its other
+            // No conversations here: an export all the same when it is one by its other
             // files (a Claude memories zip, say), and named as P0 names it otherwise.
             if !entries.memoriesJSON.isEmpty || !entries.memoriesZips.isEmpty {
                 return logged(.success(builder.reading(markerKind: .claude)))
@@ -143,27 +150,29 @@ enum ExportConversationReader {
 
     // MARK: - Layouts
 
-    /// Every conversations file of `zip`, and of each conversations zip inside it (one level).
-    private static func collect(_ zip: ZipArchiveReader, entries: ExportArchiveReader.Entries, nested: Bool,
-                                into builder: inout Builder) -> FailureReason? {
+    /// Every conversations file of `source`, and of each conversations zip inside it (one level).
+    private static func collect(_ source: any ExportEntrySource, entries: ExportArchiveReader.Entries,
+                                nested: Bool, into builder: inout Builder) -> FailureReason? {
         let limits = builder.limits.archive
         for entry in entries.conversationsJSON {
-            builder.bytes += entry.uncompressedSize
-            guard builder.bytes <= limits.conversationTotalBytes else { return .entryTooLarge }
-            switch ExportArchiveReader.conversationArray(entry, in: zip, limit: limits.conversationEntryBytes) {
+            let room = limits.conversationTotalBytes - builder.bytes
+            switch ExportArchiveReader.conversationArray(entry, in: source,
+                                                         limit: min(limits.conversationEntryBytes, room)) {
             case .failure(let reason): return reason
-            case .success(let array): builder.add(array)
+            case .success(let file):
+                builder.bytes += file.bytes
+                builder.add(file.conversations)
             }
         }
         guard !nested else { return nil }
         for entry in entries.conversationsZips {
-            guard entry.uncompressedSize <= limits.nestedConversationZipBytes else { return .entryTooLarge }
-            guard let inner = zip.entryData(named: entry.name,
-                                            maximumUncompressedSize: limits.nestedConversationZipBytes) else {
-                return .unreadableEntry
+            let inner: Data
+            switch source.contents(of: entry, limit: limits.nestedConversationZipBytes) {
+            case .failure(let reason): return reason
+            case .success(let data): inner = data
             }
             guard let innerZip = ZipArchiveReader(data: inner) else { return .unreadableEntry }
-            let innerEntries = ExportArchiveReader.Entries(innerZip.entryMetadata)
+            let innerEntries = ExportArchiveReader.Entries(innerZip.exportEntries)
             if let failure = collect(innerZip, entries: innerEntries, nested: true, into: &builder) {
                 return failure
             }

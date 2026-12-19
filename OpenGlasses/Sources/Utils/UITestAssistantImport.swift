@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Plan NZ P1 — the shipping Memory screen over stores made for the UI-test run only, with an
 /// invented answer from an old assistant already in the import screen's paste box, and (P2) an
-/// invented ChatGPT export that "Choose an export file" reads in place of Files.
+/// invented ChatGPT export that "Choose the export file or folder" reads in place of Files.
 ///
 /// **This whole file is behind `#if DEBUG`, so a Release binary contains none of it.** The saved
 /// facts and the knowledge graph live in a fresh temporary folder each launch, so the test keeps
