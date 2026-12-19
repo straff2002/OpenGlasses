@@ -87,12 +87,15 @@ struct UITestAssistantImport: View {
     /// The trip, project and filler titles the UI test looks for.
     static let upcomingTripTitle = "Quillhaven coast ride"
     static let oldTripTitle = "Vellastra rail week"
+    /// A trip planned over two conversations, listed as one row named after the place.
+    static let sharedTripPlace = "Fenmarrow"
     static let revisitedProjectTitle = "Workshop layout"
     static let sharedProjectTitle = "Tubeless setup"
 
     /// A ChatGPT export, dated around `now`: a trip planned for two months ahead, one from two
-    /// years ago (each with a hotel twice and a way of getting there, P2's trip gate), a conversation come back to on five days, two with one title, filler, and the
-    /// custom instructions in one conversation. Every word is invented.
+    /// years ago (each with a hotel twice and a way of getting there, P2's trip gate), one planned
+    /// over two conversations about six weeks ago, a conversation come back to on five days, two
+    /// with one title, filler, and the custom instructions in one conversation. Every word is invented.
     static func export(now: Date) -> Data {
         let day: TimeInterval = 86_400
         let iso = Date.ISO8601FormatStyle().year().month().day()
@@ -123,6 +126,19 @@ struct UITestAssistantImport: View {
                 Day 2: Vellastra to Thistlewick
                 Day 3: Thistlewick to Okerridge
                 """, 0),
+            ]),
+            conversation(title: "Fenmarrow weekend plan", at: now.addingTimeInterval(-45 * day), turns: [
+                ("user", "Two days in Fenmarrow with the bikes, and a hotel near the ferry.", 0),
+                ("assistant", """
+                Day 1: Fenmarrow
+                Leave the bikes at the hotel and walk the weir.
+                Day 2: Brackwyn
+                Ride the river path, then the ferry home from Fenmarrow.
+                """, 0),
+            ]),
+            conversation(title: "Where to eat in Fenmarrow", at: now.addingTimeInterval(-40 * day), turns: [
+                ("user", "Somewhere near the hotel in Fenmarrow, after the ferry from Lowmere?", 0),
+                ("assistant", "The mill by the hotel, or the bakery on the road to Brackwyn.", 0),
             ]),
             conversation(title: revisitedProjectTitle, at: now.addingTimeInterval(-40 * day),
                          turns: (0..<5).flatMap { visit -> [(String, String, Double)] in

@@ -7,9 +7,13 @@ import Foundation
 enum TourDraftFlow {
 
     /// The draft for a suggestion's (or a search result's) conversations, by structure alone.
-    static func draft(_ conversations: [ExportConversation], source: ExportArchiveReader.Kind,
-                      calendar: Calendar = .current) -> TourDraft? {
-        guard let draft = TourDraftBuilder.draft(conversations, source: source, calendar: calendar) else { return nil }
+    /// `tripTo` is the destination when they are several about one trip.
+    static func draft(_ conversations: [ExportConversation], tripTo destination: String? = nil,
+                      source: ExportArchiveReader.Kind, calendar: Calendar = .current) -> TourDraft? {
+        let drafted = destination.map {
+            TourDraftBuilder.draft(trip: conversations, to: $0, source: source, calendar: calendar)
+        } ?? TourDraftBuilder.draft(conversations, source: source, calendar: calendar)
+        guard let draft = drafted else { return nil }
         PrivacyLog.transfer(.assistantImport, .drafted, operation: PrivacyToken(draft.method.rawValue),
                             count: draft.stops.count, total: draft.documents.count)
         return draft
