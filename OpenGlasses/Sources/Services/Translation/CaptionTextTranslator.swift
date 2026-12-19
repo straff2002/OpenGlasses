@@ -14,7 +14,7 @@ extension AppleTranslationEngine: CaptionTextTranslator {}
 final class ModelTextTranslator: CaptionTextTranslator {
     enum Failure: Error { case empty, timedOut }
 
-    static let timeout: TimeInterval = 8
+    nonisolated static let timeout: TimeInterval = 8
 
     /// (text, system prompt) → the model's answer.
     private let complete: @MainActor (String, String) async throws -> String
