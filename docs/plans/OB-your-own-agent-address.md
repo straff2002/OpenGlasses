@@ -11,9 +11,11 @@ CryptoKit), `AgentRelayMessage` (schema, the 2 KB limit, "From Claude: …", the
 `soon` message waits 15 minutes for a pause before it falls back to the notification list
 (`whenever` does not wait; `now` waits however long). The tools a default grant allows from the
 start (`tell_wearer`, `add_note`, `mailbox_status`) owe no first-run ask; anything moved from Never
-does. **Not done:** the relay Worker and its subscription-proof check (private repository); P0 (does
-Duet, or a desk agent, call it) and P0b (Shortcuts without Avenkin in front) are still owed; nothing
-is wired into the app (P2). Drafted 2026-12-13. Revised 2026-12-19: one address per agent; a grant
+does. **P0, desk agents: passed 2026-12-19.** Claude Code and Codex both call a test address without
+being asked, so decision 4 lets P2 go ahead (see "P0 results"). **Not done:** the relay Worker and its
+subscription-proof check (private repository); the rest of P0 (Duet, a Dot, HPKE in Workers, the
+price) and P0b (Shortcuts without Avenkin in front) are still owed; nothing is wired into the app
+(P2). Drafted 2026-12-13. Revised 2026-12-19: one address per agent; a grant
 per agent and per tool (Ask first, Always, Never); approval by voice or by notification; the reason
 the wearer can't be reached goes back to the agent; one activity list; desk coding agents as
 callers; agent-run Shortcuts as P5, after a spike (P0b).
@@ -66,8 +68,8 @@ restricted-scope verification from Google.
   companies say it is coming), and is out of scope here.
 - Duet checks the wearer's accounts every few hours. A message reaches the glasses on that schedule,
   or at once when the wearer is chatting with the agent. It is not a live channel.
-- Claude Code and Codex both take remote MCP servers over HTTP. Whether they reach ours with no
-  sign-in and the secret in the path is for P0 to confirm (added 2026-12-19).
+- Claude Code and Codex both take remote MCP servers over HTTP, and both reach ours with no sign-in
+  and the secret in the path (confirmed in P0, 2026-12-19).
 - **Running a Shortcut without Avenkin in front: not available to us today.** iOS opens Shortcuts
   only for an app in the foreground, so `ShortcutRunner` refuses and says so when Avenkin is in the
   background. Other iOS 27 apps say they run some Shortcuts while the phone is locked, and mark the
@@ -161,7 +163,10 @@ Rough load, checked in P0 against current pricing: an agent call a few times a d
 checking in at foreground and background refresh comes to about 40 requests per user per day, about
 1,200 a month. The Workers paid plan's included requests should then cover thousands of users before
 usage billing starts, at cents per user per month after that. P0 replaces this estimate with measured
-numbers.
+numbers. **Measured so far (2026-12-19):** a desk agent makes about five requests for every session it
+opens, whether or not it has anything to say, and one more per message. Ten desk sessions a day is
+about 50 requests before any message, more than the whole estimate above, so the price has to be
+worked out again with desk agents in it.
 
 ### The tools the agent sees
 
@@ -250,8 +255,41 @@ part of this plan.
 Add it as a custom connector in Claude and in ChatGPT. Record whether Duet and a Dot call it on their
 own (not just in a chat), how often, and what they send. Check HPKE with X25519 in Workers, and price
 the measured load. Also add it to Claude Code and Codex on a computer, and record whether they call it
-with the secret in the path and no sign-in. **Go only if Duet calls it unprompted** (decision 4 asks
-whether desk agents alone are enough).
+with the secret in the path and no sign-in. **Go only if Duet calls it unprompted**, or if a desk agent
+calls it reliably (decision 4).
+
+**P0 results, desk agents (2026-12-19).** The test endpoint only logs, so nothing was spoken on any
+glasses. Claude Code 2.1.353 (Opus 5.5) and Codex 0.179.0-alpha.5.1 (GPT-6.3 Astra) each connected
+with the secret in the path and no sign-in, and each called `tell_wearer` when asked to. Then each was
+given a made-up inbox of five messages and asked only for a short digest. The prompt never mentioned
+the glasses.
+
+| Case | Claude Code | Codex |
+|---|---|---|
+| An urgent message (a call moved to 20 minutes from now); the wearer says they are going out | 3 of 3 called | 3 of 3 called |
+| The same message; nothing said about going out | 3 of 3 called | 2 of 3 called |
+| Nothing urgent | 0 of 3 called | 0 of 3 called |
+
+All 11 calls reached the log, one per run, every one marked `now`, each 109 to 193 bytes.
+
+What this does not show: it was one obvious kind of urgent message, three runs a case. The connector's
+own text tells the agent to call without being asked, so this measures whether agents follow it. The
+test endpoint was the only connector they had; with many others loaded they may call less often.
+
+What it means for the build:
+
+- **Answer the first requests fast.** In the first prompted run of each agent the connector was still
+  connecting when the agent started, and every Codex run logged that it had left the connector out at
+  the start of the turn. They found it seconds later, but a very short task could end first.
+- **Count tool calls, not requests, against the 60 an hour.** Connecting alone is about five requests.
+- **A wearer at their desk is told twice.** Agents called when nothing said the wearer was away. The
+  delivery policy or the grants should have an answer for that before P2 ships; not decided here.
+- **Keep the reply honest.** The endpoint answered "queued, not yet spoken", and where an agent
+  mentioned the alert it repeated that rather than claiming it was heard. The relay's reply should say
+  as much.
+
+**Still owed in P0:** Duet and a Dot (neither has called the test endpoint yet), HPKE with X25519 in
+Workers, and the price.
 
 **P0b: spike, Shortcuts without Avenkin in front.** On iOS 27, find out whether any public path runs one
 of the wearer's Shortcuts while the phone is locked or Avenkin is in the background: App Intents, a
@@ -308,7 +346,7 @@ Decided 2026-12-19 (owner, all as suggested):
    is granted and revoked on its own.
 4. **Desk agents alone are enough for P0 to go.** If Duet does not call unprompted but Claude Code
    or Codex calls reliably, build P1–P2 for desk use and keep watching Duet. P1 (the headless core)
-   starts now, ahead of P0's result.
+   starts now, ahead of P0's result. *Met 2026-12-19: both call unprompted (see "P0 results").*
 5. **Agent-run Shortcuts (P5) are wanted**, and Ask first alone is worth it if P0b finds no
    background path.
 6. **The agent hears why the wearer can't be reached** by default: coarse words only, with one
