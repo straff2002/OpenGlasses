@@ -10396,6 +10396,100 @@
         }
       }
     },
+    "%@ couldn't be downloaded. Check your connection and free space, then try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تنزيل %@. تحقق من الاتصال والمساحة المتوفرة ثم حاول مرة أخرى."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo descargar %@. Comprueba la conexión y el espacio libre, y vuelve a intentarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo descargar %@. Comprueba la conexión y el espacio libre, y vuelve a intentarlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de télécharger %@. Vérifiez votre connexion et l’espace libre, puis réessayez."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem sikerült letölteni: %@. Ellenőrizze a kapcsolatot és a szabad helyet, majd próbálja újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile scaricare %@. Controlla la connessione e lo spazio libero, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@をダウンロードできませんでした。接続と空き容量を確認して、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@을(를) 다운로드할 수 없습니다. 연결 상태와 저장 공간을 확인한 후 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kon niet worden gedownload. Controleer uw verbinding en vrije ruimte en probeer het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível baixar %@. Verifique a conexão e o espaço livre e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить: %@. Проверьте подключение и свободное место и повторите попытку."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося завантажити: %@. Перевірте з’єднання й вільне місце та повторіть спробу."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ڈاؤن لوڈ نہیں ہو سکی۔ اپنا کنکشن اور خالی جگہ چیک کریں، پھر دوبارہ کوشش کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法下载%@。请检查网络连接和可用空间，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法下載%@。請檢查網路連線和可用空間，然後再試一次。"
+          }
+        }
+      }
+    },
     "%@ couldn't be opened with your company's key, so it was refused." : {
       "localizations" : {
         "ar" : {
@@ -99906,6 +100000,100 @@
         }
       }
     },
+    "Add a Gemini API key in AI Models to use Gemini Live" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف مفتاح Gemini API في نماذج الذكاء الاصطناعي لاستخدام Gemini Live"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una clave de API de Gemini en Modelos de IA para usar Gemini Live"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una clave de API de Gemini en Modelos de IA para usar Gemini Live"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez une clé API Gemini dans Modèles d’IA pour utiliser Gemini Live"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Gemini Live használatához adjon meg egy Gemini API-kulcsot az MI-modelleknél"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi una chiave API Gemini in Modelli IA per usare Gemini Live"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini Liveを使うには、「AIモデル」でGemini APIキーを追加してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini Live를 사용하려면 AI 모델에서 Gemini API 키를 추가하세요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg bij AI-modellen een Gemini API-sleutel toe om Gemini Live te gebruiken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione uma chave de API do Gemini em Modelos de IA para usar o Gemini Live"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы использовать Gemini Live, добавьте ключ API Gemini в разделе «Модели ИИ»"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб користуватися Gemini Live, додайте ключ API Gemini в розділі «Моделі ШІ»"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini Live استعمال کرنے کے لیے AI ماڈلز میں Gemini API کلید شامل کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“AI 模型”中添加 Gemini API 密钥以使用 Gemini Live"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「AI 模型」中加入 Gemini API 金鑰以使用 Gemini Live"
+          }
+        }
+      }
+    },
     "Add a Gemini model with an API key in Settings to use Gemini Live." : {
       "localizations" : {
         "ar" : {
@@ -133136,6 +133324,100 @@
         }
       }
     },
+    "Apple supplies these languages. Once one is downloaded, your phone can hear it and translate it with no connection." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توفّر Apple هذه اللغات. بعد تنزيل إحداها، يستطيع هاتفك سماعها وترجمتها دون اتصال."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple proporciona estos idiomas. Una vez descargado uno, tu teléfono puede escucharlo y traducirlo sin conexión."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple proporciona estos idiomas. Una vez descargado uno, tu teléfono puede escucharlo y traducirlo sin conexión."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple fournit ces langues. Une fois une langue téléchargée, votre téléphone peut l’entendre et la traduire sans connexion."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ezeket a nyelveket az Apple biztosítja. Letöltés után a telefon kapcsolat nélkül is érti és lefordítja a nyelvet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queste lingue sono fornite da Apple. Una volta scaricata, il telefono può ascoltarla e tradurla senza connessione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらの言語はAppleが提供しています。ダウンロードすると、接続がなくてもiPhoneが聞き取って翻訳できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 언어들은 Apple에서 제공합니다. 다운로드하면 연결 없이도 휴대폰이 듣고 번역할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple levert deze talen. Na het downloaden kan uw telefoon de taal zonder verbinding verstaan en vertalen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Apple fornece estes idiomas. Depois de baixado, seu telefone pode ouvi-lo e traduzi-lo sem conexão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти языки предоставляет Apple. После загрузки телефон распознаёт и переводит язык без подключения."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ці мови надає Apple. Після завантаження телефон розпізнає й перекладає мову без з’єднання."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ زبانیں Apple فراہم کرتا ہے۔ ڈاؤن لوڈ ہونے کے بعد آپ کا فون کنکشن کے بغیر اسے سن اور ترجمہ کر سکتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些语言由 Apple 提供。下载后，您的手机无需联网即可听懂并翻译该语言。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些語言由 Apple 提供。下載後，您的手機無需連線即可聽懂並翻譯該語言。"
+          }
+        }
+      }
+    },
     "Apple Watch" : {
       "localizations" : {
         "ar" : {
@@ -133602,6 +133884,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple 的語音辨識"
+          }
+        }
+      }
+    },
+    "Apple's translation, with no key" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترجمة Apple، دون مفتاح"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La traducción de Apple, sin clave"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La traducción de Apple, sin clave"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La traduction d’Apple, sans clé"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az Apple fordítója, kulcs nélkül"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La traduzione di Apple, senza chiave"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appleの翻訳（キー不要）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 번역, 키 불필요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De vertaling van Apple, zonder sleutel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tradução da Apple, sem chave"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевод Apple, без ключа"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переклад Apple, без ключа"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple کا ترجمہ، کسی کلید کے بغیر"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 翻译，无需密钥"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 翻譯，無需金鑰"
           }
         }
       }
@@ -149603,6 +149979,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法檢查可用儲存空間，因此尚未開始下載。"
+          }
+        }
+      }
+    },
+    "Available to download" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متاح للتنزيل"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponibles para descargar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponibles para descargar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offertes en téléchargement"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letölthető"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponibili per il download"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロード可能"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드 가능"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschikbaar om te downloaden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disponíveis para baixar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно загрузить"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можна завантажити"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ڈاؤن لوڈ کے لیے دستیاب"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可下载"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可下載"
           }
         }
       }
@@ -185517,6 +185987,100 @@
         }
       }
     },
+    "Captions use your Translation settings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستخدم التسميات التوضيحية إعدادات الترجمة لديك"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos usan tus ajustes de Traducción"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos usan tus ajustes de Traducción"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sous-titres utilisent vos réglages de traduction"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A feliratok a fordítási beállításokat használják"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I sottotitoli usano le tue impostazioni di Traduzione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕は「翻訳」の設定を使います"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡션은 번역 설정을 사용합니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondertiteling gebruikt uw vertaalinstellingen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As legendas usam seus ajustes de Tradução"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитры используют ваши настройки перевода"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитри використовують ваші параметри перекладу"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیپشنز آپ کی ترجمہ کی سیٹنگز استعمال کرتے ہیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕使用您的翻译设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕使用您的翻譯設定"
+          }
+        }
+      }
+    },
     "Captions, %@" : {
       "localizations" : {
         "ar" : {
@@ -191271,6 +191835,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "變更將在下一次相機會話啟動時生效。較高設定會消耗更多電量。\n\nHEVC 傳送壓縮影片，手機進行解碼，這就是高解析度影片實際能傳送的原因。僅在壓縮影片在你的眼鏡上表現不佳時才切換到 Raw。"
+          }
+        }
+      }
+    },
+    "Changes the language these captions listen for." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يغيّر اللغة التي تستمع إليها هذه التسميات."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia el idioma que escuchan estos subtítulos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia el idioma que escuchan estos subtítulos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change la langue que ces sous-titres écoutent."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Módosítja, milyen nyelvet figyelnek ezek a feliratok."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia la lingua ascoltata da questi sottotitoli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この字幕が聞き取る言語を変更します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 캡션이 듣는 언어를 변경합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzigt de taal waarnaar deze ondertiteling luistert."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muda o idioma que estas legendas escutam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меняет язык, который слушают эти субтитры."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінює мову, яку слухають ці субтитри."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وہ زبان بدلتا ہے جسے یہ کیپشنز سنتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改这些字幕聆听的语言。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改這些字幕聆聽的語言。"
           }
         }
       }
@@ -200621,6 +201279,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選擇工作"
+          }
+        }
+      }
+    },
+    "Choose a language to download it and listen for it on this phone. It stays chosen until you change it. Change what translates it under Assistant, then Roles." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر لغة لتنزيلها والاستماع إليها على هذا الهاتف. تبقى مختارة حتى تغيّرها. غيّر ما يترجمها ضمن المساعد ثم الأدوار."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un idioma para descargarlo y escucharlo en este teléfono. Se mantiene hasta que lo cambies. Cambia qué lo traduce en Asistente, luego Roles."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un idioma para descargarlo y escucharlo en este teléfono. Se mantiene hasta que lo cambies. Cambia qué lo traduce en Asistente, luego Roles."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez une langue pour la télécharger et l’écouter sur ce téléphone. Elle reste choisie jusqu’à ce que vous la changiez. Pour changer ce qui la traduit, allez dans Assistant, puis Rôles."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Válasszon nyelvet a letöltéshez és a figyeléshez ezen a telefonon. Addig marad érvényben, amíg meg nem változtatja. Azt, hogy mi fordítsa, az Asszisztens, majd a Szerepek alatt módosíthatja."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli una lingua per scaricarla e ascoltarla su questo telefono. Resta scelta finché non la cambi. Cambia cosa la traduce in Assistente, poi Ruoli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語を選ぶと、ダウンロードしてこのiPhoneで聞き取ります。変更するまでその言語のままです。翻訳に使うものは「アシスタント」の「ロール」で変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어를 선택하면 다운로드하여 이 휴대폰에서 듣습니다. 변경할 때까지 유지됩니다. 번역할 모델은 어시스턴트의 역할에서 변경하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een taal om die te downloaden en ernaar te luisteren op deze telefoon. De keuze blijft staan tot u die wijzigt. Wat de taal vertaalt, wijzigt u onder Assistent en dan Rollen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha um idioma para baixá-lo e escutá-lo neste telefone. Ele continua escolhido até você mudar. Mude o que o traduz em Assistente e depois Funções."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите язык, чтобы загрузить его и слушать на этом телефоне. Выбор сохраняется, пока вы его не измените. Чем переводить, выбирается в разделе «Ассистент», затем «Роли»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть мову, щоб завантажити її та слухати на цьому телефоні. Вибір зберігається, доки ви його не зміните. Чим перекладати, вибирається в розділі «Асистент», потім «Ролі»."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زبان منتخب کریں تاکہ وہ ڈاؤن لوڈ ہو اور اس فون پر سنی جائے۔ جب تک آپ نہ بدلیں یہی منتخب رہتی ہے۔ ترجمہ کون کرے، یہ اسسٹنٹ اور پھر کردار میں بدلیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择一种语言即可下载，并在此手机上聆听该语言。在您更改之前会一直保持所选语言。可在“助手”的“角色”中更改由什么来翻译。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇一種語言即可下載，並在此手機上聆聽該語言。在您更改之前會一直保持所選語言。可在「助理」的「角色」中更改由什麼來翻譯。"
           }
         }
       }
@@ -258434,6 +259186,100 @@
         }
       }
     },
+    "Detect it" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اكتشافها تلقائيًا"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detectarlo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detectarlo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La détecter"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felismerés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilevala"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動で判別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동 감지"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkennen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detectar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Определять"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Визначати"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خود پہچانیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动检测"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動偵測"
+          }
+        }
+      }
+    },
     "Deterministic checks that run before any agent action — even if the model is talked into one. A blocked action is withheld; a confirm action asks for a spoken “confirm”." : {
       "comment" : "A description of the safety rules.",
       "isCommentAutoGenerated" : true,
@@ -274014,6 +274860,100 @@
         }
       }
     },
+    "Download %@ to translate captions here, with no connection." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نزّل %@ لترجمة التسميات هنا دون اتصال."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descarga %@ para traducir los subtítulos aquí, sin conexión."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descarga %@ para traducir los subtítulos aquí, sin conexión."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargez %@ pour traduire les sous-titres ici, sans connexion."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Töltse le (%@), hogy a feliratokat itt kapcsolat nélkül is lefordítsa."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scarica %@ per tradurre i sottotitoli qui, senza connessione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@をダウンロードすると、接続がなくてもここで字幕を翻訳できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@을(를) 다운로드하면 연결 없이도 여기서 캡션을 번역할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download %@ om ondertiteling hier zonder verbinding te vertalen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixe %@ para traduzir as legendas aqui, sem conexão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузите язык (%@), чтобы переводить субтитры здесь без подключения."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантажте мову (%@), щоб перекладати субтитри тут без з’єднання."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہاں کنکشن کے بغیر کیپشنز کا ترجمہ کرنے کے لیے %@ ڈاؤن لوڈ کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载%@，无需联网即可在此翻译字幕。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下載%@，無需連線即可在此翻譯字幕。"
+          }
+        }
+      }
+    },
     "Download %@, %@" : {
       "localizations" : {
         "ar" : {
@@ -276576,6 +277516,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下載中"
+          }
+        }
+      }
+    },
+    "Downloading %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ تنزيل %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargando %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descargando %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléchargement : %@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letöltés: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download di %@ in corso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@をダウンロード中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 다운로드 중"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ downloaden"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baixando %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження: %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ڈاؤن لوڈ ہو رہی ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下载%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在下載%@"
           }
         }
       }
@@ -373272,6 +374306,100 @@
         }
       }
     },
+    "HIPAA mode is on, so translation stays on this phone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع HIPAA قيد التشغيل، لذا تبقى الترجمة على هذا الهاتف."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modo HIPAA está activado, así que la traducción se queda en este teléfono."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modo HIPAA está activado, así que la traducción se queda en este teléfono."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mode HIPAA est activé; la traduction reste donc sur ce téléphone."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A HIPAA mód be van kapcsolva, ezért a fordítás ezen a telefonon marad."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La modalità HIPAA è attiva, quindi la traduzione resta su questo telefono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HIPAAモードがオンのため、翻訳はこのiPhone内で行われます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HIPAA 모드가 켜져 있어 번역은 이 휴대폰에서만 이루어집니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De HIPAA-modus staat aan, dus vertalen gebeurt op deze telefoon."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modo HIPAA está ativado, então a tradução fica neste telefone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим HIPAA включён, поэтому перевод выполняется на этом телефоне."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим HIPAA увімкнено, тому переклад виконується на цьому телефоні."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HIPAA موڈ آن ہے، اس لیے ترجمہ اسی فون پر رہتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HIPAA 模式已开启，因此翻译仅在此手机上进行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HIPAA 模式已開啟，因此翻譯僅在此手機上進行。"
+          }
+        }
+      }
+    },
     "HIPAA Protected" : {
       "comment" : "A description of the data that is protected by HIPAA.",
       "isCommentAutoGenerated" : true,
@@ -427008,6 +428136,194 @@
         }
       }
     },
+    "Language spoken" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللغة المنطوقة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma hablado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma hablado"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue parlée"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beszélt nyelv"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua parlata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "話されている言語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용 언어"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesproken taal"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma falado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык общения"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мова спілкування"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بولی جانے والی زبان"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当地语言"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當地語言"
+          }
+        }
+      }
+    },
+    "Language to Listen For" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لغة الاستماع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma que escuchar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma que escuchar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue à écouter"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Figyelt nyelv"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lingua da ascoltare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聞き取る言語"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "들을 언어"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taal om naar te luisteren"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma a escutar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык для прослушивания"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мова для прослуховування"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سننے کی زبان"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聆听的语言"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聆聽的語言"
+          }
+        }
+      }
+    },
     "Language Tutor" : {
       "localizations" : {
         "ar" : {
@@ -437180,6 +438496,100 @@
         }
       }
     },
+    "Listening for %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاستماع إلى: %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchando: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchando: %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’écoute : %@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Figyelt nyelv: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In ascolto: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を聞き取り中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 듣는 중"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luistert naar: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escutando: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слушаю: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слухаю: %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سن رہا ہے: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在聆听：%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在聆聽：%@"
+          }
+        }
+      }
+    },
     "Listening for people talking…" : {
       "localizations" : {
         "ar" : {
@@ -438702,6 +440112,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "聆聽中…"
+          }
+        }
+      }
+    },
+    "Listens and translates, and works out the language" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستمع ويترجم ويتعرّف على اللغة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escucha, traduce y reconoce el idioma"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escucha, traduce y reconoce el idioma"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoute, traduit et reconnaît la langue"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Figyel, fordít és felismeri a nyelvet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascolta, traduce e riconosce la lingua"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聞き取りと翻訳を行い、言語も判別します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "듣고 번역하며 언어도 알아냅니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luistert, vertaalt en herkent de taal"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuta, traduz e reconhece o idioma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слушает, переводит и сам определяет язык"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слухає, перекладає й сам визначає мову"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سنتا ہے، ترجمہ کرتا ہے اور زبان خود پہچانتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聆听并翻译，还能识别语言"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聆聽並翻譯，還能辨識語言"
           }
         }
       }
@@ -450095,6 +451599,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在尋找眼鏡…"
+          }
+        }
+      }
+    },
+    "Looking for languages…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ البحث عن اللغات…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando idiomas…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscando idiomas…"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche des langues…"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyelvek keresése…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerca delle lingue…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語を確認中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어를 찾는 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talen zoeken…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Procurando idiomas…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск языков…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошук мов…"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زبانیں تلاش کی جا رہی ہیں…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在查找语言…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在尋找語言…"
           }
         }
       }
@@ -486846,6 +488444,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要清點"
+          }
+        }
+      }
+    },
+    "Needs Gemini Live, or the downloaded speech model for Chinese, Japanese, Korean and English" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتطلب Gemini Live أو نموذج الكلام المنزَّل للصينية واليابانية والكورية والإنجليزية"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita Gemini Live, o el modelo de voz descargado para chino, japonés, coreano e inglés"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita Gemini Live, o el modelo de voz descargado para chino, japonés, coreano e inglés"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite Gemini Live, ou le modèle vocal téléchargé pour le chinois, le japonais, le coréen et l’anglais"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini Live szükséges, vagy a letöltött beszédmodell a kínaihoz, japánhoz, koreaihoz és angolhoz"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede Gemini Live, o il modello vocale scaricato per cinese, giapponese, coreano e inglese"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini Live、または中国語・日本語・韓国語・英語用のダウンロード済み音声モデルが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini Live 또는 중국어, 일본어, 한국어, 영어용으로 다운로드한 음성 모델이 필요합니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vereist Gemini Live, of het gedownloade spraakmodel voor Chinees, Japans, Koreaans en Engels"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Requer o Gemini Live, ou o modelo de fala baixado para chinês, japonês, coreano e inglês"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен Gemini Live или загруженная речевая модель для китайского, японского, корейского и английского"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібен Gemini Live або завантажена мовленнєва модель для китайської, японської, корейської та англійської"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini Live درکار ہے، یا چینی، جاپانی، کوریائی اور انگریزی کے لیے ڈاؤن لوڈ کیا گیا اسپیچ ماڈل"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 Gemini Live，或已下载的中文、日语、韩语和英语语音模型"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 Gemini Live，或已下載的中文、日文、韓文和英文語音模型"
           }
         }
       }
@@ -526438,6 +528130,288 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "並非來自語音：%@"
+          }
+        }
+      }
+    },
+    "Not translating: %@ isn't downloaded" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد ترجمة: لم يتم تنزيل %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin traducir: %@ no está descargado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin traducir: %@ no está descargado"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de traduction : %@ n’est pas téléchargé"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs fordítás: nincs letöltve (%@)"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna traduzione: %@ non è scaricato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻訳していません：%@がダウンロードされていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "번역 안 함: %@이(가) 다운로드되지 않음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen vertaling: %@ is niet gedownload"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem tradução: %@ não foi baixado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без перевода: язык не загружен (%@)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без перекладу: мову не завантажено (%@)"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترجمہ نہیں ہو رہا: %@ ڈاؤن لوڈ نہیں ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未翻译：尚未下载%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未翻譯：尚未下載%@"
+          }
+        }
+      }
+    },
+    "Not translating: choose a language" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد ترجمة: اختر لغة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin traducir: elige un idioma"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin traducir: elige un idioma"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de traduction : choisissez une langue"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs fordítás: válasszon nyelvet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna traduzione: scegli una lingua"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻訳していません：言語を選んでください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "번역 안 함: 언어를 선택하세요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen vertaling: kies een taal"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem tradução: escolha um idioma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без перевода: выберите язык"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без перекладу: виберіть мову"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترجمہ نہیں ہو رہا: زبان منتخب کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未翻译：请选择语言"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未翻譯：請選擇語言"
+          }
+        }
+      }
+    },
+    "Not translating: two-way needs Gemini Live or the downloaded speech model" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد ترجمة: يتطلب الوضع ثنائي الاتجاه Gemini Live أو نموذج الكلام المنزَّل"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin traducir: el modo bidireccional necesita Gemini Live o el modelo de voz descargado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin traducir: el modo bidireccional necesita Gemini Live o el modelo de voz descargado"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de traduction : le mode bidirectionnel nécessite Gemini Live ou le modèle vocal téléchargé"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs fordítás: a kétirányú módhoz Gemini Live vagy a letöltött beszédmodell szükséges"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna traduzione: la modalità bidirezionale richiede Gemini Live o il modello vocale scaricato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻訳していません：双方向にはGemini Liveまたはダウンロード済み音声モデルが必要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "번역 안 함: 양방향에는 Gemini Live 또는 다운로드한 음성 모델이 필요합니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen vertaling: tweerichtingsverkeer vereist Gemini Live of het gedownloade spraakmodel"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem tradução: o modo bidirecional requer o Gemini Live ou o modelo de fala baixado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без перевода: для двустороннего режима нужен Gemini Live или загруженная речевая модель"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без перекладу: для двостороннього режиму потрібен Gemini Live або завантажена мовленнєва модель"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترجمہ نہیں ہو رہا: دو طرفہ کے لیے Gemini Live یا ڈاؤن لوڈ کیا گیا اسپیچ ماڈل درکار ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未翻译：双向模式需要 Gemini Live 或已下载的语音模型"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未翻譯：雙向模式需要 Gemini Live 或已下載的語音模型"
           }
         }
       }
@@ -688693,6 +690667,100 @@
         }
       }
     },
+    "Same as the tour" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نفس لغة الجولة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual que el recorrido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual que el recorrido"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme le circuit"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mint a túrán"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come il tour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツアーと同じ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투어와 동일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zelfde als de tour"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Igual ao do roteiro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как у тура"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як у туру"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ٹور جیسی"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与行程相同"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與行程相同"
+          }
+        }
+      }
+    },
     "Same day, different lot" : {
       "localizations" : {
         "ar" : {
@@ -703630,6 +705698,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋一下"
+          }
+        }
+      }
+    },
+    "Search languages" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في اللغات"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar idiomas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar idiomas"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher une langue"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyelvek keresése"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca lingue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語を検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어 검색"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talen zoeken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar idiomas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск языков"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошук мов"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زبانیں تلاش کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索语言"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋語言"
           }
         }
       }
@@ -899145,6 +901307,100 @@
         }
       }
     },
+    "This phone can't hold another language for captions. Remove one first." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لهذا الهاتف الاحتفاظ بلغة أخرى للتسميات. أزل لغة أولًا."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono no admite otro idioma para subtítulos. Quita uno primero."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono no admite otro idioma para subtítulos. Quita uno primero."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce téléphone ne peut pas contenir une autre langue pour les sous-titres. Supprimez-en une d’abord."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a telefon nem tud több nyelvet tárolni a feliratokhoz. Előbb távolítson el egyet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo telefono non può contenere un'altra lingua per i sottotitoli. Rimuovine prima una."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このiPhoneには字幕用の言語をこれ以上追加できません。先にどれかを削除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 휴대폰에는 캡션 언어를 더 추가할 수 없습니다. 먼저 하나를 제거하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze telefoon kan geen extra taal voor ondertiteling bewaren. Verwijder er eerst een."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este telefone não comporta outro idioma para legendas. Remova um primeiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом телефоне больше нет места для языков субтитров. Сначала удалите один."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На цьому телефоні більше немає місця для мов субтитрів. Спершу вилучіть одну."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ فون کیپشنز کے لیے مزید زبان نہیں رکھ سکتا۔ پہلے ایک ہٹائیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此手机无法再添加字幕语言。请先移除一种。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此手機無法再加入字幕語言。請先移除一種。"
+          }
+        }
+      }
+    },
     "This phone can't join the office" : {
       "comment" : "A title for a message that appears when the user can't join an office.",
       "isCommentAutoGenerated" : true,
@@ -926249,6 +928505,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "翻譯成, 口譯, 傳譯, 語言"
+          }
+        }
+      }
+    },
+    "Translated By" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الترجمة بواسطة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traducido por"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traducido por"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduit par"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fordítja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tradotto da"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻訳に使うもの"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "번역 담당"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertaald door"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduzido por"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чем переводить"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чим перекладати"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترجمہ بذریعہ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻译方式"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "翻譯方式"
           }
         }
       }
@@ -980644,6 +982994,100 @@
         }
       }
     },
+    "What translates captions. Your phone listens, and a model you choose is sent the words, never the sound, on its own key. Gemini Live is different: it is sent the sound of everyone nearby and does both. Turn translation on, and choose the language, under Translation." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما يترجم التسميات التوضيحية. يستمع هاتفك، ويُرسل إلى النموذج الذي تختاره الكلام مكتوبًا، وليس الصوت أبدًا، باستخدام مفتاحه. أما Gemini Live فمختلف: يُرسل إليه صوت كل من حولك ويقوم بالأمرين معًا. شغّل الترجمة واختر اللغة ضمن الترجمة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que traduce los subtítulos. Tu teléfono escucha y al modelo que elijas se le envían las palabras, nunca el sonido, con su propia clave. Gemini Live es distinto: recibe el sonido de todos los que están cerca y hace ambas cosas. Activa la traducción y elige el idioma en Traducción."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que traduce los subtítulos. Tu teléfono escucha y al modelo que elijas se le envían las palabras, nunca el sonido, con su propia clave. Gemini Live es distinto: recibe el sonido de todos los que están cerca y hace ambas cosas. Activa la traducción y elige el idioma en Traducción."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui traduit les sous-titres. Votre téléphone écoute, et le modèle que vous choisissez reçoit les mots, jamais le son, avec sa propre clé. Gemini Live est différent : il reçoit le son de toutes les personnes à proximité et fait les deux. Activez la traduction et choisissez la langue sous Traduction."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez fordítja a feliratokat. A telefon figyel, a választott modell pedig a saját kulcsával csak a szavakat kapja meg, a hangot soha. A Gemini Live más: a közelben lévők hangját kapja meg, és mindkettőt elvégzi. A fordítást a Fordítás alatt kapcsolhatja be, és ott választhat nyelvet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa traduce i sottotitoli. Il telefono ascolta e al modello che scegli vengono inviate le parole, mai l'audio, con la sua chiave. Gemini Live è diverso: riceve l'audio di chiunque sia vicino e fa entrambe le cose. Attiva la traduzione e scegli la lingua in Traduzione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕を翻訳するものです。iPhoneが聞き取り、選んだモデルにはそのキーで言葉だけが送られ、音声は送られません。Gemini Liveは異なり、近くにいる全員の音声が送られ、聞き取りと翻訳の両方を行います。「翻訳」で翻訳をオンにし、言語を選んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡션을 번역하는 항목입니다. 휴대폰이 듣고, 선택한 모델에는 해당 키로 단어만 전송되며 소리는 전송되지 않습니다. Gemini Live는 다릅니다. 주변 모든 사람의 소리가 전송되며 두 가지를 모두 처리합니다. 번역에서 번역을 켜고 언어를 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat de ondertiteling vertaalt. Uw telefoon luistert en het gekozen model krijgt de woorden, nooit het geluid, met zijn eigen sleutel. Gemini Live werkt anders: dat krijgt het geluid van iedereen in de buurt en doet beide. Zet vertalen aan en kies de taal onder Vertaling."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que traduz as legendas. Seu telefone escuta, e o modelo que você escolher recebe as palavras, nunca o som, com a própria chave. O Gemini Live é diferente: ele recebe o som de todos por perto e faz as duas coisas. Ative a tradução e escolha o idioma em Tradução."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что переводит субтитры. Телефон слушает, а выбранная модель получает со своим ключом только слова и никогда звук. Gemini Live работает иначе: он получает звук всех, кто рядом, и делает и то, и другое. Включите перевод и выберите язык в разделе «Перевод»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Що перекладає субтитри. Телефон слухає, а вибрана модель отримує зі своїм ключем лише слова й ніколи звук. Gemini Live працює інакше: він отримує звук усіх, хто поруч, і робить і те, і інше. Увімкніть переклад і виберіть мову в розділі «Переклад»."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیپشنز کا ترجمہ کون کرتا ہے۔ آپ کا فون سنتا ہے، اور آپ کے منتخب ماڈل کو اس کی اپنی کلید پر صرف الفاظ بھیجے جاتے ہیں، آواز کبھی نہیں۔ Gemini Live مختلف ہے: اسے آس پاس کے سب لوگوں کی آواز بھیجی جاتی ہے اور وہ دونوں کام کرتا ہے۔ ترجمہ میں جا کر ترجمہ آن کریں اور زبان منتخب کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由什么来翻译字幕。您的手机负责聆听，所选模型使用其自己的密钥，只会收到文字，绝不会收到声音。Gemini Live 则不同：它会收到附近所有人的声音，并同时完成这两项工作。请在“翻译”中开启翻译并选择语言。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由什麼來翻譯字幕。您的手機負責聆聽，所選模型使用其自己的金鑰，只會收到文字，絕不會收到聲音。Gemini Live 則不同：它會收到附近所有人的聲音，並同時完成這兩項工作。請在「翻譯」中開啟翻譯並選擇語言。"
+          }
+        }
+      }
+    },
     "What was done" : {
       "comment" : "A heading for the list of actions taken during the service.",
       "isCommentAutoGenerated" : true,
@@ -992902,6 +995346,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此模式開啟期間，錄製內容（音訊與影片）、其逐字稿、已錄製工作階段清單、稽核紀錄與臨床匯出檔，在手機鎖定時無法讀取，且不會納入 iCloud 備份。仍在寫入中的錄製內容可以在手機鎖定時完成。保護從你開啟此模式時開始，也涵蓋當時已儲存在 App 中的錄製內容。「照片」或你所選資料夾中的副本不在此保護範圍內。"
+          }
+        }
+      }
+    },
+    "While you use this tour, captions listen for this language and translate it. A stop can have its own. Download it before you travel." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أثناء استخدام هذه الجولة، تستمع التسميات إلى هذه اللغة وتترجمها. يمكن أن تكون لكل محطة لغتها. نزّلها قبل السفر."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras uses este recorrido, los subtítulos escuchan este idioma y lo traducen. Cada parada puede tener el suyo. Descárgalo antes de viajar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras uses este recorrido, los subtítulos escuchan este idioma y lo traducen. Cada parada puede tener el suyo. Descárgalo antes de viajar."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant que vous utilisez ce circuit, les sous-titres écoutent cette langue et la traduisent. Une étape peut avoir la sienne. Téléchargez-la avant de partir."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amíg ezt a túrát használja, a feliratok ezt a nyelvet figyelik és lefordítják. Egy állomásnak lehet saját nyelve. Utazás előtt töltse le."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mentre usi questo tour, i sottotitoli ascoltano questa lingua e la traducono. Una tappa può averne una propria. Scaricala prima di partire."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーの使用中は、字幕がこの言語を聞き取って翻訳します。立ち寄り先ごとに別の言語も設定できます。出発前にダウンロードしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 투어를 사용하는 동안 캡션이 이 언어를 듣고 번역합니다. 경유지마다 따로 정할 수 있습니다. 떠나기 전에 다운로드하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zolang u deze tour gebruikt, luistert de ondertiteling naar deze taal en vertaalt die. Een etappe kan een eigen taal hebben. Download de taal voordat u vertrekt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto você usa este roteiro, as legendas escutam este idioma e o traduzem. Uma parada pode ter o seu. Baixe-o antes de viajar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока вы используете этот тур, субтитры слушают этот язык и переводят его. У остановки может быть свой. Загрузите его до поездки."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки ви користуєтеся цим туром, субтитри слухають цю мову й перекладають її. Зупинка може мати свою. Завантажте її до поїздки."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جب تک آپ یہ ٹور استعمال کرتے ہیں، کیپشنز یہ زبان سن کر ترجمہ کرتے ہیں۔ کسی پڑاؤ کی اپنی زبان بھی ہو سکتی ہے۔ سفر سے پہلے ڈاؤن لوڈ کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用此行程时，字幕会聆听并翻译这种语言。每个站点也可以有自己的语言。请在出行前下载。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用此行程時，字幕會聆聽並翻譯這種語言。每個站點也可以有自己的語言。請在出行前下載。"
           }
         }
       }
@@ -1022064,6 +1024602,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您處理該工作期間，手機未偵測到通話，因此回覆中不含通話分鐘數。"
+          }
+        }
+      }
+    },
+    "Your phone for a language you've downloaded, otherwise Gemini Live" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هاتفك للغة نزّلتها، وإلا Gemini Live"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu teléfono para un idioma descargado; si no, Gemini Live"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu teléfono para un idioma descargado; si no, Gemini Live"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre téléphone pour une langue téléchargée, sinon Gemini Live"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letöltött nyelvnél a telefon, egyébként Gemini Live"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il telefono per una lingua scaricata, altrimenti Gemini Live"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロード済みの言語はiPhone、それ以外はGemini Live"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드한 언어는 휴대폰, 그 외에는 Gemini Live"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw telefoon voor een gedownloade taal, anders Gemini Live"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu telefone para um idioma baixado; senão, Gemini Live"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Телефон для загруженного языка, иначе Gemini Live"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Телефон для завантаженої мови, інакше Gemini Live"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ڈاؤن لوڈ کی گئی زبان کے لیے آپ کا فون، ورنہ Gemini Live"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下载的语言使用手机，否则使用 Gemini Live"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已下載的語言使用手機，否則使用 Gemini Live"
           }
         }
       }
