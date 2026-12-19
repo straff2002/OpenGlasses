@@ -80,7 +80,14 @@ final class PersonalManualLibrary: ObservableObject {
     }
 
     func index(_ manual: Manual) async {
-        guard let capture = manual.captured else { await index(manual.manifest); return }
+        guard let capture = manual.captured else {
+            // Retrying a manual some pages of which could not be read reads those pages too: the
+            // sync alone leaves it, because its file has not changed.
+            guard await index(manual.manifest), let now = manuals.first(where: { $0.id == manual.id }),
+                  now.entry?.documentId == manual.entry?.documentId, UnreadManualPages.canReadAgain(now.entry) else { return }
+            await readUnreadPages(now)
+            return
+        }
         guard Self.canManage, !isIndexing, let store = documents ?? AppStateProvider.shared?.documentStore else { return }
         isIndexing = true
         defer { isIndexing = false; revision += 1 }
@@ -567,18 +574,37 @@ final class PersonalManualLibrary: ObservableObject {
         } catch { status = error.localizedDescription }
     }
 
-    func index(_ manifest: VaultManifest) async {
-        guard Self.canManage, manifest.isPersonalLibrary, let store = documents ?? AppStateProvider.shared?.documentStore else { status = "Open the assistant, then retry indexing this manual."; return }
-        let ownedProgress = !isIndexing
-        if ownedProgress { isIndexing = true }
-        defer { if ownedProgress { isIndexing = false } }
+    /// Read a manual's unread pages again (Plan MA P7), with the library busy as for any index run.
+    func readUnreadPages(_ manual: Manual) async {
+        guard Self.canManage, !isIndexing, let store = documents ?? AppStateProvider.shared?.documentStore else { return }
+        isIndexing = true
+        defer { isIndexing = false; revision += 1 }
         documents = store
         do {
-            _ = try await VaultImporter.syncDocuments(manifest: manifest, into: store,
+            let outcome = try await UnreadManualPages.readAgain(manifest: manual.manifest, file: manual.document.file, into: store,
+                recognitionProgress: { [weak self] _, done, total in self?.status = "Recognising page \(min(done + 1, total)) of \(total)…" })
+            status = outcome.message(title: manual.document.title)
+        } catch { status = error.localizedDescription }
+    }
+
+    /// Whether the index run finished.
+    @discardableResult
+    func index(_ manifest: VaultManifest) async -> Bool {
+        guard Self.canManage, manifest.isPersonalLibrary, let store = documents ?? AppStateProvider.shared?.documentStore else { status = "Open the assistant, then retry indexing this manual."; return false }
+        let ownedProgress = !isIndexing
+        if ownedProgress { isIndexing = true }
+        defer { if ownedProgress { isIndexing = false }; revision += 1 }
+        documents = store
+        do {
+            let ledger = try await VaultImporter.syncDocuments(manifest: manifest, into: store,
                 recognitionProgress: { [weak self] _, done, total in self?.status = "Recognising page \(done) of \(total)…" })
-            status = "Manual ready. Select the manuals for your chat using My Manuals, then ask a question."
-        } catch { status = "The manual is saved. Indexing needs a retry: \(error.localizedDescription)" }
-        revision += 1
+            let ready = "Manual ready. Select the manuals for your chat using My Manuals, then ask a question."
+            status = [ready, UnreadManualPages.runNote(ledger.entries)].compactMap { $0 }.joined(separator: " ")
+            return true
+        } catch {
+            status = "The manual is saved. Indexing needs a retry: \(error.localizedDescription)"
+            return false
+        }
     }
 
     func remove(_ manual: Manual) async {
