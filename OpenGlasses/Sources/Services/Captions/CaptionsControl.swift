@@ -147,23 +147,29 @@ final class CaptionsController {
         self.deps = deps
     }
 
-    /// The button. Returns whether captions were started, so the screen can show them.
+    /// What a press of the button did.
+    enum Press: Equatable {
+        case started, stopped
+        /// Nothing changed, and this is why. The button shows it itself: the conversation, where
+        /// notices go, is behind the buttons when one is pressed.
+        case explained(String)
+        /// A start was already under way.
+        case ignored
+    }
+
+    /// The button.
     @discardableResult
-    func toggle() async -> Bool {
+    func toggle() async -> Press {
         switch CaptionsControlPolicy.tap(running: deps.isRunning(), heldBySession: deps.heldBySession()) {
         case .stop:
             deps.stop()
-            return false
+            return .stopped
         case .explainHeld:
-            deps.notify(CaptionsCopy.heldBySession)
-            return false
+            return .explained(CaptionsCopy.heldBySession)
         case .start:
-            guard !starting else { return false }
-            if let refusal = await start() {
-                deps.notify(refusal.message)
-                return false
-            }
-            return deps.isRunning()
+            guard !starting else { return .ignored }
+            if let refusal = await start() { return .explained(refusal.message) }
+            return deps.isRunning() ? .started : .ignored
         }
     }
 

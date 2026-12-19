@@ -143,6 +143,9 @@ only). Translated captions are the same captions, so the same button starts them
 
 - `CaptionsController` decides and `AppState+Captions.swift` wires it. A start that can't happen says
   why (muted, a live session has the microphone, a permission is off, speech recognition unavailable).
+  The button says it in an alert: notices are drawn in the conversation, behind the buttons.
+- The tile reads "Captions" on or off; the highlight and filled icon carry the state, because a longer
+  label was cut short at larger text sizes.
 - `AmbientCaptionService` only listens to a microphone somebody else opened. With push-to-talk on, or
   listening off, nobody had, and captions heard nothing. The controller opens the shared engine, puts
   it back if something closes it, and lets it go afterwards (`releaseConsumerEngineIfUnneeded()`).

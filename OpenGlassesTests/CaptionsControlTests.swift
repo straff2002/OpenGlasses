@@ -65,13 +65,13 @@ final class CaptionsControlTests: XCTestCase {
     func testAPressTurnsCaptionsOnAndAnotherTurnsThemOff() async {
         let phone = Phone()
         let started = await phone.controller.toggle()
-        XCTAssertTrue(started)
+        XCTAssertEqual(started, .started)
         XCTAssertTrue(phone.running)
         XCTAssertTrue(phone.engine, "push-to-talk holds no microphone, so captions open it")
         XCTAssertTrue(phone.awake, "a locked phone suspends captions")
 
-        let startedAgain = await phone.controller.toggle()
-        XCTAssertFalse(startedAgain)
+        let pressedAgain = await phone.controller.toggle()
+        XCTAssertEqual(pressedAgain, .stopped)
         XCTAssertFalse(phone.running)
         XCTAssertFalse(phone.engine, "the microphone is not left open")
         XCTAssertFalse(phone.awake)
@@ -92,9 +92,9 @@ final class CaptionsControlTests: XCTestCase {
         let phone = Phone()
         phone.running = true
         phone.held = true
-        await phone.controller.toggle()
+        let press = await phone.controller.toggle()
         XCTAssertTrue(phone.running)
-        XCTAssertEqual(phone.notices, [CaptionsCopy.heldBySession])
+        XCTAssertEqual(press, .explained(CaptionsCopy.heldBySession))
     }
 
     // MARK: - Refusals
@@ -112,9 +112,8 @@ final class CaptionsControlTests: XCTestCase {
         for (refusal, arrange) in cases {
             let phone = Phone()
             arrange(phone)
-            let started = await phone.controller.toggle()
-            XCTAssertFalse(started, "\(refusal)")
-            XCTAssertEqual(phone.notices, [refusal.message])
+            let press = await phone.controller.toggle()
+            XCTAssertEqual(press, .explained(refusal.message), "the button itself says why")
             XCTAssertFalse(phone.running, "\(refusal)")
             XCTAssertFalse(phone.engine, "\(refusal)")
             XCTAssertFalse(phone.awake, "\(refusal)")

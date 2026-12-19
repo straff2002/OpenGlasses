@@ -1385,6 +1385,7 @@ class AppState: ObservableObject, AppStateProtocol {
         #endif
         resumeGlasses()
         guard !isConnected else { return }
+        dropGlassesConnectionError()
         isConnectingGlasses = true
         defer { isConnectingGlasses = false }
         await glassesService.connect()
@@ -1409,9 +1410,22 @@ class AppState: ObservableObject, AppStateProtocol {
         errorMessage = RegistrationFlow.connectFailureMessage(reachability: reachability,
                                                               configStatus: configStatus)
         errorMessageIsGlassesConnection = true
+        connectFailureReading = reachability
         addDebugEvent("connectGlasses gave up: \(reachability.diagnosis), "
                       + "config=\(PrivacyToken.caseName(of: configStatus)?.description ?? "unknown")")
         #endif
+    }
+
+    /// "Allow camera access in Meta AI", pressed: check the Meta camera permission and ask for it
+    /// once. The row's own footer says how that ended, so the last connect's message goes first.
+    func requestGlassesCameraAccess() async {
+        dropGlassesConnectionError()
+        await glassesService.requestCameraAccess()
+    }
+
+    /// A new try starts without the last one's message. Any other error is left alone.
+    private func dropGlassesConnectionError() {
+        if errorMessageIsGlassesConnection { errorMessage = nil }
     }
 
     /// The wearer's glasses connect (`connectGlasses()`) is under way — the session card shows its
@@ -1516,8 +1530,13 @@ class AppState: ObservableObject, AppStateProtocol {
         didSet {
             errorMessageIsGlassesConnection = false
             errorMessageIsListenerFailure = false
+            connectFailureReading = nil
         }
     }
+    /// The reading `connectGlasses()` worded its failure from, while that failure is
+    /// `errorMessage`. Set only right after it, like the two flags above, so a reading that moves on
+    /// clears that message and nothing else.
+    private var connectFailureReading: GlassesReachability?
     /// The last wake-word start failed and no listener has started since. The session card reads
     /// it through `WakeListenerFailurePolicy.isDown`, so it never says "Ready" over a dead mic.
     @Published private(set) var wakeListenerFailed = false
@@ -5100,7 +5119,13 @@ class AppState: ObservableObject, AppStateProtocol {
         let glassesReachabilityToken = glassesService.$reachability
             .removeDuplicates()
             .sink { [weak self] reachability in
-                self?.glassesReachability = reachability
+                guard let self else { return }
+                self.glassesReachability = reachability
+                // Why a connect gave up is shown only while it is still why.
+                if let wordedFrom = self.connectFailureReading,
+                   reachability.outdatesConnectFailure(wordedFrom: wordedFrom) {
+                    self.errorMessage = nil
+                }
             }
         cancellables.append(glassesReachabilityToken)
         // The camera asks the same question before trusting the glasses with a capture: a
