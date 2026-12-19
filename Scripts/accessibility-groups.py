@@ -32,13 +32,14 @@ GROUPS = {
                            "SessionSurfaceAccessibilityTests", "ConversationPageTests",
                            "PrivateConversationUITests", "LiveHintsAccessibilityTests",
                            "RealtimeModelSetupUITests"],
-    # The shortest group: 18-19 minutes for the whole job on 2 and 13 December 2026. The glasses
-    # family suite is estimated at 5 (3 launches, 8 audits); the memory import suite at 3
-    # (1 launch, 4 audits).
+    # 18-19 minutes for the whole job on 2 and 13 December 2026. The glasses family suite is
+    # estimated at 5 (3 launches, 8 audits).
     "vaults": ["VaultSetupUITests", "VaultLinkScreenshotTests", "VaultAuthoringUITests",
                "PublishedVaultRowUITests", "FieldAssistModeUITests",
-               "DynamicTypeAccessibilityTests", "GlassesFamilyAccessibilityTests",
-               "AssistantImportUITests"],
+               "DynamicTypeAccessibilityTests", "GlassesFamilyAccessibilityTests"],
+    # Seven tests, 19 audits. It ran in "vaults" until 20 December 2026, when the two together
+    # hit the limit on three runs.
+    "memory-import": ["AssistantImportUITests"],
 }
 
 

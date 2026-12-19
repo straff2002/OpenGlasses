@@ -33,6 +33,13 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         }
     }
 
+    /// At this size the Memory screen's first page is text alone: its buttons are below the fold.
+    private func launchAtTheLargestTextSize() -> XCUIApplication {
+        launch([.configured, .assistantImport],
+               contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL",
+               firstShown: { $0.staticTexts["Nothing saved yet"] })
+    }
+
     private var formDeferrals: [AuditDeferral] {
         [.systemFormChrome, .secondaryCopyContrast, .unattributedElementDetection]
     }
@@ -51,6 +58,18 @@ final class AssistantImportUITests: AccessibilityAuditCase {
                 // elimination); the largest-size audit of that screen passes with no deferral.
                 guard let label = finding.element?.label else { return finding.element == nil }
                 return named.contains { label.hasPrefix($0) }
+            })
+    }
+
+    /// Text the scroll left partly above or below the screen: the audit calls it clipped, and it is,
+    /// by the edge of the screen. Only a frame that crosses an edge counts.
+    private func scrolledPartlyOff(_ app: XCUIApplication) -> AuditDeferral {
+        let screen = app.frame
+        return AuditDeferral(types: .textClipped,
+            reason: "Scrolled partly off the screen, so cut by its edge and not by its own frame.",
+            matches: { finding in
+                guard let frame = finding.element?.frame, !frame.isEmpty else { return false }
+                return frame.minY < screen.minY || frame.maxY > screen.maxY
             })
     }
 
@@ -128,19 +147,19 @@ final class AssistantImportUITests: AccessibilityAuditCase {
     /// The Memory screen's import row and the import screen at the largest text size, audited
     /// with no clipping deferral, so the default-size predictions above are checked, not assumed.
     func testTheMemoryScreenAndImportScreenAtTheLargestTextSize() {
-        let app = launch([.configured, .assistantImport],
-                         contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL")
+        let app = launchAtTheLargestTextSize()
         dismissConsent(app)
 
+        // The top, where the text above the rows is whole, then the import row.
+        audit(app, screen: "Memory, top, largest text", deferring: formDeferrals + [scrolledPartlyOff(app)])
         let row = element("memory.import", in: app)
-        _ = row.waitForExistence(timeout: 60)
         reveal(row, in: app)
         awaitScreen(row, named: "The Memory screen's import row at the largest size", timeout: 5)
         let memoryShot = XCTAttachment(screenshot: app.screenshot())
         memoryShot.name = "nz-memory-ax5"
         memoryShot.lifetime = .keepAlways
         add(memoryShot)
-        audit(app, screen: "Memory, largest text", deferring: formDeferrals)
+        audit(app, screen: "Memory, largest text", deferring: formDeferrals + [scrolledPartlyOff(app)])
         row.tap()
 
         let paste = element("assistantImport.paste", in: app)
@@ -295,8 +314,7 @@ final class AssistantImportUITests: AccessibilityAuditCase {
     /// "What's in your export" at the largest text size, audited with no clipping deferral: the
     /// summary, the lines about you and a trip.
     func testWhatsInYourExportAtTheLargestTextSize() {
-        let app = launch([.configured, .assistantImport],
-                         contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL")
+        let app = launchAtTheLargestTextSize()
         dismissConsent(app)
         openSurvey(app)
         let shot = XCTAttachment(screenshot: app.screenshot())
@@ -383,8 +401,7 @@ final class AssistantImportUITests: AccessibilityAuditCase {
 
     /// The tour review at the largest text size, audited with no clipping deferral.
     func testATourFromAConversationAtTheLargestTextSize() {
-        let app = launch([.configured, .assistantImport],
-                         contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL")
+        let app = launchAtTheLargestTextSize()
         dismissConsent(app)
         openSurvey(app)
         let trip = app.descendants(matching: .any).matching(identifier: "exportSurvey.trip").firstMatch

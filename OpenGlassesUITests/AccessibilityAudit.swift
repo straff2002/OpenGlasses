@@ -319,11 +319,15 @@ class AccessibilityAuditCase: XCTestCase {
     ///
     /// - Parameter contentSizeCategory: a `UICTContentSizeCategory*` name to run the app at. The
     ///   AX5 sweep uses this; everything else runs at the system default.
+    /// - Parameter firstShown: what says the app's UI is up; by default any button. A screen whose
+    ///   first page has no button (a list at the largest text size, its rows below the fold) names
+    ///   its text instead, or this waits 45 s, twice, and relaunches an app that was up all along.
     @discardableResult
     func launch(
         _ states: [LaunchState],
         contentSizeCategory: String? = nil,
-        extraArguments: [String] = []
+        extraArguments: [String] = [],
+        firstShown: (XCUIApplication) -> XCUIElement = { $0.buttons.firstMatch }
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-OGUITest"] + states.map(\.rawValue) + extraArguments
@@ -335,8 +339,8 @@ class AccessibilityAuditCase: XCTestCase {
         // process so this test's launch arguments seed the intended state.
         app.terminate()
         app.launch()
-        waitForLaunchScreenToClear(app)
-        relaunchIfTheUINeverCameUp(app)
+        waitForLaunchScreenToClear(app, until: firstShown(app))
+        relaunchIfTheUINeverCameUp(app, until: firstShown(app))
         return app
     }
 
@@ -345,11 +349,11 @@ class AccessibilityAuditCase: XCTestCase {
     /// empty. Every launch after it in the same run comes up in a couple of seconds. Rather than
     /// let the first case of every run fail for a reason that has nothing to do with
     /// accessibility, give it one clean restart before believing it.
-    private func relaunchIfTheUINeverCameUp(_ app: XCUIApplication) {
-        guard !app.buttons.firstMatch.waitForExistence(timeout: 45) else { return }
+    private func relaunchIfTheUINeverCameUp(_ app: XCUIApplication, until shown: XCUIElement) {
+        guard !shown.waitForExistence(timeout: 45) else { return }
         app.terminate()
         app.launch()
-        waitForLaunchScreenToClear(app)
+        waitForLaunchScreenToClear(app, until: shown)
     }
 
     /// The launch screen covers the app for two seconds and would otherwise be what the first
@@ -387,7 +391,7 @@ class AccessibilityAuditCase: XCTestCase {
         }
     }
 
-    private func waitForLaunchScreenToClear(_ app: XCUIApplication) {
+    private func waitForLaunchScreenToClear(_ app: XCUIApplication, until shown: XCUIElement) {
         // HomeKit may ask on a fresh test simulator before any app controls are hittable.
         // These UI workflows use synthetic data and do not need access to a home.
         let systemAlert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
@@ -401,7 +405,7 @@ class AccessibilityAuditCase: XCTestCase {
                                    evaluatedWith: splash)
             wait(for: [gone], timeout: 20)
         }
-        _ = app.buttons.firstMatch.waitForExistence(timeout: 45)
+        _ = shown.waitForExistence(timeout: 45)
     }
 
     // MARK: Audit
