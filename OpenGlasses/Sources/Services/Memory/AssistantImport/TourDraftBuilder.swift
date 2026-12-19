@@ -1,7 +1,8 @@
 import Foundation
 
-/// Drafts a tour, or a plain project, from one old conversation (Plan NZ P3), by its structure
-/// alone: no model, no network, nothing written. Pure and deterministic.
+/// Drafts a tour, or a plain project, from one old conversation, or from the several about one
+/// trip (Plan NZ P3), by structure alone: no model, no network, nothing written. Pure and
+/// deterministic.
 ///
 /// **Which reply.** Only the old assistant's replies are read (decision 7); the wearer's own
 /// messages never become a document. The replies are tried from the last to the first, and the
@@ -37,6 +38,14 @@ import Foundation
 /// the conversation's replies in order; the screen may then offer the model (`mayAskModel`).
 /// A project suggestion of several conversations makes a plain project with one document each.
 ///
+/// **Several conversations about one trip** make one tour, named after the place. Its stops, and
+/// the notes beside them, come from one of them only, the one with the best plan
+/// (`bestPlanFirst`), by the rules above; stops from two conversations are never mixed. Each of the
+/// others is kept whole as a document of its own (all its replies, in order), named by its title
+/// and dated by itself. When none has stops it is a plain project with one document each. The
+/// model is never offered for several: it is asked about one conversation, which a search by title
+/// still opens alone.
+///
 /// **Titles are data too.** A title (the conversation's or a heading's) is one line, cut to
 /// `Rule.titleCharacters`, and replaced by a stand-in ("Stop 2", "Imported tour") when it reads
 /// as an instruction to the assistant (`MemoryInstructionCheck`), because a tour's name and its
@@ -56,15 +65,9 @@ enum TourDraftBuilder {
     /// The draft for one conversation.
     static func draft(_ conversation: ExportConversation, source: ExportArchiveReader.Kind,
                       calendar: Calendar) -> TourDraft {
-        let anchor = (conversation.created ?? conversation.turns.compactMap(\.time).min())
-            .map { calendar.startOfDay(for: $0) }
-        let replies = conversation.turns.indices.filter {
-            conversation.turns[$0].role == .assistant && !trimmed(conversation.turns[$0].text).isEmpty
-        }
-
-        for turnIndex in replies.reversed() {
+        let replies = replies(in: conversation)
+        if let (turnIndex, structure) = plan(in: conversation, calendar: calendar) {
             let turn = conversation.turns[turnIndex]
-            guard let structure = structure(of: turn.text, anchor: anchor, calendar: calendar) else { continue }
             let chars = Array(turn.text)
             var stops: [TourDraft.Stop] = []
             var notes: [String] = []
@@ -110,24 +113,102 @@ enum TourDraftBuilder {
                       calendar: Calendar) -> TourDraft? {
         guard let first = conversations.first else { return nil }
         guard conversations.count > 1 else { return draft(first, source: source, calendar: calendar) }
-        let oldestFirst = conversations.sorted { a, b in
-            switch (a.lastActivity, b.lastActivity) {
-            case let (a?, b?) where a != b: return a < b
-            case (nil, .some): return true
-            default: return a.id < b.id
-            }
-        }
         let name = safeTitle(first.title, fallback: projectFallbackName)
-        let documents = oldestFirst.compactMap { conversation -> TourDraft.Document? in
-            let text = conversation.turns.filter { $0.role == .assistant }.map { trimmed($0.text) }
-                .filter { !$0.isEmpty }.joined(separator: "\n\n")
-            guard !text.isEmpty else { return nil }
-            return TourDraft.Document(name: safeTitle(conversation.title, fallback: name), text: text)
-        }
+        let documents = oldestFirst(conversations).compactMap { wholeDocument($0, fallbackName: name) }
         return TourDraft(name: name, source: source,
                          plannedOn: conversations.compactMap(\.lastActivity).max(),
                          method: .plain, stops: [], documents: documents, mayAskModel: false,
                          conversationIDs: conversations.map(\.id))
+    }
+
+    /// The draft for several conversations about one trip to `destination`; see the type's notes.
+    static func draft(trip conversations: [ExportConversation], to destination: String,
+                      source: ExportArchiveReader.Kind, calendar: Calendar) -> TourDraft? {
+        let ordered = bestPlanFirst(conversations, calendar: calendar)
+        guard let best = ordered.first else { return nil }
+        let tour = draft(best, source: source, calendar: calendar)
+        guard ordered.count > 1 else { return tour }
+
+        let hasStops = !tour.stops.isEmpty
+        let name = safeTitle(destination, fallback: hasStops ? tourFallbackName : projectFallbackName)
+        let whole = oldestFirst(hasStops ? Array(ordered.dropFirst()) : ordered)
+            .compactMap { conversation -> TourDraft.Document? in
+                var document = wholeDocument(conversation, fallbackName: name)
+                document?.writtenOn = replies(in: conversation).last.flatMap { conversation.turns[$0].time }
+                    ?? conversation.lastActivity
+                return document
+            }
+        return TourDraft(name: name, source: source,
+                         plannedOn: hasStops ? tour.plannedOn : ordered.compactMap(\.lastActivity).max(),
+                         method: hasStops ? .structure : .plain, stops: tour.stops,
+                         documents: (hasStops ? tour.documents : []) + whole,
+                         mayAskModel: false, conversationIDs: ordered.map(\.id))
+    }
+
+    /// Conversations about one trip with the best plan first: a plan set out by day (at least
+    /// `Rule.fewestStops` stops that open with a day marker) before a plan that is not, such as a
+    /// numbered list of restaurants; then the most stops; then the newest last activity; then
+    /// place in the export. The order given makes no difference.
+    static func bestPlanFirst(_ conversations: [ExportConversation], calendar: Calendar) -> [ExportConversation] {
+        guard conversations.count > 1 else { return conversations }
+        let ranked = conversations.map { conversation -> (conversation: ExportConversation, byDay: Bool, stops: Int) in
+            guard let (turn, structure) = plan(in: conversation, calendar: calendar) else { return (conversation, false, 0) }
+            let chars = Array(conversation.turns[turn].text)
+            let stops = structure.sections.filter(\.isStop)
+            let days = stops.filter { stop in
+                let heading = chars[stop.start..<stop.end].prefix { !$0.isNewline }
+                return ExportSurvey.Heading(String(heading)) != nil
+            }
+            return (conversation, days.count >= Rule.fewestStops, stops.count)
+        }
+        return ranked.sorted { a, b in
+            if a.byDay != b.byDay { return a.byDay }
+            if a.stops != b.stops { return a.stops > b.stops }
+            switch (a.conversation.lastActivity, b.conversation.lastActivity) {
+            case let (a?, b?) where a != b: return a > b
+            case (.some, nil): return true
+            case (nil, .some): return false
+            default: return a.conversation.id < b.conversation.id
+            }
+        }.map(\.conversation)
+    }
+
+    /// The turns that are replies with text.
+    private static func replies(in conversation: ExportConversation) -> [Int] {
+        conversation.turns.indices.filter {
+            conversation.turns[$0].role == .assistant && !trimmed(conversation.turns[$0].text).isEmpty
+        }
+    }
+
+    /// The plan of one conversation: the last reply that has a structure, and the structure.
+    private static func plan(in conversation: ExportConversation,
+                             calendar: Calendar) -> (turn: Int, structure: Structure)? {
+        let anchor = (conversation.created ?? conversation.turns.compactMap(\.time).min())
+            .map { calendar.startOfDay(for: $0) }
+        for turn in replies(in: conversation).reversed() {
+            if let structure = structure(of: conversation.turns[turn].text, anchor: anchor, calendar: calendar) {
+                return (turn, structure)
+            }
+        }
+        return nil
+    }
+
+    private static func oldestFirst(_ conversations: [ExportConversation]) -> [ExportConversation] {
+        conversations.sorted { a, b in
+            switch (a.lastActivity, b.lastActivity) {
+            case let (a?, b?) where a != b: return a < b
+            case (nil, .some): return true
+            case (.some, nil): return false
+            default: return a.id < b.id
+            }
+        }
+    }
+
+    /// A conversation's replies, in order, as one document named by its title; nil without any.
+    private static func wholeDocument(_ conversation: ExportConversation, fallbackName: String) -> TourDraft.Document? {
+        let text = replies(in: conversation).map { trimmed(conversation.turns[$0].text) }.joined(separator: "\n\n")
+        guard !text.isEmpty else { return nil }
+        return TourDraft.Document(name: safeTitle(conversation.title, fallback: fallbackName), text: text)
     }
 
     // MARK: - Structure
