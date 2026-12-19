@@ -606,6 +606,9 @@ translate messages listed as projects; and no way to take a wrong suggestion off
   orders the suggestion's conversations). Every other conversation is kept whole as a document with
   its own date. With no stops in any, a project with a document each. The model is not offered for
   several: it is asked about one conversation, and a title search opens one alone.
+- *Emoji.* A heading is read without the emoji it opens with ("🌿 Day 1: Morrowdeep"), so a plan
+  decorated that way is a plan by day, and its other sections ("Costs") are no stops. On the real
+  export this turned a ten-stop tour with an overview and a cost table in it into its six days.
 - *Language tasks.* A title with translate, proofread, rewrite, grammar check and the like
   (`Words.languageTasks`) is no project and counts toward none. Only the title is read.
 - *Swipe to remove.* A trip or project row swipes away without a question, and one button shows the
