@@ -1,18 +1,17 @@
 # Plan MA — Reading Manuals Better (section levels from the bookmarks, a grade for every page, and a second reader that finds our mistakes)
 
-**Status:** 🚧 P7's core and reader built 2026-12-18 (headless) and measured on the Mac 2026-12-19;
-everything else drafted 2026-11-15. Amended 2026-12-18: recognised pages are read layout first (§5,
+**Status:** 🚧 P7's reader built 2026-12-18, measured on the Mac 2026-12-19 and **switched on
+2026-12-19 with the three changes and a 0.45 floor**; everything else drafted 2026-11-15.
+Amended 2026-12-18: recognised pages are read layout first (§5,
 P7, built first); the grade counts regions read badly (§3); the page-image model re-reads regions, not
 pages (§4); the bench and P4 count words found and words added (§1, P4). Built: `WordsFoundAdded`,
 `RecognisedLayout` and its rendering, `LayoutHeadingPolicy` (headings found, **not written**),
 `RegionReadingMeasure` (not wired) and `VisionLayoutPageReader`, with the line reading as its
-fallback — **built, not switched on**: import still reads scanned pages a line at a time.
-**Measured 2026-12-19 (P7):** as built, the layout reading finds fewer words than the line reading
-and retrieves worse (hit@1 and MRR worse, pooled over eight vaults), so it stays off. With three
-changes, measured in the harness only, it reads within about a point of words found and retrieves
-within noise of the line reading. **Recommendation: switch with those changes, a layout floor of
-0.45, and headings still not written.** Owed: the three changes in `VisionLayoutPageReader`, the
-floor, the one-line switch, table regions to JN's grid reading, photographed pages, the device pass.
+fallback. Import now reads scanned PDF pages layout first; photographed pages are read as before.
+**Accepted by the owner 2026-12-19:** 1 page in 5 still reads slightly worse than the line reading
+did (about 1 word in 90). Retrieval was not shown to differ. Owed in P7: table regions to JN's grid
+reading, photographed pages, the device pass (with a check of what the phone's import does when
+Vision stops answering), and §3 and §4 using the regions.
 **Track:** Manuals, for Field Assist and My Manuals alike: every PDF a vault or a personal library
 imports, every scanned page and every photographed page.
 **Builds on:**
@@ -384,8 +383,9 @@ progress; `VaultDocumentExtractor` doesn't change. It runs the document reading 
 scanned path uses today (accurate, language correction on: prose wants the dictionary), maps the
 container to a pure `RecognisedLayout` (blocks in reading order: title, paragraph, list item, table,
 each with its page box, its words and their confidences), and returns the layout's rendering and its
-mean confidence. When the document reading fails or finds nothing, it falls back to today's text
-reading, so no page reads worse than it does now.
+mean confidence. When the document reading fails or finds nothing, it falls back to the line
+reading. (Drafted as "so no page reads worse than it does now"; measured, 1 page in 5 reads slightly
+worse, about 1 word in 90, which the owner accepted on 2026-12-19.)
 
 **`RecognisedLayout.render`, pure, in the grammar `DocumentChunker` already reads:**
 - paragraphs separated by a blank line, so the chunker's packing sees real paragraph ends rather than
@@ -559,10 +559,12 @@ foreground, the cell cross-check, the privacy copy, `AIFeature` registration.
   standalone line is a heading, a tall long line isn't, one line height on the page gives none, a
   title always is), `RegionReadingMeasureTests`, `WordsFoundAddedTests` (identical readings, a dropped
   word, an invented word, repeated words counted with multiplicity, case and punctuation ignored).
-- **Later in P7, on measurement:** table regions to JN's grid reading without a caption;
-  photographed pages through the same reader.
-- **Built 2026-12-18 (🚧, headless):** the four cores and `VisionLayoutPageReader`, **not switched
-  on**: `VaultImporter.defaultScanReader` stays the line reading until the measurement, and switching
+- **Still owed in P7:** table regions to JN's grid reading without a caption, on measurement;
+  photographed pages through the same reader, on measurement; the device pass; §3 and §4 using the
+  regions.
+- **Built 2026-12-18 (headless; switched on 2026-12-19, below):** the four cores and
+  `VisionLayoutPageReader`, at that point not switched on:
+  `VaultImporter.defaultScanReader` stays the line reading until the measurement, and switching
   is one line there (`PersonalManualPageReader` wraps whichever it is for personal scans; photographed
   pages unchanged). Reading order is the document reading's own paragraph order, which
   follows columns; a list or table takes the place of the first paragraph inside it. Sorting by top
@@ -575,7 +577,8 @@ foreground, the cell cross-check, the privacy copy, `AIFeature` registration.
   characters at line ends that the line reading kept. The measurement decides whether it is
   switched on. A numbered step written `- 1. Close…` is split by the chunker's sentence tokenizer after
   "1.", as today's flat lines are; a chunk can end on a bare step number.
-- **Measured 2026-12-19 (🚧, Mac): not switched on as built; switch with three changes.**
+- **Measured 2026-12-19 (Mac): not switched on as built; switch with three changes.** Taken the same
+  day, below.
   - **What was measured.** Two harnesses compile the app's readers unchanged.
     - The bench (`Scripts/scan-reading-bench`) sampled 163 pages, each with at least 40 words in its
       text layer, from 42 born-digital manuals (3,448 pages): up to eight pages from each of nine
@@ -586,8 +589,8 @@ foreground, the cell cross-check, the privacy copy, `AIFeature` registration.
       3,448 pages) as scans: five HVAC vaults made from one maker's manuals (A–E, 22 questions
       each) and three single-manual vaults from three other makers (F–H; 31, 23 and 27 questions).
       There are 191 questions, with no page cap.
-    - The candidate changes (`LayoutPrototype.swift`) were measured in both harnesses and are not in
-      the app.
+    - The candidate changes were measured in both harnesses before they were in the app, from a
+      prototype copy of the mapping that has since gone.
   - **Three faults found in the layout reading as built:**
     1. **The document reading skips small type.** Vision's `RecognizeDocumentsRequest` reads no text
        smaller than `minimumTextHeightFraction`, which defaults to 1/32 of the image height (about
@@ -692,6 +695,33 @@ foreground, the cell cross-check, the privacy copy, `AIFeature` registration.
     Vision stopped are not pages read badly, and an import on the phone would not know the
     difference either, if it happens there. Check the phone's checkpointed import for the same
     thing.
+- **Switched on 2026-12-19 with the three changes and a 0.45 floor** (the owner's decision).
+  - **The reader.** `VaultImporter.defaultScanReader` is `VisionLayoutPageReader`, headings not
+    written, the line reading its fallback. `PersonalManualPageReader` still wraps it for personal
+    scans. Photographed pages (`CapturedManualMedia`) are unchanged, their 0.5 floor included.
+  - **The three changes** are the app's: `minimumTextHeightFraction` 0.005,
+    `RecognisedLayout.listItemText`, and `RecognisedLayout.listsOutsideTables`. The bench and
+    `RETRIEVAL_EVAL_SCAN` now call the app's mapping, so their `layout` reader is this one and no
+    longer the reader as built. The numbers above for "as built" can't be re-run from here.
+  - **The floor travels with the page.** A page the layout reading read carries 0.45
+    (`ScannedPageText.lowConfidenceFloor`), through redaction and the OCR checkpoint. A page handed
+    to the line reading carries none and counts at 0.5. So does every page in a checkpoint written
+    before this change, which still decodes. `RegionReadingMeasure` uses 0.45.
+  - **What the owner accepted.** 1 page in 5 still reads slightly worse than the line reading did,
+    about 1 word in 90.
+  - **When Vision stops answering.** A page on which the line reading threw, or on which the document
+    reading threw and the line reading found nothing, is marked `readingFailed` and is not kept in
+    the checkpoint. An import that was interrupted, or that failed because no page read, tries it
+    again on the next run. **Owed:** a document where only some pages failed still finishes
+    importing, with those pages empty and counted only as low confidence. Nothing says they failed
+    or reads them again, and a later re-read of the manual's structure from its kept pages skips it.
+  - **On the phone.** The signed Release build installs and launches. A headless phone check is built
+    and **not yet run** (the phone was locked): `Scripts/manual-library-benchmark` reads scanned
+    pages with the production reader, or the line reading with `--line`, and counts the pages that
+    came back low, empty, failed or handed to the line reading. It is no substitute for the in-app
+    device pass (P6), which stays owed.
+  - **Manuals already imported** are not read again. They keep the line reading's text until they are
+    removed and imported again.
 
 ### P6 — device pass (owed)
 
