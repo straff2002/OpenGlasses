@@ -75,6 +75,9 @@ final class SessionRecorderController: ObservableObject {
         startedAt = nil
         if startedEngineForRecording, !wakeWordService.isListening {
             wakeWordService.stopListening()
+        } else {
+            // Captions may have opened the engine and finished while the recording still needed it.
+            wakeWordService.releaseConsumerEngineIfUnneeded()
         }
         startedEngineForRecording = false
 

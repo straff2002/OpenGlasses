@@ -13,6 +13,7 @@ enum DockItem: String, CaseIterable, Identifiable {
     case camera
     case preview
     case type
+    case captions
     case micMode
     case assistive
     case disconnect
@@ -25,6 +26,7 @@ enum DockItem: String, CaseIterable, Identifiable {
         case .camera: return String(localized: "Camera")
         case .preview: return String(localized: "Preview")
         case .type: return String(localized: "Type")
+        case .captions: return String(localized: "Captions")
         case .micMode: return String(localized: "Wake Word / Push-Talk")
         case .assistive: return String(localized: "Assistive Mode")
         case .disconnect: return String(localized: "Disconnect")
@@ -37,6 +39,7 @@ enum DockItem: String, CaseIterable, Identifiable {
         case .camera: return "camera"
         case .preview: return "eye"
         case .type: return "keyboard"
+        case .captions: return "captions.bubble"
         case .micMode: return "hand.tap.fill"
         case .assistive: return "figure.walk"
         case .disconnect: return "moon.fill"
@@ -52,11 +55,11 @@ enum DockLayout {
     /// The order the bar shipped with before it became arrangeable.
     #if AVENKIN_PHONE_ONLY
     static let canonical: [DockItem] = [
-        .model, .camera, .preview, .type, .micMode, .assistive,
+        .model, .camera, .preview, .type, .captions, .micMode, .assistive,
     ]
     #else
     static let canonical: [DockItem] = [
-        .model, .camera, .preview, .type, .micMode, .assistive, .disconnect,
+        .model, .camera, .preview, .type, .captions, .micMode, .assistive, .disconnect,
     ]
     #endif
 

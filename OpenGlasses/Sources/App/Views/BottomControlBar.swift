@@ -702,6 +702,14 @@ struct BottomControlBar: View {
                 showChatInput?.wrappedValue = true
             }
 
+        case .captions:
+            CaptionsTile(captions: appState.ambientCaptions) {
+                // Captions are drawn in the conversation, so bring it to the front.
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    pager = DockPagerPolicy.userMoved(pager, to: .conversation)
+                }
+            }
+
         case .micMode:
             // Push-to-talk toggle — same switch as Settings (one owner: AppState.setPushToTalk).
             // Labelled with the mode a tap switches TO, not the current one: showing the
@@ -1346,6 +1354,30 @@ enum ProviderMark {
     static func bundledAsset(for provider: LLMProvider) -> String? {
         let name = DockLayout.providerMarkAsset(for: provider)
         return UIImage(named: name) == nil ? nil : name
+    }
+}
+
+// MARK: - Captions tile
+
+/// Captions of the people nearby, on or off. Observes the caption service directly, because a nested
+/// ObservableObject's changes don't republish through `appState`.
+private struct CaptionsTile: View {
+    @EnvironmentObject var appState: AppState
+    @ObservedObject var captions: AmbientCaptionService
+    var onStarted: () -> Void
+
+    var body: some View {
+        BarButton(
+            icon: captions.isActive ? "captions.bubble.fill" : "captions.bubble",
+            label: captions.isActive ? String(localized: "Captions On") : String(localized: "Captions"),
+            isActive: captions.isActive
+        ) {
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Task { if await appState.captionsController.toggle() { onStarted() } }
+        }
+        .accessibilityLabel("Captions")
+        .accessibilityValue(captions.isActive ? "On" : "Off")
+        .accessibilityHint("Shows what people near you are saying as text.")
     }
 }
 

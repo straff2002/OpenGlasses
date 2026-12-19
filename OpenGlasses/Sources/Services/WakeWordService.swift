@@ -1491,6 +1491,28 @@ class WakeWordService: NSObject, ObservableObject {
     /// microphone: iOS refuses to start one there, but a running engine is already recording.
     var audioEngineRunning: Bool { audioEngine?.isRunning == true }
 
+    /// Whether the idle listener's plan holds the microphone, so the engine is the listener's to run.
+    /// False with push-to-talk on, listening switched off, or the microphone muted.
+    var idleListenerWanted: Bool { currentIdlePlan().listen != .off }
+
+    /// A live AI session or an expert call holds the audio session, so the shared engine is not ours
+    /// to start. Speech output and a standalone capture tap are not counted: they come and go.
+    var liveSessionOwnsMicrophone: Bool {
+        switch sessionCoordinator().currentOwner {
+        case .geminiLive, .openAIRealtime, .expertCall: return true
+        default: return false
+        }
+    }
+
+    /// Stop an engine that was started only for shared-tap consumers (`ensureAudioEngineRunningForConsumers`)
+    /// once the last one has gone and no idle listener wants it, so the microphone is not left open in
+    /// push-to-talk. Never under a turn, which releases the engine itself when it ends.
+    func releaseConsumerEngineIfUnneeded() {
+        guard audioBufferForwarders.isEmpty, !isListening, pauseHoldCount == 0, turnMicRoute == nil,
+              !idleListenerWanted, graphSnapshot().engineRunning else { return }
+        cleanupAudioGraph()
+    }
+
     /// Get the current audio engine (for shared use by TranscriptionService)
     func getAudioEngine() -> AVAudioEngine? {
         return audioEngine
