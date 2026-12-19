@@ -22,6 +22,9 @@ struct AppBuildIdentity: Equatable {
     /// The Info.plist key that says whether the build carries Meta's experimental glasses APIs
     /// (Plan JV): `YES` only in a project generated with `AVENKIN_DAT_EXPERIMENTAL=1`.
     static let datExperimentalKey = "AvenkinDATExperimental"
+    /// The Info.plist key that says whether the build carries our own unfinished features (Plan
+    /// OI): `YES` only in a project generated with `AVENKIN_EXPERIMENTAL=1`, or with Meta's lane.
+    static let experimentalKey = "AvenkinExperimental"
 
     var version: String
     var build: String
@@ -34,6 +37,8 @@ struct AppBuildIdentity: Equatable {
     /// Stamped as a TestFlight-only build with Meta's experimental glasses APIs (Plan JV). Such a
     /// build is never submitted for review, so every report from one says so on its first line.
     var datExperimental: Bool = false
+    /// Stamped as a tester build with our own unfinished features (Plan OI).
+    var experimental: Bool = false
 
     /// How this copy was installed, from what the bundle carries. A store or TestFlight build has
     /// its provisioning profile stripped. Sandbox receipts also occur during App Review, so
@@ -52,15 +57,16 @@ struct AppBuildIdentity: Equatable {
         return String(value.prefix(9))
     }
 
-    /// Only the literal `YES` the experimental spec sets; an unexpanded placeholder is not a stamp.
+    /// Only the literal `YES` an experimental spec sets; an unexpanded placeholder is not a stamp.
     static func datExperimental(fromInfoValue value: String?) -> Bool {
         value?.trimmingCharacters(in: .whitespaces) == "YES"
     }
 
     /// One line, for a report's header: `2026.10 (460) · 1a2b3c4d5 · TestFlight · com.example.app`,
-    /// with `· DAT experimental` after the channel for a flagged build.
+    /// with `· DAT experimental` after the channel for a build with Meta's experimental APIs, or
+    /// `· experimental features` for one with only our own.
     var summary: String {
-        let flagged: String? = datExperimental ? "DAT experimental" : nil
+        let flagged: String? = datExperimental ? "DAT experimental" : experimental ? "experimental features" : nil
         return (["\(version) (\(build))"]
                 + [commit, channel.rawValue, flagged, AppBuildVariant.current.rawValue, bundleID].compactMap { $0 })
             .joined(separator: " · ")
@@ -83,7 +89,8 @@ struct AppBuildIdentity: Equatable {
                 hasEmbeddedProfile: bundle.url(forResource: "embedded", withExtension: "mobileprovision") != nil,
                 receiptName: receiptName(in: bundle)),
             bundleID: bundle.bundleIdentifier ?? "–",
-            datExperimental: datExperimental(fromInfoValue: info(datExperimentalKey)))
+            datExperimental: datExperimental(fromInfoValue: info(datExperimentalKey)),
+            experimental: datExperimental(fromInfoValue: info(experimentalKey)))
     }
 
     /// The receipt's file name: `receipt` for a store install, `sandboxReceipt` for TestFlight.

@@ -41,6 +41,8 @@ if [[ ! -f "$app/Info.plist" ]]; then
 fi
 
 stamp="$(/usr/libexec/PlistBuddy -c "Print :AvenkinDATExperimental" "$app/Info.plist" 2>/dev/null || echo "absent")"
+# Our own unfinished features (Plan OI): a tester build, not for Meta's review or the store.
+ours="$(/usr/libexec/PlistBuddy -c "Print :AvenkinExperimental" "$app/Info.plist" 2>/dev/null || echo "absent")"
 
 modules=()
 for module in MWDATInputs MWDATMotion MWDATSpeech; do
@@ -59,14 +61,24 @@ fi
 
 echo "App: $app"
 echo "Stamp (AvenkinDATExperimental): $stamp"
+echo "Stamp (AvenkinExperimental): $ours"
 if [[ ${#modules[@]} -eq 0 ]]; then
   echo "Experimental modules: none"
 else
   echo "Experimental modules: ${modules[*]}"
 fi
 
+if [[ "$ours" != "YES" && "$ours" != "NO" ]]; then
+  echo "error: the stamp for our own experimental features is '$ours', not YES or NO: this archive was not made from a generated project that stamps it." >&2
+  exit 1
+fi
+
 case "$stamp" in
   NO)
+    if [[ ${#modules[@]} -eq 0 && "$ours" == "YES" ]]; then
+      echo "TESTERS ONLY — OUR EXPERIMENTAL FEATURES ARE IN. Not for Meta's review or the store."
+      exit 0
+    fi
     if [[ ${#modules[@]} -eq 0 ]]; then
       echo "STORE-SAFE"
       exit 0

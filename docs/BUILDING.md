@@ -156,6 +156,30 @@ revision pinned in `Vendor/LlamaCpp/REVISION`, then recorded in `SHA256SUMS`). B
 idempotent — re-running them after the first time costs a second. The llama build needs `cmake`;
 it will tell you rather than installing anything itself.
 
+#### Builds with the experimental features
+
+Unfinished features are left out unless they are asked for, when the project is generated:
+
+```bash
+AVENKIN_EXPERIMENTAL=1 ./Scripts/generate-xcodeproj.sh
+```
+
+Each settings area then ends with an **Experimental** section, and **Advanced › Experimental
+Features** lists them all. Without the variable none of them is drawn or runs, whatever was switched
+on in an earlier build; the saved choices come back with the next build that has them. Generate again
+without the variable to go back.
+
+| Build | Variables |
+|---|---|
+| Tester, everything | `AVENKIN_DAT_EXPERIMENTAL=1` (Meta's experimental APIs, and ours) |
+| Tester, ours only | `AVENKIN_EXPERIMENTAL=1` |
+| For Meta's review | none |
+| App Store, phone only | `OPENGLASSES_PHONE_ONLY=1` (refuses both of the others) |
+
+Xcode Cloud sets neither, so a build it makes for testers has none of them unless
+`AVENKIN_EXPERIMENTAL=1` is added to that workflow's environment. Check an archive before uploading it
+with `Scripts/check-archive-dat-experimental.sh <path.xcarchive>`: it says which of them are in.
+
 #### Continuous integration
 
 Two pipelines build this repository, and they are deliberately built to agree with each other.

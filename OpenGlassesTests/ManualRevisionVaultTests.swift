@@ -22,6 +22,7 @@ final class ManualRevisionVaultTests: XCTestCase {
         try? FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
         UserDefaults.standard.set(true, forKey: "fieldAssistEnabled")
         UserDefaults.standard.set(true, forKey: Self.flagKey)
+        ExperimentalFeaturePolicy.includedForTesting = true
         previousEntitlement = EntitlementTestScope.grant()
         VaultRegistry.shared.resetCache()
     }
@@ -33,6 +34,7 @@ final class ManualRevisionVaultTests: XCTestCase {
         try? FileManager.default.removeItem(at: tempRoot)
         UserDefaults.standard.removeObject(forKey: "fieldAssistEnabled")
         UserDefaults.standard.removeObject(forKey: Self.flagKey)
+        ExperimentalFeaturePolicy.includedForTesting = nil
         EntitlementTestScope.restore(previousEntitlement)
         super.tearDown()
     }

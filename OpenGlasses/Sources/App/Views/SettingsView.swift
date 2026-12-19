@@ -791,16 +791,6 @@ struct HardwarePrivacyView: View {
                     ),
                     info: "Hold your gaze on an object for about two seconds and it's captured to Photos automatically — hands-free, no wake word. Uses on-device object detection while the camera streams; off by default because the detection loop uses extra battery."
                 )
-                NavigationLink {
-                    TempleTapSettingsView(appState: appState)
-                } label: {
-                    HStack {
-                        Label("Temple Taps", systemImage: "hand.tap")
-                        Spacer()
-                        Text(Config.mediaTriggerEnabled ? "On" : "Off")
-                            .foregroundStyle(.secondary)
-                    }
-                }
                 #else
                 // A copy with glasses has the teleprompter on Display & HUD. This copy has no such
                 // page, so it is here, and only here.
@@ -1355,10 +1345,8 @@ struct GlassesSettingsView: View {
 
             // Instant Replay rides the glasses camera's stream, so its switch lives here too.
             InstantReplaySettingsSection(replay: appState.instantReplay)
-            // Meta's beta glasses features, in a flagged TestFlight build only (Plan JV).
-            #if DAT_EXPERIMENTAL
-            DATExperimentalSettingsSection()
-            #endif
+            // Unfinished glasses features, ours and Meta's, in a build that has them (Plans OI, JV).
+            ExperimentalSection(appState: appState, area: .glasses)
         }
         .diagnosticScreen()
         .navigationTitle("Glasses")

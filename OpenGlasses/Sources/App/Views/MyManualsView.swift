@@ -132,6 +132,7 @@ struct MyManualsView: View {
                         }
                     Text(MyManualsPaywallCopy.disclosure).font(.footnote)
                 }
+                ExperimentalSection(appState: appState, area: .myManuals)
             }
         }
         .diagnosticScreen()

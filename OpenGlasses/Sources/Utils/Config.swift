@@ -413,21 +413,19 @@ struct Config {
     /// and worn, and not once the user's own media has played). The key is the original
     /// single-gesture switch's, so a wearer who had it on still has it on.
     static var mediaTriggerEnabled: Bool {
-        UserDefaults.standard.bool(forKey: "mediaTriggerEnabled")
+        ExperimentalFeaturePolicy.isOn(.templeTaps)
     }
 
     static func setMediaTriggerEnabled(_ enabled: Bool) {
-        UserDefaults.standard.set(enabled, forKey: "mediaTriggerEnabled")
+        ExperimentalFeaturePolicy.setOn(.templeTaps, enabled)
     }
 
     /// Plan LT §4: what the temple taps' silent standby player does on a pause command — keep
-    /// playing (the default until the device check settles it) or pause and resume. Developer panel.
+    /// playing (the default until the device check settles it) or pause and resume. Glasses ›
+    /// Experimental.
     static var standbyClaimMode: StandbyClaimPolicy.Mode {
-        UserDefaults.standard.string(forKey: standbyClaimModeKey)
-            .flatMap(StandbyClaimPolicy.Mode.init(rawValue:)) ?? .keepPlaying
+        ExperimentalFeaturePolicy.isOn(.templePauseAfterTap) ? .pauseThenResume : .keepPlaying
     }
-
-    static let standbyClaimModeKey = "standbyClaimMode"
 
     /// What one, two and three temple taps do (Plan GJ).
     static var templeGestureMap: TempleGestureMap {
@@ -602,9 +600,11 @@ struct Config {
     /// cancellation) during dictation, on the engine dictation builds for itself (Plan JM P0).
     /// Never on a Bluetooth route and never on the wake-word listener's shared engine — see
     /// `DictationCapturePolicy`. An experiment: it changes the input format and may add latency,
-    /// so it stays off until measured on the device. The switch is in Settings › Advanced & Support › Advanced › Developer.
-    @UserDefaultsBacked("dictationVoiceProcessingEnabled", default: false)
-    static var dictationVoiceProcessingEnabled: Bool
+    /// so it stays off until measured on the device. The switch is in Voice & Triggers › Experimental.
+    static var dictationVoiceProcessingEnabled: Bool {
+        get { ExperimentalFeaturePolicy.isOn(.dictationVoiceProcessing) }
+        set { ExperimentalFeaturePolicy.setOn(.dictationVoiceProcessing, newValue) }
+    }
 
     /// Keep the last question's audio in memory for the recogniser comparison (Plan JM P3). Off by
     /// default. Memory only, until the next question, the switch going off or the app leaving the
@@ -2700,14 +2700,11 @@ struct Config {
     static let geminiLiveVideoFrameInterval: TimeInterval = 1.0
     static let geminiLiveVideoJPEGQuality: CGFloat = 0.5
 
-    /// Plan LT §6: Gemini Live's start-of-speech sensitivity, `high` unless the Developer panel
-    /// says otherwise. Read at each session's setup.
+    /// Plan LT §6: Gemini Live's start-of-speech sensitivity, `high` unless Voice & Triggers ›
+    /// Experimental says otherwise. Read at each session's setup.
     static var geminiLiveStartSensitivity: GeminiLiveStartSensitivity {
-        UserDefaults.standard.string(forKey: geminiLiveStartSensitivityKey)
-            .flatMap(GeminiLiveStartSensitivity.init(rawValue:)) ?? .high
+        ExperimentalFeaturePolicy.isOn(.geminiLessSensitiveStart) ? .low : .high
     }
-
-    static let geminiLiveStartSensitivityKey = "geminiLiveStartSensitivity"
 
     /// The oldest a navigation hazard callout's source frame may be when it is spoken, in seconds.
     /// The navigation loop ticks every 2.5 s, so 5 s lets a reply one tick late through and drops
@@ -4230,14 +4227,20 @@ struct Config {
     }
 
     /// The wake-word speech gate (full recognition only while somebody talks). Off until P2 shows
-    /// no missed wakes; a Developer panel toggle.
-    @UserDefaultsBacked("wakeSpeechGateEnabled", default: false) static var wakeSpeechGateEnabled: Bool
+    /// no missed wakes; a switch in Voice & Triggers › Experimental.
+    static var wakeSpeechGateEnabled: Bool {
+        get { ExperimentalFeaturePolicy.isOn(.wakeSpeechGate) }
+        set { ExperimentalFeaturePolicy.setOn(.wakeSpeechGate, newValue) }
+    }
 
     /// Plan CU P2 PR2 — acoustic end-of-turn: the bundled on-device Silero detector decides when
     /// the wearer has stopped talking, instead of the silence timer alone. Off until CU P5 tunes
-    /// it on device; a Developer panel toggle. Read once per utterance, so a flip applies from the
+    /// it on device; a switch in Voice & Triggers › Experimental. Read once per utterance, so a flip applies from the
     /// next one and never mid-sentence. Off is exactly the timer-only behaviour.
-    @UserDefaultsBacked("acousticEndOfTurnEnabled", default: false) static var acousticEndOfTurnEnabled: Bool
+    static var acousticEndOfTurnEnabled: Bool {
+        get { ExperimentalFeaturePolicy.isOn(.acousticEndOfTurn) }
+        set { ExperimentalFeaturePolicy.setOn(.acousticEndOfTurn, newValue) }
+    }
 
     /// Measured conversation-mic switch times per device (opaque key), for Automatic reply audio.
     static var micSwitchTimes: SwitchTimeLedger {
@@ -5222,19 +5225,23 @@ struct Config {
     /// revision or with the same text answers once, a `Source:` line names the revision, My
     /// Manuals says once when a book is older than (or the same as) another copy, and a vault's
     /// sync forgets indexed manuals its ledger no longer lists. Off by default until its phone
-    /// run; Settings › Advanced & Support › Advanced › Developer. The revision is read and stored
+    /// run; My Manuals › Experimental. The revision is read and stored
     /// at import either way, which changes nothing by itself.
-    @UserDefaultsBacked("manualRevisionsEnabled", default: false)
-    static var manualRevisionsEnabled: Bool
+    static var manualRevisionsEnabled: Bool {
+        get { ExperimentalFeaturePolicy.isOn(.manualRevisions) }
+        set { ExperimentalFeaturePolicy.setOn(.manualRevisions, newValue) }
+    }
 
     /// Plan NY P2: when a manual search finds little, it also searches shorter ways of asking the
     /// same question, made from the question's own words (`RetrievalQueryVariants`): its content
     /// words, a quoted span, the question without "what is" and the filler before it, each of its
     /// clauses. At most three, only when the question's own words were enough to answer, and every
     /// passage is still judged on those words, so a refusal stays a refusal. Off by default until
-    /// it is measured and tried on a phone; Settings › Advanced & Support › Advanced › Developer.
-    @UserDefaultsBacked("manualQueryVariantsEnabled", default: false)
-    static var manualQueryVariantsEnabled: Bool
+    /// it is measured and tried on a phone; My Manuals › Experimental.
+    static var manualQueryVariantsEnabled: Bool {
+        get { ExperimentalFeaturePolicy.isOn(.manualQueryVariants) }
+        set { ExperimentalFeaturePolicy.setOn(.manualQueryVariants, newValue) }
+    }
 
     /// Plan NY P2 (the owner's decision of 2026-12-08): before a Direct turn on a job searches its
     /// manuals, the turn's own cloud model writes a short manual-worded query for the question
@@ -5242,9 +5249,11 @@ struct Config {
     /// said, the evidence gate judging passages against it too. Cloud models only, never a local
     /// or on-device one; under a 2.5 s limit, after which the words are searched as said. A turn
     /// naming a clause, table, page or code is never reworded. Adds a model call to every turn it
-    /// applies to. Off by default; Settings › Advanced & Support › Advanced › Developer.
-    @UserDefaultsBacked("manualQueryRewriteEnabled", default: false)
-    static var manualQueryRewriteEnabled: Bool
+    /// applies to. Off by default; My Manuals › Experimental.
+    static var manualQueryRewriteEnabled: Bool {
+        get { ExperimentalFeaturePolicy.isOn(.manualQueryRewrite) }
+        set { ExperimentalFeaturePolicy.setOn(.manualQueryRewrite, newValue) }
+    }
 
     /// Plan NY P2: with a rewrite used, search the technician's words as well and merge the two
     /// by rank (`ManualLanguageSearch.merge`, the rewrite's first at equal rank), rather than

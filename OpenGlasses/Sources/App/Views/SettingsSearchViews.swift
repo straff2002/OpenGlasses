@@ -25,7 +25,9 @@ extension SettingsSearchConditions {
             fieldAssistUnlocked: Config.fieldAssistUnlocked,
             fieldAssistOn: Config.fieldAssistEnabled,
             watchInstalled: WatchConnectivityManager.shared.isWatchAppInstalled,
-            myDayOn: Config.myDayEnabled)
+            myDayOn: Config.myDayEnabled,
+            experimental: ExperimentalFeaturePolicy.isIncluded,
+            metaExperimental: DATExperimentalPolicy.isCompiledIn)
     }
 }
 
@@ -235,13 +237,6 @@ struct SettingsIndexDestinationScreen: View {
         case .agenticFeatures:
             return AnyView(AgenticFeaturesView(agentDocs: appState.agentDocs, localLLM: appState.localLLMService)
                 .environmentObject(appState))
-        // Voice & Triggers
-        case .templeTaps:
-            #if AVENKIN_PHONE_ONLY
-            return hidden
-            #else
-            return AnyView(TempleTapSettingsView(appState: appState))
-            #endif
         // Everyday
         case .memory:
             return AnyView(MemoryView(model: appState.memoryFacts.makeScreenModel()))
@@ -282,6 +277,12 @@ struct SettingsIndexDestinationScreen: View {
             return hidden
             #else
             return AnyView(EvenDisplaySettingsView())
+            #endif
+        case .templeTaps:
+            #if AVENKIN_PHONE_ONLY
+            return hidden
+            #else
+            return AnyView(TempleTapSettingsView(appState: appState))
             #endif
         case .appleWatch:
             return AnyView(AppleWatchSettingsView())
@@ -428,6 +429,8 @@ struct SettingsIndexDestinationScreen: View {
         // Advanced
         case .developer:
             return AnyView(DeveloperPanelView(appState: appState))
+        case .experimentalFeatures:
+            return AnyView(ExperimentalFeaturesView(appState: appState))
         case .promptInspector:
             return AnyView(PromptInspectorView(appState: appState))
         case .networkActivity:
