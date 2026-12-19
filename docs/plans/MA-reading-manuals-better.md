@@ -9,9 +9,10 @@ pages (§4); the bench and P4 count words found and words added (§1, P4). Built
 `RegionReadingMeasure` (not wired) and `VisionLayoutPageReader`, with the line reading as its
 fallback. Import now reads scanned PDF pages layout first; photographed pages are read as before.
 **Accepted by the owner 2026-12-19:** 1 page in 5 still reads slightly worse than the line reading
-did (about 1 word in 90). Retrieval was not shown to differ. Owed in P7: table regions to JN's grid
-reading, photographed pages, the device pass (with a check of what the phone's import does when
-Vision stops answering), and §3 and §4 using the regions.
+did (about 1 word in 90). Retrieval was not shown to differ. **Built 2026-12-20:** a manual some pages
+of which could not be read says which, and reads them again on request (below); tested headless, not
+yet seen on a phone with pages that really failed. Owed in P7: table regions to JN's grid reading,
+photographed pages, the device pass (with that check on the phone), and §3 and §4 using the regions.
 **Track:** Manuals, for Field Assist and My Manuals alike: every PDF a vault or a personal library
 imports, every scanned page and every photographed page.
 **Builds on:**
@@ -560,8 +561,8 @@ foreground, the cell cross-check, the privacy copy, `AIFeature` registration.
   title always is), `RegionReadingMeasureTests`, `WordsFoundAddedTests` (identical readings, a dropped
   word, an invented word, repeated words counted with multiplicity, case and punctuation ignored).
 - **Still owed in P7:** table regions to JN's grid reading without a caption, on measurement;
-  photographed pages through the same reader, on measurement; the device pass; §3 and §4 using the
-  regions.
+  photographed pages through the same reader, on measurement; the device pass, with the warning and
+  the second reading seen on a phone where pages really failed; §3 and §4 using the regions.
 - **Built 2026-12-18 (headless; switched on 2026-12-19, below):** the four cores and
   `VisionLayoutPageReader`, at that point not switched on:
   `VaultImporter.defaultScanReader` stays the line reading until the measurement, and switching
@@ -712,9 +713,26 @@ foreground, the cell cross-check, the privacy copy, `AIFeature` registration.
   - **When Vision stops answering.** A page on which the line reading threw, or on which the document
     reading threw and the line reading found nothing, is marked `readingFailed` and is not kept in
     the checkpoint. An import that was interrupted, or that failed because no page read, tries it
-    again on the next run. **Owed:** a document where only some pages failed still finishes
-    importing, with those pages empty and counted only as low confidence. Nothing says they failed
-    or reads them again, and a later re-read of the manual's structure from its kept pages skips it.
+    again on the next run.
+  - **When only some pages were not read (built 2026-12-20).** The import still finishes. The ledger
+    entry lists those pages (`unreadPages`, by PDF page; a page whose image could not be drawn
+    included), and they no longer count as low confidence or as read by recognition. When no page
+    read at all, the refusal says the pages couldn't be read, not that the file has no text.
+    - The manual's row in Custom Vaults and in My Manuals names the pages for as long as it is true,
+      and the message after an index run says it too (`UnreadManualPages`, `UnreadPagesNotice`).
+    - *Read these pages again* reads only those pages, the rest from the kept checkpoint, and updates
+      the manual under the same document id. `DocumentStore.replaceText` writes the new text, page
+      labels and source type in one transaction, with everything embedded before it. Table and chart
+      passages stay the rows they were and are renumbered after the text; `rechunk`, which the
+      location migration uses, drops them for its caller to write again. A passage whose text did not
+      change keeps its vector. Nothing changes when nothing more was read, when a page the index has
+      would be lost, or when the write fails. A changed file is refused.
+    - *Re-index manuals* and *Retry indexing* read them again as well. A reviewed photographed manual
+      has no button.
+    - **Not done:** the pages of a table printed as a picture are not read again, and a later re-read
+      of the manual's structure from its kept pages still skips a manual with unread pages. The
+      screens that build a vault and list manuals without their index summary don't show the warning.
+      Pages that really failed have not been seen on a phone: the tests use a reader that fails.
   - **On the phone (2026-12-19, iPhone Air, iOS 27.4).** The signed Release build installs and
     launches. The headless check (`Scripts/manual-library-benchmark`, the production reader, or the
     line reading with `--line`) read one scanned PDF of six image-only pages, the line reading once

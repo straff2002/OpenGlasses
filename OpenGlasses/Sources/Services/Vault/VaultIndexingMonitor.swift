@@ -82,6 +82,25 @@ final class VaultIndexingMonitor: ObservableObject {
             })
     }
 
+    /// Read one manual's unread pages again (`UnreadManualPages.readAgain`), published as a run of
+    /// its vault like any index, so every screen shows it and stands down while it goes.
+    func readUnreadPages(_ manifest: VaultManifest, file: String, into store: DocumentStore) async throws -> UnreadManualPages.Outcome {
+        begin(vaultId: manifest.id, titles: manifest.documents.filter { $0.file == file }.map(\.title))
+        let background = backgroundTasks.begin(name: "Reading manual pages")
+        defer {
+            backgroundTasks.end(background)
+            end(vaultId: manifest.id)
+        }
+        return try await UnreadManualPages.readAgain(
+            manifest: manifest, file: file, into: store,
+            progress: { [weak self] title, completed, total in
+                self?.progress(vaultId: manifest.id, title: title, completed: completed, total: total)
+            },
+            recognitionProgress: { [weak self] title, done, total in
+                self?.recognition(vaultId: manifest.id, title: title, done: done, total: total)
+            })
+    }
+
     // MARK: - State changes (pure over `runs`; the tests drive these directly)
 
     func begin(vaultId: String, titles: [String]) {
