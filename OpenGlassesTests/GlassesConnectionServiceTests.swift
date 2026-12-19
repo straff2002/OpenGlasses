@@ -694,6 +694,31 @@ final class GlassesConnectionServiceTests: XCTestCase {
         XCTAssertEqual(permissions.asks, 0)
     }
 
+    /// The sequence seen on a phone on 2026-12-19: a connect gives up because the permission check
+    /// fails with nothing listed yet, then the wearer allows camera access from the row. The
+    /// screen went on showing the first message above a line saying access was allowed.
+    func testAllowingCameraAccessAfterAFailedConnectOutdatesItsMessage() async {
+        let permissions = FakePermissionSource()
+        let failure = GlassesCameraPermission.failed(
+            SafeErrorSummary(category: .unknown, detail: PrivacyToken("noDevice")))
+        permissions.standing = failure
+        permissions.answer = failure
+        let (service, _) = await makeRegistered(permissions)
+        await service.requestCameraAccessForConnect()
+        let wordedFrom = service.reachability
+        XCTAssertEqual(wordedFrom.diagnosis, .permissionNeeded)
+
+        await service.checkCameraPermission()
+        XCTAssertFalse(service.reachability.outdatesConnectFailure(wordedFrom: wordedFrom),
+                       "reading it again and failing again leaves the message true")
+
+        permissions.answer = .granted
+        await service.requestCameraAccess()
+        XCTAssertEqual(service.reachability.diagnosis, .noDeviceSeen)
+        XCTAssertFalse(service.isConnected, "the message must not wait for the link")
+        XCTAssertTrue(service.reachability.outdatesConnectFailure(wordedFrom: wordedFrom))
+    }
+
     func testStopObservingForgetsThePermissionToo() async {
         let permissions = FakePermissionSource()
         permissions.standing = .granted

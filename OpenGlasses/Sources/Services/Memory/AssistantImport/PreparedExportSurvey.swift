@@ -1,6 +1,6 @@
 import Foundation
 
-/// An export file, read for "What's in your export" (Plan NZ P2): the memory lines P0 read, the
+/// An export, read for "What's in your export" (Plan NZ P2): the memory lines P0 read, the
 /// conversations, and the survey of them. Held only in the import screen's state, and gone when
 /// the wearer leaves it; nothing here is written anywhere.
 struct PreparedExportSurvey: Identifiable, Hashable, Sendable {
@@ -22,8 +22,8 @@ struct PreparedExportSurvey: Identifiable, Hashable, Sendable {
     static func == (lhs: PreparedExportSurvey, rhs: PreparedExportSurvey) -> Bool { lhs.id == rhs.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 
-    /// The screen to show for one file, or the one sentence to show instead (P1's, when the
-    /// file gave nothing at all). Conversations without memory, and memory without readable
+    /// The screen to show for one export, or the one sentence to show instead (P1's, when it
+    /// gave nothing at all). Conversations without memory, and memory without readable
     /// conversations, both reach the screen, each with a note saying what is missing.
     static func prepare(memory: Result<ExportArchiveReader.Reading, ExportArchiveReader.FailureReason>,
                         conversations: Result<ExportConversationReader.Reading, ExportArchiveReader.FailureReason>,
@@ -52,7 +52,7 @@ struct PreparedExportSurvey: Identifiable, Hashable, Sendable {
             conversations: read, survey: survey))
     }
 
-    /// Reads the export at `url` twice over, once for memory and once for conversations, then
+    /// Reads the export at `url`, a zip or a folder, twice over, once for memory and once for conversations, then
     /// surveys it. Off the main thread; the caller holds any security-scoped access.
     static func read(fileAt url: URL, now: Date, calendar: Calendar) -> Result<PreparedExportSurvey, AssistantImportProblem> {
         prepare(memory: ExportArchiveReader.read(fileAt: url),

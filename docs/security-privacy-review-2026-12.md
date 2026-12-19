@@ -91,7 +91,7 @@ An organisation profile is a signed document, enrolled by QR or link; the techni
 5. **The privacy notice** should say that Documents, including tour documents, stay on the phone, and name what a cloud model receives from a search.
 6. **A "nothing left the phone" test.** Medical routes are proven by the route registry and canary tests (`MedicalEgressCanaryTests`); none has been run as a network capture on a phone during a clinic day. That is the evidence a clinic's privacy officer will ask for.
 7. **Whether Local Only should default on** when Medical mode is switched on, with an explicit choice to turn it off, rather than a separate switch. A product decision.
-8. **When signed tours ship** (Plan NW), review the issuer key list, revocation, and what a QR or link reveals about which tour a phone holds.
+8. **When signed tours ship** (Plan OG, which took over NW), review the issuer key list, revocation, and what a QR or link reveals about which tour a phone holds.
 9. **Memory rewind could be started by the model.** Fixed in this change. The tool keeps the last 10 minutes of what the microphone hears, and the model could start it on its own, with nothing on screen, in a private conversation and in Medical mode. Now the wearer confirms every start, the status card shows it while it runs, Medical mode withholds the tool and stops a running buffer, a private conversation refuses it, and a rewind is transcribed on the phone or not at all.
 
 ## 8. Not verified here

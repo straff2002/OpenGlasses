@@ -41,7 +41,10 @@ plan's age past 4 weeks. When structure finds fewer than two stops, "Work it out
 asks the wearer's model once, after a disclosure, and keeps only stops whose quoted words are in
 the text sent. Live, through `LLMService.completeStructured`; never in Medical Compliance mode or at
 the spend cap. Unit and UI tests pass on a simulator, Release build clean. Strings in the catalog's 15 languages, in their own commit. **Owed for P3:** a
-tour made from a real export answering "what's next?" on a phone, and a VoiceOver pass. P4 deferred. Drafted 2026-12-13, revised the same day
+tour made from a real export answering "what's next?" on a phone, and a VoiceOver pass. **Folder or zip
+built 2026-12-19:** the export button takes the `.zip` or the folder it unpacked to
+(§ Folder or zip). **Owed for it:** a phone check of the picker with a folder, and one of a folder in
+iCloud Drive that is not downloaded yet. P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
@@ -258,7 +261,7 @@ This is the rule the design is built around, and each layer holds without the ot
 - It does not sign in to another provider or fetch anything. The wearer brings the text or the file.
 - It does not import by voice. Saying "import my memory" opens the screen on the phone.
 - It does not train or tune any model on the import.
-- It keeps no copy of the export. The zip is read where it is, through a security-scoped URL;
+- It keeps no copy of the export. The zip or folder is read where it is, through a security-scoped URL;
   candidates, suggestions and conversation titles live in process memory until the wearer keeps
   something or leaves the screen.
 - It does not check an old plan against the world. Opening hours and prices are as the chat had them.
@@ -539,6 +542,40 @@ never a memory fact; and a tour made from a fixture answers "what's next?" on a 
   (each trip mentioned a hotel once and no way of getting there, so the survey found no trips and
   P2's own survey UI tests failed); each planted trip now mentions a hotel twice and a ferry or a
   rail pass.
+
+### Folder or zip
+
+Safari on a Mac unpacks what it downloads, and a tap on a zip in Files on iPhone does too, so many
+people have a folder and no zip. The one button, "Choose the export file or folder", takes either.
+
+**As built (2026-12-19).** `ExportEntrySource` is the list of an export's files (name, size, bytes
+within a limit). `ZipArchiveReader` is one, unchanged; `ExportFolderSource` is the other. Both
+readers go through it, so every layout is recognised in one place and a folder gives the same
+reading as its zip. A zip inside (Claude's zip per category) is opened the same way from a folder.
+The rules for a folder:
+- *Which folder.* The chosen one, if it directly holds a memories or conversations file (JSON or
+  zip). Otherwise the one folder directly inside it that does. Two that do is `severalExports`: two
+  exports are never mixed and none is guessed at. Nothing deeper is looked in, so choosing Downloads
+  only lists names. At most 50,000 names and 500 inner folders are listed; past that it is an
+  unknown layout and nothing is picked.
+- *Which files.* Regular files only: no symbolic links, packages or hidden files, so nothing outside
+  the chosen folder is read. A file is opened only when a reader asks for it, so pictures,
+  recordings and unknown files never are. A file is looked at again as it is opened, in case it
+  became a link or grew.
+- *Limits.* The zip's limits, per file and in all, against the listed size and the real one.
+- *iCloud Drive.* Each needed file is read through `NSFileCoordinator`, one at a time, which waits for
+  that file's download and leaves the media alone. A file that cannot be had is
+  `folderFileUnavailable`. A hidden `.name.icloud` stand-in is listed as the file it stands for, so a
+  part that is not on the phone is never left out without a word.
+- *A Claude export unpacked zip by zip* (a `memories-000` folder beside a `conversations-000` one) is
+  two folders that each hold an export file, so it is `severalExports`. Choosing the `memories-000`
+  folder brings the memory. Joining the two is not attempted.
+
+Tests: `ExportFolderSourceTests`. The real-export checks stand as they were: the ChatGPT numbered
+layout is now seen in a second real export (December 2026), and no Claude export has been checked yet.
+
+**Owed.** On a phone: the Files picker offering both a zip and a folder, the reading of a folder
+chosen there, and a folder in iCloud Drive whose files are not downloaded.
 
 ### P4 — Facts and preferences from the wearer's own messages (optional, decision 2)
 

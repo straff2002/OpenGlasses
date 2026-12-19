@@ -163,7 +163,7 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         static let sharedProject = "Tubeless setup"
     }
 
-    /// The import screen, with "Choose an export file" pressed: the invented export is read in
+    /// The import screen, with "Choose the export file or folder" pressed: the invented export is read in
     /// place of Files, and "What's in your export" opens on it.
     private func openSurvey(_ app: XCUIApplication) {
         let row = element("memory.import", in: app)

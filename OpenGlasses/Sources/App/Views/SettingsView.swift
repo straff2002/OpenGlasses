@@ -1100,7 +1100,8 @@ struct GlassesSettingsView: View {
         return GlassesConnectRow(appState.glassesReachability)
     }
 
-    /// Why the last glasses connect gave up, while nothing has fixed it since. Only the error class
+    /// Why the last glasses connect gave up, while that is still the reason (the glasses' reading
+    /// moving on clears it, and so does trying again). Only the error class
     /// `connectGlasses()` sets: any other error belongs to whatever raised it.
     private var glassesConnectFailure: String? {
         appState.errorMessageIsGlassesConnection ? appState.errorMessage : nil
@@ -1127,7 +1128,7 @@ struct GlassesSettingsView: View {
         guard !isRequestingCameraAccess else { return }
         isRequestingCameraAccess = true
         defer { isRequestingCameraAccess = false }
-        await appState.glassesService.requestCameraAccess()
+        await appState.requestGlassesCameraAccess()
         SessionAnnouncer.say(GlassesConnectRow.announcement(after: appState.glassesService.reachability))
     }
 

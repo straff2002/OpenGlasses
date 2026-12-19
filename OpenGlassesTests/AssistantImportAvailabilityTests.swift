@@ -88,6 +88,38 @@ final class AssistantImportAvailabilityTests: XCTestCase {
         XCTAssertEqual(AssistantImportProblem.maximumFileBytes, 4_294_967_295)
     }
 
+    /// A sparse file, so the test takes no space; and a folder holding it, whose size is not the
+    /// size of anything the reader opens.
+    func testOnlyAFileCanBeTooLargeBeforeItIsRead() throws {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("nz-size-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let small = folder.appendingPathComponent("small.zip")
+        try Data([1, 2, 3]).write(to: small)
+        XCTAssertFalse(AssistantImportProblem.isTooLarge(fileAt: small))
+        let file = folder.appendingPathComponent("large.zip")
+        try Data().write(to: file)
+        let handle = try FileHandle(forWritingTo: file)
+        try handle.truncate(atOffset: UInt64(AssistantImportProblem.maximumFileBytes) + 1)
+        try handle.close()
+        XCTAssertTrue(AssistantImportProblem.isTooLarge(fileAt: file))
+        XCTAssertFalse(AssistantImportProblem.isTooLarge(fileAt: folder))
+    }
+
+    /// Each reason that can be a folder's is true of a folder, and no sentence but the one that
+    /// asks for the zip calls the choice one.
+    func testTheSentencesFitAFileOrAFolder() {
+        XCTAssertTrue(AssistantImportProblem.file(.notAZip).sentence.contains("folder"))
+        XCTAssertTrue(AssistantImportProblem.file(.unreadableFile).sentence.contains("folder"))
+        XCTAssertTrue(AssistantImportProblem.file(.severalExports).sentence.contains("more than one export"))
+        XCTAssertTrue(AssistantImportProblem.file(.folderFileUnavailable).sentence.contains("iCloud Drive"))
+        for reason in ExportArchiveReader.FailureReason.allCases where reason != .notAZip {
+            XCTAssertFalse(AssistantImportProblem.file(reason).sentence.contains("zip"), reason.rawValue)
+        }
+        XCTAssertEqual(AssistantImportProblem.file(.entryTooLarge).sentence, AssistantImportProblem.fileTooLarge.sentence)
+    }
+
     // MARK: - Wording
 
     func testTheRequestAsksForTheShapeTheParserReads() {
