@@ -58,9 +58,22 @@ speaking speed, with no microphone.
   English went from 4.1 s to 1.1 s, with the same final text. Captions now use it in every language the
   long-form transcriber has.
 
+## Checked on a simulated Display (2026-12-20)
+
+A build with `AVENKIN_DAT_MOCK_DISPLAY=1`, launched with `-AvenkinSimulatedDisplayCaptions`, presses
+the Captions button, feeds it finished and live lines, and saves what the lens draws.
+
+- A finished line reached the lens within 0.3 s, and the lens emptied when captions stopped.
+- The first row ran off both sides of the lens, losing its first and last words. Text beside an icon
+  never wrapped, so notifications and Today had the same fault. `MetaDisplayBackend.besideIcon` lets
+  it shrink, and every word now shows.
+
+In the simulator: search, a download through to its tick, the role, a tour's and a stop's language, and
+the tour card's offer to download a missing one.
+
 ## Owed
 
-- The app itself on a phone: the Languages list, Apple's translation download sheet, real speech in a
+- The app itself on a phone: Apple's translation download sheet, real speech in a
   noisy place, and how far behind the speaker each cloud translator runs.
 - TestFlight, with testers who have a Display: captions and the translated line on a real lens. The
   simulated Display only shows what the app sends; it can't show readability, the lens going to sleep,

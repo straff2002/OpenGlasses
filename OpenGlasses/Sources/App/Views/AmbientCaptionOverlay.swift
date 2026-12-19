@@ -22,6 +22,8 @@ struct AmbientCaptionOverlay: View {
     @State private var registryVersion = 0
     @State private var renameSpeakerId: Int?
     @State private var renameText = ""
+    @State private var choosingLanguage = false
+    @ObservedObject private var languages = SpokenLanguageStore.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Captions are the one surface in the app whose *entire* job is to be read, so the type has
@@ -219,7 +221,7 @@ struct AmbientCaptionOverlay: View {
     /// A language that couldn't be used says so here: captions carry on untranslated.
     private var languageSwitch: some View {
         Menu {
-            ForEach(SpokenLanguageStore.shared.languages.filter(\.isInstalled)) { language in
+            ForEach(languages.languages.filter(\.isInstalled)) { language in
                 Button {
                     captionService.listen(for: language.id)
                 } label: {
@@ -230,6 +232,8 @@ struct AmbientCaptionOverlay: View {
                     }
                 }
             }
+            // Always here, or the menu is empty for someone who hasn't downloaded a language.
+            Button { choosingLanguage = true } label: { Label("Language to Listen For", systemImage: "globe") }
         } label: {
             HStack(spacing: 4) {
                 Text(languageLine)
@@ -242,6 +246,18 @@ struct AmbientCaptionOverlay: View {
             .contentShape(Rectangle())
         }
         .accessibilityHint("Changes the language these captions listen for.")
+        .task { if !languages.loaded { await languages.refresh() } }
+        .sheet(isPresented: $choosingLanguage) {
+            NavigationStack {
+                SpokenLanguagesView(selection: Binding(get: { captionService.listeningFor },
+                                                       set: { captionService.listen(for: $0) }),
+                                    noneTitle: String(localized: "Detect it"),
+                                    noneDetail: String(localized: "Needs Gemini Live, or the downloaded speech model for Chinese, Japanese, Korean and English"))
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) { Button("Done") { choosingLanguage = false } }
+                    }
+            }
+        }
     }
 
     private var languageLine: String {

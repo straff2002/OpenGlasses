@@ -83,6 +83,8 @@ struct TourStopsSection: View {
             Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(.secondary)
                 .accessibilityHidden(true)
         }
+        // A plain button answers only where something is drawn, and the middle of the row is empty.
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
