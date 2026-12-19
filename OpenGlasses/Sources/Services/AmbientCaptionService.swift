@@ -591,8 +591,11 @@ class AmbientCaptionService: ObservableObject {
             }
             provider.onUnavailable = { [weak self, weak provider] in
                 guard let self, let provider, self.chosenLanguageTranslator === provider else { return }
+                // Out for this session, so the restart can't come straight back here; then look again,
+                // because a recogniser that failed may still have its model.
                 SpokenLanguageStore.shared.noteMissing(language)
                 if self.isActive { self.startRecognitionSession() }
+                Task { await SpokenLanguageStore.shared.refresh() }
             }
             do {
                 try provider.start(direction: direction)
