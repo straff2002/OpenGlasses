@@ -19,6 +19,16 @@ struct TourStopsSection: View {
 
     private var isInUse: Bool { appState.activePersona?.id == project.id }
 
+    /// Saves at once: the list covers the project screen, whose own saving waits for Back.
+    private var spokenLanguageChoice: Binding<String?> {
+        Binding(get: { tour.spokenLanguage }, set: { language in
+            var plan = tour
+            plan.spokenLanguage = language
+            tour = plan
+            appState.setTour(plan, forPersonaId: project.id)
+        })
+    }
+
     var body: some View {
         Section {
             ForEach(tour.stops) { stop in
@@ -42,7 +52,7 @@ struct TourStopsSection: View {
         }
 
         Section {
-            SpokenLanguageLink(title: "Language spoken", selection: $tour.spokenLanguage,
+            SpokenLanguageLink(title: "Language spoken", selection: spokenLanguageChoice,
                                noneTitle: String(localized: "Not set"),
                                noneDetail: String(localized: "Captions use your Translation settings"))
         } footer: {

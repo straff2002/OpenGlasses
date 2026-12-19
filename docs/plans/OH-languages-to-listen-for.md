@@ -71,6 +71,10 @@ the Captions button, feeds it finished and live lines, and saves what the lens d
 In the simulator: search, a download through to its tick, the role, a tour's and a stop's language, and
 the tour card's offer to download a missing one.
 
+A choice is saved as it is made, not when the list closes: leaving by a tab used to lose it. When a
+downloaded language's recogniser fails, the captions say they couldn't listen for it, not that it
+isn't downloaded, and the next restart tries it again.
+
 ## Owed
 
 - The app itself on a phone: Apple's translation download sheet, real speech in a

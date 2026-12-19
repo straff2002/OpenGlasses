@@ -17,6 +17,21 @@ struct TranslationSettingsView: View {
         NotificationCenter.default.post(name: .captionBackendChanged, object: nil)
     }
 
+    /// Saves as the choice is made. This screen is covered by the list at the time, and `onChange`
+    /// on a covered screen waits for Back, so leaving by a tab instead lost the choice.
+    private var heardLanguageChoice: Binding<String?> {
+        Binding(get: { heardLanguage }, set: { language in
+            heardLanguage = language
+            Config.heardLanguage = language
+            // Choosing a language is asking for it to be translated.
+            if language != nil {
+                enabled = true
+                Config.translationCaptionsEnabled = true
+            }
+            onBackendChange()
+        })
+    }
+
     var body: some View {
         Form {
             if Config.hipaaMode {
@@ -41,15 +56,9 @@ struct TranslationSettingsView: View {
             }
 
             Section {
-                SpokenLanguageLink(title: "They Speak", selection: $heardLanguage,
+                SpokenLanguageLink(title: "They Speak", selection: heardLanguageChoice,
                                    noneTitle: String(localized: "Detect it"),
                                    noneDetail: String(localized: "Needs Gemini Live, or the downloaded speech model for Chinese, Japanese, Korean and English"))
-                    .onChange(of: heardLanguage) { _, newValue in
-                        Config.heardLanguage = newValue
-                        // Choosing a language is asking for it to be translated.
-                        if newValue != nil, !enabled { enabled = true }
-                        onBackendChange()
-                    }
                 LabeledContent("Translated By", value: translatorName)
             } footer: {
                 Text("Choose a language to download it and listen for it on this phone. It stays chosen until you change it. Change what translates it under Assistant, then Roles.")

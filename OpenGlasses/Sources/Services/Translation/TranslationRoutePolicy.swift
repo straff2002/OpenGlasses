@@ -49,6 +49,8 @@ enum TranslationRoute: Equatable {
 
 enum TranslationUnavailable: Equatable {
     case notDownloaded(String)
+    /// The language is here, but listening for it just failed.
+    case couldNotListen(String)
     case nothingToListenWith
     case twoWayNeedsDetection
 }
@@ -65,6 +67,8 @@ enum TranslationRoutePolicy {
         /// The language to listen for, or nil to detect it.
         var language: String?
         var languageInstalled = false
+        /// The language's recogniser has just failed, so it isn't tried again straight away.
+        var languageFailed = false
         var geminiConfigured = false
         var detectorReady = false
     }
@@ -78,13 +82,15 @@ enum TranslationRoutePolicy {
         if case .model(let id) = inputs.choice, !staysOnPhone { translator = .model(id) }
 
         // One recogniser hears one language, so a two-way conversation has to detect.
-        if !inputs.twoWay, let language = inputs.language, inputs.languageInstalled {
+        if !inputs.twoWay, let language = inputs.language, inputs.languageInstalled, !inputs.languageFailed {
             return .phone(.language(language), translator)
         }
         if inputs.choice == .automatic, gemini { return .geminiLive }
         // Detecting in place of a chosen language that isn't here would caption it as another one.
         if inputs.detectorReady, inputs.twoWay || inputs.language == nil { return .phone(.detecting, translator) }
         if inputs.twoWay { return .unavailable(.twoWayNeedsDetection) }
-        return .unavailable(inputs.language.map(TranslationUnavailable.notDownloaded) ?? .nothingToListenWith)
+        guard let language = inputs.language else { return .unavailable(.nothingToListenWith) }
+        // Saying "isn't downloaded" about one that is sends the wearer to fix the wrong thing.
+        return .unavailable(inputs.languageInstalled ? .couldNotListen(language) : .notDownloaded(language))
     }
 }

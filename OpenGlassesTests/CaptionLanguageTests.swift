@@ -104,6 +104,16 @@ final class CaptionLanguageTests: XCTestCase {
         XCTAssertEqual(route(.onPhone, installed: false, detector: true), .unavailable(.notDownloaded("vi-VN")))
     }
 
+    func testALanguageThatFailedIsNotCalledMissing() {
+        func route(_ choice: TranslationRoleChoice, installed: Bool, gemini: Bool) -> TranslationRoute {
+            TranslationRoutePolicy.route(.init(choice: choice, language: "vi-VN", languageInstalled: installed,
+                                               languageFailed: true, geminiConfigured: gemini))
+        }
+        XCTAssertEqual(route(.onPhone, installed: true, gemini: true), .unavailable(.couldNotListen("vi-VN")))
+        XCTAssertEqual(route(.automatic, installed: true, gemini: true), .geminiLive)
+        XCTAssertEqual(route(.onPhone, installed: false, gemini: true), .unavailable(.notDownloaded("vi-VN")))
+    }
+
     func testTwoWayDetects() {
         XCTAssertEqual(route(.onPhone, detector: true, twoWay: true), .phone(.detecting, .apple))
         XCTAssertEqual(route(.automatic, twoWay: true), .geminiLive)

@@ -10,8 +10,9 @@ final class ChosenLanguageTranslationProvider: TranslationCaptionProvider {
     var onSegment: ((TranslationSegment) -> Void)?
     /// The line being heard, not translated yet. For the phone's screen only.
     var onHearing: ((String) -> Void)?
-    /// The language's model is not on the phone after all, or the recogniser failed.
-    var onUnavailable: (() -> Void)?
+    /// Listening has ended by itself: the language's model is not on the phone after all
+    /// (`modelMissing`), or the recogniser failed.
+    var onUnavailable: ((_ modelMissing: Bool) -> Void)?
 
     private let language: String
     private let translator: any CaptionTextTranslator
@@ -39,11 +40,11 @@ final class ChosenLanguageTranslationProvider: TranslationCaptionProvider {
             case .final(let text): self.heard(text)
             }
         }
-        engine.onUnavailable = { [weak self] _ in self?.giveUp() }
+        engine.onUnavailable = { [weak self] _ in self?.giveUp(modelMissing: true) }
         engine.onFailure = { [weak self] error in
             PrivacyLog.speech(.liveTranslation, .recognitionFailed, detail: PrivacyToken("chosenLanguage"),
                               error: SafeErrorSummary(error))
-            self?.giveUp()
+            self?.giveUp(modelMissing: false)
         }
         engine.start(locale: Locale(identifier: language), contextualStrings: [], anyTranscriber: true)
     }
@@ -53,10 +54,10 @@ final class ChosenLanguageTranslationProvider: TranslationCaptionProvider {
         engine.stop()
     }
 
-    private func giveUp() {
+    private func giveUp(modelMissing: Bool) {
         guard running else { return }
         running = false
-        onUnavailable?()
+        onUnavailable?(modelMissing)
     }
 
     func heard(_ text: String) {

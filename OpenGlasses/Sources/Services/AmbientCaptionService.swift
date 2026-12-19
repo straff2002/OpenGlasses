@@ -69,6 +69,8 @@ class AmbientCaptionService: ObservableObject {
     @Published private(set) var listeningFor: String?
     /// Why these captions are not being translated though they were meant to be.
     @Published private(set) var translationProblem: TranslationUnavailable?
+    /// Set only across the restart that follows a chosen language's recogniser failing.
+    private var languageFailed = false
     /// The wearer's own switch of language, for this captions session only.
     private var languageOverride: String?
     /// Set by AppState: the language the tour in use is in, if it names one.
@@ -555,6 +557,7 @@ class AmbientCaptionService: ObservableObject {
             choice: translationRole,
             language: choice.language,
             languageInstalled: choice.language.map { SpokenLanguageStore.shared.isInstalled($0) } ?? false,
+            languageFailed: languageFailed,
             geminiConfigured: Config.isTranslationCloudConfigured,
             detectorReady: onDeviceASR.isReady))
         let direction = TranslationRouting.currentDirection()
@@ -589,13 +592,13 @@ class AmbientCaptionService: ObservableObject {
                 guard let self, self.isActive else { return }
                 self.currentCaption = text
             }
-            provider.onUnavailable = { [weak self, weak provider] in
+            provider.onUnavailable = { [weak self, weak provider] modelMissing in
                 guard let self, let provider, self.chosenLanguageTranslator === provider else { return }
-                // Out for this session, so the restart can't come straight back here; then look again,
-                // because a recogniser that failed may still have its model.
-                SpokenLanguageStore.shared.noteMissing(language)
+                // Out for this restart, so it can't come straight back here. A later one tries again.
+                if modelMissing { SpokenLanguageStore.shared.noteMissing(language) } else { self.languageFailed = true }
                 if self.isActive { self.startRecognitionSession() }
-                Task { await SpokenLanguageStore.shared.refresh() }
+                self.languageFailed = false
+                if modelMissing { Task { await SpokenLanguageStore.shared.refresh() } }
             }
             do {
                 try provider.start(direction: direction)
