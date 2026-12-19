@@ -1369,7 +1369,9 @@ private struct CaptionsTile: View {
     var body: some View {
         BarButton(
             icon: captions.isActive ? "captions.bubble.fill" : "captions.bubble",
-            label: captions.isActive ? String(localized: "Captions On") : String(localized: "Captions"),
+            // The same word on or off: the highlight and the filled icon show which, and a longer
+            // label is cut short at larger text sizes.
+            label: String(localized: "Captions"),
             isActive: captions.isActive
         ) {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
