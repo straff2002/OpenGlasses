@@ -28,10 +28,12 @@ GROUPS = {
                          "ProcedureStepScreenTests"],
     "day-debrief": ["GoalsActivityAccessibilityTests", "JobDebriefScreenshotTests",
                     "AdaptiveWorkspaceUITests", "PreparedCardUITests"],
+    # 21 minutes for the whole job on 17 December 2026, the shortest then. The tour file suite is
+    # estimated at 4 (4 launches, 2 audits).
     "conversation-setup": ["OnboardingAccessibilityTests", "ManagedOnboardingUITests",
                            "SessionSurfaceAccessibilityTests", "ConversationPageTests",
                            "PrivateConversationUITests", "LiveHintsAccessibilityTests",
-                           "RealtimeModelSetupUITests"],
+                           "RealtimeModelSetupUITests", "TourFileUITests"],
     # The shortest group: 18-19 minutes for the whole job on 2 and 13 December 2026. The glasses
     # family suite is estimated at 5 (3 launches, 8 audits); the memory import suite at 3
     # (1 launch, 4 audits).

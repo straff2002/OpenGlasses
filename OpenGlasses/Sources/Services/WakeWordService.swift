@@ -260,7 +260,7 @@ class WakeWordService: NSObject, ObservableObject {
     /// Dynamic stop phrases that include all persona wake words
     private var allStopPhrases: [String] {
         var phrases = stopPhrases
-        for persona in Config.enabledPersonas {
+        for persona in Config.enabledPersonas where !persona.wakePhrase.isEmpty {
             let base = persona.wakePhrase.replacingOccurrences(of: "hey ", with: "")
             phrases.append("\(persona.wakePhrase) stop")
             phrases.append("\(base) stop")
@@ -1979,7 +1979,7 @@ class WakeWordService: NSObject, ObservableObject {
     /// script, each of those as that recogniser would spell it (`WakePhraseScript`). An
     /// alternative made of ordinary words in the recogniser's language is start-only (Plan LT §5).
     private var wakeCandidates: [WakePhraseMatcher.Candidate] {
-        let configured = Config.enabledPersonas.flatMap { persona in
+        let configured = Config.enabledPersonas.filter { !$0.wakePhrase.isEmpty }.flatMap { persona in
             [WakePhraseMatcher.Candidate(phrase: persona.wakePhrase)] +
             persona.alternativeWakePhrases.map {
                 WakePhraseMatcher.Candidate(phrase: $0, primary: persona.wakePhrase)
