@@ -252,7 +252,7 @@ struct AmbientCaptionOverlay: View {
         case .notDownloaded(let language):
             return String(localized: "Not translating: \(SpokenLanguageCatalog.shortName(language)) isn't downloaded")
         case .twoWayNeedsDetection:
-            return String(localized: "Not translating: two-way needs Gemini Live or the downloaded recogniser")
+            return String(localized: "Not translating: two-way needs Gemini Live or the downloaded speech model")
         case .nothingToListenWith, nil:
             return String(localized: "Not translating: choose a language")
         }

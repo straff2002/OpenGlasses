@@ -42,7 +42,7 @@ struct TranslationSettingsView: View {
             Section {
                 SpokenLanguageLink(title: "They Speak", selection: $heardLanguage,
                                    noneTitle: String(localized: "Detect it"),
-                                   noneDetail: String(localized: "Needs Gemini Live, or the downloaded recogniser for Chinese, Japanese, Korean and English"))
+                                   noneDetail: String(localized: "Needs Gemini Live, or the downloaded speech model for Chinese, Japanese, Korean and English"))
                     .onChange(of: heardLanguage) { _, newValue in
                         Config.heardLanguage = newValue
                         onBackendChange()
@@ -136,7 +136,7 @@ struct TranslationSettingsView: View {
                 Text("Gemini Live")
             } footer: {
                 Text("""
-                When Gemini Live translates, raw audio is streamed to Google's Gemini API — \
+                Raw audio is streamed to Google's Gemini API for transcription and translation — \
                 including the voices of anyone nearby, not just you. Many places \
                 (two-party-consent jurisdictions) require everyone's consent before their speech \
                 is recorded, and Google may retain or use audio under its own terms. Only enable \
