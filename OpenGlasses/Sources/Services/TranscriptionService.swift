@@ -285,6 +285,9 @@ class TranscriptionService: ObservableObject {
         // thread now, so setup is async. Keep `startRecording()` synchronous (its ~8 callers are
         // unchanged): mark recording optimistically, run setup on the next tick, roll back on failure.
         isRecording = true
+        // Whoever asked (a button, a tap, the watch, a follow-up, the agent's question), the wake
+        // listener stands down first: its recognizer and this one end each other.
+        sharedAudioEngineProvider?.yieldRecognizerToTurn()
         Task { @MainActor in
             do {
                 do {

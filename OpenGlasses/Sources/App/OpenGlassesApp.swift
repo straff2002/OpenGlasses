@@ -11003,6 +11003,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Restart the wake-word listener after settings changes that affect it (Direct mode only).
     func restartWakeWordIfDirect() {
         guard currentMode == .direct else { return }
+        // Not under a conversation: closing a settings screen would stop the engine it is being
+        // dictated on. Its end re-arms the listener, which reads the settings afresh.
+        guard !inConversation else { return }
         Task {
             wakeWordService.stopListening()
             try? await Task.sleep(nanoseconds: 300_000_000)
