@@ -53,13 +53,34 @@ enum TourScope {
         return "stop: " + stops.map(\.title).joined(separator: ", ")
     }
 
-    /// One line for the prompt naming the tour and its current stop, or nil with no stops.
-    static func promptLine(projectName: String, plan: TourPlan) -> String? {
+    /// How old a plan from an old conversation (`TourPlan.plannedOn`, Plan NZ P3) may be before
+    /// the prompt line says its age: past this, prices, opening times and bookings in it are said
+    /// as planned then, not as current.
+    static let planAgeNoticeWeeks = 4
+
+    /// One line for the prompt naming the tour and its current stop, or nil with no stops. A plan
+    /// written more than `planAgeNoticeWeeks` before `now` adds its age.
+    static func promptLine(projectName: String, plan: TourPlan, now: Date = Date()) -> String? {
         guard let stop = plan.currentStop, let position = plan.currentPosition else { return nil }
         let count = plan.stops.count
         let noun = count == 1 ? "stop" : "stops"
-        return "This project is a tour, \"\(projectName)\", with \(count) \(noun). The current stop is " +
+        let line = "This project is a tour, \"\(projectName)\", with \(count) \(noun). The current stop is " +
             "\(position) of \(count): \"\(stop.title)\". Answer from the current stop's documents first; " +
             "when a passage comes from another stop, say which."
+        guard let age = planAge(plan.plannedOn, now: now) else { return line }
+        return line + " The plan was written \(age) ago in a conversation with another assistant: give its " +
+            "prices, opening times and bookings as planned then, not as current."
+    }
+
+    /// "5 weeks", "3 months", "2 years": the plan's age when it is past `planAgeNoticeWeeks`, else
+    /// nil. English, like the rest of the prompt line.
+    static func planAge(_ plannedOn: Date?, now: Date) -> String? {
+        guard let plannedOn else { return nil }
+        let days = Int(now.timeIntervalSince(plannedOn) / 86_400)
+        guard days > planAgeNoticeWeeks * 7 else { return nil }
+        func counted(_ value: Int, _ unit: String) -> String { "\(value) \(unit)\(value == 1 ? "" : "s")" }
+        if days < 9 * 7 { return counted(days / 7, "week") }
+        if days < 730 { return counted(days / 30, "month") }
+        return counted(days / 365, "year")
     }
 }

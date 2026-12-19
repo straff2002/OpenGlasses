@@ -40,9 +40,17 @@ final class MemoryFactServices {
                           initialQuery: query, importSession: importSession)
     }
 
+    /// Plan NZ P3: where a tour or a project made from an old conversation goes. Set by the app
+    /// (its document store and model); nil leaves the survey's rows informational.
+    var projectMaker: AssistantImportProjectMaker?
+
     /// Plan NZ P1: where "Bring memory from another assistant" writes — the same semantic store
     /// and knowledge graph this screen reads. Nil without a semantic store.
     var importSession: AssistantImportSession? {
-        stores.semantic.map { AssistantImportSession(store: $0, brain: stores.brain) }
+        stores.semantic.map {
+            var session = AssistantImportSession(store: $0, brain: stores.brain)
+            session.projectMaker = projectMaker
+            return session
+        }
     }
 }

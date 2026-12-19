@@ -9446,6 +9446,100 @@
         }
       }
     },
+    "%@ can try to find the stops, on this iPhone. Nothing is sent. Its answer only points at the text: each stop keeps the old assistant's own words." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لـ %@ محاولة العثور على المحطات على هذا iPhone. لا يُرسل أي شيء. تشير إجابته إلى النص فقط: تحتفظ كل محطة بكلمات المساعد السابق كما هي."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ puede intentar encontrar las paradas, en este iPhone. No se envía nada. Su respuesta solo señala el texto: cada parada conserva las propias palabras del antiguo asistente."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ puede intentar encontrar las paradas, en este iPhone. No se envía nada. Su respuesta solo señala el texto: cada parada conserva las propias palabras del antiguo asistente."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ peut essayer de trouver les étapes, sur cet iPhone. Rien n’est envoyé. Sa réponse ne fait que pointer vers le texte : chaque étape garde les propres mots de l’ancien assistant."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ megpróbálhatja megtalálni az állomásokat ezen az iPhone-on. Semmi nem lesz elküldve. A válasza csak a szövegre mutat: minden állomás a korábbi asszisztens saját szavait őrzi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ può provare a trovare le tappe, su questo iPhone. Non viene inviato nulla. La sua risposta indica solo il testo: ogni tappa mantiene le parole stesse del vecchio assistente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@が、このiPhone上で立ち寄り先を探せます。何も送信されません。回答はテキストの箇所を示すだけで、各立ち寄り先には以前のアシスタント自身の言葉がそのまま残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) 이 iPhone에서 경유지를 찾아볼 수 있습니다. 아무것도 전송되지 않습니다. 답변은 텍스트의 위치만 가리키며, 각 경유지에는 이전 어시스턴트가 쓴 말이 그대로 남습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kan proberen de etappes te vinden, op deze iPhone. Er wordt niets verzonden. Het antwoord wijst alleen naar de tekst: elke etappe behoudt de eigen woorden van de oude assistent."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pode tentar encontrar as paradas, neste iPhone. Nada é enviado. A resposta só aponta para o texto: cada parada mantém as próprias palavras do assistente antigo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ может попробовать найти остановки на этом iPhone. Ничего не отправляется. Ответ лишь указывает на текст: каждая остановка сохраняет собственные слова прежнего ассистента."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ може спробувати знайти зупинки на цьому iPhone. Нічого не надсилається. Відповідь лише вказує на текст: кожна зупинка зберігає власні слова попереднього асистента."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ اسی iPhone پر پڑاؤ ڈھونڈنے کی کوشش کر سکتا ہے۔ کچھ نہیں بھیجا جاتا۔ اس کا جواب صرف متن کی طرف اشارہ کرتا ہے: ہر پڑاؤ میں پرانے اسسٹنٹ کے اپنے الفاظ رہتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 可以在这部 iPhone 上尝试找出站点。不会发送任何内容。它的回答只会指向文本：每个站点都保留旧助手自己的原话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 可以在這支 iPhone 上嘗試找出站點。不會傳送任何內容。它的回答只會指向文字：每個站點都保留舊助理自己的原話。"
+          }
+        }
+      }
+    },
     "%@ can't analyze photos — using %@ for this picture." : {
       "localizations" : {
         "ar" : {
@@ -59535,6 +59629,334 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 項未完成"
+          }
+        }
+      }
+    },
+    "%lld stops it gave weren't in the conversation's text and were left out." : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld محطات ذكرها النموذج لم تكن في نص المحادثة فاستُبعدت."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld محطة ذكرها النموذج لم تكن في نص المحادثة فاستُبعدت."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld محطة ذكرها النموذج لم تكن في نص المحادثة فاستُبعدت."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld محطة ذكرها النموذج لم تكن في نص المحادثة فاستُبعدت."
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld محطتان ذكرهما النموذج لم تكونا في نص المحادثة فاستُبعدتا."
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld محطة ذكرها النموذج لم تكن في نص المحادثة فاستُبعدت."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paradas indicadas por el modelo no estaban en el texto de la conversación y se dejaron fuera."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parada indicada por el modelo no estaba en el texto de la conversación y se dejó fuera."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paradas indicadas por el modelo no estaban en el texto de la conversación y se dejaron fuera."
+                }
+              }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paradas indicadas por el modelo no estaban en el texto de la conversación y se dejaron fuera."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parada indicada por el modelo no estaba en el texto de la conversación y se dejó fuera."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paradas indicadas por el modelo no estaban en el texto de la conversación y se dejaron fuera."
+                }
+              }
+            }
+          }
+        },
+        "fr-CA" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld d’étapes indiquées par le modèle ne figuraient pas dans le texte de la conversation et ont été laissées de côté."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld étape indiquée par le modèle ne figurait pas dans le texte de la conversation et a été laissée de côté."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld étapes indiquées par le modèle ne figuraient pas dans le texte de la conversation et ont été laissées de côté."
+                }
+              }
+            }
+          }
+        },
+        "hu" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld általa megadott állomás nem szerepelt a beszélgetés szövegében, ezért kimaradt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld általa megadott állomás nem szerepelt a beszélgetés szövegében, ezért kimaradt."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld di tappe indicate dal modello non erano nel testo della conversazione e sono state escluse."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tappa indicata dal modello non era nel testo della conversazione ed è stata esclusa."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tappe indicate dal modello non erano nel testo della conversazione e sono state escluse."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "モデルが示した立ち寄り先のうち%lld件は会話のテキストになかったため、除外しました。"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "모델이 제시한 경유지 중 %lld개는 대화 텍스트에 없어서 제외했습니다."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld etappe die het model gaf, stond niet in de tekst van het gesprek en is weggelaten."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld etappes die het model gaf, stonden niet in de tekst van het gesprek en zijn weggelaten."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld de paradas indicadas pelo modelo não estavam no texto da conversa e ficaram de fora."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parada indicada pelo modelo não estava no texto da conversa e ficou de fora."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paradas indicadas pelo modelo não estavam no texto da conversa e ficaram de fora."
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld остановки, которые назвала модель, не найдены в тексте разговора и пропущены."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld остановок, которые назвала модель, не найдены в тексте разговора и пропущены."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld остановка, которую назвала модель, не найдена в тексте разговора и пропущена."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld остановки, которые назвала модель, не найдены в тексте разговора и пропущены."
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld зупинки, які назвала модель, не знайдено в тексті розмови, і їх пропущено."
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld зупинок, які назвала модель, не знайдено в тексті розмови, і їх пропущено."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld зупинку, яку назвала модель, не знайдено в тексті розмови, і її пропущено."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld зупинки, які назвала модель, не знайдено в тексті розмови, і їх пропущено."
+                }
+              }
+            }
+          }
+        },
+        "ur" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ماڈل کا بتایا ہوا %lld پڑاؤ گفتگو کے متن میں نہیں تھا اور چھوڑ دیا گیا۔"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ماڈل کے بتائے ہوئے %lld پڑاؤ گفتگو کے متن میں نہیں تھے اور چھوڑ دیے گئے۔"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "它给出的 %lld 个站点不在对话文本中，已被略去。"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "它給出的 %lld 個站點不在對話文字中，已被略去。"
+                }
+              }
+            }
           }
         }
       }
@@ -120997,6 +121419,100 @@
         }
       }
     },
+    "Also kept" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محفوظ أيضًا"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También se conservan"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También se conservan"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Également conservés"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szintén megtartva"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservati anche"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "併せて保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함께 보관됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ook bewaard"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Também mantidos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Также сохранено"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Також збережено"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ بھی رکھا گیا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同时保留"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一併保留"
+          }
+        }
+      }
+    },
     "Also listening for: %@" : {
       "localizations" : {
         "ar" : {
@@ -155847,6 +156363,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "返回局部"
+          }
+        }
+      }
+    },
+    "Back to your export" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العودة إلى ملف التصدير"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a tu exportación"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a tu exportación"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour à votre exportation"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vissza az exportjához"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna alla tua esportazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エクスポートの内容に戻る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내보내기에 담긴 내용으로 돌아가기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terug naar wat er in uw export staat"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar à sua exportação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад к вашему экспорту"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назад до вашого експорту"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اپنی ایکسپورٹ پر واپس جائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回导出中包含的内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回匯出中包含的內容"
           }
         }
       }
@@ -200669,6 +201279,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請先選擇一個 AI 模型。"
+          }
+        }
+      }
+    },
+    "Choose an AI model in Settings to have it find the stops." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر نموذج ذكاء اصطناعي في «الإعدادات» ليعثر على المحطات."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un modelo de IA en Ajustes para que encuentre las paradas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige un modelo de IA en Configuración para que encuentre las paradas."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un modèle d’IA dans Réglages pour qu’il trouve les étapes."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Válasszon AI modellt a Beállításokban, hogy megkeresse az állomásokat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli un modello di IA in Impostazioni perché trovi le tappe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ち寄り先を探させるには、設定でAIモデルを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경유지를 찾게 하려면 설정에서 AI 모델을 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een AI-model in Instellingen om het de etappes te laten vinden."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha um modelo de IA em Configurações para que ele encontre as paradas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите модель ИИ в «Настройках», чтобы она нашла остановки."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть модель ШІ в «Налаштуваннях», щоб вона знайшла зупинки."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پڑاؤ ڈھونڈنے کے لیے ترتیبات میں ایک AI ماڈل منتخب کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在设置中选择一个 AI 模型，让它找出站点。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在設定中選擇一個 AI 模型，讓它找出站點。"
           }
         }
       }
@@ -277877,6 +278581,100 @@
         }
       }
     },
+    "Drop" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استبعاد"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kihagyás"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제외"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weglaten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибрати"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نکالیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
+          }
+        }
+      }
+    },
     "Drop near-duplicate frames" : {
       "localizations" : {
         "ar" : {
@@ -279852,6 +280650,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每次檢查都會執行真實路徑——相機拍照，人工智慧回答小型問題，鏡頭渲染卡片。"
+          }
+        }
+      }
+    },
+    "Each document starts by saying which assistant it came from and when, so its prices and times are read as planned then. Nothing is added to your memory." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ كل مستند بذكر المساعد الذي جاء منه ومتى، لتُفهم أسعاره وأوقاته على أنها ما كان مخططًا له آنذاك. لا يُضاف شيء إلى ذاكرتك."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada documento empieza diciendo de qué asistente viene y cuándo, para que sus precios y horarios se lean como lo planeado entonces. No se añade nada a tu memoria."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada documento empieza diciendo de qué asistente viene y cuándo, para que sus precios y horarios se lean como lo planeado entonces. No se agrega nada a tu memoria."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque document commence par indiquer de quel assistant il provient et quand, pour que ses prix et ses heures soient lus comme prévus à ce moment-là. Rien n’est ajouté à votre mémoire."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minden dokumentum azzal kezdődik, hogy melyik asszisztenstől és mikor származik, így az árak és időpontok benne az akkori tervként értendők. Semmi nem kerül a memóriájába."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni documento inizia dicendo da quale assistente proviene e quando, così prezzi e orari vengono letti come previsti allora. Non viene aggiunto nulla alla tua memoria."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各ドキュメントの冒頭には、どのアシスタントからいつ得たものかが書かれるため、価格や時刻は当時の計画として読まれます。メモリには何も追加されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 문서는 어느 어시스턴트에서 언제 나온 것인지로 시작하므로, 가격과 시간은 그때 계획된 것으로 읽힙니다. 메모리에는 아무것도 추가되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk document begint met van welke assistent het komt en wanneer, zodat de prijzen en tijden worden gelezen zoals ze toen gepland waren. Er wordt niets aan uw geheugen toegevoegd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada documento começa dizendo de qual assistente veio e quando, para que os preços e horários sejam lidos como planejados na época. Nada é adicionado à sua memória."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый документ начинается с того, от какого ассистента он и когда, чтобы цены и время в нём читались как запланированные тогда. В вашу память ничего не добавляется."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кожен документ починається з того, від якого асистента він і коли, щоб ціни й час у ньому читалися як заплановані тоді. До вашої пам’яті нічого не додається."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ہر دستاویز یہ بتا کر شروع ہوتی ہے کہ وہ کس اسسٹنٹ سے اور کب آئی، تاکہ اس کی قیمتیں اور اوقات اُس وقت کے منصوبے کے طور پر پڑھے جائیں۔ آپ کی میموری میں کچھ شامل نہیں کیا جاتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个文档开头都会说明它来自哪个助手以及时间，因此其中的价格和时间会被理解为当时的计划。不会向你的记忆添加任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每份文件開頭都會說明它來自哪個助理以及時間，因此其中的價格和時間會被理解為當時的計畫。不會在你的記憶中加入任何內容。"
           }
         }
       }
@@ -322680,6 +323572,100 @@
         }
       }
     },
+    "Find it under Personas in Settings, where you can start using it, set its dates and add places." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستجده ضمن «الشخصيات» في «الإعدادات»، حيث يمكنك البدء في استخدامه وتحديد تواريخه وإضافة أماكن."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuéntralo en Personas, en Ajustes, donde puedes empezar a usarlo, fijar sus fechas y añadir lugares."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encuéntralo en Personas, en Configuración, donde puedes empezar a usarlo, fijar sus fechas y agregar lugares."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retrouvez-le sous Personnages dans Réglages, où vous pouvez commencer à l’utiliser, fixer ses dates et ajouter des lieux."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Beállításokban, a Personák között találja, ahol elkezdheti használni, megadhatja a dátumait, és helyeket adhat hozzá."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo trovi in Personalità nelle Impostazioni, dove puoi iniziare a usarlo, impostarne le date e aggiungere luoghi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定の「ペルソナ」にあります。そこで使用を開始したり、日付を設定したり、場所を追加したりできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정의 페르소나에서 찾을 수 있으며, 여기서 사용을 시작하고 날짜를 설정하고 장소를 추가할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U vindt het onder Persona's in Instellingen, waar u het kunt gaan gebruiken, de datums kunt instellen en locaties kunt toevoegen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontre-o em Personas nas Configurações, onde você pode começar a usá-lo, definir as datas e adicionar lugares."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Он находится в разделе «Персоны» в «Настройках», где можно начать им пользоваться, задать его даты и добавить места."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Його можна знайти в розділі «Персони» в «Налаштуваннях», де можна почати ним користуватися, задати його дати й додати місця."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسے ترتیبات میں پرسوناز کے تحت تلاش کریں، جہاں آپ اسے استعمال کرنا شروع کر سکتے ہیں، اس کی تاریخیں مقرر کر سکتے ہیں اور مقامات شامل کر سکتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可在设置的“角色”中找到它，你可以在那里开始使用它、设置日期并添加地点。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可在設定的「角色」中找到它，你可以在那裡開始使用它、設定日期並加入地點。"
+          }
+        }
+      }
+    },
     "Find me in Workiz" : {
       "localizations" : {
         "ar" : {
@@ -323240,6 +324226,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從包裝上找到你需要的那一項資訊。"
+          }
+        }
+      }
+    },
+    "Find the stops" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العثور على المحطات"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontrar las paradas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontrar las paradas"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver les étapes"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Állomások keresése"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trova le tappe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ち寄り先を探す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경유지 찾기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etappes zoeken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encontrar as paradas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найти остановки"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знайти зупинки"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پڑاؤ ڈھونڈیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找出站点"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找出站點"
           }
         }
       }
@@ -338062,6 +339142,382 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從%1$@到%2$@：%3$@。"
+          }
+        }
+      }
+    },
+    "From a ChatGPT conversation, %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من محادثة في ChatGPT، %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De una conversación de ChatGPT, %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De una conversación de ChatGPT, %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiré d’une conversation ChatGPT, %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy ChatGPT-beszélgetésből, %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da una conversazione di ChatGPT, %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のChatGPTの会話から。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 ChatGPT 대화에서 가져온 내용입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uit een ChatGPT-gesprek, %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uma conversa do ChatGPT, %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из разговора в ChatGPT, %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З розмови в ChatGPT, %@."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT کی ایک گفتگو سے، %@۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 %@ 的一段 ChatGPT 对话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自 %@ 的一段 ChatGPT 對話。"
+          }
+        }
+      }
+    },
+    "From a ChatGPT conversation." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من محادثة في ChatGPT."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De una conversación de ChatGPT."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De una conversación de ChatGPT."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiré d’une conversation ChatGPT."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy ChatGPT-beszélgetésből."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da una conversazione di ChatGPT."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPTの会話から。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT 대화에서 가져온 내용입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uit een ChatGPT-gesprek."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uma conversa do ChatGPT."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из разговора в ChatGPT."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З розмови в ChatGPT."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChatGPT کی ایک گفتگو سے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自一段 ChatGPT 对话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自一段 ChatGPT 對話。"
+          }
+        }
+      }
+    },
+    "From a Claude conversation, %@." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من محادثة في Claude، %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De una conversación de Claude, %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De una conversación de Claude, %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiré d’une conversation Claude, %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy Claude-beszélgetésből, %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da una conversazione di Claude, %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のClaudeの会話から。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 Claude 대화에서 가져온 내용입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uit een Claude-gesprek, %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uma conversa do Claude, %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из разговора в Claude, %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З розмови в Claude, %@."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude کی ایک گفتگو سے، %@۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自 %@ 的一段 Claude 对话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自 %@ 的一段 Claude 對話。"
+          }
+        }
+      }
+    },
+    "From a Claude conversation." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "من محادثة في Claude."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De una conversación de Claude."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De una conversación de Claude."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiré d’une conversation Claude."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy Claude-beszélgetésből."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da una conversazione di Claude."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claudeの会話から。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude 대화에서 가져온 내용입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uit een Claude-gesprek."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uma conversa do Claude."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из разговора в Claude."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З розмови в Claude."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude کی ایک گفتگو سے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自一段 Claude 对话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自一段 Claude 對話。"
           }
         }
       }
@@ -389079,6 +390535,194 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已匯入 1 個提詞器腳本"
+          }
+        }
+      }
+    },
+    "Imported project" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع مستورد"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyecto importado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyecto importado"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet importé"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importált projekt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progetto importato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インポートしたプロジェクト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가져온 프로젝트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geïmporteerd project"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeto importado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортированный проект"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Імпортований проєкт"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امپورٹ کیا گیا پروجیکٹ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入的项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入的專案"
+          }
+        }
+      }
+    },
+    "Imported tour" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جولة مستوردة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorrido importado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorrido importado"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuit importé"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importált túra"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tour importato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インポートしたツアー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가져온 투어"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geïmporteerde tour"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roteiro importado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортированный тур"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Імпортований тур"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امپورٹ کیا گیا ٹور"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入的行程"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入的行程"
           }
         }
       }
@@ -448658,6 +450302,100 @@
         }
       }
     },
+    "Made" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم الإنشاء"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creado"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créé"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elkészült"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만들기 완료"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemaakt"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создано"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створено"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بن گیا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已创建"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已建立"
+          }
+        }
+      }
+    },
     "Made %@. Add its first manual." : {
       "localizations" : {
         "ar" : {
@@ -448748,6 +450486,194 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已建立 %@。請新增第一本手冊。"
+          }
+        }
+      }
+    },
+    "Made the project “%@”." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُنشئ المشروع «%@»."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se creó el proyecto “%@”."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se creó el proyecto “%@”."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet « %@ » créé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elkészült a projekt: „%@”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creato il progetto «%@»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクト「%@」を作成しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트 “%@”을(를) 만들었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het project “%@” is gemaakt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeto “%@” criado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создан проект «%@»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створено проєкт «%@»."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پروجیکٹ “%@” بنا دیا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已创建项目“%@”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已建立專案「%@」。"
+          }
+        }
+      }
+    },
+    "Made the tour “%@” with %lld stops." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُنشئت الجولة «%@»، وعدد محطاتها: %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se creó el recorrido “%@” con %lld paradas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se creó el recorrido “%@” con %lld paradas."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuit « %@ » créé avec %lld étapes."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elkészült a túra: „%@”, állomások: %lld."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creato il tour «%@» con %lld tappe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツアー「%@」を立ち寄り先%lldか所で作成しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투어 “%@”을(를) 경유지 %lld개로 만들었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tour “%@” is gemaakt met %lld etappes."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roteiro “%@” criado com %lld paradas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создан тур «%@», остановок: %lld."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створено тур «%@», зупинок: %lld."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ٹور “%@” بنا دیا گیا، پڑاؤ: %lld۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已创建行程“%@”，共 %lld 个站点。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已建立行程「%@」，共 %lld 個站點。"
           }
         }
       }
@@ -449504,6 +451430,100 @@
         }
       }
     },
+    "Make this project" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنشاء هذا المشروع"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear este proyecto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear este proyecto"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer ce projet"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A projekt létrehozása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea questo progetto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプロジェクトを作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로젝트 만들기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit project maken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar este projeto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать этот проект"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створити цей проєкт"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ پروجیکٹ بنائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建此项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建立此專案"
+          }
+        }
+      }
+    },
     "Make this the current stop" : {
       "comment" : "A button that makes a stop the current stop.",
       "isCommentAutoGenerated" : true,
@@ -449690,6 +451710,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設為預設"
+          }
+        }
+      }
+    },
+    "Make this tour" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إنشاء هذه الجولة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear este recorrido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear este recorrido"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer ce circuit"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A túra létrehozása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea questo tour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーを作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 투어 만들기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze tour maken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar este roteiro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать этот тур"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створити цей тур"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ ٹور بنائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建此行程"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建立此行程"
           }
         }
       }
@@ -462882,6 +464996,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選單"
+          }
+        }
+      }
+    },
+    "Merge with next" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دمج مع التالية"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unir con la siguiente"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unir con la siguiente"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fusionner avec la suivante"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Összevonás a következővel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unisci alla successiva"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次と結合"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음과 병합"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samenvoegen met volgende"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juntar com a próxima"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Объединить со следующей"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Об’єднати з наступною"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگلے کے ساتھ ملائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与下一个合并"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與下一個合併"
           }
         }
       }
@@ -486382,6 +488590,100 @@
         }
       }
     },
+    "New project" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشروع جديد"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo proyecto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo proyecto"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau projet"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Új projekt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo progetto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいプロジェクト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 프로젝트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuw project"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo projeto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый проект"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий проєкт"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نیا پروجیکٹ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增專案"
+          }
+        }
+      }
+    },
     "New reply" : {
       "localizations" : {
         "ar" : {
@@ -508343,6 +510645,194 @@
         }
       }
     },
+    "No stops were found, so this becomes a project with one document: the old assistant's replies." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُعثر على محطات، لذا سيصبح هذا مشروعًا بمستند واحد: ردود المساعد السابق."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron paradas, así que esto se convierte en un proyecto con un documento: las respuestas del antiguo asistente."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron paradas, así que esto se convierte en un proyecto con un documento: las respuestas del antiguo asistente."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune étape n’a été trouvée; ceci devient donc un projet avec un seul document : les réponses de l’ancien assistant."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nem találhatók állomások, így ebből egy projekt lesz egyetlen dokumentummal: a korábbi asszisztens válaszaival."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non sono state trovate tappe, quindi diventa un progetto con un solo documento: le risposte del vecchio assistente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ち寄り先が見つからなかったため、1つのドキュメント（以前のアシスタントの返信）を持つプロジェクトになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경유지를 찾지 못해 문서 하나(이전 어시스턴트의 답변)가 있는 프로젝트가 됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er zijn geen etappes gevonden, dus dit wordt een project met één document: de antwoorden van de oude assistent."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma parada foi encontrada, então isto vira um projeto com um documento: as respostas do assistente antigo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановки не найдены, поэтому это станет проектом с одним документом: ответами прежнего ассистента."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинок не знайдено, тож це стане проєктом з одним документом: відповідями попереднього асистента."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کوئی پڑاؤ نہیں ملا، اس لیے یہ ایک دستاویز والا پروجیکٹ بن جائے گا: پرانے اسسٹنٹ کے جوابات۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到站点，因此这将成为一个只有一个文档的项目：旧助手的回复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到站點，因此這將成為只有一份文件的專案：舊助理的回覆。"
+          }
+        }
+      }
+    },
+    "No stops: this becomes a project with one document for each conversation." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد محطات: سيصبح هذا مشروعًا بمستند واحد لكل محادثة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin paradas: esto se convierte en un proyecto con un documento por cada conversación."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin paradas: esto se convierte en un proyecto con un documento por cada conversación."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune étape : ceci devient un projet avec un document pour chaque conversation."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincsenek állomások: ebből egy projekt lesz, minden beszélgetéshez egy dokumentummal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna tappa: diventa un progetto con un documento per ogni conversazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ち寄り先はありません。会話ごとに1つのドキュメントを持つプロジェクトになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경유지 없음: 대화마다 문서가 하나씩 있는 프로젝트가 됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen etappes: dit wordt een project met één document per gesprek."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem paradas: isto vira um projeto com um documento para cada conversa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановок нет: это станет проектом с одним документом на каждый разговор."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинок немає: це стане проєктом з одним документом на кожну розмову."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کوئی پڑاؤ نہیں: یہ ایک پروجیکٹ بن جائے گا جس میں ہر گفتگو کے لیے ایک دستاویز ہو گی۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有站点：这将成为一个项目，每段对话一个文档。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有站點：這將成為一個專案，每段對話一份文件。"
+          }
+        }
+      }
+    },
     "No Study Decks" : {
       "comment" : "A title for a view that shows when there are no decks to study.",
       "isCommentAutoGenerated" : true,
@@ -524609,6 +527099,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關於已無法放入請求的較早訊息的筆記。由與對話相同的 AI 撰寫，與對話一起儲存在這支手機上。"
+          }
+        }
+      }
+    },
+    "Notes from the conversation" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاحظات من المحادثة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas de la conversación"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas de la conversación"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes de la conversation"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jegyzetek a beszélgetésből"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note dalla conversazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話のメモ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대화 메모"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notities uit het gesprek"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notas da conversa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заметки из разговора"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нотатки з розмови"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "گفتگو سے نوٹس"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对话笔记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對話筆記"
           }
         }
       }
@@ -562824,6 +565408,100 @@
         }
       }
     },
+    "Opens a tour or a project made from it, to review before anything is made." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح جولة أو مشروعًا مصنوعًا منها لمراجعته قبل إنشاء أي شيء."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre un recorrido o un proyecto creado a partir de ella, para revisarlo antes de crear nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre un recorrido o un proyecto creado a partir de ella, para revisarlo antes de crear nada."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre un circuit ou un projet fait à partir de celle-ci, pour le vérifier avant que rien ne soit créé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megnyit egy belőle készült túrát vagy projektet áttekintésre, mielőtt bármi létrejönne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre un tour o un progetto creato da essa, da rivedere prima che venga creato qualcosa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これをもとにしたツアーまたはプロジェクトを開き、何かを作成する前に確認できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이것으로 만든 투어 또는 프로젝트를 열어, 무언가를 만들기 전에 검토할 수 있게 합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent een tour of project dat ervan is gemaakt, om te controleren voordat er iets wordt gemaakt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre um roteiro ou projeto feito a partir dela, para revisar antes de qualquer coisa ser criada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает тур или проект, созданный из него, для просмотра, прежде чем что-либо будет создано."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває тур або проєкт, створений з нього, для перегляду, перш ніж щось буде створено."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس سے بنا ٹور یا پروجیکٹ جائزے کے لیے کھولتا ہے، اس سے پہلے کہ کچھ بنایا جائے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开由此生成的行程或项目，在创建任何内容之前进行检查。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開由此產生的行程或專案，在建立任何內容之前進行檢查。"
+          }
+        }
+      }
+    },
     "Opens an email to %@ with the report attached. Nothing is sent until you tap Send, and you can add to the email first." : {
       "localizations" : {
         "ar" : {
@@ -564422,6 +567100,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟對話。"
+          }
+        }
+      }
+    },
+    "Opens the document to read." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح المستند للقراءة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el documento para leerlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el documento para leerlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le document pour le lire."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megnyitja a dokumentumot olvasásra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre il documento da leggere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドキュメントを開いて読みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽을 문서를 엽니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent het document om te lezen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o documento para leitura."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает документ для чтения."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває документ для читання."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستاویز پڑھنے کے لیے کھولتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开文档以阅读。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開文件以閱讀。"
           }
         }
       }
@@ -566874,6 +569646,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟庫存清單。"
+          }
+        }
+      }
+    },
+    "Opens the stop's document, where you can rename it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح مستند المحطة، حيث يمكنك إعادة تسميتها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el documento de la parada, donde puedes cambiarle el nombre."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el documento de la parada, donde puedes cambiarle el nombre."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le document de l’étape, où vous pouvez la renommer."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megnyitja az állomás dokumentumát, ahol átnevezheti az állomást."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre il documento della tappa, dove puoi rinominarla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ち寄り先のドキュメントを開きます。そこで名前を変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경유지의 문서를 엽니다. 여기서 이름을 변경할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent het document van de etappe, waar u de naam kunt wijzigen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o documento da parada, onde você pode renomeá-la."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает документ остановки, где можно её переименовать."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває документ зупинки, де її можна перейменувати."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پڑاؤ کی دستاویز کھولتا ہے، جہاں آپ اس کا نام بدل سکتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开该站点的文档，可在其中重命名。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開該站點的文件，可在其中重新命名。"
           }
         }
       }
@@ -627338,6 +630204,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "讀取我的摘要"
+          }
+        }
+      }
+    },
+    "Read on this iPhone, and nothing is sent unless you ask your AI model to find a tour's stops in one conversation. The old conversations aren't kept, except the replies you make into a tour or a project." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتم القراءة على هذا iPhone، ولا يُرسل أي شيء إلا إذا طلبت من نموذج الذكاء الاصطناعي الخاص بك العثور على محطات جولة في محادثة واحدة. لا يُحتفظ بالمحادثات القديمة، باستثناء الردود التي تحوّلها إلى جولة أو مشروع."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se lee en este iPhone y no se envía nada, salvo que pidas a tu modelo de IA que encuentre las paradas de un recorrido en una conversación. Las conversaciones antiguas no se conservan, excepto las respuestas que conviertas en un recorrido o un proyecto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se lee en este iPhone y no se envía nada, salvo que pidas a tu modelo de IA que encuentre las paradas de un recorrido en una conversación. Las conversaciones antiguas no se conservan, excepto las respuestas que conviertas en un recorrido o un proyecto."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est lu sur cet iPhone, et rien n’est envoyé à moins que vous demandiez à votre modèle d’IA de trouver les étapes d’un circuit dans une conversation. Les anciennes conversations ne sont pas conservées, sauf les réponses dont vous faites un circuit ou un projet."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez az iPhone olvassa be, és semmi nem lesz elküldve, hacsak meg nem kéri az AI modelljét, hogy egy beszélgetésben keresse meg egy túra állomásait. A korábbi beszélgetések nem maradnak meg, kivéve azokat a válaszokat, amelyekből túrát vagy projektet készít."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viene letto su questo iPhone e non viene inviato nulla, a meno che tu non chieda al tuo modello di IA di trovare le tappe di un tour in una conversazione. Le vecchie conversazioni non vengono conservate, tranne le risposte che trasformi in un tour o in un progetto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このiPhone上で読み取られます。1つの会話でツアーの立ち寄り先を探すようAIモデルに頼まない限り、何も送信されません。以前の会話は保存されません。ただし、ツアーやプロジェクトにした返信は除きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iPhone에서 읽히며, 한 대화에서 투어의 경유지를 찾도록 AI 모델에 요청하지 않는 한 아무것도 전송되지 않습니다. 이전 대화는 보관되지 않으며, 투어나 프로젝트로 만든 답변만 예외입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelezen op deze iPhone, en er wordt niets verzonden tenzij u uw AI-model vraagt de etappes van een tour in één gesprek te vinden. De oude gesprekken worden niet bewaard, behalve de antwoorden die u tot een tour of project maakt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso é lido neste iPhone, e nada é enviado a menos que você peça ao seu modelo de IA para encontrar as paradas de um roteiro em uma conversa. As conversas antigas não são mantidas, exceto as respostas que você transforma em um roteiro ou projeto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё читается на этом iPhone, и ничего не отправляется, если только вы не попросите свою модель ИИ найти остановки тура в одном разговоре. Прежние разговоры не сохраняются, кроме ответов, из которых вы делаете тур или проект."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усе читається на цьому iPhone, і нічого не надсилається, якщо ви не попросите свою модель ШІ знайти зупинки туру в одній розмові. Попередні розмови не зберігаються, крім відповідей, з яких ви робите тур або проєкт."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ اسی iPhone پر پڑھا جاتا ہے، اور کچھ نہیں بھیجا جاتا جب تک آپ اپنے AI ماڈل سے کسی ایک گفتگو میں ٹور کے پڑاؤ ڈھونڈنے کو نہ کہیں۔ پرانی گفتگو رکھی نہیں جاتی، سوائے ان جوابات کے جنہیں آپ ٹور یا پروجیکٹ میں بدلتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这部 iPhone 上读取；除非你让 AI 模型在一段对话中找出行程的站点，否则不会发送任何内容。旧对话不会保留，但你制作成行程或项目的回复除外。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這支 iPhone 上讀取；除非你讓 AI 模型在一段對話中找出行程的站點，否則不會傳送任何內容。舊對話不會保留，但你製作成行程或專案的回覆除外。"
           }
         }
       }
@@ -770140,6 +773100,100 @@
         }
       }
     },
+    "Stop name" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسم المحطة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la parada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de la parada"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de l’étape"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Állomás neve"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome della tappa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ち寄り先の名前"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경유지 이름"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naam van etappe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome da parada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Название остановки"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назва зупинки"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پڑاؤ کا نام"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "站点名称"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "站點名稱"
+          }
+        }
+      }
+    },
     "Stop office connection" : {
       "comment" : "A button that stops the local connection test with the office.",
       "isCommentAutoGenerated" : true,
@@ -773839,6 +776893,100 @@
         }
       }
     },
+    "Stops found from the plan's headings, its last version when it was changed. Each stop's document is the old assistant's text, as it wrote it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عُثر على المحطات من عناوين الخطة، في آخر نسخة منها إن كانت قد تغيّرت. مستند كل محطة هو نص المساعد السابق كما كتبه."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paradas encontradas a partir de los encabezados del plan, en su última versión si se cambió. El documento de cada parada es el texto del antiguo asistente, tal como lo escribió."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paradas encontradas a partir de los encabezados del plan, en su última versión si se cambió. El documento de cada parada es el texto del antiguo asistente, tal como lo escribió."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étapes trouvées à partir des titres du plan, dans sa dernière version s’il a été modifié. Le document de chaque étape est le texte de l’ancien assistant, tel qu’il l’a écrit."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az állomások a terv címsoraiból származnak, módosítás esetén a legutolsó változatából. Minden állomás dokumentuma a korábbi asszisztens szövege, ahogyan megírta."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tappe trovate dai titoli del piano, nella sua ultima versione se è stato modificato. Il documento di ogni tappa è il testo del vecchio assistente, così come l’ha scritto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ち寄り先は、プランの見出しから見つけました（プランが変更された場合は最終版から）。各立ち寄り先のドキュメントは、以前のアシスタントが書いたとおりのテキストです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계획의 제목에서 찾은 경유지입니다. 계획이 바뀐 경우 마지막 버전을 사용했습니다. 각 경유지의 문서는 이전 어시스턴트가 쓴 그대로의 텍스트입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etappes gevonden aan de hand van de kopjes van het plan, de laatste versie als het is gewijzigd. Het document van elke etappe is de tekst van de oude assistent, zoals die het schreef."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paradas encontradas pelos títulos do plano, na última versão dele quando foi alterado. O documento de cada parada é o texto do assistente antigo, como ele escreveu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановки найдены по заголовкам плана, в его последней версии, если он менялся. Документ каждой остановки — это текст прежнего ассистента в том виде, в каком он его написал."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинки знайдено за заголовками плану, в його останній версії, якщо його змінювали. Документ кожної зупинки — це текст попереднього асистента в тому вигляді, як він його написав."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پڑاؤ منصوبے کی سرخیوں سے ملے ہیں، اور اگر منصوبہ بدلا گیا تو اس کے آخری ورژن سے۔ ہر پڑاؤ کی دستاویز پرانے اسسٹنٹ کا متن ہے، جیسا اس نے لکھا تھا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "站点根据计划的标题找到；如果计划有改动，则取其最后一版。每个站点的文档都是旧助手原样写下的文字。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "站點根據計畫的標題找到；如果計畫有改動，則取其最後一版。每個站點的文件都是舊助理原樣寫下的文字。"
+          }
+        }
+      }
+    },
     "Stops the clock, finishes the record, and takes you to it so you can send it." : {
       "localizations" : {
         "ar" : {
@@ -773929,6 +777077,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停止時鐘，完成記錄，並帶您到它，使您可以發送它。"
+          }
+        }
+      }
+    },
+    "Stops your model pointed at. Each stop's document is the old assistant's text, as it wrote it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "محطات أشار إليها نموذجك. مستند كل محطة هو نص المساعد السابق كما كتبه."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paradas que señaló tu modelo. El documento de cada parada es el texto del antiguo asistente, tal como lo escribió."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paradas que señaló tu modelo. El documento de cada parada es el texto del antiguo asistente, tal como lo escribió."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étapes indiquées par votre modèle. Le document de chaque étape est le texte de l’ancien assistant, tel qu’il l’a écrit."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az állomásokra a modellje mutatott rá. Minden állomás dokumentuma a korábbi asszisztens szövege, ahogyan megírta."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tappe indicate dal tuo modello. Il documento di ogni tappa è il testo del vecchio assistente, così come l’ha scritto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ち寄り先は、お使いのモデルが示した箇所です。各立ち寄り先のドキュメントは、以前のアシスタントが書いたとおりのテキストです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용 중인 모델이 짚어 준 경유지입니다. 각 경유지의 문서는 이전 어시스턴트가 쓴 그대로의 텍스트입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etappes die uw model aanwees. Het document van elke etappe is de tekst van de oude assistent, zoals die het schreef."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paradas apontadas pelo seu modelo. O documento de cada parada é o texto do assistente antigo, como ele escreveu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановки, на которые указала ваша модель. Документ каждой остановки — это текст прежнего ассистента в том виде, в каком он его написал."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинки, на які вказала ваша модель. Документ кожної зупинки — це текст попереднього асистента в тому вигляді, як він його написав."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وہ پڑاؤ جن کی طرف آپ کے ماڈل نے اشارہ کیا۔ ہر پڑاؤ کی دستاویز پرانے اسسٹنٹ کا متن ہے، جیسا اس نے لکھا تھا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "站点由你的模型指出。每个站点的文档都是旧助手原样写下的文字。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "站點由你的模型指出。每個站點的文件都是舊助理原樣寫下的文字。"
           }
         }
       }
@@ -788367,6 +791609,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "點擊步驟以配置其類型、提示、條件或 HTTP 請求。拖動以重新排序。"
+          }
+        }
+      }
+    },
+    "Tap a stop to read its document or rename it. Swipe to merge it with the next or drop it, or use Edit to reorder. Places are left empty; add them in the tour afterwards." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على محطة لقراءة مستندها أو إعادة تسميتها. اسحب لدمجها مع التالية أو استبعادها، أو استخدم «تعديل» لإعادة الترتيب. تُترك الأماكن فارغة؛ أضفها في الجولة لاحقًا."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una parada para leer su documento o cambiarle el nombre. Desliza para unirla con la siguiente o quitarla, o usa Editar para reordenar. Los lugares quedan vacíos; añádelos en el recorrido después."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca una parada para leer su documento o cambiarle el nombre. Desliza para unirla con la siguiente o quitarla, o usa Editar para reordenar. Los lugares quedan vacíos; agrégalos en el recorrido después."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez sur une étape pour lire son document ou la renommer. Balayez pour la fusionner avec la suivante ou la retirer, ou utilisez Modifier pour réordonner. Les lieux restent vides; ajoutez-les ensuite dans le circuit."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koppintson egy állomásra a dokumentuma elolvasásához vagy az átnevezéséhez. Húzza el az összevonáshoz a következővel vagy a kihagyásához, vagy a sorrend módosításához használja a Szerkesztés gombot. A helyek üresen maradnak; később adja hozzá őket a túrában."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca una tappa per leggerne il documento o rinominarla. Scorri per unirla alla successiva o rimuoverla, oppure usa Modifica per riordinare. I luoghi restano vuoti; aggiungili dopo nel tour."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ち寄り先をタップすると、ドキュメントを読んだり名前を変更したりできます。スワイプすると次の立ち寄り先と結合したり外したりでき、「編集」で並べ替えられます。場所は空欄のままなので、後でツアーで追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경유지를 탭하면 문서를 읽거나 이름을 변경할 수 있습니다. 쓸어넘기면 다음 경유지와 병합하거나 제외할 수 있고, 편집으로 순서를 바꿀 수 있습니다. 장소는 비워 두니 나중에 투어에서 추가하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op een etappe om het document te lezen of de naam te wijzigen. Veeg om de etappe samen te voegen met de volgende of weg te laten, of gebruik Bewerk om de volgorde te wijzigen. Locaties blijven leeg; voeg ze daarna toe in de tour."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em uma parada para ler o documento dela ou renomeá-la. Deslize para juntá-la com a próxima ou removê-la, ou use Editar para reordenar. Os lugares ficam vazios; adicione-os no roteiro depois."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите на остановку, чтобы прочитать её документ или переименовать её. Смахните, чтобы объединить её со следующей или убрать, или нажмите «Изменить», чтобы поменять порядок. Места остаются пустыми; добавьте их в туре позже."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкніться зупинки, щоб прочитати її документ або перейменувати її. Проведіть, щоб об’єднати її з наступною або прибрати, або скористайтеся «Редагувати», щоб змінити порядок. Місця лишаються порожніми; додайте їх у турі згодом."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کسی پڑاؤ کی دستاویز پڑھنے یا اس کا نام بدلنے کے لیے اسے ٹیپ کریں۔ اسے اگلے کے ساتھ ملانے یا نکالنے کے لیے سوائپ کریں، یا ترتیب بدلنے کے لیے “ترمیم کریں” استعمال کریں۔ مقامات خالی چھوڑے جاتے ہیں؛ انہیں بعد میں ٹور میں شامل کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点站点可阅读其文档或重命名。轻扫可将其与下一个站点合并或将其移除，也可使用“编辑”调整顺序。地点留空，之后请在行程中添加。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下站點可閱讀其文件或重新命名。滑動可將其與下一個站點合併或將其移除，也可使用「編輯」調整順序。地點留空，之後請在行程中加入。"
           }
         }
       }
@@ -901542,6 +904878,100 @@
         }
       }
     },
+    "This sends the old assistant's %lld replies in this conversation, %lld characters, to %@, once. Its answer only points at the text: each stop keeps the old assistant's own words, and nothing else is done with it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرسل هذا ردود المساعد السابق في هذه المحادثة إلى %3$@ مرة واحدة (عدد الردود: %1$lld، عدد الأحرف: %2$lld). تشير إجابته إلى النص فقط: تحتفظ كل محطة بكلمات المساعد السابق كما هي، ولا يُفعل بها أي شيء آخر."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto envía las respuestas del antiguo asistente en esta conversación (respuestas: %lld, caracteres: %lld) a %@, una vez. Su respuesta solo señala el texto: cada parada conserva las propias palabras del antiguo asistente, y no se hace nada más con lo enviado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto envía las respuestas del antiguo asistente en esta conversación (respuestas: %lld, caracteres: %lld) a %@, una vez. Su respuesta solo señala el texto: cada parada conserva las propias palabras del antiguo asistente, y no se hace nada más con lo enviado."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceci envoie les réponses de l’ancien assistant dans cette conversation (réponses : %lld, caractères : %lld) à %@, une seule fois. Sa réponse ne fait que pointer vers le texte : chaque étape garde les propres mots de l’ancien assistant, et rien d’autre n’est fait avec ce qui est envoyé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez egyszer elküldi a korábbi asszisztens válaszait ebből a beszélgetésből (válaszok: %1$lld, karakterek: %2$lld) a következőnek: %3$@. A válasza csak a szövegre mutat: minden állomás a korábbi asszisztens saját szavait őrzi, és semmi más nem történik vele."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo invia le risposte del vecchio assistente in questa conversazione (risposte: %lld, caratteri: %lld) a %@, una sola volta. La sua risposta indica solo il testo: ogni tappa mantiene le parole stesse del vecchio assistente, e non viene fatto nient’altro con ciò che è stato inviato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この会話にある以前のアシスタントの返信%lld件（%lld文字）を、%@に1回だけ送信します。回答はテキストの箇所を示すだけで、各立ち寄り先には以前のアシスタント自身の言葉がそのまま残り、ほかには何にも使われません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 대화에 있는 이전 어시스턴트의 답변 %lld개(%lld자)를 %@(으)로 한 번 보냅니다. 답변은 텍스트의 위치만 가리키며, 각 경유지에는 이전 어시스턴트가 쓴 말이 그대로 남고, 그 밖의 용도로는 쓰이지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermee worden de antwoorden van de oude assistent in dit gesprek eenmalig naar %3$@ verzonden (antwoorden: %1$lld, tekens: %2$lld). Het antwoord wijst alleen naar de tekst: elke etappe behoudt de eigen woorden van de oude assistent, en er wordt verder niets mee gedaan."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto envia as respostas do assistente antigo nesta conversa (respostas: %lld, caracteres: %lld) para %@, uma vez. A resposta só aponta para o texto: cada parada mantém as próprias palavras do assistente antigo, e nada mais é feito com o que foi enviado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответы прежнего ассистента из этого разговора (ответов: %1$lld, символов: %2$lld) будут один раз отправлены в %3$@. Ответ лишь указывает на текст: каждая остановка сохраняет собственные слова прежнего ассистента, и больше с ним ничего не делается."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповіді попереднього асистента з цієї розмови (відповідей: %1$lld, символів: %2$lld) буде один раз надіслано до %3$@. Відповідь лише вказує на текст: кожна зупинка зберігає власні слова попереднього асистента, і більше нічого з нею не робиться."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ اس گفتگو میں پرانے اسسٹنٹ کے جوابات ایک بار %3$@ کو بھیجتا ہے (جوابات: %1$lld، حروف: %2$lld)۔ اس کا جواب صرف متن کی طرف اشارہ کرتا ہے: ہر پڑاؤ میں پرانے اسسٹنٹ کے اپنے الفاظ رہتے ہیں، اور اس کے ساتھ کچھ اور نہیں کیا جاتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会将旧助手在此对话中的 %lld 条回复（%lld 个字符）发送给 %@，仅此一次。它的回答只会指向文本：每个站点都保留旧助手自己的原话，不会另作他用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會將舊助理在此對話中的 %lld 則回覆（%lld 個字元）傳送給 %@，僅此一次。它的回答只會指向文字：每個站點都保留舊助理自己的原話，不會另作他用。"
+          }
+        }
+      }
+    },
     "This sends the report to Workiz only. Nothing is emailed again." : {
       "localizations" : {
         "ar" : {
@@ -974674,6 +978104,100 @@
         }
       }
     },
+    "What the old assistant said before the first stop and after the plan, in a document of its own." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما قاله المساعد السابق قبل المحطة الأولى وبعد الخطة، في مستند خاص به."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que dijo el antiguo asistente antes de la primera parada y después del plan, en un documento propio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que dijo el antiguo asistente antes de la primera parada y después del plan, en un documento propio."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que l’ancien assistant a dit avant la première étape et après le plan, dans un document distinct."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amit a korábbi asszisztens az első állomás előtt és a terv után mondott, külön dokumentumban."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciò che il vecchio assistente ha detto prima della prima tappa e dopo il piano, in un documento a parte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の立ち寄り先より前とプランの後に以前のアシスタントが書いた内容を、別のドキュメントにまとめます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 경유지 전과 계획 뒤에 이전 어시스턴트가 한 말을 별도의 문서로 둡니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat de oude assistent vóór de eerste etappe en na het plan zei, in een eigen document."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o assistente antigo disse antes da primeira parada e depois do plano, em um documento próprio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "То, что прежний ассистент сказал до первой остановки и после плана, — в отдельном документе."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Те, що попередній асистент сказав до першої зупинки та після плану, — в окремому документі."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پرانے اسسٹنٹ نے پہلے پڑاؤ سے پہلے اور منصوبے کے بعد جو کہا، ایک الگ دستاویز میں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旧助手在第一个站点之前和计划之后所说的内容，单独放在一个文档中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "舊助理在第一個站點之前和計畫之後所說的內容，單獨放在一份文件中。"
+          }
+        }
+      }
+    },
     "What the page prints" : {
       "localizations" : {
         "ar" : {
@@ -992013,6 +995537,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成的工作、使用的零件及工作時間。您的個人筆記、助理建議及圖片標註不會顯示在此畫面。"
+          }
+        }
+      }
+    },
+    "Work it out with %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث باستخدام %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Averiguarlo con %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Averiguarlo con %@"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouver les étapes avec %@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megkeresés ezzel: %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scoprilo con %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@で立ち寄り先を探す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@(으)로 경유지 찾기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uitzoeken met %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descobrir com %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Найти с помощью %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знайти за допомогою %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ سے معلوم کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让 %@ 找出站点"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓 %@ 找出站點"
           }
         }
       }
@@ -1009981,6 +1013599,288 @@
         }
       }
     },
+    "Your model didn't answer. Nothing was changed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُجب نموذجك. لم يتغير شيء."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu modelo no respondió. No se cambió nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu modelo no respondió. No se cambió nada."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre modèle n’a pas répondu. Rien n’a été modifié."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A modellje nem válaszolt. Semmi nem változott."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo modello non ha risposto. Non è stato cambiato nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お使いのモデルから回答がありませんでした。何も変更されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델이 답하지 않았습니다. 아무것도 변경되지 않았습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw model heeft niet geantwoord. Er is niets gewijzigd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu modelo não respondeu. Nada foi alterado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша модель не ответила. Ничего не изменено."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша модель не відповіла. Нічого не змінено."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کے ماڈل نے جواب نہیں دیا۔ کچھ نہیں بدلا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的模型没有回答。未做任何更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的模型沒有回答。未做任何更改。"
+          }
+        }
+      }
+    },
+    "Your model didn't find a plan with stops in this conversation. It stays a project with one document." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يعثر نموذجك على خطة ذات محطات في هذه المحادثة. سيبقى مشروعًا بمستند واحد."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu modelo no encontró un plan con paradas en esta conversación. Sigue siendo un proyecto con un documento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu modelo no encontró un plan con paradas en esta conversación. Sigue siendo un proyecto con un documento."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre modèle n’a pas trouvé de plan avec des étapes dans cette conversation. Ceci reste un projet avec un seul document."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A modellje nem talált állomásokat tartalmazó tervet ebben a beszélgetésben. Projekt marad egyetlen dokumentummal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo modello non ha trovato un piano con tappe in questa conversazione. Resta un progetto con un solo documento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お使いのモデルは、この会話に立ち寄り先のあるプランを見つけませんでした。1つのドキュメントを持つプロジェクトのままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델이 이 대화에서 경유지가 있는 계획을 찾지 못했습니다. 문서 하나가 있는 프로젝트로 유지됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw model heeft in dit gesprek geen plan met etappes gevonden. Het blijft een project met één document."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu modelo não encontrou um plano com paradas nesta conversa. Continua sendo um projeto com um documento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша модель не нашла в этом разговоре плана с остановками. Остаётся проект с одним документом."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша модель не знайшла в цій розмові плану із зупинками. Лишається проєкт з одним документом."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کے ماڈل کو اس گفتگو میں پڑاؤ والا کوئی منصوبہ نہیں ملا۔ یہ ایک دستاویز والا پروجیکٹ ہی رہے گا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的模型没有在此对话中找到含站点的计划。它仍是一个只有一个文档的项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的模型沒有在此對話中找到含站點的計畫。它仍是只有一份文件的專案。"
+          }
+        }
+      }
+    },
+    "Your model isn't asked about old conversations while Medical Compliance mode is on." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يُسأل نموذجك عن المحادثات القديمة أثناء تشغيل وضع الامتثال الطبي."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se consulta a tu modelo sobre conversaciones antiguas mientras el modo Cumplimiento médico está activado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se consulta a tu modelo sobre conversaciones antiguas mientras el modo Cumplimiento médico está activado."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre modèle n’est pas interrogé sur les anciennes conversations tant que le mode Conformité médicale est activé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amíg az Orvosi megfelelőség mód be van kapcsolva, a modellje nem kap kérdést a korábbi beszélgetésekről."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo modello non viene interpellato sulle vecchie conversazioni mentre la modalità Conformità medica è attiva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "医療コンプライアンスモードがオンの間は、以前の会話についてお使いのモデルに尋ねません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "의료 규정 준수 모드가 켜져 있는 동안에는 이전 대화에 관해 모델에 묻지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw model krijgt geen vragen over oude gesprekken zolang de modus Medische naleving aan staat."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu modelo não é consultado sobre conversas antigas enquanto o modo Conformidade Médica está ativado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вашу модель не спрашивают о прежних разговорах, пока включён режим медицинского соответствия."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вашу модель не питають про попередні розмови, поки ввімкнено режим медичної відповідності."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میڈیکل کمپلائنس موڈ آن ہونے کے دوران آپ کے ماڈل سے پرانی گفتگو کے بارے میں نہیں پوچھا جاتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "医疗合规模式开启时，不会就旧对话询问你的模型。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "醫療合規模式開啟時，不會就舊對話詢問你的模型。"
+          }
+        }
+      }
+    },
     "Your morning briefing is ready." : {
       "localizations" : {
         "ar" : {
@@ -1019013,6 +1022913,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您的登入資訊和存取金鑰仍在此 iPhone 上。"
+          }
+        }
+      }
+    },
+    "Your spending limit for the AI is reached, so it isn't asked." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلغت حد الإنفاق على الذكاء الاصطناعي، لذا لا يُسأل النموذج."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha alcanzado tu límite de gasto de la IA, así que no se le consulta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se alcanzó tu límite de gasto de la IA, así que no se le consulta."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre limite de dépenses pour l’IA est atteinte; elle n’est donc pas interrogée."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elérte az AI-ra vonatkozó költési korlátját, ezért a modell nem kap kérdést."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo limite di spesa per l’IA è stato raggiunto, quindi non viene interpellata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AIの支出制限に達しているため、尋ねません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 지출 한도에 도달해 모델에 묻지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw uitgavenlimiet voor de AI is bereikt, dus de AI wordt niets gevraagd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu limite de gastos com a IA foi atingido, então ela não é consultada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш лимит расходов на ИИ исчерпан, поэтому модель не спрашивают."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш ліміт витрат на ШІ вичерпано, тому модель не питають."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI کے لیے آپ کی خرچ کی حد پوری ہو گئی ہے، اس لیے ماڈل سے نہیں پوچھا جاتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 AI 消费限制已达到，因此不会询问它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 AI 消費上限已達到，因此不會詢問它。"
           }
         }
       }
