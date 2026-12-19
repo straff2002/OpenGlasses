@@ -1529,6 +1529,10 @@ class AppState: ObservableObject, AppStateProtocol {
         didSet {
             userMemory.activePersonaId = activePersona?.id
             Config.setActivePersonaId(activePersona?.id)
+            // A tour or a stop in another language: captions already running change over (Plan OH).
+            if tourSpokenLanguage(oldValue) != tourSpokenLanguage(activePersona), ambientCaptions.isActive {
+                NotificationCenter.default.post(name: .captionBackendChanged, object: nil)
+            }
         }
     }
     @Published var carPlayConnected: Bool = false
@@ -3630,6 +3634,14 @@ class AppState: ObservableObject, AppStateProtocol {
         // root (`TranslationEngineHost`); reachability drives the offline → on-device tier rule.
         ambientCaptions.translationEngine = translationEngine
         ambientCaptions.reachability = reachability
+        ambientCaptions.tourLanguage = { [weak self] in self.flatMap { $0.tourSpokenLanguage($0.activePersona) } }
+        ambientCaptions.completeWithModel = { [weak llmService] modelId, text, system in
+            guard let llmService else { throw CancellationError() }
+            return try await TurnRecorder.offTurn {
+                try await llmService.completeStateless(text, system: system, modelId: modelId)
+            }
+        }
+        Task { await SpokenLanguageStore.shared.refresh() }
         // Plan CV: a live transcript takes the ear from continuous scene narration. Captions never
         // speak, so this is not two voices — it is narration's own synthesized voice being
         // transcribed into the wearer's caption history (no voice processing on this capture path)

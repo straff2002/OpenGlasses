@@ -1,0 +1,125 @@
+import SwiftUI
+import Translation
+
+/// Choose the language people nearby are speaking, and download it (Plan OH). Used by the
+/// Translation settings and by a tour and its stops, which keep their own choice.
+struct SpokenLanguagesView: View {
+    @Binding var selection: String?
+    /// The row that chooses no language, and what it says it does.
+    let noneTitle: String
+    let noneDetail: String
+    /// The language captions are written in, for Apple's translation download.
+    var target = Config.translationWearerLanguage
+
+    @ObservedObject private var store = SpokenLanguageStore.shared
+    @State private var query = ""
+    /// Set once a speech model has arrived, to ask the system for the matching translation.
+    @State private var translationPair: TranslationSession.Configuration?
+
+    private var found: [SpokenLanguage] { SpokenLanguageCatalog.search(query, in: store.languages) }
+
+    var body: some View {
+        Form {
+            if query.isEmpty {
+                Section {
+                    OGSelectionRow(title: noneTitle, subtitle: noneDetail, isSelected: selection == nil,
+                                   accessibilityText: "\(noneTitle), \(noneDetail)") { choose(nil) }
+                }
+            }
+            if let failure = store.failure {
+                Section { OGStatusLabel(failure, kind: .error) }
+            }
+            let ready = found.filter(\.isInstalled)
+            if !ready.isEmpty {
+                Section("On this phone") { ForEach(ready) { row($0) } }
+            }
+            let rest = found.filter { !$0.isInstalled }
+            if !rest.isEmpty {
+                Section {
+                    ForEach(rest) { row($0) }
+                } header: {
+                    Text("Available to download")
+                } footer: {
+                    Text("Apple supplies these languages. Once one is downloaded, your phone can hear it and translate it with no connection.")
+                }
+            }
+            if store.loaded, found.isEmpty {
+                Section {
+                    Text(query.isEmpty ? "No languages are available on this phone." : "No language matches your search.")
+                        .foregroundStyle(.secondary)
+                }
+            } else if !store.loaded {
+                Section { ProgressView("Looking for languages…") }
+            }
+        }
+        .searchable(text: $query, prompt: "Search languages")
+        .navigationTitle("Language to Listen For")
+        .navigationBarTitleDisplayMode(.inline)
+        .ogFormStyle()
+        .task { await store.refresh() }
+        // The system shows its own sheet for a translation that isn't on the phone yet.
+        .translationTask(translationPair) { session in
+            try? await session.prepareTranslation()
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ language: SpokenLanguage) -> some View {
+        let native = language.nativeName == language.name ? nil : language.nativeName
+        switch language.state {
+        case .installed:
+            OGSelectionRow(title: language.name, subtitle: native, isSelected: selection == language.id,
+                           accessibilityText: language.name) { choose(language.id) }
+                .swipeActions(edge: .trailing) {
+                    Button("Remove", role: .destructive) {
+                        if selection == language.id { choose(nil) }
+                        Task { await store.remove(language.id) }
+                    }
+                }
+        case .available, .downloading:
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(language.name)
+                    if let native { Text(native).font(.footnote).foregroundStyle(.secondary) }
+                }
+                .accessibilityElement(children: .combine)
+                Spacer()
+                if let progress = store.progress[language.id] {
+                    ProgressView(value: progress).frame(width: 72)
+                        .accessibilityLabel("Downloading \(language.name)")
+                } else {
+                    Button("Download") { download(language) }
+                        .buttonStyle(.ogProminentCompact)
+                        .accessibilityLabel("Download \(language.name)")
+                }
+            }
+        }
+    }
+
+    private func choose(_ id: String?) {
+        selection = id
+        guard let id, !SpokenLanguageCatalog.sameLanguage(id, target) else { return }
+        // Asks only when the pair is missing; it is quick and silent when it is here.
+        translationPair = .init(source: Locale.Language(identifier: id), target: Locale.Language(identifier: target))
+    }
+
+    private func download(_ language: SpokenLanguage) {
+        Task { if await store.download(language.id) { choose(language.id) } }
+    }
+}
+
+/// The row that opens the list, for a setting, a tour or a stop.
+struct SpokenLanguageLink: View {
+    let title: LocalizedStringKey
+    @Binding var selection: String?
+    let noneTitle: String
+    let noneDetail: String
+
+    var body: some View {
+        NavigationLink {
+            SpokenLanguagesView(selection: $selection, noneTitle: noneTitle, noneDetail: noneDetail)
+        } label: {
+            LabeledContent(title, value: selection.map { SpokenLanguageCatalog.name($0) } ?? noneTitle)
+        }
+    }
+}

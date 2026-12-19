@@ -16,6 +16,23 @@ extension Config {
         set { UserDefaults.standard.set(newValue, forKey: "translationTargetLanguage") }
     }
 
+    /// The language people nearby are speaking (Plan OH), as a recogniser locale such as "vi-VN".
+    /// Nil works it out from what is heard, where something can.
+    static var heardLanguage: String? {
+        get { UserDefaults.standard.string(forKey: "translationHeardLanguage").flatMap { $0.isEmpty ? nil : $0 } }
+        set { UserDefaults.standard.set(newValue, forKey: "translationHeardLanguage") }
+    }
+
+    /// The Translation role. A model that is no longer saved reads as Automatic, as Vision's does.
+    static var translationRole: TranslationRoleChoice {
+        get {
+            let choice = TranslationRoleChoice(stored: UserDefaults.standard.string(forKey: "translationRole"))
+            if case .model(let id) = choice, !savedModels.contains(where: { $0.id == id }) { return .automatic }
+            return choice
+        }
+        set { UserDefaults.standard.set(newValue.stored, forKey: "translationRole") }
+    }
+
     /// Show the source-language transcript as a secondary ribbon under each translated caption.
     static var translationShowOriginal: Bool {
         get { UserDefaults.standard.bool(forKey: "translationShowOriginal") }

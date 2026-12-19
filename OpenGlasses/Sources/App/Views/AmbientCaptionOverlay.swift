@@ -61,6 +61,8 @@ struct AmbientCaptionOverlay: View {
 
     var body: some View {
         VStack(spacing: 4) {
+            if captionService.listeningFor != nil || captionService.translationProblem != nil { languageSwitch }
+
             if showsTwoWay {
                 // Two-way conversation split (BY P3): the interlocutor's leg on top (their
                 // language), the wearer's leg below — each side reads their own half.
@@ -211,6 +213,49 @@ struct AmbientCaptionOverlay: View {
         CaptionFollowRule.isAtBottom(contentOffsetY: geometry.visibleRect.minY,
                                      visibleHeight: geometry.visibleRect.height,
                                      contentHeight: geometry.contentSize.height)
+    }
+
+    /// The language being listened for, and a menu to change it for these captions only (Plan OH §8).
+    /// A language that couldn't be used says so here: captions carry on untranslated.
+    private var languageSwitch: some View {
+        Menu {
+            ForEach(SpokenLanguageStore.shared.languages.filter(\.isInstalled)) { language in
+                Button {
+                    captionService.listen(for: language.id)
+                } label: {
+                    if language.id == captionService.listeningFor {
+                        Label(language.name, systemImage: "checkmark")
+                    } else {
+                        Text(language.name)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Text(languageLine)
+                Image(systemName: "chevron.up.chevron.down").accessibilityHidden(true)
+            }
+            .font(.system(size: legLabelSize, weight: .semibold))
+            .foregroundStyle(OGTheme.onMedia)
+            .multilineTextAlignment(.center)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityHint("Changes the language these captions listen for.")
+    }
+
+    private var languageLine: String {
+        if let language = captionService.listeningFor {
+            return String(localized: "Listening for \(SpokenLanguageCatalog.shortName(language))")
+        }
+        switch captionService.translationProblem {
+        case .notDownloaded(let language):
+            return String(localized: "Not translating: \(SpokenLanguageCatalog.shortName(language)) isn't downloaded")
+        case .twoWayNeedsDetection:
+            return String(localized: "Not translating: two-way needs Gemini Live or the downloaded recogniser")
+        case .nothingToListenWith, nil:
+            return String(localized: "Not translating: choose a language")
+        }
     }
 
     /// One leg of the two-way split: entries whose *render* language belongs to this side.

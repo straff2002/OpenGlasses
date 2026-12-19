@@ -61,6 +61,21 @@ class AmbientCaptionService: ObservableObject {
     /// Translated-caption provider, on-device tier (BY P3): SenseVoice → Apple Translation.
     private var onDeviceTranslator: OnDeviceTranslationProvider?
 
+    /// Translated-caption provider for one chosen language (Plan OH): Apple's recogniser for it,
+    /// then the Translation role's translator.
+    private var chosenLanguageTranslator: ChosenLanguageTranslationProvider?
+
+    /// The language these captions are listening for, or nil when it is detected or not translated.
+    @Published private(set) var listeningFor: String?
+    /// Why these captions are not being translated though they were meant to be.
+    @Published private(set) var translationProblem: TranslationUnavailable?
+    /// The wearer's own switch of language, for this captions session only.
+    private var languageOverride: String?
+    /// Set by AppState: the language the tour in use is in, if it names one.
+    var tourLanguage: () -> String? = { nil }
+    /// Set by AppState: (saved model id, text, system prompt) → that model's answer.
+    var completeWithModel: (@MainActor (String, String, String) async throws -> String)?
+
     /// The direction the live translation session was started with; nil when not translating.
     private var translationDirection: TranslationDirectionPolicy?
 
@@ -75,7 +90,7 @@ class AmbientCaptionService: ObservableObject {
 
     /// Whether the live session is a translation session (either tier) — drives the two-way
     /// split overlay.
-    var translationActive: Bool { translator != nil || onDeviceTranslator != nil }
+    var translationActive: Bool { translator != nil || onDeviceTranslator != nil || chosenLanguageTranslator != nil }
 
     /// Called each time a translated-caption session starts (either tier) — where the app says,
     /// once per launch, that an AI translation is starting (Plan HP P2 item 10). Recognition
@@ -230,6 +245,8 @@ class AmbientCaptionService: ObservableObject {
     func stop() {
         isActive = false
         presenceSuspended = false
+        languageOverride = nil
+        translationProblem = nil
         stopRecognitionSession()
         currentCaption = ""
         glassesDisplay?.clear()
@@ -356,10 +373,13 @@ class AmbientCaptionService: ObservableObject {
         stopRecognitionSession()
 
         // Translated-caption path (BY P2/P3 — opt-in): tier picked per session — HIPAA/offline
-        // route on-device, else cloud (`TranslationTierPolicy`). Takes precedence over
+        // route on-device, else cloud (`TranslationRoutePolicy`). Takes precedence over
         // diarization (whether the two compose is an open BY decision, deferred with the
         // speaker-chip rail). An unavailable tier falls through to plain transcription.
-        if Config.translationCaptionsEnabled, !sessionRequiresOnDeviceRecognition, startTranslationSession() {
+        // A tour in another language asks for translation by itself, on the phone only (Plan OH §7).
+        translationProblem = nil
+        let wantsTranslation = heardChoice() != nil
+        if wantsTranslation, !sessionRequiresOnDeviceRecognition, startTranslationSession() {
             onTranslationSessionStarted?()
             return
         }
@@ -525,15 +545,23 @@ class AmbientCaptionService: ObservableObject {
     /// caller falls through to plain transcription in the same invocation. Device-pending; the
     /// tier policy, stream folding, and utterance segmentation it relies on are unit-tested.
     private func startTranslationSession() -> Bool {
-        let tier = TranslationTierPolicy.tier(
+        guard let choice = heardChoice() else { return false }
+        let translationRole = Config.translationRole
+        let route = TranslationRoutePolicy.route(.init(
             hipaa: Config.hipaaMode,
             offline: !(reachability?.isOnline ?? true),
-            cloudConfigured: Config.isTranslationCloudConfigured,
-            onDeviceAvailable: onDeviceASR.isReady && translationEngine != nil)
+            phoneOnly: choice.phoneOnly,
+            twoWay: Config.translationTwoWayEnabled,
+            choice: translationRole,
+            language: choice.language,
+            languageInstalled: choice.language.map { SpokenLanguageStore.shared.isInstalled($0) } ?? false,
+            geminiConfigured: Config.isTranslationCloudConfigured,
+            detectorReady: onDeviceASR.isReady))
         let direction = TranslationRouting.currentDirection()
+        listeningFor = nil
 
-        switch tier {
-        case .cloud:
+        switch route {
+        case .geminiLive:
             let translator = GeminiTranslationProvider()
             translator.onSegment = { [weak self] segment in
                 self?.handleTranslationSegment(segment)
@@ -552,9 +580,37 @@ class AmbientCaptionService: ObservableObject {
             }
             return true
 
-        case .onDevice:
-            guard let engine = translationEngine else { return false }
-            let provider = OnDeviceTranslationProvider(asr: onDeviceASR, engine: engine)
+        case .phone(.language(let language), let kind):
+            guard let words = textTranslator(kind) else { return false }
+            let provider = ChosenLanguageTranslationProvider(language: language, translator: words)
+            provider.onSegment = { [weak self] segment in self?.handleTranslationSegment(segment) }
+            provider.onHearing = { [weak self] text in
+                // The words as said, on the phone only: the lens shows what has been translated.
+                guard let self, self.isActive else { return }
+                self.currentCaption = text
+            }
+            provider.onUnavailable = { [weak self, weak provider] in
+                guard let self, let provider, self.chosenLanguageTranslator === provider else { return }
+                SpokenLanguageStore.shared.noteMissing(language)
+                if self.isActive { self.startRecognitionSession() }
+            }
+            do {
+                try provider.start(direction: direction)
+            } catch {
+                PrivacyLog.speech(.liveTranslation, .providerUnavailable,
+                                  detail: PrivacyToken("chosenLanguage"), error: SafeErrorSummary(error))
+                return false
+            }
+            chosenLanguageTranslator = provider
+            translationDirection = direction
+            listeningFor = language
+            let feed = provider.feed
+            addCaptionAudioConsumer { buffer in feed.append(buffer) }
+            return true
+
+        case .phone(.detecting, let kind):
+            guard let words = textTranslator(kind) else { return false }
+            let provider = OnDeviceTranslationProvider(asr: onDeviceASR, engine: words)
             provider.onSegment = { [weak self] segment in
                 self?.handleTranslationSegment(segment)
             }
@@ -572,10 +628,33 @@ class AmbientCaptionService: ObservableObject {
             }
             return true
 
-        case .unavailable:
+        case .unavailable(let reason):
+            translationProblem = reason
             PrivacyLog.speech(.liveTranslation, .translationUnavailable)
             return false
         }
+    }
+
+    /// The Translation role's translator for words the phone heard. A saved model falls back to
+    /// Apple's translation, line by line.
+    private func textTranslator(_ kind: TranslationRoute.Translator) -> (any CaptionTextTranslator)? {
+        guard case .model(let id) = kind, let completeWithModel else { return translationEngine }
+        return ModelTextTranslator(fallback: translationEngine) { text, system in
+            try await completeWithModel(id, text, system)
+        }
+    }
+
+    /// What these captions listen for: the wearer's switch for this session, the tour's, the setting.
+    private func heardChoice() -> HeardLanguagePolicy.Choice? {
+        HeardLanguagePolicy.choice(translateOn: Config.translationCaptionsEnabled, setting: Config.heardLanguage,
+                                   tour: tourLanguage(), override: languageOverride)
+    }
+
+    /// Listen for another language until these captions stop (Plan OH §8). Nil detects it.
+    func listen(for language: String?) {
+        languageOverride = language ?? HeardLanguagePolicy.detect
+        guard isActive else { return }
+        reconfigureForModeChange()
     }
 
     /// Both tiers land here. The phone surface shows every leg; the in-lens HUD shows only the
@@ -691,6 +770,9 @@ class AmbientCaptionService: ObservableObject {
         translator = nil
         onDeviceTranslator?.stop()
         onDeviceTranslator = nil
+        chosenLanguageTranslator?.stop()
+        chosenLanguageTranslator = nil
+        listeningFor = nil
         translationDirection = nil
         wakeWordService?.removeAudioBufferConsumer(id: Self.audioConsumerId)
     }

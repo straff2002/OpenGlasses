@@ -1,0 +1,52 @@
+# Plan OH — Languages to Listen For (download a language, choose which model translates it, and let a tour set it)
+
+**Status:** 🚧 2026-12-19, owner go-ahead the same day. P0–P2 built together in one PR. Device pass owed.
+**Track:** consumer. Phone first; the glasses only show the result.
+**Builds on:** Plan [BY](BY-live-translation-captions.md) (translated captions and the Captions button),
+Plan [KA](KA-model-kinds-across-providers.md) (roles), Plan [NV](NV-tours-with-a-document-per-stop.md) (tours).
+
+## Why
+
+Translated captions ran on Gemini Live, or on a downloaded recogniser that hears Chinese, Cantonese,
+English, Japanese and Korean. Someone going to Vietnam needed a Gemini key, could not use the Claude
+or ChatGPT model they already had, and had nothing offline.
+
+Apple's speech models cover many more languages. Read on macOS 27.4 (2026-12-19): the dictation
+transcriber lists 54 locales, Vietnamese and Thai among them, each downloadable; the long-form
+transcriber the captions already use lists 45 and has neither. Apple Translation lists 47.
+
+## Design
+
+1. **You say which language is being spoken.** Apple's recogniser does not detect it. The choice
+   stays until it is changed. "Detect it" keeps today's behaviour.
+2. **Only languages that work end to end are listed:** Apple can hear it and Apple can translate it.
+   The list is searchable in the wearer's language, in English and in the language itself.
+3. **The phone listens; a role translates.** Translation joins Roles in Settings > Assistant:
+   Automatic, On this phone, Gemini Live, or any saved cloud model. A saved model is sent text, never
+   audio. Gemini Live still hears and translates by itself.
+4. **Automatic** uses the phone for a downloaded language, then Gemini Live where it is set up, then
+   the downloaded recogniser.
+5. **A failure falls towards the phone.** A model that fails or is slow falls back to Apple's
+   translation, and then to the words as heard. No caption is dropped.
+6. **Medical and offline stay on the phone,** whatever the role says.
+7. **A tour can carry a language, and so can a stop.** The current stop's wins, then the tour's, then
+   the setting. With Translate Captions off, a tour's language still works, on the phone only: a tour
+   somebody sent must never be what starts sending speech to a cloud model.
+8. **Switching quickly.** The captions name the language they are listening for, and tapping it
+   changes it for these captions only. A guide who moves to English is one tap away.
+9. **Two-way conversation still needs detection,** so it uses Gemini Live or the downloaded
+   recogniser. One recogniser hears one language.
+
+## Phases
+
+- **P0** languages: `SpokenLanguageCatalog` (pure), `SpokenLanguageStore` (Apple's downloads), the
+  settings screen, and `ChosenLanguageTranslationProvider`.
+- **P1** the role: `TranslationRoutePolicy` (pure) and `ModelTextTranslator`.
+- **P2** tours: `TourPlan.spokenLanguage`, `TourStop.spokenLanguage`.
+
+## Owed
+
+- A phone: which languages Apple lists there, the download sheets, quality on real Vietnamese speech
+  outdoors, and how far behind the speaker each translator runs.
+- A Display pair: the translated line on the lens.
+- Letting an OpenAI key do the listening, which could detect the language. Not started.

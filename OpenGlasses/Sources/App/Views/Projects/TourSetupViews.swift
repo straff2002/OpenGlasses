@@ -42,6 +42,14 @@ struct TourStopsSection: View {
         }
 
         Section {
+            SpokenLanguageLink(title: "Language spoken", selection: $tour.spokenLanguage,
+                               noneTitle: String(localized: "Not set"),
+                               noneDetail: String(localized: "Captions use your Translation settings"))
+        } footer: {
+            Text("While you use this tour, captions listen for this language and translate it. A stop can have its own. Download it before you travel.")
+        }
+
+        Section {
             if isInUse {
                 Label("This tour is in use", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.secondary)
@@ -128,6 +136,10 @@ struct TourStopEditor: View {
                                                                  set: { tour.setDate($0, forStop: stopId) }),
                                        displayedComponents: .date)
                         }
+                        SpokenLanguageLink(title: "Language spoken", selection: $tour.stops[index].spokenLanguage,
+                                           noneTitle: String(localized: "Same as the tour"),
+                                           noneDetail: tour.spokenLanguage.map { SpokenLanguageCatalog.name($0) }
+                                               ?? String(localized: "Not set"))
                         if tour.currentStop?.id == stopId {
                             Label("This is the current stop", systemImage: "checkmark.circle.fill")
                                 .foregroundStyle(.secondary)

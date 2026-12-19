@@ -221,9 +221,11 @@ final class SpeechAnalyzerCaptionEngine {
     private var resultsTask: Task<Void, Never>?
     private var stopped = false
 
-    func start(locale: Locale, contextualStrings: [String]) {
+    /// - Parameter anyTranscriber: also take a language only Apple's dictation transcriber has
+    ///   (Plan OH). Plain captions leave it off: `SFSpeechRecognizer` covers them.
+    func start(locale: Locale, contextualStrings: [String], anyTranscriber: Bool = false) {
         setupTask = Task { [weak self] in
-            await self?.run(locale: locale, contextualStrings: contextualStrings)
+            await self?.run(locale: locale, contextualStrings: contextualStrings, anyTranscriber: anyTranscriber)
         }
     }
 
@@ -248,16 +250,69 @@ final class SpeechAnalyzerCaptionEngine {
 
     // MARK: - Running
 
-    private func run(locale: Locale, contextualStrings: [String]) async {
-        let (availability, supported) = await Self.availability(for: locale)
+    /// A recogniser for one language, whichever of Apple's two transcribers has it, with its results
+    /// in the assembler's terms.
+    struct Listener {
+        let locale: Locale
+        let module: any SpeechModule
+        let availability: CaptionEnginePolicy.Availability
+        let listen: @MainActor (@MainActor (CaptionSegmentAssembler.Result) -> Bool) async throws -> Void
+
+        var installed: Bool { availability == .installed }
+    }
+
+    /// The long-form transcriber where it has the language, else the dictation one, which has more
+    /// languages. Nil when neither does.
+    static func listener(for locale: Locale) async -> Listener? {
+        let (availability, supported) = await availability(for: locale)
+        if let supported {
+            return listener(makeTranscriber(locale: supported), locale: supported, availability: availability)
+        }
+        guard let dictated = await DictationTranscriber.supportedLocale(equivalentTo: locale) else { return nil }
+        let transcriber = DictationTranscriber(locale: dictated, contentHints: [.farField],
+                                               transcriptionOptions: [.punctuation],
+                                               reportingOptions: [.volatileResults, .frequentFinalization],
+                                               attributeOptions: [])
+        let status = await AssetInventory.status(forModules: [transcriber])
+        return Listener(locale: dictated, module: transcriber,
+                        availability: CaptionEnginePolicy.availability(supported: true, status: status)) { handle in
+            for try await result in transcriber.results {
+                guard handle(.init(start: seconds(result.range.start), end: seconds(result.range.end),
+                                   text: String(result.text.characters), isFinal: result.isFinal,
+                                   finalizedThrough: seconds(result.resultsFinalizationTime))) else { return }
+            }
+        }
+    }
+
+    private static func listener(_ transcriber: SpeechTranscriber, locale: Locale,
+                                 availability: CaptionEnginePolicy.Availability) -> Listener {
+        Listener(locale: locale, module: transcriber, availability: availability) { handle in
+            for try await result in transcriber.results {
+                guard handle(.init(start: seconds(result.range.start), end: seconds(result.range.end),
+                                   text: String(result.text.characters), isFinal: result.isFinal,
+                                   finalizedThrough: seconds(result.resultsFinalizationTime))) else { return }
+            }
+        }
+    }
+
+    private func run(locale: Locale, contextualStrings: [String], anyTranscriber: Bool) async {
+        let listener: Listener?
+        if anyTranscriber {
+            listener = await Self.listener(for: locale)
+        } else {
+            let (availability, supported) = await Self.availability(for: locale)
+            listener = supported.map {
+                Self.listener(Self.makeTranscriber(locale: $0), locale: $0, availability: availability)
+            }
+        }
         guard !stopped else { return }
-        guard availability == .installed, let supported else {
-            onUnavailable?(availability)
+        guard let listener, listener.installed else {
+            onUnavailable?(listener?.availability ?? .unsupported)
             return
         }
+        let supported = listener.locale
         do {
-            let transcriber = Self.makeTranscriber(locale: supported)
-            let modules: [any SpeechModule] = [transcriber]
+            let modules: [any SpeechModule] = [listener.module]
             guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: modules) else {
                 throw EngineError.noAudioFormat
             }
@@ -275,14 +330,10 @@ final class SpeechAnalyzerCaptionEngine {
             self.analyzer = analyzer
             resultsTask = Task { [weak self] in
                 do {
-                    for try await result in transcriber.results {
-                        guard let self, !self.stopped else { return }
-                        self.handle(CaptionSegmentAssembler.Result(
-                            start: Self.seconds(result.range.start),
-                            end: Self.seconds(result.range.end),
-                            text: String(result.text.characters),
-                            isFinal: result.isFinal,
-                            finalizedThrough: Self.seconds(result.resultsFinalizationTime)))
+                    try await listener.listen { result in
+                        guard let self, !self.stopped else { return false }
+                        self.handle(result)
+                        return true
                     }
                 } catch {
                     self?.fail(error)
