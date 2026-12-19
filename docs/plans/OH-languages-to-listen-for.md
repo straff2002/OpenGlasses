@@ -51,10 +51,10 @@ speaking speed, with no microphone.
 
 - The phone offers 46 languages (45 long-form locales, 54 dictation), Vietnamese included, and lets an
   app hold 5 at once.
-- Vietnamese: downloaded, heard word for word, translated to English on the phone. The first download
+- Vietnamese and Japanese: downloaded, heard word for word, translated to English on the phone. The first download
   had shown no result after four minutes and was there on the next launch, so how the row looks during
   a slow download still needs watching.
-- Japanese was heard, but the first words took 12.2 s to show. With `.fastResults` they took 1.1 s, and
+- Japanese's first words took 12.2 s to show. With `.fastResults` they took 1.1 s, and
   English went from 4.1 s to 1.1 s, with the same final text. Captions now use it in every language the
   long-form transcriber has.
 
