@@ -1376,7 +1376,14 @@ class AppState: ObservableObject, AppStateProtocol {
         #if !AVENKIN_PHONE_ONLY
         // Plan OC: with HeyCyan glasses chosen, Connect means them — one connect to the remembered
         // pair, and nothing of Meta's (no registration, no permission, no wait on Meta's link).
-        if !GlassesFamily.chosen.descriptor.usesMetaSDK {
+        // Voice-only glasses are iOS's to connect, so Connect says where (Plan MF P0).
+        switch GlassesFamily.chosen {
+        case .meta:
+            break
+        case .voiceOnly:
+            errorMessage = String(localized: "These glasses connect in the iPhone's Settings › Bluetooth, not from this app.")
+            return
+        case .heyCyan:
             if !HeyCyanGlassesSession.shared.connectRemembered() {
                 errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
             }
@@ -6133,7 +6140,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 self.registrationStateRaw = newState.rawValue
                 if newState.rawValue >= 3 {
                     // State 3 = fully registered
-                    UserDefaults.standard.set(true, forKey: "hasRegisteredWithMeta")
+                    Config.hasRegisteredWithMeta = true
                 }
             }
         }
@@ -6145,6 +6152,7 @@ class AppState: ObservableObject, AppStateProtocol {
         addDebugEvent("Initial registration state: \(initialState.rawValue)")
         registrationStateRaw = initialState.rawValue
         if initialState.rawValue >= 3 {
+            Config.hasRegisteredWithMeta = true
             PrivacyLog.device(.glasses, .alreadyRegistered)
         }
         #endif

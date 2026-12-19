@@ -30,6 +30,8 @@ struct StatusIndicator: View {
     /// here only; Meta's link stays `appState.glassesPhase`.
     @ObservedObject private var heyCyanSession = HeyCyanGlassesSession.shared
     #endif
+    /// Plan MF P0: glasses that are only a Bluetooth headset, for the same pill.
+    @ObservedObject private var bluetoothAudio = BluetoothAudioPortMonitor.shared
 
     /// The status tile, and the glyph inside it. Scaled rather than fixed so the
     /// tile keeps its proportion to the two lines of text beside it at every
@@ -335,7 +337,12 @@ struct StatusIndicator: View {
                                                    link: appState.glassesPhase,
                                                    stoodDown: appState.glassesStoodDown,
                                                    glassesSupported: GlassesSupportPolicy.isSupported,
-                                                   heyCyan: heyCyan)
+                                                   heyCyan: heyCyan,
+                                                   audioGlasses: .resolve(
+                                                    ports: bluetoothAudio.ports,
+                                                    chosenName: Config.chosenGlassesPortName,
+                                                    metaLinkConnected: appState.glassesPhase.isConnected),
+                                                   metaRegisteredBefore: Config.hasRegisteredWithMeta)
     }
 
     @ViewBuilder

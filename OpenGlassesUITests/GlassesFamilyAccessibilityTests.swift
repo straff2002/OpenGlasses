@@ -87,6 +87,24 @@ final class GlassesFamilyAccessibilityTests: AccessibilityAuditCase {
               deferring: formDeferrals + [.contentUnderTheTabBar(of: app)])
     }
 
+    /// Any other pair, chosen the same way: its section says how to connect it, with nothing to press
+    /// (no Bluetooth audio device is in view on a simulator, so no list is drawn).
+    func testVoiceOnlyGlassesSettingsPassAccessibilityAudit() {
+        executionTimeAllowance = 600
+        let app = launch([.configured])
+        openGlassesSettings(app)
+
+        let other = app.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH 'Other Bluetooth glasses'")).firstMatch
+        let notInView = app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS 'Not in view'")).firstMatch
+        awaitScreen(other, named: "The other-glasses choice")
+        tap(other, until: notInView, named: "The voice-only section")
+        XCTAssertTrue(other.isSelected, "The chosen family is not said to be selected")
+        audit(app, screen: "Glasses settings — which glasses, other Bluetooth glasses chosen",
+              deferring: formDeferrals + [.contentUnderTheTabBar(of: app)])
+    }
+
     // MARK: - First run
 
     /// The device page's question, with each answer showing what it shows. Reached by the managed
@@ -115,7 +133,8 @@ final class GlassesFamilyAccessibilityTests: AccessibilityAuditCase {
         let addGlasses = app.buttons.matching(
             NSPredicate(format: "label BEGINSWITH 'Add smart glasses'")).firstMatch
         if !meta.exists { tap(addGlasses, until: meta, named: "The which-glasses answers") }
-        for answer in [meta, heyCyan, notSure] {
+        let other = app.buttons["Other Bluetooth glasses"]
+        for answer in [meta, heyCyan, other, notSure] {
             XCTAssertTrue(answer.exists, "An answer to the which-glasses question is missing")
         }
         XCTAssertTrue(meta.isSelected, "Meta's glasses are the stored answer on a new phone")

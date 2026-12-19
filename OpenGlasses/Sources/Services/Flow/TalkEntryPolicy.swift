@@ -327,32 +327,50 @@ extension SessionCardGlassesPill {
 
     /// The pill for whichever glasses family is chosen. Meta's is exactly
     /// `presentation(link:stoodDown:glassesSupported:)`, read from Meta's link; HeyCyan's is read from
-    /// the HeyCyan session (`GlassesFamilyStatus`), and never from Meta's.
+    /// the HeyCyan session (`GlassesFamilyStatus`), and never from Meta's; voice-only glasses' from the
+    /// audio devices in view.
+    ///
+    /// One addition for Meta (Plan MF P0): where this app was never registered with Meta AI, the card
+    /// said nothing while the wearer was talking through a pair of glasses. It now says "Voice-only
+    /// glasses". `metaRegisteredBefore` keeps that off a phone whose Meta link simply hasn't been read
+    /// yet, which is every launch; there the pill waits for Meta's own word.
     static func presentation(family: GlassesFamily, link: GlassesConnectionPhase, stoodDown: Bool,
-                             glassesSupported: Bool, heyCyan: HeyCyanLinkReading) -> Presentation? {
+                             glassesSupported: Bool, heyCyan: HeyCyanLinkReading,
+                             audioGlasses: AudioGlassesPresence, metaRegisteredBefore: Bool) -> Presentation? {
         switch family {
         case .meta:
+            if link == .noGlassesAdded, !metaRegisteredBefore {
+                return GlassesFamilyStatus.voiceOnlyPill(audioGlasses, couldDoMore: true,
+                                                         glassesSupported: glassesSupported)
+                    .map(presentation(of:))
+            }
             return presentation(link: link, stoodDown: stoodDown, glassesSupported: glassesSupported)
         case .heyCyan:
-            guard let pill = GlassesFamilyStatus.heyCyanPill(heyCyan, glassesSupported: glassesSupported) else {
-                return nil
-            }
-            let tint: SessionCardTint
-            switch pill.tone {
-            case .ok: tint = .ok
-            case .warn: tint = .warn
-            case .quiet: tint = .quiet
-            }
-            let action: Action
-            switch pill.action {
-            case .disconnect: action = .disconnect
-            case .connect: action = .connect
-            case .hint: action = .hint
-            case .none: action = .none
-            }
-            return Presentation(word: pill.word, tint: tint, showsLiveDot: pill.showsLiveDot, action: action,
-                                accessibilityHint: pill.accessibilityHint, hint: pill.hint)
+            return GlassesFamilyStatus.heyCyanPill(heyCyan, glassesSupported: glassesSupported)
+                .map(presentation(of:))
+        case .voiceOnly:
+            return GlassesFamilyStatus.voiceOnlyPill(audioGlasses, couldDoMore: false,
+                                                     glassesSupported: glassesSupported)
+                .map(presentation(of:))
         }
+    }
+
+    private static func presentation(of pill: GlassesFamilyStatus.Pill) -> Presentation {
+        let tint: SessionCardTint
+        switch pill.tone {
+        case .ok: tint = .ok
+        case .warn: tint = .warn
+        case .quiet: tint = .quiet
+        }
+        let action: Action
+        switch pill.action {
+        case .disconnect: action = .disconnect
+        case .connect: action = .connect
+        case .hint: action = .hint
+        case .none: action = .none
+        }
+        return Presentation(word: pill.word, tint: tint, showsLiveDot: pill.showsLiveDot, action: action,
+                            accessibilityHint: pill.accessibilityHint, hint: pill.hint)
     }
 }
 

@@ -58,7 +58,9 @@ struct GlassesFamilyChoiceSection: View {
         } header: {
             Text("Which glasses")
         } footer: {
-            if waitsForRelaunch {
+            if waitsForRelaunch, chosen == .voiceOnly {
+                Text("The app switches to this iPhone's camera the next time you open Avenkin. Close it fully in the app switcher, then open it again.")
+            } else if waitsForRelaunch {
                 Text("The app's camera switches to these glasses the next time you open Avenkin. Close it fully in the app switcher, then open it again.")
             }
         }
@@ -134,6 +136,85 @@ struct HeyCyanGlassesSection: View {
         } footer: {
             Text(GlassesFamily.heyCyan.descriptor.abilityLines.joined(separator: " "))
         }
+    }
+}
+
+// MARK: - Voice-only glasses on the glasses screen
+
+/// The voice-only part of Devices & Privacy › Glasses (Plan MF P0): whether a pair is in view, and
+/// which of the Bluetooth devices in view is the wearer's glasses. The picking is there because most
+/// of these glasses advertise a name that doesn't say so, and the app doesn't guess.
+struct VoiceOnlyGlassesSection: View {
+    @ObservedObject var bluetoothAudio: BluetoothAudioPortMonitor
+    let presence: AudioGlassesPresence
+    @AppStorage("voiceOnlyGlassesName") private var chosenName: String?
+
+    private var row: GlassesFamilyStatus.Row { GlassesFamilyStatus.voiceOnlyRow(presence) }
+    private var candidates: [String] {
+        AudioGlassesPresence.candidates(ports: bluetoothAudio.ports, chosenName: chosenName)
+    }
+
+    var body: some View {
+        Section {
+            LabeledContent("Your glasses") {
+                Text(row.status).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            if let detail = row.detail {
+                Text(detail)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let note = GlassesFamilyStatus.voiceOnlyMicrophoneNote(Config.micRoute) {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } footer: {
+            Text(GlassesFamily.voiceOnly.descriptor.abilityLines.joined(separator: " "))
+        }
+        .onAppear { bluetoothAudio.refresh() }
+
+        if !candidates.isEmpty {
+            Section {
+                ForEach(candidates, id: \.self) { name in
+                    Button {
+                        choose(name)
+                    } label: {
+                        HStack(spacing: 12) {
+                            Text(verbatim: name).foregroundStyle(.primary)
+                            Spacer(minLength: 8)
+                            if name == chosenName {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(.tint)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(name == chosenName ? [.isSelected] : [])
+                }
+            } header: {
+                Text("Which of these are your glasses?")
+            } footer: {
+                Text("Glasses Mic then uses them. Tap the chosen one again to clear it. The name stays on this iPhone.")
+            }
+        }
+    }
+
+    private func choose(_ name: String) {
+        if name == chosenName {
+            chosenName = nil
+            SessionAnnouncer.say(String(localized: "No glasses chosen."))
+        } else {
+            chosenName = name
+            SessionAnnouncer.say(String(localized: "\(name) chosen."))
+        }
+        // The session card reads the same answer and isn't watching the key.
+        bluetoothAudio.objectWillChange.send()
     }
 }
 
@@ -453,7 +534,8 @@ struct HeyCyanTryListView: View {
 
 /// Onboarding's "Which glasses do you have?" (Plan OC P1), shown once the wearer taps Add smart
 /// glasses. Meta keeps the existing camera and Meta AI rows (drawn by the onboarding page); HeyCyan
-/// offers the pairing flow; "not sure yet" records nothing.
+/// offers the pairing flow; voice-only glasses are paired in iOS, so it says where; "not sure yet"
+/// records nothing.
 struct OnboardingGlassesFamilyRows: View {
     enum Answer: Hashable {
         case family(GlassesFamily)
@@ -496,6 +578,12 @@ struct OnboardingGlassesFamilyRows: View {
                         }
                 }
             }
+        }
+        if case .family(.voiceOnly)? = answer {
+            Text(GlassesFamily.voiceOnly.descriptor.abilityLines.joined(separator: " "))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         if case .later? = answer {
             Text("Add them whenever you like in Settings › Devices & Privacy › Glasses.")

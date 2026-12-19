@@ -249,7 +249,7 @@ final class BrandNameGuardTests: XCTestCase {
             Allowed(path: onboarding, snippet: "\"Links Avenkin to your glasses via the Meta AI app\"", reason: deviceStep),
             Allowed(path: onboarding, snippet: "Text(\"Smart glasses\")", reason: deviceStep),
             Allowed(path: onboarding, snippet: "Text(\"Add smart glasses\")", reason: deviceStep),
-            Allowed(path: onboarding, snippet: "Text(\"Meta glasses, or HeyCyan glasses with early support\")", reason: deviceStep),
+            Allowed(path: onboarding, snippet: "Text(\"Meta glasses, HeyCyan glasses, or any pair that connects like a headset\")", reason: deviceStep),
             Allowed(path: onboarding, snippet: "steps for connecting glasses.", reason: deviceStep),
             Allowed(path: "OpenGlasses/Sources/App/Views/SettingsView.swift", snippet: "?? \"Meta Glasses\"",
                     reason: "The hub's device card once glasses are added: it names the glasses in "
