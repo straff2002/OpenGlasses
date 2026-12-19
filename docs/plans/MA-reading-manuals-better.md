@@ -1,16 +1,18 @@
 # Plan MA — Reading Manuals Better (section levels from the bookmarks, a grade for every page, and a second reader that finds our mistakes)
 
-**Status:** 🚧 P7's core and reader built 2026-12-18 (headless); everything else drafted 2026-11-15.
-Amended 2026-12-18: recognised pages are read layout first (§5, P7, built first); the grade counts
-regions read badly (§3); the page-image model re-reads regions, not pages (§4); the bench and P4 count
-words found and words added (§1, P4). Built: `WordsFoundAdded`, `RecognisedLayout` and its rendering,
-`LayoutHeadingPolicy` (headings found, **not written**: `writesHeadings` is off pending the paired
-measurement), `RegionReadingMeasure` (not wired) and `VisionLayoutPageReader`, with the line reading
-as its fallback — **built, not yet switched on**: import still reads scanned pages a line at a time
-until the measurement shows no page reads worse. Owed: the Mac measurement (words
-found and added on degraded born-digital pages; `retrieval-eval` with `RETRIEVAL_EVAL_RECOGNISE=layout`
-paired, headings off and on) and then the one-line switch, table regions to JN's grid reading,
-photographed pages, the device pass.
+**Status:** 🚧 P7's core and reader built 2026-12-18 (headless) and measured on the Mac 2026-12-19;
+everything else drafted 2026-11-15. Amended 2026-12-18: recognised pages are read layout first (§5,
+P7, built first); the grade counts regions read badly (§3); the page-image model re-reads regions, not
+pages (§4); the bench and P4 count words found and words added (§1, P4). Built: `WordsFoundAdded`,
+`RecognisedLayout` and its rendering, `LayoutHeadingPolicy` (headings found, **not written**),
+`RegionReadingMeasure` (not wired) and `VisionLayoutPageReader`, with the line reading as its
+fallback — **built, not switched on**: import still reads scanned pages a line at a time.
+**Measured 2026-12-19 (P7):** as built, the layout reading finds fewer words than the line reading
+and retrieves worse (hit@1 and MRR worse, pooled over eight vaults), so it stays off. With three
+changes, measured in the harness only, it reads within about a point of words found and retrieves
+within noise of the line reading. **Recommendation: switch with those changes, a layout floor of
+0.45, and headings still not written.** Owed: the three changes in `VisionLayoutPageReader`, the
+floor, the one-line switch, table regions to JN's grid reading, photographed pages, the device pass.
 **Track:** Manuals, for Field Assist and My Manuals alike: every PDF a vault or a personal library
 imports, every scanned page and every photographed page.
 **Builds on:**
@@ -548,9 +550,10 @@ foreground, the cell cross-check, the privacy copy, `AIFeature` registration.
   the text reading as fallback; the production reader for scanned pages, wrapped by
   `PersonalManualPageReader` as today.
 - **Measured on the Mac:** born-digital pages rendered and degraded as in P4, the text layer as
-  reference; words found and words added for the flat reading and the layout reading, paired by page;
-  `retrieval-eval` paired with `RETRIEVAL_EVAL_RECOGNISE=layout` against the flat reading, once with
-  headings off and once on (decision 8).
+  reference; words found and words added for the flat reading and the layout reading, paired by page
+  (`Scripts/scan-reading-bench`); `retrieval-eval` with `RETRIEVAL_EVAL_SCAN=line`, `layout` and
+  `layout-headings` (every page of every PDF rendered and read as a scan), the layout reading paired
+  against the flat reading, and headings on paired against headings off (decision 8).
 - **Tests:** `RecognisedLayoutTests` (reading order kept, paragraphs separated, a numbered list keeps
   its numbers, a table written as rows, an empty layout), `LayoutHeadingPolicyTests` (a tall short
   standalone line is a heading, a tall long line isn't, one line height on the page gives none, a
@@ -572,6 +575,123 @@ foreground, the cell cross-check, the privacy copy, `AIFeature` registration.
   characters at line ends that the line reading kept. The measurement decides whether it is
   switched on. A numbered step written `- 1. Close…` is split by the chunker's sentence tokenizer after
   "1.", as today's flat lines are; a chunk can end on a bare step number.
+- **Measured 2026-12-19 (🚧, Mac): not switched on as built; switch with three changes.**
+  - **What was measured.** Two harnesses compile the app's readers unchanged.
+    - The bench (`Scripts/scan-reading-bench`) sampled 163 pages, each with at least 40 words in its
+      text layer, from 42 born-digital manuals (3,448 pages): up to eight pages from each of nine
+      manuals and up to three from each of the other 33, seed 7. Each page was rendered at 200 dpi
+      and read clean, blurred (sigma 1, 2, 3 and 5), as JPEG at quality 30, with noise, rotated
+      1.5°, and at 150 dpi: 1,459 paired readings.
+    - `retrieval-eval` (`RETRIEVAL_EVAL_SCAN`, nl-sentence) read every page of eight vaults (the same
+      3,448 pages) as scans: five HVAC vaults made from one maker's manuals (A–E, 22 questions
+      each) and three single-manual vaults from three other makers (F–H; 31, 23 and 27 questions).
+      There are 191 questions, with no page cap.
+    - The candidate changes (`LayoutPrototype.swift`) were measured in both harnesses and are not in
+      the app.
+  - **Three faults found in the layout reading as built:**
+    1. **The document reading skips small type.** Vision's `RecognizeDocumentsRequest` reads no text
+       smaller than `minimumTextHeightFraction`, which defaults to 1/32 of the image height (about
+       70 px on a 200 dpi page). The text request the line reading uses has no such limit. Its own
+       whole transcript was as short as our mapping of it, so the loss is in the request, not in our
+       mapping. At 0.005 the document reading's words match the line reading's exactly on two clean
+       pages in five.
+    2. **A list item loses the start of its first word.** The mapping takes `itemString`, which cuts
+       the marker's length off the front even when no marker was read. Taking the item's own
+       transcript, and removing the marker only when it begins that transcript, fixes it.
+    3. **A list inside a table is written twice.** `RecognisedLayout` places the list as a block and
+       the table writes the same words as rows. Leaving out a list whose centre lies in a table fixes
+       it.
+  - **Words, paired by page against the line reading** (mean difference, 95% paired bootstrap;
+    "worse" means found or added worse by more than 0.02):
+
+    | reading | clean: Δfound | clean: Δadded | clean: pages worse | all: Δfound | all: pages worse |
+    |---|---|---|---|---|---|
+    | layout as built | −0.039 [−0.051, −0.029] | +0.025 [+0.012, +0.039] | 52% | −0.032 [−0.037, −0.027] | 53% |
+    | + the two mapping fixes | −0.040 [−0.051, −0.029] | +0.012 [+0.002, +0.022] | 47% | −0.032 [−0.037, −0.028] | 49% |
+    | + smallest text 0.005 (**candidate**) | −0.011 [−0.016, −0.005] | +0.007 [+0.004, +0.010] | 20% | −0.010 [−0.011, −0.008] | 21% |
+    | the candidate's whole transcript | −0.008 [−0.014, −0.003] | +0.005 [+0.003, +0.008] | 15% | −0.008 [−0.009, −0.006] | 15% |
+    | as built, regions under 0.3 left out | −0.044 [−0.056, −0.032] | +0.021 [+0.008, +0.035] | 54% | −0.036 [−0.041, −0.032] | 55% |
+
+    - On clean pages the line reading finds 0.944 of words (median 0.970) and adds 0.097. The
+      layout reading as built finds 0.905, and the candidate finds 0.934.
+    - At blur sigma 3, the layout as built finds 0.064 fewer words, and the candidate 0.010 fewer.
+    - At sigma 5, no reading finds more than about 0.15 of words. Here the layout as built finds more
+      than the line reading (+0.050), and the candidate is level with it (−0.001).
+    - A smallest text of 0 and of 0.005 measured the same.
+    - **The candidate still reads worse than the line reading on one page in five, by about a word
+      in ninety.** The candidate's whole transcript, the most any mapping could write, carries most
+      of that gap, so it is the request's and not ours.
+    - Leaving out regions under 0.3, as `OCRService` leaves out lines, loses words.
+  - **Confidence is on another scale.**
+    - The line reading's page confidence on clean pages runs 0.89–1.00 by decile (median 0.98). The
+      layout reading's runs 0.55–0.68 (median 0.63).
+    - The line reading's confidence says little under heavy blur. At sigma 5 its median page reads
+      0.82 while it found 0.09 of the words.
+    - Across all 3,448 vault pages, the 0.5 floor flags 11 pages read by the line reading, 281 read
+      by the layout as built, and 231 read by the candidate.
+    - `RegionReadingMeasure` puts about 30% of a clean page's regions under 0.5 (28–34 regions a
+      page), so §3's region breakpoint needs setting against this reading too.
+  - **The floor: 0.45 for the candidate (0.40 for the layout as built).**
+    - **Method.** Across the degraded readings, the line reading's 0.5 floor flags 3.5% of readings.
+      The words-found level it separates best is 0.05 (Youden's J 0.47). The proposed layout floor
+      flags the same share. For the candidate that is 0.455, so the floor is 0.45: it flags 3.1% of
+      readings and no clean page, and the pages it flags found 0.09 of their words on average.
+    - The floor that best separates the same words-found level by J would be 0.54 (0.52 as built).
+      It was not taken: it flags 8.5% of the pages read above that level.
+    - `ScanRenderPolicy.lowConfidenceFloor` stays 0.5 for the line reading. The layout reading needs
+      its own floor, set when it is switched on.
+  - **Retrieval, answer depth** (questions answered within each rank, of 191):
+
+    | reading | ≤1 | ≤4 | ≤6 | ≤10 | ≤20 | ≤30 |
+    |---|---|---|---|---|---|---|
+    | text layer (not a scan; for reference) | 54 | 88 | 125 | 130 | 149 | 155 |
+    | line reading | 51 | 94 | 129 | 138 | 155 | 160 |
+    | layout as built | 40 | 89 | 123 | 130 | 149 | 156 |
+    | layout as built, headings | 44 | 87 | 119 | 130 | 151 | 160 |
+    | candidate | 48 | 92 | 134 | 139 | 156 | 159 |
+    | candidate, headings | 50 | 84 | 122 | 128 | 147 | 161 |
+
+  - **Retrieval, paired** (95% bootstrap over questions; an interval that includes 0 is "not shown to
+    differ"):
+
+    | pair | hit@1 | hit@4 | MRR | vaults worse / better |
+    |---|---|---|---|---|
+    | layout as built − line | −0.06 [−0.10, −0.01] **worse** | −0.03 [−0.09, +0.04] | −0.05 [−0.09, −0.01] **worse** | F, H worse (hit@1; H MRR too); none better |
+    | headings − no headings, as built | +0.02 [−0.03, +0.07] | −0.01 [−0.06, +0.04] | +0.01 [−0.02, +0.05] | F better on all three; none worse |
+    | candidate − line | −0.02 [−0.06, +0.04] | −0.01 [−0.06, +0.04] | −0.01 [−0.05, +0.03] | none either way |
+    | candidate − layout as built | +0.04 [+0.00, +0.08] | +0.02 [−0.03, +0.06] | +0.04 [+0.01, +0.07] **better** | B (MRR), H (hit@1, MRR) better |
+    | headings − no headings, candidate | +0.01 [−0.05, +0.07] | −0.04 [−0.10, +0.02] | −0.01 [−0.05, +0.04] | D, G worse (MRR); F better |
+
+  - **Recommendation: switch, with a change.**
+    - **Not as built.** It finds 4 points fewer words on clean pages, reads worse on half of all
+      pages, and is worse than the line reading on hit@1 and MRR pooled.
+    - **With the candidate's three changes in `VisionLayoutPageReader`:**
+      `textRecognitionOptions.minimumTextHeightFraction = 0.005`, a list item from its content, and
+      no list written inside a table.
+    - **What the changes buy.** The pooled retrieval is not shown to differ from the line reading in
+      either direction, on any vault (hit@1, hit@4, MRR), or pooled within rank 10 or 30. It is better than the layout as built on MRR.
+      Words found come within 1.1 points of the line reading. Import gains the structure that §3's
+      region grade and §4's region re-reading need.
+    - **What it costs.** The candidate is still worse by more than 0.02 on one page in five, so the
+      bar this plan set ("until a measurement shows no page reads worse") is not met to the letter.
+      The remaining gap is the document request's own (its whole transcript carries most of it),
+      and retrieval does not see it. Taking it is the owner's call.
+    - **With the switch:** a layout floor of 0.45 in place of 0.5, set in the same change. It flags
+      3% of degraded readings and no clean page; 0.5 would flag 5%, and 2% of clean pages.
+    - **Headings stay unwritten (decision 8).** On the candidate, two vaults lose MRR with headings
+      and one gains. Pooled they are not shown to differ, but answers move out of the top 4 (92 → 84
+      within rank 4, 139 → 128 within rank 10). That is a loss under decision 8.
+    - Per-page fallback to the line reading under a confidence threshold was simulated from the
+      readings. At 0.5 it reads about 2% of clean pages twice and changes nothing worth having.
+  - **Cost.** The median reading time on the Mac is 0.29 s a page for the line reading, 0.34 s for
+    the layout as built and 0.37 s for the candidate (90th percentiles 0.70, 0.85 and 0.98 s). The
+    phone is not yet measured.
+  - **Seen while measuring.** A Mac process can reach a state where every Vision request fails until
+    it exits: the document request throws, and `OCRService` returns an empty reading. Both harnesses
+    detect this and restart rather than score or index a failed page. Pages read empty because
+    Vision stopped are not pages read badly, and an import on the phone would not know the
+    difference either, if it happens there. Check the phone's checkpointed import for the same
+    thing.
 
 ### P6 — device pass (owed)
 
