@@ -323,7 +323,8 @@ enum TourTextPieces {
                 pieces.append(String(rest.prefix(size)))
                 rest = rest.dropFirst(size)
             }
-            current += (current.isEmpty ? "" : "\n") + rest
+            if !current.isEmpty { current += "\n" }
+            current += String(rest)
         }
         if !current.isEmpty { pieces.append(current) }
         return pieces

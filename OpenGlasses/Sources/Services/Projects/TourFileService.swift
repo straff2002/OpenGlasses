@@ -47,24 +47,25 @@ final class TourFileService: ObservableObject {
         case added(Added)
     }
 
+    /// Main-actor closures: they read the app's own stores.
     struct Seams {
-        var refusal: () -> TourSharingPolicy.Refusal? = {
+        var refusal: @MainActor () -> TourSharingPolicy.Refusal? = {
             TourSharingPolicy.receiving(medicalCompliance: Config.hipaaMode,
                                         organisationAllows: Config.organizationAllowsReceivedTours)
         }
-        var personas: () -> [Persona] = { Config.savedPersonas }
+        var personas: @MainActor () -> [Persona] = { Config.savedPersonas }
         /// The phrase that wakes the app whoever is active, and its alternatives.
-        var appWakePhrases: () -> [String] = { [Config.wakePhrase] + Config.alternativeWakePhrases }
-        var modelId: () -> String = { Config.activeModelId }
-        var canAnswer: () -> Bool = { TourFileService.activeModelCanAnswer }
-        var ingest: (ReceivedTour.Document, _ namespace: String) async -> String? = { _, _ in nil }
-        var removeDocuments: (_ namespace: String) -> Void = { _ in }
-        var addPersona: (Persona) -> Void = { Config.addPersona($0) }
-        var newId: () -> String = { UUID().uuidString }
+        var appWakePhrases: @MainActor () -> [String] = { [Config.wakePhrase] + Config.alternativeWakePhrases }
+        var modelId: @MainActor () -> String = { Config.activeModelId }
+        var canAnswer: @MainActor () -> Bool = { TourFileService.activeModelCanAnswer }
+        var ingest: @MainActor (ReceivedTour.Document, _ namespace: String) async -> String? = { _, _ in nil }
+        var removeDocuments: @MainActor (_ namespace: String) -> Void = { _ in }
+        var addPersona: @MainActor (Persona) -> Void = { Config.addPersona($0) }
+        var newId: @MainActor () -> String = { UUID().uuidString }
         /// The project whose documents are being saved, kept so a save the app didn't live to
         /// finish can be cleared away.
-        var unfinished: () -> String? = { UserDefaults.standard.string(forKey: "tourFileUnfinishedProject") }
-        var setUnfinished: (String?) -> Void = { UserDefaults.standard.set($0, forKey: "tourFileUnfinishedProject") }
+        var unfinished: @MainActor () -> String? = { UserDefaults.standard.string(forKey: "tourFileUnfinishedProject") }
+        var setUnfinished: @MainActor (String?) -> Void = { UserDefaults.standard.set($0, forKey: "tourFileUnfinishedProject") }
     }
 
     @Published private(set) var stage: Stage = .idle
@@ -124,7 +125,7 @@ final class TourFileService: ObservableObject {
                 finish(url, .refused(String(localized: "This file is a project, not a tour. To add it, use Import project in Settings › Personas.")))
             }
         case .success(.tour(let tour)):
-            finish(url, stage(for: tour))
+            finish(url, reviewStage(for: tour))
         }
     }
 
@@ -155,7 +156,7 @@ final class TourFileService: ObservableObject {
         }
     }
 
-    private func stage(for tour: ReceivedTour) -> Stage {
+    private func reviewStage(for tour: ReceivedTour) -> Stage {
         if let refusal = seams.refusal() { return .refused(refusal.sentence) }
         let personas = seams.personas()
         // A signed tour is its issuer's, so a file anyone could have written is never taken for one.

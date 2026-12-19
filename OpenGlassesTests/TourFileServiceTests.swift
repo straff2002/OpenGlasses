@@ -23,7 +23,7 @@ final class TourFileServiceTests: XCTestCase {
         try? FileManager.default.removeItem(at: folder)
     }
 
-    private func seams() -> TourFileService.Seams {
+    private func makeSeams() -> TourFileService.Seams {
         var seams = TourFileService.Seams()
         seams.refusal = { self.refusal }
         seams.personas = { self.saved }
@@ -45,7 +45,7 @@ final class TourFileServiceTests: XCTestCase {
     private static let signature = TourProvenance(issuer: "A guide", tourId: "g-1", revision: 1, validForSeconds: nil,
                                                   activatedAt: Date(), lastSeenAt: Date())
 
-    private func service() -> TourFileService { TourFileService(seams: seams()) }
+    private func makeService() -> TourFileService { TourFileService(seams: makeSeams()) }
 
     private func file(name: String = "Rome", tourId: String = "tour-1") -> TourFile {
         TourFile(tourId: tourId, revision: 2, basedOn: nil, contents: .init(
@@ -79,7 +79,7 @@ final class TourFileServiceTests: XCTestCase {
     // MARK: - Adding
 
     func testNothingIsKeptUntilTheButtonAndThenItIsThisPhonesOwn() async throws {
-        let service = service()
+        let service = makeService()
         let review = try reviewed(service, file())
         XCTAssertEqual(review.wakePhrase, "hey rome")
         XCTAssertNil(review.existing)
@@ -109,7 +109,7 @@ final class TourFileServiceTests: XCTestCase {
     }
 
     func testNotNowKeepsNothing() throws {
-        let service = service()
+        let service = makeService()
         _ = try reviewed(service, file())
         service.dismiss()
         XCTAssertEqual(service.stage, .idle)
@@ -121,18 +121,18 @@ final class TourFileServiceTests: XCTestCase {
         var other = Persona.makeTour(named: "Holiday", modelId: "")
         other.alternativeWakePhrases = ["Hey Rome"]
         saved = [other]
-        let service = service()
+        let service = makeService()
         XCTAssertNil(try reviewed(service, file()).wakePhrase)
         await service.add()
         XCTAssertEqual(saved.last?.wakePhrase, "")
         XCTAssertEqual(saved.last?.allPhrases, [])
-        XCTAssertNil(try reviewed(self.service(), file(name: "Avenkin")).wakePhrase, "the app's own phrase")
+        XCTAssertNil(try reviewed(makeService(), file(name: "Avenkin")).wakePhrase, "the app's own phrase")
     }
 
     // MARK: - A tour already here
 
     func testTheSameTourIsRecognisedAndASecondCopyIsItsOwnTour() async throws {
-        let service = service()
+        let service = makeService()
         _ = try reviewed(service, file())
         await service.add()
         service.dismiss()
@@ -151,14 +151,14 @@ final class TourFileServiceTests: XCTestCase {
         signed.tour = TourPlan(stops: [], provenance: Self.signature)
         signed.tour?.share = TourShare(tourId: "tour-1", revision: 1, version: "v", basedOn: nil, documentIds: [:])
         saved = [signed]
-        XCTAssertNil(try reviewed(service(), file()).existing)
+        XCTAssertNil(try reviewed(makeService(), file()).existing)
     }
 
     // MARK: - A document that can't be saved
 
     func testKeepingTheRestAddsTheTourWithoutTheOneThatFailed() async throws {
         failing = ["Itinerary"]
-        let service = service()
+        let service = makeService()
         _ = try reviewed(service, file())
         await service.add()
         XCTAssertEqual(service.stage, .partlySaved(.init(failed: ["Itinerary"], saved: 1)))
@@ -171,7 +171,7 @@ final class TourFileServiceTests: XCTestCase {
 
     func testRemovingItAllLeavesNothing() async throws {
         failing = ["Notes"]
-        let service = service()
+        let service = makeService()
         _ = try reviewed(service, file())
         await service.add()
         XCTAssertFalse(documents.isEmpty)
@@ -185,14 +185,14 @@ final class TourFileServiceTests: XCTestCase {
     func testDocumentsOfATourThatWasNeverFinishedGoAtTheNextLaunch() {
         unfinished = "half"
         documents = ["half": [], "kept": []]
-        service().connect(seams())
+        makeService().connect(makeSeams())
         XCTAssertNil(documents["half"])
         XCTAssertNotNil(documents["kept"])
         XCTAssertNil(unfinished)
 
         saved = [Persona.makeTour(named: "Done", modelId: "", id: "kept")]
         unfinished = "kept"
-        service().connect(seams())
+        makeService().connect(makeSeams())
         XCTAssertNotNil(documents["kept"], "the tour was added, so its documents stay")
     }
 
@@ -202,14 +202,14 @@ final class TourFileServiceTests: XCTestCase {
         let url = try write(try TourFileCodec.encode(file()))
         for reason in [TourSharingPolicy.Refusal.medicalCompliance, .organisation] {
             refusal = reason
-            let service = service()
+            let service = makeService()
             service.open(url)
             XCTAssertEqual(refused(service), reason.sentence)
             await service.add()
             XCTAssertTrue(saved.isEmpty)
         }
         refusal = nil
-        let service = service()
+        let service = makeService()
         _ = try reviewed(service, file())
         refusal = .organisation
         await service.add()
@@ -238,7 +238,7 @@ final class TourFileServiceTests: XCTestCase {
         let handle = try FileHandle(forWritingTo: url)
         try handle.truncate(atOffset: UInt64(TourFile.Limit.bytes + 1))
         try handle.close()
-        let service = service()
+        let service = makeService()
         service.open(url)
         XCTAssertEqual(refused(service), TourFileCodec.Refusal.tooLarge.sentence)
     }
@@ -263,7 +263,7 @@ final class TourFileServiceTests: XCTestCase {
                             provenance: Self.signature)
         let url = try write(try olderFile(tour: plan), as: "old-rome.json")
         XCTAssertTrue(TourFileService.isProjectJSON(url))
-        let service = service()
+        let service = makeService()
         service.open(url)
         await service.add()
         let persona = try XCTUnwrap(saved.first)
@@ -278,7 +278,7 @@ final class TourFileServiceTests: XCTestCase {
 
     func testAPlainProjectIsOnlyTakenInPersonas() throws {
         let url = try write(try olderFile(tour: nil), as: "project.ogproject.json")
-        let service = service()
+        let service = makeService()
         service.open(url)
         XCTAssertNotNil(refused(service))
         service.dismiss()

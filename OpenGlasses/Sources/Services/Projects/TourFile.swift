@@ -217,16 +217,18 @@ enum TourFileCodec {
     private static func isSound(_ file: TourFile) -> Bool {
         let documentIds = file.contents.documents.map(\.id)
         let stopIds = file.contents.stops.map(\.id)
-        guard isId(file.tourId), file.revision >= 1, file.revision <= 1_000_000,
-              file.basedOn.map(isDigest) ?? true,
-              (documentIds + stopIds).allSatisfy(isId),
-              Set(documentIds).count == documentIds.count, Set(stopIds).count == stopIds.count,
-              file.contents.plannedOn.map({ TourDay.date(from: $0) != nil }) ?? true else { return false }
+        guard isId(file.tourId), (1...1_000_000).contains(file.revision),
+              (documentIds + stopIds).allSatisfy({ isId($0) }),
+              Set(documentIds).count == documentIds.count, Set(stopIds).count == stopIds.count else { return false }
+        if let basedOn = file.basedOn, !isDigest(basedOn) { return false }
+        if let plannedOn = file.contents.plannedOn, TourDay.date(from: plannedOn) == nil { return false }
         let known = Set(documentIds)
-        let stopsSound = file.contents.stops.allSatisfy { stop in
-            stop.documents.allSatisfy(known.contains) && Set(stop.documents).count == stop.documents.count
-                && (stop.date.map { TourDay.date(from: $0) != nil } ?? true)
-                && (stop.place.map(isPlace) ?? true)
+        let stopsSound = file.contents.stops.allSatisfy { stop -> Bool in
+            guard Set(stop.documents).count == stop.documents.count,
+                  stop.documents.allSatisfy({ known.contains($0) }) else { return false }
+            if let date = stop.date, TourDay.date(from: date) == nil { return false }
+            if let place = stop.place, !isPlace(place) { return false }
+            return true
         }
         return stopsSound && file.contents.documents.allSatisfy { document in
             !document.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
