@@ -66,12 +66,12 @@ class ArchiveCheckTests(unittest.TestCase):
                 self.assertEqual(code, 1, stamp)
                 self.assertNotIn("STORE-SAFE", out)
 
-    def test_our_own_experimental_features_are_for_testers_only(self):
+    def test_our_own_experimental_features_are_named_and_store_safe(self):
         with tempfile.TemporaryDirectory() as directory:
             code, out, _ = self.run_check(self.archive(directory, "NO", ours="YES"))
             self.assertEqual(code, 0)
-            self.assertIn("TESTERS ONLY", out)
-            self.assertNotIn("STORE-SAFE", out)
+            self.assertIn("Our own experimental features: in", out)
+            self.assertIn("STORE-SAFE", out)
 
     def test_an_unstamped_build_of_our_own_features_fails(self):
         for ours in (None, "$(AVENKIN_EXPERIMENTAL)", ""):

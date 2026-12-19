@@ -1,6 +1,6 @@
 # Plan OI — Experimental Features in Their Own Section, and a Build for Meta's Review
 
-**Status:** 🚧 P0 and P1 in draft [PR 1476](https://github.com/straff2002/OpenGlasses/pull/1476), 2026-12-20; the flagged and Release builds are owed. P2 and P3 not started.
+**Status:** 🚧 P0 and P1 in draft [PR 1476](https://github.com/straff2002/OpenGlasses/pull/1476), 2026-12-20; a look at the screens, the build without them and the Release build are owed. P2 and P3 not started.
 **Origin:** the owner, 2026-12-20. Experimental features are hard to find in Advanced › Developer. They
 should sit under an Experimental header in the area they belong to, and a build should be possible with
 or without them. The first use is the build Meta reviews, so what is finished and what is not has to be
@@ -20,7 +20,8 @@ shows).
 - **Advanced & Support › Experimental Features** lists all of them in one place, grouped by area.
 - A build flag decides whether the app has any of this. Without it, none of the sections or the page is
   drawn, nothing in them runs, and Settings search does not find them.
-- The build Meta reviews is made without it, with the glasses SDK in, and is checked before it is used.
+- The build Meta reviews is the ordinary one: the glasses SDK in, none of Meta's experimental APIs, and our
+  own experiments under their headers, each switched off. It is checked before it is used.
 
 ## What is there today (`main` @ `53984b0f8`)
 
@@ -35,7 +36,8 @@ shows).
 ## Decisions taken (owner, 2026-12-20)
 
 1. An Experimental header in each area, not one list buried in Advanced.
-2. Builds can be made with or without the experimental features.
+2. Builds can be made with or without our experimental features. **They are in by default, in the build
+   for Meta's review too.** Only Meta's own experimental APIs are left out of that one.
 3. **The on-device model is not experimental, and is on by default.**
 4. **Temple Taps is experimental**, beside Capture button to talk in Glasses › Experimental.
 
@@ -43,14 +45,14 @@ shows).
 
 | Feature | Today | Goes to | In the Meta review build |
 |---|---|---|---|
-| Temple Taps, with Pause after a tap | Hardware & Privacy, a link in Voice & Triggers, and Developer | Glasses › Experimental | No |
+| Temple Taps, with Pause after a tap | Hardware & Privacy, a link in Voice & Triggers, and Developer | Glasses › Experimental | Yes, switched off |
 | Capture button to talk, Hey Meta, page swipes, twist to zoom, arm pan | Glasses, no header | Glasses › Experimental | No (Meta's rule) |
-| Speech gate | Developer | Voice & Triggers › Experimental | No |
-| Hear when I stop | Developer | Voice & Triggers › Experimental | No |
-| Voice processing on the phone mic | Developer | Voice & Triggers › Experimental | No |
-| Less sensitive turn starts (Gemini Live) | Developer | Voice & Triggers › Experimental | No |
-| Try other wordings, Reword spoken questions, Newest copy answers | Developer | My Manuals › Experimental | No |
-| Scan local network | Model form | Stays on the form, drawn only with the flag | No |
+| Speech gate | Developer | Voice & Triggers › Experimental | Yes, switched off |
+| Hear when I stop | Developer | Voice & Triggers › Experimental | Yes, switched off |
+| Voice processing on the phone mic | Developer | Voice & Triggers › Experimental | Yes, switched off |
+| Less sensitive turn starts (Gemini Live) | Developer | Voice & Triggers › Experimental | Yes, switched off |
+| Try other wordings, Reword spoken questions, Newest copy answers | Developer | My Manuals › Experimental | Yes, switched off |
+| Scan local network | Model form | Stays on the form, drawn only with the flag | Yes |
 | Run On-Device Model | Agentic Features | Stays, as an ordinary switch, on by default | Yes |
 
 **Stays in Developer:** logs, probes, packet lists, the recogniser comparison, frame cadence, Meter as a
@@ -61,24 +63,26 @@ The word goes in the header only, so "(Experimental)" comes off the names.
 
 ## The flag
 
-- `AVENKIN_EXPERIMENTAL=1 ./Scripts/generate-xcodeproj.sh` defines `AVENKIN_EXPERIMENTAL` and stamps the
-  `Info.plist`, the way Plan JV's flag does. Off unless asked for. Refused with `OPENGLASSES_PHONE_ONLY=1`.
-- `AVENKIN_DAT_EXPERIMENTAL=1` turns it on too. The reverse is not true: our experiments never bring in
+- `./Scripts/generate-xcodeproj.sh` defines `AVENKIN_EXPERIMENTAL` and stamps the `Info.plist`, the way
+  Plan JV's flag does, unless `AVENKIN_EXPERIMENTAL=0` is set. The phone-only store product never has it,
+  and asking for both is refused.
+- `AVENKIN_DAT_EXPERIMENTAL=1` always includes it. The reverse is not true: our experiments never bring in
   Meta's experimental modules.
-- Xcode Cloud runs the generator with no flags, so its builds will have no experiments. A tester build
-  that should have them needs the variable set in that workflow, or an archive made by hand.
+- Xcode Cloud runs the generator with no flags, so its tester builds have our experiments and need no
+  setting up.
+- Being in a build is not being switched on: every switch still starts off.
 
 | Build | Our experiments | Meta's experimental APIs | Glasses SDK |
 |---|---|---|---|
 | Tester, everything | Yes | Yes | Yes |
-| Tester, ours only | Yes | No | Yes |
-| **Meta review** | **No** | **No** | **Yes** |
+| **Meta review** (the ordinary build) | **Yes, switched off** | **No** | **Yes** |
+| None at all (`AVENKIN_EXPERIMENTAL=0`) | No | No | Yes |
 | App Store, phone only | No | No | No |
 
 **Off means off.** The switches are saved on the phone and outlive an update. If a build only hid the
 section, somebody who had turned a feature on would keep running it with no switch to stop it. So every
 experimental setting is read through one function that answers "off" when the flag is absent. The saved
-choice is left alone and comes back with the next flagged build.
+choice is left alone and comes back with the next build that has them.
 
 ## P0 — one list, and the flag
 
@@ -101,10 +105,10 @@ choice is left alone and comes back with the next flagged build.
   and the voice footers stop mentioning it when the flag is off.
 - **Who sees them.** Simple Mode hides Advanced, and a managed phone locks it unless its profile opens it.
   Moving these switches must not expose them: an Experimental section is drawn only where Advanced would be.
-- Accessibility audit of the new section and page, in a flagged build.
+- Accessibility audit of the new section and page.
 
 Plan OF puts Temple Taps on its Buttons and Gestures screen under Voice & Triggers. With this plan, its
-temple tap row appears only in a flagged build. OF's decision 4 needs that note when it is built.
+temple tap row appears only in a build with our experiments. OF's decision 4 needs that note when it is built.
 
 ## P2 — the on-device model, on by default
 
@@ -135,10 +139,10 @@ declarations ask for "any information a reviewer needs to test the main flow".
 
 **The build**
 
-- Made with neither flag, with the glasses SDK in. `Scripts/check-archive-dat-experimental.sh` also reads
-  our stamp (done in P0) and says when an archive has our experimental features in it.
+- Made with no flags. `Scripts/check-archive-dat-experimental.sh` also reads
+  our stamp (done in P0); the verdict for this archive must be `STORE-SAFE`.
 - Walk it from a fresh install, as a reviewer would: onboarding, connect, ask a question, take a photo, use
-  the lens on a Display. Nothing unfinished may be reachable on that path.
+  the lens on a Display. Nothing unfinished may be on that path outside an Experimental section.
 
 **The declarations: draft answers, each checked against the app**
 
@@ -158,8 +162,8 @@ there is not supported with this SDK, so the store build stays phone-only.
 ## Decisions still needed
 
 5. **HeyCyan glasses in the review build.** Onboarding offers "Meta glasses, or HeyCyan glasses with early
-   support", and we have not tested them ourselves. *Recommended: treat HeyCyan as experimental, so only
-   flagged builds offer it.*
+   support", and we have not tested them ourselves. *Recommended: take the choice out of onboarding and
+   put it behind a switch in Glasses › Experimental, off until it is turned on.*
 6. **Speaker names in captions.** Diarization numbers the speakers, and a name typed for Speaker 1 is
    saved and given to Speaker 1 next time, whoever that is. The app does not recognise voices, but it can
    put the wrong person's name on somebody, and to a reviewer it looks like identification by voice, which

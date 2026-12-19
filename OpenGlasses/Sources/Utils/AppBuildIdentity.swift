@@ -23,7 +23,7 @@ struct AppBuildIdentity: Equatable {
     /// (Plan JV): `YES` only in a project generated with `AVENKIN_DAT_EXPERIMENTAL=1`.
     static let datExperimentalKey = "AvenkinDATExperimental"
     /// The Info.plist key that says whether the build carries our own unfinished features (Plan
-    /// OI): `YES` only in a project generated with `AVENKIN_EXPERIMENTAL=1`, or with Meta's lane.
+    /// OI): `YES` unless the project was generated with `AVENKIN_EXPERIMENTAL=0`, or phone-only.
     static let experimentalKey = "AvenkinExperimental"
 
     var version: String
@@ -37,7 +37,7 @@ struct AppBuildIdentity: Equatable {
     /// Stamped as a TestFlight-only build with Meta's experimental glasses APIs (Plan JV). Such a
     /// build is never submitted for review, so every report from one says so on its first line.
     var datExperimental: Bool = false
-    /// Stamped as a tester build with our own unfinished features (Plan OI).
+    /// Stamped as a build with our own unfinished features (Plan OI).
     var experimental: Bool = false
 
     /// How this copy was installed, from what the bundle carries. A store or TestFlight build has

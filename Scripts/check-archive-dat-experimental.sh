@@ -41,7 +41,8 @@ if [[ ! -f "$app/Info.plist" ]]; then
 fi
 
 stamp="$(/usr/libexec/PlistBuddy -c "Print :AvenkinDATExperimental" "$app/Info.plist" 2>/dev/null || echo "absent")"
-# Our own unfinished features (Plan OI): a tester build, not for Meta's review or the store.
+# Our own unfinished features (Plan OI). They don't change the verdict: Meta's rule is about its own
+# experimental APIs, and every one of ours is off until the person turns it on.
 ours="$(/usr/libexec/PlistBuddy -c "Print :AvenkinExperimental" "$app/Info.plist" 2>/dev/null || echo "absent")"
 
 modules=()
@@ -75,11 +76,10 @@ fi
 
 case "$stamp" in
   NO)
-    if [[ ${#modules[@]} -eq 0 && "$ours" == "YES" ]]; then
-      echo "TESTERS ONLY — OUR EXPERIMENTAL FEATURES ARE IN. Not for Meta's review or the store."
-      exit 0
-    fi
     if [[ ${#modules[@]} -eq 0 ]]; then
+      if [[ "$ours" == "YES" ]]; then
+        echo "Our own experimental features: in, each off until it is switched on"
+      fi
       echo "STORE-SAFE"
       exit 0
     fi

@@ -238,7 +238,7 @@ targets:
         # Scripts/check-archive-dat-experimental.sh can tell a flagged binary from a store candidate.
         AVENKIN_DAT_EXPERIMENTAL: "NO"
         # Whether this build carries our own unfinished features (Plan OI). Always "NO" here; only
-        # project.avenkin-experimental.yml, added by AVENKIN_EXPERIMENTAL=1, sets "YES". The
+        # project.avenkin-experimental.yml, added unless AVENKIN_EXPERIMENTAL=0, sets "YES". The
         # Info.plist carries it as AvenkinExperimental.
         AVENKIN_EXPERIMENTAL: "NO"
         # The app's own Microsoft Entra registration (Plan NK, Decision 1): a multi-tenant public

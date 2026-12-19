@@ -106,11 +106,16 @@ if [[ "$dat_experimental" == "1" ]]; then
   fi
 fi
 
-# Plan OI: our own unfinished features. Without the flag a build has no Experimental sections and
-# every saved experimental switch reads as off; that is the build for Meta's review and the store.
-# Allowed under CI, so a tester workflow can ask for it. Meta's lane above always includes it; the
-# reverse is never true, and the phone-only store product never carries it.
-experimental="${AVENKIN_EXPERIMENTAL:-$dat_experimental}"
+# Plan OI: our own unfinished features, each switched off until the person turns it on. In every
+# build, the one for Meta's review included (Meta's rule is about its own experimental APIs), unless
+# AVENKIN_EXPERIMENTAL=0 leaves them out: then there are no Experimental sections, and every saved
+# experimental switch reads as off. The phone-only store product never carries them. Meta's lane
+# above always includes them; the reverse is never true.
+if [[ "$phone_only" == "1" ]]; then
+  experimental="${AVENKIN_EXPERIMENTAL:-0}"
+else
+  experimental="${AVENKIN_EXPERIMENTAL:-1}"
+fi
 if [[ "$experimental" != "0" && "$experimental" != "1" ]]; then
   echo "AVENKIN_EXPERIMENTAL must be 0 or 1" >&2
   exit 1
@@ -120,7 +125,7 @@ if [[ "$dat_experimental" == "1" && "$experimental" == "0" ]]; then
   exit 1
 fi
 if [[ "$experimental" == "1" && "$phone_only" == "1" ]]; then
-  echo "AVENKIN_EXPERIMENTAL=1 makes a tester build; it can't be combined with OPENGLASSES_PHONE_ONLY=1." >&2
+  echo "AVENKIN_EXPERIMENTAL=1 is not for the store product; it can't be combined with OPENGLASSES_PHONE_ONLY=1." >&2
   exit 1
 fi
 
@@ -184,7 +189,9 @@ fi
 
 echo "Generated OpenGlasses.xcodeproj"
 if [[ "$experimental" == "1" ]]; then
-  echo "Experimental features are in this build (AVENKIN_EXPERIMENTAL=1): for testers, not for Meta's review or the store." >&2
+  echo "Our own experimental features are in this build (AVENKIN_EXPERIMENTAL=0 leaves them out)." >&2
+else
+  echo "Our own experimental features are left out of this build." >&2
 fi
 if [[ "$dat_experimental" == "1" ]]; then
   echo "************************************************************************************" >&2

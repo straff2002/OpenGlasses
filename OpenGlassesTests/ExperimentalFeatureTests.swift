@@ -154,7 +154,7 @@ final class ExperimentalFeatureTests: XCTestCase {
                        "Experimental features: not in this build · stamp disagrees (Info.plist says YES)")
     }
 
-    func testTheBuildLineNamesATesterBuild() {
+    func testTheBuildLineSaysWhichExperimentalFeaturesAreIn() {
         var identity = AppBuildIdentity(version: "1", build: "2", commit: nil, channel: .testFlight, bundleID: "b")
         XCTAssertFalse(identity.summary.contains("experimental"))
         identity.experimental = true
@@ -164,7 +164,7 @@ final class ExperimentalFeatureTests: XCTestCase {
     }
 }
 
-/// Keeps our unfinished features out of a build that did not ask for them (Plan OI P0).
+/// Keeps our unfinished features out of a build that leaves them out (Plan OI P0).
 final class ExperimentalFeatureGuardTests: XCTestCase {
 
     private static let laneSpec = "project.avenkin-experimental.yml"
@@ -213,10 +213,16 @@ final class ExperimentalFeatureGuardTests: XCTestCase {
         XCTAssertTrue(base.contains("$(AVENKIN_EXPERIMENTAL_FLAGS)\""), "the condition reaches the compiler")
     }
 
-    func testTheGeneratorAddsThemOnlyWhenAskedAndNeverToThePhoneOnlyProduct() throws {
+    func testTheGeneratorAddsThemUnlessToldNotToAndNeverToThePhoneOnlyProduct() throws {
         let script = try text("Scripts/generate-xcodeproj.sh")
-        XCTAssertTrue(script.contains(#"experimental="${AVENKIN_EXPERIMENTAL:-$dat_experimental}""#),
-                      "off unless asked for, or with Meta's lane")
+        XCTAssertTrue(script.contains("""
+            if [[ "$phone_only" == "1" ]]; then
+              experimental="${AVENKIN_EXPERIMENTAL:-0}"
+            else
+              experimental="${AVENKIN_EXPERIMENTAL:-1}"
+            fi
+            """), "in unless left out, and out of the store product")
+        XCTAssertTrue(script.contains(#"if [[ "$dat_experimental" == "1" && "$experimental" == "0" ]]; then"#))
         XCTAssertTrue(script.contains("if [[ \"$experimental\" == \"1\" ]]; then\n    echo \"  - \(Self.laneSpec)\""))
         XCTAssertEqual(script.components(separatedBy: Self.laneSpec).count - 1, 1)
         XCTAssertTrue(script.contains("if [[ \"$experimental\" == \"1\" && \"$phone_only\" == \"1\" ]]; then"))

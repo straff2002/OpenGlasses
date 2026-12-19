@@ -2,8 +2,8 @@ import Foundation
 
 /// Whether an unfinished feature may run in this copy (Plan OI).
 ///
-/// `AVENKIN_EXPERIMENTAL=1` at project generation puts them in a build. Without it nothing here runs
-/// and no Experimental section is drawn. **Off means off**: the switches are saved on the phone and
+/// They are in every build except the phone-only store one and a project generated with
+/// `AVENKIN_EXPERIMENTAL=0`. There nothing here runs and no Experimental section is drawn. **Off means off**: the switches are saved on the phone and
 /// outlive an update, so a build that only hid them would leave a feature running with no switch to
 /// stop it. Every experimental setting is therefore read through `isOn(_:)`, which answers off when
 /// the features are not in the build, whatever is saved. The saved choice is left alone and comes

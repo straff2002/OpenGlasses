@@ -1,9 +1,9 @@
-# Our own unfinished features, for tester builds (Plan OI, owner decision 2026-12-20).
+# Our own unfinished features (Plan OI, owner decisions 2026-12-20).
 #
-# Added by `AVENKIN_EXPERIMENTAL=1 ./Scripts/generate-xcodeproj.sh`, and by AVENKIN_DAT_EXPERIMENTAL=1,
-# which always includes it. Never with OPENGLASSES_PHONE_ONLY=1. Without it a build draws no
+# Added by `./Scripts/generate-xcodeproj.sh` unless AVENKIN_EXPERIMENTAL=0. Never with
+# OPENGLASSES_PHONE_ONLY=1, and always with AVENKIN_DAT_EXPERIMENTAL=1. Without it a build draws no
 # Experimental section and reads every experimental switch as off (`ExperimentalFeaturePolicy`),
-# whatever an earlier build saved. The build Meta reviews is made without it.
+# whatever an earlier build saved. The build Meta reviews has them, each switched off.
 #
 # The condition travels in a setting of its own, which project.base.yml adds to OTHER_SWIFT_FLAGS, as
 # the office transport's does. project.experimental.yml sets SWIFT_ACTIVE_COMPILATION_CONDITIONS per
