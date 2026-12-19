@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "What's in your export" (Plan NZ P2): where an export file lands. The counts, the lines about
+/// "What's in your export" (Plan NZ P2): where an export lands. The counts, the lines about
 /// the wearer (opening P1's review, unchanged from there), the trips and projects the survey
 /// noticed, and a search by title over every conversation for one it missed.
 ///
