@@ -715,11 +715,15 @@ foreground, the cell cross-check, the privacy copy, `AIFeature` registration.
     again on the next run. **Owed:** a document where only some pages failed still finishes
     importing, with those pages empty and counted only as low confidence. Nothing says they failed
     or reads them again, and a later re-read of the manual's structure from its kept pages skips it.
-  - **On the phone.** The signed Release build installs and launches. A headless phone check is built
-    and **not yet run** (the phone was locked): `Scripts/manual-library-benchmark` reads scanned
-    pages with the production reader, or the line reading with `--line`, and counts the pages that
-    came back low, empty, failed or handed to the line reading. It is no substitute for the in-app
-    device pass (P6), which stays owed.
+  - **On the phone (2026-12-19, iPhone Air, iOS 27.4).** The signed Release build installs and
+    launches. The headless check (`Scripts/manual-library-benchmark`, the production reader, or the
+    line reading with `--line`) read one scanned PDF of six image-only pages, the line reading once
+    and the layout reading three times. Every run read all six pages: none low, empty, failed or
+    handed to the line reading, and no heat. The layout reading gave the same counts each time
+    (10,515 characters, 19 chunks; the line reading 10,354 and 17) in 2.2 to 2.6 s against 2.1 s.
+    This shows the reader runs on the phone. It is too few pages to say how well it reads there, and
+    Vision never stopped answering, so that case is still unseen on the phone. It is no substitute
+    for the in-app device pass (P6), which stays owed.
   - **Manuals already imported** are not read again. They keep the line reading's text until they are
     removed and imported again.
 
