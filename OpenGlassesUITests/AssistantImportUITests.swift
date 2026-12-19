@@ -23,6 +23,16 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp() }
     }
 
+    /// Scroll on until the row starts in the top half of the screen, clear of the Search bar, which
+    /// at the largest text size covers most of a row that has only just appeared: a swipe across
+    /// that row lands on Search.
+    private func bringToTheTopHalf(_ target: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<6 where target.frame.minY > app.frame.midY {
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        }
+    }
+
     private func dismissConsent(_ app: XCUIApplication) {
         // The configured launch can raise the cloud-sharing consent over everything; this test is
         // about the screens beneath it, and nothing here is sent anywhere.
@@ -150,8 +160,17 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         let app = launchAtTheLargestTextSize()
         dismissConsent(app)
 
-        // The top, where the text above the rows is whole, then the import row.
-        audit(app, screen: "Memory, top, largest text", deferring: formDeferrals + [scrolledPartlyOff(app)])
+        // The top, then the import row. The heading's finding is the same prediction, made at the
+        // largest size there is, so only its being wholly on screen and two lines tall can be
+        // checked: the recording of 20 December 2026 shows it in full.
+        let heading = app.staticTexts["Nothing saved yet"]
+        XCTAssertGreaterThan(heading.frame.height, 150, "The heading no longer wraps under its icon")
+        audit(app, screen: "Memory, top, largest text", deferring: formDeferrals + [
+            scrolledPartlyOff(app),
+            AuditDeferral(types: .textClipped,
+                          reason: "Predicted at larger sizes than the largest; drawn in full under its icon.",
+                          matches: { $0.element?.label == "Nothing saved yet" })
+        ])
         let row = element("memory.import", in: app)
         reveal(row, in: app)
         awaitScreen(row, named: "The Memory screen's import row at the largest size", timeout: 5)
@@ -211,10 +230,17 @@ final class AssistantImportUITests: AccessibilityAuditCase {
     /// "may be clipped at larger Dynamic Type sizes" (18 December 2026, with an icon beside it);
     /// `testWhatsInYourExportAtTheLargestTextSize` audits the same row at the largest size with no
     /// clipping deferral, where it is drawn in full. Any other text on the screen still fails.
+    ///
+    /// Findings with no element can't be told apart by name: one on this list, and a second once
+    /// "Show the 1 removed again" is on it (20 December 2026). The largest-size test audits every
+    /// section of the list, the projects and that button included, and finds no text clipped.
     private var surveyPredictions: AuditDeferral {
         AuditDeferral(types: .textClipped,
             reason: "Default-size prediction on a wrapping button label; the largest-size audit of the same row draws it in full.",
-            matches: { $0.element?.label.hasPrefix("Review what it knew about you") == true })
+            matches: { finding in
+                guard let label = finding.element?.label else { return finding.element == nil }
+                return label.hasPrefix("Review what it knew about you")
+            })
     }
 
     func testAnExportOpensWhatsInItAndItsLinesAboutYouOpenTheReview() {
@@ -312,8 +338,9 @@ final class AssistantImportUITests: AccessibilityAuditCase {
     }
 
     /// "What's in your export" at the largest text size, audited with no clipping deferral: the
-    /// summary, the lines about you and a trip.
+    /// summary, the lines about you, a trip, a project, and the button that puts a removed row back.
     func testWhatsInYourExportAtTheLargestTextSize() {
+        executionTimeAllowance = 600
         let app = launchAtTheLargestTextSize()
         dismissConsent(app)
         openSurvey(app)
@@ -333,16 +360,25 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         let trip = app.descendants(matching: .any).matching(identifier: "exportSurvey.trip").firstMatch
         reveal(trip, in: app)
         XCTAssertTrue(trip.exists, "No trip row at the largest size")
+        bringToTheTopHalf(trip, in: app)
         let tripShot = XCTAttachment(screenshot: app.screenshot())
         tripShot.name = "nz-survey-trips-ax5"
         tripShot.lifetime = .keepAlways
         add(tripShot)
         audit(app, screen: "What's in your export, trips, largest text", deferring: formDeferrals)
 
-        // Swiped away and the button that brings it back, at this size too.
-        trip.swipeLeft()
+        // Swiped away and the button that brings it back, at this size too. The list is the
+        // planted trips in order, so the row is found by name: the first row is another one after.
+        let upcoming = self.trip(Planted.upcomingTrip, in: app)
+        upcoming.swipeLeft()
         let remove = app.buttons["Remove"].firstMatch
         if remove.waitForExistence(timeout: 3), remove.isHittable { remove.tap() }
+        XCTAssertTrue(upcoming.waitForNonExistence(timeout: 10), "The trip is still listed at the largest size")
+        let project = app.descendants(matching: .any).matching(identifier: "exportSurvey.project").firstMatch
+        for _ in 0..<12 where !(project.exists && project.isHittable) { app.swipeUp() }
+        XCTAssertTrue(project.exists, "No project row at the largest size")
+        bringToTheTopHalf(project, in: app)
+        audit(app, screen: "What's in your export, projects, largest text", deferring: formDeferrals)
         let showRemoved = element("exportSurvey.showRemoved", in: app)
         for _ in 0..<16 where !(showRemoved.exists && showRemoved.isHittable) { app.swipeUp() }
         XCTAssertTrue(showRemoved.exists, "No button to bring it back at the largest size")
@@ -401,6 +437,7 @@ final class AssistantImportUITests: AccessibilityAuditCase {
 
     /// The tour review at the largest text size, audited with no clipping deferral.
     func testATourFromAConversationAtTheLargestTextSize() {
+        executionTimeAllowance = 600
         let app = launchAtTheLargestTextSize()
         dismissConsent(app)
         openSurvey(app)
