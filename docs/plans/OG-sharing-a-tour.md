@@ -1,7 +1,10 @@
 # Plan OG — Sharing a Tour (a family sends one by file and can send it again; a guide issues a signed one to a group)
 
-**Status:** 📝 Drafted 2026-12-19. Nothing built. Ten owner decisions open (§ Owner decisions).
-**Track:** consumer, with one paid piece for guides (P4). Phone first; nothing here needs glasses.
+**Status:** 📝 Drafted 2026-12-19. Nothing built. **All ten decisions answered by the owner
+2026-12-19** (§ Owner decisions): nothing is hosted and nothing is charged while the app is TestFlight
+only; the rest as recommended. Order: P1, then P2, then P3 when a real guide is ready to try it. P4
+(one QR code, hosted) is deferred until the owner asks for it. P1 is ready to build.
+**Track:** consumer, free. Phone first; nothing here needs glasses.
 **Comes from:** the owner, 2026-12-19: can a tour be shared, so its information is available to
 everyone, by a family or by something like a tour guide?
 **Absorbs:** "Plan NW", the letter held for how signed tours are issued and delivered. It was never
@@ -24,7 +27,9 @@ built), Plan [JS](JS-licence-sales-and-device-seats.md) (the licence service), P
   booking email. It is an ordinary, unlocked tour. Anyone who gets it can change it and send it on.
   For many guides that is enough, and it needs no key, no account, no payment and no server.
 - **A guide who wants the tour to stay theirs** (named as theirs, read-only, with an end date) needs
-  P3. One QR code for a whole group needs P4, the only phase with a server.
+  P3, still sent as a file, with no server and no payment.
+- **One QR code for a whole group** needs somewhere to host the tour. That is P4, deferred by the owner
+  2026-12-19.
 
 ## What happens today (read in the code, 2026-12-19, main 9c787beed)
 
@@ -133,6 +138,10 @@ button:
 - The same `tourId` already here: P1 says "You already have this tour" and offers to open it or add a
   second copy. P2 replaces this.
 
+**Managed and clinic phones** (decision 10). In Medical Compliance a tour can't be sent or received, and
+the app says so. An organisation's profile gains a switch that turns receiving off; absent means
+allowed.
+
 **Files already sent.** An `.ogproject.json` opened by a tap is recognised by its contents before the
 team-learning intake and goes to the same review, cut down to what the new schema carries. Import
 under Personas keeps working and uses that review too, so there is one way in. A plain project (no
@@ -142,7 +151,8 @@ tour) still exports as `.ogproject.json`, but its import stops taking the sender
 
 **Tests:** round trip; nothing of the persona, model or current stop in the bytes; unknown field, newer
 version and oversize refused; a hostile title replaced; a missing model id leaves the active model
-alone; wake phrase clash; a failed document; old bundles through the new review.
+alone; wake phrase clash; a failed document; old bundles through the new review; refused in
+Medical Compliance and where the profile says so.
 **Phone check:** open from Messages, Mail, WhatsApp, Files and AirDrop, in the phone-only build too.
 
 ## P2 — Sent again, it updates (family)
@@ -195,10 +205,10 @@ optional end, and a re-issue that replaces it. This phase supplies what comes be
 | | How it works | New guide needs an app update? | Server? | Verdict |
 |---|---|---|---|---|
 | A. Compile each guide's key in | As `productionKeys` stands | **Yes, every time** | No | Reject |
-| **B. We certify the guide** | One key of ours is in the app, once. With it we sign a small certificate: guide's id, name, public key, end date. The guide's phone makes its own key and signs tours. Every tour carries the certificate | No | Not for issuing or checking | **Recommended** |
+| **B. We certify the guide** | One key of ours is in the app, once. With it we sign a small certificate: guide's id, name, public key, end date (about 90 days). The guide's phone makes its own key and signs tours. Every tour carries the certificate | No | No | **Chosen** (decision 4) |
 | C. Trust on first scan | The walker accepts whatever key the first file carries | No | No | Reject: the name on it is unproven, which is the point of signing |
 | D. We sign each tour | The guide uploads the tour and our server signs it | No | Yes, for every issue | Reject: we would hold every tour in the clear |
-| E. The app fetches a list of guides | As A, with the list online | No | Yes, at every check | Reject as the main route: fails without signal. Used below for revocation |
+| E. The app fetches a list of guides | As A, with the list online | No | Yes, at every check | Reject: fails without signal, and it is something to host |
 
 With B, checking a tour works offline: our key vouches for the certificate and the certificate for the
 tour.
@@ -212,12 +222,26 @@ tour.
 - **Our key** is a new one for this purpose, with its own signing domain. The profile key could do it
   with no new secret, as supplier cards do, but a leak of either should not give away the other.
 
-**Ending a guide's right to issue.** Certificates last about a year, so doing nothing ends it. To end
-it sooner, we publish a small signed list of withdrawn guides and tours. The phone reads it when a
-signed tour arrives and at most daily while it holds one, and sends nothing about itself. Without
-signal, the certificate decides. A withdrawn guide can issue nothing new; tours already on phones run
-to their end. A withdrawn **tour** (a copyright claim, say) goes from phones at the next check, with a
-line saying so. A static file on the public site is enough for this.
+**Ending a guide's right to issue.** Only the certificate's own end date does it. There is no withdrawn
+list, because that would be one more thing to host (decision 8), and P3 must work without one. What
+that means:
+
+- **Certificates are short:** 90 days is proposed. Not renewing one is how we end a guide's right to
+  issue, so 90 days is also the longest a guide we no longer vouch for can carry on. The price is a
+  renewal by hand, per guide, four times a year. That is fine for a few guides and not for many.
+- **The date is checked when a tour arrives.** After it, the guide's phone won't issue, and a tour not
+  yet opened is refused ("Ask the guide for a new one"). The issue screen therefore says the last day
+  the file can be opened, so a guide doesn't email a tour in March for a walk in July.
+- **Tours already on phones are not affected** by the certificate ending. They run to their own end.
+- **We can't take a tour back** from a phone. After a complaint, the guide can issue a corrected
+  revision and send it again, or the tour runs out. So the issue screen proposes a term (30 days) and
+  the guide has to choose "no end date" on purpose. Guides are told this in plain words.
+- **If our own key leaked,** the only answer is an app update with a new key and new certificates.
+
+*Later option, not now:* a small signed list of withdrawn guides and tours, published on the public site
+and read by phones that hold a signed tour. It would end a certificate early and remove a tour after a
+complaint. Leaving it out now closes nothing off: the certificate and the tour already carry the ids
+such a list would name.
 
 **The end date.** The term still counts from arrival. Two additions:
 - The guide may also set a last day, the same for everyone.
@@ -243,11 +267,16 @@ One message reaches everyone before the day, and the phone needs no signal on th
 AI.
 
 **Tests:** chain good, expired, wrong key, wrong name, altered; another guide's tour with the same id;
-withdrawal online and offline; remove and reopen; a failed re-issue keeps the old tour; a signed tour
+a certificate that ends
+before the tour is opened, and after; remove and reopen; P3 makes no network request; a failed re-issue keeps the old tour; a signed tour
 is never exported. All with keys made in the test. **Phone check:** issue on one phone, open on two,
 re-issue, expire.
 
-## P4 — One QR code for the group (guide, paid)
+## P4 — One QR code for the group: deferred
+
+**Deferred by the owner, 2026-12-19:** no hosting for now, while the app is TestFlight only. Don't build
+it, and reopen it only if the owner asks. The design below is kept for that day, including the question
+of who pays, which returns with it. P1 to P3 depend on none of it.
 
 For the walk-up case: twenty people at a meeting point who are in no chat together.
 
@@ -257,7 +286,7 @@ For the walk-up case: twenty people at a meeting point who are in no chat togeth
 | AirDrop to each person | None | One at a time | Fine for two, not for twenty |
 | The tour inside the QR code | None | None | Impossible: a QR code holds at most 2,953 bytes |
 | QR to a file on the guide's own site or drive | None | Their own hosting, and several taps for each walker (browser, download, Files, open) | Allowed, as P3's file works from anywhere; not something we build |
-| **QR to a sealed copy we host** | Storage of pennies; the real cost is running it | One tap to publish | **Recommended, when a real guide asks** |
+| **QR to a sealed copy we host** | Storage of pennies; the real cost is running it | One tap to publish | The one to build if P4 is reopened. **Not now** |
 
 **How it works.** The guide taps **Make a code**. Their phone encrypts the signed tour and uploads it.
 The code is `https://<tour host>/t/<tour>#<key>`. The part after `#` is the key; a browser does not send
@@ -281,11 +310,12 @@ code, or a photo of it, can open the tour.
 - **The work that isn't storage:** uptime on weekends, taking a tour down on a complaint we cannot
   verify by reading it, support for guides, and the approval of names.
 
-**Paid by the guide, free for the walker.** A yearly subscription for guides, bought in the app,
+**If it is ever paid: by the guide, never the walker.** Nothing is charged while the app is TestFlight
+only (decision 7). The suggestion to return to is a yearly subscription for guides, bought in the app,
 covering the certificate and the codes. The service checks the purchase the way Plan OB's relay is
 designed to (the App Store's signed transaction, sent by the phone). When it lapses, no new tours or
-codes; tours already on phones run to their end. P3 by hand is free for the first few guides. No price
-is proposed here.
+codes; tours already on phones run to their end. No price is
+proposed here.
 
 **A risk to settle before building.** Apple's [review guideline](https://developer.apple.com/app-store/review/guidelines/) 3.1.1 says an app may not unlock content
 with its own mechanism, and names licence keys and QR codes. A tour that comes with a walk the guide
@@ -303,15 +333,17 @@ at the time; this is our reading, not Apple's answer.
 - **A file in a shared iCloud folder: no, for now.** Cheaper, with no entitlement: the app would keep
   a link to the file and re-read it. But it is set up per phone, fails quietly when someone moves the
   file, and still needs P2's review. Build it first if families tell us they resend every day.
-- **A re-issue check for a guide: yes, inside P4,** where the address already exists. Not for P3, where
-  there is nothing to ask.
+- **A re-issue check for a guide: deferred with P4,** because it needs an address to ask. In P3 the guide
+  sends the file again.
 
 ## Order
 
-P1, then P2, each one PR; both are useful with no guide in sight. P3 only with a named guide ready to
-try it, P4 only after P3 has been used on a real walk and a group chat was not enough. P1 touches
-`OpenGlassesApp.swift`, `PersonasView.swift` and `ProjectDetailView.swift`, which other plans also
-edit, so start from a fresh main.
+1. **P1**, then **P2**, each one PR. Both are useful with no guide in sight.
+2. **P3** when a real guide is ready to try it.
+3. **P4 deferred** until the owner asks. P5 is not planned.
+
+P1 touches `OpenGlassesApp.swift`, `PersonasView.swift` and `ProjectDetailView.swift`, which other plans
+also edit, so start from a fresh main.
 
 Not in this plan: a gallery or search of tours, ratings, selling tours, live co-editing, Android, App
 Clips, and tours of jobs sent by an office (NV, *Open*). A tour describes places and works, never
@@ -319,29 +351,30 @@ people (Meta's Acceptable Use Policy).
 
 ## Owner decisions
 
-Decisions 6 to 8 go past what was decided on 2026-12-06 (NV decision 5: no paywall on tours; NV
-decision 6: the existing export only, no upload, no link hosted by us). The others stay within it.
+**All answered by the owner 2026-12-19:** "No hosting at the moment, it'll be testflight only at the
+moment so your recommendations". Decisions 1 to 5, 9 and 10 are taken as recommended; 6, 7 and 8 are
+not now. With those three set aside, the plan stays within what was decided on 2026-12-06 (NV decision
+5: no paywall on tours; NV decision 6: no upload, no link hosted by us).
 
-1. **A file type of our own, without the persona.** Recommended: yes. The file carries the tour only,
-   and the receiving phone uses its own AI, prompt and wake phrase.
-2. **Edited on both phones.** Recommended: keep the receiver's changes by default, put the sender's
-   beside them, and list everything before saving.
-3. **Can a received ordinary tour be changed and sent on?** Recommended: yes, as today. Only signed
-   tours are locked.
-4. **How guides get a key.** Recommended: we certify each guide (option B), so a new guide never needs
-   an app update.
-5. **Who checks a guide's name.** Recommended: we do, by hand, until there are too many to do that way.
-6. **Hosting a guide's tour behind a QR code (P4).** Recommended: yes in principle, sealed so we can't
-   read it, and only after a real guide has used P3 and asked. This reverses "no upload, no link hosted
-   by us" for guides only. Families stay file only.
-7. **Who pays.** Recommended: the guide, by yearly subscription in the app, from P4. Walkers, families
-   and ordinary tours stay free. Price to be set then.
-8. **A small signed "withdrawn" list on the public site, read by phones that hold a signed tour (P3).**
-   Recommended: yes. Without it a certificate can't be ended before its date.
-9. **Staying in step for families (P5).** Recommended: no iCloud sharing; sending again is enough.
-10. **Managed and clinic phones.** Recommended: in Medical Compliance, tours can't be sent or received;
-    elsewhere, an organisation can switch receiving them off in its profile. Today neither exists
-    (review §7 item 4).
+1. **A file type of our own, without the persona.** ✅ Yes. The file carries the tour only, and the
+   receiving phone uses its own AI, prompt and wake phrase.
+2. **Edited on both phones.** ✅ Keep the receiver's changes by default, put the sender's beside them,
+   and list everything before saving.
+3. **Can a received ordinary tour be changed and sent on?** ✅ Yes, as today. Only signed tours are
+   locked.
+4. **How guides get a key.** ✅ We certify each guide (option B), so a new guide never needs an app
+   update.
+5. **Who checks a guide's name.** ✅ We do, by hand, until there are too many to do that way.
+6. **Hosting a guide's tour behind a QR code (P4).** ⏸ No, not for now. P4 is deferred, not designed
+   out. Reopen it only if the owner asks. (Recommended had been yes in principle, once a guide asked.)
+7. **Who pays.** ⏸ Nobody: nothing is charged while the app is TestFlight only. The question returns
+   with P4. (Recommended had been the guide, by yearly subscription, from P4.)
+8. **A published "withdrawn" list.** ⏸ Not now: it is also something we would host. P3 is built without
+   it and relies on short certificates. The list stays a later option. (Recommended had been yes.)
+9. **Staying in step for families (P5).** ✅ No iCloud sharing; sending again is enough.
+10. **Managed and clinic phones.** ✅ In Medical Compliance, tours can't be sent or received; elsewhere,
+    an organisation can switch receiving them off in its profile. Neither exists today (review §7 item
+    4), so P1 builds both.
 
 ## What has not been checked
 
