@@ -984028,96 +984028,96 @@
         }
       }
     },
-    "What translates captions. Your phone listens, and a model you choose is sent the words, never the sound, on its own key. Gemini Live is different: it is sent the sound of everyone nearby and does both. Turn translation on, and choose the language, under Translation." : {
+    "What translates captions. Your phone listens, and a model you choose is sent the words, never the sound, on its own key. Gemini Live is different: it is sent the sound of everyone nearby and does both. Turn translation on, and choose the language, in Settings › Everyday › Translation." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ما يترجم التسميات التوضيحية. يستمع هاتفك، ويُرسل إلى النموذج الذي تختاره الكلام مكتوبًا، وليس الصوت أبدًا، باستخدام مفتاحه. أما Gemini Live فمختلف: يُرسل إليه صوت كل من حولك ويقوم بالأمرين معًا. شغّل الترجمة واختر اللغة ضمن الترجمة."
+            "value" : "ما يترجم التسميات التوضيحية. يستمع هاتفك، ويُرسل إلى النموذج الذي تختاره الكلام مكتوبًا، وليس الصوت أبدًا، باستخدام مفتاحه. أما Gemini Live فمختلف: يُرسل إليه صوت كل من حولك ويقوم بالأمرين معًا. شغّل الترجمة واختر اللغة ضمن الإعدادات › الحياة اليومية › الترجمة."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo que traduce los subtítulos. Tu teléfono escucha y al modelo que elijas se le envían las palabras, nunca el sonido, con su propia clave. Gemini Live es distinto: recibe el sonido de todos los que están cerca y hace ambas cosas. Activa la traducción y elige el idioma en Traducción."
+            "value" : "Lo que traduce los subtítulos. Tu teléfono escucha y al modelo que elijas se le envían las palabras, nunca el sonido, con su propia clave. Gemini Live es distinto: recibe el sonido de todos los que están cerca y hace ambas cosas. Activa la traducción y elige el idioma en Ajustes › Día a día › Traducción."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo que traduce los subtítulos. Tu teléfono escucha y al modelo que elijas se le envían las palabras, nunca el sonido, con su propia clave. Gemini Live es distinto: recibe el sonido de todos los que están cerca y hace ambas cosas. Activa la traducción y elige el idioma en Traducción."
+            "value" : "Lo que traduce los subtítulos. Tu teléfono escucha y al modelo que elijas se le envían las palabras, nunca el sonido, con su propia clave. Gemini Live es distinto: recibe el sonido de todos los que están cerca y hace ambas cosas. Activa la traducción y elige el idioma en Configuración › Día a día › Traducción."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce qui traduit les sous-titres. Votre téléphone écoute, et le modèle que vous choisissez reçoit les mots, jamais le son, avec sa propre clé. Gemini Live est différent : il reçoit le son de toutes les personnes à proximité et fait les deux. Activez la traduction et choisissez la langue sous Traduction."
+            "value" : "Ce qui traduit les sous-titres. Votre téléphone écoute, et le modèle que vous choisissez reçoit les mots, jamais le son, avec sa propre clé. Gemini Live est différent : il reçoit le son de toutes les personnes à proximité et fait les deux. Activez la traduction et choisissez la langue sous Réglages › Au quotidien › Traduction."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ez fordítja a feliratokat. A telefon figyel, a választott modell pedig a saját kulcsával csak a szavakat kapja meg, a hangot soha. A Gemini Live más: a közelben lévők hangját kapja meg, és mindkettőt elvégzi. A fordítást a Fordítás alatt kapcsolhatja be, és ott választhat nyelvet."
+            "value" : "Ez fordítja a feliratokat. A telefon figyel, a választott modell pedig a saját kulcsával csak a szavakat kapja meg, a hangot soha. A Gemini Live más: a közelben lévők hangját kapja meg, és mindkettőt elvégzi. A fordítást a Beállítások › Mindennapok › Fordítás alatt kapcsolhatja be, és ott választhat nyelvet."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cosa traduce i sottotitoli. Il telefono ascolta e al modello che scegli vengono inviate le parole, mai l'audio, con la sua chiave. Gemini Live è diverso: riceve l'audio di chiunque sia vicino e fa entrambe le cose. Attiva la traduzione e scegli la lingua in Traduzione."
+            "value" : "Cosa traduce i sottotitoli. Il telefono ascolta e al modello che scegli vengono inviate le parole, mai l'audio, con la sua chiave. Gemini Live è diverso: riceve l'audio di chiunque sia vicino e fa entrambe le cose. Attiva la traduzione e scegli la lingua in Impostazioni › Vita quotidiana › Traduzione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "字幕を翻訳するものです。iPhoneが聞き取り、選んだモデルにはそのキーで言葉だけが送られ、音声は送られません。Gemini Liveは異なり、近くにいる全員の音声が送られ、聞き取りと翻訳の両方を行います。「翻訳」で翻訳をオンにし、言語を選んでください。"
+            "value" : "字幕を翻訳するものです。iPhoneが聞き取り、選んだモデルにはそのキーで言葉だけが送られ、音声は送られません。Gemini Liveは異なり、近くにいる全員の音声が送られ、聞き取りと翻訳の両方を行います。「設定 › 日常 › 翻訳」で翻訳をオンにし、言語を選んでください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "캡션을 번역하는 항목입니다. 휴대폰이 듣고, 선택한 모델에는 해당 키로 단어만 전송되며 소리는 전송되지 않습니다. Gemini Live는 다릅니다. 주변 모든 사람의 소리가 전송되며 두 가지를 모두 처리합니다. 번역에서 번역을 켜고 언어를 선택하세요."
+            "value" : "캡션을 번역하는 항목입니다. 휴대폰이 듣고, 선택한 모델에는 해당 키로 단어만 전송되며 소리는 전송되지 않습니다. Gemini Live는 다릅니다. 주변 모든 사람의 소리가 전송되며 두 가지를 모두 처리합니다. 설정 › 일상 › 번역에서 번역을 켜고 언어를 선택하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wat de ondertiteling vertaalt. Uw telefoon luistert en het gekozen model krijgt de woorden, nooit het geluid, met zijn eigen sleutel. Gemini Live werkt anders: dat krijgt het geluid van iedereen in de buurt en doet beide. Zet vertalen aan en kies de taal onder Vertaling."
+            "value" : "Wat de ondertiteling vertaalt. Uw telefoon luistert en het gekozen model krijgt de woorden, nooit het geluid, met zijn eigen sleutel. Gemini Live werkt anders: dat krijgt het geluid van iedereen in de buurt en doet beide. Zet vertalen aan en kies de taal onder Instellingen › Dagelijks › Vertaling."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O que traduz as legendas. Seu telefone escuta, e o modelo que você escolher recebe as palavras, nunca o som, com a própria chave. O Gemini Live é diferente: ele recebe o som de todos por perto e faz as duas coisas. Ative a tradução e escolha o idioma em Tradução."
+            "value" : "O que traduz as legendas. Seu telefone escuta, e o modelo que você escolher recebe as palavras, nunca o som, com a própria chave. O Gemini Live é diferente: ele recebe o som de todos por perto e faz as duas coisas. Ative a tradução e escolha o idioma em Configurações › Dia a dia › Tradução."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Что переводит субтитры. Телефон слушает, а выбранная модель получает со своим ключом только слова и никогда звук. Gemini Live работает иначе: он получает звук всех, кто рядом, и делает и то, и другое. Включите перевод и выберите язык в разделе «Перевод»."
+            "value" : "Что переводит субтитры. Телефон слушает, а выбранная модель получает со своим ключом только слова и никогда звук. Gemini Live работает иначе: он получает звук всех, кто рядом, и делает и то, и другое. Включите перевод и выберите язык в разделе «Настройки › Повседневное › Перевод»."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Що перекладає субтитри. Телефон слухає, а вибрана модель отримує зі своїм ключем лише слова й ніколи звук. Gemini Live працює інакше: він отримує звук усіх, хто поруч, і робить і те, і інше. Увімкніть переклад і виберіть мову в розділі «Переклад»."
+            "value" : "Що перекладає субтитри. Телефон слухає, а вибрана модель отримує зі своїм ключем лише слова й ніколи звук. Gemini Live працює інакше: він отримує звук усіх, хто поруч, і робить і те, і інше. Увімкніть переклад і виберіть мову в розділі «Налаштування › Повсякденне › Переклад»."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "کیپشنز کا ترجمہ کون کرتا ہے۔ آپ کا فون سنتا ہے، اور آپ کے منتخب ماڈل کو اس کی اپنی کلید پر صرف الفاظ بھیجے جاتے ہیں، آواز کبھی نہیں۔ Gemini Live مختلف ہے: اسے آس پاس کے سب لوگوں کی آواز بھیجی جاتی ہے اور وہ دونوں کام کرتا ہے۔ ترجمہ میں جا کر ترجمہ آن کریں اور زبان منتخب کریں۔"
+            "value" : "کیپشنز کا ترجمہ کون کرتا ہے۔ آپ کا فون سنتا ہے، اور آپ کے منتخب ماڈل کو اس کی اپنی کلید پر صرف الفاظ بھیجے جاتے ہیں، آواز کبھی نہیں۔ Gemini Live مختلف ہے: اسے آس پاس کے سب لوگوں کی آواز بھیجی جاتی ہے اور وہ دونوں کام کرتا ہے۔ ترتیبات › روزمرہ › ترجمہ میں جا کر ترجمہ آن کریں اور زبان منتخب کریں۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由什么来翻译字幕。您的手机负责聆听，所选模型使用其自己的密钥，只会收到文字，绝不会收到声音。Gemini Live 则不同：它会收到附近所有人的声音，并同时完成这两项工作。请在“翻译”中开启翻译并选择语言。"
+            "value" : "由什么来翻译字幕。您的手机负责聆听，所选模型使用其自己的密钥，只会收到文字，绝不会收到声音。Gemini Live 则不同：它会收到附近所有人的声音，并同时完成这两项工作。请在“设置 › 日常 › 翻译”中开启翻译并选择语言。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由什麼來翻譯字幕。您的手機負責聆聽，所選模型使用其自己的金鑰，只會收到文字，絕不會收到聲音。Gemini Live 則不同：它會收到附近所有人的聲音，並同時完成這兩項工作。請在「翻譯」中開啟翻譯並選擇語言。"
+            "value" : "由什麼來翻譯字幕。您的手機負責聆聽，所選模型使用其自己的金鑰，只會收到文字，絕不會收到聲音。Gemini Live 則不同：它會收到附近所有人的聲音，並同時完成這兩項工作。請在「設定 › 日常 › 翻譯」中開啟翻譯並選擇語言。"
           }
         }
       }

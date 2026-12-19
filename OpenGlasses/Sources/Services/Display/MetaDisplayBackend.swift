@@ -256,6 +256,11 @@ final class MetaDisplayBackend: GlassesDisplayBackend {
         return device.supportsDisplay()
     }
 
+    /// Text that follows an icon in a row. In a row the lens keeps text at its full length unless it
+    /// may shrink, so a long line ran off both sides instead of wrapping: on the simulated Display
+    /// (2026-12-20) a caption lost its first and last words.
+    nonisolated static func besideIcon(_ text: Text) -> Text { text.flexShrink(1) }
+
     func showContent(title: String?, body: String, icon: HUDIcon) async throws {
         let display = try await ensureDisplay()
         videoEnded = nil   // Plan LC §6: a frame replaces a clip
@@ -273,7 +278,7 @@ final class MetaDisplayBackend: GlassesDisplayBackend {
                 if let iconName {
                     FlexBox(direction: .row, spacing: 6, alignment: .center) {
                         Icon(name: iconName)
-                        Text(title, style: .heading, color: .primary)
+                        Self.besideIcon(Text(title, style: .heading, color: .primary))
                     }
                 } else {
                     Text(title, style: .heading, color: .primary)
@@ -284,7 +289,7 @@ final class MetaDisplayBackend: GlassesDisplayBackend {
                 if let iconName {
                     FlexBox(direction: .row, spacing: 6, alignment: .center) {
                         Icon(name: iconName)
-                        Text(body, style: .body, color: .primary)
+                        Self.besideIcon(Text(body, style: .body, color: .primary))
                     }
                 } else {
                     Text(body, style: .body, color: .primary)
@@ -499,7 +504,7 @@ final class MetaDisplayBackend: GlassesDisplayBackend {
                 if let iconName = line.iconName {
                     FlexBox(direction: .row, spacing: 6, alignment: .center) {
                         Icon(name: iconName)
-                        Text(line.text, style: line.style, color: line.color)
+                        Self.besideIcon(Text(line.text, style: line.style, color: line.color))
                     }
                 } else {
                     Text(line.text, style: line.style, color: line.color)

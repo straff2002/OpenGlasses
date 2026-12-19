@@ -23,8 +23,11 @@ struct SpokenLanguagesView: View {
             SearchHelpLine("Search languages", query: query)
             if query.isEmpty {
                 Section {
-                    OGSelectionRow(title: noneTitle, subtitle: noneDetail, isSelected: selection == nil,
+                    OGSelectionRow(title: noneTitle, isSelected: selection == nil,
                                    accessibilityText: "\(noneTitle), \(noneDetail)") { choose(nil) }
+                } footer: {
+                    // Not the row's subtitle, which stops at two lines.
+                    Text(noneDetail).accessibilityHidden(true)
                 }
             }
             if let failure = store.failure {
@@ -53,7 +56,8 @@ struct SpokenLanguagesView: View {
                 Section { ProgressView("Looking for languages…") }
             }
         }
-        .searchable(text: $query)
+        // Always in view: the list is long and the language wanted is rarely near the top.
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
         .navigationTitle("Language to Listen For")
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()

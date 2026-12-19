@@ -668,8 +668,9 @@ class AmbientCaptionService: ObservableObject {
     /// Both tiers land here. The phone surface shows every leg; the in-lens HUD shows only the
     /// wearer's leg — in two-way, the line addressed to *them* (BY P3). Finals repeat the HUD
     /// text (a no-op for the cloud tier, where final == last interim; the only text the
-    /// interim-less on-device tier ever shows).
-    private func handleTranslationSegment(_ segment: TranslationSegment) {
+    /// interim-less on-device tier ever shows). Not private: the simulated Display hands it lines,
+    /// because the Simulator can't recognise speech.
+    func handleTranslationSegment(_ segment: TranslationSegment) {
         guard isActive else { return }
         let direction = translationDirection ?? .oneWay(target: Config.translationTargetLanguage)
         let wearerLeg = TranslationRouting.isWearerLeg(

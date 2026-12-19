@@ -73,7 +73,7 @@ enum ModelRole: String, CaseIterable, Identifiable, Sendable {
         case .dictation:
             return String(localized: "The recogniser that turns your questions into text. A cloud recogniser is sent the audio of each question and uses that provider's key.")
         case .translation:
-            return String(localized: "What translates captions. Your phone listens, and a model you choose is sent the words, never the sound, on its own key. Gemini Live is different: it is sent the sound of everyone nearby and does both. Turn translation on, and choose the language, under Translation.")
+            return String(localized: "What translates captions. Your phone listens, and a model you choose is sent the words, never the sound, on its own key. Gemini Live is different: it is sent the sound of everyone nearby and does both. Turn translation on, and choose the language, in Settings › Everyday › Translation.")
         case .images:
             return ""
         }

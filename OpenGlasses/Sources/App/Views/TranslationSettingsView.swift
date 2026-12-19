@@ -30,7 +30,8 @@ struct TranslationSettingsView: View {
 
             Section {
                 Toggle("Translate Captions", isOn: $enabled)
-                    .disabled(Config.hipaaMode)
+                    // A chosen language stays on the phone, so medical mode allows it.
+                    .disabled(Config.hipaaMode && heardLanguage == nil && !enabled)
                     .onChange(of: enabled) { _, newValue in
                         Config.translationCaptionsEnabled = newValue
                         onBackendChange()
@@ -45,6 +46,8 @@ struct TranslationSettingsView: View {
                                    noneDetail: String(localized: "Needs Gemini Live, or the downloaded speech model for Chinese, Japanese, Korean and English"))
                     .onChange(of: heardLanguage) { _, newValue in
                         Config.heardLanguage = newValue
+                        // Choosing a language is asking for it to be translated.
+                        if newValue != nil, !enabled { enabled = true }
                         onBackendChange()
                     }
                 LabeledContent("Translated By", value: translatorName)
