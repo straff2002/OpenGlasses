@@ -15,10 +15,12 @@ import PDFKit
 //   retrieval-eval-scan <manual.pdf> layout-candidate <out-headings-off.md> <out-headings-on.md>
 //
 // The layout reading is made once per page and written twice, headings off (production) and on
-// (`LayoutHeadingPolicy(writesHeadings: true)`). `layout-candidate` is the layout reading with the
-// scan bench's candidate changes (`Scripts/scan-reading-bench/LayoutPrototype.swift`): list items
-// from their content, a list inside a table written once, and the smallest text the document
-// reading reads set to RETRIEVAL_EVAL_SCAN_MIN_TEXT (a share of the image height, default 0.005).
+// (`LayoutHeadingPolicy(writesHeadings: true)`). Since the switch (2026-12-19) `layout` is the
+// app's reader with the three measured changes (list items from their content, a list inside a
+// table written once, the smallest text at 0.005). `layout-candidate` is the same mapping with the
+// smallest text the document reading reads set to RETRIEVAL_EVAL_SCAN_MIN_TEXT (a share of the
+// image height, default 0.005, which reads as `layout`), through the scan bench's
+// `Scripts/scan-reading-bench/LayoutVariants.swift`.
 // RETRIEVAL_EVAL_SCAN_PAGES=<n> reads only the first n pages (the rest are written as empty). Prints
 // counts only, on stderr.
 //
@@ -42,7 +44,7 @@ struct RetrievalEvalScan {
         }
         let env = ProcessInfo.processInfo.environment
         let cap = env["RETRIEVAL_EVAL_SCAN_PAGES"].flatMap(Int.init) ?? Int.max
-        let candidate = Prototype.Options(fixMapping: true, minimumTextHeight: env["RETRIEVAL_EVAL_SCAN_MIN_TEXT"].flatMap(Float.init) ?? 0.005)
+        let candidateMinimumText = env["RETRIEVAL_EVAL_SCAN_MIN_TEXT"].flatMap(Float.init) ?? VisionLayoutPageReader.minimumTextHeightFraction
         let policy = ScanRenderPolicy()
         let title = "# \(URL(fileURLWithPath: args[0]).deletingPathExtension().lastPathComponent)\n"
         let outputCount = mode == "line" ? 1 : 2
@@ -54,7 +56,7 @@ struct RetrievalEvalScan {
         }
         let layoutOf: (CGImage) async -> RecognisedLayout? = { image in
             mode == "layout" ? await VisionLayoutPageReader.documentLayout(of: image)
-                : mode == "layout-candidate" ? await Prototype.documentLayout(of: image, candidate)?.layout : nil
+                : mode == "layout-candidate" ? await LayoutVariants.documentLayout(of: image, minimumTextHeight: candidateMinimumText)?.layout : nil
         }
         for index in 0..<min(document.pageCount, cap) where done[index] == nil {
             guard let page = document.page(at: index),

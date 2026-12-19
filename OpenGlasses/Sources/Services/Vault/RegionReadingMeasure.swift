@@ -5,9 +5,11 @@ import Foundation
 /// low-confidence floor. One unreadable paragraph in twenty is a fair page; a page-wide mean
 /// confidence hides it.
 ///
-/// The floor is `ScanRenderPolicy.lowConfidenceFloor`, the one the import already counts pages
-/// against. An empty region is counted as empty only, never also under the floor, so the two
-/// counts add.
+/// The floor is the layout reading's, `RecognisedLayout.lowConfidenceFloor`, the one the import
+/// counts a page that reading read against: regions are only ever the layout reading's, and its
+/// confidences sit lower than the line reading's (Plan MA P7). §3's region breakpoint is still to
+/// be set against this reading (P3). An empty region is counted as empty only, never also under
+/// the floor, so the two counts add.
 ///
 /// Pure, and not yet wired: the reading grade (P3) is what will read it. Nothing here is persisted
 /// or shown.
@@ -25,10 +27,10 @@ struct RegionReadingMeasure: Equatable, Sendable {
         self.underFloor = underFloor
     }
 
-    init(layout: RecognisedLayout, policy: ScanRenderPolicy = ScanRenderPolicy()) {
+    init(layout: RecognisedLayout, floor: Float = RecognisedLayout.lowConfidenceFloor) {
         regions = layout.blocks.count
         empty = layout.blocks.filter(\.isEmpty).count
-        underFloor = layout.blocks.filter { !$0.isEmpty && $0.confidence < policy.lowConfidenceFloor }.count
+        underFloor = layout.blocks.filter { !$0.isEmpty && $0.confidence < floor }.count
     }
 
     /// Regions that read badly, empty or under the floor.

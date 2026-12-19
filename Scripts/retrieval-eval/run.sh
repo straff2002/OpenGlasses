@@ -44,7 +44,7 @@ swiftc "$opt" -parse-as-library -D RETRIEVAL_EVAL -target "$(uname -m)-apple-mac
 swiftc -parse-as-library -module-name UIKit -target "$(uname -m)-apple-macos26.0" -emit-module \
   -emit-module-path "$build/UIKit.swiftmodule" -emit-library -static -o "$build/libUIKit.a" "$root/Scripts/scan-reading-bench/UIKitShim.swift"
 swiftc "$opt" -parse-as-library -target "$(uname -m)-apple-macos26.0" -I "$build" -L "$build" -lUIKit -o "$build/retrieval-eval-scan" \
-  "$here/ScanExtract.swift" "$root/Scripts/scan-reading-bench/Stubs.swift" "$root/Scripts/scan-reading-bench/LayoutPrototype.swift" \
+  "$here/ScanExtract.swift" "$root/Scripts/scan-reading-bench/Stubs.swift" "$root/Scripts/scan-reading-bench/LayoutVariants.swift" \
   "$src/Vault/RecognisedLayout.swift" "$src/Vault/LayoutHeadingPolicy.swift" "$src/Vault/VisionLayoutPageReader.swift" \
   "$src/Vault/WordsFoundAdded.swift" "$src/Vault/ScannedPageReader.swift" "$src/Vault/PictureRegion.swift" "$src/Accessibility/OCRService.swift" \
   "$src/Vault/RecognisedTable.swift" "$src/Vault/TableExtractor.swift" "$src/Vault/CaptionWords.swift" "$src/Vault/TableChecks.swift"

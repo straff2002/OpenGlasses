@@ -24,7 +24,7 @@ opt=-O; if [ "${EVAL_COMPILE_ONLY:-}" = 1 ]; then opt=-Onone; fi
 swiftc -parse-as-library -module-name UIKit -target "$target" -emit-module -emit-module-path "$build/UIKit.swiftmodule" \
   -emit-library -static -o "$build/libUIKit.a" "$here/UIKitShim.swift"
 swiftc "$opt" -parse-as-library -target "$target" -I "$build" -L "$build" -lUIKit -o "$build/scan-reading-bench" \
-  "$here/main.swift" "$here/LayoutPrototype.swift" "$here/Stubs.swift" \
+  "$here/main.swift" "$here/LayoutVariants.swift" "$here/Stubs.swift" \
   "$src/Vault/RecognisedLayout.swift" "$src/Vault/LayoutHeadingPolicy.swift" "$src/Vault/WordsFoundAdded.swift" \
   "$src/Vault/RegionReadingMeasure.swift" "$src/Vault/VisionLayoutPageReader.swift" "$src/Vault/ScannedPageReader.swift" \
   "$src/Vault/PictureRegion.swift" "$src/Accessibility/OCRService.swift" \

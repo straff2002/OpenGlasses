@@ -22,11 +22,16 @@ final class RegionReadingMeasureTests: XCTestCase {
         XCTAssertEqual(measure.shareReadBadly, 0.4, accuracy: 1e-9)
     }
 
-    func testTheFloorIsTheImportsFloor() {
+    func testTheFloorIsTheLayoutReadingsFloor() {
         XCTAssertEqual(RegionReadingMeasure(layout: layout).underFloor,
-                       RegionReadingMeasure(layout: layout, policy: ScanRenderPolicy()).underFloor)
-        let stricter = RegionReadingMeasure(layout: layout, policy: ScanRenderPolicy(lowConfidenceFloor: 0.7))
+                       RegionReadingMeasure(layout: layout, floor: RecognisedLayout.lowConfidenceFloor).underFloor)
+        let stricter = RegionReadingMeasure(layout: layout, floor: 0.7)
         XCTAssertEqual(stricter.underFloor, 2, "the table at 0.6 is now under it too")
+
+        let near = RecognisedLayout(blocks: [F.paragraph("The plinth sits level.", y: 100, confidence: 0.47)])
+        XCTAssertEqual(RegionReadingMeasure(layout: near).underFloor, 0, "0.47 is over the layout floor, 0.45")
+        XCTAssertEqual(RegionReadingMeasure(layout: near, floor: ScanRenderPolicy().lowConfidenceFloor).underFloor, 1,
+                       "the line reading's 0.5 would have counted it")
     }
 
     func testAnEmptyRegionIsCountedOnceNotAlsoUnderTheFloor() {

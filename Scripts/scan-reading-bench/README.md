@@ -60,7 +60,8 @@ The report shows, per reader and per degradation:
   than 0.02 on found, on added, or on either, and the mean difference with a 95% paired bootstrap
   interval over pages;
 - page-confidence deciles;
-- for the layout readers, `RegionReadingMeasure`'s regions per page, empty, and under the floor;
+- for the layout readers, `RegionReadingMeasure`'s regions per page, empty, and under the layout
+  floor (0.45 since the switch; 0.5 in the 2026-12-19 run);
 - pages with a heading by line height, and pages whose text the heading policy changes.
 
 Headings do not change found or added. A `## ` line's marker is punctuation, which the counter
@@ -78,12 +79,13 @@ works out a floor for each layout reader that does the same job, in two steps:
 It also prints the floor that would flag the same share of page readings as the line floor does,
 and, for a few candidate floors, the share flagged overall and on clean pages.
 
-**Candidate changes (`LayoutPrototype.swift`).** These are measured here and nowhere in the app:
+**Variants (`LayoutVariants.swift`).** The three changes the 2026-12-19 run measured as candidates
+are the app's since the switch, so `layout` is the app's reader with them and the variants call the
+app's mapping directly. The 2026-12-19 numbers for the reader as built are in Plan MA P7.
 
-- `layout-mapfix`: a list item is read from its content, and a list inside a table is not written a
-  second time.
-- `layout-h0` and `layout-h005`: the same, with the document reading's smallest text set to 0 or
-  0.005 of the image height. Vision's default is 1/32.
+- `layout-mapfix`: the app's reading at Vision's default smallest text (1/32 of the image height).
+- `layout-h0` and `layout-h005`: the app's reading with the smallest text set to 0 or 0.005 of the
+  image height; `layout-h005` reads as `layout` and is a check on it.
 - `container-h005`: the whole transcript of that reading, which is the most any mapping could write.
 - `layout-drop03`: the app's layout with regions under 0.3 confidence left out, as `OCRService`
   leaves out lines under 0.3.

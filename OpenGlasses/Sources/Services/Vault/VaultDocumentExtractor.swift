@@ -154,14 +154,19 @@ enum VaultDocumentExtractor {
         for index in blank {
             let recognised: ScannedPageText
             if let saved = state.pages[index] {
-                recognised = ScannedPageText(text: saved.text, confidence: saved.confidence)
+                recognised = saved.scannedPageText
             } else if let image = autoreleasepool(invoking: { () -> CGImage? in
                 guard let page = document.page(at: index) else { return nil }
                 return PDFPageRasterizer.image(for: page, dpi: dpi)
             }) {
                 recognised = await reader.recognise(image)
-                state.pages[index] = .init(index: index, text: recognised.text, confidence: recognised.confidence)
-                try checkpoint?.save(state)
+                // A page Vision failed on is not kept: a resumed import reads it again rather than
+                // keeping it as a page with no text (Plan MA P7).
+                if !recognised.readingFailed {
+                    state.pages[index] = .init(index: index, text: recognised.text, confidence: recognised.confidence,
+                                               lowConfidenceFloor: recognised.lowConfidenceFloor)
+                    try checkpoint?.save(state)
+                }
             } else {
                 recognised = .empty
             }

@@ -113,8 +113,11 @@ struct RecognisedLayout: Equatable, Sendable {
     ///   becomes the title block.
     ///
     /// A table or list no paragraph fell inside is placed before the first block below its top;
-    /// a title no paragraph matched goes first. Nothing the reading returned is dropped.
+    /// a title no paragraph matched goes first. A list whose centre lies inside a table is left
+    /// out (`listsOutsideTables`): its words are the table's, already written as its rows. Nothing
+    /// else the reading returned is dropped.
     init(title: Block?, paragraphs: [Block], lists: [List] = [], tables: [Block] = []) {
+        let lists = Self.listsOutsideTables(lists, tables: tables)
         var blocks: [Block] = []
         var titlePlaced = title == nil
         var listsPlaced = Set<Int>()
@@ -206,11 +209,22 @@ struct RecognisedLayout: Equatable, Sendable {
         return output
     }
 
-    /// What a scanned-page reader returns for this layout: its rendering and its mean confidence.
-    /// Nil when the rendering has no text, so the reader falls back to the line reading.
+    /// The low-confidence floor for a page this reading read (Plan MA P7, measured 2026-12-19).
+    /// The document reading's confidences sit on a lower scale than the line reading's (a clean
+    /// page's median about 0.63 against 0.98), so the line reading's 0.5
+    /// (`ScanRenderPolicy.lowConfidenceFloor`) would flag 2% of clean pages. 0.45 flags the same
+    /// share of degraded readings as 0.5 does for the line reading, and no clean page. The page
+    /// carries it (`ScannedPageText.lowConfidenceFloor`), so a page the reader hands to the line
+    /// reading keeps 0.5.
+    static let lowConfidenceFloor: Float = 0.45
+
+    /// What a scanned-page reader returns for this layout: its rendering, its mean confidence and
+    /// this reading's floor. Nil when the rendering has no text, so the reader falls back to the
+    /// line reading.
     func scannedPageText(policy: LayoutHeadingPolicy = .production) -> ScannedPageText? {
         let text = render(policy: policy).trimmingCharacters(in: .whitespacesAndNewlines)
-        return text.isEmpty ? nil : ScannedPageText(text: text, confidence: meanConfidence)
+        return text.isEmpty ? nil
+            : ScannedPageText(text: text, confidence: meanConfidence, lowConfidenceFloor: Self.lowConfidenceFloor)
     }
 
     // MARK: - Pieces
@@ -228,6 +242,26 @@ struct RecognisedLayout: Equatable, Sendable {
     static func listMarker(_ raw: String) -> String {
         let marker = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         return marker.contains(where: { $0.isLetter || $0.isNumber }) ? marker : ""
+    }
+
+    /// A list item's text from its content's transcript, the marker taken off only when the
+    /// transcript begins with it. Vision's `itemString` drops the marker's length from the front
+    /// even when the marker (a drawn bullet) was never read into the content, which cut the start
+    /// off the item's first word (measured 2026-12-19).
+    static func listItemText(content: String, marker raw: String) -> String {
+        let marker = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !marker.isEmpty, content.hasPrefix(marker) else { return content }
+        return String(content.dropFirst(marker.count)).trimmingCharacters(in: .whitespaces)
+    }
+
+    /// The lists whose centre lies outside every table. A list inside a table is the table's: its
+    /// words are written as the table's rows, and placing the list too wrote them twice (measured
+    /// 2026-12-19).
+    static func listsOutsideTables(_ lists: [List], tables: [Block]) -> [List] {
+        lists.filter { list in
+            let centre = CGPoint(x: list.rect.midX, y: list.rect.midY)
+            return !tables.contains { $0.rect.contains(centre) }
+        }
     }
 
     /// Text on one line: every run of whitespace, line breaks included, as one space.
