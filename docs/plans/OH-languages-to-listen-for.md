@@ -44,10 +44,24 @@ transcriber the captions already use lists 45 and has neither. Apple Translation
 - **P1** the role: `TranslationRoutePolicy` (pure) and `ModelTextTranslator`.
 - **P2** tours: `TourPlan.spokenLanguage`, `TourStop.spokenLanguage`.
 
+## Checked on an iPhone (iOS 27.4, 2026-12-19)
+
+A small separate app ran the real language, caption and translation files on recordings streamed at
+speaking speed, with no microphone.
+
+- The phone offers 46 languages (45 long-form locales, 54 dictation), Vietnamese included, and lets an
+  app hold 5 at once.
+- Vietnamese: downloaded, heard word for word, translated to English on the phone. The first download
+  had shown no result after four minutes and was there on the next launch, so how the row looks during
+  a slow download still needs watching.
+- Japanese was heard, but the first words took 12.2 s to show. With `.fastResults` they took 1.1 s, and
+  English went from 4.1 s to 1.1 s, with the same final text. Captions now use it in every language the
+  long-form transcriber has.
+
 ## Owed
 
-- A phone: which languages Apple lists there, the download sheets, quality on real Vietnamese speech
-  outdoors, and how far behind the speaker each translator runs.
+- The app itself on a phone: the Languages list, Apple's translation download sheet, real speech in a
+  noisy place, and how far behind the speaker each cloud translator runs.
 - A Display pair: the translated line on the lens.
 - Plan [OG](OG-sharing-a-tour.md)'s tour file names its fields one by one, so it has to carry
   `spokenLanguage` for the tour and each stop, or a sent tour loses its language. Whichever of the two

@@ -374,8 +374,13 @@ final class SpeechAnalyzerCaptionEngine {
 
     /// The one configuration both the session and the background install use: the installed
     /// model is matched by configuration, not by object.
+    ///
+    /// `.fastResults` because a caption is read while the person is still there. Measured on an
+    /// iPhone (iOS 27.4, 2026-12-19, one recording each, streamed as a microphone would): the first
+    /// words showed 1.1 s after speech began instead of 4.1 s in English, and 1.1 s instead of 12.2 s
+    /// in Japanese, with the same final text.
     nonisolated static func makeTranscriber(locale: Locale) -> SpeechTranscriber {
-        SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults],
+        SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults, .fastResults],
                           attributeOptions: [])
     }
 
