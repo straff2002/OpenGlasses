@@ -20,11 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 GROUPS = {
     "jobs": ["JobTabAccessibilityTests"],
     "workiz-dark": ["WorkizDarkAccessibilityTests", "WorkizLargestDarkAccessibilityTests"],
-    # 20-22 minutes in four runs, 17-20 December 2026.
+    # About 21 minutes of tests on 19 December 2026. The report screen's 5 were here too until then.
     "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests"],
-    # Memory import takes 10-11 minutes and the report screen 5-9 (17-20 December 2026). Each was
-    # first estimated at 3-4 and added to a fuller group, which then ran out of its 35 minutes.
-    "import-report": ["AssistantImportUITests", "ReportScreenUITests"],
     "signoff-settings": ["JobSignOffScreenshotTests", "SettingsAccessibilityTests",
                          "ProcedureStepScreenTests"],
     "day-debrief": ["GoalsActivityAccessibilityTests", "JobDebriefScreenshotTests",
@@ -33,10 +30,15 @@ GROUPS = {
                            "SessionSurfaceAccessibilityTests", "ConversationPageTests",
                            "PrivateConversationUITests", "LiveHintsAccessibilityTests",
                            "RealtimeModelSetupUITests"],
-    # About 22 minutes on 17 December 2026, with the glasses family suite at 5.
+    # 18-19 minutes for the whole job on 2 and 13 December 2026. The glasses family suite is
+    # estimated at 5 (3 launches, 8 audits).
     "vaults": ["VaultSetupUITests", "VaultLinkScreenshotTests", "VaultAuthoringUITests",
                "PublishedVaultRowUITests", "FieldAssistModeUITests",
                "DynamicTypeAccessibilityTests", "GlassesFamilyAccessibilityTests"],
+    # The import suite is 13 minutes on a Mac (seven tests, 19 audits), the report screen 5. The
+    # import suite ran in "vaults" until 20 December 2026, when the two together hit the limit on
+    # three runs.
+    "import-report": ["AssistantImportUITests", "ReportScreenUITests"],
 }
 
 

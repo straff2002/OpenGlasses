@@ -309,7 +309,15 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         tripShot.name = "nz-survey-trips-ax5"
         tripShot.lifetime = .keepAlways
         add(tripShot)
-        audit(app, screen: "What's in your export, trips, largest text", deferring: formDeferrals)
+        // One finding names no element. It is "Review what it knew about you", scrolled off above: the
+        // audit also draws the screen at smaller sizes, where that row is on it, and predicts clipping.
+        // On 20 December 2026 it came up in both runs, and not with that row blanked. The
+        // audit before this one has the row on screen at the largest size, with no such deferral.
+        audit(app, screen: "What's in your export, trips, largest text", deferring: formDeferrals + [
+            AuditDeferral(types: .textClipped,
+                          reason: "Prediction on a row that is off the screen, audited in full just before.",
+                          matches: { $0.element == nil })
+        ])
     }
 
     // MARK: - Plan NZ P3: a tour from one conversation
