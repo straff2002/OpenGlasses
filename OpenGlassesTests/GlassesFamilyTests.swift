@@ -47,21 +47,16 @@ final class GlassesFamilyTests: XCTestCase {
         XCTAssertEqual(GlassesFamily.heyCyan.descriptor.capabilities, HeyCyanCameraBackend.declaredCapabilities)
     }
 
-    func testTheWordsNameNoBetaAndSayExperimental() {
+    /// Every family is offered plainly (owner decision 2026-12-20): no label on one of them.
+    func testTheWordsPutNoLabelOnAnyFamily() {
         for family in GlassesFamily.allCases {
             let words = [family.displayName, family.choiceSubtitle] + family.descriptor.abilityLines
             for line in words {
-                XCTAssertFalse(line.lowercased().contains("beta"), line)
+                for label in ["beta", "experimental", "early support", "not yet tested"] {
+                    XCTAssertFalse(line.lowercased().contains(label), line)
+                }
             }
         }
-        XCTAssertTrue(GlassesFamily.heyCyan.descriptor.abilityLines.contains(GlassesFamilyDescriptor.experimentalLine))
-        XCTAssertFalse(GlassesFamily.meta.descriptor.abilityLines.contains(GlassesFamilyDescriptor.experimentalLine))
-        XCTAssertTrue(GlassesFamilyDescriptor.experimentalLine.contains("not yet tested on these glasses by us"))
-        // Onboarding and Settings both say so before anything is chosen (Plan OI decision 5).
-        XCTAssertTrue(GlassesFamilyDescriptor.experimentalLine.hasPrefix("Experimental"))
-        XCTAssertTrue(GlassesFamily.heyCyan.onboardingName.contains("(experimental)"))
-        XCTAssertTrue(GlassesFamily.heyCyan.choiceSubtitle.contains("Experimental: not yet tested"))
-        XCTAssertEqual(GlassesFamily.meta.onboardingName, GlassesFamily.meta.displayName)
     }
     #endif
 

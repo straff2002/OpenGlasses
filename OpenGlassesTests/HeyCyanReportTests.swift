@@ -30,7 +30,7 @@ final class HeyCyanReportTests: XCTestCase {
             HeyCyanCaptureAttempt(quality: 2, strategy: "single", blocks: nil, seconds: 8, outcome: .failed(reason: "locked")),
         ]))
         let text = lines.joined(separator: "\n")
-        XCTAssertEqual(lines.first, "HeyCyan glasses (experimental, not yet tested by us)")
+        XCTAssertEqual(lines.first, "HeyCyan glasses")
         for expected in ["Camera in this run: these glasses", "Link: ready; last connect: ready",
                          "Lock: locked, learnt from: checkAgain; checks pressed: 2",
                          "Bluetooth firmware: 1.0.3.12", "Wi-Fi firmware: 2.1.0.4", "Battery: 76, charging",

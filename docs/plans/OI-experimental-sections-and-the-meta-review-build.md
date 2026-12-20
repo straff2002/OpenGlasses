@@ -40,9 +40,9 @@ shows).
    for Meta's review too.** Only Meta's own experimental APIs are left out of that one.
 3. **The on-device model is not experimental, and is on by default.**
 4. **Temple Taps is experimental**, beside Capture button to talk in Glasses › Experimental.
-5. **HeyCyan glasses stay a choice in onboarding**, labelled experimental there, in Glasses settings and
-   in the support report, because we have not tested them ourselves. It is a choice of glasses, not a
-   feature, so `AVENKIN_EXPERIMENTAL=0` does not remove it.
+5. **HeyCyan glasses stay a choice in onboarding, with no label** there, in Glasses settings or in the
+   support report. It is a choice of glasses, not an experimental feature, so `AVENKIN_EXPERIMENTAL=0`
+   does not remove it.
 
 ## Where each one goes
 

@@ -88,8 +88,8 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
     let usesMetaSDK: Bool
     /// Whether the link comes back by itself (Meta's) or only when the wearer connects (ours).
     let reconnectsByItself: Bool
-    /// Whether we have run this family on glasses ourselves. False means the testers are the
-    /// hardware check, and the screens say so.
+    /// Whether we have run this family on glasses ourselves. A record for us: the screens offer
+    /// every family plainly (owner, 2026-12-20).
     let testedByUs: Bool
 
     static func of(_ family: GlassesFamily) -> GlassesFamilyDescriptor {
@@ -201,20 +201,13 @@ extension GlassesFamily {
         }
     }
 
-    /// The name in onboarding's list, whose rows are one line each, so HeyCyan says there that it is
-    /// experimental (Plan OI). Settings says it in the line under the name.
-    var onboardingName: String {
-        guard self == .heyCyan else { return displayName }
-        return String(localized: "HeyCyan glasses (experimental)")
-    }
-
     /// One line under the name in the choice.
     var choiceSubtitle: String {
         switch self {
         case .meta:
             return String(localized: "Linked through the Meta AI app.")
         case .heyCyan:
-            return String(localized: "Glasses that work with the HeyCyan app. Experimental: not yet tested on these glasses by us.")
+            return String(localized: "Glasses that work with the HeyCyan app.")
         }
     }
 }
@@ -241,13 +234,7 @@ extension GlassesFamilyDescriptor {
         case .bluetoothFromThisApp:
             lines.append(String(localized: "Connected from this app when you press Connect, and only while the app is open."))
         }
-        if !testedByUs {
-            lines.append(GlassesFamilyDescriptor.experimentalLine)
-        }
         return lines
     }
-
-    /// Said wherever a family we have not run on glasses ourselves is offered.
-    static let experimentalLine = String(localized: "Experimental — not yet tested on these glasses by us. What you try and send back is how we find out.")
 }
 #endif

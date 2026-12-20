@@ -216,8 +216,6 @@ struct HeyCyanPairingView: View {
             Button("Continue") { run(.begin) }
         } header: {
             Text("Before you start")
-        } footer: {
-            Text(GlassesFamilyDescriptor.experimentalLine)
         }
     }
 
@@ -468,7 +466,7 @@ struct OnboardingGlassesFamilyRows: View {
     var body: some View {
         Picker("Which glasses do you have?", selection: $answer) {
             ForEach(GlassesFamily.allCases) { family in
-                Text(family.onboardingName).tag(Answer?.some(.family(family)))
+                Text(family.displayName).tag(Answer?.some(.family(family)))
             }
             Text("Not sure yet").tag(Answer?.some(.later))
         }
