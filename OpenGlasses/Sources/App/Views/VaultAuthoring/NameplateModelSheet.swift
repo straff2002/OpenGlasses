@@ -51,7 +51,7 @@ struct NameplateModelSheet: View {
                 }
                 if let errorMessage { Section { OGStatusLabel(errorMessage, kind: .error) } }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
             .navigationTitle("Add this model")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
