@@ -161,4 +161,10 @@ final class ManualReadingCheckTests: XCTestCase {
         XCTAssertFalse(ManualReadingCheck.units(in: "a fan in the cabinet").contains("in"))
         XCTAssertTrue(ManualReadingCheck.units(in: "draws 5 a at start").contains("a"))
     }
+
+    /// A model reads the passage without its hidden characters, so its quote has none.
+    func testHiddenCharactersDoNotSeparateAQuoteFromItsPassage() {
+        XCTAssertEqual(ManualReadingCheck.normalised("Check the com\u{00AD}pressor\u{200B} first"),
+                       ManualReadingCheck.normalised("check the compressor first"))
+    }
 }

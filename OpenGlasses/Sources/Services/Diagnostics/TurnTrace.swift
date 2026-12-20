@@ -35,6 +35,9 @@ struct TurnTrace: Codable, Equatable, Identifiable {
     var speechEngine: String?
     var micRoute: String?
     var endOfTurn: String?
+    /// The turn was held open because the sentence had stopped in the middle (Plan CU P2).
+    /// Optional: traces written before it decode as nil; a turn that wasn't held stores nil.
+    var heldMidSentence: Bool?
     var imageSent: Bool
     /// The words sent were the app's own prompt — a photo from a button or quick action — not the
     /// wearer's. Optional: traces written before it decode as nil; nil and false read the same.
@@ -94,6 +97,7 @@ struct TurnTrace: Codable, Equatable, Identifiable {
         speechEngine = timeline.ttsEngine?.rawValue
         micRoute = timeline.micRoute?.rawValue
         endOfTurn = timeline.endOfTurnReason?.rawValue
+        heldMidSentence = timeline.heldMidSentence ? true : nil
         imageSent = timeline.imageSent
         appPrompt = timeline.appPrompt ? true : nil
         reasoning = timeline.reasoning

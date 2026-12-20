@@ -438,6 +438,48 @@ final class TourUpdateTests: XCTestCase {
         XCTAssertGreaterThan(updates, 75)
     }
 
+    // MARK: - The language spoken
+
+    func testANewLanguageComesWithTheUpdate() throws {
+        var (anna, ben) = try annaAndBen()
+        anna.plan.spokenLanguage = "it-IT"
+        anna.plan.stops[2].spokenLanguage = "la-VA"
+        let file = try anna.send()
+        let update = try XCTUnwrap(changes(ben.standing(file)))
+        XCTAssertEqual(update.changes, [Change(kind: .changedStop, name: "Pantheon"), Change(kind: .newLanguage, name: "it-IT")])
+        ben.update(file)
+        XCTAssertEqual(ben.plan.spokenLanguage, "it-IT")
+        XCTAssertEqual(ben.plan.stops.map(\.spokenLanguage), [nil, nil, "la-VA"])
+        XCTAssertEqual(ben.standing(file), .same)
+
+        anna.plan.spokenLanguage = nil
+        XCTAssertEqual(ben.update(try anna.send()).changes, [Change(kind: .newLanguage, name: "")])
+        XCTAssertNil(ben.plan.spokenLanguage)
+    }
+
+    func testMyLanguageStaysWhenTheyChangedSomethingElse() throws {
+        var (anna, ben) = try annaAndBen()
+        ben.plan.spokenLanguage = "it-IT"
+        ben.plan.stops[0].spokenLanguage = "en-GB"
+        anna.plan.stops[0].title = "The Colosseum"
+        let update = ben.update(try anna.send())
+        XCTAssertTrue(update.editedHere)
+        XCTAssertEqual(update.changes, [Change(kind: .changedStop, name: "The Colosseum")])
+        XCTAssertEqual(ben.plan.spokenLanguage, "it-IT")
+        XCTAssertEqual(ben.plan.stops[0].spokenLanguage, "en-GB")
+    }
+
+    func testALanguageChangedByBothKeepsMine() throws {
+        var (anna, ben) = try annaAndBen()
+        ben.plan.spokenLanguage = "it-IT"
+        anna.plan.spokenLanguage = "fr-FR"
+        let file = try anna.send()
+        XCTAssertEqual(ben.update(file).changes, [])
+        XCTAssertEqual(ben.plan.spokenLanguage, "it-IT")
+        XCTAssertEqual(ben.update(file, .replacingMine).changes, [Change(kind: .newLanguage, name: "fr-FR")])
+        XCTAssertEqual(ben.plan.spokenLanguage, "fr-FR")
+    }
+
     // MARK: - What is remembered
 
     func testAPhoneInAnotherTimeZoneDoesNotSeeEveryDayAsChanged() throws {

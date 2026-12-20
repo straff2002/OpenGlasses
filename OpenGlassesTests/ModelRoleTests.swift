@@ -35,7 +35,7 @@ final class ModelRoleTests: XCTestCase {
     // MARK: - The role list
 
     func testSettingsShowsFiveRolesAndNeverImages() {
-        XCTAssertEqual(ModelRole.shown, [.assistant, .vision, .voice, .live, .dictation])
+        XCTAssertEqual(ModelRole.shown, [.assistant, .vision, .voice, .live, .dictation, .translation])
         XCTAssertFalse(ModelRole.shown.contains(.images), "Images waits for its tool (Design 12)")
         XCTAssertEqual(ModelRole.voice.kind, .speech)
         XCTAssertEqual(ModelRole.live.kind, .realtime)

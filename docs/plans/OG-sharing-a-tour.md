@@ -107,6 +107,10 @@ declared as `.ogjob` and `.avenkinsetup` are. Plain JSON with its own small sche
 - name, `plannedOn`
 - stops: id, title, date, place, document ids
 - documents: an id that stays the same on every phone, name, source type, text, digest
+- since version 2 (Plan [OH](OH-languages-to-listen-for.md)): the language spoken, for the tour and for
+  any stop with its own. A tour without one is still written as version 1, so an app from before
+  version 2 opens it; one with a language is refused there as made by a newer version. The review
+  names the language.
 
 A persona cannot be in it because the schema has no field for one. Strict decoding: an unknown field
 or a newer version is refused by name. Proposed limits, to be checked against real tours: 10 MB, 100
@@ -259,6 +263,8 @@ kept; an interrupted update. **Phone check:** two phones, sent back and forth tw
   breaks. A day that came in a file stays that day after the phone has crossed a time zone.
 - **The text a tour sends is rebuilt from the document's passages** (`DocumentTextRebuild`), by the rule
   that cut them: lines it repeats are all kept, and a long sentence is written once.
+- **The language spoken** (Plan OH) is merged like the rest: a stop's is part of the stop, and the tour's
+  own is taken when only they changed it, listed as "Language spoken". Changed on both phones, mine stays.
 - **Interrupted updates** are taken back or finished at the next launch.
 - **A tour shared before this was built** has no remembered version: the first update keeps both
   wherever the two differ, and removes nothing.

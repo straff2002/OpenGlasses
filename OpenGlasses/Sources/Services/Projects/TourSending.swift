@@ -52,14 +52,16 @@ enum TourSending {
                 TourFile.Stop(id: stop.id, title: TourText.oneLine(stop.title, limit: TourFile.Limit.titleCharacters),
                               date: plan.day(of: stop, timeZone: timeZone),
                               place: stop.place.flatMap { TourFileCodec.isPlace($0) ? $0 : nil },
-                              documents: stop.documentIds.filter(sentIds.contains).compactMap { ids[$0] })
+                              documents: stop.documentIds.filter(sentIds.contains).compactMap { ids[$0] },
+                              spokenLanguage: stop.spokenLanguage.flatMap { TourFileCodec.isLanguage($0) ? $0 : nil })
             },
             documents: sent.compactMap { source in
                 ids[source.id].map {
                     TourFile.Document(id: $0, name: TourText.oneLine(source.name, limit: TourFile.Limit.documentNameCharacters),
                                       sourceType: source.sourceType, text: source.text)
                 }
-            })
+            },
+            spokenLanguage: plan.spokenLanguage.flatMap { TourFileCodec.isLanguage($0) ? $0 : nil })
 
         let version = contents.version
         let left = documents.map(\.id).filter(leavingOut.contains)

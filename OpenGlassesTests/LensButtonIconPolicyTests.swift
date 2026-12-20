@@ -62,5 +62,17 @@ final class LensButtonIconPolicyTests: XCTestCase {
         let group = try XCTUnwrap(view.children.compactMap { $0 as? ButtonGroup }.first)
         XCTAssertNil(group.buttons[0].iconName)
     }
+
+    /// A long caption beside the microphone mark ran off both sides of the lens: text in a row keeps
+    /// its full length unless it may shrink.
+    @MainActor
+    func testTextBesideAnIconMayWrap() throws {
+        let caption = HUDCaption(rows: ["The train to Hue departs at nine. Please line up at gate number three."],
+                                 speaker: nil, listening: true)
+        let view = MetaDisplayBackend().makeScreenView(HUDCaptionBuilder.screen(caption))
+        let row = try XCTUnwrap(view.children.compactMap { $0 as? FlexBox }.first { $0.children.contains { $0 is Icon } })
+        let text = try XCTUnwrap(row.children.compactMap { $0 as? Text }.first)
+        XCTAssertEqual(text.flexShrink, 1)
+    }
     #endif
 }

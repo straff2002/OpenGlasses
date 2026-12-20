@@ -14,6 +14,8 @@ struct TourVersion: Codable, Equatable {
         /// otherwise read its own stored date as another day, and every stop as changed.
         var storedDate: Date?
         var place: TourPlace?
+        /// The language spoken here, when it isn't the tour's.
+        var spokenLanguage: String? = nil
         /// The documents' shared ids.
         var documents: [String]
     }
@@ -30,6 +32,8 @@ struct TourVersion: Codable, Equatable {
     /// `TourFile.Contents.version`.
     var version: String
     var plannedOn: String?
+    /// The language spoken on the tour.
+    var spokenLanguage: String? = nil
     var stops: [Stop]
     var documents: [Document]
 
@@ -54,10 +58,12 @@ struct TourVersion: Codable, Equatable {
         let ids = Dictionary(shared.map { ($0.source.id, $0.id) }, uniquingKeysWith: { first, _ in first })
         self.version = version
         plannedOn = plan.plannedOn.map { TourDay.string(from: $0, timeZone: timeZone) }
+        spokenLanguage = TourFileCodec.language(plan.spokenLanguage)
         stops = plan.stops.map { stop in
             Stop(id: stop.id, title: TourText.oneLine(stop.title, limit: TourFile.Limit.titleCharacters),
                  date: plan.day(of: stop, timeZone: timeZone), storedDate: stop.date,
                  place: stop.place.flatMap { TourFileCodec.isPlace($0) ? $0 : nil },
+                 spokenLanguage: TourFileCodec.language(stop.spokenLanguage),
                  documents: stop.documentIds.compactMap { ids[$0] })
         }
         documents = shared.map {
@@ -65,9 +71,10 @@ struct TourVersion: Codable, Equatable {
         }
     }
 
-    init(version: String, plannedOn: String?, stops: [Stop], documents: [Document]) {
+    init(version: String, plannedOn: String?, spokenLanguage: String?, stops: [Stop], documents: [Document]) {
         self.version = version
         self.plannedOn = plannedOn
+        self.spokenLanguage = spokenLanguage
         self.stops = stops
         self.documents = documents
     }

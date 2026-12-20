@@ -10,7 +10,7 @@ import Foundation
 /// feel quick fires mid-sentence — and every completed turn pays the whole window regardless.
 ///
 /// This policy does not shorten CO's window; it changes which signal is allowed to end the turn, so
-/// the trade-off stops being forced. Four rules, and the third is the one that is easy to get wrong:
+/// the trade-off stops being forced. Five rules, and the third is the one that is easy to get wrong:
 ///
 /// 1. **Detector unavailable ⇒ byte-for-byte today's behaviour.** The timer decides alone. Voice
 ///    input degrading to "as it was before" is acceptable; breaking it is not.
@@ -25,6 +25,10 @@ import Foundation
 ///    scoring as speech forever would otherwise hang the turn with a hot mic and no way out. Past
 ///    the backstop the timer takes the decision back, and the reason says so — a rising
 ///    `detectorBackstop` count in the P1 panel is the signal that a threshold is wrong.
+/// 5. **A sentence that clearly stops in the middle gives rule 2's short grace back to the timer.**
+///    "Send this to Max and…", a breath, and the rest: the detector is right that the wearer went
+///    quiet and wrong that they were done. The wait becomes what it would have been with no
+///    detector, so it can only get longer, and never past the window already in force.
 enum EndOfTurnPolicy {
 
     /// How long after acoustic speech-end to commit. Long enough to ride out a hop of jitter and a
@@ -83,6 +87,10 @@ enum EndOfTurnPolicy {
 
         var grace: TimeInterval = acousticGrace
 
+        /// Whether the words heard so far clearly stop mid-sentence (`UnfinishedSentence`). Only
+        /// rule 5 reads it. False is "nothing to say", not "finished".
+        var sentenceUnfinished: Bool = false
+
         /// A floor for the hold, not the final value: `decide` raises it to clear `timerWindow`
         /// (see `backstop(forWindow:)`), so an explicit value here can lengthen the hold but can
         /// never shorten it below the window the turn is running under.
@@ -95,6 +103,10 @@ enum EndOfTurnPolicy {
         case acoustic
         case silenceTimer
         case detectorBackstop
+        /// Rule 5 held the turn for the rest of the sentence and nothing more came. Its own cohort:
+        /// these turns waited longer than the detector alone would have made them, which is what
+        /// the rule costs. What it saves is `TurnTimeline.heldMidSentence` on every other reason.
+        case unfinishedHold
     }
 
     enum Decision: Equatable {
@@ -122,6 +134,10 @@ enum EndOfTurnPolicy {
             // detector agrees speech is over, an earlier timer deadline is strictly faster and is
             // exactly today's behaviour, so there is nothing to protect the wearer from.
             let acousticDeadline = endedAt.addingTimeInterval(input.grace)
+            // Rule 5. With no later timer deadline to wait for, there is nothing to hold until.
+            if input.sentenceUnfinished, let timerDeadline, timerDeadline > acousticDeadline {
+                return input.now >= timerDeadline ? .commit(.unfinishedHold) : .wait(until: timerDeadline)
+            }
             let deadline = min(acousticDeadline, timerDeadline ?? acousticDeadline)
             guard input.now >= deadline else { return .wait(until: deadline) }
             return .commit(deadline == acousticDeadline ? .acoustic : .silenceTimer)
@@ -133,5 +149,16 @@ enum EndOfTurnPolicy {
         let backstopDeadline = (input.lastRecognizerActivityAt ?? input.now)
             .addingTimeInterval(hold)
         return input.now >= backstopDeadline ? .commit(.detectorBackstop) : .wait(until: backstopDeadline)
+    }
+
+    /// Whether rule 5 is the only thing keeping this turn open: without it the turn would be over
+    /// by now. A turn this was ever true for, and that went on to end some other way, is one the
+    /// wearer finished instead of having cut.
+    static func isHeldMidSentence(_ input: Input) -> Bool {
+        guard input.sentenceUnfinished, case .wait = decide(input) else { return false }
+        var without = input
+        without.sentenceUnfinished = false
+        if case .commit = decide(without) { return true }
+        return false
     }
 }

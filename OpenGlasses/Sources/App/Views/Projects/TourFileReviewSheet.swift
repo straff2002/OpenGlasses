@@ -123,6 +123,10 @@ struct TourFileReviewSheet: View {
                 OGStatusLabel(TourFileWording.returning(count), kind: .ok)
                     .accessibilityIdentifier("tourFile.returning")
             }
+            if let language = tour.spokenLanguage {
+                LabeledContent("Language spoken", value: SpokenLanguageCatalog.name(language))
+                    .accessibilityIdentifier("tourFile.language")
+            }
             OGStatusLabel("This file doesn't say who made it. Add it only if you know who sent it.", kind: .warn)
             if tour.replacedTitles > 0 {
                 OGStatusLabel("A name in this file read like an instruction to your assistant, so it was replaced.", kind: .warn)
@@ -224,10 +228,10 @@ struct TourFileReviewSheet: View {
         Section {
             ForEach(Array(update.changes.enumerated()), id: \.offset) { _, change in
                 VStack(alignment: .leading, spacing: 2) {
-                    if !change.name.isEmpty { Text(verbatim: change.name) }
+                    if let name = TourFileWording.name(of: change), !name.isEmpty { Text(verbatim: name) }
                     Text(verbatim: TourFileWording.line(for: change.kind))
-                        .font(change.name.isEmpty ? .body : .footnote)
-                        .foregroundStyle(change.name.isEmpty ? .primary : .secondary)
+                        .font(TourFileWording.name(of: change) == nil ? .body : .footnote)
+                        .foregroundStyle(TourFileWording.name(of: change) == nil ? .primary : .secondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
@@ -316,12 +320,21 @@ enum TourFileWording {
             : String(localized: "You had this tour before. Your \(conversations) conversations from it go back with it.")
     }
 
+    /// What a change is about, shown above its line, or nil when the line says it all.
+    static func name(of change: TourUpdate.Change) -> String? {
+        if change.kind == .newLanguage {
+            return change.name.isEmpty ? String(localized: "Not set") : SpokenLanguageCatalog.name(change.name)
+        }
+        return change.name.isEmpty ? nil : change.name
+    }
+
     static func line(for change: TourUpdate.Change.Kind) -> String {
         switch change {
         case .newStop: return String(localized: "New stop")
         case .changedStop: return String(localized: "Changed stop")
         case .removedStop: return String(localized: "Removed stop")
         case .newOrder: return String(localized: "The stops are in a new order")
+        case .newLanguage: return String(localized: "Language spoken")
         case .newDocument: return String(localized: "New document")
         case .changedDocument: return String(localized: "Changed document")
         case .removedDocument: return String(localized: "Removed document")
@@ -330,9 +343,12 @@ enum TourFileWording {
     }
 
     static func detail(of stop: ReceivedTour.Stop) -> String {
-        let count = documents(stop.documentIds.count)
-        guard let date = stop.date else { return count }
-        return date.formatted(date: .abbreviated, time: .omitted) + " · " + count
+        let parts: [String?] = [
+            stop.date?.formatted(date: .abbreviated, time: .omitted),
+            documents(stop.documentIds.count),
+            stop.spokenLanguage.map { SpokenLanguageCatalog.name($0) },
+        ]
+        return parts.compactMap { $0 }.joined(separator: " · ")
     }
 
     private static func documents(_ count: Int) -> String {

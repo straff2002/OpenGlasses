@@ -264,7 +264,7 @@
         }
       },
       "music_control" : {
-        "description" : "Play and control music. Apple Music on the phone is the default; the wearer can make a Home Assistant speaker the default in Settings. Play-by-name searches the whole Apple Music catalogue when the wearer subscribes to Apple Music, and only their own library otherwise — the tool says which. Actions: play (with 'query' to play something by name), pause, toggle, next, previous, shuffle, now_playing, search, play_song, play_artist, play_album, play_playlist, play_station, add_to_library (the playing song, or 'query'), volume_up, volume_down, volume_set ('level' 0-100, speakers only), devices (list speakers). 'device' names a Home Assistant speaker ('kitchen'). It cannot control Spotify or other apps; never promise that — pass provider 'spotify' and it explains. The one Spotify thing it does: play with a 'query' on Spotify opens Spotify's own search for those words, and the wearer taps what to play. Podcasts go to play_podcast.",
+        "description" : "Play and control music. Apple Music on the phone is the default; the wearer can make a Home Assistant speaker the default in Settings. Play-by-name searches the whole Apple Music catalogue when the wearer subscribes to Apple Music, and only their own library otherwise — the tool says which. Actions: play (with 'query' to play something by name), pause, toggle, next, previous, shuffle, now_playing, search, play_song, play_artist, play_album, play_playlist, play_station, add_to_library (the playing song, or 'query'), volume_up, volume_down, volume_set ('level' 0-100, speakers only), devices (list speakers). 'device' names a Home Assistant speaker ('kitchen'). It cannot control Spotify or other apps; never promise that — pass provider 'spotify' and it explains. The one Spotify thing it does: play with a 'query' on Spotify opens Spotify's own search for those words, and the wearer taps what to play. Podcasts go to play_podcast: 'play' here starts the Music app, never a podcast, so to carry on a paused podcast use play_podcast with action 'resume'.",
         "parameters" : {
           "properties" : {
             "action" : {
@@ -504,9 +504,9 @@
     "apple.prompt.everyday" : "09470bc3130530862bde8ec8db7f74394145c5261ecc0b26dea8703ff9638622",
     "apple.prompt.fieldAssist" : "0d8c64d00352350d9b049abf8a1aa14cd9e92fd84820f5a482eb8a2811d3e23a",
     "apple.prompt.job" : "4e028e8f172be7ecf275e0da7339a81235dc3f6e56979ecbc605828322b02434",
-    "apple.tools.everyday" : "274bdbe53a14217846b13e62a415b4e44b5bb82662d3baa2397d4f1c1b6b57cc",
+    "apple.tools.everyday" : "edee15d7d634f56f7108726f9fe54f667547734293f1ecd34634cccd3d72977a",
     "apple.tools.fieldAssist" : "4e6b35c1e51f1c85b2beecd1354e70abd86c56b7ebcbb66972a7bd2e2757e21c",
-    "apple.tools.offline" : "b7f5113ef73dbb2c85a37042da41bd8e2ced3a5c3c4372503b0b795c9d705d08",
+    "apple.tools.offline" : "80cb2b2f6b6809b96177522c03a3f8138fe2cc429bd759f27c57410b97018e40",
     "cloud.prompt.directStable" : "dad7f65e4f92cf40a25dfa2d9b2bc55a6ddcaaef58eccda0d53cb791ccf6d5d7",
     "cloud.prompt.lean" : "68f2e70e79fbd540e16bbb0941de8c3055553f105d241e70aed479897da6d260",
     "cloud.tools.anthropic" : "a34605f955fd9e88a6d2de608bf2a91933fdecefa9f6e6b4cc02b13f6e6ad5f4",

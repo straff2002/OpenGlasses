@@ -702,6 +702,14 @@ struct BottomControlBar: View {
                 showChatInput?.wrappedValue = true
             }
 
+        case .captions:
+            CaptionsTile(captions: appState.ambientCaptions) {
+                // Captions are drawn in the conversation, so bring it to the front.
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    pager = DockPagerPolicy.userMoved(pager, to: .conversation)
+                }
+            }
+
         case .micMode:
             // Push-to-talk toggle — same switch as Settings (one owner: AppState.setPushToTalk).
             // Labelled with the mode a tap switches TO, not the current one: showing the
@@ -1346,6 +1354,45 @@ enum ProviderMark {
     static func bundledAsset(for provider: LLMProvider) -> String? {
         let name = DockLayout.providerMarkAsset(for: provider)
         return UIImage(named: name) == nil ? nil : name
+    }
+}
+
+// MARK: - Captions tile
+
+/// Captions of the people nearby, on or off. Observes the caption service directly, because a nested
+/// ObservableObject's changes don't republish through `appState`.
+private struct CaptionsTile: View {
+    @EnvironmentObject var appState: AppState
+    @ObservedObject var captions: AmbientCaptionService
+    var onStarted: () -> Void
+    /// Why the last press changed nothing. An alert, because the person it matters to may not hear
+    /// a spoken reason, and a notice waits behind these buttons and behind any error already up.
+    @State private var explanation: String?
+
+    var body: some View {
+        BarButton(
+            icon: captions.isActive ? "captions.bubble.fill" : "captions.bubble",
+            // The same word on or off: the highlight and the filled icon show which, and a longer
+            // label is cut short at larger text sizes.
+            label: String(localized: "Captions"),
+            isActive: captions.isActive
+        ) {
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            Task {
+                switch await appState.captionsController.toggle() {
+                case .started: onStarted()
+                case .explained(let reason): explanation = reason
+                case .stopped, .ignored: break
+                }
+            }
+        }
+        .alert("Captions", isPresented: Binding(get: { explanation != nil }, set: { if !$0 { explanation = nil } }),
+               presenting: explanation) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { Text($0) }
+        .accessibilityLabel("Captions")
+        .accessibilityValue(captions.isActive ? "On" : "Off")
+        .accessibilityHint("Shows what people near you are saying as text.")
     }
 }
 

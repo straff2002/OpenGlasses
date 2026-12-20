@@ -21,6 +21,8 @@ struct TourUpdate: Equatable {
     struct Change: Equatable {
         enum Kind: Equatable {
             case newStop, changedStop, removedStop, newOrder
+            /// The language spoken on the tour. `name` is its locale, or empty for none.
+            case newLanguage
             case newDocument, changedDocument, removedDocument
             /// Changed on both phones: mine stays and theirs is added.
             case bothStops, bothDocuments
@@ -97,7 +99,8 @@ struct TourUpdate: Equatable {
         for document in version.documents {
             guard let source = mine.shared[document.id], mine.isUnchanged(source, since: document) else { return true }
         }
-        guard plan.stops.map(\.id) == version.stops.map(\.id) else { return true }
+        guard plan.stops.map(\.id) == version.stops.map(\.id),
+              TourFileCodec.language(plan.spokenLanguage) == version.spokenLanguage else { return true }
         return plan.stops.contains { stop in
             version.stop(stop.id).map { !mine.isUnchanged(stop, since: $0, in: version) } ?? true
         }
@@ -128,6 +131,7 @@ struct TourUpdate: Equatable {
         func title(_ stop: TourStop) -> String { TourText.oneLine(stop.title, limit: TourFile.Limit.titleCharacters) }
         func day(_ stop: TourStop) -> String? { plan.day(of: stop, timeZone: timeZone) }
         func place(_ stop: TourStop) -> TourPlace? { stop.place.flatMap { TourFileCodec.isPlace($0) ? $0 : nil } }
+        func language(_ stop: TourStop) -> String? { TourFileCodec.language(stop.spokenLanguage) }
 
         func isUnchanged(_ source: TourSending.Source, since document: TourVersion.Document) -> Bool {
             document.localId == source.id
@@ -138,6 +142,7 @@ struct TourUpdate: Equatable {
             // Only documents that version had: one shared since, or left out of it, isn't in it.
             let documents = Set(stop.documentIds.compactMap { sharedIds[$0] }.filter { version.document($0) != nil })
             return title(stop) == known.title && day(stop) == known.date && place(stop) == known.place
+                && language(stop) == known.spokenLanguage
                 && documents == Set(known.documents)
         }
     }
@@ -232,7 +237,8 @@ struct TourUpdate: Equatable {
             stop.documentIds.flatMap { [resolved[$0], besides[$0]].compactMap { $0 } }
         }
         func asReceived(_ stop: ReceivedTour.Stop) -> TourStop {
-            TourStop(id: stop.id, title: stop.title, date: stop.date, place: stop.place, documentIds: theirDocuments(stop))
+            TourStop(id: stop.id, title: stop.title, date: stop.date, place: stop.place, documentIds: theirDocuments(stop),
+                     spokenLanguage: stop.spokenLanguage)
         }
 
         for stop in tour.stops {
@@ -257,6 +263,9 @@ struct TourUpdate: Equatable {
             // Optionals inside: "no date" is something a stop can say, and nil is "not known before".
             if takesTheirs(mine.day(current), day, before.map(\.date)) { merged.date = stop.date }
             if takesTheirs(mine.place(current), stop.place, before.map(\.place)) { merged.place = stop.place }
+            if takesTheirs(mine.language(current), stop.spokenLanguage, before.map(\.spokenLanguage)) {
+                merged.spokenLanguage = stop.spokenLanguage
+            }
             if day == (merged.date == current.date ? mine.day(current) : day), let date = merged.date { storedDates[stop.id] = date }
 
             // Documents in the stop: theirs to add and take out, and this phone's.
@@ -285,7 +294,8 @@ struct TourUpdate: Equatable {
             }
             merged.documentIds = inStop
             stops[stop.id] = merged
-            if merged.title != current.title || merged.date != current.date || merged.place != current.place || movedIn || movedOut {
+            if merged.title != current.title || merged.date != current.date || merged.place != current.place
+                || merged.spokenLanguage != current.spokenLanguage || movedIn || movedOut {
                 stopChanges.append(Change(kind: .changedStop, name: merged.title))
             }
             if conflict {
@@ -331,6 +341,13 @@ struct TourUpdate: Equatable {
         result.currentStopId = Self.currentStop(of: plan, among: Set(result.stops.map(\.id))) ?? result.stops.first?.id
         let myPlanned = plan.plannedOn.map { TourDay.string(from: $0, timeZone: timeZone) }
         if replacing || (base.map { $0.plannedOn == myPlanned } ?? (plan.plannedOn == nil)) { result.plannedOn = tour.plannedOn }
+        // The tour's language: theirs when it changed there and not here. Changed on both, mine stays.
+        let myLanguage = TourFileCodec.language(plan.spokenLanguage)
+        if myLanguage != tour.spokenLanguage,
+           replacing || (base.map { $0.spokenLanguage == myLanguage && $0.spokenLanguage != tour.spokenLanguage } ?? (myLanguage == nil)) {
+            result.spokenLanguage = tour.spokenLanguage
+            stopChanges.append(Change(kind: .newLanguage, name: tour.spokenLanguage ?? ""))
+        }
 
         if let identity = tour.identity {
             var ids = mine.sharedIds.filter { !gone.contains($0.key) }
@@ -340,9 +357,11 @@ struct TourUpdate: Equatable {
             next.leftOut = share.leftOut.filter { !gone.contains($0) }
             let version = TourVersion(
                 version: identity.version, plannedOn: tour.plannedOn.map { TourDay.string(from: $0, timeZone: tour.timeZone) },
+                spokenLanguage: tour.spokenLanguage,
                 stops: tour.stops.map { stop in
                     TourVersion.Stop(id: stop.id, title: stop.title, date: stop.date.map { TourDay.string(from: $0, timeZone: tour.timeZone) },
-                                     storedDate: storedDates[stop.id] ?? stop.date, place: stop.place, documents: stop.documentIds)
+                                     storedDate: storedDates[stop.id] ?? stop.date, place: stop.place,
+                                     spokenLanguage: stop.spokenLanguage, documents: stop.documentIds)
                 },
                 documents: tour.documents.map {
                     TourVersion.Document(id: $0.id, fingerprint: TourVersion.fingerprint(name: $0.name, text: $0.text),

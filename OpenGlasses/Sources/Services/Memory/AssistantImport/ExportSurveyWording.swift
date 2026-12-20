@@ -7,26 +7,41 @@ enum ExportSurveyWording {
 
     /// "2 trips, 1 project, 12 lines about you and how you like answers and 212 other
     /// conversations, not brought in." Only counts above zero are said; a file that reached the
-    /// screen always has one.
-    static func summary(_ survey: ExportSurvey) -> String {
+    /// screen always has one. A suggestion taken off the list counts as other conversations.
+    static func summary(_ shown: ShownSuggestions) -> String {
         var pieces: [String] = []
-        if !survey.trips.isEmpty {
-            pieces.append(String(localized: "\(survey.trips.count) trips",
-                                 comment: "What's in your export: how many old conversations read like a trip plan. A count of trips; part of a list joined by the system."))
+        if !shown.trips.isEmpty {
+            pieces.append(String(localized: "\(shown.trips.count) trips",
+                                 comment: "What's in your export: how many trips were found, each from one old conversation or several. A count of trips; part of a list joined by the system."))
         }
-        if !survey.projects.isEmpty {
-            pieces.append(String(localized: "\(survey.projects.count) projects",
+        if !shown.projects.isEmpty {
+            pieces.append(String(localized: "\(shown.projects.count) projects",
                                  comment: "What's in your export: how many projects were found (a conversation the wearer kept coming back to, or several with one title). A count of projects; part of a list joined by the system."))
         }
-        if survey.memoryLines > 0 {
-            pieces.append(String(localized: "\(survey.memoryLines) lines about you and how you like answers",
+        if shown.survey.memoryLines > 0 {
+            pieces.append(String(localized: "\(shown.survey.memoryLines) lines about you and how you like answers",
                                  comment: "What's in your export: how many lines the old assistant kept about the wearer (custom instructions or its memory). A count of lines; part of a list joined by the system."))
         }
-        if survey.otherConversations > 0 {
-            pieces.append(String(localized: "\(survey.otherConversations) other conversations, not brought in",
+        if shown.otherConversations > 0 {
+            pieces.append(String(localized: "\(shown.otherConversations) other conversations, not brought in",
                                  comment: "What's in your export: how many old conversations are neither a trip nor a project; they are counted and left, never imported. A count of conversations; part of a list joined by the system."))
         }
         return ListFormatter.localizedString(byJoining: pieces)
+    }
+
+    /// The button that puts back what was taken off the list.
+    static func showRemoved(_ count: Int) -> String {
+        String(localized: "Show the \(count) removed again",
+               comment: "What's in your export: a button, shown after the wearer took trips or projects off the list by swiping; it puts them all back on the list. The number is how many were taken off.")
+    }
+
+    /// A row's detail line: for a trip of several conversations, how many, then what was noticed.
+    static func detail(_ suggestion: ExportSurvey.Suggestion) -> String {
+        let count = suggestion.conversationIDs.count
+        guard suggestion.kind == .trip, count > 1 else { return noticed(suggestion) }
+        let conversations = String(localized: "\(count) conversations",
+                                   comment: "What's in your export, a trip: how many old conversations about this one trip the row stands for, always two or more. A count of conversations; followed by what was noticed in them.")
+        return [conversations, noticed(suggestion)].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     /// What was noticed about one suggestion, in plain words, joined as a list.

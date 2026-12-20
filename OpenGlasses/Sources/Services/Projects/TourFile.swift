@@ -29,19 +29,30 @@ struct TourFile: Equatable {
         var plannedOn: String?
         var stops: [Stop]
         var documents: [Document]
+        /// The language spoken on the tour, as a locale such as "vi-VN" (Plan OH). Version 2.
+        var spokenLanguage: String? = nil
 
         /// A digest of everything here. Two files with the same contents have the same version,
         /// whoever sent them and however often.
         var version: String {
             struct Summary: Encodable {
                 let name: String, plannedOn: String?, stops: [Stop], documents: [[String]]
+                let spokenLanguage: String?
             }
             let summary = Summary(name: name, plannedOn: plannedOn, stops: stops,
-                                  documents: documents.map { [$0.id, $0.name, $0.sourceType, $0.digest] })
+                                  documents: documents.map { [$0.id, $0.name, $0.sourceType, $0.digest] },
+                                  spokenLanguage: spokenLanguage)
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
             let data = (try? encoder.encode(summary)) ?? Data()
             return TourFile.digest(data)
+        }
+
+        /// The oldest format version that can carry this: 2 once a language is set, else 1, so a tour
+        /// without one still opens on a phone that only knows version 1, and one with it is refused
+        /// there as newer.
+        var formatVersion: Int {
+            spokenLanguage == nil && stops.allSatisfy { $0.spokenLanguage == nil } ? 1 : 2
         }
     }
 
@@ -52,6 +63,8 @@ struct TourFile: Equatable {
         var place: TourPlace?
         /// Ids of this file's documents.
         var documents: [String]
+        /// The language spoken here, when it isn't the tour's (Plan OH). Version 2.
+        var spokenLanguage: String? = nil
     }
 
     struct Document: Codable, Equatable {
@@ -81,7 +94,7 @@ struct TourFile: Equatable {
     static let fileExtension = "avenkintour"
     static let typeIdentifier = "com.openglasses.app.tour"
     static let formatName = "avenkin.tour/"
-    static let currentVersion = 1
+    static let currentVersion = 2
 
     enum Limit {
         static let bytes = 10 * 1024 * 1024
@@ -152,6 +165,7 @@ enum TourFileCodec {
         var plannedOn: String?
         var stops: [TourFile.Stop]
         var documents: [TourFile.Document]
+        var spokenLanguage: String?
     }
 
     /// The file's bytes, or why it can't be sent. The limits are the reader's, so nothing is sent
@@ -159,10 +173,10 @@ enum TourFileCodec {
     static func encode(_ file: TourFile) throws -> Data {
         guard file.contents.stops.count <= TourFile.Limit.stops else { throw Refusal.tooManyStops }
         guard file.contents.documents.count <= TourFile.Limit.documents else { throw Refusal.tooManyDocuments }
-        let wire = Wire(format: "\(TourFile.formatName)\(TourFile.currentVersion)", tourId: file.tourId,
+        let wire = Wire(format: "\(TourFile.formatName)\(file.contents.formatVersion)", tourId: file.tourId,
                         revision: file.revision, basedOn: file.basedOn, name: file.contents.name,
                         plannedOn: file.contents.plannedOn, stops: file.contents.stops,
-                        documents: file.contents.documents)
+                        documents: file.contents.documents, spokenLanguage: file.contents.spokenLanguage)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         let data = try encoder.encode(wire)
@@ -185,15 +199,16 @@ enum TourFileCodec {
         guard wire.documents.count <= TourFile.Limit.documents else { return .failure(.tooManyDocuments) }
         let file = TourFile(tourId: wire.tourId, revision: wire.revision, basedOn: wire.basedOn,
                             contents: .init(name: wire.name, plannedOn: wire.plannedOn,
-                                            stops: wire.stops, documents: wire.documents))
+                                            stops: wire.stops, documents: wire.documents,
+                                            spokenLanguage: wire.spokenLanguage))
         return isSound(file) ? .success(file) : .failure(.damaged)
     }
 
     // MARK: - Checks
 
     private static let rootFields: Set<String> = ["format", "tourId", "revision", "basedOn", "name", "plannedOn",
-                                                  "stops", "documents"]
-    private static let stopFields: Set<String> = ["id", "title", "date", "place", "documents"]
+                                                  "stops", "documents", "spokenLanguage"]
+    private static let stopFields: Set<String> = ["id", "title", "date", "place", "documents", "spokenLanguage"]
     private static let placeFields: Set<String> = ["latitude", "longitude", "radiusMeters"]
     private static let documentFields: Set<String> = ["id", "name", "sourceType", "text", "digest"]
 
@@ -222,12 +237,14 @@ enum TourFileCodec {
               Set(documentIds).count == documentIds.count, Set(stopIds).count == stopIds.count else { return false }
         if let basedOn = file.basedOn, !isDigest(basedOn) { return false }
         if let plannedOn = file.contents.plannedOn, TourDay.date(from: plannedOn) == nil { return false }
+        if let language = file.contents.spokenLanguage, !isLanguage(language) { return false }
         let known = Set(documentIds)
         let stopsSound = file.contents.stops.allSatisfy { stop -> Bool in
             guard Set(stop.documents).count == stop.documents.count,
                   stop.documents.allSatisfy({ known.contains($0) }) else { return false }
             if let date = stop.date, TourDay.date(from: date) == nil { return false }
             if let place = stop.place, !isPlace(place) { return false }
+            if let language = stop.spokenLanguage, !isLanguage(language) { return false }
             return true
         }
         return stopsSound && file.contents.documents.allSatisfy { document in
@@ -243,6 +260,16 @@ enum TourFileCodec {
 
     private static func isDigest(_ text: String) -> Bool {
         text.range(of: #"^[0-9a-f]{64}$"#, options: .regularExpression) != nil
+    }
+
+    /// A language's locale as captions name it, "vi-VN" or "zh-Hant-TW", and nothing longer or freer.
+    static func isLanguage(_ text: String) -> Bool {
+        text.range(of: #"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$"#, options: .regularExpression) != nil
+    }
+
+    /// `language` if a tour file may carry it, else nil.
+    static func language(_ language: String?) -> String? {
+        language.flatMap { isLanguage($0) ? $0 : nil }
     }
 
     static func isPlace(_ place: TourPlace) -> Bool {
