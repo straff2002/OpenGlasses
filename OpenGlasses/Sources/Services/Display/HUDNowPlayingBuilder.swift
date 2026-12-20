@@ -5,12 +5,29 @@ struct HUDNowPlaying: Equatable {
     var title: String?
     var artist: String?
     var isPlaying: Bool
+    /// False when the Music app did not answer: the card says so and offers no transport, because a
+    /// press would wait for the same app.
+    var isAnswering = true
 
-    /// From the Music app's system player (`MediaPlayerLibrary.nowPlaying()`); nil when nothing
-    /// is loaded.
+    static let notAnswering: HUDNowPlaying = {
+        var card = HUDNowPlaying(title: nil, artist: nil, isPlaying: false)
+        card.isAnswering = false
+        return card
+    }()
+
+    /// From the Music app's system player; nil when nothing is loaded.
     init?(_ summary: NowPlayingSummary?) {
         guard let summary else { return nil }
         self.init(title: summary.title, artist: summary.artist, isPlaying: summary.state == .playing)
+    }
+
+    /// From `MediaPlayerLibrary.nowPlaying()`, which may get no answer.
+    init?(reading: NowPlayingReading) {
+        if reading == .notAnswering {
+            self = .notAnswering
+        } else {
+            self.init(reading.summary)
+        }
     }
 
     init(title: String?, artist: String?, isPlaying: Bool) {
@@ -57,7 +74,11 @@ enum HUDNowPlayingBuilder {
         var lines: [HUDLine] = []
         let trackTitle = playing?.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let artist = playing?.artist?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if trackTitle.isEmpty && artist.isEmpty {
+        let isAnswering = playing?.isAnswering ?? true
+        if !isAnswering {
+            lines.append(HUDLine(String(localized: "Music isn't answering", comment: "Glasses: the Now Playing card when the Music app did not respond."),
+                                 icon: .music, emphasis: .secondary))
+        } else if trackTitle.isEmpty && artist.isEmpty {
             lines.append(HUDLine(String(localized: "Nothing playing", comment: "Glasses: the Now Playing card with nothing loaded."),
                                  icon: .music, emphasis: .secondary))
         } else {
@@ -73,7 +94,9 @@ enum HUDNowPlayingBuilder {
         let close = HUDItem(id: ItemID.close, label: String(localized: "Close", comment: "Glasses: closes a card."),
                             style: .outline) { onAction(.close) }
         var items: [HUDItem]
-        if playing == nil {
+        if !isAnswering {
+            items = [close]
+        } else if playing == nil {
             items = [toggle, close]
         } else {
             items = [
@@ -83,7 +106,8 @@ enum HUDNowPlayingBuilder {
                 close,
             ]
         }
-        return HUDScreen(title: title, lines: lines, items: items, focusItemID: ItemID.toggle)
+        return HUDScreen(title: title, lines: lines, items: items,
+                         focusItemID: isAnswering ? ItemID.toggle : ItemID.close)
     }
 
     /// Whether `screen` is the Now Playing card (so a redraw after a press lands only on it).

@@ -24,8 +24,12 @@ protocol MusicLibraryPlaying: AnyObject {
     func skipToPrevious()
     /// Shuffle the whole library and play.
     func shuffleAll()
-    /// What the Music app has loaded, library or catalogue.
-    func nowPlaying() -> NowPlayingSummary?
+    /// What the Music app has loaded, library or catalogue. Waits a bounded time, and never on the
+    /// main thread.
+    func nowPlaying() async -> NowPlayingReading
+    /// False while a read of the Music app is stuck. Its player must not be touched then: every
+    /// other call to it is made on the main thread and would wait behind the same service.
+    var isAnswering: Bool { get }
     /// Find songs whose title or artist contains the words, for the "search" action.
     func search(_ query: String, limit: Int) -> [MusicLibraryMatch]
     /// Queue and play the best library match for the request; nil when nothing matched.

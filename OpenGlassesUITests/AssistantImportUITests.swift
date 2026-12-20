@@ -197,6 +197,7 @@ final class AssistantImportUITests: AccessibilityAuditCase {
     private enum Planted {
         static let upcomingTrip = "Quillhaven coast ride"
         static let oldTrip = "Vellastra rail week"
+        static let sharedTripPlace = "Fenmarrow"
         static let revisitedProject = "Workshop layout"
         static let sharedProject = "Tubeless setup"
     }
@@ -231,10 +232,17 @@ final class AssistantImportUITests: AccessibilityAuditCase {
     /// "may be clipped at larger Dynamic Type sizes" (18 December 2026, with an icon beside it);
     /// `testWhatsInYourExportAtTheLargestTextSize` audits the same row at the largest size with no
     /// clipping deferral, where it is drawn in full. Any other text on the screen still fails.
+    ///
+    /// Findings with no element can't be told apart by name: one on this list, and a second once
+    /// "Show the 1 removed again" is on it (20 December 2026). The largest-size test audits every
+    /// section of the list, the projects and that button included, and finds no text clipped.
     private var surveyPredictions: AuditDeferral {
         AuditDeferral(types: .textClipped,
             reason: "Default-size prediction on a wrapping button label; the largest-size audit of the same row draws it in full.",
-            matches: { $0.element?.label.hasPrefix("Review what it knew about you") == true })
+            matches: { finding in
+                guard let label = finding.element?.label else { return finding.element == nil }
+                return label.hasPrefix("Review what it knew about you")
+            })
     }
 
     func testAnExportOpensWhatsInItAndItsLinesAboutYouOpenTheReview() {
@@ -244,17 +252,20 @@ final class AssistantImportUITests: AccessibilityAuditCase {
 
         // The counts, then a row per planted suggestion, trips first.
         let summary = element("exportSurvey.summary", in: app)
-        XCTAssertTrue(summary.label.contains("2 trips"), "The summary doesn't count the trips: \(summary.label)")
+        XCTAssertTrue(summary.label.contains("3 trips"), "The summary doesn't count the trips: \(summary.label)")
         XCTAssertTrue(summary.label.contains("other conversations"), "The summary doesn't count the rest: \(summary.label)")
         let trips = app.descendants(matching: .any).matching(identifier: "exportSurvey.trip")
         let projects = app.descendants(matching: .any).matching(identifier: "exportSurvey.project")
-        let lastProject = projects.element(boundBy: 1)
-        reveal(lastProject, in: app)
-        XCTAssertEqual(trips.count, 2, "Not the two planted trips")
-        XCTAssertEqual(projects.count, 2, "Not the two planted projects")
+        reveal(trips.element(boundBy: 2), in: app)
+        XCTAssertEqual(trips.count, 3, "Not the three planted trips")
         XCTAssertTrue(trips.element(boundBy: 0).label.hasPrefix(Planted.upcomingTrip), trips.element(boundBy: 0).label)
         XCTAssertTrue(trips.element(boundBy: 0).label.contains("Coming up"), "The trip ahead isn't marked as coming up")
-        XCTAssertTrue(trips.element(boundBy: 1).label.hasPrefix(Planted.oldTrip), trips.element(boundBy: 1).label)
+        XCTAssertTrue(trips.element(boundBy: 1).label.hasPrefix(Planted.sharedTripPlace), trips.element(boundBy: 1).label)
+        XCTAssertTrue(trips.element(boundBy: 1).label.contains("2 conversations"), "The shared trip doesn't say how many conversations")
+        XCTAssertTrue(trips.element(boundBy: 2).label.hasPrefix(Planted.oldTrip), trips.element(boundBy: 2).label)
+        let lastProject = projects.element(boundBy: 1)
+        reveal(lastProject, in: app)
+        XCTAssertEqual(projects.count, 2, "Not the two planted projects")
         XCTAssertTrue(projects.element(boundBy: 0).label.hasPrefix(Planted.revisitedProject),
                       projects.element(boundBy: 0).label)
         XCTAssertTrue(projects.element(boundBy: 1).label.hasPrefix(Planted.sharedProject),
@@ -281,8 +292,55 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         XCTAssertFalse(element("exportSurvey.summary", in: app).exists, "The survey is still open over Memory")
     }
 
+    private func trip(_ title: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "exportSurvey.trip")
+            .matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+    }
+
+    /// A trip swiped away leaves the list and the counts, and one button puts it back; then the
+    /// trip planned over two conversations opens as one tour with the other conversation beside it.
+    func testATripSwipedAwayComesBackAndOpensAsOneTour() {
+        let app = launch([.configured, .assistantImport])
+        dismissConsent(app)
+        openSurvey(app)
+        let summary = element("exportSurvey.summary", in: app)
+        XCTAssertTrue(summary.label.contains("3 trips"), summary.label)
+
+        let shared = trip(Planted.sharedTripPlace, in: app)
+        reveal(shared, in: app)
+        awaitScreen(shared, named: "The trip planned over two conversations", timeout: 10)
+        shared.swipeLeft()
+        let remove = app.buttons["Remove"].firstMatch
+        // A long swipe removes the row by itself; a short one shows the button.
+        if remove.waitForExistence(timeout: 3), remove.isHittable { remove.tap() }
+        XCTAssertTrue(shared.waitForNonExistence(timeout: 10), "The trip is still listed")
+
+        let showRemoved = element("exportSurvey.showRemoved", in: app)
+        reveal(showRemoved, in: app)
+        awaitScreen(showRemoved, named: "The button that puts it back", timeout: 10)
+        XCTAssertTrue(showRemoved.label.contains("1"), "It doesn't say how many: \(showRemoved.label)")
+        audit(app, screen: "What's in your export, one removed", deferring: formDeferrals + [surveyPredictions])
+        for _ in 0..<8 where !(summary.exists && summary.isHittable) { app.swipeDown() }
+        XCTAssertTrue(summary.label.contains("2 trips"), "The count doesn't follow: \(summary.label)")
+
+        reveal(showRemoved, in: app)
+        showRemoved.tap()
+        XCTAssertTrue(showRemoved.waitForNonExistence(timeout: 10), "The button stays with nothing removed")
+        for _ in 0..<8 where !(shared.exists && shared.isHittable) { app.swipeDown() }
+        awaitScreen(shared, named: "The trip, back in the list", timeout: 10)
+
+        shared.tap()
+        let stops = app.descendants(matching: .any).matching(identifier: "tourDraft.stop")
+        awaitScreen(stops.firstMatch, named: "The draft's first stop", timeout: 20)
+        XCTAssertEqual(stops.count, 2, "Not the plan's two days")
+        XCTAssertEqual(element("tourDraft.name", in: app).value as? String, Planted.sharedTripPlace)
+        let other = element(containing: "Where to eat in Fenmarrow", in: app)
+        reveal(other, in: app)
+        XCTAssertTrue(other.exists, "The other conversation isn't kept beside the stops")
+    }
+
     /// "What's in your export" at the largest text size, audited with no clipping deferral: the
-    /// summary, the lines about you and a trip.
+    /// summary, the lines about you, a trip, a project, and the button that puts a removed row back.
     func testWhatsInYourExportAtTheLargestTextSize() {
         executionTimeAllowance = 600
         let app = launchAtTheLargestTextSize()
@@ -318,6 +376,27 @@ final class AssistantImportUITests: AccessibilityAuditCase {
                           reason: "Prediction on a row that is off the screen, audited in full just before.",
                           matches: { $0.element == nil })
         ])
+
+        // Swiped away and the button that brings it back, at this size too. The list is the
+        // planted trips in order, so the row is found by name: the first row is another one after.
+        let upcoming = self.trip(Planted.upcomingTrip, in: app)
+        upcoming.swipeLeft()
+        let remove = app.buttons["Remove"].firstMatch
+        if remove.waitForExistence(timeout: 3), remove.isHittable { remove.tap() }
+        XCTAssertTrue(upcoming.waitForNonExistence(timeout: 10), "The trip is still listed at the largest size")
+        let project = app.descendants(matching: .any).matching(identifier: "exportSurvey.project").firstMatch
+        for _ in 0..<12 where !(project.exists && project.isHittable) { app.swipeUp() }
+        XCTAssertTrue(project.exists, "No project row at the largest size")
+        bringToTheTopHalf(project, in: app)
+        audit(app, screen: "What's in your export, projects, largest text", deferring: formDeferrals)
+        let showRemoved = element("exportSurvey.showRemoved", in: app)
+        for _ in 0..<16 where !(showRemoved.exists && showRemoved.isHittable) { app.swipeUp() }
+        XCTAssertTrue(showRemoved.exists, "No button to bring it back at the largest size")
+        let removedShot = XCTAttachment(screenshot: app.screenshot())
+        removedShot.name = "nz-survey-removed-ax5"
+        removedShot.lifetime = .keepAlways
+        add(removedShot)
+        audit(app, screen: "What's in your export, one removed, largest text", deferring: formDeferrals)
     }
 
     // MARK: - Plan NZ P3: a tour from one conversation

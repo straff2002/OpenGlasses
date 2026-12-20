@@ -165,6 +165,19 @@ struct NowPlayingSummary: Equatable, Sendable {
     var hasTrack: Bool { title != nil || artist != nil }
 }
 
+/// What asking the Music app what is loaded came to. The app may not answer at all, and that is
+/// not the same as nothing playing.
+enum NowPlayingReading: Equatable, Sendable {
+    case track(NowPlayingSummary)
+    case nothing
+    case notAnswering
+
+    var summary: NowPlayingSummary? {
+        if case .track(let summary) = self { return summary }
+        return nil
+    }
+}
+
 /// Access to Apple Music as MusicKit reports it, without importing MusicKit into the pure core.
 enum MusicAccessStatus: String, Sendable, Equatable {
     case notDetermined, denied, restricted, authorized

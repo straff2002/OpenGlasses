@@ -40,6 +40,11 @@ final class ExportSurveyTests: XCTestCase {
         return lines.joined(separator: "\n")
     }
 
+    /// The trip one conversation makes, or nil.
+    private func trip(_ conversation: ExportConversation) -> (suggestion: ExportSurvey.Suggestion, timing: Int)? {
+        Survey.trips(in: [conversation], now: now, calendar: calendar).first
+    }
+
     // MARK: - The planted suggestions
 
     func testTheChatGPTExportGivesExactlyThePlantedSuggestionsInOrder() throws {
@@ -90,41 +95,41 @@ final class ExportSurveyTests: XCTestCase {
 
     func testATripNeedsAStayAWayThereAndAPlanOrPlaces() {
         let onlyTravel = conversation(0, turns: [(.wearer, "Is the flight before the hotel check-in? Which hotel?", 0)])
-        XCTAssertNil(Survey.trip(onlyTravel, now: now, calendar: calendar), "no day plan and no places")
+        XCTAssertNil(trip(onlyTravel), "no day plan and no places")
         let onlyDays = conversation(1, turns: [(.assistant, "Day 1: rest\nDay 2: ride\nDay 3: rest", 0)])
-        XCTAssertNil(Survey.trip(onlyDays, now: now, calendar: calendar))
+        XCTAssertNil(trip(onlyDays))
         let daysAndTravel = conversation(2, turns: [
             (.assistant, "Day 1: pack\nDay 2: flight out\nThen the hotel, and a hostel after.", 0)])
-        XCTAssertEqual(Survey.trip(daysAndTravel, now: now, calendar: calendar)?.suggestion.signals.first,
+        XCTAssertEqual(trip(daysAndTravel)?.suggestion.signals.first,
                        .dayHeadings(2))
-        let placesAndTravel = conversation(3, turns: [
+        let placesAndTravel = conversation(3, title: "Trip by ferry", turns: [
             (.wearer, "A ferry from Quillhaven to Morrowdeep, then on to Okerridge; a hotel there and a hostel after.", 0)])
-        XCTAssertEqual(Survey.trip(placesAndTravel, now: now, calendar: calendar)?.suggestion.signals,
+        XCTAssertEqual(trip(placesAndTravel)?.suggestion.signals,
                        [.places(3), .travelWords(2), .recent], "dated by its last activity, 47 days ago")
 
-        let oneStay = conversation(4, turns: [
+        let oneStay = conversation(4, title: "Trip by ferry", turns: [
             (.wearer, "A ferry from Quillhaven to Morrowdeep, then on to Okerridge, and a hotel there.", 0)])
-        XCTAssertNil(Survey.trip(oneStay, now: now, calendar: calendar), "somewhere to stay, mentioned once")
-        let noWayThere = conversation(5, turns: [
+        XCTAssertNil(trip(oneStay), "somewhere to stay, mentioned once")
+        let noWayThere = conversation(5, title: "Trip by ferry", turns: [
             (.wearer, "The hotel in Quillhaven, the hotel in Morrowdeep and the hotel in Okerridge.", 0)])
-        XCTAssertNil(Survey.trip(noWayThere, now: now, calendar: calendar), "no way of getting there")
+        XCTAssertNil(trip(noWayThere), "no way of getting there")
     }
 
     func testEverydayWorkWordsMakeNoTrip() {
-        let work = conversation(0, turns: [
+        let work = conversation(0, title: "Trip wire", turns: [
             (.wearer, "Train the model on logs from Quillhaven, Morrowdeep and Okerridge. Close the ticket.", 0),
             (.assistant, "Check-in the change, then boarding the new hire. The hotel client and the hotel's site are next.", 60)])
-        XCTAssertNil(Survey.trip(work, now: now, calendar: calendar),
+        XCTAssertNil(trip(work),
                      "train, ticket, check-in and boarding are not ways of getting there")
     }
 
     func testDayHeadingsAreReadFromRepliesOnly() {
         let plan = "Day 1: Quillhaven\nDay 2: Morrowdeep\nflights, a hotel, then a hostel"
-        let wearerPlan = conversation(0, turns: [(.wearer, plan, 0)])
-        XCTAssertNil(Survey.trip(wearerPlan, now: now, calendar: calendar),
+        let wearerPlan = conversation(0, title: "Trip plan", turns: [(.wearer, plan, 0)])
+        XCTAssertNil(trip(wearerPlan),
                      "the wearer's own lines are no headings, which leaves the travel words alone")
         let reply = conversation(1, turns: [(.assistant, plan, 0)])
-        XCTAssertEqual(Survey.trip(reply, now: now, calendar: calendar)?.suggestion.signals.first, .dayHeadings(2))
+        XCTAssertEqual(trip(reply)?.suggestion.signals.first, .dayHeadings(2))
     }
 
     func testHeadings() {
@@ -273,7 +278,7 @@ final class ExportSurveyTests: XCTestCase {
         var patterns = Survey.Patterns.dayMarkers.map { $0.0 } + Survey.Patterns.travel.map { $0.1 }
         patterns += [Survey.Patterns.placeAfterMarker, Survey.Patterns.placeAfterPreposition,
                      Survey.Patterns.isoDate, Survey.Patterns.dayMonth, Survey.Patterns.monthDay,
-                     Survey.Patterns.listNumber]
+                     Survey.Patterns.listNumber, Survey.Patterns.tripWord, Survey.Patterns.languageTask]
         XCTAssertTrue(patterns.allSatisfy(\.compiled))
     }
 
@@ -285,12 +290,12 @@ final class ExportSurveyTests: XCTestCase {
     }
 
     func testTheSummarySaysOnlyCountsAboveZero() throws {
-        let summary = ExportSurveyWording.summary(try survey(try Fixtures.chatGPTSurvey()))
+        let summary = ExportSurveyWording.summary(ShownSuggestions(try survey(try Fixtures.chatGPTSurvey())))
         XCTAssertTrue(summary.contains("2 trips"), summary)
         XCTAssertTrue(summary.contains("2 projects"), summary)
         XCTAssertTrue(summary.contains("2 lines about you"), summary)
         XCTAssertTrue(summary.contains("4 other conversations"), summary)
         let none = Survey.make(conversations: [conversation(0, turns: [])], now: now, calendar: calendar)
-        XCTAssertFalse(ExportSurveyWording.summary(none).contains("trips"))
+        XCTAssertFalse(ExportSurveyWording.summary(ShownSuggestions(none)).contains("trips"))
     }
 }
