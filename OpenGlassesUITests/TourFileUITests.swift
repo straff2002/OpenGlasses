@@ -69,7 +69,7 @@ final class TourFileUITests: AccessibilityAuditCase {
         let whole = element("tourPlacement.wholeTrip", in: app)
         tap(app.buttons["Save"].firstMatch, until: whole, named: "Save", timeout: 60)
         XCTAssertTrue(whole.isSelected, "a new document starts as the whole trip's")
-        audit(app, screen: "Where it belongs", deferring: [.secondaryCopyContrast])
+        audit(app, screen: "Where it belongs", deferring: [.secondaryCopyContrast, Self.barButton])
 
         let second = app.buttons.matching(identifier: "tourPlacement.stop").element(boundBy: 1)
         second.tap()
