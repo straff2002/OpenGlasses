@@ -23,6 +23,13 @@ extension AppState {
         if activePersona?.id == id { activePersona?.tour = plan }
     }
 
+    /// The language spoken where this persona's tour is now, or nil when it isn't a tour in use
+    /// (a signed tour past its term is not).
+    func tourSpokenLanguage(_ persona: Persona?) -> String? {
+        guard let tour = persona?.tour, TourLock.isUsable(tour) else { return nil }
+        return tour.currentSpokenLanguage
+    }
+
     /// Moves the active tour's current stop by `delta` (-1 back, 1 next). Nothing happens when the
     /// active persona is not a tour.
     func stepTour(by delta: Int) {

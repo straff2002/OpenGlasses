@@ -14,6 +14,16 @@ own search for X through the `open.spotify.com` universal link (`SpotifySearchLi
 taps what to play. No Web API, no client id, no account: it is a link, like `open_app`, so Decision 1
 is untouched. Transport "on Spotify" and a phone without Spotify keep the generic refusal. **Owed:**
 device check that the link lands on Spotify's search with the words typed in.
+**2026-12-20 — asking what is playing can no longer freeze the app.** Builds 802 and 858 were ended by
+the system while the main thread waited for `MPMusicPlayerController.nowPlayingItem`, the second time
+inside `music_control`'s own "Playing X" reply. Apple allows that class only on the main thread, so the
+read moved to MusicKit's `SystemMusicPlayer` (`MusicNowPlayingReader`), on a thread of its own and for
+two seconds at most (`BoundedBlockingRead`). While a read is stuck the Music app's player is left alone
+and the reply says it isn't answering; the lens's Now Playing card does the same. A skip names the new
+track only once the player reports it. Commands (play, pause, skip, queueing) are still made on the main
+thread, where Apple requires them; neither crash was in one. **Owed on a phone:** title, artist and album
+read correctly for library songs, catalogue songs and music started in the Music app itself; "add this
+song" adds the right one.
 **Extends:** `music_control` (`NativeTools/MusicControlTool.swift`).
 **Related:** Plan [CH](CH-media-button-trigger.md) / Plan [GJ](GJ-remappable-temple-gestures.md)
 (temple taps), Plan [GF](GF-recipe-add-ons.md) (not a viable route), Plan [GR](GR-android-tv-control.md)

@@ -326,6 +326,11 @@ Names are where recognition fails most, and a misheard name is a missed search. 
 finished sooner than captions do, so the hints session uses a shorter end-of-sentence wait than
 plain captions.
 
+**Corrected 2026-12-20:** the list reaches captions only when they run on `SFSpeechRecognizer`.
+`SpeechAnalyzer`, which most sessions use, takes none ([MX](MX-whole-meeting-captions.md), follow-up
+2026-12-20). The sheet and the spoken reply to "hint me about …" no longer say keywords help the
+captions; outside On keyword they say keywords only give hints in that mode.
+
 ### 9. What is kept
 
 Nothing by default. Hints and the session's captions live in memory and go at stop.

@@ -152,4 +152,100 @@ final class EndOfTurnPolicyTests: XCTestCase {
                                                     acousticSpeechEnded: nil))
         XCTAssertEqual(decision, .wait(until: at(1.0 + EndOfTurnPolicy.stuckDetectorBackstop)))
     }
+
+    // MARK: - Rule 5: a sentence that stops in the middle waits for the timer
+
+    /// "Send this to Max and…", a breath. The last partial was at 0.4 s and speech ended at 0.5 s.
+    private func unfinished(now: TimeInterval, speechEnded: TimeInterval? = 0.5,
+                            detectorAvailable: Bool = true,
+                            timerWindow: TimeInterval = SpeechContinuationPolicy.baseWindow) -> EndOfTurnPolicy.Input {
+        var held = input(now: now, detectorAvailable: detectorAvailable, lastRecognizerActivity: 0.4,
+                         acousticSpeechEnded: speechEnded, timerWindow: timerWindow)
+        held.sentenceUnfinished = true
+        return held
+    }
+
+    func testAnUnfinishedSentenceWaitsForTheTimerNotTheGrace() {
+        XCTAssertEqual(EndOfTurnPolicy.decide(unfinished(now: 0.9)), .wait(until: at(2.4)),
+                       "the detector alone would have sent it here")
+        XCTAssertEqual(EndOfTurnPolicy.decide(unfinished(now: 2.4)), .commit(.unfinishedHold),
+                       "and the wait is bounded by the window already in force")
+    }
+
+    func testTheHoldFollowsTheWearersOwnWindow() {
+        XCTAssertEqual(EndOfTurnPolicy.decide(unfinished(now: 3.0, timerWindow: 4.0)), .wait(until: at(4.4)))
+        XCTAssertEqual(EndOfTurnPolicy.decide(unfinished(now: 4.4, timerWindow: 4.0)), .commit(.unfinishedHold))
+    }
+
+    /// The whole contract: across every timing, an unfinished sentence never ends a turn sooner than
+    /// a finished one, and never later than it would end with no detector.
+    func testTheRuleOnlyEverLengthensAndNeverPastTheTimer() {
+        func end(_ turn: EndOfTurnPolicy.Input) -> Date {
+            var asked = turn
+            for _ in 0..<5 {
+                guard case .wait(let until) = EndOfTurnPolicy.decide(asked) else { return asked.now }
+                asked.now = until
+            }
+            XCTFail("never ended")
+            return asked.now
+        }
+        for lastPartial in stride(from: 0.0, through: 3.0, by: 0.25) {
+            for speechEnded in stride(from: 0.0, through: 3.0, by: 0.25) {
+                for window in [1.0, 1.5, 2.0, 6.0, 10.0] {
+                    let start = max(lastPartial, speechEnded)
+                    let finished = input(now: start, lastRecognizerActivity: lastPartial,
+                                         acousticSpeechEnded: speechEnded, timerWindow: window)
+                    var held = finished
+                    held.sentenceUnfinished = true
+                    let timerAlone = input(now: start, detectorAvailable: false, lastRecognizerActivity: lastPartial,
+                                           timerWindow: window)
+                    let label = "partial \(lastPartial), ended \(speechEnded), window \(window)"
+                    XCTAssertGreaterThanOrEqual(end(held), end(finished), label)
+                    XCTAssertLessThanOrEqual(end(held), end(timerAlone), label)
+                }
+            }
+        }
+    }
+
+    /// The timer already had the earlier deadline, so the rule has nothing to add and takes no credit.
+    func testWithNoLaterTimerTheOrdinaryRuleDecides() {
+        var late = input(now: 2.0, lastRecognizerActivity: 0.0, acousticSpeechEnded: 1.9)
+        late.sentenceUnfinished = true
+        XCTAssertEqual(EndOfTurnPolicy.decide(late), .commit(.silenceTimer))
+        var noPartial = input(now: 1.0, lastRecognizerActivity: nil, acousticSpeechEnded: 0.5)
+        noPartial.sentenceUnfinished = true
+        XCTAssertEqual(EndOfTurnPolicy.decide(noPartial), .commit(.acoustic))
+    }
+
+    func testTheOtherRulesIgnoreTheLastWord() {
+        XCTAssertEqual(EndOfTurnPolicy.decide(unfinished(now: 2.4, detectorAvailable: false)), .commit(.silenceTimer),
+                       "no detector: exactly as before")
+        XCTAssertEqual(EndOfTurnPolicy.decide(unfinished(now: 3.0, speechEnded: nil)),
+                       .wait(until: at(0.4 + EndOfTurnPolicy.stuckDetectorBackstop)), "still talking: rule 4")
+    }
+
+    func testHeldMidSentenceIsOnlyTheTimeTheRuleAdded() {
+        XCTAssertFalse(EndOfTurnPolicy.isHeldMidSentence(unfinished(now: 0.6)), "still inside the ordinary grace")
+        XCTAssertTrue(EndOfTurnPolicy.isHeldMidSentence(unfinished(now: 0.9)))
+        XCTAssertFalse(EndOfTurnPolicy.isHeldMidSentence(unfinished(now: 2.4)), "over")
+        XCTAssertFalse(EndOfTurnPolicy.isHeldMidSentence(unfinished(now: 1.0, detectorAvailable: false)))
+        XCTAssertFalse(EndOfTurnPolicy.isHeldMidSentence(input(now: 0.6, lastRecognizerActivity: 0.4,
+                                                               acousticSpeechEnded: 0.5)))
+    }
+
+    // MARK: - Rule 5's wiring
+
+    /// The live transcript reaches the policy, read afresh each time it is asked.
+    @MainActor
+    func testTheServiceJudgesTheLiveTranscript() {
+        let service = TranscriptionService()
+        XCTAssertFalse(service.endOfTurnInput(now: epoch).sentenceUnfinished, "nothing heard yet")
+        // A comma counts in every language with a list, whichever one this simulator resolves to.
+        let language = SpeechLocaleResolver.current.identifier
+        service.currentTranscription = "Max,"
+        XCTAssertEqual(service.endOfTurnInput(now: epoch).sentenceUnfinished,
+                       UnfinishedSentence.wordList(for: language) != nil, language)
+        service.currentTranscription = "Max"
+        XCTAssertFalse(service.endOfTurnInput(now: epoch).sentenceUnfinished)
+    }
 }

@@ -107,6 +107,10 @@ as a copy), declared as `.ogjob` and `.avenkinsetup` are. Plain JSON with its ow
 - name, `plannedOn`
 - stops: id, title, date, place, document ids
 - documents: an id that stays the same on every phone, name, source type, text, digest
+- since version 2 (Plan [OH](OH-languages-to-listen-for.md)): the language spoken, for the tour and for
+  any stop with its own. A tour without one is still written as version 1, so an app from before
+  version 2 opens it; one with a language is refused there as made by a newer version. The review
+  names the language.
 
 A persona cannot be in it because the schema has no field for one. Strict decoding: an unknown field
 or a newer version is refused by name. Proposed limits, to be checked against real tours: 10 MB, 100

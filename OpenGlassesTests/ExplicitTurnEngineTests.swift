@@ -122,6 +122,33 @@ final class ExplicitTurnEngineTests: XCTestCase {
         XCTAssertTrue(harness.calls.isEmpty)
     }
 
+    /// Captions open the engine in push-to-talk and must not leave the microphone open after them,
+    /// nor close it under another consumer.
+    func testAConsumersEngineIsReleasedWithTheLastConsumer() async throws {
+        let service = WakeWordService()
+        let harness = Harness()
+        harness.install(on: service, silentMode: true, listeningEnabled: true)
+        var inputs = service.wakeListenInputs()
+        inputs.silentMode = true
+        service.wakeListenInputs = { inputs }
+
+        try await service.ensureAudioEngineRunningForConsumers()
+        service.addAudioBufferConsumer(id: "ambient_captions") { _ in }
+        service.releaseConsumerEngineIfUnneeded()
+        XCTAssertTrue(harness.graph.engineRunning, "still feeding captions")
+
+        service.removeAudioBufferConsumer(id: "ambient_captions")
+        service.releaseConsumerEngineIfUnneeded()
+        XCTAssertFalse(harness.graph.engineRunning)
+
+        // With the wake listener wanted, the engine is the listener's.
+        inputs.silentMode = false
+        inputs.listeningEnabled = true
+        try await service.ensureAudioEngineRunningForConsumers()
+        service.releaseConsumerEngineIfUnneeded()
+        XCTAssertTrue(harness.graph.engineRunning)
+    }
+
     func testTheSourceRule() {
         XCTAssertEqual(TurnEngineOwnership.source(engineRunning: true, silentMode: true, listeningEnabled: false),
                        .reuseRunning)

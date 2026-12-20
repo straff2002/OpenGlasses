@@ -106,6 +106,10 @@ struct TourFileReviewSheet: View {
                 OGStatusLabel("You already have this tour.", kind: .warn)
                     .accessibilityIdentifier("tourFile.existing")
             }
+            if let language = tour.spokenLanguage {
+                LabeledContent("Language spoken", value: SpokenLanguageCatalog.name(language))
+                    .accessibilityIdentifier("tourFile.language")
+            }
             OGStatusLabel("This file doesn't say who made it. Add it only if you know who sent it.", kind: .warn)
             if tour.replacedTitles > 0 {
                 OGStatusLabel("A name in this file read like an instruction to your assistant, so it was replaced.", kind: .warn)
@@ -250,9 +254,12 @@ enum TourFileWording {
     }
 
     static func detail(of stop: ReceivedTour.Stop) -> String {
-        let count = documents(stop.documentIds.count)
-        guard let date = stop.date else { return count }
-        return date.formatted(date: .abbreviated, time: .omitted) + " · " + count
+        let parts: [String?] = [
+            stop.date?.formatted(date: .abbreviated, time: .omitted),
+            documents(stop.documentIds.count),
+            stop.spokenLanguage.map { SpokenLanguageCatalog.name($0) },
+        ]
+        return parts.compactMap { $0 }.joined(separator: " · ")
     }
 
     private static func documents(_ count: Int) -> String {

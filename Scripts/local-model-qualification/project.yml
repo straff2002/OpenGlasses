@@ -49,6 +49,7 @@ targets:
       - ../../OpenGlasses/Sources/Services/ThinkStreamFilter.swift
       - ../../OpenGlasses/Sources/Services/AttemptToolLedger+CanonicalArguments.swift
       - ../../OpenGlasses/Sources/Services/PromptInjectionPolicy+ToolOutput.swift
+      - ../../OpenGlasses/Sources/Utils/HiddenCharacters.swift
       - ../../OpenGlasses/Sources/Services/LLM/LocalToolLoop.swift
       - ../../OpenGlasses/Sources/Services/LLM/LocalClaimStreamGate.swift
       - ../../OpenGlasses/Sources/Services/LLM/LocalArgumentGrounding.swift

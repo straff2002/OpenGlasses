@@ -245,6 +245,8 @@ struct HomeGridTilePresence: Equatable {
     func isPresent(_ item: DockItem) -> Bool {
         switch item {
         case .model, .camera, .micMode: return true
+        // Phone and glasses alike, in every mode: someone who can't hear the room needs it to stay put.
+        case .captions: return true
         // Plan KH: not gated. The preview is the phone camera with no glasses connected, and Go
         // Live sits in it, so a phone-only wearer needs it whether or not streaming is set up.
         case .preview: return true
@@ -260,7 +262,7 @@ struct HomeGridTilePresence: Equatable {
     func reasonNotShown(for item: DockItem) -> String? {
         guard !isPresent(item) else { return nil }
         switch item {
-        case .model, .camera, .preview, .micMode: return nil
+        case .model, .camera, .preview, .captions, .micMode: return nil
         case .type: return String(localized: "Shows in Direct Mode")
         case .assistive: return String(localized: "Shows when Assistive mode is on")
         case .disconnect: return String(localized: "Shows when glasses are connected")

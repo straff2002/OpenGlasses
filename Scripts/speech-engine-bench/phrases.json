@@ -1,0 +1,22 @@
+[
+  {"id": "r01", "text": "The board is flashing E228."},
+  {"id": "r02", "text": "What does error code E270 mean?"},
+  {"id": "r03", "text": "It's showing F0 on the outdoor unit."},
+  {"id": "r04", "text": "The model number is SLP99UH070XV36B."},
+  {"id": "r05", "text": "Part number 103686-03."},
+  {"id": "r06", "text": "Serial number 5919 K 04417."},
+  {"id": "r07", "text": "Manifold pressure is 3.5 inches."},
+  {"id": "r08", "text": "Log the static at 0.62."},
+  {"id": "r09", "text": "Return air is 71, supply is 124."},
+  {"id": "r10", "text": "Suction is 118 and liquid is 342."},
+  {"id": "r11", "text": "I'm reading 208 volts across L1 and L2."},
+  {"id": "r12", "text": "The capacitor is 45 over 5 microfarads, and it measures 38.6."},
+  {"id": "r13", "text": "No, sorry, make that 13.5, not 30.5."},
+  {"id": "r14", "text": "Superheat is 9 degrees and subcooling is 11."},
+  {"id": "r15", "text": "The model is ... hang on ... 24ACC636.", "note": "Pause where the dots are, as if you were leaning in to read the plate."},
+  {"id": "r16", "text": "Flame signal is ... 2.4 microamps.", "note": "Pause where the dots are."},
+  {"id": "r17", "text": "Order a new inducer motor ... and a pressure switch.", "note": "Pause where the dots are."},
+  {"id": "r18", "text": "The condensate drain was blocked, so I cleared it and tested it twice."},
+  {"id": "r19", "text": "What's the next step?"},
+  {"id": "r20", "text": "Tell the customer I'll be about twenty minutes."}
+]

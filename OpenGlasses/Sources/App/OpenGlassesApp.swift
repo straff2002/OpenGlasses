@@ -1566,6 +1566,10 @@ class AppState: ObservableObject, AppStateProtocol {
         didSet {
             userMemory.activePersonaId = activePersona?.id
             Config.setActivePersonaId(activePersona?.id)
+            // A tour or a stop in another language: captions already running change over (Plan OH).
+            if tourSpokenLanguage(oldValue) != tourSpokenLanguage(activePersona), ambientCaptions.isActive {
+                ambientCaptions.tourLanguageChanged()
+            }
         }
     }
     @Published var carPlayConnected: Bool = false
@@ -1681,6 +1685,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Mirrors `talkThrough.isRunning` for the idle listener's plan and the taps, without creating
     /// the service. Written only by the session's `onRunningChanged`.
     var talkThroughRunning = false
+    /// The Captions button and its spoken phrases, and the microphone and screen captions need while
+    /// they run. Lazy because it needs the services below.
+    lazy var captionsController: CaptionsController = makeCaptionsController()
 
     /// Start a live-hints session (Plan MO). The entry point P2's Home card, session sheet and voice
     /// command call. The first start ever raises the first-run sheet and starts from it.
@@ -3668,13 +3675,22 @@ class AppState: ObservableObject, AppStateProtocol {
         // root (`TranslationEngineHost`); reachability drives the offline → on-device tier rule.
         ambientCaptions.translationEngine = translationEngine
         ambientCaptions.reachability = reachability
+        ambientCaptions.tourLanguage = { [weak self] in self.flatMap { $0.tourSpokenLanguage($0.activePersona) } }
+        ambientCaptions.completeWithModel = { [weak llmService] modelId, text, system in
+            guard let llmService else { throw CancellationError() }
+            return try await TurnRecorder.offTurn {
+                try await llmService.completeStateless(text, system: system, modelId: modelId)
+            }
+        }
+        Task { await SpokenLanguageStore.shared.refreshIfUsed(tours: Config.savedPersonas.compactMap(\.tour)) }
         // Plan CV: a live transcript takes the ear from continuous scene narration. Captions never
         // speak, so this is not two voices — it is narration's own synthesized voice being
         // transcribed into the wearer's caption history (no voice processing on this capture path)
         // and then flowing into summaries, Spotlight and Brain, plus the plain fact that nobody
         // reads one sentence while hearing another. Narration keeps watching; only the ear yields.
-        ambientCaptions.onTranscribingChanged = { active in
+        ambientCaptions.onTranscribingChanged = { [weak self] active in
             SceneNarrationService.shared.noteInterruption(.ambientCaptions, active: active)
+            self?.captionsController.transcribingChanged(active)
         }
         // Plan KP P5: a stopped session is kept only if the wearer turned Keep caption sessions
         // on, and never in Medical Compliance mode; the store decides. Nothing else reads it.
@@ -5661,9 +5677,12 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan LC §6: Now Playing (the Music app's player) and the Home Assistant favourites, under
         // the launcher's Menu. A favourite the confirmation floor holds (a lock, a garage door) asks
         // first through the shared consent surface — the approval card on the lens.
-        hudLauncher.nowPlaying = { [weak self] in HUDNowPlaying(self?.lensMediaPlayer.nowPlaying()) }
+        hudLauncher.nowPlaying = { [weak self] in
+            guard let self else { return nil }
+            return HUDNowPlaying(reading: await self.lensMediaPlayer.nowPlaying())
+        }
         hudLauncher.mediaTransport = { [weak self] action in
-            guard let player = self?.lensMediaPlayer else { return }
+            guard let player = self?.lensMediaPlayer, player.isAnswering else { return }
             switch action {
             case .previous: player.skipToPrevious()
             case .toggle: player.isPlaying ? player.pause() : player.play()
@@ -8866,6 +8885,13 @@ class AppState: ObservableObject, AppStateProtocol {
             VoiceCommandHandler(label: "live-hints") { [weak self] text in
                 guard let self, await self.handleLiveHintsVoiceCommand(text) else { return false }
                 PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("liveHints"))
+                await self.resumeListeningOrReturnToWakeWord()
+                return true
+            },
+            // "Start captions", "captions off". Whole utterances only, like live hints'.
+            VoiceCommandHandler(label: "captions") { [weak self] text in
+                guard let self, await self.handleCaptionsVoiceCommand(text) else { return false }
+                PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("captions"))
                 await self.resumeListeningOrReturnToWakeWord()
                 return true
             },

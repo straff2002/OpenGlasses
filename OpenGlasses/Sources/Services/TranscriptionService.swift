@@ -109,6 +109,9 @@ class TranscriptionService: ObservableObject {
 
     /// Which signal ended this utterance, once one has.
     private var endOfTurnReason: EndOfTurnPolicy.Reason?
+    /// Whether `EndOfTurnPolicy` rule 5 ever kept this utterance open past the point where the
+    /// detector alone would have ended it.
+    private var heldMidSentence = false
 
     /// When the recognizer last reported hearing something — i.e. when the silence window that is
     /// running right now was armed.
@@ -263,6 +266,7 @@ class TranscriptionService: ObservableObject {
         acousticSpeechEndedAt = nil
         acousticSpeechObserved = false
         endOfTurnReason = nil
+        heldMidSentence = false
         adoptAcousticDetectorForThisUtterance()
         speechActivityDetector?.begin()
         currentTranscription = ""
@@ -378,7 +382,9 @@ class TranscriptionService: ObservableObject {
         // a partial (which lags it by up to a burst gap). Preferring it here is what lets
         // `perceivedLatency` show the floor being removed instead of absorbing it.
         TurnRecorder.noteSpeechEnd(at: acousticSpeechEndedAt ?? lastSpeechObservedAt ?? Date())
-        if let reason = endOfTurnReason { TurnRecorder.noteEndOfTurnReason(reason) }
+        if let reason = endOfTurnReason {
+            TurnRecorder.noteEndOfTurnReason(reason, heldMidSentence: heldMidSentence)
+        }
         TurnRecorder.noteTranscriber(activeEngine)
         lastSpeechObservedAt = nil
         acousticSpeechEndedAt = nil
@@ -931,17 +937,10 @@ class TranscriptionService: ObservableObject {
     private func evaluateEndOfTurn() {
         guard isRecording else { return }
 
-        let detector = speechActivityDetector
-        let decision = EndOfTurnPolicy.decide(.init(
-            now: Date(),
-            detectorAvailable: detector?.isAvailable ?? false,
-            speechObserved: didReceiveSpeech || acousticSpeechObserved,
-            lastRecognizerActivityAt: lastSpeechObservedAt,
-            acousticSpeechEndedAt: acousticSpeechEndedAt,
-            timerWindow: silenceThreshold
-        ))
+        let input = endOfTurnInput(now: Date())
+        if EndOfTurnPolicy.isHeldMidSentence(input) { heldMidSentence = true }
 
-        switch decision {
+        switch EndOfTurnPolicy.decide(input) {
         case .commit(let reason):
             endOfTurnReason = reason
             silenceTimer?.invalidate()
@@ -958,6 +957,27 @@ class TranscriptionService: ObservableObject {
                 Task { @MainActor in self?.evaluateEndOfTurn() }
             }
         }
+    }
+
+    /// What the policy is asked about this utterance. Internal so its wiring can be tested without a
+    /// microphone.
+    func endOfTurnInput(now: Date) -> EndOfTurnPolicy.Input {
+        .init(
+            now: now,
+            detectorAvailable: speechActivityDetector?.isAvailable ?? false,
+            speechObserved: didReceiveSpeech || acousticSpeechObserved,
+            lastRecognizerActivityAt: lastSpeechObservedAt,
+            acousticSpeechEndedAt: acousticSpeechEndedAt,
+            timerWindow: silenceThreshold,
+            // The engines that transcribe only on stop have no live words, so nothing to judge.
+            sentenceUnfinished: UnfinishedSentence.endsMidThought(currentTranscription,
+                                                                  language: transcriptLanguage)
+        )
+    }
+
+    /// The language this turn's live words are in. The Deepgram request names none, which is English.
+    private var transcriptLanguage: String? {
+        activeEngine == .deepgram ? "en" : speechRecognizer?.locale.identifier
     }
 
     /// Plan CU P2 PR2: install or remove the switch's detector, at the one moment it is safe — an

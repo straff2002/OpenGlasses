@@ -18,12 +18,12 @@ final class OnDeviceTranslationProvider: TranslationCaptionProvider {
     var onSegment: ((TranslationSegment) -> Void)?
 
     private let asr: OnDeviceASREngine
-    private let engine: AppleTranslationEngine
+    private let engine: any CaptionTextTranslator
     private var segmenter: UtteranceSegmenter
     private var direction: TranslationDirectionPolicy = .oneWay(target: "en")
     private var running = false
 
-    init(asr: OnDeviceASREngine, engine: AppleTranslationEngine,
+    init(asr: OnDeviceASREngine, engine: any CaptionTextTranslator,
          segmenter: UtteranceSegmenter = UtteranceSegmenter()) {
         self.asr = asr
         self.engine = engine

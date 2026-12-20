@@ -344,7 +344,7 @@ struct EverydaySettingsScreen: View {
                 HStack {
                     Label("Translation", systemImage: "globe")
                     Spacer()
-                    Text(Config.isTranslationCloudConfigured ? "On" : "Off")
+                    Text(Config.translationCaptionsEnabled ? "On" : "Off")
                         .foregroundStyle(.secondary)
                 }
             }

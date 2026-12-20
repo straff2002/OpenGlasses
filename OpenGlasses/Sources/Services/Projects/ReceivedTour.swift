@@ -15,6 +15,8 @@ struct ReceivedTour: Equatable {
         let date: Date?
         let place: TourPlace?
         let documentIds: [String]
+        /// The language spoken here, when it isn't the tour's (Plan OH).
+        var spokenLanguage: String? = nil
     }
 
     struct Document: Equatable, Identifiable {
@@ -36,6 +38,8 @@ struct ReceivedTour: Equatable {
     let plannedOn: Date?
     let stops: [Stop]
     let documents: [Document]
+    /// The language spoken on the tour, which captions listen for while it is in use (Plan OH).
+    let spokenLanguage: String?
     let identity: Identity?
     /// How many of the name and the titles were replaced, for the review to say so.
     let replacedTitles: Int
@@ -58,11 +62,12 @@ struct ReceivedTour: Equatable {
                   stops: file.contents.stops.map { stop in
                       Stop(id: stop.id, title: stop.title,
                            date: stop.date.flatMap { TourDay.date(from: $0, timeZone: timeZone) },
-                           place: stop.place, documentIds: stop.documents)
+                           place: stop.place, documentIds: stop.documents, spokenLanguage: stop.spokenLanguage)
                   },
                   documents: file.contents.documents.map {
                       Document(id: $0.id, name: $0.name, sourceType: $0.sourceType, text: $0.text)
                   },
+                  spokenLanguage: file.contents.spokenLanguage,
                   identity: Identity(tourId: file.tourId, revision: file.revision, basedOn: file.basedOn,
                                      version: file.contents.version))
     }
@@ -86,13 +91,17 @@ struct ReceivedTour: Equatable {
             // An id has to be one a tour file takes, or this tour couldn't be sent on.
             stops.append(Stop(id: TourFileCodec.isId(stop.id) ? stop.id : UUID().uuidString, title: stop.title, date: stop.date,
                               place: stop.place.flatMap { TourFileCodec.isPlace($0) ? $0 : nil },
-                              documentIds: stop.documentIds.filter(known.contains)))
+                              documentIds: stop.documentIds.filter(known.contains),
+                              spokenLanguage: stop.spokenLanguage.flatMap { TourFileCodec.isLanguage($0) ? $0 : nil }))
         }
         return .success(ReceivedTour(name: bundle.persona.name, plannedOn: plan.plannedOn, stops: stops,
-                                     documents: documents, identity: nil))
+                                     documents: documents,
+                                     spokenLanguage: plan.spokenLanguage.flatMap { TourFileCodec.isLanguage($0) ? $0 : nil },
+                                     identity: nil))
     }
 
-    private init(name: String, plannedOn: Date?, stops: [Stop], documents: [Document], identity: Identity?) {
+    private init(name: String, plannedOn: Date?, stops: [Stop], documents: [Document],
+                 spokenLanguage: String?, identity: Identity?) {
         var replaced = 0
         /// The title as it may be used, or its stand-in. An empty one is only missing, not replaced.
         func safe(_ title: String, or fallback: String) -> String {
@@ -104,7 +113,8 @@ struct ReceivedTour: Equatable {
         self.name = safe(name, or: Self.fallbackName)
         self.stops = stops.enumerated().map { index, stop in
             Stop(id: stop.id, title: safe(stop.title, or: TourPlan.defaultStopTitle(position: index + 1)),
-                 date: stop.date, place: stop.place, documentIds: stop.documentIds)
+                 date: stop.date, place: stop.place, documentIds: stop.documentIds,
+                 spokenLanguage: stop.spokenLanguage)
         }
         self.documents = documents.map { document in
             let name = TourText.oneLine(document.name, limit: TourFile.Limit.documentNameCharacters)
@@ -113,6 +123,7 @@ struct ReceivedTour: Equatable {
                             text: document.text)
         }
         self.plannedOn = plannedOn
+        self.spokenLanguage = spokenLanguage
         self.identity = identity
         self.replacedTitles = replaced
     }
@@ -140,8 +151,9 @@ struct ReceivedTour: Equatable {
     func plan(newIds: [String: String], asSecondCopy: Bool) -> TourPlan {
         var plan = TourPlan(stops: stops.map { stop in
             TourStop(id: stop.id, title: stop.title, date: stop.date, place: stop.place,
-                     documentIds: stop.documentIds.compactMap { newIds[$0] })
-        }, currentStopId: stops.first?.id, plannedOn: plannedOn)
+                     documentIds: stop.documentIds.compactMap { newIds[$0] },
+                     spokenLanguage: stop.spokenLanguage)
+        }, currentStopId: stops.first?.id, plannedOn: plannedOn, spokenLanguage: spokenLanguage)
         if let identity, !asSecondCopy {
             plan.share = TourShare(tourId: identity.tourId, revision: identity.revision, version: identity.version,
                                    basedOn: identity.basedOn,
