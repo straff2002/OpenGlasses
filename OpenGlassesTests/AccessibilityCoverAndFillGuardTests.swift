@@ -33,6 +33,7 @@ final class AccessibilityCoverAndFillGuardTests: XCTestCase {
 
     /// `.accessibilityHidden` around `MainView` un-hides the tabs behind onboarding when it turns
     /// false, so the launch screen is passed in and `MainView` hides for both covers at once.
+    /// A UI test cannot hold this: XCUITest lists elements that VoiceOver is not given.
     func testNothingOutsideMainViewHidesItFromAssistiveTechnology() throws {
         let root = try String(contentsOf: Self.sources.appendingPathComponent("App/RootView.swift"), encoding: .utf8)
         let call = "MainView(coveredByLaunchScreen: showLaunchScreen)"
