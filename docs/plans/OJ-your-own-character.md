@@ -1,7 +1,8 @@
 # Plan OJ — Your Own Character (a Memoji or sticker for each mood)
 
-**Status:** 📝 Drafted 2026-12-20. Nothing built. All three decisions taken as recommended by the owner
-2026-12-20 (see *Decisions taken*); ready for P0.
+**Status:** 🚧 P0 and P1 written 2026-12-20: `CharacterMood`, `CharacterMotion`, `CharacterStickerImage` and
+`CharacterStore`, the Character screen and the session card. Not yet seen on a phone. P2 and P3 not
+started. All three decisions taken as recommended by the owner 2026-12-20 (see *Decisions taken*).
 **Track:** Personalisation. Every build, including the phone-only store build: it uses Apple's
 public text and photo APIs and nothing from Meta's SDK.
 **Comes from:** the owner, 2026-12-20. Drawn characters were tried and turned down as not detailed
@@ -79,18 +80,17 @@ These can be added from a list. Each one uses something the app already knows:
 
 | Extra mood | When it shows | Falls back to |
 |---|---|---|
-| Good morning | First use of the day, before noon | Ready |
-| All done | A few seconds after something asked for has finished | Ready |
-| Something went wrong | A few seconds after a failure | Ready |
-| Working on it | A longer job runs in the background | Ready |
+| Good morning | The first ten minutes of the day's use, before noon | Ready |
+| Something went wrong | The app is showing a problem | Ready |
+| Resting | Paused while the glasses are off | Ready |
 | On the way | Walking directions are running | Ready |
 | Muted | The mic is muted | Ready |
 
 `CharacterMoodResolver` is pure: signals in, one mood out. The order is Needs your OK, Speaking,
-Thinking, Listening, Something went wrong, All done, Offline, Muted, On the way, Working on it, Good
-morning, Ready. A mood with no sticker follows its fallback, so the resolver never returns a picture
-that isn't there. P0 names the exact signal behind each extra mood; one without a reliable signal is
-left out rather than guessed.
+Thinking, Listening, Something went wrong, Offline, Muted, Resting, On the way, Good morning, Ready. An
+extra mood the wearer never added is passed over. A mood with no sticker follows its fallback, so the resolver never returns a picture
+that isn't there. **All done** and **Working on it** were drafted and left out: the app has no one signal
+that means either, and a guess would be wrong in front of the wearer.
 
 ### 2. Several stickers in a mood
 
@@ -136,7 +136,7 @@ mid-sentence. The next time, it is one the mood didn't show last. Up to eight pe
 
 ### 5. Keeping the pictures
 
-- `CharacterStore` keeps the original bytes as files, with one small index of moods, order and
+- `CharacterStore` keeps each picture as a PNG, with one small index of moods, order and
   movement. Pictures are decoded once, capped at 1024 px, and written again without their metadata.
 - A sticker can be a likeness of the wearer. It is registered in `DataStoreRegistry` with a delete-all,
   and **Remove character** deletes every copy, including those in the shared group and on the watch.

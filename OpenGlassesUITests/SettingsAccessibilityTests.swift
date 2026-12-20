@@ -168,6 +168,32 @@ final class SettingsAccessibilityTests: AccessibilityAuditCase {
               deferring: [.secondaryCopyContrast, .systemFormChrome])
     }
 
+    // MARK: The character
+
+    /// Plan OJ: the Character screen and one mood's screen, before any sticker is added (the
+    /// simulator offers no Memoji). Adding a mood lists it.
+    func testCharacterScreensPassAccessibilityAudit() {
+        let app = launch([.configured])
+        openTab("Settings", in: app)
+        awaitScreen(app.navigationBars["Settings"], named: "The settings hub")
+        let lookAndFeel = scrollUntilFound(labelStartingWith: "Look & Feel", in: app)
+        XCTAssertTrue(lookAndFeel.exists, "Look & Feel is not a reachable row")
+        lookAndFeel.tap()
+        awaitScreen(app.navigationBars["Look & Feel"], named: "Look & Feel")
+        let character = scrollUntilFound(labelStartingWith: "Character", in: app)
+        XCTAssertTrue(character.exists, "Character is not a reachable row in Look & Feel")
+        character.tap()
+
+        awaitScreen(app.navigationBars["Character"], named: "The Character screen")
+        audit(app, screen: "Settings — Character", deferring: [.secondaryCopyContrast, .systemFormChrome])
+
+        tapRow(startingWith: "Listening", in: app)
+        awaitScreen(app.navigationBars["Listening"], named: "One mood's screen")
+        XCTAssertTrue(app.buttons["character-add-sticker"].waitForExistence(timeout: 20),
+                      "A mood offers no way to add a sticker")
+        audit(app, screen: "Settings — Character, one mood", deferring: [.secondaryCopyContrast, .systemFormChrome])
+    }
+
     /// Scroll a long settings category until a row exists, and return it. Returns the query either
     /// way, so the caller's assertion carries the failure message.
     private func scrollUntilFound(labelStartingWith prefix: String,

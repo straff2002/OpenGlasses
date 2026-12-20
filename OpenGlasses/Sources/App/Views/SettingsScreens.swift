@@ -1333,10 +1333,16 @@ struct LookFeelSettingsScreen: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+
+                NavigationLink {
+                    CharacterSettingsView()
+                } label: {
+                    Label("Character", systemImage: "face.smiling")
+                }
             } header: {
                 Text("Look & Feel")
             } footer: {
-                Text("Theme, accent colour, and which languages the assistant speaks and understands.")
+                Text("Theme, accent colour, which languages the assistant speaks and understands, and a character of your own.")
             }
         }
         .navigationTitle("Look & Feel")

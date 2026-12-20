@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import OpenGlasses
 
@@ -388,6 +389,7 @@ final class DataStoreRegistryTests: XCTestCase {
             (.goals, GoalStore.fileProtection),
             (.preparedCards, PreparedCardStore.fileProtection),
             (.writingStyle, WritingStyleStore.fileProtection),
+            (.characterStickers, CharacterStore.fileProtection),
             (.activityTrail, ActivityStore.fileProtection),
             (.captionSessions, CaptionSessionStore.fileProtection),
             (.owedMeetingNotes, MeetingNotesOwedStore.fileProtection),
@@ -431,6 +433,21 @@ final class DataStoreRegistryTests: XCTestCase {
         let store = WritingStyleStore(directory: workspace)
         store.update { $0.signOff = "Cheers" }
         try assertAttributes(of: workspace.appendingPathComponent("style.json"), match: .writingStyle)
+    }
+
+    /// The index and each picture: both stay in the wearer's backup.
+    @MainActor
+    func testCharacterStoreAttributesMatchTheRegistry() async throws {
+        let store = CharacterStore(directory: workspace)
+        let dot = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).pngData { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        }
+        let added = await store.add(dot, to: .ready)
+        XCTAssertEqual(added, .added)
+        try assertAttributes(of: workspace.appendingPathComponent("character.json"), match: .characterStickers)
+        let sticker = try XCTUnwrap(store.character.choice(for: .ready).stickers.first)
+        try assertAttributes(of: store.pictureURL(sticker), match: .characterStickers)
     }
 
     @MainActor

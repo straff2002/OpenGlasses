@@ -65,7 +65,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // Accessibility
     case readinessCheck, scanAssist, fingerspelling
     // Look & Feel
-    case languages
+    case languages, character
     // Tools & Actions
     case quickActions, tools, customVaults, personalNotes, studyMode, reading, healthVault, customTools
     case skillPacks, addOns, siriSearch, mcpServer, playbooks, skillStore, voiceSkills, suggestedSkills
@@ -671,6 +671,9 @@ enum SettingsIndex {
             screen("languages", String(localized: "Languages"),
                    String(localized: "language, download", comment: "Settings search keywords, comma-separated"),
                    in: .lookAndFeel, opens: .screen(.languages)),
+            screen("character", String(localized: "Character"),
+                   String(localized: "memoji, sticker, avatar, mood, animation", comment: "Settings search keywords, comma-separated"),
+                   in: .lookAndFeel, opens: .screen(.character)),
         ]
     }
 
