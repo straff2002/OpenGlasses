@@ -50,6 +50,10 @@ final class Runner: ObservableObject {
         guard wantsRun, !began else { return }
         began = true
         UIApplication.shared.isIdleTimerDisabled = true
+        // iOS stops a hidden app using the graphics chip, so a run that left the screen is void.
+        NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.say("FAILED left the screen") }
+        }
         Task { await run() }
     }
 
@@ -141,9 +145,9 @@ final class Runner: ObservableObject {
         return spread(clips.filter { $0.clip.pauseMs == nil }, 16) + spread(clips.filter { $0.clip.pauseMs != nil }, 8)
     }
 
-    /// Let the phone cool before a timed phase, for two minutes at most.
-    private func settle() async {
-        for _ in 0..<24 where ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue {
+    /// Let the phone cool before a timed phase, for two minutes at most unless told otherwise.
+    private func settle(minutes: Int = 2) async {
+        for _ in 0..<(minutes * 12) where ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue {
             say("Waiting for the phone to cool")
             try? await Task.sleep(for: .seconds(5))
         }
@@ -229,8 +233,8 @@ final class Runner: ObservableObject {
         }
     }
 
-    /// Each recogniser alone, the language model alone, and the two together: flat out, then at
-    /// speaking speed. The model alone is timed before and after, so heat shows as a drift.
+    /// The language model alone and beside each recogniser, in short turns, so a phone that slows as
+    /// it warms slows both halves of a pair alike. `score.py` compares pair by pair.
     private func companion(_ engines: [String], clips: [LoadedClip]) async {
         let companion = Companion()
         let some = Array(clips.filter { $0.clip.seconds < 8 }.prefix(120))
@@ -257,7 +261,7 @@ final class Runner: ObservableObject {
         func median(_ values: [Double]) -> Double { values.isEmpty ? 0 : values.sorted()[values.count / 2] }
 
         for name in engines {
-            await settle()
+            await settle(minutes: 6)
             say("companion \(name)")
             var report = Report(phase: "companion", engine: name, source: "synthetic")
             let meters = Meters()
@@ -266,18 +270,21 @@ final class Runner: ObservableObject {
                 try await engine.load()
                 _ = try await engine.run(some[0].body, paced: false)
                 var n: [String: Double] = [:]
-                n["engine alone, flat out, median s"] = median(try await loop(engine, seconds: 10, paced: false).latency)
-                n["engine alone, paced, median s"] = median(try await loop(engine, seconds: 15, paced: true).latency)
+                n["engine alone, flat out, median s"] = median(try await loop(engine, seconds: 6, paced: false).latency)
                 companion.start()
                 try await Task.sleep(for: .seconds(3)) // past the prompt
-                n["model alone before, tok/s"] = try await modelAlone(12)
-                let hard = try await loop(engine, seconds: 15, paced: false)
-                n["together, flat out, tok/s"] = companion.rate(from: hard.from, to: hard.to)
-                n["together, flat out, median s"] = median(hard.latency)
-                let live = try await loop(engine, seconds: 20, paced: true)
-                n["together, paced, tok/s"] = companion.rate(from: live.from, to: live.to)
-                n["together, paced, median s"] = median(live.latency)
-                n["model alone after, tok/s"] = try await modelAlone(12)
+                var delays: [Bool: [Double]] = [:]
+                for (paced, pairs, span) in [(true, 4, 6.0), (false, 6, 4.0)] {
+                    for pair in 1...pairs {
+                        let label = "\(paced ? "paced" : "flat out") \(pair)"
+                        n["\(label) model alone, tok/s"] = try await modelAlone(span)
+                        let both = try await loop(engine, seconds: span, paced: paced)
+                        n["\(label) together, tok/s"] = companion.rate(from: both.from, to: both.to)
+                        delays[paced, default: []] += both.latency
+                    }
+                }
+                n["together, paced, median s"] = median(delays[true] ?? [])
+                n["together, flat out, median s"] = median(delays[false] ?? [])
                 await companion.stop()
                 report.numbers = n
                 await engine.unload()

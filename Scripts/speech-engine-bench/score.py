@@ -196,9 +196,21 @@ def main():
             table(["Engine", "Wait ms", "Phrases", "Condition", "Clips", "Too early", "Never (3 s after)", "Delay, median s", "p90 s",
                    "Over 2 s late"], rows)
         if phase == "companion":
-            keys = list(dict.fromkeys(k for g in group for k in sorted(g.get("numbers") or {})))
-            table(["Engine"] + keys + ["Peak app MB", "Heat"], [[g["engine"]] + [f"{(g.get('numbers') or {}).get(k, float('nan')):.2f}" for k in keys] +
-                  [f"{g['meters']['peakFootprintMB']:.0f}", g["meters"]["thermalWorst"]] for g in group])
+            rows = []
+            for g in group:
+                n = g.get("numbers") or {}
+                row = [g["engine"]]
+                for kind in ("paced", "flat out"):
+                    pairs = [(n[f"{kind} {i} model alone, tok/s"], n[f"{kind} {i} together, tok/s"])
+                             for i in range(1, 9) if f"{kind} {i} together, tok/s" in n]
+                    change = [100 * (b / a - 1) for a, b in pairs if a]
+                    row += [f"{st.median(a for a, _ in pairs):.1f} > {st.median(b for _, b in pairs):.1f}" if pairs else "-",
+                            f"{st.median(change):+.0f} % ({min(change):+.0f} to {max(change):+.0f})" if change else "-"]
+                rows.append(row + [f"{n.get(k, float('nan')):.2f}" for k in ("engine alone, flat out, median s", "together, flat out, median s",
+                                                                               "together, paced, median s")]
+                            + [f"{g['meters']['peakFootprintMB']:.0f}", f"{g['meters']['thermalStart']} > {g['meters']['thermalWorst']}"])
+            table(["Engine", "Speaking speed: model tok/s alone > together", "change by pair", "Flat out: alone > together", "change by pair",
+                   "Engine alone s", "together flat out s", "together paced s", "Peak app MB", "Heat"], rows)
         if phase == "facts":
             for g in group:
                 table(["Load", "Seconds"], [[k, f"{v:.1f}"] for k, v in sorted((g.get("numbers") or {}).items())])
