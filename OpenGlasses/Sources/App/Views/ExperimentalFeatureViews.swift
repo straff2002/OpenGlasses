@@ -79,6 +79,8 @@ struct ExperimentalRows: View {
                 #else
                 EmptyView()
                 #endif
+            case .ownCharacter:
+                CharacterSettingsLink()
             case .localNetworkScan:
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: feature.title)
@@ -110,6 +112,23 @@ struct ExperimentalRows: View {
         }
     }
     #endif
+}
+
+struct CharacterSettingsLink: View {
+    @ObservedObject private var store = CharacterStore.shared
+
+    var body: some View {
+        NavigationLink {
+            CharacterSettingsView()
+        } label: {
+            HStack {
+                Text("Character")
+                Spacer()
+                Text(store.isOn ? "On" : "Off")
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
 }
 
 private struct ExperimentalFeatureToggle: View {

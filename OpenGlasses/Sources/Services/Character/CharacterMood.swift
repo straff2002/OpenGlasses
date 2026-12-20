@@ -101,7 +101,7 @@ enum CharacterGreeting {
 
 /// Where the character steps aside for the app's own symbols: at work, and in Medical Compliance.
 enum CharacterVisibility {
-    static func shows(hasSticker: Bool, fieldAssistOn: Bool, jobOpen: Bool, medical: Bool) -> Bool {
-        hasSticker && !fieldAssistOn && !jobOpen && !medical
+    static func shows(on: Bool, hasSticker: Bool, fieldAssistOn: Bool, jobOpen: Bool, medical: Bool) -> Bool {
+        on && hasSticker && !fieldAssistOn && !jobOpen && !medical
     }
 }

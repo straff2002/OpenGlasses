@@ -90,6 +90,15 @@ final class CharacterStore: ObservableObject {
         if let kept = try? RecordJSONCodec.decoder().decode(CharacterSet.self, from: data) { character = kept }
     }
 
+    /// Whether the character shows: the switch in Look & Feel › Experimental. Its stickers are kept
+    /// while it is off.
+    var isOn: Bool { Config.ownCharacterEnabled }
+
+    func setOn(_ on: Bool) {
+        objectWillChange.send()
+        Config.ownCharacterEnabled = on
+    }
+
     /// Read again what an early start couldn't, now that a screen is asking.
     func loadIfNeeded() { if unread { load() } }
 

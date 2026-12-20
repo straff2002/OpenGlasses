@@ -3,6 +3,8 @@
 **Status:** 🚧 P0 and P1 written 2026-12-20: `CharacterMood`, `CharacterMotion`, `CharacterStickerImage` and
 `CharacterStore`, the Character screen and the session card. Not yet seen on a phone. P2 and P3 not
 started. All three decisions taken as recommended by the owner 2026-12-20 (see *Decisions taken*).
+It is an experimental feature (owner, 2026-12-20): Look & Feel › Experimental, with a switch that starts
+off, read through Plan [OI](OI-experimental-sections-and-the-meta-review-build.md)'s policy.
 **Track:** Personalisation. Every build, including the phone-only store build: it uses Apple's
 public text and photo APIs and nothing from Meta's SDK.
 **Comes from:** the owner, 2026-12-20. Drawn characters were tried and turned down as not detailed
@@ -14,7 +16,7 @@ and a choice of how it moves.
 
 ## Outcome
 
-1. **The wearer picks a sticker for each mood.** In **Settings → Look & Feel → Character** they tap a
+1. **The wearer picks a sticker for each mood.** In **Settings → Look & Feel → Experimental → Character** they tap a
    mood, such as Listening, then tap one of their Memoji stickers in the emoji keyboard, or choose a
    picture from Photos. Genmoji, pet cut-outs and any other sticker work the same way.
 2. **One sticker is enough to start.** A mood with no sticker of its own uses the Ready one, and its

@@ -185,6 +185,10 @@ final class SettingsAccessibilityTests: AccessibilityAuditCase {
         character.tap()
 
         awaitScreen(app.navigationBars["Character"], named: "The Character screen")
+        let shows = app.switches["character-on"]
+        XCTAssertTrue(shows.waitForExistence(timeout: 20), "The Character screen has no switch")
+        if shows.value as? String != "1" { shows.switches.firstMatch.tap() }
+        XCTAssertEqual(shows.value as? String, "1", "The character's switch did not turn on")
         audit(app, screen: "Settings — Character", deferring: [.secondaryCopyContrast, .systemFormChrome])
 
         tapRow(startingWith: "Listening", in: app)

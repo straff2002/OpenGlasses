@@ -5250,6 +5250,13 @@ struct Config {
         set { ExperimentalFeaturePolicy.setOn(.manualRevisions, newValue) }
     }
 
+    /// Plan OJ: the wearer's own character in the session card. Off by default; Look & Feel ›
+    /// Experimental. Screens set it through `CharacterStore.setOn(_:)`, so the card redraws.
+    static var ownCharacterEnabled: Bool {
+        get { ExperimentalFeaturePolicy.isOn(.ownCharacter) }
+        set { ExperimentalFeaturePolicy.setOn(.ownCharacter, newValue) }
+    }
+
     /// Plan NY P2: when a manual search finds little, it also searches shorter ways of asking the
     /// same question, made from the question's own words (`RetrievalQueryVariants`): its content
     /// words, a quoted span, the question without "what is" and the filler before it, each of its

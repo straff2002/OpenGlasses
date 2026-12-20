@@ -6,7 +6,7 @@ import Foundation
 
 /// The settings area a feature belongs to, and whose Experimental section holds it.
 enum ExperimentalArea: String, CaseIterable, Identifiable, Sendable {
-    case glasses, voice, myManuals, models
+    case glasses, voice, myManuals, lookAndFeel, models
 
     var id: String { rawValue }
 
@@ -16,6 +16,7 @@ enum ExperimentalArea: String, CaseIterable, Identifiable, Sendable {
         case .glasses: return String(localized: "Glasses")
         case .voice: return String(localized: "Voice & Triggers")
         case .myManuals: return String(localized: "My Manuals")
+        case .lookAndFeel: return String(localized: "Look & Feel")
         case .models: return String(localized: "AI Models")
         }
     }
@@ -31,6 +32,8 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
     case wakeSpeechGate, acousticEndOfTurn, dictationVoiceProcessing, geminiLessSensitiveStart
     // My Manuals
     case manualQueryVariants, manualQueryRewrite, manualRevisions
+    // Look & Feel
+    case ownCharacter
     // AI Models
     case localNetworkScan
 
@@ -45,6 +48,8 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
             return .voice
         case .manualQueryVariants, .manualQueryRewrite, .manualRevisions:
             return .myManuals
+        case .ownCharacter:
+            return .lookAndFeel
         case .localNetworkScan:
             return .models
         }
@@ -88,6 +93,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .manualQueryVariants: return .flag(key: "manualQueryVariantsEnabled")
         case .manualQueryRewrite: return .flag(key: "manualQueryRewriteEnabled")
         case .manualRevisions: return .flag(key: "manualRevisionsEnabled")
+        case .ownCharacter: return .flag(key: "ownCharacterEnabled")
         case .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk, .localNetworkScan:
             return nil
         }
@@ -110,6 +116,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .manualQueryVariants: return String(localized: "Try other wordings")
         case .manualQueryRewrite: return String(localized: "Reword spoken questions")
         case .manualRevisions: return String(localized: "Newest copy answers")
+        case .ownCharacter: return String(localized: "Character")
         case .localNetworkScan: return String(localized: "Scan local network")
         }
     }
@@ -133,6 +140,8 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "With a cloud model, asks it for a short manual-style wording of each question before the manuals are searched, and searches that instead. Adds a model call to every question about the manuals.")
         case .manualRevisions:
             return String(localized: "Reads the revision printed on each manual. When two copies are the same manual, only the newest answers, or the one your company chose, and a citation names the revision. Also removes indexed text a vault no longer lists the next time its manuals are checked.")
+        case .ownCharacter:
+            return String(localized: "Your own sticker, such as a Memoji, in the session card, with one for each mood if you like.")
         case .templeTaps, .heyMeta, .lensPageSwipes, .lensTwistZoom, .lensArmPan, .captureButtonTalk,
              .localNetworkScan:
             return ""
@@ -156,6 +165,7 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .manualQueryVariants: return "try-other-wordings"
         case .manualQueryRewrite: return "reword-spoken-questions"
         case .manualRevisions: return "newest-copy-answers"
+        case .ownCharacter: return "character"
         case .localNetworkScan: return "scan-local-network"
         }
     }

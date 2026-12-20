@@ -1,3 +1,4 @@
+import Combine
 import ImageIO
 import UIKit
 import UniformTypeIdentifiers
@@ -63,11 +64,15 @@ final class CharacterMoodTests: XCTestCase {
     }
 
     func testTheAppsOwnSymbolsStayAtWorkAndInMedicalCompliance() {
-        XCTAssertTrue(CharacterVisibility.shows(hasSticker: true, fieldAssistOn: false, jobOpen: false, medical: false))
-        XCTAssertFalse(CharacterVisibility.shows(hasSticker: false, fieldAssistOn: false, jobOpen: false, medical: false))
-        XCTAssertFalse(CharacterVisibility.shows(hasSticker: true, fieldAssistOn: true, jobOpen: false, medical: false))
-        XCTAssertFalse(CharacterVisibility.shows(hasSticker: true, fieldAssistOn: false, jobOpen: true, medical: false))
-        XCTAssertFalse(CharacterVisibility.shows(hasSticker: true, fieldAssistOn: false, jobOpen: false, medical: true))
+        func shows(on: Bool = true, sticker: Bool = true, field: Bool = false, job: Bool = false, medical: Bool = false) -> Bool {
+            CharacterVisibility.shows(on: on, hasSticker: sticker, fieldAssistOn: field, jobOpen: job, medical: medical)
+        }
+        XCTAssertTrue(shows())
+        XCTAssertFalse(shows(on: false))
+        XCTAssertFalse(shows(sticker: false))
+        XCTAssertFalse(shows(field: true))
+        XCTAssertFalse(shows(job: true))
+        XCTAssertFalse(shows(medical: true))
     }
 }
 
@@ -258,6 +263,27 @@ final class CharacterStoreTests: XCTestCase {
         XCTAssertEqual(store.character.choice(for: .ready).stickers.count, 1, "the six always stay")
         store.remove(try XCTUnwrap(store.character.choice(for: .ready).stickers.first), from: .ready)
         XCTAssertEqual(files(), ["character.json"])
+    }
+
+    /// The card watches the store, so the switch has to tell it; the stickers stay.
+    func testTheSwitchTellsTheCardAndKeepsTheStickers() async throws {
+        let saved = Config.ownCharacterEnabled
+        ExperimentalFeaturePolicy.includedForTesting = true
+        defer { Config.ownCharacterEnabled = saved; ExperimentalFeaturePolicy.includedForTesting = nil }
+        let store = CharacterStore(directory: folder)
+        _ = await store.add(try Self.picture(32), to: .ready)
+        var told = 0
+        let watching = store.objectWillChange.sink { told += 1 }
+        defer { watching.cancel() }
+        store.setOn(true)
+        XCTAssertTrue(store.isOn)
+        store.setOn(false)
+        XCTAssertFalse(store.isOn)
+        XCTAssertEqual(told, 2)
+        XCTAssertFalse(store.character.isEmpty)
+        store.setOn(true)
+        ExperimentalFeaturePolicy.includedForTesting = false
+        XCTAssertFalse(store.isOn, "a build without the experiments never shows it")
     }
 
     func testRemovingTheCharacterLeavesNothing() async throws {

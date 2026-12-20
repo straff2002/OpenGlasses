@@ -315,7 +315,7 @@ struct StatusIndicator: View {
     /// Medical Compliance.
     @ViewBuilder
     private func characterOr<Symbol: View>(side: CGFloat, @ViewBuilder symbol: () -> Symbol) -> some View {
-        if CharacterVisibility.shows(hasSticker: !characterStore.character.isEmpty,
+        if CharacterVisibility.shows(on: characterStore.isOn, hasSticker: !characterStore.character.isEmpty,
                                      fieldAssistOn: Config.fieldAssistActive,
                                      jobOpen: fieldSessions.activeSession != nil,
                                      medical: Config.hipaaMode) {

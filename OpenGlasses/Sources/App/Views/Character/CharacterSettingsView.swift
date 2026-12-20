@@ -1,7 +1,7 @@
 import PhotosUI
 import SwiftUI
 
-/// Settings → Look & Feel → Character (Plan OJ): the wearer's own sticker for each mood, and how it
+/// Settings → Look & Feel → Experimental → Character (Plan OJ): the wearer's own sticker for each mood, and how it
 /// moves.
 struct CharacterSettingsView: View {
     @ObservedObject private var store = CharacterStore.shared
@@ -13,10 +13,13 @@ struct CharacterSettingsView: View {
 
     var body: some View {
         Form {
-            if !character.isEmpty { preview }
-            moods
-            if !character.offered.isEmpty { addMood }
-            movement
+            master
+            if store.isOn {
+                if !character.isEmpty { preview }
+                moods
+                if !character.offered.isEmpty { addMood }
+                movement
+            }
             if !character.isEmpty { removal }
         }
         .navigationTitle("Character")
@@ -28,14 +31,21 @@ struct CharacterSettingsView: View {
         }
     }
 
+    private var master: some View {
+        Section {
+            Toggle("Show My Character", isOn: Binding(get: { store.isOn }, set: store.setOn))
+                .accessibilityIdentifier("character-on")
+        } footer: {
+            Text("Your character takes the logo's place in the session card, where you see what the assistant is doing. It stays hidden while Field Assist or Medical Compliance is on.")
+        }
+    }
+
     private var preview: some View {
         Section {
             CharacterPreview(mood: previewed, store: store)
             Picker("Try a mood", selection: $previewed) {
                 ForEach(character.listed) { Text($0.title).tag($0) }
             }
-        } footer: {
-            Text("Your character shows in the session card, where you see what the assistant is doing. It stays hidden while Field Assist or Medical Compliance is on.")
         }
     }
 

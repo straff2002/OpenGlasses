@@ -139,6 +139,9 @@ final class SettingsHubTests: XCTestCase {
         ("InsightsView", .devices, ["GlassesPrivacySettingsScreen", "HardwarePrivacyView"]),
         // Look & Feel.
         ("LanguageSettingsView", .lookAndFeel, ["LookFeelSettingsScreen"]),
+        // Plan OJ: unfinished, so it is in the area's Experimental section.
+        ("CharacterSettingsView", .lookAndFeel,
+         ["LookFeelSettingsScreen", "ExperimentalSection", "ExperimentalRows", "CharacterSettingsLink"]),
         // Tools & Actions.
         ("QuickActionsSettingsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
         ("ToolsSettingsView", .tools, ["ToolsActionsSettingsScreen", "ToolsActionsSections"]),
