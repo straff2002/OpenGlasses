@@ -203,6 +203,7 @@ def main():
             for g in group:
                 table(["Load", "Seconds"], [[k, f"{v:.1f}"] for k, v in sorted((g.get("numbers") or {}).items())])
                 table(["Model", "Core ML plan, operations"], list((g.get("facts") or {}).items()))
+                table(["Languages on this phone", "Count", "Which"], [[k, len(v), " ".join(v)] for k, v in (g.get("languages") or {}).items()])
 
     if "--misses" in sys.argv:
         name = option("--misses", "")

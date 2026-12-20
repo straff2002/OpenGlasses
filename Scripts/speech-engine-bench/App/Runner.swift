@@ -1,6 +1,7 @@
 import CoreML
 import Foundation
 import ParakeetKit
+import Speech
 import SwiftUI
 
 /// Runs what the launch arguments ask for and writes one JSON file per engine and phase to
@@ -30,6 +31,8 @@ final class Runner: ObservableObject {
         var rows: [Row] = []
         var facts: [String: [String: Int]]?
         var numbers: [String: Double]?
+        /// Languages each Apple recogniser offers on this phone.
+        var languages: [String: [String]]?
         var error: String?
     }
 
@@ -144,6 +147,11 @@ final class Runner: ObservableObject {
     private func facts() async {
         var report = Report(phase: "facts", engine: "all", source: "models")
         var placements: [String: [String: Int]] = [:], numbers: [String: Double] = [:]
+        let analyzer = await SpeechTranscriber.supportedLocales.map { $0.identifier(.bcp47) }.sorted()
+        let onDevice = SFSpeechRecognizer.supportedLocales()
+            .filter { SFSpeechRecognizer(locale: $0)?.supportsOnDeviceRecognition == true }.map { $0.identifier(.bcp47) }.sorted()
+        report.languages = ["SpeechAnalyzer": analyzer, "SFSpeechRecognizer on-device": onDevice]
+        save(report)
         for name in Self.names {
             say("First load, \(name)")
             do {
