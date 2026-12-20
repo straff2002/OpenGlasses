@@ -164,6 +164,13 @@ extension TourPlan {
             swapped.documentIds = stop.documentIds.map { $0 == old ? new : $0 }
             return swapped
         }
+        // It is the same document with new text, so it keeps the id other phones know it by, and
+        // stays left out of the file if it was (Plan OG).
+        if var share {
+            if let shared = share.documentIds.removeValue(forKey: old) { share.documentIds[new] = shared }
+            share.leftOut = share.leftOut.map { $0 == old ? new : $0 }
+            copy.share = share
+        }
         return copy
     }
 }

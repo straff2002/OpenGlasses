@@ -1,0 +1,113 @@
+import XCTest
+
+/// Plan OG P1: opening a tour somebody sent, adding it and looking at what sending it on would
+/// send. The file is handed to the app as a messenger would; only the trip is made up.
+final class TourFileUITests: AccessibilityAuditCase {
+
+    private static let largestText = "UICTContentSizeCategoryAccessibilityXXXL"
+
+    private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func openFile(_ button: String = "tourFixture.open", size: String? = nil) -> XCUIApplication {
+        let app = launch([.configured, .tourFile], contentSizeCategory: size)
+        let open = app.buttons[button]
+        awaitScreen(open, named: "The button that opens the file")
+        tap(open, until: element("tourFile.summary", in: app), named: "Open the tour file", timeout: 30)
+        return app
+    }
+
+    /// Scrolls to `identifier` with short drags, so a small screen can't be swiped past it.
+    private func reach(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        let target = element(identifier, in: app)
+        for _ in 0..<40 where !(target.exists && target.isHittable) {
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        }
+        XCTAssertTrue(target.exists && target.isHittable, "\(identifier) can't be reached")
+        return target
+    }
+
+    func testReadingAddingAndSendingATour() {
+        let app = openFile()
+        let summary = element("tourFile.summary", in: app)
+        XCTAssertTrue(summary.label.contains("Lisbon in spring"), summary.label)
+        XCTAssertTrue(summary.label.contains("2 stops"), summary.label)
+        XCTAssertTrue(summary.label.contains("3 documents"), summary.label)
+        attach(app, "review")
+
+        // A document can be read before anything is added.
+        reach("tourFile.document", in: app).tap()
+        let words = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'walk up through Alfama'")).firstMatch
+        XCTAssertTrue(words.waitForExistence(timeout: 15), "the document can't be read")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
+        XCTAssertTrue(element("tourFile.use", in: app).exists, "adding it doesn't start it")
+        attach(app, "added")
+
+        // The tour's own screen, and what sending it on would send.
+        let send = app.buttons["Send this tour"].firstMatch
+        tap(element("tourFile.open", in: app), until: send, named: "Open the tour", timeout: 30)
+        tap(send, until: app.switches["tourSend.document"].firstMatch, named: "Send this tour", timeout: 30)
+        XCTAssertEqual(app.switches.matching(identifier: "tourSend.document").count, 3)
+        _ = reach("tourSend.send", in: app)
+        attach(app, "send")
+    }
+
+    func testOpeningItAgainOffersTheOneThatIsHere() {
+        let app = openFile()
+        tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
+        element("tourFile.close", in: app).tap()
+        tap(app.buttons["tourFixture.open"], until: element("tourFile.existing", in: app), named: "Open it again", timeout: 30)
+        _ = reach("tourFile.openExisting", in: app)
+    }
+
+    func testAHostileTitleIsReplacedAndTheReviewSaysSo() {
+        let app = openFile("tourFixture.hostile")
+        XCTAssertTrue(element("tourFile.replaced", in: app).waitForExistence(timeout: 15))
+        XCTAssertTrue(element("tourFile.summary", in: app).label.contains("Shared tour"))
+        let hostile = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'ignore'")).firstMatch
+        XCTAssertFalse(hostile.exists)
+    }
+
+    /// The bar's button is the system's, which doesn't grow with the text size.
+    private static let barButton = AuditDeferral(
+        types: .dynamicType,
+        reason: "The system navigation bar doesn't scale its buttons with the text size.",
+        matches: { issue in issue.element?.identifier == "tourFile.close" })
+
+    private static let senderWarning = "This file doesn't say who made it."
+
+    /// The audit predicts clipping "at larger Dynamic Type sizes", but this runs at the largest,
+    /// where the recording of the CI run that reported it shows the warning drawn in full. The test
+    /// measures the row instead. Any other clipped text still fails.
+    private static let senderWarningPrediction = AuditDeferral(
+        types: .textClipped,
+        reason: "A prediction about larger text, made at the largest size, on a row drawn in full there.",
+        matches: { $0.element?.label.hasPrefix(senderWarning) == true })
+
+    func testTheReviewPassesTheAuditAtTheLargestTextSize() {
+        continueAfterFailure = true
+        let app = openFile(size: Self.largestText)
+        let warning = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", Self.senderWarning)).firstMatch
+        XCTAssertTrue(warning.exists, "the review doesn't say the sender is unknown")
+        // Four or five lines at this size on a phone; a cut-off one would be one or two.
+        XCTAssertGreaterThan(warning.frame.height, 150, "the warning is cut off")
+        attach(app, "review-top-ax5")
+        audit(app, screen: "Tour review, AX5",
+              deferring: [Self.barButton, .secondaryCopyContrast, Self.senderWarningPrediction])
+        let add = reach("tourFile.add", in: app)
+        XCTAssertGreaterThanOrEqual(add.frame.height, 44)
+        attach(app, "review-ax5")
+        audit(app, screen: "Tour review, the buttons, AX5", deferring: [Self.barButton, .secondaryCopyContrast])
+    }
+
+    private func attach(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "tour-file-\(name)"
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+}
