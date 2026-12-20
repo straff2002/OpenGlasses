@@ -32,6 +32,11 @@ enum SettingsIndexGate: Hashable, Sendable {
     case phoneOnlyBuild
     /// This copy offers glasses (`GlassesSupportPolicy.isSupported`).
     case glassesSupported
+    /// This build has our unfinished features, and Advanced is reachable: the rule the
+    /// Experimental sections are drawn by (`ExperimentalFeaturePolicy.sectionsShown`).
+    case experimental
+    /// As `experimental`, for Meta's experimental glasses features, which have a flag of their own.
+    case metaExperimental
     /// Agentic Features is on.
     case agentMode
     /// The Field Assist entitlement is in force.
@@ -54,13 +59,11 @@ enum SettingsIndexGate: Hashable, Sendable {
 enum SettingsScreenID: String, CaseIterable, Sendable {
     // AI & Personality
     case realtimeModels, personas, systemPrompt, smartRouting, visionImages, agenticFeatures
-    // Voice & Triggers
-    case templeTaps
     // Everyday
     case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks
     case navigation, parking, music, homeAssistant, translation, health
     // Devices & Privacy
-    case glasses, displayBackend, appleWatch, smartRing, hardwarePrivacy, insights, teleprompterOnPhone
+    case glasses, displayBackend, templeTaps, appleWatch, smartRing, hardwarePrivacy, insights, teleprompterOnPhone
     case healthFitness, medicalCompliance, cloudAISharing, processingSummary
     // Accessibility
     case readinessCheck, scanAssist, fingerspelling
@@ -76,7 +79,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
     // Display & HUD
     case bandPractice, lensFitCheck, hudMirror, teleprompter
     // Advanced
-    case developer, promptInspector, networkActivity, liveVision, documents, captureFlow
+    case developer, experimentalFeatures, promptInspector, networkActivity, liveVision, documents, captureFlow
     // Diagnostics & Support
     case sendReport
 
@@ -86,7 +89,7 @@ enum SettingsScreenID: String, CaseIterable, Sendable {
         switch self {
         case .weatherData: return .appleIntegrations
         case .insights, .teleprompterOnPhone: return .hardwarePrivacy
-        case .displayBackend: return .glasses
+        case .displayBackend, .templeTaps: return .glasses
         default: return nil
         }
     }
@@ -130,11 +133,15 @@ struct SettingsSearchConditions: Equatable, Sendable {
     var fieldAssistOn: Bool
     var watchInstalled: Bool
     var myDayOn: Bool
+    /// The build has our unfinished features, and Meta's.
+    var experimental: Bool
+    var metaExperimental: Bool
 
     init(simpleMode: Bool = false, context: ManagedSettingsContext = .unmanaged,
          phone: SettingsHubPhone = SettingsHubPhone(glassesSupported: true), phoneOnlyBuild: Bool = false,
          assistingPresent: Bool = false, agentMode: Bool = false, fieldAssistUnlocked: Bool = false,
-         fieldAssistOn: Bool = false, watchInstalled: Bool = false, myDayOn: Bool = false) {
+         fieldAssistOn: Bool = false, watchInstalled: Bool = false, myDayOn: Bool = false,
+         experimental: Bool = false, metaExperimental: Bool = false) {
         self.simpleMode = simpleMode
         self.context = context
         self.phone = phone
@@ -145,6 +152,8 @@ struct SettingsSearchConditions: Equatable, Sendable {
         self.fieldAssistOn = fieldAssistOn
         self.watchInstalled = watchInstalled
         self.myDayOn = myDayOn
+        self.experimental = experimental
+        self.metaExperimental = metaExperimental
     }
 }
 
@@ -202,6 +211,8 @@ enum SettingsIndex {
         case .glassesBuild: return !conditions.phoneOnlyBuild
         case .phoneOnlyBuild: return conditions.phoneOnlyBuild
         case .glassesSupported: return conditions.phone.glassesSupported
+        case .experimental: return conditions.experimental && categories.contains(.advanced)
+        case .metaExperimental: return conditions.metaExperimental && categories.contains(.advanced)
         case .agentMode: return conditions.agentMode
         case .fieldAssistUnlocked: return conditions.fieldAssistUnlocked
         case .fieldAssistOn: return conditions.fieldAssistOn
@@ -284,11 +295,34 @@ enum SettingsIndex {
         keywords.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
+    // MARK: Experimental (Plan OI)
+
+    /// An area's unfinished features, from the one list. Every one is found by "experimental".
+    private static func experimental(_ area: ExperimentalArea, in category: SettingsCategoryID,
+                                     on destination: SettingsDestination? = nil,
+                                     gate: [SettingsIndexGate] = []) -> [SettingsIndexEntry] {
+        ExperimentalFeature.features(in: area).map { feature in
+            let gates = gate + [feature.metaFeature == nil ? .experimental : .metaExperimental]
+            guard feature != .templeTaps else {
+                return screen(feature.indexID, feature.title,
+                              String(localized: "tap, touchpad, gesture, media controls", comment: "Settings search keywords, comma-separated")
+                                  + ", " + experimentalKeyword,
+                              in: category, opens: .screen(.templeTaps), gate: gates)
+            }
+            return setting(feature.indexID, feature.title, experimentalKeyword, in: category, on: destination,
+                           gate: gates)
+        }
+    }
+
+    private static var experimentalKeyword: String {
+        String(localized: "experimental", comment: "Settings search keywords, comma-separated")
+    }
+
     // MARK: AI & Personality
 
     private static var intelligence: [SettingsIndexEntry] {
         let agentic: [SettingsIndexGate] = [.managed(.key(.agentModeEnabled))]
-        return [
+        let entries: [SettingsIndexEntry] = [
             categoryScreen(.intelligence, String(localized: "model, models, AI, persona, prompt, behaviour, behavior", comment: "Settings search keywords, comma-separated")),
             setting("ai-models", String(localized: "AI Models"),
                     String(localized: "API key, key, Claude, Gemini, ChatGPT, OpenAI, add model, provider", comment: "Settings search keywords, comma-separated"),
@@ -336,12 +370,13 @@ enum SettingsIndex {
                     String(localized: "tool definitions, context", comment: "Settings search keywords, comma-separated"),
                     in: .intelligence, gate: [.managed(.key(.organizationToolDefinitionsMode))]),
         ]
+        return entries + experimental(.models, in: .intelligence)
     }
 
     // MARK: Voice & Triggers
 
     private static var voice: [SettingsIndexEntry] {
-        [
+        let entries: [SettingsIndexEntry] = [
             categoryScreen(.voice, String(localized: "wake word, wake phrase, hey, push to talk, triggers", comment: "Settings search keywords, comma-separated")),
             setting("assistant-name", String(localized: "Assistant Name"),
                     String(localized: "name, rename", comment: "Settings search keywords, comma-separated"), in: .voice),
@@ -382,17 +417,15 @@ enum SettingsIndex {
                     in: .voice),
             setting("hands-free-triggers", String(localized: "Hands-Free Triggers"),
                     String(localized: "shake, trigger", comment: "Settings search keywords, comma-separated"), in: .voice),
-            screen("temple-taps", String(localized: "Temple Taps"),
-                   String(localized: "tap, touchpad, gesture, media controls", comment: "Settings search keywords, comma-separated"),
-                   in: .voice, opens: .screen(.templeTaps), gate: [.glassesBuild]),
         ]
+        return entries + experimental(.voice, in: .voice)
     }
 
     // MARK: Everyday
 
     private static var everyday: [SettingsIndexEntry] {
         func member(_ id: SettingsGroupMemberID) -> [SettingsIndexGate] { [.groupMember(id)] }
-        return [
+        let entries: [SettingsIndexEntry] = [
             categoryScreen(.everyday, String(localized: "memory, My Day, routines, navigation, home, music, messages, translation, health", comment: "Settings search keywords, comma-separated")),
             // Memory
             setting("user-memory", String(localized: "User Memory"),
@@ -485,6 +518,7 @@ enum SettingsIndex {
             // My Manuals is a row of Everyday's screen, and a category of its own.
             categoryScreen(.myManuals, String(localized: "manuals, PDF, documents, guides", comment: "Settings search keywords, comma-separated")),
         ]
+        return entries + experimental(.myManuals, in: .myManuals)
     }
 
     // MARK: Devices & Privacy
@@ -493,7 +527,7 @@ enum SettingsIndex {
         let glasses: [SettingsIndexGate] = [.glassesBuild, .glassesSupported, .managed(.area(.glasses))]
         let rest: [SettingsIndexGate] = [.managed(.row(in: .devices))]
         let routing: [SettingsIndexGate] = [.managed(.area(.requestRouting))]
-        return [
+        let onGlasses: [SettingsIndexEntry] = [
             categoryScreen(.devices, String(localized: "privacy, hardware, glasses, microphone, medical", comment: "Settings search keywords, comma-separated")),
             // Glasses
             screen("glasses", String(localized: "Glasses"),
@@ -520,6 +554,8 @@ enum SettingsIndex {
             screen("display-backend", String(localized: "Display Backend"),
                    String(localized: "EVEN G2, display glasses, lens", comment: "Settings search keywords, comma-separated"),
                    in: .devices, opens: .screen(.displayBackend), gate: glasses + [.categoryVisible(.display)]),
+        ]
+        let elsewhere: [SettingsIndexEntry] = [
             // Wearables
             screen("apple-watch", String(localized: "Apple Watch"),
                    String(localized: "watch, wrist, map cards", comment: "Settings search keywords, comma-separated"),
@@ -579,6 +615,7 @@ enum SettingsIndex {
                    String(localized: "where data goes, routing, offline", comment: "Settings search keywords, comma-separated"),
                    in: .devices, opens: .screen(.processingSummary), gate: routing),
         ]
+        return onGlasses + experimental(.glasses, in: .devices, on: .screen(.glasses), gate: glasses) + elsewhere
     }
 
     // MARK: Accessibility
@@ -826,6 +863,8 @@ enum SettingsIndex {
             screen("developer", String(localized: "Developer"),
                    String(localized: "debug, logs", comment: "Settings search keywords, comma-separated"),
                    in: .advanced, opens: .screen(.developer)),
+            screen("experimental-features", String(localized: "Experimental Features"), experimentalKeyword,
+                   in: .advanced, opens: .screen(.experimentalFeatures), gate: [.experimental]),
             screen("prompt-inspector", String(localized: "Prompt Inspector"), in: .advanced,
                    opens: .screen(.promptInspector)),
             screen("network-activity", String(localized: "Network Activity"),

@@ -44,6 +44,7 @@ final class TechnicalDetailsTests: XCTestCase {
         case .installedFrom: return .technical("Installed from: ")
         case .buildVariant: return .technical("Build variant: ")
         case .experimentalFeatures: return .glassesBuild("Experimental glasses features: ")
+        case .unfinishedFeatures: return .fullReportsOnly("Experimental features: ")
         case .system: return .technical("System: ")
         case .device: return .technical("Device: ")
         case .language: return .technical("Language: ")

@@ -216,8 +216,6 @@ struct HeyCyanPairingView: View {
             Button("Continue") { run(.begin) }
         } header: {
             Text("Before you start")
-        } footer: {
-            Text(GlassesFamilyDescriptor.earlySupportLine)
         }
     }
 

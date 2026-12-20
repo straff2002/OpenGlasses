@@ -132,9 +132,10 @@ struct MyManualsView: View {
                         }
                     Text(MyManualsPaywallCopy.disclosure).font(.footnote)
                 }
+                ExperimentalSection(appState: appState, area: .myManuals)
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("My Manuals")
         .task { if store.myManualsProducts.isEmpty { await store.loadProducts() } }
         // A plan that has just started, or a model missing since launch (Plan JY P1). A no-op when

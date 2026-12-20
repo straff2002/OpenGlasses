@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings → Assistant → Voice & Triggers → Temple Taps (Plan GJ P1): the on/off switch, what one, two and
+/// Devices & Privacy › Glasses › Experimental › Temple Taps (Plan GJ P1; moved by Plan OI): the on/off switch, what one, two and
 /// three taps do, and a test mode that only announces each tap — which is also how the tap-to-command
 /// mapping gets checked on a given pair of glasses.
 struct TempleTapSettingsView: View {
@@ -23,7 +23,7 @@ struct TempleTapSettingsView: View {
         Form {
             Section {
                 InfoToggle(
-                    title: String(localized: "Temple Taps (Experimental)"),
+                    title: String(localized: "Temple Taps"),
                     isOn: Binding(
                         get: { enabled },
                         set: { newValue in

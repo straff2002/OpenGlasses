@@ -1701,7 +1701,7 @@ struct OnboardingView: View {
                     Text("Add smart glasses")
                         .font(.body)
                         .foregroundStyle(.primary)
-                    Text("Meta glasses, or HeyCyan glasses with early support")
+                    Text("Meta or HeyCyan glasses")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
