@@ -1,0 +1,58 @@
+name: SpeechEngineBench
+# An on-phone bench for speech recognisers. It is a separate app and is never part of Avenkin.
+# See README.md.
+options:
+  deploymentTarget:
+    iOS: '26.0'
+packages:
+  ParakeetKit:
+    path: ParakeetKit
+  mlx-swift-lm:
+    url: https://github.com/ml-explore/mlx-swift-lm.git
+    # The app's own pin (project.base.yml), so the model running beside the recogniser is the app's.
+    revision: 4c21c84ba239583d6448dc38bbc9001e2df714a6
+  swift-huggingface:
+    url: https://github.com/huggingface/swift-huggingface.git
+    version: "0.9.0"
+  swift-transformers:
+    url: https://github.com/huggingface/swift-transformers.git
+    from: "1.0.0"
+targets:
+  SpeechEngineBench:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: phrases.json
+        buildPhase: resources
+    dependencies:
+      - package: ParakeetKit
+        product: ParakeetKit
+      - package: mlx-swift-lm
+        product: MLXVLM
+      - package: mlx-swift-lm
+        product: MLXLMCommon
+      - package: mlx-swift-lm
+        product: MLXHuggingFace
+      - package: swift-huggingface
+        product: HuggingFace
+      - package: swift-transformers
+        product: Tokenizers
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.openglasses.speechenginebench
+        DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: SpeechEngineBench.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Speech bench
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIRequiresFullScreen: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Compares speech recognisers on test clips, on this phone.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Records the test phrases you read out, on this phone only.
+        CURRENT_PROJECT_VERSION: '1'
+        MARKETING_VERSION: '1.0'
+        SWIFT_VERSION: '5.0'
+        TARGETED_DEVICE_FAMILY: '1'
