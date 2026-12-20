@@ -280,12 +280,13 @@ final class AppleMusicProvider: MusicProvider {
         return MusicCatalogRanker.best(for: request, among: found)
     }
 
-    /// One credit may carry guests the other leaves out ("Queen" and "Queen & David Bowie").
+    /// One credit may carry guests the other leaves out ("Queen" and "Queen & David Bowie"). Whole
+    /// words only: "Me" is not in "Somebody".
     private static func sameArtist(_ found: String?, _ playing: String?) -> Bool {
         guard let playing, !playing.isEmpty else { return true }
         let a = MusicRequestParser.normalizedWords(found ?? ""), b = MusicRequestParser.normalizedWords(playing)
         guard !a.isEmpty, !b.isEmpty else { return false }
-        return a.contains(b) || b.contains(a)
+        return " \(a) ".contains(" \(b) ") || " \(b) ".contains(" \(a) ")
     }
 
     /// Only songs, albums and playlists can be added to a library; artists and stations cannot.

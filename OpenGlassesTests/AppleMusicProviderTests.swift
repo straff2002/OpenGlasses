@@ -154,6 +154,14 @@ final class AppleMusicProviderTests: XCTestCase {
         XCTAssertTrue(catalog.added.isEmpty)
     }
 
+    func testAnArtistCreditedWithGuestsIsTheSameArtist() async {
+        library.current = track("Under Pressure", by: "Queen")
+        catalog.results = [MusicFixtures.song("Under Pressure", by: "Queen & David Bowie")]
+        let result = await provider().perform(.addToLibrary(nil), speaker: nil)
+        XCTAssertEqual(result.outcome, .done)
+        XCTAssertEqual(catalog.added.map(\.artist), ["Queen & David Bowie"])
+    }
+
     func testTransportUsesTheLibraryPlayer() async {
         library.current = track("Karma Police", by: "Radiohead")
         library.afterSkip = track("Creep", by: "Radiohead")
