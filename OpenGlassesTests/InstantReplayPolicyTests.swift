@@ -13,6 +13,21 @@ final class InstantReplayPolicyTests: XCTestCase {
               medicalCompliance: hipaa, posture: posture, freeBytes: free, plan: plan)
     }
 
+    // MARK: - How the setting says its length
+
+    /// The footer puts the length after "the last", so it uses the picker's own translated label and
+    /// never "a minute".
+    @MainActor
+    func testTheSettingSaysItsLengthAsThePickerDoes() throws {
+        XCTAssertEqual(ReplayBufferPlan.bufferChoices.map(InstantReplaySettingsSection.choiceLabel),
+                       ["30 seconds", "1 minute", "2 minutes"])
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("OpenGlasses/Sources/App/Views")
+        let section = try String(contentsOf: views.appendingPathComponent("InstantReplaySettingsSection.swift"),
+                                 encoding: .utf8)
+        XCTAssertTrue(section.contains("the last \\(Self.choiceLabel(bufferSeconds)) of what it sees"))
+    }
+
     // MARK: - Every condition
 
     func testRunsOnlyWhenEveryConditionHolds() {

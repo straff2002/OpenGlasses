@@ -144,4 +144,15 @@ final class OGDesignAccessibilityTests: XCTestCase {
         let spread = (displacements.max() ?? 0) - (displacements.min() ?? 0)
         XCTAssertGreaterThan(spread, 0.2, "the still frame stacks the strands")
     }
+
+    /// Glasses and My Manuals sat on iOS's grey while every screen around them had the app's canvas.
+    func testGlassesAndMyManualsUseTheAppsCanvas() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("OpenGlasses/Sources/App/Views")
+        for (file, title) in [("SettingsView.swift", "Glasses"), ("MyManualsView.swift", "My Manuals")] {
+            let source = try String(contentsOf: views.appendingPathComponent(file), encoding: .utf8)
+            XCTAssertNotNil(source.range(of: "\\.ogFormStyle\\(\\)\\s+\\.navigationTitle\\(\"\(title)\"\\)",
+                                         options: .regularExpression), title)
+        }
+    }
 }

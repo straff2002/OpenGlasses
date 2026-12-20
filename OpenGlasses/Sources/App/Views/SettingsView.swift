@@ -1348,7 +1348,7 @@ struct GlassesSettingsView: View {
             // Unfinished glasses features, ours and Meta's, in a build that has them (Plans OI, JV).
             ExperimentalSection(appState: appState, area: .glasses)
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Glasses")
         // Opening this screen is when the line above is read, so the permission it is built on
         // is read again: it may have been allowed or taken back in Meta AI since launch. A read
