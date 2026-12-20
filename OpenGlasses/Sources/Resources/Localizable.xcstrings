@@ -128928,6 +128928,100 @@
         }
       }
     },
+    "Answers with sources and says how sure it is" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجيب مع ذكر المصادر ويوضّح مدى ثقته"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responde con fuentes y dice qué tan seguro está"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responde con fuentes y dice qué tan seguro está"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répond en citant ses sources et dit à quel point il est sûr"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forrásokkal válaszol, és megmondja, mennyire biztos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risponde citando le fonti e dice quanto è sicuro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出典を示して答え、確信の度合いも伝える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출처와 함께 답하고 얼마나 확실한지 알려 줌"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwoordt met bronnen en zegt hoe zeker het is"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responde com fontes e diz o quanto tem certeza"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отвечает со ссылками на источники и говорит, насколько уверен"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповідає з джерелами й каже, наскільки впевнений"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذرائع کے ساتھ جواب دیتا اور بتاتا ہے کہ کتنا یقین ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附上来源回答，并说明有多确定"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "附上來源回答，並說明有多確定"
+          }
+        }
+      }
+    },
     "Anthropic API key not configured — add a key in Settings → Assistant → AI Models, sign in with Claude, or switch to on-device intelligence" : {
       "localizations" : {
         "ar" : {
@@ -231257,6 +231351,100 @@
         }
       }
     },
+    "Conversation practice in another language" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تدريب على المحادثة بلغة أخرى"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Practica conversación en otro idioma"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Practica conversación en otro idioma"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratique de la conversation dans une autre langue"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beszélgetési gyakorlás egy másik nyelven"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pratica di conversazione in un'altra lingua"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別の言語で会話の練習"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 언어로 대화 연습"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespreksoefening in een andere taal"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prática de conversação em outro idioma"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Практика разговора на другом языке"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Практика розмови іншою мовою"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کسی اور زبان میں بات چیت کی مشق"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用另一种语言练习对话"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用另一種語言練習對話"
+          }
+        }
+      }
+    },
     "Conversation processing" : {
       "localizations" : {
         "ar" : {
@@ -245178,6 +245366,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清點數"
+          }
+        }
+      }
+    },
+    "Counts reps and coaches your workout" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعدّ التكرارات ويدرّبك أثناء التمرين"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta repeticiones y guía tu entrenamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta repeticiones y guía tu entrenamiento"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte les répétitions et vous guide pendant l'entraînement"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Számolja az ismétléseket és irányítja az edzést"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conta le ripetizioni e ti guida nell'allenamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回数を数えてトレーニングを指導"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "횟수를 세고 운동을 코칭"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telt herhalingen en coacht je training"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conta repetições e orienta seu treino"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Считает повторы и ведёт тренировку"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рахує повтори й веде тренування"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ریپس گنتا اور ورزش میں رہنمائی کرتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计算次数并指导你的锻炼"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計算次數並指導你的鍛鍊"
           }
         }
       }
@@ -259804,6 +260086,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "描述你周圍的空間隨著變化，適用於在陌生的地方移動。觀看是無聲的——描述會累積，因此對你所看到的事物的問題會立即得到回答。將它們大聲說出來則是另一個開關。\n\n打開觀看功能會啟動眼鏡的相機，關閉則會停止它，除非有其他東西正在使用它。相機需要幾秒鐘才能啟動，它是眼鏡電池消耗最大的部分 —— 因此有語音提示告訴你相機正在啟動，並且當眼鏡電量快沒了或溫度過高時，完全不會啟動相機。\n\n非連續覆蓋：描述是在此設備上生成的，而當應用在背景運行或手機鎖定時無法運行。旁白會在那裡停止並大聲說明。此外，它還需要能串流即時影片的眼鏡——在只能拍照的眼鏡上則完全無法運行。\n\n即時字幕優先：在字幕播放時，旁白會繼續觀察，但停止講話，因此不會打斷他人的說話，也不會被誤轉錄成其中一人的聲音。"
+          }
+        }
+      }
+    },
+    "Describes what's around you" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يصف ما حولك"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe lo que te rodea"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe lo que te rodea"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Décrit ce qui vous entoure"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leírja, mi van körülötted"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descrive ciò che ti circonda"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "周りの様子を説明"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주변을 설명"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beschrijft wat er om je heen is"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Descreve o que está ao seu redor"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Описывает, что вокруг вас"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Описує, що навколо вас"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کے اردگرد کی چیزیں بیان کرتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "描述你周围的环境"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "描述你周圍的環境"
           }
         }
       }
@@ -301875,6 +302251,100 @@
         }
       }
     },
+    "Estimates what's in your food" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقدّر محتوى طعامك"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcula lo que contiene tu comida"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcula lo que contiene tu comida"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estime ce que contient votre assiette"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megbecsüli, mi van az ételedben"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stima cosa c'è nel tuo cibo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食べ物の栄養を推定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음식의 영양 성분을 추정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schat in wat er in je eten zit"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estima o que tem na sua comida"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оценивает, что в вашей еде"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оцінює, що у вашій їжі"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کے کھانے میں کیا ہے اس کا اندازہ لگاتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算食物的营养成分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "估算食物的營養成分"
+          }
+        }
+      }
+    },
     "European AI lab, strong multilingual, vision" : {
       "localizations" : {
         "ar" : {
@@ -311305,6 +311775,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "即將到期"
+          }
+        }
+      }
+    },
+    "Explains art and exhibits" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يشرح الأعمال الفنية والمعروضات"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explica obras de arte y exposiciones"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explica obras de arte y exposiciones"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explique les œuvres et les expositions"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elmagyarázza a műalkotásokat és kiállításokat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spiega opere d'arte e mostre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "美術品や展示を解説"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "미술품과 전시물을 설명"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legt kunst en tentoonstellingen uit"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explica obras de arte e exposições"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рассказывает об искусстве и экспонатах"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розповідає про мистецтво й експонати"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فن پاروں اور نمائشوں کی وضاحت کرتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讲解艺术品和展品"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "講解藝術品和展品"
           }
         }
       }
@@ -369837,6 +370401,100 @@
         }
       }
     },
+    "Helps choose clubs and keeps score" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يساعد في اختيار المضرب ويسجّل النقاط"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda a elegir palos y lleva la puntuación"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayuda a elegir palos y lleva la puntuación"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide à choisir le bâton et tient le pointage"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segít ütőt választani és vezeti a pontokat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiuta a scegliere il bastone e tiene il punteggio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クラブ選びを手伝い、スコアを記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "클럽 선택을 돕고 점수를 기록"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helpt clubs kiezen en houdt de score bij"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda a escolher tacos e marca a pontuação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помогает выбрать клюшку и ведёт счёт"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Допомагає вибрати ключку й веде рахунок"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلب چننے میں مدد کرتا اور اسکور رکھتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "帮你选球杆并记分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幫你選球桿並記分"
+          }
+        }
+      }
+    },
     "here" : {
       "localizations" : {
         "ar" : {
@@ -423486,6 +424144,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每次字幕或翻譯工作階段停止時保留其文字紀錄：每行的時間、所說的內容、譯文，以及已標註的說話者姓名。工作階段儲存在這支手機上，在開始七天後刪除，除非你分享，否則不會傳送到任何地方。字幕會記錄他人的談話，因此在保留之前，可能需要徵得說話者的同意。"
+          }
+        }
+      }
+    },
+    "Keeps notes and action items" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يدوّن الملاحظات والمهام"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toma notas y tareas pendientes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toma notas y pendientes"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prend des notes et suit les tâches"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jegyzetel és követi a teendőket"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prende appunti e segna le cose da fare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモとやることを記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모와 할 일을 기록"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houdt notities en actiepunten bij"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anota pontos e tarefas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ведёт заметки и список задач"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Веде нотатки й список завдань"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نوٹس اور کرنے کے کام لکھتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录笔记和待办事项"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄筆記和待辦事項"
           }
         }
       }
@@ -486504,6 +487256,100 @@
         }
       }
     },
+    "Names plants, birds and animals" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتعرّف على النباتات والطيور والحيوانات"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identifica plantas, aves y animales"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identifica plantas, aves y animales"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nomme les plantes, les oiseaux et les animaux"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megnevezi a növényeket, madarakat és állatokat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riconosce piante, uccelli e animali"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "植物や鳥、動物の名前を教える"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "식물, 새, 동물의 이름을 알려 줌"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkent planten, vogels en dieren"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identifica plantas, aves e animais"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Называет растения, птиц и животных"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Називає рослини, птахів і тварин"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پودوں، پرندوں اور جانوروں کے نام بتاتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "识别植物、鸟类和动物"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辨識植物、鳥類和動物"
+          }
+        }
+      }
+    },
     "Narrate Model Switches" : {
       "localizations" : {
         "ar" : {
@@ -531201,6 +532047,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "對話筆記"
+          }
+        }
+      }
+    },
+    "Notes observations during patient visits" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يدوّن الملاحظات أثناء زيارات المرضى"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anota observaciones durante las consultas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anota observaciones durante las consultas"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note les observations pendant les visites des patients"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feljegyzi a megfigyeléseket a betegvizitek alatt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annota le osservazioni durante le visite"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "診察中の所見を記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진료 중 관찰 내용을 기록"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noteert bevindingen tijdens patiëntbezoeken"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anota observações durante as consultas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записывает наблюдения во время приёма пациентов"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записує спостереження під час прийому пацієнтів"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مریضوں کے معائنے کے دوران مشاہدات لکھتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在问诊时记录观察"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在看診時記錄觀察"
           }
         }
       }
@@ -640346,6 +641286,100 @@
         }
       }
     },
+    "Reads labels and compares products" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ الملصقات ويقارن المنتجات"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee etiquetas y compara productos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee etiquetas y compara productos"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit les étiquettes et compare les produits"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elolvassa a címkéket és összehasonlítja a termékeket"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge le etichette e confronta i prodotti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ラベルを読み、商品を比較"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라벨을 읽고 제품을 비교"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leest etiketten en vergelijkt producten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lê rótulos e compara produtos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читает этикетки и сравнивает товары"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читає етикетки й порівнює товари"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لیبل پڑھتا اور مصنوعات کا موازنہ کرتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读取标签并比较商品"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讀取標籤並比較商品"
+          }
+        }
+      }
+    },
     "Reads only the text your automation hands it, and never acts on anything a message says. If someone asks you something, needs a reply, or writes about something time-sensitive, you get one silent notification. Codes, delivery notices and promotions are ignored, and a code is never repeated." : {
       "localizations" : {
         "ar" : {
@@ -640624,6 +641658,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從 HealthKit 讀取步數、活動卡路里和運動分鐘數。"
+          }
+        }
+      }
+    },
+    "Reads text aloud and translates it" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ النص بصوت عالٍ ويترجمه"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee textos en voz alta y los traduce"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee textos en voz alta y los traduce"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit le texte à voix haute et le traduit"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felolvassa és lefordítja a szöveget"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge i testi ad alta voce e li traduce"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字を読み上げて翻訳"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "글을 소리 내어 읽고 번역"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leest tekst voor en vertaalt die"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lê textos em voz alta e os traduz"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читает текст вслух и переводит"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читає текст уголос і перекладає"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متن بلند آواز سے پڑھتا اور ترجمہ کرتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗读并翻译文字"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "朗讀並翻譯文字"
           }
         }
       }
@@ -641094,6 +642222,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "讀取每本手冊上印刷的修訂版本。當兩個副本是同一本手冊時，只有最新的副本或你公司選擇的副本會用於回答，引用中會註明修訂版本。下次檢查手冊時，也會移除保險庫已不再列出的已索引文字。"
+          }
+        }
+      }
+    },
+    "Reads wine labels and suggests pairings" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ ملصقات النبيذ ويقترح ما يناسبه من طعام"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee etiquetas de vino y sugiere maridajes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee etiquetas de vino y sugiere maridajes"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lit les étiquettes de vin et suggère des accords"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elolvassa a borcímkéket és ételpárosítást javasol"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legge le etichette dei vini e suggerisce abbinamenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワインのラベルを読み、料理との組み合わせを提案"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "와인 라벨을 읽고 어울리는 음식을 추천"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leest wijnetiketten en stelt combinaties voor"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lê rótulos de vinho e sugere harmonizações"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читает этикетки вин и подбирает сочетания с едой"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читає етикетки вин і радить, з чим їх поєднати"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وائن کے لیبل پڑھتا اور کھانے کے ساتھ جوڑ تجویز کرتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读取酒标并推荐餐酒搭配"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讀取酒標並推薦餐酒搭配"
           }
         }
       }
@@ -797351,6 +798573,100 @@
         }
       }
     },
+    "Tap a mode to see what it does and add it. To switch later, tap it under Active Personas. You don't need to learn wake phrases." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على وضع لترى ما يفعله وتضيفه. للتبديل لاحقًا، اضغط عليه ضمن الشخصيات النشطة. لا تحتاج إلى حفظ عبارات التنبيه."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un modo para ver qué hace y añadirlo. Para cambiar después, tócalo en Personas activas. No necesitas aprender frases de activación."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un modo para ver qué hace y agregarlo. Para cambiar después, tócalo en Personas activas. No necesitas aprender frases de activación."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez un mode pour voir ce qu'il fait et l'ajouter. Pour changer plus tard, touchez-le sous Personas actifs. Vous n'avez pas à apprendre de phrases d'activation."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koppints egy módra, hogy lásd, mit csinál, és add hozzá. Később az Aktív Personák alatt koppintva válthatsz rá. Nem kell ébresztő kifejezéseket megjegyezned."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca una modalità per vedere cosa fa e aggiungerla. Per cambiare in seguito, toccala in Persona attiva. Non devi imparare le frasi di attivazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モードをタップすると内容を確認して追加できます。後で切り替えるときは、アクティブペルソナでタップします。ウェイクフレーズを覚える必要はありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모드를 탭하면 기능을 확인하고 추가할 수 있습니다. 나중에 바꾸려면 활성 페르소나에서 탭하세요. 웨이크 문구를 외울 필요는 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op een modus om te zien wat die doet en voeg hem toe. Om later te wisselen, tik je erop onder Actieve Persona's. Je hoeft geen activeringszinnen te leren."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em um modo para ver o que ele faz e adicioná-lo. Para trocar depois, toque nele em Personas ativas. Você não precisa decorar frases de ativação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь режима, чтобы узнать, что он делает, и добавить его. Чтобы переключиться позже, коснитесь его в разделе «Активные персоны». Запоминать фразы пробуждения не нужно."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкніться режиму, щоб побачити, що він робить, і додати його. Щоб перемкнутися пізніше, торкніться його в розділі «Активні персони». Запам'ятовувати фрази активації не потрібно."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کوئی موڈ ٹیپ کریں تاکہ دیکھ سکیں کہ وہ کیا کرتا ہے اور اسے شامل کریں۔ بعد میں بدلنے کے لیے فعال پرسونا میں اسے ٹیپ کریں۔ ویک فریز یاد کرنے کی ضرورت نہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点模式可查看它的用途并添加。以后要切换时，在“活动角色”中轻点它即可。你不需要记住唤醒短语。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下模式即可查看用途並加入。之後要切換時，在「啟動人物角色」中點一下即可。你不需要記住喚醒短語。"
+          }
+        }
+      }
+    },
     "Tap a model to select it. Load brings it into memory now, so the first reply is instant; Unload frees that memory. Swipe left to remove it." : {
       "localizations" : {
         "ar" : {
@@ -803768,6 +805084,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "告訴辦公室看這裡。"
+          }
+        }
+      }
+    },
+    "Tells you about the places you see" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحدّثك عن الأماكن التي تراها"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te cuenta sobre los lugares que ves"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te cuenta sobre los lugares que ves"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous parle des lieux que vous voyez"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesél a helyekről, amelyeket látsz"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti racconta i luoghi che vedi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見ている場所について説明"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보고 있는 장소를 알려 줌"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertelt over de plekken die je ziet"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fala sobre os lugares que você vê"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рассказывает о местах, которые вы видите"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розповідає про місця, які ви бачите"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ جو جگہیں دیکھتے ہیں ان کے بارے میں بتاتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "介绍你看到的地方"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "介紹你看到的地方"
           }
         }
       }
@@ -978022,6 +979432,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "步行前往新地方"
+          }
+        }
+      }
+    },
+    "Walks you through recipes" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرشدك خلال الوصفات خطوة بخطوة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te guía paso a paso por las recetas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te guía paso a paso por las recetas"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous guide dans vos recettes"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Végigvezet a recepteken"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti guida passo passo nelle ricette"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レシピを一歩ずつ案内"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "레시피를 단계별로 안내"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helpt je stap voor stap met recepten"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guia você pelas receitas passo a passo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ведёт по рецепту шаг за шагом"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Веде рецептом крок за кроком"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترکیبوں میں قدم بہ قدم رہنمائی کرتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一步步带你完成食谱"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一步步帶你完成食譜"
           }
         }
       }
