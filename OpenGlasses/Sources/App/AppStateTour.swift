@@ -43,7 +43,10 @@ extension AppState {
     }
 
     /// Takes a tour off the phone with every document it holds, and stops using it if it was in use.
+    /// Its conversations stay in History, and go back with it if it is sent here again.
     func removeTour(_ persona: Persona) {
+        // Read from the saved copy: a screen's own may be from before it was first sent.
+        RemovedTours.remember(Config.savedPersonas.first { $0.id == persona.id } ?? persona)
         if activePersona?.id == persona.id { activePersona = nil }
         ProjectExporter.removeTour(persona, from: documentStore)
     }

@@ -14,6 +14,9 @@ struct TourShare: Codable, Equatable {
     var documentIds: [String: String]
     /// Documents the sender left out last time, so they start left out the next time too.
     var leftOut: [String] = []
+    /// What the last few versions sent or received held, oldest first (Plan OG P2). The last one is
+    /// `version`. Nil for a tour shared before that was kept.
+    var known: [TourVersion]?
 }
 
 /// Making the file a tour is sent as (Plan OG P1). Pure apart from reading the documents' text.
@@ -47,7 +50,7 @@ enum TourSending {
             plannedOn: plan.plannedOn.map { TourDay.string(from: $0, timeZone: timeZone) },
             stops: plan.stops.map { stop in
                 TourFile.Stop(id: stop.id, title: TourText.oneLine(stop.title, limit: TourFile.Limit.titleCharacters),
-                              date: stop.date.map { TourDay.string(from: $0, timeZone: timeZone) },
+                              date: plan.day(of: stop, timeZone: timeZone),
                               place: stop.place.flatMap { TourFileCodec.isPlace($0) ? $0 : nil },
                               documents: stop.documentIds.filter(sentIds.contains).compactMap { ids[$0] })
             },
@@ -60,14 +63,17 @@ enum TourSending {
 
         let version = contents.version
         let left = documents.map(\.id).filter(leavingOut.contains)
-        let share: TourShare
+        var share: TourShare
         if let last = plan.share {
             let same = last.version == version
             share = TourShare(tourId: last.tourId, revision: same ? last.revision : last.revision + 1, version: version,
-                              basedOn: same ? last.basedOn : last.version, documentIds: ids, leftOut: left)
+                              basedOn: same ? last.basedOn : last.version, documentIds: ids, leftOut: left, known: last.known)
         } else {
             share = TourShare(tourId: newId(), revision: 1, version: version, basedOn: nil, documentIds: ids, leftOut: left)
         }
+        share.remember(TourVersion(version: version, plan: plan,
+                                   shared: sent.compactMap { source in ids[source.id].map { (id: $0, source: source) } },
+                                   timeZone: timeZone))
         let file = TourFile(tourId: share.tourId, revision: share.revision, basedOn: share.basedOn, contents: contents)
         return (file, share)
     }

@@ -143,9 +143,18 @@ struct ReceivedTour: Equatable {
                      documentIds: stop.documentIds.compactMap { newIds[$0] })
         }, currentStopId: stops.first?.id, plannedOn: plannedOn)
         if let identity, !asSecondCopy {
-            plan.share = TourShare(tourId: identity.tourId, revision: identity.revision, version: identity.version,
-                                   basedOn: identity.basedOn,
-                                   documentIds: Dictionary(newIds.map { ($0.value, $0.key) }, uniquingKeysWith: { first, _ in first }))
+            var share = TourShare(tourId: identity.tourId, revision: identity.revision, version: identity.version,
+                                  basedOn: identity.basedOn,
+                                  documentIds: Dictionary(newIds.map { ($0.value, $0.key) }, uniquingKeysWith: { first, _ in first }))
+            // Only what was saved: a document that couldn't be is then new again in the next update,
+            // not one this phone removed.
+            share.remember(TourVersion(version: identity.version, plan: plan, shared: documents.compactMap { document in
+                newIds[document.id].map {
+                    (id: document.id, source: TourSending.Source(id: $0, name: document.name, sourceType: document.sourceType,
+                                                                 text: document.text))
+                }
+            }))
+            plan.share = share
         }
         return plan
     }
