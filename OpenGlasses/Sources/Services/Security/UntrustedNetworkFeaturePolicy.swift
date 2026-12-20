@@ -44,5 +44,5 @@ enum UntrustedNetworkFeaturePolicy {
     }
 
     static let unavailableMessage =
-        "Remote content loading is unavailable in this build until its secure download path is ready."
+        "Remote content loading is off in this build."
 }
