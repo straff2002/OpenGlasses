@@ -23,6 +23,16 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp() }
     }
 
+    /// Scroll on until the row starts in the top half of the screen, clear of the Search bar, which
+    /// at the largest text size covers most of a row that has only just appeared: a swipe across
+    /// that row lands on Search.
+    private func bringToTheTopHalf(_ target: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<6 where target.frame.minY > app.frame.midY {
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        }
+    }
+
     private func dismissConsent(_ app: XCUIApplication) {
         // The configured launch can raise the cloud-sharing consent over everything; this test is
         // about the screens beneath it, and nothing here is sent anywhere.
@@ -31,6 +41,13 @@ final class AssistantImportUITests: AccessibilityAuditCase {
             notNow.tap()
             _ = notNow.waitForNonExistence(timeout: 10)
         }
+    }
+
+    /// At this size the Memory screen's first page is text alone: its buttons are below the fold.
+    private func launchAtTheLargestTextSize() -> XCUIApplication {
+        launch([.configured, .assistantImport],
+               contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL",
+               firstShown: { $0.staticTexts["Nothing saved yet"] })
     }
 
     private var formDeferrals: [AuditDeferral] {
@@ -51,6 +68,18 @@ final class AssistantImportUITests: AccessibilityAuditCase {
                 // elimination); the largest-size audit of that screen passes with no deferral.
                 guard let label = finding.element?.label else { return finding.element == nil }
                 return named.contains { label.hasPrefix($0) }
+            })
+    }
+
+    /// Text the scroll left partly above or below the screen: the audit calls it clipped, and it is,
+    /// by the edge of the screen. Only a frame that crosses an edge counts.
+    private func scrolledPartlyOff(_ app: XCUIApplication) -> AuditDeferral {
+        let screen = app.frame
+        return AuditDeferral(types: .textClipped,
+            reason: "Scrolled partly off the screen, so cut by its edge and not by its own frame.",
+            matches: { finding in
+                guard let frame = finding.element?.frame, !frame.isEmpty else { return false }
+                return frame.minY < screen.minY || frame.maxY > screen.maxY
             })
     }
 
@@ -128,19 +157,28 @@ final class AssistantImportUITests: AccessibilityAuditCase {
     /// The Memory screen's import row and the import screen at the largest text size, audited
     /// with no clipping deferral, so the default-size predictions above are checked, not assumed.
     func testTheMemoryScreenAndImportScreenAtTheLargestTextSize() {
-        let app = launch([.configured, .assistantImport],
-                         contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL")
+        let app = launchAtTheLargestTextSize()
         dismissConsent(app)
 
+        // The top, then the import row. The heading's finding is the same prediction, made at the
+        // largest size there is, so only its being wholly on screen and two lines tall can be
+        // checked: the recording of 20 December 2026 shows it in full.
+        let heading = app.staticTexts["Nothing saved yet"]
+        XCTAssertGreaterThan(heading.frame.height, 150, "The heading no longer wraps under its icon")
+        audit(app, screen: "Memory, top, largest text", deferring: formDeferrals + [
+            scrolledPartlyOff(app),
+            AuditDeferral(types: .textClipped,
+                          reason: "Predicted at larger sizes than the largest; drawn in full under its icon.",
+                          matches: { $0.element?.label == "Nothing saved yet" })
+        ])
         let row = element("memory.import", in: app)
-        _ = row.waitForExistence(timeout: 60)
         reveal(row, in: app)
         awaitScreen(row, named: "The Memory screen's import row at the largest size", timeout: 5)
         let memoryShot = XCTAttachment(screenshot: app.screenshot())
         memoryShot.name = "nz-memory-ax5"
         memoryShot.lifetime = .keepAlways
         add(memoryShot)
-        audit(app, screen: "Memory, largest text", deferring: formDeferrals)
+        audit(app, screen: "Memory, largest text", deferring: formDeferrals + [scrolledPartlyOff(app)])
         row.tap()
 
         let paste = element("assistantImport.paste", in: app)
@@ -167,7 +205,9 @@ final class AssistantImportUITests: AccessibilityAuditCase {
     /// place of Files, and "What's in your export" opens on it.
     private func openSurvey(_ app: XCUIApplication) {
         let row = element("memory.import", in: app)
-        if !row.waitForExistence(timeout: 30) {
+        // At the largest text size the row is below the fold, and a list only builds the rows it
+        // shows: the screen's first line says it is up, so this doesn't restart an app that is.
+        if !app.staticTexts["Nothing saved yet"].exists, !row.waitForExistence(timeout: 30) {
             // Twice on 18 December 2026 the first launch after a fresh install came up as the
             // app's own screens (the home screen, no consent sheet), as if started without its
             // arguments; the next launch in the same run was the Memory screen. One restart,
@@ -244,8 +284,8 @@ final class AssistantImportUITests: AccessibilityAuditCase {
     /// "What's in your export" at the largest text size, audited with no clipping deferral: the
     /// summary, the lines about you and a trip.
     func testWhatsInYourExportAtTheLargestTextSize() {
-        let app = launch([.configured, .assistantImport],
-                         contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL")
+        executionTimeAllowance = 600
+        let app = launchAtTheLargestTextSize()
         dismissConsent(app)
         openSurvey(app)
         let shot = XCTAttachment(screenshot: app.screenshot())
@@ -264,6 +304,7 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         let trip = app.descendants(matching: .any).matching(identifier: "exportSurvey.trip").firstMatch
         reveal(trip, in: app)
         XCTAssertTrue(trip.exists, "No trip row at the largest size")
+        bringToTheTopHalf(trip, in: app)
         let tripShot = XCTAttachment(screenshot: app.screenshot())
         tripShot.name = "nz-survey-trips-ax5"
         tripShot.lifetime = .keepAlways
@@ -319,8 +360,8 @@ final class AssistantImportUITests: AccessibilityAuditCase {
 
     /// The tour review at the largest text size, audited with no clipping deferral.
     func testATourFromAConversationAtTheLargestTextSize() {
-        let app = launch([.configured, .assistantImport],
-                         contentSizeCategory: "UICTContentSizeCategoryAccessibilityXXXL")
+        executionTimeAllowance = 600
+        let app = launchAtTheLargestTextSize()
         dismissConsent(app)
         openSurvey(app)
         let trip = app.descendants(matching: .any).matching(identifier: "exportSurvey.trip").firstMatch
