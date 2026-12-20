@@ -1,6 +1,6 @@
 # Plan CU — Voice Turn Latency & Instrumentation
 
-**Status: 🚧 P1 + P2 PR1 shipped 2026-08-22** ([#311](https://github.com/straff2002/OpenGlasses/pull/311), [#320](https://github.com/straff2002/OpenGlasses/pull/320)) — `TurnTimeline` + `TurnLedger` + `TurnRecorder` + the Developer-panel view, with the marking calls threaded through the Direct-mode turn path in `OpenGlassesApp`; `EndOfTurnPolicy`/`SpeechActivityGate`/`MicInputGain` behind the detector seam, none installed yet (27 tests). The two deliberate P1 exclusions stand (the realtime managers have no turn boundaries wired, so no realtime turn is recorded; no Direct spine can yet produce a negative `ttsLeadIn`). **P2 PR2 built 2026-11-24** behind `Config.acousticEndOfTurnEnabled`, **default off** (Developer panel › End of Speech): `SpeechHopChunker` (16 kHz resampling, converter rebuilt on a format change, per-route gain, exact 256 ms chunks with 64 samples of context, audio-clock times), `SileroSpeechActivityDetector` (render-thread intake under a lock, drop-oldest hand-off to one ordered consumer, transitions only to the main actor, soft-fail at load and at prediction), `SileroVADModel` (our own Core ML runner over the bundled model), `SpeechActivityGate.Configuration.silero` and the felt-delay step table. The model is vendored (~1 MB, MIT), with no Swift package and no network path. **Owed:** catalog sync for the new Developer strings; the VAD barge-in rider; the realtime managers; CU P5 device tuning (thresholds, false-cut rate).
+**Status: 🚧 P1 + P2 PR1 shipped 2026-08-22** ([#311](https://github.com/straff2002/OpenGlasses/pull/311), [#320](https://github.com/straff2002/OpenGlasses/pull/320)) — `TurnTimeline` + `TurnLedger` + `TurnRecorder` + the Developer-panel view, with the marking calls threaded through the Direct-mode turn path in `OpenGlassesApp`; `EndOfTurnPolicy`/`SpeechActivityGate`/`MicInputGain` behind the detector seam, none installed yet (27 tests). The two deliberate P1 exclusions stand (the realtime managers have no turn boundaries wired, so no realtime turn is recorded; no Direct spine can yet produce a negative `ttsLeadIn`). **P2 PR2 built 2026-11-24** behind `Config.acousticEndOfTurnEnabled`, **default off** (Developer panel › End of Speech): `SpeechHopChunker` (16 kHz resampling, converter rebuilt on a format change, per-route gain, exact 256 ms chunks with 64 samples of context, audio-clock times), `SileroSpeechActivityDetector` (render-thread intake under a lock, drop-oldest hand-off to one ordered consumer, transitions only to the main actor, soft-fail at load and at prediction), `SileroVADModel` (our own Core ML runner over the bundled model), `SpeechActivityGate.Configuration.silero` and the felt-delay step table. The model is vendored (~1 MB, MIT), with no Swift package and no network path. **Mid-sentence hold built 2026-12-20** (`UnfinishedSentence`, policy rule 5): behind the same switch, a sentence that stops on "and", "the" or "um" waits for the timer instead of the 0.4 s grace. **Owed:** catalog sync for the new Developer strings; the VAD barge-in rider; the realtime managers; CU P5 device tuning (thresholds, false-cut rate).
 
 Every Direct-mode turn pays a fixed floor of dead air before the model is even asked.
 `TranscriptionService` commits a turn on a silence timer whose window is
@@ -200,6 +200,28 @@ could be reviewed on its own terms.
   and never reaches `handleSpeechActivity`); the Silero detector feeds the policy's acoustic input.
   On that path both run from the same buffers and the policy arbitrates.
 
+**Mid-sentence hold, built 2026-12-20.** With the switch on, "send this to Max and…" followed by a
+breath was sent unfinished: the detector is right that the wearer went quiet, and 0.4 s later the turn
+was gone. `UnfinishedSentence` looks at the live transcript's last word, and rule 5 of
+`EndOfTurnPolicy` uses the answer.
+
+- **This is not the grammatical-completeness test rejected at the top of this plan.** That one would
+  have *ended* turns on a sentence that looked complete. This only ever makes the wait longer, so a
+  miss leaves today's behaviour and a false hit costs a wait, never a cut.
+- **The bound is the timer already in force.** The hold hands the turn back to the silence window
+  (2.0 s from the last partial, the wearer's chosen pause, or 6.0 s after a question), so this rule
+  never makes a turn end later than it would with the switch off. No new constant to tune.
+- **Word lists per recognition language:** English, French, Spanish, German, Italian, Portuguese and
+  Dutch. Any other language changes nothing. Words that also end ordinary speech are left out ("on",
+  "so", "at", German separable prefixes, Spanish "para"), and English "to", "of", "with", "from",
+  "for" and "into" don't count after a question word ("what's this made of"). None of the lists
+  has been checked by a native speaker or against real transcripts yet.
+- **Engines that transcribe on stop** (on-device SenseVoice, OpenAI) have no live words, so nothing
+  changes for them.
+- **Measured two ways.** `unfinishedHold` is a new end-of-turn reason: the hold ran out and nothing
+  came, which is what the rule costs. `TurnTimeline.heldMidSentence` with any other reason means the
+  wearer went on, which is a cut avoided. Both show in the Developer panel and are kept in the support trace.
+
 Owed from PR2: the catalog sync for the Developer panel strings; the barge-in rider below; the
 realtime managers; P5's device tuning and false-cut rate. One thing for P5 to watch: when the
 recognizer hears speech the detector never scores above onset (a very quiet talker), rule 4 holds
@@ -378,6 +400,8 @@ Needs hardware, and gates the shipped defaults:
   separately, never pooled.
 - False-cut rate: how often acoustic endpointing commits mid-sentence at the chosen threshold. This
   is the metric that can veto the feature; a latency win that cuts people off is not a win.
+- The mid-sentence hold: `heldMidSentence` turns the wearer finished against `unfinishedHold` turns
+  that only waited, per language, with real hesitations on both mic routes.
 - Detector cost: Neural Engine load, battery, thermal over a long session.
 - Route-change behaviour: converter rebuild across a glasses connect/disconnect mid-turn.
 - Pre-roll correctness (P4): the wake word never appears in the transcript, and a one-breath

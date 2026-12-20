@@ -27,8 +27,14 @@ enum ModelRoleWriter {
                 CloudSharingReview.shared.run(pickedModelId: id)
                 return .assistantChanged
             }
+            if role == .translation {
+                return setTranslation(.model(id))
+            }
             Config.setVisionRoleModelId(id)
             return .applied
+
+        case .translation(let choice):
+            return setTranslation(choice)
 
         case .visionAutomatic:
             Config.setVisionRoleModelId(nil)
@@ -68,6 +74,13 @@ enum ModelRoleWriter {
             Config.chooseRecognizer(preference)
             return .applied
         }
+    }
+
+    private static func setTranslation(_ choice: TranslationRoleChoice) -> Outcome {
+        Config.translationRole = choice
+        // Captions already running change over at once.
+        NotificationCenter.default.post(name: .captionBackendChanged, object: nil)
+        return .applied
     }
 
     private static var missingModel: Outcome {

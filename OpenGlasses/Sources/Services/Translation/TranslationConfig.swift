@@ -10,10 +10,33 @@ extension Config {
         set { UserDefaults.standard.set(newValue, forKey: "translationCaptionsEnabled") }
     }
 
-    /// BCP-47 code the captions render in.
+    /// BCP-47 code the captions render in. Until it is chosen, the phone's own language: someone sent
+    /// a tour may never open these settings (Plan OH).
     static var translationTargetLanguage: String {
-        get { UserDefaults.standard.string(forKey: "translationTargetLanguage") ?? "en" }
+        get { UserDefaults.standard.string(forKey: "translationTargetLanguage") ?? phoneLanguage }
         set { UserDefaults.standard.set(newValue, forKey: "translationTargetLanguage") }
+    }
+
+    private static var phoneLanguage: String {
+        let code = Locale.current.language.languageCode?.identifier ?? "en"
+        return TranslationLanguages.curated.contains { $0.code == code } ? code : "en"
+    }
+
+    /// The language people nearby are speaking (Plan OH), as a recogniser locale such as "vi-VN".
+    /// Nil works it out from what is heard, where something can.
+    static var heardLanguage: String? {
+        get { UserDefaults.standard.string(forKey: "translationHeardLanguage").flatMap { $0.isEmpty ? nil : $0 } }
+        set { UserDefaults.standard.set(newValue, forKey: "translationHeardLanguage") }
+    }
+
+    /// The Translation role. A model that is no longer saved reads as Automatic, as Vision's does.
+    static var translationRole: TranslationRoleChoice {
+        get {
+            let choice = TranslationRoleChoice(stored: UserDefaults.standard.string(forKey: "translationRole"))
+            if case .model(let id) = choice, !savedModels.contains(where: { $0.id == id }) { return .automatic }
+            return choice
+        }
+        set { UserDefaults.standard.set(newValue.stored, forKey: "translationRole") }
     }
 
     /// Show the source-language transcript as a secondary ribbon under each translated caption.
