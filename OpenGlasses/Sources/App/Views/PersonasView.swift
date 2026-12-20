@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Manage personas — each bundles a wake word, AI model, and system prompt.
 /// Multiple personas can be active simultaneously.
@@ -39,7 +40,7 @@ struct PersonasView: View {
                                         }
                                     }
                                 }
-                                Text("\"\(persona.wakePhrase)\"")
+                                Text(verbatim: persona.wakePhraseLine)
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)
@@ -120,8 +121,13 @@ struct PersonasView: View {
                 }
             }
         }
-        .fileImporter(isPresented: $importingProject, allowedContentTypes: [.json]) { result in
+        .fileImporter(isPresented: $importingProject, allowedContentTypes: [UTType(exportedAs: TourFile.typeIdentifier), .json]) { result in
             handleImport(result)
+        }
+        // A tour added from its review belongs in this list at once: an edit here saves the whole
+        // list, and an older copy would drop it.
+        .onReceive(appState.tourFiles.$stage) { stage in
+            if case .added = stage { personas = Config.savedPersonas }
         }
         .alert("Project import", isPresented: .constant(importMessage != nil)) {
             Button("OK") { importMessage = nil }
@@ -184,28 +190,26 @@ struct PersonasView: View {
             if case let .failure(error) = result { importMessage = error.localizedDescription }
             return
         }
-        let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        do {
-            let bundle = try ProjectBundleCodec.decode(Data(contentsOf: url))
+        // A tour goes to the review every received tour gets. Any other project is added here, with
+        // this phone's own model.
+        appState.tourFiles.open(url) { bundle in
+            let ours = bundle.usingThisPhone(modelId: Config.activeModelId, presetIds: Set(Config.savedPresets.map(\.id)))
             Task {
-                let imported = await ProjectExporter.importBundle(bundle, into: appState.documentStore)
+                let imported = await ProjectExporter.importBundle(ours, into: appState.documentStore)
                 personas = Config.savedPersonas
                 let name = imported.name
-                let documents = bundle.documents.count
+                let documents = appState.documentStore.documentCount(namespace: imported.id)
                 importMessage = documents == 1
                     ? String(localized: "Imported \"\(name)\" with 1 document.")
                     : String(localized: "Imported \"\(name)\" with \(documents) documents.")
             }
-        } catch {
-            importMessage = error.localizedDescription
         }
     }
 
     /// The row as VoiceOver reads it: name (and whether it is off), wake phrase, model.
     private func spokenLabel(for persona: Persona) -> String {
         let name = persona.name
-        let phrase = persona.wakePhrase
+        let phrase = persona.wakePhrase.isEmpty ? String(localized: "None") : persona.wakePhrase
         let model = modelName(for: persona.modelId)
         return persona.enabled
             ? String(localized: "\(name). Wake phrase: \(phrase). \(model)")
@@ -255,6 +259,7 @@ struct PersonaEditorView: View {
                         ForEach(wakePhrasePresets, id: \.self) { phrase in
                             Text(phrase.capitalized).tag(phrase)
                         }
+                        if wakePhrase.isEmpty { Text("None").tag("") }
                         if Config.isCustomWakePhrase(wakePhrase, presets: wakePhrasePresets) {
                             Text("Custom: \(wakePhrase)").tag(wakePhrase)
                         }

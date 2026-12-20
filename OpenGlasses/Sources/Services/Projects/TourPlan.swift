@@ -21,14 +21,18 @@ struct TourPlan: Codable, Equatable {
     /// `TourScope.planAgeNoticeWeeks`, so a price or an opening time is given as planned, not as
     /// current. Nil for a tour made here, which says nothing of its age.
     var plannedOn: Date?
+    /// What this phone remembers of sending or receiving the tour (Plan OG). Nil until either
+    /// happens, and never written into the file that is sent.
+    var share: TourShare?
 
     init(stops: [TourStop] = [], currentStopId: String? = nil, handMovedOn: Date? = nil,
-         provenance: TourProvenance? = nil, plannedOn: Date? = nil) {
+         provenance: TourProvenance? = nil, plannedOn: Date? = nil, share: TourShare? = nil) {
         self.stops = stops
         self.currentStopId = currentStopId
         self.handMovedOn = handMovedOn
         self.provenance = provenance
         self.plannedOn = plannedOn
+        self.share = share
     }
 
     /// The current stop: the one named by `currentStopId`, else the first, else nil for no stops.

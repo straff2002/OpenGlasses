@@ -23448,6 +23448,100 @@
         }
       }
     },
+    "%@ was added." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تمت إضافة %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se añadió %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se agregó %@."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a été ajouté."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hozzáadva: %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ è stato aggiunto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を追加しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@을(를) 추가했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is toegevoegd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ foi adicionado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавлено: %@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додано: %@."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ شامل کر دیا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加%@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加入%@。"
+          }
+        }
+      }
+    },
     "%@ was closed unresolved" : {
       "comment" : "Spoken list item: a job closed today without the fault fixed, and with no return visit or handover; the job is e.g. the Smith job.",
       "localizations" : {
@@ -59633,6 +59727,100 @@
         }
       }
     },
+    "%lld stops" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المحطات: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld paradas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld paradas"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld étapes"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld állomás"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tappe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ち寄り先%lldか所"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경유지 %lld개"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld etappes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld paradas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановок: %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинок: %lld"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld پڑاؤ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个站点"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個站點"
+          }
+        }
+      }
+    },
     "%lld stops it gave weren't in the conversation's text and were left out." : {
       "localizations" : {
         "ar" : {
@@ -72668,6 +72856,100 @@
         }
       }
     },
+    "1 stop" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المحطات: 1"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 parada"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 parada"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 étape"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 állomás"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 tappa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ち寄り先1か所"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경유지 1개"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 etappe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 parada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 остановка"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 зупинка"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 پڑاؤ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 个站点"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 個站點"
+          }
+        }
+      }
+    },
     "1 suggestion, shown beside its step below." : {
       "localizations" : {
         "ar" : {
@@ -84553,6 +84835,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關於他人的財務資訊不會被保留。"
+          }
+        }
+      }
+    },
+    "A name in this file read like an instruction to your assistant, so it was replaced." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كان أحد الأسماء في هذا الملف يبدو كتعليمات موجّهة إلى مساعدك، لذا استُبدل."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nombre de este archivo parecía una instrucción para tu asistente, así que se reemplazó."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nombre de este archivo parecía una instrucción para tu asistente, así que se reemplazó."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nom dans ce fichier ressemblait à une instruction destinée à votre assistant; il a donc été remplacé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fájlban az egyik név úgy hangzott, mint egy utasítás az asszisztensének, ezért le lett cserélve."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nome in questo file sembrava un’istruzione per il tuo assistente, quindi è stato sostituito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイル内の名前の1つがアシスタントへの指示のように読めたため、置き換えました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일에 있는 이름 하나가 어시스턴트에게 내리는 지시처럼 보여 다른 이름으로 바꿨습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een naam in dit bestand leek op een instructie aan uw assistent en is daarom vervangen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um nome neste arquivo parecia uma instrução para o seu assistente, então foi substituído."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одно из названий в этом файле было похоже на инструкцию для вашего ассистента, поэтому его заменили."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна з назв у цьому файлі була схожа на вказівку для вашого асистента, тому її замінено."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس فائل میں ایک نام آپ کے اسسٹنٹ کے لیے ہدایت جیسا تھا، اس لیے اسے بدل دیا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件中有一个名称看起来像是给助手的指令，因此已被替换。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此檔案中有一個名稱看起來像是給助手的指令，因此已被取代。"
           }
         }
       }
@@ -107224,6 +107600,100 @@
         }
       }
     },
+    "Add the tour without them" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة الجولة بدونها"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir el recorrido sin ellos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar el recorrido sin ellos"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter le circuit sans eux"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Túra hozzáadása ezek nélkül"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi il tour senza questi documenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それらのドキュメントなしでツアーを追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해당 문서 없이 투어 추가"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tour zonder die documenten toevoegen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar o roteiro sem eles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить тур без них"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати тур без них"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ٹور ان کے بغیر شامل کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不带这些文档添加行程"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不含這些文件，直接加入行程"
+          }
+        }
+      }
+    },
     "Add them whenever you like in Settings › Devices & Privacy › Glasses." : {
       "localizations" : {
         "ar" : {
@@ -107314,6 +107784,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你可以隨時在設定 › 裝置與隱私 › 眼鏡中加入。"
+          }
+        }
+      }
+    },
+    "Add this as a second copy" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة هذه كنسخة ثانية"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir como segunda copia"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar como segunda copia"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter comme deuxième copie"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hozzáadás második példányként"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi come seconda copia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2つ目のコピーとして追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 번째 사본으로 추가"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als tweede kopie toevoegen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar como segunda cópia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить как вторую копию"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати як другу копію"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسے دوسری کاپی کے طور پر شامل کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加为第二个副本"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入為第二份副本"
           }
         }
       }
@@ -107502,6 +108066,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從銘牌新增此型號…"
+          }
+        }
+      }
+    },
+    "Add this tour" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إضافة هذه الجولة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir este recorrido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agregar este recorrido"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter ce circuit"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Túra hozzáadása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi questo tour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーを追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 투어 추가"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze tour toevoegen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar este roteiro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить этот тур"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати цей тур"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ ٹور شامل کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加此行程"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入此行程"
           }
         }
       }
@@ -126230,6 +126888,100 @@
         }
       }
     },
+    "Another persona already uses this tour's wake phrase, so it gets none. You can give it one in Settings › Assistant › Personas." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستخدم شخصية أخرى عبارة التنبيه الخاصة بهذه الجولة، لذا لن تكون للجولة عبارة تنبيه. يمكنك تعيين واحدة لها في الإعدادات › المساعد › الشخصيات."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra persona ya usa la frase de activación de este recorrido, así que el recorrido no tendrá ninguna. Puedes asignarle una en Ajustes › Asistente › Personas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra persona ya usa la frase de activación de este recorrido, así que el recorrido no tendrá ninguna. Puedes asignarle una en Configuración › Asistente › Personas."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre personnage utilise déjà la phrase d’activation de ce circuit; le circuit n’en aura donc pas. Vous pouvez lui en donner une dans Réglages › Assistant › Personnages."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egy másik persona már használja a túra ébresztőkifejezését, ezért a túra nem kap ilyet. A Beállítások › Asszisztens › Personák részben megadhat neki egyet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’altra personalità usa già la frase di attivazione di questo tour, quindi il tour non ne avrà una. Puoi assegnargliela in Impostazioni › Assistente › Personalità."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーのウェイクフレーズは別のペルソナがすでに使っているため、このツアーには設定されません。設定 › アシスタント › ペルソナ で設定できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 페르소나가 이 투어의 웨이크 문구를 이미 사용하고 있어 이 투어에는 웨이크 문구가 지정되지 않습니다. 설정 › 어시스턴트 › 페르소나에서 지정할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een andere persona gebruikt de activeringszin van deze tour al, dus deze tour krijgt er geen. U kunt er een instellen via Instellingen › Assistent › Persona's."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outra persona já usa a frase de ativação deste roteiro, então ele fica sem nenhuma. Você pode definir uma em Configurações › Assistente › Personas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фраза активации этого тура уже используется другой персоной, поэтому у него её не будет. Задать фразу можно в разделе «Настройки › Ассистент › Персоны»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фразу активації цього туру вже використовує інша персона, тому в нього її не буде. Задати фразу можна в «Налаштування › Асистент › Персони»."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس ٹور کا ویک فریز پہلے ہی ایک اور پرسونا استعمال کر رہا ہے، اس لیے اسے کوئی ویک فریز نہیں ملے گا۔ آپ ترتیبات › اسسٹنٹ › پرسوناز میں اسے ایک دے سکتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个角色已在使用此行程的唤醒短语，因此此行程没有唤醒短语。你可以在“设置 › 助手 › 角色”中为它设置一个。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一個角色已在使用此行程的喚醒短語，因此此行程沒有喚醒短語。你可以在「設定 › 助理 › 角色」中為它設定一個。"
+          }
+        }
+      }
+    },
     "Answer" : {
       "localizations" : {
         "ar" : {
@@ -128208,6 +128960,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你傳送給的任何人都可以轉寄它。它會被標示為對你的組織保密。"
+          }
+        }
+      }
+    },
+    "Anyone you send this to can read it, change it and send it on. Pictures in your PDFs don't travel, only their text. They open it in Avenkin, with an AI of their own." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لكل من ترسل إليه هذا الملف أن يقرأه ويغيّره ويرسله إلى غيره. لا تُرسل الصور الموجودة في ملفات PDF، بل نصها فقط. يُفتح الملف في Avenkin، ويحتاج كل شخص إلى ذكاء اصطناعي خاص به."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquiera a quien se lo envíes puede leerlo, cambiarlo y reenviarlo. Las imágenes de tus PDF no se envían, solo su texto. Se abre en Avenkin, y cada uno usa su propia IA."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquiera a quien se lo envíes puede leerlo, cambiarlo y reenviarlo. Las imágenes de tus PDF no se envían, solo su texto. Se abre en Avenkin, y cada uno usa su propia IA."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute personne à qui vous l’envoyez peut le lire, le modifier et le transmettre. Les images de vos PDF ne sont pas envoyées, seulement leur texte. Le fichier s’ouvre dans Avenkin, et chacun utilise sa propre IA."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akinek elküldi, az elolvashatja, módosíthatja és továbbküldheti. A PDF-ekben lévő képek nem kerülnek bele, csak a szövegük. A címzett az Avenkinben nyitja meg, a saját AI-jával."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiunque lo riceva da te può leggerlo, modificarlo e inoltrarlo. Le immagini nei tuoi PDF non vengono incluse, solo il testo. Chi lo riceve lo apre in Avenkin, con la propria AI."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送った相手は誰でも、内容を読んだり、変更したり、ほかの人に送ったりできます。PDF内の画像は含まれず、テキストだけが送られます。相手はAvenkinで、自分のAIを使って開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받는 사람은 누구나 내용을 읽고, 변경하고, 다른 사람에게 보낼 수 있습니다. PDF의 이미지는 포함되지 않고 텍스트만 전달됩니다. 받는 사람은 Avenkin에서 자신의 AI로 투어를 엽니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iedereen aan wie u dit stuurt, kan het lezen, wijzigen en doorsturen. Afbeeldingen in uw pdf's gaan niet mee, alleen de tekst. De ontvanger opent het in Avenkin, met een eigen AI."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualquer pessoa que receber isto de você pode ler, alterar e repassar. As imagens dos seus PDFs não vão junto, só o texto. A pessoa abre no Avenkin, com a própria IA."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Любой, кому вы это отправите, сможет прочитать тур, изменить его и переслать дальше. Изображения из ваших PDF не передаются, только текст. Получатель открывает тур в Avenkin, используя собственный ИИ."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кожен, кому ви це надішлете, зможе прочитати тур, змінити його й переслати далі. Зображення з ваших PDF не передаються, лише текст. Одержувач відкриває тур в Avenkin, використовуючи власний ШІ."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ جسے بھی یہ بھیجیں گے وہ اسے پڑھ سکتا ہے، بدل سکتا ہے اور آگے بھیج سکتا ہے۔ آپ کی PDF فائلوں کی تصویریں ساتھ نہیں جاتیں، صرف ان کا متن جاتا ہے۔ وہ اسے Avenkin میں اپنے AI کے ساتھ کھولتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收到的人可以阅读、更改并转发此行程。PDF 中的图片不会一起发送，只发送文字。对方在 Avenkin 中打开，并使用自己的 AI。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收到的人可以閱讀、更改並轉傳此行程。PDF 中的圖片不會一起傳送，只傳送文字。對方在 Avenkin 中開啟，並使用自己的 AI。"
           }
         }
       }
@@ -514057,6 +514903,100 @@
         }
       }
     },
+    "No wake phrase" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد عبارة تنبيه"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin frase de activación"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin frase de activación"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune phrase d’activation"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs ébresztőkifejezés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna frase di attivazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウェイクフレーズなし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "웨이크 문구 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen activeringszin"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem frase de ativação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без фразы активации"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без фрази активації"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کوئی ویک فریز نہیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无唤醒短语"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有喚醒短語"
+          }
+        }
+      }
+    },
     "No Wi-Fi address available" : {
       "localizations" : {
         "ar" : {
@@ -531429,6 +532369,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有任何內容被記錄，工作保持開啟狀態。"
+          }
+        }
+      }
+    },
+    "Nothing is saved until you add it, and adding it doesn't start it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يُحفظ شيء حتى تضيفها، وإضافتها لا تبدؤها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guarda nada hasta que lo añadas, y añadirlo no lo inicia."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se guarda nada hasta que lo agregues, y agregarlo no lo inicia."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’est enregistré avant que vous l’ajoutiez, et l’ajouter ne le démarre pas."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semmi sem kerül mentésre, amíg hozzá nem adja, és a hozzáadás nem indítja el."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non viene salvato nulla finché non lo aggiungi, e aggiungerlo non lo avvia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加するまで何も保存されません。追加しても、ツアーは開始されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가하기 전까지는 아무것도 저장되지 않으며, 추가해도 투어가 시작되지는 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er wordt niets bewaard totdat u de tour toevoegt, en door hem toe te voegen start hij niet."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada é salvo até você adicioná-lo, e adicioná-lo não o inicia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока вы не добавите тур, ничего не сохраняется, а добавление его не запускает."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доки ви не додасте тур, нічого не зберігається, а додавання його не запускає."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جب تک آپ اسے شامل نہ کریں کچھ محفوظ نہیں ہوتا، اور شامل کرنے سے یہ شروع نہیں ہوتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你添加之前不会保存任何内容，添加后也不会自动开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你加入之前不會儲存任何內容，加入後也不會自動開始。"
           }
         }
       }
@@ -557410,6 +558444,100 @@
         }
       }
     },
+    "Open any of them to read it first. Answers about this tour will come from them." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح أيًا منها لقراءته أولًا. ستأتي الإجابات عن هذه الجولة منها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre cualquiera para leerlo primero. Las respuestas sobre este recorrido saldrán de ellos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre cualquiera para leerlo primero. Las respuestas sobre este recorrido saldrán de ellos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez n’importe lequel pour le lire d’abord. Les réponses sur ce circuit en proviendront."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bármelyiket megnyithatja, hogy előbb elolvassa. A túráról szóló válaszok ezekből származnak majd."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri uno qualsiasi dei documenti per leggerlo prima. Le risposte su questo tour si baseranno su di essi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どれでも開いて、先に内容を確認できます。このツアーについての回答は、これらのドキュメントをもとにします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문서를 열어 먼저 읽어 볼 수 있습니다. 이 투어에 관한 답변은 이 문서들을 바탕으로 합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open een document om het eerst te lezen. Antwoorden over deze tour komen uit deze documenten."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abra qualquer um deles para ler antes. As respostas sobre este roteiro virão deles."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откройте любой из них, чтобы сначала прочитать. Ответы об этом туре будут браться из них."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрийте будь-який із них, щоб спершу прочитати. Відповіді про цей тур братимуться з них."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پہلے پڑھنے کے لیے ان میں سے کوئی بھی کھولیں۔ اس ٹور کے بارے میں جواب انہی سے آئیں گے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以先打开任意一个阅读。有关此行程的回答将来自这些文档。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以先開啟任何一份閱讀。有關此行程的回答將來自這些文件。"
+          }
+        }
+      }
+    },
     "Open App" : {
       "localizations" : {
         "ar" : {
@@ -562991,6 +564119,100 @@
         }
       }
     },
+    "Open the one you have" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الجولة الموجودة لديك"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el que ya tienes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el que ya tienes"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir celui que vous avez"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A meglévő megnyitása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri quello che hai già"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでにあるツアーを開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기존 투어 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tour openen die u al hebt"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o que você já tem"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть имеющийся"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити наявний"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جو آپ کے پاس ہے اسے کھولیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开已有的行程"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟已有的行程"
+          }
+        }
+      }
+    },
     "Open the owning section in the app for the full record." : {
       "localizations" : {
         "ar" : {
@@ -563648,6 +564870,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "打開支援頁面"
+          }
+        }
+      }
+    },
+    "Open the tour" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الجولة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el recorrido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir el recorrido"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir le circuit"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Túra megnyitása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri il tour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツアーを開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투어 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tour openen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o roteiro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть тур"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити тур"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ٹور کھولیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开行程"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟行程"
           }
         }
       }
@@ -659934,6 +661250,100 @@
         }
       }
     },
+    "Remove it all" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إزالة الكل"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar todo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar todo"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout supprimer"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az összes eltávolítása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimuovi tutto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 제거"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles verwijderen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remover tudo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить всё"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити все"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سب ہٹا دیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部移除"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部移除"
+          }
+        }
+      }
+    },
     "Remove Licence" : {
       "localizations" : {
         "ar" : {
@@ -694941,6 +696351,100 @@
         }
       }
     },
+    "Saving the tour's documents" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ حفظ مستندات الجولة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando los documentos del recorrido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardando los documentos del recorrido"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrement des documents du circuit"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A túra dokumentumainak mentése"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvataggio dei documenti del tour"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツアーのドキュメントを保存中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투어 문서 저장 중"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documenten van de tour bewaren"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvando os documentos do roteiro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранение документов тура"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Збереження документів туру"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ٹور کی دستاویزات محفوظ ہو رہی ہیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在保存行程的文档"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在儲存行程的文件"
+          }
+        }
+      }
+    },
     "Saving…" : {
       "localizations" : {
         "ar" : {
@@ -695315,6 +696819,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "說「%1$@」或輕觸麥克風開始對話。"
+          }
+        }
+      }
+    },
+    "Say “%@” to start it once it's added." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قل «%@» لبدئها بعد إضافتها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di “%@” para iniciarlo una vez añadido."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di “%@” para iniciarlo una vez agregado."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dites « %@ » pour le démarrer une fois ajouté."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hozzáadás után ezzel indíthatja el: „%@”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di’ «%@» per avviarlo dopo averlo aggiunto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加したら、「%@」と言うと開始できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가한 후 “%@”라고 말하면 시작됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeg “%@” om de tour te starten zodra hij is toegevoegd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diga “%@” para iniciá-lo depois de adicionado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда тур будет добавлен, скажите «%@», чтобы начать его."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли тур буде додано, скажіть «%@», щоб почати його."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شامل ہونے کے بعد اسے شروع کرنے کے لیے “%@” کہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加后，说“%@”即可开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加入後，說「%@」即可開始。"
           }
         }
       }
@@ -720106,6 +721704,100 @@
         }
       }
     },
+    "Set up an AI" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعداد ذكاء اصطناعي"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar una IA"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar una IA"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurer une IA"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI beállítása"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura un’AI"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AIを設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 설정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een AI instellen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurar uma IA"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настроить ИИ"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Налаштувати ШІ"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI سیٹ اپ کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 AI"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 AI"
+          }
+        }
+      }
+    },
     "Set up Apple Home or Home Assistant first." : {
       "localizations" : {
         "ar" : {
@@ -725792,6 +727484,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "共享代理記憶（memory.md）。代理會在了解您的情況後更新此內容。"
+          }
+        }
+      }
+    },
+    "Shared tour" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جولة مُشارَكة"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorrido compartido"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorrido compartido"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circuit partagé"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megosztott túra"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tour condiviso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有されたツアー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유된 투어"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedeelde tour"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roteiro compartilhado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Присланный тур"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надісланий тур"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شیئر کیا گیا ٹور"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享的行程"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享的行程"
           }
         }
       }
@@ -747118,6 +748904,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "部分影片無法對人臉進行模糊處理，已被排除。"
+          }
+        }
+      }
+    },
+    "Some of this tour's documents couldn't be saved." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ بعض مستندات هذه الجولة."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron guardar algunos documentos de este recorrido."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron guardar algunos documentos de este recorrido."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certains documents de ce circuit n’ont pas pu être enregistrés."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A túra néhány dokumentumát nem sikerült menteni."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile salvare alcuni documenti di questo tour."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーの一部のドキュメントを保存できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 투어의 일부 문서를 저장할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommige documenten van deze tour konden niet worden bewaard."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar alguns documentos deste roteiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить некоторые документы этого тура."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти деякі документи цього туру."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس ٹور کی کچھ دستاویزات محفوظ نہیں ہو سکیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存此行程的部分文档。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存此行程的部分文件。"
           }
         }
       }
@@ -778487,6 +780367,100 @@
         }
       }
     },
+    "Stops" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المحطات"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paradas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paradas"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étapes"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Állomások"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tappe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ち寄り先"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경유지"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etappes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paradas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановки"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинки"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پڑاؤ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "站点"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "站點"
+          }
+        }
+      }
+    },
     "Stops (%lld)" : {
       "comment" : "A heading that says \"Stops\" and the number of stops in the tour.",
       "isCommentAutoGenerated" : true,
@@ -785571,6 +787545,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切換模型"
+          }
+        }
+      }
+    },
+    "Switch off anything you don't want to send, such as a booking or a copy of a passport." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أوقف أي شيء لا تريد إرساله، مثل حجز أو نسخة من جواز سفر."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactiva lo que no quieras enviar, como una reserva o una copia de un pasaporte."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactiva lo que no quieras enviar, como una reservación o una copia de un pasaporte."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivez tout ce que vous ne voulez pas envoyer, comme une réservation ou une copie de passeport."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapcsolja ki, amit nem szeretne elküldeni, például egy foglalást vagy egy útlevélmásolatot."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disattiva tutto ciò che non vuoi inviare, come una prenotazione o la copia di un passaporto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予約情報やパスポートのコピーなど、送りたくないものはオフにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예약 내역이나 여권 사본처럼 보내고 싶지 않은 항목은 끄세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schakel alles uit wat u niet wilt versturen, zoals een boeking of een kopie van een paspoort."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desative tudo o que você não quer enviar, como uma reserva ou a cópia de um passaporte."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключите всё, что не хотите отправлять, например бронирование или копию паспорта."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкніть усе, що не хочете надсилати, наприклад бронювання чи копію паспорта."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جو کچھ آپ نہیں بھیجنا چاہتے اسے آف کر دیں، جیسے بکنگ یا پاسپورٹ کی کاپی۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭你不想发送的内容，例如预订信息或护照复印件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉你不想傳送的內容，例如預訂資料或護照影本。"
           }
         }
       }
@@ -871574,6 +873642,100 @@
         }
       }
     },
+    "The tour file couldn't be written. Try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّرت كتابة ملف الجولة. حاول مرة أخرى."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo crear el archivo del recorrido. Inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo crear el archivo del recorrido. Inténtalo de nuevo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier du circuit n’a pas pu être créé. Réessayez."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A túrafájlt nem sikerült létrehozni. Próbálja újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile creare il file del tour. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ツアーファイルを書き出せませんでした。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "투어 파일을 만들 수 없습니다. 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het tourbestand kon niet worden gemaakt. Probeer het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível criar o arquivo do roteiro. Tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось записать файл тура. Попробуйте ещё раз."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося записати файл туру. Спробуйте ще раз."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ٹور کی فائل لکھی نہیں جا سکی۔ دوبارہ کوشش کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法写入行程文件。请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法寫入行程檔案。請再試一次。"
+          }
+        }
+      }
+    },
     "The trade sets the safety starter, the symptom headings and the questions the vault check asks. You can edit all of them." : {
       "localizations" : {
         "ar" : {
@@ -886979,6 +889141,194 @@
         }
       }
     },
+    "This file doesn't say who made it. Add it only if you know who sent it." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يذكر هذا الملف من أنشأه. لا تضفه إلا إذا كنت تعرف من أرسله."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no dice quién lo creó. Añádelo solo si sabes quién lo envió."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo no dice quién lo creó. Agrégalo solo si sabes quién lo envió."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier n’indique pas qui l’a créé. Ajoutez-le seulement si vous savez qui l’a envoyé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a fájl nem tartalmazza, ki készítette. Csak akkor adja hozzá, ha tudja, ki küldte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file non indica chi lo ha creato. Aggiungilo solo se sai chi lo ha inviato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルには作成者の情報がありません。送り主がわかる場合だけ追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일에는 만든 사람이 표시되어 있지 않습니다. 보낸 사람을 아는 경우에만 추가하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In dit bestand staat niet wie het heeft gemaakt. Voeg het alleen toe als u weet wie het heeft gestuurd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo não informa quem o criou. Adicione-o somente se você souber quem o enviou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле не указано, кто его создал. Добавляйте его, только если знаете, кто его отправил."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому файлі не вказано, хто його створив. Додавайте його, лише якщо знаєте, хто його надіслав."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس فائل میں نہیں بتایا گیا کہ اسے کس نے بنایا۔ اسے صرف تب شامل کریں جب آپ جانتے ہوں کہ یہ کس نے بھیجی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件未说明由谁创建。仅当你知道是谁发送的时才添加。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此檔案未說明由誰建立。只有在你知道是誰傳送的時候才加入。"
+          }
+        }
+      }
+    },
+    "This file is a project, not a tour. To add it, use Import project in Settings › Assistant › Personas." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الملف مشروع وليس جولة. لإضافته، استخدم «استيراد المشروع» في الإعدادات › المساعد › الشخصيات."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo es un proyecto, no un recorrido. Para añadirlo, usa Importar proyecto en Ajustes › Asistente › Personas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo es un proyecto, no un recorrido. Para agregarlo, usa Importar proyecto en Configuración › Asistente › Personas."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier est un projet, pas un circuit. Pour l’ajouter, utilisez Importer le projet dans Réglages › Assistant › Personnages."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a fájl projekt, nem túra. A hozzáadásához használja a Projekt importálása lehetőséget a Beállítások › Asszisztens › Personák részben."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file è un progetto, non un tour. Per aggiungerlo, usa Importa progetto in Impostazioni › Assistente › Personalità."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルはツアーではなくプロジェクトです。追加するには、設定 › アシスタント › ペルソナ の「プロジェクトをインポート」を使ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일은 투어가 아니라 프로젝트입니다. 추가하려면 설정 › 어시스턴트 › 페르소나에서 프로젝트 가져오기를 사용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bestand is een project, geen tour. Gebruik Project importeren in Instellingen › Assistent › Persona's om het toe te voegen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo é um projeto, não um roteiro. Para adicioná-lo, use Importar projeto em Configurações › Assistente › Personas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот файл — проект, а не тур. Чтобы добавить его, используйте «Импортировать проект» в разделе «Настройки › Ассистент › Персоны»."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей файл — проєкт, а не тур. Щоб додати його, скористайтеся «Імпортувати проєкт» у «Налаштування › Асистент › Персони»."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ فائل پروجیکٹ ہے، ٹور نہیں۔ اسے شامل کرنے کے لیے ترتیبات › اسسٹنٹ › پرسوناز میں “پروجیکٹ امپورٹ کریں” استعمال کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件是项目，不是行程。要添加它，请使用“设置 › 助手 › 角色”中的“导入项目”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此檔案是專案，不是行程。若要加入，請使用「設定 › 助理 › 角色」中的「匯入專案」。"
+          }
+        }
+      }
+    },
     "This file is too large to be a job. Job files are a few kilobytes." : {
       "localizations" : {
         "ar" : {
@@ -892199,6 +894549,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這不是對話模型，因此無法作為你的助理回答。請選擇聊天模型。"
+          }
+        }
+      }
+    },
+    "This isn't a tour file Avenkin can read." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا ليس ملف جولة يمكن لتطبيق Avenkin قراءته."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este no es un archivo de recorrido que Avenkin pueda leer."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este no es un archivo de recorrido que Avenkin pueda leer."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas un fichier de circuit qu’Avenkin peut lire."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez nem olyan túrafájl, amelyet az Avenkin be tud olvasni."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo non è un file di tour che Avenkin può leggere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これはAvenkinで読み取れるツアーファイルではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avenkin에서 읽을 수 있는 투어 파일이 아닙니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit is geen tourbestand dat Avenkin kan lezen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este não é um arquivo de roteiro que o Avenkin consiga ler."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не файл тура, который Avenkin может прочитать."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не файл туру, який Avenkin може прочитати."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ ایسی ٹور فائل نہیں جسے Avenkin پڑھ سکے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这不是 Avenkin 可以读取的行程文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這不是 Avenkin 可以讀取的行程檔案。"
           }
         }
       }
@@ -911390,6 +913834,476 @@
         }
       }
     },
+    "This tour file has something in it that Avenkin doesn't know (%@), so it wasn't opened." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتوي ملف الجولة هذا على شيء لا يعرفه Avenkin (%@)، لذا لم يُفتح."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo de recorrido contiene algo que Avenkin no reconoce (%@), así que no se abrió."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo de recorrido contiene algo que Avenkin no reconoce (%@), así que no se abrió."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier de circuit contient un élément qu’Avenkin ne connaît pas (%@); il n’a donc pas été ouvert."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a túrafájl olyasmit tartalmaz, amelyet az Avenkin nem ismer (%@), ezért nem nyílt meg."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file di tour contiene qualcosa che Avenkin non conosce (%@), quindi non è stato aperto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーファイルにはAvenkinが認識できないもの（%@）が含まれているため、開きませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 투어 파일에 Avenkin이 알지 못하는 항목(%@)이 있어 열지 않았습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit tourbestand bevat iets wat Avenkin niet kent (%@) en is daarom niet geopend."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo de roteiro contém algo que o Avenkin não conhece (%@), então não foi aberto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле тура есть то, чего Avenkin не знает (%@), поэтому он не был открыт."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому файлі туру є те, чого Avenkin не знає (%@), тому його не відкрито."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس ٹور فائل میں کچھ ایسا ہے جسے Avenkin نہیں جانتا (%@)، اس لیے اسے نہیں کھولا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程文件中包含 Avenkin 无法识别的内容（%@），因此未打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程檔案中包含 Avenkin 無法辨識的內容（%@），因此未開啟。"
+          }
+        }
+      }
+    },
+    "This tour file is damaged. Ask for it to be sent again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملف الجولة هذا تالف. اطلب إرساله مرة أخرى."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo de recorrido está dañado. Pide que te lo envíen de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo de recorrido está dañado. Pide que te lo envíen de nuevo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier de circuit est endommagé. Demandez qu’on vous le renvoie."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a túrafájl sérült. Kérje, hogy küldjék el újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file di tour è danneggiato. Chiedi che ti venga inviato di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーファイルは破損しています。もう一度送ってもらってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 투어 파일이 손상되었습니다. 다시 보내 달라고 요청하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit tourbestand is beschadigd. Vraag of het opnieuw kan worden gestuurd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo de roteiro está danificado. Peça para enviarem de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот файл тура повреждён. Попросите отправить его ещё раз."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей файл туру пошкоджено. Попросіть надіслати його ще раз."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ ٹور فائل خراب ہے۔ اسے دوبارہ بھیجنے کو کہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程文件已损坏。请让对方重新发送。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程檔案已損毀。請對方重新傳送。"
+          }
+        }
+      }
+    },
+    "This tour file is too large to open." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملف الجولة هذا أكبر من أن يُفتح."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo de recorrido es demasiado grande para abrirlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo de recorrido es demasiado grande para abrirlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier de circuit est trop volumineux pour être ouvert."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a túrafájl túl nagy a megnyitáshoz."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file di tour è troppo grande per essere aperto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーファイルは大きすぎるため開けません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 투어 파일은 너무 커서 열 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit tourbestand is te groot om te openen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo de roteiro é grande demais para ser aberto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот файл тура слишком большой, его нельзя открыть."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей файл туру завеликий, його не можна відкрити."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ ٹور فائل کھولنے کے لیے بہت بڑی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程文件太大，无法打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程檔案太大，無法開啟。"
+          }
+        }
+      }
+    },
+    "This tour has more than %lld documents, so it can't be opened or sent as one file." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عدد مستندات هذه الجولة أكبر من %lld، لذا لا يمكن فتحها أو إرسالها كملف واحد."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recorrido tiene más de %lld documentos, así que no se puede abrir ni enviar como un solo archivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recorrido tiene más de %lld documentos, así que no se puede abrir ni enviar como un solo archivo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce circuit compte plus de %lld documents; il ne peut donc pas être ouvert ni envoyé en un seul fichier."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a túra több mint %lld dokumentumot tartalmaz, ezért nem nyitható meg és nem küldhető el egyetlen fájlként."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo tour ha più di %lld documenti, quindi non può essere aperto o inviato come un unico file."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーにはドキュメントが%lld件を超えて含まれているため、1つのファイルとして開いたり送信したりできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 투어에는 문서가 %lld개 넘게 있어 하나의 파일로 열거나 보낼 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze tour heeft meer dan %lld documenten en kan daarom niet als één bestand worden geopend of verstuurd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este roteiro tem mais de %lld documentos, então não pode ser aberto nem enviado como um único arquivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом туре слишком много документов (максимум: %lld), поэтому его нельзя открыть или отправить одним файлом."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому турі забагато документів (максимум: %lld), тому його не можна відкрити чи надіслати одним файлом."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس ٹور میں %lld سے زیادہ دستاویزات ہیں، اس لیے اسے ایک فائل کے طور پر کھولا یا بھیجا نہیں جا سکتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程的文档超过 %lld 个，因此无法作为一个文件打开或发送。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程的文件超過 %lld 份，因此無法作為一個檔案開啟或傳送。"
+          }
+        }
+      }
+    },
+    "This tour has more than %lld stops, so it can't be opened or sent as one file." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عدد محطات هذه الجولة أكبر من %lld، لذا لا يمكن فتحها أو إرسالها كملف واحد."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recorrido tiene más de %lld paradas, así que no se puede abrir ni enviar como un solo archivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recorrido tiene más de %lld paradas, así que no se puede abrir ni enviar como un solo archivo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce circuit compte plus de %lld étapes; il ne peut donc pas être ouvert ni envoyé en un seul fichier."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a túra több mint %lld állomást tartalmaz, ezért nem nyitható meg és nem küldhető el egyetlen fájlként."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo tour ha più di %lld tappe, quindi non può essere aperto o inviato come un unico file."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーには立ち寄り先が%lldか所を超えて含まれているため、1つのファイルとして開いたり送信したりできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 투어에는 경유지가 %lld개 넘게 있어 하나의 파일로 열거나 보낼 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze tour heeft meer dan %lld etappes en kan daarom niet als één bestand worden geopend of verstuurd."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este roteiro tem mais de %lld paradas, então não pode ser aberto nem enviado como um único arquivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом туре слишком много остановок (максимум: %lld), поэтому его нельзя открыть или отправить одним файлом."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому турі забагато зупинок (максимум: %lld), тому його не можна відкрити чи надіслати одним файлом."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس ٹور میں %lld سے زیادہ پڑاؤ ہیں، اس لیے اسے ایک فائل کے طور پر کھولا یا بھیجا نہیں جا سکتا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程的站点超过 %lld 个，因此无法作为一个文件打开或发送。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程的站點超過 %lld 個，因此無法作為一個檔案開啟或傳送。"
+          }
+        }
+      }
+    },
     "This tour is in use" : {
       "comment" : "A label that indicates a tour is in use.",
       "isCommentAutoGenerated" : true,
@@ -911482,6 +914396,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此行程正在使用中"
+          }
+        }
+      }
+    },
+    "This tour is too large to send as one file. Leave out some of its documents." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه الجولة أكبر من أن تُرسل كملف واحد. استبعد بعض مستنداتها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recorrido es demasiado grande para enviarlo como un solo archivo. Deja fuera algunos de sus documentos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recorrido es demasiado grande para enviarlo como un solo archivo. Deja fuera algunos de sus documentos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce circuit est trop volumineux pour être envoyé en un seul fichier. Laissez de côté certains de ses documents."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a túra túl nagy ahhoz, hogy egyetlen fájlként elküldhető legyen. Hagyjon ki néhányat a dokumentumai közül."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo tour è troppo grande per essere inviato come un unico file. Escludi alcuni dei suoi documenti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーは大きすぎるため、1つのファイルとして送信できません。一部のドキュメントを外してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 투어는 너무 커서 하나의 파일로 보낼 수 없습니다. 일부 문서를 제외하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze tour is te groot om als één bestand te versturen. Laat enkele documenten weg."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este roteiro é grande demais para ser enviado como um único arquivo. Deixe alguns documentos de fora."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот тур слишком большой, чтобы отправить его одним файлом. Исключите некоторые документы."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей тур завеликий, щоб надіслати його одним файлом. Вилучіть деякі документи."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ ٹور ایک فائل کے طور پر بھیجنے کے لیے بہت بڑا ہے۔ اس کی کچھ دستاویزات چھوڑ دیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程太大，无法作为一个文件发送。请去掉部分文档。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程太大，無法作為一個檔案傳送。請略過部分文件。"
           }
         }
       }
@@ -911674,6 +914682,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此行程由他人簽發，無法轉傳。"
+          }
+        }
+      }
+    },
+    "This tour was sent from a newer version of Avenkin. Update the app, then open it again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُرسلت هذه الجولة من إصدار أحدث من Avenkin. حدّث التطبيق، ثم افتحها مرة أخرى."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recorrido se envió desde una versión más reciente de Avenkin. Actualiza la app y vuelve a abrirlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este recorrido se envió desde una versión más reciente de Avenkin. Actualiza la app y vuelve a abrirlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce circuit a été envoyé à partir d’une version plus récente d’Avenkin. Mettez l’application à jour, puis ouvrez-le de nouveau."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ezt a túrát az Avenkin újabb verziójából küldték. Frissítse az alkalmazást, majd nyissa meg újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo tour è stato inviato da una versione più recente di Avenkin. Aggiorna l’app, poi aprilo di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーは新しいバージョンのAvenkinから送信されました。アプリをアップデートしてから、もう一度開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 투어는 더 최신 버전의 Avenkin에서 보낸 것입니다. 앱을 업데이트한 다음 다시 여세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze tour is verstuurd vanuit een nieuwere versie van Avenkin. Werk de app bij en open de tour opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este roteiro foi enviado de uma versão mais recente do Avenkin. Atualize o app e abra-o novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот тур отправлен из более новой версии Avenkin. Обновите приложение и откройте его снова."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей тур надіслано з новішої версії Avenkin. Оновіть застосунок і відкрийте його знову."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ ٹور Avenkin کے نئے ورژن سے بھیجا گیا تھا۔ ایپ اپ ڈیٹ کریں، پھر اسے دوبارہ کھولیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程由更新版本的 Avenkin 发送。请更新应用，然后重新打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此行程由較新版本的 Avenkin 傳送。請更新 App，然後重新開啟。"
           }
         }
       }
@@ -924554,6 +927656,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "行程"
+          }
+        }
+      }
+    },
+    "Tours can't be sent or received while Medical Compliance mode is on." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن إرسال الجولات أو استلامها أثناء تفعيل وضع الامتثال الطبي."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pueden enviar ni recibir recorridos mientras el modo Cumplimiento médico está activado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pueden enviar ni recibir recorridos mientras el modo Cumplimiento médico está activado."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est impossible d’envoyer ou de recevoir des circuits lorsque le mode Conformité médicale est activé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Túrák nem küldhetők és nem fogadhatók, amíg az Orvosi megfelelőség mód be van kapcsolva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è possibile inviare o ricevere tour mentre la modalità Conformità medica è attiva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "医療コンプライアンスモードがオンの間は、ツアーを送受信できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "의료 규정 준수 모드가 켜져 있는 동안에는 투어를 보내거나 받을 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tours kunnen niet worden verstuurd of ontvangen zolang de modus Medische naleving aan staat."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível enviar nem receber roteiros enquanto o modo Conformidade Médica estiver ativado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Туры нельзя отправлять и получать, пока включён режим медицинского соответствия."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тури не можна надсилати й отримувати, поки ввімкнено режим медичної відповідності."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میڈیکل کمپلائنس موڈ آن ہونے کے دوران ٹور بھیجے یا وصول نہیں کیے جا سکتے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启医疗合规模式时，无法发送或接收行程。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "醫療合規模式開啟時，無法傳送或接收行程。"
           }
         }
       }
@@ -956019,98 +959215,96 @@
         }
       }
     },
-    "Using a tour makes it the active persona, so its card appears on Home and questions are answered from its documents. Sending it shares the tour with its documents as one file, which another phone imports from Personas in Settings (search for Personas)." : {
-      "comment" : "A description of the benefits of using and sending a tour.",
-      "isCommentAutoGenerated" : true,
+    "Using a tour makes it the active persona, so its card appears on Home and questions are answered from its documents. Sending it makes one file with the stops and the documents you choose. The other person opens it in Avenkin and looks through it before adding it." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "استخدام جولة يجعلها الشخصية النشطة، فتظهر بطاقتها في «الرئيسية» وتُجاب الأسئلة من مستنداتها. وإرسالها يشارك الجولة مع مستنداتها كملف واحد، يستورده هاتف آخر من «الشخصيات» في «الإعدادات» (ابحث عن «الشخصيات»)."
+            "value" : "استخدام جولة يجعلها الشخصية النشطة، فتظهر بطاقتها في «الرئيسية» وتُجاب الأسئلة من مستنداتها. ويؤدي إرسالها إلى إنشاء ملف واحد يضم المحطات والمستندات التي تختارها. يفتحه الشخص الآخر في Avenkin ويراجعه قبل إضافته."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar un recorrido lo convierte en la persona activa, así que su tarjeta aparece en Inicio y las preguntas se responden con sus documentos. Enviarlo comparte el recorrido con sus documentos como un solo archivo, que otro móvil importa desde Personas en Ajustes (busca Personas)."
+            "value" : "Usar un recorrido lo convierte en la persona activa, así que su tarjeta aparece en Inicio y las preguntas se responden con sus documentos. Enviarlo crea un solo archivo con las paradas y los documentos que elijas. Quien lo recibe lo abre en Avenkin y lo revisa antes de añadirlo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar un recorrido lo convierte en la persona activa, así que su tarjeta aparece en Inicio y las preguntas se responden con sus documentos. Enviarlo comparte el recorrido con sus documentos como un solo archivo, que otro celular importa desde Personas en Configuración (busca Personas)."
+            "value" : "Usar un recorrido lo convierte en la persona activa, así que su tarjeta aparece en Inicio y las preguntas se responden con sus documentos. Enviarlo crea un solo archivo con las paradas y los documentos que elijas. Quien lo recibe lo abre en Avenkin y lo revisa antes de agregarlo."
           }
         },
         "fr-CA" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utiliser un circuit en fait le personnage actif : sa carte apparaît dans Accueil et les questions sont répondues à partir de ses documents. L’envoyer partage le circuit avec ses documents en un seul fichier, qu’un autre téléphone importe depuis Personnages dans Réglages (cherchez Personnages)."
+            "value" : "Utiliser un circuit en fait le personnage actif : sa carte apparaît dans Accueil et les questions sont répondues à partir de ses documents. L’envoyer crée un seul fichier avec les étapes et les documents que vous choisissez. L’autre personne l’ouvre dans Avenkin et le parcourt avant de l’ajouter."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A túra használata aktív personává teszi, így a kártyája megjelenik az Otthon képernyőn, és a kérdésekre a dokumentumaiból érkezik válasz. Küldéskor a túra a dokumentumaival együtt egyetlen fájlként kerül megosztásra, amelyet egy másik telefon a Beállítások Personák részében importál (keressen rá: Personák)."
+            "value" : "A túra használata aktív personává teszi, így a kártyája megjelenik az Otthon képernyőn, és a kérdésekre a dokumentumaiból érkezik válasz. Küldéskor egyetlen fájl készül az állomásokkal és a kiválasztott dokumentumokkal. A másik személy az Avenkinben nyitja meg, és átnézi, mielőtt hozzáadja."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usare un tour lo rende la personalità attiva, quindi la sua scheda compare in Home e alle domande si risponde con i suoi documenti. Inviarlo condivide il tour con i suoi documenti come un unico file, che un altro telefono importa da Personalità nelle Impostazioni (cerca Personalità)."
+            "value" : "Usare un tour lo rende la personalità attiva, quindi la sua scheda compare in Home e alle domande si risponde con i suoi documenti. Inviarlo crea un unico file con le tappe e i documenti che scegli. L’altra persona lo apre in Avenkin e lo esamina prima di aggiungerlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ツアーを使うと、そのツアーが有効なペルソナになり、カードがホームに表示され、質問にはそのドキュメントから回答します。送信すると、ツアーとドキュメントが1つのファイルとして共有され、別のiPhoneでは 設定 の ペルソナ から読み込めます（ペルソナ で検索）。"
+            "value" : "ツアーを使うと、そのツアーが有効なペルソナになり、カードがホームに表示され、質問にはそのドキュメントから回答します。送信すると、立ち寄り先と選んだドキュメントが1つのファイルになります。相手はAvenkinで開き、内容を確認してから追加します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "투어를 사용하면 활성 페르소나가 되어 홈에 카드가 표시되고, 질문에 투어의 문서로 답변합니다. 보내면 투어와 문서가 하나의 파일로 공유되며, 다른 휴대폰에서는 설정의 페르소나에서 가져올 수 있습니다(페르소나 검색)."
+            "value" : "투어를 사용하면 활성 페르소나가 되어 홈에 카드가 표시되고, 질문에 투어의 문서로 답변합니다. 보내면 경유지와 선택한 문서가 하나의 파일로 만들어집니다. 받는 사람은 Avenkin에서 파일을 열어 살펴본 후 추가합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een tour gebruiken maakt hem de actieve persona, zodat de kaart ervan op Thuis verschijnt en vragen worden beantwoord vanuit de documenten. Versturen deelt de tour met de documenten als één bestand, dat een andere telefoon importeert via Persona's in Instellingen (zoek op Persona's)."
+            "value" : "Een tour gebruiken maakt hem de actieve persona, zodat de kaart ervan op Thuis verschijnt en vragen worden beantwoord vanuit de documenten. Versturen maakt één bestand met de etappes en de documenten die u kiest. De ander opent het in Avenkin en bekijkt het voordat die het toevoegt."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar um roteiro o torna a persona ativa, então o cartão dele aparece em Casa e as perguntas são respondidas com os documentos dele. Enviá-lo compartilha o roteiro com os documentos como um único arquivo, que outro telefone importa em Personas nas Configurações (pesquise Personas)."
+            "value" : "Usar um roteiro o torna a persona ativa, então o cartão dele aparece em Casa e as perguntas são respondidas com os documentos dele. Enviá-lo cria um único arquivo com as paradas e os documentos que você escolher. A outra pessoa o abre no Avenkin e confere tudo antes de adicioná-lo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Использование тура делает его активной персоной: его карточка появляется на экране «Главная», а на вопросы отвечают по его документам. При отправке тур вместе с документами передаётся одним файлом, который другой телефон импортирует в разделе «Персоны» в Настройках (найдите «Персоны» в поиске)."
+            "value" : "Использование тура делает его активной персоной: его карточка появляется на экране «Главная», а на вопросы отвечают по его документам. При отправке создаётся один файл с остановками и выбранными вами документами. Получатель открывает его в Avenkin и просматривает, прежде чем добавить."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Використання туру робить його активною персоною: його картка з’являється на екрані «Головна», а на запитання відповідають за його документами. Під час надсилання тур разом із документами передається одним файлом, який інший телефон імпортує в розділі «Персони» в Налаштуваннях (знайдіть «Персони» в пошуку)."
+            "value" : "Використання туру робить його активною персоною: його картка з’являється на екрані «Головна», а на запитання відповідають за його документами. Під час надсилання створюється один файл із зупинками та вибраними вами документами. Одержувач відкриває його в Avenkin і переглядає, перш ніж додати."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ٹور استعمال کرنے سے یہ فعال پرسونا بن جاتا ہے، اس لیے اس کا کارڈ “ہوم” پر نظر آتا ہے اور سوالوں کے جواب اس کی دستاویزات سے آتے ہیں۔ اسے بھیجنے سے ٹور اپنی دستاویزات سمیت ایک فائل کے طور پر شیئر ہوتا ہے، جسے دوسرا فون “ترتیبات” میں “پرسوناز” سے امپورٹ کرتا ہے (“پرسوناز” تلاش کریں)۔"
+            "value" : "ٹور استعمال کرنے سے یہ فعال پرسونا بن جاتا ہے، اس لیے اس کا کارڈ “ہوم” پر نظر آتا ہے اور سوالوں کے جواب اس کی دستاویزات سے آتے ہیں۔ اسے بھیجنے سے پڑاؤ اور آپ کی منتخب کردہ دستاویزات کی ایک فائل بنتی ہے۔ دوسرا شخص اسے Avenkin میں کھولتا ہے اور شامل کرنے سے پہلے دیکھ لیتا ہے۔"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用行程会将其设为当前角色，因此它的卡片会出现在主页上，问题会根据其文档回答。发送行程会将行程及其文档作为一个文件共享，另一部手机可以从设置中的角色导入（搜索“角色”）。"
+            "value" : "使用行程会将其设为当前角色，因此它的卡片会出现在主页上，问题会根据其文档回答。发送行程会生成一个文件，其中包含站点和你选择的文档。对方在 Avenkin 中打开并查看后，再决定是否添加。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用行程會將其設為目前角色，因此它的卡片會出現在主畫面上，問題會根據其文件回答。傳送行程會將行程及其文件作為一個檔案分享，另一支手機可以從設定中的角色匯入（搜尋「角色」）。"
+            "value" : "使用行程會將其設為目前角色，因此它的卡片會出現在主畫面上，問題會根據其文件回答。傳送行程會產生一個檔案，其中包含站點和你選擇的文件。對方在 Avenkin 中開啟並查看後，再決定是否加入。"
           }
         }
       }
@@ -990923,6 +994117,100 @@
         }
       }
     },
+    "Whether a tour somebody sends may be added on this phone" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما إذا كان يمكن إضافة جولة يرسلها شخص ما على هذا الهاتف"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si se puede añadir en este móvil un recorrido que alguien envíe"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si se puede agregar en este celular un recorrido que alguien envíe"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si un circuit envoyé par quelqu’un peut être ajouté sur ce téléphone"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hozzáadható-e ezen a telefonon egy valaki által küldött túra"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se un tour inviato da qualcuno può essere aggiunto su questo telefono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このiPhoneで、誰かから送られたツアーを追加できるかどうか"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 휴대폰에서 다른 사람이 보낸 투어를 추가할 수 있는지 여부"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Of een tour die iemand stuurt op deze telefoon mag worden toegevoegd"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se um roteiro enviado por alguém pode ser adicionado neste telefone"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно ли добавлять на этом телефоне тур, присланный кем-то"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чи можна додавати на цьому телефоні тур, надісланий кимось"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آیا اس فون پر کسی کا بھیجا ہوا ٹور شامل کیا جا سکتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "是否可以在这部手机上添加他人发送的行程"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "是否可以在這支手機上加入他人傳送的行程"
+          }
+        }
+      }
+    },
     "Whether parts used are sent back to the stock system" : {
       "localizations" : {
         "ar" : {
@@ -1002993,6 +1006281,100 @@
         }
       }
     },
+    "You already have this tour." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لديك هذه الجولة بالفعل."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya tienes este recorrido."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya tienes este recorrido."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez déjà ce circuit."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a túra már megvan Önnek."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai già questo tour."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーはすでにあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 있는 투어입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U hebt deze tour al."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você já tem este roteiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас уже есть этот тур."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас уже є цей тур."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ ٹور آپ کے پاس پہلے سے موجود ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已有此行程。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已有此行程。"
+          }
+        }
+      }
+    },
     "You already have update %lld of this handover." : {
       "localizations" : {
         "ar" : {
@@ -1004028,6 +1007410,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你可以隨時在「我的一天」設定中更改此項。"
+          }
+        }
+      }
+    },
+    "You can read this tour and move through its stops now. To ask questions about it, set up an AI first." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك قراءة هذه الجولة والتنقل بين محطاتها الآن. لطرح أسئلة عنها، أعدّ ذكاءً اصطناعيًا أولًا."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya puedes leer este recorrido y avanzar por sus paradas. Para hacer preguntas sobre él, primero configura una IA."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya puedes leer este recorrido y avanzar por sus paradas. Para hacer preguntas sobre él, primero configura una IA."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez dès maintenant lire ce circuit et parcourir ses étapes. Pour poser des questions à son sujet, configurez d’abord une IA."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A túrát már most elolvashatja, és végighaladhat az állomásain. Ha kérdezni szeretne róla, előbb állítson be egy AI-t."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi già leggere questo tour e scorrere le sue tappe. Per fare domande sul tour, configura prima un’AI."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このツアーを読んだり、立ち寄り先を順に見たりすることは今すぐできます。ツアーについて質問するには、先にAIを設定してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 이 투어를 읽고 경유지를 차례로 살펴볼 수 있습니다. 투어에 관해 질문하려면 먼저 AI를 설정하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U kunt deze tour nu al lezen en de etappes doorlopen. Stel eerst een AI in om er vragen over te stellen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você já pode ler este roteiro e percorrer as paradas. Para fazer perguntas sobre ele, configure uma IA primeiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы уже можете читать этот тур и переходить по его остановкам. Чтобы задавать о нём вопросы, сначала настройте ИИ."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви вже можете читати цей тур і переходити між його зупинками. Щоб ставити запитання про нього, спершу налаштуйте ШІ."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ ابھی یہ ٹور پڑھ سکتے ہیں اور اس کے پڑاؤ دیکھتے جا سکتے ہیں۔ اس کے بارے میں سوال پوچھنے کے لیے پہلے AI سیٹ اپ کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你现在就可以阅读此行程并浏览各个站点。要询问有关它的问题，请先设置 AI。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你現在就可以閱讀此行程並瀏覽各個站點。若要詢問有關它的問題，請先設定 AI。"
           }
         }
       }
@@ -1019614,6 +1023090,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的組織已在這支手機上關閉從另一個助理匯入記憶。"
+          }
+        }
+      }
+    },
+    "Your organisation has turned off receiving tours on this phone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أوقفت مؤسستك استلام الجولات على هذا الهاتف."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu organización desactivó la recepción de recorridos en este móvil."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu organización desactivó la recepción de recorridos en este celular."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre organisation a désactivé la réception de circuits sur ce téléphone."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A szervezete kikapcsolta a túrák fogadását ezen a telefonon."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua organizzazione ha disattivato la ricezione di tour su questo telefono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "組織により、このiPhoneではツアーの受け取りがオフになっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조직에서 이 휴대폰의 투어 받기를 꺼 두었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw organisatie heeft het ontvangen van tours op deze telefoon uitgeschakeld."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua organização desativou o recebimento de roteiros neste telefone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша организация отключила получение туров на этом телефоне."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша організація вимкнула отримання турів на цьому телефоні."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کی تنظیم نے اس فون پر ٹور وصول کرنا آف کر دیا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的组织已在这部手机上关闭接收行程。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的機構已在這支手機上關閉接收行程。"
           }
         }
       }

@@ -356,6 +356,89 @@ final class WakeWordListenerRecoveryTests: XCTestCase {
         service.removeAudioBufferConsumer(id: "dictation")
     }
 
+    /// Build 858: a press of the glasses' capture button played the tone and heard nothing. The
+    /// turn found the listener's engine running and reused it with the recognizer still on it;
+    /// dictation ended that recognizer, the listener restarted itself 300 ms later and ended the
+    /// dictation. A turn that reuses the engine stands the recognizer down, and the listener's own
+    /// restart stays off until the turn's end asks for it.
+    func testATurnOnTheListenersRunningEngineStandsTheRecognizerDown() async throws {
+        try await startHealthyListener()
+
+        try await service.ensureAudioEngineRunning()      // the start of a button's turn
+        harness.graph = ListenerGraphSnapshot(engineRunning: true, tapInstalled: true,
+                                              recognition: .none)
+        XCTAssertFalse(service.isListening)
+        XCTAssertEqual(service.deliberatePause, .sharedEngine)
+        XCTAssertEqual(harness.count(.cleanup), 0, "the engine stays up for the dictation")
+
+        try await service.autoStartListening()            // what restarted over the question
+        XCTAssertEqual(harness.count(.startRecognition), 0)
+
+        try await service.startListening()                // the end of the turn
+        XCTAssertEqual(harness.count(.startRecognition), 1)
+        XCTAssertTrue(service.isListening)
+        XCTAssertNil(service.deliberatePause)
+    }
+
+    /// Dictation asks for the same thing itself, for the callers that start one without the turn's
+    /// start sequence: a barge-in, the watch, an agent's question.
+    func testDictationStandsTheRecognizerDownWhoeverStartedIt() async throws {
+        try await startHealthyListener()
+        service.yieldRecognizerToTurn()
+        XCTAssertFalse(service.isListening)
+        XCTAssertEqual(service.deliberatePause, .sharedEngine)
+    }
+
+    func testDictationClaimsNothingWhenNobodyWantsTheListener() async throws {
+        service.yieldRecognizerToTurn()
+        XCTAssertNil(service.deliberatePause, "push-to-talk: the listener never ran")
+
+        try await startHealthyListener()
+        service.stopListening()
+        service.yieldRecognizerToTurn()
+        XCTAssertNil(service.deliberatePause, "stopped outright")
+    }
+
+    /// The hands-free link a turn asked for can arrive as a new device. Recovering from it put the
+    /// session back on the idle mic and started the listener over the question.
+    func testTheGlassesMicArrivingUnderATurnIsLeftToTheTurn() async throws {
+        try await startHealthyListener()
+        try await service.ensureAudioEngineRunning()
+        harness.graph = ListenerGraphSnapshot(engineRunning: true, tapInstalled: true,
+                                              recognition: .none)
+        XCTAssertTrue(service.turnOwnsCapture)
+        var reconnected = 0
+        service.onBluetoothReconnected = { reconnected += 1 }
+
+        service.bluetoothMicReturned()
+
+        XCTAssertEqual(reconnected, 1, "the app still hears that the glasses are back")
+        XCTAssertEqual(service.deliberatePause, .sharedEngine, "the turn keeps its claim")
+        let restarted = await poll(until: { self.harness.count(.startRecognition) > 0 }, timeout: 0.8)
+        XCTAssertFalse(restarted)
+    }
+
+    func testAClaimOnAnEngineThatDiedIsNotATurnsCapture() async throws {
+        try await startHealthyListener()
+        try await service.ensureAudioEngineRunning()
+        harness.graph = ListenerGraphSnapshot()
+        XCTAssertFalse(service.turnOwnsCapture, "the reconnect must be free to recover")
+    }
+
+    /// The end of the turn takes the claim with the engine, so a re-arm that fails leaves the
+    /// automatic recoveries able to bring the listener back.
+    func testTheEndOfATurnDropsItsClaim() async throws {
+        try await startHealthyListener()
+        try await service.ensureAudioEngineRunning()
+
+        service.stopConversationEngine(listenerWanted: true)
+        XCTAssertNil(service.deliberatePause)
+
+        try await service.autoStartListening()
+        XCTAssertEqual(harness.count(.startRecognition), 1)
+        XCTAssertTrue(service.isListening)
+    }
+
     /// A deliberate pause is a claim on a *running* graph. When a route flap takes the engine, the
     /// claim is void — otherwise the automatic restart stands off for a consumer whose engine no
     /// longer exists, and nothing is listening and nothing is feeding the consumers either.
