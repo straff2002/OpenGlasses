@@ -16,6 +16,7 @@ import SwiftUI
 /// live line so it re-reads only for a user who has chosen to hold focus there.
 struct AmbientCaptionOverlay: View {
     @ObservedObject var captionService: AmbientCaptionService
+    var micMuted = false
 
     /// Bumped after a rename so chip labels re-resolve (the registry itself isn't observable).
     @State private var registryVersion = 0
@@ -55,9 +56,12 @@ struct AmbientCaptionOverlay: View {
         Binding(get: { renameSpeakerId != nil }, set: { if !$0 { renameSpeakerId = nil } })
     }
 
+    /// The two-way split is up, which has its own line for a side nobody has spoken on yet.
+    private var showsTwoWay: Bool { Config.translationTwoWayEnabled && captionService.translationActive }
+
     var body: some View {
         VStack(spacing: 4) {
-            if Config.translationTwoWayEnabled, captionService.translationActive {
+            if showsTwoWay {
                 // Two-way conversation split (BY P3): the interlocutor's leg on top (their
                 // language), the wearer's leg below — each side reads their own half.
                 twoWayLeg(wearer: false)
@@ -69,6 +73,17 @@ struct AmbientCaptionOverlay: View {
                 // Recent history: the newest line bright, the ones before it faded, and the view
                 // following the newest unless the wearer has scrolled back (Plan KP P5).
                 historyScroll
+            }
+
+            // Nothing said yet: say captions are running, rather than draw an empty panel.
+            if captionService.currentCaption.isEmpty,
+               micMuted || (captionService.captionHistory.isEmpty && !showsTwoWay) {
+                Text(micMuted ? "Your microphone is muted." : "Listening for people talking…")
+                    .font(.system(size: historySize))
+                    .foregroundStyle(OGTheme.onMedia)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 8)
             }
 
             // Current live caption

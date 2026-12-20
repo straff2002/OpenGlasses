@@ -58,10 +58,10 @@ final class HUDLauncher {
 
     /// Plan LC §6: the Now Playing card — what the Music app has loaded (nil: nothing) and its
     /// transport. Both wired by AppState. **Call `nowPlaying` only to draw the card**, never to
-    /// build Today or the Menu: it asks the Music app's player and waits for the answer on the main
-    /// thread, the only thread Apple lets a music player be used on. On a build-802 phone, opening
-    /// the menu was still waiting when the system ended the app for not responding.
-    var nowPlaying: (() -> HUDNowPlaying?)?
+    /// build Today or the Menu: it asks the Music app, which can take its full time limit to say
+    /// nothing. On a build-802 phone, where the question had no limit, opening the menu was still
+    /// waiting when the system ended the app for not responding.
+    var nowPlaying: (() async -> HUDNowPlaying?)?
     var mediaTransport: ((HUDMediaAction) -> Void)?
     /// How long after a transport press the card is drawn again, so it shows the new state.
     var mediaRefreshDelay: TimeInterval = 0.4
@@ -246,8 +246,7 @@ final class HUDLauncher {
         if nowPlaying != nil {
             branches.append(HUDItem(id: "branch:media", label: HUDNowPlayingBuilder.title, icon: .music,
                                     style: .secondary) { [weak self] in
-                guard let self else { return }
-                self.router.push(self.nowPlayingScreen())
+                Task { await self?.openNowPlaying() }
             })
         }
         // Plan LC §6: the Home Assistant favourites, while there are any.
@@ -273,10 +272,20 @@ final class HUDLauncher {
     // MARK: - Now Playing and Home (Plan LC §6)
 
     /// The Now Playing card as it stands now.
-    func nowPlayingScreen() -> HUDScreen {
-        HUDNowPlayingBuilder.screen(nowPlaying?()) { [weak self] action in
+    func nowPlayingScreen() async -> HUDScreen {
+        let playing = await nowPlaying?()
+        return HUDNowPlayingBuilder.screen(playing) { [weak self] action in
             self?.media(action)
         }
+    }
+
+    /// The card goes up once the Music app has answered or run out of time, and only if the wearer is
+    /// still on the menu they pressed it from.
+    private func openNowPlaying() async {
+        let depth = router.menuDepth
+        let screen = await nowPlayingScreen()
+        guard router.isPresentingMenu, router.menuDepth == depth else { return }
+        router.push(screen)
     }
 
     private func media(_ action: HUDMediaAction) {
@@ -288,7 +297,11 @@ final class HUDLauncher {
         // Drawn again once the player has moved, and only while the card is still the top screen.
         after(mediaRefreshDelay) { [weak self] in
             guard let self, HUDNowPlayingBuilder.isNowPlaying(self.router.currentScreen) else { return }
-            self.router.replaceTop(self.nowPlayingScreen())
+            Task {
+                let screen = await self.nowPlayingScreen()
+                guard HUDNowPlayingBuilder.isNowPlaying(self.router.currentScreen) else { return }
+                self.router.replaceTop(screen)
+            }
         }
     }
 

@@ -126,6 +126,9 @@ enum UITestSupport {
         /// Plan NO P2: the report screen on made-up reports, opened by a button in place of the
         /// app's screens. Nothing is read, and nothing can be sent (`UITestReportScreen`).
         case reportScreen = "-OGUITestReportScreen"
+        /// Plan OG P1: buttons that hand the app an invented tour file, as a messenger would, in
+        /// place of the app's screens. Its review and everything after are the shipping ones.
+        case tourFile = "-OGUITestTourFile"
         /// Plan ND P2: with `freshInstall`, the first run walks the managed route for an invented
         /// company that offers ChatGPT and the on-device model and pins no model. A profile is signed
         /// by a key this build cannot hold, so no enrolment is faked: only the route's inputs are the

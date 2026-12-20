@@ -370,6 +370,9 @@ struct OpenGlassesApp: App {
                         .environmentObject(appState)
                 } else if UITestSupport.isSet(.reportScreen) {
                     UITestReportScreen()
+                } else if UITestSupport.isSet(.tourFile) {
+                    UITestTourFile()
+                        .environmentObject(appState)
                 } else {
                     RootView()
                         .environmentObject(appState)
@@ -430,6 +433,10 @@ struct OpenGlassesApp: App {
                 JobFileReviewHost(service: appState.jobFiles) {
                     appState.openJobs(.list)
                 }
+
+                // A tour somebody sent (Plan OG P1), opened from Messages, Mail, WhatsApp, Files or
+                // AirDrop, or picked in Personas. Nothing is kept before its review's button.
+                TourFileReviewHost(service: appState.tourFiles, appState: appState)
 
                 // A spreadsheet of van stock, opened from Mail or Files or picked on the Van Stock
                 // screen (Plan IH P3). Reading it changes nothing — this raises the review, and its
@@ -586,6 +593,11 @@ struct OpenGlassesApp: App {
                         Task { @MainActor in appState.jobFiles.open(url) }
                         return
                     }
+                    // A tour somebody sent (Plan OG P1). Files only, like a job file.
+                    if TourFileService.isTourFile(url) {
+                        Task { @MainActor in appState.tourFiles.open(url) }
+                        return
+                    }
                     // An `.ogcase` (Plan KM P1–P3). A job handover sent to this phone's owner as
                     // an expert opens in Assisting mode — read-only, kept apart, needing no Field
                     // Assist. An expert's time reply or coaching steps go to the job that sent the
@@ -643,6 +655,12 @@ struct OpenGlassesApp: App {
                     if url.isFileURL, url.pathExtension.lowercased() == "json",
                        let data = AddOnIngest.readFile(url), AddOnIngest.looksLikeAddOn(data) {
                         Task { @MainActor in appState.addOnInstall.receive(data, origin: .installed(via: .file)) }
+                        return
+                    }
+                    // A tour sent by an earlier version, whose file is plain JSON (Plan OG P1).
+                    // Looked at before the team-learning intake, which refuses any other JSON.
+                    if TourFileService.isProjectJSON(url) {
+                        Task { @MainActor in appState.tourFiles.open(url) }
                         return
                     }
                     // A team-learning bundle (Plan FP P3), opened as a copy like a job file. Any
@@ -1663,6 +1681,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Mirrors `talkThrough.isRunning` for the idle listener's plan and the taps, without creating
     /// the service. Written only by the session's `onRunningChanged`.
     var talkThroughRunning = false
+    /// The Captions button and its spoken phrases, and the microphone and screen captions need while
+    /// they run. Lazy because it needs the services below.
+    lazy var captionsController: CaptionsController = makeCaptionsController()
 
     /// Start a live-hints session (Plan MO). The entry point P2's Home card, session sheet and voice
     /// command call. The first start ever raises the first-run sheet and starts from it.
@@ -2666,6 +2687,7 @@ class AppState: ObservableObject, AppStateProtocol {
             speak: { [weak self] line in
                 Task { await self?.speechService.speak(line, source: .job) }
             }))
+        tourFiles.connect(.live(store: documentStore))
         // The blur the phone-sourced evidence goes through. Wired here rather than constructed
         // with the service, because `privacyFilter` is built alongside it and a filter that is
         // merely absent would fail every attachment closed.
@@ -3053,6 +3075,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// A job file handed to the app, while it is being reviewed (Plan FO P3c). Nothing reaches
     /// `upcomingJobs` without the technician's tap on its sheet.
     let jobFiles = JobFileService()
+    /// A tour somebody sent, while it is being reviewed (Plan OG P1). Nothing is kept without the
+    /// button on its sheet.
+    let tourFiles = TourFileService()
     /// "Record experience" on the phone and in the car (Plan IM P1). Its seams are in
     /// `AppState+ExperienceRecorder.swift`.
     lazy var experienceRecorder: ExperienceRecorder = makeExperienceRecorder()
@@ -3651,8 +3676,9 @@ class AppState: ObservableObject, AppStateProtocol {
         // transcribed into the wearer's caption history (no voice processing on this capture path)
         // and then flowing into summaries, Spotlight and Brain, plus the plain fact that nobody
         // reads one sentence while hearing another. Narration keeps watching; only the ear yields.
-        ambientCaptions.onTranscribingChanged = { active in
+        ambientCaptions.onTranscribingChanged = { [weak self] active in
             SceneNarrationService.shared.noteInterruption(.ambientCaptions, active: active)
+            self?.captionsController.transcribingChanged(active)
         }
         // Plan KP P5: a stopped session is kept only if the wearer turned Keep caption sessions
         // on, and never in Medical Compliance mode; the store decides. Nothing else reads it.
@@ -5639,9 +5665,12 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan LC §6: Now Playing (the Music app's player) and the Home Assistant favourites, under
         // the launcher's Menu. A favourite the confirmation floor holds (a lock, a garage door) asks
         // first through the shared consent surface — the approval card on the lens.
-        hudLauncher.nowPlaying = { [weak self] in HUDNowPlaying(self?.lensMediaPlayer.nowPlaying()) }
+        hudLauncher.nowPlaying = { [weak self] in
+            guard let self else { return nil }
+            return HUDNowPlaying(reading: await self.lensMediaPlayer.nowPlaying())
+        }
         hudLauncher.mediaTransport = { [weak self] action in
-            guard let player = self?.lensMediaPlayer else { return }
+            guard let player = self?.lensMediaPlayer, player.isAnswering else { return }
             switch action {
             case .previous: player.skipToPrevious()
             case .toggle: player.isPlaying ? player.pause() : player.play()
@@ -5665,7 +5694,7 @@ class AppState: ObservableObject, AppStateProtocol {
         hudLauncher.switchPersona = { [weak self] persona in
             guard let self else { return }
             self.activePersona = persona
-            Config.setActiveModelId(persona.modelId)
+            Config.adoptPersonaModel(persona.modelId)
             Config.setActivePresetId(persona.presetId)
         }
         hudLauncher.activePersonaId = { [weak self] in self?.activePersona?.id }
@@ -8847,6 +8876,13 @@ class AppState: ObservableObject, AppStateProtocol {
                 await self.resumeListeningOrReturnToWakeWord()
                 return true
             },
+            // "Start captions", "captions off". Whole utterances only, like live hints'.
+            VoiceCommandHandler(label: "captions") { [weak self] text in
+                guard let self, await self.handleCaptionsVoiceCommand(text) else { return false }
+                PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("captions"))
+                await self.resumeListeningOrReturnToWakeWord()
+                return true
+            },
             // Teleprompter (Phase 2): while a session is running it owns the display, so
             // "next/back/pause/resume/restart/faster/slower/stop" drive the prompter rather than
             // the LLM. Checked first since it's a focused, full-screen mode.
@@ -11053,9 +11089,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// their selected local model).
     func applyPersonaRouting(_ persona: Persona) {
         activePersona = persona
-        if !persona.modelId.isEmpty {
-            Config.setActiveModelId(persona.modelId)
-        }
+        Config.adoptPersonaModel(persona.modelId)
         applyActivePresetChange(persona.presetId, clearActivePersona: false)
     }
 

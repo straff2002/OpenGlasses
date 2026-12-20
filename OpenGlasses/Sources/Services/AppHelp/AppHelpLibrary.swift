@@ -77,7 +77,7 @@ extension AppHelp {
               String(localized: "Use the camera or image picker on the conversation. Allow camera access if prompted. Ask the assistant to read text or a code, or choose a vision-capable model for a question about the scene.")),
         .init("translation", .capture, String(localized: "Translate or start captions"),
               "start captions|stop captions|translate a conversation|start translation|turn on subtitles|change translation language|spoken interpreter",
-              String(localized: "Choose the source and target languages under Translation. Open captions or the interpreter where available. Use the session’s stop control when you finish. Enable Keep Caption Sessions before a session you want to review later."),
+              String(localized: "Choose the source and target languages under Translation. Press Captions on the Home buttons, or say “start captions”, for text of what people near you are saying. Use the session’s stop control when you finish. Enable Keep Caption Sessions before a session you want to review later."),
               setting: "translation"),
         .init("record", .capture, String(localized: "Start or stop a recording"),
               "start recording|stop recording|record audio|record a meeting|find a recording|record a conversation|record video|find recordings",
