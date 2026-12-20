@@ -3,6 +3,7 @@
 A separate iOS app, `com.openglasses.speechenginebench`, that plays the same clips to several speech
 recognisers on a real iPhone and writes what each heard, how long it took and what it cost. Nothing
 here is part of Avenkin, and Avenkin does not link the package it uses.
+The 2026-12-20 results and recommendation are in `research_notes/speech_engines_on_iphone.md`.
 
 | Engine name | What it is |
 |---|---|

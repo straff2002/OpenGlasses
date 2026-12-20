@@ -219,7 +219,7 @@ def main():
 
     if "--misses" in sys.argv:
         name = option("--misses", "")
-        for g in by.get(("synthetic", "accuracy"), []) + by.get(("recordings", "accuracy"), []):
+        for g in [g for k, gs in by.items() if k[1] == "accuracy" for g in gs]:
             if g["engine"] == name:
                 for r in g["rows"]:
                     hyp = (r.get("outcome") or {}).get("text", "")
