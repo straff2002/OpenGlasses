@@ -91,8 +91,8 @@ final class FirstRunDefaultsTests: XCTestCase {
         }
     }
 
-    func testAnthropicCopyAlsoOffersTheAccountSignIn() {
+    func testAnthropicCopyOffersNoAccountSignIn() {
         let message = LLMProvider.anthropic.missingCredentialMessage
-        XCTAssertTrue(message.contains("sign in with Claude"), message)
+        XCTAssertFalse(message.lowercased().contains("sign in"), message)
     }
 }

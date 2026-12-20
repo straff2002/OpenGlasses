@@ -146,6 +146,8 @@ final class OrgAIModelTests: XCTestCase {
         XCTAssertEqual(anthropic.keyProblem("sk-proj-123"), "Anthropic keys start with sk-ant-")
         XCTAssertNotNil(anthropic.keyProblem("  "))
         XCTAssertNil(anthropic.keyProblem("sk-ant-abc"))
+        XCTAssertEqual(anthropic.keyProblem("sk-ant-oat-abc"),
+                       "That's a Claude sign-in token, not an API key. Create a key at console.anthropic.com.")
     }
 
     // MARK: - Enrolment

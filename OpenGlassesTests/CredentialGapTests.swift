@@ -47,7 +47,7 @@ final class CredentialGapTests: XCTestCase {
     func testAMissingCredentialIsMissingAndNamesWhatToFix() {
         let cases: [(LLMProvider, String, CredentialGap.Credential)] = [
             (.chatgpt, "", .account), (.geminiVertex, "", .account),
-            (.anthropic, "", .account), (.xai, "", .account),
+            (.anthropic, "", .key), (.xai, "", .account),
             (.anthropic, "sk-test", .key), (.xai, "xai-test", .key),
             (.openai, "", .key), (.gemini, "", .key), (.groq, "", .key), (.deepseek, "", .key),
             (.mistral, "", .key), (.zai, "", .key), (.qwen, "", .key), (.minimax, "", .key),
@@ -94,7 +94,7 @@ final class CredentialGapTests: XCTestCase {
     }
 
     func testAWhitespaceKeyIsNoKey() {
-        XCTAssertEqual(CredentialGap.classify(notConnected, model: model(.anthropic, key: "  \n"))?.credential,
+        XCTAssertEqual(CredentialGap.classify(notConnected, model: model(.xai, key: "  \n"))?.credential,
                        .account)
     }
 
@@ -238,26 +238,26 @@ final class CredentialGapTests: XCTestCase {
     }
 
     func testTheFingerprintReadsTheProvidersOwnAccount() {
-        func connected(_ provider: LLMProvider, claude: Bool = false, chatgpt: Bool = false,
-                   google: Bool = false, xai: Bool = false) -> Bool {
-            CredentialNoticeLatch.Fingerprint(provider: provider, hasKey: false, claudeConnected: claude,
-                                              chatgptConnected: chatgpt, googleConnected: google,
+        func connected(_ provider: LLMProvider, chatgpt: Bool = false, google: Bool = false,
+                       xai: Bool = false) -> Bool {
+            CredentialNoticeLatch.Fingerprint(provider: provider, hasKey: false, chatgptConnected: chatgpt,
+                                              googleConnected: google,
                                               xaiConnected: xai).accountConnected
         }
         XCTAssertTrue(connected(.chatgpt, chatgpt: true))
-        XCTAssertFalse(connected(.chatgpt, claude: true, google: true, xai: true))
-        XCTAssertTrue(connected(.anthropic, claude: true))
+        XCTAssertFalse(connected(.chatgpt, google: true, xai: true))
+        XCTAssertFalse(connected(.anthropic, chatgpt: true, google: true, xai: true), "Claude takes a key only")
         XCTAssertTrue(connected(.geminiVertex, google: true))
         XCTAssertTrue(connected(.xai, xai: true))
-        XCTAssertFalse(connected(.groq, claude: true, chatgpt: true, google: true, xai: true))
+        XCTAssertFalse(connected(.groq, chatgpt: true, google: true, xai: true))
     }
 
     // MARK: - The status card's row
 
-    private func prompt(_ model: ModelConfig?, claude: Bool = false, chatgpt: Bool = false,
-                        google: Bool = false, xai: Bool = false) -> CredentialSignInPrompt? {
-        CredentialSignInPrompt.resolve(model: model, claudeConnected: claude, chatgptConnected: chatgpt,
-                                       googleConnected: google, xaiConnected: xai)
+    private func prompt(_ model: ModelConfig?, chatgpt: Bool = false, google: Bool = false,
+                        xai: Bool = false) -> CredentialSignInPrompt? {
+        CredentialSignInPrompt.resolve(model: model, chatgptConnected: chatgpt, googleConnected: google,
+                                       xaiConnected: xai)
     }
 
     func testTheRowAsksForWhatIsMissing() {
@@ -265,17 +265,14 @@ final class CredentialGapTests: XCTestCase {
         XCTAssertNil(prompt(model(.chatgpt), chatgpt: true))
         XCTAssertEqual(prompt(model(.geminiVertex))?.title, "Sign in to Gemini")
         XCTAssertNil(prompt(model(.geminiVertex), google: true))
-        XCTAssertEqual(prompt(model(.anthropic))?.title, "Sign in to Claude")
-        XCTAssertNil(prompt(model(.anthropic), claude: true))
-        XCTAssertNil(prompt(model(.anthropic, key: "sk-test")))
         XCTAssertEqual(prompt(model(.xai))?.title, "Sign in to xAI")
         XCTAssertNil(prompt(model(.xai), xai: true))
         XCTAssertNil(prompt(model(.xai, key: "xai-test")))
-        for provider in [LLMProvider.openai, .gemini, .groq, .deepseek, .mistral, .zai, .qwen,
+        for provider in [LLMProvider.anthropic, .openai, .gemini, .groq, .deepseek, .mistral, .zai, .qwen,
                          .minimax, .openrouter] {
             XCTAssertEqual(prompt(model(provider))?.title, "Add a key for \(provider.serviceName)")
             XCTAssertNil(prompt(model(provider, key: "test")))
-            XCTAssertNil(prompt(model(provider, key: "test"), claude: true, chatgpt: true))
+            XCTAssertNil(prompt(model(provider, key: "test"), chatgpt: true))
         }
         XCTAssertEqual(prompt(model(.groq))?.credential, .key)
         XCTAssertEqual(prompt(model(.chatgpt))?.credential, .account)
@@ -287,7 +284,7 @@ final class CredentialGapTests: XCTestCase {
         XCTAssertNil(prompt(model(.appleOnDevice)))
         XCTAssertNil(prompt(nil))
         // Another account being connected does not stand in for this one.
-        XCTAssertNotNil(prompt(model(.chatgpt), claude: true, google: true, xai: true))
+        XCTAssertNotNil(prompt(model(.chatgpt), google: true, xai: true))
     }
 
     // MARK: - The hop carries the error

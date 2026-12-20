@@ -181,15 +181,11 @@ final class OAuthRedirectTests: XCTestCase {
         XCTAssertNil(OAuthRedirect("not a url"))
     }
 
-    /// The two shipping clients, checked against their actual constants: one can be answered
-    /// locally, the other ends on a provider-hosted page and keeps its paste step.
-    func testShippingClientsResolveToTheExpectedPaths() throws {
+    /// The shipping client, checked against its actual constants: the app can answer it locally.
+    func testTheShippingClientResolvesToTheExpectedPath() throws {
         let chatgpt = try XCTUnwrap(OAuthRedirect(ChatGPTOAuth.redirectURI))
         XCTAssertTrue(chatgpt.isLoopback)
         XCTAssertEqual(chatgpt.port, LoopbackCallbackServer.defaultPort)
         XCTAssertEqual(chatgpt.path, LoopbackCallbackServer.defaultCallbackPath)
-
-        let claude = try XCTUnwrap(OAuthRedirect(ClaudeOAuth.redirectURI))
-        XCTAssertFalse(claude.isLoopback)
     }
 }

@@ -248,7 +248,6 @@ enum NetworkRoute: String, CaseIterable, Sendable {
     case supplierCard
 
     // MARK: Account linking
-    case claudeOAuthToken
     case chatGPTOAuthToken
     case googleOAuthToken
     case xaiOAuthToken
@@ -333,7 +332,6 @@ extension NetworkRoute {
         case .fhirExport: return "Write an export to the operator's own FHIR record system."
         case .fhirConnectionTest: return "Health-check the FHIR base URL the operator entered. The saved credential goes only to the address it was saved with."
         case .clinicStockRecord: return "Sign in to the clinic's own Microsoft 365, then add a clinic's stock rows — day, line, lot, kind, quantity, waste reason and a row key, never a person — to the two tables of the one workbook the clinic chose, and read them back to show the shared count."
-        case .claudeOAuthToken: return "Exchange or refresh an OAuth token for the model provider account."
         case .chatGPTOAuthToken: return "Exchange or refresh an OAuth token for the model provider account."
         case .googleOAuthToken: return "Exchange or refresh an OAuth token for the linked Google account."
         case .xaiOAuthToken: return "Discover the sign-in endpoints, then exchange or refresh an OAuth token for the xAI account."
@@ -427,7 +425,7 @@ extension NetworkRoute {
             return [.healthFact, .credential]
         case .clinicStockRecord:
             return [.inventoryRows, .credential]
-        case .claudeOAuthToken, .chatGPTOAuthToken, .googleOAuthToken, .xaiOAuthToken:
+        case .chatGPTOAuthToken, .googleOAuthToken, .xaiOAuthToken:
             return [.credential]
         case .mcpGlassesListener:
             return [.promptText, .frame]
@@ -453,7 +451,7 @@ extension NetworkRoute {
              .webRTCBrowserStreaming,
              .fhirExport, .fhirConnectionTest, .clinicStockRecord:
             return .userConfiguredCloud
-        case .claudeOAuthToken, .chatGPTOAuthToken, .googleOAuthToken, .xaiOAuthToken,
+        case .chatGPTOAuthToken, .googleOAuthToken, .xaiOAuthToken,
              .localModelRepositoryMetadata, .localModelDownload, .ttsVoiceModelDownload,
              .asrModelDownload, .fingerspellingModelDownload, .searchModelDownload, .localizationCatalogDownload,
              .clawHubCatalog, .vaultPackCatalog, .weatherAttributionMark, .licenceSeatLease, .teamLearningPortal,
@@ -612,7 +610,6 @@ extension NetworkRoute {
         case .fhirExport: return ["MedicalExportService"]
         case .fhirConnectionTest: return ["MedicalExportService"]
         case .clinicStockRecord: return ["URLSessionClinicWorkbookTransport"]
-        case .claudeOAuthToken: return ["ClaudeOAuthService"]
         case .chatGPTOAuthToken: return ["ChatGPTOAuthService"]
         case .googleOAuthToken: return ["GoogleOAuthService"]
         case .xaiOAuthToken: return ["XAIOAuthService"]

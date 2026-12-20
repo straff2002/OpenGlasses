@@ -3,18 +3,18 @@ import XCTest
 
 final class ModelFormValidationTests: XCTestCase {
     private func canAdd(_ provider: LLMProvider, key: String = "", model: String = "model",
-                        url: String = "http://mac.local:11434/v1", claude: Bool = false,
-                        chatgpt: Bool = false, google: Bool = false) -> Bool {
+                        url: String = "http://mac.local:11434/v1", chatgpt: Bool = false,
+                        google: Bool = false) -> Bool {
         ModelFormValidation.canAdd(
             provider: provider, model: model, baseURL: url, apiKey: key,
-            claudeConnected: claude, chatgptConnected: chatgpt, googleConnected: google
+            chatgptConnected: chatgpt, googleConnected: google
         )
     }
 
     func testAccountProvidersFollowTheirOwnConnectionState() {
         XCTAssertFalse(canAdd(.chatgpt))
         XCTAssertTrue(canAdd(.chatgpt, chatgpt: true))
-        XCTAssertFalse(canAdd(.chatgpt, key: "stale-key", claude: true, google: true))
+        XCTAssertFalse(canAdd(.chatgpt, key: "stale-key", google: true))
         XCTAssertFalse(canAdd(.geminiVertex))
         XCTAssertTrue(canAdd(.geminiVertex, google: true))
         XCTAssertFalse(canAdd(.geminiVertex, key: "stale-key", chatgpt: true))
@@ -23,10 +23,9 @@ final class ModelFormValidationTests: XCTestCase {
         XCTAssertFalse(canAdd(.geminiVertex, google: false))
     }
 
-    func testClaudeAcceptsEitherAuthenticationRoute() {
+    func testClaudeTakesAKeyOnly() {
         XCTAssertFalse(canAdd(.anthropic))
         XCTAssertTrue(canAdd(.anthropic, key: "key"))
-        XCTAssertTrue(canAdd(.anthropic, claude: true))
         XCTAssertFalse(canAdd(.anthropic, chatgpt: true, google: true))
     }
 
@@ -38,7 +37,7 @@ final class ModelFormValidationTests: XCTestCase {
 
     func testAPIProvidersStillRequireAKeyEvenWithAccountsConnected() {
         for provider: LLMProvider in [.openai, .gemini, .groq, .deepseek, .mistral, .zai, .qwen, .minimax, .xai, .openrouter] {
-            XCTAssertFalse(canAdd(provider, key: " \n", claude: true, chatgpt: true, google: true), provider.rawValue)
+            XCTAssertFalse(canAdd(provider, key: " \n", chatgpt: true, google: true), provider.rawValue)
             XCTAssertTrue(canAdd(provider, key: "key"), provider.rawValue)
         }
     }
@@ -46,7 +45,7 @@ final class ModelFormValidationTests: XCTestCase {
     func testModelsAndEditableEndpointsMustBeUsable() {
         // Local may be blank (`testOnlyALocalModelMayBeBlank`).
         for provider in LLMProvider.allCases where provider != .local {
-            XCTAssertFalse(canAdd(provider, key: "key", model: " \n", claude: true,
+            XCTAssertFalse(canAdd(provider, key: "key", model: " \n",
                                   chatgpt: true, google: true), provider.rawValue)
         }
         for url in ["", "mac.local:11434", "file:///tmp/model", "https://"] {

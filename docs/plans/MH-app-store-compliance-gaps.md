@@ -14,9 +14,10 @@ offer ("1 week free, then $4.99/month"). P1 built 2026-11-19 (headless): **Repor
 every stored assistant reply opens the support report scoped to that one turn
 (`ReportedReplyScope`), never offered in a private conversation; `support.html` publishes the route
 and the review notes carry the four lines. Owed: the catalog sync for P0's and P1's strings, and the
-P4 device pass. P2–P4 not started; P2's copyright line now uses the legal name, SKUNKWORKS NZ
+P4 device pass. P3's Claude sign-in was removed from every build 2026-12-21 (decision 5). P2 and P4 not
+started; P2's copyright line now uses the legal name, SKUNKWORKS NZ
 LIMITED. Decision 4 taken as recommended; decision 1 taken 2026-11-25 (convert the developer
-membership to an Organization for the company; requested, not yet complete); 4 decisions open.
+membership to an Organization for the company; requested, not yet complete); 3 decisions open.
 **Track:** the phone-only App Store build (`OPENGLASSES_PHONE_ONLY=1`). Every change also reaches the
 glasses build, where it does no harm.
 **Builds on:**
@@ -46,7 +47,7 @@ sequences the other six.
 | 5 | The copyright names SKUNKWORKS NZ LIMITED while the developer membership is still an Individual one (conversion to an Organization for the company requested 2026-11-25), and the EU DSA trader status is not filed | 5.x / DSA | P2 (decision 1) |
 | 6 | The Shared Location and Dating declarations (due 12 Jan 2027) and the new age-rating questionnaire are not done | 2026–27 | P2 |
 | 7 | The review notes do not justify the `*.ts.net` plain-HTTP exception | 2.5 / ATS | P1 (notes) |
-| 8 | There is no 5.2.2 evidence that a third-party app may use Claude subscription OAuth (`ClaudeOAuth`) | 5.2.2 | P3 (decision 5) |
+| 8 | There is no 5.2.2 evidence that a third-party app may use Claude subscription OAuth (`ClaudeOAuth`) | 5.2.2 | **P3 ✅** removed 2026-12-21 (decision 5) |
 
 ## P0 — the manifest and the trial line (built)
 
@@ -160,9 +161,17 @@ composer.
 
 ## P3 — evidence for third-party sign-in (owner)
 
-- Confirm in writing that Anthropic's terms allow subscription OAuth in a third-party app, and keep
-  that confirmation with the 5.2.2 evidence. If it can't be confirmed, compile `ClaudeOAuth` out of
-  the phone-only build. API keys keep working either way. This is decision 5.
+- **Claude account sign-in: removed from every build, 2026-12-21.** The evidence is negative.
+  Anthropic's [Claude Code legal page](https://code.claude.com/docs/en/legal-and-compliance) says
+  other developers may not offer a Claude.ai sign-in in their apps, or send requests on a Free, Pro
+  or Max plan's credentials. The app also used Claude Code's own client id, so its sign-in page told
+  people to paste the code into Claude Code. `ClaudeOAuth`, `ClaudeOAuthService` and the bearer route
+  are gone, and Claude takes an API key only. `RetiredClaudeSignInCleanup` deletes the stored tokens
+  at the first launch, and a Claude model with no key then says the sign-in is gone and asks for a
+  key. A pasted subscription token is refused where keys are typed. `RetiredClaudeSignInCleanupTests`
+  fails if the client id, the sign-in pages or the token's beta header come back.
+- The same question is open for the ChatGPT and xAI account sign-ins: nobody has yet read either
+  provider's terms for a third-party app.
 - Google sign-in connects a service; it is not an app account, so the Sign in with Apple rule does
   not apply. Check that signing out of Google deletes its tokens from the Keychain.
 
@@ -191,6 +200,7 @@ On the exact phone-only archive, with a sandbox account:
    2026-11-19 (P1).**
 5. **Claude subscription OAuth in the store build.** Keep it with written evidence, or compile it
    out. *Recommendation:* compile it out of the phone-only build unless the evidence is in hand.
+   **Taken 2026-12-21: removed from every build**, because the published terms rule it out (P3).
 6. **Trial wording when eligibility is unknown** (StoreKit has not answered yet). *Recommendation:*
    show nothing, as built, rather than "may include a free trial".
 

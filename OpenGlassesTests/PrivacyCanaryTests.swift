@@ -264,7 +264,7 @@ final class PrivacyCanaryTests: XCTestCase {
                 // through the classifier the other providers' sites use. The credential is on
                 // the request the way the app puts it there.
                 var request = URLRequest(url: URL(string: "https://api.example.test/v1/messages")!)
-                AnthropicAuth.apply(credential: "sk-ant-oat01-" + Canary.secret, to: &request)
+                AnthropicAuth.apply(credential: "sk-ant-" + Canary.secret, to: &request)
                 let envelope: [String: Any] = [
                     "type": "error", "request_id": Canary.url,
                     "error": ["type": Canary.transcript,
@@ -305,7 +305,7 @@ final class PrivacyCanaryTests: XCTestCase {
                 PrivacyLog.model(.apiError, error: SafeErrorSummary(urlError))
                 PrivacyLog.model(.streamError, error: SafeErrorSummary(HostileServerError()))
                 PrivacyLog.gatewayFailed(.request, SafeErrorSummary(HostileServerError()))
-                PrivacyLog.authFailed(.claude, .tokenRefresh,
+                PrivacyLog.authFailed(.chatgpt, .tokenRefresh,
                                       SafeErrorSummary(NSError(domain: Canary.secret, code: 401,
                                                                userInfo: [NSLocalizedDescriptionKey: Canary.url])))
                 PrivacyLog.qrFetchBlocked(.refused(URLFetchGuard.Rejection.privateOrReservedHost(Canary.url)))

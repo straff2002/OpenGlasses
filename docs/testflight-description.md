@@ -18,7 +18,7 @@ MEMORY
 Say "remember that…" and Avenkin keeps it, so you can correct it or have it forgotten whenever you like. Saved conversations let it remember who you are across sessions. You choose how long history is kept, and anything past that is deleted, not hidden.
 
 YOUR CHOICE OF AI
-Sign in with your ChatGPT or Claude account – no API key needed (Claude sign-in uses your plan's extra usage). Gemini and other providers work with an API key, or run a model on the iPhone itself. Gemini Live and OpenAI Realtime give you natural back-and-forth voice conversation.
+Sign in with your ChatGPT account – no API key needed. Claude, Gemini and other providers work with an API key, or run a model on the iPhone itself. Gemini Live and OpenAI Realtime give you natural back-and-forth voice conversation.
 
 FIELD ASSIST
 For service technicians: hands-free guidance grounded in your own manufacturers' manuals. Import manuals into a vault, ask about a fault code or procedure, and get answers that cite the manual and page, with step-by-step procedures you can work through without putting the tools down.

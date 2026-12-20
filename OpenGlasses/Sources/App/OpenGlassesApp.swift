@@ -295,6 +295,9 @@ struct OpenGlassesApp: App {
         // The web mirror of the lens was retired (2026-11-23): delete its access token and its
         // preferences. Until it completes once.
         RetiredWebMirrorCleanup.run()
+        // Claude account sign-in was removed (2026-12-21): delete the tokens it left in the
+        // Keychain. Until it completes once.
+        RetiredClaudeSignInCleanup.run()
         // And the encounter log face recognition filled: its rows can't be told from ones the
         // wearer logged, so the log is emptied once; the people and their facts stay.
         RetiredFaceDataCleanup.eraseEncounterLog()
@@ -9553,7 +9556,6 @@ class AppState: ObservableObject, AppStateProtocol {
             let fingerprint = CredentialNoticeLatch.Fingerprint(
                 provider: from.llmProvider, hasKey: CredentialGap.hasKey(from),
                 keyDigest: from.apiKey.trimmingCharacters(in: .whitespacesAndNewlines).hashValue,
-                claudeConnected: ClaudeOAuthService.shared.isConnected,
                 chatgptConnected: ChatGPTOAuthService.shared.isConnected,
                 googleConnected: GoogleOAuthService.shared.isConnected,
                 xaiConnected: XAIOAuthService.shared.isConnected)

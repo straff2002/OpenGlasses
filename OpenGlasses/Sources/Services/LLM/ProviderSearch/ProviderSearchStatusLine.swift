@@ -99,7 +99,6 @@ enum ProviderSearchLive {
     /// Whether this request goes with an account sign-in rather than a typed key.
     static func usesAccountSignIn(_ config: ModelConfig) -> Bool {
         switch config.llmProvider {
-        case .anthropic: return AnthropicAuth.usesAccountSignIn(apiKey: config.apiKey)
         case .xai: return XAIAuth.usesAccountSignIn(apiKey: config.apiKey)
         case .chatgpt, .geminiVertex: return true
         default: return false

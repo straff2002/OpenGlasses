@@ -8,7 +8,6 @@ struct CredentialSignInRow: View {
     @ObservedObject var llmService: LLMService
     let onOpen: () -> Void
     // Observed so the row goes the moment a sign-in completes, and comes back on a sign-out.
-    @ObservedObject private var claudeOAuth = ClaudeOAuthService.shared
     @ObservedObject private var chatgptOAuth = ChatGPTOAuthService.shared
     @ObservedObject private var googleOAuth = GoogleOAuthService.shared
     @ObservedObject private var xaiOAuth = XAIOAuthService.shared
@@ -18,7 +17,7 @@ struct CredentialSignInRow: View {
         let _ = llmService.activeModelName
         let prompt = CredentialSignInPrompt.resolve(
             model: Config.activeModel,
-            claudeConnected: claudeOAuth.isConnected, chatgptConnected: chatgptOAuth.isConnected,
+            chatgptConnected: chatgptOAuth.isConnected,
             googleConnected: googleOAuth.isConnected, xaiConnected: xaiOAuth.isConnected)
         ZStack {
             if let prompt {

@@ -50,8 +50,7 @@ enum ScenarioEnvironment {
         context.modelCanSee = !HomeGridPhotoPolicy.blocksPhoto(activeModel: model)
         let canAnswer = model.map {
             ScenarioToolOffer.modelCanAnswer(provider: $0.llmProvider, apiKey: $0.apiKey, baseURL: $0.baseURL,
-                                             accountConnected: ClaudeOAuthService.shared.isConnected
-                                                 || XAIOAuthService.shared.isConnected)
+                                             accountConnected: XAIOAuthService.shared.isConnected)
         } ?? false
         context.hasUsableModel = canAnswer
             && (isOnline || onDevice || OfflineHandoffAvailability.current().hasAnyModel)

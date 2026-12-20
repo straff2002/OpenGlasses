@@ -50,7 +50,6 @@ struct DraftCloudTarget: Equatable, Sendable {
         guard provider != .local, provider != .appleOnDevice else { return nil }
         let signIn: Bool
         switch provider {
-        case .anthropic: signIn = AnthropicAuth.usesAccountSignIn(apiKey: config.apiKey)
         case .xai: signIn = XAIAuth.usesAccountSignIn(apiKey: config.apiKey)
         case .chatgpt, .geminiVertex: signIn = true
         default: signIn = false
@@ -70,12 +69,12 @@ struct DraftCloudTarget: Equatable, Sendable {
     /// - **a Gemini AI Studio key.** Google may use what an unpaid key sends to improve its
     ///   products, and the app cannot tell a paid key from an unpaid one, so every AI Studio key
     ///   is treated as unpaid. (Vertex AI runs on the wearer's own billed project.)
-    /// - **a subscription rather than an API account:** the ChatGPT, Claude and xAI sign-ins, and
+    /// - **a subscription rather than an API account:** the ChatGPT and xAI sign-ins, and
     ///   the coding-plan subscriptions (Z.ai, Qwen, MiniMax), whose terms are a consumer plan's.
     var isBlockedForCaptionText: Bool {
         switch provider {
         case .gemini, .chatgpt, .zai, .qwen, .minimax: return true
-        case .anthropic, .xai: return usesAccountSignIn
+        case .xai: return usesAccountSignIn
         default: return false
         }
     }
@@ -87,7 +86,7 @@ struct DraftCloudTarget: Equatable, Sendable {
     var isSupported: Bool {
         switch provider {
         case .chatgpt, .geminiVertex, .local, .appleOnDevice: return false
-        case .anthropic, .xai: return !usesAccountSignIn
+        case .xai: return !usesAccountSignIn
         default: return true
         }
     }
