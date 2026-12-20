@@ -30,8 +30,6 @@ struct ExperimentalSection: View {
                 ExperimentalRows(appState: appState, area: area)
             } header: {
                 Text("Experimental")
-            } footer: {
-                Text("Still being worked on. These can change or stop working.")
             }
         }
     }
@@ -48,7 +46,7 @@ struct ExperimentalFeaturesView: View {
     var body: some View {
         Form {
             Section {
-                Text("Still being worked on. These can change or stop working. Each one is also at the end of the settings screen it belongs to.")
+                Text("Each one is also at the end of the settings screen it belongs to.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

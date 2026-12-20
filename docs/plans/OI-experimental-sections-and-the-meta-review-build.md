@@ -1,6 +1,6 @@
 # Plan OI — Experimental Features in Their Own Section, and a Build for Meta's Review
 
-**Status:** 🚧 P0 and P1 in draft [PR 1476](https://github.com/straff2002/OpenGlasses/pull/1476), 2026-12-20; a look at the screens, the build without them and the Release build are owed. P2 and P3 not started.
+**Status:** 🚧 P0 and P1 in draft [PR 1476](https://github.com/straff2002/OpenGlasses/pull/1476), 2026-12-20; the Release build and a look at the screens in the simulator are done, CI and a check on a phone are owed. P2 and P3 not started.
 **Origin:** the owner, 2026-12-20. Experimental features are hard to find in Advanced › Developer. They
 should sit under an Experimental header in the area they belong to, and a build should be possible with
 or without them. The first use is the build Meta reviews, so what is finished and what is not has to be
@@ -16,7 +16,8 @@ shows).
 ## Outcome
 
 - Each settings area ends with an **Experimental** section holding its unfinished features. An area with
-  none has no section.
+  none has no section. The text under a switch says only what the feature does, never how finished or
+  how tested it is (owner, 2026-12-20).
 - **Advanced & Support › Experimental Features** lists all of them in one place, grouped by area.
 - A build flag decides whether the app has any of this. Without it, none of the sections or the page is
   drawn, nothing in them runs, and Settings search does not find them.

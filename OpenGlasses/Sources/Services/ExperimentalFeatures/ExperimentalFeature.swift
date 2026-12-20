@@ -120,9 +120,9 @@ enum ExperimentalFeature: String, CaseIterable, Identifiable, Sendable {
         case .templePauseAfterTap:
             return String(localized: "For glasses that hear only the first tap: after a tap, the silent player that keeps the taps coming pauses, then resumes after three seconds or at the next tap. Off keeps it playing. Test Taps, in Temple Taps, says every tap heard.")
         case .wakeSpeechGate:
-            return String(localized: "Runs full speech recognition only while someone is talking, after a cheap loudness check. Saves battery; may miss a quiet wake phrase until tuned. Applies the next time listening starts.")
+            return String(localized: "Runs full speech recognition only while someone is talking, after a cheap loudness check. Saves battery, and can miss a very quiet wake phrase. Applies the next time listening starts.")
         case .acousticEndOfTurn:
-            return String(localized: "Listens on the phone for the moment you stop talking, so a question is sent sooner instead of after a fixed pause. May cut you off until it is tuned. Applies from the next question.")
+            return String(localized: "Listens on the phone for the moment you stop talking, so a question is sent sooner instead of after a fixed pause. A long pause mid-sentence can end your question early. Applies from the next question.")
         case .dictationVoiceProcessing:
             return String(localized: "Asks the iPhone's own mic for noise suppression while you dictate. Only on the iPhone mic, and only when dictation runs its own audio engine. It changes the input format and may add delay. Applies from the next turn.")
         case .geminiLessSensitiveStart:
