@@ -23,28 +23,13 @@ final class MediaPlayerLibrary: MusicLibraryPlaying {
         player.play()
     }
 
-    func nowPlaying() -> NowPlayingSummary? {
-        guard let item = player.nowPlayingItem else { return nil }
-        let state: NowPlayingSummary.State
-        switch player.playbackState {
-        case .playing, .seekingForward, .seekingBackward: state = .playing
-        case .paused, .interrupted: state = .paused
-        case .stopped: state = .stopped
-        @unknown default: state = .paused
-        }
-        let storeID = item.playbackStoreID
-        let elapsed = player.currentPlaybackTime
-        return NowPlayingSummary(
-            title: item.title,
-            artist: item.artist,
-            album: item.albumTitle,
-            releaseYear: item.releaseDate.map { Calendar.current.component(.year, from: $0) },
-            state: state,
-            elapsed: elapsed.isFinite ? elapsed : nil,
-            duration: item.playbackDuration > 0 ? item.playbackDuration : nil,
-            provider: .appleMusic,
-            catalogID: storeID.isEmpty || storeID == "0" ? nil : storeID)
+    /// Never `player.nowPlayingItem`: see `MusicNowPlayingReader`.
+    func nowPlaying() async -> NowPlayingReading {
+        guard let answer = await MusicNowPlayingReader.shared.value() else { return .notAnswering }
+        return answer.map(NowPlayingReading.track) ?? .nothing
     }
+
+    var isAnswering: Bool { !MusicNowPlayingReader.shared.isStuck }
 
     // MARK: - Library search
 

@@ -204,7 +204,7 @@ extension AppState {
             guard let service = activeLiveHints else { return false }
             service.addKeyword(keyword)
             line = service.mode == .keyword ? LiveHintsCopy.keywordAdded(keyword)
-                                            : LiveHintsCopy.keywordListened(keyword)
+                                            : LiveHintsCopy.keywordNeedsKeywordMode
         }
         PrivacyLog.speech(.liveHints, .controlHandled, detail: PrivacyToken("voice.\(Self.voiceToken(command))"))
         await speechService.speak(line, source: .acknowledgement)

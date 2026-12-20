@@ -203,6 +203,36 @@ final class TourDraftBuilderTests: XCTestCase {
         XCTAssertTrue(draft.stops.last?.text.hasSuffix("2. Invoice") == true, "a later list stays inside the last stop")
     }
 
+    /// Emoji before a day marker hide neither the day nor the sections that are no stops, and the
+    /// title goes without them; the document keeps the line as written.
+    func testADayHeadingThatOpensWithAnEmojiIsADay() throws {
+        let trip = made(["""
+        ### 🧭 Trip overview
+        Three easy days.
+        ### ✈️ DAY 0 – Lowmere
+        Land late.
+        ### 🌿 DAY 1 – Morrowdeep
+        Walk the weir.
+        ### 1️⃣ Day 2: Okerridge
+        Ride home.
+        ### 💰 Costs
+        Not much.
+        """])
+        let draft = try XCTUnwrap(TourDraftBuilder.draft([trip], source: .chatGPT, calendar: calendar))
+        XCTAssertEqual(draft.stops.map(\.title), ["DAY 0 – Lowmere", "DAY 1 – Morrowdeep", "Day 2: Okerridge"])
+        XCTAssertTrue(draft.stops[1].text.hasPrefix("### 🌿 DAY 1"), draft.stops[1].text)
+        assertSpansAreTheText(draft, in: trip)
+        XCTAssertTrue(draft.documents.contains { $0.text.contains("Not much.") })
+    }
+
+    func testOnlyALeadingEmojiIsTakenOff() {
+        XCTAssertEqual(ExportSurvey.withoutLeadingEmoji("🧘‍♀️ 🌺 Rest"), "Rest")
+        XCTAssertEqual(ExportSurvey.withoutLeadingEmoji("30 days"), "30 days")
+        XCTAssertEqual(ExportSurvey.withoutLeadingEmoji("#4 pier"), "#4 pier")
+        XCTAssertEqual(ExportSurvey.withoutLeadingEmoji("Pier 🌊"), "Pier 🌊")
+        XCTAssertEqual(ExportSurvey.withoutLeadingEmoji("🌊"), "🌊")
+    }
+
     func testHeadingsInACodeFenceOrIndentedAreNotStops() {
         let fenced = "```\nDay 1: Quillhaven\nDay 2: Morrowdeep\n```\nThat is the format."
         XCTAssertNil(TourDraftBuilder.structure(of: fenced, anchor: nil, calendar: calendar))

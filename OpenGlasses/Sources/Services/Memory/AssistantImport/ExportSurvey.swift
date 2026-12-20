@@ -11,31 +11,63 @@ import Foundation
 /// **Signals.** Word lists are English first, all in `Words` (decision 8). Dates in ISO form,
 /// numbered day lines, line structure, length and return visits read the same in any language.
 ///
-/// *Trip* (one conversation): somewhere to stay mentioned at least `Rule.stayMentions` times
-/// (`Words.stay`: hotel, accommodation, Airbnb…) and a way of getting there at least once
-/// (`Words.gettingThere`: flight, airport, ferry, itinerary…), and at least one of
+/// *Trip, the first gate* (one conversation, its whole text): somewhere to stay mentioned at least
+/// `Rule.stayMentions` times (`Words.stay`: hotel, accommodation, Airbnb…) and a way of getting
+/// there at least once (`Words.gettingThere`: flight, airport, ferry, itinerary…), and at least
+/// one of
 /// - `dayHeadings`: at least `Rule.dayHeadings` distinct day markers opening a short line of a
 ///   reply ("Day 2", "**Monday**", "2027-03-14:", "14/3 –", "14 March"), after list and heading
-///   marks are taken off;
+///   marks and any emoji it opens with are taken off;
 /// - `places`: at least `Rule.places` distinct place-like names: one to three capitalised words
 ///   after a place preposition ("in", "to", "from", "via"…), or alone after a day marker
-///   ("Day 2: Morrowdeep"). No gazetteer, no geocoding;
+///   ("Day 2: Morrowdeep"). No gazetteer, no geocoding.
 ///
-/// The stay-and-getting-there gate came from one real ChatGPT export (540 conversations): place
-/// names with two travel words suggested 38 trips, of which the wearer marked 7 as real; with the
-/// gate, 9, holding every real trip. Words that also name everyday work ("train" a model, a support
+/// *Trip, the second gate*: a conversation that passes the first is a trip only if at least one
+/// of these holds:
+/// - it has `dayHeadings`;
+/// - its title names a destination (below);
+/// - its title has a word that says trip (`Words.trip`: trip, itinerary, holiday, vacation…). Not
+///   "travel", which names products.
+///
+/// Both gates came from one person's real ChatGPT exports. Place names with two travel words
+/// suggested 38 trips, of which the wearer marked 7 as real; the first gate left 9, holding every
+/// real trip, and conversations about things to buy whose replies talk of hotels and airports; the
+/// second takes those out. Words that also name everyday work ("train" a model, a support
 /// "ticket", "check-in", "boarding") are not travel words. `travelWords` is the number of distinct
 /// groups of either list seen, shown as "travel details".
 ///
-/// It also carries `long` (at least `Rule.longCharacters` characters or `Rule.longTurns` turns),
+/// *Destination.* The names written after a place preposition are counted, with repeats, over
+/// every conversation that passes the first gate together, so a title whose own text never says
+/// "in Quillhaven" still finds it from another conversation about the same trip. Each single word
+/// of a name counts (at least `Rule.destinationLetters` letters, a possessive taken off), but not
+/// one in `Words.notPlaces`, one that only describes a place (`Words.describesPlaces`: "North",
+/// "City", "Street") or one that names a hotel, an airport or a trip. A word is a conversation's
+/// destination when it was written at least `Rule.destinationMentions` times and a capitalised
+/// word of the title is that word, or starts with it and has at most `Rule.destinationEnding`
+/// letters more ("Vellastran" names Vellastra). With several, the most written wins, then the first by
+/// alphabet. When the word is written inside one longer name more than half the time and the title
+/// says that name whole, the destination is the whole name ("New Zealand", not "Zealand").
+///
+/// *One trip, several conversations.* Trips with the same destination become one suggestion while
+/// no more than `Rule.sameTripDays` pass between one's last activity and the next one's start. A
+/// trip with no destination, or no date of any kind, is never put with another. For several:
+/// `conversationIDs` has the one with the best plan first (`TourDraftBuilder.bestPlanFirst`, the
+/// rule the tour is drafted by), the title is the destination as the conversations write it most
+/// often, day markers are the best plan's, places and travel words are those of all of them
+/// together, and `long` is read over all their turns. One conversation keeps its own title.
+///
+/// A trip also carries `long` (at least `Rule.longCharacters` characters or `Rule.longTurns` turns),
 /// and `upcoming` or `recent` from its date: the earliest date written in the conversation that
 /// falls on or after the day it began and within `Rule.tripDateHorizonDays` of it, else its last
-/// activity. On or after today is upcoming; within `Rule.recentDays` before now is recent.
+/// activity; of several conversations', the soonest from today on, else the latest. On or after
+/// today is upcoming; within `Rule.recentDays` before now is recent.
 ///
 /// *Project*: a conversation the wearer came back to on at least `Rule.returnVisitDays` separate
 /// days (their own turns' days, in the calendar given), or at least `Rule.sharedTitleConversations`
 /// conversations with the same normalised title (`normalisedTitle`), with their days counted
-/// together. A trip is never also a project.
+/// together. A trip is never also a project. Neither is a conversation whose title is a one-off
+/// language task (`Words.languageTasks`: translate, proofread, rewrite…): it is left out before
+/// titles are compared. Only the title is read for that, never the messages.
 ///
 /// **Scores.** Trip: 3 per day marker (at most 10), 2 per place (at most 10), 2 per travel word
 /// group (at most 8), 3 if long; day markers and places count only once at their threshold. Project: 2 per day
@@ -43,8 +75,9 @@ import Foundation
 /// title, 3 if long.
 ///
 /// **Order.** Trips first: upcoming, then recent, then old; within each, higher score first, then
-/// by date (upcoming soonest first, the others newest first), then by place in the export. Then
-/// projects: higher score first, then newest last activity, then place in the export.
+/// by date (upcoming soonest first, the others newest first), then by place in the export (of the
+/// first conversation). Then projects: higher score first, then newest last activity, then place in
+/// the export. The same conversations in another order give the same suggestions.
 struct ExportSurvey: Equatable, Sendable {
 
     enum Signal: Equatable, Hashable, Sendable {
@@ -78,10 +111,11 @@ struct ExportSurvey: Equatable, Sendable {
         }
 
         let kind: Kind
-        /// The conversations it was made from (`ExportConversation.id`): one for a trip; for a
-        /// project, newest first. P3 makes the tour or project from these.
+        /// The conversations it was made from (`ExportConversation.id`): for a trip, the one with
+        /// the best plan first; for a project, newest first. P3 makes the tour or project from these.
         let conversationIDs: [Int]
         /// As the export has it: the trip's conversation's, or the project's newest conversation's.
+        /// A trip of several conversations is titled with its destination.
         let title: String
         /// A trip's date (see the type's notes); a project's last activity.
         let date: Date?
@@ -89,6 +123,9 @@ struct ExportSurvey: Equatable, Sendable {
         /// return visits, shared title, long.
         let signals: [Signal]
         let score: Int
+        /// Where a trip of several conversations goes, which is also its title; nil for one
+        /// conversation and for a project.
+        var destination: String? { kind == .trip && conversationIDs.count > 1 ? title : nil }
 
         /// A conversation is in at most one suggestion, so its first conversation names it.
         var id: Int { conversationIDs.first ?? -1 }
@@ -110,6 +147,14 @@ struct ExportSurvey: Equatable, Sendable {
         static let returnVisitDays = 4
         static let sharedTitleConversations = 2
         static let shortestGroupedTitle = 3
+        /// Times a name is written, over every conversation that reads like a trip, before it can
+        /// be a destination.
+        static let destinationMentions = 3
+        static let destinationLetters = 4
+        /// Letters a title's word may have after the destination's name ("Vellastran").
+        static let destinationEnding = 3
+        /// The longest gap between two conversations about one trip.
+        static let sameTripDays = 180
     }
 
     let trips: [Suggestion]
@@ -129,10 +174,7 @@ struct ExportSurvey: Equatable, Sendable {
 
     static func make(conversations: [ExportConversation], memory: [ImportCandidate] = [],
                      now: Date, calendar: Calendar) -> ExportSurvey {
-        var trips: [(suggestion: Suggestion, timing: Int)] = []
-        for conversation in conversations {
-            if let trip = trip(conversation, now: now, calendar: calendar) { trips.append(trip) }
-        }
+        let trips = trips(in: conversations, now: now, calendar: calendar)
         let tripIDs = Set(trips.flatMap(\.suggestion.conversationIDs))
         let projects = projects(conversations.filter { !tripIDs.contains($0.id) }, calendar: calendar)
 
@@ -186,54 +228,6 @@ struct ExportSurvey: Equatable, Sendable {
 
     // MARK: - Trips
 
-    /// The trip a conversation reads as, with its timing class (0 upcoming, 1 recent, 2 old), or nil.
-    static func trip(_ conversation: ExportConversation, now: Date,
-                     calendar: Calendar) -> (suggestion: Suggestion, timing: Int)? {
-        let replies = conversation.turns.filter { $0.role == .assistant }.map(\.text)
-        let everything = conversation.turns.map(\.text)
-
-        var markers = Set<String>()
-        var places = Set<String>()
-        for reply in replies {
-            for line in reply.split(whereSeparator: \.isNewline) {
-                guard let heading = Heading(String(line)) else { continue }
-                markers.insert(heading.marker)
-                if let place = heading.place { places.insert(place) }
-            }
-        }
-        for text in everything { places.formUnion(placeNames(in: text)) }
-        let travel = travelWords(in: everything)
-        guard stayMentions(in: everything) >= Rule.stayMentions,
-              travel.intersection(Words.gettingThereGroups).count >= Rule.gettingThere else { return nil }
-        let travelCount = travel.count
-
-        let days = markers.count >= Rule.dayHeadings ? markers.count : 0
-        let placeCount = places.count >= Rule.places ? places.count : 0
-        guard days > 0 || placeCount > 0 else { return nil }
-
-        let long = isLong([conversation])
-        let date = tripDate(conversation, calendar: calendar) ?? conversation.lastActivity
-        let timing: Int
-        if let date, date >= calendar.startOfDay(for: now) {
-            timing = 0
-        } else if let date, date >= now.addingTimeInterval(-Double(Rule.recentDays) * 86_400) {
-            timing = 1
-        } else {
-            timing = 2
-        }
-
-        var signals: [Signal] = []
-        if days > 0 { signals.append(.dayHeadings(days)) }
-        if placeCount > 0 { signals.append(.places(placeCount)) }
-        if travelCount > 0 { signals.append(.travelWords(travelCount)) }
-        if long { signals.append(.long) }
-        if timing == 0 { signals.append(.upcoming) }
-        if timing == 1 { signals.append(.recent) }
-        let score = 3 * min(days, 10) + 2 * min(placeCount, 10) + 2 * min(travelCount, 8) + (long ? 3 : 0)
-        return (Suggestion(kind: .trip, conversationIDs: [conversation.id], title: conversation.title,
-                           date: date, signals: signals, score: score), timing)
-    }
-
     /// A line of a reply that opens with a day marker, and the place it names straight after, if
     /// it names one ("Day 2: Morrowdeep", "Day 3 – Okerridge to Vellastra").
     struct Heading {
@@ -243,9 +237,11 @@ struct ExportSurvey: Equatable, Sendable {
         init?(_ line: String) {
             var text = line.replacingOccurrences(of: "*", with: "")
                 .trimmingCharacters(in: CharacterSet(charactersIn: " \t#>-•|_"))
+            text = ExportSurvey.withoutLeadingEmoji(text)
             if let numbering = Patterns.listNumber.firstRange(in: text) {
                 text.removeSubrange(numbering)
             }
+            text = ExportSurvey.withoutLeadingEmoji(text)
             guard !text.isEmpty, text.count <= Rule.headingCharacters else { return nil }
             var found: (marker: String, end: String.Index)?
             for (pattern, key) in Patterns.dayMarkers {
@@ -261,6 +257,18 @@ struct ExportSurvey: Equatable, Sendable {
                 .flatMap { $0.groups.first }
                 .flatMap(ExportSurvey.placeKey)
         }
+    }
+
+    /// A heading without the emoji it opens with, and the space after them: an old assistant often
+    /// decorates one ("🌿 Day 1: Vellastra"). Plain digits and "#" are kept; a keycap ("1️⃣") is not.
+    static func withoutLeadingEmoji(_ text: String) -> String {
+        let rest = text.drop { character in
+            guard let first = character.unicodeScalars.first else { return false }
+            return character.isWhitespace || first.properties.isEmojiPresentation
+                || (first.properties.isEmoji && character.unicodeScalars.count > 1)
+                || (first.properties.isEmoji && !first.isASCII)
+        }
+        return rest.isEmpty ? text : String(rest)
     }
 
     /// Distinct place-like names after a place preposition, lowercased.
@@ -356,6 +364,7 @@ struct ExportSurvey: Equatable, Sendable {
 
     private static func projects(_ conversations: [ExportConversation], calendar: Calendar) -> [Suggestion] {
         var groups: [String: [ExportConversation]] = [:]
+        let conversations = conversations.filter { !isLanguageTask($0.title) }
         for conversation in conversations {
             if let key = normalisedTitle(conversation.title) { groups[key, default: []].append(conversation) }
         }
@@ -371,6 +380,11 @@ struct ExportSurvey: Equatable, Sendable {
             }
         }
         return suggestions
+    }
+
+    /// Whether a title names a one-off language task (`Words.languageTasks`).
+    static func isLanguageTask(_ title: String) -> Bool {
+        Patterns.languageTask.firstMatch(in: title) != nil
     }
 
     private static func project(_ members: [ExportConversation], calendar: Calendar) -> Suggestion {
@@ -397,7 +411,7 @@ struct ExportSurvey: Equatable, Sendable {
             .compactMap(\.time).map { calendar.startOfDay(for: $0) }).count
     }
 
-    private static func isLong(_ conversations: [ExportConversation]) -> Bool {
+    static func isLong(_ conversations: [ExportConversation]) -> Bool {
         let turns = conversations.flatMap(\.turns)
         return turns.count >= Rule.longTurns || turns.reduce(0) { $0 + $1.text.count } >= Rule.longCharacters
     }
@@ -466,6 +480,26 @@ extension ExportSurvey {
         static let travel = stay + gettingThere
         static let stayGroups = Set(stay.map(\.group))
         static let gettingThereGroups = Set(gettingThere.map(\.group))
+        /// A title word that says a conversation is about a trip. Not "travel": it names products.
+        static let trip = ["trip", "itinerary", "holiday", "vacation", "getaway", "road trip", "honeymoon"]
+        /// A title word for a one-off language task, which is never a project.
+        static let languageTasks = [
+            "translate", "translation", "translating", "translator", "proofread", "proofreading",
+            "rewrite", "rewording", "reword", "grammar check",
+        ]
+        /// Words that only describe a place: part of a name ("Kettle Bay"), never a destination alone.
+        static let describesPlaces: Set<String> = [
+            "north", "south", "east", "west", "northern", "southern", "eastern", "western", "central",
+            "upper", "lower", "great", "greater", "grand", "saint", "city", "town", "village", "island",
+            "islands", "street", "road", "avenue", "lane", "square", "park", "gardens", "market", "beach",
+            "coast", "lake", "river", "mount", "mountain", "mountains", "valley", "hill", "hills", "falls",
+            "harbour", "harbor", "port", "cape", "gulf", "bridge", "centre", "center", "downtown", "district",
+            "region", "province", "state", "country", "national",
+        ]
+        /// A word that ends a place's name where a destination is looked for: "in Quillhaven
+        /// Airport" names Quillhaven. The single words of `travel` and `trip`.
+        static let notInAPlaceName = Set((travel.flatMap(\.words) + trip).filter { !$0.contains(" ") }
+                                         + ["station", "stations", "terminal"])
         /// Default titles a provider gives a conversation, never grouped.
         static let genericTitles: Set<String> = ["new chat", "untitled", "new conversation", "untitled conversation", "chat"]
         /// Words a repeated title ends with, dropped before grouping.
@@ -511,6 +545,15 @@ extension ExportSurvey {
         static let travel: [(String, SurveyPattern)] = Words.travel.map { group in
             let words = group.words.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
             return (group.group, SurveyPattern(#"(?<![\p{L}\-])(?:"# + words + #")(?![\p{L}\-])"#))
+        }
+
+        static let tripWord = titleWord(Words.trip)
+        static let languageTask = titleWord(Words.languageTasks)
+
+        /// Any of these words, whole, in a title.
+        private static func titleWord(_ words: [String]) -> SurveyPattern {
+            let words = words.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+            return SurveyPattern(#"(?<!\p{L})(?:"# + words + #")(?!\p{L})"#, caseInsensitive: true)
         }
 
         static let isoDate = SurveyPattern(#"\b(\d{4})-(\d{2})-(\d{2})\b"#)

@@ -88,7 +88,8 @@ protocol HintCaptionSource: AnyObject {
     var languageCode: String { get }
     /// Called whenever `captionHistory` changes.
     var onHistoryChanged: (() -> Void)? { get set }
-    /// The recogniser's extra vocabulary for this session (§8). Empty when none.
+    /// The session's extra vocabulary (§8), for captions that run on `SFSpeechRecognizer`; captions
+    /// on `SpeechAnalyzer` take none. Empty when none.
     var contextualStrings: [String] { get set }
     func start()
     func stop()
