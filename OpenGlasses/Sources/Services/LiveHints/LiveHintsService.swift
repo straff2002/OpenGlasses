@@ -39,7 +39,7 @@ final class LiveHintsService: ObservableObject {
     /// What a session is set to (the session sheet, P2).
     struct Settings: Equatable {
         var mode: HintMode = .conversation
-        /// Keyword mode's trigger words; also the recogniser's first words in every mode (§8).
+        /// Keyword mode's trigger words; also first in the captions' word list in every mode (§8).
         var keywords: [String] = []
         /// The language hints are written in. Nil: the captions' language.
         var hintLanguageCode: String?
@@ -257,8 +257,8 @@ final class LiveHintsService: ObservableObject {
         noteLines = []
         keywordMatcher = KeywordMatcher(keywords: settings.keywords)
 
-        // The recogniser hears the session's words (§8), from its first request when captions start
-        // here; captions already running take them at their next recognition restart.
+        // The session's words (§8), for captions that run on `SFSpeechRecognizer`: from its first
+        // request when captions start here, from its next restart when they were already running.
         let captions = carriers.captions
         previousContextualStrings = captions.contextualStrings
         captions.contextualStrings = DictationVocabulary.build(
@@ -397,9 +397,8 @@ final class LiveHintsService: ObservableObject {
     /// Whether there is a hint to show again.
     var hasHint: Bool { lastDelivered != nil }
 
-    /// "Hint me about …" (P2): a keyword for the rest of the session. It fires in keyword mode and
-    /// helps the recogniser catch the word in every mode, from its next restart. Returns false for
-    /// a blank or a repeat.
+    /// "Hint me about …" (P2): a keyword for the rest of the session. It fires in keyword mode only;
+    /// in the others it just joins the captions' word list. Returns false for a blank or a repeat.
     @discardableResult
     func addKeyword(_ keyword: String) -> Bool {
         guard isRunning else { return false }

@@ -138,11 +138,13 @@ final class CaptionEnginePolicyTests: XCTestCase {
 
     // MARK: - Wiring, read from the source
 
-    private func captionSource() throws -> String {
+    private func source(_ service: String) throws -> String {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-        return try String(contentsOf: root.appendingPathComponent("OpenGlasses/Sources/Services/AmbientCaptionService.swift"),
+        return try String(contentsOf: root.appendingPathComponent("OpenGlasses/Sources/Services/\(service)"),
                           encoding: .utf8)
     }
+
+    private func captionSource() throws -> String { try source("AmbientCaptionService.swift") }
 
     private func body(of function: String, in text: String) throws -> String {
         let start = try XCTUnwrap(text.range(of: "private func \(function)() {"))
@@ -169,6 +171,16 @@ final class CaptionEnginePolicyTests: XCTestCase {
         XCTAssertFalse(analyzer.contains("startRecognitionSession()"))
         XCTAssertFalse(analyzer.contains("restartAfterDelay()"))
         XCTAssertTrue(analyzer.contains("addCaptionAudioConsumer {"), "through the assistant-voice gate")
+    }
+
+    /// `SpeechTranscriber` ignores a word list, so the analyzer is given none and only
+    /// `SFSpeechRecognizer` gets the session's words.
+    func testOnlyTheRecogniserIsGivenTheSessionsWords() throws {
+        let text = try captionSource()
+        XCTAssertTrue(try body(of: "startSpeechRecognizerSession", in: text)
+            .contains("request.contextualStrings = sessionContextualStrings"))
+        XCTAssertFalse(try body(of: "startAnalyzerSession", in: text).contains("sessionContextualStrings"))
+        XCTAssertFalse(try source("Captions/SpeechAnalyzerCaptionEngine.swift").contains("AnalysisContext()"))
     }
 
     /// The analyzer's live line is committed when its session is torn down (stop, presence, mode).

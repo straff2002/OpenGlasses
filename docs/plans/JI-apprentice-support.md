@@ -632,8 +632,10 @@ answer replaces it if it arrives within about 3 s:
 - **No web answers.** With signal, the answer is a better model over the same vault, never a search.
 - **The recogniser gets the job's words.** For the session, `DictationVocabulary` is filled from the
   procedure: step titles, the names in `calcRef`, the equipment's model, and refrigerant and part
-  names found in the cited passages. On-device recognition is weakest on trade words, so this is the
-  biggest single gain offline.
+  names found in the cited passages. On-device recognition is weakest on trade words, so this was
+  expected to be the biggest single gain offline. **Corrected 2026-12-20:** it is used only when
+  captions run on `SFSpeechRecognizer`, and a phone test found no gain there on codes and model numbers
+  ([MX](MX-whole-meeting-captions.md), follow-up 2026-12-20).
 - **The status chip** shows online or offline, so a shorter answer has a visible reason.
 
 #### What is kept

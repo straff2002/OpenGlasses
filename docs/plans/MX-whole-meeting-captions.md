@@ -138,8 +138,8 @@ captions session, logged through `PrivacyLog` with no words.
 `SpeechAnalyzerCaptionEngine` takes the same shared-engine buffer fan-out under the same
 assistant-voice gate (`addCaptionAudioConsumer`, now five paths), converts each buffer to the
 analyzer's best format with `AVAudioConverter` on the audio thread, and holds up to three seconds
-until the analyzer is ready so the first words are kept. Session contextual strings go in as the
-analysis context. Volatile results are the live line and the lens; finals go through
+until the analyzer is ready so the first words are kept. The session's word list is not passed
+(follow-up 2026-12-20). Volatile results are the live line and the lens; finals go through
 `finalizeCaption`, so `TranscriptGuard`, the kept session and the meeting transcript all get them.
 There is no restart on a final. Presence suspension, mode changes and `stop()` tear the engine down
 and commit its live line. Captions compaction and the silence timer stay on the `SFSpeechRecognizer`
@@ -498,3 +498,26 @@ result with no usable range is read the old way. `CaptionSegmentAssemblerTests` 
 doubled clauses, in a language whose model finalises in long segments as well as in English. How
 often `SpeechTranscriber` finalises without resending is not known; the fix is to the contract,
 not to a measured rate.
+
+## Follow-up 2026-12-20: the analyzer is given no word list
+
+Status unchanged. The engine passed the session's words (a live-hints session's keywords and document
+titles, a talk-through's step titles) as `AnalysisContext.contextualStrings`. `SpeechTranscriber`
+ignores them: Apple documents the property for `DictationTranscriber`, and on an iPhone a list changed
+none of 880 transcripts. The engine no longer takes one. `SFSpeechRecognizer`, the fallback, still does.
+
+**Why not move those sessions to an engine that takes a list.** Apple says `DictationTranscriber` runs
+the same models as on-device `SFSpeechRecognizer`. Measured on the same clips, English only:
+
+| | Codes and values right, clean / noisy | Word errors, clean / noisy |
+|---|---|---|
+| `SpeechAnalyzer` with `SpeechTranscriber` | 77.8 / 77.3 % | 24.4 / 32.3 % |
+| `SFSpeechRecognizer` on-device, no list | 81.0 / 73.1 % | 27.0 / 35.0 % |
+| the same with the app's list | 80.6 / 69.9 % | 27.2 / 35.1 % |
+
+The list bought nothing, and the session would lose accuracy in noise, languages (that phone had
+English, Japanese, Vietnamese and Chinese on-device) and, on `SFSpeechRecognizer`, the audio around
+each restart. The clips were synthetic, and `DictationTranscriber` itself was not run.
+
+**P3 gains:** run `DictationTranscriber` with and without a list on an iPhone, with spoken names and
+brand words as well as codes. Only a clear gain from the list reopens this.
