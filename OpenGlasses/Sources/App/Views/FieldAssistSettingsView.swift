@@ -83,11 +83,12 @@ struct FieldAssistSettingsView: View {
     /// several enabled and none active, no single persona owns the answer and the global phrase is
     /// the honest thing to show.
     private var governingPersona: Persona? {
+        // A received tour may have no phrase of its own (Plan OG), and then it governs none.
         if let active = appState.activePersona,
-           let match = Config.enabledPersonas.first(where: { $0.id == active.id }) {
+           let match = Config.enabledPersonas.first(where: { $0.id == active.id && !$0.wakePhrase.isEmpty }) {
             return match
         }
-        let enabled = Config.enabledPersonas
+        let enabled = Config.enabledPersonas.filter { !$0.wakePhrase.isEmpty }
         return enabled.count == 1 ? enabled.first : nil
     }
 

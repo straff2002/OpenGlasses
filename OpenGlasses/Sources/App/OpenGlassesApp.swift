@@ -370,6 +370,9 @@ struct OpenGlassesApp: App {
                         .environmentObject(appState)
                 } else if UITestSupport.isSet(.reportScreen) {
                     UITestReportScreen()
+                } else if UITestSupport.isSet(.tourFile) {
+                    UITestTourFile()
+                        .environmentObject(appState)
                 } else {
                     RootView()
                         .environmentObject(appState)
@@ -430,6 +433,10 @@ struct OpenGlassesApp: App {
                 JobFileReviewHost(service: appState.jobFiles) {
                     appState.openJobs(.list)
                 }
+
+                // A tour somebody sent (Plan OG P1), opened from Messages, Mail, WhatsApp, Files or
+                // AirDrop, or picked in Personas. Nothing is kept before its review's button.
+                TourFileReviewHost(service: appState.tourFiles, appState: appState)
 
                 // A spreadsheet of van stock, opened from Mail or Files or picked on the Van Stock
                 // screen (Plan IH P3). Reading it changes nothing — this raises the review, and its
@@ -586,6 +593,11 @@ struct OpenGlassesApp: App {
                         Task { @MainActor in appState.jobFiles.open(url) }
                         return
                     }
+                    // A tour somebody sent (Plan OG P1). Files only, like a job file.
+                    if TourFileService.isTourFile(url) {
+                        Task { @MainActor in appState.tourFiles.open(url) }
+                        return
+                    }
                     // An `.ogcase` (Plan KM P1–P3). A job handover sent to this phone's owner as
                     // an expert opens in Assisting mode — read-only, kept apart, needing no Field
                     // Assist. An expert's time reply or coaching steps go to the job that sent the
@@ -643,6 +655,12 @@ struct OpenGlassesApp: App {
                     if url.isFileURL, url.pathExtension.lowercased() == "json",
                        let data = AddOnIngest.readFile(url), AddOnIngest.looksLikeAddOn(data) {
                         Task { @MainActor in appState.addOnInstall.receive(data, origin: .installed(via: .file)) }
+                        return
+                    }
+                    // A tour sent by an earlier version, whose file is plain JSON (Plan OG P1).
+                    // Looked at before the team-learning intake, which refuses any other JSON.
+                    if TourFileService.isProjectJSON(url) {
+                        Task { @MainActor in appState.tourFiles.open(url) }
                         return
                     }
                     // A team-learning bundle (Plan FP P3), opened as a copy like a job file. Any
@@ -2666,6 +2684,7 @@ class AppState: ObservableObject, AppStateProtocol {
             speak: { [weak self] line in
                 Task { await self?.speechService.speak(line, source: .job) }
             }))
+        tourFiles.connect(.live(store: documentStore))
         // The blur the phone-sourced evidence goes through. Wired here rather than constructed
         // with the service, because `privacyFilter` is built alongside it and a filter that is
         // merely absent would fail every attachment closed.
@@ -3053,6 +3072,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// A job file handed to the app, while it is being reviewed (Plan FO P3c). Nothing reaches
     /// `upcomingJobs` without the technician's tap on its sheet.
     let jobFiles = JobFileService()
+    /// A tour somebody sent, while it is being reviewed (Plan OG P1). Nothing is kept without the
+    /// button on its sheet.
+    let tourFiles = TourFileService()
     /// "Record experience" on the phone and in the car (Plan IM P1). Its seams are in
     /// `AppState+ExperienceRecorder.swift`.
     lazy var experienceRecorder: ExperienceRecorder = makeExperienceRecorder()
@@ -5665,7 +5687,7 @@ class AppState: ObservableObject, AppStateProtocol {
         hudLauncher.switchPersona = { [weak self] persona in
             guard let self else { return }
             self.activePersona = persona
-            Config.setActiveModelId(persona.modelId)
+            Config.adoptPersonaModel(persona.modelId)
             Config.setActivePresetId(persona.presetId)
         }
         hudLauncher.activePersonaId = { [weak self] in self?.activePersona?.id }
@@ -11003,6 +11025,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Restart the wake-word listener after settings changes that affect it (Direct mode only).
     func restartWakeWordIfDirect() {
         guard currentMode == .direct else { return }
+        // Not under a conversation: closing a settings screen would stop the engine it is being
+        // dictated on. Its end re-arms the listener, which reads the settings afresh.
+        guard !inConversation else { return }
         Task {
             wakeWordService.stopListening()
             try? await Task.sleep(nanoseconds: 300_000_000)
@@ -11050,9 +11075,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// their selected local model).
     func applyPersonaRouting(_ persona: Persona) {
         activePersona = persona
-        if !persona.modelId.isEmpty {
-            Config.setActiveModelId(persona.modelId)
-        }
+        Config.adoptPersonaModel(persona.modelId)
         applyActivePresetChange(persona.presetId, clearActivePersona: false)
     }
 
