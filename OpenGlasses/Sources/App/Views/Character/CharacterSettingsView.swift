@@ -72,8 +72,7 @@ struct CharacterSettingsView: View {
                     Button(mood.title) { store.addMood(mood) }
                 }
             } label: {
-                Label("Add a Mood", systemImage: "plus")
-                    .frame(maxWidth: .infinity, minHeight: OGMetrics.minTouchTarget, alignment: .leading)
+                WrappingRowLabel(title: "Add a Mood", systemImage: "plus")
                     .contentShape(.rect)
             }
             .accessibilityIdentifier("character-add-mood")
@@ -185,6 +184,8 @@ struct CharacterMoodView: View {
                     Text("Same as Character").tag(CharacterMovement?.none)
                     ForEach(CharacterMovement.allCases) { Text($0.title).tag(Optional($0)) }
                 }
+                // A page of choices, so a long name wraps rather than being cut off at large text sizes.
+                .pickerStyle(.navigationLink)
             }
             if !mood.isCore {
                 Section {
@@ -227,9 +228,11 @@ struct CharacterMoodView: View {
                 Text("This mood has \(CharacterProfile.mostPerMood) stickers, the most it can hold.")
                     .foregroundStyle(OGTheme.secondaryLabel)
             } else {
-                Button { message = nil; picking = true } label: { Label("Add a Sticker", systemImage: "face.smiling") }
+                Button { message = nil; picking = true } label: { WrappingRowLabel(title: "Add a Sticker", systemImage: "face.smiling") }
                     .accessibilityIdentifier("character-add-sticker")
-                PhotosPicker(selection: $photo, matching: .images) { Label("Choose from Photos", systemImage: "photo") }
+                PhotosPicker(selection: $photo, matching: .images) {
+                    WrappingRowLabel(title: "Choose from Photos", systemImage: "photo")
+                }
             }
             if let message { Text(message).foregroundStyle(OGTheme.errorLabel) }
         } header: {

@@ -65,13 +65,9 @@ struct StickerField: UIViewRepresentable {
 final class StickerTextView: UITextView {
     var onPaste: ((Data) -> Void)?
 
-    /// Opens on the emoji keyboard, where the stickers are, when the wearer has it.
-    override var textInputMode: UITextInputMode? {
-        UITextInputMode.activeInputModes.first { $0.primaryLanguage == "emoji" } ?? super.textInputMode
-    }
-
-    /// Needed for iOS to ask `textInputMode` again each time the field opens.
-    override var textInputContextIdentifier: String? { "character-sticker" }
+    // The field opens on whichever keyboard was last used; the sheet says how to reach the stickers.
+    // Choosing the emoji keyboard for the wearer would mean reading their list of keyboards, a
+    // required-reason API this feature has no allowed reason for.
 
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         if action == #selector(paste(_:)) { return UIPasteboard.general.hasImages }
