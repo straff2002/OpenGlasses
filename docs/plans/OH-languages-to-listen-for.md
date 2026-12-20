@@ -82,7 +82,4 @@ isn't downloaded, and the next restart tries it again.
 - TestFlight, with testers who have a Display: captions and the translated line on a real lens. The
   simulated Display only shows what the app sends; it can't show readability, the lens going to sleep,
   or the glasses microphone.
-- Plan [OG](OG-sharing-a-tour.md)'s tour file names its fields one by one, so it has to carry
-  `spokenLanguage` for the tour and each stop, or a sent tour loses its language. Whichever of the two
-  merges second adds it.
 - Letting an OpenAI key do the listening, which could detect the language. Not started.

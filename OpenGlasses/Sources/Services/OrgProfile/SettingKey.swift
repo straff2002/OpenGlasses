@@ -71,6 +71,10 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
     /// hidden, the code's link is refused and suppliers already added on the phone are not read.
     /// Written only by a profile; the administrator may set it in the portal.
     case organizationAllowsSupplierCards
+    /// Whether a person on a company phone may add a tour somebody sends them (Plan OG decision 10):
+    /// absent or true, they may; false, a tour file is refused and says so. Sending is not covered.
+    /// Written only by a profile; the administrator may set it in the portal.
+    case organizationAllowsReceivedTours
 
     // Organisation policy — tighten only.
     case organizationAllowsUnsignedVaults
@@ -229,7 +233,7 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
              .expertHandoverTranscript, .expertHandoverRetentionDays, .organizationStockPlace:
             return .profileOwned(.string)
         case .expertHandoverIncludesAddress, .customerReportShowsExpertTime, .organizationStockClinical,
-             .organizationTeamLearningsInPortal, .organizationAllowsSupplierCards:
+             .organizationTeamLearningsInPortal, .organizationAllowsSupplierCards, .organizationAllowsReceivedTours:
             return .profileOwned(.bool)
         case .organizationReportRecipients:
             return .profileOwned(.strings)

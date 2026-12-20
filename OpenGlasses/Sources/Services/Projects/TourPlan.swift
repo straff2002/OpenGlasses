@@ -24,15 +24,20 @@ struct TourPlan: Codable, Equatable {
     /// The language people speak on this tour, as a recogniser locale such as "vi-VN" (Plan OH P2).
     /// Captions listen for it and translate it while the tour is in use.
     var spokenLanguage: String?
+    /// What this phone remembers of sending or receiving the tour (Plan OG). Nil until either
+    /// happens, and never written into the file that is sent.
+    var share: TourShare?
 
     init(stops: [TourStop] = [], currentStopId: String? = nil, handMovedOn: Date? = nil,
-         provenance: TourProvenance? = nil, plannedOn: Date? = nil, spokenLanguage: String? = nil) {
+         provenance: TourProvenance? = nil, plannedOn: Date? = nil, spokenLanguage: String? = nil,
+         share: TourShare? = nil) {
         self.stops = stops
         self.currentStopId = currentStopId
         self.handMovedOn = handMovedOn
         self.provenance = provenance
         self.plannedOn = plannedOn
         self.spokenLanguage = spokenLanguage
+        self.share = share
     }
 
     /// The language at the current stop: the stop's own, else the tour's.

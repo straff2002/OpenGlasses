@@ -260,7 +260,7 @@ class WakeWordService: NSObject, ObservableObject {
     /// Dynamic stop phrases that include all persona wake words
     private var allStopPhrases: [String] {
         var phrases = stopPhrases
-        for persona in Config.enabledPersonas {
+        for persona in Config.enabledPersonas where !persona.wakePhrase.isEmpty {
             let base = persona.wakePhrase.replacingOccurrences(of: "hey ", with: "")
             phrases.append("\(persona.wakePhrase) stop")
             phrases.append("\(base) stop")
@@ -833,23 +833,7 @@ class WakeWordService: NSObject, ObservableObject {
             let newRoute = AVAudioSession.sharedInstance().currentRoute
             let isBluetooth = MicRoutePolicy.containsBluetoothMic(newRoute.inputs.map(\.portType))
             if isBluetooth {
-                PrivacyLog.audio(.wakeWord, .deviceReconnected)
-                pauseForAudioDisruption()
-                onBluetoothReconnected?()
-                // The glasses coming back is not permission to listen: the master toggle decides.
-                guard mayAutoRestart() else {
-                    PrivacyLog.wakeWord(.listenerSkippedDisabled)
-                    return
-                }
-                Task {
-                    try? await Task.sleep(nanoseconds: 500_000_000)
-                    // In the foreground the session is re-tuned onto the glasses as before; in
-                    // the background a live session is kept and only its input moved — a
-                    // re-tune from there is refused and left the listener dead until the app
-                    // was opened (`GlassesLinkListenerPolicy`).
-                    await rejoinGlassesMic(source: "routeReturned")
-                    try? await autoStartListening()
-                }
+                bluetoothMicReturned()
             } else {
                 PrivacyLog.audio(.wakeWord, .deviceIgnored)
             }
@@ -865,6 +849,41 @@ class WakeWordService: NSObject, ObservableObject {
             }
         default:
             break
+        }
+    }
+
+    /// A Bluetooth mic joined the route (the glasses coming back): take it for the idle listener.
+    ///
+    /// Not under a turn. The hands-free link a turn asked for can arrive as a *new* device, and
+    /// recovering from it moved the session back to the idle mic and started the wake listener
+    /// over the wearer's question. The turn's hand-off, or the engine's own configuration-change
+    /// observer, follows the route; the end of the turn re-arms the listener.
+    ///
+    /// Internal so a test can reach it: production only comes here from a route notification.
+    func bluetoothMicReturned() {
+        guard !turnOwnsCapture else {
+            PrivacyLog.audio(.wakeWord, .deviceReconnected, detail: PrivacyToken("turnKept"))
+            onBluetoothReconnected?()
+            return
+        }
+        PrivacyLog.audio(.wakeWord, .deviceReconnected)
+        pauseForAudioDisruption()
+        onBluetoothReconnected?()
+        // The glasses coming back is not permission to listen: the master toggle decides.
+        guard mayAutoRestart() else {
+            PrivacyLog.wakeWord(.listenerSkippedDisabled)
+            return
+        }
+        Task {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            // A turn that began in the meantime owns the route now.
+            guard !turnOwnsCapture else { return }
+            // In the foreground the session is re-tuned onto the glasses as before; in
+            // the background a live session is kept and only its input moved — a
+            // re-tune from there is refused and left the listener dead until the app
+            // was opened (`GlassesLinkListenerPolicy`).
+            await rejoinGlassesMic(source: "routeReturned")
+            try? await autoStartListening()
         }
     }
 
@@ -1305,6 +1324,9 @@ class WakeWordService: NSObject, ObservableObject {
         let consumers = sharedConsumersActive
         _ = turnEngine.endTurn(listenerWanted: listenerWanted, consumersActive: consumers)
         if !consumers {
+            // The turn's claim goes with its engine: left behind, it would refuse the automatic
+            // recoveries if the re-arm that follows fails.
+            deliberatePause = nil
             cleanupAudioGraph()
             setListening(false)
         }
@@ -1423,6 +1445,9 @@ class WakeWordService: NSObject, ObservableObject {
                                                 listeningEnabled: settings.listeningEnabled)
         switch source {
         case .reuseRunning:
+            // The engine may be up *because the wake listener is running on it*: a turn begun by
+            // the capture button, a temple tap or a ring arrives with nobody having stopped it.
+            yieldRecognizerToTurn()
             return
         case .consumerEngineForTurn:
             PrivacyLog.audio(.wakeWord, .engineRestarted, detail: PrivacyToken("turnOnly"))
@@ -1461,6 +1486,27 @@ class WakeWordService: NSObject, ObservableObject {
         recognitionRequest?.endAudio()
         recognitionRequest = nil
         setListening(false)
+    }
+
+    /// A turn is about to record: stand the wake-word recognizer down, whoever started the turn.
+    ///
+    /// Two speech recognitions do not run side by side. Opening dictation's ended the wake
+    /// listener's with "no speech"; the listener then restarted itself 300 ms later, and *that*
+    /// ended the dictation the same way, so the wearer heard the tone and was cut off before a
+    /// word (build 858, every press of the capture button). The wake phrase pauses its own
+    /// recognizer and the mic button stops the listener first; the other triggers did neither.
+    ///
+    /// Nothing to do when nobody wants the listener (push-to-talk, or stopped outright). The end
+    /// of the turn asks for the listener explicitly, which lifts the pause.
+    func yieldRecognizerToTurn() {
+        guard startGeneration.wantsListening else { return }
+        pauseRecognitionForSharedEngine()
+    }
+
+    /// A turn holds the capture: its mic hand-off is running, or the listener stood down for it
+    /// and the engine it records on is up. A claim on an engine that has died is not one.
+    var turnOwnsCapture: Bool {
+        handOffInProgress || (deliberatePause == .sharedEngine && graphSnapshot().engineRunning)
     }
 
     /// Start the shared engine for an explicit audio-buffer consumer even when always-on wake-word
@@ -2001,7 +2047,7 @@ class WakeWordService: NSObject, ObservableObject {
     /// script, each of those as that recogniser would spell it (`WakePhraseScript`). An
     /// alternative made of ordinary words in the recogniser's language is start-only (Plan LT §5).
     private var wakeCandidates: [WakePhraseMatcher.Candidate] {
-        let configured = Config.enabledPersonas.flatMap { persona in
+        let configured = Config.enabledPersonas.filter { !$0.wakePhrase.isEmpty }.flatMap { persona in
             [WakePhraseMatcher.Candidate(phrase: persona.wakePhrase)] +
             persona.alternativeWakePhrases.map {
                 WakePhraseMatcher.Candidate(phrase: $0, primary: persona.wakePhrase)

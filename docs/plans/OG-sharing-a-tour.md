@@ -1,9 +1,10 @@
 # Plan OG — Sharing a Tour (a family sends one by file and can send it again; a guide issues a signed one to a group)
 
-**Status:** 📝 Drafted 2026-12-19. Nothing built. **All ten decisions answered by the owner
+**Status:** 🚧 **P1 built 2026-12-19** (§ P1 · As built); its phone check from Messages, Mail, WhatsApp,
+Files and AirDrop is owed. P2 and P3 not started. Drafted the same day. **All ten decisions answered by the owner
 2026-12-19** (§ Owner decisions): nothing is hosted and nothing is charged while the app is TestFlight
 only; the rest as recommended. Order: P1, then P2, then P3 when a real guide is ready to try it. P4
-(one QR code, hosted) is deferred until the owner asks for it. P1 is ready to build.
+(one QR code, hosted) is deferred until the owner asks for it.
 **Track:** consumer, free. Phone first; nothing here needs glasses.
 **Comes from:** the owner, 2026-12-19: can a tour be shared, so its information is available to
 everyone, by a family or by something like a tour guide?
@@ -106,6 +107,10 @@ as a copy), declared as `.ogjob` and `.avenkinsetup` are. Plain JSON with its ow
 - name, `plannedOn`
 - stops: id, title, date, place, document ids
 - documents: an id that stays the same on every phone, name, source type, text, digest
+- since version 2 (Plan [OH](OH-languages-to-listen-for.md)): the language spoken, for the tour and for
+  any stop with its own. A tour without one is still written as version 1, so an app from before
+  version 2 opens it; one with a language is refused there as made by a newer version. The review
+  names the language.
 
 A persona cannot be in it because the schema has no field for one. Strict decoding: an unknown field
 or a newer version is refused by name. Proposed limits, to be checked against real tours: 10 MB, 100
@@ -154,6 +159,33 @@ version and oversize refused; a hostile title replaced; a missing model id leave
 alone; wake phrase clash; a failed document; old bundles through the new review; refused in
 Medical Compliance and where the profile says so.
 **Phone check:** open from Messages, Mail, WhatsApp, Files and AirDrop, in the phone-only build too.
+
+### P1 · As built (2026-12-19)
+
+- **Where it is.** `TourFile.swift` (the schema, `TourFileCodec`, the limits), `ReceivedTour.swift`
+  (a file cut down to what this phone takes, and `TourSharingPolicy`), `TourSending.swift` (making the
+  file), `TourFileService.swift` (opening and adding), `TourFileReviewSheet.swift` and
+  `TourSendSheet.swift`.
+- **Days travel as days.** A stop's date is "2026-05-12" in the file, not an instant, so a tour made in
+  Auckland and opened in Rome keeps its days.
+- **What each phone remembers** is `TourPlan.share`: the tour's id, its revision, a digest of what was
+  last sent or received (`version`), the version that one was changed from, and which of its documents
+  is which in the file. Sent again unchanged, a tour is the same revision; changed, it rises by one and
+  `basedOn` names the version before. P2 reads this. The documents left out last time start left out
+  the next time.
+- **A second copy is a tour of its own**, with no tie to the file, so P2 can only ever update the
+  first. So is a tour from an earlier version's file, which had no id to keep.
+- **If the app is closed while a tour's documents are being saved**, they are removed at the next
+  launch: no tour holds them.
+- **An empty wake phrase is now allowed.** Personas shows "No wake phrase" and its editor offers None;
+  the listener skips it.
+- **Any persona naming a model this phone doesn't have leaves the model in use alone**
+  (`Config.adoptPersonaModel`), at every place a persona is picked. Projects imported before this had
+  their sender's model id, and picking one changed the phone to its first saved model.
+- **A plain project opened by a tap** is sent to Import project in Settings › Assistant › Personas; it was refused
+  as an unreadable team file before.
+- **The organisation's switch** is `organizationAllowsReceivedTours`, absent meaning allowed. The portal
+  has no control for it yet.
 
 ## P2 — Sent again, it updates (family)
 
