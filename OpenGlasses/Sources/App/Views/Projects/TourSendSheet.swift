@@ -53,7 +53,7 @@ struct TourSendSheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: stop.title)
                     if let date = stop.date {
-                        Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated))
+                        Text(date, format: .dateTime.weekday(.abbreviated).day().month(.abbreviated).year())
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }

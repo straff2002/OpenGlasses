@@ -212,7 +212,6 @@ final class VanStockSheetTests: XCTestCase {
             ($0["LSItemContentTypes"] as? [String])?.contains("org.openxmlformats.spreadsheetml.sheet") == true
         })
         XCTAssertEqual(workbook["LSHandlerRank"] as? String, "Alternate", "a spreadsheet app stays the default")
-        XCTAssertEqual(plist["LSSupportsOpeningDocumentsInPlace"] as? Bool, false, "read as a copy, never edited in place")
         XCTAssertTrue(VanStockSheet.isWorkbook(URL(fileURLWithPath: "/tmp/Van stock 2026-10-14.XLSX")))
         XCTAssertFalse(VanStockSheet.isWorkbook(URL(fileURLWithPath: "/tmp/stock.xlsm")))
         XCTAssertFalse(VanStockSheet.isWorkbook(URL(string: "https://example.com/stock.xlsx")!))

@@ -269,6 +269,10 @@ final class TourFileTests: XCTestCase {
         let documents = try XCTUnwrap(plist["CFBundleDocumentTypes"] as? [[String: Any]])
         let opened = try XCTUnwrap(documents.first { ($0["LSItemContentTypes"] as? [String]) == [TourFile.typeIdentifier] })
         XCTAssertEqual(opened["LSHandlerRank"] as? String, "Owner")
+        // A tap in Files opens the app only with this on. Off, or as public.json, the person is
+        // shown the raw file instead.
+        XCTAssertEqual(plist["LSSupportsOpeningDocumentsInPlace"] as? Bool, true)
+        XCTAssertEqual(type["UTTypeConformsTo"] as? [String], ["public.data"])
         XCTAssertEqual(TourFile.fileName(for: "Rome & Naples!"), "rome-naples.avenkintour")
         XCTAssertEqual(TourFile.fileName(for: "  "), "tour.avenkintour")
     }

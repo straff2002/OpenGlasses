@@ -20,11 +20,11 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<!-- A job the office sends as an .ogjob attachment (Plan FO P3c). Receive only: the app
 	     opens one, shows it for review and adds it to upcoming jobs on a tap; it never writes
-	     one out. Owner rank, so Mail and Files offer "Open with Avenkin". Opened as a copy
-	     (LSSupportsOpeningDocumentsInPlace NO) so the app reads it once and deletes the copy. -->
+	     one out. Owner rank, so Mail and Files offer "Open with Avenkin". Read once; the system's
+	     copy, where it made one, is deleted. -->
 	<key>CFBundleDocumentTypes</key>
 	<array>
-		<!-- A spreadsheet of van stock (Plan IH P3). Receive only, opened as a copy: the app reads
+		<!-- A spreadsheet of van stock (Plan IH P3). Receive only: the app reads
 		     it into a review and nothing is applied until the technician taps Apply. Alternate
 		     rank, so a spreadsheet app stays the default and Avenkin is offered beside it. -->
 		<dict>
@@ -53,7 +53,7 @@
 		</dict>
 		<!-- A job handover for an expert (.ogcase, Plan KM P1). Unlike a job file the app writes
 		     one: a technician sends it to an expert they chose, by their own Messages, Mail,
-		     WhatsApp or AirDrop. Opened as a copy like a job file; the reader refuses anything that
+		     WhatsApp or AirDrop. The reader refuses anything that
 		     is not exactly a version-1 handover, and opening one grants nothing. -->
 		<dict>
 			<key>CFBundleTypeName</key>
@@ -69,7 +69,7 @@
 		</dict>
 		<!-- An expert's card (.ogexpert, Plan KM P2): the expert makes it in Assisting and shares
 		     it with each organisation they advise; the organisation opens it here to add them to
-		     its experts list. Plain JSON of the app's own type. Opened as a copy; the reader
+		     its experts list. Plain JSON of the app's own type. The reader
 		     refuses anything that is not exactly a version-1 card, and nothing is added until
 		     the review's button. -->
 		<dict>
@@ -84,8 +84,8 @@
 				<string>com.openglasses.app.expert-card</string>
 			</array>
 		</dict>
-		<!-- The setup file Avenkin Office saves for a device (.avenkinsetup). Receive only, opened
-		     as a copy like a job file. It carries the vendor-signed profile and licence; the app
+		<!-- The setup file Avenkin Office saves for a device (.avenkinsetup). Receive only,
+		     like a job file. It carries the vendor-signed profile and licence; the app
 		     verifies both and the owner reviews them before anything is applied. -->
 		<dict>
 			<key>CFBundleTypeName</key>
@@ -101,7 +101,7 @@
 		</dict>
 		<!-- A tour somebody sends (.avenkintour, Plan OG P1): its stops and its documents' text, sent
 		     by Messages, Mail, WhatsApp or AirDrop. Plain JSON of the app's own type, with nothing of
-		     the sender's persona or AI in it. Opened as a copy; the reader refuses anything that is
+		     the sender's persona or AI in it. The reader refuses anything that is
 		     not exactly a version-1 tour, and nothing is kept until the review's button. -->
 		<dict>
 			<key>CFBundleTypeName</key>
@@ -116,7 +116,7 @@
 			</array>
 		</dict>
 		<!-- A recipe add-on (.addon, Plan GF P2): one JSON file, or its signed envelope, shared by
-		     AirDrop, Mail or Files. Opened as a copy; the app validates it and shows what it can do,
+		     AirDrop, Mail or Files. The app validates it and shows what it can do,
 		     and nothing installs until the sheet's button. -->
 		<dict>
 			<key>CFBundleTypeName</key>
@@ -132,8 +132,8 @@
 		</dict>
 		<!-- A team-learning bundle (Plan FP P3): team-learning-<direction>-<time>.json, sent by
 		     email, Messages or AirDrop between a crew's phones and its reviewer. Plain JSON, so it
-		     is offered for JSON at Alternate rank — never Owner: other apps keep JSON. Opened as a
-		     copy; the app refuses any JSON that is not a bundle and applies nothing from one that
+		     is offered for JSON at Alternate rank — never Owner: other apps keep JSON. The
+		     app refuses any JSON that is not a bundle and applies nothing from one that
 		     is until it is accepted. -->
 		<dict>
 			<key>CFBundleTypeName</key>
@@ -148,8 +148,12 @@
 			</array>
 		</dict>
 	</array>
+	<!-- On, so a tap in Files opens one of the app's own files in the app; off, Files only previews
+	     it. A file tapped there is the person's own: the app reads it, never writes to it and
+	     never deletes it. The copies the system makes for AirDrop, Mail and share sheets go as
+	     soon as they are read (OpenedFileCopy). -->
 	<key>LSSupportsOpeningDocumentsInPlace</key>
-	<false/>
+	<true/>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
@@ -267,9 +271,10 @@
 			<string>com.openglasses.app.tour</string>
 			<key>UTTypeDescription</key>
 			<string>Avenkin Tour</string>
+			<!-- Not public.json, though it is JSON inside: a messenger's preview would show the
+			     person the raw file. -->
 			<key>UTTypeConformsTo</key>
 			<array>
-				<string>public.json</string>
 				<string>public.data</string>
 			</array>
 			<key>UTTypeTagSpecification</key>

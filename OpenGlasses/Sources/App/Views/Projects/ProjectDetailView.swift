@@ -21,7 +21,14 @@ struct ProjectDetailView: View {
     @State private var readingDocument: DocumentStore.DocumentRef?
     @State private var readingStopId: String?
     @State private var replacingDocumentId: String?
-    @State private var importingReplacement = false
+    /// One file picker for both jobs: it replaces `replacingDocumentId`, or adds a document when
+    /// that is nil. SwiftUI honours only one `fileImporter` on a view.
+    @State private var importingFile = false
+    @State private var pasting = false
+    /// The document whose stops are being chosen, and one waiting for a closing sheet to be gone.
+    @State private var placing: PlacedDocument?
+    @State private var placingNext: PlacedDocument?
+    @State private var sheetIsUp = false
     @State private var docRefresh = 0
     @State private var replaceMessage: String?
     @State private var confirmingRemove = false
@@ -84,50 +91,11 @@ struct ProjectDetailView: View {
                 }
             }
 
-            // One snapshot for the rows and the swipe (see `ListDeletion`).
-            let documents = expired ? [] : self.documents
-            Section {
-                if documents.isEmpty {
-                    Text("No documents in this project yet. Attach files or scan documents from a chat in this project to ground answers here.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(documents) { doc in
-                        Button { readingDocument = doc } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(doc.name).font(.subheadline).foregroundStyle(Color(.label))
-                                Text(doc.chunkCount == 1
-                                     ? "\(doc.sourceType) · 1 section"
-                                     : "\(doc.sourceType) · \(doc.chunkCount) sections")
-                                    .font(.caption).foregroundStyle(.secondary)
-                                if let tour {
-                                    Text(TourDocumentUse.line(for: doc.id, in: tour))
-                                        .font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .onDelete(perform: signed ? nil : { idx in
-                        ListDeletion.ids(at: idx, in: documents).forEach { id in
-                            documentStore.forget(documentId: id)
-                            tour?.detachEverywhere(documentId: id)
-                        }
-                    })
-                }
-            } header: {
-                Text("Documents (\(documents.count))")
-            } footer: {
-                if !documents.isEmpty {
-                    Text("Answers in this project are grounded in these documents and cite them. Local-only.")
-                }
-            }
+            documentsSection
 
             Section("Conversations (\(threads.count))") {
                 if threads.isEmpty {
-                    Text("No conversations in this project yet.")
+                    Text(tour == nil ? "No conversations in this project yet." : "No conversations in this tour yet.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } else {
@@ -152,27 +120,25 @@ struct ProjectDetailView: View {
         .onChange(of: tour) { _, newValue in
             appState.setTour(newValue, forPersonaId: project.id)
         }
-        .sheet(item: $readingDocument) { doc in
+        .sheet(item: $readingDocument, onDismiss: sheetClosed) { doc in
             DocumentTextSheet(documentId: doc.id, name: doc.name, canEdit: !signed,
                               onSave: { text in await replaceDocument(doc, text: text, sourceType: doc.sourceType) },
-                              onReplaceFile: { replacingDocumentId = doc.id; importingReplacement = true })
+                              onReplaceFile: { replacingDocumentId = doc.id; importingFile = true },
+                              onChooseStops: tour == nil ? nil : { place(PlacedDocument(id: doc.id, name: doc.name)) })
         }
-        .fileImporter(isPresented: $importingReplacement,
-                      allowedContentTypes: [.pdf, .plainText, .text, .commaSeparatedText],
-                      allowsMultipleSelection: false) { result in
-            guard !signed, let id = replacingDocumentId,
-                  let doc = documentStore.list(namespace: project.id).first(where: { $0.id == id }),
-                  case let .success(urls) = result, let url = urls.first else { return }
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            guard let text = DocumentFileText.text(from: url) else {
-                replaceMessage = String(localized: "Couldn't read any text in \(url.lastPathComponent). Nothing was changed.")
-                return
+        .sheet(isPresented: $pasting, onDismiss: sheetClosed) {
+            AddTextDocumentSheet { name, text in
+                Task { await addDocument(name: name, text: text, sourceType: "text") }
             }
-            Task { if await !replaceDocument(doc, text: text, sourceType: "file") {
-                replaceMessage = String(localized: "Couldn't save the replacement. Nothing was changed.")
-            } }
         }
+        .sheet(item: $placing) { document in
+            if let binding = Binding($tour) {
+                TourDocumentPlacementSheet(documentId: document.id, name: document.name, tour: binding)
+            }
+        }
+        .fileImporter(isPresented: $importingFile,
+                      allowedContentTypes: [.pdf, .plainText, .text, .commaSeparatedText],
+                      allowsMultipleSelection: false) { pickedFile($0) }
         .alert("Document", isPresented: .constant(replaceMessage != nil)) {
             Button("OK") { replaceMessage = nil }
         } message: { Text(replaceMessage ?? "") }
@@ -220,7 +186,120 @@ struct ProjectDetailView: View {
         } message: { Text(exportError ?? "") }
     }
 
+    /// The documents, and the buttons that add one. Adding is off on a signed tour.
+    @ViewBuilder private var documentsSection: some View {
+        // One snapshot for the rows and the swipe (see `ListDeletion`).
+        let documents = expired ? [] : self.documents
+        Section {
+            if documents.isEmpty {
+                Text(tour == nil
+                     ? "No documents in this project yet. Attach files or scan documents from a chat in this project to ground answers here."
+                     : "No documents in this tour yet. Add a PDF or text file, or paste text.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(documents) { doc in
+                    Button { sheetIsUp = true; readingDocument = doc } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(doc.name).font(.subheadline).foregroundStyle(Color(.label))
+                            Text(doc.chunkCount == 1
+                                 ? "\(doc.sourceType) · 1 section"
+                                 : "\(doc.sourceType) · \(doc.chunkCount) sections")
+                                .font(.caption).foregroundStyle(.secondary)
+                            if let tour {
+                                Text(TourDocumentUse.line(for: doc.id, in: tour))
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                .onDelete(perform: signed ? nil : { idx in
+                    ListDeletion.ids(at: idx, in: documents).forEach { id in
+                        documentStore.forget(documentId: id)
+                        tour?.detachEverywhere(documentId: id)
+                    }
+                })
+            }
+            if !signed {
+                Button { replacingDocumentId = nil; importingFile = true } label: {
+                    Label("Add a PDF or text file…", systemImage: "doc.badge.plus")
+                }
+                .accessibilityIdentifier("project.addFile")
+                Button { sheetIsUp = true; pasting = true } label: {
+                    Label("Paste text…", systemImage: "text.alignleft")
+                }
+                .accessibilityIdentifier("project.pasteText")
+            }
+        } header: {
+            Text("Documents (\(documents.count))")
+        } footer: {
+            if signed {
+                if !documents.isEmpty {
+                    Text("Answers in this tour come from these documents and name them.")
+                }
+            } else if tour != nil {
+                Text("Answers in this tour come from these documents and name them. To change which stops one belongs to, open it and use its menu.")
+            } else if !documents.isEmpty {
+                Text("Answers in this project are grounded in these documents and cite them. Local-only.")
+            }
+        }
+    }
+
+    /// A picked file becomes a new document, or the new text of the one being replaced.
+    private func pickedFile(_ result: Result<[URL], Error>) {
+        guard !signed, case let .success(urls) = result, let url = urls.first else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let id = replacingDocumentId else {
+            guard let text = DocumentFileText.text(from: url) else {
+                replaceMessage = String(localized: "Couldn't read any text in \(url.lastPathComponent). A scanned PDF has none to read.")
+                return
+            }
+            let name = url.deletingPathExtension().lastPathComponent
+            Task { await addDocument(name: name, text: text, sourceType: "file") }
+            return
+        }
+        guard let doc = documentStore.list(namespace: project.id).first(where: { $0.id == id }) else { return }
+        guard let text = DocumentFileText.text(from: url) else {
+            replaceMessage = String(localized: "Couldn't read any text in \(url.lastPathComponent). Nothing was changed.")
+            return
+        }
+        Task { if await !replaceDocument(doc, text: text, sourceType: "file") {
+            replaceMessage = String(localized: "Couldn't save the replacement. Nothing was changed.")
+        } }
+    }
+
     private struct StopSheetID: Identifiable { let id: String }
+    private struct PlacedDocument: Identifiable { let id: String; let name: String }
+
+    /// Adds a document to the project. In a tour it starts as the whole trip's, and the next
+    /// screen asks which stops it belongs to, so closing that screen loses nothing.
+    private func addDocument(name: String, text: String, sourceType: String) async {
+        guard !signed else { return }
+        guard let added = await documentStore.ingest(name: name, text: text, sourceType: sourceType,
+                                                     namespace: project.id) else {
+            replaceMessage = String(localized: "Couldn't save \"\(name)\" — the text may be too short.")
+            return
+        }
+        docRefresh += 1
+        if tour != nil { place(PlacedDocument(id: added.id, name: name)) }
+    }
+
+    /// Asks where a document belongs, once any sheet that is closing has gone: one raised while
+    /// another is still on the screen is dropped.
+    private func place(_ document: PlacedDocument) {
+        if sheetIsUp { placingNext = document } else { placing = document }
+    }
+
+    private func sheetClosed() {
+        sheetIsUp = false
+        guard let next = placingNext else { return }
+        placingNext = nil
+        placing = next
+    }
 
     /// Puts new text in place of a document: the new one is saved first and only then the old one
     /// is forgotten, so a failure changes nothing. Every stop that held the old one holds the new.

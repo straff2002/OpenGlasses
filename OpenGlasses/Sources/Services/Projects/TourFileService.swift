@@ -171,7 +171,7 @@ final class TourFileService: ObservableObject {
     private func finish(_ url: URL, _ next: Stage) {
         // A tour half saved is finished or removed first; a file opened meanwhile doesn't replace it.
         if !isBusy { stage = next }
-        Self.discardInboxCopy(url)
+        OpenedFileCopy.discard(url)
     }
 
     /// Whether documents are saved, or being saved, that no tour holds yet.
@@ -259,15 +259,6 @@ final class TourFileService: ObservableObject {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         return try? Data(contentsOf: url)
-    }
-
-    /// The system copies an opened file into `Documents/Inbox`. The tour is what is kept, and only
-    /// once it is added; the copy never is.
-    private static func discardInboxCopy(_ url: URL) {
-        guard url.deletingLastPathComponent().lastPathComponent == "Inbox",
-              let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
-              url.standardizedFileURL.path.hasPrefix(documents.standardizedFileURL.path) else { return }
-        try? FileManager.default.removeItem(at: url)
     }
 }
 

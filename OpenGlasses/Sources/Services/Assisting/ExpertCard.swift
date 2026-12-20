@@ -21,7 +21,7 @@ struct ExpertCard: Codable, Equatable, Sendable {
     static let idPrefix = "card-"
 
     static let fileExtension = "ogexpert"
-    /// Declared in `Info.plist`, opened as a copy.
+    /// Declared in `Info.plist`.
     static let utiIdentifier = "com.openglasses.app.expert-card"
     static let mimeType = "application/vnd.openglasses.expert-card+json"
 

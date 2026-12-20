@@ -153,7 +153,7 @@ final class LearningBundleIntake: ObservableObject {
 
     // MARK: - Receiving
 
-    /// Whether a file the system handed over is one this route takes: JSON, opened as a copy.
+    /// Whether a file the system handed over is one this route takes: JSON.
     nonisolated static func isCandidateFile(_ url: URL) -> Bool {
         url.isFileURL && url.pathExtension.lowercased() == "json"
     }
@@ -164,7 +164,7 @@ final class LearningBundleIntake: ObservableObject {
         let scoped = url.startAccessingSecurityScopedResource()
         defer {
             if scoped { url.stopAccessingSecurityScopedResource() }
-            Self.discardInboxCopy(url)
+            OpenedFileCopy.discard(url)
         }
         // Refused by size before reading, so a huge file is never pulled into memory.
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
@@ -373,13 +373,5 @@ final class LearningBundleIntake: ObservableObject {
             lastMessage = String(localized: "A team-learning file is waiting: \(entries), \(retractions). Nothing is used until you accept it.")
         }
         return result
-    }
-
-    /// The system's inbox copy of an opened file goes as soon as it is read, as a job file's does.
-    private static func discardInboxCopy(_ url: URL) {
-        guard url.deletingLastPathComponent().lastPathComponent == "Inbox",
-              let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
-              url.standardizedFileURL.path.hasPrefix(documents.standardizedFileURL.path) else { return }
-        try? FileManager.default.removeItem(at: url)
     }
 }

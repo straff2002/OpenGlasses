@@ -99,8 +99,8 @@ be photographed. Guides must be told that in those words.
 
 ## P1 — A tour file that opens with a tap (both senders)
 
-**The file.** A type of the app's own, `.avenkintour` (`com.openglasses.app.tour`, rank Owner, opened
-as a copy), declared as `.ogjob` and `.avenkinsetup` are. Plain JSON with its own small schema,
+**The file.** A type of the app's own, `.avenkintour` (`com.openglasses.app.tour`, rank Owner),
+declared as `.ogjob` and `.avenkinsetup` are. Plain JSON with its own small schema,
 `avenkin.tour/1`, **not** a `ProjectBundle`:
 
 - `tourId`, `revision` and `basedOn` (P2 uses them; they must be there from the first file sent)
@@ -182,6 +182,24 @@ Medical Compliance and where the profile says so.
   as an unreadable team file before.
 - **The organisation's switch** is `organizationAllowsReceivedTours`, absent meaning allowed. The portal
   has no control for it yet.
+
+### P1 · After a look in the simulator (2026-12-20)
+
+- **A tap in Files didn't open the app.** It showed the file's raw JSON. Files opens a file in an app
+  only where the app can open it in place, so `LSSupportsOpeningDocumentsInPlace` is now on. It is one
+  setting for every type the app opens: each reader already asks for access to the original, none
+  writes to it, and none deletes it. The type no longer conforms to `public.json`, so a preview can't
+  show the raw file either.
+- **A shared file's copy stayed behind.** A share sheet copies into `tmp/<bundle id>-Inbox`, and every
+  reader cleared only `Documents/Inbox`. `OpenedFileCopy` now knows both, and it is the only code that
+  decides (tours, jobs, handovers, expert cards, van stock, team learnings, office setup, add-ons).
+- **Documents from the tour's own screen.** It lists the documents but had no way to add one; only a
+  stop's editor did. It now has both buttons, and then asks where the document belongs: the whole trip,
+  or any of the stops. A document's own menu asks again later. Works on a received tour; a signed one
+  stays read only.
+- **Tour screens say "tour", not "project".** Import project in Personas keeps its name: it also takes
+  projects that aren't tours.
+- The send screen shows each stop's year.
 
 ## P2 — Sent again, it updates (family)
 

@@ -647,13 +647,14 @@ struct OpenGlassesApp: App {
                         return
                     }
                     // An add-on file (Plan GF P2): `.addon`, or JSON whose format tag says it is
-                    // one. Opened as a copy; the sheet decides, and nothing installs before it.
+                    // one. The sheet decides, and nothing installs before it.
                     if AddOnIngest.isAddOnFile(url) {
                         Task { @MainActor in appState.addOnInstall.openFile(url) }
                         return
                     }
                     if url.isFileURL, url.pathExtension.lowercased() == "json",
                        let data = AddOnIngest.readFile(url), AddOnIngest.looksLikeAddOn(data) {
+                        OpenedFileCopy.discard(url)
                         Task { @MainActor in appState.addOnInstall.receive(data, origin: .installed(via: .file)) }
                         return
                     }
@@ -663,7 +664,7 @@ struct OpenGlassesApp: App {
                         Task { @MainActor in appState.tourFiles.open(url) }
                         return
                     }
-                    // A team-learning bundle (Plan FP P3), opened as a copy like a job file. Any
+                    // A team-learning bundle (Plan FP P3), read once like a job file. Any
                     // JSON file reaches here; the intake refuses whatever is not a bundle, by name,
                     // and applies nothing from one that is until it is accepted.
                     if LearningBundleIntake.isCandidateFile(url) {
