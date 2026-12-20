@@ -21,7 +21,8 @@ struct MusicControlTool: NativeTool {
         devices (list speakers). 'device' names a Home Assistant speaker ('kitchen'). \
         It cannot control Spotify or other apps; never promise that — pass provider 'spotify' and it explains. \
         The one Spotify thing it does: play with a 'query' on Spotify opens Spotify's own search for those words, \
-        and the wearer taps what to play. Podcasts go to play_podcast.
+        and the wearer taps what to play. Podcasts go to play_podcast: 'play' here starts the Music app, never a \
+        podcast, so to carry on a paused podcast use play_podcast with action 'resume'.
         """
     let parametersSchema: [String: Any] = [
         "type": "object",
