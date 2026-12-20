@@ -131,6 +131,24 @@ Built as written; where the plan left a choice open, or the code differs:
   glasses. Meta may also take a photo when you press. Keeps the glasses' session open, which uses some
   battery." New strings are not yet in the catalog (a separate catalog sync).
 
+## First device run (2026-12-20, build 858)
+
+The button works and the turn did not. With the wake word on, all five short presses arrived and
+resolved to listening, the tone played, and dictation ended with "no speech" 0.06 to 0.37 s after it
+opened. The phone's log shows why: the button's turn reused the engine the wake listener was running
+on and left its recognizer there. Opening dictation ended that recognizer, the listener restarted
+itself 300 ms later, and its new recognizer ended the dictation. The first press also lost its mic:
+the hands-free link it had asked for arrived as a new device, and the listener's recovery moved the
+session back to the phone.
+
+Fixed for every trigger, not only this one: a turn stands the wake recognizer down before it records
+(`WakeWordService.yieldRecognizerToTurn()`, from the turn's engine step and again from dictation
+itself), a glasses mic that arrives under a turn is left to the turn (`turnOwnsCapture`), and closing a
+settings screen no longer restarts the listener under a conversation. Not yet pressed on glasses.
+
+Seen on the same run, for P3: the glasses' mic took 1.3 to 2.8 s to come up after a press, and two of
+the five presses fell back to the phone's mic after about 4 s.
+
 ## Risks
 
 - **Meta takes the photo anyway.** Then a short press both talks and photographs. Decision 3's pickers
