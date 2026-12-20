@@ -7,6 +7,15 @@ import Foundation
 final class FakeMusicLibrary: MusicLibraryPlaying {
     var playing = false
     var current: NowPlayingSummary?
+    /// What the player moves to on a skip; nil leaves `current` as it was.
+    var afterSkip: NowPlayingSummary?
+    /// How many reads after a skip still report the old track.
+    var staleReadsAfterSkip = 0
+    private var pending: NowPlayingSummary?
+    private(set) var reads = 0
+    /// The Music app never answers a read.
+    var readsHang = false
+    var isAnswering = true
     var calls: [String] = []
     var searchResults: [MusicLibraryMatch] = []
     /// What `play(_:)` returns; nil means nothing in the library matched.
@@ -16,10 +25,25 @@ final class FakeMusicLibrary: MusicLibraryPlaying {
     func play() { calls.append("play"); playing = true }
     func pause() { calls.append("pause"); playing = false }
     var isPlaying: Bool { playing }
-    func skipToNext() { calls.append("next") }
-    func skipToPrevious() { calls.append("previous") }
+    func skipToNext() { calls.append("next"); pending = afterSkip }
+    func skipToPrevious() { calls.append("previous"); pending = afterSkip }
     func shuffleAll() { calls.append("shuffleAll") }
-    func nowPlaying() -> NowPlayingSummary? { current }
+    func nowPlaying() async -> NowPlayingReading {
+        reads += 1
+        if readsHang {
+            isAnswering = false
+            return .notAnswering
+        }
+        if let next = pending {
+            if staleReadsAfterSkip > 0 {
+                staleReadsAfterSkip -= 1
+            } else {
+                current = next
+                pending = nil
+            }
+        }
+        return current.map(NowPlayingReading.track) ?? .nothing
+    }
     func search(_ query: String, limit: Int) -> [MusicLibraryMatch] { Array(searchResults.prefix(limit)) }
     func play(_ request: MusicPlayRequest) -> MusicLibraryMatch? {
         playedRequests.append(request)

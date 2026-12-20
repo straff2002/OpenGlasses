@@ -5639,9 +5639,12 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan LC §6: Now Playing (the Music app's player) and the Home Assistant favourites, under
         // the launcher's Menu. A favourite the confirmation floor holds (a lock, a garage door) asks
         // first through the shared consent surface — the approval card on the lens.
-        hudLauncher.nowPlaying = { [weak self] in HUDNowPlaying(self?.lensMediaPlayer.nowPlaying()) }
+        hudLauncher.nowPlaying = { [weak self] in
+            guard let self else { return nil }
+            return HUDNowPlaying(reading: await self.lensMediaPlayer.nowPlaying())
+        }
         hudLauncher.mediaTransport = { [weak self] action in
-            guard let player = self?.lensMediaPlayer else { return }
+            guard let player = self?.lensMediaPlayer, player.isAnswering else { return }
             switch action {
             case .previous: player.skipToPrevious()
             case .toggle: player.isPlaying ? player.pause() : player.play()
