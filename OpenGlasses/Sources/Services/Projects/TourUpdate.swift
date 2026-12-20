@@ -245,7 +245,7 @@ struct TourUpdate: Equatable {
             }
             var merged = current
             var conflict = false
-            let day = stop.date.map { TourDay.string(from: $0, timeZone: timeZone) }
+            let day = stop.date.map { TourDay.string(from: $0, timeZone: tour.timeZone) }
             /// Whether to take theirs for one thing a stop says.
             func takesTheirs<Value: Equatable>(_ ours: Value, _ theirs: Value, _ before: Value?) -> Bool {
                 if ours == theirs || (!replacing && before == theirs) { return false }
@@ -339,9 +339,9 @@ struct TourUpdate: Equatable {
             next.documentIds = ids
             next.leftOut = share.leftOut.filter { !gone.contains($0) }
             let version = TourVersion(
-                version: identity.version, plannedOn: tour.plannedOn.map { TourDay.string(from: $0, timeZone: timeZone) },
+                version: identity.version, plannedOn: tour.plannedOn.map { TourDay.string(from: $0, timeZone: tour.timeZone) },
                 stops: tour.stops.map { stop in
-                    TourVersion.Stop(id: stop.id, title: stop.title, date: stop.date.map { TourDay.string(from: $0, timeZone: timeZone) },
+                    TourVersion.Stop(id: stop.id, title: stop.title, date: stop.date.map { TourDay.string(from: $0, timeZone: tour.timeZone) },
                                      storedDate: storedDates[stop.id] ?? stop.date, place: stop.place, documents: stop.documentIds)
                 },
                 documents: tour.documents.map {

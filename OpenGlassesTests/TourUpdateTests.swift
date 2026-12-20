@@ -449,6 +449,19 @@ final class TourUpdateTests: XCTestCase {
         XCTAssertEqual(ben.update(try anna.send()).changes, [Change(kind: .changedStop, name: "The Colosseum")])
     }
 
+    /// A file read in one place and taken in after a flight is still planned for the days it says.
+    func testTheDaysAreTheFilesWhereverThePhoneIsByThen() throws {
+        for zone in ["Pacific/Kiritimati", "Europe/Rome", "UTC", "Pacific/Pago_Pago"].compactMap(TimeZone.init(identifier:)) {
+            var (anna, ben) = try annaAndBen()
+            anna.plan.stops[2].date = try day("2026-05-20", anna.zone)
+            let read = ReceivedTour(try anna.send(), timeZone: zone)
+            let update = TourUpdate.make(from: read, onto: ben.plan, documents: ben.documents, mode: .keepingMine, timeZone: ben.zone)
+            XCTAssertEqual(update.changes, [Change(kind: .changedStop, name: "Pantheon")], zone.identifier)
+            ben.plan = update.plan(savedAs: [:])
+            XCTAssertEqual(try ben.send().contents.stops.map(\.date), ["2026-05-12", "2026-05-13", "2026-05-20"], zone.identifier)
+        }
+    }
+
     func testOnlyTheLastFewVersionsAreKeptAndNoneOfTheText() throws {
         var (anna, _) = try annaAndBen()
         for number in 0..<9 {
@@ -486,9 +499,11 @@ final class TourUpdateTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: folder) }
         let store = DocumentStore(directory: folder)
         let days = (1...40).map { "Day \($0)\n\nWalk to stop number \($0). It opens at \($0 % 12 + 1):30, and costs €\($0).50.\n- Lunch near by\n- Tram \($0) back" }
-        let texts = ["Short note.", days.joined(separator: "\n\n"), String(repeating: "The same line twice.\n", count: 90)]
+        let long = (1...12).map { "On day \($0) we " + String(repeating: "walk a little further along the river and ", count: 8) + "stop." }
+        let texts = ["Short note.", days.joined(separator: "\n\n"), String(repeating: "The same line twice.\n", count: 90),
+                     long.joined(separator: " "), String(repeating: "自由活动时间。\n", count: 120)]
         for text in texts {
-            var print: String?
+            var print: String? = TourVersion.fingerprint(name: "Days", text: text)
             var current = text
             for trip in 1...3 {
                 let saved = await store.ingest(name: "Days", text: current, sourceType: "text", namespace: "trip")

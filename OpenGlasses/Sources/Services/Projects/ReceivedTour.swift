@@ -39,6 +39,9 @@ struct ReceivedTour: Equatable {
     let identity: Identity?
     /// How many of the name and the titles were replaced, for the review to say so.
     let replacedTitles: Int
+    /// Where this phone was when the file was read. Its days are the start of the day there, so they
+    /// are read back as days there too, even if the phone has crossed a time zone since.
+    let timeZone: TimeZone
 
     /// The documents in no stop, for the whole trip.
     var generalDocuments: [Document] {
@@ -64,7 +67,8 @@ struct ReceivedTour: Equatable {
                       Document(id: $0.id, name: $0.name, sourceType: $0.sourceType, text: $0.text)
                   },
                   identity: Identity(tourId: file.tourId, revision: file.revision, basedOn: file.basedOn,
-                                     version: file.contents.version))
+                                     version: file.contents.version),
+                  timeZone: timeZone)
     }
 
     /// The tour in a project file an earlier version sent, or why not. Its persona, model, prompt,
@@ -89,10 +93,11 @@ struct ReceivedTour: Equatable {
                               documentIds: stop.documentIds.filter(known.contains)))
         }
         return .success(ReceivedTour(name: bundle.persona.name, plannedOn: plan.plannedOn, stops: stops,
-                                     documents: documents, identity: nil))
+                                     documents: documents, identity: nil, timeZone: .current))
     }
 
-    private init(name: String, plannedOn: Date?, stops: [Stop], documents: [Document], identity: Identity?) {
+    private init(name: String, plannedOn: Date?, stops: [Stop], documents: [Document], identity: Identity?,
+                 timeZone: TimeZone) {
         var replaced = 0
         /// The title as it may be used, or its stand-in. An empty one is only missing, not replaced.
         func safe(_ title: String, or fallback: String) -> String {
@@ -115,6 +120,7 @@ struct ReceivedTour: Equatable {
         self.plannedOn = plannedOn
         self.identity = identity
         self.replacedTitles = replaced
+        self.timeZone = timeZone
     }
 
     /// Whether a title reads as something to tell the assistant to do. "Stop 2: the Forum" is how a
@@ -153,7 +159,7 @@ struct ReceivedTour: Equatable {
                     (id: document.id, source: TourSending.Source(id: $0, name: document.name, sourceType: document.sourceType,
                                                                  text: document.text))
                 }
-            }))
+            }, timeZone: timeZone))
             plan.share = share
         }
         return plan

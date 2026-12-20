@@ -257,6 +257,8 @@ kept; an interrupted update. **Phone check:** two phones, sent back and forth tw
 - **Replace mine with this one** asks first. Documents added here and never sent stay even then.
 - A document's text is compared without its spacing, because saving a document rebuilds its line
   breaks. A day that came in a file stays that day after the phone has crossed a time zone.
+- **The text a tour sends is rebuilt from the document's passages** (`DocumentTextRebuild`), by the rule
+  that cut them: lines it repeats are all kept, and a long sentence is written once.
 - **Interrupted updates** are taken back or finished at the next launch.
 - **A tour shared before this was built** has no remembered version: the first update keeps both
   wherever the two differ, and removes nothing.
