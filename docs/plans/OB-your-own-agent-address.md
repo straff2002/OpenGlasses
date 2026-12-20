@@ -7,7 +7,9 @@ printout, the HKDF read key), `AgentRelaySealing` (the phone's X25519 key, HPKE 
 the read-key boxes, the wire format documented and pinned by fixed test vectors computed outside
 CryptoKit), `AgentRelayMessage` (schema, the 2 KB limit, "From Claude: …", the untrusted envelope),
 `AgentRelayDeliveryPolicy`, `AgentRelayEligibility`, `AgentGrant`, `AgentApprovalRoute` and
-`AgentReachabilityReason`, each with its own test class. One P1 choice the plan did not state: a
+`AgentReachabilityReason`, each with its own test class. Since 2026-12-20 a message also loses
+its hidden characters (direction overrides, zero-width spaces, tag characters; `HiddenCharacters`)
+before it is spoken, shown or framed, which P2 needed first. One P1 choice the plan did not state: a
 `soon` message waits 15 minutes for a pause before it falls back to the notification list
 (`whenever` does not wait; `now` waits however long). The tools a default grant allows from the
 start (`tell_wearer`, `add_note`, `mailbox_status`) owe no first-run ask; anything moved from Never

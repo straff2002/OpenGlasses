@@ -501,7 +501,7 @@ struct VoiceTab: View {
                 }
 
                 if captionsActive {
-                    AmbientCaptionOverlay(captionService: appState.ambientCaptions)
+                    AmbientCaptionOverlay(captionService: appState.ambientCaptions, micMuted: appState.micMuted)
                 }
 
                 // Plan JM P1: speech has failed twice running — the typed bar, one tap away.

@@ -112,7 +112,7 @@ struct PersonaPickerSheet: View {
 
     private func activatePersona(_ persona: Persona) {
         appState.activePersona = persona
-        Config.setActiveModelId(persona.modelId)
+        Config.adoptPersonaModel(persona.modelId)
         CloudSharingReview.shared.run(pickedModelId: persona.modelId)
         Config.setActivePresetId(persona.presetId)
         appState.llmService.refreshActiveModel()
@@ -317,7 +317,7 @@ struct PersonaModeSections: View {
     // wake phrase; Field Assist is switched in Settings › Field Assist and nowhere else.
     private func activatePersona(_ persona: Persona) {
         appState.activePersona = persona
-        Config.setActiveModelId(persona.modelId)
+        Config.adoptPersonaModel(persona.modelId)
         CloudSharingReview.shared.run(pickedModelId: persona.modelId)
         Config.setActivePresetId(persona.presetId)
         appState.llmService.refreshActiveModel()
@@ -371,7 +371,7 @@ struct PersonaDetailView: View {
                 Section {
                     LabeledContent("Model", value: modelName)
                     LabeledContent("Prompt Preset", value: presetName)
-                    LabeledContent("Wake Phrase", value: "\"\(persona.wakePhrase)\"")
+                    LabeledContent("Wake Phrase", value: persona.wakePhraseLine)
                 } header: {
                     Label(persona.name, systemImage: persona.icon ?? "person.circle")
                 }
@@ -545,7 +545,7 @@ struct PersonaRow: View {
                         OGBadge(text: "Mode")
                     }
                 }
-                Text("\"\(persona.wakePhrase)\"")
+                Text(verbatim: persona.wakePhraseLine)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 HStack(spacing: 4) {
@@ -569,7 +569,7 @@ struct PersonaRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(persona.name)\(isActive ? ", active" : ""). Wake phrase: \(persona.wakePhrase)")
+        .accessibilityLabel("\(persona.name)\(isActive ? ", active" : ""). Wake phrase: \(persona.wakePhrase.isEmpty ? String(localized: "None") : persona.wakePhrase)")
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }

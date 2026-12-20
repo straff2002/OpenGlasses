@@ -426,4 +426,31 @@ final class TurnRecorderTests: XCTestCase {
         XCTAssertEqual(sealAndRead()?.micRoute, Config.micRoute,
                        "nothing was observed, so the preference is the only answer available")
     }
+
+    // MARK: - How the utterance ended (Plan CU P2)
+
+    func testTheMidSentenceHoldTravelsWithItsUtteranceAndNotTheNextOne() {
+        TurnRecorder.noteSpeechEnd(at: at(0))
+        TurnRecorder.noteEndOfTurnReason(.unfinishedHold, heldMidSentence: true)
+        TurnRecorder.beginTurn()
+        let held = sealAndRead()
+        XCTAssertEqual(held?.endOfTurnReason, .unfinishedHold)
+        XCTAssertEqual(held?.heldMidSentence, true)
+
+        TurnRecorder.noteSpeechEnd(at: at(0))
+        TurnRecorder.noteEndOfTurnReason(.acoustic)
+        TurnRecorder.beginTurn()
+        let next = sealAndRead()
+        XCTAssertEqual(next?.endOfTurnReason, .acoustic)
+        XCTAssertEqual(next?.heldMidSentence, false)
+    }
+
+    func testTheSupportTraceCarriesTheHold() {
+        TurnRecorder.noteSpeechEnd(at: at(0))
+        TurnRecorder.noteEndOfTurnReason(.acoustic, heldMidSentence: true)
+        TurnRecorder.beginTurn()
+        let trace = sealAndRead().map { TurnTrace($0, sealedAt: at(1)) }
+        XCTAssertEqual(trace?.endOfTurn, "acoustic")
+        XCTAssertEqual(trace?.heldMidSentence, true)
+    }
 }

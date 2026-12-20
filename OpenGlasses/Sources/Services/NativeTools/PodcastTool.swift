@@ -6,46 +6,58 @@ import UIKit
 ///
 /// Apple offers no API that plays a podcast inside another app's player, so the tool hands the
 /// episode's podcasts.apple.com link to the system as a universal link, which the Podcasts app
-/// claims. Pausing, skipping and "what's playing" stay with the glasses' temple taps, and the
-/// description says so, so the model never promises them. Everything the tool depends on arrives
+/// claims. It cannot pause, skip, resume or say what's playing, and the description says so, so the
+/// model never promises them. Asked to resume, it hands the temple taps back to the paused player if
+/// Avenkin was holding them, and says what the wearer can do. Everything the tool depends on arrives
 /// through `PodcastToolEnvironment`, so tests drive it with fakes.
 struct PodcastTool: NativeTool {
     let name = "play_podcast"
     #if AVENKIN_PHONE_ONLY
-    private static let transport = "It cannot pause, skip or say what Podcasts is playing."
+    private static let resume = "which Avenkin cannot press play on: it says how to start it"
     #else
-    private static let transport = "It cannot pause, skip or say what Podcasts is playing — the glasses' temple taps do that."
+    private static let resume = "which Avenkin cannot press play on: it gives the wearer's temple taps back to the podcast and says how to start it"
     #endif
     let description = """
         Play a podcast by name in the Apple Podcasts app. Looks the show up in Apple's podcast directory and opens \
         the chosen episode in Podcasts, which plays it. Use for "play the latest episode of X", "put on the X podcast", \
         "play an episode of X about Y". Actions: play ('query' = the show; optional 'episode' = 'latest' or words \
-        from the episode), search ('query' = words; lists matching shows). \(Self.transport) Music and Apple Music go to music_control, not here.
+        from the episode), search ('query' = words; lists matching shows), resume (no 'query'; "press play on my podcast", \
+        "carry on the podcast": the one already loaded, \(Self.resume)). \
+        It cannot pause, skip or say what Podcasts is playing. Music and Apple Music go to music_control, not here.
         """
     let parametersSchema: [String: Any] = [
         "type": "object",
         "properties": [
             "action": [
                 "type": "string",
-                "description": "play (default) or search",
+                "description": "play (default), search or resume",
             ],
             "query": [
                 "type": "string",
-                "description": "The show's name as the wearer said it, e.g. 'The Daily', '99% Invisible'",
+                "description": "The show's name as the wearer said it, e.g. 'The Daily', '99% Invisible'. Needed for play and search",
             ],
             "episode": [
                 "type": "string",
                 "description": "Optional: 'latest', or words from the episode the wearer wants ('the one about elevators')",
             ],
         ],
-        "required": ["query"],
+        "required": [] as [String],
     ]
 
     var makeEnvironment: @MainActor () -> PodcastToolEnvironment = { PodcastToolEnvironment.live() }
 
     func execute(args: [String: Any]) async throws -> String {
-        guard MedicalEgressGuard.allows(.podcastDirectory) else { return MedicalEgressRefusal.userMessage }
         let action = (args["action"] as? String)?.lowercased() ?? "play"
+        let named = (args["query"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        // A paused podcast with no show named. Nothing leaves the phone, so no egress check. With a
+        // show named it is a play like any other.
+        if ["resume", "continue", "unpause"].contains(action), named.isEmpty {
+            let environment = await MainActor.run { makeEnvironment() }
+            let tapsWereHeld = await environment.holdsTempleTaps()
+            environment.playbackRequested()
+            return PodcastPhraser.cannotResume(tapsHandedBack: tapsWereHeld)
+        }
+        guard MedicalEgressGuard.allows(.podcastDirectory) else { return MedicalEgressRefusal.userMessage }
         guard let query = args["query"] as? String, !query.trimmingCharacters(in: .whitespaces).isEmpty else {
             return PodcastPhraser.whichPodcast
         }
@@ -98,6 +110,10 @@ struct PodcastToolEnvironment {
     var open: @MainActor (URL) async -> Bool
     /// Tells the temple-tap trigger to stand down before another player takes Now Playing.
     var playbackRequested: () -> Void
+    /// Whether the wearer has given Avenkin their temple taps. `playbackRequested` hands them back
+    /// to the player until the glasses are next put on, so a tap is worth suggesting only then: with
+    /// the setting off, what a tap does is the glasses' business and not ours to promise.
+    var holdsTempleTaps: @MainActor () -> Bool = { false }
 
     @MainActor
     static func live() -> PodcastToolEnvironment {
@@ -112,6 +128,13 @@ struct PodcastToolEnvironment {
             },
             playbackRequested: {
                 NotificationCenter.default.post(name: MediaTriggerService.userPlaybackRequested, object: nil)
+            },
+            holdsTempleTaps: {
+                #if AVENKIN_PHONE_ONLY
+                false
+                #else
+                Config.mediaTriggerEnabled
+                #endif
             })
     }
 }
@@ -121,6 +144,14 @@ enum PodcastPhraser {
     static let whichPodcast = "Which podcast would you like?"
     static let directoryUnreachable = "I couldn't reach the podcast directory just now."
     static let podcastsAppMissing = "The Podcasts app doesn't seem to be installed on this phone."
+
+    /// No app can press play in Podcasts. "Should", because iOS picks which paused player a tap
+    /// reaches once Avenkin has let go.
+    static func cannotResume(tapsHandedBack: Bool) -> String {
+        tapsHandedBack
+            ? "I can't press play in Podcasts. I've let go of your temple taps until you next put your glasses on, so a tap should start it. Or name a show and I'll open its latest episode."
+            : "I can't press play in Podcasts. You can start it from the Lock Screen, or name a show and I'll open its latest episode."
+    }
 
     static func noShow(_ name: String) -> String {
         "I couldn't find a podcast called \(name)."

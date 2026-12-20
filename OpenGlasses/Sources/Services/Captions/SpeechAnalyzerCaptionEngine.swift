@@ -221,9 +221,18 @@ final class SpeechAnalyzerCaptionEngine {
     private var resultsTask: Task<Void, Never>?
     private var stopped = false
 
-    func start(locale: Locale, contextualStrings: [String]) {
+    /// Takes no word list, because `SpeechTranscriber` ignores one: Apple documents
+    /// `AnalysisContext.contextualStrings` for `DictationTranscriber` only, and on an iPhone the
+    /// list changed none of 880 transcripts (2026-12-20). Moving a session with keywords to
+    /// `DictationTranscriber` is not the answer either: it runs the same models as on-device
+    /// `SFSpeechRecognizer`, which got more words wrong than this transcriber, gained nothing from
+    /// the list on codes and model numbers, and covers fewer languages.
+    ///
+    /// - Parameter anyTranscriber: also take a language only Apple's dictation transcriber has
+    ///   (Plan OH). Plain captions leave it off: `SFSpeechRecognizer` covers them.
+    func start(locale: Locale, anyTranscriber: Bool = false) {
         setupTask = Task { [weak self] in
-            await self?.run(locale: locale, contextualStrings: contextualStrings)
+            await self?.run(locale: locale, anyTranscriber: anyTranscriber)
         }
     }
 
@@ -248,25 +257,73 @@ final class SpeechAnalyzerCaptionEngine {
 
     // MARK: - Running
 
-    private func run(locale: Locale, contextualStrings: [String]) async {
-        let (availability, supported) = await Self.availability(for: locale)
+    /// A recogniser for one language, whichever of Apple's two transcribers has it, with its results
+    /// in the assembler's terms.
+    struct Listener {
+        let locale: Locale
+        let module: any SpeechModule
+        let availability: CaptionEnginePolicy.Availability
+        let listen: @MainActor (@MainActor (CaptionSegmentAssembler.Result) -> Bool) async throws -> Void
+
+        var installed: Bool { availability == .installed }
+    }
+
+    /// The long-form transcriber where it has the language, else the dictation one, which has more
+    /// languages. Nil when neither does.
+    static func listener(for locale: Locale) async -> Listener? {
+        let (availability, supported) = await availability(for: locale)
+        if let supported {
+            return listener(makeTranscriber(locale: supported), locale: supported, availability: availability)
+        }
+        guard let dictated = await DictationTranscriber.supportedLocale(equivalentTo: locale) else { return nil }
+        let transcriber = DictationTranscriber(locale: dictated, contentHints: [.farField],
+                                               transcriptionOptions: [.punctuation],
+                                               reportingOptions: [.volatileResults, .frequentFinalization],
+                                               attributeOptions: [])
+        let status = await AssetInventory.status(forModules: [transcriber])
+        return Listener(locale: dictated, module: transcriber,
+                        availability: CaptionEnginePolicy.availability(supported: true, status: status)) { handle in
+            for try await result in transcriber.results {
+                guard handle(.init(start: seconds(result.range.start), end: seconds(result.range.end),
+                                   text: String(result.text.characters), isFinal: result.isFinal,
+                                   finalizedThrough: seconds(result.resultsFinalizationTime))) else { return }
+            }
+        }
+    }
+
+    private static func listener(_ transcriber: SpeechTranscriber, locale: Locale,
+                                 availability: CaptionEnginePolicy.Availability) -> Listener {
+        Listener(locale: locale, module: transcriber, availability: availability) { handle in
+            for try await result in transcriber.results {
+                guard handle(.init(start: seconds(result.range.start), end: seconds(result.range.end),
+                                   text: String(result.text.characters), isFinal: result.isFinal,
+                                   finalizedThrough: seconds(result.resultsFinalizationTime))) else { return }
+            }
+        }
+    }
+
+    private func run(locale: Locale, anyTranscriber: Bool) async {
+        let listener: Listener?
+        if anyTranscriber {
+            listener = await Self.listener(for: locale)
+        } else {
+            let (availability, supported) = await Self.availability(for: locale)
+            listener = supported.map {
+                Self.listener(Self.makeTranscriber(locale: $0), locale: $0, availability: availability)
+            }
+        }
         guard !stopped else { return }
-        guard availability == .installed, let supported else {
-            onUnavailable?(availability)
+        guard let listener, listener.installed else {
+            onUnavailable?(listener?.availability ?? .unsupported)
             return
         }
+        let supported = listener.locale
         do {
-            let transcriber = Self.makeTranscriber(locale: supported)
-            let modules: [any SpeechModule] = [transcriber]
+            let modules: [any SpeechModule] = [listener.module]
             guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: modules) else {
                 throw EngineError.noAudioFormat
             }
             let analyzer = SpeechAnalyzer(modules: modules)
-            if !contextualStrings.isEmpty {
-                let context = AnalysisContext()
-                context.contextualStrings[.general] = contextualStrings
-                try await analyzer.setContext(context)
-            }
             try await analyzer.prepareToAnalyze(in: format)
             guard !stopped else {
                 await analyzer.cancelAndFinishNow()
@@ -275,14 +332,10 @@ final class SpeechAnalyzerCaptionEngine {
             self.analyzer = analyzer
             resultsTask = Task { [weak self] in
                 do {
-                    for try await result in transcriber.results {
-                        guard let self, !self.stopped else { return }
-                        self.handle(CaptionSegmentAssembler.Result(
-                            start: Self.seconds(result.range.start),
-                            end: Self.seconds(result.range.end),
-                            text: String(result.text.characters),
-                            isFinal: result.isFinal,
-                            finalizedThrough: Self.seconds(result.resultsFinalizationTime)))
+                    try await listener.listen { result in
+                        guard let self, !self.stopped else { return false }
+                        self.handle(result)
+                        return true
                     }
                 } catch {
                     self?.fail(error)
@@ -323,8 +376,13 @@ final class SpeechAnalyzerCaptionEngine {
 
     /// The one configuration both the session and the background install use: the installed
     /// model is matched by configuration, not by object.
+    ///
+    /// `.fastResults` because a caption is read while the person is still there. Measured on an
+    /// iPhone (iOS 27.4, 2026-12-19, one recording each, streamed as a microphone would): the first
+    /// words showed 1.1 s after speech began instead of 4.1 s in English, and 1.1 s instead of 12.2 s
+    /// in Japanese, with the same final text.
     nonisolated static func makeTranscriber(locale: Locale) -> SpeechTranscriber {
-        SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults],
+        SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults, .fastResults],
                           attributeOptions: [])
     }
 

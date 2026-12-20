@@ -118,6 +118,11 @@ struct TurnTimelineDebugView: View {
                 if let reason = turn.endOfTurnReason {
                     OGChip(text: reason.rawValue, available: true)
                 }
+                // The wearer went on after a pause mid-sentence. Beside `unfinishedHold`, which
+                // says the opposite, it would only repeat that the turn was held.
+                if turn.heldMidSentence, turn.endOfTurnReason != .unfinishedHold {
+                    OGChip(text: "held mid-sentence", available: true)
+                }
                 // Plan GB P0: the reasoning setting the request actually carried.
                 if let reasoning = turn.reasoning {
                     OGChip(text: "reasoning \(reasoning)", available: true)

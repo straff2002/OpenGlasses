@@ -17,10 +17,10 @@ import Foundation
 /// work, never about the person or place it is done for.
 struct DictationVocabulary: Equatable, Sendable {
 
-    /// The most hints a single turn carries. Apple documents no hard limit, but a long list slows
-    /// the recogniser's start and dilutes the hints that matter. Trimmed from the generic end:
-    /// the job's own words come first and survive.
-    static let cap = 250
+    /// The most hints a single turn carries: Apple's limit for
+    /// `SFSpeechRecognitionRequest.contextualStrings` ("no more than 100"). Trimmed from the
+    /// generic end: the job's own words come first and survive.
+    static let cap = 100
 
     /// A hint longer than this is a sentence, not a word to listen for — a van-stock description
     /// written as a note, a manual title with an edition statement. Dropped rather than truncated,

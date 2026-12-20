@@ -12,6 +12,7 @@ struct ProjectDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var shareItem: ShareItem?
     @State private var exportError: String?
+    @State private var sending = false
     /// The project's tour (Plan NV), or nil when it isn't one. Read from the saved persona, not the
     /// copy this screen was opened with, which may be older. Every change is saved through
     /// `AppState.setTour`.
@@ -68,7 +69,7 @@ struct ProjectDetailView: View {
                                    onRemove: { confirmingRemove = true })
             } else if let binding = Binding($tour) {
                 TourStopsSection(project: project, tour: binding, editingStopId: $editingStopId,
-                                 onSend: exportProject)
+                                 onSend: { sending = true })
             } else {
                 Section {
                     Button {
@@ -199,11 +200,16 @@ struct ProjectDetailView: View {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 if tour != nil && !signed { EditButton() }
                 if !signed { Button {
-                    exportProject()
+                    if tour == nil { exportProject() } else { sending = true }
                 } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
                 .accessibilityLabel(tour == nil ? "Export project" : "Send this tour") }
+            }
+        }
+        .sheet(isPresented: $sending) {
+            if let binding = Binding($tour) {
+                TourSendSheet(name: project.name, personaId: project.id, tour: binding, store: documentStore)
             }
         }
         .sheet(item: $shareItem) { item in
@@ -228,11 +234,10 @@ struct ProjectDetailView: View {
         return true
     }
 
+    /// A project that isn't a tour, with its persona. A tour goes as a file of its own (`TourSendSheet`).
     private func exportProject() {
         do {
-            var exported = project
-            exported.tour = tour   // the stops as they are now, not as this screen was opened
-            let url = try ProjectExporter.exportFile(persona: exported, store: documentStore)
+            let url = try ProjectExporter.exportFile(persona: project, store: documentStore)
             shareItem = ShareItem(items: [url])
         } catch {
             exportError = error.localizedDescription

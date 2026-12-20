@@ -142,7 +142,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         let items: [CPListItem] = personas.map { persona in
             let item = CPListItem(
                 text: persona.name,
-                detailText: persona.wakePhrase,
+                detailText: persona.wakePhrase.isEmpty ? nil : persona.wakePhrase,
                 image: UIImage(systemName: "person.circle")
             )
             item.handler = { [weak self] _, completion in
@@ -654,7 +654,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         Task { @MainActor in
             guard let appState = AppStateProvider.shared else { return }
             appState.activePersona = persona
-            Config.setActiveModelId(persona.modelId)
+            Config.adoptPersonaModel(persona.modelId)
             Config.setActivePresetId(persona.presetId)
             appState.llmService.refreshActiveModel()
         }

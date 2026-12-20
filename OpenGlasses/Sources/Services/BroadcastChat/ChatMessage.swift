@@ -2,14 +2,14 @@ import Foundation
 
 /// One chat message from the platform the broadcast is streaming to (Plan CI).
 ///
-/// Always plain text by construction: the parser strips control characters and caps length, so
-/// nothing downstream (TTS, HUD) ever sees raw wire bytes.
+/// Always plain text by construction: the parser strips control and hidden characters and caps
+/// length, so nothing downstream (TTS, HUD) ever sees raw wire bytes.
 struct ChatMessage: Equatable {
     /// Name to speak — the platform display name when present (may be UTF-8), else the login.
     let user: String
     /// Lowercase account/login name.
     let login: String
-    /// The message text, sanitised (control characters removed, length capped).
+    /// The message text, sanitised (control and hidden characters removed, length capped).
     let text: String
     /// Badge names in wire order, e.g. `["broadcaster", "subscriber"]`.
     let badges: [String]
@@ -162,13 +162,14 @@ enum TwitchChatMessageParser {
         return String(out)
     }
 
-    /// Plain text for TTS/HUD: control characters removed, whitespace collapsed to single
-    /// spaces, trimmed, and hard-capped at `maxTextLength`.
+    /// Plain text for TTS/HUD: control characters and the ones that draw nothing
+    /// (`HiddenCharacters`) removed, whitespace collapsed to single spaces, trimmed, and
+    /// hard-capped at `maxTextLength`.
     static func sanitize(_ text: String) -> String {
         var out = String()
         out.reserveCapacity(min(text.count, maxTextLength + 1))
         var lastWasSpace = true   // leading whitespace collapses away
-        for scalar in text.unicodeScalars {
+        for scalar in HiddenCharacters.removed(from: text).unicodeScalars {
             if scalar.properties.generalCategory == .control || scalar.value == 0x7F {
                 continue
             }

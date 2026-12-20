@@ -457,6 +457,34 @@ final class LensRefinementsTests: XCTestCase {
                        "the card says nothing is loaded")
     }
 
+    func testACardTheMusicAppDoesNotAnswerSaysSoAndOffersOnlyClose() async {
+        let (display, _) = makeDisplay()
+        let (router, launcher) = makeLauncher(display)
+        launcher.nowPlaying = { HUDNowPlaying(reading: .notAnswering) }
+        launcher.open()
+        press("branch:media", on: router.currentScreen, display)
+        await drain()
+        XCTAssertEqual(router.currentScreen?.items.map(\.id), [HUDNowPlayingBuilder.ItemID.close])
+        XCTAssertEqual(router.currentScreen?.lines.count, 1)
+        XCTAssertNil(HUDNowPlaying(reading: .nothing))
+    }
+
+    func testAnAnswerThatArrivesAfterTheMenuClosedPutsNothingUp() async {
+        let (display, _) = makeDisplay()
+        let (router, launcher) = makeLauncher(display)
+        var answer: CheckedContinuation<HUDNowPlaying?, Never>?
+        launcher.nowPlaying = { await withCheckedContinuation { answer = $0 } }
+        launcher.open()
+        press("branch:media", on: router.currentScreen, display)
+        await drain()
+        XCTAssertNotNil(answer)
+        router.dismiss()
+        answer?.resume(returning: HUDNowPlaying(title: "Song", artist: nil, isPlaying: true))
+        await drain()
+        XCTAssertFalse(router.isPresentingMenu)
+        XCTAssertEqual(router.menuDepth, 0)
+    }
+
     // MARK: - Home Assistant favourites
 
     private func favourite(_ n: Int, service: String = "light.toggle", entity: String = "light.kitchen",
