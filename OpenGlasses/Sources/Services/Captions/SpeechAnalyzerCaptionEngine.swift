@@ -221,9 +221,15 @@ final class SpeechAnalyzerCaptionEngine {
     private var resultsTask: Task<Void, Never>?
     private var stopped = false
 
-    func start(locale: Locale, contextualStrings: [String]) {
+    /// Takes no word list, because `SpeechTranscriber` ignores one: Apple documents
+    /// `AnalysisContext.contextualStrings` for `DictationTranscriber` only, and on an iPhone the
+    /// list changed none of 880 transcripts (2026-12-20). Moving a session with keywords to
+    /// `DictationTranscriber` is not the answer either: it runs the same models as on-device
+    /// `SFSpeechRecognizer`, which got more words wrong than this transcriber, gained nothing from
+    /// the list on codes and model numbers, and covers fewer languages.
+    func start(locale: Locale) {
         setupTask = Task { [weak self] in
-            await self?.run(locale: locale, contextualStrings: contextualStrings)
+            await self?.run(locale: locale)
         }
     }
 
@@ -248,7 +254,7 @@ final class SpeechAnalyzerCaptionEngine {
 
     // MARK: - Running
 
-    private func run(locale: Locale, contextualStrings: [String]) async {
+    private func run(locale: Locale) async {
         let (availability, supported) = await Self.availability(for: locale)
         guard !stopped else { return }
         guard availability == .installed, let supported else {
@@ -262,11 +268,6 @@ final class SpeechAnalyzerCaptionEngine {
                 throw EngineError.noAudioFormat
             }
             let analyzer = SpeechAnalyzer(modules: modules)
-            if !contextualStrings.isEmpty {
-                let context = AnalysisContext()
-                context.contextualStrings[.general] = contextualStrings
-                try await analyzer.setContext(context)
-            }
             try await analyzer.prepareToAnalyze(in: format)
             guard !stopped else {
                 await analyzer.cancelAndFinishNow()

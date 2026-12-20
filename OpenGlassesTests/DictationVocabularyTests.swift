@@ -99,6 +99,14 @@ final class DictationVocabularyTests: XCTestCase {
         XCTAssertFalse(phrases.contains("GFCI"))
     }
 
+    /// Apple's own limit: "Limit the total number of phrases to no more than 100."
+    func testAFullVanStopsAtApplesLimitWithTheMachineFirst() {
+        let parts = (0..<300).map { stock(String(format: "PN-%04d", $0), "Part \($0)") }
+        let phrases = DictationVocabulary.build(.init(activeEquipment: equipment(), vanStock: parts))
+        XCTAssertEqual(phrases.count, 100)
+        XCTAssertEqual(Array(phrases.prefix(2)), ["QX9-4410B", "QX9-4410"])
+    }
+
     // MARK: - Glossaries
 
     func testEveryTradeHasANonEmptyGlossaryWithoutDuplicates() {
