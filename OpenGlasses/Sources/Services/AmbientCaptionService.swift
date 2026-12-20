@@ -163,9 +163,11 @@ class AmbientCaptionService: ObservableObject {
     /// Voice" says, so a reply is never transcribed as if a person had said it.
     weak var assistantVoiceGate: (any AssistantVoiceGating)?
 
-    /// Extra words for the on-device recogniser to listen for (Plan MO §8): a live-hints session's
+    /// Extra words for `SFSpeechRecognizer` to listen for (Plan MO §8): a live-hints session's
     /// keywords and its documents' titles, set for the session and restored at its stop. Read at
     /// every recognition (re)start, so a change applies from the next request. Empty by default.
+    /// Only that recogniser is given them. `SpeechAnalyzer`, which most captions run on, takes no
+    /// list (`SpeechAnalyzerCaptionEngine.start`), so nothing may promise the wearer they help.
     var sessionContextualStrings: [String] = []
 
     /// Plan JI §7a: the session's captions must be recognised on the phone (a talk-through session
@@ -531,7 +533,7 @@ class AmbientCaptionService: ObservableObject {
         addCaptionAudioConsumer { buffer in
             feed.append(buffer)
         }
-        engine.start(locale: locale, contextualStrings: sessionContextualStrings)
+        engine.start(locale: locale)
     }
 
     /// The analyzer cannot run, or stopped working: `SFSpeechRecognizer` for the rest of this

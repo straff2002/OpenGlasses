@@ -59,7 +59,8 @@ final class ActivityTitlerTests: XCTestCase {
     func testReadActionsOfAWritingToolAreNotTitled() {
         for (tool, action) in [("calendar", "today"), ("calendar", "upcoming"), ("reminder", "list"),
                                ("van_stock", "check"), ("van_stock", "top_up"), ("van_stock", "report"), ("smart_home", "list"), ("brain", "recall"),
-                               ("field_session", "status"), ("manage_schedule", "list")] {
+                               ("field_session", "status"), ("manage_schedule", "list"),
+                               ("play_podcast", "search"), ("play_podcast", "resume")] {
             XCTAssertNil(ActivityTitler.title(tool: tool, actionKey: action, effectClass: .write), "\(tool) \(action)")
         }
     }

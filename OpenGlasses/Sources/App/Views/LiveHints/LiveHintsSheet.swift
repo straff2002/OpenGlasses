@@ -173,8 +173,8 @@ struct LiveHintsSetupView: View {
         } footer: {
             if choices.startBlocker == .noKeywords {
                 Text("On keyword needs at least one keyword.")
-            } else {
-                Text("Keywords also help the captions catch names and terms.")
+            } else if choices.mode != .keyword {
+                Text("Keywords only give hints when you choose On keyword.")
             }
         }
     }

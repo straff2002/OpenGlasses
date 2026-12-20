@@ -221,11 +221,18 @@ final class SpeechAnalyzerCaptionEngine {
     private var resultsTask: Task<Void, Never>?
     private var stopped = false
 
+    /// Takes no word list, because `SpeechTranscriber` ignores one: Apple documents
+    /// `AnalysisContext.contextualStrings` for `DictationTranscriber` only, and on an iPhone the
+    /// list changed none of 880 transcripts (2026-12-20). Moving a session with keywords to
+    /// `DictationTranscriber` is not the answer either: it runs the same models as on-device
+    /// `SFSpeechRecognizer`, which got more words wrong than this transcriber, gained nothing from
+    /// the list on codes and model numbers, and covers fewer languages.
+    ///
     /// - Parameter anyTranscriber: also take a language only Apple's dictation transcriber has
     ///   (Plan OH). Plain captions leave it off: `SFSpeechRecognizer` covers them.
-    func start(locale: Locale, contextualStrings: [String], anyTranscriber: Bool = false) {
+    func start(locale: Locale, anyTranscriber: Bool = false) {
         setupTask = Task { [weak self] in
-            await self?.run(locale: locale, contextualStrings: contextualStrings, anyTranscriber: anyTranscriber)
+            await self?.run(locale: locale, anyTranscriber: anyTranscriber)
         }
     }
 
@@ -295,7 +302,7 @@ final class SpeechAnalyzerCaptionEngine {
         }
     }
 
-    private func run(locale: Locale, contextualStrings: [String], anyTranscriber: Bool) async {
+    private func run(locale: Locale, anyTranscriber: Bool) async {
         let listener: Listener?
         if anyTranscriber {
             listener = await Self.listener(for: locale)
@@ -317,11 +324,6 @@ final class SpeechAnalyzerCaptionEngine {
                 throw EngineError.noAudioFormat
             }
             let analyzer = SpeechAnalyzer(modules: modules)
-            if !contextualStrings.isEmpty {
-                let context = AnalysisContext()
-                context.contextualStrings[.general] = contextualStrings
-                try await analyzer.setContext(context)
-            }
             try await analyzer.prepareToAnalyze(in: format)
             guard !stopped else {
                 await analyzer.cancelAndFinishNow()

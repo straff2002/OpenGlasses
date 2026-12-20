@@ -46,7 +46,7 @@ final class ChosenLanguageTranslationProvider: TranslationCaptionProvider {
                               error: SafeErrorSummary(error))
             self?.giveUp(modelMissing: false)
         }
-        engine.start(locale: Locale(identifier: language), contextualStrings: [], anyTranscriber: true)
+        engine.start(locale: Locale(identifier: language), anyTranscriber: true)
     }
 
     func stop() {
