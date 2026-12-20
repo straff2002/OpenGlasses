@@ -47,7 +47,9 @@ built 2026-12-19:** the export button takes the `.zip` or the folder it unpacked
 iCloud Drive that is not downloaded yet. **Fewer, whole suggestions built 2026-12-19:** a trip needs
 a day plan, a destination in its title or a trip word there; conversations about one trip are one
 row and one tour; language tasks are no projects; a swipe takes a row off the list (§ Fewer, whole
-suggestions). **Owed for it:** VoiceOver's Remove action on a phone. P4 deferred. Drafted 2026-12-13, revised the same day
+suggestions). **Owed for it:** VoiceOver's Remove action on a phone. **A trip's stops are days,
+built 2026-12-21:** a trip's sections are no longer stops ("Next steps", "Questions for you"), and a
+plan set out by night is a plan by day (§ Fewer, whole suggestions, *A trip's stops are days*). P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
@@ -609,6 +611,20 @@ translate messages listed as projects; and no way to take a wrong suggestion off
 - *Emoji.* A heading is read without the emoji it opens with ("🌿 Day 1: Morrowdeep"), so a plan
   decorated that way is a plan by day, and its other sections ("Costs") are no stops. On the real
   export this turned a ten-stop tour with an overview and a cost table in it into its six days.
+- *A trip's stops are days (2026-12-21).* On the same export, two of the three trips opened on a
+  conversation whose sections were taken as stops: an evening guide's "Quick practicals first" and
+  "Suggested next steps & questions", and an expenses conversation's tax rules and "Questions for
+  you". Now a trip's stops are its days and nothing else: headings that carry a day marker, at the
+  highest level that has two (so nights under "## Night by night" are found below the sections
+  beside it), or day lines. A trip with neither has no stops: it is a project, and the model may be
+  asked about it when it is one conversation. "Night 3" and "Nights 2–3" are day markers
+  (`Words.night`); "Nightlife" is not. A day line under a heading ("# Five nights") ends at the next
+  heading of that level or higher, so a "# Booking" section after the last day is a note, while a
+  lower heading inside a day stays in it. A project, or a conversation opened from a title search,
+  still takes headings without days and numbered lists as stops. On the real export: one trip keeps
+  its six days, one gets its ten-night plan from another of its conversations, and the third, which
+  has no day plan, is a project of its two conversations. The rule is chosen by the row, not the
+  text: `TourDraftReviewView.isTrip`.
 - *Language tasks.* A title with translate, proofread, rewrite, grammar check and the like
   (`Words.languageTasks`) is no project and counts toward none. Only the title is read.
 - *Swipe to remove.* A trip or project row swipes away without a question, and one button shows the
@@ -621,8 +637,8 @@ hotels in its replies, still reads as a destination. Destinations and trip words
 and read capitals, so titles in scripts without them are grouped by nothing and pass on their day
 plans alone.
 
-Tests: `ExportSurveyTripTests`, `ShownSuggestionsTests`, `TourDraftGroupTests`, and the swipe in
-`AssistantImportUITests`.
+Tests: `ExportSurveyTripTests`, `ShownSuggestionsTests`, `TourDraftGroupTests`, `TourDraftBuilderTests`
+(nights, days under lower headings, trips without days), and the swipe in `AssistantImportUITests`.
 
 **Owed.** On a phone with VoiceOver: the Remove action on a row. The new strings in the catalog.
 
