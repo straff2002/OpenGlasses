@@ -169,9 +169,10 @@ enum ManualReadingCheck {
     }
 
     /// Lowercased, whitespace collapsed, dashes and quote marks folded to ASCII, a thin or
-    /// non-breaking space read as a space.
+    /// non-breaking space read as a space. Hidden characters go, as they do from the passages a model
+    /// reads (`PromptInjectionPolicy.wrap`), so its quote of a word printed with a soft hyphen is found.
     static func normalised(_ text: String) -> String {
-        var folded = text.lowercased()
+        var folded = HiddenCharacters.removed(from: text).lowercased()
         for (from, to) in [("\u{2013}", "-"), ("\u{2014}", "-"), ("\u{2212}", "-"), ("\u{2010}", "-"),
                            ("\u{2018}", "'"), ("\u{2019}", "'"), ("\u{201C}", "\""), ("\u{201D}", "\""),
                            ("\u{00A0}", " "), ("\u{2009}", " "), ("\u{202F}", " ")] {

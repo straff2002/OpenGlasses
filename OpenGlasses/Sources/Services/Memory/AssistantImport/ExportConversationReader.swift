@@ -325,7 +325,9 @@ enum ExportConversationReader {
         init(limits: Limits) { self.limits = limits }
 
         mutating func append(_ role: ExportConversation.Turn.Role, text raw: String, time: Date?) {
-            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            // Hidden characters go here, before anything is counted or kept: a model is sent the text
+            // without them, and the words it quotes back are looked for in this one.
+            let trimmed = HiddenCharacters.removed(from: raw).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmed.isEmpty else { return }
             let room = max(0, min(limits.turnCharacters, limits.conversationCharacters - used))
             let text = trimmed.count > room ? String(trimmed.prefix(room)) : trimmed

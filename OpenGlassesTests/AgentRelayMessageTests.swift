@@ -137,6 +137,13 @@ final class AgentRelayMessageTests: XCTestCase {
         XCTAssertEqual(message.text, "Line one\nLine two\nthree[0m\tend")
     }
 
+    func testTextLosesItsHiddenCharacters() throws {
+        let message = try decode { $0["text"] = "The \u{202E}3 pm\u{202C} mo\u{200B}ved to \u{2067}4\u{2069}.\u{E0048}\u{E0069}" }
+        XCTAssertEqual(message.text, "The 3 pm moved to 4.")
+        assertRefused(.emptyText) { $0["text"] = "\u{200B}\u{202E}\u{E0041}" }
+        assertRefused(.emptyText) { $0["text"] = "\u{200F}" }
+    }
+
     // MARK: - For the wearer and a model
 
     func testTheSpokenLineIsLabelledWithTheAddressName() throws {
