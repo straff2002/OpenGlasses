@@ -45,6 +45,12 @@ for d in clips models; do
 done
 ```
 
+The clips start on the first syllable and stop just after the last. A streaming recogniser needs the
+sound that follows a word to finish it, so also run the set as a microphone would deliver it:
+`make-live-clips.py "$WORK/clips"` writes `live/` and `manifest-live.json`. Copy both across, the
+manifest as `Documents/clips/manifest.json`, pass `--source live`, and put the first manifest back
+afterwards.
+
 The companion test also needs the app's local model, `mlx-community/gemma-4-e2b-it-4bit`, in
 `Documents/models/gemma-4-e2b-it-4bit`.
 
