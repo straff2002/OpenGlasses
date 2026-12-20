@@ -120,9 +120,15 @@ here. **Only English was tested.**
 
 ## Found on the way: the captions word list does nothing
 
-Giving `SpeechAnalyzer` a word list changed none of 880 transcripts, whether it was the app's list or one holding every fault code. Apple documents `contextualStrings` for the `DictationTranscriber` module; the app's captions
-use `SpeechTranscriber`. Live hints and captions therefore get no help from their list when they run on
-`SpeechAnalyzer`. Apple also advises at most 100 phrases; `DictationVocabulary.cap` is 250.
+Giving `SpeechAnalyzer` a word list changed none of 880 transcripts, whether it was the app's list or
+one holding every fault code. Apple documents `contextualStrings` for the `DictationTranscriber`
+module; the app's captions use `SpeechTranscriber`. Live hints and captions therefore get no help from
+their list when they run on `SpeechAnalyzer`.
+
+Apple also sets a limit of 100 phrases, for `SFSpeechRecognizer` as well, so it applies to dictation
+too. `DictationVocabulary.cap` was 250 when this was measured. The app's list here had 70 phrases, but
+the one with every fault code had 157, so that row may understate what a list within the limit can do.
+Both findings are handled in a separate change.
 
 ## Licences and privacy (package 0.18.7, read 2026-12-20)
 
