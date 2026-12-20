@@ -143,9 +143,11 @@ jobs:
           retention-days: 7
 
   # Preserve the existing single required check; every group and the build must pass.
+  # A cancelled run is skipped, not failed: opening a pull request with the label already on starts
+  # two runs, and the first is cancelled. A group that fails or times out still fails this.
   audit:
     needs: [plan, build, audit_group]
-    if: always() && needs.plan.result != 'skipped'
+    if: ${{ !cancelled() && needs.plan.result != 'skipped' }}
     runs-on: ubuntu-latest
     steps:
       - name: Require the build and every group to pass
