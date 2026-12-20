@@ -9,7 +9,7 @@ struct CharacterSettingsView: View {
     @State private var confirmsRemoval = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var character: CharacterSet { store.character }
+    private var character: CharacterProfile { store.character }
 
     var body: some View {
         Form {
@@ -172,7 +172,7 @@ struct CharacterMoodView: View {
     @Environment(\.dismiss) private var dismiss
 
     private var choice: CharacterMoodChoice { store.character.choice(for: mood) }
-    private var isFull: Bool { choice.stickers.count >= CharacterSet.mostPerMood }
+    private var isFull: Bool { choice.stickers.count >= CharacterProfile.mostPerMood }
 
     var body: some View {
         Form {
@@ -224,7 +224,7 @@ struct CharacterMoodView: View {
                 .padding(.vertical, 4)
             }
             if isFull {
-                Text("This mood has \(CharacterSet.mostPerMood) stickers, the most it can hold.")
+                Text("This mood has \(CharacterProfile.mostPerMood) stickers, the most it can hold.")
                     .foregroundStyle(OGTheme.secondaryLabel)
             } else {
                 Button { message = nil; picking = true } label: { Label("Add a Sticker", systemImage: "face.smiling") }

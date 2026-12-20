@@ -14,7 +14,7 @@ struct CharacterMoodChoice: Codable, Equatable, Sendable {
 }
 
 /// The wearer's character (Plan OJ): which picture each mood has, and how it moves.
-struct CharacterSet: Codable, Equatable, Sendable {
+struct CharacterProfile: Codable, Equatable, Sendable {
     static let mostPerMood = 8
 
     var strength: CharacterStrength = .gentle
@@ -68,7 +68,7 @@ final class CharacterStore: ObservableObject {
         case notSaved
     }
 
-    @Published private(set) var character = CharacterSet()
+    @Published private(set) var character = CharacterProfile()
 
     private let folder: URL
     private var indexURL: URL { folder.appendingPathComponent("character.json") }
@@ -87,7 +87,7 @@ final class CharacterStore: ObservableObject {
             return
         }
         unread = false
-        if let kept = try? RecordJSONCodec.decoder().decode(CharacterSet.self, from: data) { character = kept }
+        if let kept = try? RecordJSONCodec.decoder().decode(CharacterProfile.self, from: data) { character = kept }
     }
 
     /// Whether the character shows: the switch in Look & Feel › Experimental. Its stickers are kept
@@ -117,12 +117,12 @@ final class CharacterStore: ObservableObject {
     /// Add a picture to a mood. The picture is prepared off the main actor; anything that isn't a
     /// readable picture changes nothing.
     func add(_ data: Data, to mood: CharacterMood) async -> AddResult {
-        guard character.choice(for: mood).stickers.count < CharacterSet.mostPerMood else { return .full }
+        guard character.choice(for: mood).stickers.count < CharacterProfile.mostPerMood else { return .full }
         guard let prepared = await Task.detached(priority: .userInitiated, operation: {
             CharacterStickerImage.prepare(data)
         }).value else { return .unreadable }
         // Another picture may have been added while this one was read.
-        guard character.choice(for: mood).stickers.count < CharacterSet.mostPerMood else { return .full }
+        guard character.choice(for: mood).stickers.count < CharacterProfile.mostPerMood else { return .full }
         let sticker = CharacterSticker(id: UUID(), seeThrough: prepared.seeThrough)
         let url = pictureURL(sticker)
         do {
@@ -170,7 +170,7 @@ final class CharacterStore: ObservableObject {
     /// Remove the character: every picture, every choice.
     func deleteAll() {
         try? FileManager.default.removeItem(at: folder)
-        character = CharacterSet()
+        character = CharacterProfile()
         unread = false
     }
 
@@ -179,7 +179,7 @@ final class CharacterStore: ObservableObject {
     /// Apply a change and keep it. A change that can't be written is undone, so the screen never
     /// shows a choice that would be gone at the next launch.
     @discardableResult
-    private func change(_ edit: (inout CharacterSet) -> Void) -> Bool {
+    private func change(_ edit: (inout CharacterProfile) -> Void) -> Bool {
         // Never write over a character that is there but not read yet.
         loadIfNeeded()
         guard !unread else { return false }
