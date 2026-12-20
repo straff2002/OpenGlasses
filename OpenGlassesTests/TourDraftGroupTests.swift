@@ -89,6 +89,33 @@ final class TourDraftGroupTests: XCTestCase {
         XCTAssertFalse(made.mayAskModel)
     }
 
+    /// The newest conversation is set out in sections and another by night: the nights are the
+    /// stops, and the sections are kept whole beside them.
+    func testTheStopsComeFromTheNightsAndNotTheSections() throws {
+        let sections = chat(5, "Quillhaven evenings", on: "2026-05-10",
+                            replies: ["# Getting around\nTrams.\n# Where to eat\nThe mill.\n# Questions for you\nHow long?"])
+        let nights = chat(6, "Quillhaven dinners", on: "2026-04-10",
+                          replies: ["## Night by night\n### Night 1 – The mill\nGrill.\n### Night 2 – The pier\nFish.\n## Distances\nShort."])
+        let made = try draft([sections, nights])
+        XCTAssertEqual(made.kind, .tour)
+        XCTAssertEqual(made.stops.map(\.title), ["Night 1 – The mill", "Night 2 – The pier"])
+        XCTAssertTrue(made.documents.contains { $0.name == "Quillhaven evenings" && $0.text.contains("# Questions for you") })
+        XCTAssertEqual(made.conversationIDs, [6, 5])
+    }
+
+    /// Neither conversation plans days (one in sections, one by week): no stops, each kept whole.
+    func testATripWithoutADayPlanIsAProjectOfItsConversations() throws {
+        let sections = chat(5, "Quillhaven allowances", on: "2026-05-10",
+                            replies: ["### What the rules say\nA daily rate.\n### Suggested next steps\nKeep receipts."])
+        let weeks = chat(7, "Quillhaven manners", on: "2026-04-10",
+                         replies: ["### Week 1 — Greetings\nBow.\n### Week 2 — Meetings\nListen."])
+        let made = try draft([sections, weeks])
+        XCTAssertEqual(made.kind, .project)
+        XCTAssertEqual(made.stops, [])
+        XCTAssertEqual(made.documents.map(\.name), ["Quillhaven manners", "Quillhaven allowances"])
+        XCTAssertFalse(made.mayAskModel)
+    }
+
     func testEachDocumentIsLabelledWithItsOwnDate() throws {
         let bundle = TourDraftMaker.bundle(try draft([list, plan]), modelId: "m", calendar: calendar,
                                            locale: Locale(identifier: "en_US"))

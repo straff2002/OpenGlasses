@@ -11,6 +11,8 @@ import UIKit
 /// says which provider and how much text (`TourDraftModelFallback`).
 struct TourDraftReviewView: View {
     let conversations: [ExportConversation]
+    /// A trip suggestion: its stops are days only.
+    var isTrip = false
     /// Where they go, when they are several conversations about one trip.
     var tripTo: String?
     let source: ExportArchiveReader.Kind
@@ -65,7 +67,7 @@ struct TourDraftReviewView: View {
         .onAppear {
             availability = session.availability()
             modelAvailability = maker.modelAvailability()
-            if draft == nil { draft = TourDraftFlow.draft(conversations, tripTo: tripTo, source: source) }
+            if draft == nil { draft = TourDraftFlow.draft(conversations, isTrip: isTrip, tripTo: tripTo, source: source) }
         }
         .sheet(item: $reading) { item in
             readingSheet(item)
