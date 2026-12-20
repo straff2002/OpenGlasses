@@ -99,6 +99,22 @@
 				<string>com.openglasses.app.office-setup</string>
 			</array>
 		</dict>
+		<!-- A tour somebody sends (.avenkintour, Plan OG P1): its stops and its documents' text, sent
+		     by Messages, Mail, WhatsApp or AirDrop. Plain JSON of the app's own type, with nothing of
+		     the sender's persona or AI in it. Opened as a copy; the reader refuses anything that is
+		     not exactly a version-1 tour, and nothing is kept until the review's button. -->
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Avenkin Tour</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.openglasses.app.tour</string>
+			</array>
+		</dict>
 		<!-- A recipe add-on (.addon, Plan GF P2): one JSON file, or its signed envelope, shared by
 		     AirDrop, Mail or Files. Opened as a copy; the app validates it and shows what it can do,
 		     and nothing installs until the sheet's button. -->
@@ -243,6 +259,28 @@
 				<key>public.mime-type</key>
 				<array>
 					<string>application/vnd.openglasses.office-setup+json</string>
+				</array>
+			</dict>
+		</dict>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.openglasses.app.tour</string>
+			<key>UTTypeDescription</key>
+			<string>Avenkin Tour</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>avenkintour</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/vnd.openglasses.tour+json</string>
 				</array>
 			</dict>
 		</dict>

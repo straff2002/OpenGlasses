@@ -780,6 +780,15 @@ struct Config {
         UserDefaults.standard.set(id, forKey: activeModelKey)
     }
 
+    /// Switches to the model a persona names, when this phone has it. A persona may name none
+    /// ("keep the user's model"), or one this phone never had: a tour or project imported before
+    /// Plan OG kept its sender's model id. Storing either made `activeModelId` fall back to the
+    /// first saved model, so both leave the model in use alone.
+    static func adoptPersonaModel(_ id: String) {
+        guard !id.isEmpty, savedModels.contains(where: { $0.id == id }) else { return }
+        setActiveModelId(id)
+    }
+
     /// The currently active model configuration
     static var activeModel: ModelConfig? {
         let id = activeModelId
@@ -2945,6 +2954,15 @@ struct Config {
         guard PolicyEnvelope.isLocked(.organizationAllowsSupplierCards) else { return true }
         return PolicyEnvelope.bool(.organizationAllowsSupplierCards,
                                    stored: UserDefaults.standard.object(forKey: "organizationAllowsSupplierCards") as? Bool ?? true)
+    }
+
+    /// Whether a company phone may receive a tour somebody sends (Plan OG decision 10): true unless
+    /// the organisation's profile says false. A phone with no company always may. Written only by a
+    /// profile; there is no setter on purpose.
+    static var organizationAllowsReceivedTours: Bool {
+        guard PolicyEnvelope.isLocked(.organizationAllowsReceivedTours) else { return true }
+        return PolicyEnvelope.bool(.organizationAllowsReceivedTours,
+                                   stored: UserDefaults.standard.object(forKey: "organizationAllowsReceivedTours") as? Bool ?? true)
     }
 
     /// Whether the organisation's profile says the stock list is a clinic's (Plan MY §9): doses

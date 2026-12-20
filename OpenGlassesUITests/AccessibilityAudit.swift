@@ -63,6 +63,8 @@ enum LaunchState: String {
     case liveHintsDemoHeld = "-OGUITestLiveHintsDemoHeld"
     /// The report screen on made-up reports (Plan NO P2).
     case reportScreen = "-OGUITestReportScreen"
+    /// Buttons that hand the app an invented tour file (Plan OG P1).
+    case tourFile = "-OGUITestTourFile"
     /// Plan ND P2: with `freshInstall`, the managed first run for an invented company.
     case managedOnboarding = "-OGUITestManagedOnboarding"
 }

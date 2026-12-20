@@ -475,7 +475,7 @@ class AgentScheduler: ObservableObject {
         // Switch to the task's persona/model if specified
         if let personaId = task.personaId,
            let persona = Config.enabledPersonas.first(where: { $0.id == personaId }) {
-            Config.setActiveModelId(persona.modelId)
+            Config.adoptPersonaModel(persona.modelId)
             Config.setActivePresetId(persona.presetId)
             appState.llmService.refreshActiveModel()
             personaName = persona.name
