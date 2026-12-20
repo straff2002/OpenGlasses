@@ -134,6 +134,29 @@ HUD shows the line addressed to the wearer.
 - Two-way conversation mode UI (phone split view; HUD wearer-leg rendering).
 - Device-pending: mic distance/diarization quality in two-way mode.
 
+## A button of their own (2026-12-19)
+
+Captions had no start the wearer could reach: live hints, a talk-through or a remote agent turned them
+on. Home now has a **Captions** button (`DockItem.captions`, a control, so it can be moved but not
+hidden), and "start captions" / "captions off" work by voice (`CaptionsVoiceCommand`, whole utterances
+only). Translated captions are the same captions, so the same button starts them.
+
+- `CaptionsController` decides and `AppState+Captions.swift` wires it. A start that can't happen says
+  why (muted, a live session has the microphone, a permission is off, speech recognition unavailable).
+  The button says it in an alert: notices are drawn in the conversation, behind the buttons.
+- The tile reads "Captions" on or off; the highlight and filled icon carry the state, because a longer
+  label was cut short at larger text sizes.
+- `AmbientCaptionService` only listens to a microphone somebody else opened. With push-to-talk on, or
+  listening off, nobody had, and captions heard nothing. The controller opens the shared engine, puts
+  it back if something closes it, and lets it go afterwards (`releaseConsumerEngineIfUnneeded()`).
+  This also covers captions that live hints or a talk-through starts.
+- Captions a session is reading are not taken from under it; the button says what to stop.
+- The wearer's own captions keep the screen awake, because a locked phone suspends them, and end with
+  a notice when a live session takes the microphone.
+
+Owed: a pass on a phone in push-to-talk, and on a Display pair. Next: translation as one of the Roles
+in Settings > Assistant, so a saved Claude or ChatGPT key can translate captions as well as Gemini.
+
 ## Open decisions
 - Provider bake-off (Soniox-class unified stream vs. Deepgram+LLM-translate) — pick after P1
   fixtures make swapping cheap; the seam means it's not a blocker.

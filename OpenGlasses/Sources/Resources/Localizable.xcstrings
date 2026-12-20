@@ -185671,6 +185671,570 @@
         }
       }
     },
+    "Captions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التسميات التوضيحية"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subtítulos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subtítulos"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous-titres"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feliratok"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sottotitoli"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡션"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondertiteling"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legendas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитры"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитри"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیپشنز"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕"
+          }
+        }
+      }
+    },
+    "Captions are already on." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التسميات التوضيحية قيد التشغيل بالفعل."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos ya están activados."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos ya están activados."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sous-titres sont déjà activés."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A feliratok már be vannak kapcsolva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I sottotitoli sono già attivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕はすでにオンです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡션이 이미 켜져 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondertiteling staat al aan."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As legendas já estão ativadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитры уже включены."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитри вже увімкнено."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیپشنز پہلے سے آن ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕已经开启。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕已經開啟。"
+          }
+        }
+      }
+    },
+    "Captions are part of the session that's running. Stop that session to turn them off." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التسميات التوضيحية جزء من الجلسة الجارية. أوقف تلك الجلسة لإيقافها."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos forman parte de la sesión en curso. Detén esa sesión para desactivarlos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos forman parte de la sesión en curso. Detén esa sesión para desactivarlos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sous-titres font partie de la session en cours. Arrêtez cette session pour les désactiver."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A feliratok a futó munkamenet részei. A kikapcsolásukhoz állítsa le azt a munkamenetet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I sottotitoli fanno parte della sessione in corso. Interrompi quella sessione per disattivarli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕は実行中のセッションの一部です。オフにするには、そのセッションを停止してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡션은 실행 중인 세션의 일부입니다. 끄려면 해당 세션을 중지하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondertiteling hoort bij de sessie die nu loopt. Stop die sessie om de ondertiteling uit te zetten."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As legendas fazem parte da sessão em andamento. Pare essa sessão para desativá-las."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитры — часть текущего сеанса. Чтобы выключить их, остановите этот сеанс."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитри є частиною поточного сеансу. Щоб вимкнути їх, зупиніть цей сеанс."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیپشنز جاری سیشن کا حصہ ہیں۔ انہیں بند کرنے کے لیے وہ سیشن روکیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕是当前会话的一部分。要关闭字幕，请停止该会话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕是目前工作階段的一部分。若要關閉字幕，請停止該工作階段。"
+          }
+        }
+      }
+    },
+    "Captions are switched off in this copy of the app." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التسميات التوضيحية متوقفة في هذه النسخة من التطبيق."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos están desactivados en esta copia de la app."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos están desactivados en esta copia de la app."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sous-titres sont désactivés dans cette copie de l’app."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A feliratok ki vannak kapcsolva az app ezen példányában."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I sottotitoli sono disattivati in questa copia dell'app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリでは字幕がオフになっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 앱에서는 캡션이 꺼져 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondertiteling is uitgeschakeld in dit exemplaar van de app."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As legendas estão desativadas nesta cópia do app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой копии приложения субтитры выключены."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цій копії застосунку субтитри вимкнено."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایپ کی اس کاپی میں کیپشنز بند ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 App 中的字幕已关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 App 中的字幕已關閉。"
+          }
+        }
+      }
+    },
+    "Captions can't share the microphone with a live session. Stop the session, then try again." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن للتسميات التوضيحية مشاركة الميكروفون مع جلسة مباشرة. أوقف الجلسة ثم حاول مرة أخرى."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos no pueden compartir el micrófono con una sesión en vivo. Detén la sesión y vuelve a intentarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos no pueden compartir el micrófono con una sesión en vivo. Detén la sesión y vuelve a intentarlo."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sous-titres ne peuvent pas partager le micro avec une session en direct. Arrêtez la session, puis réessayez."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A feliratok nem használhatják egyszerre a mikrofont egy élő munkamenettel. Állítsa le a munkamenetet, majd próbálja újra."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I sottotitoli non possono condividere il microfono con una sessione live. Interrompi la sessione e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕はライブセッションと同時にマイクを使えません。セッションを停止してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡션은 라이브 세션과 마이크를 함께 사용할 수 없습니다. 세션을 중지한 후 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondertiteling kan de microfoon niet delen met een livesessie. Stop de sessie en probeer het opnieuw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As legendas não podem compartilhar o microfone com uma sessão ao vivo. Pare a sessão e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитры не могут использовать микрофон одновременно с живым сеансом. Остановите сеанс и повторите попытку."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитри не можуть використовувати мікрофон одночасно із сеансом наживо. Зупиніть сеанс і повторіть спробу."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیپشنز لائیو سیشن کے ساتھ مائیکروفون شیئر نہیں کر سکتے۔ سیشن روکیں، پھر دوبارہ کوشش کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕无法与实时会话共用麦克风。请停止会话，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕無法與即時工作階段共用麥克風。請停止工作階段，然後再試一次。"
+          }
+        }
+      }
+    },
+    "Captions couldn't start. Speech recognition isn't available right now." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر بدء التسميات التوضيحية. التعرّف على الكلام غير متاح الآن."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron iniciar los subtítulos. El reconocimiento de voz no está disponible en este momento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron iniciar los subtítulos. El reconocimiento de voz no está disponible en este momento."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de démarrer les sous-titres. La reconnaissance vocale n’est pas disponible pour le moment."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A feliratokat nem sikerült elindítani. A beszédfelismerés jelenleg nem érhető el."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile avviare i sottotitoli. Il riconoscimento vocale non è disponibile al momento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕を開始できませんでした。現在、音声認識を利用できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡션을 시작할 수 없습니다. 지금은 음성 인식을 사용할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondertiteling kon niet starten. Spraakherkenning is nu niet beschikbaar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível iniciar as legendas. O reconhecimento de fala não está disponível no momento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось включить субтитры. Распознавание речи сейчас недоступно."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося увімкнути субтитри. Розпізнавання мовлення зараз недоступне."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیپشنز شروع نہیں ہو سکے۔ اسپیچ ریکگنیشن اس وقت دستیاب نہیں ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法启动字幕。语音识别目前不可用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法啟動字幕。語音辨識目前無法使用。"
+          }
+        }
+      }
+    },
     "Captions from this voice will show this name. Give two chips the same name to merge them." : {
       "localizations" : {
         "ar" : {
@@ -185761,6 +186325,476 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此語音的字幕將顯示此名稱。給兩個晶片相同的名稱以合併它們。"
+          }
+        }
+      }
+    },
+    "Captions need speech recognition. Allow it for Avenkin in Settings." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتطلب التسميات التوضيحية التعرّف على الكلام. اسمح به لـ Avenkin في الإعدادات."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos necesitan el reconocimiento de voz. Permítelo para Avenkin en Ajustes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos necesitan el reconocimiento de voz. Permítelo para Avenkin en Configuración."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sous-titres nécessitent la reconnaissance vocale. Autorisez-la pour Avenkin dans Réglages."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A feliratokhoz beszédfelismerés szükséges. Engedélyezze az Avenkin számára a Beállításokban."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per i sottotitoli serve il riconoscimento vocale. Consentilo per Avenkin in Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕には音声認識が必要です。「設定」でAvenkinに許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡션을 사용하려면 음성 인식이 필요합니다. 설정에서 Avenkin에 허용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor ondertiteling is spraakherkenning nodig. Sta het toe voor Avenkin in Instellingen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As legendas exigem o reconhecimento de fala. Permita-o para o Avenkin em Ajustes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для субтитров нужно распознавание речи. Разрешите его для Avenkin в Настройках."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для субтитрів потрібне розпізнавання мовлення. Дозвольте його для Avenkin у Параметрах."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیپشنز کے لیے اسپیچ ریکگنیشن درکار ہے۔ سیٹنگز میں Avenkin کے لیے اس کی اجازت دیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕需要语音识别。请在“设置”中允许 Avenkin 使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕需要語音辨識。請在「設定」中允許 Avenkin 使用。"
+          }
+        }
+      }
+    },
+    "Captions need the microphone. Allow it for Avenkin in Settings." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتطلب التسميات التوضيحية الميكروفون. اسمح به لـ Avenkin في الإعدادات."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos necesitan el micrófono. Permítelo para Avenkin en Ajustes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos necesitan el micrófono. Permítelo para Avenkin en Configuración."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sous-titres nécessitent le micro. Autorisez-le pour Avenkin dans Réglages."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A feliratokhoz mikrofon szükséges. Engedélyezze az Avenkin számára a Beállításokban."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per i sottotitoli serve il microfono. Consentilo per Avenkin in Impostazioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕にはマイクが必要です。「設定」でAvenkinに許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡션을 사용하려면 마이크가 필요합니다. 설정에서 Avenkin에 허용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor ondertiteling is de microfoon nodig. Sta het toe voor Avenkin in Instellingen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As legendas exigem o microfone. Permita-o para o Avenkin em Ajustes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для субтитров нужен микрофон. Разрешите его для Avenkin в Настройках."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для субтитрів потрібен мікрофон. Дозвольте його для Avenkin у Параметрах."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیپشنز کے لیے مائیکروفون درکار ہے۔ سیٹنگز میں Avenkin کے لیے اس کی اجازت دیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕需要麦克风。请在“设置”中允许 Avenkin 使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕需要麥克風。請在「設定」中允許 Avenkin 使用。"
+          }
+        }
+      }
+    },
+    "Captions off." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إيقاف التسميات التوضيحية."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subtítulos desactivados."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subtítulos desactivados."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous-titres désactivés."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feliratok kikapcsolva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sottotitoli disattivati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕をオフにしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡션을 껐습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondertiteling uit."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legendas desativadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитры выключены."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитри вимкнено."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیپشنز بند ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕已关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕已關閉。"
+          }
+        }
+      }
+    },
+    "Captions on." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تشغيل التسميات التوضيحية."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subtítulos activados."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subtítulos activados."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous-titres activés."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feliratok bekapcsolva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sottotitoli attivati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕をオンにしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캡션을 켰습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondertiteling aan."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legendas ativadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитры включены."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитри увімкнено."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیپشنز آن ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕已开启。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕已開啟。"
+          }
+        }
+      }
+    },
+    "Captions stopped because a live session is using the microphone." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توقفت التسميات التوضيحية لأن جلسة مباشرة تستخدم الميكروفون."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos se detuvieron porque una sesión en vivo está usando el micrófono."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los subtítulos se detuvieron porque una sesión en vivo está usando el micrófono."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les sous-titres se sont arrêtés parce qu’une session en direct utilise le micro."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A feliratok leálltak, mert egy élő munkamenet használja a mikrofont."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I sottotitoli si sono interrotti perché una sessione live sta usando il microfono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブセッションがマイクを使用しているため、字幕を停止しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이브 세션이 마이크를 사용 중이어서 캡션이 중지되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ondertiteling is gestopt omdat een livesessie de microfoon gebruikt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As legendas pararam porque uma sessão ao vivo está usando o microfone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитры остановлены, потому что микрофон использует живой сеанс."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Субтитри зупинено, бо мікрофон використовує сеанс наживо."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیپشنز رک گئے کیونکہ ایک لائیو سیشن مائیکروفون استعمال کر رہا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕已停止，因为实时会话正在使用麦克风。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字幕已停止，因為即時工作階段正在使用麥克風。"
           }
         }
       }
@@ -205500,6 +206534,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在「翻譯」中選擇來源語言和目標語言。如有提供，可開啟字幕或口譯。結束時請使用工作階段的停止控制項。若想之後回顧某個工作階段，請在開始前啟用「保留字幕工作階段」。"
+          }
+        }
+      }
+    },
+    "Choose the source and target languages under Translation. Press Captions on the Home buttons, or say “start captions”, for text of what people near you are saying. Use the session’s stop control when you finish. Enable Keep Caption Sessions before a session you want to review later." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اختر لغتي المصدر والهدف ضمن الترجمة. اضغط على التسميات التوضيحية ضمن أزرار الشاشة الرئيسية، أو قل “start captions”، لعرض ما يقوله الأشخاص القريبون منك كنص. استخدم عنصر الإيقاف في الجلسة عند الانتهاء. فعّل الاحتفاظ بجلسات التسميات التوضيحية قبل أي جلسة تريد مراجعتها لاحقًا."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige los idiomas de origen y de destino en Traducción. Pulsa Subtítulos en los botones de Inicio, o di “start captions”, para ver como texto lo que dicen las personas cercanas. Cuando termines, usa el control para detener la sesión. Activa Guardar sesiones de subtítulos antes de una sesión que quieras revisar después."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige los idiomas de origen y de destino en Traducción. Presiona Subtítulos en los botones de Inicio, o di “start captions”, para ver como texto lo que dicen las personas cercanas. Cuando termines, usa el control para detener la sesión. Activa Guardar sesiones de subtítulos antes de una sesión que quieras revisar después."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les langues source et cible sous Traduction. Appuyez sur Sous-titres parmi les boutons de l’accueil, ou dites « start captions », pour lire ce que disent les personnes autour de vous. Utilisez la commande d’arrêt de la séance lorsque vous avez fini. Activez Conserver les séances de sous-titres avant une séance que vous voulez revoir plus tard."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A forrás- és célnyelvet a Fordítás alatt választhatja ki. Nyomja meg a Feliratok gombot a kezdőképernyőn, vagy mondja azt, hogy „start captions”, hogy szövegként lássa, amit a közelében lévők mondanak. Ha végzett, használja a munkamenet leállítási vezérlőjét. Ha egy munkamenetet később át szeretne nézni, előtte kapcsolja be a Feliratmunkamenetek megőrzése beállítást."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli le lingue di origine e di destinazione in Traduzione. Premi Sottotitoli tra i pulsanti della schermata Home, o di' “start captions”, per leggere ciò che dicono le persone vicino a te. Quando hai finito, usa il controllo di arresto della sessione. Attiva Conserva sessioni di sottotitoli prima di una sessione che vuoi rivedere in seguito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「翻訳」で元の言語と翻訳先の言語を選びます。ホームのボタンで「字幕」を押すか、「start captions」と言うと、近くの人が話していることをテキストで表示します。終わったらセッションの停止コントロールを使ってください。あとで見直したいセッションの前に「字幕セッションを保存」を有効にしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "번역에서 원본 언어와 대상 언어를 선택하세요. 홈 버튼에서 캡션을 누르거나 “start captions”라고 말하면 주변 사람들이 하는 말이 텍스트로 표시됩니다. 다 끝나면 세션의 중지 컨트롤을 사용하세요. 나중에 다시 보고 싶은 세션이라면 시작 전에 '캡션 세션 보관'을 켜세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies de bron- en doeltaal onder Vertaling. Druk op Ondertiteling bij de knoppen op het beginscherm, of zeg ‘start captions’, om als tekst te zien wat mensen bij u in de buurt zeggen. Gebruik de stopknop van de sessie als u klaar bent. Zet Ondertitelingssessies bewaren aan vóór een sessie die u later wilt teruglezen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha os idiomas de origem e de destino em Tradução. Pressione Legendas nos botões da tela inicial, ou diga “start captions”, para ver em texto o que as pessoas perto de você estão dizendo. Quando terminar, use o controle de parar da sessão. Ative Manter sessões de legendas antes de uma sessão que você queira revisar depois."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите исходный и целевой языки в разделе «Перевод». Нажмите «Субтитры» среди кнопок на главном экране или скажите «start captions», чтобы видеть текстом, что говорят люди рядом с вами. Когда закончите, используйте кнопку остановки сеанса. Включите «Сохранять сеансы субтитров» перед сеансом, который хотите просмотреть позже."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть вихідну й цільову мови в розділі «Переклад». Натисніть «Субтитри» серед кнопок на головному екрані або скажіть «start captions», щоб бачити текстом, що говорять люди поруч із вами. Коли закінчите, скористайтеся кнопкою зупинки сеансу. Увімкніть «Зберігати сеанси субтитрів» перед сеансом, який хочете переглянути пізніше."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ترجمہ کے تحت ماخذ اور ہدف زبانیں منتخب کریں۔ ہوم بٹنوں میں کیپشنز دبائیں، یا “start captions” کہیں، تاکہ آپ کے قریب موجود لوگوں کی بات متن کی صورت میں نظر آئے۔ ختم کرنے پر سیشن کا روکنے والا کنٹرول استعمال کریں۔ جس سیشن کا بعد میں جائزہ لینا ہو اس سے پہلے کیپشن سیشنز محفوظ رکھیں فعال کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“翻译”中选择源语言和目标语言。按主屏幕按钮中的“字幕”，或说“start captions”，即可以文字查看身边的人正在说的话。结束时请使用会话的停止控件。若想之后回看某个会话，请在开始前启用“保留字幕会话”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「翻譯」中選擇來源語言和目標語言。按主畫面按鈕中的「字幕」，或說「start captions」，即可以文字查看身邊的人正在說的話。結束時請使用工作階段的停止控制項。若想之後回顧某個工作階段，請在開始前啟用「保留字幕工作階段」。"
           }
         }
       }
@@ -437706,6 +438834,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已啟用聆聽。"
+          }
+        }
+      }
+    },
+    "Listening for people talking…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ الاستماع إلى كلام الأشخاص…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchando a quienes hablan…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchando a quienes hablan…"
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’écoute des personnes qui parlent…"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beszéd figyelése…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In ascolto di chi parla…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "話し声を聞き取っています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말소리를 듣는 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luistert of er iemand praat…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvindo quem está falando…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слушаю речь вокруг…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слухаю мовлення навколо…"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لوگوں کی گفتگو سنی جا رہی ہے…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在聆听周围的说话声…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在聆聽周圍的說話聲…"
           }
         }
       }
@@ -734942,6 +736164,100 @@
         }
       }
     },
+    "Shows what people near you are saying as text." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعرض ما يقوله الأشخاص القريبون منك كنص."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra como texto lo que dicen las personas cercanas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra como texto lo que dicen las personas cercanas."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche sous forme de texte ce que disent les personnes autour de vous."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szövegként mutatja, amit a közelében lévők mondanak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra come testo ciò che dicono le persone vicino a te."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "近くの人が話していることをテキストで表示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주변 사람들이 하는 말을 텍스트로 보여 줍니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont als tekst wat mensen bij u in de buurt zeggen."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra em texto o que as pessoas perto de você estão dizendo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает текстом, что говорят люди рядом с вами."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує текстом, що говорять люди поруч із вами."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کے قریب موجود لوگ جو کہہ رہے ہیں اسے متن کی صورت میں دکھاتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以文字显示您身边的人正在说的话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以文字顯示您身邊的人正在說的話。"
+          }
+        }
+      }
+    },
     "Shows what was said on this job, read-only." : {
       "localizations" : {
         "ar" : {
@@ -1019151,6 +1020467,194 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的記憶"
+          }
+        }
+      }
+    },
+    "Your microphone is muted." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الميكروفون مكتوم."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu micrófono está silenciado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu micrófono está silenciado."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre micro est en sourdine."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mikrofon el van némítva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il microfono è disattivato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイクはミュートされています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이크가 음소거되어 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw microfoon is gedempt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu microfone está silenciado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш микрофон выключен."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш мікрофон вимкнено."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کا مائیکروفون میوٹ ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的麦克风已静音。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的麥克風已靜音。"
+          }
+        }
+      }
+    },
+    "Your microphone is muted. Unmute it to use captions." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الميكروفون مكتوم. ألغِ كتمه لاستخدام التسميات التوضيحية."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu micrófono está silenciado. Actívalo para usar los subtítulos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu micrófono está silenciado. Actívalo para usar los subtítulos."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre micro est en sourdine. Réactivez-le pour utiliser les sous-titres."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mikrofon el van némítva. A feliratok használatához oldja fel a némítást."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il microfono è disattivato. Riattivalo per usare i sottotitoli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイクはミュートされています。字幕を使うにはミュートを解除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이크가 음소거되어 있습니다. 캡션을 사용하려면 음소거를 해제하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uw microfoon is gedempt. Zet het dempen uit om ondertiteling te gebruiken."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu microfone está silenciado. Reative-o para usar as legendas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш микрофон выключен. Включите его, чтобы пользоваться субтитрами."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш мікрофон вимкнено. Увімкніть його, щоб користуватися субтитрами."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کا مائیکروفون میوٹ ہے۔ کیپشنز استعمال کرنے کے لیے اسے ان میوٹ کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的麦克风已静音。请取消静音以使用字幕。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的麥克風已靜音。請取消靜音以使用字幕。"
           }
         }
       }

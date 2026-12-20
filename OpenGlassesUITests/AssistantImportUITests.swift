@@ -206,7 +206,9 @@ final class AssistantImportUITests: AccessibilityAuditCase {
     /// place of Files, and "What's in your export" opens on it.
     private func openSurvey(_ app: XCUIApplication) {
         let row = element("memory.import", in: app)
-        if !row.waitForExistence(timeout: 30) {
+        // At the largest text size the row is below the fold, and a list only builds the rows it
+        // shows: the screen's first line says it is up, so this doesn't restart an app that is.
+        if !app.staticTexts["Nothing saved yet"].exists, !row.waitForExistence(timeout: 30) {
             // Twice on 18 December 2026 the first launch after a fresh install came up as the
             // app's own screens (the home screen, no consent sheet), as if started without its
             // arguments; the next launch in the same run was the Memory screen. One restart,
@@ -365,7 +367,15 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         tripShot.name = "nz-survey-trips-ax5"
         tripShot.lifetime = .keepAlways
         add(tripShot)
-        audit(app, screen: "What's in your export, trips, largest text", deferring: formDeferrals)
+        // One finding names no element. It is "Review what it knew about you", scrolled off above: the
+        // audit also draws the screen at smaller sizes, where that row is on it, and predicts clipping.
+        // On 20 December 2026 it came up in both runs, and not with that row blanked. The
+        // audit before this one has the row on screen at the largest size, with no such deferral.
+        audit(app, screen: "What's in your export, trips, largest text", deferring: formDeferrals + [
+            AuditDeferral(types: .textClipped,
+                          reason: "Prediction on a row that is off the screen, audited in full just before.",
+                          matches: { $0.element == nil })
+        ])
 
         // Swiped away and the button that brings it back, at this size too. The list is the
         // planted trips in order, so the row is found by name: the first row is another one after.
