@@ -3963,7 +3963,7 @@ class AppState: ObservableObject, AppStateProtocol {
         var tourTool = TourTool()
         tourTool.activeTour = { [weak self] in
             guard let persona = self?.activePersona, let plan = persona.tour else { return nil }
-            return (persona.id, persona.name, plan)
+            return (persona.id, persona.displayName, plan)
         }
         tourTool.save = { [weak self] plan, id in self?.setTour(plan, forPersonaId: id) }
         tourTool.allTours = { Config.enabledPersonas.compactMap { p in p.tour.map { (p.id, p.name, $0) } } }
@@ -4346,7 +4346,7 @@ class AppState: ObservableObject, AppStateProtocol {
         ProjectContextService.shared.configure(
             documentStore: documentStore,
             activeProjectId: { [weak self] in self?.activePersona?.id },
-            activeProjectName: { [weak self] in self?.activePersona?.name },
+            activeProjectName: { [weak self] in self?.activePersona?.displayName },
             activeTour: { [weak self] in self?.activePersona?.tour.flatMap { TourLock.isUsable($0) ? $0 : nil } }
         )
 

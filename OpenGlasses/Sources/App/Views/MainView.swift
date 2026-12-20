@@ -385,7 +385,7 @@ struct MainView: View {
     private var stripFacts: TabStripFacts {
         var facts = tabStrip.facts
         facts.modesIsFieldAssist = modesPresentation.isFieldAssist
-        facts.activeModeName = appState.activePersona?.name
+        facts.activeModeName = appState.activePersona?.displayName
         facts.jobOpen = sessions.activeSession.map { $0.endedAt == nil && $0.outcome != .cancelled } ?? false
         return facts
     }

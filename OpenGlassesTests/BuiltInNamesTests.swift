@@ -1,0 +1,140 @@
+import XCTest
+@testable import OpenGlasses
+
+/// The modes and prompts the app ships are shown in the app's language, and what is stored never
+/// changes with it (`BuiltInNames`).
+final class BuiltInNamesTests: XCTestCase {
+
+    private static let repo = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+
+    /// The app's compiled strings for one language, whatever language the test runs in.
+    private func strings(_ language: String) throws -> Bundle {
+        let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+        return try XCTUnwrap(Bundle(path: path), language)
+    }
+
+    private func persona(id: String, name: String, isBuiltIn: Bool? = nil) -> Persona {
+        Persona(id: id, name: name, wakePhrase: "hey test", alternativeWakePhrases: [],
+                modelId: "", presetId: "", enabled: true, isBuiltIn: isBuiltIn)
+    }
+
+    // MARK: - Every shipped name goes through the catalog
+
+    /// A mode added to `Config` without a line in `BuiltInNames` would be drawn in English.
+    func testEveryShippedModeHasItsNameInTheTable() {
+        for mode in Config.builtInPersonaTemplates() {
+            XCTAssertEqual(BuiltInNames.modes[mode.id]?.key, mode.name,
+                           "\(mode.name) is missing from BuiltInNames.modes, or was renamed in one place only")
+        }
+        XCTAssertEqual(BuiltInNames.modes.count, Config.builtInPersonaTemplates().count)
+    }
+
+    func testEveryShippedPromptHasItsNameInTheTable() {
+        for preset in Config.builtInPresets() + Config.chineseBuiltInPresets() {
+            XCTAssertNotNil(BuiltInNames.presets[preset.id], "\(preset.name) is missing from BuiltInNames.presets")
+        }
+    }
+
+    /// The catalog holds every shipped name, translated, in every complete language.
+    func testEveryShippedNameIsTranslatedInEveryCompleteLanguage() throws {
+        let file = Self.repo.appendingPathComponent("OpenGlasses/Sources/Resources/Localizable.xcstrings")
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        let entries = try XCTUnwrap(root["strings"] as? [String: [String: Any]])
+        let names = Set(BuiltInNames.modes.values.map(\.key)).union(BuiltInNames.presets.values.map(\.key))
+        for name in names.sorted() {
+            let localizations = entries[name]?["localizations"] as? [String: [String: Any]] ?? [:]
+            for language in LocalizationCatalogGuardTests.completeLanguages.keys.sorted() {
+                let unit = localizations[language]?["stringUnit"] as? [String: Any]
+                XCTAssertEqual(unit?["state"] as? String, "translated", "\(name) has no \(language) translation")
+            }
+        }
+    }
+
+    /// The compiled app really returns them: every mode in a Chinese app has a Chinese name.
+    func testModesAreShownInTheAppsLanguage() throws {
+        for language in ["zh-Hant", "zh-Hans", "ja", "ko"] {
+            let bundle = try strings(language)
+            for mode in Config.builtInPersonaTemplates() {
+                let shown = BuiltInNames.mode(id: mode.id, name: mode.name, bundle: bundle)
+                XCTAssertFalse(shown.isEmpty)
+                XCTAssertNil(shown.range(of: "[A-Za-z]", options: .regularExpression),
+                             "\(mode.name) is shown as \(shown) in \(language)")
+            }
+        }
+        XCTAssertEqual(BuiltInNames.mode(id: "mode-museum-guide", name: "Museum Guide", bundle: try strings("zh-Hant")),
+                       "博物館導覽")
+    }
+
+    /// A Traditional Chinese phone stores the prompts under their Simplified names; what is shown
+    /// comes from the catalog.
+    func testAShippedPromptIsShownInTheAppsOwnScript() throws {
+        let stored = try XCTUnwrap(Config.chineseBuiltInPresets().first { $0.id == "preset-default" })
+        XCTAssertEqual(stored.name, "默认")
+        XCTAssertEqual(BuiltInNames.preset(stored, bundle: try strings("zh-Hant")), "預設")
+    }
+
+    // MARK: - What somebody typed is shown as typed
+
+    func testNamesTheWearerTypedAreNeverTranslated() throws {
+        let chinese = try strings("zh-Hant")
+        // Their own persona, under the same words as a mode.
+        XCTAssertEqual(BuiltInNames.mode(id: UUID().uuidString, name: "Museum Guide", bundle: chinese), "Museum Guide")
+        // A shipped mode they renamed: it keeps its id and its built-in mark.
+        XCTAssertEqual(BuiltInNames.mode(id: "mode-museum-guide", name: "Aunty May", bundle: chinese), "Aunty May")
+        // A shipped prompt they edited.
+        let edited = PromptPreset(id: "preset-concise", name: "Concise", prompt: "Short.", isBuiltIn: false)
+        XCTAssertEqual(BuiltInNames.preset(edited, bundle: chinese), "Concise")
+    }
+
+    // MARK: - Storage
+
+    /// Opening a mode's settings and saving them without touching the name is not a rename.
+    func testSavingAnUnchangedNameKeepsTheStoredOne() {
+        var mode = persona(id: "mode-museum-guide", name: "Museum Guide", isBuiltIn: true)
+        mode.rename(to: " \(mode.displayName) ")
+        XCTAssertEqual(mode.name, "Museum Guide")
+        mode.rename(to: " Aunty May ")
+        XCTAssertEqual(mode.name, "Aunty May")
+        XCTAssertEqual(mode.displayName, "Aunty May")
+    }
+
+    func testInstallingAModeStoresItsEnglishName() {
+        let defaults = UserDefaults.standard
+        let before = defaults.data(forKey: "savedPersonas")
+        defer { defaults.set(before, forKey: "savedPersonas") }
+        Config.setSavedPersonas([persona(id: "mine", name: "Mine")])
+        for mode in Config.builtInPersonaTemplates() { Config.installPersonaMode(mode) }
+        XCTAssertEqual(Config.savedPersonas.dropFirst().map(\.name), Config.builtInPersonaTemplates().map(\.name))
+    }
+
+    // MARK: - No screen goes back to the stored name
+
+    /// `persona.name`, `template.name` and a prompt's `.name` are the stored names. A screen, a
+    /// menu or a spoken line reading one of them shows English to everybody.
+    func testNothingShowsTheStoredName() throws {
+        let persona = #"\b[pP]ersonas?(\[\w+\])?\??\.name\b|\bactivePersona\.map \{[^}]*\$0\.name\b"#
+        let preset = #"savedPresets\.first \{[^}]*\}\?\.name\b"#
+        // Storage and files keep the stored name; a tour's name is always one somebody typed.
+        let storage: Set<String> = ["BuiltInNames.swift", "Config.swift", "ProjectBundle.swift", "ReceivedTour.swift",
+                                    "TourFileService.swift", "TourDraftWording.swift", "UITestTourFile.swift"]
+        // Screens where `template` is a mode or `preset` is a prompt.
+        let more = ["PersonaPickerSheet.swift": #"|\btemplate\.name\b"#, "PersonasView.swift": #"|\bpreset\.name\b"#,
+                    "PromptPresetsView.swift": #"|\bpreset\.name\b"#]
+        let sources = Self.repo.appendingPathComponent("OpenGlasses/Sources")
+        let files = try XCTUnwrap(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        var scanned = 0
+        for case let file as URL in files
+        where file.pathExtension == "swift" && !storage.contains(file.lastPathComponent) {
+            scanned += 1
+            let source = try String(contentsOf: file, encoding: .utf8)
+            let pattern = try NSRegularExpression(pattern: persona + "|" + preset + (more[file.lastPathComponent] ?? ""))
+            for match in pattern.matches(in: source, range: NSRange(source.startIndex..., in: source)) {
+                let found = (source as NSString).substring(with: match.range)
+                XCTFail("\(file.lastPathComponent): “\(found)” is the stored name; show displayName")
+            }
+        }
+        XCTAssertGreaterThan(scanned, 500)
+    }
+}

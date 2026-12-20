@@ -1000,7 +1000,7 @@ struct Config {
     /// See `AssistantIdentity` for the precedence rule and why the migration persona is excluded.
     static var assistantName: String {
         let personaName = activePersonaId.flatMap { id in
-            savedPersonas.first { $0.id == id }?.name
+            savedPersonas.first { $0.id == id }?.displayName
         }
         return AssistantIdentity.resolve(preference: assistantDisplayName, personaName: personaName)
     }
@@ -2045,11 +2045,12 @@ struct Config {
     }
 
     /// Resolve an enabled persona by its display name (case-insensitive), for the
-    /// Siri persona intent's fuzzy parameter matching. Pure — unit-testable.
+    /// Siri persona intent's fuzzy parameter matching. A shipped mode also answers to its
+    /// English name. Pure — unit-testable.
     static func persona(named name: String) -> Persona? {
         let target = name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !target.isEmpty else { return nil }
-        return enabledPersonas.first { $0.name.lowercased() == target }
+        return enabledPersonas.first { $0.displayName.lowercased() == target || $0.name.lowercased() == target }
     }
 
     /// All wake phrases across all enabled personas (for speech recognition boosting).

@@ -532,7 +532,7 @@ struct AIPersonalitySettingsScreen: View {
                     HStack {
                         Label("System Prompt", systemImage: "text.quote")
                         Spacer()
-                        Text(Config.savedPresets.first { $0.id == activePresetId }?.name ?? String(localized: "Default"))
+                        Text(Config.savedPresets.first { $0.id == activePresetId }?.displayName ?? String(localized: "Default"))
                             .foregroundStyle(.secondary)
                     }
                 }

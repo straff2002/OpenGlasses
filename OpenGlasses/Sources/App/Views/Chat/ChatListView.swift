@@ -13,7 +13,7 @@ struct ChatListView: View {
 
     private var store: ConversationStore { appState.conversationStore }
     private var activeProjectId: String? { appState.activePersona?.id }
-    private var activeProjectName: String? { appState.activePersona?.name }
+    private var activeProjectName: String? { appState.activePersona?.displayName }
 
     private var sortedThreads: [ConversationThread] {
         let base = (projectScoped && activeProjectId != nil)

@@ -483,7 +483,7 @@ struct VoiceTab: View {
                    TourHomeCardRule.shows(tour: tour,
                                           surfaceFree: !showsContext && HomeSurfaceVisibility.showsMyDay(
                                             state: voiceState, captionsActive: captionsActive)) {
-                    TourHomeCard(name: persona.name, tour: tour,
+                    TourHomeCard(name: persona.displayName, tour: tour,
                                  onBack: { appState.stepTour(by: -1) },
                                  onNext: { appState.stepTour(by: 1) },
                                  onOpen: { showTourDetail = true })

@@ -49,7 +49,7 @@ struct PersonaPickerSheet: View {
                                         .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
-                                .accessibilityLabel("Details for \(persona.name)")
+                                .accessibilityLabel("Details for \(persona.displayName)")
                             }
                         }
                     } header: {
@@ -76,7 +76,7 @@ struct PersonaPickerSheet: View {
                                         .frame(width: 32)
                                         .accessibilityHidden(true)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(template.name)
+                                        Text(template.displayName)
                                             .font(.body.weight(.medium))
                                             .foregroundStyle(Color(.label))
                                         Text("Say \"\(template.wakePhrase)\"")
@@ -85,7 +85,7 @@ struct PersonaPickerSheet: View {
                                     }
                                 }
                             }
-                            .accessibilityLabel("\(template.name). Say \(template.wakePhrase)")
+                            .accessibilityLabel("\(template.displayName). Say \(template.wakePhrase)")
                         }
                     } header: {
                         Text("Available Modes")
@@ -268,7 +268,7 @@ struct PersonaModeSections: View {
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Details for \(persona.name)")
+                        .accessibilityLabel("Details for \(persona.displayName)")
                     }
                 }
             } header: {
@@ -294,7 +294,7 @@ struct PersonaModeSections: View {
                                 .frame(width: 32)
                                 .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(template.name)
+                                Text(template.displayName)
                                     .font(.body.weight(.medium))
                                     .foregroundStyle(Color(.label))
                                 Text("Say \"\(template.wakePhrase)\"")
@@ -303,7 +303,7 @@ struct PersonaModeSections: View {
                             }
                         }
                     }
-                    .accessibilityLabel("\(template.name). Say \(template.wakePhrase)")
+                    .accessibilityLabel("\(template.displayName). Say \(template.wakePhrase)")
                 }
             } header: {
                 Text("Available Modes")
@@ -349,7 +349,7 @@ struct PersonaDetailView: View {
         Config.savedModels.first { $0.id == persona.modelId }?.name ?? String(localized: "Default")
     }
     private var presetName: String {
-        Config.savedPresets.first { $0.id == persona.presetId }?.name ?? String(localized: "Default")
+        Config.savedPresets.first { $0.id == persona.presetId }?.displayName ?? String(localized: "Default")
     }
     private var preset: PromptPreset? {
         Config.savedPresets.first { $0.id == persona.presetId }
@@ -373,7 +373,7 @@ struct PersonaDetailView: View {
                     LabeledContent("Prompt Preset", value: presetName)
                     LabeledContent("Wake Phrase", value: persona.wakePhraseLine)
                 } header: {
-                    Label(persona.name, systemImage: persona.icon ?? "person.circle")
+                    Label(persona.displayName, systemImage: persona.icon ?? "person.circle")
                 }
 
                 // MARK: Personality / Soul
@@ -538,7 +538,7 @@ struct PersonaRow: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 6) {
-                    Text(persona.name)
+                    Text(persona.displayName)
                         .font(.body.weight(.medium))
                         .foregroundStyle(Color(.label))
                     if persona.isBuiltIn == true {
@@ -550,7 +550,7 @@ struct PersonaRow: View {
                     .foregroundStyle(.secondary)
                 HStack(spacing: 4) {
                     let modelName = Config.savedModels.first { $0.id == persona.modelId }?.name ?? String(localized: "Default model")
-                    let presetName = Config.savedPresets.first { $0.id == persona.presetId }?.name ?? String(localized: "Default")
+                    let presetName = Config.savedPresets.first { $0.id == persona.presetId }?.displayName ?? String(localized: "Default")
                     Text(modelName)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -569,7 +569,7 @@ struct PersonaRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(persona.name)\(isActive ? ", active" : ""). Wake phrase: \(persona.wakePhrase.isEmpty ? String(localized: "None") : persona.wakePhrase)")
+        .accessibilityLabel("\(persona.displayName)\(isActive ? String(localized: ", active") : ""). Wake phrase: \(persona.wakePhrase.isEmpty ? String(localized: "None") : persona.wakePhrase)")
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }
@@ -596,7 +596,7 @@ struct ModeTemplatePreview: View {
         if template.presetId.isEmpty {
             return String(localized: "Default")
         }
-        return Config.savedPresets.first { $0.id == template.presetId }?.name ?? String(localized: "Default")
+        return Config.savedPresets.first { $0.id == template.presetId }?.displayName ?? String(localized: "Default")
     }
 
     var body: some View {
@@ -609,7 +609,7 @@ struct ModeTemplatePreview: View {
                             .foregroundStyle(.secondary)
                     }
                 } label: {
-                    Label(template.name, systemImage: template.icon ?? "sparkles")
+                    Label(template.displayName, systemImage: template.icon ?? "sparkles")
                         .font(.body.weight(.medium))
                 }
             }

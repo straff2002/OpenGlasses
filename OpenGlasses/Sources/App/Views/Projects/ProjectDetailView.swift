@@ -48,13 +48,13 @@ struct ProjectDetailView: View {
         store.threads(forPersona: project.id).sorted { $0.updatedAt > $1.updatedAt }
     }
     private var presetName: String {
-        Config.savedPresets.first { $0.id == project.presetId }?.name ?? String(localized: "Default")
+        Config.savedPresets.first { $0.id == project.presetId }?.displayName ?? String(localized: "Default")
     }
 
     var body: some View {
         List {
             Section("Context") {
-                LabeledContent("Persona", value: project.name)
+                LabeledContent("Persona", value: project.displayName)
                 LabeledContent("Personality", value: presetName)
                 if let soul = project.soulOverride, !soul.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Text(soul)
@@ -143,7 +143,7 @@ struct ProjectDetailView: View {
                 }
             }
         }
-        .navigationTitle(project.name)
+        .navigationTitle(project.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
         .navigationDestination(for: String.self) { id in
@@ -209,7 +209,7 @@ struct ProjectDetailView: View {
         }
         .sheet(isPresented: $sending) {
             if let binding = Binding($tour) {
-                TourSendSheet(name: project.name, personaId: project.id, tour: binding, store: documentStore)
+                TourSendSheet(name: project.displayName, personaId: project.id, tour: binding, store: documentStore)
             }
         }
         .sheet(item: $shareItem) { item in

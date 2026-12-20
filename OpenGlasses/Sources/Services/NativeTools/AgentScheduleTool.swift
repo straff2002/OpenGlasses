@@ -168,7 +168,7 @@ struct AgentScheduleTool: NativeTool {
             suffix += 1
         }
 
-        let personaLabel = personaId.flatMap { pid in Config.enabledPersonas.first(where: { $0.id == pid })?.name } ?? ""
+        let personaLabel = personaId.flatMap { pid in Config.enabledPersonas.first(where: { $0.id == pid })?.displayName } ?? ""
         let modelLabel = modelId.flatMap { mid in Config.savedModels.first(where: { $0.id == mid })?.name } ?? ""
 
         var newTask = AgentScheduler.ScheduledTask(

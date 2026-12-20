@@ -22,7 +22,7 @@ struct PromptPresetsView: View {
                                 .font(.title3)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(preset.id == activeId ? "Selected: \(preset.name)" : "Select \(preset.name)")
+                        .accessibilityLabel(preset.id == activeId ? "Selected: \(preset.displayName)" : "Select \(preset.displayName)")
                         .accessibilityAddTraits(preset.id == activeId ? .isSelected : [])
                         .accessibilityHint("Double-tap to make this the active prompt")
 
@@ -32,7 +32,7 @@ struct PromptPresetsView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 HStack(spacing: 6) {
-                                    Text(preset.name)
+                                    Text(preset.displayName)
                                         .foregroundStyle(Color(.label))
                                         .lineLimit(1)
                                     if preset.isBuiltIn {
@@ -51,7 +51,7 @@ struct PromptPresetsView: View {
                                 .accessibilityHidden(true)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Edit \(preset.name)")
+                        .accessibilityLabel("Edit \(preset.displayName)")
                         .accessibilityHint("Double-tap to edit this preset")
                     }
                     .swipeActions(edge: .trailing) {
@@ -171,7 +171,7 @@ struct PromptPresetEditorView: View {
             }
             .onAppear {
                 if let preset {
-                    name = preset.name
+                    name = preset.displayName
                     prompt = preset.prompt
                 }
             }
