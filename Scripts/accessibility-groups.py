@@ -20,10 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 GROUPS = {
     "jobs": ["JobTabAccessibilityTests"],
     "workiz-dark": ["WorkizDarkAccessibilityTests", "WorkizLargestDarkAccessibilityTests"],
-    # About 19 minutes, 20 at its longest, before the report screen's suite. That's estimated at 4
-    # (4 launches, 2 audits), so 23 expected and 24 at its longest.
-    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests",
-                     "ReportScreenUITests"],
+    # About 21 minutes of tests on 19 December 2026. The report screen's 5 were here too until then.
+    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests"],
     "signoff-settings": ["JobSignOffScreenshotTests", "SettingsAccessibilityTests",
                          "ProcedureStepScreenTests"],
     "day-debrief": ["GoalsActivityAccessibilityTests", "JobDebriefScreenshotTests",
@@ -34,13 +32,15 @@ GROUPS = {
                            "SessionSurfaceAccessibilityTests", "ConversationPageTests",
                            "PrivateConversationUITests", "LiveHintsAccessibilityTests",
                            "RealtimeModelSetupUITests", "TourFileUITests"],
-    # The shortest group: 18-19 minutes for the whole job on 2 and 13 December 2026. The glasses
-    # family suite is estimated at 5 (3 launches, 8 audits); the memory import suite at 3
-    # (1 launch, 4 audits).
+    # 18-19 minutes for the whole job on 2 and 13 December 2026. The glasses family suite is
+    # estimated at 5 (3 launches, 8 audits).
     "vaults": ["VaultSetupUITests", "VaultLinkScreenshotTests", "VaultAuthoringUITests",
                "PublishedVaultRowUITests", "FieldAssistModeUITests",
-               "DynamicTypeAccessibilityTests", "GlassesFamilyAccessibilityTests",
-               "AssistantImportUITests"],
+               "DynamicTypeAccessibilityTests", "GlassesFamilyAccessibilityTests"],
+    # The import suite is 13 minutes on a Mac (seven tests, 19 audits), the report screen 5. The
+    # import suite ran in "vaults" until 20 December 2026, when the two together hit the limit on
+    # three runs.
+    "import-report": ["AssistantImportUITests", "ReportScreenUITests"],
 }
 
 

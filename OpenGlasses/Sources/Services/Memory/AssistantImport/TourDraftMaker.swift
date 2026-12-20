@@ -15,8 +15,9 @@ enum TourDraftMaker {
     /// model in use now, as a new tour gets.
     static func bundle(_ draft: TourDraft, modelId: String, calendar: Calendar = .current,
                        locale: Locale = .current) -> ProjectBundle {
-        let label = sourceLine(draft.source, date: draft.plannedOn, calendar: calendar, locale: locale)
-        func labelled(_ text: String) -> String { label + "\n\n" + text }
+        func labelled(_ text: String, writtenOn: Date? = nil) -> String {
+            sourceLine(draft.source, date: writtenOn ?? draft.plannedOn, calendar: calendar, locale: locale) + "\n\n" + text
+        }
 
         var documents: [ProjectBundle.BundledDocument] = []
         var stops: [TourStop] = []
@@ -28,7 +29,7 @@ enum TourDraftMaker {
         }
         for (index, document) in draft.documents.enumerated()
         where !document.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            documents.append(.init(name: document.name, sourceType: sourceType, text: labelled(document.text),
+            documents.append(.init(name: document.name, sourceType: sourceType, text: labelled(document.text, writtenOn: document.writtenOn),
                                    id: "draft-document-\(index + 1)"))
         }
 

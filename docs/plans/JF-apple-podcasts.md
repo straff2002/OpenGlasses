@@ -6,6 +6,11 @@ the same PR lets `open_app` open Tidal and Amazon Music and frees it from the fi
 **Owed:** device checks — that the episode link opens Podcasts and starts playing rather than
 landing on the episode page; a phone without Podcasts installed says so; a temple tap pauses what
 Podcasts is playing after the hand-off; the lookup is refused under Medical Local Only.
+**2026-12-20 — "press play on my podcast".** With no show named it used to reach `music_control`, which
+starts the Music app. `play_podcast` now has a `resume` action: it says Avenkin cannot press play in
+Podcasts, and, when the wearer has given Avenkin their temple taps, hands them back until the glasses are
+next put on and suggests a tap. With the setting off it does not mention taps. **Owed on glasses:** after
+the hand-back, one tap starts the paused podcast.
 **Extends:** `music_control` (Plan [GS](GS-spotify-control.md)), `open_app`.
 **Related:** Plan [CH](CH-media-button-trigger.md) / [GJ](GJ-remappable-temple-gestures.md)
 (temple taps keep working on whatever is playing), `DiscoverCapabilitiesTool`.

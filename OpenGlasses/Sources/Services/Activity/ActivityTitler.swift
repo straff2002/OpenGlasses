@@ -186,7 +186,7 @@ enum ActivityTitler {
 
         // Apps, devices and the home
         "open_app": .init("Opened an app for you"),
-        "play_podcast": .init("Started a podcast for you"),
+        "play_podcast": .init("Started a podcast for you", reads: ["search", "resume", "continue", "unpause"]),
         "music_control": .init("Changed what's playing", actions: [
             "play": "Started your music", "resume": "Started your music",
             "pause": "Paused your music", "stop": "Paused your music",

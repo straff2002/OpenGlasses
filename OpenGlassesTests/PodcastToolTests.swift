@@ -30,6 +30,7 @@ final class PodcastToolTests: XCTestCase {
     private var opened: [URL] = []
     private var openSucceeds = true
     private var standDowns = 0
+    private var holdsTaps = false
 
     private let ledger = PodcastShow(id: "100200300", title: "The Morning Ledger", author: "Harbourline Audio",
                                      pageURL: URL(string: "https://podcasts.apple.com/nz/podcast/the-morning-ledger/id100200300"))
@@ -47,6 +48,7 @@ final class PodcastToolTests: XCTestCase {
         opened = []
         openSucceeds = true
         standDowns = 0
+        holdsTaps = false
     }
 
     private func tool() -> PodcastTool {
@@ -58,7 +60,8 @@ final class PodcastToolTests: XCTestCase {
                     self.opened.append(url)
                     return self.openSucceeds
                 },
-                playbackRequested: { [unowned self] in self.standDowns += 1 })
+                playbackRequested: { [unowned self] in self.standDowns += 1 },
+                holdsTempleTaps: { [unowned self] in self.holdsTaps })
         }
         return tool
     }
@@ -131,11 +134,37 @@ final class PodcastToolTests: XCTestCase {
         XCTAssertEqual(missing, PodcastPhraser.whichPodcast)
     }
 
+    /// "Press play on my podcast", with the wearer's taps set to talk to Avenkin: they are given back
+    /// to the paused player, and only then is a tap suggested.
+    func testResumeHandsTheTempleTapsBackAndOnlyThenSuggestsATap() async throws {
+        holdsTaps = true
+        let held = try await tool().execute(args: ["action": "resume"])
+        XCTAssertEqual(held, PodcastPhraser.cannotResume(tapsHandedBack: true))
+        XCTAssertTrue(held.contains("temple taps until you next put your glasses on"), held)
+        XCTAssertEqual(standDowns, 1)
+
+        holdsTaps = false
+        let notHeld = try await tool().execute(args: ["action": "resume", "query": " "])
+        XCTAssertFalse(notHeld.localizedCaseInsensitiveContains("temple"), notHeld)
+        XCTAssertFalse(notHeld.localizedCaseInsensitiveContains("tap"), notHeld)
+        XCTAssertEqual(opened, [])
+        XCTAssertEqual(directory.searchTerms, [], "nothing is looked up")
+    }
+
+    func testResumeWithAShowNamedOpensIt() async throws {
+        let reply = try await tool().execute(args: ["action": "resume", "query": "The Morning Ledger"])
+        XCTAssertEqual(opened.last?.query, "i=900100")
+        XCTAssertTrue(reply.hasPrefix("Opening the latest episode of The Morning Ledger"), reply)
+    }
+
     func testNameDescriptionAndSemantics() {
         let tool = PodcastTool()
         XCTAssertEqual(tool.name, "play_podcast")
         XCTAssertTrue(tool.description.contains("cannot pause, skip"), "the model must not promise transport")
         XCTAssertTrue(tool.description.contains("music_control"), "music is routed away")
+        XCTAssertTrue(tool.description.contains("cannot press play"), "resume is not promised")
+        XCTAssertTrue(MusicControlTool().description.contains("play_podcast with action 'resume'"),
+                      "a paused podcast is not sent to the Music app")
         XCTAssertEqual(tool.executionSemantics.effect, .externalMutation)
         XCTAssertEqual(tool.executionSemantics.idempotency, .intrinsic)
     }

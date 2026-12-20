@@ -2430,6 +2430,9 @@ enum PrivacyLog {
         /// paused on a tap (`claimPaused`) and resumed after the delay or on the next command
         /// (`claimResumed`), with the shared session's shape in `detail`.
         case claimPaused, claimResumed
+        /// The Music app did not say what is playing within the read's limit. Commands to its player
+        /// are refused until the read comes back.
+        case readTimedOut
         /// Plan LT §7. The glasses read as taken off before this connection had read them worn,
         /// so the doff grace was not started.
         case doffBeforeDon

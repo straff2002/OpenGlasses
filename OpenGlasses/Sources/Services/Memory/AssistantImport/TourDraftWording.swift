@@ -25,6 +25,9 @@ enum TourDraftWording {
     /// How the stops were found, under the name.
     static func methodLine(_ draft: TourDraft) -> String {
         switch draft.method {
+        case .structure where draft.conversationIDs.count > 1:
+            return String(localized: "Stops found in the conversation with the fullest plan, from its headings. Each stop's document is the old assistant's text, as it wrote it.",
+                          comment: "Tour from several old conversations about one trip, review: the stops come from only one of them, the one that set out the most complete plan.")
         case .structure:
             return String(localized: "Stops found from the plan's headings, its last version when it was changed. Each stop's document is the old assistant's text, as it wrote it.",
                           comment: "Tour from an old conversation, review: how the stops were found (from the headings or day lines of the old assistant's last plan, without a model).")
@@ -38,6 +41,15 @@ enum TourDraftWording {
                 : String(localized: "No stops were found, so this becomes a project with one document: the old assistant's replies.",
                          comment: "Project from an old conversation, review: no day or step headings were found, so it becomes a project with one document holding the old assistant's replies.")
         }
+    }
+
+    /// Under the documents that belong to no stop.
+    static func alsoKept(_ draft: TourDraft) -> String {
+        draft.conversationIDs.count > 1
+            ? String(localized: "Anything else said in the plan's conversation, and each of the other conversations whole, in documents of their own.",
+                     comment: "Tour from several old conversations about one trip, review: the footer under the documents that belong to no stop. One holds the rest of the conversation the stops came from; the others each hold one of the other conversations.")
+            : String(localized: "What the old assistant said before the first stop and after the plan, in a document of its own.",
+                     comment: "Tour from an old conversation, review: the footer under the document that belongs to no stop.")
     }
 
     /// Before the model is asked: which provider, how much text, and what is done with the answer.

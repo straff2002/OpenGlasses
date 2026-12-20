@@ -28,7 +28,17 @@ final class LaunchScreenAccessibilityTests: XCTestCase {
         let end = try XCTUnwrap(source.range(of: "\n    // MARK: Audit",
                                             range: start.upperBound..<source.endIndex))
         let body = source[start.lowerBound..<end.lowerBound]
-        XCTAssertTrue(body.contains("app.buttons.firstMatch.waitForExistence"), String(body))
+        XCTAssertTrue(body.contains("shown.waitForExistence"), String(body))
+
+        // What it waits for is any button, unless a test names what its first page shows instead.
+        let launch = try XCTUnwrap(source.range(of: "    func launch("))
+        let signatureEnd = try XCTUnwrap(source.range(of: ") -> XCUIApplication {",
+                                                     range: launch.upperBound..<source.endIndex))
+        let signature = source[launch.lowerBound..<signatureEnd.lowerBound]
+        XCTAssertTrue(signature.contains("firstShown: (XCUIApplication) -> XCUIElement = { $0.buttons.firstMatch }"),
+                      String(signature))
+        XCTAssertTrue(source.contains("waitForLaunchScreenToClear(app, until: firstShown(app))"),
+                      "launch doesn't wait for what the test says comes up first")
     }
 
     private static func sourceFile(_ relative: String) -> URL {

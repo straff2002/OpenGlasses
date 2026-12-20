@@ -21,7 +21,8 @@ final class AppleMusicProviderTests: XCTestCase {
     private func provider() -> AppleMusicProvider {
         AppleMusicProvider(library: library, catalog: catalog,
                            catalogueAllowed: { [unowned self] in !self.localOnly },
-                           canPromptForAccess: { [unowned self] in self.foreground })
+                           canPromptForAccess: { [unowned self] in self.foreground },
+                           settle: {})
     }
 
     private func play(_ phrase: String, kind: MusicItemKind = .any) async -> MusicCommandResult {
@@ -131,17 +132,109 @@ final class AppleMusicProviderTests: XCTestCase {
         XCTAssertEqual(result.spoken, MusicPhraser.addNeedsSubscription)
     }
 
-    func testTransportUsesTheLibraryPlayerUnchanged() async {
-        library.current = NowPlayingSummary(title: "Creep", artist: "Radiohead", state: .playing, provider: .appleMusic)
+    private func track(_ title: String, by artist: String, id: String? = nil) -> NowPlayingSummary {
+        NowPlayingSummary(title: title, artist: artist, state: .playing, provider: .appleMusic, catalogID: id)
+    }
+
+    func testTheIdOfAnotherSongIsNotAddedAndTheTitleIsSearchedInstead() async {
+        library.current = track("Dreams", by: "Fleetwood Mac", id: "42")
+        catalog.songsByID["42"] = MusicFixtures.song("Somebody Else's Song", by: "Nobody", id: "42")
+        catalog.results = [MusicFixtures.song("Dreams", by: "The Cranberries", rank: 0),
+                           MusicFixtures.song("Dreams", by: "Fleetwood Mac", rank: 1)]
+        let result = await provider().perform(.addToLibrary(nil), speaker: nil)
+        XCTAssertEqual(result, .done("Added Dreams by Fleetwood Mac to your library."))
+        XCTAssertEqual(catalog.added.map(\.artist), ["Fleetwood Mac"])
+    }
+
+    func testASongTheCatalogueDoesNotHaveIsNotSwappedForAnother() async {
+        library.current = track("Home Demo", by: "Me")
+        catalog.results = [MusicFixtures.song("Home", by: "Somebody"), MusicFixtures.song("Home Demo", by: "Somebody")]
+        let result = await provider().perform(.addToLibrary(nil), speaker: nil)
+        XCTAssertEqual(result, .failed(MusicPhraser.cannotFindToAdd(title: "Home Demo", artist: "Me")))
+        XCTAssertTrue(catalog.added.isEmpty)
+    }
+
+    func testAnArtistCreditedWithGuestsIsTheSameArtist() async {
+        library.current = track("Under Pressure", by: "Queen")
+        catalog.results = [MusicFixtures.song("Under Pressure", by: "Queen & David Bowie")]
+        let result = await provider().perform(.addToLibrary(nil), speaker: nil)
+        XCTAssertEqual(result.outcome, .done)
+        XCTAssertEqual(catalog.added.map(\.artist), ["Queen & David Bowie"])
+    }
+
+    func testTransportUsesTheLibraryPlayer() async {
+        library.current = track("Karma Police", by: "Radiohead")
+        library.afterSkip = track("Creep", by: "Radiohead")
         let apple = provider()
         let skipped = await apple.perform(.next, speaker: nil)
         XCTAssertEqual(skipped, .done("Skipped to Creep by Radiohead."))
         let paused = await apple.perform(.pause, speaker: nil)
         XCTAssertEqual(paused, .done("Music paused."))
-        _ = await apple.perform(.toggle, speaker: nil)
+        let toggled = await apple.perform(.toggle, speaker: nil)
+        XCTAssertEqual(toggled, .done("Playing Creep by Radiohead."))
         _ = await apple.perform(.shuffle, speaker: nil)
         XCTAssertEqual(library.calls, ["next", "pause", "play", "shuffleAll"])
         let volume = await apple.perform(.volumeUp, speaker: nil)
         XCTAssertEqual(volume.outcome, .unsupported)
+    }
+
+    func testASkipWaitsForTheNewTrackAndNeverNamesTheOldOne() async {
+        library.current = track("Karma Police", by: "Radiohead")
+        library.afterSkip = track("Creep", by: "Radiohead")
+        library.staleReadsAfterSkip = 2
+        let slow = await provider().perform(.next, speaker: nil)
+        XCTAssertEqual(slow, .done("Skipped to Creep by Radiohead."))
+
+        library.afterSkip = nil
+        let unchanged = await provider().perform(.previous, speaker: nil)
+        XCTAssertEqual(unchanged, .done("Went back."))
+    }
+
+    // MARK: - The Music app does not answer (builds 802 and 858)
+
+    func testPlayStillAnswersWhenTheTrackCannotBeRead() async {
+        library.readsHang = true
+        let result = await provider().perform(.play, speaker: nil)
+        XCTAssertEqual(result, .done("Playing."))
+        XCTAssertEqual(library.calls, ["play"])
+    }
+
+    func testAStuckPlayerIsLeftAloneAndSaidPlainly() async {
+        library.isAnswering = false
+        let commands: [MusicCommand] = [.play, .pause, .toggle, .next, .previous, .shuffle, .nowPlaying, .addToLibrary(nil),
+                                        .playByName(MusicRequestParser.request(from: "Dreams"))]
+        for command in commands {
+            let result = await provider().perform(command, speaker: nil)
+            XCTAssertEqual(result, .failed(MusicPhraser.notAnswering), "\(command)")
+        }
+        XCTAssertEqual(library.calls, [])
+        XCTAssertEqual(library.reads, 0)
+        XCTAssertTrue(library.playedRequests.isEmpty)
+        XCTAssertTrue(catalog.played.isEmpty)
+        let volume = await provider().perform(.volumeUp, speaker: nil)
+        XCTAssertEqual(volume.outcome, .unsupported, "needs no player, so its own answer stands")
+    }
+
+    func testASkipThatCannotReadThePlayerFirstDoesNotTouchIt() async {
+        library.readsHang = true
+        let result = await provider().perform(.next, speaker: nil)
+        XCTAssertEqual(result, .failed(MusicPhraser.notAnswering))
+        XCTAssertEqual(library.calls, [])
+    }
+
+    func testWhatIsPlayingSaysNoAnswerNoAccessAndNothingApart() async {
+        let nothing = await provider().perform(.nowPlaying, speaker: nil)
+        XCTAssertEqual(nothing, .done(MusicPhraser.nothingPlaying))
+        catalog.authorizationStatus = .denied
+        let denied = await provider().perform(.nowPlaying, speaker: nil)
+        XCTAssertEqual(denied, .failed(MusicPhraser.accessDenied))
+        catalog.authorizationStatus = .notDetermined
+        foreground = false
+        let locked = await provider().perform(.nowPlaying, speaker: nil)
+        XCTAssertEqual(locked, .failed(MusicPhraser.accessNeedsPhone))
+        catalog.authorizationStatus = .authorized
+        library.readsHang = true
+        let stuck = await provider().perform(.nowPlaying, speaker: nil)
+        XCTAssertEqual(stuck, .failed(MusicPhraser.notAnswering))
     }
 }
