@@ -1188,8 +1188,10 @@ struct Config {
 
     /// The shipped presets, composed for `device` (Plan FY F3). The default is the phone — the
     /// neutral case, used where no turn is being assembled (seeding, the presets list).
-    static func builtInPresets(device: AssistantIdentity.Device = .phone) -> [PromptPreset] {
-        let lang = preferredLanguageCode
+    /// `languageCode` is the app's language; tests pass one to read another language's list.
+    static func builtInPresets(device: AssistantIdentity.Device = .phone,
+                               languageCode: String = preferredLanguageCode) -> [PromptPreset] {
+        let lang = languageCode
         // Chinese users get Chinese prompts so they can read and customize them
         if lang == "zh" {
             return chineseBuiltInPresets(device: device)
