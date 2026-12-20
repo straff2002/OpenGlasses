@@ -120,10 +120,11 @@ struct AgentRelayMessage: Equatable, Sendable {
     }
 
     /// Trimmed; Windows and old-Mac line ends become "\n"; other control characters (tabs and line
-    /// ends aside) are dropped, so nothing invisible reaches the voice or the screen.
+    /// ends aside) are dropped, and so is everything else that draws nothing (`HiddenCharacters`),
+    /// so nothing invisible reaches the voice, the screen or a model.
     static func normalised(_ raw: String) -> String {
         let unified = raw.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
-        let kept = unified.unicodeScalars.filter { scalar in
+        let kept = HiddenCharacters.removed(from: unified).unicodeScalars.filter { scalar in
             scalar == "\n" || scalar == "\t" || scalar.properties.generalCategory != .control
         }
         return String(String.UnicodeScalarView(kept)).trimmingCharacters(in: .whitespacesAndNewlines)
