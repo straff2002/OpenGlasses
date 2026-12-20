@@ -108,6 +108,7 @@ enum TurnRecorder {
     /// Which signal ended that speech (Plan CU P2). Kept alongside `pendingSpeechEndAt` and cleared
     /// with it, so a reason can never outlive the utterance it describes and be claimed by the next.
     private static var pendingEndOfTurnReason: EndOfTurnPolicy.Reason?
+    private static var pendingHeldMidSentence = false
 
     /// Which recogniser transcribed the pending utterance. Kept and cleared with the speech-end
     /// stamp for the same reason the end-of-turn reason is.
@@ -174,6 +175,7 @@ enum TurnRecorder {
     static func forgetPendingUtterance() {
         pendingSpeechEndAt = nil
         pendingEndOfTurnReason = nil
+        pendingHeldMidSentence = false
         pendingTranscriber = nil
         pendingHeld = nil
     }
@@ -214,12 +216,14 @@ enum TurnRecorder {
             // release above, so the reason that ended speech no longer describes the mark it would
             // sit beside. A held turn reports no endpointing reason rather than a misleading one.
             timeline.endOfTurnReason = pendingEndOfTurnReason
+            timeline.heldMidSentence = pendingHeldMidSentence
             timeline.transcriber = pendingTranscriber
         }
 
         pendingHeld = nil
         pendingSpeechEndAt = nil
         pendingEndOfTurnReason = nil
+        pendingHeldMidSentence = false
         pendingTranscriber = nil
         sawFirstToken = false
         speechHandedOff = false
@@ -350,8 +354,9 @@ enum TurnRecorder {
     /// Which signal ended the wearer's speech (Plan CU P2). Recorded against the *pending*
     /// utterance rather than the turn, because the endpointer decides before `beginTurn()` runs —
     /// the same reason `noteSpeechEnd` works that way.
-    static func noteEndOfTurnReason(_ reason: EndOfTurnPolicy.Reason) {
+    static func noteEndOfTurnReason(_ reason: EndOfTurnPolicy.Reason, heldMidSentence: Bool = false) {
         pendingEndOfTurnReason = reason
+        pendingHeldMidSentence = heldMidSentence
     }
 
     /// Which recogniser transcribed the pending utterance. Pending for the same reason the
@@ -610,6 +615,7 @@ enum TurnRecorder {
         speechHandedOff = false
         pendingSpeechEndAt = nil
         pendingEndOfTurnReason = nil
+        pendingHeldMidSentence = false
         pendingTranscriber = nil
         pendingHeld = nil
         traceSink = nil
