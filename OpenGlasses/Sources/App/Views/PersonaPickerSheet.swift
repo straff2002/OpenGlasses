@@ -79,18 +79,17 @@ struct PersonaPickerSheet: View {
                                         Text(template.displayName)
                                             .font(.body.weight(.medium))
                                             .foregroundStyle(Color(.label))
-                                        Text("Say \"\(template.wakePhrase)\"")
+                                        Text(template.summary ?? "")
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
                                 }
                             }
-                            .accessibilityLabel("\(template.displayName). Say \(template.wakePhrase)")
                         }
                     } header: {
                         Text("Available Modes")
                     } footer: {
-                        Text("Tap to preview a mode before installing. Each mode has its own wake phrase, system prompt, and camera behavior.")
+                        Text("Tap a mode to see what it does and add it. To switch later, tap it under Active Personas. You don't need to learn wake phrases.")
                     }
                 }
             }
@@ -297,18 +296,17 @@ struct PersonaModeSections: View {
                                 Text(template.displayName)
                                     .font(.body.weight(.medium))
                                     .foregroundStyle(Color(.label))
-                                Text("Say \"\(template.wakePhrase)\"")
+                                Text(template.summary ?? "")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
                         }
                     }
-                    .accessibilityLabel("\(template.displayName). Say \(template.wakePhrase)")
                 }
             } header: {
                 Text("Available Modes")
             } footer: {
-                Text("Tap to preview a mode before installing. Each mode has its own wake phrase, system prompt, and camera behavior.")
+                Text("Tap a mode to see what it does and add it. To switch later, tap it under Active Personas. You don't need to learn wake phrases.")
             }
         }
     }
@@ -612,6 +610,8 @@ struct ModeTemplatePreview: View {
                     Label(template.displayName, systemImage: template.icon ?? "sparkles")
                         .font(.body.weight(.medium))
                 }
+            } footer: {
+                if let summary = template.summary { Text(summary) }
             }
 
             // MARK: Details

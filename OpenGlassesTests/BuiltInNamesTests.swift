@@ -43,6 +43,7 @@ final class BuiltInNamesTests: XCTestCase {
         let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let entries = try XCTUnwrap(root["strings"] as? [String: [String: Any]])
         let names = Set(BuiltInNames.modes.values.map(\.key)).union(BuiltInNames.presets.values.map(\.key))
+            .union(BuiltInNames.modeSummaries.values.map(\.key))
         for name in names.sorted() {
             let localizations = entries[name]?["localizations"] as? [String: [String: Any]] ?? [:]
             for language in LocalizationCatalogGuardTests.completeLanguages.keys.sorted() {
@@ -50,6 +51,20 @@ final class BuiltInNamesTests: XCTestCase {
                 XCTAssertEqual(unit?["state"] as? String, "translated", "\(name) has no \(language) translation")
             }
         }
+    }
+
+    /// The gallery says what each mode does, not which phrase to learn.
+    func testEveryShippedModeSaysWhatItIsFor() throws {
+        XCTAssertEqual(Set(BuiltInNames.modeSummaries.keys), Set(Config.builtInPersonaTemplates().map(\.id)))
+        let chinese = try strings("zh-Hant")
+        for mode in Config.builtInPersonaTemplates() {
+            let summary = try XCTUnwrap(BuiltInNames.modeSummary(id: mode.id, bundle: chinese), mode.name)
+            XCTAssertNil(summary.range(of: "[A-Za-z]", options: .regularExpression), "\(mode.name): \(summary)")
+        }
+        XCTAssertNil(BuiltInNames.modeSummary(id: UUID().uuidString))
+        let sheet = try String(contentsOf: Self.repo.appendingPathComponent(
+            "OpenGlasses/Sources/App/Views/PersonaPickerSheet.swift"), encoding: .utf8)
+        XCTAssertFalse(sheet.contains(#"Text("Say \"\(template.wakePhrase)"#), "the modes to add are listed by what they do")
     }
 
     /// The compiled app really returns them: every mode in a Chinese app has a Chinese name.
