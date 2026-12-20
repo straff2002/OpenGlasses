@@ -79,6 +79,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Every UI test class is in exactly one audit group
         run: python3 Scripts/accessibility-groups.py --check
+      - name: Only a stalled test gets a second try
+        run: python3 -B -m unittest discover -s Scripts/tests -p test_accessibility_groups.py -v
 
   licence-issuance:
     runs-on: macos-26
