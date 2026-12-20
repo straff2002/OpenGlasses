@@ -6,7 +6,6 @@ struct SupportPromptBanner: View {
     let prompt: SupportPrompt
     let onSend: () -> Void
     let onDismiss: () -> Void
-    @Environment(\.appAccent) private var accent
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -32,11 +31,8 @@ struct SupportPromptBanner: View {
             Spacer(minLength: 4)
             Button(action: onSend) {
                 Text(verbatim: ReportWording.bannerButton)
-                    .frame(minHeight: 30)
             }
-                .font(.footnote.weight(.semibold))
-                .buttonStyle(.borderedProminent)
-                .tint(accent)
+                .buttonStyle(.ogProminentCompact)
                 .accessibilityHint("Shows everything the report would contain. Nothing is sent until you send it.")
             Button(action: onDismiss) {
                 Image(systemName: "xmark")

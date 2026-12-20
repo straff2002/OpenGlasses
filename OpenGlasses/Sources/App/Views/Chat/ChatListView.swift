@@ -144,7 +144,7 @@ struct ChatListView: View {
             Button { Task { await startNewChat() } } label: {
                 Label("New Chat", systemImage: "square.and.pencil")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.ogProminentCompact)
         }
     }
 
@@ -159,7 +159,7 @@ struct ChatListView: View {
             } label: {
                 Label("Unlock", systemImage: "faceid")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.ogProminentCompact)
         }
     }
 

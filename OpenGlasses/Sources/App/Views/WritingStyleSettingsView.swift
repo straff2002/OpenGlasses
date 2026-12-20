@@ -116,7 +116,7 @@ struct DraftCloudConsentSheet: View {
                     } label: {
                         Text("Use \(target.providerName)").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.ogProminent)
                     Button("Not now") { onAnswer(false) }
                         .frame(minHeight: OGMetrics.minTouchTarget)
                 }

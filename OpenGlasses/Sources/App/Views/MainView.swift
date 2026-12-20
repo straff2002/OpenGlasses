@@ -6,6 +6,8 @@ import SwiftUI
 /// Replaces the previous single-screen modal design with a proper
 /// tab bar matching the OpenVision-style navigation.
 struct MainView: View {
+    /// The launch screen is up: nothing here is for assistive technology yet.
+    private let coveredByLaunchScreen: Bool
     @EnvironmentObject var appState: AppState
     @StateObject private var store = StoreKitService.shared
     @StateObject private var sessions = FieldSessionService.shared
@@ -40,6 +42,10 @@ struct MainView: View {
     /// Whether the technician's view is in force: an edition, and no administrator session.
     private var restricted: Bool { adminGate.isRestricted }
     private let adminIdleTick = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
+
+    init(coveredByLaunchScreen: Bool = false) {
+        self.coveredByLaunchScreen = coveredByLaunchScreen
+    }
 
     private var colorScheme: ColorScheme? {
         switch appearance {
@@ -153,10 +159,14 @@ struct MainView: View {
             // welcome page swipes straight out of the flow and into a status card and a capsule
             // for an app they have not set up yet. Sighted users never see it, which is why it
             // survived three phases of this plan and only a running-UI audit found it.
-            .accessibilityHidden(showOnboarding)
+            //
+            // Both covers in one modifier, and none on this view from outside: a second
+            // `.accessibilityHidden` around it un-hides the tabs when it turns false.
+            .accessibilityHidden(showOnboarding || coveredByLaunchScreen)
 
             if showOnboarding {
                 OnboardingView(isVisible: $showOnboarding)
+                    .accessibilityHidden(coveredByLaunchScreen)
                     .transition(.opacity)
                     .zIndex(1)
             }
@@ -168,6 +178,7 @@ struct MainView: View {
                 SupportPromptBanner(prompt: prompt,
                                     onSend: { appState.openReport(from: prompt) },
                                     onDismiss: { appState.dismissSupportPrompt() })
+                    .accessibilityHidden(coveredByLaunchScreen)
                     .padding(.top, 4)
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -177,6 +188,7 @@ struct MainView: View {
             if !showOnboarding, appState.displayOfferShowing {
                 DisplayOfferBanner(turnOn: { appState.answerDisplayOffer(.turnOn) },
                                    notNow: { appState.answerDisplayOffer(.notNow) })
+                    .accessibilityHidden(coveredByLaunchScreen)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -186,6 +198,7 @@ struct MainView: View {
                 PilotReportOffer(days: appState.pilotReportDays,
                                  send: { appState.openPilotReport($0) },
                                  dismiss: { appState.pilotReportDays = [] })
+                    .accessibilityHidden(coveredByLaunchScreen)
             }
         }
         .onChange(of: showOnboarding) { _, onboarding in

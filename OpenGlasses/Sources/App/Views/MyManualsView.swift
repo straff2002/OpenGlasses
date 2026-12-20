@@ -347,7 +347,7 @@ private struct MyManualsPlanButtons: View {
                      : "Subscribe monthly · \(product.displayPrice)")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.ogProminent)
             .disabled(store.isPurchasing || store.isRestoring)
             if let terms = store.offerTerms(for: product) {
                 Text(terms.line())

@@ -191,12 +191,11 @@ struct AuditDeferral {
         )
     }
 
-    /// Onboarding is drawn *over* the tab view. Since this phase the tabs are
-    /// `.accessibilityHidden` while it is up, so VoiceOver no longer walks into them — but the
-    /// audit reads the **render** tree, not the VoiceOver tree, so it still measures a session
-    /// surface that is behind a full-screen cover. Which is, in passing, why the bug survived
-    /// three phases: the tool that would have caught it and the tool that reports it are looking
-    /// at different trees.
+    /// Onboarding is drawn *over* the tab view, and the tabs are `.accessibilityHidden` while it is
+    /// up. Until 2026-12-20 `RootView` un-hid them when the launch screen left, so the audit and
+    /// VoiceOver both still read them; this deferral put that down to the audit walking the render
+    /// tree. `testTheAppBehindOnboardingIsOutOfTheTree` holds the fix. Whether the deferral is
+    /// still needed has not been measured since.
     ///
     /// This one survives the session-surface restyle, and for a reason that has nothing to do with
     /// the surface's own quality: contrast measured *through* a full-screen cover is contrast

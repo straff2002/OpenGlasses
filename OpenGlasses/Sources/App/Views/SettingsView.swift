@@ -376,7 +376,7 @@ struct SettingsView: View {
                 } label: {
                     Label("Unlock", systemImage: "faceid")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.ogProminentCompact)
                 Button("Help") { showingHelp = true }
             }
         }

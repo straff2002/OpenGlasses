@@ -96,6 +96,26 @@ final class OnboardingAccessibilityTests: AccessibilityAuditCase {
         awaitScreen(app.buttons["Get Started"], named: "The welcome page, on the way back")
     }
 
+    /// Only onboarding is in the tree while it is up. The tabs behind it were hidden from the day
+    /// this suite was written, and came back two seconds into every launch when the launch screen
+    /// left (`RootView`). `launch` returns once that has happened, so this looks at the right moment.
+    func testTheAppBehindOnboardingIsOutOfTheTree() {
+        let app = launch([.freshInstall])
+        awaitScreen(app.buttons["Get Started"], named: "The welcome page")
+        assertTheAppBehindIsHidden(app)
+    }
+
+    private func assertTheAppBehindIsHidden(_ app: XCUIApplication,
+                                            file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertFalse(app.tabBars.firstMatch.waitForExistence(timeout: 3),
+                       "The tab bar is reachable behind onboarding", file: file, line: line)
+        let capsule = app.buttons.matching(
+            NSPredicate(format: "label IN %@", ["Start talking", "Resume glasses and start talking"])
+        ).firstMatch
+        XCTAssertFalse(capsule.exists,
+                       "The dock's mic is reachable behind onboarding", file: file, line: line)
+    }
+
     // MARK: - Reinstall welcome-back
 
     /// The page a delete-and-reinstall lands on. It exists because the flow used to be *skipped*
@@ -131,6 +151,7 @@ final class OnboardingAccessibilityTests: AccessibilityAuditCase {
         let app = launch([.reinstall])
 
         awaitScreen(app.buttons["Restore my setup"], named: "The welcome-back page")
+        assertTheAppBehindIsHidden(app)
         app.buttons["Restore my setup"].tap()
 
         awaitScreen(app.tabBars.buttons["Avenkin"], named: "The session surface after restoring")

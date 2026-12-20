@@ -111,20 +111,14 @@ struct DiagnosticsSupportView: View {
             } label: {
                 HStack(spacing: 8) {
                     if runner.isRunning {
-                        ProgressView().tint(.white)
+                        ProgressView()
                     } else {
                         Image(systemName: "stethoscope")
-                            .font(.subheadline.weight(.semibold))
                     }
                     Text(runner.isRunning ? "Running…" : "Run Diagnostics")
-                        .font(.body.weight(.semibold))
                 }
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 48)
-                .background(runner.isRunning ? AnyShapeStyle(Color.secondary.opacity(0.4)) : AnyShapeStyle(accent), in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.ogProminent)
             .disabled(runner.isRunning)
 
             OGSection {

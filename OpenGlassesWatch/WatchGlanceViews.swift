@@ -96,6 +96,8 @@ struct WatchPlaceCardView: View {
     @State private var message: String?
     @State private var startedFeedback = 0
 
+    private var canGo: Bool { !isStarting && connectivity.isReachable }
+
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { context in
             let freshness = card.wearer.map { WearerDotFreshness.forCard(fixAt: $0.fixAt, now: context.date) }
@@ -139,10 +141,12 @@ struct WatchPlaceCardView: View {
                             if isStarting { ProgressView().scaleEffect(0.6) }
                         }
                         .frame(maxWidth: .infinity)
+                        // The system paints white, which measures 2.8:1 on this orange.
+                        .foregroundStyle(canGo ? AnyShapeStyle(AccentColors.onAiCoral) : AnyShapeStyle(.secondary))
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(AccentColors.aiCoral)
-                    .disabled(isStarting || !connectivity.isReachable)
+                    .disabled(!canGo)
                     .accessibilityHint("Starts walking directions on your iPhone.")
 
                     if !connectivity.isReachable {

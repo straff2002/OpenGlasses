@@ -10,11 +10,11 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            MainView()
-                // Same reason as the onboarding overlay: the launch screen covers the app for two
-                // seconds without covering its accessibility tree, so VoiceOver would start
-                // reading a UI the user cannot yet see or touch.
-                .accessibilityHidden(showLaunchScreen)
+            // The launch screen covers the app for two seconds without covering its accessibility
+            // tree, so VoiceOver would start reading a UI the user cannot yet see or touch. MainView
+            // is told rather than wrapped in `.accessibilityHidden`: that modifier going back to
+            // false here also un-hid the tabs MainView was hiding behind onboarding.
+            MainView(coveredByLaunchScreen: showLaunchScreen)
 
             // Structured-vision result card (vision_assess), presented over the main UI.
             AssessmentCardOverlay()
