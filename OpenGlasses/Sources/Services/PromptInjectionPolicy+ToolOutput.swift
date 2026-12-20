@@ -37,6 +37,8 @@ extension PromptInjectionPolicy {
         // Skill names and descriptions are the gateway's, and its free-text answers are an
         // agent's: neither is the app's own words.
         "openclaw_skills",
+        // A tour's name and its stops' titles may have come in somebody else's file (Plan OG).
+        "tour",
     ]
 
     /// Whether a tool's output must be treated as untrusted data. The named tools above, the

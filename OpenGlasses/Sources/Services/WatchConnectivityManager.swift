@@ -449,7 +449,7 @@ extension WatchConnectivityManager: WCSessionDelegate {
                 if let personaId = message["persona_id"] as? String,
                    let persona = Config.enabledPersonas.first(where: { $0.id == personaId }) {
                     appState.activePersona = persona
-                    Config.setActiveModelId(persona.modelId)
+                    Config.adoptPersonaModel(persona.modelId)
                     Config.setActivePresetId(persona.presetId)
                     appState.llmService.refreshActiveModel()
                     appState.wakeWordService.stopListening()
