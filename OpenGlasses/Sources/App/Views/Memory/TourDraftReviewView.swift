@@ -1,9 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// A tour or a project from one old conversation (Plan NZ P3): the stops found, to rename,
-/// reorder, merge, drop and read, and one button that makes it. Opened from a trip or project row
-/// of "What's in your export", or a title search result.
+/// A tour or a project from one old conversation, or several about one trip (Plan NZ P3): the
+/// stops found, to rename, reorder, merge, drop and read, and one button that makes it. Opened
+/// from a trip or project row of "What's in your export", or a title search result.
 ///
 /// Nothing is written until the button. It makes a project with its documents and, when there are
 /// stops, a tour (`TourDraftFlow.make`); nothing goes to memory. When the conversation's structure
@@ -11,6 +11,8 @@ import UIKit
 /// says which provider and how much text (`TourDraftModelFallback`).
 struct TourDraftReviewView: View {
     let conversations: [ExportConversation]
+    /// Where they go, when they are several conversations about one trip.
+    var tripTo: String?
     let source: ExportArchiveReader.Kind
     let session: AssistantImportSession
     let maker: AssistantImportProjectMaker
@@ -63,7 +65,7 @@ struct TourDraftReviewView: View {
         .onAppear {
             availability = session.availability()
             modelAvailability = maker.modelAvailability()
-            if draft == nil { draft = TourDraftFlow.draft(conversations, source: source) }
+            if draft == nil { draft = TourDraftFlow.draft(conversations, tripTo: tripTo, source: source) }
         }
         .sheet(item: $reading) { item in
             readingSheet(item)
@@ -179,7 +181,7 @@ struct TourDraftReviewView: View {
                 draft.stops.isEmpty ? Text("Documents") : Text("Also kept")
             } footer: {
                 if !draft.stops.isEmpty {
-                    Text("What the old assistant said before the first stop and after the plan, in a document of its own.")
+                    Text(verbatim: TourDraftWording.alsoKept(draft))
                 }
             }
         }
