@@ -78,7 +78,12 @@ final class Runner: ObservableObject {
     // MARK: - Engines
 
     static let names = ["parakeet-v3", "parakeet-v3-vocabulary", "parakeet-ultra", "parakeet-eou-160ms", "parakeet-eou-320ms",
-                        "speech-analyzer", "sf-speech-on-device", "parakeet-v3-gpu"]
+                        "speech-analyzer", "sf-speech-on-device",
+                        "speech-analyzer-words", "speech-analyzer-codes", "sf-speech-words", "sf-speech-codes", "parakeet-v3-gpu"]
+
+    private func words(_ file: String) throws -> [String] {
+        try JSONDecoder().decode([String].self, from: Data(contentsOf: ClipStore.synthetic.appendingPathComponent(file)))
+    }
 
     private func make(_ name: String) throws -> any BenchEngine {
         let v3 = "parakeet-tdt-0.6b-v3-coreml"
@@ -86,14 +91,16 @@ final class Runner: ObservableObject {
         case "parakeet-v3": return ParakeetBatchEngine(name: name, folder: v3, version: .v3)
         case "parakeet-v3-gpu": return ParakeetBatchEngine(name: name, folder: v3, version: .v3, encoderUnits: .cpuAndGPU)
         case "parakeet-v3-vocabulary":
-            let url = ClipStore.synthetic.appendingPathComponent("vocabulary.json")
-            let words = try JSONDecoder().decode([String].self, from: Data(contentsOf: url))
-            return ParakeetBatchEngine(name: name, folder: v3, version: .v3, vocabulary: words)
+            return ParakeetBatchEngine(name: name, folder: v3, version: .v3, vocabulary: try words("vocabulary.json"))
         case "parakeet-ultra": return ParakeetBatchEngine(name: name, folder: "parakeet-ultra-coreml", version: .ultra)
         case "parakeet-eou-160ms": return ParakeetEouEngine(chunk: .ms160)
         case "parakeet-eou-320ms": return ParakeetEouEngine(chunk: .ms320)
-        case "speech-analyzer": return AnalyzerEngine()
-        case "sf-speech-on-device": return LegacySpeechEngine()
+        case "speech-analyzer": return AnalyzerEngine(name: name)
+        case "speech-analyzer-words": return AnalyzerEngine(name: name, words: try words("words-app.json"))
+        case "speech-analyzer-codes": return AnalyzerEngine(name: name, words: try words("words-codes.json"))
+        case "sf-speech-on-device": return LegacySpeechEngine(name: name)
+        case "sf-speech-words": return LegacySpeechEngine(name: name, words: try words("words-app.json"))
+        case "sf-speech-codes": return LegacySpeechEngine(name: name, words: try words("words-codes.json"))
         default: throw BenchError.missing("unknown engine \(name)")
         }
     }

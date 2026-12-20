@@ -64,6 +64,23 @@ def vocabulary():
     return sorted(terms)[:100]
 
 
+def app_words():
+    """What the app hands Apple's recognisers on a heating job with one furnace on it: the job's models,
+    then the trade glossary, read from the app's own source (`DictationVocabulary`)."""
+    swift = open(os.path.join(HERE, "..", "..", "OpenGlasses/Sources/Services/ASR/DictationVocabulary.swift")).read()
+    block = re.search(r"refrigerationHVACGlossary: \[String\] = \[(.*?)\n    \]", swift, re.S).group(1)
+    glossary = re.findall(r'"([^"]+)"', re.sub(r"//.*", "", block))
+    models = {m for m in vocabulary() if re.fullmatch(r"\d{3}XV\d\d[A-Z]", m)}
+    return ["SLP99UH", "Lennox SLP99UH", "Lennox"] + sorted(models) + glossary
+
+
+def code_words():
+    """The best case for a word list: the same, with every fault code in the corpus ahead of it."""
+    codes = {c for line in open(CORPUS) if line.startswith("{")
+             for c in re.findall(r"\bE\d{3}\b", str(json.loads(line).get("turn")))}
+    return (sorted(codes) + app_words())[:250]
+
+
 def read(path):
     with wave.open(path) as w:
         return np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float64) / 32768
@@ -132,6 +149,8 @@ def main(out):
                              "seconds": round(len(body) / SR, 3), **extra})
 
     json.dump(vocabulary(), open(os.path.join(out, "vocabulary.json"), "w"))
+    json.dump(app_words(), open(os.path.join(out, "words-app.json"), "w"))
+    json.dump(code_words(), open(os.path.join(out, "words-codes.json"), "w"))
     json.dump(manifest, open(os.path.join(out, "manifest.json"), "w"), indent=0)
     minutes = sum(m["seconds"] for m in manifest) / 60
     print(len(manifest), "clips,", round(minutes, 1), "minutes of audio")

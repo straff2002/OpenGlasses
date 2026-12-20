@@ -13,6 +13,8 @@ here is part of Avenkin, and Avenkin does not link the package it uses.
 | `parakeet-eou-160ms`, `-320ms` | Parakeet realtime EOU 120M, streaming, English only |
 | `speech-analyzer` | Apple's `SpeechAnalyzer`, set up as the app's captions set it up |
 | `sf-speech-on-device` | Apple's `SFSpeechRecognizer`, forced on-device |
+| `speech-analyzer-words`, `sf-speech-words` | the same two with the word list the app gives them on a job |
+| `speech-analyzer-codes`, `sf-speech-codes` | their best case: that list plus every fault code in the corpus |
 
 ## Before linking the package anywhere else
 

@@ -170,8 +170,11 @@ final class ParakeetEouEngine: BenchEngine {
 
 /// `SpeechAnalyzer` set up as the app's captions set it up (`SpeechAnalyzerCaptionEngine`).
 final class AnalyzerEngine: BenchEngine {
-    let name = "speech-analyzer"
+    let name: String
+    private let words: [String]
     private var locale = Locale(identifier: "en-US")
+
+    init(name: String, words: [String] = []) { self.name = name; self.words = words }
 
     private func make() -> SpeechTranscriber {
         SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults], attributeOptions: [])
@@ -194,6 +197,11 @@ final class AnalyzerEngine: BenchEngine {
             throw BenchError.missing("no analyzer audio format")
         }
         let analyzer = SpeechAnalyzer(modules: [transcriber])
+        if !words.isEmpty {
+            let context = AnalysisContext()
+            context.contextualStrings[.general] = words
+            try await analyzer.setContext(context)
+        }
         try await analyzer.prepareToAnalyze(in: format)
         let line = Timeline()
         let results = Task { () -> String in
@@ -231,8 +239,11 @@ final class AnalyzerEngine: BenchEngine {
 
 /// `SFSpeechRecognizer` forced on-device, fed buffers as the app's dictation feeds it.
 final class LegacySpeechEngine: BenchEngine {
-    let name = "sf-speech-on-device"
+    let name: String
+    private let words: [String]
     private var recognizer: SFSpeechRecognizer?
+
+    init(name: String, words: [String] = []) { self.name = name; self.words = words }
 
     func load() async throws {
         let status = await withCheckedContinuation { c in SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0) } }
@@ -267,6 +278,7 @@ final class LegacySpeechEngine: BenchEngine {
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.requiresOnDeviceRecognition = true
         request.shouldReportPartialResults = true
+        request.contextualStrings = words
         let line = Timeline(), run = Run()
         let failure = Timeline()
         let task = recognizer.recognitionTask(with: request) { result, error in
