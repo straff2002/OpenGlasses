@@ -52,7 +52,8 @@ built 2026-12-21:** a trip's sections are no longer stops ("Next steps", "Questi
 plan set out by night is a plan by day (§ Fewer, whole suggestions, *A trip's stops are days*). **P5 and P6
 drafted 2026-12-21, not built:** documents from the conversations (Claude's artifacts and the text
 of the wearer's attached files; ChatGPT's files named, since its export leaves them out), and a trip
-that is already a tour joined rather than made twice (§ P5, § P6). Decisions 9–12 owed. P4 deferred. Drafted 2026-12-13, revised the same day
+that is already a tour joined rather than made twice, or added to any other tour (§ P5, § P6).
+Decisions 9–12 taken 2026-12-21. P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
@@ -714,26 +715,36 @@ planned one trip with both assistants, or imports twice, gets the same trip twic
   `conversation_id`, Claude's `uuid`), kept beside `plannedOn`. No text is kept twice. Today the
   reader numbers conversations by their place in the export; the stable id is added to
   `ExportConversation` for this.
-- *Which tours a trip may join* (decision 12): a tour made by an import whose destination is the
-  trip's; or a tour made by hand whose name is exactly the place, offered only. Never a tour opened
-  from a shared tour file (`provenance` set), which is the sender's.
+- *Which tours a trip may join* (decision 12): any tour the wearer made or imported, never one
+  opened from a shared tour file (`provenance` set), which is the sender's. A trip can be one leg of
+  a larger tour that never names its place ("Three weeks in the islands" holding a few days in
+  Fenmarrow), so the choice is never limited to matches. Matches only decide the order and what is
+  suggested: first a tour made by an import with the trip's destination, then a tour whose name or
+  stop titles name the place, then a tour whose dates overlap the trip's, then the rest, newest
+  first. Only the first kind is suggested by default; every other is one tap away under "Add to
+  another tour".
 - *The survey.* A trip row that matches says so ("Already a tour: adds 2 conversations"), and a
   conversation the tour already holds counts as in it and is not added again. A trip whose every
   conversation is already in shows "Already in your tours" and opens that tour.
-- *The review.* "Add to <tour>" first, "Make a new tour" beside it. Added: each new conversation and
-  its documents (P5) as documents, oldest first, labelled with their assistant and date. Stops
-  (decision 11): a tour with no stops takes the new best plan's days. A tour with stops keeps them
-  by default; when the new plan is by day, the review shows both, with their assistant, date and
-  number of days, and the wearer picks which is the tour's. The plan not picked is kept as a
-  document ("Plan from Claude, March 2026"). Stops are never replaced without that pick, because
-  the wearer may have renamed, reordered or dated them, and nothing is deleted: the old stops'
-  documents stay in the tour.
+- *The review.* With a suggested tour: "Add to <tour>" first, then "Add to another tour" and "Make a
+  new tour". Without one: "Make a new tour" first, then "Add to a tour", which lists every tour in
+  the order above. Added: each new conversation and its documents (P5) as documents, oldest first,
+  labelled with their assistant and date. Stops (decision 11): a tour with no stops takes the new
+  best plan's days. A tour with stops keeps them by default; when the new plan is by day, the
+  review shows both, with their assistant, date and number of days, and the wearer picks one of
+  three: keep the tour's stops, use this plan's days instead, or add this plan's days to the tour's
+  stops (a leg of a longer trip). Added days go in date order when both sides have dates, else after
+  the last stop, and can be moved in the tour like any stop. A plan whose days are not the tour's
+  stops is kept as a document ("Plan from Claude, March 2026"). Stops are never replaced or added
+  without that pick, because the wearer may have renamed, reordered or dated them, and nothing is
+  deleted: replaced stops' documents stay in the tour.
 - *Undo.* What one join added is listed in the tour's documents with the import's date and can be
   removed as a group, like an import's facts (P1).
 
-Tests: the join offered for a matching destination and not for a shared tour or another place; a
-conversation already in not added twice; the stops kept by default, swapped only by the pick, and
-the other plan kept as a document; removing a join's group. UI: the two buttons and the pick of a
+Tests: the join suggested for a matching destination; every tour but a shared one listed, in the
+stated order, when nothing matches; a conversation already in not added twice; the stops kept by
+default, swapped or added only by the pick (added days in date order, else at the end), and a plan
+not used as stops kept as a document; removing a join's group. UI: the two buttons and the pick of a
 plan, audited at the largest size.
 
 ### P4 — Facts and preferences from the wearer's own messages (optional, decision 2)
@@ -831,23 +842,28 @@ All eight taken 2026-12-18, each as recommended.
    language-free signals, and add lists per language as the fixtures for each are written.* The
    alternative, waiting for all 19, delays the feature for the languages that are ready.
 
-### Decisions for P5 and P6 (owed, drafted 2026-12-21)
+### Decisions for P5 and P6
 
-9. **Which artifacts are documents.** *Recommended: Markdown, plain text and an HTML page's text;
+All four taken 2026-12-21 as recommended, 12 widened the same day (any tour can be joined).
+
+9. **Which artifacts are documents.** **Taken 2026-12-21: as recommended.** *Recommended: Markdown, plain text and an HTML page's text;
    not code, SVG, diagrams or interactive pages.* The wider choice keeps code too, which is rarely
    something to read on a trip and can be long.
-10. **The text of files the wearer attached.** *Recommended: kept as tour documents, each with a
+10. **The text of files the wearer attached.** **Taken 2026-12-21: as recommended.** *Recommended: kept as tour documents, each with a
     switch, on by default, and off with the reason when the text holds an ID or card number.* The
     stricter choice leaves attached files out, which loses the booking confirmations a tour most
     wants; the looser one turns every file on, sending a passport number to the model the first
     time the wearer asks about the trip.
-11. **A second plan for a tour that has stops.** *Recommended: the wearer picks; the current stops
-    stay by default; the other plan is kept as a document.* The alternative, the plan with more
+11. **A second plan for a tour that has stops.** **Taken 2026-12-21: as recommended, with a third
+    choice.** *Recommended: the wearer picks; the current stops stay by default; the other plan is
+    kept as a document.* The pick also offers adding the new days to the tour's stops, for a leg of
+    a longer trip. The alternative, the plan with more
     days wins, can undo the wearer's own edits without a word.
-12. **Which tours an import may join.** *Recommended: tours made by an import with the same
-    destination; a tour made by hand only when its name is exactly the place, and only offered;
-    never a tour from a shared file.* Joining hand-made tours more freely risks adding another
-    trip's chats to the wrong tour.
+12. **Which tours an import may join.** **Taken 2026-12-21, widened:** any tour the wearer made or
+    imported, never one from a shared file. Only an imported tour with the same destination is
+    suggested; every other is listed under "Add to another tour", the likeliest first (name or stop
+    titles naming the place, then overlapping dates), so a trip that is one leg of a larger tour
+    can still join it. The first draft offered only matching tours, which would miss that case.
 
 ## Not in this plan
 
