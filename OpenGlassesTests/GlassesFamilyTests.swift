@@ -372,8 +372,9 @@ final class GlassesFamilyStatusTests: XCTestCase {
                      "no pair chosen: the card says nothing about glasses, even with Meta's linked")
         for phase in phases {
             XCTAssertNil(SessionCardGlassesPill.presentation(family: .rokid, link: phase, stoodDown: false,
-                                                             glassesSupported: true, heyCyan: reading(.ready, .open)),
-                         "Rokid glasses can't connect yet: the card says nothing about glasses")
+                                                             glassesSupported: true, heyCyan: reading(.ready, .open),
+                                                             audioGlasses: .none, metaRegisteredBefore: true),
+                         "Rokid glasses can't be connected: the card says nothing about glasses")
         }
     }
 
