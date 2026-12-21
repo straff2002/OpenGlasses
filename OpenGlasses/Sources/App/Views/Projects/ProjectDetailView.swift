@@ -120,6 +120,13 @@ struct ProjectDetailView: View {
         .onChange(of: tour) { _, newValue in
             appState.setTour(newValue, forPersonaId: project.id)
         }
+        // An update saved from its review changes the tour under this screen, whose older copy would
+        // otherwise be saved over it by the next edit.
+        .onReceive(appState.tourFiles.$stage) { stage in
+            guard case .updated(let updated) = stage, updated.id == project.id else { return }
+            tour = Config.savedPersonas.first { $0.id == project.id }?.tour
+            docRefresh += 1
+        }
         .sheet(item: $readingDocument, onDismiss: sheetClosed) { doc in
             DocumentTextSheet(documentId: doc.id, name: doc.name, canEdit: !signed,
                               onSave: { text in await replaceDocument(doc, text: text, sourceType: doc.sourceType) },

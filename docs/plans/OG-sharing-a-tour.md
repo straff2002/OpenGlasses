@@ -1,7 +1,7 @@
 # Plan OG — Sharing a Tour (a family sends one by file and can send it again; a guide issues a signed one to a group)
 
 **Status:** 🚧 **P1 built 2026-12-19** (§ P1 · As built); its phone check from Messages, Mail, WhatsApp,
-Files and AirDrop is owed. P2 and P3 not started. Drafted the same day. **All ten decisions answered by the owner
+Files and AirDrop is owed. **P2 built 2026-12-20** (§ P2 · As built); its two-phone check is owed. P3 not started. Drafted the same day. **All ten decisions answered by the owner
 2026-12-19** (§ Owner decisions): nothing is hosted and nothing is charged while the app is TestFlight
 only; the rest as recommended. Order: P1, then P2, then P3 when a real guide is ready to try it. P4
 (one QR code, hosted) is deferred until the owner asks for it.
@@ -244,6 +244,40 @@ documents forgotten. A failure leaves the old tour as it was.
 
 **Tests:** each row of the table; each merge case; a three-phone chain; own documents and current stop
 kept; an interrupted update. **Phone check:** two phones, sent back and forth twice.
+
+### P2 · As built (2026-12-20)
+
+- `TourUpdate` works out the whole change, `TourVersion` is what a phone remembers of one sending (the
+  stops, and a digest of each document), and `TourFileService.update` saves it. The table above is
+  what the review does, with these differences.
+- **Each phone remembers the last five versions, not one.** A reply made from an older one is compared
+  with that one, so two people who answer at the same time are merged and not duplicated.
+- **One thing changed by both is settled per thing.** If one person renames a stop and the other moves
+  its day, both are taken. Only the same thing changed in two ways gives two stops.
+- **A version this phone missed.** A later file made from a version that never arrived here is read
+  against the last one that did: what nobody changed here is updated, and nothing is removed. An older
+  or equally old file of unknown origin keeps both wherever the two differ.
+- **The tour's name stays the receiver's,** as the rest of the persona does.
+- **Replace mine with this one** asks first. Documents added here and never sent stay even then.
+- A document's text is compared without its spacing, because saving a document rebuilds its line
+  breaks. A day that came in a file stays that day after the phone has crossed a time zone.
+- **The text a tour sends is rebuilt from the document's passages** (`DocumentTextRebuild`), by the rule
+  that cut them: lines it repeats are all kept, and a long sentence is written once.
+- **The language spoken** (Plan OH) is merged like the rest: a stop's is part of the stop, and the tour's
+  own is taken when only they changed it, listed as "Language spoken". Changed on both phones, mine stays.
+- **Interrupted updates** are taken back or finished at the next launch.
+- **A tour shared before this was built** has no remembered version: the first update keeps both
+  wherever the two differ, and removes nothing.
+
+**A tour that was removed and comes back (owner, 2026-12-20).** Removing a tour deletes its documents
+and leaves its conversations in History, but a re-import got a new id, so they never met again. The
+phone now keeps two ids for a removed tour it had sent or received (the tour's and the project's, no
+name or contents), gives a returning one its old id, and says in the review how many conversations go
+back with it. Deleting a tour from Personas now asks first and says what stays. A tour that was never
+sent or received has no file to come back from, and the question says so.
+
+Not done: a signed tour issued again still gets a new id, so its conversations don't follow. P3 brings
+it under this update.
 
 ## P3 — A guide's signed tour, sent as a file
 

@@ -36,6 +36,7 @@ struct TourFileReviewSheet: View {
 
     /// The tour opened from here, once it is on the phone.
     @State private var opened: Persona?
+    @State private var confirmingReplace = false
 
     var body: some View {
         NavigationStack {
@@ -61,7 +62,14 @@ struct TourFileReviewSheet: View {
                 case .partlySaved(let partial):
                     partialSections(partial)
                 case .added(let added):
-                    addedSections(added)
+                    doneSections(added, message: "\(added.name) was added.", identifier: "tourFile.added")
+                case .updated(let updated):
+                    doneSections(updated, message: "\(updated.name) was updated.", identifier: "tourFile.updated")
+                case .notUpdated:
+                    Section {
+                        OGStatusLabel("This tour's new documents couldn't be saved, so your copy wasn't changed.", kind: .error)
+                            .accessibilityIdentifier("tourFile.notUpdated")
+                    }
                 }
             }
             .ogFormStyle()
@@ -80,6 +88,11 @@ struct TourFileReviewSheet: View {
             }
         }
         .interactiveDismissDisabled(service.isBusy)
+        .confirmationDialog("Replace your copy?", isPresented: $confirmingReplace, titleVisibility: .visible) {
+            Button("Replace mine with this one", role: .destructive) { Task { await service.update(.replacingMine) } }
+        } message: {
+            Text("Your changes to its stops and documents are lost. Documents you added and never sent stay, and so do your conversations.")
+        }
     }
 
     private var isReviewing: Bool {
@@ -103,8 +116,12 @@ struct TourFileReviewSheet: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("tourFile.summary")
             if review.existing != nil {
-                OGStatusLabel("You already have this tour.", kind: .warn)
+                OGStatusLabel(TourFileWording.standing(review), kind: .warn)
                     .accessibilityIdentifier("tourFile.existing")
+            }
+            if let count = review.returning {
+                OGStatusLabel(TourFileWording.returning(count), kind: .ok)
+                    .accessibilityIdentifier("tourFile.returning")
             }
             if let language = tour.spokenLanguage {
                 LabeledContent("Language spoken", value: SpokenLanguageCatalog.name(language))
@@ -116,6 +133,8 @@ struct TourFileReviewSheet: View {
                     .accessibilityIdentifier("tourFile.replaced")
             }
         }
+
+        if let update = review.update { changesSection(update) }
 
         if !tour.stops.isEmpty {
             Section("Stops") {
@@ -156,7 +175,7 @@ struct TourFileReviewSheet: View {
             }
         }
 
-        Section {
+        if review.update == nil { Section {
             if let phrase = review.wakePhrase {
                 Text("Say \u{201C}\(phrase)\u{201D} to start it once it's added.")
             } else {
@@ -164,10 +183,25 @@ struct TourFileReviewSheet: View {
                     .accessibilityIdentifier("tourFile.noPhrase")
             }
             if !review.canAnswer { Text(verbatim: TourFileWording.noAI) }
-        }
+        } }
 
         Section {
-            if let existing = review.existing {
+            if let existing = review.existing, let update = review.update {
+                Button { Task { await service.update(.keepingMine) } } label: {
+                    Text(update.editedHere ? "Update and keep my changes" : "Update").frame(maxWidth: .infinity, minHeight: 32)
+                }
+                .buttonStyle(.ogProminent)
+                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                .accessibilityIdentifier("tourFile.update")
+                if update.editedHere {
+                    Button("Replace mine with this one", role: .destructive) { confirmingReplace = true }
+                        .accessibilityIdentifier("tourFile.replace")
+                }
+                Button("Open the one you have") { open(existing.id) }
+                    .accessibilityIdentifier("tourFile.openExisting")
+                Button("Add this as a second copy") { Task { await service.add() } }
+                    .accessibilityIdentifier("tourFile.add")
+            } else if let existing = review.existing {
                 Button { open(existing.id) } label: {
                     Text("Open the one you have").frame(maxWidth: .infinity, minHeight: 32)
                 }
@@ -185,7 +219,28 @@ struct TourFileReviewSheet: View {
                 .accessibilityIdentifier("tourFile.add")
             }
         } footer: {
-            Text("Nothing is saved until you add it, and adding it doesn't start it.")
+            Text(review.update == nil ? "Nothing is saved until you add it, and adding it doesn't start it."
+                 : "Nothing changes until you choose.")
+        }
+    }
+
+    private func changesSection(_ update: TourUpdate) -> some View {
+        Section {
+            ForEach(Array(update.changes.enumerated()), id: \.offset) { _, change in
+                VStack(alignment: .leading, spacing: 2) {
+                    if let name = TourFileWording.name(of: change), !name.isEmpty { Text(verbatim: name) }
+                    Text(verbatim: TourFileWording.line(for: change.kind))
+                        .font(TourFileWording.name(of: change) == nil ? .body : .footnote)
+                        .foregroundStyle(TourFileWording.name(of: change) == nil ? .primary : .secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("tourFile.change")
+            }
+        } header: {
+            Text("What changes")
+        } footer: {
+            Text("Your conversations and the documents you added yourself stay as they are.")
         }
     }
 
@@ -209,10 +264,10 @@ struct TourFileReviewSheet: View {
     }
 
     @ViewBuilder
-    private func addedSections(_ added: TourFileService.Added) -> some View {
+    private func doneSections(_ added: TourFileService.Added, message: LocalizedStringKey, identifier: String) -> some View {
         Section {
-            OGStatusLabel("\(added.name) was added.", kind: .ok)
-                .accessibilityIdentifier("tourFile.added")
+            OGStatusLabel(message, kind: .ok)
+                .accessibilityIdentifier(identifier)
             if !added.canAnswer { Text(verbatim: TourFileWording.noAI) }
         }
         Section {
@@ -251,6 +306,40 @@ enum TourFileWording {
             documents(tour.documents.count),
         ]
         return parts.compactMap { $0 }.joined(separator: " · ")
+    }
+
+    static func standing(_ review: TourFileService.Review) -> String {
+        if review.update != nil { return String(localized: "You already have this tour. This file would change it.") }
+        if review.isNewerHere { return String(localized: "You already have this tour, and yours is newer.") }
+        return String(localized: "You already have this tour.")
+    }
+
+    static func returning(_ conversations: Int) -> String {
+        conversations == 1
+            ? String(localized: "You had this tour before. Your conversation from it goes back with it.")
+            : String(localized: "You had this tour before. Your \(conversations) conversations from it go back with it.")
+    }
+
+    /// What a change is about, shown above its line, or nil when the line says it all.
+    static func name(of change: TourUpdate.Change) -> String? {
+        if change.kind == .newLanguage {
+            return change.name.isEmpty ? String(localized: "Not set") : SpokenLanguageCatalog.name(change.name)
+        }
+        return change.name.isEmpty ? nil : change.name
+    }
+
+    static func line(for change: TourUpdate.Change.Kind) -> String {
+        switch change {
+        case .newStop: return String(localized: "New stop")
+        case .changedStop: return String(localized: "Changed stop")
+        case .removedStop: return String(localized: "Removed stop")
+        case .newOrder: return String(localized: "The stops are in a new order")
+        case .newLanguage: return String(localized: "Language spoken")
+        case .newDocument: return String(localized: "New document")
+        case .changedDocument: return String(localized: "Changed document")
+        case .removedDocument: return String(localized: "Removed document")
+        case .bothStops, .bothDocuments: return String(localized: "You both changed this. Yours stays and theirs is added beside it.")
+        }
     }
 
     static func detail(of stop: ReceivedTour.Stop) -> String {

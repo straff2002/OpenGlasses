@@ -267,6 +267,11 @@ enum TourFileCodec {
         text.range(of: #"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$"#, options: .regularExpression) != nil
     }
 
+    /// `language` if a tour file may carry it, else nil.
+    static func language(_ language: String?) -> String? {
+        language.flatMap { isLanguage($0) ? $0 : nil }
+    }
+
     static func isPlace(_ place: TourPlace) -> Bool {
         abs(place.latitude) <= 90 && abs(place.longitude) <= 180
             && place.radiusMeters > 0 && place.radiusMeters <= 100_000
