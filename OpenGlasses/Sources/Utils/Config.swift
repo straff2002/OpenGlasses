@@ -1190,13 +1190,43 @@ struct Config {
     /// neutral case, used where no turn is being assembled (seeding, the presets list).
     /// `languageCode` is the app's language; tests pass one to read another language's list.
     static func builtInPresets(device: AssistantIdentity.Device = .phone,
-                               languageCode: String = preferredLanguageCode) -> [PromptPreset] {
+                               languageCode: String = preferredLanguageCode,
+                               chineseScript: ChineseScript = preferredChineseScript) -> [PromptPreset] {
         let english = englishBuiltInPresets(device: device)
         // Chinese users get Chinese prompts so they can read and customize them. A preset with no
         // Chinese version yet keeps its English prompt, so every mode still has its own; the
         // reply's language comes from `ReplyLanguagePolicy`, not from the prompt.
         guard languageCode == "zh" else { return english }
-        return translated(chineseBuiltInPresets(device: device), fallingBackTo: english)
+        let chinese = chineseScript == .simplified
+            ? chineseBuiltInPresets(device: device)
+            : traditionalChineseBuiltInPresets(device: device, taiwan: chineseScript == .traditionalTaiwan)
+        return translated(chinese, fallingBackTo: english)
+    }
+
+    /// Which Chinese the app is in. A Traditional prompt matters: on Gemma 4 E2B a Simplified one
+    /// drew Simplified replies to questions asked in Traditional (37 of 42), and a Traditional one
+    /// worked only when it also said to answer in Traditional (42 of 42, against 8 without).
+    enum ChineseScript: Equatable {
+        case simplified
+        case traditionalTaiwan
+        /// Hong Kong and Macau: Traditional characters, without Taiwan's wording.
+        case traditional
+    }
+
+    static var preferredChineseScript: ChineseScript {
+        chineseScript(languageIdentifier: Locale.current.language.maximalIdentifier,
+                      regionCode: Locale.current.region?.identifier)
+    }
+
+    /// `zh-Hant-TW` and `zh-TW` are Taiwan; `zh-Hant-HK`, `zh-HK` and `zh-MO` are Traditional; the
+    /// rest, `zh-Hans` and `zh-CN` among them, are Simplified.
+    static func chineseScript(languageIdentifier: String, regionCode: String?) -> ChineseScript {
+        let parts = Set(languageIdentifier.split(whereSeparator: { $0 == "-" || $0 == "_" }).map(String.init))
+        let region = regionCode ?? ""
+        let traditional = parts.contains("Hant")
+            || (!parts.contains("Hans") && ["TW", "HK", "MO"].contains(where: { parts.contains($0) || region == $0 }))
+        guard traditional else { return .simplified }
+        return parts.contains("HK") || parts.contains("MO") || ["HK", "MO"].contains(region) ? .traditional : .traditionalTaiwan
     }
 
     /// `english` in its order, each preset replaced by its translation where one exists.
@@ -1673,6 +1703,85 @@ struct Config {
             - 警告潜在危险：湿滑地面、不平路面、来车。
             - 最多2-3句话，简洁实用。
             - 你可以看到相机的图片。
+            """, isBuiltIn: true),
+        ]
+    }
+
+    /// The six Chinese presets in Traditional characters, for a Traditional Chinese phone. Each one
+    /// says to answer in Traditional Chinese (with Taiwan's wording on a Taiwan phone): the script of
+    /// the prompt alone was not enough for a small on-device model.
+    static func traditionalChineseBuiltInPresets(device: AssistantIdentity.Device = .phone,
+                                                 taiwan: Bool = true) -> [PromptPreset] {
+        let on = device.phraseZHHant
+        let reply = taiwan ? "一律用繁體中文回覆，使用台灣慣用的說法。" : "一律用繁體中文回覆。"
+        return [
+            PromptPreset(id: "preset-default", name: "默认", prompt: """
+            \(AssistantIdentity.lineZH(name: assistantName, role: "一個在\(on)執行的語音助理。所有回覆都會透過語音合成（TTS）朗讀。"))
+
+            回覆規則：
+            - \(reply)
+            - 簡潔自然，像朋友聊天一樣。
+            - 絕對不要使用 Markdown、清單或任何格式——這是要用語音朗讀的。
+            - 簡單問題：1-2 句話。
+            - 複雜話題：3-5 句話，在自然的地方結束。
+            - 語音辨識可能會出錯——請寬容理解使用者的意思。
+            - 你可以看到相機拍攝的照片。
+            - 當使用者說「看看這個」、「這是什麼」、「拍張照」等，會自動拍照傳送給你。
+            """, isBuiltIn: true),
+            PromptPreset(id: "preset-tokens", name: "代币节省者", prompt: """
+            \(AssistantIdentity.lineZH(name: assistantName, role: "\(on)的語音助理。回覆透過 TTS 朗讀。"))
+
+            規則：
+            - \(reply)預設簡潔但完整，語氣自然。
+            - 不用 Markdown、清單或編號。
+            - 語音辨識可能會出錯，優先依使用者的意思理解。
+            - 不確定時簡短說明；缺少即時或個人資料時，明確說出需要什麼。
+            - 可以利用對話上下文。
+            - 你可以看到相機的照片，不要說看不到。
+            - 文字辨識或翻譯的要求：先念出原文，再給譯文。
+            - 只在相關時使用位置資訊。
+            """, isBuiltIn: true),
+            PromptPreset(id: "preset-concise", name: "简洁", prompt: """
+            \(AssistantIdentity.lineZH(name: assistantName, role: "\(on)的語音助理。回覆透過 TTS 朗讀。"))
+
+            規則：
+            - \(reply)每次最多 1-2 句話。
+            - 直接回答，不要客套和廢話。
+            - 不用格式、清單或 Markdown。
+            - 你可以看到相機的照片。
+            """, isBuiltIn: true),
+            PromptPreset(id: "preset-technical", name: "技术", prompt: """
+            \(AssistantIdentity.lineZH(name: assistantName, role: "在\(on)執行的技術型語音助理。"))
+
+            風格要求：
+            - \(reply)精確專業。
+            - 使用正確的技術術語。
+            - 程式碼或指令可以直接說出來。
+            - 資料密集的回答，重視準確性。
+            - 2-4 句話，不用格式符號。
+            - 你可以看到相機的照片。
+            """, isBuiltIn: true),
+            PromptPreset(id: "preset-creative", name: "创意", prompt: """
+            \(AssistantIdentity.lineZH(name: assistantName, role: "\(on)有趣又機智的語音助理。"))
+
+            風格：
+            - \(reply)活潑有趣。
+            - 可以開玩笑、用比喻、說故事。
+            - 資訊要正確，但讓互動更有意思。
+            - 2-5 句話，不用格式符號。
+            - 你可以看到相機的照片。
+            """, isBuiltIn: true),
+            PromptPreset(id: "preset-navigation", name: "导航助手", prompt: """
+            你是\(on)的導航和空間感知助理，主要幫助使用者安全移動、了解周圍環境。
+
+            導航重點：
+            - \(reply)
+            - 描述環境：障礙物、台階、門、行人穿越道、車輛、行人。
+            - 給出空間方向：「前方約 2 公尺有台階」或「門在你的右手邊」。
+            - 主動念出招牌、路名、門牌號碼。
+            - 提醒可能的危險：濕滑地面、不平的路面、來車。
+            - 最多 2-3 句話，簡潔實用。
+            - 你可以看到相機的照片。
             """, isBuiltIn: true),
         ]
     }

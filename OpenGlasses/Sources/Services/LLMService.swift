@@ -620,7 +620,14 @@ class LLMService: ObservableObject {
         // Gemma-style templates have no separate system channel — this whole prompt is merged
         // into the model's first *user* turn, and a small model can flip roles and reply to
         // "OpenGlasses" instead of the wearer. Pin the speaker identity explicitly.
-        return prompt + "\n\n" + SpeakerLine.current(device: device, route: .onDevice)
+        prompt += "\n\n" + SpeakerLine.current(device: device, route: .onDevice)
+        // Last, where a small model weighs it most: which language to answer in, said in that
+        // language (`TurnReplyLanguage`). Nothing for English or a turn too short to read.
+        if let line = TurnReplyLanguage.line(
+            for: turn, clause: ReplyLanguagePolicy.clause(for: ReplyLanguagePolicy.directModeVoice())) {
+            prompt += "\n\n" + line
+        }
+        return prompt
     }
 
     /// The instructions for Apple's on-device model, built to fit its 4,096-token window
