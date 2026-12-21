@@ -307,6 +307,7 @@ struct RokidDiagnosticsView: View {
                 rawSection
                 logSection
             }
+            .ogFormStyle()
             .navigationTitle("Rokid probe")
             .navigationBarTitleDisplayMode(.inline)
             .task { model.refreshAccessories() }
