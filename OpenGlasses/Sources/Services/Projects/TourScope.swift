@@ -59,17 +59,47 @@ enum TourScope {
     static let planAgeNoticeWeeks = 4
 
     /// One line for the prompt naming the tour and its current stop, or nil with no stops. A plan
-    /// written more than `planAgeNoticeWeeks` before `now` adds its age.
-    static func promptLine(projectName: String, plan: TourPlan, now: Date = Date()) -> String? {
+    /// written more than `planAgeNoticeWeeks` before `now` adds its age, and a tour with bookings
+    /// adds today's or the next one (Plan OK P1, `bookingsLine`).
+    static func promptLine(projectName: String, plan: TourPlan, now: Date = Date(),
+                           calendar: Calendar = .current) -> String? {
         guard let stop = plan.currentStop, let position = plan.currentPosition else { return nil }
         let count = plan.stops.count
         let noun = count == 1 ? "stop" : "stops"
-        let line = "This project is a tour, \"\(projectName)\", with \(count) \(noun). The current stop is " +
+        var line = "This project is a tour, \"\(projectName)\", with \(count) \(noun). The current stop is " +
             "\(position) of \(count): \"\(stop.title)\". Answer from the current stop's documents first; " +
             "when a passage comes from another stop, say which."
-        guard let age = planAge(plan.plannedOn, now: now) else { return line }
-        return line + " The plan was written \(age) ago in a conversation with another assistant: give its " +
-            "prices, opening times and bookings as planned then, not as current."
+        if let age = planAge(plan.plannedOn, now: now) {
+            line += " The plan was written \(age) ago in a conversation with another assistant: give its " +
+                "prices, opening times and bookings as planned then, not as current."
+        }
+        if let bookings = bookingsLine(plan: plan, now: now, calendar: calendar) { line += " " + bookings }
+        return line
+    }
+
+    /// Today's bookings, or the next one when today has none, without references or seats
+    /// (decision 6), or nil when the tour has none ahead. "Today" is the phone's day; each booking's
+    /// time is on its own clock and said as booked.
+    static func bookingsLine(plan: TourPlan, now: Date = Date(), calendar: Calendar = .current) -> String? {
+        let today = TourDay.string(from: now, timeZone: calendar.timeZone)
+        let bookings = plan.bookings.sorted(by: BookingPlacement.startsBefore)
+        let todays = bookings.filter { $0.startsAt.dayString == today }
+        let staying = bookings.compactMap(\.stay).filter {
+            $0.checkIn.dayString < today && ($0.checkOut?.dayString).map { $0 >= today } ?? false
+        }
+        var parts: [String] = []
+        if !todays.isEmpty {
+            parts.append("Today's bookings: " + todays.map(BookingWording.promptPhrase).joined(separator: "; ") + ".")
+        }
+        if let stay = staying.first, let checkOut = stay.checkOut {
+            parts.append("Staying at \"\(stay.name.replacingOccurrences(of: "\"", with: "'"))\" until \(checkOut.dayString).")
+        }
+        if todays.isEmpty, let next = bookings.first(where: { $0.startsAt.dayString > today }) {
+            parts.append("Next booking, on \(next.startsAt.dayString): \(BookingWording.promptPhrase(next)).")
+        }
+        guard !parts.isEmpty else { return nil }
+        return (parts + ["Times are as booked, on the local clock where each happens; for any change, suggest checking with the airline or the provider."])
+            .joined(separator: " ")
     }
 
     /// "5 weeks", "3 months", "2 years": the plan's age when it is past `planAgeNoticeWeeks`, else

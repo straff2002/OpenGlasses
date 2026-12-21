@@ -16,6 +16,9 @@ struct TourStopsSection: View {
     /// does not present reliably inside a List.
     @Binding var editingStopId: String?
     var onSend: () -> Void
+    /// "Trip starts on" and "Move the trip" (Plan OK P1). The project screen owns their sheets.
+    var onStartTrip: () -> Void = {}
+    var onMoveTrip: () -> Void = {}
 
     private var isInUse: Bool { appState.activePersona?.id == project.id }
 
@@ -44,6 +47,18 @@ struct TourStopsSection: View {
                 editingStopId = tour.addStop()
             } label: {
                 Label("Add a stop", systemImage: "plus")
+            }
+            if !tour.stops.isEmpty {
+                Button(action: onStartTrip) {
+                    Label("Trip starts on…", systemImage: "calendar")
+                }
+                .accessibilityIdentifier("tour.tripStarts")
+            }
+            if tour.stops.contains(where: { $0.date != nil }) {
+                Button(action: onMoveTrip) {
+                    Label("Move the trip…", systemImage: "calendar.badge.clock")
+                }
+                .accessibilityIdentifier("tour.moveTrip")
             }
         } header: {
             Text("Stops (\(tour.stops.count))")
@@ -101,8 +116,10 @@ struct TourStopsSection: View {
     private func detail(for stop: TourStop) -> String {
         let docs = stop.documentIds.count
         let documents = docs == 1 ? String(localized: "1 document") : String(localized: "\(docs) documents")
-        guard let date = stop.date else { return documents }
-        return date.formatted(date: .abbreviated, time: .omitted) + " · " + documents
+        let count = tour.bookings.filter { BookingPlacement.stop(for: $0, in: tour)?.id == stop.id }.count
+        let bookings = count == 0 ? nil : count == 1 ? String(localized: "1 booking") : String(localized: "\(count) bookings")
+        let parts = [stop.date.map { $0.formatted(date: .abbreviated, time: .omitted) }, documents, bookings]
+        return parts.compactMap { $0 }.joined(separator: " · ")
     }
 }
 

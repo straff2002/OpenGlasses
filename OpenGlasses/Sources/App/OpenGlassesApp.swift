@@ -441,6 +441,10 @@ struct OpenGlassesApp: App {
                 // AirDrop, or picked in Personas. Nothing is kept before its review's button.
                 TourFileReviewHost(service: appState.tourFiles, appState: appState)
 
+                // A boarding pass or a booking email, opened from Wallet, Mail, Files or the share
+                // sheet (Plan OK P1). Reading it changes nothing; its review's button is the write.
+                BookingFileHost(service: appState.bookingFiles, appState: appState)
+
                 // A spreadsheet of van stock, opened from Mail or Files or picked on the Van Stock
                 // screen (Plan IH P3). Reading it changes nothing — this raises the review, and its
                 // one button is the write.
@@ -599,6 +603,12 @@ struct OpenGlassesApp: App {
                     // A tour somebody sent (Plan OG P1). Files only, like a job file.
                     if TourFileService.isTourFile(url) {
                         Task { @MainActor in appState.tourFiles.open(url) }
+                        return
+                    }
+                    // A boarding pass or a booking email for a tour (Plan OK P1). Read into a
+                    // review; the wearer chooses the tour and what to keep.
+                    if BookingIntake.isBookingFile(url) {
+                        Task { @MainActor in appState.bookingFiles.open(url) }
                         return
                     }
                     // An `.ogcase` (Plan KM P1–P3). A job handover sent to this phone's owner as
@@ -3095,6 +3105,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// A tour somebody sent, while it is being reviewed (Plan OG P1). Nothing is kept without the
     /// button on its sheet.
     let tourFiles = TourFileService()
+    /// A boarding pass or booking email handed to the app, while its tour is chosen and it is
+    /// reviewed (Plan OK P1). Nothing is kept without the button on its sheet.
+    let bookingFiles = BookingFileService()
     /// "Record experience" on the phone and in the car (Plan IM P1). Its seams are in
     /// `AppState+ExperienceRecorder.swift`.
     lazy var experienceRecorder: ExperienceRecorder = makeExperienceRecorder()
