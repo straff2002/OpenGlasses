@@ -20,9 +20,9 @@ final class PreparedCardDraftWriterTests: XCTestCase {
     private static let openAIKey = ModelConfig(id: "cfg-openai", name: "Example GPT", provider: "openai",
                                                apiKey: "test-key-0002", model: "gpt-example",
                                                baseURL: LLMProvider.openai.defaultBaseURL)
-    private static let claudeSignIn = ModelConfig(id: "cfg-claude-account", name: "Claude account", provider: "anthropic",
-                                                  apiKey: "", model: "claude-example",
-                                                  baseURL: LLMProvider.anthropic.defaultBaseURL)
+    private static let xaiSignIn = ModelConfig(id: "cfg-xai-account", name: "xAI account", provider: "xai",
+                                               apiKey: "", model: "grok-example",
+                                               baseURL: LLMProvider.xai.defaultBaseURL)
     private static let chatGPT = ModelConfig(id: "cfg-chatgpt", name: "ChatGPT", provider: "chatgpt",
                                              apiKey: "", model: "gpt-example", baseURL: LLMProvider.chatgpt.defaultBaseURL)
 
@@ -109,7 +109,7 @@ final class PreparedCardDraftWriterTests: XCTestCase {
     }
 
     func testAMeetingFollowUpNeverReachesABlockedRoute() {
-        for config in [Self.geminiKey, Self.claudeSignIn, Self.chatGPT] {
+        for config in [Self.geminiKey, Self.xaiSignIn, Self.chatGPT] {
             XCTAssertEqual(DraftRoutePolicy.decide(inputs(cloud: config, caption: true)),
                            .failure(.blockedForCaptionText), config.name)
         }
@@ -123,7 +123,7 @@ final class PreparedCardDraftWriterTests: XCTestCase {
 
     func testSignInRoutesWriteNoDrafts() {
         XCTAssertEqual(DraftRoutePolicy.decide(inputs(cloud: Self.chatGPT)), .failure(.cloudUnsupported))
-        XCTAssertEqual(DraftRoutePolicy.decide(inputs(cloud: Self.claudeSignIn)), .failure(.cloudUnsupported))
+        XCTAssertEqual(DraftRoutePolicy.decide(inputs(cloud: Self.xaiSignIn)), .failure(.cloudUnsupported))
         XCTAssertNil(DraftCloudTarget(config: ModelConfig(id: "l", name: "Local", provider: "local", apiKey: "",
                                                           model: "m", baseURL: "")))
     }
@@ -232,7 +232,7 @@ final class PreparedCardDraftWriterTests: XCTestCase {
 
         XCTAssertThrowsError(try DraftCloudTransport.urlRequest(for: Self.chatGPT, instructions: "", prompt: "",
                                                                 maxOutputTokens: 1))
-        XCTAssertThrowsError(try DraftCloudTransport.urlRequest(for: Self.claudeSignIn, instructions: "", prompt: "",
+        XCTAssertThrowsError(try DraftCloudTransport.urlRequest(for: Self.xaiSignIn, instructions: "", prompt: "",
                                                                 maxOutputTokens: 1))
     }
 

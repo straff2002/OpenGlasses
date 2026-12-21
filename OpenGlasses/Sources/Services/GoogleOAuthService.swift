@@ -5,7 +5,7 @@ import UIKit
 /// Network/persistence edge for the Google OAuth flow behind the Vertex-AI Gemini provider
 /// (Plan AI). Protocol logic (PKCE, URLs, request bodies, expiry) is pure in `GoogleOAuth`;
 /// this service runs the browser session, performs token exchange/refresh, and keeps
-/// credentials in the keychain — mirroring `ClaudeOAuthService`, except the browser leg uses
+/// credentials in the keychain — mirroring `ChatGPTOAuthService`, except the browser leg uses
 /// `ASWebAuthenticationSession` because Google blocks paste-a-code flows.
 @MainActor
 final class GoogleOAuthService: NSObject, ObservableObject {

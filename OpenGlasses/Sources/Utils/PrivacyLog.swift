@@ -1055,7 +1055,7 @@ enum PrivacyLog {
 
     // MARK: - Auth
 
-    enum AuthProvider: String { case claude, chatgpt, google, xai }
+    enum AuthProvider: String { case chatgpt, google, xai }
     enum AuthOperation: String { case tokenRefresh }
 
     @discardableResult

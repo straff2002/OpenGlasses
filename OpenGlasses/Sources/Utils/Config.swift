@@ -224,7 +224,7 @@ struct Config {
     /// Keychain items that outlive an app delete and stand in for "the user was signed in".
     /// Keys alone are not enough: the account-sign-in providers store no key at all.
     private static let accountCredentialKeychainKeys = [
-        "claudeOAuthCredentials", "chatgptOAuthCredentials", "xaiOAuthCredentials",
+        "chatgptOAuthCredentials", "xaiOAuthCredentials",
     ]
 
     /// At least one saved model carries a real provider key.
@@ -5282,6 +5282,13 @@ struct Config {
     static var manualRevisionsEnabled: Bool {
         get { ExperimentalFeaturePolicy.isOn(.manualRevisions) }
         set { ExperimentalFeaturePolicy.setOn(.manualRevisions, newValue) }
+    }
+
+    /// Plan OJ: the wearer's own character in the session card. Off by default; Look & Feel ›
+    /// Experimental. Screens set it through `CharacterStore.setOn(_:)`, so the card redraws.
+    static var ownCharacterEnabled: Bool {
+        get { ExperimentalFeaturePolicy.isOn(.ownCharacter) }
+        set { ExperimentalFeaturePolicy.setOn(.ownCharacter, newValue) }
     }
 
     /// Plan NY P2: when a manual search finds little, it also searches shorter ways of asking the

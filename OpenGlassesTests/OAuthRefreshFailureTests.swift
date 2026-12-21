@@ -73,8 +73,8 @@ final class OAuthRefreshFailureTests: XCTestCase {
     func testMessagesSayWhetherTheWearerMustSignInAgain() {
         XCTAssertEqual(OAuthRefreshFailure.unreachable.message(provider: "ChatGPT"),
                        "Couldn't reach the ChatGPT sign-in service; I'll try again.")
-        XCTAssertEqual(OAuthRefreshFailure.credentialDead.message(provider: "Claude"),
-                       "Claude sign-in expired — please sign in again.")
+        XCTAssertEqual(OAuthRefreshFailure.credentialDead.message(provider: "xAI"),
+                       "xAI sign-in expired — please sign in again.")
         XCTAssertFalse(OAuthRefreshFailure.unreachable.message(provider: "Google").contains("sign in again"))
     }
 

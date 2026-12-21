@@ -148,8 +148,6 @@ enum LLMProvider: String, CaseIterable {
     /// legitimately be here, so the copy always names both ways out rather than just failing.
     var missingCredentialMessage: String {
         switch self {
-        case .anthropic:
-            return String(localized: "Anthropic API key not configured — add a key in Settings → Assistant → AI Models, sign in with Claude, or switch to on-device intelligence")
         case .xai:
             return String(localized: "xAI API key not configured — add a key in Settings → Assistant → AI Models, sign in with xAI, or switch to on-device intelligence")
         default:
@@ -332,12 +330,10 @@ class LLMService: ObservableObject {
     /// The account sign-ins the subscription routes draw their tokens from. nil → the shared
     /// service; a test injects one over an in-memory store and a stubbed token endpoint, so a
     /// route's forced refresh on a 401 can be driven headlessly (Plan FG P1a).
-    var claudeAccountOverride: ClaudeOAuthService?
     var chatGPTAccountOverride: ChatGPTOAuthService?
     var googleAccountOverride: GoogleOAuthService?
     var xaiAccountOverride: XAIOAuthService?
 
-    private var claudeAccount: ClaudeOAuthService { claudeAccountOverride ?? .shared }
     private var chatGPTAccount: ChatGPTOAuthService { chatGPTAccountOverride ?? .shared }
     private var googleAccount: GoogleOAuthService { googleAccountOverride ?? .shared }
     private var xaiAccount: XAIOAuthService { xaiAccountOverride ?? .shared }
@@ -1790,8 +1786,6 @@ class LLMService: ObservableObject {
             // Account sign-in; a route that is signed out fails its first request and the cascade
             // moves on, as it would for the active model.
             return !localOnly
-        case .anthropic:
-            return !localOnly && (!config.apiKey.isEmpty || claudeAccount.isConnected)
         case .xai:
             return !localOnly && (!config.apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                                   || xaiAccount.isConnected)
@@ -2969,8 +2963,8 @@ class LLMService: ObservableObject {
                 model: config.model, maxTokens: request.maxTokens, system: .text(request.system),
                 messages: [["role": "user", "content": request.user]],
                 reasoning: config.reasoningResolution(toolsAttached: false))
-            let (urlRequest, account) = try await anthropicURLRequest(config: config, body: body, timeout: timeout)
-            let (data, response) = try await anthropicData(for: urlRequest, account: account)
+            let urlRequest = try anthropicURLRequest(config: config, body: body, timeout: timeout)
+            let (data, response) = try await anthropicData(for: urlRequest)
             Self.noteAnthropicRejection(response: response, body: data, request: urlRequest, detail: "timelineSummary")
             let json = try Self.timelineSummaryJSON(data, response)
             recordUsage(provider: provider, model: config.model, json: json)
@@ -3419,40 +3413,23 @@ class LLMService: ObservableObject {
 
     /// A prepared Anthropic request: the endpoint, the credential, and a body built by
     /// `AnthropicRequest` — the one place that knows what this model accepts.
-    /// The account token rides back beside it when the credential came from the Claude sign-in,
-    /// so a 401 can force one refresh (Plan FG P1a).
     private func anthropicURLRequest(config: ModelConfig, body: [String: Any],
-                                     timeout: TimeInterval) async throws -> (URLRequest, SubscriptionAuthRetry.Credential?) {
+                                     timeout: TimeInterval) throws -> URLRequest {
+        guard !AnthropicAuth.isSignInToken(config.apiKey) else {
+            throw LLMError.missingAPIKey(AnthropicAuth.signInTokenProblem)
+        }
         var request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        let credential = await AnthropicAuth.resolveCredential(apiKey: config.apiKey, account: claudeAccount)
-        AnthropicAuth.apply(credential: credential, to: &request)
+        AnthropicAuth.apply(credential: config.apiKey.trimmingCharacters(in: .whitespacesAndNewlines), to: &request)
         request.timeoutInterval = timeout
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        return (request, anthropicAccountCredential(config: config, credential: credential))
+        return request
     }
 
-    /// The credential a 401 may refresh: only a token the Claude sign-in supplied, never a key.
-    private func anthropicAccountCredential(config: ModelConfig, credential: String) -> SubscriptionAuthRetry.Credential? {
-        guard AnthropicAuth.usesAccountSignIn(apiKey: config.apiKey), !credential.isEmpty else { return nil }
-        return SubscriptionAuthRetry.Credential(credential)
-    }
-
-    /// A replacement for a Claude account token the endpoint refused, or nil when there is none.
-    private func refreshedClaudeToken(after rejected: String) async -> String? {
-        await claudeAccount.accessToken(afterRejecting: rejected)
-    }
-
-    /// One buffered Anthropic request, with the account route's forced refresh on a 401.
-    private func anthropicData(for request: URLRequest,
-                               account: SubscriptionAuthRetry.Credential?) async throws -> (Data, URLResponse) {
-        try await SubscriptionAuthRetry.send(
-            request, credential: account, provider: "anthropic",
-            refresh: { await self.refreshedClaudeToken(after: $0) },
-            sign: { token, request in AnthropicAuth.apply(credential: token, to: &request) },
-            refused: { SubscriptionAuthRetry.isUnauthorized($0.1) },
-            attempt: { try await self.dataSession.consentedData(for: $0, scope: .conversation, consent: self.processingConsent) })
+    /// One buffered Anthropic request.
+    private func anthropicData(for request: URLRequest) async throws -> (Data, URLResponse) {
+        try await dataSession.consentedData(for: request, scope: .conversation, consent: processingConsent)
     }
 
     /// One stateless Anthropic call that wants text back: the summariser and the one-shot frame
@@ -3467,8 +3444,8 @@ class LLMService: ObservableObject {
             model: config.model, maxTokens: maxTokens, system: .text(system),
             messages: [["role": "user", "content": userContent]],
             reasoning: config.reasoningResolution(toolsAttached: false))
-        let (request, account) = try await anthropicURLRequest(config: config, body: body, timeout: timeout)
-        let (data, response) = try await anthropicData(for: request, account: account)
+        let request = try anthropicURLRequest(config: config, body: body, timeout: timeout)
+        let (data, response) = try await anthropicData(for: request)
         Self.noteAnthropicRejection(response: response, body: data, request: request, detail: detail)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return nil }
         return AnthropicReply.oneShotText(from: data)
@@ -3490,11 +3467,11 @@ class LLMService: ObservableObject {
             model: config.model, maxTokens: maxTokens, system: .text(system),
             messages: [["role": "user", "content": userContent]],
             answerTool: tool, reasoning: config.reasoningResolution(toolsAttached: true))
-        let (request, account) = try await anthropicURLRequest(config: config, body: body, timeout: timeout)
+        let request = try anthropicURLRequest(config: config, body: body, timeout: timeout)
 
         let attempts = contract.allowsForcedToolChoice ? 1 : 2
         for attempt in 1...attempts {
-            let (data, response) = try await anthropicData(for: request, account: account)
+            let (data, response) = try await anthropicData(for: request)
             Self.noteAnthropicRejection(response: response, body: data, request: request, detail: detail)
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else { return nil }
             if let object = StructuredVisionParser.anthropic(data, toolName: tool.name) { return object }
@@ -3510,18 +3487,18 @@ class LLMService: ObservableObject {
     // through a stubbed `streamingSession`.
     func sendAnthropic(_ text: String, systemPrompt: String, volatileTail: String? = nil, config: ModelConfig, includeTools: Bool, imageData: Data?, smallContext: Bool = false, onToken: ((String) -> Void)? = nil, onStreamReset: (() -> Void)? = nil) async throws -> String {
         try enforceMedicalRemoteBoundary(config)
-        // An explicit API key wins; otherwise fall back to a connected Claude account (OAuth).
-        let apiKey = await AnthropicAuth.resolveCredential(apiKey: config.apiKey, account: claudeAccount)
+        let apiKey = config.apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !apiKey.isEmpty else {
-            throw LLMError.missingAPIKey(claudeAccount.isConnected
-                ? (claudeAccount.lastError ?? LLMProvider.anthropic.missingCredentialMessage)
-                : LLMProvider.anthropic.missingCredentialMessage)
+            throw LLMError.missingAPIKey(LLMProvider.anthropic.missingCredentialMessage)
+        }
+        // A sign-in token saved in the key field before the sign-in was removed: never sent, as a
+        // key or otherwise. The turn ends saying what to do instead of a bare 401.
+        guard !AnthropicAuth.isSignInToken(apiKey) else {
+            throw LLMError.missingAPIKey(AnthropicAuth.signInTokenProblem)
         }
         // Which kind of credential this turn is sent with, never the value (Plan IE P0): a failed
         // turn's line in the support report says whether a key or an account sign-in was refused.
-        TurnRecorder.noteCredential(AnthropicAuth.kind(of: apiKey))
-        // Plan FG P1a: an account token a 401 refreshes once; every later round sends the new one.
-        let account = anthropicAccountCredential(config: config, credential: apiKey)
+        TurnRecorder.noteCredential(.key)
 
         // A new user turn: nothing older than it may hold a thinking block (Plan IE P2). Here as
         // well as in `sendMessage`, because the agent tier and the tests enter at this function.
@@ -3582,7 +3559,7 @@ class LLMService: ObservableObject {
                     var request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
                     request.httpMethod = "POST"
                     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                    AnthropicAuth.apply(credential: account?.token ?? apiKey, to: &request)  // resolved above
+                    AnthropicAuth.apply(credential: apiKey, to: &request)
 
                     // Turn hygiene (Plan BF): drop stale images that would otherwise re-upload every turn,
                     // and repair any dangling tool_use so a single interrupted tool call can't 400 the whole
@@ -3687,38 +3664,25 @@ class LLMService: ObservableObject {
                         // intermediate tool turn's text never concatenates with the final reply (BM P9).
                         onStreamReset?()
                         let flag = TokenDeliveryFlag()
-                        (content, stopReason) = try await SubscriptionAuthRetry.send(
-                            request, credential: account, provider: "anthropic",
-                            refresh: { await self.refreshedClaudeToken(after: $0) },
-                            sign: { token, request in AnthropicAuth.apply(credential: token, to: &request) }
-                        ) { request in
-                            try await self.withTransientSSERetries(tokenFlag: flag) {
-                                try await self.streamAnthropicContent(request: request, model: config.model) { token in
-                                    flag.mark()
-                                    onToken(token)
-                                }
+                        (content, stopReason) = try await self.withTransientSSERetries(tokenFlag: flag) {
+                            try await self.streamAnthropicContent(request: request, model: config.model) { token in
+                                flag.mark()
+                                onToken(token)
                             }
                         }
                     } else {
-                        let data: Data = try await SubscriptionAuthRetry.send(
-                            request, credential: account, provider: "anthropic",
-                            refresh: { await self.refreshedClaudeToken(after: $0) },
-                            sign: { token, request in AnthropicAuth.apply(credential: token, to: &request) }
-                        ) { request in
-                            let (data, response) = try await self.dataSession.consentedData(for: request, scope: .conversation, consent: self.processingConsent)
-                            guard let httpResponse = response as? HTTPURLResponse,
-                                  httpResponse.statusCode == 200 else {
-                                let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
-                                // Logged whether or not the body parsed: a refusal with no readable
-                                // envelope used to leave no line at all (Plan IE P0).
-                                let rejection = Self.noteAnthropicRejection(response: response, body: data,
-                                                                            request: request)
-                                let errorMsg = ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])
-                                    .flatMap { ($0["error"] as? [String: Any])?["message"] as? String }
-                                throw LLMError.apiError(provider: "Anthropic", statusCode: statusCode,
-                                                        message: errorMsg, rejection: rejection)
-                            }
-                            return data
+                        let (data, response) = try await self.dataSession.consentedData(for: request, scope: .conversation, consent: self.processingConsent)
+                        guard let httpResponse = response as? HTTPURLResponse,
+                              httpResponse.statusCode == 200 else {
+                            let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
+                            // Logged whether or not the body parsed: a refusal with no readable
+                            // envelope used to leave no line at all (Plan IE P0).
+                            let rejection = Self.noteAnthropicRejection(response: response, body: data,
+                                                                        request: request)
+                            let errorMsg = ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])
+                                .flatMap { ($0["error"] as? [String: Any])?["message"] as? String }
+                            throw LLMError.apiError(provider: "Anthropic", statusCode: statusCode,
+                                                    message: errorMsg, rejection: rejection)
                         }
 
                         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],

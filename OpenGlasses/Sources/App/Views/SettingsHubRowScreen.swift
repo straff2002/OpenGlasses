@@ -45,7 +45,7 @@ struct SettingsCategoryScreen: View {
         case .myManuals:
             MyManualsView().environmentObject(appState)
         case .lookAndFeel:
-            LookFeelSettingsScreen()
+            LookFeelSettingsScreen(appState: appState)
         case .tools:
             ToolsActionsSettingsScreen(appState: appState)
         case .connections:

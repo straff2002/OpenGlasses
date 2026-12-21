@@ -274,7 +274,7 @@ final class CloudServiceCatalogTests: XCTestCase {
     }
 
     func testASignInStandsInForAKey() {
-        XCTAssertNotNil(CloudServiceCatalog.route(for: model(.anthropic, key: ""), accountConnected: true, vertexURL: nil))
+        XCTAssertNotNil(CloudServiceCatalog.route(for: model(.xai, key: ""), accountConnected: true, vertexURL: nil))
         XCTAssertNil(CloudServiceCatalog.route(for: model(.chatgpt, key: ""), accountConnected: false, vertexURL: nil))
         XCTAssertNotNil(CloudServiceCatalog.route(for: model(.chatgpt, key: ""), accountConnected: true, vertexURL: nil))
     }

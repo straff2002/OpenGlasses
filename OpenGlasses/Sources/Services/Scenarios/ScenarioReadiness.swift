@@ -175,7 +175,7 @@ enum ScenarioToolOffer {
         let hasKey = !apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         switch provider {
         case .custom: return !baseURL.isEmpty
-        case .anthropic, .xai: return hasKey || accountConnected
+        case .xai: return hasKey || accountConnected
         default: return !provider.requiresAPIKey || hasKey
         }
     }
