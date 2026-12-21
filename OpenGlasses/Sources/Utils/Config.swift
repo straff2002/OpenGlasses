@@ -2173,7 +2173,7 @@ struct Config {
     static func persona(forPhrase phrase: String) -> Persona? {
         let lower = phrase.lowercased()
         return enabledPersonas.first { persona in
-            persona.wakePhrase == lower || persona.alternativeWakePhrases.contains(lower)
+            persona.wakePhrase == lower || persona.allPhrases.contains(lower)
         }
     }
 

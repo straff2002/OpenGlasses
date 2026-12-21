@@ -404,10 +404,7 @@ struct PersonaEditorView: View {
     }
 
     private func save() {
-        let alts = wakeAlts
-            .split(separator: ",")
-            .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
-            .filter { !$0.isEmpty }
+        let alts = Persona.alternativePhrases(from: wakeAlts)
 
         // Start from the persona being edited, so what this screen doesn't show (a tour's stops, the
         // icon, a tool limit) is kept rather than rebuilt empty.
