@@ -4356,7 +4356,12 @@ struct Config {
     static func setGlassesDisplayEnabled(_ enabled: Bool) {
         glassesDisplayEnabled = enabled
         displayOfferAnswered = true
+        if enabled { displayDeclined = false }
     }
+
+    /// None was chosen as the display on the glasses page (`GlassesDisplayChoice`). Cleared by
+    /// choosing a display or switching it on.
+    @UserDefaultsBacked("displayDeclined", default: false) static var displayDeclined: Bool
 
     /// Plan LC §1: the "Your glasses have a display" offer was answered (Turn on, Not now, or the
     /// switch moved by hand). Asked once per install.

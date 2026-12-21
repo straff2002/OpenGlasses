@@ -116,7 +116,8 @@ jobs:
           python3 Scripts/accessibility-test-products.py prepare \
             --archive AccessibilityTestProducts.tar.gz --directory AuditProducts
       - name: Run accessibility group
-        timeout-minutes: 35
+        # 35 for the group, and 5 for a stalled test's second try (Scripts/accessibility-groups.py).
+        timeout-minutes: 40
         env:
           AUDIT_GROUP: ${{ matrix.group }}
         run: |
@@ -141,6 +142,7 @@ jobs:
           name: AccessibilityResults-${{ matrix.group }}
           path: |
             AccessibilityResults-${{ matrix.group }}.xcresult
+            AccessibilityResults-${{ matrix.group }}-second-try.xcresult
             xcodebuild-tests.log
           retention-days: 7
 

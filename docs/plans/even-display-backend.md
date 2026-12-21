@@ -304,3 +304,11 @@ render characteristic, which should say what it is. The mono text renderer and t
 unaffected: Even Hub's text and list containers are what `EvenScreenRenderer`'s `.lines` output maps
 to. Its limits, for the renderer contract: at most 12 containers on a page (8 text, 4 image), an
 image at most 288×144, text at most 2,000 characters.
+
+## None (2026-12-20)
+
+The glasses page showed "Ray-Ban Display" to everyone, because the backend always has a value. It now
+shows `GlassesDisplayChoice`: None until display glasses have been connected or chosen, and None can be
+picked, which switches the in-lens display off. The choices are listed openly instead of behind a menu,
+and the card at the top of Settings leaves out Display and HUD for glasses that have neither. Display
+glasses are still recognised, and offered their display, the first time they connect.
