@@ -1188,12 +1188,26 @@ struct Config {
 
     /// The shipped presets, composed for `device` (Plan FY F3). The default is the phone — the
     /// neutral case, used where no turn is being assembled (seeding, the presets list).
-    static func builtInPresets(device: AssistantIdentity.Device = .phone) -> [PromptPreset] {
-        let lang = preferredLanguageCode
-        // Chinese users get Chinese prompts so they can read and customize them
-        if lang == "zh" {
-            return chineseBuiltInPresets(device: device)
-        }
+    /// `languageCode` is the app's language; tests pass one to read another language's list.
+    static func builtInPresets(device: AssistantIdentity.Device = .phone,
+                               languageCode: String = preferredLanguageCode) -> [PromptPreset] {
+        let english = englishBuiltInPresets(device: device)
+        // Chinese users get Chinese prompts so they can read and customize them. A preset with no
+        // Chinese version yet keeps its English prompt, so every mode still has its own; the
+        // reply's language comes from `ReplyLanguagePolicy`, not from the prompt.
+        guard languageCode == "zh" else { return english }
+        return translated(chineseBuiltInPresets(device: device), fallingBackTo: english)
+    }
+
+    /// `english` in its order, each preset replaced by its translation where one exists.
+    private static func translated(_ translations: [PromptPreset],
+                                   fallingBackTo english: [PromptPreset]) -> [PromptPreset] {
+        let byId = Dictionary(translations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let englishIds = Set(english.map(\.id))
+        return english.map { byId[$0.id] ?? $0 } + translations.filter { !englishIds.contains($0.id) }
+    }
+
+    private static func englishBuiltInPresets(device: AssistantIdentity.Device) -> [PromptPreset] {
         let on = device.phrase
         return [
             PromptPreset(id: "preset-default", name: "Default", prompt: defaultSystemPrompt(device: device), isBuiltIn: true),
@@ -1700,15 +1714,25 @@ struct Config {
     /// Known built-ins follow the current assistant name, device, language and shipped wording;
     /// custom/edited presets and unknown IDs stay exactly as stored. Selection IDs stay stable,
     /// and reading does not rewrite storage.
+    ///
+    /// A shipped preset the list never stored is added after the stored ones: a mode points at its
+    /// prompt by id, and without it the mode answered as the default assistant. Built-ins cannot
+    /// be deleted, so a missing one was never seeded: a phone first opened in Chinese stored only
+    /// the six Chinese prompts, and an install seeded before a preset shipped lacks it. A stored
+    /// preset with a shipped id, edited or not, keeps its place and is not added twice. A list
+    /// holding no shipped id at all was not seeded by the app and is left as it is.
     private static func withCurrentBuiltInPresets(_ presets: [PromptPreset],
                                                   device: AssistantIdentity.Device) -> [PromptPreset] {
-        guard presets.contains(where: { $0.isBuiltIn }) else { return presets }
-        let shipped = Dictionary(builtInPresets(device: device).map { ($0.id, $0) },
+        let shippedList = builtInPresets(device: device)
+        let shipped = Dictionary(shippedList.map { ($0.id, $0) },
                                  uniquingKeysWith: { first, _ in first })
-        return presets.map { preset in
+        guard presets.contains(where: { $0.isBuiltIn || shipped[$0.id] != nil }) else { return presets }
+        let refreshed = presets.map { preset in
             guard preset.isBuiltIn, let current = shipped[preset.id] else { return preset }
             return current
         }
+        let storedIds = Set(presets.map(\.id))
+        return refreshed + shippedList.filter { !storedIds.contains($0.id) }
     }
 
     /// The default prompt's camera sentence: the camera may be the glasses' or the phone's.

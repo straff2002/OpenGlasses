@@ -223,7 +223,8 @@ final class AssistantDisplayNameTests: XCTestCase {
 
         for device in AssistantIdentity.Device.allCases {
             let current = try XCTUnwrap(Config.builtInPresets(device: device).first { $0.id == drifted.id })
-            XCTAssertEqual(Config.savedPresets(device: device), [current])
+            // The presets never stored follow it (`withCurrentBuiltInPresets`); the stored one stays first.
+            XCTAssertEqual(Config.savedPresets(device: device).first, current)
             XCTAssertEqual(Config.systemPrompt(device: device), current.prompt)
             XCTAssertTrue(current.prompt.hasPrefix("You are Aria,"))
         }
@@ -264,7 +265,7 @@ final class AssistantDisplayNameTests: XCTestCase {
 
         XCTAssertEqual(Config.savedPresets.first, unknown)
         XCTAssertEqual(Config.systemPrompt, unknown.prompt)
-        XCTAssertEqual(Config.savedPresets.last?.prompt, Config.defaultSystemPrompt)
+        XCTAssertEqual(Config.savedPresets.first { $0.id == oldDefault.id }?.prompt, Config.defaultSystemPrompt)
     }
 
     // MARK: - Where it must not reach
