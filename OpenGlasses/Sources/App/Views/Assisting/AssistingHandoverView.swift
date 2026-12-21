@@ -174,7 +174,7 @@ struct AssistingHandoverView: View {
                     Text("Take This Job")
                         .frame(maxWidth: .infinity, minHeight: OGMetrics.minTouchTarget)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.ogProminent)
                 .accessibilityHint("Starts your clock. Pause it when you stop, and tap Done when you've finished.")
             }
         } header: {

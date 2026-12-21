@@ -57,7 +57,7 @@ struct TeleprompterSettingsView: View {
                 } label: {
                     Label("Start from scan", systemImage: "play.fill")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.ogProminentCompact)
                 Button("Save scan as script") { service.saveScannedScript() }
                 Button("Clear scan", role: .destructive) { service.clearScan() }
             }
@@ -192,7 +192,7 @@ struct TeleprompterSettingsView: View {
                     if let saved { service.start(savedID: saved.id) }
                 }
                 .disabled(trimmedDraft.isEmpty)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.ogProminentCompact)
             }
         }
     }
