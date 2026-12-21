@@ -27,6 +27,11 @@ struct TourPlan: Codable, Equatable {
     /// What this phone remembers of sending or receiving the tour (Plan OG). Nil until either
     /// happens, and never written into the file that is sent.
     var share: TourShare?
+    /// The trip's flights, stays, ground transport and tickets (Plan OK), each read from a document
+    /// the person added or typed in, and pointing at that document. Records on the tour, never
+    /// memory facts. Not sent with the tour yet (Plan OK P5): neither the tour file nor a project
+    /// bundle carries them. A tour saved before them decodes with none.
+    @EmptyIfMissing var bookings: [TourBooking] = []
 
     init(stops: [TourStop] = [], currentStopId: String? = nil, handMovedOn: Date? = nil,
          provenance: TourProvenance? = nil, plannedOn: Date? = nil, spokenLanguage: String? = nil,

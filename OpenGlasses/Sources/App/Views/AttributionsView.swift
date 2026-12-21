@@ -63,6 +63,10 @@ struct AttributionsView: View {
             name: String(localized: "Conductor reference data"),
             role: String(localized: "Standard AWG conductor areas and conductor resistivity figures at 75 °C, for voltage drop: copper and aluminium factors in Ω·cmil/ft and Ω·mm²/m, the metric ones worked from the IEC 60028 and IEC 60889 resistivities."),
             license: String(localized: "Standard engineering figures")),
+        Attribution(
+            name: "OurAirports",
+            role: String(localized: "Airport codes, names, cities and countries for reading flight bookings, with time zones from the IANA time zone database."),
+            license: String(localized: "Public domain")),
     ]
 
     var body: some View {
