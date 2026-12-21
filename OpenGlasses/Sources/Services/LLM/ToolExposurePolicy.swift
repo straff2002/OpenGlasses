@@ -218,8 +218,11 @@ enum ToolExposurePolicy {
 /// - **Mandatory routing** — `health_check`, which the prompt's routing rule says MUST be called.
 ///
 /// An active mode adds the tools it is built on: a Field Assist job adds the whole field profile,
-/// accessibility mode its sight tools. `lookup_tools` is added by the declarations themselves.
-/// A vault-only job takes out what `VaultOnlyPolicy` seals, which `web_search` and `get_news` here are.
+/// accessibility mode its sight tools, and a tour that is the active project the travel set (Plan
+/// OL P0, decision 5), so "next stop" or "translate this menu" needs no lookup first. The travel set
+/// follows the active project, not the trip window: a tour opened at home to check something gets
+/// the same tools. `lookup_tools` is added by the declarations themselves. A vault-only job takes
+/// out what `VaultOnlyPolicy` seals, which `web_search` and `get_news` here are.
 enum ToolExposureCore {
 
     static let everyday: Set<String> = [
@@ -252,11 +255,23 @@ enum ToolExposureCore {
         "reading_assist", "navigation_assist", "identify_color", "identify_money",
     ]
 
+    /// The travel tools an active tour adds (Plan OL P0, decision 5): moving through the tour and
+    /// reading its documents, the sign and menu translator, local phrases, currency and the live
+    /// interpreter. Six definitions, none of them declared for a wearer without an active tour.
+    static let travel: Set<String> = [
+        "tour", "document_knowledge", "translate_sign_menu", "ask_local_phrase", "convert_currency",
+        "live_translate",
+    ]
+
     /// The core set for a turn. Pure.
-    static func names(fieldJobActive: Bool, accessibilityMode: Bool, vaultOnly: Bool = false) -> Set<String> {
+    ///
+    /// - Parameter tourActive: a tour is the active project (`ProjectContextService.tourActive`).
+    static func names(fieldJobActive: Bool, accessibilityMode: Bool, vaultOnly: Bool = false,
+                      tourActive: Bool = false) -> Set<String> {
         var names = everyday
         if fieldJobActive { names.formUnion(FieldToolProfile.names) }
         if accessibilityMode { names.formUnion(accessibility) }
+        if tourActive { names.formUnion(travel) }
         return vaultOnly ? names.filter { !VaultOnlyPolicy.isSealed(tool: $0) } : names
     }
 }
