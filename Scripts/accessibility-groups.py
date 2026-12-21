@@ -39,7 +39,8 @@ GROUPS = {
                "DynamicTypeAccessibilityTests", "GlassesFamilyAccessibilityTests"],
     # The import suite is 13 minutes on a Mac (seven tests, 19 audits), the report screen 5. The
     # import suite ran in "vaults" until 20 December 2026, when the two together hit the limit on
-    # three runs.
+    # three runs. Plan NZ P6 added three tests and 11 audits (estimated 7 minutes) on 21 December
+    # 2026; if the group nears the limit, the report screen moves to the shortest group.
     "import-report": ["AssistantImportUITests", "ReportScreenUITests"],
 }
 

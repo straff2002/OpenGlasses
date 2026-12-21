@@ -119,6 +119,9 @@ enum UITestSupport {
         /// Plan NZ P1: the Memory screen over stores of the run's own, with an invented answer from
         /// an old assistant in the import screen's paste box, drawn in place of the app's screens.
         case assistantImport = "-OGUITestAssistantImport"
+        /// Plan NZ P6: with `assistantImport`, tours already on the phone (one an import made for a
+        /// planted trip, one made by hand, one received and one signed), so a trip can join one.
+        case assistantImportTours = "-OGUITestAssistantImportTours"
         /// Plan MN P3: the procedure review screen on an invented procedure, with a reply from an
         /// author's own AI already read, so a suggested rule shows beside its sentence. Drawn in
         /// place of the app's screens; nothing is saved (there is no vault behind it).

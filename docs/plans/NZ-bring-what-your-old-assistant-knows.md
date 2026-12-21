@@ -50,9 +50,17 @@ row and one tour; language tasks are no projects; a swipe takes a row off the li
 suggestions). **Owed for it:** VoiceOver's Remove action on a phone. **A trip's stops are days,
 built 2026-12-21:** a trip's sections are no longer stops ("Next steps", "Questions for you"), and a
 plan set out by night is a plan by day (§ Fewer, whole suggestions, *A trip's stops are days*). **P5 and P6
-drafted 2026-12-21, not built:** documents from the conversations (Claude's artifacts and the text
+drafted 2026-12-21:** documents from the conversations (Claude's artifacts and the text
 of the wearer's attached files; ChatGPT's files named, since its export leaves them out), and a trip
 that is already a tour joined rather than made twice, or added to any other tour (§ P5, § P6).
+**P6 built 2026-12-21:** a tour made by an import records its destination and conversations; a trip
+row says "Already a tour: adds N conversations" or "Already in your tours"; the review offers "Add to
+<tour>" for an imported tour of the same place, and any tour but a received one under "Add to another
+tour", with the pick of keeping the tour's stops, using the plan's days instead or adding them; what a
+join added is removable as a group from the tour's screen. A tour opened from a shared file is now
+stamped as received, so it is never offered (§ P6, *As built*). Unit tests and three UI tests audited at
+the largest size. **Owed for P6:** a phone pass with VoiceOver, and a join from one real export of
+each assistant. P5 not built.
 Decisions 9–12 taken 2026-12-21. P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
@@ -746,6 +754,46 @@ stated order, when nothing matches; a conversation already in not added twice; t
 default, swapped or added only by the pick (added days in date order, else at the end), and a plan
 not used as stops kept as a document; removing a join's group. UI: the two buttons and the pick of a
 plan, audited at the largest size.
+
+**As built, 2026-12-21.**
+
+- *Ids and the record.* `ExportConversation.exportId` holds ChatGPT's `conversation_id` (its `id`
+  when that is missing) or Claude's `uuid`: a trimmed string of at most 200 characters, else none.
+  `TourPlan.assistantImport` is a `TourImportRecord` (its own file): the destination keys, each
+  conversation as assistant and id, and one `Join` per join (date, assistant, the conversations and
+  destination it added, its document and stop ids, and the stops it replaced). An older tour
+  decodes without it. A conversation with no id is still made into the tour but cannot be
+  recognised later.
+- *Received tours.* The plan says a tour from a shared file has `provenance` set, but only a signed
+  file sets it. `share` cannot tell either: a tour the wearer sent carries it too, and a second
+  copy or an older file has none. So `TourPlan.receivedOn` is new, stamped by `TourFileService`
+  when a file becomes a tour, and `TourJoin.mayJoin` refuses a tour with either. That is a second
+  stored property beside `plannedOn`. An unsigned tour received before this build has no stamp and
+  is listed like the wearer's own.
+- *The match* (`TourJoin`, pure). Imported for the place: the record holds the trip's destination
+  key, or one of its conversations. Names the place: the folded tour name or a stop title holds
+  the destination as whole words, the last word allowed the survey's three-letter ending. Dates
+  overlap: the trip's conversation dates against the tour's dated stops, by day. Newest first
+  within each kind, by the order personas were saved. Only the first kind is suggested.
+- *The survey row* reads the wearer's tours once when the screen opens: the tour holding the most
+  of the row's conversations (newest on a tie), else the newest imported for the place.
+- *Joining* (`TourDraftFlow.join`, `TourDraftMaker.addition`). The review's draft is used when every
+  conversation is new, else it is drafted again from the new ones only. Without the new days as
+  stops, every new conversation is a whole document and the plan conversation is named "Plan from
+  ChatGPT, <month year>" or "Plan from Claude, <month year>". The tour is read again before and
+  after the documents are saved; if it has gone, the saved documents are removed and the review
+  says so. A join is logged in the privacy log as `joined`, its removal as `joinRemoved`.
+- *Added days in date order* only when every stop on both sides has a date; neither side is
+  reordered, a new day going before the first existing stop dated after it. Otherwise after the
+  last stop. A tour with no stops takes the days without asking, and its current stop becomes the
+  first.
+- *Undo.* The tour's screen lists each join under "Added from old conversations" (assistant, date,
+  what it added); Remove takes off its stops, puts back the stops it replaced and forgets its
+  documents and conversations. The review offers the same right after a join. Signed tours show no
+  list.
+- *Tests.* `TourJoinTests` (invented text only; the received stamp in `TourFileServiceTests`).
+  Three UI tests in `AssistantImportUITests` over planted tours (`-OGUITestAssistantImportTours`),
+  in the "import-report" audit group.
 
 ### P4 — Facts and preferences from the wearer's own messages (optional, decision 2)
 

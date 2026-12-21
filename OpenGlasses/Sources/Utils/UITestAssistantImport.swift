@@ -43,6 +43,8 @@ struct UITestAssistantImport: View {
         /// temporary folder; never the app's own personas or documents.
         let documents: DocumentStore
         private(set) var madeProjects: [Persona] = []
+        /// Plan NZ P6: the tours already here, with `-OGUITestAssistantImportTours`.
+        private(set) var plantedTours: [Persona] = []
 
         init() {
             folder = FileManager.default.temporaryDirectory
@@ -60,6 +62,34 @@ struct UITestAssistantImport: View {
             erasure.semanticMemory = memory
             services = MemoryFactServices(stores: MemoryFactStores(semantic: memory, brain: brain),
                                           coordinator: SubjectErasureCoordinator(stores: erasure))
+            if UITestSupport.isSet(.assistantImportTours) { plantedTours = UITestAssistantImport.tours(now: Date()) }
+        }
+
+        /// The tours a trip may join: the planted ones, then those made in this run (the newest last).
+        var tours: TourJoinStore {
+            let documents = documents
+            return TourJoinStore(
+                personas: { [weak self] in (self?.plantedTours ?? []) + (self?.madeProjects ?? []) },
+                addDocuments: { bundled, personaId in
+                    var saved: [String: String] = [:]
+                    for document in bundled {
+                        guard let id = document.id,
+                              let ref = await documents.ingest(name: document.name, text: document.text,
+                                                               sourceType: document.sourceType, namespace: personaId)
+                        else { continue }
+                        saved[id] = ref.id
+                    }
+                    return saved
+                },
+                removeDocuments: { ids in ids.forEach { documents.forget(documentId: $0) } },
+                saveTour: { [weak self] plan, personaId in
+                    guard let self else { return }
+                    if let index = plantedTours.firstIndex(where: { $0.id == personaId }) {
+                        plantedTours[index].tour = plan
+                    } else if let index = madeProjects.firstIndex(where: { $0.id == personaId }) {
+                        madeProjects[index].tour = plan
+                    }
+                })
         }
 
         func makeModel() -> MemoryScreenModel {
@@ -77,7 +107,8 @@ struct UITestAssistantImport: View {
                 },
                 modelId: { "" },
                 modelAvailability: { .refused(.noModel) },
-                askModel: nil)
+                askModel: nil,
+                tours: tours)
             return model
         }
     }
@@ -91,6 +122,36 @@ struct UITestAssistantImport: View {
     static let sharedTripPlace = "Fenmarrow"
     static let revisitedProjectTitle = "Workshop layout"
     static let sharedProjectTitle = "Tubeless setup"
+
+    // MARK: - Tours already here (P6)
+
+    /// The planted tours' names, as the UI test looks for them.
+    static let importedTourName = "Fenmarrow weekend"
+    static let ownTourName = "Island hop"
+    static let receivedTourName = "Tour from a friend"
+    static let signedTourName = "Signed harbour walk"
+
+    /// Four tours: one an earlier import made of the Fenmarrow trip's plan (so the trip is
+    /// suggested to join it, adding the other conversation), one made by hand whose dated stops
+    /// overlap the Quillhaven ride, one received from a tour file and one signed (neither may be
+    /// joined). Every name is invented.
+    static func tours(now: Date) -> [Persona] {
+        let day: TimeInterval = 86_400
+        var imported = Persona.makeTour(named: importedTourName, modelId: "")
+        imported.tour = TourPlan(stops: [TourStop(title: "Day 1: Fenmarrow"), TourStop(title: "Day 2: Brackwyn")])
+        imported.tour?.assistantImport = TourImportRecord(
+            destinations: ["fenmarrow"],
+            conversations: [TourImportRecord.Conversation(assistant: "chatGPT", id: "invented-fenmarrow-plan")])
+        var own = Persona.makeTour(named: ownTourName, modelId: "")
+        own.tour = TourPlan(stops: [TourStop(title: "Lowmere", date: now.addingTimeInterval(59 * day)),
+                                    TourStop(title: "Thistlewick", date: now.addingTimeInterval(61 * day))])
+        var received = Persona.makeTour(named: receivedTourName, modelId: "")
+        received.tour?.receivedOn = now.addingTimeInterval(-2 * day)
+        var signed = Persona.makeTour(named: signedTourName, modelId: "")
+        signed.tour?.provenance = TourProvenance(issuer: "Invented Guides", tourId: "invented-signed", revision: 1,
+                                                 validForSeconds: nil, activatedAt: now, lastSeenAt: now)
+        return [received, signed, imported, own]
+    }
 
     /// A ChatGPT export, dated around `now`: a trip planned for two months ahead, one from two
     /// years ago (each with a hotel twice and a way of getting there, P2's trip gate), one planned
@@ -106,7 +167,7 @@ struct UITestAssistantImport: View {
                 ("user", "How do I word a late fee on an invoice?", 0),
                 ("assistant", "Say it plainly: the fee, the date it applies and how to avoid it.", 0),
             ], instructions: true),
-            conversation(title: upcomingTripTitle, at: now.addingTimeInterval(-5 * day), turns: [
+            conversation(title: upcomingTripTitle, id: "invented-quillhaven", at: now.addingTimeInterval(-5 * day), turns: [
                 ("user", "Plan three days riding from Kettle Bay to Quillhaven, a hotel each night and the ferry back.", 0),
                 ("assistant", """
                 Here is an itinerary.
@@ -127,7 +188,7 @@ struct UITestAssistantImport: View {
                 Day 3: Thistlewick to Okerridge
                 """, 0),
             ]),
-            conversation(title: "Fenmarrow weekend plan", at: now.addingTimeInterval(-45 * day), turns: [
+            conversation(title: "Fenmarrow weekend plan", id: "invented-fenmarrow-plan", at: now.addingTimeInterval(-45 * day), turns: [
                 ("user", "Two days in Fenmarrow with the bikes, and a hotel near the ferry.", 0),
                 ("assistant", """
                 Day 1: Fenmarrow
@@ -136,7 +197,7 @@ struct UITestAssistantImport: View {
                 Ride the river path, then the ferry home from Fenmarrow.
                 """, 0),
             ]),
-            conversation(title: "Where to eat in Fenmarrow", at: now.addingTimeInterval(-40 * day), turns: [
+            conversation(title: "Where to eat in Fenmarrow", id: "invented-fenmarrow-food", at: now.addingTimeInterval(-40 * day), turns: [
                 ("user", "Somewhere near the hotel in Fenmarrow, after the ferry from Lowmere?", 0),
                 ("assistant", "The mill by the hotel, or the bakery on the road to Brackwyn.", 0),
             ]),
@@ -149,7 +210,7 @@ struct UITestAssistantImport: View {
                 ("user", "Which sealant suits gravel tyres?", 0),
                 ("assistant", "A latex sealant, topped up every few months.", 0),
             ]),
-            conversation(title: sharedProjectTitle, at: now.addingTimeInterval(-10 * day), turns: [
+            conversation(title: sharedProjectTitle, id: "invented-tubeless-setup-2", at: now.addingTimeInterval(-10 * day), turns: [
                 ("user", "The valve keeps clogging.", 0),
                 ("assistant", "Pull the core and clear it with a spoke.", 0),
             ]),
@@ -165,7 +226,8 @@ struct UITestAssistantImport: View {
 
     /// One ChatGPT conversation: a chain of messages from the root, each turn `offset` days after
     /// `start`. With `instructions`, custom instructions open it.
-    private static func conversation(title: String, at start: Date, turns: [(String, String, Double)],
+    private static func conversation(title: String, id conversationId: String? = nil, at start: Date,
+                                     turns: [(String, String, Double)],
                                      instructions: Bool = false) -> [String: Any] {
         var mapping: [String: Any] = [:]
         var parent: String?
@@ -189,6 +251,7 @@ struct UITestAssistantImport: View {
         }
         let last = turns.map { start.timeIntervalSince1970 + $0.2 * 86_400 }.max() ?? start.timeIntervalSince1970
         return ["title": title, "create_time": start.timeIntervalSince1970, "update_time": last,
+                "conversation_id": conversationId ?? "invented-\(title.lowercased().replacingOccurrences(of: " ", with: "-"))",
                 "current_node": parent.map { $0 as Any } ?? NSNull(), "mapping": mapping]
     }
 }

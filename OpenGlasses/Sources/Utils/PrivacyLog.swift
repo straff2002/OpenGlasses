@@ -2348,6 +2348,8 @@ enum PrivacyLog {
         /// Plan NZ P3: a tour or a project drafted from one conversation, the model asked to find
         /// its stops (or refused, or failed), and the project made.
         case drafted, modelAsked, modelAnswered, modelRefused, modelFailed, made
+        /// Plan NZ P6: a trip added to a tour already here, and one such addition taken back.
+        case joined, joinRemoved
     }
 
     /// `operation` is a queued op's kind — `OfflineQueue.OpKind`, a fixed enum — and never its

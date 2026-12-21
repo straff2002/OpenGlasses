@@ -140,13 +140,7 @@ enum TourDraftBuilder {
 
         let hasStops = !tour.stops.isEmpty
         let name = safeTitle(destination ?? best.title, fallback: hasStops ? tourFallbackName : projectFallbackName)
-        let whole = oldestFirst(hasStops ? Array(ordered.dropFirst()) : ordered)
-            .compactMap { conversation -> TourDraft.Document? in
-                var document = wholeDocument(conversation, fallbackName: name)
-                document?.writtenOn = replies(in: conversation).last.flatMap { conversation.turns[$0].time }
-                    ?? conversation.lastActivity
-                return document
-            }
+        let whole = wholeDocuments(hasStops ? Array(ordered.dropFirst()) : ordered, fallbackName: name).map(\.document)
         return TourDraft(name: name, source: source,
                          plannedOn: hasStops ? tour.plannedOn : ordered.compactMap(\.lastActivity).max(),
                          method: hasStops ? .structure : .plain, stops: tour.stops,
@@ -214,6 +208,19 @@ enum TourDraftBuilder {
             case (.some, nil): return false
             default: return a.id < b.id
             }
+        }
+    }
+
+    /// Each conversation's replies as one document named by its title, oldest first, dated by its
+    /// last reply: the other conversations of a trip, and every conversation a join adds without
+    /// using its days (Plan NZ P6). A conversation without replies gives none.
+    static func wholeDocuments(_ conversations: [ExportConversation],
+                               fallbackName: String) -> [(conversationID: Int, document: TourDraft.Document)] {
+        oldestFirst(conversations).compactMap { conversation in
+            guard var document = wholeDocument(conversation, fallbackName: fallbackName) else { return nil }
+            document.writtenOn = replies(in: conversation).last.flatMap { conversation.turns[$0].time }
+                ?? conversation.lastActivity
+            return (conversation.id, document)
         }
     }
 
