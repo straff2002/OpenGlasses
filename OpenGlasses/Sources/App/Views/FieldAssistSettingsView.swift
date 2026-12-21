@@ -111,7 +111,7 @@ struct FieldAssistSettingsView: View {
         guard wakeWordEditable else { return String(localized: "Say this to start a hands-free turn.") }
         let global = Config.wakePhrase
         if let persona = governingPersona, persona.wakePhrase != global {
-            let personaName = persona.name
+            let personaName = persona.displayName
             return String(localized: "Say this to start a hands-free turn. It belongs to the \(personaName) persona; \u{201C}\(global)\u{201D} from Voice settings still works too. Tap to change it.")
         }
         return String(localized: "Say this to start a hands-free turn. Tap to change it, or to add the spellings the recogniser writes it down as — a short phrase is matched exactly.")

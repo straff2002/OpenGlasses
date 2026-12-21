@@ -523,7 +523,7 @@ struct StatusIndicator: View {
         // through `@AppStorage` so the badge redraws when Settings changes it, and through the
         // same validator `Config` uses so an unusable stored value, or a former default, still
         // reads as the default name.
-        let name = persona?.name
+        let name = persona?.displayName
             ?? AssistantIdentity.sanitized(storedAssistantName)
                 .flatMap { AssistantIdentity.isDefaultName($0) ? nil : $0 }
             ?? AssistantIdentity.defaultName

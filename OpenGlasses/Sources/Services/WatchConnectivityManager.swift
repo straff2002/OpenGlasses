@@ -260,7 +260,7 @@ class WatchConnectivityManager: NSObject, ObservableObject {
             WatchPrivateWire.contextKey: PrivateConversationGate.isActive,
             "deviceName": appState.glassesService.deviceName ?? "",
             "batteryLevel": appState.glassesService.batteryLevel ?? 0,
-            "personas": Config.enabledPersonas.prefix(3).map { ["id": $0.id, "name": $0.name] },
+            "personas": Config.enabledPersonas.prefix(3).map { ["id": $0.id, "name": $0.displayName] },
             "accentColor": Config.accentColorName,
             "recentThreads": recentThreads,
             "quickActions": quickActions,
@@ -455,7 +455,7 @@ extension WatchConnectivityManager: WCSessionDelegate {
                     appState.wakeWordService.stopListening()
                     try? await Task.sleep(nanoseconds: 100_000_000)
                     await appState.handleWakeWordDetected()
-                    replyHandler(["status": "listening", "persona": persona.name])
+                    replyHandler(["status": "listening", "persona": persona.displayName])
                 } else {
                     replyHandler(["error": String(localized: "Persona not found")])
                 }

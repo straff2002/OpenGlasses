@@ -413,7 +413,7 @@ struct FieldAssistToursSection: View {
                     .frame(width: 32)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(persona.name).font(.body.weight(.medium)).foregroundStyle(Color(.label))
+                    Text(persona.displayName).font(.body.weight(.medium)).foregroundStyle(Color(.label))
                     Text(usable ? stopLine(plan) : (TourLock.summary(of: plan) ?? ""))
                         .font(.caption).foregroundStyle(.secondary)
                     if usable, TourLock.isSigned(plan), let term = TourLock.summary(of: plan) {

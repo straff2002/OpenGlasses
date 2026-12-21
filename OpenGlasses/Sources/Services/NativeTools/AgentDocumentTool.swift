@@ -67,7 +67,7 @@ struct AgentDocumentTool: NativeTool {
             for p in personas {
                 let model = await MainActor.run { Config.savedModels.first(where: { $0.id == p.modelId })?.name ?? "unknown" }
                 let hasSoul = p.soulOverride != nil ? "has custom soul" : "uses default soul"
-                lines.append("- [\(p.id)] \(p.name) (wake: \"\(p.wakePhrase)\", model: \(model), \(hasSoul))")
+                lines.append("- [\(p.id)] \(p.displayName) (wake: \"\(p.wakePhrase)\", model: \(model), \(hasSoul))")
             }
             return lines.joined(separator: "\n")
         }
@@ -140,7 +140,7 @@ struct AgentDocumentTool: NativeTool {
         switch action {
         case "read":
             let soul = personas[idx].soulOverride ?? "(using default soul — no custom override)"
-            return "## \(personas[idx].name) soul.md\n\n\(soul)"
+            return "## \(personas[idx].displayName) soul.md\n\n\(soul)"
 
         case "append":
             guard let content = args["content"] as? String else { return "Provide content." }
@@ -149,7 +149,7 @@ struct AgentDocumentTool: NativeTool {
             updated[idx].soulOverride = current + "\n\n" + content
             let saved = updated
             await MainActor.run { Config.setSavedPersonas(saved) }
-            return "Appended to \(personas[idx].name)'s soul."
+            return "Appended to \(personas[idx].displayName)'s soul."
 
         case "replace_section":
             guard let header = args["section_header"] as? String,
@@ -157,16 +157,16 @@ struct AgentDocumentTool: NativeTool {
                 return "Provide section_header and content."
             }
             guard let current = personas[idx].soulOverride else {
-                return "\(personas[idx].name) has no custom soul yet. Use append to create one."
+                return "\(personas[idx].displayName) has no custom soul yet. Use append to create one."
             }
             guard let replaced = replaceSection(in: current, header: header, newContent: content) else {
-                return "Section '\(header)' not found in \(personas[idx].name)'s soul."
+                return "Section '\(header)' not found in \(personas[idx].displayName)'s soul."
             }
             var updated = personas
             updated[idx].soulOverride = replaced
             let saved = updated
             await MainActor.run { Config.setSavedPersonas(saved) }
-            return "Replaced '\(header)' in \(personas[idx].name)'s soul."
+            return "Replaced '\(header)' in \(personas[idx].displayName)'s soul."
 
         default:
             return "Unknown action."
