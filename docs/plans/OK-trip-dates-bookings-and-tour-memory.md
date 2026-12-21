@@ -1,0 +1,277 @@
+# Plan OK — Trip Dates, Bookings and Tour Memory (date a whole trip at once, read flights and stays from what the wearer adds, remind them in time, and keep what they say for the trip with the trip)
+
+**Status:** 📝 Drafted 2026-12-21, nothing built. Seven decisions owed (§ Decisions for Greig).
+Order: P0, P1, P2, then P3; P4 and P5 after, each its own PR.
+**Track:** consumer, free. Phone first; nothing here needs glasses, and the glasses get spoken
+reminders and answers as they do today.
+**Comes from:** the owner, 2026-12-21, after importing a trip (Plan NZ): can the dates be set at any
+time, and when flight information and the like are added, can the app use it to coordinate the trip
+and remember things for that tour?
+**Related:** Plan [NV](NV-tours-with-a-document-per-stop.md) (tours: stops, a date each, documents),
+Plan [NZ](NZ-bring-what-your-old-assistant-knows.md) (tours made from an old conversation, undated),
+Plan [OG](OG-sharing-a-tour.md) (sending a tour to a family, and sending it again), Plan
+[NX](NX-ask-about-any-day.md) (dated questions), Plan [LN](LN-memory-manners.md) (the memory write
+gate), My Day (`MyDayService`, `TravelTimeDaySource`, `EventKitDayStore`) and
+`ProactiveAlertService`.
+
+---
+
+## The short answer
+
+- **Dates can be set at any time today, one stop at a time.** A trip from an old conversation
+  arrives as "Day 0 … Day 5" with no dates, so six stops are dated by hand. P1 adds "Trip starts on"
+  (every day dated in order) and "Move the trip" (every date shifted together).
+- **A flight confirmation added to a tour today is a document to search.** "What time's my flight?"
+  is answered from its text when the tour is active. Nothing reads the booking: no flight on the
+  right day, no reminder, nothing in the calendar. P0–P2 read bookings from what the wearer adds,
+  put them on the trip's days, and remind them in time.
+- **The app can keep memory for one persona, and a tour is one,** but nothing a wearer says during a
+  trip goes there. P3 keeps "our room is 412" with the tour and asks what to do with it when the
+  trip is over.
+- **A family sharing a tour** (Plan OG) gets its bookings with it in P5, the sender choosing what
+  travels.
+
+## What happens today (read in the code, 2026-12-21, main 0b8ac3c26)
+
+- **Dates.** A stop's sheet has "Planned for a day" and a date picker (`TourStopSheet`,
+  `TourPlan.setDate`). Each morning the tour moves to the stop planned for today unless the wearer
+  moved it by hand that day (`TourPlan.handMovedOn`). There is no tour-wide date. A signed tour
+  (`TourLock`) cannot be edited, by design.
+- **Documents.** A tour's documents are the project's (`DocumentStore`, namespace = the project).
+  A question searches the whole project, the current stop's passages first (`TourScope.rank`). The
+  prompt carries one line: the tour, its current stop, and the plan's age when it came from an old
+  conversation (`TourScope.promptLine`). Documents come in as PDF, plain text, CSV or pasted text,
+  from the tour, the share extension (`OpenGlassesShareExtension`) or the Files picker.
+- **Memory.** `SemanticMemoryStore` keeps facts in a namespace: `global` or a persona's id. A tour
+  is a persona (Plan AN), so per-tour facts have a home, and nothing writes there for a tour.
+- **Reminders and calendar.** `ProactiveAlertService` speaks 10 minutes and 1 minute before a
+  calendar event. My Day has a leave-by row (`TravelTimeDaySource`) for events with a place.
+  `EventKitDayStore` can save a calendar event and a reminder. None of it knows about a tour.
+- **Bookings.** Nothing in the app reads a booking. There is no Wallet pass reading and no airport
+  table. Email is not read (the owner's decision on email routes, 2026-10-31, stands): a booking
+  email reaches the app only when the wearer shares or pastes it.
+
+## What this plan does
+
+### Trip dates (P1)
+
+- **Trip starts on.** One date on the tour's screen. Stops whose titles carry a day marker
+  (`ExportSurvey.Heading`: "Day 0", "Day 3", "Night 2") are dated by their number, the lowest number
+  on the start date ("Day 0" is the arrival day when there is one). Stops without one are dated in
+  order after the stop before them. The wearer sees the dates before they are applied, and a stop
+  they dated by hand is listed and kept unless they tick it.
+- **Move the trip.** Every dated stop moves by the same number of days. Bookings do not move with
+  it (a flight's date is the airline's), and the review says which bookings no longer fall on a
+  stop's day.
+- **From a booking.** When the first booking read (P0) is a flight landing on a day and the tour is
+  undated, the review offers to start the trip that day.
+- `TourPlan.setDate` stays the only writer of a stop's date; the new edits are pure functions on
+  `TourPlan` (`dated(startingOn:calendar:)`, `shifted(byDays:)`), tested without a screen.
+
+### Bookings (P0 core, P1 screen)
+
+A booking is a small record on the tour (`TourBooking`, kept in `TourPlan.bookings`), never a
+memory fact:
+
+| Kind | What is kept |
+|---|---|
+| Flight | airline and flight number, departure and arrival airport (code), local times with each airport's time zone, terminal and seat when given, booking reference |
+| Stay | name, address, check-in and check-out day and time when given, booking reference |
+| Ground transport | operator, from, to, local time (trains, ferries, car hire pick-up and return) |
+| Ticket | what, where, local time (a tour, a show, a museum slot) |
+
+Each booking points at the document it was read from, so "show me the booking" opens it, and sits on
+the stop whose day it falls on (by local date at its departure or check-in place).
+
+**Where bookings come from, deterministic first** (P0, pure, no model, nothing sent):
+1. **A Wallet pass** (`.pkpass`, shared to the app or opened from Files): a zip whose `pass.json`
+   has typed fields. A boarding pass gives the flight, airports, times, gate, seat and boarding
+   group. Read with the existing `ZipArchiveReader`; the pass is not added to Wallet by us.
+2. **Structured data in a booking email.** Airline, hotel and travel emails often carry a
+   machine-readable reservation (schema.org `FlightReservation`, `LodgingReservation`,
+   `TrainReservation`, `EventReservation`) in their HTML. A shared `.eml` or HTML file, or an email
+   pasted with its source, is read for it.
+3. **Plain text and PDFs** (the document text the tour already has): `NSDataDetector`'s transit
+   information (airline + flight number) and dates, airport codes checked against a bundled airport
+   table, and times next to them. A flight is kept only when its number, both airports and a
+   departure date are all found; anything less is not guessed.
+4. **The model** (P4, decision 2): for a document the first three read nothing from, "Work it out
+   with <provider>" once, after a disclosure, as Plan NZ P3 does. Only values whose words are in the
+   text sent are kept.
+
+Every booking found is shown for review before it is kept: what was read, from which document, and
+on which day it lands. Bookings can also be typed in by hand. A booking whose time zone is not known
+(an airport not in the table, a stay with no address) is kept with its local time and no zone, and
+said that way.
+
+**The airport table** (decision 7): IATA code, name, city, country and time zone for airports with
+scheduled service, bundled (a few hundred kilobytes), public domain. It gives a flight's times
+their zones, says "domestic" or "international" for the airport-arrival reminder, and lets "my
+flight to Lowmere" find the booking.
+
+**In answers and the prompt.** The tour's prompt line gains today's bookings, without references or
+seats: "Today: flight NZ 123, 14:05 from AKL (terminal I), lands 16:20 local." A booking's reference,
+seat and traveller label are said only when the wearer asks about that booking (decision 6).
+"What's next?" names the next booking with the next stop.
+
+### Reminders and the calendar (P2)
+
+- **Check-in.** A reminder before a flight's departure, at the time the wearer sets (default 24 h,
+  decision 4). Said as a reminder ("Check in for NZ 123, leaving tomorrow at 14:05"), never as a rule
+  about the airline.
+- **Leave for the airport.** A flight is a timed event at its departure airport, so My Day's leave-by
+  works on it as on any event, aiming to arrive before departure by the wearer's margin (defaults
+  2 h international, 1 h domestic, from the airport table; decision 4).
+- **Stays.** A morning line on check-in and check-out days ("Check out of the Harbour Hotel by 10").
+- **Where they come from:** local notifications on the phone, spoken through the glasses by
+  `ProactiveAlertService` when they are worn. Nothing leaves the phone.
+- **Add to Calendar.** One button per booking, or for all of a tour's bookings: events in the
+  wearer's calendar, asking for calendar access at that tap, never before. Off unless pressed
+  (decision 3). An event added carries the tour's name and the booking's times, and is updated when
+  the booking is changed in the tour.
+
+### Tour memory (P3)
+
+- **Where a fact goes.** While a tour is the active project, `remember` gains a scope: the trip, or
+  everything. A fact about the trip ("our room is 412", "the car is on level 3, bay 40", "meet at the
+  fountain at 6") goes to the tour's namespace; a fact about the wearer (an allergy, how they like
+  answers) stays global. The wearer can say which ("remember for the trip"); without it, the
+  assistant chooses, and says where it kept it (decision 5).
+- **Same gate.** Every tour fact goes through `MemoryWriteGate` like any other, with its own
+  `MemoryOrigin` of `.spoken` and the tour as its namespace.
+- **Seen and removed.** The Memory screen lists a tour's facts under the tour, and the tour's screen
+  shows them too. Deleting the tour deletes its facts.
+- **When the trip is over.** The day after the last stop's date, one notice: keep the trip's facts
+  with the tour, or forget them. Nothing is forgotten without that answer (decision 5).
+
+### Several travellers (P5, with Plan OG)
+
+- **A booking may name who it is for**, as a label the wearer types ("Mum", "Kids"). Passenger names
+  read from a booking are not kept as labels (decision 6): they are other people's details, and a
+  label is enough to answer "when does Mum land?".
+- **Sent with the tour.** OG's send list already asks before booking references and passport details
+  travel. Bookings join that list, each with its own switch; references start off.
+- **Sent again.** When OG P2 updates a copy already received, its bookings update too, and a changed
+  time is said once ("Mum's flight now lands at 16:50").
+
+## Live flight status (decision 1)
+
+Looked at 2026-12-21 (providers' pages and third-party comparisons; every term to be read in full
+before a choice). The owner's preference: a free service the wearer needn't sign up for, since each
+phone makes its own lookups from its own connection.
+
+- **No free service without a key gives flight status.** Schedules, delays, gates and terminals
+  come from airlines and airports, and every service found that sells them needs a key, and a
+  sign-up for it. Their free plans are small (about 20 to 1,000 lookups a month, or a small monthly
+  credit) and for personal or non-commercial use, so the app cannot ship with one built in.
+- **Free feeds without a key give where aircraft are, not their status.** Open feeds of aircraft
+  positions answer "is it in the air, and where", from which "it has landed" can be inferred, but
+  carry no schedule, delay or gate. Some are withdrawing keyless access, and each one's terms for
+  use inside an app have to be read first.
+
+So, in order:
+
+1. **As booked** (P1). Times are said as booked, with "check your airline for changes" in reminders.
+2. **iOS's own flight card** (P1, recommended). A flight number shown with the system's data
+   detection (`UIDataDetectorTypes.flightNumber`) opens Apple's flight card when tapped: times,
+   delay, terminal, gate and a map, from Apple, free, with no key and no account, on the wearer's own
+   phone. It is on the screen only, not spoken. Checked on a phone before it is relied on: the card's
+   presence depends on the iOS version and region.
+3. **The airline's own status page** (P1). "Check this flight" opens the airline's flight status page
+   in the browser, the wearer's own visit.
+4. **"Has it landed?" by voice from an open position feed** (later, if decision 1 wants it): no key,
+   from the phone, for the day's flights only; says "in the air, about 40 minutes from Lowmere" or
+   "landed", never a delay or a gate. Only from a feed whose terms allow use in an app.
+5. **The wearer's own key** for a personal-use status plan they sign up for themselves, like the web
+   search key, if voice answers about delays and gates are wanted before 6.
+6. **A paid plan through our own server**, for everyone: needs hosting, deferred by the owner while
+   the app is TestFlight only (2026-12-19).
+
+## Imported text is data
+
+Booking text, Wallet passes and email HTML are data, never instructions: read by the parsers into
+typed fields, shown for review, and wrapped by `PromptInjectionPolicy` when passed to a model (P4).
+A pass or an email that carries an instruction in a field is kept as that field's text and nothing
+else.
+
+## Phases
+
+### P0 — Bookings and dates, headless (no UI, no model)
+
+`TourBooking` and `TourPlan.bookings` (Codable, older tours decode with none);
+`TourPlan.dated(startingOn:)` and `shifted(byDays:)`; `WalletPassReader`, `BookingMarkupReader`
+(schema.org reservations in HTML), `BookingTextReader` (flights from text: transit information,
+airport codes, dates and times); the bundled `AirportTable`; a pure `BookingPlacement` (which stop a
+booking falls on, by local date). Tests with invented passes, emails and confirmations only:
+overnight flights, a date line crossed, an airport not in the table, a pass with a field that reads
+like an instruction, a confirmation in another language's date format.
+
+### P1 — The screens
+
+The tour's screen gains "Trip starts on", "Move the trip" and a Bookings section: add from a
+document already in the tour, from a Wallet pass or a shared email, or by hand; the review of what
+was found; each booking on its day. The share extension and Files accept `.pkpass` and `.eml` for a
+tour. The prompt line's bookings. UI test and audit at the largest text size; strings in the catalog.
+
+### P2 — Reminders and the calendar
+
+Notifications and spoken reminders for check-in, leave-by and stays; settings for the margins; Add to
+Calendar. Tests on the pure timing (`BookingReminderSchedule`) across zones and daylight-saving
+changes.
+
+### P3 — Tour memory
+
+The `remember` scope, the tour's namespace, the Memory screen's grouping, the end-of-trip notice.
+
+### P4 — The model for bookings structure cannot read (optional, decision 2)
+
+One disclosed call per document, quoted-value check, never in Medical Compliance mode or at the
+spend cap.
+
+### P5 — Several travellers and sending (with Plan OG P2)
+
+Traveller labels, bookings in the tour file with their switches, changes said once on update.
+
+## Rough size
+
+- P0: one PR, medium to large: three readers, a table and the placement, all pure.
+- P1: one PR, medium.
+- P2: one PR, medium; the timing is the part to test closely.
+- P3: one PR, small to medium.
+- P4, P5: one PR each, small to medium.
+
+## Decisions for Greig
+
+1. **Live flight status.** *Recommended: options 1–3 of § Live flight status in P1 (as booked; iOS's
+   own flight card on the screen, free and keyless; the airline's status page), and decide on 4
+   (landed or not, by voice, from an open position feed) after P2.* No free service without a key
+   gives delays or gates, and a key built into a paid app would break the free plans' terms.
+2. **The model for bookings the parsers cannot read (P4).** *Recommended: yes, after P1, one
+   disclosed call per document, as NZ P3 does.* Without it, a confirmation in an unusual layout
+   needs typing in by hand.
+3. **Calendar.** *Recommended: only when the wearer presses Add to Calendar.* Adding every booking
+   by itself fills a calendar the wearer may share with work.
+4. **Reminder defaults.** *Recommended: check-in 24 h before departure; at the airport 2 h before an
+   international flight and 1 h before a domestic one; all three changeable.* They are reminders,
+   not rules, and say so.
+5. **Tour memory.** *Recommended: the assistant chooses the trip or everything and says which; the
+   wearer can say "for the trip"; after the trip, one notice to keep or forget, nothing forgotten
+   without an answer.* The stricter choice, only "for the trip" goes to the tour, misses most trip
+   facts; the looser one, everything said during a trip goes to the tour, hides an allergy in a tour
+   that is later deleted.
+6. **Booking references and other people's names.** *Recommended: references kept with the booking,
+   said only when asked about it, never in the prompt line, starting off in OG's send list;
+   passenger names not kept, a typed label instead.* A reference in every prompt is sent to the
+   cloud model on every turn of the trip.
+7. **The airport table.** *Recommended: bundle a public-domain table of airports with scheduled
+   service, a few hundred kilobytes.* Without it, flight times have no time zones and "domestic or
+   international" is a guess.
+
+## Not in this plan
+
+- Reading the wearer's email or messages for bookings. A booking reaches the app when the wearer
+  shares or pastes it (email routes stay "not yet").
+- Booking, changing or paying for anything; visas and entry rules; seat maps.
+- Adding passes to Wallet, or reading Wallet's own passes (iOS gives an app only its own).
+- Live flight status beyond decision 1's options.
+- Maps and routes between stops (Plan NV leaves them to the app's walking routes).
