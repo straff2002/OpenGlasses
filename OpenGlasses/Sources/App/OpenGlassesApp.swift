@@ -295,6 +295,9 @@ struct OpenGlassesApp: App {
         // The web mirror of the lens was retired (2026-11-23): delete its access token and its
         // preferences. Until it completes once.
         RetiredWebMirrorCleanup.run()
+        // Claude account sign-in was removed (2026-12-21): delete the tokens it left in the
+        // Keychain. Until it completes once.
+        RetiredClaudeSignInCleanup.run()
         // And the encounter log face recognition filled: its rows can't be told from ones the
         // wearer logged, so the log is emptied once; the people and their facts stay.
         RetiredFaceDataCleanup.eraseEncounterLog()
@@ -647,13 +650,14 @@ struct OpenGlassesApp: App {
                         return
                     }
                     // An add-on file (Plan GF P2): `.addon`, or JSON whose format tag says it is
-                    // one. Opened as a copy; the sheet decides, and nothing installs before it.
+                    // one. The sheet decides, and nothing installs before it.
                     if AddOnIngest.isAddOnFile(url) {
                         Task { @MainActor in appState.addOnInstall.openFile(url) }
                         return
                     }
                     if url.isFileURL, url.pathExtension.lowercased() == "json",
                        let data = AddOnIngest.readFile(url), AddOnIngest.looksLikeAddOn(data) {
+                        OpenedFileCopy.discard(url)
                         Task { @MainActor in appState.addOnInstall.receive(data, origin: .installed(via: .file)) }
                         return
                     }
@@ -663,7 +667,7 @@ struct OpenGlassesApp: App {
                         Task { @MainActor in appState.tourFiles.open(url) }
                         return
                     }
-                    // A team-learning bundle (Plan FP P3), opened as a copy like a job file. Any
+                    // A team-learning bundle (Plan FP P3), read once like a job file. Any
                     // JSON file reaches here; the intake refuses whatever is not a bundle, by name,
                     // and applies nothing from one that is until it is accepted.
                     if LearningBundleIntake.isCandidateFile(url) {
@@ -1394,7 +1398,14 @@ class AppState: ObservableObject, AppStateProtocol {
         #if !AVENKIN_PHONE_ONLY
         // Plan OC: with HeyCyan glasses chosen, Connect means them — one connect to the remembered
         // pair, and nothing of Meta's (no registration, no permission, no wait on Meta's link).
-        if !GlassesFamily.chosen.descriptor.usesMetaSDK {
+        // Voice-only glasses are iOS's to connect, so Connect says where (Plan MF P0).
+        switch GlassesFamily.chosen {
+        case .meta:
+            break
+        case .voiceOnly:
+            errorMessage = String(localized: "These glasses connect in the iPhone's Settings › Bluetooth, not from this app.")
+            return
+        case .heyCyan:
             if !HeyCyanGlassesSession.shared.connectRemembered() {
                 errorMessage = String(localized: "Pair your glasses first, in Settings › Devices & Privacy › Glasses.")
             }
@@ -2691,7 +2702,9 @@ class AppState: ObservableObject, AppStateProtocol {
             speak: { [weak self] line in
                 Task { await self?.speechService.speak(line, source: .job) }
             }))
-        tourFiles.connect(.live(store: documentStore))
+        tourFiles.connect(.live(store: documentStore, conversations: conversationStore) { [weak self] plan, id in
+            self?.setTour(plan, forPersonaId: id)
+        })
         // The blur the phone-sourced evidence goes through. Wired here rather than constructed
         // with the service, because `privacyFilter` is built alongside it and a filter that is
         // merely absent would fail every attachment closed.
@@ -3975,7 +3988,7 @@ class AppState: ObservableObject, AppStateProtocol {
         var tourTool = TourTool()
         tourTool.activeTour = { [weak self] in
             guard let persona = self?.activePersona, let plan = persona.tour else { return nil }
-            return (persona.id, persona.name, plan)
+            return (persona.id, persona.displayName, plan)
         }
         tourTool.save = { [weak self] plan, id in self?.setTour(plan, forPersonaId: id) }
         tourTool.allTours = { Config.enabledPersonas.compactMap { p in p.tour.map { (p.id, p.name, $0) } } }
@@ -4358,7 +4371,7 @@ class AppState: ObservableObject, AppStateProtocol {
         ProjectContextService.shared.configure(
             documentStore: documentStore,
             activeProjectId: { [weak self] in self?.activePersona?.id },
-            activeProjectName: { [weak self] in self?.activePersona?.name },
+            activeProjectName: { [weak self] in self?.activePersona?.displayName },
             activeTour: { [weak self] in self?.activePersona?.tour.flatMap { TourLock.isUsable($0) ? $0 : nil } }
         )
 
@@ -6174,7 +6187,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 self.registrationStateRaw = newState.rawValue
                 if newState.rawValue >= 3 {
                     // State 3 = fully registered
-                    UserDefaults.standard.set(true, forKey: "hasRegisteredWithMeta")
+                    Config.hasRegisteredWithMeta = true
                 }
             }
         }
@@ -6186,6 +6199,7 @@ class AppState: ObservableObject, AppStateProtocol {
         addDebugEvent("Initial registration state: \(initialState.rawValue)")
         registrationStateRaw = initialState.rawValue
         if initialState.rawValue >= 3 {
+            Config.hasRegisteredWithMeta = true
             PrivacyLog.device(.glasses, .alreadyRegistered)
         }
         #endif
@@ -9579,7 +9593,6 @@ class AppState: ObservableObject, AppStateProtocol {
             let fingerprint = CredentialNoticeLatch.Fingerprint(
                 provider: from.llmProvider, hasKey: CredentialGap.hasKey(from),
                 keyDigest: from.apiKey.trimmingCharacters(in: .whitespacesAndNewlines).hashValue,
-                claudeConnected: ClaudeOAuthService.shared.isConnected,
                 chatgptConnected: ChatGPTOAuthService.shared.isConnected,
                 googleConnected: GoogleOAuthService.shared.isConnected,
                 xaiConnected: XAIOAuthService.shared.isConnected)

@@ -40,6 +40,13 @@ final class TourDraftGroupTests: XCTestCase {
         try XCTUnwrap(TourDraftFlow.draft(conversations, tripTo: place, source: .chatGPT, calendar: calendar))
     }
 
+    /// For a trip the list is no plan: after the two day plans, it ranks with the conversation
+    /// that has none, and the newer of those comes first.
+    func testForATripOnlyDayPlansRank() {
+        XCTAssertEqual(TourDraftBuilder.bestPlanFirst([list, shortPlan, plan, chatter], calendar: calendar, byDay: true)
+            .map(\.id), [2, 1, 3, 0])
+    }
+
     func testTheBestPlanComesFirst() {
         let expected = [2, 1, 0, 3]
         XCTAssertEqual(TourDraftBuilder.bestPlanFirst([list, shortPlan, plan, chatter], calendar: calendar).map(\.id), expected,
@@ -65,7 +72,7 @@ final class TourDraftGroupTests: XCTestCase {
             .init(name: "Quillhaven weather", text: "Mild.\n\nWindy in June.", writtenOn: date("2026-04-10T09:01:30Z")),
         ], "the plan's own notes, then each other conversation, oldest first")
         XCTAssertFalse(made.mayAskModel, "the model is asked about one conversation only")
-        XCTAssertEqual(made.conversationIDs, [2, 1, 0, 3])
+        XCTAssertEqual(made.conversationIDs, [2, 1, 3, 0], "ranked by the trip's rule: the list is no plan")
     }
 
     func testNoReplyIsLostAndNoWearersWordIsKept() throws {
@@ -86,6 +93,33 @@ final class TourDraftGroupTests: XCTestCase {
         XCTAssertEqual(made.name, "Quillhaven")
         XCTAssertEqual(made.documents.map(\.name), ["Quillhaven ferry", "Quillhaven weather"])
         XCTAssertEqual(made.documents.map(\.text), ["Twice a day.", "Mild.\n\nWindy in June."])
+        XCTAssertFalse(made.mayAskModel)
+    }
+
+    /// The newest conversation is set out in sections and another by night: the nights are the
+    /// stops, and the sections are kept whole beside them.
+    func testTheStopsComeFromTheNightsAndNotTheSections() throws {
+        let sections = chat(5, "Quillhaven evenings", on: "2026-05-10",
+                            replies: ["# Getting around\nTrams.\n# Where to eat\nThe mill.\n# Questions for you\nHow long?"])
+        let nights = chat(6, "Quillhaven dinners", on: "2026-04-10",
+                          replies: ["## Night by night\n### Night 1 – The mill\nGrill.\n### Night 2 – The pier\nFish.\n## Distances\nShort."])
+        let made = try draft([sections, nights])
+        XCTAssertEqual(made.kind, .tour)
+        XCTAssertEqual(made.stops.map(\.title), ["Night 1 – The mill", "Night 2 – The pier"])
+        XCTAssertTrue(made.documents.contains { $0.name == "Quillhaven evenings" && $0.text.contains("# Questions for you") })
+        XCTAssertEqual(made.conversationIDs, [6, 5])
+    }
+
+    /// Neither conversation plans days (one in sections, one by week): no stops, each kept whole.
+    func testATripWithoutADayPlanIsAProjectOfItsConversations() throws {
+        let sections = chat(5, "Quillhaven allowances", on: "2026-05-10",
+                            replies: ["### What the rules say\nA daily rate.\n### Suggested next steps\nKeep receipts."])
+        let weeks = chat(7, "Quillhaven manners", on: "2026-04-10",
+                         replies: ["### Week 1 — Greetings\nBow.\n### Week 2 — Meetings\nListen."])
+        let made = try draft([sections, weeks])
+        XCTAssertEqual(made.kind, .project)
+        XCTAssertEqual(made.stops, [])
+        XCTAssertEqual(made.documents.map(\.name), ["Quillhaven manners", "Quillhaven allowances"])
         XCTAssertFalse(made.mayAskModel)
     }
 

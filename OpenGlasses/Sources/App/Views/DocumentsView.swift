@@ -80,7 +80,7 @@ struct DocumentsView: View {
     }
 
     private func projectName(for id: String) -> String {
-        Config.savedPersonas.first { $0.id == id }?.name ?? id
+        Config.savedPersonas.first { $0.id == id }?.displayName ?? id
     }
 
     private func ingest(name: String, text: String, sourceType: String) async {

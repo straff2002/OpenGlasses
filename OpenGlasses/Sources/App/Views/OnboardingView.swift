@@ -52,11 +52,6 @@ struct OnboardingView: View {
     /// Read once, so the list doesn't reorder under the user.
     private let chinaFirst = OnboardingProviderPolicy.prefersChinaReachableProvidersOnThisDevice
 
-    // Sign in with Claude (OAuth) — the no-API-key path for the Anthropic provider. Same
-    // service the model editor uses; a connected account means requests authenticate with
-    // the user's Claude subscription (`AnthropicAuth.resolveCredential` falls back to it
-    // whenever the saved model's key is empty).
-    @ObservedObject private var claudeOAuth = ClaudeOAuthService.shared
     @ObservedObject private var chatgptOAuth = ChatGPTOAuthService.shared
 
     /// Plan KA P1: what the key just saved can also do, shown once at the top of the next page.
@@ -728,19 +723,11 @@ struct OnboardingView: View {
         let provider = selectedProvider ?? .anthropic
         let needsKey = provider.requiresAPIKey
         let needsAccount = provider == .chatgpt   // no key at all — sign-in is the credential
-        let claudeConnected = provider == .anthropic && claudeOAuth.isConnected
 
         return VStack(spacing: 0) {
             List {
                 if needsKey {
-                    // Sign in with Claude — the subscription path; hides the key field once connected.
-                    if provider == .anthropic {
-                        claudeSignInSection
-                    }
-
-                    if !claudeConnected {
-                        accessKeySection(provider)
-                    }
+                    accessKeySection(provider)
 
                     // Model picker (shown after successful validation)
                     if keyValid && !availableModels.isEmpty {
@@ -792,7 +779,7 @@ struct OnboardingView: View {
                         .buttonStyle(.ogQuiet)
                     }
                 } else if needsKey {
-                    if keyValid || claudeConnected {
+                    if keyValid {
                         primaryButton("Continue") {
                             saveModel()
                             advance(from: .accessKey)
@@ -838,7 +825,6 @@ struct OnboardingView: View {
             return "There's nothing to paste — this one runs on your iPhone."
         }
         guard provider.requiresAPIKey else { return nil }
-        if provider == .anthropic { return "Sign in with your Claude account, or paste an API key" }
         let name = templateName.map { String(localized: String.LocalizationValue($0)) } ?? provider.displayName
         return "Paste your \(name) access key below"
     }
@@ -975,22 +961,6 @@ struct OnboardingView: View {
     }
 
     // MARK: - Account sign-in sections (shared OnboardingAccountSignInSection, BW P4)
-
-    private var claudeSignInSection: some View {
-        OnboardingAccountSignInSection(
-            service: claudeOAuth,
-            signInLabel: "Sign in with Claude",
-            caption: "Use your Claude subscription — no API key required.",
-            connectedCaption: "Requests use your Claude subscription — no API key needed.",
-            pasteInstructions: "Sign in in the browser, copy the code from the callback page, then paste it here.",
-            onConnected: { validateViaClaudeAccount() },
-            onSignedOut: {
-                keyValid = false
-                availableModels = []
-                selectedModelId = nil
-            }
-        )
-    }
 
     private var chatgptSignInSection: some View {
         OnboardingAccountSignInSection(
@@ -1701,7 +1671,7 @@ struct OnboardingView: View {
                     Text("Add smart glasses")
                         .font(.body)
                         .foregroundStyle(.primary)
-                    Text("Meta or HeyCyan glasses")
+                    Text("Meta glasses, HeyCyan glasses, or any pair that connects like a headset")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2122,9 +2092,9 @@ struct OnboardingView: View {
         guard let provider = selectedProvider else { return }
 
         // Basic format validation
-        if provider == .anthropic && !trimmed.hasPrefix("sk-ant-") {
-            validationError = String(localized: "Anthropic keys start with sk-ant-")
-            SessionAnnouncer.say(validationError ?? "", interrupts: true)
+        if provider == .anthropic, let problem = AnthropicAuth.keyProblem(trimmed) {
+            validationError = problem
+            SessionAnnouncer.say(problem, interrupts: true)
             return
         }
         if provider == .openai && !trimmed.hasPrefix("sk-") {
@@ -2180,9 +2150,6 @@ struct OnboardingView: View {
         }
     }
 
-    /// After a successful Claude sign-in: fetch the model list with the OAuth credential (an
-    /// empty key resolves to the connected account) and mark the provider ready to continue.
-    /// A failed listing still counts as valid — the account is connected; the default model works.
     /// After a successful ChatGPT sign-in, fetch the account-scoped Codex catalog. Model access
     /// follows the signed-in workspace, so a bundled allowlist would go stale and hide models the
     /// account can already use.
@@ -2203,28 +2170,6 @@ struct OnboardingView: View {
                     ?? ChatGPTOAuth.defaultModel
                 if models.isEmpty {
                     validationError = String(localized: "ChatGPT is connected, but its model list couldn't be loaded. You can continue with the current default and refresh models later in Settings.")
-                }
-            }
-        }
-    }
-
-    private func validateViaClaudeAccount() {
-        isValidating = true
-        validationError = nil
-        Task {
-            let models = await ModelFetcher.fetchModels(
-                provider: .anthropic,
-                apiKey: "",
-                baseURL: LLMProvider.anthropic.defaultBaseURL
-            )
-            await MainActor.run {
-                isValidating = false
-                keyValid = true
-                availableModels = models
-                if models.contains(where: { $0.id == LLMProvider.anthropic.defaultModel }) {
-                    selectedModelId = LLMProvider.anthropic.defaultModel
-                } else {
-                    selectedModelId = models.first?.id ?? LLMProvider.anthropic.defaultModel
                 }
             }
         }

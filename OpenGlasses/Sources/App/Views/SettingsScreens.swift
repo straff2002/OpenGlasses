@@ -427,7 +427,6 @@ struct AIPersonalitySettingsScreen: View {
                         badge: Self.modelAuthBadge(
                             provider: model.llmProvider,
                             hasKey: !model.apiKey.isEmpty,
-                            claudeConnected: ClaudeOAuthService.shared.isConnected,
                             chatgptConnected: ChatGPTOAuthService.shared.isConnected,
                             googleConnected: GoogleOAuthService.shared.isConnected,
                             xaiConnected: XAIOAuthService.shared.isConnected),
@@ -517,7 +516,7 @@ struct AIPersonalitySettingsScreen: View {
                     HStack {
                         Label("System Prompt", systemImage: "text.quote")
                         Spacer()
-                        Text(Config.savedPresets.first { $0.id == activePresetId }?.name ?? String(localized: "Default"))
+                        Text(Config.savedPresets.first { $0.id == activePresetId }?.displayName ?? String(localized: "Default"))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -650,7 +649,6 @@ struct AIPersonalitySettingsScreen: View {
                 let badge = Self.modelAuthBadge(
                     provider: model.llmProvider,
                     hasKey: !model.apiKey.isEmpty,
-                    claudeConnected: ClaudeOAuthService.shared.isConnected,
                     chatgptConnected: ChatGPTOAuthService.shared.isConnected,
                     googleConnected: GoogleOAuthService.shared.isConnected,
                     xaiConnected: XAIOAuthService.shared.isConnected)
@@ -683,8 +681,8 @@ struct AIPersonalitySettingsScreen: View {
     /// Pure. Mirrors the credential precedence the request builders use: an explicit key wins,
     /// then a connected account; on-device providers never involve either.
     static func modelAuthBadge(provider: LLMProvider, hasKey: Bool,
-                               claudeConnected: Bool, chatgptConnected: Bool,
-                               googleConnected: Bool, xaiConnected: Bool = false) -> ModelAuthBadge {
+                               chatgptConnected: Bool, googleConnected: Bool,
+                               xaiConnected: Bool = false) -> ModelAuthBadge {
         switch provider {
         case .local, .appleOnDevice:
             return ModelAuthBadge(label: String(localized: "On-device"), isReady: true)
@@ -696,11 +694,6 @@ struct AIPersonalitySettingsScreen: View {
             return googleConnected
                 ? ModelAuthBadge(label: String(localized: "Google account connected"), isReady: true)
                 : ModelAuthBadge(label: String(localized: "Not signed in"), isReady: false)
-        case .anthropic:
-            if hasKey { return ModelAuthBadge(label: String(localized: "Key set"), isReady: true) }
-            return claudeConnected
-                ? ModelAuthBadge(label: String(localized: "Claude account connected"), isReady: true)
-                : ModelAuthBadge(label: String(localized: "No account or key"), isReady: false)
         case .xai:
             if hasKey { return ModelAuthBadge(label: String(localized: "Key set"), isReady: true) }
             return xaiConnected
@@ -1052,8 +1045,10 @@ struct GlassesPrivacySettingsScreen: View {
     private var glasses: SettingPresentation { adminGate.presentation(.area(.glasses)) }
     private var requestRouting: SettingPresentation { adminGate.presentation(.area(.requestRouting)) }
 
+    @ObservedObject private var bluetoothAudio = BluetoothAudioPortMonitor.shared
+
     /// The chosen family's link in a word (Plan OC): Meta's phase for Meta's glasses, the HeyCyan
-    /// session's own reading for those.
+    /// session's own reading for those, the audio devices in view for voice-only glasses.
     private var glassesStatus: String {
         #if AVENKIN_PHONE_ONLY
         let heyCyan = HeyCyanLinkReading.nothingChosen
@@ -1061,7 +1056,11 @@ struct GlassesPrivacySettingsScreen: View {
         let heyCyan = HeyCyanGlassesSession.shared.linkReading
         #endif
         return GlassesFamilyStatus.rowStatus(family: GlassesFamily.chosen, metaPhase: appState.glassesPhase,
-                                             metaPaused: appState.glassesPaused, heyCyan: heyCyan)
+                                             metaPaused: appState.glassesPaused, heyCyan: heyCyan,
+                                             audioGlasses: .resolve(
+                                                ports: bluetoothAudio.ports,
+                                                chosenName: Config.chosenGlassesPortName,
+                                                metaLinkConnected: appState.glassesPhase.isConnected))
     }
 
     var body: some View {

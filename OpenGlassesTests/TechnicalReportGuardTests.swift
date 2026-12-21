@@ -55,6 +55,7 @@ final class TechnicalReportGuardTests: XCTestCase {
         "var motionProbe = MotionProbeLedger.Record()",
         "var captureButton = CaptureButtonLedger.Record()",
         "var heyCyan: HeyCyanReportRecord?",
+        "var audioGlasses: AudioGlassesReportRecord?",
         "case connected(battery: Int?, hasDisplay: Bool)",
         "case notConnected(GlassesReachability)",
         "case scroll, pages",

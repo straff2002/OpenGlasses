@@ -322,7 +322,7 @@ final class ExpertCardInbox: ObservableObject {
     func open(_ url: URL, onInvite: (Data) -> String? = { _ in nil }) -> String? {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        defer { Self.discardInboxCopy(url) }
+        defer { OpenedFileCopy.discard(url) }
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
         guard size <= ExpertCardCodec.maximumBytes, let data = try? Data(contentsOf: url) else {
             return ExpertCardCodec.describe(.tooLarge)
@@ -343,12 +343,5 @@ final class ExpertCardInbox: ObservableObject {
             pending = Pending(card: card, answering: answering)
             return nil
         }
-    }
-
-    private static func discardInboxCopy(_ url: URL) {
-        guard url.deletingLastPathComponent().lastPathComponent == "Inbox",
-              let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
-              url.standardizedFileURL.path.hasPrefix(documents.standardizedFileURL.path) else { return }
-        try? FileManager.default.removeItem(at: url)
     }
 }

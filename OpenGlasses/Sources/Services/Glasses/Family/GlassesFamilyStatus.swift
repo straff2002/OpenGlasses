@@ -146,7 +146,7 @@ enum GlassesFamilyStatus {
 
     /// The short status the Devices & Privacy row shows beside "Glasses".
     static func rowStatus(family: GlassesFamily, metaPhase: GlassesConnectionPhase, metaPaused: Bool,
-                          heyCyan: HeyCyanLinkReading) -> String {
+                          heyCyan: HeyCyanLinkReading, audioGlasses: AudioGlassesPresence) -> String {
         switch family {
         case .meta:
             if metaPaused { return String(localized: "Paused") }
@@ -158,7 +158,47 @@ enum GlassesFamilyStatus {
             }
         case .heyCyan:
             return heyCyanRow(heyCyan).status
+        case .voiceOnly:
+            return voiceOnlyRow(audioGlasses).status
         }
+    }
+
+    // MARK: Voice only
+
+    /// The pill for glasses that are a Bluetooth headset to us, or nil while none can be seen. Not
+    /// seen isn't the same as away: the audio session names the device playing now, so glasses
+    /// connected behind a pair of earbuds aren't in view, and the card doesn't guess.
+    ///
+    /// - Parameter couldDoMore: Meta's glasses are the chosen ones, so a pair heard over Bluetooth may
+    ///   have a camera that connecting it would reach.
+    static func voiceOnlyPill(_ presence: AudioGlassesPresence, couldDoMore: Bool,
+                              glassesSupported: Bool) -> Pill? {
+        guard glassesSupported, presence != .none else { return nil }
+        return Pill(word: String(localized: "Voice-only glasses"), tone: .ok, showsLiveDot: true, action: .hint,
+                    accessibilityHint: String(localized: "Double-tap for what these glasses can do."),
+                    hint: couldDoMore
+                        ? String(localized: "Your glasses are connected for voice. To use a glasses camera, connect them in Settings › Devices & Privacy › Glasses.")
+                        : String(localized: "You can talk and listen through these glasses. Photos and video use this iPhone's camera."))
+    }
+
+    /// The glasses settings' top row for voice-only glasses. Nothing to press: iOS connects them.
+    static func voiceOnlyRow(_ presence: AudioGlassesPresence) -> Row {
+        switch presence {
+        case .audioOnly(let portName):
+            return Row(status: String(localized: "Connected for voice"), detail: portName, action: nil, tone: .ok)
+        case .none:
+            return Row(status: String(localized: "Not in view"), detail: voiceOnlyNotSeenDetail, action: nil,
+                       tone: .quiet)
+        }
+    }
+
+    static let voiceOnlyNotSeenDetail = String(localized: "Turn the glasses on and connect them in the iPhone's Settings › Bluetooth. If other earbuds or a speaker are playing, the glasses show here once the sound moves to them.")
+
+    /// What to say while the microphone setting isn't the glasses', or nil when it is. Choosing the
+    /// glasses doesn't change that setting: it may be on the iPhone for a reason.
+    static func voiceOnlyMicrophoneNote(_ route: MicRoute) -> String? {
+        guard route != .glasses else { return nil }
+        return String(localized: "Microphone is set to \(route.label), so the app doesn't hear you through the glasses. To change that, choose Glasses Mic in Devices & Privacy › Hardware & Privacy.")
     }
 
     /// Why HeyCyan glasses are not connected. They never reconnect by themselves, so the first

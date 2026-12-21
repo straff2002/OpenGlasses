@@ -56,12 +56,55 @@ final class TourFileUITests: AccessibilityAuditCase {
         attach(app, "send")
     }
 
+    /// A document added to a tour somebody sent, from the tour's own screen, then given a stop.
+    func testAddingADocumentAndChoosingItsStop() {
+        let app = openFile()
+        tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
+        tap(element("tourFile.open", in: app), until: app.buttons["Send this tour"].firstMatch, named: "Open the tour", timeout: 30)
+        tap(reach("project.pasteText", in: app), until: app.textViews.firstMatch, named: "Paste text", timeout: 30)
+        app.textFields.firstMatch.tap()
+        app.textFields.firstMatch.typeText("Dinner booking")
+        app.textViews.firstMatch.tap()
+        app.textViews.firstMatch.typeText("The table is booked for eight by the river.")
+        let whole = element("tourPlacement.wholeTrip", in: app)
+        tap(app.buttons["Save"].firstMatch, until: whole, named: "Save", timeout: 60)
+        XCTAssertTrue(whole.isSelected, "a new document starts as the whole trip's")
+        audit(app, screen: "Where it belongs", deferring: [.secondaryCopyContrast, Self.barButton])
+
+        let second = app.buttons.matching(identifier: "tourPlacement.stop").element(boundBy: 1)
+        second.tap()
+        XCTAssertTrue(second.isSelected)
+        XCTAssertFalse(whole.isSelected)
+        attach(app, "where-it-belongs")
+        element("tourPlacement.done", in: app).tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Dinner booking' AND label CONTAINS 'In: Belém'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 15), "the document's row doesn't name its stop")
+        attach(app, "document-added")
+    }
+
     func testOpeningItAgainOffersTheOneThatIsHere() {
         let app = openFile()
         tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
         element("tourFile.close", in: app).tap()
         tap(app.buttons["tourFixture.open"], until: element("tourFile.existing", in: app), named: "Open it again", timeout: 30)
         _ = reach("tourFile.openExisting", in: app)
+    }
+
+    /// The same tour sent again with changes: they are listed first, then the one tour has them.
+    func testATourSentAgainUpdatesTheOneThatIsHere() {
+        let app = openFile()
+        tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
+        element("tourFile.close", in: app).tap()
+        tap(app.buttons["tourFixture.changed"], until: element("tourFile.existing", in: app), named: "Open it changed", timeout: 30)
+        let first = reach("tourFile.change", in: app)
+        XCTAssertTrue(first.label.contains("Belém by tram"), first.label)
+        attach(app, "what-changes")
+        audit(app, screen: "What changes", deferring: [.secondaryCopyContrast, Self.barButton])
+        tap(reach("tourFile.update", in: app), until: element("tourFile.updated", in: app), named: "Update", timeout: 60)
+        attach(app, "updated")
+        tap(element("tourFile.open", in: app), until: app.buttons["Send this tour"].firstMatch, named: "Open the tour", timeout: 30)
+        let stop = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Belém by tram'")).firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 15), "the tour doesn't have the new title")
     }
 
     func testAHostileTitleIsReplacedAndTheReviewSaysSo() {

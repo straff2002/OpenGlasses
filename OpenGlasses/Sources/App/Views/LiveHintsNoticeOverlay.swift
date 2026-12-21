@@ -70,7 +70,7 @@ struct LiveHintsFirstRunSheet: View {
                         } label: {
                             Text(LiveHintsCopy.firstRunContinue).frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.ogProminent)
                         Button {
                             service.dismissFirstRun()
                         } label: {

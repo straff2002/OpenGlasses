@@ -186,12 +186,12 @@ struct AgenticFeaturesView: View {
                     }
 
                     InfoToggle(
-                        title: "Run On-Device Model (experimental)",
+                        title: "Run On-Device Model",
                         isOn: Binding(
                             get: { Config.localAgentEnabled },
                             set: { Config.setLocalAgentEnabled($0) }
                         ),
-                        info: "Off by default. The bundled on-device (MLX) model is experimental and can crash during inference on some queries. When off, short spoken questions stay on your assistant's model even if an on-device model is picked here, unless Auto Model Routing is on. Turn on to use the on-device model for fast, offline tool calls — at the risk of instability."
+                        info: "Answers short spoken questions and runs tools on this phone, offline, with the downloaded model picked here. When off, they stay on your assistant's model even if an on-device model is picked here, unless Auto Model Routing is on."
                     )
                 } header: {
                     Text("Agent Model")

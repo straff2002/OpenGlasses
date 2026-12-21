@@ -12,6 +12,7 @@ struct PersonasView: View {
     @State private var newTour: Persona?
     @State private var importingProject = false
     @State private var importMessage: String?
+    @State private var removingTour: Persona?
     @EnvironmentObject private var appState: AppState
 
     var body: some View {
@@ -26,7 +27,7 @@ struct PersonasView: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(spacing: 6) {
-                                    Text(persona.name)
+                                    Text(persona.displayName)
                                         .foregroundStyle(Color(.label))
                                         .lineLimit(1)
                                     if !persona.enabled {
@@ -76,7 +77,13 @@ struct PersonasView: View {
                     .accessibilityLabel(spokenLabel(for: persona))
                     .accessibilityHint("Double-tap to edit")
                     .swipeActions(edge: .trailing) {
-                        if personas.count > 1 {
+                        if personas.count > 1, persona.tour != nil {
+                            // Asks first. The destructive role would take the row away before the answer.
+                            Button { removingTour = persona } label: {
+                                Label("Delete", systemImage: "trash")
+                            }
+                            .tint(.red)
+                        } else if personas.count > 1 {
                             Button(role: .destructive) {
                                 deletePersona(persona)
                             } label: {
@@ -127,7 +134,23 @@ struct PersonasView: View {
         // A tour added from its review belongs in this list at once: an edit here saves the whole
         // list, and an older copy would drop it.
         .onReceive(appState.tourFiles.$stage) { stage in
-            if case .added = stage { personas = Config.savedPersonas }
+            switch stage {
+            case .added, .updated: personas = Config.savedPersonas
+            default: break
+            }
+        }
+        .confirmationDialog("Remove this tour?", isPresented: Binding(get: { removingTour != nil },
+                                                                      set: { if !$0 { removingTour = nil } }),
+                            titleVisibility: .visible, presenting: removingTour) { tour in
+            Button("Remove tour and its documents", role: .destructive) { deletePersona(tour) }
+        } message: { tour in
+            if TourLock.isSigned(tour.tour) {
+                Text("It leaves this phone. To use it again you would need it from its issuer.")
+            } else if tour.tour?.share != nil {
+                Text("Its conversations stay in History. If this tour is sent to you again, they go back with it.")
+            } else {
+                Text("Its conversations stay in History. The tour and its documents can't be brought back.")
+            }
         }
         .alert("Project import", isPresented: .constant(importMessage != nil)) {
             Button("OK") { importMessage = nil }
@@ -208,7 +231,7 @@ struct PersonasView: View {
 
     /// The row as VoiceOver reads it: name (and whether it is off), wake phrase, model.
     private func spokenLabel(for persona: Persona) -> String {
-        let name = persona.name
+        let name = persona.displayName
         let phrase = persona.wakePhrase.isEmpty ? String(localized: "None") : persona.wakePhrase
         let model = modelName(for: persona.modelId)
         return persona.enabled
@@ -221,7 +244,7 @@ struct PersonasView: View {
     }
 
     private func presetName(for presetId: String) -> String {
-        Config.savedPresets.first { $0.id == presetId }?.name ?? String(localized: "Default")
+        Config.savedPresets.first { $0.id == presetId }?.displayName ?? String(localized: "Default")
     }
 }
 
@@ -311,7 +334,7 @@ struct PersonaEditorView: View {
                 Section {
                     Picker("System Prompt", selection: $selectedPresetId) {
                         ForEach(Config.savedPresets) { preset in
-                            Text(preset.name).tag(preset.id)
+                            Text(preset.displayName).tag(preset.id)
                         }
                     }
 
@@ -350,7 +373,7 @@ struct PersonaEditorView: View {
             }
             .onAppear {
                 if let p = persona {
-                    name = p.name
+                    name = p.displayName
                     wakePhrase = p.wakePhrase
                     wakeAlts = p.alternativeWakePhrases.joined(separator: ", ")
                     selectedModelId = p.modelId
@@ -392,7 +415,7 @@ struct PersonaEditorView: View {
             id: UUID().uuidString, name: "", wakePhrase: "", alternativeWakePhrases: [],
             modelId: "", presetId: "", enabled: true
         )
-        result.name = name.trimmingCharacters(in: .whitespaces)
+        result.rename(to: name)
         result.wakePhrase = wakePhrase.lowercased().trimmingCharacters(in: .whitespaces)
         result.alternativeWakePhrases = alts
         result.modelId = selectedModelId

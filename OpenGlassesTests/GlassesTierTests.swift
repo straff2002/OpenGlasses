@@ -4,6 +4,11 @@ import XCTest
 /// Plan CQ P0 — the device-tier model, and the widened glasses-name markers it rests on.
 final class GlassesTierTests: XCTestCase {
 
+    private func heard(_ names: [String]) -> AudioGlassesPresence {
+        .resolve(ports: names.map { BluetoothAudioPort(name: $0, type: .bluetoothHFP) }, chosenName: nil,
+                 metaLinkConnected: false)
+    }
+
     // MARK: - Tier resolution
 
     func testNoDeviceResolvesToNil() {
@@ -13,7 +18,7 @@ final class GlassesTierTests: XCTestCase {
         XCTAssertNil(GlassesTierPolicy.resolve(
             cameraCapabilities: nil,
             displayBackendActive: false,
-            audioPortNames: ["iPhone Microphone", "AirPods Pro"]
+            audioGlasses: heard(["iPhone Microphone", "AirPods Pro"])
         ))
     }
 
@@ -22,7 +27,7 @@ final class GlassesTierTests: XCTestCase {
             GlassesTierPolicy.resolve(
                 cameraCapabilities: nil,
                 displayBackendActive: false,
-                audioPortNames: ["Anko Camera Glasses"]
+                audioGlasses: heard(["Anko Camera Glasses"])
             ),
             .audioOnly
         )
@@ -33,7 +38,7 @@ final class GlassesTierTests: XCTestCase {
             GlassesTierPolicy.resolve(
                 cameraCapabilities: nil,
                 displayBackendActive: true,
-                audioPortNames: ["Even G2"]
+                audioGlasses: heard(["Even G2"])
             ),
             .displayOnly
         )
@@ -46,7 +51,7 @@ final class GlassesTierTests: XCTestCase {
             GlassesTierPolicy.resolve(
                 cameraCapabilities: .meta,
                 displayBackendActive: true,
-                audioPortNames: ["Ray-Ban Meta"]
+                audioGlasses: heard(["Ray-Ban Meta"])
             ),
             .camera
         )
@@ -66,7 +71,7 @@ final class GlassesTierTests: XCTestCase {
             GlassesTierPolicy.resolve(
                 cameraCapabilities: stillsOnly,
                 displayBackendActive: false,
-                audioPortNames: []
+                audioGlasses: heard([])
             ),
             .camera
         )
@@ -78,7 +83,7 @@ final class GlassesTierTests: XCTestCase {
         XCTAssertNil(GlassesTierPolicy.resolve(
             cameraCapabilities: .unavailable,
             displayBackendActive: false,
-            audioPortNames: ["AirPods Pro"]
+            audioGlasses: heard(["AirPods Pro"])
         ))
     }
 
@@ -114,6 +119,8 @@ final class GlassesTierTests: XCTestCase {
             "Bose QuietComfort Earbuds",
             "Jabra Elite 7",
             "Pixel Buds Pro",
+            "Pixel Buds 2a",
+            "Galaxy Buds3 FE",
             "Galaxy Buds3",
             "Soundcore Liberty 4",
             "iPhone Microphone",

@@ -24,7 +24,7 @@ import Foundation
 enum ExpertHandoverFile {
 
     static let fileExtension = "ogcase"
-    /// Declared in `Info.plist` beside the job file, opened as a copy.
+    /// Declared in `Info.plist` beside the job file.
     static let utiIdentifier = "com.openglasses.app.handover"
     static let mimeType = "application/vnd.openglasses.handover+zip"
     static let manifestName = "handover.json"
@@ -166,7 +166,7 @@ enum ExpertHandoverFile {
     static func receive(_ url: URL) -> Received {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        defer { discardInboxCopy(url) }
+        defer { OpenedFileCopy.discard(url) }
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
         guard size <= maximumBytes, let data = try? Data(contentsOf: url) else { return .refused(describe(.tooLarge)) }
         return received(data)
@@ -198,13 +198,6 @@ enum ExpertHandoverFile {
         guard data.count <= maximumBytes, let archive = ZipArchiveReader(data: data),
               let json = archive.entryData(named: manifestName, maximumUncompressedSize: maximumBytes) else { return nil }
         return header(of: json)?.kind
-    }
-
-    private static func discardInboxCopy(_ url: URL) {
-        guard url.deletingLastPathComponent().lastPathComponent == "Inbox",
-              let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
-              url.standardizedFileURL.path.hasPrefix(documents.standardizedFileURL.path) else { return }
-        try? FileManager.default.removeItem(at: url)
     }
 
     /// The fields read before the whole value, so a version this build does not know is named.

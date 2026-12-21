@@ -11,8 +11,7 @@ final class SessionAndGatewayHardeningTests: XCTestCase {
         super.setUp()
         savedMode = MedicalEgressGuard.currentMode
         MedicalEgressGuard.currentMode = { .off }
-        CloudConsentFixture.approveShared(["https://auth.openai.com", "https://console.anthropic.com",
-                                           "https://platform.claude.com"])
+        CloudConsentFixture.approveShared(["https://auth.openai.com"])
     }
 
     override func tearDown() {
@@ -55,8 +54,8 @@ final class SessionAndGatewayHardeningTests: XCTestCase {
 
     func testASignInStillExchangingWhenSignedOutIsDiscarded() async {
         let holder = InMemoryCredentialStore()
-        let service = ClaudeOAuthService(store: holder.store, session: HoldingTokenProtocol.session(),
-                                         refresher: SingleFlightRefresher())
+        let service = ChatGPTOAuthService(store: holder.store, session: HoldingTokenProtocol.session(),
+                                          refresher: SingleFlightRefresher())
         _ = service.beginSignIn()
         HoldingTokenProtocol.beforeReply = { service.signOut() }
 
@@ -95,7 +94,7 @@ private final class HoldingTokenProtocol: URLProtocol, @unchecked Sendable {
             Self.beforeReply?()
             let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
             client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-            client?.urlProtocol(self, didLoad: Data(OAuthRefreshFixture.tokenBody(access: "sk-ant-oat-fixture").utf8))
+            client?.urlProtocol(self, didLoad: Data(OAuthRefreshFixture.tokenBody(access: "access-fixture").utf8))
             client?.urlProtocolDidFinishLoading(self)
         }
     }

@@ -65,6 +65,11 @@ extension TourPlan {
         stops[index].documentIds.removeAll { $0 == documentId }
     }
 
+    /// Whether a document is in no stop, which makes it the whole trip's.
+    func isForWholeTrip(documentId: String) -> Bool {
+        !stops.contains { $0.documentIds.contains(documentId) }
+    }
+
     /// Takes a document out of every stop, as when it is deleted from the project.
     mutating func detachEverywhere(documentId: String) {
         for index in stops.indices { stops[index].documentIds.removeAll { $0 == documentId } }

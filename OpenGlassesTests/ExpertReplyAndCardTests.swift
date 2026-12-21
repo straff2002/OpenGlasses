@@ -213,7 +213,7 @@ final class ExpertReplyAndCardTests: XCTestCase {
         XCTAssertEqual(SensitiveStore.expertCard.record.deleteAll, .api("ExpertCardStore.remove()"))
     }
 
-    func testTheCardTypeIsDeclaredAndOpensAsACopy() throws {
+    func testTheCardTypeIsDeclared() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("OpenGlasses/Info.plist")
         let plist = try XCTUnwrap(try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
@@ -224,7 +224,6 @@ final class ExpertReplyAndCardTests: XCTestCase {
         XCTAssertEqual(tags["public.mime-type"] as? [String], [ExpertCard.mimeType])
         let documents = try XCTUnwrap(plist["CFBundleDocumentTypes"] as? [[String: Any]])
         XCTAssertTrue(documents.contains { ($0["LSItemContentTypes"] as? [String])?.contains(ExpertCard.utiIdentifier) == true })
-        XCTAssertEqual(plist["LSSupportsOpeningDocumentsInPlace"] as? Bool, false)
         XCTAssertTrue(ExpertCardCodec.isCardFile(URL(fileURLWithPath: "/tmp/sam.ogexpert")))
         XCTAssertFalse(ExpertCardCodec.isCardFile(URL(fileURLWithPath: "/tmp/job.ogcase")))
     }

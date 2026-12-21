@@ -26,7 +26,7 @@ swiftc "$opt" -parse-as-library -D RETRIEVAL_EVAL -target "$(uname -m)-apple-mac
   "$root/OpenGlassesTests/RetrievalEval/RetrievalEvalCore.swift" \
   "$root/OpenGlassesTests/RetrievalEval/RetrievalEvalRerank.swift" "$root/OpenGlassesTests/RetrievalEval/RerankOrder.swift" \
   "$root/OpenGlassesTests/RetrievalEval/EvalIntervals.swift" "$root/OpenGlassesTests/RetrievalEval/EvalOutcomes.swift" \
-  "$src/RAG/DocumentStore.swift" "$src/RAG/DocumentReconstructor.swift" "$src/RAG/DocumentChunker.swift" \
+  "$src/RAG/DocumentStore.swift" "$src/RAG/DocumentTextRebuild.swift" "$src/RAG/DocumentReconstructor.swift" "$src/RAG/DocumentChunker.swift" \
   "$src/RAG/Embedder.swift" "$src/RAG/EmbeddingBackend.swift" "$src/RAG/CoreMLEmbeddingBackend.swift" "$here/SearchModel.swift" "$src/RAG/EmbeddingVersion.swift" \
   "$src/RAG/PassageLocation.swift" "$src/RAG/EmbeddingScript.swift" \
   "$src/Vault/VaultRetriever.swift" "$root/Tools/LicenceIssuance/Sources/LicenceIssuance/VaultPackRules.swift" "$src/Vault/ClauseReference.swift" "$src/Vault/CodeTokenizer.swift" \

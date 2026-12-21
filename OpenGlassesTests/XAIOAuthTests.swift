@@ -240,8 +240,8 @@ final class XAIOAuthTests: XCTestCase {
 
     func testFormAcceptsAnXAIModelWithAKeyOrTheSignIn() {
         func ready(key: String = "", xai: Bool = false, others: Bool = false) -> Bool {
-            ModelFormValidation.credentialsReady(provider: .xai, apiKey: key, claudeConnected: others,
-                                                 chatgptConnected: others, googleConnected: others,
+            ModelFormValidation.credentialsReady(provider: .xai, apiKey: key, chatgptConnected: others,
+                                                 googleConnected: others,
                                                  xaiConnected: xai)
         }
         XCTAssertFalse(ready())
@@ -250,14 +250,14 @@ final class XAIOAuthTests: XCTestCase {
         XCTAssertFalse(ready(others: true), "another provider's sign-in is not an xAI credential")
         // The xAI sign-in reaches no other provider.
         XCTAssertFalse(ModelFormValidation.credentialsReady(
-            provider: .openai, apiKey: "", claudeConnected: false, chatgptConnected: false,
+            provider: .openai, apiKey: "", chatgptConnected: false,
             googleConnected: false, xaiConnected: true))
     }
 
     @MainActor
     func testModelRowBadgeForXAI() {
         func badge(key: Bool = false, xai: Bool = false) -> AIPersonalitySettingsScreen.ModelAuthBadge {
-            AIPersonalitySettingsScreen.modelAuthBadge(provider: .xai, hasKey: key, claudeConnected: true,
+            AIPersonalitySettingsScreen.modelAuthBadge(provider: .xai, hasKey: key,
                                                        chatgptConnected: true, googleConnected: true,
                                                        xaiConnected: xai)
         }

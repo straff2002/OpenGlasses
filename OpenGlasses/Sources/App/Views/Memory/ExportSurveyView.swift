@@ -134,7 +134,8 @@ struct ExportSurveyView: View {
         if !suggestions.isEmpty {
             Section {
                 ForEach(suggestions) { suggestion in
-                    opening(suggestion.conversationIDs, tripTo: suggestion.destination, identifier: identifier) {
+                    opening(suggestion.conversationIDs, isTrip: suggestion.kind == .trip, tripTo: suggestion.destination,
+                            identifier: identifier) {
                         row(title: suggestion.title,
                             dateLine: ExportSurveyWording.dateLine(suggestion.date,
                                                                    timing: ExportSurveyWording.timing(suggestion)),
@@ -201,12 +202,13 @@ struct ExportSurveyView: View {
     /// A row that opens the tour-or-project review of these conversations (P3), or the row alone
     /// when there is nowhere to make one or a conversation is missing.
     @ViewBuilder
-    private func opening<Label: View>(_ ids: [Int], tripTo destination: String? = nil, identifier: String,
+    private func opening<Label: View>(_ ids: [Int], isTrip: Bool = false, tripTo destination: String? = nil,
+                                      identifier: String,
                                       @ViewBuilder label: () -> Label) -> some View {
         let conversations = ids.compactMap { id in prepared.conversations.first { $0.id == id } }
         if let maker = session.projectMaker, !conversations.isEmpty, conversations.count == ids.count {
             NavigationLink {
-                TourDraftReviewView(conversations: conversations, tripTo: destination, source: prepared.kind,
+                TourDraftReviewView(conversations: conversations, isTrip: isTrip, tripTo: destination, source: prepared.kind,
                                     session: session, maker: maker)
             } label: {
                 label()

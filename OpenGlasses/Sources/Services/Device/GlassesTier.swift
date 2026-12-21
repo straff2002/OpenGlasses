@@ -48,7 +48,7 @@ enum GlassesTierPolicy {
     ///   - cameraCapabilities: the active camera backend's capabilities, or nil when no camera
     ///     backend is usable right now (unregistered SDK, glasses offline, simulator).
     ///   - displayBackendActive: whether a `GlassesDisplayBackend` is connected and rendering.
-    ///   - audioPortNames: names of the currently available Bluetooth audio input ports.
+    ///   - audioGlasses: whether glasses are in view as a Bluetooth headset (`AudioGlassesPresence`).
     /// - Returns: the tier, or nil when nothing glasses-like is connected at all — which is a
     ///   different statement from "connected but limited" and must not be collapsed into one.
     ///
@@ -58,16 +58,13 @@ enum GlassesTierPolicy {
     static func resolve(
         cameraCapabilities: CameraCapabilities?,
         displayBackendActive: Bool,
-        audioPortNames: [String]
+        audioGlasses: AudioGlassesPresence
     ) -> GlassesTier? {
         if let capabilities = cameraCapabilities,
            capabilities.stillCapture || capabilities.liveFrames {
             return .camera
         }
         if displayBackendActive { return .displayOnly }
-        if audioPortNames.contains(where: { MicRoutePolicy.looksLikeGlasses(portName: $0) }) {
-            return .audioOnly
-        }
-        return nil
+        return audioGlasses == .none ? nil : .audioOnly
     }
 }

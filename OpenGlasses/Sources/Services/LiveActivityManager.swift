@@ -61,7 +61,7 @@ class LiveActivityManager {
 
         let attributes = GlassesActivityAttributes(glassesName: glassesName)
         let personas = Config.enabledPersonas.prefix(3).map {
-            GlassesActivityAttributes.ContentState.PersonaButton(id: $0.id, name: $0.name)
+            GlassesActivityAttributes.ContentState.PersonaButton(id: $0.id, name: $0.displayName)
         }
         let initialState = GlassesActivityAttributes.ContentState(
             isConnected: false,
@@ -115,7 +115,7 @@ class LiveActivityManager {
         let snippet = Self.snippet(lastResponse,
                                    placeholder: PrivateConversationGate.placeholder(for: .liveActivitySnippet))
         let personas = Config.enabledPersonas.prefix(3).map {
-            GlassesActivityAttributes.ContentState.PersonaButton(id: $0.id, name: $0.name)
+            GlassesActivityAttributes.ContentState.PersonaButton(id: $0.id, name: $0.displayName)
         }
         let state = GlassesActivityAttributes.ContentState(
             isConnected: isConnected,

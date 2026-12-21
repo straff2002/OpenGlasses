@@ -430,6 +430,11 @@ suppressed finding is still visible in the run:
   the VoiceOver tree. Worth recording as a property of the tool: `.accessibilityHidden` fixes the
   user-facing problem without silencing the finding, and the two trees disagreeing is exactly why
   the overlay bug survived three phases of reading the code.
+  **Added 2026-12-21:** the app behind onboarding was in the VoiceOver tree after all, from two
+  seconds into every launch. The launch screen's own `.accessibilityHidden` around `MainView`
+  turned false and un-hid the tabs inside it. `MainView` now holds both covers in one modifier.
+  No UI test can hold this, because XCUITest reads the render tree too;
+  `AccessibilityCoverAndFillGuardTests` holds the source instead.
 
 Of these, the `.secondary` contrast, the system `Form` chrome and the hero card's chips are
 **catalogued, not dismissed**: they are real, they are app-wide, and they are the natural first

@@ -93,6 +93,47 @@ final class MicRoutePolicyTests: XCTestCase {
         XCTAssertNil(MicRoutePolicy.preferredInputIndex(for: .headset, ports: ports))
     }
 
+    // MARK: - Voice-only glasses (Plan MF P0)
+
+    private func input(_ route: MicRoute, _ names: [String], chosen: String? = nil, offered: Bool) -> Int? {
+        MicRoutePolicy.preferredInputIndex(for: route, ports: names.map { ($0, .bluetoothHFP) },
+                                           chosenGlassesName: chosen, glassesRouteOffered: offered)
+    }
+
+    /// The pair the wearer picked is the glasses' mic whatever it is called, and stops being a headset.
+    func testThePickedPairIsTheGlassesMic() {
+        let names = ["AirPods Pro", "XR-1042"]
+        XCTAssertNil(input(.glasses, names, offered: true))
+        XCTAssertEqual(input(.glasses, names, chosen: "XR-1042", offered: true), 1)
+        XCTAssertEqual(input(.headset, names, chosen: "XR-1042", offered: true), 0)
+        XCTAssertNil(input(.headset, ["XR-1042"], chosen: "XR-1042", offered: true))
+        XCTAssertEqual(input(.glasses, ["Old Glasses", "XR-1042"], chosen: "XR-1042", offered: true), 1,
+                       "before a pair known only by its name")
+        XCTAssertNil(input(.phone, names, chosen: "XR-1042", offered: true))
+    }
+
+    /// Where no glasses route is offered, Headset is the only way in for a pair named "glasses". Any
+    /// other Bluetooth mic still comes first.
+    func testHeadsetTakesGlassesOnlyWhereNoGlassesRouteExistsAndNothingElseIsThere() {
+        XCTAssertNil(input(.headset, ["Sam's Glasses"], offered: true))
+        XCTAssertEqual(input(.headset, ["Sam's Glasses"], offered: false), 0)
+        XCTAssertEqual(input(.headset, ["Sam's Glasses", "AirPods Pro"], offered: false), 1)
+        XCTAssertNil(input(.headset, [], offered: false))
+    }
+
+    /// The route read back must be the route that was asked for, or every turn repairs it again.
+    func testTheRouteReadBackAgreesWithTheRouteThatTookIt() {
+        func resolved(_ names: [String], chosen: String? = nil, offered: Bool) -> MicRoute? {
+            MicRoutePolicy.resolvedRoute(from: names.map { ($0, .bluetoothHFP) }, chosenGlassesName: chosen,
+                                         glassesRouteOffered: offered)
+        }
+        XCTAssertEqual(resolved(["Sam's Glasses"], offered: false), .headset)
+        XCTAssertEqual(resolved(["Sam's Glasses"], offered: true), .glasses)
+        XCTAssertEqual(resolved(["XR-1042"], offered: true), .headset)
+        XCTAssertEqual(resolved(["XR-1042"], chosen: "XR-1042", offered: true), .glasses)
+        XCTAssertNil(resolved([], offered: true))
+    }
+
     // MARK: - Config migration
 
     func testMicRouteMigratesFromLegacyBoolean() {

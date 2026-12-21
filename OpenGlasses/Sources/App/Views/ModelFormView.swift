@@ -37,8 +37,7 @@ struct ModelFormView: View {
     /// What was chosen when this was last read. Nil until it has been.
     @State private var localSelectionSeen: LocalModelID??
 
-    // Account sign-in state (Anthropic, ChatGPT and xAI — rendered via the shared OAuthSignInRows)
-    @ObservedObject private var claudeOAuth = ClaudeOAuthService.shared
+    // Account sign-in state (ChatGPT and xAI — rendered via the shared OAuthSignInRows)
     @ObservedObject private var chatgptOAuth = ChatGPTOAuthService.shared
     @ObservedObject private var googleOAuth = GoogleOAuthService.shared
     @ObservedObject private var xaiOAuth = XAIOAuthService.shared
@@ -135,15 +134,11 @@ struct ModelFormView: View {
         } else {
             // MARK: Cloud API key section
             Section {
-                if selectedProvider == .anthropic {
-                    OAuthSignInRows(
-                        service: claudeOAuth,
-                        signInLabel: "Sign in with Claude",
-                        connectedLabel: String(localized: "Claude account connected"),
-                        connectedCaption: "Requests use your Claude subscription unless an API key is set below.",
-                        pasteInstructions: "Sign in in the browser, copy the code shown on the callback page, then paste it here.",
-                        onChange: resetModelList
-                    )
+                if selectedProvider == .anthropic, RetiredClaudeSignInCleanup.needsKeyNotice(apiKey: apiKey) {
+                    Text("Signing in with a Claude account is no longer available. Add an API key to keep using Claude.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if selectedProvider == .chatgpt {
                     OAuthSignInRows(
@@ -179,7 +174,7 @@ struct ModelFormView: View {
 
                 // Account-sign-in providers have no key to paste.
                 if selectedProvider != .chatgpt && selectedProvider != .geminiVertex {
-                    SecretInputField(placeholder: anthropicKeyPlaceholder, text: $apiKey)
+                    SecretInputField(placeholder: keyPlaceholder, text: $apiKey)
                         .frame(minHeight: rowMinHeight)
                         .onChange(of: apiKey) { _, _ in resetModelList() }
                 }
@@ -638,17 +633,15 @@ struct ModelFormView: View {
     private var credentialsReady: Bool {
         ModelFormValidation.credentialsReady(
             provider: selectedProvider, apiKey: apiKey,
-            claudeConnected: claudeOAuth.isConnected,
             chatgptConnected: chatgptOAuth.isConnected,
             googleConnected: googleOAuth.isConnected,
             xaiConnected: xaiOAuth.isConnected
         )
     }
 
-    private var anthropicKeyPlaceholder: String {
+    private var keyPlaceholder: String {
         switch selectedProvider {
         case .custom: return String(localized: "API Key (optional for local servers)")
-        case .anthropic: return claudeOAuth.isConnected ? String(localized: "API Key (optional — account connected)") : String(localized: "API Key")
         case .xai: return xaiOAuth.isConnected ? String(localized: "API Key (optional — account connected)") : String(localized: "API Key")
         default: return String(localized: "API Key")
         }
