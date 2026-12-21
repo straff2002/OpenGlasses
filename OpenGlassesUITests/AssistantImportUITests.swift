@@ -23,6 +23,13 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         for _ in 0..<8 where !(target.exists && target.isHittable) { app.swipeUp() }
     }
 
+    /// After an audit, which draws the screen at other sizes, a row may have scrolled away in
+    /// either direction: look below, then above.
+    private func refind(_ target: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<6 where !(target.exists && target.isHittable) { app.swipeUp() }
+        for _ in 0..<12 where !(target.exists && target.isHittable) { app.swipeDown() }
+    }
+
     /// Scroll on until the row starts in the top half of the screen, clear of the Search bar, which
     /// at the largest text size covers most of a row that has only just appeared: a swipe across
     /// that row lands on Search.
@@ -513,15 +520,19 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         XCTAssertTrue(shared.label.contains("Already a tour: adds 1"), "The row doesn't say it is a tour: \(shared.label)")
         shared.tap()
 
+        // The three buttons, the last of them on screen: the list may not have drawn it yet.
         let suggested = app.buttons["tourDraft.addToSuggested"]
-        reveal(suggested, in: app)
-        awaitScreen(suggested, named: "The suggested tour's button", timeout: 20)
+        let makeNew = app.buttons["tourDraft.make"]
+        reveal(makeNew, in: app)
+        awaitScreen(makeNew, named: "The Make a new tour button", timeout: 20)
+        awaitScreen(suggested, named: "The suggested tour's button", timeout: 10)
         XCTAssertEqual(suggested.label, "Add to “\(PlantedTours.imported)”")
         XCTAssertEqual(app.buttons["tourDraft.addToTour"].label, "Add to another tour")
         XCTAssertEqual(app.buttons["tourDraft.make"].label, "Make a new tour")
         XCTAssertTrue(suggested.frame.minY < app.buttons["tourDraft.make"].frame.minY, "The suggested tour isn't first")
         audit(app, screen: "A trip that is already a tour", deferring: formDeferrals + [tourDraftPredictions])
 
+        refind(suggested, in: app)
         suggested.tap()
         let add = app.buttons["tourJoin.add"]
         awaitScreen(add, named: "The join's Add button", timeout: 20)
@@ -573,8 +584,12 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         awaitScreen(make, named: "The Make a new tour button", timeout: 20)
         XCTAssertEqual(make.label, "Make a new tour")
         XCTAssertFalse(app.buttons["tourDraft.addToSuggested"].exists, "A tour is suggested with no match")
+        // Second, below "Make a new tour": the list may not have drawn it yet.
         let addToTour = app.buttons["tourDraft.addToTour"]
+        reveal(addToTour, in: app)
+        awaitScreen(addToTour, named: "The Add to a tour button", timeout: 10)
         XCTAssertEqual(addToTour.label, "Add to a tour")
+        XCTAssertTrue(make.frame.minY < addToTour.frame.minY, "Make a new tour isn't first")
         addToTour.tap()
 
         let tours = app.descendants(matching: .any).matching(identifier: "tourJoin.tour")
@@ -586,6 +601,7 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         XCTAssertFalse(element(containing: PlantedTours.received, in: app).exists, "A received tour is listed")
         XCTAssertFalse(element(containing: PlantedTours.signed, in: app).exists, "A signed tour is listed")
         audit(app, screen: "Add to a tour, the list", deferring: formDeferrals)
+        refind(tours.element(boundBy: 0), in: app)
         tours.element(boundBy: 0).tap()
 
         let choice = app.buttons["Add this plan's days to the tour's stops"].firstMatch
@@ -622,11 +638,13 @@ final class AssistantImportUITests: AccessibilityAuditCase {
         for _ in 0..<16 where !(addToTour.exists && addToTour.isHittable) { app.swipeUp() }
         awaitScreen(addToTour, named: "The Add to a tour button", timeout: 20)
         audit(app, screen: "A tour from an old conversation, two buttons, largest text", deferring: formDeferrals)
+        refind(addToTour, in: app)
         addToTour.tap()
 
         let tour = app.descendants(matching: .any).matching(identifier: "tourJoin.tour").firstMatch
         awaitScreen(tour, named: "The list of tours", timeout: 20)
         audit(app, screen: "Add to a tour, the list, largest text", deferring: formDeferrals)
+        refind(tour, in: app)
         tour.tap()
 
         let adds = element("tourJoin.adds", in: app)
