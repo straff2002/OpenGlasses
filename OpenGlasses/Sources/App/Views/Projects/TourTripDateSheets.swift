@@ -38,7 +38,8 @@ struct TripStartSheet: View {
                 }
 
                 Section("Dates") {
-                    ForEach(dating.proposed, id: \.stopId) { proposal in
+                    // By position: a project file from elsewhere can repeat a stop's id.
+                    ForEach(Array(dating.proposed.enumerated()), id: \.offset) { _, proposal in
                         let title = tour.stops.first { $0.id == proposal.stopId }?.title ?? ""
                         if handDated.contains(proposal.stopId), let current = proposal.current {
                             Toggle(isOn: Binding(get: { replacing.contains(proposal.stopId) },
@@ -115,7 +116,7 @@ struct TripMoveSheet: View {
                 }
 
                 Section("Dates") {
-                    ForEach(moved.stops.filter { $0.date != nil }) { stop in
+                    ForEach(Array(moved.stops.filter { $0.date != nil }.enumerated()), id: \.offset) { _, stop in
                         LabeledContent {
                             Text(verbatim: stop.date.map(dayText) ?? "")
                         } label: {

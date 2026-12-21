@@ -59,6 +59,8 @@ enum LaunchState: String {
     case vaultSetup = "-OGUITestVaultSetup"
     /// The Memory screen over the run's own stores, with an invented paste ready to import (Plan NZ P1).
     case assistantImport = "-OGUITestAssistantImport"
+    /// With `assistantImport`, tours already on the phone for a trip to join (Plan NZ P6).
+    case assistantImportTours = "-OGUITestAssistantImportTours"
     /// The live-hints demo asks its first question and then stays as it is, for an audit.
     case liveHintsDemoHeld = "-OGUITestLiveHintsDemoHeld"
     /// The report screen on made-up reports (Plan NO P2).

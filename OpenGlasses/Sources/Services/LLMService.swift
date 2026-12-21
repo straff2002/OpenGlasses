@@ -616,7 +616,14 @@ class LLMService: ObservableObject {
         // Gemma-style templates have no separate system channel — this whole prompt is merged
         // into the model's first *user* turn, and a small model can flip roles and reply to
         // "OpenGlasses" instead of the wearer. Pin the speaker identity explicitly.
-        return prompt + "\n\n" + SpeakerLine.current(device: device, route: .onDevice)
+        prompt += "\n\n" + SpeakerLine.current(device: device, route: .onDevice)
+        // Last, where a small model weighs it most: which language to answer in, said in that
+        // language (`TurnReplyLanguage`). Nothing for English or a turn too short to read.
+        if let line = TurnReplyLanguage.line(
+            for: turn, clause: ReplyLanguagePolicy.clause(for: ReplyLanguagePolicy.directModeVoice())) {
+            prompt += "\n\n" + line
+        }
+        return prompt
     }
 
     /// The instructions for Apple's on-device model, built to fit its 4,096-token window
@@ -1110,6 +1117,16 @@ class LLMService: ObservableObject {
     /// another lookup. Cleared with the conversation.
     private(set) var toolExposureMemory: Set<String> = []
 
+    /// This turn's core set from the app's live state: the open field job, accessibility mode, a
+    /// sealed vault-only job, and (Plan OL P0) a tour that is the active project. One place, so the
+    /// declarations and the prompt's on-demand block always leave out the same tools.
+    private static func turnCoreToolNames() -> Set<String> {
+        ToolExposureCore.names(fieldJobActive: FieldToolProfile.fieldJobActive,
+                               accessibilityMode: Config.accessibilityModeEnabled,
+                               vaultOnly: VaultOnlyPolicy.jobIsSealed,
+                               tourActive: ProjectContextService.shared.tourActive)
+    }
+
     /// Decide this turn's exposure and log it — counts and tokens only.
     private func resolveToolExposure(config: ModelConfig, includeOpenClaw: Bool) -> ToolExposureTurn {
         let registry = nativeToolRouter?.registry
@@ -1120,9 +1137,7 @@ class LLMService: ObservableObject {
             : nil
         let window = ModelContextWindow.resolve(provider: provider, model: config.model,
                                                 baseURL: config.baseURL, chatGPTCatalogContext: catalogContext)
-        let core = ToolExposureCore.names(fieldJobActive: FieldToolProfile.fieldJobActive,
-                                          accessibilityMode: Config.accessibilityModeEnabled,
-                                          vaultOnly: VaultOnlyPolicy.jobIsSealed)
+        let core = Self.turnCoreToolNames()
         let decision = ToolExposurePolicy.decide(mode: Config.toolDefinitionsMode, available: available.names,
                                                  fullSetBytes: available.bytes, contextWindow: window?.tokens,
                                                  core: core, remembered: toolExposureMemory,
@@ -1148,9 +1163,7 @@ class LLMService: ObservableObject {
     private func onDemandToolGuide(for decision: ToolExposureDecision, nativeToolNames: [String],
                                    core: Set<String>? = nil) -> String? {
         guard decision.exposure == .core, let registry = nativeToolRouter?.registry else { return nil }
-        let core = core ?? ToolExposureCore.names(fieldJobActive: FieldToolProfile.fieldJobActive,
-                                                  accessibilityMode: Config.accessibilityModeEnabled,
-                                                  vaultOnly: VaultOnlyPolicy.jobIsSealed)
+        let core = core ?? Self.turnCoreToolNames()
         let native = registry.toolDescriptions(for: nativeToolNames.filter { decision.available.contains($0) && !core.contains($0) })
         let nativeSet = Set(nativeToolNames)
         let mcpNames = decision.available.subtracting(nativeSet).sorted()
@@ -2002,12 +2015,28 @@ class LLMService: ObservableObject {
         provider == .local || provider == .appleOnDevice
     }
 
+    /// The tools an active tour adds to the on-device list (Plan OL P0): moving through the tour,
+    /// and its documents. Both work with no signal (`OfflineToolPolicy`: `.local`), which is when a
+    /// turn lands on the phone. `document_knowledge` is here because nothing else brings a tour's
+    /// documents to an on-device turn: the prompt's Project Knowledge block only names the tool
+    /// (`ProjectScope.knowledgeHint`), and no passages are injected. Kept to two because a small
+    /// model chooses worse among many tools; the rest of the cloud travel set waits for a lookup.
+    nonisolated static let localTourTools: [String] = ["tour", "document_knowledge"]
+
     /// The on-device tool names for a turn: the reduced local set, narrowed further to what works
     /// without signal when the handoff put the turn on the phone. Pure.
+    ///
+    /// - Parameter tourActive: a tour is the active project. Its tools (`localTourTools`) lead the
+    ///   list, so a native turn's five-tool cut (`LocalNativeToolPolicy.nativeToolNames`, which keeps
+    ///   the given order after the tools the turn's words name) still offers "next stop".
     nonisolated static func localToolNames(registered: [String], offlineHandoff: Bool,
-                                          libraryHasManuals: Bool = false) -> [String] {
+                                          libraryHasManuals: Bool = false,
+                                          tourActive: Bool = false) -> [String] {
         let manualTools: Set<String> = libraryHasManuals ? ["manual_lookup", "table_lookup", "manual_figure", "show_source"] : []
-        let local = registered.filter { localSafeTools.contains($0) || manualTools.contains($0) }
+        let tourTools = tourActive ? localTourTools.filter { registered.contains($0) } : []
+        let local = tourTools + registered.filter {
+            (localSafeTools.contains($0) || manualTools.contains($0)) && !tourTools.contains($0)
+        }
         return offlineHandoff ? OfflineToolPolicy.offlineNames(local) : local
     }
 
@@ -6499,7 +6528,8 @@ class LLMService: ObservableObject {
             let registered = VaultOnlyPolicy.jobIsSealed ? VaultOnlyPolicy.unsealed(router.registry.toolNames) : router.registry.toolNames
             let everyday = Self.localToolNames(registered: registered,
                                                offlineHandoff: offlineHandoffTurn,
-                                               libraryHasManuals: PersonalManualLibrary.permitted && !PersonalManualLibrary.shared.manuals.isEmpty)
+                                               libraryHasManuals: PersonalManualLibrary.permitted && !PersonalManualLibrary.shared.manuals.isEmpty,
+                                               tourActive: ProjectContextService.shared.tourActive)
             // Plan MQ P1: the Field Assist tools for a qualified model, or one under qualification.
             let fieldTools = Self.localFieldToolsOffered(modelID: selectedID.rawValue, runtime: installation.runtime)
             let definitionBudget = toolTurnWindow.map {

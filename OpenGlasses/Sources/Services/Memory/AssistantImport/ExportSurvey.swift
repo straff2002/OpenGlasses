@@ -123,6 +123,10 @@ struct ExportSurvey: Equatable, Sendable {
         /// return visits, shared title, long.
         let signals: [Signal]
         let score: Int
+        /// A trip's place, as `ExportSurvey.Destination.key` (case and accents folded), when
+        /// its title names one; the same for one conversation as for several (Plan NZ P6, which
+        /// matches it with the places a tour was imported for). Nil for a project.
+        var destinationKey: String? = nil
         /// Where a trip of several conversations goes, which is also its title; nil for one
         /// conversation and for a project.
         var destination: String? { kind == .trip && conversationIDs.count > 1 ? title : nil }

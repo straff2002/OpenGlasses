@@ -71,6 +71,44 @@ enum ShippedNames {
         "preset-golf-caddy": "Golf Caddy",
     ]
 
+    /// What a Chinese speaker can say to start a shipped mode: a short "… 模式" and the mode's
+    /// Chinese name, in Traditional then Simplified.
+    ///
+    /// The listener runs a recogniser in the wearer's language, and a Chinese one writes Han, so
+    /// "hey museum" is only matched when it happens to come out in Latin letters. These are matched
+    /// whatever language the app is in, as the recogniser may be Chinese when the app is not. The
+    /// matcher compares text, and the two scripts differ (館/馆), so both are listed. Each is four
+    /// characters or more, above the matcher's three-character floor inside a sentence.
+    static let chineseModePhrases: [String: (traditional: [String], simplified: [String])] = [
+        "mode-museum-guide": (["博物館模式", "博物館導覽"], ["博物馆模式", "博物馆导览"]),
+        "mode-reading-assistant": (["閱讀模式", "閱讀助手"], ["阅读模式", "阅读助手"]),
+        "mode-accessibility": (["無障礙模式", "無障礙助手"], ["无障碍模式", "无障碍助手"]),
+        "mode-travel-guide": (["旅遊模式", "旅遊導覽"], ["旅游模式", "旅游导览"]),
+        "mode-shopping-assistant": (["購物模式", "購物助手"], ["购物模式", "购物助手"]),
+        "mode-nature-guide": (["自然模式", "自然導覽"], ["自然模式", "自然导览"]),
+        "mode-meeting-assistant": (["會議模式", "會議助手"], ["会议模式", "会议助手"]),
+        "mode-language-tutor": (["語言模式", "語言導師"], ["语言模式", "语言导师"]),
+        "mode-cooking-assistant": (["烹飪模式", "烹飪助手", "做菜模式"], ["烹饪模式", "烹饪助手", "做菜模式"]),
+        "mode-wine-sommelier": (["品酒模式", "侍酒師模式"], ["品酒模式", "侍酒师模式"]),
+        "mode-clinical-assistant": (["臨床模式", "臨床助手"], ["临床模式", "临床助手"]),
+        "mode-nutrition-analyzer": (["營養模式", "營養分析"], ["营养模式", "营养分析"]),
+        "mode-fitness-coach": (["健身模式", "健身教練"], ["健身模式", "健身教练"]),
+        "mode-golf-caddy": (["高爾夫模式", "高爾夫桿弟"], ["高尔夫模式", "高尔夫球童"]),
+        "mode-feynman": (["研究模式", "研究員模式"], ["研究模式", "研究员模式"]),
+    ]
+
+    /// A shipped mode's Chinese phrases, both scripts, with the phone's script first; none for
+    /// any other persona.
+    static func chinesePhrases(modeId: String,
+                               script: Config.ChineseScript = Config.preferredChineseScript) -> [String] {
+        guard let phrases = chineseModePhrases[modeId] else { return [] }
+        let ordered = script == .simplified
+            ? phrases.simplified + phrases.traditional
+            : phrases.traditional + phrases.simplified
+        var seen = Set<String>()
+        return ordered.filter { seen.insert($0).inserted }
+    }
+
     /// A mode's name to show. Translated only while the stored name is the shipped one: a renamed
     /// mode keeps its id, and a persona the wearer made has an id of its own, so in both cases
     /// what they typed is returned untouched.

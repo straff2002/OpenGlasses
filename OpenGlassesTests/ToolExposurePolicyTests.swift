@@ -189,7 +189,7 @@ final class ToolExposurePolicyTests: XCTestCase {
 
     func testEveryCoreNameIsARealTool() throws {
         let declared = try Self.declaredToolNames()
-        let all = ToolExposureCore.everyday.union(ToolExposureCore.accessibility)
+        let all = ToolExposureCore.everyday.union(ToolExposureCore.accessibility).union(ToolExposureCore.travel)
         XCTAssertEqual(all.subtracting(declared).sorted(), [], "a core name must be a tool that exists")
     }
 
@@ -201,6 +201,52 @@ final class ToolExposurePolicyTests: XCTestCase {
         XCTAssertTrue(FieldToolProfile.names.isSubset(of: job), "a field job keeps its whole profile in core")
         let sight = ToolExposureCore.names(fieldJobActive: false, accessibilityMode: true)
         XCTAssertTrue(ToolExposureCore.accessibility.isSubset(of: sight))
+    }
+
+    // MARK: - An active tour (Plan OL P0)
+
+    func testAnActiveTourAddsTheTravelSet() {
+        XCTAssertEqual(ToolExposureCore.travel, ["tour", "document_knowledge", "translate_sign_menu",
+                                                 "ask_local_phrase", "convert_currency", "live_translate"])
+        let plain = ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false)
+        let toured = ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false, tourActive: true)
+        XCTAssertTrue(ToolExposureCore.travel.isSubset(of: toured), "\"next stop\" needs no lookup on a tour")
+        XCTAssertEqual(toured.subtracting(plain), ToolExposureCore.travel.subtracting(ToolExposureCore.everyday),
+                       "a tour adds the travel set and nothing else")
+        XCTAssertTrue(plain.isSubset(of: toured), "a tour takes nothing away")
+    }
+
+    func testWithoutATourTheCoreSetIsUnchanged() {
+        let plain = ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false)
+        XCTAssertEqual(plain, ToolExposureCore.everyday, "a wearer without an active tour sees no change")
+        XCTAssertEqual(ToolExposureCore.names(fieldJobActive: false, accessibilityMode: false, tourActive: false), plain)
+        for name in ["tour", "translate_sign_menu", "ask_local_phrase", "convert_currency", "live_translate",
+                     "document_knowledge"] {
+            XCTAssertFalse(plain.contains(name), name)
+        }
+    }
+
+    func testATourStacksWithTheOtherModes() {
+        let all = ToolExposureCore.names(fieldJobActive: true, accessibilityMode: true, tourActive: true)
+        XCTAssertTrue(FieldToolProfile.names.isSubset(of: all))
+        XCTAssertTrue(ToolExposureCore.accessibility.isSubset(of: all))
+        XCTAssertTrue(ToolExposureCore.travel.isSubset(of: all))
+    }
+
+    func testAVaultOnlyJobStillSealsWhatATourWouldAdd() {
+        let sealed = ToolExposureCore.names(fieldJobActive: true, accessibilityMode: false, vaultOnly: true,
+                                            tourActive: true)
+        XCTAssertEqual(sealed.filter { VaultOnlyPolicy.isSealed(tool: $0) }.sorted(), [])
+        let open = ToolExposureCore.names(fieldJobActive: true, accessibilityMode: false, tourActive: true)
+        XCTAssertEqual(sealed, open.filter { !VaultOnlyPolicy.isSealed(tool: $0) })
+    }
+
+    func testTheTravelToolsAreRealAndClassifiedForNoSignal() throws {
+        let declared = try Self.declaredToolNames()
+        XCTAssertEqual(ToolExposureCore.travel.subtracting(declared).sorted(), [])
+        for name in ToolExposureCore.travel {
+            XCTAssertNotNil(OfflineToolPolicy.availability(of: name), name)
+        }
     }
 
     func testTheCoreSetIsAFractionOfTheRegistry() {

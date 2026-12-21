@@ -37,6 +37,11 @@ struct ExportConversation: Equatable, Sendable, Identifiable {
     /// The thread the wearer saw, in order. Tool output, system text and anything that is not
     /// text are not turns.
     let turns: [Turn]
+    /// The conversation's own id in the export (ChatGPT `conversation_id`, Claude `uuid`), which
+    /// stays the same from one export to the next (Plan NZ P6). A tour made or joined from it
+    /// records it, so a later import knows the conversation is already in. Nil when the export
+    /// gives none: such a conversation is never taken for one already in.
+    var exportId: String? = nil
 
     /// The latest moment the export gives for this conversation: its update time, its last turn,
     /// or its creation, whichever is latest.
@@ -244,8 +249,17 @@ enum ExportConversationReader {
         let conversation = ExportConversation(id: id, title: object["title"] as? String ?? "",
                                               created: seconds(object["create_time"]),
                                               updated: seconds(object["update_time"]),
-                                              turns: turns.turns)
+                                              turns: turns.turns,
+                                              exportId: ownId(object["conversation_id"]) ?? ownId(object["id"]))
         return (conversation, turns.cut)
+    }
+
+    /// An id as the export writes it: a string with something in it, one line, at most 200
+    /// characters. Anything else is no id.
+    static func ownId(_ value: Any?) -> String? {
+        guard let text = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !text.isEmpty, text.count <= 200, !text.contains(where: \.isNewline) else { return nil }
+        return text
     }
 
     private static func chatGPTRole(_ message: [String: Any]) -> ExportConversation.Turn.Role? {
@@ -309,7 +323,7 @@ enum ExportConversationReader {
         let conversation = ExportConversation(id: id, title: object["name"] as? String ?? "",
                                               created: isoDate(object["created_at"]),
                                               updated: isoDate(object["updated_at"]),
-                                              turns: turns.turns)
+                                              turns: turns.turns, exportId: ownId(object["uuid"]))
         return (conversation, turns.cut)
     }
 

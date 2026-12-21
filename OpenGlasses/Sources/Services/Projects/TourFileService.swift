@@ -71,6 +71,8 @@ final class TourFileService: ObservableObject {
         var removeDocuments: @MainActor (_ namespace: String) -> Void = { _ in }
         var addPersona: @MainActor (Persona) -> Void = { Config.addPersona($0) }
         var newId: @MainActor () -> String = { UUID().uuidString }
+        /// The clock, for the day a received tour arrived (`TourPlan.receivedOn`).
+        var now: @MainActor () -> Date = { Date() }
         /// Every document of a project, with its text.
         var documents: @MainActor (_ namespace: String) -> [TourSending.Source] = { _ in [] }
         var forgetDocument: @MainActor (String) -> Void = { _ in }
@@ -272,6 +274,8 @@ final class TourFileService: ObservableObject {
         // Asked again: another persona may have taken the phrase since the review opened.
         persona.wakePhrase = wakePhrase(named: tour.name) ?? ""
         persona.tour = tour.plan(newIds: pending.newIds, asSecondCopy: pending.asSecondCopy)
+        // The sender's tour, whichever copy: an import never joins it (Plan NZ P6).
+        persona.tour?.receivedOn = seams.now()
         seams.addPersona(persona)
         if let tourId = persona.tour?.share?.tourId { seams.forgetRemoved(tourId) }
         seams.setUnfinished(nil)

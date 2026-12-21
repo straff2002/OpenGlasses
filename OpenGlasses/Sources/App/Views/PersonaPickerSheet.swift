@@ -617,9 +617,9 @@ struct ModeTemplatePreview: View {
             // MARK: Details
             Section {
                 LabeledContent("Wake Phrase", value: "\"\(template.wakePhrase)\"")
-                if !template.alternativeWakePhrases.isEmpty {
+                if !template.listedAlternatives().isEmpty {
                     LabeledContent("Alternatives") {
-                        Text(template.alternativeWakePhrases.map { "\"\($0)\"" }.joined(separator: ", "))
+                        Text(template.listedAlternatives().map { "\"\($0)\"" }.joined(separator: ", "))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
