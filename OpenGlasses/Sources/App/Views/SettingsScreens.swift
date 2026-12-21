@@ -1220,6 +1220,7 @@ struct GlassesPrivacySettingsScreen: View {
 
 /// Theme, accent colour, and languages (always visible, including Simple Mode).
 struct LookFeelSettingsScreen: View {
+    @ObservedObject var appState: AppState
     @AppStorage("accentColorName") private var accentColorName: String = AppAccent.defaultPresetID
     // Default is "system": an app that arrives following the phone's own appearance is the
     // one that feels like it belongs on it. Kept in sync with `MainView` and `SettingsView`.
@@ -1322,6 +1323,8 @@ struct LookFeelSettingsScreen: View {
             } footer: {
                 Text("Theme, accent colour, and which languages the assistant speaks and understands.")
             }
+
+            ExperimentalSection(appState: appState, area: .lookAndFeel)
         }
         .navigationTitle("Look & Feel")
         .ogFormStyle()

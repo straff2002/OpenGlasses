@@ -23,6 +23,7 @@ struct StatusIndicator: View {
     /// The open Field Assist job, for the job pill. Observed so pausing, resuming or ending the
     /// job from anywhere — the Job tab, a voice turn, a relaunch — redraws the card.
     @ObservedObject private var fieldSessions = FieldSessionService.shared
+    @ObservedObject private var characterStore = CharacterStore.shared
     /// Plan NH: the daily allowance's "n min left today" line.
     @ObservedObject private var allowance = AllowanceService.shared
     #if !AVENKIN_PHONE_ONLY
@@ -63,7 +64,7 @@ struct StatusIndicator: View {
             listeningEnabled: appState.listeningEnabled, pushToTalk: pushToTalk)
         return Button { showDetails = true } label: {
             HStack(spacing: 10) {
-                Group {
+                characterOr(side: min(max(36, statusTile * 0.7), 54)) {
                     if iconName == "AvenkinMark" { LogoIcon(size: 24) }
                     else { Image(systemName: iconName).font(.title3) }
                 }
@@ -292,7 +293,7 @@ struct StatusIndicator: View {
                 .fill(ringColor.opacity(OGTheme.Opacity.accentPillFill))
                 .accessibilityHidden(true)
             StatusMarkRing(glasses: appState.glassesService, color: ringColor)
-            Group {
+            characterOr(side: side * 0.78) {
                 if iconName == "AvenkinMark" {
                     LogoIcon(size: min(statusGlyph, 28 * 1.5))
                 } else {
@@ -308,6 +309,54 @@ struct StatusIndicator: View {
             .accessibilityHidden(true)
         }
         .frame(width: side, height: side)
+    }
+
+    // MARK: - The wearer's character (Plan OJ)
+
+    /// The wearer's own character in the mark's place, or `symbol` when they have none, at work or in
+    /// Medical Compliance.
+    @ViewBuilder
+    private func characterOr<Symbol: View>(side: CGFloat, @ViewBuilder symbol: () -> Symbol) -> some View {
+        if CharacterVisibility.shows(on: characterStore.isOn, hasSticker: !characterStore.character.isEmpty,
+                                     fieldAssistOn: Config.fieldAssistActive,
+                                     jobOpen: fieldSessions.activeSession != nil,
+                                     medical: Config.hipaaMode) {
+            let drawn = symbol()
+            CharacterStatusMark(card: characterSignals, side: side, answersOffline: answersOffline,
+                                store: characterStore, confirmations: appState.toolConfirmationCoordinator,
+                                reachability: appState.reachability, walking: appState.walkingRoute,
+                                activity: appState.speechService.playbackActivity) { drawn }
+        } else {
+            symbol()
+        }
+    }
+
+    /// The signals this card already draws its words from, so the two never disagree.
+    private var characterSignals: CharacterSignals {
+        var now = CharacterSignals()
+        now.thinking = appState.isProcessing
+        now.muted = appState.micMuted
+        now.resting = appState.glassesIdle
+        if isGemini {
+            now.speaking = session.isModelSpeaking
+            if session.isActive, case .ready = session.connectionState { now.listening = true }
+            if case .error = session.connectionState { now.problem = true }
+        } else if isOpenAI {
+            now.speaking = openAISession.isModelSpeaking
+            if openAISession.isActive, case .ready = openAISession.connectionState { now.listening = true }
+            if case .error = openAISession.connectionState { now.problem = true }
+        } else {
+            now.speaking = appState.speechService.isSpeaking
+            now.listening = appState.isListening
+        }
+        if wakeListenerDown || appState.errorMessage != nil { now.problem = true }
+        return now
+    }
+
+    /// A live mode always needs a connection; otherwise it depends on the chosen model.
+    private var answersOffline: Bool {
+        guard !isRealtime, let provider = Config.activeModel?.llmProvider else { return false }
+        return provider == .local || provider == .appleOnDevice
     }
 
     /// The status row's text: the state in the headline face, then the model in the caption face,

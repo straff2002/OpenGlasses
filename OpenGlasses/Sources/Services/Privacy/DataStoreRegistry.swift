@@ -68,6 +68,8 @@ enum SensitiveStore: String, CaseIterable {
     case preparedCards
     /// The wearer's style note for drafts and the edit learner's counts (Plan KT P2).
     case writingStyle
+    /// The wearer's own character (Plan OJ): a sticker for each mood.
+    case characterStickers
 
     // Media
     case recordings
@@ -597,6 +599,21 @@ enum SensitiveStore: String, CaseIterable {
                           owner: "WritingStyleStore",
                           ownerPaths: ["OpenGlasses/Sources/Services/MyDay/PreparedCards/WritingStyle.swift"],
                           location: "Application Support/PreparedCards/style.json")
+
+        case .characterStickers:
+            // The pictures the wearer gave their character (Plan OJ) and which mood each is for. A
+            // Memoji is a likeness of the wearer and a photo could show anyone, but nothing here says
+            // who is in one, so the erasure walk can't find a person in it. Backed up: it is the
+            // wearer's own choice, and it would otherwise be lost with a new phone.
+            return Record(store: self, dataClass: .media, subjectLinkage: .wearer,
+                          protection: .completeUntilFirstUserAuthentication, backupExcluded: false,
+                          retention: .policy("until the wearer removes a sticker or the character; at most "
+                                             + "\(CharacterProfile.mostPerMood) pictures a mood"),
+                          deleteAll: .api("CharacterStore.deleteAll()"),
+                          deleteSubject: .unavailable("a picture is not indexed by who is in it; Remove Character deletes them all"),
+                          owner: "CharacterStore",
+                          ownerPaths: ["OpenGlasses/Sources/Services/Character/CharacterStore.swift"],
+                          location: "Application Support/Character/")
 
         case .recordings:
             return Record(store: self, dataClass: .media, subjectLinkage: .thirdPartySubject,
