@@ -166,7 +166,8 @@ final class TempleActionResolverTests: XCTestCase {
                         XCTAssertEqual(earcon, .refused)
                     case .run(let effect):
                         if earcon == .ownCue {
-                            XCTAssertTrue([.startListening, .askAgent, .endConversation].contains(effect),
+                            XCTAssertTrue([.startListening, .askAgent, .endConversation,
+                                           .talkAboutView(interrupting: false)].contains(effect),
                                           "\(effect) has no cue of its own")
                         } else {
                             XCTAssertFalse(earcon.tones.isEmpty)
@@ -222,6 +223,55 @@ final class TempleActionResolverTests: XCTestCase {
         XCTAssertEqual(TempleGestureDispatcher.logToken(.run(.answerPage(forward: true))), "answerNextPage")
         XCTAssertEqual(TempleGestureDispatcher.logToken(.run(.answerPage(forward: false))), "answerPreviousPage")
         XCTAssertEqual(TempleGestureDispatcher.logToken(.ignored(.noAnswerCard)), "ignored.noAnswerCard")
+    }
+
+    // MARK: - Talk about what I see (Plan OD)
+
+    /// Decision 4: as Start talking, and only with the glasses camera able to take the still.
+    func testTalkAboutViewResolvesLikeStartTalkingWithTheGlassesCamera() {
+        XCTAssertEqual(resolve(.talkAboutView, context(.standby)), .run(.talkAboutView(interrupting: false)))
+        XCTAssertEqual(resolve(.talkAboutView, context(.speaking)), .run(.talkAboutView(interrupting: true)))
+        XCTAssertEqual(resolve(.talkAboutView, context(.listening)), .ignored(.alreadyListening))
+        XCTAssertEqual(resolve(.talkAboutView, context(.liveSession)), .ignored(.alreadyListening))
+        XCTAssertEqual(resolve(.talkAboutView, context(.thinking)), .ignored(.busy))
+        XCTAssertEqual(resolve(.talkAboutView, context(.busy)), .ignored(.busy))
+    }
+
+    func testTalkAboutViewWithoutTheGlassesCameraSaysSo() {
+        XCTAssertEqual(resolve(.talkAboutView, context(.standby, camera: false)), .ignored(.noGlassesCamera))
+        XCTAssertEqual(resolve(.talkAboutView, context(.speaking, camera: false)), .ignored(.noGlassesCamera))
+        XCTAssertNotNil(TempleIgnoreReason.noGlassesCamera.spokenLine)
+        // Busy still wins: a refusal for the camera mid-thought would be the wrong reason.
+        XCTAssertEqual(resolve(.talkAboutView, context(.thinking, camera: false)), .ignored(.busy))
+    }
+
+    /// Decision 5: no tone of its own — the listening tone, or Start talking's barge-in confirmation.
+    func testTalkAboutViewAddsNoToneOfItsOwn() {
+        XCTAssertEqual(TempleEarcon.for(.run(.talkAboutView(interrupting: false))), .ownCue)
+        XCTAssertEqual(TempleEarcon.for(.run(.talkAboutView(interrupting: true))),
+                       TempleEarcon.for(.run(.interruptAndListen)))
+    }
+
+    @MainActor
+    func testTalkAboutViewPersistsIsOfferedAndLogsByCaseName() {
+        XCTAssertEqual(TempleAction.talkAboutView.rawValue, "talkAboutView")
+        XCTAssertEqual(TempleAction(rawValue: "talkAboutView"), .talkAboutView)
+        XCTAssertEqual(TempleAction.builtIns.first, .startTalking)
+        XCTAssertEqual(TempleAction.builtIns.dropFirst().first, .talkAboutView)
+        XCTAssertEqual(TempleAction.builtIns.last, .nothing)
+        XCTAssertFalse(TempleAction.talkAboutView.requiresAgentMode)
+        XCTAssertNotEqual(TempleAction.talkAboutView.displayName, TempleAction.startTalking.displayName)
+        XCTAssertEqual(TempleGestureDispatcher.logToken(.run(.talkAboutView(interrupting: false))), "talkAboutView")
+        XCTAssertEqual(TempleGestureDispatcher.logToken(.run(.talkAboutView(interrupting: true))),
+                       "interruptAndTalkAboutView")
+        // A ring clench takes a picture only on a double, as for the other photo actions.
+        XCTAssertTrue(RingTriggerSetting.needsDoubleClench(.talkAboutView))
+    }
+
+    func testTheReportTokenNeverCarriesAQuickActionsID() {
+        XCTAssertEqual(TempleAction.quickAction("abc-123").reportToken, "quickAction")
+        XCTAssertEqual(TempleAction.talkAboutView.reportToken, "talkAboutView")
+        XCTAssertEqual(TempleAction.nothing.reportToken, "none")
     }
 
     func testMuteEarconsDiffer() {

@@ -20,21 +20,27 @@ ROOT = Path(__file__).resolve().parents[1]
 GROUPS = {
     "jobs": ["JobTabAccessibilityTests"],
     "workiz-dark": ["WorkizDarkAccessibilityTests", "WorkizLargestDarkAccessibilityTests"],
-    # About 19 minutes, 20 at its longest, before the report screen's suite. That's estimated at 4
-    # (4 launches, 2 audits), so 23 expected and 24 at its longest.
-    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests",
-                     "ReportScreenUITests"],
+    # About 21 minutes of tests on 19 December 2026. The report screen's 5 were here too until then.
+    "workiz-light": ["WorkizLightAccessibilityTests", "WorkizLargestLightAccessibilityTests"],
     "signoff-settings": ["JobSignOffScreenshotTests", "SettingsAccessibilityTests",
                          "ProcedureStepScreenTests"],
     "day-debrief": ["GoalsActivityAccessibilityTests", "JobDebriefScreenshotTests",
                     "AdaptiveWorkspaceUITests", "PreparedCardUITests"],
+    # 21 minutes for the whole job on 17 December 2026, the shortest then. The tour file suite is
+    # estimated at 4 (4 launches, 2 audits).
     "conversation-setup": ["OnboardingAccessibilityTests", "ManagedOnboardingUITests",
                            "SessionSurfaceAccessibilityTests", "ConversationPageTests",
                            "PrivateConversationUITests", "LiveHintsAccessibilityTests",
-                           "RealtimeModelSetupUITests"],
+                           "RealtimeModelSetupUITests", "TourFileUITests"],
+    # 18-19 minutes for the whole job on 2 and 13 December 2026. The glasses family suite is
+    # estimated at 5 (3 launches, 8 audits).
     "vaults": ["VaultSetupUITests", "VaultLinkScreenshotTests", "VaultAuthoringUITests",
                "PublishedVaultRowUITests", "FieldAssistModeUITests",
-               "DynamicTypeAccessibilityTests"],
+               "DynamicTypeAccessibilityTests", "GlassesFamilyAccessibilityTests"],
+    # The import suite is 13 minutes on a Mac (seven tests, 19 audits), the report screen 5. The
+    # import suite ran in "vaults" until 20 December 2026, when the two together hit the limit on
+    # three runs.
+    "import-report": ["AssistantImportUITests", "ReportScreenUITests"],
 }
 
 
@@ -67,6 +73,55 @@ def validate():
     return discovered
 
 
+TIMED_OUT = "Test exceeded execution time allowance"
+# More than this many stalled tests is a runner in trouble, not one stalled audit.
+MOST_RERUN = 2
+
+
+def stalled_tests(summary):
+    """The tests to run once more, or [] when the failure has to stand.
+
+    Apple's audit call sometimes never returns: the app is idle, testmanagerd is busy in its
+    contrast check, and the test runs out of time (19 and 20 December 2026, on two screens that
+    pass in under two minutes). Nothing inside the test can end that call. Only a group whose every
+    failure is a time-out is run again; one real finding and nothing is. A test that is simply too
+    slow runs out of time again and fails.
+    """
+    failures = summary.get("testFailures", [])
+    tests = sorted({failure.get("testIdentifierString", "") for failure in failures})
+    if not failures or len(tests) > MOST_RERUN or summary.get("failedTests") != len(tests):
+        return []
+    if not all(failure.get("failureText", "").startswith(TIMED_OUT) for failure in failures):
+        return []
+    if not all(re.fullmatch(r"\w+/\w+\(\)", test) for test in tests):
+        return []
+    return [test[:-2] for test in tests]
+
+
+def run(command, selectors):
+    """xcodebuild's result, after running tests that only stalled a second time."""
+    status = subprocess.call(command + selectors, cwd=ROOT)
+    if status == 0 or "-resultBundlePath" not in command:
+        return status
+    at = command.index("-resultBundlePath") + 1
+    result = command[at]
+    try:
+        summary = json.loads(subprocess.check_output(
+            ["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", result, "--compact"], cwd=ROOT))
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        print(f"[a11y-audit] couldn't read {result}: {error}", flush=True)
+        return status
+    tests = stalled_tests(summary)
+    if not tests:
+        return status
+    print(f"[a11y-audit] only time-outs failed; running once more: {', '.join(tests)}", flush=True)
+    again = list(command)
+    again[at] = result.removesuffix(".xcresult") + "-second-try.xcresult"
+    status = subprocess.call(again + ["-only-testing:OpenGlassesUITests/" + test for test in tests], cwd=ROOT)
+    print(f"[a11y-audit] second try {'passed' if status == 0 else 'failed'}", flush=True)
+    return status
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group(required=True)
@@ -94,7 +149,7 @@ def main():
             return 0
         if command[0] != "xcodebuild":
             parser.error("The group runner only accepts an xcodebuild command")
-        return subprocess.call(command + selectors, cwd=ROOT)
+        return run(command, selectors)
     return 0
 
 

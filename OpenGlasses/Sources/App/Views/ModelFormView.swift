@@ -374,7 +374,7 @@ struct ModelFormView: View {
             .onChange(of: baseURL) { _, _ in resetModelList(); connectionStatus = nil }
     }
 
-    /// Reachability test and the experimental LAN sweep (Plan AF #6).
+    /// Reachability test, and the LAN sweep in a build that has it.
     @ViewBuilder
     private var connectionRows: some View {
         Button {
@@ -398,6 +398,13 @@ struct ModelFormView: View {
             OGStatusLabel(connectionStatus, kind: connectionOK ? .ok : .error)
         }
 
+        ExperimentalOnly { localNetworkScan }
+    }
+
+    /// Looks for local model servers on this network (Plan AF #6). Unfinished, so only where the
+    /// Experimental sections are (Plan OI).
+    @ViewBuilder
+    private var localNetworkScan: some View {
         Button {
             Task { await scanLAN() }
         } label: {

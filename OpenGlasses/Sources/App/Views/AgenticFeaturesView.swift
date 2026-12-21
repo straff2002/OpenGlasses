@@ -147,7 +147,9 @@ struct AgenticFeaturesView: View {
 
                     // Download recommended models not yet downloaded
                     ForEach(LocalLLMService.recommendedModels.filter { !downloadedModelIds.contains($0.id) }) { model in
-                        if !model.isCompatibleWithDevice {
+                        switch LocalModelOfferRow.row(compatible: model.isCompatibleWithDevice,
+                                                      downloading: localLLM.isDownloading) {
+                        case .needsMemory:
                             HStack {
                                 Label(model.name, systemImage: "memorychip")
                                 Spacer()
@@ -156,7 +158,7 @@ struct AgenticFeaturesView: View {
                                     .foregroundStyle(OGTheme.warnLabel)
                             }
                             .foregroundStyle(.secondary)
-                        } else if !localLLM.isDownloading {
+                        case .download(let enabled):
                             Button {
                                 downloadModel(model.id)
                             } label: {
@@ -171,6 +173,9 @@ struct AgenticFeaturesView: View {
                                         .foregroundStyle(accent)
                                 }
                             }
+                            // Dimmed rather than taken away while another model downloads: the
+                            // row stays, so the list keeps its rows when a download starts or ends.
+                            .disabled(!enabled)
                         }
                     }
 
@@ -423,6 +428,21 @@ struct AgenticFeaturesView: View {
             StagedExportCoordinator.agentArchive.release(exportLease)
             self.exportLease = nil
         }
+    }
+}
+
+/// What a recommended model's row in the download list draws. Every model gets exactly one row in
+/// every state. The download row used to vanish while any download ran and come back when it
+/// ended, so every compatible model's row left and returned at once, in the same update as the
+/// progress row above them, and a list update whose rows and data disagree is a crash in UIKit.
+enum LocalModelOfferRow: Equatable {
+    /// The phone has too little memory for the model: said, never offered.
+    case needsMemory
+    /// The model can be downloaded; not while another download is running.
+    case download(enabled: Bool)
+
+    static func row(compatible: Bool, downloading: Bool) -> LocalModelOfferRow {
+        compatible ? .download(enabled: !downloading) : .needsMemory
     }
 }
 

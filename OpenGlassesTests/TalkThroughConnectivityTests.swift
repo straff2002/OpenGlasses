@@ -103,7 +103,7 @@ final class TalkThroughConnectivityTests: XCTestCase {
     func testTheCaptionServiceKeepsAForcedSessionOffTheServerPaths() throws {
         let source = try String(contentsOf: Self.sources.appendingPathComponent("Services/AmbientCaptionService.swift"),
                                 encoding: .utf8)
-        XCTAssertTrue(source.contains("Config.translationCaptionsEnabled, !sessionRequiresOnDeviceRecognition"))
+        XCTAssertTrue(source.contains("wantsTranslation, !sessionRequiresOnDeviceRecognition"))
         XCTAssertTrue(source.contains("Config.isDiarizationConfigured, !sessionRequiresOnDeviceRecognition"))
         XCTAssertTrue(source.contains("request.requiresOnDeviceRecognition = true"))
     }

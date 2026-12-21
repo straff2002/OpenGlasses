@@ -84,7 +84,8 @@ extension TourPlan {
     /// Whether `other` holds the same stops, documents and provenance. The current stop and the
     /// hand-moved day are state, not content: a signed tour may change those.
     func sameContent(as other: TourPlan) -> Bool {
-        stops == other.stops && provenance?.issuer == other.provenance?.issuer
+        stops == other.stops && spokenLanguage == other.spokenLanguage
+            && provenance?.issuer == other.provenance?.issuer
             && provenance?.tourId == other.provenance?.tourId
             && provenance?.revision == other.provenance?.revision
             && provenance?.validForSeconds == other.provenance?.validForSeconds

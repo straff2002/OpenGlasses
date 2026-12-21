@@ -88,6 +88,18 @@ rounds reported memory up to the nominal size. That fixed the model picker hidin
 phones, which report about 7.5 GB. The decision is covered headlessly (`OfflineModelOfferTests`,
 18 to 26 cases). **Owed:** a run on a 6 GB device (iPhone 14 Pro).
 
+**Revised 2026-12-18: the fallback a 6 GB phone is offered fits it.** SmolVLM2 2.2B was stated as
+1.5 GB when #465 chose it; FC P0 measured it at 4.5 GB of unquantized weights, which a 6 GB phone's
+memory refuses to load (`MemoryHeadroom.canLoad`), yet it stayed the fallback. Build 858's
+TestFlight testers made the cost concrete: 8 of the 22 public-link phones are 6 GB models without
+Apple Intelligence. SmolVLM2 2.2B now carries an 8 GB floor, and the fallback follows
+`LocalModelCatalog.smallPhonePreference` (Qwen 2.5 3B, then LFM2.5, then the rest of the catalog in
+picker order) instead of picker order. Qwen 2.5 3B is a 1.7 GB download, a tool candidate, and
+answers without LFM2.5's reasoning pause. `OfflineModelOfferTests` checks that every model a 6 GB
+phone can be offered fits a 4 GB kill limit with the small-phone reserve. That limit is the one
+`LocalMemoryBudgetTests` assumes, not one measured on our hardware. **Still owed:** the 6 GB device
+run.
+
 **Also in this change (not from this plan):** the delete-and-reinstall welcome-back page. The
 Keychain outlives an app delete and `UserDefaults` does not, so the onboarding gate read surviving
 credentials as "already set up" and skipped silently. `Config.isReinstall` is the pure verdict —

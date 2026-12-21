@@ -66,6 +66,9 @@ enum MusicPhraser {
     static let catalogueBlockedLocalOnly =
         "Medical Local Only is on, so I only searched your own library."
 
+    /// The Music app's player has stopped answering. Nothing was asked of it.
+    static let notAnswering = "The Music app isn't answering right now. Try again in a moment."
+
     static let catalogueUnavailable =
         "Apple Music isn't answering right now, so I only searched your own library."
 
@@ -111,6 +114,11 @@ enum MusicPhraser {
 
     static let nothingToAdd =
         "Nothing from Apple Music is playing, so there's nothing to add."
+
+    /// The playing song has no match on Apple Music, so there is nothing that can be added.
+    static func cannotFindToAdd(title: String, artist: String?) -> String {
+        "I couldn't find \(title)\(by(artist)) on Apple Music, so I didn't add anything."
+    }
 
     static func searchResults(_ candidates: [MusicCatalogCandidate]) -> String {
         guard !candidates.isEmpty else { return "I didn't find anything on Apple Music for that." }

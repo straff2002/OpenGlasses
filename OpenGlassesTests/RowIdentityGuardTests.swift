@@ -182,6 +182,15 @@ final class RowIdentityGuardTests: XCTestCase {
         XCTAssertEqual(RowIdentity.repeats(in: [String]()), 0)
     }
 
+    func testFirstOfEachKeepsTheFirstOfEveryIdInOrder() {
+        let rows = [("a", 1), ("b", 2), ("a", 3), ("c", 4), ("b", 5)]
+        let kept = RowIdentity.firstOfEach(rows, id: { $0.0 })
+        XCTAssertEqual(kept.map { $0.0 }, ["a", "b", "c"])
+        XCTAssertEqual(kept.map { $0.1 }, [1, 2, 4], "the first of each id is the one kept")
+        XCTAssertEqual(RowIdentity.repeats(in: kept.map { $0.0 }), 0)
+        XCTAssertTrue(RowIdentity.firstOfEach([String](), id: { $0 }).isEmpty)
+    }
+
     func testTheRunTimeEventCarriesTheScreenAndTheCountOnly() {
         var lines: [String] = []
         let tap = PrivacyLog.addTap { _, line in lines.append(line) }

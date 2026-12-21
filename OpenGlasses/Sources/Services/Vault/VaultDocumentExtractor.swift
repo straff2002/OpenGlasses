@@ -26,7 +26,8 @@ enum VaultDocumentExtractor {
         let text: String
         /// Physical page count for a paginated source; nil for text and EPUB.
         let pageCount: Int?
-        /// Pages whose text came from recognition rather than a text layer.
+        /// Pages whose text came from recognition rather than a text layer. A page that could not
+        /// be read is in `unreadPages` instead.
         let ocrPages: Int
         /// Of those, pages whose mean recognition confidence fell below the policy floor. They
         /// are kept — a shaky page is a better search target than none — but counted, so the
@@ -40,9 +41,14 @@ enum VaultDocumentExtractor {
         /// The printed page number each physical page carries, where the PDF's labels or its
         /// header/footer band say (Plan IN P0, decision 4). Empty for text and EPUB.
         var pageLabels: [PageLabel] = []
+        /// Pages that needed recognition and were not read, by PDF page (1-based): Vision failed on
+        /// them, or their image could not be drawn. Their text is missing from `text`. A page read
+        /// and found blank is not one of them, and one of them is never counted low confidence.
+        let unreadPages: [Int]
 
         init(text: String, pageCount: Int?, ocrPages: Int = 0, lowConfidencePages: Int = 0,
-             structuredHeadings: Int = 0, diagramPages: Int = 0, pageLabels: [PageLabel] = []) {
+             structuredHeadings: Int = 0, diagramPages: Int = 0, pageLabels: [PageLabel] = [],
+             unreadPages: [Int] = []) {
             self.text = text
             self.pageCount = pageCount
             self.ocrPages = ocrPages
@@ -50,9 +56,15 @@ enum VaultDocumentExtractor {
             self.structuredHeadings = structuredHeadings
             self.diagramPages = diagramPages
             self.pageLabels = pageLabels
+            self.unreadPages = unreadPages
         }
 
         var usedRecognition: Bool { ocrPages > 0 }
+
+        /// The text as it is indexed. A one-page PDF has no form feed to establish pagination. Its
+        /// physical page is known, so it is established explicitly instead of returning a citation
+        /// without a page.
+        var indexedText: String { pageCount == 1 ? "Page 1\n" + text : text }
     }
 
     /// What a PDF's text layer covers, page by page. The validator reports this so an author can
@@ -70,6 +82,8 @@ enum VaultDocumentExtractor {
         /// A PDF with no extractable text on any page and no reader to recognise it.
         case noTextLayer(String)
         case empty(String)
+        /// No page has text, and some could not be read: the file may well have text.
+        case pagesUnread(String)
 
         var errorDescription: String? {
             switch self {
@@ -77,6 +91,7 @@ enum VaultDocumentExtractor {
             case .unreadable(let f): return "\(f): could not be opened."
             case .noTextLayer(let f): return "\(f): this PDF has no text layer (a scanned image) and no recogniser is available."
             case .empty(let f): return "\(f): contains no text."
+            case .pagesUnread(let f): return "\(f): its pages couldn't be read. Try again; closing the app and opening it again first may help."
             }
         }
     }
@@ -121,13 +136,15 @@ enum VaultDocumentExtractor {
 
     /// Extract with a reader for pages that have no text layer. Recognised pages are checkpointed
     /// through `checkpoint` (when given) after each page, and pages already in the checkpoint are
-    /// not recognised again. `progress` reports (pages done, pages needing recognition).
+    /// not recognised again. `progress` reports (pages done, pages needing recognition). `render`
+    /// draws a page for the reader, `PDFPageRasterizer` unless a test says otherwise.
     static func extract(from url: URL,
                         reader: ScannedPageReader?,
                         policy: ScanRenderPolicy = ScanRenderPolicy(),
                         thermal: ProcessInfo.ThermalState = ProcessInfo.processInfo.thermalState,
                         checkpoint: (load: () -> OCRCheckpoint, save: (OCRCheckpoint) throws -> Void)? = nil,
                         bodyInk: ((PDFPage) -> Double)? = nil,
+                        render: ((PDFPage, _ dpi: Int) -> CGImage?)? = nil,
                         progress: ((Int, Int) -> Void)? = nil) async throws -> Extracted {
         let name = url.lastPathComponent
         guard url.pathExtension.lowercased() == "pdf" else { return try extractNonPDF(from: url) }
@@ -151,32 +168,45 @@ enum VaultDocumentExtractor {
         let dpi = policy.dpi(for: thermal)
         var done = 0
         var low = 0
+        var unread: [Int] = []
         for index in blank {
             let recognised: ScannedPageText
             if let saved = state.pages[index] {
-                recognised = ScannedPageText(text: saved.text, confidence: saved.confidence)
+                recognised = saved.scannedPageText
             } else if let image = autoreleasepool(invoking: { () -> CGImage? in
                 guard let page = document.page(at: index) else { return nil }
-                return PDFPageRasterizer.image(for: page, dpi: dpi)
+                return render.map { $0(page, dpi) } ?? PDFPageRasterizer.image(for: page, dpi: dpi)
             }) {
                 recognised = await reader.recognise(image)
-                state.pages[index] = .init(index: index, text: recognised.text, confidence: recognised.confidence)
-                try checkpoint?.save(state)
+                // A page Vision failed on is not kept: a resumed import reads it again rather than
+                // keeping it as a page with no text (Plan MA P7).
+                if !recognised.readingFailed {
+                    state.pages[index] = .init(index: index, text: recognised.text, confidence: recognised.confidence,
+                                               lowConfidenceFloor: recognised.lowConfidenceFloor)
+                    try checkpoint?.save(state)
+                }
             } else {
-                recognised = .empty
+                // A page that could not be drawn was not read either.
+                recognised = .failed
             }
             pages[index] = recognised.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            if policy.isLowConfidence(recognised) { low += 1 }
+            if recognised.readingFailed {
+                unread.append(index + 1)
+            } else if policy.isLowConfidence(recognised) {
+                low += 1
+            }
             done += 1
             progress?(done, blank.count)
             await Task.yield()
         }
 
-        guard pages.contains(where: { !$0.isEmpty }) else { throw ExtractionError.empty(name) }
+        guard pages.contains(where: { !$0.isEmpty }) else {
+            throw unread.isEmpty ? ExtractionError.empty(name) : ExtractionError.pagesUnread(name)
+        }
         return Extracted(text: pages.joined(separator: pageSeparator), pageCount: pages.count,
-                         ocrPages: blank.count, lowConfidencePages: low,
+                         ocrPages: blank.count - unread.count, lowConfidencePages: low,
                          structuredHeadings: layer.headings, diagramPages: layer.diagramPages,
-                         pageLabels: pageLabels(of: document))
+                         pageLabels: pageLabels(of: document), unreadPages: unread)
     }
 
     // MARK: - Pages printed as drawings (Plan JY P5a)
@@ -349,6 +379,14 @@ enum VaultDocumentExtractor {
         if critical > 0 {
             PrivacyLog.store(.ragDocuments, .indexed, count: critical, detail: PrivacyToken("charts_critical"))
         }
+    }
+
+    /// How many of a document's scanned pages could not be read, of those that needed reading.
+    /// A count: never which pages, nor whose.
+    static func logUnreadPages(_ extracted: Extracted) {
+        guard !extracted.unreadPages.isEmpty else { return }
+        PrivacyLog.store(.ragDocuments, .dropped, count: extracted.unreadPages.count,
+                         total: extracted.ocrPages + extracted.unreadPages.count, detail: PrivacyToken("pages_unread"))
     }
 
     /// The PDF a vault document's tables are read from: the document itself when it is one, else

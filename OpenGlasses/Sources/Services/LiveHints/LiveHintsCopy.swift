@@ -140,9 +140,9 @@ enum LiveHintsCopy {
                comment: "Live hints: spoken when the wearer adds a keyword by voice in keyword mode. The argument is the keyword.")
     }
 
-    /// The other modes: the keyword helps the captions catch the word; it fires in keyword mode.
-    static func keywordListened(_ keyword: String) -> String {
-        String(localized: "I'll listen out for \(keyword).",
-               comment: "Live hints: spoken when the wearer adds a keyword by voice outside keyword mode. The argument is the keyword.")
+    /// The other modes, where a keyword fires nothing: say which mode it needs.
+    static var keywordNeedsKeywordMode: String {
+        String(localized: "Keywords only give hints when live hints is set to On keyword.",
+               comment: "Live hints: spoken when the wearer adds a keyword by voice outside keyword mode. 'On keyword' is the mode's name on the live hints sheet.")
     }
 }

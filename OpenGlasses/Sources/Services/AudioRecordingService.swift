@@ -247,59 +247,15 @@ class AudioRecordingService: ObservableObject {
     private nonisolated func appendAudioBuffer(_ buffer: AVAudioPCMBuffer) {
         guard let audioInput, audioInput.isReadyForMoreMediaData else { return }
 
-        let format = buffer.format
-        let frameCount = buffer.frameLength
-
-        var timing = CMSampleTimingInfo(
-            duration: CMTime(value: CMTimeValue(frameCount),
-                            timescale: CMTimeScale(format.sampleRate)),
-            presentationTimeStamp: .zero,
-            decodeTimeStamp: .invalid
-        )
-
         let now = CMClockGetTime(CMClockGetHostTimeClock())
-        if let start = audioStartTime {
-            timing.presentationTimeStamp = CMTimeSubtract(now, start)
-        } else {
-            audioStartTime = now
-            timing.presentationTimeStamp = .zero
-        }
+        let presentationTime = audioStartTime.map { CMTimeSubtract(now, $0) } ?? .zero
 
-        var formatDescription: CMAudioFormatDescription?
-        CMAudioFormatDescriptionCreate(
-            allocator: kCFAllocatorDefault,
-            asbd: format.streamDescription,
-            layoutSize: 0, layout: nil,
-            magicCookieSize: 0, magicCookie: nil,
-            extensions: nil,
-            formatDescriptionOut: &formatDescription
-        )
-        guard let desc = formatDescription else { return }
-
-        var sampleBuffer: CMSampleBuffer?
-        CMSampleBufferCreate(
-            allocator: kCFAllocatorDefault,
-            dataBuffer: nil,
-            dataReady: false,
-            makeDataReadyCallback: nil,
-            refcon: nil,
-            formatDescription: desc,
-            sampleCount: CMItemCount(frameCount),
-            sampleTimingEntryCount: 1,
-            sampleTimingArray: &timing,
-            sampleSizeEntryCount: 0,
-            sampleSizeArray: nil,
-            sampleBufferOut: &sampleBuffer
-        )
-        guard let sb = sampleBuffer else { return }
-
-        CMSampleBufferSetDataBufferFromAudioBufferList(
-            sb,
-            blockBufferAllocator: kCFAllocatorDefault,
-            blockBufferMemoryAllocator: kCFAllocatorDefault,
-            flags: 0,
-            bufferList: buffer.audioBufferList
-        )
+        // `PCMSampleBuffer` sets one sample's duration and checks every Core Media step. Built by
+        // hand, the timing claimed the whole buffer per sample, the audio never attached, and the
+        // writer failed on the first empty sample buffer (−11800 / −16122) — the memo was lost.
+        // A buffer that cannot be wrapped is dropped rather than appended.
+        guard let sb = PCMSampleBuffer.make(from: buffer, presentationTime: presentationTime) else { return }
+        if audioStartTime == nil { audioStartTime = now }
 
         audioInput.append(sb)
     }

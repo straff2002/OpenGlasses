@@ -102,6 +102,8 @@ struct SettingsView: View {
         .onChange(of: settingsLocked) { _, _ in openRequestedCategory() }
         .onChange(of: pins) { _, newValue in SettingsPinStore().save(newValue) }
         .sheet(isPresented: $showingHelp) { AppHelpSheet() }
+        // Plan MB: a tab root, so a crash on it names it.
+        .diagnosticScreen()
     }
 
     /// The hub is an OGDesign page (Plan CL): hero device card, then one grouped card of category
@@ -131,12 +133,7 @@ struct SettingsView: View {
                     dot: appState.isConnected ? OGTheme.ok
                         : (appState.glassesPhase.isConnecting ? OGTheme.warn : Color.secondary),
                     batteryPercent: appState.glassesService.batteryLevel,
-                    chips: [
-                        (String(localized: "Camera"), appState.isConnected),
-                        (String(localized: "Display"), appState.glassesDisplay.hasDisplayCapability),
-                        (glassesDisplayEnabled ? String(localized: "HUD on") : String(localized: "HUD off"),
-                         glassesDisplayEnabled),
-                    ]
+                    chips: glassesChips
                 )
                 #endif
             }
@@ -292,6 +289,19 @@ struct SettingsView: View {
         row.children.map(\.id) == [.devices] && !GlassesSupportPolicy.isSupported
             ? String(localized: "Hardware, privacy, and medical compliance") : row.subtitle
     }
+
+    #if !AVENKIN_PHONE_ONLY
+    /// What these glasses can do. The display is only mentioned to someone who has one.
+    private var glassesChips: [(label: String, available: Bool)] {
+        let camera = (label: String(localized: "Camera"), available: appState.isConnected)
+        let hasDisplay = appState.glassesDisplay.hasDisplayCapability
+        guard hasDisplay || Config.glassesDisplayChoice != .none else { return [camera] }
+        return [camera,
+                (label: String(localized: "Display"), available: hasDisplay),
+                (label: glassesDisplayEnabled ? String(localized: "HUD on") : String(localized: "HUD off"),
+                 available: glassesDisplayEnabled)]
+    }
+    #endif
 
     /// The hero card's glasses status, from the link's phase.
     private var glassesStatus: String {
@@ -513,7 +523,7 @@ struct TierModelDetailPicker: View {
                 )
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle(tier.displayName)
     }
 
@@ -720,7 +730,7 @@ struct SmartRoutingView: View {
                 Text("Fallback keeps a turn alive across model limits; narration keeps you informed when it happens.")
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Smart Routing")
     }
 }
@@ -789,16 +799,6 @@ struct HardwarePrivacyView: View {
                     ),
                     info: "Hold your gaze on an object for about two seconds and it's captured to Photos automatically — hands-free, no wake word. Uses on-device object detection while the camera streams; off by default because the detection loop uses extra battery."
                 )
-                NavigationLink {
-                    TempleTapSettingsView(appState: appState)
-                } label: {
-                    HStack {
-                        Label("Temple Taps", systemImage: "hand.tap")
-                        Spacer()
-                        Text(Config.mediaTriggerEnabled ? "On" : "Off")
-                            .foregroundStyle(.secondary)
-                    }
-                }
                 #else
                 // A copy with glasses has the teleprompter on Display & HUD. This copy has no such
                 // page, so it is here, and only here.
@@ -899,11 +899,15 @@ struct HardwarePrivacyView: View {
             } header: {
                 Text("Privacy")
             } footer: {
-                #if AVENKIN_PHONE_ONLY
-                Text("Bystander Face Blur runs entirely on-device: faces are found and blurred on your phone, and the blurred picture is what an AI provider receives. Share Health Data with AI (under Everyday) is off by default: Apple Health numbers are sent to your AI provider only when you turn it on. Cloud dictation is off by default: only when you choose Deepgram or OpenAI as the recognizer does the audio of each question go to that vendor. A seat-checked organisation licence checks this phone's seat with Avenkin's licence service about once a day, sending only the enrolment id, a key made for this phone, the app build, the profile id, the versions of your organisation's vaults on this phone and the version of your organisation's settings it has applied; never a name, device model or location. A phone your organisation manages through device management (MDM) tells that MDM which version of your organisation's settings it has, whether it is enrolled, and the app build; this goes only to your organisation's own MDM, never to Avenkin. Learnings you file are sent to your company's administrator for review when your company's vaults come from Avenkin's portal: Avenkin's licence service carries them with this phone's seat, with the job number, the machine and your name as your team sees it; never a photo, a reading, a customer or a site. A supplier's in-store code you scan fetches the supplier's stock-list card from Avenkin's licence service by the code alone, sending nothing about you or this phone, about once a day while the supplier is on this phone; the service keeps only an anonymous count of fetches per card each day. Sending a job to an expert sends its details, and the photos you pick with faces blurred, only to the expert you choose, by your own Messages, Mail or share sheet. An invitation asking an expert for their card carries only your organisation's name, yours and where to reply. A job sent to you as an expert stays on this phone only, for the days its organisation set, and never reaches the assistant or its memory; your time reply goes only when you share it. Avenkin has no analytics or crash reporting of its own (Apple may share crash reports with us from TestFlight, or if you allow it in iOS). If Avenkin closes unexpectedly, the phone keeps a short technical note of where. It is sent only in a report you choose to send.")
-                #else
-                Text("Bystander Face Blur runs entirely on-device: faces are found and blurred on your phone, and the blurred frame is what an AI provider, recording, broadcast or expert call receives. Share Health Data with AI (under Everyday) is off by default: Apple Health numbers are sent to your AI provider only when you turn it on. Cloud dictation is off by default: only when you choose Deepgram or OpenAI as the recognizer does the audio of each question go to that vendor. A seat-checked organisation licence checks this phone's seat with Avenkin's licence service about once a day, sending only the enrolment id, a key made for this phone, the app build, the profile id, the versions of your organisation's vaults on this phone and the version of your organisation's settings it has applied; never a name, device model or location. A phone your organisation manages through device management (MDM) tells that MDM which version of your organisation's settings it has, whether it is enrolled, and the app build; this goes only to your organisation's own MDM, never to Avenkin. Learnings you file are sent to your company's administrator for review when your company's vaults come from Avenkin's portal: Avenkin's licence service carries them with this phone's seat, with the job number, the machine and your name as your team sees it; never a photo, a reading, a customer or a site. A supplier's in-store code you scan fetches the supplier's stock-list card from Avenkin's licence service by the code alone, sending nothing about you or this phone, about once a day while the supplier is on this phone; the service keeps only an anonymous count of fetches per card each day. Sending a job to an expert sends its details, and the photos you pick with faces blurred, only to the expert you choose, by your own Messages, Mail or share sheet. An invitation asking an expert for their card carries only your organisation's name, yours and where to reply. A job sent to you as an expert stays on this phone only, for the days its organisation set, and never reaches the assistant or its memory; your time reply goes only when you share it. Avenkin has no analytics or crash reporting of its own (Apple may share crash reports with us from TestFlight, or if you allow it in iOS), and the glasses SDK's own analytics are opted out and blocked on this phone. If Avenkin closes unexpectedly, the phone keeps a short technical note of where. It is sent only in a report you choose to send.")
-                #endif
+                VStack(alignment: .leading, spacing: 8) {
+                    #if AVENKIN_PHONE_ONLY
+                    Text("Bystander Face Blur runs entirely on-device: faces are found and blurred on your phone, and the blurred picture is what an AI provider receives. Share Health Data with AI (under Everyday) is off by default: Apple Health numbers are sent to your AI provider only when you turn it on. Cloud dictation is off by default: only when you choose Deepgram or OpenAI as the recognizer does the audio of each question go to that vendor. A seat-checked organisation licence checks this phone's seat with Avenkin's licence service about once a day, sending only the enrolment id, a key made for this phone, the app build, the profile id, the versions of your organisation's vaults on this phone and the version of your organisation's settings it has applied; never a name, device model or location. A phone your organisation manages through device management (MDM) tells that MDM which version of your organisation's settings it has, whether it is enrolled, and the app build; this goes only to your organisation's own MDM, never to Avenkin. Learnings you file are sent to your company's administrator for review when your company's vaults come from Avenkin's portal: Avenkin's licence service carries them with this phone's seat, with the job number, the machine and your name as your team sees it; never a photo, a reading, a customer or a site. A supplier's in-store code you scan fetches the supplier's stock-list card from Avenkin's licence service by the code alone, sending nothing about you or this phone, about once a day while the supplier is on this phone; the service keeps only an anonymous count of fetches per card each day. Sending a job to an expert sends its details, and the photos you pick with faces blurred, only to the expert you choose, by your own Messages, Mail or share sheet. An invitation asking an expert for their card carries only your organisation's name, yours and where to reply. A job sent to you as an expert stays on this phone only, for the days its organisation set, and never reaches the assistant or its memory; your time reply goes only when you share it. Avenkin has no analytics or crash reporting of its own (Apple may share crash reports with us from TestFlight, or if you allow it in iOS). If Avenkin closes unexpectedly, the phone keeps a short technical note of where. It is sent only in a report you choose to send.")
+                    #else
+                    Text("Bystander Face Blur runs entirely on-device: faces are found and blurred on your phone, and the blurred frame is what an AI provider, recording, broadcast or expert call receives. Share Health Data with AI (under Everyday) is off by default: Apple Health numbers are sent to your AI provider only when you turn it on. Cloud dictation is off by default: only when you choose Deepgram or OpenAI as the recognizer does the audio of each question go to that vendor. A seat-checked organisation licence checks this phone's seat with Avenkin's licence service about once a day, sending only the enrolment id, a key made for this phone, the app build, the profile id, the versions of your organisation's vaults on this phone and the version of your organisation's settings it has applied; never a name, device model or location. A phone your organisation manages through device management (MDM) tells that MDM which version of your organisation's settings it has, whether it is enrolled, and the app build; this goes only to your organisation's own MDM, never to Avenkin. Learnings you file are sent to your company's administrator for review when your company's vaults come from Avenkin's portal: Avenkin's licence service carries them with this phone's seat, with the job number, the machine and your name as your team sees it; never a photo, a reading, a customer or a site. A supplier's in-store code you scan fetches the supplier's stock-list card from Avenkin's licence service by the code alone, sending nothing about you or this phone, about once a day while the supplier is on this phone; the service keeps only an anonymous count of fetches per card each day. Sending a job to an expert sends its details, and the photos you pick with faces blurred, only to the expert you choose, by your own Messages, Mail or share sheet. An invitation asking an expert for their card carries only your organisation's name, yours and where to reply. A job sent to you as an expert stays on this phone only, for the days its organisation set, and never reaches the assistant or its memory; your time reply goes only when you share it. Avenkin has no analytics or crash reporting of its own (Apple may share crash reports with us from TestFlight, or if you allow it in iOS), and the glasses SDK's own analytics are opted out and blocked on this phone. If Avenkin closes unexpectedly, the phone keeps a short technical note of where. It is sent only in a report you choose to send.")
+                    #endif
+                    // Plan MB P4: CrashScreenMarker puts these names in Apple's own crash logs.
+                    Text("Crash reports Apple shares with us can name the app screens that were open, never what was on them.")
+                }
             }
 
             Section {
@@ -975,7 +979,7 @@ struct HardwarePrivacyView: View {
                 Text("Applies to saved conversations and the things you asked to be remembered. Kept forever unless you choose otherwise — this is your own record, and the app will not decide to delete it for you. Anything older than the period you pick is deleted for real, not hidden, next time the app opens or comes back to the foreground. Memories you gave an expiry to are removed when that expiry passes, whatever this is set to.")
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Hardware & Privacy")
     }
 }
@@ -1001,7 +1005,9 @@ struct GlassesSettingsView: View {
     @AppStorage("glassesDisplayEnabled") private var glassesDisplayEnabled = false
     @AppStorage("displayGlassesSeen") private var displayGlassesSeen = false
     @AppStorage("displayOfferAnswered") private var displayOfferAnswered = false
-    @AppStorage("displayBackend") private var displayBackendRaw = DisplayBackendChoice.metaRayBan.rawValue
+    /// Nil until chosen by hand, so camera-only glasses aren't shown with a display.
+    @AppStorage("displayBackend") private var displayBackendRaw: String?
+    @AppStorage("displayDeclined") private var displayDeclined = false
     @AppStorage("simpleModeEnabled") private var simpleModeEnabled = false
     /// Plan OC: which glasses this person has, on its own key (`Config.cameraBackend`).
     @AppStorage("cameraBackend") private var cameraBackendRaw = CameraBackendChoice.metaRayBan.rawValue
@@ -1027,7 +1033,9 @@ struct GlassesSettingsView: View {
     }
 
     private var displayedDisplayBackendName: String {
-        DisplayBackendChoice(rawValue: displayBackendRaw)?.displayName ?? Config.displayBackend.displayName
+        GlassesDisplayChoice.shown(stored: displayBackendRaw.flatMap(DisplayBackendChoice.init(rawValue:)),
+                                   declined: displayDeclined, displaySeen: displayGlassesSeen,
+                                   displayEnabled: glassesDisplayEnabled).displayName
     }
 
     /// Whether this page carries the link to Display & HUD: only for someone with display glasses,
@@ -1040,33 +1048,49 @@ struct GlassesSettingsView: View {
                 displayGlassesSeen: displayGlassesSeen || appState.glassesDisplay.hasDisplayCapability,
                 displayEnabled: glassesDisplayEnabled,
                 displayOfferAnswered: displayOfferAnswered,
-                evenBackendChosen: DisplayBackendChoice(rawValue: displayBackendRaw) == .evenG2,
+                evenBackendChosen: displayBackendRaw == DisplayBackendChoice.evenG2.rawValue,
                 organisationOpensDisplay: DisplaySettingsPlacement.organisationOpensDisplay(context.lockdown)))
     }
 
     /// Deep-link to the glasses-side DAT app update flow. Failure is reported rather than
     /// swallowed: the whole point is that the user could not find this screen on their own, so a
-    /// button that silently does nothing is worse than the copy it replaced.
+    /// button that silently does nothing is worse than the copy it replaced. Both presses are
+    /// logged (`GlassesUpdateScreen`), so a support report says whether the wearer reached Meta's
+    /// screen.
     @MainActor
     private func openGlassesAppUpdate() async {
         glassesUpdateError = nil
+        GlassesUpdateScreen.logPress(.glassesApp)
         guard WearablesBootstrap.ensureConfigured() else {
+            GlassesUpdateScreen.logOutcome(.glassesApp, .sdkUnavailable)
             glassesUpdateError = String(localized: "Meta SDK unavailable — connect the glasses first.")
             return
         }
-        do { try await Wearables.shared.openDATGlassesAppUpdate() }
-        catch { glassesUpdateError = String(localized: "Couldn't open the update screen: \(error.localizedDescription)") }
+        do {
+            try await Wearables.shared.openDATGlassesAppUpdate()
+            GlassesUpdateScreen.logOutcome(.glassesApp, .opened)
+        } catch {
+            GlassesUpdateScreen.logOutcome(.glassesApp, .failed(SafeErrorSummary(error)))
+            glassesUpdateError = String(localized: "Couldn't open the update screen: \(error.localizedDescription)")
+        }
     }
 
     @MainActor
     private func openGlassesFirmwareUpdate() async {
         glassesUpdateError = nil
+        GlassesUpdateScreen.logPress(.firmware)
         guard WearablesBootstrap.ensureConfigured() else {
+            GlassesUpdateScreen.logOutcome(.firmware, .sdkUnavailable)
             glassesUpdateError = String(localized: "Meta SDK unavailable — connect the glasses first.")
             return
         }
-        do { try await Wearables.shared.openFirmwareUpdate() }
-        catch { glassesUpdateError = String(localized: "Couldn't open the firmware screen: \(error.localizedDescription)") }
+        do {
+            try await Wearables.shared.openFirmwareUpdate()
+            GlassesUpdateScreen.logOutcome(.firmware, .opened)
+        } catch {
+            GlassesUpdateScreen.logOutcome(.firmware, .failed(SafeErrorSummary(error)))
+            glassesUpdateError = String(localized: "Couldn't open the firmware screen: \(error.localizedDescription)")
+        }
     }
 
     /// What shows above the settings while the glasses are not connected: the row to press, if
@@ -1078,7 +1102,8 @@ struct GlassesSettingsView: View {
         return GlassesConnectRow(appState.glassesReachability)
     }
 
-    /// Why the last glasses connect gave up, while nothing has fixed it since. Only the error class
+    /// Why the last glasses connect gave up, while that is still the reason (the glasses' reading
+    /// moving on clears it, and so does trying again). Only the error class
     /// `connectGlasses()` sets: any other error belongs to whatever raised it.
     private var glassesConnectFailure: String? {
         appState.errorMessageIsGlassesConnection ? appState.errorMessage : nil
@@ -1105,7 +1130,7 @@ struct GlassesSettingsView: View {
         guard !isRequestingCameraAccess else { return }
         isRequestingCameraAccess = true
         defer { isRequestingCameraAccess = false }
-        await appState.glassesService.requestCameraAccess()
+        await appState.requestGlassesCameraAccess()
         SessionAnnouncer.say(GlassesConnectRow.announcement(after: appState.glassesService.reachability))
     }
 
@@ -1214,7 +1239,7 @@ struct GlassesSettingsView: View {
                         }
                     }
                     NavigationLink {
-                        EvenDisplaySettingsView()
+                        EvenDisplaySettingsView(appState: appState)
                     } label: {
                         HStack {
                             Label("Display Backend", systemImage: "display")
@@ -1335,12 +1360,10 @@ struct GlassesSettingsView: View {
 
             // Instant Replay rides the glasses camera's stream, so its switch lives here too.
             InstantReplaySettingsSection(replay: appState.instantReplay)
-            // Meta's beta glasses features, in a flagged TestFlight build only (Plan JV).
-            #if DAT_EXPERIMENTAL
-            DATExperimentalSettingsSection()
-            #endif
+            // Unfinished glasses features, ours and Meta's, in a build that has them (Plans OI, JV).
+            ExperimentalSection(appState: appState, area: .glasses)
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Glasses")
         // Opening this screen is when the line above is read, so the permission it is built on
         // is read again: it may have been allowed or taken back in Meta AI since launch. A read

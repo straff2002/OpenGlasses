@@ -69,20 +69,20 @@ final class GlassesFamilyTests: XCTestCase {
     /// A family the app cannot connect says only that, not what the glasses could do.
     func testRokidWordsSayOnlyThatItCannotConnectYet() {
         XCTAssertEqual(GlassesFamily.rokid.descriptor.abilityLines, [GlassesFamilyDescriptor.notAvailableYetLine])
-        XCTAssertTrue(GlassesFamily.rokid.choiceSubtitle.contains("Connecting isn't available yet"))
+        XCTAssertTrue(GlassesFamily.rokid.choiceSubtitle.contains("can't be connected from this app"))
         XCTAssertFalse(GlassesFamilyDescriptor.notAvailableYetLine.lowercased().contains("beta"))
     }
 
-    func testTheWordsNameNoBetaAndSayEarlySupport() {
+    /// Every family is offered plainly (owner decision 2026-12-20): no label on one of them.
+    func testTheWordsPutNoLabelOnAnyFamily() {
         for family in GlassesFamily.allCases {
             let words = [family.displayName, family.choiceSubtitle] + family.descriptor.abilityLines
             for line in words {
-                XCTAssertFalse(line.lowercased().contains("beta"), line)
+                for label in ["beta", "experimental", "early support", "not yet tested"] {
+                    XCTAssertFalse(line.lowercased().contains(label), line)
+                }
             }
         }
-        XCTAssertTrue(GlassesFamily.heyCyan.descriptor.abilityLines.contains(GlassesFamilyDescriptor.earlySupportLine))
-        XCTAssertFalse(GlassesFamily.meta.descriptor.abilityLines.contains(GlassesFamilyDescriptor.earlySupportLine))
-        XCTAssertTrue(GlassesFamilyDescriptor.earlySupportLine.contains("not yet tested on these glasses by us"))
     }
     #endif
 
@@ -294,7 +294,7 @@ final class GlassesFamilyStatusTests: XCTestCase {
             XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .heyCyan, metaPhase: phase, metaPaused: false,
                                                          heyCyan: .nothingChosen), "Not set up")
             XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .rokid, metaPhase: phase, metaPaused: false,
-                                                         heyCyan: reading(.ready, .open)), "Not available yet")
+                                                         heyCyan: reading(.ready, .open)), "Can't connect")
         }
     }
 

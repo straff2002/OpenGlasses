@@ -57,8 +57,14 @@ enum LaunchState: String {
     case vaultAuthoring = "-OGUITestVaultAuthoring"
     /// A subscriber's phone with no vault, and the setup it offers (Plan NN P1).
     case vaultSetup = "-OGUITestVaultSetup"
+    /// The Memory screen over the run's own stores, with an invented paste ready to import (Plan NZ P1).
+    case assistantImport = "-OGUITestAssistantImport"
+    /// The live-hints demo asks its first question and then stays as it is, for an audit.
+    case liveHintsDemoHeld = "-OGUITestLiveHintsDemoHeld"
     /// The report screen on made-up reports (Plan NO P2).
     case reportScreen = "-OGUITestReportScreen"
+    /// Buttons that hand the app an invented tour file (Plan OG P1).
+    case tourFile = "-OGUITestTourFile"
     /// Plan ND P2: with `freshInstall`, the managed first run for an invented company.
     case managedOnboarding = "-OGUITestManagedOnboarding"
 }
@@ -289,10 +295,18 @@ class AccessibilityAuditCase: XCTestCase {
     }
 
     private static func declineUnusedPermission(_ alert: XCUIElement) -> Bool {
-        // These workflows use seeded media and never need live audio or HomeKit.
+        // These workflows use seeded media and never need live audio, HomeKit or a position.
         // A fresh Jobs runner can show microphone permission after the HomeKit alert.
+        //
+        // The app asks for location at every launch until it is answered. XCTest's own handler
+        // usually declines it at the first tap, so it went unnoticed; but when it comes up
+        // straight after the HomeKit alert XCTest can fail to see whose alert it is ("Failed to
+        // construct element query matching interruption"), runs no handler at all, and the alert
+        // then covers the app for the rest of the group: every tap misses and an audit reports
+        // "Invalid target app". Declining it here does not depend on that handler.
         let known = alert.staticTexts.matching(NSPredicate(
-            format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "Home data", "microphone"))
+            format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@ OR label CONTAINS[c] %@",
+            "Home data", "microphone", "your location"))
         guard known.firstMatch.exists else { return false }
         let decline = alert.buttons.matching(NSPredicate(
             format: "label IN %@", ["Don’t Allow", "Don't Allow"])).firstMatch
@@ -307,11 +321,15 @@ class AccessibilityAuditCase: XCTestCase {
     ///
     /// - Parameter contentSizeCategory: a `UICTContentSizeCategory*` name to run the app at. The
     ///   AX5 sweep uses this; everything else runs at the system default.
+    /// - Parameter firstShown: what says the app's UI is up; by default any button. A screen whose
+    ///   first page has no button (a list at the largest text size, its rows below the fold) names
+    ///   its text instead, or this waits 45 s, twice, and relaunches an app that was up all along.
     @discardableResult
     func launch(
         _ states: [LaunchState],
         contentSizeCategory: String? = nil,
-        extraArguments: [String] = []
+        extraArguments: [String] = [],
+        firstShown: (XCUIApplication) -> XCUIElement = { $0.buttons.firstMatch }
     ) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-OGUITest"] + states.map(\.rawValue) + extraArguments
@@ -323,8 +341,8 @@ class AccessibilityAuditCase: XCTestCase {
         // process so this test's launch arguments seed the intended state.
         app.terminate()
         app.launch()
-        waitForLaunchScreenToClear(app)
-        relaunchIfTheUINeverCameUp(app)
+        waitForLaunchScreenToClear(app, until: firstShown(app))
+        relaunchIfTheUINeverCameUp(app, until: firstShown(app))
         return app
     }
 
@@ -333,11 +351,11 @@ class AccessibilityAuditCase: XCTestCase {
     /// empty. Every launch after it in the same run comes up in a couple of seconds. Rather than
     /// let the first case of every run fail for a reason that has nothing to do with
     /// accessibility, give it one clean restart before believing it.
-    private func relaunchIfTheUINeverCameUp(_ app: XCUIApplication) {
-        guard !app.buttons.firstMatch.waitForExistence(timeout: 45) else { return }
+    private func relaunchIfTheUINeverCameUp(_ app: XCUIApplication, until shown: XCUIElement) {
+        guard !shown.waitForExistence(timeout: 45) else { return }
         app.terminate()
         app.launch()
-        waitForLaunchScreenToClear(app)
+        waitForLaunchScreenToClear(app, until: shown)
     }
 
     /// The launch screen covers the app for two seconds and would otherwise be what the first
@@ -375,7 +393,7 @@ class AccessibilityAuditCase: XCTestCase {
         }
     }
 
-    private func waitForLaunchScreenToClear(_ app: XCUIApplication) {
+    private func waitForLaunchScreenToClear(_ app: XCUIApplication, until shown: XCUIElement) {
         // HomeKit may ask on a fresh test simulator before any app controls are hittable.
         // These UI workflows use synthetic data and do not need access to a home.
         let systemAlert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
@@ -389,7 +407,7 @@ class AccessibilityAuditCase: XCTestCase {
                                    evaluatedWith: splash)
             wait(for: [gone], timeout: 20)
         }
-        _ = app.buttons.firstMatch.waitForExistence(timeout: 45)
+        _ = shown.waitForExistence(timeout: 45)
     }
 
     // MARK: Audit
@@ -614,6 +632,36 @@ class AccessibilityAuditCase: XCTestCase {
             print("[a11y-audit] \(name) had not appeared after tap \(attempt) of \(attempts)")
         }
         XCTFail("\(name) never appeared", file: file, line: line)
+    }
+
+    /// Whether `element` can be tapped where it sits: on screen, hittable, and above the strip
+    /// that rides over the tab bar on every tab (Plan KY).
+    ///
+    /// `isHittable` alone is not enough since that strip arrived. A row at rest underneath it
+    /// still reports hittable, and a tap at its centre lands on the strip: on an iPhone 16e the
+    /// Connections page's Custom Vaults row rests at y 701 to 753 with the strip's mic at 707 to
+    /// 751, so the tap never opened the row and the case failed as "Custom Vaults never appeared"
+    /// from 2026-11-10. A wearer sees the row is half covered and scrolls; so does the test.
+    func isClearOfTheBottomStrip(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard element.exists, element.isHittable else { return false }
+        var floor = app.frame.maxY
+        let tabBar = app.tabBars.firstMatch
+        if tabBar.exists { floor = min(floor, tabBar.frame.minY) }
+        // The strip's mic, by any of its spoken names; it is on the strip in every placement.
+        let mic = app.buttons.matching(NSPredicate(
+            format: "label IN %@",
+            ["Start talking", "Resume glasses and start talking", "End voice session",
+             "Stop speaking", "Cancel"])).firstMatch
+        if mic.exists { floor = min(floor, mic.frame.minY) }
+        return element.frame.maxY <= floor
+    }
+
+    /// Scroll up, slowly so nothing flings past, until `element` is clear of the bottom strip.
+    func scrollClearOfTheBottomStrip(_ element: XCUIElement, in app: XCUIApplication,
+                                     swipes: Int = 12) {
+        for _ in 0..<swipes where !isClearOfTheBottomStrip(element, in: app) {
+            app.swipeUp(velocity: .slow)
+        }
     }
 
     /// Bring the dock panel to its grid of actions, and return once it is there.

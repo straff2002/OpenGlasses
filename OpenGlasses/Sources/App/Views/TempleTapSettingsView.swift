@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings → Assistant → Voice & Triggers → Temple Taps (Plan GJ P1): the on/off switch, what one, two and
+/// Devices & Privacy › Glasses › Experimental › Temple Taps (Plan GJ P1; moved by Plan OI): the on/off switch, what one, two and
 /// three taps do, and a test mode that only announces each tap — which is also how the tap-to-command
 /// mapping gets checked on a given pair of glasses.
 struct TempleTapSettingsView: View {
@@ -23,7 +23,7 @@ struct TempleTapSettingsView: View {
         Form {
             Section {
                 InfoToggle(
-                    title: String(localized: "Temple Taps (Experimental)"),
+                    title: String(localized: "Temple Taps"),
                     isOn: Binding(
                         get: { enabled },
                         set: { newValue in
@@ -94,32 +94,13 @@ struct TempleTapSettingsView: View {
         )
     }
 
-    /// Built-in actions, then saved Quick Actions. "Ask my agent" is offered only with Agent Mode
-    /// on — but a tap already assigned to it keeps showing it, so the picker never loses its value.
     private func options(for gesture: TempleGesture) -> [TempleAction] {
-        let current = map.action(for: gesture)
-        var result = TempleAction.builtIns.filter { action in
-            !action.requiresAgentMode || agentModeEnabled || action == current
-        }
-        result += quickActions.map { .quickAction($0.id) }
-        if case .quickAction = current, !result.contains(current) {
-            result.append(current)
-        }
-        return result
+        TempleActionPicker.options(current: map.action(for: gesture), quickActions: quickActions,
+                                   agentModeEnabled: agentModeEnabled)
     }
 
     private func label(for action: TempleAction) -> String {
-        switch action {
-        case .quickAction(let id):
-            if let saved = quickActions.first(where: { $0.id == id }) {
-                return String(localized: "Quick Action: \(saved.label)")
-            }
-            return String(localized: "Quick Action (removed)")
-        case .askAgent where !agentModeEnabled:
-            return String(localized: "Ask my agent (Agent Mode is off)")
-        default:
-            return action.displayName
-        }
+        TempleActionPicker.label(for: action, quickActions: quickActions, agentModeEnabled: agentModeEnabled)
     }
 
     private var usesSessionControl: Bool {
@@ -152,5 +133,36 @@ struct TempleTapSettingsView: View {
             return String(localized: "Hanging up and muting during a conversation depend on your glasses sending taps while Avenkin is talking, which hasn't been confirmed on glasses yet. Photos only use the glasses camera — never the phone's.")
         }
         return String(localized: "Photos only use the glasses camera — never the phone's.")
+    }
+}
+
+/// The temple taps' action picker, shared with the capture button's (Plan OD decision 3).
+enum TempleActionPicker {
+    /// Built-in actions, then saved Quick Actions. "Ask my agent" is offered only with Agent Mode
+    /// on — but a gesture already assigned to it keeps showing it, so the picker never loses its value.
+    static func options(current: TempleAction, quickActions: [QuickAction],
+                        agentModeEnabled: Bool) -> [TempleAction] {
+        var result = TempleAction.builtIns.filter { action in
+            !action.requiresAgentMode || agentModeEnabled || action == current
+        }
+        result += quickActions.map { .quickAction($0.id) }
+        if case .quickAction = current, !result.contains(current) {
+            result.append(current)
+        }
+        return result
+    }
+
+    static func label(for action: TempleAction, quickActions: [QuickAction], agentModeEnabled: Bool) -> String {
+        switch action {
+        case .quickAction(let id):
+            if let saved = quickActions.first(where: { $0.id == id }) {
+                return String(localized: "Quick Action: \(saved.label)")
+            }
+            return String(localized: "Quick Action (removed)")
+        case .askAgent where !agentModeEnabled:
+            return String(localized: "Ask my agent (Agent Mode is off)")
+        default:
+            return action.displayName
+        }
     }
 }

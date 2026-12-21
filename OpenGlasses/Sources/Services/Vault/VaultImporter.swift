@@ -53,7 +53,12 @@ enum VaultImporter {
 
     /// The reader used for pages without a text layer. Vision by default; nil disables recognition
     /// (a scan then fails import the way it did before scanned import existed). Tests inject a fake.
-    nonisolated(unsafe) static var defaultScanReader: ScannedPageReader? = VisionScannedPageReader()
+    /// The layout-first reader (`VisionLayoutPageReader`, Plan MA P7), switched on 2026-12-19 after
+    /// the Mac measurement: headings not written (decision 8), the line reading its fallback. A page
+    /// it read carries the layout floor, 0.45; one it handed to the line reading keeps 0.5.
+    /// `PersonalManualPageReader` wraps it for personal scans; photographed pages
+    /// (`CapturedManualMedia`) are read as before.
+    nonisolated(unsafe) static var defaultScanReader: ScannedPageReader? = VisionLayoutPageReader()
 
     /// The reader for tables printed as pictures (Plan JN P1). Vision by default; nil reads tables
     /// from the text layer only, as before. Tests inject a fake or nil.
@@ -415,8 +420,8 @@ enum VaultImporter {
         }
 
         var ledger = VaultDocumentLedger.load(from: ledgerDir)
-        // Plan NY P4: the revision printed on a manual indexed before it was read, from the text
-        // already stored. Nothing is re-indexed.
+        // Plan NY P4: the revision printed on a manual indexed before it was read, or a manual
+        // with no page breaks read as one page, from the text already stored. Nothing is re-indexed.
         if Config.manualRevisionsEnabled {
             ledger = backfillPrintedRevisions(ledger, store: store, directory: ledgerDir)
         }
@@ -487,7 +492,7 @@ enum VaultImporter {
                 try? ledger.save(to: ledgerDir)
                 throw ImportError.documentFailed(error.localizedDescription)
             }
-            let sourceType = extracted.usedRecognition ? recognisedSourceType : "vault_document"
+            let sourceType = sourceType(of: extracted)
             // The document's tables (Plan JJ P0), read from its PDF — the document itself, or the
             // original a text import was made from — off the main actor. A page with no text layer
             // has none to read; a vault with no PDF at all has no tables, and the log says so.
@@ -509,10 +514,7 @@ enum VaultImporter {
             let charts: [ChartCandidate]? = await Task.detached(priority: .utility) {
                 tablesPDF.flatMap(VaultDocumentExtractor.charts(from:))
             }.value
-            // A one-page PDF has no form feed to establish pagination. Its physical page is
-            // known, so establish it explicitly instead of returning a citation without a page.
-            let indexedText = extracted.pageCount == 1 ? "Page 1\n" + extracted.text : extracted.text
-            let ref = await store.ingest(name: want.title, text: indexedText,
+            let ref = await store.ingest(name: want.title, text: extracted.indexedText,
                                          sourceType: sourceType, namespace: namespace,
                                          pageLabels: extracted.pageLabels,
                                          tables: tables?.stored ?? [],
@@ -521,6 +523,7 @@ enum VaultImporter {
             }
             VaultDocumentExtractor.logTables(tables, rowsDropped: store.lastTableRowsDropped)
             VaultDocumentExtractor.logCharts(charts)
+            VaultDocumentExtractor.logUnreadPages(extracted)
             guard let ref else {
                 ledger.entries = entries
                 try? ledger.save(to: ledgerDir)
@@ -531,16 +534,19 @@ enum VaultImporter {
             // recognising the scan again. Removed with the manual (`VaultManualRemoval`).
             if !extracted.usedRecognition { OCRCheckpoint.remove(from: ledgerDir, contentHash: want.contentHash) }
             PictureTableCheckpoint.remove(from: ledgerDir, contentHash: tablesHash)
-            entries.append(.init(file: want.file, title: want.title, documentId: ref.id,
-                                 contentHash: want.contentHash, chunkCount: ref.chunkCount,
-                                 ocrPages: extracted.ocrPages, lowConfidencePages: extracted.lowConfidencePages,
-                                 structuredHeadings: extracted.structuredHeadings,
-                                 diagramPages: extracted.diagramPages,
-                                 sourceContentHash: want.sourceContentHash,
-                                 physicalPageCount: extracted.pageCount,
-                                 // Plan NY P4: the revision printed on its first pages and footer.
-                                 printedRevision: PrintedRevision.read(
-                                    pages: extracted.text.components(separatedBy: VaultDocumentExtractor.pageSeparator))))
+            var entry = VaultDocumentLedger.Entry(
+                file: want.file, title: want.title, documentId: ref.id,
+                contentHash: want.contentHash, chunkCount: ref.chunkCount,
+                ocrPages: extracted.ocrPages, lowConfidencePages: extracted.lowConfidencePages,
+                structuredHeadings: extracted.structuredHeadings,
+                diagramPages: extracted.diagramPages,
+                sourceContentHash: want.sourceContentHash,
+                physicalPageCount: extracted.pageCount,
+                unreadPages: extracted.unreadPages)
+            // Plan NY P4: the revision printed on its first pages and footer.
+            (entry.printedRevision, entry.printedRevisionReadByChunks) = printedRevision(
+                of: extracted, chunks: { store.chunkTexts(documentId: ref.id) })
+            entries.append(entry)
         }
         ledger.entries = entries
         try ledger.save(to: ledgerDir)
@@ -549,7 +555,28 @@ enum VaultImporter {
         return ledger
     }
 
+    /// The source type a manual just extracted is stored under.
+    static func sourceType(of extracted: VaultDocumentExtractor.Extracted) -> String {
+        extracted.usedRecognition ? recognisedSourceType : "vault_document"
+    }
+
     // MARK: - Plan NY P4: revisions read, rows reconciled
+
+    /// The revision printed on a manual just extracted, and whether it was read from its chunks.
+    /// By its pages when its text carries page breaks (a PDF). Markdown, plain text and EPUB come
+    /// out as one run of text with no page breaks (`pageCount` nil): read as one page, only its
+    /// first `PrintedRevision.frontCharacters` are seen and no line can repeat, so a revision
+    /// printed only in its running footer was never read (on a phone, 2026-12-17: one of two
+    /// editions of a code book read as nothing, and the two copies were never ordered). The store
+    /// has already cut such a manual into chunks, and a footer repeats chunk after chunk.
+    static func printedRevision(of extracted: VaultDocumentExtractor.Extracted,
+                                chunks: () -> [String]) -> (PrintedRevision, Bool) {
+        if extracted.pageCount == nil {
+            let stored = chunks()
+            if !stored.isEmpty { return (PrintedRevision.read(chunks: stored), true) }
+        }
+        return (PrintedRevision.read(pages: extracted.text.components(separatedBy: VaultDocumentExtractor.pageSeparator)), false)
+    }
 
     /// Read the printed revision of every ledger entry written before it was read, from the text
     /// the store already holds for it, and save the ledger when anything was read. A document the
@@ -559,10 +586,11 @@ enum VaultImporter {
                                          directory: URL) -> VaultDocumentLedger {
         var ledger = ledger
         var changed = false
-        for index in ledger.entries.indices where ledger.entries[index].printedRevision == nil {
+        for index in ledger.entries.indices where ledger.entries[index].needsPrintedRevisionRead {
             let chunks = store.chunkTexts(documentId: ledger.entries[index].documentId)
             guard !chunks.isEmpty else { continue }
             ledger.entries[index].printedRevision = PrintedRevision.read(chunks: chunks)
+            ledger.entries[index].printedRevisionReadByChunks = true
             changed = true
         }
         if changed { try? ledger.save(to: directory) }

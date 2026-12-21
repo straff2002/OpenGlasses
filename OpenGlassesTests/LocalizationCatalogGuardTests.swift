@@ -22,6 +22,7 @@ final class LocalizationCatalogGuardTests: XCTestCase {
     /// Read by `LensButtonRowLanguageTests` too (Plan MU P3).
     static let completeLanguages: [String: Set<String>] = [
         "ar": ["zero", "one", "two", "few", "many", "other"],
+        "es": ["one", "many", "other"],
         "es-MX": ["one", "many", "other"],
         "fr-CA": ["one", "many", "other"],
         "hu": ["one", "other"],
@@ -244,6 +245,90 @@ final class LocalizationCatalogGuardTests: XCTestCase {
             plan.firstMatch(in: key, range: NSRange(key.startIndex..., in: key)) != nil
         }
         XCTAssertEqual(named.sorted(), [], "on-screen strings that name a plan")
+    }
+
+    // MARK: - Names that are not words
+
+    /// A web address in the English, as written: a host whose last label is one of the TLDs the
+    /// app's strings use. Not inside an email address or a longer host.
+    private static let webAddressPattern = try! NSRegularExpression(
+        pattern: #"(?<![\w@.-])(?:[a-z0-9-]+\.)+(?:ai|app|com|dev|io|net|nz|org|space)(?![\w.-]*\w)"#,
+        options: .caseInsensitive
+    )
+
+    /// Services the app names whose names are also ordinary words, so machine translation
+    /// translates them: "perplexidade", "Otthoni asszisztens", "Open Klauw", "Diepgram".
+    static let serviceNames = [
+        "Brave", "Claude", "Deepgram", "DuckDuckGo", "ElevenLabs", "Home Assistant", "OpenClaw",
+        "Perplexity", "SearXNG", "Tavily",
+    ]
+
+    /// Languages written in Latin script, where a service name is kept exactly as written.
+    /// Arabic, Japanese, Korean and the others may write a name in their own script.
+    static let latinScriptLanguages: Set<String> = ["es", "es-MX", "fr-CA", "hu", "it", "nl", "pt-BR"]
+
+    static func webAddresses(in text: String) -> [String] {
+        let ns = text as NSString
+        return webAddressPattern.matches(in: text, range: NSRange(location: 0, length: ns.length))
+            .map { ns.substring(with: $0.range) }
+    }
+
+    /// Build 846 showed "searchx.space" and "pesquisarx.espaço" for searx.space, and
+    /// "perplexidade.ai", "onzelabs.io" and "corajoso.com" beside them. A web address is a name,
+    /// not a phrase: every complete language keeps each one exactly as the English writes it.
+    func testCompleteLanguagesKeepWebAddressesUnchanged() throws {
+        let strings = try Self.loadStrings()
+        var checked = 0
+        for (key, entry) in strings where Self.needsTranslation(key, entry: entry) {
+            let addresses = Self.webAddresses(in: Self.source(for: key, entry: entry))
+            guard !addresses.isEmpty else { continue }
+            let localizations = entry["localizations"] as? [String: Any] ?? [:]
+            for language in Self.completeLanguages.keys.sorted() {
+                guard let localization = localizations[language] as? [String: Any] else { continue }
+                for (label, value) in Self.values(of: localization) {
+                    for address in addresses {
+                        checked += 1
+                        XCTAssertTrue(value.contains(address),
+                                      "\(language) \"\(key)\"\(label) changes \(address): \(value)")
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(checked, 100, "the scan found almost no web addresses; is the pattern broken?")
+    }
+
+    func testCompleteLatinScriptLanguagesKeepServiceNames() throws {
+        let strings = try Self.loadStrings()
+        let patterns = Self.serviceNames.map { name in
+            (name, try! NSRegularExpression(pattern: #"\b"# + NSRegularExpression.escapedPattern(for: name) + #"\b"#))
+        }
+        var checked = 0
+        for (key, entry) in strings where Self.needsTranslation(key, entry: entry) {
+            let source = Self.source(for: key, entry: entry)
+            let range = NSRange(source.startIndex..., in: source)
+            let names = patterns.filter { $0.1.firstMatch(in: source, range: range) != nil }.map(\.0)
+            guard !names.isEmpty else { continue }
+            let localizations = entry["localizations"] as? [String: Any] ?? [:]
+            for language in Self.latinScriptLanguages.sorted() {
+                guard let localization = localizations[language] as? [String: Any] else { continue }
+                for (label, value) in Self.values(of: localization) {
+                    for name in names {
+                        checked += 1
+                        XCTAssertTrue(value.contains(name),
+                                      "\(language) \"\(key)\"\(label) translates \(name): \(value)")
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(checked, 100, "the scan found almost no service names; is the list right?")
+    }
+
+    func testWebAddressPatternFindsHostsNotEmailsOrPaths() {
+        XCTAssertEqual(Self.webAddresses(in: "Find a public instance at searx.space"), ["searx.space"])
+        XCTAssertEqual(Self.webAddresses(in: "Get a key at https://elevenlabs.io/app/settings."), ["elevenlabs.io"])
+        XCTAssertEqual(Self.webAddresses(in: "Write to help@avenkin.com"), [])
+        XCTAssertEqual(Self.webAddresses(in: "e.g. Claude Sonnet"), [])
+        XCTAssertTrue(Self.latinScriptLanguages.isSubset(of: Set(Self.completeLanguages.keys)))
     }
 
     @MainActor

@@ -22,20 +22,24 @@ final class AppleMusicProvider: MusicProvider {
     private let catalog: MusicCatalogServing
     private let catalogueAllowed: () -> Bool
     private let canPromptForAccess: () -> Bool
+    private let settle: () async -> Void
 
     /// - Parameters:
     ///   - catalogueAllowed: false under Medical Local Only — catalogue search terms go to Apple,
     ///     so they stay on the phone and only the library is searched.
     ///   - canPromptForAccess: whether the system permission prompt can be shown now (the app is
     ///     in the foreground). A locked phone cannot show it.
+    ///   - settle: the pause between looks at the player after a skip (tests pass none).
     init(library: MusicLibraryPlaying,
          catalog: MusicCatalogServing,
          catalogueAllowed: @escaping () -> Bool,
-         canPromptForAccess: @escaping () -> Bool) {
+         canPromptForAccess: @escaping () -> Bool,
+         settle: @escaping () async -> Void = { try? await Task.sleep(for: .milliseconds(250)) }) {
         self.library = library
         self.catalog = catalog
         self.catalogueAllowed = catalogueAllowed
         self.canPromptForAccess = canPromptForAccess
+        self.settle = settle
     }
 
     // MARK: - Catalogue access
@@ -73,14 +77,15 @@ final class AppleMusicProvider: MusicProvider {
     // MARK: - MusicProvider
 
     func nowPlaying(speaker: MusicSpeaker?) async -> NowPlayingSummary? {
-        library.nowPlaying()
+        await library.nowPlaying().summary
     }
 
     func perform(_ command: MusicCommand, speaker: MusicSpeaker?) async -> MusicCommandResult {
+        if Self.usesPlayer(command), !library.isAnswering { return .failed(MusicPhraser.notAnswering) }
         switch command {
         case .play:
             library.play()
-            return .done(transportLine("Playing", fallback: "Playing."))
+            return .done(await playingLine())
         case .pause:
             library.pause()
             return .done("Music paused.")
@@ -90,20 +95,18 @@ final class AppleMusicProvider: MusicProvider {
                 return .done("Music paused.")
             }
             library.play()
-            return .done(transportLine("Playing", fallback: "Playing."))
+            return .done(await playingLine())
         case .next:
-            library.skipToNext()
-            return .done(transportLine("Skipped to", fallback: "Skipped."))
+            return await skip("Skipped to", fallback: "Skipped.") { library.skipToNext() }
         case .previous:
-            library.skipToPrevious()
-            return .done(transportLine("Going back to", fallback: "Went back."))
+            return await skip("Going back to", fallback: "Went back.") { library.skipToPrevious() }
         case .shuffle:
             library.shuffleAll()
             return .done("Shuffling your library.")
         case .volumeUp, .volumeDown, .volumeSet:
             return .unsupported("Avenkin can't change the phone's volume. Use the volume buttons, or name a speaker.")
         case .nowPlaying:
-            return .done(MusicPhraser.nowPlaying(library.nowPlaying()))
+            return await whatIsPlaying()
         case .search(let query):
             return await search(query)
         case .playByName(let request):
@@ -113,6 +116,27 @@ final class AppleMusicProvider: MusicProvider {
         case .devices:
             return .unsupported(MusicPhraser.speakersNeedHomeAssistant)
         }
+    }
+
+    /// Whether the command reaches the Music app's player, as opposed to the catalogue, the library's
+    /// index or nothing at all.
+    static func usesPlayer(_ command: MusicCommand) -> Bool {
+        switch command {
+        case .volumeUp, .volumeDown, .volumeSet, .devices, .search: return false
+        case .addToLibrary(let request): return request == nil
+        default: return true
+        }
+    }
+
+    private func whatIsPlaying() async -> MusicCommandResult {
+        switch await accessForBrowsing() {
+        case .authorized: break
+        case .notDetermined: return .failed(MusicPhraser.accessNeedsPhone)
+        case .denied, .restricted: return .failed(MusicPhraser.accessDenied)
+        }
+        let reading = await library.nowPlaying()
+        if reading == .notAnswering { return .failed(MusicPhraser.notAnswering) }
+        return .done(MusicPhraser.nowPlaying(reading.summary))
     }
 
     // MARK: - Play by name
@@ -167,7 +191,7 @@ final class AppleMusicProvider: MusicProvider {
         let trimmed = query.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return .failed("What should I search for?") }
         // Search needs access but not a subscription: anyone can browse the catalogue.
-        if catalogueAllowed(), await accessForBrowsing() {
+        if catalogueAllowed(), await accessForBrowsing() == .authorized {
             do {
                 let request = MusicRequestParser.request(from: trimmed)
                 let candidates = try await catalog.search(term: request.searchTerm,
@@ -181,12 +205,12 @@ final class AppleMusicProvider: MusicProvider {
         return .done(MusicPhraser.librarySearchResults(library.search(trimmed, limit: 5), query: trimmed))
     }
 
-    private func accessForBrowsing() async -> Bool {
+    private func accessForBrowsing() async -> MusicAccessStatus {
         var status = catalog.authorizationStatus
         if status == .notDetermined, canPromptForAccess() {
             status = await catalog.requestAuthorization()
         }
-        return status == .authorized
+        return status
     }
 
     // MARK: - Add to library
@@ -211,9 +235,13 @@ final class AppleMusicProvider: MusicProvider {
                 }
                 candidate = best
             } else {
-                guard let id = library.nowPlaying()?.catalogID,
-                      let song = try await catalog.song(catalogID: id) else {
+                let reading = await library.nowPlaying()
+                if reading == .notAnswering { return .failed(MusicPhraser.notAnswering) }
+                guard let playing = reading.summary, let title = playing.title else {
                     return .failed(MusicPhraser.nothingToAdd)
+                }
+                guard let song = try await catalogueSong(title: title, playing) else {
+                    return .failed(MusicPhraser.cannotFindToAdd(title: title, artist: playing.artist))
                 }
                 candidate = song
             }
@@ -235,6 +263,32 @@ final class AppleMusicProvider: MusicProvider {
         }
     }
 
+    /// The catalogue's copy of what is playing: by its id when that names the same song, otherwise by
+    /// its title and artist. Nil rather than a song with another title or by
+    /// somebody else.
+    private func catalogueSong(title: String, _ playing: NowPlayingSummary) async throws -> MusicCatalogCandidate? {
+        let wanted = MusicCatalogRanker.comparable(title)
+        if let id = playing.catalogID, let song = try await catalog.song(catalogID: id),
+           MusicCatalogRanker.comparable(song.title) == wanted {
+            return song
+        }
+        let request = MusicPlayRequest(kind: .song,
+                                       phrase: [title, playing.artist].compactMap { $0 }.joined(separator: " "),
+                                       title: title, artist: playing.artist)
+        let found = try await catalog.search(term: request.searchTerm, kinds: [.song], limit: 10)
+            .filter { MusicCatalogRanker.comparable($0.title) == wanted && Self.sameArtist($0.artist, playing.artist) }
+        return MusicCatalogRanker.best(for: request, among: found)
+    }
+
+    /// One credit may carry guests the other leaves out ("Queen" and "Queen & David Bowie"). Whole
+    /// words only: "Me" is not in "Somebody".
+    private static func sameArtist(_ found: String?, _ playing: String?) -> Bool {
+        guard let playing, !playing.isEmpty else { return true }
+        let a = MusicRequestParser.normalizedWords(found ?? ""), b = MusicRequestParser.normalizedWords(playing)
+        guard !a.isEmpty, !b.isEmpty else { return false }
+        return " \(a) ".contains(" \(b) ") || " \(b) ".contains(" \(a) ")
+    }
+
     /// Only songs, albums and playlists can be added to a library; artists and stations cannot.
     static func addableKinds(for kind: MusicItemKind) -> [MusicItemKind] {
         switch kind {
@@ -245,8 +299,32 @@ final class AppleMusicProvider: MusicProvider {
 
     // MARK: - Helpers
 
-    private func transportLine(_ prefix: String, fallback: String) -> String {
-        guard let summary = library.nowPlaying(), let title = summary.title else { return fallback }
+    /// After play: the track's name if the player gives it, and plainly "Playing." if it does not.
+    private func playingLine() async -> String {
+        Self.line("Playing", await library.nowPlaying().summary) ?? "Playing."
+    }
+
+    /// Skip, and name the track skipped to. The player reports the old track for a moment, so a name
+    /// is spoken only once it has changed.
+    private func skip(_ prefix: String, fallback: String, _ act: () -> Void) async -> MusicCommandResult {
+        let before = await library.nowPlaying()
+        if before == .notAnswering { return .failed(MusicPhraser.notAnswering) }
+        act()
+        guard let old = before.summary else { return .done(fallback) }
+        for look in 0..<4 {
+            if look > 0 { await settle() }
+            let now = await library.nowPlaying()
+            if now == .notAnswering { break }
+            if let new = now.summary, (new.title, new.artist, new.album) != (old.title, old.artist, old.album),
+               let line = Self.line(prefix, new) {
+                return .done(line)
+            }
+        }
+        return .done(fallback)
+    }
+
+    private static func line(_ prefix: String, _ summary: NowPlayingSummary?) -> String? {
+        guard let summary, let title = summary.title else { return nil }
         if let artist = summary.artist, !artist.isEmpty { return "\(prefix) \(title) by \(artist)." }
         return "\(prefix) \(title)."
     }

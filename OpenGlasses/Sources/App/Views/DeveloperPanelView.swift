@@ -9,35 +9,14 @@ struct DeveloperPanelView: View {
     @ObservedObject var appState: AppState
     /// Plan GD3 — `Config.fieldToolProfileEnabled`, the same key and default.
     @AppStorage("fieldToolProfileEnabled") private var fieldToolProfileEnabled = true
-    /// Plan GU §5 — `Config.wakeSpeechGateEnabled`, the same key and default (off until tuned).
-    @AppStorage("wakeSpeechGateEnabled") private var wakeSpeechGateEnabled = false
-    /// Plan CU P2 PR2 — `Config.acousticEndOfTurnEnabled`, the same key and default (off until
-    /// tuned on device).
-    @AppStorage("acousticEndOfTurnEnabled") private var acousticEndOfTurnEnabled = false
     /// Plan HZ P1 — `Config.directSentenceStreamingEnabled`, the same key and default (on).
     @AppStorage("directSentenceStreamingEnabled") private var directSentenceStreamingEnabled = true
     /// Plan NA — `Config.blindReplyCheckEnabled`, the same key and default (on). The kill switch.
     @AppStorage("blindReplyCheckEnabled") private var blindReplyCheckEnabled = true
-    /// Plan JM P0 — `Config.dictationVoiceProcessingEnabled`, the same key and default (off until
-    /// measured on device).
-    @AppStorage("dictationVoiceProcessingEnabled") private var dictationVoiceProcessingEnabled = false
     /// Plan JM P3 — `Config.recognizerComparisonEnabled`, the same key and default (off).
     @AppStorage("recognizerComparisonEnabled") private var recognizerComparisonEnabled = false
     /// Instant Replay P0 — `Config.frameCadenceLoggingEnabled`, the same key and default (off).
     @AppStorage("frameCadenceLoggingEnabled") private var frameCadenceLoggingEnabled = false
-    /// Plan LT §4 — `Config.standbyClaimMode`, the same key and default (keep playing).
-    @AppStorage(Config.standbyClaimModeKey) private var standbyClaimMode = StandbyClaimPolicy.Mode.keepPlaying.rawValue
-    /// Plan LT §6 — `Config.geminiLiveStartSensitivity`, the same key and default (high).
-    @AppStorage(Config.geminiLiveStartSensitivityKey) private var geminiStartSensitivity = GeminiLiveStartSensitivity.high.rawValue
-    /// Plan NY P4 — `Config.manualRevisionsEnabled`, the same key and default (off until its phone
-    /// run).
-    @AppStorage("manualRevisionsEnabled") private var manualRevisionsEnabled = false
-    /// Plan NY P2 — `Config.manualQueryVariantsEnabled`, the same key and default (off until its
-    /// phone run).
-    @AppStorage("manualQueryVariantsEnabled") private var manualQueryVariantsEnabled = false
-    /// Plan NY P2 — `Config.manualQueryRewriteEnabled`, the same key and default (off until its
-    /// phone run).
-    @AppStorage("manualQueryRewriteEnabled") private var manualQueryRewriteEnabled = false
     /// Plan NH: count this test build's assistant time as an App Store install would.
     @AppStorage(Config.meterAsStoreBuildKey) private var meterAsStoreBuild = false
     init(appState: AppState) {
@@ -97,58 +76,10 @@ struct DeveloperPanelView: View {
                       icon: "wrench.and.screwdriver")
             }
 
-            OGSection(
-                header: "Manual Copies",
-                footer: "Reads the revision printed on each manual. When two copies are the same manual, only the newest answers, or the one your company chose, and a citation names the revision. Also removes indexed text a vault no longer lists the next time its manuals are checked."
-            ) {
-                OGRow("Newest copy answers", isOn: $manualRevisionsEnabled, icon: "doc.on.doc")
-            }
-
-            OGSection(
-                header: "Manual Search",
-                footer: "Try other wordings: when a search of the manuals finds little, also searches shorter ways of asking the same question, made from your own words. What they find is still checked against what you asked, so a question the manuals can't answer is still turned down.\n\nReword spoken questions: with a cloud model, asks it for a short manual-style wording of each question before the manuals are searched, and searches that instead. Adds a model call to every question about the manuals."
-            ) {
-                OGRow("Try other wordings", isOn: $manualQueryVariantsEnabled, icon: "doc.text.magnifyingglass")
-                OGRow("Reword spoken questions", isOn: $manualQueryRewriteEnabled, icon: "text.word.spacing")
-            }
-
-            OGSection(
-                header: "Wake Word",
-                footer: "Runs full speech recognition only while someone is talking, after a cheap loudness check. Saves battery; may miss a quiet wake phrase until tuned. Applies the next time listening starts."
-            ) {
-                OGRow("Speech gate", isOn: $wakeSpeechGateEnabled, icon: "waveform.badge.magnifyingglass")
-                    .onChange(of: wakeSpeechGateEnabled) { _, _ in
-                        appState.restartWakeWordIfDirect()
-                    }
-            }
-
-            OGSection(
-                header: "End of Speech",
-                footer: "Listens on the phone for the moment you stop talking, so a question is sent sooner instead of after a fixed pause. May cut you off until it is tuned. Applies from the next question."
-            ) {
-                OGRow("Hear when I stop", isOn: $acousticEndOfTurnEnabled, icon: "waveform.path")
-            }
-
             #if DAT_EXPERIMENTAL
             InputsProbeSection()
             MotionProbeSection()
             #endif
-
-            if GlassesSupportPolicy.isSupported {
-                OGSection(
-                    header: "Temple Taps",
-                    footer: "An experiment for glasses that hear only the first tap: after a tap, the silent player that keeps the taps coming pauses, then resumes after three seconds or at the next tap. Off keeps it playing, as before. Test mode in Temple Taps says every tap heard."
-                ) {
-                    OGRow("Pause after a tap", isOn: pauseAfterTap, icon: "hand.tap")
-                }
-            }
-
-            OGSection(
-                header: "Gemini Live",
-                footer: "How readily Gemini Live decides you have started talking. Less sensitive may start fewer turns on background noise, and may miss a quiet start. Applies from the next session."
-            ) {
-                OGRow("Less sensitive turn starts", isOn: lowStartSensitivity, icon: "waveform")
-            }
 
             OGSection(
                 header: "Reply Speech",
@@ -166,16 +97,9 @@ struct DeveloperPanelView: View {
                       icon: "checkmark.shield")
             }
 
+            // Plan JM P3.
             OGSection(
                 header: "Dictation",
-                footer: "An experiment: asks the iPhone's own mic for noise suppression while you dictate. Only on the iPhone mic, and only when dictation runs its own audio engine. It changes the input format and may add delay, so it stays off until it has been measured. Applies from the next turn."
-            ) {
-                OGRow("Voice processing on the phone mic (dictation)", isOn: $dictationVoiceProcessingEnabled,
-                      icon: "waveform.and.mic")
-            }
-
-            // Plan JM P3: the rest of Dictation, as its own card so each footer sits under its switch.
-            OGSection(
                 footer: "Keeping the last question holds the audio of your most recent question in memory only, until your next question or until the app leaves the screen. Comparing sends that audio to any cloud recogniser you have configured."
             ) {
                 OGRow("Keep the last question for recogniser comparison", isOn: $recognizerComparisonEnabled,
@@ -263,7 +187,7 @@ struct DeveloperPanelView: View {
             // build, which has no glasses and no MFi transport.
             OGSection(
                 header: "Rokid Glasses",
-                footer: "Connecting isn't available yet. The probe lists the accessories iOS can see and logs every frame, for working on the link."
+                footer: "These glasses can't be connected from this app. The probe lists the accessories iOS can see and logs every frame, for working on the link."
             ) {
                 NavigationLink {
                     RokidDiagnosticsView()
@@ -331,22 +255,6 @@ struct DeveloperPanelView: View {
             }
         }
         .navigationTitle("Developer")
-    }
-
-    private var pauseAfterTap: Binding<Bool> {
-        Binding(
-            get: { standbyClaimMode == StandbyClaimPolicy.Mode.pauseThenResume.rawValue },
-            set: { on in
-                standbyClaimMode = (on ? StandbyClaimPolicy.Mode.pauseThenResume : .keepPlaying).rawValue
-                // The mode is read at each claim, so retake it now.
-                appState.mediaTrigger.refresh()
-            })
-    }
-
-    private var lowStartSensitivity: Binding<Bool> {
-        Binding(
-            get: { geminiStartSensitivity == GeminiLiveStartSensitivity.low.rawValue },
-            set: { geminiStartSensitivity = ($0 ? GeminiLiveStartSensitivity.low : .high).rawValue })
     }
 }
 

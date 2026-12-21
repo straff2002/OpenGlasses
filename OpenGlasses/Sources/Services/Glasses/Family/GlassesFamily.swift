@@ -59,7 +59,7 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
         /// Chosen and connected over Bluetooth by this app, only when the wearer presses Connect,
         /// and only while the app is open.
         case bluetoothFromThisApp
-        /// Not yet: the app cannot connect these glasses at all, and the screens say so. Choosing
+        /// None: the app cannot connect these glasses at all, and the screens say so. Choosing
         /// them stores the answer and stops Meta's side, and nothing else.
         case notAvailableYet
     }
@@ -97,8 +97,8 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
     let usesMetaSDK: Bool
     /// Whether the link comes back by itself (Meta's) or only when the wearer connects (ours).
     let reconnectsByItself: Bool
-    /// Whether we have run this family on glasses ourselves. False means the testers are the
-    /// hardware check, and the screens say so.
+    /// Whether we have run this family on glasses ourselves. A record for us: the screens offer
+    /// every family plainly (owner, 2026-12-20).
     let testedByUs: Bool
 
     static func of(_ family: GlassesFamily) -> GlassesFamilyDescriptor {
@@ -226,9 +226,9 @@ extension GlassesFamily {
         case .meta:
             return String(localized: "Linked through the Meta AI app.")
         case .heyCyan:
-            return String(localized: "Glasses that work with the HeyCyan app. Early support: not yet tested on these glasses by us.")
+            return String(localized: "Glasses that work with the HeyCyan app.")
         case .rokid:
-            return String(localized: "Rokid Glasses, with the in-lens display. Connecting isn't available yet.")
+            return String(localized: "Rokid Glasses, with the in-lens display. They can't be connected from this app.")
         }
     }
 }
@@ -238,7 +238,7 @@ extension GlassesFamilyDescriptor {
     var abilityLines: [String] {
         var lines: [String] = []
         if connection == .notAvailableYet {
-            // What they could do means nothing yet; say only that they can't connect.
+            // What they could do means nothing while they can't connect; say only that.
             return [GlassesFamilyDescriptor.notAvailableYetLine]
         }
         if streamsLiveVideo {
@@ -263,16 +263,10 @@ extension GlassesFamilyDescriptor {
         case .notAvailableYet:
             break
         }
-        if !testedByUs {
-            lines.append(GlassesFamilyDescriptor.earlySupportLine)
-        }
         return lines
     }
 
-    /// Said wherever a family the app cannot connect yet is offered, in place of what it can do.
-    static let notAvailableYetLine = String(localized: "Connecting isn't available yet: these glasses answer only apps Rokid has registered, and Avenkin isn't one yet. Until then the app uses your iPhone's camera, and doesn't use Meta glasses while these are chosen.")
-
-    /// Said wherever a family we have not run on glasses ourselves is offered.
-    static let earlySupportLine = String(localized: "Early support — not yet tested on these glasses by us. What you try and send back is how we find out.")
+    /// Said wherever a family the app cannot connect is offered, in place of what it can do.
+    static let notAvailableYetLine = String(localized: "These glasses can't be connected from this app: they answer only apps Rokid has registered, and Avenkin isn't one. While they're chosen, the app uses your iPhone's camera and doesn't use Meta glasses.")
 }
 #endif

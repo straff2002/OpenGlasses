@@ -20,6 +20,8 @@ enum DATExperimentalFeatures {
     private(set) static var motionProbe: MotionProbe?
     /// Plan NB §6: pinch and twist to zoom, pinch and move to pan, on the manual page view.
     private(set) static var lensWrist: LensWristGestureService?
+    /// Plan OD: the capture button to talk. Last in line for Inputs, after the probes and the band.
+    private(set) static var captureButtonTalk: CaptureButtonTalkService?
     private static var cancellables: [AnyCancellable] = []
 
     /// Starts following the connected glasses. Idempotent. Nothing reaches the SDK until a pair's
@@ -68,7 +70,7 @@ enum DATExperimentalFeatures {
             source: LensBandInputsSource(withDrag: { wrist.wantsDrag }),
             // The band channel stays open for a wrist gesture with the swipes switched off: the
             // gestures' clutch rides on it. The page view acts on a swipe only with its switch on.
-            isEnabled: { DATExperimentalPolicy.current(.lensPageSwipes) == .runs || wrist.wantsDrag },
+            isEnabled: { bandSwitchedOn() },
             onInput: { [weak lensPage] input in
                 wrist.handleBandInput(input)
                 // The drag stream is the clutch's alone; the page view never maps it.
@@ -77,9 +79,23 @@ enum DATExperimentalFeatures {
                 lensPage?.handleBand(input.kind)
             },
             onListening: { [weak lensPage] in lensPage?.noteBandListening() },
-            onFailed: { [weak lensPage] failure in lensPage?.noteBandFailed(failure.rawValue) },
-            onEnded: { [weak lensPage] reason in lensPage?.noteBandEnded(reason) })
+            // A band channel held off for this view no longer wants Inputs: the capture button
+            // may have it back.
+            onFailed: { [weak lensPage] failure in
+                lensPage?.noteBandFailed(failure.rawValue)
+                refreshCaptureButton()
+            },
+            onEnded: { [weak lensPage] reason in
+                lensPage?.noteBandEnded(reason)
+                refreshCaptureButton()
+            })
         lensBandNav = bandNav
+        let captureButton = CaptureButtonTalkService(
+            source: MetaInputsSource(purpose: .captureButton),
+            isEnabled: { DATExperimentalPolicy.current(.captureButtonTalk) == .runs },
+            ledger: .shared)
+        captureButton.performer = appState
+        captureButtonTalk = captureButton
         let motion = MotionProbe(
             motionSource: MetaMotionSource(),
             inputsSource: MetaInputsSource(purpose: .probe),
@@ -91,8 +107,25 @@ enum DATExperimentalFeatures {
         cancellables.append(lensPage.$held
             .map { $0 == .view }
             .removeDuplicates()
-            .sink { onLens in
-                DispatchQueue.main.async { bandNav.update(viewOnLens: onLens) }
+            .sink { [weak lensPage] onLens in
+                DispatchQueue.main.async {
+                    guard onLens else {
+                        bandNav.update(viewOnLens: false)
+                        refreshCaptureButton()
+                        return
+                    }
+                    guard bandSwitchedOn() else {
+                        bandNav.update(viewOnLens: true)
+                        return
+                    }
+                    // Plan OD decision 6: the capture button hands Inputs back before the band adds
+                    // it. Read again after the wait, in case the view left meanwhile.
+                    Task { @MainActor in
+                        await captureButton.yield()
+                        bandNav.update(viewOnLens: lensPage?.held == .view)
+                        refreshCaptureButton()
+                    }
+                }
             })
         cancellables.append(lensPage.$held
             .combineLatest(lensPage.$shownView)
@@ -109,6 +142,7 @@ enum DATExperimentalFeatures {
                 DispatchQueue.main.async {
                     bandNav.update(probeRunning: running)
                     wrist.update(probeRunning: running)
+                    refreshCaptureButton()
                 }
             })
         // `@Published` fires in willSet, so the value is handed over; the hop lets the connection
@@ -122,6 +156,10 @@ enum DATExperimentalFeatures {
                     bandNav.update(connectedDeviceIds: ids)
                     motion.update(connectedDeviceIds: ids)
                     wrist.update(connectedDeviceIds: ids)
+                    // After the band, and told who is ahead first, so a link coming up with the page
+                    // view on the lens never opens both.
+                    refreshCaptureButton()
+                    captureButton.update(connectedDeviceIds: ids)
                 }
             })
     }
@@ -130,8 +168,33 @@ enum DATExperimentalFeatures {
     /// the drag stream exactly while a wrist gesture is on.
     static func settingChanged() {
         voiceInvocations?.refresh()
-        lensBandNav?.reopen()
         lensWrist?.refresh()
+        // Plan OD decision 6: a band switch turned on may want Inputs the capture button holds, so
+        // the capture button hands it back before the band channel is asked for again.
+        guard let captureButton = captureButtonTalk else {
+            lensBandNav?.reopen()
+            return
+        }
+        Task { @MainActor in
+            await captureButton.yield()
+            lensBandNav?.reopen()
+            refreshCaptureButton()
+        }
+    }
+
+    /// Whether the page view's band channel is wanted at all: the swipes' switch, or a wrist
+    /// gesture's clutch, which rides on it.
+    static func bandSwitchedOn() -> Bool {
+        DATExperimentalPolicy.current(.lensPageSwipes) == .runs || lensWrist?.wantsDrag == true
+    }
+
+    /// Plan OD decision 6: the capture button listens only while nobody ahead of it wants the
+    /// session's one Inputs capability: a probe run, or the page view's band channel listening or
+    /// about to.
+    static func refreshCaptureButton() {
+        let ahead = inputsProbe?.isRunning == true || motionProbe?.isRunning == true
+            || lensBandNav?.isListening == true
+        captureButtonTalk?.update(othersAhead: ahead)
     }
 
     /// Plan NB §6: the wearer's wrist-gesture switches, as the gestures read them at each clutch.
@@ -147,9 +210,13 @@ enum DATExperimentalFeatures {
     /// probe runs: it holds Inputs too.
     static func startInputsProbe() async {
         guard let probe = inputsProbe, motionProbe?.isRunning != true else { return }
-        if !probe.isRunning { await lensBandNav?.yield() }
+        if !probe.isRunning {
+            await lensBandNav?.yield()
+            await captureButtonTalk?.yield()
+        }
         await probe.start()
         lensBandNav?.update(probeRunning: probe.isRunning)
+        refreshCaptureButton()
     }
 
     /// Plan NB §5: the Motion probe's Start. The page view's band and wrist channels hand Inputs
@@ -159,11 +226,13 @@ enum DATExperimentalFeatures {
         if !probe.isRunning, inputsProbe?.isRunning != true {
             await lensBandNav?.yield()
             await lensWrist?.yield()
+            await captureButtonTalk?.yield()
         }
         await probe.start()
         let running = probe.isRunning || inputsProbe?.isRunning == true
         lensBandNav?.update(probeRunning: running)
         lensWrist?.update(probeRunning: running)
+        refreshCaptureButton()
     }
 }
 

@@ -85,6 +85,24 @@ final class TwitchChatMessageParserTests: XCTestCase {
         XCTAssertEqual(m?.text, "hello[31m world")
     }
 
+    func testHiddenCharactersRemovedFromTextAndName() {
+        let m = message("@display-name=Sam\u{202E}my :s!s@s.tmi.twitch.tv PRIVMSG #chan :he\u{200B}llo \u{2066}wor\u{E0041}ld\u{2069}")
+        XCTAssertEqual(m?.user, "Sammy")
+        XCTAssertEqual(m?.text, "hello world")
+        XCTAssertEqual(m?.textWithoutEmotes, "hello world")
+    }
+
+    func testEmojiAndRightToLeftTextSurvive() {
+        let scotland = "\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}"
+        let text = "👩🏽\u{200D}🚒 ❤\u{FE0F} \(scotland) می\u{200C}خواهم"
+        XCTAssertEqual(message(":s!s@s.tmi.twitch.tv PRIVMSG #chan :\(text)")?.text.unicodeScalars.map(\.value),
+                       text.unicodeScalars.map(\.value))
+    }
+
+    func testAMessageOfHiddenCharactersIsNoMessage() {
+        XCTAssertNil(message(":s!s@s.tmi.twitch.tv PRIVMSG #chan :\u{200B}\u{202E}\u{200F}"))
+    }
+
     func testTenThousandCharMessageIsCapped() {
         let long = String(repeating: "a", count: 10_000)
         let m = message(":s!s@s.tmi.twitch.tv PRIVMSG #chan :\(long)")

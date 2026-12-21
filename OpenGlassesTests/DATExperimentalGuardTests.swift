@@ -49,11 +49,12 @@ final class DATExperimentalGuardTests: XCTestCase {
     ]
 
     /// Every `DAT_EXPERIMENTAL` conditional outside the folder, with exactly what it may contain.
-    /// Keep it minimal: one start-up call, one Settings section, the Developer panel's Inputs probe
+    /// Keep it minimal: one start-up call, one set of Settings rows, the Developer panel's Inputs probe
     /// (P2) and Motion probe (Plan NB §5), and the policy's own answer.
     private static let callSites: [(path: String, body: [String])] = [
         ("OpenGlasses/Sources/App/OpenGlassesApp.swift", ["DATExperimentalFeatures.start(appState: self)"]),
-        ("OpenGlasses/Sources/App/Views/SettingsView.swift", ["DATExperimentalSettingsSection()"]),
+        ("OpenGlasses/Sources/App/Views/ExperimentalFeatureViews.swift",
+         ["if area == .glasses { DATExperimentalSettingsRows() }"]),
         ("OpenGlasses/Sources/App/Views/DeveloperPanelView.swift", ["InputsProbeSection()", "MotionProbeSection()"]),
         ("OpenGlasses/Sources/Services/DATExperimentalPolicy.swift", ["return true", "#else", "return false"]),
     ]
@@ -265,10 +266,19 @@ final class DATExperimentalGuardTests: XCTestCase {
             "\(Self.folder)MetaInputsSource.swift: static let sdk = InputsConfiguration(sources: [.captouch, .neuralBand, .neuralBandDrag], consumeBack: false)",
             "\(Self.folder)MetaInputsSource.swift: static let sdk = InputsConfiguration(sources: [.neuralBand], consumeBack: false)",
             "\(Self.folder)MetaInputsSource.swift: static let withDrag = InputsConfiguration(sources: [.neuralBand, .neuralBandDrag], consumeBack: false)",
-        ], "three configurations, all with Back left to Meta: the probe's (the touchpad and the band), the page view's (the band's swipes and presses) and, while a wrist gesture is on, the page view's with the band's drag stream (Plan NB §6)")
+            "\(Self.folder)MetaInputsSource.swift: static let sdk = InputsConfiguration(sources: [.captureButton], consumeBack: false)",
+        ], "four configurations, all with Back left to Meta: the probe's (the touchpad and the band), the page view's (the band's swipes and presses), while a wrist gesture is on the page view's with the band's drag stream (Plan NB §6), and the capture button alone (Plan OD decision 1)")
         XCTAssertEqual(adds, [
             "\(Self.folder)MetaInputsSource.swift: added = try session.addInputs(configuration: purpose.configuration)",
-        ], "Inputs is added once, with one of the two configurations, never the SDK's default")
+        ], "Inputs is added once, with one of the configurations, never the SDK's default")
+    }
+
+    /// Plan OD decision 1: JV P2's "never the capture button" changed for one use: the capture
+    /// button alone, Back left to Meta. Never the action button, never with anything else.
+    func testTheCaptureButtonChannelAsksForTheCaptureButtonAloneAndLeavesBackToMeta() {
+        XCTAssertEqual(CaptureButtonPolicy.origins, [.captureButton])
+        XCTAssertFalse(CaptureButtonPolicy.consumesBack)
+        XCTAssertFalse(LensBandNavPolicy.originsWithDrag.contains(.captureButton))
     }
 
     /// Plan MU §7: the page view listens to the Neural Band's discrete inputs only (its swipes and

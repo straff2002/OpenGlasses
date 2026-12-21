@@ -44,6 +44,7 @@ final class TechnicalDetailsTests: XCTestCase {
         case .installedFrom: return .technical("Installed from: ")
         case .buildVariant: return .technical("Build variant: ")
         case .experimentalFeatures: return .glassesBuild("Experimental glasses features: ")
+        case .unfinishedFeatures: return .fullReportsOnly("Experimental features: ")
         case .system: return .technical("System: ")
         case .device: return .technical("Device: ")
         case .language: return .technical("Language: ")
@@ -64,6 +65,7 @@ final class TechnicalDetailsTests: XCTestCase {
         case .voiceInvocations: return .glassesBuild("Voice invocations: ")
         case .inputsProbe: return .glassesBuild("Glasses inputs probe: ")
         case .motionProbe: return .glassesBuild("Glasses motion probe: ")
+        case .captureButton: return .glassesBuild("Capture button: ")
         case .replyCheck: return .technical("Reply check: ")
         case .manualLanguages: return .technical("Document languages: ")
         case .manualLookups: return .technical("Manual lookups: ")
@@ -354,6 +356,7 @@ final class TechnicalDetailsTests: XCTestCase {
             "MemoryContextRecorder.swift|availability|snapshot.availability.label": "fixed words",
             "MemoryContextRecorder.swift|freshness|snapshot.freshness.label": "fixed words",
             "MemoryContextRecorder.swift|truncation|snapshot.truncation.label": "fixed words",
+            "SpokenLanguageStore.swift|language|id": "a language code from Apple's own list",
             "StoreKitService.swift|product|product.id": "the app's own product ids",
             "TextToSpeechService.swift|detail|label": "the tones' fixed names",
         ]

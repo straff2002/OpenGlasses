@@ -55,6 +55,12 @@ class PhoneOnlyBuildTests(unittest.TestCase):
         phone["AvenkinDATExperimental"] = "YES"
         self.assertTrue(any("AvenkinDATExperimental" in error for error in check.metadata_errors(phone)))
 
+    def test_the_phone_product_is_stamped_without_our_experimental_features(self):
+        phone = prepare.phone_info(self.common)
+        self.assertEqual(phone["AvenkinExperimental"], "NO")
+        phone["AvenkinExperimental"] = "YES"
+        self.assertTrue(any("AvenkinExperimental" in error for error in check.metadata_errors(phone)))
+
     def test_the_store_build_keeps_the_health_wording_from_before_the_ring(self):
         phone = prepare.phone_info(self.common)
         wording = prepare.PHONE_USAGE_STRINGS["NSHealthUpdateUsageDescription"]

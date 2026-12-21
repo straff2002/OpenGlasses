@@ -167,7 +167,8 @@ A tour a guide, an operator or an office issues is theirs. Rules, in force in th
   of jobs would reach a technician through the office, not between phones.
 - **Nothing ships signed yet.** `SignedTourVerification.productionKeys` is empty until an issuer key
   is registered, so no tour can arrive signed on a shipped build; the carrier (the QR download, or
-  an office push) and the issuer's signing tool are the next plan. Tests sign with an ephemeral key.
+  an office push) and the issuer's signing tool are Plan
+  [OG](OG-sharing-a-tour.md). Tests sign with an ephemeral key.
 - **Removing and turning off.** Removing a tour (swipe a row in Personas, or Remove on a signed
   tour's screen) takes its documents with it and clears it as the active persona. Stopping use:
   "Stop using this tour" on the Field Assist tab's Tours section and on the Home card's menu; the

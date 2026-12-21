@@ -264,33 +264,12 @@ final class LiveExperienceCapture: ExperienceCapture {
             lock.lock(); defer { lock.unlock() }
             request?.append(buffer)
             guard let input, input.isReadyForMoreMediaData else { return }
-            let format = buffer.format
             let now = CMClockGetTime(CMClockGetHostTimeClock())
-            let presentation: CMTime
-            if let startTime {
-                presentation = CMTimeSubtract(now, startTime)
-            } else {
-                startTime = now
-                presentation = .zero
-            }
-            var timing = CMSampleTimingInfo(
-                duration: CMTime(value: CMTimeValue(buffer.frameLength), timescale: CMTimeScale(format.sampleRate)),
-                presentationTimeStamp: presentation, decodeTimeStamp: .invalid)
-            var description: CMAudioFormatDescription?
-            CMAudioFormatDescriptionCreate(allocator: kCFAllocatorDefault, asbd: format.streamDescription,
-                                           layoutSize: 0, layout: nil, magicCookieSize: 0, magicCookie: nil,
-                                           extensions: nil, formatDescriptionOut: &description)
-            guard let description else { return }
-            var sample: CMSampleBuffer?
-            CMSampleBufferCreate(allocator: kCFAllocatorDefault, dataBuffer: nil, dataReady: false,
-                                 makeDataReadyCallback: nil, refcon: nil, formatDescription: description,
-                                 sampleCount: CMItemCount(buffer.frameLength), sampleTimingEntryCount: 1,
-                                 sampleTimingArray: &timing, sampleSizeEntryCount: 0, sampleSizeArray: nil,
-                                 sampleBufferOut: &sample)
-            guard let sample else { return }
-            CMSampleBufferSetDataBufferFromAudioBufferList(sample, blockBufferAllocator: kCFAllocatorDefault,
-                                                           blockBufferMemoryAllocator: kCFAllocatorDefault,
-                                                           flags: 0, bufferList: buffer.audioBufferList)
+            let presentation = startTime.map { CMTimeSubtract(now, $0) } ?? .zero
+            // One sample's duration, every Core Media step checked (`PCMSampleBuffer`): a sample
+            // buffer with no data attached fails the writer and loses the recording.
+            guard let sample = PCMSampleBuffer.make(from: buffer, presentationTime: presentation) else { return }
+            if startTime == nil { startTime = now }
             input.append(sample)
         }
     }

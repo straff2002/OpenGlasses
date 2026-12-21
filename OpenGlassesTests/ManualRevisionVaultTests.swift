@@ -22,6 +22,7 @@ final class ManualRevisionVaultTests: XCTestCase {
         try? FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
         UserDefaults.standard.set(true, forKey: "fieldAssistEnabled")
         UserDefaults.standard.set(true, forKey: Self.flagKey)
+        ExperimentalFeaturePolicy.includedForTesting = true
         previousEntitlement = EntitlementTestScope.grant()
         VaultRegistry.shared.resetCache()
     }
@@ -33,6 +34,7 @@ final class ManualRevisionVaultTests: XCTestCase {
         try? FileManager.default.removeItem(at: tempRoot)
         UserDefaults.standard.removeObject(forKey: "fieldAssistEnabled")
         UserDefaults.standard.removeObject(forKey: Self.flagKey)
+        ExperimentalFeaturePolicy.includedForTesting = nil
         EntitlementTestScope.restore(previousEntitlement)
         super.tearDown()
     }
@@ -53,15 +55,28 @@ final class ManualRevisionVaultTests: XCTestCase {
         """
     }
 
-    /// Two copies of one manual under one title: Rev B says 100, Rev C says 150.
-    private func writeVault(pinOlder: Bool = false) throws -> URL {
+    /// A manual with no page breaks that prints its edition only in its running footer, the way a
+    /// code book converted to Markdown does: ten "Page n" sections, each long enough that the
+    /// footer repeats past the first pages, with no revision word beside the date.
+    private static func footerManualText(year: Int, clearance: String) -> String {
+        let filler = String(repeating: "This section describes general installation practice for the burner range. ", count: 11)
+        return (1...10).map { n in
+            let rule = n == 7 ? "The flue clearance for the QZ7 burner is \(clearance) millimetres from combustible material.\n" : ""
+            return "Page \(n)\n\nSection \(n)\n\(filler)\n\(rule)\nInvented Code Book · March \(year)\n"
+        }.joined(separator: "\n")
+    }
+
+    /// Two copies of one manual under one title: Rev B says 100, Rev C says 150. With `footer`,
+    /// two Markdown copies dated only in their footers: March 2021 says 100, March 2024 says 150.
+    private func writeVault(pinOlder: Bool = false, footer: Bool = false) throws -> URL {
         let dir = tempRoot.appendingPathComponent("vault-\(UUID().uuidString.prefix(6))", isDirectory: true)
         let docs = dir.appendingPathComponent("documents", isDirectory: true)
         try FileManager.default.createDirectory(at: docs, withIntermediateDirectories: true)
-        try Self.manualText(revision: "B", clearance: "100").write(to: docs.appendingPathComponent("boiler-b.txt"),
-                                                                     atomically: true, encoding: .utf8)
-        try Self.manualText(revision: "C", clearance: "150").write(to: docs.appendingPathComponent("boiler-c.txt"),
-                                                                     atomically: true, encoding: .utf8)
+        let (older, newer) = footer
+            ? (Self.footerManualText(year: 2021, clearance: "100"), Self.footerManualText(year: 2024, clearance: "150"))
+            : (Self.manualText(revision: "B", clearance: "100"), Self.manualText(revision: "C", clearance: "150"))
+        try older.write(to: docs.appendingPathComponent("boiler-b.txt"), atomically: true, encoding: .utf8)
+        try newer.write(to: docs.appendingPathComponent("boiler-c.txt"), atomically: true, encoding: .utf8)
         let manifest = VaultManifest(
             id: Self.vaultId, name: "Revision Fixture", version: "1.0.0", files: ["safety.md"],
             proceduresDir: nil, documentsDir: "documents",
@@ -81,17 +96,17 @@ final class ManualRevisionVaultTests: XCTestCase {
         return DocumentStore(directory: dir)
     }
 
-    private func install(into store: DocumentStore, pinOlder: Bool = false) async throws -> VaultManifest {
-        let manifest = try VaultImporter.install(from: try writeVault(pinOlder: pinOlder))
+    private func install(into store: DocumentStore, pinOlder: Bool = false, footer: Bool = false) async throws -> VaultManifest {
+        let manifest = try VaultImporter.install(from: try writeVault(pinOlder: pinOlder, footer: footer))
         VaultRegistry.shared.reloadUserManifests()
         VaultRegistry.shared.resetCache()
         _ = try await VaultImporter.syncDocuments(manifest: manifest, into: store)
         return manifest
     }
 
-    private func startSession(pinOlder: Bool = false) async throws -> (FieldSessionService, DocumentStore, VaultStore) {
+    private func startSession(pinOlder: Bool = false, footer: Bool = false) async throws -> (FieldSessionService, DocumentStore, VaultStore) {
         let store = try makeStore()
-        let manifest = try await install(into: store, pinOlder: pinOlder)
+        let manifest = try await install(into: store, pinOlder: pinOlder, footer: footer)
         let service = FieldSessionService(sessionsRoot: tempRoot.appendingPathComponent("sessions", isDirectory: true))
         service.documentStore = store
         service.retrievalPolicy = RetrievalEvidencePolicy(similarityFloor: 0)
@@ -127,6 +142,41 @@ final class ManualRevisionVaultTests: XCTestCase {
         XCTAssertEqual(Set(backfilled.entries.compactMap { $0.printedRevision?.letter }), ["B", "C"])
         XCTAssertEqual(VaultDocumentLedger.load(from: overlay).entriesMissingPrintedRevision.count, 0, "saved")
         XCTAssertEqual(backfilled.entries.map(\.documentId), ids, "nothing was re-indexed")
+    }
+
+    // MARK: - A manual with no page breaks (found on a phone, 2026-12-17)
+
+    func testAManualWithNoPageBreaksIsReadFromItsChunksAndItsFooterDateOrdersTheCopies() async throws {
+        let text = Self.footerManualText(year: 2024, clearance: "150")
+        XCTAssertFalse(PrintedRevision.read(pages: [text]).hasRevision,
+                       "read as one page, the footer repeats nowhere: what the import read before")
+
+        let (service, _, vault) = try await startSession(footer: true)
+        XCTAssertEqual(try entry("boiler-b.txt").printedRevision?.year, 2021)
+        XCTAssertEqual(try entry("boiler-c.txt").printedRevision?.year, 2024)
+        XCTAssertEqual(try entry("boiler-c.txt").printedRevisionReadByChunks, true)
+
+        let plain = try XCTUnwrap(service.manualPassagesContext(turn: "QZ7 burner flue clearance", store: vault))
+        XCTAssertTrue(plain.contains("150 millimetres"), plain)
+        XCTAssertFalse(plain.contains("100 millimetres"), "the older copy does not answer: \(plain)")
+    }
+
+    func testAManualWithNoPageBreaksReadAsOnePageIsReadAgainOnceFromItsChunks() async throws {
+        let store = try makeStore()
+        _ = try await install(into: store, footer: true)
+        let overlay = VaultImporter.overlayDirectory(for: Self.vaultId)
+        var ledger = VaultDocumentLedger.load(from: overlay)
+        // What a ledger written before 2026-12-17 holds: read, nothing found, not by chunks.
+        for index in ledger.entries.indices {
+            ledger.entries[index].printedRevision = PrintedRevision()
+            ledger.entries[index].printedRevisionReadByChunks = nil
+        }
+        try ledger.save(to: overlay)
+        XCTAssertEqual(VaultDocumentLedger.load(from: overlay).entriesMissingPrintedRevision.count, 2)
+
+        let backfilled = VaultImporter.backfillPrintedRevisions(ledger, store: store, directory: overlay)
+        XCTAssertEqual(Set(backfilled.entries.compactMap { $0.printedRevision?.year }), [2021, 2024])
+        XCTAssertEqual(VaultDocumentLedger.load(from: overlay).entriesMissingPrintedRevision.count, 0, "read once, saved")
     }
 
     // MARK: - Items 5 and 6: the newest answers and its Source line names it

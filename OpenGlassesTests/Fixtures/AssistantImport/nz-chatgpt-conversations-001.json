@@ -1,0 +1,29 @@
+[
+  {
+    "conversation_id": "c-invented-12",
+    "title": "Tubeless setup",
+    "create_time": 1767657600.0,
+    "current_node": "c2",
+    "mapping": {
+      "c1": { "id": "c1", "parent": null,
+              "message": { "author": { "role": "user" },
+                           "content": { "content_type": "user_editable_context",
+                                        "user_profile": "The person wrote this about themselves for every conversation.\nTheir words:\n```\nI run a two-person bike repair shop called Spoke & Pedal in Kettle Bay.\n```",
+                                        "user_instructions": "The person asked for answers like this.\nTheir words:\n```\nKeep answers short.\n```" } } },
+      "c2": { "id": "c2", "parent": "c1",
+              "message": { "author": { "role": "user" },
+                           "content": { "content_type": "text", "parts": ["How much sealant per tyre?"] } } }
+    }
+  },
+  {
+    "conversation_id": "c-invented-13",
+    "title": "Shop playlist",
+    "create_time": 1767744000.0,
+    "current_node": "d1",
+    "mapping": {
+      "d1": { "id": "d1", "parent": null,
+              "message": { "author": { "role": "user" },
+                           "content": { "content_type": "text", "parts": ["Something calm for a slow morning."] } } }
+    }
+  }
+]

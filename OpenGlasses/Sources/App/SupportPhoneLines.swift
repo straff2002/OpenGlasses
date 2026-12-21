@@ -7,12 +7,14 @@ import UIKit
 /// join it by itself. `TechnicalDetailsTests` doesn't compile until a new case is put on one side
 /// or the other.
 enum SupportPhoneLine: CaseIterable {
-    case app, sourceCommit, installedFrom, buildVariant, experimentalFeatures, system, device
+    case app, sourceCommit, installedFrom, buildVariant, experimentalFeatures, unfinishedFeatures, system, device
     case language, phoneLanguages, appStoreRegion, mode, aiModel, transcription
     /// The company, technician, licence and enrolment.
     case sender
     case glasses, displayReadings, bandCheck, lensPage, lensFitCheck, lensAnswers, glassesVideoLink
     case voiceInvocations, inputsProbe, motionProbe
+    /// Plan OD: the capture button to talk.
+    case captureButton
     case replyCheck, manualLanguages
     /// Manual search since the app started: lookups, refusals by reason, second misses, older editions.
     case manualLookups
@@ -48,6 +50,9 @@ extension AppState {
             // Plan JV: whether this binary carries Meta's experimental glasses features (TestFlight
             // only), whether its stamp agrees, and each feature's verdict. Case names only.
             return [DATExperimentalPolicy.currentReportLine(identity: app)]
+        case .unfinishedFeatures:
+            // Plan OI: whether our own experimental features are in this build, and which are on.
+            return [ExperimentalFeaturePolicy.currentReportLine(identity: app)]
         case .system:
             return ["System: \(UIDevice.current.systemName) \(UIDevice.current.systemVersion)"]
         case .device:
@@ -74,7 +79,7 @@ extension AppState {
         case .glasses:
             return glassesPhoneLines()
         case .displayReadings, .bandCheck, .lensPage, .lensFitCheck, .lensAnswers, .glassesVideoLink,
-             .voiceInvocations, .inputsProbe, .motionProbe:
+             .voiceInvocations, .inputsProbe, .motionProbe, .captureButton:
             return glassesRecordLines(for: line)
         case .replyCheck:
             // Plan NA §6: the reply check since the app started — sentences checked, each flag by
@@ -192,6 +197,11 @@ extension AppState {
             // selects with their times, and whether the phone's volume moved. Empty in a build
             // without the probe. Aggregates only; never a sample, and no device is named.
             return MotionProbeLedger.shared.reportLines
+        case .captureButton:
+            // Plan OD decision 8: the switch's verdict, whether the channel listens, is held behind
+            // a probe or the band or failed (with the case), and the last few presses with what
+            // each did. "Not in this build" in a build without it. Case names only.
+            return CaptureButtonLedger.shared.reportLines
         default:
             return []
         }

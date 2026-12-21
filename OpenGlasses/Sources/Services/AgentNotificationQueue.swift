@@ -200,7 +200,7 @@ class AgentNotificationQueue: ObservableObject {
         // If from a specific persona, activate it and prefix the message
         if let personaId, let persona = Config.enabledPersonas.first(where: { $0.id == personaId }) {
             appState.activePersona = persona
-            Config.setActiveModelId(persona.modelId)
+            Config.adoptPersonaModel(persona.modelId)
             Config.setActivePresetId(persona.presetId)
             appState.llmService.refreshActiveModel()
         }

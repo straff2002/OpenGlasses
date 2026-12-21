@@ -46,7 +46,7 @@ struct InstantReplaySettingsSection: View {
         } header: {
             Text("Instant Replay")
         } footer: {
-            Text("Off unless you turn it on. While the glasses camera is already on for something else — a live session, a recording, a broadcast — the last \(ReplaySaveOutcome.length(bufferSeconds)) of what it sees is kept on this phone, with faces blurred when Blur Bystander Faces is on, and no sound. Say \u{201C}keep the last 30 seconds\u{201D} or \u{201C}save the replay\u{201D} to save it to Recordings. It never turns the camera on, a Replay mark shows on the session card while it runs, it is deleted when the camera stops, it is never uploaded, and it is off in Medical Compliance mode. \(plan.footerSizeLine)")
+            Text("Off unless you turn it on. While the glasses camera is already on for something else — a live session, a recording, a broadcast — the last \(Self.choiceLabel(bufferSeconds)) of what it sees is kept on this phone, with faces blurred when Blur Bystander Faces is on, and no sound. Say \u{201C}keep the last 30 seconds\u{201D} or \u{201C}save the replay\u{201D} to save it to Recordings. It never turns the camera on, a Replay mark shows on the session card while it runs, it is deleted when the camera stops, it is never uploaded, and it is off in Medical Compliance mode. \(plan.footerSizeLine)")
         }
     }
 

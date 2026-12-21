@@ -34,6 +34,25 @@ private func residentBytes() -> UInt64 {
     return result == KERN_SUCCESS ? UInt64(info.resident_size) : 0
 }
 
+/// Counts what `reader` returned: pages read, pages that came back empty, and pages on which Vision
+/// failed. Counts only; the text goes on to the extractor unseen.
+private actor ReadingCounter: ScannedPageReader {
+    private let reader: any ScannedPageReader
+    private(set) var pages = 0
+    private(set) var empty = 0
+    private(set) var failed = 0
+
+    init(_ reader: any ScannedPageReader) { self.reader = reader }
+
+    func recognise(_ image: CGImage) async -> ScannedPageText {
+        let page = await reader.recognise(image)
+        pages += 1
+        if page.text.allSatisfy(\.isWhitespace) { empty += 1 }
+        if page.readingFailed { failed += 1 }
+        return page
+    }
+}
+
 private func runBenchmark(progress: @escaping @Sendable (String) async -> Void) async throws {
     let fm = FileManager.default
     let root = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -63,11 +82,20 @@ private func runBenchmark(progress: @escaping @Sendable (String) async -> Void) 
         row["stage"] = "extracting"
         try persist(row)
         await progress("Extracting manual \(index + 1) of \(inputs.count) (\(pdf.pageCount) pages)…")
-        let extracted = try await VaultDocumentExtractor.extract(from: input, reader: VisionScannedPageReader())
+        // `--line` reads with the line reading; otherwise the app's production reader, its fallback
+        // counted.
+        let lineReading = ReadingCounter(VisionScannedPageReader())
+        let readsLines = ProcessInfo.processInfo.arguments.contains("--line")
+        let reading = ReadingCounter(readsLines ? lineReading : VisionLayoutPageReader(fallback: lineReading))
+        row["reader"] = readsLines ? "line" : "layout"
+        let extracted = try await VaultDocumentExtractor.extract(from: input, reader: reading)
         row["extractionSeconds"] = Date().timeIntervalSince(started)
         row["characters"] = extracted.text.count
         row["ocrPages"] = extracted.ocrPages
         row["lowConfidencePages"] = extracted.lowConfidencePages
+        row["emptyRecognisedPages"] = await reading.empty
+        row["failedReadings"] = await reading.failed
+        if !readsLines { row["fellBackToLinePages"] = await lineReading.pages }
         row["residentAfterExtractionBytes"] = residentBytes()
         row["stage"] = "reading_tables"
         try persist(row)

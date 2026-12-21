@@ -91,10 +91,10 @@ struct CredentialGap: Equatable, Sendable {
     /// ChatGPT", "Groq didn't accept the key".
     var reason: String {
         switch (kind, credential) {
-        case (.missing, .account): return "you're not signed in to \(serviceName)"
-        case (.missing, .key): return "there's no working key for \(serviceName)"
-        case (.refused, .account): return "\(serviceName) didn't accept the sign-in"
-        case (.refused, .key): return "\(serviceName) didn't accept the key"
+        case (.missing, .account): return String(localized: "you're not signed in to \(serviceName)")
+        case (.missing, .key): return String(localized: "there's no working key for \(serviceName)")
+        case (.refused, .account): return String(localized: "\(serviceName) didn't accept the sign-in")
+        case (.refused, .key): return String(localized: "\(serviceName) didn't accept the key")
         }
     }
 
@@ -209,8 +209,8 @@ extension LLMProvider {
         case .minimax: return "MiniMax"
         case .xai: return "xAI"
         case .openrouter: return "OpenRouter"
-        case .custom: return "your custom server"
-        case .local: return "the on-device model"
+        case .custom: return String(localized: "your custom server")
+        case .local: return String(localized: "the on-device model")
         case .appleOnDevice: return "Apple Intelligence"
         }
     }

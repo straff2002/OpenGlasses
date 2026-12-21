@@ -42,6 +42,9 @@ struct TempleContext: Equatable {
 /// The concrete thing to do for a resolved tap.
 enum TempleEffect: Equatable {
     case startListening
+    /// Plan OD: start listening, and send the question that follows with a still from the glasses
+    /// camera. `interrupting`: stop the reply being spoken first, as `interruptAndListen` does.
+    case talkAboutView(interrupting: Bool)
     /// Stop the reply being spoken and listen — the same barge-in as speaking over it.
     case interruptAndListen
     /// End the Direct-mode conversation, whatever stage it is at.
@@ -133,6 +136,17 @@ enum TempleActionResolver {
             case .speaking: return .run(.interruptAndListen)
             case .listening, .liveSession: return .ignored(.alreadyListening)
             case .thinking, .busy: return .ignored(.busy)
+            }
+
+        case .talkAboutView:
+            // Plan OD decision 4: as Start talking, and the glasses camera must be able to take
+            // the still. Never the phone camera: from a pocket it would see the pocket.
+            switch activity {
+            case .listening, .liveSession: return .ignored(.alreadyListening)
+            case .thinking, .busy: return .ignored(.busy)
+            case .standby, .speaking:
+                guard context.glassesCameraReady else { return .ignored(.noGlassesCamera) }
+                return .run(.talkAboutView(interrupting: activity == .speaking))
             }
 
         case .hangUp:
@@ -247,6 +261,9 @@ enum TempleEarcon: Equatable, CaseIterable {
             // Starting a conversation plays the listening tone; ending one plays the
             // end-of-conversation tone. A second sound on top would blur both.
             case .startListening, .askAgent, .endConversation: return .ownCue
+            // Plan OD decision 5: no tone of its own. Listening plays the listening tone; an
+            // interruption is confirmed as Start talking's is.
+            case .talkAboutView(let interrupting): return interrupting ? .accepted : .ownCue
             case .interruptAndListen, .photoDescribe, .photoToCameraRoll, .readDigest, .quickAction,
                  .musicPlayPause, .answerPage, .openCards:
                 return .accepted

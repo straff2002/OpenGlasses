@@ -16,23 +16,38 @@ targets:
       - ../../OpenGlasses/Sources/Services/RAG/EmbeddingBackend.swift
       - ../../OpenGlasses/Sources/Services/RAG/EmbeddingVersion.swift
       - ../../OpenGlasses/Sources/Services/RAG/PassageLocation.swift
+      - ../../OpenGlasses/Sources/Services/RAG/EmbeddingScript.swift
       - ../../OpenGlasses/Sources/Services/Vault/VaultDocumentExtractor.swift
       - ../../OpenGlasses/Sources/Services/Vault/ManualStructure.swift
+      - ../../OpenGlasses/Sources/Services/Vault/OverprintedText.swift
       - ../../OpenGlasses/Sources/Services/Vault/ScannedPageReader.swift
+      - ../../OpenGlasses/Sources/Services/Vault/VisionLayoutPageReader.swift
+      - ../../OpenGlasses/Sources/Services/Vault/RecognisedLayout.swift
+      - ../../OpenGlasses/Sources/Services/Vault/LayoutHeadingPolicy.swift
       - ../../OpenGlasses/Sources/Services/Vault/VaultRetriever.swift
       - ../../Tools/LicenceIssuance/Sources/LicenceIssuance/VaultPackRules.swift
       - ../../OpenGlasses/Sources/Services/Vault/ClauseReference.swift
       - ../../OpenGlasses/Sources/Services/Vault/CodeTokenizer.swift
       - ../../OpenGlasses/Sources/Services/Vault/LexicalSupport.swift
+      - ../../OpenGlasses/Sources/Services/Vault/SymptomClarifier.swift
       - ../../OpenGlasses/Sources/Services/Vault/RetrievalQueryVariants.swift
+      - ../../OpenGlasses/Sources/Services/Vault/ManualQueryRewrite.swift
+      - ../../OpenGlasses/Sources/Services/Vault/ManualLanguageSearch.swift
+      - ../../OpenGlasses/Sources/Services/Vault/TermRule.swift
+      - ../../OpenGlasses/Sources/Services/Vault/TermRuleStopwords.swift
+      - ../../OpenGlasses/Sources/Services/Vault/DocumentLanguageProfile.swift
+      - ../../OpenGlasses/Sources/Services/Vault/ChunkSizing.swift
       - ../../OpenGlasses/Sources/Services/Vault/PageReference.swift
+      - ../../OpenGlasses/Sources/Services/Vault/SpokenNumber.swift
       - ../../OpenGlasses/Sources/Services/Vault/DocumentEditions.swift
       - ../../OpenGlasses/Sources/Services/Vault/PrintedRevision.swift
       - ../../OpenGlasses/Sources/Services/Vault/ManualWork.swift
       - ../../OpenGlasses/Sources/Services/Vault/CitationEdition.swift
       - ../../OpenGlasses/Sources/Services/Vault/BackOfBookIndex.swift
       - ../../OpenGlasses/Sources/Services/Vault/ManualPassageLimit.swift
+      - ../../OpenGlasses/Sources/Services/Vault/VaultModelIndex.swift
       - ../../OpenGlasses/Sources/Services/Vault/TableExtractor.swift
+      - ../../OpenGlasses/Sources/Services/Vault/CaptionWords.swift
       - ../../OpenGlasses/Sources/Services/Vault/TableChecks.swift
       - ../../OpenGlasses/Sources/Services/Vault/TableRowPassage.swift
       - ../../OpenGlasses/Sources/Services/Vault/TableReference.swift

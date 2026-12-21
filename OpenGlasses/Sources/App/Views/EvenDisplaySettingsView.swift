@@ -6,7 +6,8 @@ import SwiftUI
 /// keep running on their own services, so pairing Meta glasses for camera while an EVEN G2
 /// renders the HUD is a supported hybrid.
 struct EvenDisplaySettingsView: View {
-    @State private var backend = Config.displayBackend
+    @ObservedObject var appState: AppState
+    @State private var choice = Config.glassesDisplayChoice
     @StateObject private var scanner = EvenBLETransport()
     @StateObject private var rokidScanner = RokidBLETransport()
     @State private var scanning = false
@@ -14,19 +15,23 @@ struct EvenDisplaySettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("HUD renders on", selection: $backend) {
-                    ForEach(DisplayBackendChoice.allCases, id: \.self) { choice in
+                Picker("HUD renders on", selection: $choice) {
+                    ForEach(GlassesDisplayChoice.allCases, id: \.self) { choice in
                         Text(choice.displayName).tag(choice)
                     }
                 }
-                .onChange(of: backend) { _, newValue in
-                    Config.displayBackend = newValue
+                // Every choice in view: behind a menu, the one showing read as the only one.
+                .pickerStyle(.inline)
+                .labelsHidden()
+                .onChange(of: choice) { _, newValue in
+                    Config.chooseGlassesDisplay(newValue)
+                    if newValue == .none { Task { await appState.glassesDisplay.shutdown() } }
                 }
             } footer: {
                 Text("Which glasses render the in-lens HUD. Camera and voice are unaffected — Ray-Ban camera plus EVEN G2 display works together. Takes effect on the next HUD update.")
             }
 
-            if backend == .evenG2 {
+            if choice == .evenG2 {
                 Section {
                     pairedRow(title: "Left lens", id: Config.evenLeftPeripheralID)
                     pairedRow(title: "Right lens", id: Config.evenRightPeripheralID)

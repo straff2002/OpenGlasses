@@ -131,6 +131,10 @@ struct TurnTimeline: Identifiable, Equatable {
     /// `perceivedLatency` across `acoustic` and `silenceTimer` turns on the same mic route, and a
     /// rising `detectorBackstop` share is how a mis-set threshold announces itself.
     var endOfTurnReason: EndOfTurnPolicy.Reason?
+    /// The words stopped mid-sentence and the turn was held past the point where the detector alone
+    /// would have ended it. With `unfinishedHold` the hold ran out and nothing came: a longer wait
+    /// for no gain. With any other reason the wearer went on, so the hold saved a cut sentence.
+    var heldMidSentence = false
 
     /// What the wearer's saved memory contributed to this turn's prompt (Plan FC P3): availability,
     /// how many entries were retrieved versus rendered, the size of the block that was actually

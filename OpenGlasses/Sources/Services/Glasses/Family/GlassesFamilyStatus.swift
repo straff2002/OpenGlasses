@@ -167,8 +167,8 @@ enum GlassesFamilyStatus {
     /// thing to say is that a press is needed.
     static let notConnectedDetail = String(localized: "These glasses connect only when you press Connect, while the app is open. If they don't, close the HeyCyan app fully: the glasses talk to one app at a time.")
 
-    /// Rokid glasses can be chosen but not connected yet (Plan JU), whatever Meta's link is doing.
-    static let rokidStatus = String(localized: "Not available yet")
+    /// Rokid glasses can be chosen but not connected (Plan JU), whatever Meta's link is doing.
+    static let rokidStatus = String(localized: "Can't connect")
 
     static let notThisFamilyDetail = String(localized: "The chosen device doesn't answer the way HeyCyan glasses do. Pair again and pick your glasses from the list.")
 }

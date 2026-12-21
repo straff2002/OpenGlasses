@@ -34,8 +34,14 @@ struct Persona: Codable, Identifiable, Equatable {
     /// Nil for a project that isn't one. Optional, so personas saved before it decode unchanged.
     var tour: TourPlan?
 
-    /// All phrases this persona responds to (primary + alternatives).
+    /// All phrases this persona responds to (primary + alternatives). None when its wake phrase is
+    /// empty, as a received tour's is when another persona already has the phrase (Plan OG).
     var allPhrases: [String] {
-        [wakePhrase] + alternativeWakePhrases
+        ([wakePhrase] + alternativeWakePhrases).filter { !$0.isEmpty }
+    }
+
+    /// The wake phrase in quotes as a list shows it, or that there is none.
+    var wakePhraseLine: String {
+        wakePhrase.isEmpty ? String(localized: "No wake phrase") : "\"\(wakePhrase)\""
     }
 }

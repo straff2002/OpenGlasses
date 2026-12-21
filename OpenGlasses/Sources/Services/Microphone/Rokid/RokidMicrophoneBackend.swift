@@ -114,7 +114,7 @@ enum RokidMicrophoneError: Error, Equatable, LocalizedError {
         case .notConnected:
             return "Not connected to Rokid Glasses."
         case .streamUnavailable:
-            return "Rokid's microphone stream isn't available yet — the Bluetooth headset route still works."
+            return "Rokid's microphone stream can't be used from this app — the Bluetooth headset route still works."
         }
     }
 }

@@ -92,11 +92,11 @@ final class BrandNameGuardTests: XCTestCase {
                 reason: "Echo stripping (P1 item 6): old conversation history still carries the "
                     + "old name as a speaker label, so it is stripped alongside the new one."),
         Allowed(path: "OpenGlasses/Sources/App/Views/SettingsScreens.swift",
-                snippet: "Text(\"\(oldName)\").tag(",
+                snippet: "Text(verbatim: \"\(oldName)\").tag(",
                 reason: "P3.2: the old wake phrase stays in the picker, below the new ones, for one "
                     + "App Store version."),
         Allowed(path: "OpenGlasses/Sources/App/Views/SettingsScreens.swift",
-                snippet: "Text(\"Hey \(oldName)\").tag(",
+                snippet: "Text(verbatim: \"Hey \(oldName)\").tag(",
                 reason: "P3.2: the old wake phrase stays in the picker, below the new ones, for one "
                     + "App Store version."),
         Allowed(path: catalog, snippet: "key \"\(oldName)\"",
@@ -249,7 +249,7 @@ final class BrandNameGuardTests: XCTestCase {
             Allowed(path: onboarding, snippet: "\"Links Avenkin to your glasses via the Meta AI app\"", reason: deviceStep),
             Allowed(path: onboarding, snippet: "Text(\"Smart glasses\")", reason: deviceStep),
             Allowed(path: onboarding, snippet: "Text(\"Add smart glasses\")", reason: deviceStep),
-            Allowed(path: onboarding, snippet: "Text(\"Meta glasses, or HeyCyan glasses with early support\")", reason: deviceStep),
+            Allowed(path: onboarding, snippet: "Text(\"Meta or HeyCyan glasses\")", reason: deviceStep),
             Allowed(path: onboarding, snippet: "steps for connecting glasses.", reason: deviceStep),
             Allowed(path: "OpenGlasses/Sources/App/Views/SettingsView.swift", snippet: "?? \"Meta Glasses\"",
                     reason: "The hub's device card once glasses are added: it names the glasses in "

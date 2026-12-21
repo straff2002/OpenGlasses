@@ -19,6 +19,16 @@ struct TourStopsSection: View {
 
     private var isInUse: Bool { appState.activePersona?.id == project.id }
 
+    /// Saves at once: the list covers the project screen, whose own saving waits for Back.
+    private var spokenLanguageChoice: Binding<String?> {
+        Binding(get: { tour.spokenLanguage }, set: { language in
+            var plan = tour
+            plan.spokenLanguage = language
+            tour = plan
+            appState.setTour(plan, forPersonaId: project.id)
+        })
+    }
+
     var body: some View {
         Section {
             ForEach(tour.stops) { stop in
@@ -42,6 +52,14 @@ struct TourStopsSection: View {
         }
 
         Section {
+            SpokenLanguageLink(title: "Language spoken", selection: spokenLanguageChoice,
+                               noneTitle: String(localized: "Not set"),
+                               noneDetail: String(localized: "Captions use your Translation settings"))
+        } footer: {
+            Text("While you use this tour, captions listen for this language and translate it. A stop can have its own. Download it before you travel.")
+        }
+
+        Section {
             if isInUse {
                 Label("This tour is in use", systemImage: "checkmark.circle.fill")
                     .foregroundStyle(.secondary)
@@ -58,7 +76,7 @@ struct TourStopsSection: View {
                 Label("Send this tour", systemImage: "square.and.arrow.up")
             }
         } footer: {
-            Text("Using a tour makes it the active persona, so its card appears on Home and questions are answered from its documents. Sending it shares the tour with its documents as one file, which another phone imports from Personas in Settings (search for Personas).")
+            Text("Using a tour makes it the active persona, so its card appears on Home and questions are answered from its documents. Sending it makes one file with the stops and the documents you choose. The other person opens it in Avenkin and looks through it before adding it.")
         }
     }
 
@@ -75,6 +93,8 @@ struct TourStopsSection: View {
             Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(.secondary)
                 .accessibilityHidden(true)
         }
+        // A plain button answers only where something is drawn, and the middle of the row is empty.
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
@@ -128,6 +148,10 @@ struct TourStopEditor: View {
                                                                  set: { tour.setDate($0, forStop: stopId) }),
                                        displayedComponents: .date)
                         }
+                        SpokenLanguageLink(title: "Language spoken", selection: $tour.stops[index].spokenLanguage,
+                                           noneTitle: String(localized: "Same as the tour"),
+                                           noneDetail: tour.spokenLanguage.map { SpokenLanguageCatalog.name($0) }
+                                               ?? String(localized: "Not set"))
                         if tour.currentStop?.id == stopId {
                             Label("This is the current stop", systemImage: "checkmark.circle.fill")
                                 .foregroundStyle(.secondary)
@@ -283,6 +307,7 @@ struct TourHomeCard: View {
     var onOpen: () -> Void
 
     @Environment(\.appAccent) private var accent
+    @ObservedObject private var languages = SpokenLanguageStore.shared
 
     private var position: String {
         guard let stop = tour.currentStop, let place = tour.currentPosition else { return "" }
@@ -326,6 +351,11 @@ struct TourHomeCard: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .frame(minHeight: OGMetrics.minTouchTarget)
+            if let language = tour.currentSpokenLanguage, !languages.isInstalled(language) {
+                TourLanguageDownloadRow(language: language)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+            }
         }
         .padding(.horizontal, 16)
     }
@@ -527,6 +557,9 @@ struct SignedTourSections: View {
             if let provenance = plan.provenance {
                 LabeledContent("Issued by", value: provenance.issuer)
             }
+            if let language = plan.spokenLanguage {
+                LabeledContent("Language spoken", value: SpokenLanguageCatalog.name(language))
+            }
             if let term = TourLock.summary(of: plan) {
                 Label(term, systemImage: expired ? "clock.badge.exclamationmark" : "clock")
                     .foregroundStyle(expired ? Color.red : Color.secondary)
@@ -587,6 +620,9 @@ struct SignedStopView: View {
                     Section {
                         if let date = stop.date {
                             LabeledContent("Day", value: date.formatted(date: .complete, time: .omitted))
+                        }
+                        if let language = stop.spokenLanguage {
+                            LabeledContent("Language spoken", value: SpokenLanguageCatalog.name(language))
                         }
                         if plan.currentStop?.id == stop.id {
                             Label("This is the current stop", systemImage: "checkmark.circle.fill")

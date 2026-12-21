@@ -218,6 +218,8 @@ public enum ProfileContract {
         "organizationTeamLearningsInPortal": "owned:bool",
         // Plan NS P5: a company phone may add a supplier from an in-store code unless this is false.
         "organizationAllowsSupplierCards": "owned:bool",
+        // Plan OG: a company phone may add a tour somebody sends unless this is false.
+        "organizationAllowsReceivedTours": "owned:bool",
         // Organisation policy — tighten only
         "organizationAllowsUnsignedVaults": "ceiling:false",
         "organizationRequiresSignedJobFiles": "ceiling:true",
@@ -254,6 +256,7 @@ public enum ProfileContract {
         "preparedCardCustomerTexts": "ceiling:false",
         "conversationDigestsEnabled": "ceiling:false",
         "privateConversationsAllowed": "ceiling:false",
+        "memoryImportAllowed": "ceiling:false",
         // Plan NJ §7: Medical Compliance pinned on, never off; retention held to at most N days.
         "hipaaMode": "ceiling:true",
         "hipaaLocalOnly": "ceiling:true",
@@ -290,6 +293,7 @@ public enum ProfileContract {
         "organizationStockPlace", "organizationStockClinical", "stockSystemEnabled", "stockSystemConnector",
         "stockSystemSendBack", "stockSystemAdjustmentReason", "workizEnabled", "workizReportFieldName",
         "workizClientNotes", "organizationTeamLearningsInPortal", "organizationAllowsSupplierCards",
+        "organizationAllowsReceivedTours",
     ]
 
     /// The top-level profile fields an administrator's edit may change, besides `settings` (checked key by key

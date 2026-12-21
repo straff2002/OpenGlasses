@@ -32,6 +32,8 @@ final class SimulatedDisplayLab: ObservableObject {
     static let tallViewsLaunchArgument = "-AvenkinSimulatedDisplayTallViews"
     /// Launch argument: switch the simulated Display on at launch and run the button-row measurement.
     static let buttonRowsLaunchArgument = "-AvenkinSimulatedDisplayButtonRows"
+    /// Launch argument: switch the simulated Display on at launch and show captions on it.
+    static let captionsLaunchArgument = "-AvenkinSimulatedDisplayCaptions"
 
     @Published private(set) var isOn = false
     @Published private(set) var status = ""
@@ -57,7 +59,8 @@ final class SimulatedDisplayLab: ObservableObject {
         let walkthrough = arguments.contains(Self.walkthroughLaunchArgument)
         let tallViews = arguments.contains(Self.tallViewsLaunchArgument)
         let buttonRows = arguments.contains(Self.buttonRowsLaunchArgument)
-        guard walkthrough || tallViews || buttonRows || arguments.contains(Self.switchOnLaunchArgument) else { return }
+        let captions = arguments.contains(Self.captionsLaunchArgument)
+        guard walkthrough || tallViews || buttonRows || captions || arguments.contains(Self.switchOnLaunchArgument) else { return }
         Task { @MainActor in
             // Let the scene come up first: the preview panel needs a window scene.
             try? await Task.sleep(nanoseconds: 1_500_000_000)
@@ -70,6 +73,9 @@ final class SimulatedDisplayLab: ObservableObject {
             }
             if buttonRows, self.isOn {
                 await SimulatedDisplayButtonRows(appState: appState, lab: self).run()
+            }
+            if captions, self.isOn {
+                await SimulatedDisplayCaptions(appState: appState, lab: self).run()
             }
         }
     }

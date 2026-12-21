@@ -395,9 +395,11 @@ struct ClawHubBrowserView: View {
         errorMessage = nil
         canLoadMore = true
         do {
-            skills = try await ClawHubService.shared.browse(sort: selectedSort.rawValue)
+            let page = try await ClawHubService.shared.browse(sort: selectedSort.rawValue)
+            // Rows are keyed on the slug, so a slug the page repeats is drawn once.
+            skills = ClawHubSkill.firstOfEachSlug(page)
             isLoading = false
-            canLoadMore = skills.count >= 30
+            canLoadMore = page.count >= 30
             await checkCompatibilityInBackground()
         } catch {
             errorMessage = error.localizedDescription
@@ -418,9 +420,7 @@ struct ClawHubBrowserView: View {
                 canLoadMore = false
             } else {
                 // A page can repeat a slug within itself as well as from the page before.
-                var seenSlugs = Set(skills.map(\.slug))
-                let newSkills = more.filter { seenSlugs.insert($0.slug).inserted }
-                skills.append(contentsOf: newSkills)
+                skills = ClawHubSkill.firstOfEachSlug(skills + more)
                 canLoadMore = more.count >= 30
             }
             isLoading = false
@@ -435,7 +435,8 @@ struct ClawHubBrowserView: View {
         isLoading = true
         errorMessage = nil
         do {
-            skills = try await ClawHubService.shared.search(query: searchText)
+            let results = try await ClawHubService.shared.search(query: searchText)
+            skills = ClawHubSkill.firstOfEachSlug(results)
             isLoading = false
             await checkCompatibilityInBackground()
         } catch {
@@ -445,32 +446,34 @@ struct ClawHubBrowserView: View {
     }
 
     /// Check compatibility lazily — updates each skill as its metadata loads.
+    ///
+    /// Works from the list as it was when the check began, and writes each answer back to the row
+    /// with that slug, wherever it is now. A sort, a search or Load More can replace the list
+    /// between awaits: a write by position would then land on another skill's row, and reading by
+    /// position past the new end would trap.
     private func checkCompatibilityInBackground() async {
         let checker = SkillCompatibilityChecker(
             nativeToolNames: Set(InstalledSkillStore.shared.installedSkills.map(\.slug))
         )
+        let snapshot = skills
         // Process in parallel batches of 5 to avoid hammering the API
-        for batchStart in stride(from: 0, to: skills.count, by: 5) {
-            let batchEnd = min(batchStart + 5, skills.count)
-            await withTaskGroup(of: (Int, ClawHubSkillMetadata?, SkillCompatibility).self) { group in
-                for i in batchStart..<batchEnd {
-                    let skill = skills[i]
+        for batchStart in stride(from: 0, to: snapshot.count, by: 5) {
+            let batch = snapshot[batchStart..<min(batchStart + 5, snapshot.count)]
+            await withTaskGroup(of: (String, ClawHubSkillMetadata?, SkillCompatibility).self) { group in
+                for skill in batch {
                     group.addTask {
                         do {
                             let content = try await ClawHubService.shared.readFile(slug: skill.slug)
                             let meta = ClawHubService.shared.parseMetadata(from: content)
                             let compat = checker.check(skill: skill, content: content)
-                            return (i, meta, compat)
+                            return (skill.slug, meta, compat)
                         } catch {
-                            return (i, nil, .openclawRequired)
+                            return (skill.slug, nil, .openclawRequired)
                         }
                     }
                 }
-                for await (index, meta, compat) in group {
-                    if index < skills.count {
-                        skills[index].metadata = meta
-                        skills[index].compatibility = compat
-                    }
+                for await (slug, meta, compat) in group {
+                    ClawHubSkill.record(metadata: meta, compatibility: compat, forSlug: slug, in: &skills)
                 }
             }
         }

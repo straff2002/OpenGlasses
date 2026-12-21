@@ -359,6 +359,9 @@ struct OpenGlassesApp: App {
                 if UITestSupport.isSet(.vaultAuthoring) {
                     UITestVaultAuthoring()
                         .environmentObject(appState)
+                } else if UITestSupport.isSet(.assistantImport) {
+                    UITestAssistantImport()
+                        .environmentObject(appState)
                 } else if UITestSupport.isSet(.vaultSetup) {
                     UITestVaultSetup()
                         .environmentObject(appState)
@@ -367,6 +370,9 @@ struct OpenGlassesApp: App {
                         .environmentObject(appState)
                 } else if UITestSupport.isSet(.reportScreen) {
                     UITestReportScreen()
+                } else if UITestSupport.isSet(.tourFile) {
+                    UITestTourFile()
+                        .environmentObject(appState)
                 } else {
                     RootView()
                         .environmentObject(appState)
@@ -427,6 +433,10 @@ struct OpenGlassesApp: App {
                 JobFileReviewHost(service: appState.jobFiles) {
                     appState.openJobs(.list)
                 }
+
+                // A tour somebody sent (Plan OG P1), opened from Messages, Mail, WhatsApp, Files or
+                // AirDrop, or picked in Personas. Nothing is kept before its review's button.
+                TourFileReviewHost(service: appState.tourFiles, appState: appState)
 
                 // A spreadsheet of van stock, opened from Mail or Files or picked on the Van Stock
                 // screen (Plan IH P3). Reading it changes nothing — this raises the review, and its
@@ -583,6 +593,11 @@ struct OpenGlassesApp: App {
                         Task { @MainActor in appState.jobFiles.open(url) }
                         return
                     }
+                    // A tour somebody sent (Plan OG P1). Files only, like a job file.
+                    if TourFileService.isTourFile(url) {
+                        Task { @MainActor in appState.tourFiles.open(url) }
+                        return
+                    }
                     // An `.ogcase` (Plan KM P1–P3). A job handover sent to this phone's owner as
                     // an expert opens in Assisting mode — read-only, kept apart, needing no Field
                     // Assist. An expert's time reply or coaching steps go to the job that sent the
@@ -640,6 +655,12 @@ struct OpenGlassesApp: App {
                     if url.isFileURL, url.pathExtension.lowercased() == "json",
                        let data = AddOnIngest.readFile(url), AddOnIngest.looksLikeAddOn(data) {
                         Task { @MainActor in appState.addOnInstall.receive(data, origin: .installed(via: .file)) }
+                        return
+                    }
+                    // A tour sent by an earlier version, whose file is plain JSON (Plan OG P1).
+                    // Looked at before the team-learning intake, which refuses any other JSON.
+                    if TourFileService.isProjectJSON(url) {
+                        Task { @MainActor in appState.tourFiles.open(url) }
                         return
                     }
                     // A team-learning bundle (Plan FP P3), opened as a copy like a job file. Any
@@ -1382,6 +1403,7 @@ class AppState: ObservableObject, AppStateProtocol {
         #endif
         resumeGlasses()
         guard !isConnected else { return }
+        dropGlassesConnectionError()
         isConnectingGlasses = true
         defer { isConnectingGlasses = false }
         await glassesService.connect()
@@ -1406,9 +1428,22 @@ class AppState: ObservableObject, AppStateProtocol {
         errorMessage = RegistrationFlow.connectFailureMessage(reachability: reachability,
                                                               configStatus: configStatus)
         errorMessageIsGlassesConnection = true
+        connectFailureReading = reachability
         addDebugEvent("connectGlasses gave up: \(reachability.diagnosis), "
                       + "config=\(PrivacyToken.caseName(of: configStatus)?.description ?? "unknown")")
         #endif
+    }
+
+    /// "Allow camera access in Meta AI", pressed: check the Meta camera permission and ask for it
+    /// once. The row's own footer says how that ended, so the last connect's message goes first.
+    func requestGlassesCameraAccess() async {
+        dropGlassesConnectionError()
+        await glassesService.requestCameraAccess()
+    }
+
+    /// A new try starts without the last one's message. Any other error is left alone.
+    private func dropGlassesConnectionError() {
+        if errorMessageIsGlassesConnection { errorMessage = nil }
     }
 
     /// The wearer's glasses connect (`connectGlasses()`) is under way — the session card shows its
@@ -1513,8 +1548,13 @@ class AppState: ObservableObject, AppStateProtocol {
         didSet {
             errorMessageIsGlassesConnection = false
             errorMessageIsListenerFailure = false
+            connectFailureReading = nil
         }
     }
+    /// The reading `connectGlasses()` worded its failure from, while that failure is
+    /// `errorMessage`. Set only right after it, like the two flags above, so a reading that moves on
+    /// clears that message and nothing else.
+    private var connectFailureReading: GlassesReachability?
     /// The last wake-word start failed and no listener has started since. The session card reads
     /// it through `WakeListenerFailurePolicy.isDown`, so it never says "Ready" over a dead mic.
     @Published private(set) var wakeListenerFailed = false
@@ -1526,6 +1566,10 @@ class AppState: ObservableObject, AppStateProtocol {
         didSet {
             userMemory.activePersonaId = activePersona?.id
             Config.setActivePersonaId(activePersona?.id)
+            // A tour or a stop in another language: captions already running change over (Plan OH).
+            if tourSpokenLanguage(oldValue) != tourSpokenLanguage(activePersona), ambientCaptions.isActive {
+                ambientCaptions.tourLanguageChanged()
+            }
         }
     }
     @Published var carPlayConnected: Bool = false
@@ -1641,6 +1685,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Mirrors `talkThrough.isRunning` for the idle listener's plan and the taps, without creating
     /// the service. Written only by the session's `onRunningChanged`.
     var talkThroughRunning = false
+    /// The Captions button and its spoken phrases, and the microphone and screen captions need while
+    /// they run. Lazy because it needs the services below.
+    lazy var captionsController: CaptionsController = makeCaptionsController()
 
     /// Start a live-hints session (Plan MO). The entry point P2's Home card, session sheet and voice
     /// command call. The first start ever raises the first-run sheet and starts from it.
@@ -2246,6 +2293,10 @@ class AppState: ObservableObject, AppStateProtocol {
     /// The next utterance goes to the wearer's agent rather than the model (a temple tap assigned
     /// to "ask my agent"). One-shot; cleared when the conversation ends.
     var pendingAgentTurn = false
+    /// Plan OD: the next question goes to the model with a still from the glasses camera ("talk
+    /// about what I see"). Taken by the turn whose question is sent; cleared when the conversation
+    /// ends, as `pendingAgentTurn` is.
+    var talkAboutView = TalkAboutViewFlag()
 
     /// Pending item to show in the share sheet
     @Published var pendingShareItem: ShareItem?
@@ -2640,6 +2691,7 @@ class AppState: ObservableObject, AppStateProtocol {
             speak: { [weak self] line in
                 Task { await self?.speechService.speak(line, source: .job) }
             }))
+        tourFiles.connect(.live(store: documentStore))
         // The blur the phone-sourced evidence goes through. Wired here rather than constructed
         // with the service, because `privacyFilter` is built alongside it and a filter that is
         // merely absent would fail every attachment closed.
@@ -2991,12 +3043,19 @@ class AppState: ObservableObject, AppStateProtocol {
     lazy var conversationDigestPass = ConversationDigestPass(
         store: conversationStore,
         summarise: { [weak self] request in
-            guard let self, let object = await self.llmService.completeStructured(
-                systemPrompt: request.system, userText: request.user,
-                jsonSchema: ConversationDigestInput.jsonSchema,
-                toolName: ConversationDigestInput.toolName, maxTokens: request.maxTokens) else {
-                throw ConversationDigestError.unavailable
+            guard let self else { throw ConversationDigestError.unavailable }
+            let answer: [String: Any]?
+            do {
+                answer = try await self.llmService.completeStructuredThrowingBackgrounded(
+                    systemPrompt: request.system, userText: request.user,
+                    jsonSchema: ConversationDigestInput.jsonSchema,
+                    toolName: ConversationDigestInput.toolName, maxTokens: request.maxTokens)
+            } catch LocalLLMError.backgrounded {
+                // The app went to the background under an on-device model: a deferral, not a
+                // failure, so the thread is not backed off.
+                throw ConversationDigestError.backgrounded
             }
+            guard let object = answer else { throw ConversationDigestError.unavailable }
             return ConversationDigestCompletion(draft: ConversationDigestDraft(object: object),
                                                 finishedNormally: true)
         },
@@ -3020,6 +3079,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// A job file handed to the app, while it is being reviewed (Plan FO P3c). Nothing reaches
     /// `upcomingJobs` without the technician's tap on its sheet.
     let jobFiles = JobFileService()
+    /// A tour somebody sent, while it is being reviewed (Plan OG P1). Nothing is kept without the
+    /// button on its sheet.
+    let tourFiles = TourFileService()
     /// "Record experience" on the phone and in the car (Plan IM P1). Its seams are in
     /// `AppState+ExperienceRecorder.swift`.
     lazy var experienceRecorder: ExperienceRecorder = makeExperienceRecorder()
@@ -3154,12 +3216,16 @@ class AppState: ObservableObject, AppStateProtocol {
         erasure.owedMeetingNotes = MeetingNotesOwedStore.shared
         // Instant Replay: the rolling buffer has bystanders in it, and is cleared whole.
         erasure.instantReplay = instantReplay
-        return MemoryFactServices(
+        let services = MemoryFactServices(
             stores: MemoryFactStores(semantic: userMemory, brain: BrainStore.shared,
                                      agentDocuments: agentDocs, objects: .shared,
                                      savedPlaces: .shared, conversations: conversationStore),
             coordinator: SubjectErasureCoordinator(stores: erasure, ledger: erasureLedger),
             protectedDataAvailable: { UIApplication.shared.isProtectedDataAvailable })
+        // Plan NZ P3: a tour or a project made from an old conversation goes into the app's own
+        // documents and personas, and only the wearer's configured model may be asked.
+        services.projectMaker = .live(documentStore: documentStore, llm: llmService)
+        return services
     }()
 
     /// Set when a spoken forget or correction matched several facts: the phrase the wearer used,
@@ -3609,13 +3675,22 @@ class AppState: ObservableObject, AppStateProtocol {
         // root (`TranslationEngineHost`); reachability drives the offline → on-device tier rule.
         ambientCaptions.translationEngine = translationEngine
         ambientCaptions.reachability = reachability
+        ambientCaptions.tourLanguage = { [weak self] in self.flatMap { $0.tourSpokenLanguage($0.activePersona) } }
+        ambientCaptions.completeWithModel = { [weak llmService] modelId, text, system in
+            guard let llmService else { throw CancellationError() }
+            return try await TurnRecorder.offTurn {
+                try await llmService.completeStateless(text, system: system, modelId: modelId)
+            }
+        }
+        Task { await SpokenLanguageStore.shared.refreshIfUsed(tours: Config.savedPersonas.compactMap(\.tour)) }
         // Plan CV: a live transcript takes the ear from continuous scene narration. Captions never
         // speak, so this is not two voices — it is narration's own synthesized voice being
         // transcribed into the wearer's caption history (no voice processing on this capture path)
         // and then flowing into summaries, Spotlight and Brain, plus the plain fact that nobody
         // reads one sentence while hearing another. Narration keeps watching; only the ear yields.
-        ambientCaptions.onTranscribingChanged = { active in
+        ambientCaptions.onTranscribingChanged = { [weak self] active in
             SceneNarrationService.shared.noteInterruption(.ambientCaptions, active: active)
+            self?.captionsController.transcribingChanged(active)
         }
         // Plan KP P5: a stopped session is kept only if the wearer turned Keep caption sessions
         // on, and never in Medical Compliance mode; the store decides. Nothing else reads it.
@@ -3864,7 +3939,7 @@ class AppState: ObservableObject, AppStateProtocol {
             if online { self?.officeField.networkBecameAvailable() }
         }
         syncEngine.onConflict = { [weak self] _, reason in
-            Task { @MainActor in await self?.speechService.speak("Heads up — \(reason).", source: .statusNotice) }
+            Task { @MainActor in await self?.speechService.speak(String(localized: "Heads up — \(reason)."), source: .statusNotice) }
         }
         // Launch-time flush (Plan BM P1): a relaunch that comes up already-online produces no
         // reachability edge, so bind() alone would never sync work captured before the last quit.
@@ -5066,7 +5141,13 @@ class AppState: ObservableObject, AppStateProtocol {
         let glassesReachabilityToken = glassesService.$reachability
             .removeDuplicates()
             .sink { [weak self] reachability in
-                self?.glassesReachability = reachability
+                guard let self else { return }
+                self.glassesReachability = reachability
+                // Why a connect gave up is shown only while it is still why.
+                if let wordedFrom = self.connectFailureReading,
+                   reachability.outdatesConnectFailure(wordedFrom: wordedFrom) {
+                    self.errorMessage = nil
+                }
             }
         cancellables.append(glassesReachabilityToken)
         // The camera asks the same question before trusting the glasses with a capture: a
@@ -5596,9 +5677,12 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan LC §6: Now Playing (the Music app's player) and the Home Assistant favourites, under
         // the launcher's Menu. A favourite the confirmation floor holds (a lock, a garage door) asks
         // first through the shared consent surface — the approval card on the lens.
-        hudLauncher.nowPlaying = { [weak self] in HUDNowPlaying(self?.lensMediaPlayer.nowPlaying()) }
+        hudLauncher.nowPlaying = { [weak self] in
+            guard let self else { return nil }
+            return HUDNowPlaying(reading: await self.lensMediaPlayer.nowPlaying())
+        }
         hudLauncher.mediaTransport = { [weak self] action in
-            guard let player = self?.lensMediaPlayer else { return }
+            guard let player = self?.lensMediaPlayer, player.isAnswering else { return }
             switch action {
             case .previous: player.skipToPrevious()
             case .toggle: player.isPlaying ? player.pause() : player.play()
@@ -5622,7 +5706,7 @@ class AppState: ObservableObject, AppStateProtocol {
         hudLauncher.switchPersona = { [weak self] persona in
             guard let self else { return }
             self.activePersona = persona
-            Config.setActiveModelId(persona.modelId)
+            Config.adoptPersonaModel(persona.modelId)
             Config.setActivePresetId(persona.presetId)
         }
         hudLauncher.activePersonaId = { [weak self] in self?.activePersona?.id }
@@ -6833,7 +6917,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 addDebugEvent("Parts order sent by \(request.channel.rawValue).")
             case .failed:
                 addDebugEvent("Parts order failed.")
-                Task { await speechService.speak("The parts order could not be sent. The request is still waiting on the job.", source: .job) }
+                Task { await speechService.speak(String(localized: "The parts order could not be sent. The request is still waiting on the job."), source: .job) }
             case .cancelled, .saved, .handedOff:
                 addDebugEvent("Parts order not confirmed sent — the request stays waiting on the job.")
             }
@@ -6848,7 +6932,7 @@ class AppState: ObservableObject, AppStateProtocol {
             addDebugEvent("Job report sent by \(request.channel.rawValue).")
         case .failed:
             addDebugEvent("Job report failed.")
-            Task { await speechService.speak("The job report could not be sent. It is still saved and queued.", source: .job) }
+            Task { await speechService.speak(String(localized: "The job report could not be sent. It is still saved and queued."), source: .job) }
         case .cancelled, .saved, .handedOff:
             addDebugEvent("Job report not confirmed sent — it stays in the queue.")
         }
@@ -8804,6 +8888,13 @@ class AppState: ObservableObject, AppStateProtocol {
                 await self.resumeListeningOrReturnToWakeWord()
                 return true
             },
+            // "Start captions", "captions off". Whole utterances only, like live hints'.
+            VoiceCommandHandler(label: "captions") { [weak self] text in
+                guard let self, await self.handleCaptionsVoiceCommand(text) else { return false }
+                PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("captions"))
+                await self.resumeListeningOrReturnToWakeWord()
+                return true
+            },
             // Teleprompter (Phase 2): while a session is running it owns the display, so
             // "next/back/pause/resume/restart/faster/slower/stop" drive the prompter rather than
             // the LLM. Checked first since it's a focused, full-screen mode.
@@ -8936,7 +9027,10 @@ class AppState: ObservableObject, AppStateProtocol {
     /// the user's turn is persisted to the conversation store and after persona detection, so the
     /// photo handler prompts the LLM with the persona-stripped `query` while command matching uses
     /// the raw transcript. Same first-consumer-wins contract as `preLLMHandlers`.
-    private func postStoreHandlers(query: String, threadId: String?, admissionID: UUID) -> [VoiceCommandHandler] {
+    /// `talksAboutView`: Plan OD, a "talk about what I see" turn. The photo handler takes it
+    /// whatever was said, from the glasses camera only, with the wearer's words as the prompt.
+    private func postStoreHandlers(query: String, threadId: String?, admissionID: UUID,
+                                   talksAboutView: Bool = false) -> [VoiceCommandHandler] {
         [
             // "stop" — interrupt TTS, stay in conversation
             VoiceCommandHandler(label: "stop") { [weak self] text in
@@ -8953,22 +9047,28 @@ class AppState: ObservableObject, AppStateProtocol {
                 self.speechService.stopSpeaking()
                 self.inConversation = false
                 self.lastResponse = String(localized: "Goodbye!")
-                await self.speechService.speak("Goodbye!", source: .acknowledgement)
+                await self.speechService.speak(String(localized: "Goodbye!"), source: .acknowledgement)
                 await self.returnToWakeWord()
                 return true
             },
             // "take a picture" — capture photo from glasses camera, describe via the vision LLM
             VoiceCommandHandler(label: "photo") { [weak self] text in
-                guard let self, self.isPhotoCommand(text) else { return false }
-                PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("photo"))
+                guard let self, talksAboutView || self.isPhotoCommand(text) else { return false }
+                PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken(talksAboutView ? "talkAboutView" : "photo"))
                 self.isProcessing = true
                 // Plan HP P2 item 10: the first answer of the launch is preceded by "Connecting to
                 // Avenkin AI." — before the shutter tone and the thinking sound, not after.
                 await self.speakConversationCueIfDue()
                 guard self.spokenTurnGate.ownsRouting(admissionID) else { return true }
-                // Start capture immediately — play the shutter tone, no spoken "taking a picture"
-                self.speechService.playAcknowledgmentTone()
+                // Start capture immediately — play the shutter tone, no spoken "taking a picture".
+                // Plan OD decision 5: a "talk about what I see" turn adds no tone; the thinking
+                // sound says the question went.
+                if !talksAboutView { self.speechService.playAcknowledgmentTone() }
                 self.speechService.startThinkingSound()
+                // Plan OD: the wearer's own words are the prompt either way; this says whether the
+                // still went with them.
+                let prompt = talksAboutView ? TalkAboutViewTurn.prompt(for: query) : query
+                var stillTaken = true
 
                 // The conversation this answer will belong to. A reset advances the generation,
                 // so an answer that arrives after one is stale and must reach neither the
@@ -8986,8 +9086,11 @@ class AppState: ObservableObject, AppStateProtocol {
                     await ConversationTurnRunner.run(.init(
                         send: {
                             let grabStartedAt = Date()
-                            let photoData: Data
-                            if self.isConnected {
+                            let photoData: Data?
+                            if talksAboutView {
+                                // The glasses camera or nothing, as for every tap photo.
+                                photoData = try await self.talkAboutViewStill()
+                            } else if self.isConnected {
                                 photoData = try await self.cameraService.capturePhoto()
                             } else {
                                 let sessions = FieldSessionService.shared
@@ -9009,15 +9112,22 @@ class AppState: ObservableObject, AppStateProtocol {
                             try Task.checkCancellation()
                             // Restore audio for wake word after camera capture (camera reconfigures for Bluetooth)
                             self.cameraService.restoreAudioForWakeWord()
-                            photoCaptured = true
-                            self.stageAnswerPicture(photoData)   // Plan LC §5
+                            if let photoData {
+                                photoCaptured = true
+                                self.stageAnswerPicture(photoData)   // Plan LC §5
+                            } else {
+                                // Plan OD: no still, so the question goes alone and the reply says so.
+                                // The camera half is over: a failure from here on is the model's.
+                                stillTaken = false
+                                photoCaptured = true
+                            }
 
                             return try await PhotoLogTool.$existingVoicePhoto.withValue(photoFilingLine) {
                                 try await self.llmService.sendMessageCascading(
-                                    query,
+                                    prompt,
                                     locationContext: self.locationService.locationContext,
                                     imageData: photoData,
-                                    memoryContext: self.memoryContextForPrompt(query: query),
+                                    memoryContext: self.memoryContextForPrompt(query: prompt),
                                     onModelSwitch: { [weak self] from, to, failure, error in
                                         await self?.narrateModelSwitch(from: from, to: to, failure: failure, error: error)
                                     }
@@ -9032,9 +9142,12 @@ class AppState: ObservableObject, AppStateProtocol {
                             if devicePhoto != nil {
                                 let notice = String(localized: "Photo taken with this device's camera.")
                                 response = [notice, photoFilingLine, response].compactMap { $0 }.joined(separator: " ")
-                            } else if GlassesSupportPolicy.isSupported, self.cameraService.lastCaptureSource == .phone {
+                            } else if stillTaken, GlassesSupportPolicy.isSupported,
+                                      self.cameraService.lastCaptureSource == .phone {
                                 response = "From the phone camera — the glasses weren't available. " + response
                             }
+                            // Plan OD: an answer given without the picture the wearer asked about says so.
+                            response = TalkAboutViewTurn.reply(response, stillTaken: stillTaken)
                             // Plan NA §4: a photo answer is a Direct reply too.
                             return self.screenDirectReply(response, question: query, noManualOnly: false)
                         },
@@ -9105,6 +9218,26 @@ class AppState: ObservableObject, AppStateProtocol {
                 return true
             },
         ]
+    }
+
+    /// Plan OD: the still for a "talk about what I see" turn, from the glasses camera only (no
+    /// phone fallback, as for every tap photo), through the same `capturePhoto` path as a spoken
+    /// "take a picture". Nil when the glasses are not connected or would not take it: the question
+    /// then goes without it. A cancellation still ends the turn.
+    func talkAboutViewStill() async throws -> Data? {
+        guard isConnected else {
+            PrivacyLog.camera(.glasses, .captureRejected, detail: PrivacyToken("talkAboutViewNoLink"))
+            return nil
+        }
+        do {
+            return try await cameraService.capturePhoto(allowPhoneFallback: false)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            try Task.checkCancellation()
+            PrivacyLog.camera(.glasses, .captureRejected, error: SafeErrorSummary(error))
+            return nil
+        }
     }
 
     /// Reuse an already-available live frame for vision-capable models without trying to
@@ -9907,6 +10040,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // turn is still running (a disconnect) never lets its reply into the stored conversation.
         let turnPersists = persistsConversation
 
+        // Plan OD: this is the turn a "talk about what I see" action asked for, whatever handles
+        // it; the photo handler below takes the still. Taken now, so it never outlives this turn.
+        let talksAboutView = talkAboutView.take()
+
         // Help questions get a phone answer before the job and action handlers see them.
         if let request = AppHelp.request(text) {
             pendingAgentTurn = false
@@ -9970,7 +10107,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // detection (the photo prompt uses the persona-stripped `query`). The first consumer
         // short-circuits before the LLM; order is preserved from the original if-ladder.
         if await ConversationFlowEngine(handlers: postStoreHandlers(query: query, threadId: turnThreadId,
-                                                                   admissionID: admissionID))
+                                                                   admissionID: admissionID,
+                                                                   talksAboutView: talksAboutView))
             .route(text) != nil {
             return
         }
@@ -10274,8 +10412,13 @@ class AppState: ObservableObject, AppStateProtocol {
                             backgrounded: backgrounded,
                             // Plan HZ P1: tokens are only asked for when the reply will be streamed
                             // to speech; with the switch off both stay nil, as before.
-                            // `LLMService` calls both on the main actor; this nested function is
-                            // not itself isolated, so the hop is asserted rather than assumed.
+                            // `LLMService` delivers both on the main thread, in order. A cloud
+                            // reply calls them from its own main-actor code. A local backend can
+                            // produce tokens on its own thread (llama.cpp, MLX Gemma 4 and vision),
+                            // so `sendLocal` hops them through `LocalPreviewDelivery.Serial`
+                            // (builds 821 and 846 trapped here on a GGUF reply). This nested
+                            // function is not itself isolated, so the hop is asserted rather than
+                            // assumed.
                             onToken: replyStream.map { stream in
                                 { chunk in MainActor.assumeIsolated { stream.ingest(chunk) } }
                             },
@@ -10908,6 +11051,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Restart the wake-word listener after settings changes that affect it (Direct mode only).
     func restartWakeWordIfDirect() {
         guard currentMode == .direct else { return }
+        // Not under a conversation: closing a settings screen would stop the engine it is being
+        // dictated on. Its end re-arms the listener, which reads the settings afresh.
+        guard !inConversation else { return }
         Task {
             wakeWordService.stopListening()
             try? await Task.sleep(nanoseconds: 300_000_000)
@@ -10955,9 +11101,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// their selected local model).
     func applyPersonaRouting(_ persona: Persona) {
         activePersona = persona
-        if !persona.modelId.isEmpty {
-            Config.setActiveModelId(persona.modelId)
-        }
+        Config.adoptPersonaModel(persona.modelId)
         applyActivePresetChange(persona.presetId, clearActivePersona: false)
     }
 
@@ -11125,7 +11269,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 // this correction tells them.
                 if GlassesSupportPolicy.isSupported, self.cameraService.lastCaptureSource == .phone {
                     await self.speechService.speak(
-                        "That photo came from the phone camera — the glasses weren't available.", source: .statusNotice)
+                        String(localized: "That photo came from the phone camera — the glasses weren't available."), source: .statusNotice)
                 }
             },
             startAudioRecording: { [weak self] in
@@ -11619,6 +11763,7 @@ class AppState: ObservableObject, AppStateProtocol {
         activePersona = nil
         manuallyTriggered = false
         pendingAgentTurn = false
+        talkAboutView.clear()
         wakeWordService.listenForStop = false
         let resumedMedia = nowPlayingAtStart
         nowPlayingAtStart = nil
@@ -11642,7 +11787,7 @@ class AppState: ObservableObject, AppStateProtocol {
             announceResumingMedia: { [self] in
                 // Announce what's resuming (e.g. "Resuming Hardcore History by Dan Carlin")
                 guard let media = resumedMedia else { return false }
-                await speechService.speak("Resuming \(media.displayName).", source: .acknowledgement)
+                await speechService.speak(String(localized: "Resuming \(media.displayName)."), source: .acknowledgement)
                 return true
             },
             settle: {

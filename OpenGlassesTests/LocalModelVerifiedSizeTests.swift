@@ -193,26 +193,29 @@ final class LocalModelVerifiedSizeTests: XCTestCase {
 
     // MARK: - What the corrected bytes change downstream
 
-    /// The decision the wrong number was making wrongly. A 6 GB iPhone with 3 GB free is offered
-    /// SmolVLM2 2.2B as the smaller-device fallback; at the label's old 1.5 GB that download
-    /// "fitted" in 3 GB, and at its real size it does not.
-    func testAPhoneWithThreeGigabytesFreeIsToldTheVisionModelDoesNotFit() throws {
+    /// The decision the wrong number was making wrongly. At the label's old 1.5 GB, SmolVLM2 2.2B
+    /// looked like a small model and became the 6 GB fallback. Its real 4.5 GB of weights put it
+    /// out of a 6 GB phone's reach, so it carries an 8 GB floor and a 6 GB phone is never offered it.
+    func testASixGigabytePhoneIsNeverOfferedTheLargeVisionModel() throws {
         let smol = try entry("mlx-community/SmolVLM2-2.2B-Instruct-mlx")
-        let free: Int64 = 3_000_000_000
-        let inputs = OfflineModelOffer.Inputs(
-            marketingRAMGB: 6,
-            downloadedModelIds: [],
-            freeDiskBytes: free,
-            expectedSizeBytes: LocalModelCatalog.downloadBytes(
-                for: LocalModelID("mlx-community/gemma-4-e2b-it-4bit")))
-        let needed = smol.snapshot.totalBytes + OfflineModelOffer.storageMarginBytes
-
-        XCTAssertEqual(OfflineModelOffer.verdict(inputs, modelId: "mlx-community/gemma-4-e2b-it-4bit"),
-                       .notEnoughStorage(neededBytes: needed, freeBytes: free))
-        // The contrast that makes this a regression test rather than an arithmetic restatement.
+        XCTAssertEqual(smol.minimumRAMGB, 8)
         let understated: Int64 = 1_610_612_736   // what "1.5 GB" parsed to before the correction
-        XCTAssertGreaterThan(free, understated + OfflineModelOffer.storageMarginBytes,
-                             "the old label would have called this phone roomy enough")
+        XCTAssertGreaterThan(smol.snapshot.weightsBytes, 2 * understated,
+                             "the corrected weights are what make the floor necessary")
+        for free: Int64 in [3_000_000_000, 64_000_000_000] {
+            let inputs = OfflineModelOffer.Inputs(
+                marketingRAMGB: 6,
+                downloadedModelIds: [],
+                freeDiskBytes: free,
+                expectedSizeBytes: LocalModelCatalog.downloadBytes(
+                    for: LocalModelID("mlx-community/gemma-4-e2b-it-4bit")))
+            let verdict = OfflineModelOffer.verdict(inputs, modelId: "mlx-community/gemma-4-e2b-it-4bit")
+            if case .offerSmaller(let id, _, _) = verdict {
+                XCTAssertNotEqual(id, smol.id.rawValue)
+            } else {
+                XCTFail("a 6 GB phone with \(free) bytes free got \(verdict)")
+            }
+        }
     }
 
     /// Correcting a size changes no identity: every catalogued id still resolves to itself, and a

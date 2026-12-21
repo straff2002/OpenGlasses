@@ -467,6 +467,64 @@ final class HomeGridTests: XCTestCase {
                        ["control:disconnect", "control:micMode"])
     }
 
+    // MARK: - A repeated speed-dial id
+
+    /// The stored speed dial does not stop two actions sharing an id, and every list built from
+    /// the catalog is keyed on the id. The rows keep the first; the stored actions are untouched.
+    private var speedDialWithARepeat: [QuickAction] {
+        speedDial + [QuickAction(id: "describe", label: "Describe again", icon: "eye.fill", type: .prompt,
+                                 promptText: "Describe it again.")]
+    }
+
+    func testARepeatedSpeedDialIdIsOneGridEntryAndTheFirstIsKept() {
+        let catalog = HomeGridCatalog.available(quickActions: speedDialWithARepeat)
+        XCTAssertEqual(RowIdentity.repeats(in: ids(catalog)), 0)
+        XCTAssertEqual(catalog.filter { $0.id == "quick:describe" }.map(\.label), ["Describe"])
+        XCTAssertEqual(HomeGridCatalog.entry(id: "quick:describe", quickActions: speedDialWithARepeat)?.label,
+                       "Describe")
+
+        var hidden = HomeGridArrangement()
+        hidden.hidden = ["builtin:weather"]
+        var ordered = HomeGridArrangement()
+        ordered.order = ["quick:describe", "builtin:timer", "quick:describe"]
+        for arrangement in [HomeGridArrangement.default, hidden, ordered] {
+            let onGrid = ids(HomeGridCatalog.entries(arrangement: arrangement,
+                                                     quickActions: speedDialWithARepeat))
+            XCTAssertEqual(RowIdentity.repeats(in: onGrid), 0, "\(arrangement)")
+            XCTAssertEqual(onGrid.filter { $0 == "quick:describe" }.count, 1, "\(arrangement)")
+        }
+    }
+
+    /// The dock, its edit page and the Bar Layout editor all draw rows from these: the grid, and
+    /// the editor's Available section, which is the catalog less what is on the grid.
+    func testARepeatedSpeedDialIdIsOneDockSlotOnTheGridAndInTheEditor() {
+        var arranged = HomeGridArrangement()
+        arranged.order = ["quick:describe", "control:model", "quick:describe"]
+        var hidden = HomeGridArrangement()
+        hidden.hidden = ["quick:describe"]
+        let catalog = DockGridCatalog.available(controlOrder: controls, quickActions: speedDialWithARepeat)
+        XCTAssertEqual(RowIdentity.repeats(in: slotIds(catalog)), 0)
+        XCTAssertEqual(catalog.filter { $0.id == "quick:describe" }.map(\.editorLabel), ["Describe"])
+
+        for arrangement in [HomeGridArrangement.default, arranged, hidden] {
+            let onGrid = DockGridCatalog.slots(arrangement: arrangement, controlOrder: controls,
+                                               quickActions: speedDialWithARepeat, showsActions: true)
+            let placed = Set(slotIds(onGrid))
+            let offGrid = catalog.filter { !placed.contains($0.id) }
+            XCTAssertEqual(RowIdentity.repeats(in: slotIds(onGrid)), 0, "\(arrangement)")
+            XCTAssertEqual(RowIdentity.repeats(in: slotIds(offGrid)), 0, "\(arrangement)")
+            XCTAssertEqual(onGrid.count + offGrid.count, catalog.count, "\(arrangement)")
+        }
+    }
+
+    func testARepeatedControlIsOneDockSlot() {
+        let catalog = DockGridCatalog.available(controlOrder: controls + [.model], quickActions: speedDial)
+        XCTAssertEqual(RowIdentity.repeats(in: slotIds(catalog)), 0)
+        let slots = DockGridCatalog.slots(arrangement: .default, controlOrder: controls + [.model],
+                                          quickActions: speedDial, showsActions: true)
+        XCTAssertEqual(slots.filter { $0.id == "control:model" }.count, 1)
+    }
+
     // MARK: - The panel's one height (EB device rounds 3–5)
 
     /// The frame is subtraction and nothing else: what the screen has, minus what the surface above

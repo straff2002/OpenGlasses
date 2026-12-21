@@ -19,6 +19,16 @@ catalogs. Two PRs: P1+P2 (code, reviewable), then P3 (mechanical per-language ca
 
 ## Progress (2026-10-11)
 
+- **Spanish (Spain) is a complete catalog (2026-12-17).** `es` had stayed the early 180-key slice,
+  so a phone set to es-ES showed, and heard, nearly all of the app in English. It is now seeded
+  from `es-MX` as decided below: 10,302 keys and the 22 Info.plist privacy descriptions added, with
+  `one`/`many`/`other` plural variants, the 180 earlier `es` entries unchanged and the extension
+  catalogs synced. Only vocabulary that reads wrong in Spain was changed, among it `móvil`, `gafas`
+  (with gender agreement), `Ajustes`, `añadir`, `informe`, `introducir` and `vídeo`. Example phrases
+  to say stay as `es-MX` has them. `es` joins `completeLanguages` and the Latin-script service-name
+  check; it was already in `bundledLanguages`, so the Languages screen did not change. Native review
+  by a speaker from Spain is owed, and it has not been read on a device.
+
 - **Urdu (2026-10-27, owner request).** `ur` is the thirteenth complete catalog and the second
   right-to-left one. Every translatable key carries an Urdu value (4,829 entries, including the
   1,161 that the `String`-held UI text sweep added), with `one`/`other` plural variants for the 30
@@ -195,8 +205,8 @@ catalogs. Two PRs: P1+P2 (code, reviewable), then P3 (mechanical per-language ca
   `String`.
 - P1 items 3 and 4: runtime-composed sentences, and plural variants (the catalog has none).
 - The rest of P2: a coverage floor for partial languages and the `knownRegions` prune. Of the
-  planned P3 languages, `es`, `de`, `fr`, `uk` and `pl` still have partial catalogs. The ten
-  complete catalogs above also need native-speaker review of the flagged subset;
+  planned P3 languages, `de`, `fr` and `pl` still have partial catalogs. The
+  complete catalogs also need native-speaker review of the flagged subset;
   `Scripts/translation-review.py` is the route for it (first sheet: `zh-Hans`).
 
 ---
@@ -285,7 +295,8 @@ Deterministic, headless, en-locale-independent tests over the catalog file itsel
   Glasses Analytics / telemetry disclosures, diagnostics privacy copy, Medical Compliance
   paywall + legal lines, first-aid coaching strings. Tracked as a checklist here; MT ships first.
 - es-MX: complete since 2026-10-06 (see Progress); the 28 earlier overrides were kept. When `es`
-  is filled, seed it from `es-MX` and change only what reads wrong outside Mexico.
+  is filled, seed it from `es-MX` and change only what reads wrong outside Mexico. Done
+  2026-12-17 (see Progress).
 
 ## Non-goals
 

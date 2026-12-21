@@ -87,10 +87,19 @@ final class VaultLinkScreenshotTests: AccessibilityAuditCase {
         tapRow(startingWith: "Connections", in: app)
         awaitScreen(app.navigationBars["Connections"], named: "Connections")
         let vaults = app.buttons["Custom Vaults"]
-        for _ in 0..<12 where !(vaults.exists && vaults.isHittable) { app.swipeUp() }
-        XCTAssertTrue(vaults.exists && vaults.isHittable, "The Custom Vaults row never came into reach")
+        scrollClearOfTheBottomStrip(vaults, in: app)
+        XCTAssertTrue(isClearOfTheBottomStrip(vaults, in: app),
+                      "The Custom Vaults row never came into reach")
         vaults.tap()
         awaitScreen(app.navigationBars["Custom Vaults"], named: "Custom Vaults")
-        awaitScreen(app.staticTexts["Unverified source"], named: "The unverified-source badge")
+        // Installed Vaults is the page's last section, and the received vault is not always its
+        // first row: the authoring suite leaves its own fixture vault installed on the same
+        // simulator, and that one is listed first. The badge is then a row below the fold, which
+        // a `Form` has not built, so it is scrolled to. Alone on a new simulator it is on screen
+        // as soon as the install lands, which is what the short wait is for.
+        let badge = app.staticTexts["Unverified source"]
+        _ = badge.waitForExistence(timeout: 10)
+        scrollClearOfTheBottomStrip(badge, in: app)
+        awaitScreen(badge, named: "The unverified-source badge")
     }
 }

@@ -1810,6 +1810,14 @@ enum PrivacyLog {
         // messages were converted out of how many sent, and the shape (`anthropic`, `openAIChat`,
         // `gemini`) as the detail. Counts only, never a message.
         case historyConverted
+        // A text was too long for the model's history and kept its beginning and end
+        // (`HistorySizeCap`): `historyMessageShortened` where it entered the history or was
+        // restored into it (reason `entered`/`restored`), `requestShortened` in one request copy
+        // held to the model's ceiling (estimated tokens before and after). `historyLargest`: the
+        // largest text the history holds, at a compaction or a request trimmed for size. Each
+        // carries the message's role and where the text sat as the detail (`user-text`,
+        // `tool-toolResult`) and character counts; never a word of it.
+        case historyMessageShortened, requestShortened, historyLargest
     }
 
     /// How an utterance was classified. The utterance itself, and the classifier's free-form
@@ -2208,6 +2216,11 @@ enum PrivacyLog {
         /// A write the memory gate would not keep (Plan LN): `detail` is the category
         /// (`MemorySensitivity.Category`) — never the fact, the key or who it was about.
         case declined
+        /// Memory brought from another assistant (Plan NZ): `importApplied` carries how many rows
+        /// ended one way (`count`) and the outcome's name (`detail`: kept, keptLocalOnly,
+        /// alreadyKnown, refused, didNotFit, failed, forgotten); `importRemoved` how many rows
+        /// one import's undo took back. Never a fact, a key or the import's id.
+        case importApplied, importRemoved
     }
 
     @discardableResult
@@ -2282,6 +2295,19 @@ enum PrivacyLog {
         /// fingerprinted; `count` is the office's sequence number; `operation` names what a busy
         /// review was showing, or which step refused or failed. Never the job or its file.
         case officeJob
+        /// Memory brought from another assistant (Plan NZ): a pasted list or an export read
+        /// on the phone. `operation` is the layout recognised or the named reason it was not;
+        /// `count` is how many candidate facts, `total` how many conversations were counted.
+        /// P2 reads the conversations for suggestions: `conversationsRead` (`operation` whose export,
+        /// `count` conversations, `total` skipped as of no known shape), `conversationsFailed`
+        /// (`operation` the named reason), and `surveyed` (`operation` the kind of suggestion,
+        /// `count` how many, `total` conversations surveyed). Never a file name, a line or a title.
+        /// P3 makes a tour or a project from one conversation: `drafted` (`operation` how the stops
+        /// were found, `count` stops, `total` other documents), `modelAsked` (`count` characters
+        /// sent, `total` replies), `modelAnswered` (`count` stops accepted, `total` dropped),
+        /// `modelRefused` and `modelFailed` (`operation` the named reason), and `made`
+        /// (`operation` tour or project, `count` stops, `total` documents).
+        case assistantImport
     }
 
     enum TransferEvent: String {
@@ -2317,6 +2343,11 @@ enum PrivacyLog {
         /// because a step failed (`operation`, `error`); and answered or put aside.
         case reviewRaised, reviewBusy, reviewHeld, reviewRefused, reviewFailed
         case reviewAnswered, reviewPutAside
+        /// Plan NZ P2: an export's conversations read (or not) and surveyed for suggestions.
+        case conversationsRead, conversationsFailed, surveyed
+        /// Plan NZ P3: a tour or a project drafted from one conversation, the model asked to find
+        /// its stops (or refused, or failed), and the project made.
+        case drafted, modelAsked, modelAnswered, modelRefused, modelFailed, made
     }
 
     /// `operation` is a queued op's kind — `OfflineQueue.OpKind`, a fixed enum — and never its
@@ -2399,6 +2430,9 @@ enum PrivacyLog {
         /// paused on a tap (`claimPaused`) and resumed after the delay or on the next command
         /// (`claimResumed`), with the shared session's shape in `detail`.
         case claimPaused, claimResumed
+        /// The Music app did not say what is playing within the read's limit. Commands to its player
+        /// are refused until the read comes back.
+        case readTimedOut
         /// Plan LT §7. The glasses read as taken off before this connection had read them worn,
         /// so the doff grace was not started.
         case doffBeforeDon
@@ -2484,6 +2518,12 @@ enum PrivacyLog {
         /// `sessionEnded` / `inputsEnded`); build 799 counted four failures and kept no reason.
         case motionProbeStarted, motionProbeRefused, motionProbePrompt, motionProbeError, motionProbeStopped
         case lensWristChannel, lensBandChannel
+        /// Plan OD, the capture button (flagged TestFlight builds only). `captureButtonChannel` its
+        /// Inputs opening or closing as `lensBandChannel` does (`state`: `active`, `failed`,
+        /// `ended`; `reason`: the failure's case, or `sessionEnded` / `inputsEnded`);
+        /// `captureButtonPress` a press (`state`: `shortPress` / `doublePress` / `hold`, `reason`:
+        /// what it did, as the temple taps log it). Case names only.
+        case captureButtonChannel, captureButtonPress
         /// Plan MZ, the smart ring. `ringPaired` (`success` false when the ring was found through
         /// another app's connection), `ringForgotten`, `ringSynced`, `ringStepSkipped` (`state`: the
         /// sync step's name), `ringStoredHistory` (`count`: chunks, `success`: the end marker came),
@@ -2497,6 +2537,12 @@ enum PrivacyLog {
         /// an identifier or a packet's bytes.
         case ringPaired, ringForgotten, ringSynced, ringStepSkipped, ringStoredHistory, ringMeasured
         case ringWriteRefused, ringUnknownPacket, ringTrigger, ringRestored, ringRelaunch
+        /// A press of "Update Glasses App" or "Update Glasses Firmware" (`GlassesUpdateScreen`).
+        /// `updateScreenPressed` is logged as the button is pressed (`state`: `glassesApp` or
+        /// `firmware`). `updateScreenResult` says how the press ended (`state`: the screen,
+        /// `reason`: `opened`, `sdkUnavailable` or `failed`, `success`, `error`: the SDK's
+        /// error case). Case names only.
+        case updateScreenPressed, updateScreenResult
     }
 
     /// `state` is a registration or activation state — a small fixed SDK vocabulary. `command` is

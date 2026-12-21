@@ -16,14 +16,32 @@ struct TourPlan: Codable, Equatable {
     /// Where a signed tour came from and how long it may be used (`TourLock`). Nil for a tour the
     /// person made, which is theirs to edit and send.
     var provenance: TourProvenance?
+    /// When the plan was written, for a tour made from an old conversation with another assistant
+    /// (Plan NZ P3). Its prompt line then says the plan's age once it is older than
+    /// `TourScope.planAgeNoticeWeeks`, so a price or an opening time is given as planned, not as
+    /// current. Nil for a tour made here, which says nothing of its age.
+    var plannedOn: Date?
+    /// The language people speak on this tour, as a recogniser locale such as "vi-VN" (Plan OH P2).
+    /// Captions listen for it and translate it while the tour is in use.
+    var spokenLanguage: String?
+    /// What this phone remembers of sending or receiving the tour (Plan OG). Nil until either
+    /// happens, and never written into the file that is sent.
+    var share: TourShare?
 
     init(stops: [TourStop] = [], currentStopId: String? = nil, handMovedOn: Date? = nil,
-         provenance: TourProvenance? = nil) {
+         provenance: TourProvenance? = nil, plannedOn: Date? = nil, spokenLanguage: String? = nil,
+         share: TourShare? = nil) {
         self.stops = stops
         self.currentStopId = currentStopId
         self.handMovedOn = handMovedOn
         self.provenance = provenance
+        self.plannedOn = plannedOn
+        self.spokenLanguage = spokenLanguage
+        self.share = share
     }
+
+    /// The language at the current stop: the stop's own, else the tour's.
+    var currentSpokenLanguage: String? { currentStop?.spokenLanguage ?? spokenLanguage }
 
     /// The current stop: the one named by `currentStopId`, else the first, else nil for no stops.
     var currentStop: TourStop? {
@@ -71,14 +89,17 @@ struct TourStop: Codable, Equatable, Identifiable {
     var place: TourPlace?
     /// The project documents that belong to this stop. A document may belong to several stops.
     var documentIds: [String]
+    /// The language spoken here, when it isn't the tour's (Plan OH P2).
+    var spokenLanguage: String?
 
     init(id: String = UUID().uuidString, title: String, date: Date? = nil,
-         place: TourPlace? = nil, documentIds: [String] = []) {
+         place: TourPlace? = nil, documentIds: [String] = [], spokenLanguage: String? = nil) {
         self.id = id
         self.title = title
         self.date = date
         self.place = place
         self.documentIds = documentIds
+        self.spokenLanguage = spokenLanguage
     }
 }
 

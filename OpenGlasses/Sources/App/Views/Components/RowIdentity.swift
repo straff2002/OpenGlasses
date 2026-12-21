@@ -14,6 +14,14 @@ enum RowIdentity {
         for id in ids where !seen.insert(id).inserted { repeated += 1 }
         return repeated
     }
+
+    /// `items` in their order, with every item after the first of its id left out. For data that
+    /// reaches a list from outside the app's control (a server's page, a stored speed dial): two
+    /// items with one id would be two rows under one id, which is the assert above.
+    static func firstOfEach<Item, ID: Hashable>(_ items: [Item], id: (Item) -> ID) -> [Item] {
+        var seen = Set<ID>()
+        return items.filter { seen.insert(id($0)).inserted }
+    }
 }
 
 extension View {

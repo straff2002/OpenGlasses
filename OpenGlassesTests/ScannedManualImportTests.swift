@@ -123,6 +123,7 @@ final class ScannedManualImportTests: XCTestCase {
         let extracted = try await VaultDocumentExtractor.extract(from: url, reader: reader, thermal: .nominal)
         XCTAssertEqual(extracted.text, "Alpha\u{0C}")
         XCTAssertEqual(extracted.lowConfidencePages, 1, "an empty page counts as low confidence")
+        XCTAssertEqual(extracted.unreadPages, [], "it was read, and nothing was on it")
     }
 
     func testNoReaderKeepsTheOldRefusal() async throws {
@@ -166,6 +167,93 @@ final class ScannedManualImportTests: XCTestCase {
         XCTAssertEqual(OCRCheckpoint.load(from: dir, contentHash: "other").pages.count, 0)
     }
 
+    func testAFailedReadingIsNotKeptSoAResumeReadsItAgain() async throws {
+        let url = makePDF([.image("A"), .image("B")])
+        let dir = tempRoot.appendingPathComponent("ledger", isDirectory: true)
+        let hash = "failed1"
+        let first = FakeReader(answers: [.init(text: "Alpha", confidence: 0.9), .failed])
+        let extracted = try await VaultDocumentExtractor.extract(from: url, reader: first, thermal: .nominal,
+                                                                 checkpoint: checkpointStore(dir, hash: hash))
+        XCTAssertEqual(extracted.text, "Alpha\u{0C}")
+        XCTAssertEqual(extracted.unreadPages, [2])
+        XCTAssertEqual(extracted.lowConfidencePages, 0, "an unread page is not also counted low confidence")
+        XCTAssertEqual(extracted.ocrPages, 1)
+        XCTAssertEqual(OCRCheckpoint.load(from: dir, contentHash: hash).pages.keys.sorted(), [0],
+                       "Vision not answering is not kept as a page with no text")
+
+        let second = FakeReader(answers: [.init(text: "Bravo", confidence: 0.9)])
+        let resumed = try await VaultDocumentExtractor.extract(from: url, reader: second, thermal: .nominal,
+                                                               checkpoint: checkpointStore(dir, hash: hash))
+        XCTAssertEqual(second.calls, 1)
+        XCTAssertEqual(resumed.text, "Alpha\u{0C}Bravo")
+        XCTAssertEqual(resumed.unreadPages, [])
+    }
+
+    // MARK: - The floor travels with the page (Plan MA P7)
+
+    func testLowConfidencePagesCountEachPageAgainstItsOwnFloor() async throws {
+        let url = makePDF([.image("A"), .image("B"), .image("C")])
+        let dir = tempRoot.appendingPathComponent("ledger", isDirectory: true)
+        let hash = "floors1"
+        let layoutFloor = RecognisedLayout.lowConfidenceFloor
+        let reader = FakeReader(answers: [
+            .init(text: "Alpha", confidence: 0.47, lowConfidenceFloor: layoutFloor),
+            .init(text: "Bravo", confidence: 0.47),
+            .init(text: "Charlie", confidence: 0.40, lowConfidenceFloor: layoutFloor),
+        ])
+        let extracted = try await VaultDocumentExtractor.extract(from: url, reader: reader, thermal: .nominal,
+                                                                 checkpoint: checkpointStore(dir, hash: hash))
+        XCTAssertEqual(extracted.lowConfidencePages, 2, "the line page at 0.47 and the layout page at 0.40")
+
+        let saved = OCRCheckpoint.load(from: dir, contentHash: hash)
+        XCTAssertEqual(saved.pages[0]?.lowConfidenceFloor, layoutFloor)
+        XCTAssertNil(saved.pages[1]?.lowConfidenceFloor)
+
+        let resumed = FakeReader(answers: [])
+        let again = try await VaultDocumentExtractor.extract(from: url, reader: resumed, thermal: .nominal,
+                                                             checkpoint: checkpointStore(dir, hash: hash))
+        XCTAssertEqual(resumed.calls, 0)
+        XCTAssertEqual(again.lowConfidencePages, 2, "a resumed page keeps the floor it was read against")
+    }
+
+    func testACheckpointWrittenBeforeTheFloorDecodesAndCountsAtTheLineFloor() async throws {
+        let json = #"{"contentHash":"old1","pages":{"0":{"index":0,"text":"Alpha","confidence":0.47}}}"#
+        let decoded = try JSONDecoder().decode(OCRCheckpoint.self, from: Data(json.utf8))
+        let page = try XCTUnwrap(decoded.pages[0])
+        XCTAssertNil(page.lowConfidenceFloor)
+        XCTAssertEqual(page.scannedPageText, ScannedPageText(text: "Alpha", confidence: 0.47))
+        XCTAssertTrue(ScanRenderPolicy().isLowConfidence(page.scannedPageText), "read by the line reading: 0.5")
+
+        // Through the extractor, from a checkpoint file in the old shape.
+        let url = makePDF([.image("A")])
+        let dir = tempRoot.appendingPathComponent("ledger", isDirectory: true)
+        let file = OCRCheckpoint.url(in: dir, contentHash: "old1")
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(json.utf8).write(to: file)
+        let reader = FakeReader(answers: [])
+        let extracted = try await VaultDocumentExtractor.extract(from: url, reader: reader, thermal: .nominal,
+                                                                 checkpoint: checkpointStore(dir, hash: "old1"))
+        XCTAssertEqual(reader.calls, 0)
+        XCTAssertEqual(extracted.lowConfidencePages, 1)
+
+        // A line-read page is written as it always was: no new key.
+        let encoded = try JSONEncoder().encode(OCRCheckpoint.Page(index: 0, text: "Alpha", confidence: 0.5))
+        XCTAssertFalse(String(decoding: encoded, as: UTF8.self).contains("lowConfidenceFloor"))
+    }
+
+    func testAPersonalScanKeepsItsPagesFloorAndFailure() async throws {
+        let image = try XCTUnwrap(UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { _ in }.cgImage)
+        let layoutFloor = RecognisedLayout.lowConfidenceFloor
+        let read = await PersonalManualPageReader(reader: FakeReader(answers: [
+            .init(text: "Zentor valve", confidence: 0.47, lowConfidenceFloor: layoutFloor)
+        ])).recognise(image)
+        XCTAssertEqual(read, ScannedPageText(text: "Zentor valve", confidence: 0.47, lowConfidenceFloor: layoutFloor))
+        XCTAssertFalse(ScanRenderPolicy().isLowConfidence(read))
+
+        let failed = await PersonalManualPageReader(reader: FakeReader(answers: [.failed])).recognise(image)
+        XCTAssertTrue(failed.readingFailed)
+    }
+
     // MARK: - Render policy
 
     func testRenderPolicyStepsDownUnderThermalPressure() {
@@ -176,6 +264,9 @@ final class ScannedManualImportTests: XCTestCase {
         XCTAssertEqual(policy.dpi(for: .critical), 150)
         XCTAssertTrue(policy.isLowConfidence(.init(text: "x", confidence: 0.49)))
         XCTAssertFalse(policy.isLowConfidence(.init(text: "x", confidence: 0.5)))
+        XCTAssertFalse(policy.isLowConfidence(.init(text: "x", confidence: 0.47, lowConfidenceFloor: 0.45)),
+                       "a page carrying its own floor is counted against it")
+        XCTAssertTrue(policy.isLowConfidence(.init(text: "x", confidence: 0.44, lowConfidenceFloor: 0.45)))
     }
 
     func testRasterizerSizesToDPIAndCaps() throws {

@@ -116,6 +116,9 @@ enum UITestSupport {
         /// Plan NN P1: a subscriber's phone with no vault, showing the shipping rows that say so and
         /// the setup they open, in place of the app's screens.
         case vaultSetup = "-OGUITestVaultSetup"
+        /// Plan NZ P1: the Memory screen over stores of the run's own, with an invented answer from
+        /// an old assistant in the import screen's paste box, drawn in place of the app's screens.
+        case assistantImport = "-OGUITestAssistantImport"
         /// Plan MN P3: the procedure review screen on an invented procedure, with a reply from an
         /// author's own AI already read, so a suggested rule shows beside its sentence. Drawn in
         /// place of the app's screens; nothing is saved (there is no vault behind it).
@@ -123,11 +126,20 @@ enum UITestSupport {
         /// Plan NO P2: the report screen on made-up reports, opened by a button in place of the
         /// app's screens. Nothing is read, and nothing can be sent (`UITestReportScreen`).
         case reportScreen = "-OGUITestReportScreen"
+        /// Plan OG P1: buttons that hand the app an invented tour file, as a messenger would, in
+        /// place of the app's screens. Its review and everything after are the shipping ones.
+        case tourFile = "-OGUITestTourFile"
         /// Plan ND P2: with `freshInstall`, the first run walks the managed route for an invented
         /// company that offers ChatGPT and the on-device model and pins no model. A profile is signed
         /// by a key this build cannot hold, so no enrolment is faked: only the route's inputs are the
         /// fixture's, and every page is the shipping one. Debug builds only.
         case managedOnboarding = "-OGUITestManagedOnboarding"
+        /// The live-hints demo asks its first question and then stays as it is. The full script
+        /// adds a hint every ten seconds and ends itself, so a screen an audit was walking moved
+        /// under it: the first hint landed two seconds into the audit, and was measured against a
+        /// picture taken before it arrived. The session, the search and the hint are the shipping
+        /// ones; only the script is shorter (`LiveHintsDemo.script`).
+        case liveHintsDemoHeld = "-OGUITestLiveHintsDemoHeld"
     }
 
     #if DEBUG

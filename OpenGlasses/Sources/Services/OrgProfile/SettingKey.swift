@@ -71,6 +71,10 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
     /// hidden, the code's link is refused and suppliers already added on the phone are not read.
     /// Written only by a profile; the administrator may set it in the portal.
     case organizationAllowsSupplierCards
+    /// Whether a person on a company phone may add a tour somebody sends them (Plan OG decision 10):
+    /// absent or true, they may; false, a tour file is refused and says so. Sending is not covered.
+    /// Written only by a profile; the administrator may set it in the portal.
+    case organizationAllowsReceivedTours
 
     // Organisation policy — tighten only.
     case organizationAllowsUnsignedVaults
@@ -161,6 +165,11 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
     /// and the buttons start none on its phones, and never on — whether a wearer may keep a
     /// conversation out of the record is theirs to choose. Jobs refuse them whatever this says.
     case privateConversationsAllowed
+    /// Bringing memory from another assistant (Plan NZ decision 4): an organisation may pin it
+    /// off, so no pasted list or export is read into memory on its phones, and never on: what the
+    /// wearer brings from their own old assistant is theirs to choose. Medical Compliance mode
+    /// refuses it whatever this says.
+    case memoryImportAllowed
     /// Medical Compliance mode (Plan CT, built by Plan NJ §7): an organisation may pin it on, so a
     /// clinic's phone is always in it, and never off.
     case hipaaMode
@@ -224,7 +233,7 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
              .expertHandoverTranscript, .expertHandoverRetentionDays, .organizationStockPlace:
             return .profileOwned(.string)
         case .expertHandoverIncludesAddress, .customerReportShowsExpertTime, .organizationStockClinical,
-             .organizationTeamLearningsInPortal, .organizationAllowsSupplierCards:
+             .organizationTeamLearningsInPortal, .organizationAllowsSupplierCards, .organizationAllowsReceivedTours:
             return .profileOwned(.bool)
         case .organizationReportRecipients:
             return .profileOwned(.strings)
@@ -244,7 +253,7 @@ enum SettingKey: String, CaseIterable, Codable, Sendable {
         case .remoteInvokeObserveEnabled, .remoteInvokeOutputEnabled, .remoteInvokeCaptureEnabled,
              .mcpServerEnabled, .agentModeEnabled, .teamLearningReviewerDevice,
              .cloudDictationEnabled, .interpreterEnabled, .instantReplayEnabled, .preparedCardCustomerTexts,
-             .conversationDigestsEnabled, .privateConversationsAllowed:
+             .conversationDigestsEnabled, .privateConversationsAllowed, .memoryImportAllowed:
             return .ceiling(pinnedTo: false)
         case .pilotReportRecipients:
             return .startingValue(.strings)

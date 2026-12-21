@@ -114,18 +114,21 @@ struct VoiceTriggersSettingsScreen: View {
                 )) {
                     // The new name first; the old name's phrases below it for one App Store
                     // version (Plan FY P3.2). Tags match `Config.wakePhrasePresets`.
-                    Text("Avenkin").tag("avenkin")
-                    Text("Hey Avenkin").tag("hey avenkin")
+                    // Verbatim, never translated: the label is what to say, and the listener
+                    // matches the English phrase in the tag. Translated, "Ei, computador" was
+                    // shown for a phrase that only "hey computer" wakes.
+                    Text(verbatim: "Avenkin").tag("avenkin")
+                    Text(verbatim: "Hey Avenkin").tag("hey avenkin")
                     #if !AVENKIN_PHONE_ONLY
-                    Text("OpenGlasses").tag("openglasses")
-                    Text("Hey OpenGlasses").tag("hey openglasses")
+                    Text(verbatim: "OpenGlasses").tag("openglasses")
+                    Text(verbatim: "Hey OpenGlasses").tag("hey openglasses")
                     #endif
-                    Text("Hey Claude").tag("hey claude")
-                    Text("Hey Jarvis").tag("hey jarvis")
-                    Text("Hey Computer").tag("hey computer")
-                    Text("Hey Assistant").tag("hey assistant")
+                    Text(verbatim: "Hey Claude").tag("hey claude")
+                    Text(verbatim: "Hey Jarvis").tag("hey jarvis")
+                    Text(verbatim: "Hey Computer").tag("hey computer")
+                    Text(verbatim: "Hey Assistant").tag("hey assistant")
                     #if !AVENKIN_PHONE_ONLY
-                    Text("Hey Rayban").tag("hey rayban")
+                    Text(verbatim: "Hey Rayban").tag("hey rayban")
                     #endif
                     if Config.isCustomWakePhrase(wakePhrase, presets: wakePhrasePresets) {
                         Text("Custom: \(wakePhrase)").tag(wakePhrase)
@@ -321,28 +324,13 @@ struct VoiceTriggersSettingsScreen: View {
                         info: trigger.detail
                     )
                 }
-                #if !AVENKIN_PHONE_ONLY
-                // Temple taps live with the glasses now (Plan GJ); this row is a way there.
-                NavigationLink {
-                    TempleTapSettingsView(appState: appState)
-                } label: {
-                    HStack {
-                        Text("Temple Taps")
-                        Spacer()
-                        Text(Config.mediaTriggerEnabled ? "On" : "Off")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                #endif
             } header: {
                 Text("Hands-Free Triggers")
             } footer: {
-                #if AVENKIN_PHONE_ONLY
                 Text("Shake the phone to start the assistant without the wake word. Off by default.")
-                #else
-                Text("Shake the phone to start the assistant without the wake word. Off by default. Headset media controls are set up under Hardware & Privacy.")
-                #endif
             }
+
+            ExperimentalSection(appState: appState, area: .voice)
         }
         .navigationTitle("Voice & Triggers")
         .ogFormStyle()
@@ -1354,6 +1342,14 @@ struct AdvancedSettingsScreen: View {
                     DeveloperPanelView(appState: appState)
                 } label: {
                     Label("Developer", systemImage: "stethoscope")
+                }
+
+                ExperimentalOnly {
+                    NavigationLink {
+                        ExperimentalFeaturesView(appState: appState)
+                    } label: {
+                        Label("Experimental Features", systemImage: "flask")
+                    }
                 }
 
                 NavigationLink {

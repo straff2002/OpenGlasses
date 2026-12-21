@@ -3,7 +3,7 @@ import Foundation
 import MWDATCore
 import MWDATInputs
 
-// Plan JV P2 (and Plan MU §7's band swipes): the only code that touches the SDK's [Experimental] Inputs. Compiled only in a
+// Plan JV P2 (and Plan MU §7's band swipes, Plan OD's capture button): the only code that touches the SDK's [Experimental] Inputs. Compiled only in a
 // project generated with AVENKIN_DAT_EXPERIMENTAL=1 (TestFlight only, never submitted for review).
 
 /// The one configuration the probe ever asks for: the touchpad and the Neural Band (presses,
@@ -33,7 +33,17 @@ enum LensBandNavConfiguration {
     static var consumesBack: Bool { sdk.consumeBack || withDrag.consumeBack }
 }
 
-/// Who adds Inputs, and so with which of the two configurations.
+/// Plan OD decision 1: the capture button alone, Back left to Meta — the one configuration that
+/// may name the capture button (JV P2's "never" changed for this use only, owner 2026-12-14).
+/// Built from `CaptureButtonPolicy`, and `DATExperimentalGuardTests` pins this line as written.
+enum CaptureButtonConfiguration {
+    static let sdk = InputsConfiguration(sources: [.captureButton], consumeBack: false)
+
+    static var origins: Set<GlassesInputOrigin> { Set(sdk.sources.map(MetaInputsSource.origin)) }
+    static var consumesBack: Bool { sdk.consumeBack }
+}
+
+/// Who adds Inputs, and so with which of the configurations.
 enum InputsPurpose: Equatable {
     /// The Developer panel's probe (Plan JV P2).
     case probe
@@ -41,12 +51,15 @@ enum InputsPurpose: Equatable {
     case lensBandNav
     /// The page view's band swipes with the drag stream, while a wrist gesture is on (Plan NB §6).
     case lensBandNavWithDrag
+    /// The capture button to talk (Plan OD).
+    case captureButton
 
     var configuration: InputsConfiguration {
         switch self {
         case .probe: return InputsProbeConfiguration.sdk
         case .lensBandNav: return LensBandNavConfiguration.sdk
         case .lensBandNavWithDrag: return LensBandNavConfiguration.withDrag
+        case .captureButton: return CaptureButtonConfiguration.sdk
         }
     }
 }

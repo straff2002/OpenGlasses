@@ -54,6 +54,20 @@ struct QuickActionsSettingsView: View {
 /// them silently would have taken working actions off people's bars.
 struct AdvancedQuickActionsView: View {
     @State private var actions: [QuickAction] = Config.quickActions
+
+    /// The rows a swipe-delete leaves: those at `offsets` that may be deleted go, and every other
+    /// row stays where it was. UIKit takes the swiped rows out before SwiftUI reads the data again,
+    /// so the list must lose exactly them. Reading `Config.quickActions` back instead merged the
+    /// app's own actions in again, the count stayed the same, and UIKit stopped the app ("invalid
+    /// number of items in section").
+    static func deleting(at offsets: IndexSet, from actions: [QuickAction])
+        -> (remaining: [QuickAction], deleted: [String]) {
+        let deleted = offsets.filter { actions.indices.contains($0) }
+            .map { actions[$0] }
+            .filter(SpeedDialEditor.isDeletable)
+            .map(\.id)
+        return (actions.filter { !deleted.contains($0.id) }, deleted)
+    }
     @State private var editingAction: QuickAction?
     @State private var showAddSheet = false
     @State private var previewingTemplate: QuickAction?
@@ -130,13 +144,16 @@ struct AdvancedQuickActionsView: View {
                         .accessibilityLabel("\(action.label), \(action.type.displayName)")
                         .accessibilityHint(action.id == QuickAction.myManuals.id ? "Built-in manual picker" : "Double-tap to edit")
                         .disabled(action.id == QuickAction.myManuals.id)
-                        .deleteDisabled(action.id == QuickAction.myManuals.id)
+                        // The app's own actions come back on the next read, so they are not
+                        // offered for deleting at all (`SpeedDialEditor.isDeletable`).
+                        .deleteDisabled(!SpeedDialEditor.isDeletable(action))
                     }
                     .onDelete { indexSet in
+                        let result = Self.deleting(at: indexSet, from: actions)
                         // Through the same seam the grid's editor uses, so a deleted action's
                         // voice exposure is revoked here too rather than left orphaned.
-                        for id in indexSet.map({ actions[$0].id }) { SpeedDialWriter.delete(id) }
-                        actions = Config.quickActions
+                        for id in result.deleted { SpeedDialWriter.delete(id) }
+                        actions = result.remaining
                     }
                     .onMove { from, to in
                         actions.move(fromOffsets: from, toOffset: to)

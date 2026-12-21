@@ -127,39 +127,6 @@ final class TranslationCloudTierTests: XCTestCase {
         XCTAssertEqual(interim?.text, "你手里拿的是")
     }
 
-    // MARK: - TranslationTierPolicy
-
-    func testHIPAAForcesOffCloudEvenWhenConfigured() {
-        XCTAssertEqual(
-            TranslationTierPolicy.tier(hipaa: true, offline: false, cloudConfigured: true, onDeviceAvailable: true),
-            .onDevice)
-        if case .unavailable = TranslationTierPolicy.tier(hipaa: true, offline: false,
-                                                          cloudConfigured: true, onDeviceAvailable: false) {
-        } else {
-            XCTFail("HIPAA without an on-device tier must be unavailable, never cloud")
-        }
-    }
-
-    func testOfflinePrefersOnDevice() {
-        XCTAssertEqual(
-            TranslationTierPolicy.tier(hipaa: false, offline: true, cloudConfigured: true, onDeviceAvailable: true),
-            .onDevice)
-    }
-
-    func testCloudWhenConfiguredAndPermitted() {
-        XCTAssertEqual(
-            TranslationTierPolicy.tier(hipaa: false, offline: false, cloudConfigured: true, onDeviceAvailable: true),
-            .cloud)
-    }
-
-    func testUnconfiguredIsUnavailableWithReason() {
-        guard case .unavailable(let reason) = TranslationTierPolicy.tier(
-            hipaa: false, offline: false, cloudConfigured: false, onDeviceAvailable: false) else {
-            return XCTFail("expected unavailable")
-        }
-        XCTAssertFalse(reason.isEmpty)
-    }
-
     // MARK: - TranslationPromptBuilder
 
     func testOneWayInstructionNamesTargetAndTagContract() {

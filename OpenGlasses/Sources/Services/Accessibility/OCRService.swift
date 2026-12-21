@@ -19,6 +19,8 @@ struct OCRService {
     struct Result: Equatable {
         let text: String
         let blocks: [Block]
+        /// Vision threw: nothing was read, which is not the same as a page with no text.
+        var failed = false
         var isEmpty: Bool { text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
@@ -48,7 +50,7 @@ struct OCRService {
             do { try handler.perform([request]) }
             catch {
                 PrivacyLog.vision(.ocr, .recognitionFailed, error: SafeErrorSummary(error))
-                return Result(text: "", blocks: [])
+                return Result(text: "", blocks: [], failed: true)
             }
             var blocks = (request.results ?? []).compactMap { observation -> Block? in
                 guard let candidate = observation.topCandidates(1).first,

@@ -13,6 +13,7 @@ PHONE_USAGE_STRINGS = {
     "NSHealthUpdateUsageDescription": {
         "en": "Avenkin saves workout data from fitness coaching sessions to Apple Health.",
         "ar": "يحفظ Avenkin بيانات التمارين من جلسات التدريب البدني في Apple Health.",
+        "es": "Avenkin guarda en Apple Health los datos de entrenamiento de las sesiones con el entrenador de fitness.",
         "es-MX": "Avenkin guarda en Apple Health los datos de entrenamiento de las sesiones con el entrenador de fitness.",
         "fr-CA": "Avenkin enregistre dans Apple Health les données d'entraînement de vos séances de coaching en mise en forme.",
         "hu": "Az Avenkin a fitneszedzői foglalkozások edzésadatait az Apple Healthbe menti.",
@@ -62,6 +63,8 @@ def phone_info(info):
     # The store product never carries Meta's experimental glasses APIs (Plan JV): stamped as such
     # literally, not left to a build setting.
     info["AvenkinDATExperimental"] = "NO"
+    # Nor our own unfinished features (Plan OI).
+    info["AvenkinExperimental"] = "NO"
     return info
 
 

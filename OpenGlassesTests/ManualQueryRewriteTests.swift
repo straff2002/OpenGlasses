@@ -140,6 +140,8 @@ final class ManualQueryRewriteTests: XCTestCase {
     // MARK: - The switch
 
     func testTheSwitchIsOffByDefaultAndReadsItsKey() {
+        ExperimentalFeaturePolicy.includedForTesting = true
+        defer { ExperimentalFeaturePolicy.includedForTesting = nil }
         let key = "manualQueryRewriteEnabled"
         let previous = UserDefaults.standard.object(forKey: key)
         defer { UserDefaults.standard.set(previous, forKey: key) }
@@ -228,6 +230,7 @@ final class ManualQueryRewriteSessionTests: XCTestCase {
         UserDefaults.standard.set(true, forKey: "fieldAssistEnabled")
         previousSwitch = UserDefaults.standard.object(forKey: "manualQueryRewriteEnabled")
         UserDefaults.standard.set(true, forKey: "manualQueryRewriteEnabled")
+        ExperimentalFeaturePolicy.includedForTesting = true
         previousEntitlement = EntitlementTestScope.grant()
         VaultRegistry.shared.resetCache()
     }
@@ -239,6 +242,7 @@ final class ManualQueryRewriteSessionTests: XCTestCase {
         try? FileManager.default.removeItem(at: tempRoot)
         UserDefaults.standard.removeObject(forKey: "fieldAssistEnabled")
         UserDefaults.standard.set(previousSwitch, forKey: "manualQueryRewriteEnabled")
+        ExperimentalFeaturePolicy.includedForTesting = nil
         EntitlementTestScope.restore(previousEntitlement)
         super.tearDown()
     }

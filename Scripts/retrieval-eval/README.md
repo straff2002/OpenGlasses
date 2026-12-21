@@ -145,6 +145,39 @@ Scripts/retrieval-eval/run.sh
 - `RETRIEVAL_EVAL_RECOGNISE=grid` (or `words`) reads the tables a PDF prints as pictures too, as
   an import on the phone does (Plan JN P1); `off`, the default, reads the text layer only. Give it
   its own `RETRIEVAL_EVAL_WORKDIR`.
+- `RETRIEVAL_EVAL_SCAN=line`, `layout` or `layout-headings` (Plan MA P7) indexes every PDF as the
+  app's scanned import would read it if it had no text layer. The text layer is ignored, so no table
+  is read from it either. Each page is rendered as the import renders a scan (`PDFPageRasterizer` at
+  `ScanRenderPolicy`'s 200 dpi). It is then read by the app's own reader, compiled unchanged into a
+  second binary, `retrieval-eval-scan`:
+  - `line`: the line reading, `VisionScannedPageReader` through `OCRService`, the production reader
+    until 2026-12-19 and the layout reading's fallback since.
+  - `layout`: `VisionLayoutPageReader` with headings off, the production reader since 2026-12-19
+    (with the three changes Plan MA P7 measured). The line reading is its fallback.
+  - `layout-headings`: the same reading with `LayoutHeadingPolicy(writesHeadings: true)`.
+  - `layout-candidate` and `layout-candidate-headings`: the app's layout reading with the smallest
+    text the document reading reads set to `RETRIEVAL_EVAL_SCAN_MIN_TEXT` (a share of the image
+    height, default 0.005, which reads as `layout`), through the scan bench's
+    `Scripts/scan-reading-bench/LayoutVariants.swift`. The 2026-12-19 `layout` runs were the reader
+    as built, before the changes; those numbers are in Plan MA P7.
+
+  Each page's text is trimmed as `VaultDocumentExtractor` trims a recognised page. It is written in
+  the page structure `extract-manual-text.swift` writes ("Page N" before each page, "(no text on
+  this page)" for an empty one), so the chunker sees a scanned run and a text-layer run alike.
+
+  The layout reading is made once per page and written both ways. `RETRIEVAL_EVAL_SCAN_CACHE=<folder>`
+  (the work folder unless given, outside every git working tree) keeps the texts, so a `layout` run
+  and a `layout-headings` run share it. Give each mode its own `RETRIEVAL_EVAL_WORKDIR`, and pair
+  them with `RETRIEVAL_EVAL_BASELINE`.
+
+  Vision can stop answering in a long-running process: every request then fails until the process
+  exits. The scan reader keeps a checkpoint and exits when it detects this, and the runner starts it
+  again, so a failed page is never indexed as empty. The restarts are printed on stderr.
+
+  `RETRIEVAL_EVAL_SCAN_PAGES=<n>` reads only each document's first n pages and writes the rest
+  empty, for a vault too large to read whole; say so when you report the result. A scanned run is
+  not measured with `RETRIEVAL_EVAL_RECOGNISE`. `off`, the default, is the text layer.
+  `Scripts/scan-reading-bench` measures the same two readers page by page against the text layer.
 - `RETRIEVAL_EVAL_TABLE_ROWS` says which routes search a table's row passages: `1` every route (as
   shipped), `0` none (as before tables), `token` the exact-token and table routes only, `table` the
   table route only. One index serves all four. A line counts the questions that name a table.
@@ -402,6 +435,11 @@ list: it imports the `Tokenizers` package, which a plain `swiftc` can't link. `S
 contextual model (`RETRIEVAL_EVAL_EMBEDDER=contextual`) and the search-trained model
 (`RETRIEVAL_EVAL_EMBEDDER=eg2[:dim]`, loaded by `SearchModel.swift` with the reference tokenizer)
 all still run.
+
+`retrieval-eval-scan` (`ScanExtract.swift`, for `RETRIEVAL_EVAL_SCAN`) is compiled separately. The
+app's scanned-page readers import UIKit, and a plain macOS `swiftc` has no UIKit, so the build uses
+`Scripts/scan-reading-bench/UIKitShim.swift`: a module of that name over AppKit. The runner's own
+sources must not see that module, because `PDFTableReader` reads fonts under `canImport(UIKit)`.
 
 ## What never goes in the repository
 

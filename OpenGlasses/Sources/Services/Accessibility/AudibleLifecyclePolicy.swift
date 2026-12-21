@@ -227,23 +227,23 @@ enum AudibleLifecyclePolicy {
     static func spokenLine(for notice: Notice) -> String {
         switch notice {
         case .sessionUsable:
-            return "Ready. I'm listening."
+            return String(localized: "Ready. I'm listening.")
         case .connectionLost:
-            return "Connection lost. Trying to get it back."
+            return String(localized: "Connection lost. Trying to get it back.")
         case .serviceRestored(.full):
-            return "Back. I'm listening."
+            return String(localized: "Back. I'm listening.")
         case .serviceRestored(.cameraUnavailable):
-            return "Audio is back. The camera isn't — I can hear you, but I can't see."
+            return String(localized: "Audio is back. The camera isn't — I can hear you, but I can't see.")
         case .serviceRestored(.contextLost):
-            return "Connected again, but I lost the thread of our conversation. You may need to tell me again."
+            return String(localized: "Connected again, but I lost the thread of our conversation. You may need to tell me again.")
         case .serviceRestored(.cameraUnavailableAndContextLost):
-            return "Connected again. I can't see, and I lost the thread of our conversation."
+            return String(localized: "Connected again. I can't see, and I lost the thread of our conversation.")
         case .captureSucceeded:
-            return "Photo taken."
+            return String(localized: "Photo taken.")
         case .recoveryIncomplete:
-            return "Connected again, but the microphone didn't come back. Stop and start the session to try again."
+            return String(localized: "Connected again, but the microphone didn't come back. Stop and start the session to try again.")
         case .recoveryFailed:
-            return "Connection lost. I couldn't get it back."
+            return String(localized: "Connection lost. I couldn't get it back.")
         }
     }
 
@@ -384,11 +384,11 @@ enum AudibleLifecyclePolicy {
     /// The wording deliberately says "this sound means", not the cue's own line: the point of the
     /// tour is to attach a meaning to a contour, so hearing the tone alone later is enough.
     static let lessons: [Lesson] = [
-        Lesson(earcon: .ready, meaning: "This sound means the assistant is ready and listening."),
-        Lesson(earcon: .lost, meaning: "This sound means the connection dropped and I'm trying to get it back."),
-        Lesson(earcon: .restored, meaning: "This sound means the connection is back."),
-        Lesson(earcon: .captured, meaning: "This sound means a photo you asked for was taken."),
-        Lesson(earcon: .failed, meaning: "This sound means something didn't work and I can't carry on without you."),
+        Lesson(earcon: .ready, meaning: String(localized: "This sound means the assistant is ready and listening.")),
+        Lesson(earcon: .lost, meaning: String(localized: "This sound means the connection dropped and I'm trying to get it back.")),
+        Lesson(earcon: .restored, meaning: String(localized: "This sound means the connection is back.")),
+        Lesson(earcon: .captured, meaning: String(localized: "This sound means a photo you asked for was taken.")),
+        Lesson(earcon: .failed, meaning: String(localized: "This sound means something didn't work and I can't carry on without you.")),
         Lesson(earcon: .done, meaning: QuietDoneCue.tourLine),
     ]
 

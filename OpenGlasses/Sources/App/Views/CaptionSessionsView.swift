@@ -82,7 +82,7 @@ struct CaptionSessionsView: View {
                 }
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle(String(localized: "Caption Sessions"))
         .onAppear {
             store.pruneExpired()
@@ -144,7 +144,7 @@ struct CaptionSessionTranscriptView: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle(session.startedAt.formatted(date: .abbreviated, time: .shortened))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

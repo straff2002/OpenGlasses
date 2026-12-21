@@ -1,0 +1,29 @@
+[
+  {
+    "conversation_id": "c-invented-10",
+    "title": "Spoke tension",
+    "create_time": 1767484800.0,
+    "current_node": "a2",
+    "mapping": {
+      "a1": { "id": "a1", "parent": null,
+              "message": { "author": { "role": "user" },
+                           "content": { "content_type": "user_editable_context",
+                                        "user_profile": "The person wrote this about themselves for every conversation.\nTheir words:\n```\nI run a two-person bike repair shop called Spoke & Pedal in Kettle Bay.\n```",
+                                        "user_instructions": "The person asked for answers like this.\nTheir words:\n```\nKeep answers short.\n```" } } },
+      "a2": { "id": "a2", "parent": "a1",
+              "message": { "author": { "role": "user" },
+                           "content": { "content_type": "text", "parts": ["What tension for a rear wheel?"] } } }
+    }
+  },
+  {
+    "conversation_id": "c-invented-11",
+    "title": "Weekend ride",
+    "create_time": 1767571200.0,
+    "current_node": "b1",
+    "mapping": {
+      "b1": { "id": "b1", "parent": null,
+              "message": { "author": { "role": "user" },
+                           "content": { "content_type": "text", "parts": ["Suggest a flat loop near the coast."] } } }
+    }
+  }
+]

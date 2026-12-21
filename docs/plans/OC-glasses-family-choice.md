@@ -3,7 +3,9 @@
 **Status:** 🚧 P0–P2 built headless 2026-12-13 on `feat/glasses-family-choice`, nothing run on a phone
 or on HeyCyan glasses. The family is chosen in Devices & Privacy › Glasses and in onboarding's device
 step; the Developer switch is gone. P3 (the glasses' microphone, wake word and button) and P4 (a store
-build with Bluetooth glasses and no Meta SDK) are written up below and not built.
+build with Bluetooth glasses and no Meta SDK) are written up below and not built. The choice in
+settings, the HeyCyan section with its pairing and "What to try" screens, and the onboarding step are
+in the nightly accessibility audit since 2026-12-14 (`GlassesFamilyAccessibilityTests`).
 **Track:** Glasses. TestFlight builds only; the phone-only store build has none of it.
 **Comes from:** [Plan IG](IG-heycyan-glasses-backend.md), which built a HeyCyan backend that ships dark
 behind a Developer switch. We own no HeyCyan pair, so the people who do are the hardware check. This
@@ -57,7 +59,8 @@ HeyCyan chosen, nothing of Meta's starts by itself. Nothing changes for anyone w
    Meta's pill keeps its hint: its connect is a fifteen-second registration wait.
 7. **The lock is the vendor's.** "Check again" asks the glasses once per press whether they are still
    locked. Nothing loops, retries or touches the authorisation.
-8. **Early support, said plainly:** "Early support — not yet tested on these glasses by us." No "beta".
+8. **Offered plainly, with no label** (owner, 2026-12-20). It said "Early support — not yet tested on
+   these glasses by us" until Plan OI. We still own no pair; the descriptor's `testedByUs` records that.
 
 ## P0 — the family, the gates, the status (built)
 

@@ -52,7 +52,7 @@ struct NewVaultSheet: View {
                     Section { OGStatusLabel(errorMessage, kind: .error) }
                 }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
             .navigationTitle(moving ? Text("Move into a vault") : Text("New Vault"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

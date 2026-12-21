@@ -1,0 +1,176 @@
+[
+ {
+  "conversation_id": "c-invented-tour-1",
+  "title": "Brackwyn loop",
+  "create_time": 1795165200.0,
+  "update_time": 1795374630.0,
+  "current_node": "0-9",
+  "mapping": {
+   "0-root": {
+    "id": "0-root",
+    "parent": null,
+    "message": null
+   },
+   "0-0": {
+    "id": "0-0",
+    "parent": "0-root",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1795165200.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Plan a ride around Brackwyn for two days, with a hotel each night."
+      ]
+     }
+    }
+   },
+   "0-1": {
+    "id": "0-1",
+    "parent": "0-0",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1795165230.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Day 1: Brackwyn to Lowmere\nRide the river path and stay at the hotel by the weir.\nDay 2: Lowmere to Brackwyn\nBack along the hills."
+      ]
+     }
+    }
+   },
+   "0-2": {
+    "id": "0-2",
+    "parent": "0-1",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1795165500.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Make it three days."
+      ]
+     }
+    }
+   },
+   "0-3": {
+    "id": "0-3",
+    "parent": "0-2",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1795165530.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Day 1: Brackwyn to Lowmere\nRide the river path.\nDay 2: Lowmere to Fenmarrow\nTake the ferry across the lake.\nDay 3: Fenmarrow to Brackwyn\nBack along the hills."
+      ]
+     }
+    }
+   },
+   "0-4": {
+    "id": "0-4",
+    "parent": "0-3",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1795248000.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Start in Fenmarrow instead."
+      ]
+     }
+    }
+   },
+   "0-5": {
+    "id": "0-5",
+    "parent": "0-4",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1795248030.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "## Day 1: Fenmarrow to Lowmere\nTake the ferry across the lake.\n\n## Day 2: Lowmere to Brackwyn\nRide the river path.\n\n## Day 3: Brackwyn to Fenmarrow\nBack along the hills."
+      ]
+     }
+    }
+   },
+   "0-6": {
+    "id": "0-6",
+    "parent": "0-5",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1795374000.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Can it start on 6 March?"
+      ]
+     }
+    }
+   },
+   "0-7": {
+    "id": "0-7",
+    "parent": "0-6",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1795374030.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Here is the itinerary from 6 March.\n\n## 2027-03-06: Fenmarrow to Lowmere\nTake the ferry across the lake, then check in at the hotel by the weir.\n\n## 2027-03-07: Lowmere to Brackwyn\nRide the river path; lunch at the mill.\n\n## 2027-03-08: Brackwyn to Fenmarrow\nBack along the hills to the ferry.\n\n## Packing\nA spare tube, a pump and a rain jacket."
+      ]
+     }
+    }
+   },
+   "0-8": {
+    "id": "0-8",
+    "parent": "0-7",
+    "message": {
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1795374600.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Thanks!"
+      ]
+     }
+    }
+   },
+   "0-9": {
+    "id": "0-9",
+    "parent": "0-8",
+    "message": {
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1795374630.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Enjoy the ride. Book the hotel in Lowmere early."
+      ]
+     }
+    }
+   }
+  }
+ }
+]

@@ -49,6 +49,10 @@ def prepare(archive, directory):
     # These audits use seeded media and never record audio. Declare the ungranted
     # permission state up front so a microphone prompt cannot cover a Job screen.
     subprocess.run(["xcrun", "simctl", "privacy", udid, "revoke", "microphone", "com.openglasses.app"], check=True)
+    # Nor do they need a position. The app asks at every launch until it is answered, and an
+    # unanswered location alert has covered the app for a whole group (the test log then reads
+    # "never appeared" in test after test).
+    subprocess.run(["xcrun", "simctl", "privacy", udid, "revoke", "location", "com.openglasses.app"], check=True)
     values = dict(DEVELOPER_DIR=manifest["developer_dir"], AUDIT_SIMULATOR=udid,
                   AUDIT_XCTESTRUN=str(runners[0].resolve()))
     destination = os.environ.get("GITHUB_ENV")

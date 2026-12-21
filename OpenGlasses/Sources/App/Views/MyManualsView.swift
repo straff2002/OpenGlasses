@@ -65,6 +65,10 @@ struct MyManualsView: View {
                             if library.isIndexed(manual), let id = manual.entry?.documentId {
                                 ManualLanguageLine(diagnostic: appState.documentStore.languageDiagnostic(documentId: id))
                             }
+                            if library.isIndexed(manual), let unread = manual.entry?.unreadPages {
+                                UnreadPagesNotice(title: manual.document.title, pages: unread, isBusy: library.isIndexing,
+                                                  readAgain: readAgainAction(manual))
+                            }
                             if manual.document.personalReadingCopy == true {
                                 Text("Citations refer to the text reading copy. Original file retained.")
                                     .font(.caption).foregroundStyle(.secondary)
@@ -128,9 +132,10 @@ struct MyManualsView: View {
                         }
                     Text(MyManualsPaywallCopy.disclosure).font(.footnote)
                 }
+                ExperimentalSection(appState: appState, area: .myManuals)
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("My Manuals")
         .task { if store.myManualsProducts.isEmpty { await store.loadProducts() } }
         // A plan that has just started, or a model missing since launch (Plan JY P1). A no-op when
@@ -202,7 +207,7 @@ struct MyManualsView: View {
                         if let notice = store.purchaseError ?? store.restoreMessage { Text(notice).font(.caption) }
                     }
                 }
-                .diagnosticScreen().navigationTitle("Upload manual")
+                .ogFormStyle().navigationTitle("Upload manual")
                     .toolbar { ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { upload.discard(); pendingUpload = nil }
                     } }
@@ -234,6 +239,12 @@ struct MyManualsView: View {
                 Task { await library.remove(manual) }
             }
         }
+    }
+
+    /// What "Read these pages again" does under a manual, or nil where the pages can't be.
+    private func readAgainAction(_ manual: PersonalManualLibrary.Manual) -> (() -> Void)? {
+        guard PersonalManualLibrary.canManage, UnreadManualPages.canReadAgain(manual.entry) else { return nil }
+        return { Task { await library.readUnreadPages(manual) } }
     }
 
     private func request(_ action: LibraryAction) {
@@ -378,7 +389,7 @@ private struct MyManualsPurchaseView: View {
                     Text(MyManualsPaywallCopy.disclosure).font(.footnote)
                 }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
             .navigationTitle("My Manuals plans")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
             .task { if store.myManualsProducts.isEmpty { await store.loadProducts() } }

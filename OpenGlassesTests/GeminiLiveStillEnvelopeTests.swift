@@ -78,7 +78,9 @@ final class GeminiLiveStillEnvelopeTests: XCTestCase {
 
     func testHighStaysTheDefault() {
         XCTAssertEqual(detection(nil)?["startOfSpeechSensitivity"] as? String, "START_SENSITIVITY_HIGH")
-        let key = Config.geminiLiveStartSensitivityKey
+        ExperimentalFeaturePolicy.includedForTesting = true
+        defer { ExperimentalFeaturePolicy.includedForTesting = nil }
+        let key = "geminiLiveStartSensitivity"
         let saved = UserDefaults.standard.object(forKey: key)
         defer { UserDefaults.standard.set(saved, forKey: key) }
         UserDefaults.standard.removeObject(forKey: key)

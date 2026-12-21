@@ -2,7 +2,7 @@
 description: Swift patterns, async/await, naming conventions, key types for DAT SDK iOS development
 ---
 
-# DAT SDK Conventions (iOS) — v1.1.0 (1.0.1 had no developer-facing changes; 1.1.0 is additive, see Error Handling)
+# DAT SDK Conventions (iOS) — v1.1.1 (1.0.1 had no developer-facing changes; 1.1.0 is additive, see Error Handling; 1.1.1 is a camera bitrate fix only)
 
 ## Architecture
 
@@ -29,7 +29,12 @@ modules we already link, so the compiler cannot stop them; `DATExperimentalGuard
 fails the ordinary suite on any of them named outside that folder or its `#if`, on any other spec
 naming an experimental module, and on a `DAT_EXPERIMENTAL` call site missing from its roster. Check
 an archive with `Scripts/check-archive-dat-experimental.sh` (`STORE-SAFE` / `TESTFLIGHT ONLY — DO
-NOT SUBMIT`) before uploading it. The package stays pinned exact in `project.glasses-sdk.yml` so a
+NOT SUBMIT`) before uploading it.
+Inputs never asks for the capture button (Meta's camera), with one exception (Plan
+[OD](../../docs/plans/OD-capture-button-to-talk.md), owner 2026-12-14): `CaptureButtonConfiguration`,
+the capture button alone with `consumeBack: false`, for "Capture button to talk", off by default
+and last in line for the session's one Inputs capability; the action button and `consumeBack: true`
+stay never. The package stays pinned exact in `project.glasses-sdk.yml` so a
 1.y is read and adopted deliberately.
 
 ## Swift Patterns
@@ -236,6 +241,12 @@ Notes from the field:
   changelog (interfaces diffed): the `WiFiAwarePairing*` types and their handle's
   `confirm()`/`cancel()` are gone (never used here), and Meta's interfaces now print module
   selectors (`Swift::String`), which makes a raw diff noisy — normalise `::` to `.` first.
+- **1.1.1 (2026-12-08) changes no interface.** Every `.swiftinterface` is byte-identical to 1.1.0's;
+  only the `MWDATCore`, `MWDATCamera` and `MWDATMockDevice` binaries changed. The one fix: camera
+  streams were held to 500 kbps even when the link could carry more (the internal video start
+  request now carries a maximum bitrate; the app sets no bitrate, `StreamConfiguration` has none).
+  Expect sharper glasses video on a good link, and more data on it. Unverified on our hardware:
+  whether that costs battery or heat, or crowds the glasses mic when video rides Bluetooth.
 - `NavigationError` (MWDATCore, the error `openFirmwareUpdate()`/`openDATGlassesAppUpdate()` throw)
   conforms to `DatError` as of 1.0.0. The app has its own `NavigationError` in
   `WalkingRouteService.swift`; within the app module ours shadows the SDK's, so qualify the SDK one
@@ -256,7 +267,7 @@ Notes from the field:
   belt (1.1.0 ignores it; the guards still require it). `MetaTelemetryBlock` is the backstop: it registers a
   `URLProtocol` before `Wearables.configure()` that answers that endpoint locally and counts what
   it stopped. Attestation (`/wearables/attestation/challenge`) shares the host and is deliberately
-  **not** blocked — it gates device access. Re-checked against the 1.1.0 binaries (2026-11-21): same
+  **not** blocked — it gates device access. Re-checked against the 1.1.1 binaries (2026-12-14): same
   two URLs, same `ar_wearables_sdk_*` event names, no bundled privacy manifest. Repeat the
   `strings` diff on every bump.
 - **Telemetry posture for any newly linked SDK: off by default, disclosed by exception, never

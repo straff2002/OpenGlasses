@@ -16,6 +16,8 @@ ask for it only read it. A device pass is owed for every phase.
 camera start the app begins by itself no longer opens Meta AI for the permission; a lost link has
 its own sound; the update notice stands for as long as it is true and no longer; and a refused
 build ends the camera's own retries as well as its starts.
+**Follow-up 2026-12-19:** a connect's failure message goes when it stops being true, not only when
+the glasses connect (Follow-ups, item 5).
 **Amended 2026-10-10:** P3 added — glasses that are added but not connected say why. It stands
 apart from P0 and P1, touches none of their files, and can ship first; a tester is waiting on it.
 **Origin:** The [October 2026 ecosystem review](../ecosystem-review-2026-10.md) (section 3, the
@@ -811,6 +813,29 @@ warm-up, the stop's order and the two report sites).
 
 **For Plan HJ:** row 3a's process-wide half is done here. HJ's table still owns what the ladder
 does with every other session error.
+
+### 5 · A connect's failure message goes when it stops being true (2026-12-19)
+
+**What was seen.** On a phone, a first connect after approval gave up 16 s after registration
+landed: the camera permission check failed with `noDevice`. The wearer then pressed "Allow camera
+access in Meta AI" and allowed it. The Glasses screen showed "couldn't check camera access with
+Meta AI (noDevice)" above "Camera access is allowed in Meta AI".
+
+**Why.** The line under the row follows the live reading. The message above it is the connect's
+`errorMessage`, worded once, and only the link coming up cleared it. With the glasses still not
+connected, nothing did.
+
+**What changed.** `connectGlasses()` keeps the `GlassesReachability` its message was worded from,
+and `AppState` clears the message when a new reading outdates it
+(`GlassesReachability.outdatesConnectFailure(wordedFrom:)`, pure). A different diagnosis outdates
+it, except between never added and awaiting approval, which share one message. A failed check is
+outdated by any answer. A refusal is not outdated by a later read that says "not granted".
+Pressing Connect or "Allow camera access in Meta AI" again also drops the last connect's message.
+Errors about anything else are left alone.
+
+**Tests:** the rule's table in `GlassesReachabilityDiagnosisTests`, the sequence above through the
+fake sources in `GlassesConnectionServiceTests`, and two source guards on `AppState`'s half in
+`GlassesDeviceStateWiringSourceGuardTests`. Not yet seen on a phone.
 
 ## Open questions
 

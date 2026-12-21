@@ -32,8 +32,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/facebook/meta-wearables-dat-ios.git",
       "state" : {
-        "revision" : "2c772e03e6a2e74282ac6564c2424acf6e58d8f0",
-        "version" : "1.1.0"
+        "revision" : "58ed4093849b0884012b501ffa5cc934c2cc4a46",
+        "version" : "1.1.1"
       }
     },
     {

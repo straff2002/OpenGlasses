@@ -9,12 +9,17 @@ import UniformTypeIdentifiers
 struct VaultManagerView: View {
     @EnvironmentObject private var appState: AppState
     @State private var installed: [VaultManifest] = VaultImporter.installedManifests().filter { !$0.isPersonalLibrary }
+    /// Vaults swiped away whose uninstall has not finished. Their rows leave the list in the swipe
+    /// itself, and a re-read of the disk in the meantime must not bring them back.
+    @State private var uninstalling: Set<String> = []
     @State private var ledgers: [String: VaultDocumentLedger] = [:]
     @State private var importing = false
     /// The folder being checked before it is installed (the check runs off the main thread).
     @State private var checkingImport: String?
     @State private var errorMessage: String?
     @State private var successMessage: String?
+    /// Beside `successMessage`: what the last index or reading left unread (Plan MA P7).
+    @State private var unreadMessage: String?
     @State private var warnings: [String] = []
     /// Indexing progress lives with the app, not with this screen: a tester left the screen while
     /// an import's indexing ran, came back, and found red "not indexed" rows and greyed-out
@@ -189,8 +194,11 @@ struct VaultManagerView: View {
                 }
             }
 
-            if let successMessage {
-                Section { Text(successMessage).font(.caption).foregroundStyle(OGTheme.okLabel) }
+            if successMessage != nil || unreadMessage != nil {
+                Section {
+                    if let successMessage { Text(successMessage).font(.caption).foregroundStyle(OGTheme.okLabel) }
+                    if let unreadMessage { OGStatusLabel(unreadMessage, kind: .warn) }
+                }
             }
         }
         .navigationTitle("Custom Vaults")
@@ -244,6 +252,7 @@ struct VaultManagerView: View {
             NewVaultSheet { name, template, models in
                 let manifest = try VaultAuthoring.createVault(name: name, template: template, models: models)
                 reloadLedgers()
+                unreadMessage = nil
                 successMessage = String(localized: "Made \(manifest.name). Add its first manual.")
                 authoring = manifest.id
             }
@@ -254,6 +263,7 @@ struct VaultManagerView: View {
                                                             documentStore: appState.documentStore)
                 moveAnswered = true
                 reloadLedgers()
+                unreadMessage = nil
                 successMessage = String(localized: "Your manuals are in \(manifest.name).")
                 Task { await sync(manifest) }
             }
@@ -420,7 +430,7 @@ struct VaultManagerView: View {
                     Text(reason).font(.caption2).foregroundStyle(.secondary)
                 }
                 Button("Re-index manuals") {
-                    Task { await sync(manifest) }
+                    Task { await reindex(manifest) }
                 }
                 .font(.caption)
                 .buttonStyle(.borderless)
@@ -466,6 +476,14 @@ struct VaultManagerView: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: row.accessibilityLabel))
+
+            // The pages the import could not read, until they are (Plan MA P7). The label above
+            // already says it aloud.
+            if !row.unreadPages.isEmpty {
+                UnreadPagesNotice(title: row.title, pages: row.unreadPages, isSpokenByRow: true,
+                                  isBusy: indexing.isIndexingAny || isBusy(manifest.id),
+                                  readAgain: readAgainAction(entry, manifest: manifest))
+            }
 
             // The manual's language, and whether it is searched by its words for now (Plan JY P1).
             if let entry, !row.isPendingRemoval {
@@ -576,7 +594,8 @@ struct VaultManagerView: View {
     // MARK: - Actions
 
     private func reloadLedgers() {
-        installed = VaultImporter.installedManifests().filter { !$0.isPersonalLibrary }
+        installed = Self.listed(VaultImporter.installedManifests().filter { !$0.isPersonalLibrary },
+                                uninstalling: uninstalling)
         ledgers = Dictionary(uniqueKeysWithValues: installed.map { ($0.id, VaultImporter.documentLedger(for: $0.id)) })
         pendingRemovals = Dictionary(uniqueKeysWithValues: installed.map {
             ($0.id, VaultManualRemoval.pendingFiles(for: $0.id))
@@ -593,6 +612,7 @@ struct VaultManagerView: View {
     /// (`VaultManualRemoval.isPermittedByEntitlement`).
     private func performRemoval(_ request: ManualRemovalRequest) async {
         successMessage = nil
+        unreadMessage = nil
         removalOutcome = nil
         removalInFlight = request
         // The journal is written before anything durable changes, so the row says "Removing…"
@@ -620,6 +640,7 @@ struct VaultManagerView: View {
 
     private func exportVault(_ manifest: VaultManifest) {
         successMessage = nil
+        unreadMessage = nil
         do {
             let url = try VaultExporter.export(id: manifest.id)
             shareItem = ShareItem(items: [url])
@@ -630,6 +651,7 @@ struct VaultManagerView: View {
 
     private func handleImport(_ result: Swift.Result<URL, Error>) async {
         successMessage = nil
+        unreadMessage = nil
         warnings = []
         switch result {
         case .failure(let error):
@@ -662,7 +684,47 @@ struct VaultManagerView: View {
         }
     }
 
-    private func sync(_ manifest: VaultManifest) async {
+    /// "Re-index manuals": the sync, then the pages an earlier import could not read — a sync alone
+    /// leaves them, because the manual's file has not changed. Pages this sync itself could not read
+    /// were tried a moment ago and wait for the button under the manual.
+    private func reindex(_ manifest: VaultManifest) async {
+        let before = Set(VaultImporter.documentLedger(for: manifest.id).entries.filter { $0.unreadPages != nil }.map(\.documentId))
+        guard await sync(manifest), ownVaultsGate.allowsImport else { return }
+        let files = (ledgers[manifest.id]?.entries ?? [])
+            .filter { before.contains($0.documentId) && UnreadManualPages.canReadAgain($0) }.map(\.file)
+        if !files.isEmpty { await readAgain(files, of: manifest) }
+    }
+
+    /// What "Read these pages again" does under a manual, or nil where the pages can't be.
+    private func readAgainAction(_ entry: VaultDocumentLedger.Entry?, manifest: VaultManifest) -> (() -> Void)? {
+        guard let entry, ownVaultsGate.allowsImport, UnreadManualPages.canReadAgain(entry) else { return nil }
+        return { Task { await readAgain([entry.file], of: manifest) } }
+    }
+
+    /// Read the unread pages of these manuals again, one after another, and say what each came to.
+    private func readAgain(_ files: [String], of manifest: VaultManifest) async {
+        successMessage = nil
+        unreadMessage = nil
+        var read: [String] = []
+        var unread: [String] = []
+        for file in files {
+            let title = manifest.documents.first { $0.file == file }?.title ?? file
+            do {
+                let outcome = try await indexing.readUnreadPages(manifest, file: file, into: appState.documentStore)
+                if outcome == .allRead { read.append(outcome.message(title: title)) } else { unread.append(outcome.message(title: title)) }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+        ledgers[manifest.id] = VaultImporter.documentLedger(for: manifest.id)
+        successMessage = read.isEmpty ? nil : read.joined(separator: "\n")
+        unreadMessage = unread.isEmpty ? nil : unread.joined(separator: "\n")
+    }
+
+    /// Whether the sync finished.
+    @discardableResult
+    private func sync(_ manifest: VaultManifest) async -> Bool {
+        unreadMessage = nil
         do {
             // The monitor owns the run's progress, so this screen — or another copy of it opened
             // later — shows it however the reader moves around the app.
@@ -674,22 +736,40 @@ struct VaultManagerView: View {
             successMessage = manuals == 1
                 ? String(localized: "Indexed 1 manual for \(vaultName) (\(sections) sections).")
                 : String(localized: "Indexed \(manuals) manuals for \(vaultName) (\(sections) sections).")
+            unreadMessage = UnreadManualPages.runNote(ledger.entries)
+            return true
         } catch {
             ledgers[manifest.id] = VaultImporter.documentLedger(for: manifest.id)
             errorMessage = error.localizedDescription
+            return false
         }
     }
 
     private func remove(at offsets: IndexSet) {
+        // The swipe has already taken the rows off the list, so the data loses them here, in the
+        // same update. Left until the uninstall below returned, the list would hold rows its data
+        // still had, and the later re-read would remove them a second time: UIKit's list asserts on
+        // that mismatch.
+        let ids = offsets.map { installed[$0].id }
+        uninstalling.formUnion(ids)
+        installed.remove(atOffsets: offsets)
         // Uninstall is serialised against an in-flight index or manual removal for the same vault,
         // so it awaits rather than running straight through the swipe handler.
-        let ids = offsets.map { installed[$0].id }
         Task {
             for id in ids {
                 await VaultImporter.uninstall(id: id, documentStore: appState.documentStore)
             }
+            uninstalling.subtract(ids)
             VaultRegistry.shared.reloadUserManifests()
+            // Read from the disk, so a vault the uninstall could not remove comes back as a row.
             reloadLedgers()
         }
+    }
+
+    /// The vaults the list shows: those installed, less any whose uninstall is still running, and
+    /// each id once. Two folders claiming one id would be two rows under one id, and the ledgers
+    /// built from this list (`Dictionary(uniqueKeysWithValues:)`) would trap on it.
+    nonisolated static func listed(_ manifests: [VaultManifest], uninstalling: Set<String>) -> [VaultManifest] {
+        RowIdentity.firstOfEach(manifests.filter { !uninstalling.contains($0.id) }, id: \.id)
     }
 }

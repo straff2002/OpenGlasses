@@ -4,14 +4,18 @@ import SwiftUI
 // Plan JV P1. Compiled only in a project generated with AVENKIN_DAT_EXPERIMENTAL=1 (TestFlight
 // only, never submitted for review); `DATExperimentalGuardTests` keeps it that way.
 
-/// Devices & Privacy › Glasses, in a flagged build only: the wearer's switches for Meta's experimental
-/// glasses features.
-struct DATExperimentalSettingsSection: View {
+/// Glasses › Experimental, in a flagged build only: the wearer's switches for Meta's experimental
+/// glasses features. Rows, not a section: `ExperimentalRows` puts them after our own (Plan OI).
+struct DATExperimentalSettingsRows: View {
     @State private var voiceInvocationOn = DATExperimentalPolicy.isSwitchOn(.voiceInvocation)
     @State private var pageSwipesOn = DATExperimentalPolicy.isSwitchOn(.lensPageSwipes)
     @State private var twistZoomOn = DATExperimentalPolicy.isSwitchOn(.lensTwistZoom)
     @State private var twistReversed = DATExperimentalPolicy.isTwistReversed()
     @State private var armPanOn = DATExperimentalPolicy.isSwitchOn(.lensArmPan)
+    @State private var captureButtonOn = DATExperimentalPolicy.isSwitchOn(.captureButtonTalk)
+    @State private var captureMap = CaptureButtonMapStore().load()
+    @State private var quickActions = Config.quickActions
+    @State private var agentModeEnabled = Config.agentModeEnabled
 
     /// Why the feature cannot run in this copy whatever the switch says, if it cannot.
     private var heldReason: String? {
@@ -23,12 +27,15 @@ struct DATExperimentalSettingsSection: View {
     }
 
     var body: some View {
-        Section {
+        Group {
             Toggle("Hey Meta, open Avenkin", isOn: $voiceInvocationOn)
                 .onChange(of: voiceInvocationOn) { _, on in
                     DATExperimentalPolicy.setSwitch(.voiceInvocation, on: on)
                     DATExperimentalFeatures.settingChanged()
                 }
+            Text("Say “Hey Meta, open Avenkin” to the glasses to start talking to Avenkin, with your phone in your pocket.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             Toggle("Swipe through manual pages", isOn: $pageSwipesOn)
                 .onChange(of: pageSwipesOn) { _, on in
                     DATExperimentalPolicy.setSwitch(.lensPageSwipes, on: on)
@@ -59,14 +66,53 @@ struct DATExperimentalSettingsSection: View {
             Text("Pinch and hold with the Neural Band, then move your arm to move across a zoomed-in manual page.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            Toggle("Capture button to talk", isOn: $captureButtonOn)
+                .onChange(of: captureButtonOn) { _, on in
+                    DATExperimentalPolicy.setSwitch(.captureButtonTalk, on: on)
+                    DATExperimentalFeatures.settingChanged()
+                }
+            if captureButtonOn {
+                ForEach(CaptureButtonGesture.allCases) { gesture in
+                    Picker(gesture.displayName, selection: captureBinding(for: gesture)) {
+                        ForEach(captureOptions(for: gesture), id: \.self) { action in
+                            Text(TempleActionPicker.label(for: action, quickActions: quickActions,
+                                                          agentModeEnabled: agentModeEnabled)).tag(action)
+                        }
+                    }
+                }
+            }
+            Text("Press the capture button on your glasses to talk to Avenkin. Holding it stays with your glasses. Meta may also take a photo when you press. Keeps the glasses' session open, which uses some battery.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             if let heldReason {
                 Text(heldReason)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-        } footer: {
-            Text("Say “Hey Meta, open Avenkin” to the glasses to start talking to Avenkin, with your phone in your pocket.")
         }
+        .onAppear {
+            captureMap = CaptureButtonMapStore().load()
+            quickActions = Config.quickActions
+            agentModeEnabled = Config.agentModeEnabled
+        }
+    }
+
+    // MARK: - The capture button's pickers (Plan OD decision 3)
+
+    private func captureBinding(for gesture: CaptureButtonGesture) -> Binding<TempleAction> {
+        Binding(
+            get: { captureMap.action(for: gesture) },
+            set: { newValue in
+                captureMap.set(newValue, for: gesture)
+                CaptureButtonMapStore().save(captureMap)
+            }
+        )
+    }
+
+    /// The temple taps' list, so a press can do anything a tap can.
+    private func captureOptions(for gesture: CaptureButtonGesture) -> [TempleAction] {
+        TempleActionPicker.options(current: captureMap.action(for: gesture), quickActions: quickActions,
+                                   agentModeEnabled: agentModeEnabled)
     }
 }
 #endif

@@ -40,6 +40,18 @@ enum LiveHintsDemo {
     /// The session stops itself this long after the last line, so its card can be read first.
     static let endsAt: TimeInterval = 34.0 + HintLimits.lensCardLifetime
 
+    /// The script a session plays: every line, ending itself after the last card. A UI-test launch
+    /// can hold it after the first question (`UITestSupport.Flag.liveHintsDemoHeld`), Debug only:
+    /// the lines stop there, and the session stays up for an hour instead of ending itself.
+    static var script: (lines: [Line], endsAt: TimeInterval) {
+        #if DEBUG
+        if UITestSupport.isSet(.liveHintsDemoHeld), let question = lines.firstIndex(where: { $0.text.hasSuffix("?") }) {
+            return (Array(lines[...question]), 60 * 60)
+        }
+        #endif
+        return (lines, endsAt)
+    }
+
     /// When the first question is asked: what the 10 s target is measured from the start against.
     static var firstQuestionAt: TimeInterval { lines.first { $0.text.hasSuffix("?") }?.at ?? 0 }
 
@@ -76,7 +88,8 @@ enum LiveHintsDemo {
     @MainActor
     static func carriers(model: HintModel, lens: HintLensSink, ear: HintEarSink, phoneList: HintPhoneListSink,
                          clock: HintClock) -> (carriers: LiveHintsService.Carriers, captions: DemoHintCaptionSource) {
-        let captions = DemoHintCaptionSource(clock: clock)
+        let script = Self.script
+        let captions = DemoHintCaptionSource(clock: clock, lines: script.lines, endsAt: script.endsAt)
         let carriers = LiveHintsService.Carriers(
             captions: captions, documents: DemoHintDocuments(), model: model, lens: lens, ear: ear,
             voiceActivity: SilentHintVoiceActivity(), phoneList: phoneList, clock: clock,

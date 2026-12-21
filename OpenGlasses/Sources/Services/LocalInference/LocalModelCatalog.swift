@@ -106,6 +106,15 @@ enum LocalModelCatalog {
     /// a claim — `claimedCapabilities` lets `.toolFriendly` through only on `deviceVerified`
     /// evidence, and no MLX entry has any. Qwen 2.5 0.5B is left off on purpose: tool calling at
     /// 4-bit collapses at 1B and below, so it needs a device run before it is even a candidate.
+    /// What a phone under the default model's RAM floor is offered at first run, best first
+    /// (`OfflineModelOffer.catalogCandidates`). Tool candidates that answer without a reasoning
+    /// pause come first: Qwen 2.5 3B, then LFM2.5, which thinks before every answer. The rest of the
+    /// catalog follows in picker order. The picker order itself is unchanged.
+    static let smallPhonePreference: [LocalModelID] = [
+        LocalModelID("mlx-community/Qwen2.5-3B-Instruct-4bit"),
+        LocalModelID("LiquidAI/LFM2.5-2.6B-MLX-4bit"),
+    ]
+
     static let toolCandidateModelIDs: Set<String> = [
         "mlx-community/gemma-4-e2b-it-4bit",
         "mlx-community/gemma-4-e4b-it-4bit",
@@ -230,7 +239,11 @@ enum LocalModelCatalog {
                                          fileCount: 14,
                                          verifiedOn: "2026-09-15"),
               quantization: nil,
-              notes: String(localized: "Vision model — sees photos and video frames. Its weights are unquantized, so both the download and the memory it needs are large for its parameter count.")),
+              notes: String(localized: "Vision model — sees photos and video frames. Its weights are unquantized, so both the download and the memory it needs are large for its parameter count."),
+              // 4.5 GB of unquantized weights, read whole into memory, is more than a 6 GB iPhone
+              // lets the app hold: `MemoryHeadroom.canLoad` refuses it there after the download.
+              // Without a floor it was the first-run fallback on every 6 GB phone (build 858).
+              minimumRAMGB: 8),
         entry(id: "mlx-community/SmolVLM2-500M-Video-Instruct-mlx",
               displayName: "SmolVLM2 500M (Vision)",
               snapshot: VerifiedSnapshot(revision: "fa57db46815177fbdfd65cc85a2b3416a8332268",

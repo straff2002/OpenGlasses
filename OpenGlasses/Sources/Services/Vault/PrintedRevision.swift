@@ -13,7 +13,8 @@ import Foundation
 ///
 /// Pure: strings in, a value out. Stored with the document in its vault's ledger
 /// (`VaultDocumentLedger.Entry.printedRevision`); an empty value there means "read, nothing
-/// printed", so a later sync does not read it again.
+/// printed", so a later sync does not read it again. A manual with no page breaks (Markdown, plain
+/// text, EPUB) is read from its stored chunks (`read(chunks:)`), never as one page.
 struct PrintedRevision: Codable, Equatable, Hashable, Sendable {
     /// "C" of "Rev C"; "AA" after "Z".
     var letter: String?

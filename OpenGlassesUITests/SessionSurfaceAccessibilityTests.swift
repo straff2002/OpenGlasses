@@ -69,6 +69,9 @@ final class SessionSurfaceAccessibilityTests: AccessibilityAuditCase {
         // like any off-screen page — so each is looked for by paging through the grid. The speed
         // dial's live recording tile is among them, and must still say what it is rather than
         // reading out a duration.
+        // The conversation is the Voice tab's first page since Plan KX, and the grid comes up in its
+        // place from the buttons button — so the grid is asked for first, as a wearer asks.
+        showTheDockActions(in: app)
         let names = ["Meetings", "Tasks", "Photo → Event", "Photo → Task", "Record meeting"]
         let found = tilesReachedByPaging(names, in: app)
         for name in names {
@@ -79,11 +82,13 @@ final class SessionSurfaceAccessibilityTests: AccessibilityAuditCase {
 
     /// The panel is a pager now, and a pager with no page control is a surface whose second and
     /// third pages exist only for whoever happens to swipe. The dots are the affordance; this
-    /// fails if the index view is ever dropped for tidiness.
+    /// fails if the index view is ever dropped for tidiness. The panel is on screen while the
+    /// grid is up (Plan KX: the conversation is the tab's first page), so the grid is asked for.
     func testTheDockPanelShowsItsPageControl() {
         let app = launch([.configured])
         awaitScreen(app.tabBars.buttons["Avenkin"], named: "The tab bar")
 
+        showTheDockActions(in: app)
         XCTAssertTrue(app.pageIndicators.firstMatch.waitForExistence(timeout: 60),
                       "The dock panel has no page control — its conversation and later grid "
                       + "pages are undiscoverable")
@@ -95,6 +100,8 @@ final class SessionSurfaceAccessibilityTests: AccessibilityAuditCase {
         let app = launch([.configured])
         awaitScreen(app.tabBars.buttons["Avenkin"], named: "The tab bar")
 
+        // The panel and its cog are on screen while the grid is up (Plan KX).
+        showTheDockActions(in: app)
         let dock = app.otherElements["Dock"]
         XCTAssertTrue(dock.waitForExistence(timeout: 60), "The dock panel never appeared")
         let editorTitle = app.navigationBars["Edit Home Screen"]

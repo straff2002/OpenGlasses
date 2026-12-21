@@ -209,9 +209,14 @@ struct HomeGridArrangement: Codable, Equatable {
 /// grid holds is the editor's business, not the layout's.
 enum HomeGridCatalog {
     /// Everything the editor can offer: the shipped actions, then the user's speed dial.
+    ///
+    /// Each id once, the first of it kept. The stored speed dial does not stop two actions sharing
+    /// an id, and every grid and editor list is keyed on the id: two entries with one id would be
+    /// two rows under one id. The stored actions are left as they are; only the rows are deduped.
     static func available(quickActions: [QuickAction]) -> [HomeGridEntry] {
-        HomeGridAction.builtIns.map(HomeGridEntry.builtIn)
+        let entries: [HomeGridEntry] = HomeGridAction.builtIns.map(HomeGridEntry.builtIn)
             + quickActions.map(HomeGridEntry.quickAction)
+        return RowIdentity.firstOfEach(entries, id: { (entry: HomeGridEntry) in entry.id })
     }
 
     /// One entry by the id the grid, the arrangement, and now the voice surfaces all use.
@@ -515,10 +520,14 @@ enum DockSlot: Identifiable, Equatable {
 enum DockGridCatalog {
     /// Every slot this build can draw. `controlOrder` is the user's existing bar arrangement, so a
     /// dock order stored before the two grids merged still leads without a migration step.
+    ///
+    /// Each id once, the first of it kept, for the reason `HomeGridCatalog.available` gives: the
+    /// dock, its edit page and the Bar Layout editor all draw rows keyed on these ids.
     static func available(controlOrder: [DockItem],
                           quickActions: [QuickAction]) -> [DockSlot] {
-        controlOrder.map(DockSlot.control)
+        let slots: [DockSlot] = controlOrder.map(DockSlot.control)
             + HomeGridCatalog.available(quickActions: quickActions).map(DockSlot.action)
+        return RowIdentity.firstOfEach(slots, id: { (slot: DockSlot) in slot.id })
     }
 
     /// What the dock draws: the stored order wins, unknown and duplicate ids vanish, hidden actions

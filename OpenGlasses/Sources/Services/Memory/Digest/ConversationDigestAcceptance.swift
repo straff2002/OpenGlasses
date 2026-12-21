@@ -49,6 +49,9 @@ struct ConversationDigestCompletion: Equatable, Sendable {
 enum ConversationDigestError: String, Error, Equatable, Sendable {
     /// No model, or the call returned nothing it could read.
     case unavailable
+    /// An on-device model could not run because the app went to the background. Not a failure:
+    /// the thread is left to the backlog for the next time the app is in front, with no backoff.
+    case backgrounded
 }
 
 /// Plan LQ §4 — what is kept of the model's answer. Pure.

@@ -102,8 +102,9 @@ final class TalkThroughService: ObservableObject {
     /// (`LLMService.statelessModelProvider`).
     var resolvedProvider: () -> LLMProvider? = { nil }
     var medicalLocalOnly: () -> Bool = { false }
-    /// The recogniser's words for the session: the procedure's step titles, its calculation names
-    /// and the equipment's model (`DictationVocabulary`). The app adds the equipment.
+    /// The captions' word list for the session: the procedure's step titles, its calculation names
+    /// and the equipment's model (`DictationVocabulary`). The app adds the equipment. Used only when
+    /// the captions run on `SFSpeechRecognizer`; `SpeechAnalyzer` takes no list.
     var vocabulary: (Procedure) -> [String] = { TalkThroughService.procedureVocabulary($0) }
     /// Recognition must stay on the phone now (`TalkThroughRecognitionPolicy`).
     var recognitionMustStayOnPhone: () -> Bool = { false }
@@ -620,7 +621,7 @@ final class TalkThroughService: ObservableObject {
 
     // MARK: - Vocabulary
 
-    /// The procedure's own words for the recogniser: its step titles and the names in its
+    /// The procedure's own words for `vocabulary`: its step titles and the names in its
     /// calculations (`calc_ref.op`, as said). The app adds the equipment's model.
     nonisolated static func procedureVocabulary(_ procedure: Procedure, equipment: EquipmentIdentity? = nil) -> [String] {
         var words = procedure.steps.map(\.title)

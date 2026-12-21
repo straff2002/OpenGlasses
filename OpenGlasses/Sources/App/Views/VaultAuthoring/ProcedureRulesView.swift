@@ -426,7 +426,7 @@ private struct StepAnswerEditor: View {
                     Text("Check")
                 }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
             .navigationTitle(step.answer == nil ? Text("Add an answer") : Text("Edit answer"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -577,7 +577,7 @@ private struct BranchRuleEditor: View {
                     }
                 }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
             .navigationTitle(branch.when == nil ? Text("Add a rule") : Text("Edit rule"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

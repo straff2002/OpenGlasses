@@ -139,6 +139,9 @@ class VideoRecordingService: ObservableObject {
     private nonisolated(unsafe) var audioFormatDescription: CMAudioFormatDescription?
     /// Buffers refused because their format didn't match the locked one. Reported at stop.
     private nonisolated(unsafe) var mismatchedAudioBuffers: Int = 0
+    /// Buffers Core Media would not wrap as a sample buffer (`PCMSampleBuffer.make` said nil).
+    /// Dropped rather than appended: the writer fails outright on a sample buffer with no data.
+    private nonisolated(unsafe) var unbuildableAudioBuffers: Int = 0
 
     /// Reported to the on-screen diagnostics log: where a finished recording actually landed, and
     /// why anything that didn't land, didn't. Optional; nothing here depends on it being wired.
@@ -256,10 +259,80 @@ class VideoRecordingService: ObservableObject {
     /// Pure watchdog decision (testable): stop only when recording, at least one frame has ever
     /// arrived, and the stream has been silent past the stall threshold. A recording that never
     /// received a frame is left alone — the user may still be waiting for the stream to warm up.
-    static func shouldAutoStop(isRecording: Bool, lastFrameAt: Date?, now: Date,
+    nonisolated static func shouldAutoStop(isRecording: Bool, lastFrameAt: Date?, now: Date,
                                stallSeconds: TimeInterval = frameStallSeconds) -> Bool {
         guard isRecording, let lastFrameAt else { return false }
         return now.timeIntervalSince(lastFrameAt) >= stallSeconds
+    }
+
+    /// Why the watchdog ends a recording nobody asked to stop.
+    enum AutoStopReason: String, Equatable {
+        /// The writer moved to `.failed`. Nothing more can reach the file, on any track.
+        case writerFailed
+        /// Frames stopped arriving: the glasses died, overheated or went out of range.
+        case streamStalled
+    }
+
+    /// The watchdog's decision for one tick (testable). A failed writer is checked first and
+    /// stops at once: it rejects every append, so `appendFrame` stops stamping `lastFrameAt` and
+    /// the stall rule would only catch it 15 s later — and then blame the glasses. That is how a
+    /// voice-started recording on build 846 "auto-stopped" after 15 s, minutes before the wearer
+    /// meant to say "stop recording". There is no time limit on a recording; there never was.
+    nonisolated static func autoStopReason(isRecording: Bool, writerFailed: Bool, lastFrameAt: Date?, now: Date,
+                               stallSeconds: TimeInterval = frameStallSeconds) -> AutoStopReason? {
+        guard isRecording else { return nil }
+        if writerFailed { return .writerFailed }
+        return shouldAutoStop(isRecording: isRecording, lastFrameAt: lastFrameAt, now: now,
+                              stallSeconds: stallSeconds) ? .streamStalled : nil
+    }
+
+    /// What the wearer hears when the watchdog ended the recording (testable). Each claim follows
+    /// what happened: the glasses are blamed only for a stalled stream, "saved" is said only for a
+    /// file the encoder finished, and anything the filing note adds is kept.
+    nonisolated static func autoStopAnnouncement(reason: AutoStopReason, duration: String, filed: Bool,
+                                     encodeFailed: Bool, filingNote: String?) -> String {
+        let lead: String
+        switch reason {
+        case .writerFailed:
+            lead = String(localized: "The recording stopped because the video could not be written.")
+        case .streamStalled:
+            if !filed {
+                return String(localized: "The glasses stopped sending video and the recording could not be saved.")
+            }
+            lead = encodeFailed
+                ? String(localized: "The glasses stopped sending video, so I've ended the recording.")
+                : String(localized: "The glasses stopped sending video, so I've ended the recording and saved the \(duration) captured so far.")
+        }
+        guard filed else {
+            return lead + " " + String(localized: "Nothing could be saved.")
+        }
+        return [lead, filingNote].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// Whether `finished` may report success: something was written and the encoder did not fail.
+    /// It used to report only that a file name existed, so a failed writer logged `success=true`.
+    nonisolated static func finishedCleanly(outputURL: URL?, writerFailure: String?) -> Bool {
+        outputURL != nil && writerFailure == nil
+    }
+
+    // MARK: - Audio track
+
+    /// The audio track's encoder settings: AAC, 16 kHz mono, 48 kbps.
+    ///
+    /// 48 kbps is the most Apple's AAC encoder takes at 16 kHz mono; 64 kbps (what this used to
+    /// ask for) is refused at the first audio buffer (−11861, −12651 underneath) and fails the
+    /// writer, video track included. The voice-memo and experience recorders already used 48 kbps.
+    /// The writer resamples whatever rate the route delivers (8 kHz narrowband HFP, 16 kHz
+    /// wideband HFP, 24 kHz or 48 kHz on the phone mic) into this.
+    nonisolated static let audioSampleRate = 16_000
+    nonisolated static let audioBitRate = 48_000
+    nonisolated static var audioOutputSettings: [String: Any] {
+        [
+            AVFormatIDKey: kAudioFormatMPEG4AAC,
+            AVSampleRateKey: audioSampleRate,
+            AVNumberOfChannelsKey: 1,
+            AVEncoderBitRateKey: audioBitRate
+        ]
     }
 
     /// Start recording video + audio.
@@ -363,13 +436,7 @@ class VideoRecordingService: ObservableObject {
         writer.add(videoInput)
 
         // Audio input — AAC from the glasses/phone microphone
-        let audioSettings: [String: Any] = [
-            AVFormatIDKey: kAudioFormatMPEG4AAC,
-            AVSampleRateKey: 16000,
-            AVNumberOfChannelsKey: 1,
-            AVEncoderBitRateKey: 64000
-        ]
-        let audioInput = AVAssetWriterInput(mediaType: .audio, outputSettings: audioSettings)
+        let audioInput = AVAssetWriterInput(mediaType: .audio, outputSettings: Self.audioOutputSettings)
         audioInput.expectsMediaDataInRealTime = true
         writer.add(audioInput)
 
@@ -393,6 +460,7 @@ class VideoRecordingService: ObservableObject {
         self.audioStreamDescription = nil
         self.audioFormatDescription = nil
         self.mismatchedAudioBuffers = 0
+        self.unbuildableAudioBuffers = 0
         self.adaptor = adaptor
         self.outputURL = url
         self.videoStartTime = nil
@@ -453,10 +521,12 @@ class VideoRecordingService: ObservableObject {
                 if self.autoTranscribe {
                     self.collectCaptions()
                 }
-                // Stream-death watchdog: if the glasses died (battery/thermal/range), stop and
-                // SAVE rather than idling forever on a stalled stream.
-                if Self.shouldAutoStop(isRecording: self.isRecording, lastFrameAt: self.lastFrameAt, now: Date()) {
-                    await self.autoStopForStalledStream()
+                // Watchdog: a writer that has failed is stopped at once; a stream that died
+                // (battery/thermal/range) is stopped and SAVED rather than idling forever.
+                if let reason = Self.autoStopReason(isRecording: self.isRecording,
+                                                    writerFailed: self.appendWriter?.status == .failed,
+                                                    lastFrameAt: self.lastFrameAt, now: Date()) {
+                    await self.autoStop(reason)
                 }
             }
         }
@@ -470,22 +540,24 @@ class VideoRecordingService: ObservableObject {
         hipaaService?.log(action: "RECORDING_STARTED", detail: "Video+audio recording started")
     }
 
-    /// Stream-death auto-stop: finish and save the recording normally (everything captured up
-    /// to the stall is kept), then tell the caller so it can be announced.
-    private func autoStopForStalledStream() async {
+    /// Watchdog auto-stop: finish and file the recording normally (everything captured is kept),
+    /// then tell the caller what happened so it can be announced — the wearer has no screen.
+    private func autoStop(_ reason: AutoStopReason) async {
         let duration = formattedDuration
-        PrivacyLog.recording(.autoStopped, seconds: Self.frameStallSeconds)
+        PrivacyLog.recording(.autoStopped, seconds: reason == .streamStalled ? Self.frameStallSeconds : recordingDuration,
+                             detail: PrivacyToken(reason.rawValue))
         let url = await stopRecording()
-        guard url != nil else {
-            onAutoStopped?("The glasses stopped sending video and the recording could not be saved.")
-            return
-        }
-        var message = "The glasses stopped sending video, so I've ended the recording and saved "
-                    + "the \(duration) captured so far."
-        // A destination that didn't take is worth saying out loud — the wearer has no screen.
-        if let note = lastSaveNote { message += " " + note }
-        onAutoStopped?(message)
+        onAutoStopped?(Self.autoStopAnnouncement(reason: reason, duration: duration, filed: url != nil,
+                                                 encodeFailed: lastEncodeFailed, filingNote: lastFilingNote))
     }
+
+    /// Whether the last finished recording's encoder failed. Set by `stopRecording`.
+    private(set) var lastEncodeFailed = false
+
+    /// The filer's own note on the last recording (`RecordingFiler.Outcome.message`): where what
+    /// was captured is, and what did not land. Unlike `lastSaveNote` it carries no framework error
+    /// text, so it is the part worth saying aloud.
+    private var lastFilingNote: String?
 
     /// Stop recording and return the URL of the finished .mp4 in its **filed** location.
     ///
@@ -538,10 +610,18 @@ class VideoRecordingService: ObservableObject {
             PrivacyLog.recording(.audioBuffersDropped, count: mismatchedAudioBuffers)
             onDebugEvent?("Recording dropped \(mismatchedAudioBuffers) mis-formatted audio buffer(s)")
         }
+        if unbuildableAudioBuffers > 0 {
+            PrivacyLog.recording(.audioBuffersDropped, count: unbuildableAudioBuffers,
+                                 detail: PrivacyToken("unbuildable"))
+            onDebugEvent?("Recording dropped \(unbuildableAudioBuffers) audio buffer(s) it could not wrap")
+        }
 
         let temporaryURL = outputURL
+        lastEncodeFailed = writerFailure != nil
+        // Clean means a file and no writer failure: build 846 logged success for a failed writer.
+        let finishedCleanly = Self.finishedCleanly(outputURL: temporaryURL, writerFailure: writerFailure)
         PrivacyLog.recording(.finished, count: Int(frameCount), seconds: recordingDuration,
-                             success: temporaryURL != nil)
+                             success: finishedCleanly)
 
         lastTimebase = Self.timebase(videoStart: videoStartTime, lastVideoPresentation: lastVideoPresentation,
                                      frameRate: Double(Config.cameraFrameRate),
@@ -642,6 +722,7 @@ class VideoRecordingService: ObservableObject {
     private func finishNamedFile(_ url: URL, writerFailure: String?) -> URL? {
         lastSaveNote = nil
         lastSaveSummary = nil
+        lastFilingNote = nil
         autoTranscribe = false
         writer = nil
         appendWriter = nil
@@ -711,11 +792,15 @@ class VideoRecordingService: ObservableObject {
                                        wantsPhotos: Bool) async -> URL? {
         lastSaveNote = nil
         lastSaveSummary = nil
+        lastFilingNote = nil
         guard let temporaryURL else { return nil }
 
         let folderURL = Config.recordingFolderURL
-        if let folderURL { _ = folderURL.startAccessingSecurityScopedResource() }
-        defer { folderURL?.stopAccessingSecurityScopedResource() }
+        // Released only if it was granted. A folder inside the app's own container is not
+        // security-scoped and answers false while still being writable, so a refusal here is not
+        // treated as a failure — the copy's own error says whether access was lost.
+        let scoped = folderURL?.startAccessingSecurityScopedResource() ?? false
+        defer { if scoped { folderURL?.stopAccessingSecurityScopedResource() } }
 
         let filer = RecordingFiler(recordingsDirectory: recordingsDirectory, folderURL: folderURL)
         var outcome = filer.file(temporaryURL,
@@ -745,6 +830,7 @@ class VideoRecordingService: ObservableObject {
             hipaaService?.protectRecordingArtefact(at: copyURL)
         }
         lastSaveNote = outcome.message
+        lastFilingNote = outcome.message
         lastSaveSummary = outcome.summary
         let photosState = outcome.savedToPhotos
             ? "yes"
@@ -908,77 +994,40 @@ class VideoRecordingService: ObservableObject {
             }
         }
 
-        // Convert AVAudioPCMBuffer → CMSampleBuffer for AVAssetWriter
-        var sampleBuffer: CMSampleBuffer?
-
-        var timing = CMSampleTimingInfo(
-            duration: CMTime(value: CMTimeValue(frameCount), timescale: CMTimeScale(format.sampleRate)),
-            presentationTimeStamp: .zero,
-            decodeTimeStamp: .invalid
-        )
-
-        // Calculate presentation time relative to recording start
+        // Presentation time relative to this track's first buffer, on the host clock.
         let now = CMClockGetTime(CMClockGetHostTimeClock())
-        if let start = audioStartTime {
-            timing.presentationTimeStamp = CMTimeSubtract(now, start)
-        } else {
-            audioStartTime = now
-            timing.presentationTimeStamp = .zero
-        }
+        let presentationTime = audioStartTime.map { CMTimeSubtract(now, $0) } ?? .zero
 
         // Built once per recording, not once per buffer: the format is fixed by the first buffer
         // and every later one is checked against it above.
         if audioFormatDescription == nil {
-            var created: CMAudioFormatDescription?
-            CMAudioFormatDescriptionCreate(
-                allocator: kCFAllocatorDefault,
-                asbd: format.streamDescription,
-                layoutSize: 0,
-                layout: nil,
-                magicCookieSize: 0,
-                magicCookie: nil,
-                extensions: nil,
-                formatDescriptionOut: &created
-            )
-            guard created != nil else { return }
+            guard let created = PCMSampleBuffer.formatDescription(for: format) else {
+                unbuildableAudioBuffers += 1
+                return
+            }
             audioFormatDescription = created
             audioStreamDescription = incoming
         }
 
-        guard let desc = audioFormatDescription else { return }
-
-        CMSampleBufferCreate(
-            allocator: kCFAllocatorDefault,
-            dataBuffer: nil,
-            dataReady: false,
-            makeDataReadyCallback: nil,
-            refcon: nil,
-            formatDescription: desc,
-            sampleCount: CMItemCount(frameCount),
-            sampleTimingEntryCount: 1,
-            sampleTimingArray: &timing,
-            sampleSizeEntryCount: 0,
-            sampleSizeArray: nil,
-            sampleBufferOut: &sampleBuffer
-        )
-
-        guard let sb = sampleBuffer else { return }
-
-        // Set the audio data from the PCM buffer
-        let audioBufferList = buffer.audioBufferList
-        CMSampleBufferSetDataBufferFromAudioBufferList(
-            sb,
-            blockBufferAllocator: kCFAllocatorDefault,
-            blockBufferMemoryAllocator: kCFAllocatorDefault,
-            flags: 0,
-            bufferList: audioBufferList
-        )
+        // A buffer Core Media will not wrap is dropped, never appended: the writer fails on an
+        // empty sample buffer and takes the video track with it (build 846's lost recording).
+        guard let sb = PCMSampleBuffer.make(from: buffer, presentationTime: presentationTime,
+                                            formatDescription: audioFormatDescription) else {
+            unbuildableAudioBuffers += 1
+            if unbuildableAudioBuffers == 1 {
+                PrivacyLog.recording(.audioBuffersDropped, count: 1, hertz: Int(incoming.mSampleRate),
+                                     channels: Int(incoming.mChannelsPerFrame),
+                                     detail: PrivacyToken("unbuildable"))
+            }
+            return
+        }
+        if audioStartTime == nil { audioStartTime = now }
 
         if !audioInput.append(sb) {
             PrivacyLog.recording(.audioAppendRejected,
                                  error: appendWriter?.error.map(SafeErrorSummary.init))
         } else {
-            audioEndTime = CMTimeAdd(timing.presentationTimeStamp, timing.duration)
+            audioEndTime = CMTimeAdd(presentationTime, PCMSampleBuffer.duration(of: buffer))
         }
     }
 

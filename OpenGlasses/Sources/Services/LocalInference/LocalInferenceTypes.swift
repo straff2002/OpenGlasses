@@ -507,17 +507,61 @@ struct LocalGenerationRequest: @unchecked Sendable {
 }
 
 /// Where `previewSink` is called: **on the main thread, in order.** Its callers rely on it —
-/// `AppState`'s streamed reply asserts the main actor (`MainActor.assumeIsolated`) and
-/// `LLMService`'s preview filter is main-actor state. The MLX backend calls it from
-/// `LocalLLMService`, which is main-actor already. A backend that produces chunks elsewhere (the
-/// llama.cpp loop runs off its actor) wraps the sink with `onMain(_:)` before calling it; build 821
-/// trapped in `assumeIsolated` when the GGUF loop called the sink from its own task.
+/// `AppState`'s streamed reply asserts the main actor (`MainActor.assumeIsolated`), and
+/// `LLMService`'s preview filter and claim gate are unguarded state read again on the main actor
+/// when the turn flushes them.
+///
+/// Backends do not all send from the main thread. The llama.cpp loop runs off its actor, and
+/// `LocalLLMService`'s Gemma 4 and vision paths drain tokens inside `container.perform`, off the
+/// main actor too. Builds 821 and 846 trapped in `assumeIsolated` when the GGUF loop called the
+/// sink from its own task, before the backend wrapped it with `onMain(_:)`. So `LLMService` also
+/// wraps every sink it hands to a local backend with one `Serial` per turn, whichever backend
+/// answers.
 enum LocalPreviewDelivery {
     /// The sink, called asynchronously on the main queue. Always asynchronous, so chunks keep their
     /// order whichever thread sends them, and all of them run before the main-actor code that
     /// awaits the end of the same generation resumes (the main actor runs on the main queue).
     static func onMain(_ sink: @escaping (String) -> Void) -> (String) -> Void {
         { chunk in DispatchQueue.main.async { sink(chunk) } }
+    }
+
+    /// Runs work on the main thread in the order it was handed over, from any thread.
+    ///
+    /// Work handed over on the main thread runs at once when nothing handed over earlier is still
+    /// queued. Otherwise it goes on the main queue behind the earlier work. A sink called on the
+    /// main thread therefore behaves as it always did (inline), and a sink called from a backend's
+    /// own thread is queued in order. Queuing on-main work as well would put it behind the
+    /// main-actor code waiting on the same generation, and that code flushes the preview's tail.
+    /// Always queuing would deliver the tail before the chunks that precede it.
+    final class Serial: @unchecked Sendable {
+        private let lock = NSLock()
+        /// Work queued on the main queue and not yet started.
+        private var queued = 0
+
+        init() {}
+
+        func run(_ work: @escaping () -> Void) {
+            let inline: Bool = lock.withLock {
+                guard Thread.isMainThread, queued == 0 else {
+                    queued += 1
+                    return false
+                }
+                return true
+            }
+            if inline {
+                work()
+                return
+            }
+            DispatchQueue.main.async {
+                self.lock.withLock { self.queued -= 1 }
+                work()
+            }
+        }
+
+        /// `sink`, delivered through `run(_:)`.
+        func deliver(_ sink: @escaping (String) -> Void) -> (String) -> Void {
+            { chunk in self.run { sink(chunk) } }
+        }
     }
 }
 

@@ -108,6 +108,8 @@ struct ChatListView: View {
             if path.last != requested { path.append(requested) }
             appState.chatThreadToOpen = nil
         }
+        // Plan MB: a tab root, so a crash on it names it.
+        .diagnosticScreen()
     }
 
     private var threadList: some View {
