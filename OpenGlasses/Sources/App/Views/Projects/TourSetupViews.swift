@@ -413,7 +413,7 @@ struct FieldAssistToursSection: View {
                     .frame(width: 32)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(persona.name).font(.body.weight(.medium)).foregroundStyle(Color(.label))
+                    Text(persona.displayName).font(.body.weight(.medium)).foregroundStyle(Color(.label))
                     Text(usable ? stopLine(plan) : (TourLock.summary(of: plan) ?? ""))
                         .font(.caption).foregroundStyle(.secondary)
                     if usable, TourLock.isSigned(plan), let term = TourLock.summary(of: plan) {
@@ -479,6 +479,8 @@ struct DocumentTextSheet: View {
     var onSave: ((String) async -> Bool)?
     /// Asks the screen to pick a replacement file.
     var onReplaceFile: (() -> Void)?
+    /// Asks the screen which stops the document belongs to. Only a tour has stops.
+    var onChooseStops: (() -> Void)?
 
     @State private var editing = false
     @State private var draft = ""
@@ -527,6 +529,11 @@ struct DocumentTextSheet: View {
                                 }
                                 Button { dismiss(); onReplaceFile?() } label: {
                                     Label("Replace with a file…", systemImage: "doc.badge.arrow.up")
+                                }
+                                if let onChooseStops {
+                                    Button { onChooseStops(); dismiss() } label: {
+                                        Label("Choose where it belongs…", systemImage: "mappin.and.ellipse")
+                                    }
                                 }
                             } label: { Image(systemName: "ellipsis.circle") }
                             .accessibilityLabel("Change this document")

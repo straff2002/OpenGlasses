@@ -479,7 +479,7 @@ private struct FieldAssistModeTabContent: View {
             } label: {
                 HStack(spacing: 12) {
                     FieldAssistTabRow(symbol: MainTab.modes.systemImage, title: String(localized: "Other modes"),
-                                      subtitle: appState.activePersona.map { String(localized: "Using \($0.name)") }
+                                      subtitle: appState.activePersona.map { String(localized: "Using \($0.displayName)") }
                                         ?? String(localized: "Personas and their voices"))
                     Image(systemName: "chevron.down")
                         .font(.caption.weight(.semibold))
@@ -491,7 +491,7 @@ private struct FieldAssistModeTabContent: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(String(localized: "Other modes.") + (appState.activePersona.map { " " + String(localized: "Using \($0.name)") } ?? ""))
+            .accessibilityLabel(String(localized: "Other modes.") + (appState.activePersona.map { " " + String(localized: "Using \($0.displayName)") } ?? ""))
             .accessibilityValue(otherModesExpanded ? "Expanded" : "Collapsed")
             .accessibilityHint(otherModesExpanded ? "Hides the other modes." : "Shows the other modes.")
             .accessibilityAddTraits(.isButton)

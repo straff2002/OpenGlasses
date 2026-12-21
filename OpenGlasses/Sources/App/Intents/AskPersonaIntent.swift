@@ -76,7 +76,7 @@ struct AskPersonaIntent: AppIntent {
             throw IntentError.noResponse
         }
 
-        let snippet = AnswerSnippetView(personaName: resolved?.name, answer: answer)
+        let snippet = AnswerSnippetView(personaName: resolved?.displayName, answer: answer)
         return .result(value: answer, dialog: IntentDialog(stringLiteral: answer), view: snippet)
     }
 

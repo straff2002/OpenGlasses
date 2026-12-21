@@ -6,6 +6,8 @@ step; the Developer switch is gone. P3 (the glasses' microphone, wake word and b
 build with Bluetooth glasses and no Meta SDK) are written up below and not built. The choice in
 settings, the HeyCyan section with its pairing and "What to try" screens, and the onboarding step are
 in the nightly accessibility audit since 2026-12-14 (`GlassesFamilyAccessibilityTests`).
+A third family, **Other Bluetooth glasses** (voice only), was added 2026-12-20 with
+[Plan MF](MF-android-xr-glasses.md) P0: no camera, no lens, connected by iOS.
 **Track:** Glasses. TestFlight builds only; the phone-only store build has none of it.
 **Comes from:** [Plan IG](IG-heycyan-glasses-backend.md), which built a HeyCyan backend that ships dark
 behind a Developer switch. We own no HeyCyan pair, so the people who do are the hardware check. This

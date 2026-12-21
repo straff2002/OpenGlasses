@@ -384,7 +384,7 @@ struct SettingsView: View {
                 } label: {
                     Label("Unlock", systemImage: "faceid")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.ogProminentCompact)
                 Button("Help") { showingHelp = true }
             }
         }
@@ -1011,6 +1011,9 @@ struct GlassesSettingsView: View {
     @AppStorage("simpleModeEnabled") private var simpleModeEnabled = false
     /// Plan OC: which glasses this person has, on its own key (`Config.cameraBackend`).
     @AppStorage("cameraBackend") private var cameraBackendRaw = CameraBackendChoice.metaRayBan.rawValue
+    /// Plan MF P0: the pair picked as voice-only glasses (`Config.voiceOnlyGlassesName`).
+    @AppStorage("voiceOnlyGlassesName") private var voiceOnlyGlassesName: String?
+    @ObservedObject private var bluetoothAudio = BluetoothAudioPortMonitor.shared
 
     private var family: GlassesFamily {
         GlassesFamily(CameraBackendChoice(rawValue: cameraBackendRaw) ?? .metaRayBan)
@@ -1134,6 +1137,13 @@ struct GlassesSettingsView: View {
         SessionAnnouncer.say(GlassesConnectRow.announcement(after: appState.glassesService.reachability))
     }
 
+    /// Glasses in view as a Bluetooth headset (Plan MF P0).
+    private var audioGlasses: AudioGlassesPresence {
+        .resolve(ports: bluetoothAudio.ports,
+                 chosenName: family == .voiceOnly ? voiceOnlyGlassesName : nil,
+                 metaLinkConnected: appState.glassesPhase.isConnected)
+    }
+
     /// Plan CQ P0: what class of device is connected, resolved from the three things that
     /// actually determine it. Re-read on each render — this view is cheap and the answer
     /// changes when glasses connect or drop.
@@ -1141,7 +1151,10 @@ struct GlassesSettingsView: View {
         GlassesTierPolicy.resolve(
             cameraCapabilities: appState.cameraService.activeCapabilities,
             displayBackendActive: appState.glassesDisplay.isDisplayActive,
-            audioPortNames: (AVAudioSession.sharedInstance().availableInputs ?? []).map(\.portName)
+            // Asked without Meta's link: a Meta pair whose camera isn't ready is still heard.
+            audioGlasses: .resolve(ports: bluetoothAudio.ports,
+                                   chosenName: family == .voiceOnly ? voiceOnlyGlassesName : nil,
+                                   metaLinkConnected: false)
         )
     }
 
@@ -1166,6 +1179,9 @@ struct GlassesSettingsView: View {
             }
             if family == .rokid {
                 RokidGlassesSection()
+            }
+            if family == .voiceOnly {
+                VoiceOnlyGlassesSection(bluetoothAudio: bluetoothAudio, presence: audioGlasses)
             }
 
             // The only way back while the glasses are not connected: the session card's pill no

@@ -1,4 +1,5 @@
 #if AVENKIN_PHONE_ONLY
+import AVFoundation
 import XCTest
 @testable import OpenGlasses
 
@@ -72,7 +73,22 @@ final class PhoneOnlyBuildTests: XCTestCase {
         XCTAssertNil(GlassesFamilyStatus.heyCyanPill(remembered, glassesSupported: GlassesSupportPolicy.isSupported))
         XCTAssertNil(SessionCardGlassesPill.presentation(family: .heyCyan, link: .noGlassesAdded, stoodDown: false,
                                                          glassesSupported: GlassesSupportPolicy.isSupported,
-                                                         heyCyan: remembered))
+                                                         heyCyan: remembered, audioGlasses: .none,
+                                                         metaRegisteredBefore: false))
+    }
+
+    /// Plan MF P0: a saved voice-only choice picks no device here, and a pair named "glasses" is
+    /// reached through Headset, the only Bluetooth route this copy offers.
+    func testAPairNamedGlassesIsAHeadsetHere() {
+        let defaults = UserDefaults.standard
+        let saved = ["cameraBackend", "voiceOnlyGlassesName"].map { ($0, defaults.object(forKey: $0)) }
+        defer { saved.forEach { defaults.set($0.1, forKey: $0.0) } }
+        Config.cameraBackend = .voiceOnly
+        Config.voiceOnlyGlassesName = "AirPods Pro"
+        XCTAssertNil(Config.chosenGlassesPortName)
+        XCTAssertEqual(MicRoutePolicy.preferredInputIndex(for: .headset, ports: [("Sam's Glasses", .bluetoothHFP)]), 0)
+        XCTAssertEqual(MicRoutePolicy.resolvedRoute(from: [("Sam's Glasses", .bluetoothHFP)]), .headset)
+        XCTAssertFalse(GlassesBackendFactory.camera().isReady(configuringIfNeeded: true))
     }
 
     // MARK: - Nothing a person can reach or hear says glasses

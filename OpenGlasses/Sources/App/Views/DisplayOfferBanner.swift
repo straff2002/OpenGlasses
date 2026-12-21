@@ -18,7 +18,7 @@ struct DisplayOfferBanner: View {
             HStack(spacing: 12) {
                 Button(String(localized: "Turn on", comment: "Display offer: turn the in-lens display on."),
                        action: turnOn)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.ogProminentCompact)
                 Button(String(localized: "Not now", comment: "Display offer: leave the in-lens display off."),
                        action: notNow)
                     .buttonStyle(.bordered)

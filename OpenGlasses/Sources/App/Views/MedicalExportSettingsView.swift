@@ -211,7 +211,7 @@ struct MedicalExportSettingsView: View {
             if !selectedPlatform.usesFHIR && selectedPlatform != .manual {
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label("Coming Soon", systemImage: "clock.fill")
+                        Label("Not sent directly", systemImage: "info.circle")
                             .font(.subheadline.bold())
                             .foregroundStyle(Color.accentColor)
 
@@ -219,7 +219,7 @@ struct MedicalExportSettingsView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
 
-                        Text("For now, use FHIR R4 or Manual Share to export transcripts.")
+                        Text("Avenkin exports transcripts with FHIR R4 or Manual Share.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

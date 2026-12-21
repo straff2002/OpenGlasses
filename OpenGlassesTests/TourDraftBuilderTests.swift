@@ -225,6 +225,100 @@ final class TourDraftBuilderTests: XCTestCase {
         XCTAssertTrue(draft.documents.contains { $0.text.contains("Not much.") })
     }
 
+    /// "Night 3" opens a day as "Day 3" does; a word that only starts with "night" does not.
+    func testANightIsADay() {
+        XCTAssertEqual(ExportSurvey.Heading("### 🥇 **Night 3 – The mill (Lowmere)**")?.marker, "night-3")
+        XCTAssertEqual(ExportSurvey.Heading("## Nights 2–3 — Morrowdeep")?.marker, "night-2")
+        XCTAssertNil(ExportSurvey.Heading("# Nightlife in Lowmere"))
+        XCTAssertNil(ExportSurvey.Heading("# Night-out timeline examples (two templates)"))
+    }
+
+    /// A plan set out by night under section headings of a higher level: the nights are the stops,
+    /// and the section after the last night is not inside it.
+    func testDaysUnderLowerHeadingsComeBeforeTheSectionsAboveThem() throws {
+        let reply = """
+        ## 🗓️ Overview
+        Ten quiet dinners.
+        ## 🍽️ Night by night
+        ### 🥇 **Night 1 – The mill (Lowmere)**
+        Ask for the grill.
+        ### 🥈 **Night 2 – The pier (Brackwyn)**
+        Book ahead.
+        ## 🗺️ Distances
+        All within a short walk.
+        """
+        for trip in [true, false] {
+            let conversation = made([reply])
+            let draft = try XCTUnwrap(trip
+                ? TourDraftBuilder.draft(trip: [conversation], to: nil, source: .chatGPT, calendar: calendar)
+                : TourDraftBuilder.draft(conversation, source: .chatGPT, calendar: calendar))
+            XCTAssertEqual(draft.stops.map(\.title), ["Night 1 – The mill (Lowmere)", "Night 2 – The pier (Brackwyn)"],
+                           "trip: \(trip)")
+            XCTAssertEqual(draft.stops.last?.text, "### 🥈 **Night 2 – The pier (Brackwyn)**\nBook ahead.")
+            XCTAssertTrue(draft.documents.first?.text.contains("All within a short walk.") == true)
+            XCTAssertTrue(draft.documents.first?.text.contains("Ten quiet dinners.") == true)
+            assertSpansAreTheText(draft, in: conversation)
+        }
+    }
+
+    /// Day lines in bold under a section heading: a later heading of that level ends the last day,
+    /// so the section after it is a note; a lower heading inside a day stays in it.
+    func testADayLineEndsAtTheNextSectionOfItsLevel() {
+        let draft = TourDraftBuilder.draft(made(["""
+        # When to go
+        May.
+        # Five nights
+        **Day 1 – Lowmere**
+        Ride the coast.
+        ## Evening
+        The mill.
+        **Day 2 – Brackwyn**
+        Rest.
+        # Booking
+        Early.
+        """]), source: .chatGPT, calendar: calendar)
+        XCTAssertEqual(draft.stops.map(\.title), ["Day 1 – Lowmere", "Day 2 – Brackwyn"])
+        XCTAssertEqual(draft.stops.first?.text, "**Day 1 – Lowmere**\nRide the coast.\n## Evening\nThe mill.")
+        XCTAssertEqual(draft.stops.last?.text, "**Day 2 – Brackwyn**\nRest.")
+        XCTAssertTrue(draft.documents.first?.text.hasSuffix("# Booking\nEarly.") == true)
+    }
+
+    /// A trip whose conversation has sections but no days gets no stops: the sections stay in one
+    /// document, and the model may be asked. The same conversation as a project keeps its sections
+    /// as stops.
+    func testATripWithoutDaysHasNoStops() throws {
+        let reply = """
+        # Getting around
+        Trains every hour.
+        # Where to eat
+        The mill.
+        # Suggested next steps
+        Tell me your dates.
+        # Questions for you
+        How many nights?
+        """
+        let conversation = made([reply], title: "Lowmere work week")
+        let trip = try XCTUnwrap(TourDraftBuilder.draft(trip: [conversation], to: nil, source: .chatGPT, calendar: calendar))
+        XCTAssertEqual(trip.stops, [])
+        XCTAssertEqual(trip.kind, .project)
+        XCTAssertEqual(trip.method, .plain)
+        XCTAssertEqual(trip.documents.map(\.text), [reply])
+        XCTAssertTrue(trip.mayAskModel, "one conversation: the model may still find its stops")
+        XCTAssertEqual(TourDraftFlow.draft([conversation], isTrip: true, source: .chatGPT, calendar: calendar)?.stops, [])
+
+        let project = TourDraftBuilder.draft(conversation, source: .chatGPT, calendar: calendar)
+        XCTAssertEqual(project.stops.count, 4, "not a trip: sections are still stops")
+        XCTAssertEqual(TourDraftFlow.draft([conversation], source: .chatGPT, calendar: calendar)?.stops.count, 4)
+    }
+
+    /// A numbered list is no day plan: a trip does not take its items as stops.
+    func testATripDoesNotTakeANumberedListAsItsStops() throws {
+        let conversation = made(["1. The mill\n2. The bakery\n3. The pier"])
+        let trip = try XCTUnwrap(TourDraftBuilder.draft(trip: [conversation], to: nil, source: .chatGPT, calendar: calendar))
+        XCTAssertEqual(trip.stops, [])
+        XCTAssertEqual(TourDraftBuilder.draft(conversation, source: .chatGPT, calendar: calendar).stops.count, 3)
+    }
+
     func testOnlyALeadingEmojiIsTakenOff() {
         XCTAssertEqual(ExportSurvey.withoutLeadingEmoji("🧘‍♀️ 🌺 Rest"), "Rest")
         XCTAssertEqual(ExportSurvey.withoutLeadingEmoji("30 days"), "30 days")

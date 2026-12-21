@@ -295,7 +295,7 @@ final class OrgEnrolmentService: ObservableObject {
             defer { try? handle.close() }
             return try? handle.read(upToCount: OfficeSetupPackage.maximumBytes + 1) ?? Data()
         }()
-        Self.discardInboxCopy(url)
+        OpenedFileCopy.discard(url)
         guard let bytes else {
             reset()
             source = .office
@@ -303,14 +303,6 @@ final class OrgEnrolmentService: ObservableObject {
             return
         }
         openOfficePackageFile(bytes)
-    }
-
-    /// The system copies an opened file into Documents/Inbox; nothing else is ever deleted.
-    private static func discardInboxCopy(_ url: URL) {
-        guard url.deletingLastPathComponent().lastPathComponent == "Inbox",
-              let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
-              url.standardizedFileURL.path.hasPrefix(documents.standardizedFileURL.path) else { return }
-        try? FileManager.default.removeItem(at: url)
     }
 
     /// What typed text comes to before the licence path sees it (Plan CT 3a).

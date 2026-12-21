@@ -68,12 +68,14 @@ final class JobFileService: ObservableObject {
     /// Read a file the system handed over, then let go of the system's copy.
     func open(_ url: URL) {
         let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        defer {
+            if scoped { url.stopAccessingSecurityScopedResource() }
+            OpenedFileCopy.discard(url)
+        }
         // Refuse by size before reading, so a huge file is never pulled into memory.
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
         guard size <= JobFile.maximumBytes else {
             stage = .refused(JobFileValidator.Refusal.tooLarge(size).message)
-            Self.discardInboxCopy(url)
             return
         }
         guard let data = try? Data(contentsOf: url) else {
@@ -81,7 +83,6 @@ final class JobFileService: ObservableObject {
             return
         }
         handle(data: data, fileName: url.lastPathComponent)
-        Self.discardInboxCopy(url)
     }
 
     /// The pure half of `open`, for a file's bytes and name.
@@ -251,15 +252,6 @@ final class JobFileService: ObservableObject {
     }
 
     func dismiss() { stage = .idle }
-
-    /// With `LSSupportsOpeningDocumentsInPlace` off, the system copies the file into
-    /// `Documents/Inbox` before handing it over. The job ahead is what is kept; the copy is not.
-    private static func discardInboxCopy(_ url: URL) {
-        guard url.deletingLastPathComponent().lastPathComponent == "Inbox",
-              let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
-              url.standardizedFileURL.path.hasPrefix(documents.standardizedFileURL.path) else { return }
-        try? FileManager.default.removeItem(at: url)
-    }
 }
 
 extension UpcomingJob {

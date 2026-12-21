@@ -88,7 +88,7 @@ struct CloudProcessingConsentCard: View {
                             .font(.footnote).foregroundStyle(.secondary)
                         Link("Privacy Policy", destination: PublicSite.privacy)
                         Button("Allow sending this data") { consent.respond(allow: true) }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.ogProminentCompact)
                         Button("Not now") { consent.respond(allow: false) }
                             .buttonStyle(.bordered)
                     }

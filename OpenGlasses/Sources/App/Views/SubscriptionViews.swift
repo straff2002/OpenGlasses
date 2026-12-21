@@ -39,7 +39,7 @@ struct StandardPlanButtons: View {
                      : "Subscribe monthly · \(Self.pricePerPeriod(product))")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.ogProminent)
             .disabled(store.isPurchasing || store.isRestoring)
             if let terms = store.offerTerms(for: product) {
                 Text(terms.line())

@@ -141,7 +141,7 @@ class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
         let personas = Config.enabledPersonas
         let items: [CPListItem] = personas.map { persona in
             let item = CPListItem(
-                text: persona.name,
+                text: persona.displayName,
                 detailText: persona.wakePhrase.isEmpty ? nil : persona.wakePhrase,
                 image: UIImage(systemName: "person.circle")
             )

@@ -478,7 +478,7 @@ class AgentScheduler: ObservableObject {
             Config.adoptPersonaModel(persona.modelId)
             Config.setActivePresetId(persona.presetId)
             appState.llmService.refreshActiveModel()
-            personaName = persona.name
+            personaName = persona.displayName
             // Persona names are omitted rather than fingerprinted: the set is small and
             // wearer-visible, so a stable hash would not anonymise which persona was in use.
             PrivacyLog.agent(.scheduler, .personaSwitched, model: PrivacyToken(modelName: persona.modelId))

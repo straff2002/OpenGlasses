@@ -10,6 +10,8 @@ enum CameraBackendChoice: String, CaseIterable {
     case metaRayBan
     case heyCyan
     case rokidRV101
+    /// Glasses with no camera this app can reach (Plan MF P0): photos use the phone's.
+    case voiceOnly
 
     // The phone-only binary must not carry the glasses' product names (check-phone-only-artifact).
     #if !AVENKIN_PHONE_ONLY
@@ -18,6 +20,7 @@ enum CameraBackendChoice: String, CaseIterable {
         case .metaRayBan: return "Ray-Ban Meta"
         case .heyCyan: return "HeyCyan"
         case .rokidRV101: return "Rokid RV101"
+        case .voiceOnly: return "Other Bluetooth"
         }
     }
     #endif

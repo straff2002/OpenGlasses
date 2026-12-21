@@ -62,6 +62,8 @@ enum MicRoutePolicy {
         "mentra",
         // Display-tier glasses (Plan AH and the wider display class).
         "even g", "vuzix",
+        // Plan MF: Google's eyewear goes here once a real pair has shown the name it advertises. It
+        // isn't guessed; until then the wearer picks their pair (`Config.voiceOnlyGlassesName`).
     ]
 
     // Apart from the list above because `#if` cannot sit inside an array literal.
@@ -77,6 +79,11 @@ enum MicRoutePolicy {
     static func looksLikeGlasses(portName: String) -> Bool {
         let name = portName.lowercased()
         return glassesNameMarkers.contains { name.contains($0) }
+    }
+
+    /// Whether a port is the wearer's glasses: the pair they picked as theirs, or one whose name says so.
+    static func isGlasses(portName: String, chosenName: String?) -> Bool {
+        portName == chosenName || looksLikeGlasses(portName: portName)
     }
 
     /// Bluetooth-capable port types a mic can ride. On iOS 26 the glasses may
@@ -212,23 +219,31 @@ enum MicRoutePolicy {
     /// Which of the session's available inputs to prefer, as an index into
     /// `ports` (nil = leave the system default alone).
     ///
-    /// - glasses: the first Bluetooth port that looks like the glasses.
+    /// - glasses: the pair the wearer picked as theirs, else the first Bluetooth port that looks like
+    ///   the glasses.
     /// - headset: the first Bluetooth port that does NOT look like the
     ///   glasses — and **never** the glasses as a fallback, since putting
     ///   their hands-free link live is exactly what resurfaces the call
-    ///   screen this mode exists to avoid.
+    ///   screen this mode exists to avoid. The one exception is a build that offers no glasses route
+    ///   (Plan MF P0): it has no lens to protect, and its headset route is the only one that could
+    ///   ever take a pair named "glasses", so it does when no other Bluetooth mic is there.
     /// - phone: nothing.
     static func preferredInputIndex(
         for route: MicRoute,
-        ports: [(name: String, type: AVAudioSession.Port)]
+        ports: [(name: String, type: AVAudioSession.Port)],
+        chosenGlassesName: String? = Config.chosenGlassesPortName,
+        glassesRouteOffered: Bool = MicRoute.available.contains(.glasses)
     ) -> Int? {
+        let mics = ports.indices.filter { bluetoothMicPorts.contains(ports[$0].type) }
         switch route {
         case .phone:
             return nil
         case .glasses:
-            return ports.firstIndex { bluetoothMicPorts.contains($0.type) && looksLikeGlasses(portName: $0.name) }
+            return mics.first { ports[$0].name == chosenGlassesName }
+                ?? mics.first { looksLikeGlasses(portName: ports[$0].name) }
         case .headset:
-            return ports.firstIndex { bluetoothMicPorts.contains($0.type) && !looksLikeGlasses(portName: $0.name) }
+            return mics.first { !isGlasses(portName: ports[$0].name, chosenName: chosenGlassesName) }
+                ?? (glassesRouteOffered ? nil : mics.first)
         }
     }
 
@@ -244,12 +259,22 @@ enum MicRoutePolicy {
     ///
     /// Classification mirrors `preferredInputIndex` exactly: a Bluetooth mic port whose name looks
     /// like glasses is `.glasses`, any other Bluetooth mic port is `.headset`, anything else is the
-    /// phone. `nil` only for an empty list — a session with no input port has not been observed at
+    /// phone. Where no glasses route is offered a glasses port is `.headset` too, the route that took
+    /// it; called `.glasses`, it would look like a route that had slipped and be repaired forever.
+    /// `nil` only for an empty list — a session with no input port has not been observed at
     /// all, and the caller should fall back rather than assert a route nobody saw.
-    static func resolvedRoute(from ports: [(name: String, type: AVAudioSession.Port)]) -> MicRoute? {
+    static func resolvedRoute(
+        from ports: [(name: String, type: AVAudioSession.Port)],
+        chosenGlassesName: String? = Config.chosenGlassesPortName,
+        glassesRouteOffered: Bool = MicRoute.available.contains(.glasses)
+    ) -> MicRoute? {
         guard !ports.isEmpty else { return nil }
-        if preferredInputIndex(for: .glasses, ports: ports) != nil { return .glasses }
-        if preferredInputIndex(for: .headset, ports: ports) != nil { return .headset }
+        func has(_ route: MicRoute) -> Bool {
+            preferredInputIndex(for: route, ports: ports, chosenGlassesName: chosenGlassesName,
+                                glassesRouteOffered: glassesRouteOffered) != nil
+        }
+        if glassesRouteOffered, has(.glasses) { return .glasses }
+        if has(.headset) { return .headset }
         return .phone
     }
 }

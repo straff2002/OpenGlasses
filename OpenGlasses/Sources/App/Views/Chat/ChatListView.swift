@@ -13,7 +13,7 @@ struct ChatListView: View {
 
     private var store: ConversationStore { appState.conversationStore }
     private var activeProjectId: String? { appState.activePersona?.id }
-    private var activeProjectName: String? { appState.activePersona?.name }
+    private var activeProjectName: String? { appState.activePersona?.displayName }
 
     private var sortedThreads: [ConversationThread] {
         let base = (projectScoped && activeProjectId != nil)
@@ -144,7 +144,7 @@ struct ChatListView: View {
             Button { Task { await startNewChat() } } label: {
                 Label("New Chat", systemImage: "square.and.pencil")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.ogProminentCompact)
         }
     }
 
@@ -159,7 +159,7 @@ struct ChatListView: View {
             } label: {
                 Label("Unlock", systemImage: "faceid")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.ogProminentCompact)
         }
     }
 

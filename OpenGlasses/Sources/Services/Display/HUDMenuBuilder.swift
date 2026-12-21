@@ -73,7 +73,7 @@ enum HUDMenuBuilder {
         let leaves = personas.map { persona -> HUDItem in
             let active = persona.id == activeId
             return HUDItem(id: "persona:\(persona.id)",
-                           label: active ? "✓ \(persona.name)" : persona.name,
+                           label: active ? "✓ \(persona.displayName)" : persona.displayName,
                            style: active ? .primary : .secondary) {
                 onSelect(persona)
             }

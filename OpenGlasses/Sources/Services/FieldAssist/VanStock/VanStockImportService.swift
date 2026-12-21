@@ -73,12 +73,14 @@ final class VanStockImportService: ObservableObject {
     /// Read a file the system handed over, then let go of the system's copy.
     func open(_ url: URL) {
         let scoped = url.startAccessingSecurityScopedResource()
-        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        defer {
+            if scoped { url.stopAccessingSecurityScopedResource() }
+            OpenedFileCopy.discard(url)
+        }
         // Refuse by size before reading, so a huge file is never pulled into memory.
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
         guard size <= XLSXReader.maximumFileBytes else {
             stage = .refused(.workbook(.tooLarge))
-            Self.discardInboxCopy(url)
             return
         }
         guard let data = try? Data(contentsOf: url) else {
@@ -86,7 +88,6 @@ final class VanStockImportService: ObservableObject {
             return
         }
         handle(data: data, fileName: url.lastPathComponent)
-        Self.discardInboxCopy(url)
     }
 
     /// The pure half of `open`, for a file's bytes and name.
@@ -187,14 +188,5 @@ final class VanStockImportService: ObservableObject {
         stage = .idle
         takeover = nil
         baseline = nil
-    }
-
-    /// A file opened from another app arrives as a copy in the app's Inbox; it has been read, so
-    /// it goes. A file picked in place is somebody's own and is left alone.
-    private static func discardInboxCopy(_ url: URL) {
-        guard url.deletingLastPathComponent().lastPathComponent == "Inbox",
-              let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first,
-              url.standardizedFileURL.path.hasPrefix(documents.standardizedFileURL.path) else { return }
-        try? FileManager.default.removeItem(at: url)
     }
 }

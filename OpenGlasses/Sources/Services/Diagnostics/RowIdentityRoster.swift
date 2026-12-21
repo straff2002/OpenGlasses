@@ -76,6 +76,8 @@ enum RowIdentityRoster {
             .init(.picker, #"Time zone Picker options; system knownTimeZoneIdentifiers, unique identifiers"#),
         #"FieldAssistSettingsView.swift|row.parts|\.self"#:
             .init(.notARow, #"inside the expanded task Button label VStack; parts deduped by number in PartsVerifier.verify(all:) (PartsVerifier.swift:55)"#),
+        #"GlassesFamilyViews.swift|candidates|\.self"#:
+            .init(.deduplicated, #"AudioGlassesPresence.candidates appends a name only when the list does not hold it yet (AudioGlassesPresence.swift:52)"#),
         #"GoalsView.swift|model.cadenceChoices(for: goalID)|\.codeValue"#:
             .init(.picker, #"Check in Picker; fixed cadences with distinct codeValues, current one added only if missing (GoalsScreenModel.swift:217)"#),
         #"HIPAASettingsView.swift|framework.coveredSafeguards|\.self"#:

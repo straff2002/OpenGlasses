@@ -19,7 +19,7 @@ struct PersonaEntity: AppEntity, Identifiable {
 
     init(_ persona: Persona) {
         self.id = persona.id
-        self.name = persona.name
+        self.name = persona.displayName
     }
 
     var displayRepresentation: DisplayRepresentation {
@@ -43,12 +43,13 @@ struct PersonaQuery: EntityStringQuery {
     }
 
     /// Match a spoken/typed persona name (case-insensitive substring) so Siri can
-    /// resolve "ask Claude" to the Claude persona.
+    /// resolve "ask Claude" to the Claude persona. A shipped mode answers to its name in the
+    /// app's language and to its English one.
     func entities(matching string: String) async throws -> [PersonaEntity] {
         let target = string.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !target.isEmpty else { return [] }
         return Config.enabledPersonas
-            .filter { $0.name.lowercased().contains(target) }
+            .filter { [$0.displayName, $0.name].contains { $0.lowercased().contains(target) } }
             .map(PersonaEntity.init)
     }
 }
