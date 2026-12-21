@@ -276,7 +276,7 @@ struct SettingsIndexDestinationScreen: View {
             #if AVENKIN_PHONE_ONLY
             return hidden
             #else
-            return AnyView(EvenDisplaySettingsView())
+            return AnyView(EvenDisplaySettingsView(appState: appState))
             #endif
         case .templeTaps:
             #if AVENKIN_PHONE_ONLY

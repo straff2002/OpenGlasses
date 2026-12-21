@@ -96,7 +96,7 @@ struct OrgEnrolmentSheet: View {
                     }
                 }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
 
         case .fetching(let host):
             VStack(spacing: 12) {
@@ -136,7 +136,7 @@ struct OrgEnrolmentSheet: View {
                     Text("This phone is now managed by this organisation. Settings it locks aren't shown; Settings › Organisation lists what it sets, and that is also where the profile can be removed.")
                 }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
 
         case .failed(let message):
             List {
@@ -148,7 +148,7 @@ struct OrgEnrolmentSheet: View {
                     }
                 }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
         }
     }
 }
@@ -273,7 +273,7 @@ struct OrgProfileReviewList: View {
                 }
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
     }
 
     /// A move (another organisation's profile is in force): what leaving it does — Remove Profile's
@@ -955,6 +955,6 @@ struct OrgModelKeyPage: View {
                 Text("Field Assist will say the administrator needs to finish setting up this phone until the key is in.")
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
     }
 }

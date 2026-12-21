@@ -384,6 +384,7 @@ private struct StockScanLinePicker: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .ogFormStyle()
         .searchable(text: $search)
         .navigationTitle("Which line is this?")
         .navigationBarTitleDisplayMode(.inline)

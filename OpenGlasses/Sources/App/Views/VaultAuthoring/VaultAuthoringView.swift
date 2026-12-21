@@ -222,7 +222,7 @@ struct PublishingCheckSheet: View {
                     Button("Export anyway") { onExport() }
                 }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
             .navigationTitle("Before you publish")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

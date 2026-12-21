@@ -95,6 +95,19 @@ final class ExperimentalFeatureTests: XCTestCase {
         for area in ExperimentalArea.allCases { XCTAssertFalse(area.title.isEmpty) }
     }
 
+    /// The text says what a feature does, never how finished it is (owner, 2026-12-20). The header is
+    /// the only word on that.
+    func testTheWordsSayWhatEachFeatureDoes() throws {
+        let hedges = ["until tuned", "until it is tuned", "being worked on", "stop working", "untested", "not yet tested"]
+        let views = try XCTUnwrap(SourceTree.appSource("App/Views/ExperimentalFeatureViews.swift"))
+        for hedge in hedges {
+            for feature in ExperimentalFeature.allCases {
+                XCTAssertFalse(feature.info.lowercased().contains(hedge), "\(feature.rawValue): \(hedge)")
+            }
+            XCTAssertFalse(views.mentions(hedge), hedge)
+        }
+    }
+
     func testEveryMetaFeatureIsInTheListUnderTheNameItsSwitchHas() throws {
         XCTAssertEqual(Set(ExperimentalFeature.allCases.compactMap(\.metaFeature)),
                        Set(DATExperimentalPolicy.Feature.allCases))

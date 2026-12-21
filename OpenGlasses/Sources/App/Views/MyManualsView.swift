@@ -207,7 +207,7 @@ struct MyManualsView: View {
                         if let notice = store.purchaseError ?? store.restoreMessage { Text(notice).font(.caption) }
                     }
                 }
-                .diagnosticScreen().navigationTitle("Upload manual")
+                .ogFormStyle().navigationTitle("Upload manual")
                     .toolbar { ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel") { upload.discard(); pendingUpload = nil }
                     } }
@@ -389,7 +389,7 @@ private struct MyManualsPurchaseView: View {
                     Text(MyManualsPaywallCopy.disclosure).font(.footnote)
                 }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
             .navigationTitle("My Manuals plans")
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
             .task { if store.myManualsProducts.isEmpty { await store.loadProducts() } }

@@ -76,7 +76,7 @@ struct ManualPickerView: View {
                 }
                 if let notice { Text(notice).foregroundStyle(.secondary) }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
             .navigationTitle("My Manuals")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
