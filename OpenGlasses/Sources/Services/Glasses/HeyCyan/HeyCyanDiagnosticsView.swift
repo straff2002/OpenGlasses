@@ -41,6 +41,7 @@ struct HeyCyanDiagnosticsView: View {
             microphoneSection
             logSection
         }
+        .ogFormStyle()
         .navigationTitle("Glasses check")
         .onAppear {
             strategy = session.captureStrategy

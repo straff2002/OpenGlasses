@@ -523,7 +523,7 @@ struct TierModelDetailPicker: View {
                 )
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle(tier.displayName)
     }
 
@@ -730,7 +730,7 @@ struct SmartRoutingView: View {
                 Text("Fallback keeps a turn alive across model limits; narration keeps you informed when it happens.")
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Smart Routing")
     }
 }
@@ -979,7 +979,7 @@ struct HardwarePrivacyView: View {
                 Text("Applies to saved conversations and the things you asked to be remembered. Kept forever unless you choose otherwise — this is your own record, and the app will not decide to delete it for you. Anything older than the period you pick is deleted for real, not hidden, next time the app opens or comes back to the foreground. Memories you gave an expiry to are removed when that expiry passes, whatever this is set to.")
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Hardware & Privacy")
     }
 }

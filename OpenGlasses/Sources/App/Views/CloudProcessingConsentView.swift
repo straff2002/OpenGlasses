@@ -157,7 +157,7 @@ struct CloudProcessingSettingsView: View {
                 }
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Cloud AI Sharing")
         .onAppear { services = CloudServiceFactsProvider.current() }
     }

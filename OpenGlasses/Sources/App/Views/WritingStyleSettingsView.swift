@@ -57,7 +57,7 @@ struct WritingStyleSettingsView: View {
                 }
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Your style")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -106,7 +106,7 @@ struct DraftCloudConsentSheet: View {
                     }
                 }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
             .navigationTitle("Use \(target.providerName) to write drafts?")
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom) {

@@ -51,7 +51,7 @@ struct WebSourcesButton: View {
                         }
                     }
                 }
-                .diagnosticScreen()
+                .ogFormStyle()
                 .navigationTitle("Sources")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {

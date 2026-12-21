@@ -184,7 +184,7 @@ struct CoachingStepEditor: View {
                 }
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Coaching step")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
