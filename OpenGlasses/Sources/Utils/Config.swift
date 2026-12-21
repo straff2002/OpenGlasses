@@ -4401,6 +4401,10 @@ struct Config {
     /// (`DisplaySettingsPlacement`). Never cleared.
     @UserDefaultsBacked("displayGlassesSeen", default: false) static var displayGlassesSeen: Bool
 
+    /// Meta AI has registered this app at least once. Never cleared: it tells a phone whose Meta link
+    /// hasn't been read yet from one that has never had Meta's glasses (Plan MF P0).
+    @UserDefaultsBacked("hasRegisteredWithMeta", default: false) static var hasRegisteredWithMeta: Bool
+
     /// Plan KP §8 rule 5: while another app has the Display, the first answer spoken is followed
     /// once by "Your display's busy…" (once per stretch). On by default (decision 9).
     @UserDefaultsBacked("displayBusyHintEnabled", default: true) static var displayBusyHintEnabled: Bool

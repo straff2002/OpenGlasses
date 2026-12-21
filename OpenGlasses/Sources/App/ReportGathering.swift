@@ -89,6 +89,9 @@ extension AppState {
             glasses.heyCyan = HeyCyanGlassesSession.shared.reportRecord(
                 cameraIsTheseGlasses: GlassesFamily.cameraBuiltFor == .heyCyan)
         }
+        glasses.audioGlasses = AudioGlassesReportRecord(
+            ports: BluetoothAudioPortMonitor.shared.ports, chosenName: Config.chosenGlassesPortName,
+            familyChosen: GlassesFamily.chosen == .voiceOnly, metaLinkConnected: isConnected)
         return glasses
         #endif
     }

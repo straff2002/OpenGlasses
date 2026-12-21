@@ -269,7 +269,7 @@ struct MCPServerEditorView: View {
                     Text("Authentication (Optional)")
                 } footer: {
                     if authKind == .oauth {
-                        Text("This server uses OAuth. Automated sign-in is coming; for now paste an access token here as a Bearer value.")
+                        Text("This server uses OAuth. Paste an access token here as a Bearer value.")
                     } else {
                         Text("Most MCP servers require a Bearer token or API key in the Authorization header.")
                     }

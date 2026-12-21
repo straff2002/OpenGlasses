@@ -1,11 +1,12 @@
 # Plan MF — Google's Android XR Glasses (a headset on the iPhone now, an adapter slot for later)
 
-**Status:** 📝 Drafted 2026-11-17, revised 2026-12-12 after the launch — nothing implemented. The
-glasses went on sale 10 December and Google has said an iOS SDK is in development for 2027, so the
-plan now has a connector for each Meta seam (§ Connector map). P0, P1a and P2a can be built now; P1
+**Status:** 🚧 P0 built 2026-12-20 on `feat/mf-voice-only-glasses`, with a "voice only" choice of
+glasses beside it; nothing heard through a real pair yet (§ P0 as built). Drafted 2026-11-17, revised
+2026-12-12 after the launch. The glasses went on sale 10 December and Google has said an iOS SDK is in development for 2027, so the
+plan now has a connector for each Meta seam (§ Connector map). P1a and P2a can be built now; P1
 needs a pair, ours or a tester's running P1a's check; the device half of P1b follows P1; P2b waits
 for the SDK to be published; P3 is a decision about Plan [BA](BA-android-port.md), not a build.
-9 decisions open.
+7 decisions open (2 and 3 were taken with P0).
 **Track:** every channel; P0 touches the phone-only store build as well as the glasses build.
 **Builds on:**
 - Plan [CQ](CQ-third-party-glasses-backends.md) P0/P1: `GlassesTier` + `GlassesTierPolicy`, the
@@ -130,6 +131,35 @@ suites):
 - the glasses build's Headset route is unchanged;
 - the false-positive corpus still passes;
 - the support report line carries no more than name and port type.
+
+#### P0 as built (2026-12-20)
+
+The owner asked for these glasses to be pickable the way HeyCyan's are, so P0 came with a third answer
+to Plan [OC](OC-glasses-family-choice.md)'s "Which glasses": **Other Bluetooth glasses**, voice only. It
+is for any pair that is a headset to the iPhone and nothing more to us, so it names no maker
+(decision 5). Photos use the phone's camera, and nothing of Meta's starts by itself while it is chosen.
+
+- **`AudioGlassesPresence`** and `BluetoothAudioPortMonitor`. The reading takes the Bluetooth devices the
+  audio session can see in *both* directions, because hands-free devices aren't listed as inputs while
+  the app waits on the phone's own mic.
+- **The wearer picks their pair** when its name doesn't say "glasses" (`Config.voiceOnlyGlassesName`).
+  The marker slot stays an empty comment until P1, and the choice works without it. `MicRoutePolicy`
+  treats the picked pair as the glasses' mic, ahead of a name match, and not as a headset.
+- **The store build's Headset route** takes a pair named "glasses" when no other Bluetooth mic is there
+  (decision 3a). The route read back is Headset too, so a turn doesn't try to repair it.
+
+Where it differs from the draft above:
+- The pill says "Voice-only glasses", not the device's name, which would overflow the card.
+- With Meta's glasses chosen, the pill appears only on a phone Meta AI has never registered this app on.
+  Where Meta's glasses were added before, the existing pill and its hint stand: at every launch the
+  Meta link hasn't been read yet, and the card would flash the wrong words.
+- With no pair in view the card says nothing, because iOS names only the device playing now. Glasses
+  connected behind a pair of earbuds aren't "away".
+- The support report says how the pair was known and which kinds of port it has, but **not its name**.
+  People name their devices after themselves, and the report's rule is fixed words only. P1a, which
+  needs the name, has to ask for it on its own screen.
+
+Owed: a look on a phone with any Bluetooth headset picked as the glasses, then P1 with a real pair.
 
 ### P1a — a check any wearer with a pair can run (buildable now; decision 9)
 
@@ -362,9 +392,9 @@ that accounts for the projected model:
 1. **Buy a pair now?** Recommended: one pair, any frame; they are on sale since 10 December. P1a
    lets a tester take the first readings, but the echo path, the iPhone 17 HFP issue and P1b's
    device half want a pair we can hold, and no emulator stands in for iOS.
-2. **Ship P0 before the pair arrives?** Recommended: yes. It fixes the "no glasses added" card for
+2. **Ship P0 before the pair arrives?** Taken 2026-12-20 as recommended: yes. It fixes the "no glasses added" card for
    Ray-Ban Meta Audio owners today, and the marker slot stays empty until P1.
-3. **The store-build mic fallback.** (a) Recommended: the Headset route takes a glasses-named port
+3. **The store-build mic fallback.** Taken 2026-12-20 as recommended, (a). (a) Recommended: the Headset route takes a glasses-named port
    only when it is the only Bluetooth mic. (b) Offer the Glasses mic route in the phone-only build
    for non-Meta glasses. (c) Leave it, and wait to see whether the advertised name contains
    "glasses".
@@ -388,8 +418,8 @@ that accounts for the projected model:
 
 ## Phases
 
-- **P0** — audio-only presence, the session card, the store-build mic fallback, the marker slot.
-  One PR, headless, with its strings synced in the catalog PR that follows.
+- **P0** — built 2026-12-20: audio-only presence, the session card, the store-build mic fallback, the
+  marker slot, and the voice-only choice of glasses. One PR, headless, with its strings synced in the catalog PR that follows.
 - **P1a** — the check screen and its report. One PR; pure report and flow first, strings synced in the
   catalog PR that follows.
 - **P1** — device pass, from a tester's check report and then a pair of our own; fill the marker and

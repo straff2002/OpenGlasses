@@ -4,8 +4,10 @@ import Foundation
 ///
 /// A family is a way of connecting and a set of abilities, not a model: "Meta" is every pair that
 /// reaches the app through Meta AI and its SDK; "HeyCyan" is every pair that speaks the HeyCyan
-/// Bluetooth protocol and is connected by this app itself. Another family (Rokid, Android XR) is
-/// one more case and one more descriptor here; the screens read the descriptor, not the case.
+/// Bluetooth protocol and is connected by this app itself; "voice only" is every pair that is a
+/// Bluetooth headset to this iPhone and nothing more to us, which is what Google's eyewear and Ray-Ban
+/// Meta Audio are today (Plan MF P0). Another family (Rokid, or Google's once it has an iPhone SDK)
+/// is one more case and one more descriptor here; the screens read the descriptor, not the case.
 ///
 /// **Storage.** The answer is kept on the existing `cameraBackend` key through
 /// `CameraBackendChoice` rather than a key of its own: the camera backend *is* the family today,
@@ -22,6 +24,7 @@ import Foundation
 enum GlassesFamily: String, CaseIterable, Sendable, Identifiable {
     case meta
     case heyCyan
+    case voiceOnly
 
     var id: String { rawValue }
 
@@ -29,6 +32,7 @@ enum GlassesFamily: String, CaseIterable, Sendable, Identifiable {
         switch choice {
         case .metaRayBan: self = .meta
         case .heyCyan: self = .heyCyan
+        case .voiceOnly: self = .voiceOnly
         }
     }
 
@@ -37,6 +41,7 @@ enum GlassesFamily: String, CaseIterable, Sendable, Identifiable {
         switch self {
         case .meta: return .metaRayBan
         case .heyCyan: return .heyCyan
+        case .voiceOnly: return .voiceOnly
         }
     }
 
@@ -54,6 +59,9 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
         /// Chosen and connected over Bluetooth by this app, only when the wearer presses Connect,
         /// and only while the app is open.
         case bluetoothFromThisApp
+        /// Paired in the iPhone's Bluetooth settings, like any headset. iOS connects them; this app
+        /// only hears and speaks through them.
+        case iPhoneBluetooth
     }
 
     /// Whether any model of the family can draw on a lens.
@@ -109,6 +117,11 @@ struct GlassesFamilyDescriptor: Equatable, Sendable {
                 connection: .bluetoothFromThisApp, lens: .none,
                 setupSteps: [.closeTheirOwnApp, .pairAudioInBluetoothSettings, .scanAndConnect, .testPhoto],
                 usesMetaSDK: false, reconnectsByItself: false, testedByUs: false)
+        case .voiceOnly:
+            return GlassesFamilyDescriptor(
+                family: .voiceOnly, capabilities: .unavailable, connection: .iPhoneBluetooth, lens: .none,
+                setupSteps: [.pairAudioInBluetoothSettings],
+                usesMetaSDK: false, reconnectsByItself: true, testedByUs: false)
         }
     }
 
@@ -198,6 +211,7 @@ extension GlassesFamily {
         switch self {
         case .meta: return String(localized: "Meta glasses")
         case .heyCyan: return String(localized: "HeyCyan glasses")
+        case .voiceOnly: return String(localized: "Other Bluetooth glasses")
         }
     }
 
@@ -208,6 +222,8 @@ extension GlassesFamily {
             return String(localized: "Linked through the Meta AI app.")
         case .heyCyan:
             return String(localized: "Glasses that work with the HeyCyan app.")
+        case .voiceOnly:
+            return String(localized: "Voice only, for glasses that connect to this iPhone like a headset.")
         }
     }
 }
@@ -216,6 +232,9 @@ extension GlassesFamilyDescriptor {
     /// What the glasses can do, one plain line each, for the choice and the glasses screen.
     var abilityLines: [String] {
         var lines: [String] = []
+        if connection == .iPhoneBluetooth {
+            lines.append(String(localized: "You talk and listen through the glasses. Photos and video use this iPhone's camera."))
+        }
         if streamsLiveVideo {
             lines.append(String(localized: "Live video and photos."))
         } else if photosTakeSeconds {
@@ -225,6 +244,9 @@ extension GlassesFamilyDescriptor {
         switch lens {
         case .someModels:
             lines.append(String(localized: "An in-lens display on the models that have one."))
+        // Said of glasses we know to have none. "Any other pair" may have a lens this app can't reach.
+        case .none where connection == .iPhoneBluetooth:
+            break
         case .none:
             lines.append(String(localized: "No in-lens display."))
         }
@@ -233,6 +255,8 @@ extension GlassesFamilyDescriptor {
             lines.append(String(localized: "Connected through the Meta AI app; they reconnect by themselves."))
         case .bluetoothFromThisApp:
             lines.append(String(localized: "Connected from this app when you press Connect, and only while the app is open."))
+        case .iPhoneBluetooth:
+            lines.append(String(localized: "Connected in the iPhone's Settings › Bluetooth, not from this app."))
         }
         return lines
     }

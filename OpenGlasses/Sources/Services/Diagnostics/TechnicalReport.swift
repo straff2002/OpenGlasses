@@ -75,6 +75,8 @@ struct TechnicalReport {
         /// HeyCyan glasses, while that family is chosen (Plan OC): readings, counts, typed
         /// reasons and the hex frame log, never an identifier (`HeyCyanReport`).
         var heyCyan: HeyCyanReportRecord?
+        /// Glasses that are only a Bluetooth headset (Plan MF P0): fixed words, never their name.
+        var audioGlasses: AudioGlassesReportRecord?
 
         enum Link {
             case connected(battery: Int?, hasDisplay: Bool)
@@ -185,6 +187,7 @@ extension TechnicalReport {
         lines += MotionProbeLedger.lines(for: glasses.motionProbe, word: TechnicalWord.motionProbeError)
         lines += CaptureButtonLedger.lines(for: glasses.captureButton, timeZone: timeZone)
         lines += HeyCyanReport.lines(for: glasses.heyCyan)
+        lines += [glasses.audioGlasses?.line].compactMap { $0 }
         return lines
     }
 

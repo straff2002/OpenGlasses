@@ -363,7 +363,7 @@ enum SettingsIndex {
                    in: .intelligence, opens: .screen(.agenticFeatures), gate: agentic),
             setting("let-agents-see", String(localized: "Let Agents See"), in: .intelligence,
                     on: .screen(.agenticFeatures), gate: agentic + [.agentMode]),
-            setting("run-on-device-model", String(localized: "Run On-Device Model (experimental)"),
+            setting("run-on-device-model", String(localized: "Run On-Device Model"),
                     String(localized: "MLX, local, on-device", comment: "Settings search keywords, comma-separated"),
                     in: .intelligence, on: .screen(.agenticFeatures), gate: agentic + [.agentMode]),
             setting("look-up-tools", String(localized: "Look Up Tools on Demand"),
