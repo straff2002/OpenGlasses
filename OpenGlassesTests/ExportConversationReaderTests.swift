@@ -106,8 +106,14 @@ final class ExportConversationReaderTests: XCTestCase {
         let claude = try readOK(try Fixtures.claudeSurveySingle())
         XCTAssertEqual(claude.kind, .claude)
         XCTAssertEqual(claude.skipped, 1)
-        XCTAssertEqual(claude.conversations, chatGPT.conversations,
+        // Each layout keeps its own id (ChatGPT's conversation_id, Claude's uuid); the rest is the same.
+        func withoutIds(_ conversations: [ExportConversation]) -> [ExportConversation] {
+            conversations.map { var copy = $0; copy.exportId = nil; return copy }
+        }
+        XCTAssertEqual(withoutIds(claude.conversations), withoutIds(chatGPT.conversations),
                        "the same planted conversations, titles, times and turns, whichever layout")
+        XCTAssertEqual(claude.conversations.compactMap(\.exportId).count, claude.conversations.count, "a Claude conversation lost its uuid")
+        XCTAssertEqual(chatGPT.conversations.compactMap(\.exportId).count, chatGPT.conversations.count, "a ChatGPT conversation lost its id")
     }
 
     func testClaudeTextComesFromItsTextBlocks() throws {
