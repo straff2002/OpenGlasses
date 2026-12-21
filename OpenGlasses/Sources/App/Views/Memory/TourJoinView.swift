@@ -236,7 +236,7 @@ struct ImportedTourSummaryView: View {
                 }
             }
         }
-        .navigationTitle(Text(verbatim: persona?.name ?? ""))
+        .navigationTitle(Text(verbatim: persona?.displayName ?? ""))
         .navigationBarTitleDisplayMode(.inline)
         .ogFormStyle()
     }

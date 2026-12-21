@@ -131,7 +131,7 @@ enum TourDraftFlow {
         let stops = joined.assistantImport?.joins.last?.stopIds.count ?? 0
         PrivacyLog.transfer(.assistantImport, .joined, operation: PrivacyToken(choice.rawValue),
                             count: newIds.count, total: stops)
-        return Joined(personaId: personaId, name: persona.name, joinId: joinId, documents: newIds.count,
+        return Joined(personaId: personaId, name: persona.displayName, joinId: joinId, documents: newIds.count,
                       stops: stops, notSaved: addition.documents.count - newIds.count)
     }
 

@@ -74,7 +74,7 @@ enum TourJoin {
                 match = .importedForPlace
             } else if let record, conversations.contains(where: record.holds) {
                 match = .importedForPlace
-            } else if let place, ([persona.name] + plan.stops.map(\.title)).contains(where: { names($0, place: place) }) {
+            } else if let place, ([persona.displayName] + plan.stops.map(\.title)).contains(where: { names($0, place: place) }) {
                 match = .namesPlace
             } else if let tripDates, let tourDates = dates(of: plan, calendar: calendar),
                       overlap(tourDates, tripDates, calendar: calendar) {
@@ -82,7 +82,7 @@ enum TourJoin {
             } else {
                 match = .other
             }
-            return (Choice(personaId: persona.id, name: persona.name, plan: plan, match: match), index)
+            return (Choice(personaId: persona.id, name: persona.displayName, plan: plan, match: match), index)
         }
         return listed.sorted { a, b in
             a.choice.match != b.choice.match ? a.choice.match < b.choice.match : a.age > b.age
@@ -162,8 +162,8 @@ enum TourJoin {
         }
         if let best, let plan = best.persona.tour {
             let adding = newConversations(conversations, source: source, joining: plan).count
-            return adding == 0 ? .allIn(personaId: best.persona.id, name: best.persona.name)
-                : .adds(personaId: best.persona.id, name: best.persona.name, conversations: adding)
+            return adding == 0 ? .allIn(personaId: best.persona.id, name: best.persona.displayName)
+                : .adds(personaId: best.persona.id, name: best.persona.displayName, conversations: adding)
         }
         guard let key = destinationKey.map(ExportSurvey.foldedName),
               let match = joinable.last(where: { $0.tour?.assistantImport?.destinations.contains(key) == true })
