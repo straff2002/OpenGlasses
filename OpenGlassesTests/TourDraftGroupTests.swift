@@ -40,6 +40,13 @@ final class TourDraftGroupTests: XCTestCase {
         try XCTUnwrap(TourDraftFlow.draft(conversations, tripTo: place, source: .chatGPT, calendar: calendar))
     }
 
+    /// For a trip the list is no plan: after the two day plans, it ranks with the conversation
+    /// that has none, and the newer of those comes first.
+    func testForATripOnlyDayPlansRank() {
+        XCTAssertEqual(TourDraftBuilder.bestPlanFirst([list, shortPlan, plan, chatter], calendar: calendar, byDay: true)
+            .map(\.id), [2, 1, 3, 0])
+    }
+
     func testTheBestPlanComesFirst() {
         let expected = [2, 1, 0, 3]
         XCTAssertEqual(TourDraftBuilder.bestPlanFirst([list, shortPlan, plan, chatter], calendar: calendar).map(\.id), expected,
@@ -65,7 +72,7 @@ final class TourDraftGroupTests: XCTestCase {
             .init(name: "Quillhaven weather", text: "Mild.\n\nWindy in June.", writtenOn: date("2026-04-10T09:01:30Z")),
         ], "the plan's own notes, then each other conversation, oldest first")
         XCTAssertFalse(made.mayAskModel, "the model is asked about one conversation only")
-        XCTAssertEqual(made.conversationIDs, [2, 1, 0, 3])
+        XCTAssertEqual(made.conversationIDs, [2, 1, 3, 0], "ranked by the trip's rule: the list is no plan")
     }
 
     func testNoReplyIsLostAndNoWearersWordIsKept() throws {
