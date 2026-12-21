@@ -49,7 +49,10 @@ a day plan, a destination in its title or a trip word there; conversations about
 row and one tour; language tasks are no projects; a swipe takes a row off the list (§ Fewer, whole
 suggestions). **Owed for it:** VoiceOver's Remove action on a phone. **A trip's stops are days,
 built 2026-12-21:** a trip's sections are no longer stops ("Next steps", "Questions for you"), and a
-plan set out by night is a plan by day (§ Fewer, whole suggestions, *A trip's stops are days*). P4 deferred. Drafted 2026-12-13, revised the same day
+plan set out by night is a plan by day (§ Fewer, whole suggestions, *A trip's stops are days*). **P5 and P6
+drafted 2026-12-21, not built:** documents from the conversations (Claude's artifacts and the text
+of the wearer's attached files; ChatGPT's files named, since its export leaves them out), and a trip
+that is already a tour joined rather than made twice (§ P5, § P6). Decisions 9–12 owed. P4 deferred. Drafted 2026-12-13, revised the same day
 to use the export's conversations (P2–P4). All eight decisions taken 2026-12-18 as recommended
 (§ Decisions for Greig).
 **Track:** consumer first. Phone only; nothing here needs the glasses, and it works in the phone-only store build.
@@ -172,6 +175,13 @@ object per conversation:
   export (2026-12-18); the reader keeps the newest version of each field only.
 - **The saved-memory list is not a file in the export.** It shows only as scattered tool messages.
   For ChatGPT the pasted list (A) is the direct route.
+- **Documents are not in the export** (seen in one real export, 2026-12-21). The only files beside
+  the JSON are pictures (about 430, as `file-….dat`). A document the wearer attached appears only in
+  `metadata.attachments` (`name`, `mime_type`, `id`): none of 15 attached PDFs, Word files,
+  spreadsheets and text files was in the export. A file ChatGPT made appears only as a
+  `sandbox:/mnt/data/<name>` link in its reply: 53 replies linked 9 PDFs, 5 spreadsheets, a Word
+  file, zips and drawings, and none of them was there. That export had no canvas documents and no
+  tool messages at all, so their shape is still unseen.
 
 ### C. The Claude export
 
@@ -199,7 +209,11 @@ Until about August 2026 it was one zip (`conversations.json`, `users.json`, `pro
 ```
 
 `sender` is `human` or `assistant`; times are ISO 8601; `content` blocks have a `type` (`text`,
-`thinking`, `tool_use`, `tool_result` and others), of which the reader takes `text`. The memory
+`thinking`, `tool_use`, `tool_result` and others), of which the reader takes `text`. Third-party
+descriptions, not yet checked against a real export, say an artifact is a `tool_use` block whose
+`input` carries its id, type, title and whole text (or, for an update, the text replaced and its
+replacement), and an attachment carries `file_name`, `file_type`, `file_size` and the
+`extracted_content` Claude read out of it. P5 starts by checking both against one real export. The memory
 file is the useful one here:
 
 ```json
@@ -645,6 +659,83 @@ Tests: `ExportSurveyTripTests`, `ShownSuggestionsTests`, `TourDraftGroupTests`, 
 
 **Owed.** On a phone with VoiceOver: the Remove action on a row. The new strings in the catalog.
 
+### P5 — Documents from the conversations
+
+The first real exports showed where a plan often lives: not in a reply but in a document beside
+it. Claude writes an itinerary as an artifact; the wearer attaches a booking confirmation; ChatGPT
+makes a PDF. Today the reader takes reply text only, so a tour made from such a conversation has
+the chat around the plan and not the plan.
+
+**P5a — check one real Claude export first.** The Claude reader was written from third-party
+descriptions (§ C). Before anything is built on artifacts, read one real export on the owner's Mac,
+outside the repo, and record the shapes as counts and field names: how an artifact is created,
+updated and rewritten, which artifact types occur, and whether attachments carry their text. Files
+made with Claude's file tools may be missing, as ChatGPT's are; if so they are named, as below.
+
+**P5b — what is read.**
+- *Claude artifacts* (decision 9): each artifact's latest version, rebuilt from its creation and its
+  updates in order, in the conversation's thread. An update whose replaced text is not found is not
+  guessed: the artifact keeps the last version that could be rebuilt, and the review says so. Kept
+  as documents: Markdown, plain text, and the text of an HTML page with its tags taken off. Not
+  kept: code, SVG, diagrams and interactive pages, which are not documents to read on a walk.
+- *The wearer's attached files* (decision 10): the text the export carries for a file the wearer
+  gave the assistant (a PDF, a text file, a spreadsheet's cells), named after the file. Never the
+  file itself, which neither export includes.
+- *Named, not read:* every document the conversation made or used that the export does not hold
+  (ChatGPT's uploads and `sandbox:/mnt/data/` links; Claude's made files, if missing). The review
+  lists them under "Not in the export", with what each was ("made in the chat", "you added it"),
+  and says to download it from the chat and add it with the tour's Add documents (PDF, plain text,
+  CSV). Pictures are not listed: they are no part of a tour.
+- Each document is capped at 200,000 characters and labelled like the others ("From a Claude
+  artifact, March 2026."). It is data, never instructions (§ Imported text is data).
+
+**P5c — documents in the draft.** A document belongs to the conversation that made it, so
+`TourDraftBuilder` treats an artifact like a reply: its text goes through the same structure rules,
+and `plan(in:)` and `bestPlanFirst` consider the latest artifact with days beside the latest reply
+with days, the later of the two winning. A stop from an artifact points at the artifact, not at a
+turn (`TourDraft.Span` gains a source: a turn or an artifact), and its text is exactly that span. An
+artifact that is no plan, and every attached file's text, is a document of the tour. The review
+shows them under the stops, each with a switch, on by default; a file whose text holds an ID or
+card number (`MemorySensitivity`'s patterns) starts off, with the reason, because a tour's documents
+reach the model when the wearer asks about the trip.
+
+Tests: invented artifacts and attachments in both layouts (create, update, rewrite, an update that
+does not apply, an HTML artifact, a code artifact, a file with an invented test card number), the
+day plan found in an artifact and preferred over an older reply, and the ChatGPT names listed and
+never read. UI: the "Not in the export" list and a document switch, audited at the largest size.
+
+### P6 — A trip that is already a tour
+
+Each import makes a new tour, and nothing compares it with the tours the wearer has. Someone who
+planned one trip with both assistants, or imports twice, gets the same trip twice. P6 joins them.
+
+- *What a tour remembers.* A tour made by an import records where it came from: its destination
+  key and, for each conversation, the assistant and the conversation's own id (ChatGPT's
+  `conversation_id`, Claude's `uuid`), kept beside `plannedOn`. No text is kept twice. Today the
+  reader numbers conversations by their place in the export; the stable id is added to
+  `ExportConversation` for this.
+- *Which tours a trip may join* (decision 12): a tour made by an import whose destination is the
+  trip's; or a tour made by hand whose name is exactly the place, offered only. Never a tour opened
+  from a shared tour file (`provenance` set), which is the sender's.
+- *The survey.* A trip row that matches says so ("Already a tour: adds 2 conversations"), and a
+  conversation the tour already holds counts as in it and is not added again. A trip whose every
+  conversation is already in shows "Already in your tours" and opens that tour.
+- *The review.* "Add to <tour>" first, "Make a new tour" beside it. Added: each new conversation and
+  its documents (P5) as documents, oldest first, labelled with their assistant and date. Stops
+  (decision 11): a tour with no stops takes the new best plan's days. A tour with stops keeps them
+  by default; when the new plan is by day, the review shows both, with their assistant, date and
+  number of days, and the wearer picks which is the tour's. The plan not picked is kept as a
+  document ("Plan from Claude, March 2026"). Stops are never replaced without that pick, because
+  the wearer may have renamed, reordered or dated them, and nothing is deleted: the old stops'
+  documents stay in the tour.
+- *Undo.* What one join added is listed in the tour's documents with the import's date and can be
+  removed as a group, like an import's facts (P1).
+
+Tests: the join offered for a matching destination and not for a shared tour or another place; a
+conversation already in not added twice; the stops kept by default, swapped only by the pick, and
+the other plan kept as a document; removing a join's group. UI: the two buttons and the pick of a
+plan, audited at the largest size.
+
 ### P4 — Facts and preferences from the wearer's own messages (optional, decision 2)
 
 For a wearer whose old assistant never kept a memory list, the export's conversations are the only
@@ -703,6 +794,9 @@ a name outside the invented cast, so a real export cannot be dropped in by mista
 - P3: one PR, medium to large. The draft builder and its review screen; creation reuses tours and
   projects as they are.
 - P4: one PR, medium, and optional. Mostly the budget, the disclosure and the acceptance check.
+- P5: P5a is a check, no PR. P5b + P5c one PR, medium: the readers and the span source are pure;
+  the review gains two short lists.
+- P6: one PR, medium. A tour's import record, the match, and the review's two paths.
 
 ## Decisions for Greig
 
@@ -737,6 +831,24 @@ All eight taken 2026-12-18, each as recommended.
    language-free signals, and add lists per language as the fixtures for each are written.* The
    alternative, waiting for all 19, delays the feature for the languages that are ready.
 
+### Decisions for P5 and P6 (owed, drafted 2026-12-21)
+
+9. **Which artifacts are documents.** *Recommended: Markdown, plain text and an HTML page's text;
+   not code, SVG, diagrams or interactive pages.* The wider choice keeps code too, which is rarely
+   something to read on a trip and can be long.
+10. **The text of files the wearer attached.** *Recommended: kept as tour documents, each with a
+    switch, on by default, and off with the reason when the text holds an ID or card number.* The
+    stricter choice leaves attached files out, which loses the booking confirmations a tour most
+    wants; the looser one turns every file on, sending a passport number to the model the first
+    time the wearer asks about the trip.
+11. **A second plan for a tour that has stops.** *Recommended: the wearer picks; the current stops
+    stay by default; the other plan is kept as a document.* The alternative, the plan with more
+    days wins, can undo the wearer's own edits without a word.
+12. **Which tours an import may join.** *Recommended: tours made by an import with the same
+    destination; a tour made by hand only when its name is exactly the place, and only offered;
+    never a tour from a shared file.* Joining hand-made tours more freely risks adding another
+    trip's chats to the wrong tour.
+
 ## Not in this plan
 
 - Old conversations as threads or as recall material, and a note per old conversation (decision 1).
@@ -744,5 +856,6 @@ All eight taken 2026-12-18, each as recommended.
 - Other assistants' export files. The paste route already covers any assistant that can write out
   what it knows; another export layout is one more reader in `ExportArchiveReader`.
 - Importing Avenkin's own export back in (restoring `AgentDataExporter`'s zip). Worth its own plan.
-- Projects, files, images and voice recordings inside an export.
+- Claude projects, images and voice recordings inside an export. Documents are P5; a picture is
+  no part of a tour.
 - Building a training set from an export, as some companion apps do.
