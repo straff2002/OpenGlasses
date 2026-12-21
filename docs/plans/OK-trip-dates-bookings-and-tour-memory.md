@@ -1,6 +1,6 @@
 # Plan OK — Trip Dates, Bookings and Tour Memory (date a whole trip at once, read flights and stays from what the wearer adds, remind them in time, and keep what they say for the trip with the trip)
 
-**Status:** 🚧 P0 merged 2026-12-21 (PR 1498, f49f72c3d): `TourBooking` on `TourPlan` (not sent with a tour yet), "Trip starts on" and "Move the trip" as pure edits, the Wallet pass, email markup and plain-text readers, a bundled public-domain airport table (4,080 airports, 21 without a zone rather than a guessed one) and `BookingPlacement`. P1 built 2026-12-21, draft PR 1504, not merged: "Trip starts on" and "Move the trip" on the tour's screen, a Bookings section (found in the tour's documents, added from a boarding pass, a booking email or a page, or typed in; every one reviewed before it is kept), a booking's screen with the system's flight card on its number, passes and emails opened from Wallet, Mail, Files and the share sheet onto a chosen tour, and today's or the next booking in the prompt line (never a reference or a seat). Not in P1: the airline's status page (decision 1, option 3) needs a checked table of airlines' pages; catalog sync for its strings; its UI test not run yet. P2–P5 not started. All seven decisions taken by the owner 2026-12-21, as recommended (§ Decisions for Greig).
+**Status:** 🚧 P0 merged 2026-12-21 (PR 1498, f49f72c3d): `TourBooking` on `TourPlan` (not sent with a tour yet), "Trip starts on" and "Move the trip" as pure edits, the Wallet pass, email markup and plain-text readers, a bundled public-domain airport table (4,080 airports, 21 without a zone rather than a guessed one) and `BookingPlacement`. P1 built 2026-12-21, draft PR 1504, not merged: "Trip starts on" and "Move the trip" on the tour's screen, a Bookings section (found in the tour's documents, added from a boarding pass, a booking email or a page, or typed in; every one reviewed before it is kept), a booking's screen with the system's flight card on its number, passes and emails opened from Wallet, Mail, Files and the share sheet onto a chosen tour, and today's or the next booking in the prompt line (never a reference or a seat), with a flight's status searched on the web when the wearer asks. Not in P1: the airline's status page (decision 1, option 3) needs a checked table of airlines' pages; catalog sync for its strings; its UI test not run yet. P2–P5 not started. All seven decisions taken by the owner 2026-12-21, as recommended (§ Decisions for Greig).
 Order: P0, P1, P2, then P3; P4 and P5 after, each its own PR.
 **Track:** consumer, free. Phone first; nothing here needs glasses, and the glasses get spoken
 reminders and answers as they do today.
@@ -186,6 +186,14 @@ So, in order:
    search key, if voice answers about delays and gates are wanted before 6.
 6. **A paid plan through our own server**, for everyone: needs hosting, deferred by the owner while
    the app is TestFlight only (2026-12-19).
+
+**Asked by voice, searched on the web** (P1, added 2026-12-21 by the owner). The assistant already
+has `web_search`: the wearer's own Perplexity, Tavily or Brave key, else the free keyless tier. With
+today's or the next flight in the prompt line, "is my flight on time?" names the flight, and the
+line tells the assistant to search its number for today, say which source said so, and say when
+today's flight can't be confirmed. Only when asked, never in the background, so it serves answers
+and not P2's reminders. The free tier often finds the airline's general page or another day's flight,
+so "couldn't confirm" is a common answer there; a Perplexity key does better.
 
 ## Imported text is data
 
