@@ -34,7 +34,7 @@ final class BookingFileService: ObservableObject {
     }
 
     /// The tours a booking may go on: every saved tour that isn't signed (a signed tour can't change).
-    static func tours(in personas: [Persona]) -> [Persona] {
+    nonisolated static func tours(in personas: [Persona]) -> [Persona] {
         personas.filter { persona in persona.tour.map { !TourLock.isSigned($0) } ?? false }
     }
 
@@ -101,7 +101,7 @@ final class BookingFileService: ObservableObject {
         stage = .idle
     }
 
-    static func sentence(_ refusal: BookingIntake.Refusal) -> String {
+    nonisolated static func sentence(_ refusal: BookingIntake.Refusal) -> String {
         switch refusal {
         case .tooLarge: return String(localized: "That file is too large to be a boarding pass or a booking email.")
         case .unreadable: return String(localized: "That file couldn't be read as a boarding pass or a booking email.")
