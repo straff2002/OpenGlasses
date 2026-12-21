@@ -11,16 +11,24 @@ import Foundation
 ///
 /// **Which lines are stops.** Lines inside a code fence never are. Tried in turn, the first that
 /// gives `Rule.fewestStops` or more:
-/// 1. *Markdown headings* (`#` to `######`, indented at most `Rule.headingIndent` spaces): the
-///    highest level that has two or more. When two or more of those headings also carry a day
-///    marker (`ExportSurvey.Heading`: "Day 2", a weekday, a date), only those are stops, and a
-///    heading at that level without one ("Packing list") ends the stop before it. A heading of a
-///    higher level ends a stop too.
+/// 1. *Day headings*: Markdown headings (`#` to `######`, indented at most `Rule.headingIndent`
+///    spaces) that carry a day marker (`ExportSurvey.Heading`: "Day 2", "Night 3", a weekday, a
+///    date), at the highest level that has two or more of them. A heading at that level without
+///    one ("Packing list") ends the stop before it, and so does any heading of a higher level.
 /// 2. *Day-marker lines*: a short line (at most `ExportSurvey.Rule.headingCharacters`) indented at
 ///    most `Rule.headingIndent` spaces that opens with a day marker, list and emphasis marks taken
-///    off ("1. Day 1: Vellastra", "**Saturday**", "2027-03-14: Kettle Bay").
-/// 3. *A numbered list* at the left margin ("1. Morrowdeep"): the longest run numbered 1, 2, 3…
+///    off ("1. Day 1: Vellastra", "**Saturday**", "2027-03-14: Kettle Bay"). When a Markdown
+///    heading comes before the first day ("# Five nights"), a later heading of its level or higher
+///    ("# Booking") ends the stop before it; a lower one ("## Morning") stays inside the day.
+/// 3. *Markdown headings* without day markers: the highest level that has two or more; a heading
+///    of a higher level ends a stop.
+/// 4. *A numbered list* at the left margin ("1. Morrowdeep"): the longest run numbered 1, 2, 3…
 ///    (other lines may sit between items); the first such run on a tie.
+///
+/// **A trip's stops are days.** For a trip (`draft(trip:to:)`) only the first two are tried: a
+/// trip planned without days or nights gives no stops. Its section headings would otherwise become
+/// stops ("Quick practicals first", "Suggested next steps", "Questions for you"), and so would
+/// the sections of a conversation that only mentioned the trip, such as one about expenses.
 ///
 /// **A stop** runs from its heading line to the next heading that ends it, or to the end of the
 /// reply, trimmed; that text, heading line included, is its document, as written. Its title is the
@@ -64,9 +72,9 @@ enum TourDraftBuilder {
 
     /// The draft for one conversation.
     static func draft(_ conversation: ExportConversation, source: ExportArchiveReader.Kind,
-                      calendar: Calendar) -> TourDraft {
+                      calendar: Calendar, byDay: Bool = false) -> TourDraft {
         let replies = replies(in: conversation)
-        if let (turnIndex, structure) = plan(in: conversation, calendar: calendar) {
+        if let (turnIndex, structure) = plan(in: conversation, calendar: calendar, byDay: byDay) {
             let turn = conversation.turns[turnIndex]
             let chars = Array(turn.text)
             var stops: [TourDraft.Stop] = []
@@ -121,16 +129,17 @@ enum TourDraftBuilder {
                          conversationIDs: conversations.map(\.id))
     }
 
-    /// The draft for several conversations about one trip to `destination`; see the type's notes.
-    static func draft(trip conversations: [ExportConversation], to destination: String,
+    /// The draft for a trip: one conversation, or several about one trip to `destination`, its
+    /// stops days only; see the type's notes.
+    static func draft(trip conversations: [ExportConversation], to destination: String?,
                       source: ExportArchiveReader.Kind, calendar: Calendar) -> TourDraft? {
-        let ordered = bestPlanFirst(conversations, calendar: calendar)
+        let ordered = bestPlanFirst(conversations, calendar: calendar, byDay: true)
         guard let best = ordered.first else { return nil }
-        let tour = draft(best, source: source, calendar: calendar)
+        let tour = draft(best, source: source, calendar: calendar, byDay: true)
         guard ordered.count > 1 else { return tour }
 
         let hasStops = !tour.stops.isEmpty
-        let name = safeTitle(destination, fallback: hasStops ? tourFallbackName : projectFallbackName)
+        let name = safeTitle(destination ?? best.title, fallback: hasStops ? tourFallbackName : projectFallbackName)
         let whole = oldestFirst(hasStops ? Array(ordered.dropFirst()) : ordered)
             .compactMap { conversation -> TourDraft.Document? in
                 var document = wholeDocument(conversation, fallbackName: name)
@@ -149,10 +158,13 @@ enum TourDraftBuilder {
     /// `Rule.fewestStops` stops that open with a day marker) before a plan that is not, such as a
     /// numbered list of restaurants; then the most stops; then the newest last activity; then
     /// place in the export. The order given makes no difference.
-    static func bestPlanFirst(_ conversations: [ExportConversation], calendar: Calendar) -> [ExportConversation] {
+    static func bestPlanFirst(_ conversations: [ExportConversation], calendar: Calendar,
+                              byDay: Bool = false) -> [ExportConversation] {
         guard conversations.count > 1 else { return conversations }
         let ranked = conversations.map { conversation -> (conversation: ExportConversation, byDay: Bool, stops: Int) in
-            guard let (turn, structure) = plan(in: conversation, calendar: calendar) else { return (conversation, false, 0) }
+            guard let (turn, structure) = plan(in: conversation, calendar: calendar, byDay: byDay) else {
+                return (conversation, false, 0)
+            }
             let chars = Array(conversation.turns[turn].text)
             let stops = structure.sections.filter(\.isStop)
             let days = stops.filter { stop in
@@ -181,12 +193,13 @@ enum TourDraftBuilder {
     }
 
     /// The plan of one conversation: the last reply that has a structure, and the structure.
-    private static func plan(in conversation: ExportConversation,
-                             calendar: Calendar) -> (turn: Int, structure: Structure)? {
+    private static func plan(in conversation: ExportConversation, calendar: Calendar,
+                             byDay: Bool) -> (turn: Int, structure: Structure)? {
         let anchor = (conversation.created ?? conversation.turns.compactMap(\.time).min())
             .map { calendar.startOfDay(for: $0) }
         for turn in replies(in: conversation).reversed() {
-            if let structure = structure(of: conversation.turns[turn].text, anchor: anchor, calendar: calendar) {
+            if let structure = structure(of: conversation.turns[turn].text, anchor: anchor, calendar: calendar,
+                                         byDay: byDay) {
                 return (turn, structure)
             }
         }
@@ -232,8 +245,9 @@ enum TourDraftBuilder {
         }
     }
 
-    /// One reply's stops, or nil when it has fewer than `Rule.fewestStops`.
-    static func structure(of text: String, anchor: Date?, calendar: Calendar) -> Structure? {
+    /// One reply's stops, or nil when it has fewer than `Rule.fewestStops`. With `byDay`, only
+    /// days are stops (rules 1 and 2 of the type's notes).
+    static func structure(of text: String, anchor: Date?, calendar: Calendar, byDay: Bool = false) -> Structure? {
         let chars = Array(text)
         let lines = self.lines(chars)
 
@@ -265,22 +279,25 @@ enum TourDraftBuilder {
         // The stops, and the other lines that end a stop.
         var stopLines: [Int] = []
         var breakLines: [Int] = []
-        if let level = Set(markdown.map(\.level)).sorted().first(where: { level in
-            markdown.filter { $0.level == level }.count >= Rule.fewestStops
-        }) {
-            let atLevel = markdown.filter { $0.level == level }.map(\.line)
-            let higher = markdown.filter { $0.level < level }.map(\.line)
-            let dayHeadings = atLevel.filter { dayLines.contains($0) }
-            if dayHeadings.count >= Rule.fewestStops {
-                stopLines = dayHeadings
-                breakLines = atLevel.filter { !dayLines.contains($0) } + higher
-            } else {
-                stopLines = atLevel
-                breakLines = higher
-            }
+        let levels = Set(markdown.map(\.level)).sorted()
+        func headings(atLevel level: Int) -> [Int] { markdown.filter { $0.level == level }.map(\.line) }
+        func higher(than level: Int) -> [Int] { markdown.filter { $0.level < level }.map(\.line) }
+        if let level = levels.first(where: { headings(atLevel: $0).filter(dayLines.contains).count >= Rule.fewestStops }) {
+            // 1. Day headings.
+            stopLines = headings(atLevel: level).filter(dayLines.contains)
+            breakLines = headings(atLevel: level).filter { !dayLines.contains($0) } + higher(than: level)
         } else if dayLines.count >= Rule.fewestStops {
+            // 2. Day-marker lines; a heading as high as the one they sit under ends one.
             stopLines = dayLines
-        } else {
+            if let first = dayLines.first, let under = markdown.last(where: { $0.line < first }) {
+                breakLines = markdown.filter { $0.level <= under.level && !dayLines.contains($0.line) }.map(\.line)
+            }
+        } else if !byDay, let level = levels.first(where: { headings(atLevel: $0).count >= Rule.fewestStops }) {
+            // 3. Headings without days.
+            stopLines = headings(atLevel: level)
+            breakLines = higher(than: level)
+        } else if !byDay {
+            // 4. A numbered list.
             stopLines = longestNumberedRun(numbered)
         }
         guard stopLines.count >= Rule.fewestStops else { return nil }

@@ -118,7 +118,8 @@ extension ExportSurvey {
     /// One suggestion from one conversation, or from several about one trip.
     private static func trip(_ readings: [TripReading], named destination: String?, now: Date,
                              calendar: Calendar) -> (suggestion: Suggestion, timing: Int) {
-        let ordered = TourDraftBuilder.bestPlanFirst(readings.map(\.conversation), calendar: calendar)
+        // Ranked by the trip's rule, as its tour is, so the row and the tour open on one plan.
+        let ordered = TourDraftBuilder.bestPlanFirst(readings.map(\.conversation), calendar: calendar, byDay: true)
         let days = readings.first { $0.conversation.id == ordered.first?.id }?.days ?? 0
         let places = readings.reduce(into: Set<String>()) { $0.formUnion($1.places) }.count
         let placeCount = places >= Rule.places ? places : 0

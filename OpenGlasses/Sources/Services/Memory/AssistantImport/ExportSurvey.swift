@@ -16,7 +16,7 @@ import Foundation
 /// there at least once (`Words.gettingThere`: flight, airport, ferry, itinerary…), and at least
 /// one of
 /// - `dayHeadings`: at least `Rule.dayHeadings` distinct day markers opening a short line of a
-///   reply ("Day 2", "**Monday**", "2027-03-14:", "14/3 –", "14 March"), after list and heading
+///   reply ("Day 2", "Night 3", "**Monday**", "2027-03-14:", "14/3 –", "14 March"), after list and heading
 ///   marks and any emoji it opens with are taken off;
 /// - `places`: at least `Rule.places` distinct place-like names: one to three capitalised words
 ///   after a place preposition ("in", "to", "from", "via"…), or alone after a day marker
@@ -445,6 +445,8 @@ extension ExportSurvey {
                              "september", "october", "november", "december"]
         /// "Day" in a day heading.
         static let day = ["day"]
+        /// "Night" in a heading of a plan set out by night ("Night 3 – Golden Avenue", "Nights 2–3").
+        static let night = ["night", "nights"]
         /// Words before a place name.
         static let placePrepositions = ["in", "to", "from", "at", "via", "near", "through", "around", "into",
                                         "toward", "towards", "between"]
@@ -520,6 +522,8 @@ extension ExportSurvey {
         static let dayMarkers: [(SurveyPattern, @Sendable ([String]) -> String)] = [
             (SurveyPattern(#"^(?:\#(Words.day.joined(separator: "|")))\s*(\d{1,2})\b"#, caseInsensitive: true),
              { "day-\(Int($0[0]) ?? 0)" }),
+            (SurveyPattern(#"^(?:\#(Words.night.joined(separator: "|")))\s*(\d{1,2})\b"#, caseInsensitive: true),
+             { "night-\(Int($0[0]) ?? 0)" }),
             (SurveyPattern(#"^(\d{4})-(\d{1,2})-(\d{1,2})\b"#), { "date-\($0.joined(separator: "-"))" }),
             (SurveyPattern(#"^(\d{1,2})[./](\d{1,2})[./](\d{2,4})\b"#), { "date-\($0.joined(separator: "-"))" }),
             (SurveyPattern(#"^(\d{1,2})[./](\d{1,2})(?=\s*(?:[:)\-–—]|$))"#), { "date-\($0.joined(separator: "-"))" }),
