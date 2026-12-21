@@ -1,6 +1,8 @@
 # Plan OL — Ready for No Signal (a trip window that turns travel help on and off, the trip's rates, forecasts and places kept on the phone, and one checklist before leaving)
 
-**Status:** 📝 Drafted 2026-12-21, nothing built. Seven decisions open (§ Decisions for Greig).
+**Status:** 🚧 P0 built 2026-12-21 (headless, draft PR; CI and a Release build owed). Decisions 2 and 5
+used as recommended for P0, still open for the owner. The other five decisions open (§ Decisions for
+Greig).
 Order: P0, then P1–P3 in any order, then P4, then P5. Each phase is its own PR.
 **Track:** consumer, free. Phone first; nothing here needs glasses, and the glasses get the same
 answers with no signal as with it.
@@ -25,8 +27,10 @@ translation pair), Plan [GE](GE-automatic-offline-handoff.md) (`OfflineToolPolic
   project. Outside the window nothing in this plan runs, fetches or shows. A wearer with no tours
   sees no change.
 - **An active tour gets its tools the way a field job does.** Today a Field Assist job and
-  accessibility mode add their tools to the core set and a tour adds none, so on the on-device model
-  "next stop" or "translate this menu" first needs a tool lookup.
+  accessibility mode add their tools to the core set and a tour adds none, so a cloud model on core
+  exposure needs a tool lookup before "next stop" or "translate this menu". The on-device model is
+  worse off: it is offered its own short list (`localSafeTools`), which has no tour tool at all, so
+  with no signal "next stop" cannot work.
 - **The things a trip needs with no signal are kept on the phone while there is signal:** exchange
   rates for the trip's currencies, the forecast for each dated stop's place, and the trip's places
   (the hotel, each stop, pickup and meeting points) as coordinates.
@@ -58,6 +62,12 @@ translation pair), Plan [GE](GE-automatic-offline-handoff.md) (`OfflineToolPolic
   the everyday set plus a field job's profile plus accessibility's sight tools. The everyday set has
   `translate`, `find_nearby` and `get_weather`, but not `tour`, `document_knowledge`,
   `translate_sign_menu`, `ask_local_phrase`, `convert_currency` or `live_translate`.
+- **The on-device list.** The core set is a cloud rule. An on-device turn is offered
+  `LLMService.localToolNames`, built from `localSafeTools` (weather, time, timers, calendar and the
+  like), narrowed to what works with no signal when the offline handoff put the turn on the phone.
+  It has no tour tool, and nothing brings a tour's documents to an on-device turn either: the
+  prompt's Project Knowledge block names `document_knowledge` without that tool being offered, and
+  no passages are injected.
 - **What a wearer without tours sees.** The Home card shows only for a tour with a current stop
   (`TourHomeCardRule`). The prompt's tour line exists only while a tour is active. Tour setup is under
   Projects, which Simple Mode doesn't show. This plan keeps all three as they are.
@@ -83,6 +93,20 @@ translation pair), Plan [GE](GE-automatic-offline-handoff.md) (`OfflineToolPolic
 `translate_sign_menu`, `ask_local_phrase`, `convert_currency` and `live_translate`. This follows
 the active project, not the trip window, so a tour opened at home to check something gets the same
 tools. The everyday set stays unchanged.
+
+What P0 does on each path:
+
+- **Cloud models on core exposure:** the six travel tools are declared in full while a tour is the
+  active project (`ProjectContextService.tourActive`, the same closure the prompt's tour line reads),
+  so neither "next stop" nor "translate this menu" needs a lookup first. On full exposure nothing
+  changes; every tool was already declared.
+- **The downloaded on-device model:** `localToolNames(tourActive:)` puts `tour` and
+  `document_knowledge` first in its list while a tour is active. Both are `.local`, so they stay on a
+  turn the offline handoff put on the phone. First, because a native tool turn keeps five tools in
+  the given order after the ones its words name. Only those two: a small model chooses worse among
+  many tools, and the rest of the travel set needs signal or a larger model to be useful.
+- **The system's built-in on-device model** (`AppleOnDeviceToolSet`) keeps its own list for now, with no tour
+  tool. Whether it can carry the tour tools inside its 4,096-token window is a P5 check.
 
 ### Rates kept (P1, decision 1)
 
@@ -175,7 +199,7 @@ The same survey raised two questions that need a check, not a build. Both go in 
 
 ## Phases
 
-### P0 — The trip window and the travel tool set, headless
+### P0 — The trip window and the travel tool set, headless (built 2026-12-21)
 
 `TripWindow` (pure, the whole table tested: overlapping tours, an undated tour, the window's edges
 across a daylight-saving change, a tour moved by OK's "Move the trip"). `ToolExposureCore.names`
