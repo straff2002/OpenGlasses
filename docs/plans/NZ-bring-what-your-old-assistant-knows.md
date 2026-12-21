@@ -624,7 +624,10 @@ translate messages listed as projects; and no way to take a wrong suggestion off
   still takes headings without days and numbered lists as stops. On the real export: one trip keeps
   its six days, one gets its ten-night plan from another of its conversations, and the third, which
   has no day plan, is a project of its two conversations. The rule is chosen by the row, not the
-  text: `TourDraftReviewView.isTrip`.
+  text: `TourDraftReviewView.isTrip`. A trip's conversations are ranked by the same rule, in the
+  survey and the tour alike (`bestPlanFirst(byDay: true)`): a conversation is judged on its last
+  reply with days, so a night-by-night plan followed by a reply in sections still ranks as a plan,
+  and a list ranks as no plan.
 - *Language tasks.* A title with translate, proofread, rewrite, grammar check and the like
   (`Words.languageTasks`) is no project and counts toward none. Only the title is read.
 - *Swipe to remove.* A trip or project row swipes away without a question, and one button shows the
