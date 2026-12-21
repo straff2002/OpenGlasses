@@ -10,13 +10,14 @@ import Foundation
 /// a frame (`GlassesDisplayService.deviceSupportsDisplay()`), and display glasses are still
 /// recognised, and offered, the first time they connect.
 enum GlassesDisplayChoice: String, CaseIterable {
-    case none, metaRayBan, evenG2
+    case none, metaRayBan, evenG2, rokidRV101
 
     var displayName: String {
         switch self {
         case .none: return String(localized: "None")
         case .metaRayBan: return DisplayBackendChoice.metaRayBan.displayName
         case .evenG2: return DisplayBackendChoice.evenG2.displayName
+        case .rokidRV101: return DisplayBackendChoice.rokidRV101.displayName
         }
     }
 
@@ -32,6 +33,7 @@ enum GlassesDisplayChoice: String, CaseIterable {
         switch stored {
         case .evenG2?: return .evenG2
         case .metaRayBan?: return .metaRayBan
+        case .rokidRV101?: return .rokidRV101
         case nil: return displaySeen || displayEnabled ? .metaRayBan : .none
         }
     }
@@ -56,6 +58,7 @@ extension Config {
             displayOfferAnswered = displayGlassesSeen
         case .metaRayBan: displayBackend = .metaRayBan
         case .evenG2: displayBackend = .evenG2
+        case .rokidRV101: displayBackend = .rokidRV101
         }
     }
 }

@@ -39,6 +39,9 @@ final class GlassesDisplayChoiceTests: XCTestCase {
         Config.chooseGlassesDisplay(.evenG2)
         XCTAssertEqual(Config.glassesDisplayChoice, .evenG2)
         XCTAssertEqual(Config.displayBackend, .evenG2)
+        Config.chooseGlassesDisplay(.rokidRV101)
+        XCTAssertEqual(Config.glassesDisplayChoice, .rokidRV101)
+        XCTAssertEqual(Config.displayBackend, .rokidRV101)
     }
 
     func testNoneSwitchesTheDisplayOffAndIsKept() {

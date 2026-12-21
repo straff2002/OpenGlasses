@@ -76,7 +76,7 @@ struct EvenDisplaySettingsView: View {
                 }
             }
 
-            if backend == .rokidRV101 {
+            if choice == .rokidRV101 {
                 Section {
                     pairedRow(title: "Glasses", id: Config.rokidPeripheralID)
                     if Config.rokidPairingConfigured {
@@ -87,7 +87,7 @@ struct EvenDisplaySettingsView: View {
                 } header: {
                     Text("Paired Device")
                 } footer: {
-                    Text("Rokid Glasses are a single Bluetooth device. The Rokid protocol support is early: it is based on a community reconstruction and hasn't been validated against hardware yet. The display path stays inert until glasses are paired here.")
+                    Text("Rokid Glasses are a single Bluetooth device. Nothing is drawn on them until they are paired here.")
                 }
 
                 Section {
