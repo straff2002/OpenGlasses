@@ -114,7 +114,7 @@ enum ModelFetcher {
         }
         // Local OpenAI-compatible servers (Ollama, llama.cpp, LM Studio, vLLM…) usually
         // need no API key, so let the custom provider list models without one.
-        guard !apiKey.isEmpty || provider == .custom || provider == .anthropic || provider == .chatgpt else { return [] }
+        guard !apiKey.isEmpty || provider == .custom || provider == .chatgpt else { return [] }
 
         switch provider {
         case .chatgpt:
@@ -429,8 +429,8 @@ enum ModelFetcher {
 
     private static func fetchAnthropic(apiKey: String) async -> [RemoteModel] {
         guard let url = URL(string: "https://api.anthropic.com/v1/models") else { return [] }
-        let credential = await AnthropicAuth.resolveCredential(apiKey: apiKey)
-        guard !credential.isEmpty else { return [] }
+        let credential = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !credential.isEmpty, !AnthropicAuth.isSignInToken(credential) else { return [] }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         AnthropicAuth.apply(credential: credential, to: &request)

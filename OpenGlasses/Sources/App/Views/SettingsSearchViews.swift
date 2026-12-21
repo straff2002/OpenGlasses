@@ -334,6 +334,8 @@ struct SettingsIndexDestinationScreen: View {
         // Look & Feel
         case .languages:
             return AnyView(LanguageSettingsView())
+        case .character:
+            return AnyView(CharacterSettingsView())
         // Tools & Actions
         case .quickActions:
             return AnyView(QuickActionsSettingsView()

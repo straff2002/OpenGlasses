@@ -90,6 +90,23 @@ final class TourFileUITests: AccessibilityAuditCase {
         _ = reach("tourFile.openExisting", in: app)
     }
 
+    /// The same tour sent again with changes: they are listed first, then the one tour has them.
+    func testATourSentAgainUpdatesTheOneThatIsHere() {
+        let app = openFile()
+        tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
+        element("tourFile.close", in: app).tap()
+        tap(app.buttons["tourFixture.changed"], until: element("tourFile.existing", in: app), named: "Open it changed", timeout: 30)
+        let first = reach("tourFile.change", in: app)
+        XCTAssertTrue(first.label.contains("Belém by tram"), first.label)
+        attach(app, "what-changes")
+        audit(app, screen: "What changes", deferring: [.secondaryCopyContrast, Self.barButton])
+        tap(reach("tourFile.update", in: app), until: element("tourFile.updated", in: app), named: "Update", timeout: 60)
+        attach(app, "updated")
+        tap(element("tourFile.open", in: app), until: app.buttons["Send this tour"].firstMatch, named: "Open the tour", timeout: 30)
+        let stop = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Belém by tram'")).firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 15), "the tour doesn't have the new title")
+    }
+
     func testAHostileTitleIsReplacedAndTheReviewSaysSo() {
         let app = openFile("tourFixture.hostile")
         XCTAssertTrue(element("tourFile.replaced", in: app).waitForExistence(timeout: 15))

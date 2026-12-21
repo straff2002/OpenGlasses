@@ -73,9 +73,9 @@ struct CredentialGap: Equatable, Sendable {
             return nil
         case .chatgpt, .geminiVertex:
             return .account
-        case .anthropic, .xai:
+        case .xai:
             return hasKey ? .key : .account
-        case .openai, .gemini, .groq, .deepseek, .mistral, .zai, .qwen, .minimax, .openrouter, .custom:
+        case .anthropic, .openai, .gemini, .groq, .deepseek, .mistral, .zai, .qwen, .minimax, .openrouter, .custom:
             return .key
         }
     }
@@ -130,11 +130,10 @@ struct CredentialNoticeLatch: Equatable {
         }
 
         /// The state of `provider`'s own account, given each account's connected flag.
-        init(provider: LLMProvider, hasKey: Bool, keyDigest: Int = 0, claudeConnected: Bool,
-             chatgptConnected: Bool, googleConnected: Bool, xaiConnected: Bool) {
+        init(provider: LLMProvider, hasKey: Bool, keyDigest: Int = 0, chatgptConnected: Bool,
+             googleConnected: Bool, xaiConnected: Bool) {
             let connected: Bool
             switch provider {
-            case .anthropic: connected = claudeConnected
             case .chatgpt: connected = chatgptConnected
             case .geminiVertex: connected = googleConnected
             case .xai: connected = xaiConnected
@@ -177,15 +176,14 @@ struct CredentialSignInPrompt: Equatable {
     /// The prompt for the assistant model, or nil when it is ready. Readiness is the model list's
     /// own badge, so the card and the list never disagree: a custom server's optional key, and an
     /// on-device model, show nothing.
-    static func resolve(model: ModelConfig?, claudeConnected: Bool, chatgptConnected: Bool,
-                        googleConnected: Bool, xaiConnected: Bool) -> CredentialSignInPrompt? {
+    static func resolve(model: ModelConfig?, chatgptConnected: Bool, googleConnected: Bool,
+                        xaiConnected: Bool) -> CredentialSignInPrompt? {
         guard let model else { return nil }
         let provider = model.llmProvider
         let hasKey = CredentialGap.hasKey(model)
         let badge = AIPersonalitySettingsScreen.modelAuthBadge(
             provider: provider, hasKey: hasKey,
-            claudeConnected: claudeConnected, chatgptConnected: chatgptConnected,
-            googleConnected: googleConnected, xaiConnected: xaiConnected)
+            chatgptConnected: chatgptConnected, googleConnected: googleConnected, xaiConnected: xaiConnected)
         guard !badge.isReady,
               let credential = CredentialGap.credential(for: provider, hasKey: hasKey) else { return nil }
         return CredentialSignInPrompt(provider: provider, credential: credential)

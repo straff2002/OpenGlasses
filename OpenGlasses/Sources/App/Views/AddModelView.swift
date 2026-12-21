@@ -3,7 +3,6 @@ import SwiftUI
 struct AddModelView: View {
     @Environment(\.dismiss) private var dismiss
 
-    @ObservedObject private var claudeOAuth = ClaudeOAuthService.shared
     @ObservedObject private var chatgptOAuth = ChatGPTOAuthService.shared
     @ObservedObject private var googleOAuth = GoogleOAuthService.shared
     @ObservedObject private var xaiOAuth = XAIOAuthService.shared
@@ -112,7 +111,6 @@ struct AddModelView: View {
         if isRealtime { return !realtimeModel.endpoint.isEmpty && !realtimeModel.apiKey.isEmpty && !realtimeModel.model.isEmpty }
         return ModelFormValidation.canAdd(
             provider: selectedProvider, model: model, baseURL: baseURL, apiKey: apiKey,
-            claudeConnected: claudeOAuth.isConnected,
             chatgptConnected: chatgptOAuth.isConnected,
             googleConnected: googleOAuth.isConnected,
             xaiConnected: xaiOAuth.isConnected
