@@ -69,6 +69,13 @@ final class RetiredClaudeSignInCleanupTests: XCTestCase {
         XCTAssertFalse(Cleanup.needsKeyNotice(apiKey: "key-fixture", defaults: defaults))
     }
 
+    func testASignInTokenSavedAsTheKeyIsToldToo() {
+        XCTAssertEqual(runCleanup(), .removed)
+        XCTAssertTrue(Cleanup.needsKeyNotice(apiKey: " sk-ant-oat01-fixture\n", defaults: defaults),
+                      "pasted into the key field, never signed in through the app")
+        XCTAssertFalse(Cleanup.needsKeyNotice(apiKey: "sk-ant-api03-fixture", defaults: defaults))
+    }
+
     // MARK: - API key only
 
     func testAKeyRidesItsOwnHeaderAndNothingElse() {
@@ -138,6 +145,21 @@ final class RetiredClaudeSignInCleanupTests: XCTestCase {
             XCTFail("a model with no key should not answer")
         } catch {
             guard case LLMError.missingAPIKey = error else { return XCTFail("\(error)") }
+        }
+        XCTAssertEqual(RecordingQueueProtocol.requests.count, 0)
+    }
+
+    @MainActor
+    func testASavedSignInTokenIsNeverSent() async {
+        RecordingQueueProtocol.reset()
+        defer { RecordingQueueProtocol.reset() }
+
+        do {
+            _ = try await send(apiKey: "sk-ant-oat01-fixture")
+            XCTFail("a sign-in token should not be sent")
+        } catch {
+            guard case LLMError.missingAPIKey(let message) = error else { return XCTFail("\(error)") }
+            XCTAssertEqual(message, AnthropicAuth.signInTokenProblem)
         }
         XCTAssertEqual(RecordingQueueProtocol.requests.count, 0)
     }

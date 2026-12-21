@@ -430,7 +430,7 @@ enum ModelFetcher {
     private static func fetchAnthropic(apiKey: String) async -> [RemoteModel] {
         guard let url = URL(string: "https://api.anthropic.com/v1/models") else { return [] }
         let credential = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !credential.isEmpty else { return [] }
+        guard !credential.isEmpty, !AnthropicAuth.isSignInToken(credential) else { return [] }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         AnthropicAuth.apply(credential: credential, to: &request)

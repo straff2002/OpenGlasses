@@ -35,10 +35,19 @@ enum AnthropicAuth {
     /// token (the kind Claude Code prints) starts like a key, and is for Anthropic's own apps only.
     static func keyProblem(_ key: String) -> String? {
         guard key.hasPrefix("sk-ant-") else { return String(localized: "Anthropic keys start with sk-ant-") }
-        guard !key.hasPrefix("sk-ant-oat") else {
-            return String(localized: "That's a Claude sign-in token, not an API key. Create a key at console.anthropic.com.")
-        }
+        guard !isSignInToken(key) else { return signInTokenProblem }
         return nil
+    }
+
+    /// Whether `key` is a Claude sign-in token rather than an API key. Until the sign-in was
+    /// removed, one pasted into the key field was sent as a sign-in; one saved that way stays
+    /// saved, and is never sent as a key.
+    static func isSignInToken(_ key: String) -> Bool {
+        key.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("sk-ant-oat")
+    }
+
+    static var signInTokenProblem: String {
+        String(localized: "That's a Claude sign-in token, not an API key. Create a key at console.anthropic.com.")
     }
 
     static func apply(credential: String, to request: inout URLRequest) {

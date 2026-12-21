@@ -168,7 +168,9 @@ composer.
   people to paste the code into Claude Code. `ClaudeOAuth`, `ClaudeOAuthService` and the bearer route
   are gone, and Claude takes an API key only. `RetiredClaudeSignInCleanup` deletes the stored tokens
   at the first launch, and a Claude model with no key then says the sign-in is gone and asks for a
-  key. A pasted subscription token is refused where keys are typed. `RetiredClaudeSignInCleanupTests`
+  key. A pasted subscription token is refused where keys are typed. One saved in the key field
+  before the removal, which used to be sent as a sign-in, is never sent: the turn ends saying to
+  create a key, and the model's settings show the same notice. `RetiredClaudeSignInCleanupTests`
   fails if the client id, the sign-in pages or the token's beta header come back.
 - The same question is open for the ChatGPT and xAI account sign-ins: nobody has yet read either
   provider's terms for a third-party app.

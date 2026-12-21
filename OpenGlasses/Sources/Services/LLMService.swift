@@ -3403,6 +3403,9 @@ class LLMService: ObservableObject {
     /// `AnthropicRequest` — the one place that knows what this model accepts.
     private func anthropicURLRequest(config: ModelConfig, body: [String: Any],
                                      timeout: TimeInterval) throws -> URLRequest {
+        guard !AnthropicAuth.isSignInToken(config.apiKey) else {
+            throw LLMError.missingAPIKey(AnthropicAuth.signInTokenProblem)
+        }
         var request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -3475,6 +3478,11 @@ class LLMService: ObservableObject {
         let apiKey = config.apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !apiKey.isEmpty else {
             throw LLMError.missingAPIKey(LLMProvider.anthropic.missingCredentialMessage)
+        }
+        // A sign-in token saved in the key field before the sign-in was removed: never sent, as a
+        // key or otherwise. The turn ends saying what to do instead of a bare 401.
+        guard !AnthropicAuth.isSignInToken(apiKey) else {
+            throw LLMError.missingAPIKey(AnthropicAuth.signInTokenProblem)
         }
         // Which kind of credential this turn is sent with, never the value (Plan IE P0): a failed
         // turn's line in the support report says whether a key or an account sign-in was refused.

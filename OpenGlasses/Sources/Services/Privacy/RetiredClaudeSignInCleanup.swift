@@ -42,9 +42,10 @@ enum RetiredClaudeSignInCleanup {
         return .removed
     }
 
-    /// Whether a Claude model's settings should say the sign-in is gone: this phone had one, and
-    /// the model has no key yet.
+    /// Whether a Claude model's settings should say the sign-in is gone: this phone had one and
+    /// the model has no key yet, or the model's key is a sign-in token pasted before the removal.
     static func needsKeyNotice(apiKey: String, defaults: UserDefaults = .standard) -> Bool {
-        defaults.bool(forKey: wasSignedInKey) && apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if AnthropicAuth.isSignInToken(apiKey) { return true }
+        return defaults.bool(forKey: wasSignedInKey) && apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 }

@@ -29,7 +29,7 @@ enum DraftCloudTransport {
         var body: [String: Any]
         switch config.llmProvider {
         case .anthropic:
-            guard !key.isEmpty else { throw DraftCloudTransportError.missingKey }
+            guard !key.isEmpty, !AnthropicAuth.isSignInToken(key) else { throw DraftCloudTransportError.missingKey }
             guard let url = URL(string: LLMProvider.anthropic.defaultBaseURL) else {
                 throw DraftCloudTransportError.invalidEndpoint
             }
