@@ -522,7 +522,7 @@ final class ExpertHandoverTests: XCTestCase {
         XCTAssertThrowsError(try ExpertHandoverFile.write(handover, photos: [:]))
     }
 
-    func testTheDocumentTypeIsDeclaredAndOpensAsACopy() throws {
+    func testTheDocumentTypeIsDeclared() throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("OpenGlasses/Info.plist")
         let plist = try XCTUnwrap(try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
@@ -533,7 +533,6 @@ final class ExpertHandoverTests: XCTestCase {
         XCTAssertEqual(tags["public.mime-type"] as? [String], [ExpertHandoverFile.mimeType])
         let documents = try XCTUnwrap(plist["CFBundleDocumentTypes"] as? [[String: Any]])
         XCTAssertTrue(documents.contains { ($0["LSItemContentTypes"] as? [String])?.contains(ExpertHandoverFile.utiIdentifier) == true })
-        XCTAssertEqual(plist["LSSupportsOpeningDocumentsInPlace"] as? Bool, false)
         XCTAssertTrue(ExpertHandoverFile.isHandoverFile(URL(fileURLWithPath: "/tmp/job-4471-handover-2.ogcase")))
         XCTAssertFalse(ExpertHandoverFile.isHandoverFile(URL(fileURLWithPath: "/tmp/job.ogjob")))
     }

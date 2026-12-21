@@ -290,7 +290,7 @@ final class JobAheadTests: XCTestCase {
         }
     }
 
-    func testTheJobFileTypeIsDeclaredAndOpensAsACopy() throws {
+    func testTheJobFileTypeIsDeclared() throws {
         let plist = try infoPlist
         let exported = try XCTUnwrap(plist["UTExportedTypeDeclarations"] as? [[String: Any]])
         let type = try XCTUnwrap(exported.first { $0["UTTypeIdentifier"] as? String == JobFile.typeIdentifier })
@@ -300,7 +300,6 @@ final class JobAheadTests: XCTestCase {
         XCTAssertTrue(documents.contains {
             ($0["LSItemContentTypes"] as? [String])?.contains(JobFile.typeIdentifier) == true
         })
-        XCTAssertEqual(plist["LSSupportsOpeningDocumentsInPlace"] as? Bool, false)
     }
 
     func testTheOfficeSetupFileTypeIsDeclaredSoTheSystemOffersThisApp() throws {

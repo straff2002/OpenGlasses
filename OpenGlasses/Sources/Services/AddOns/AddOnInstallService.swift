@@ -191,6 +191,7 @@ final class AddOnInstallService: ObservableObject {
 
     /// A file opened from Files, AirDrop or Mail.
     func openFile(_ url: URL) {
+        defer { OpenedFileCopy.discard(url) }
         guard let data = AddOnIngest.readFile(url) else {
             prompt = .refused([String(localized: "That file couldn't be read, or it's too large to be an add-on.")])
             return

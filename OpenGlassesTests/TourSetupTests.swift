@@ -194,6 +194,20 @@ final class TourDocumentUseTests: XCTestCase {
         plan.addStop(title: "Vatican")
         XCTAssertTrue(TourDocumentUse.line(for: "x", in: plan).hasPrefix("For the whole trip"))
     }
+
+    func testADocumentIsForTheWholeTripUntilAStopHasItAndAgainWhenNoneDoes() {
+        var plan = TourPlan()
+        plan.addStop(title: "Vatican")
+        plan.addStop(title: "Forum")
+        XCTAssertTrue(plan.isForWholeTrip(documentId: "d"))
+        plan.attach(documentId: "d", toStop: plan.stops[0].id)
+        plan.attach(documentId: "d", toStop: plan.stops[1].id)
+        XCTAssertFalse(plan.isForWholeTrip(documentId: "d"))
+        plan.detach(documentId: "d", fromStop: plan.stops[0].id)
+        XCTAssertFalse(plan.isForWholeTrip(documentId: "d"))
+        plan.detachEverywhere(documentId: "d")
+        XCTAssertTrue(plan.isForWholeTrip(documentId: "d"))
+    }
 }
 
 final class TourLockTests: XCTestCase {
