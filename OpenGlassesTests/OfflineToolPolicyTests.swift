@@ -80,6 +80,31 @@ final class OfflineToolPolicyTests: XCTestCase {
                        "without signal the weather tool would only fail")
     }
 
+    /// Plan OL P0 — an active tour puts its own tools on the on-device list, first, and only those
+    /// two: "next stop" with no signal lands on the phone, and a small model is not handed the whole
+    /// cloud travel set.
+    func testAnActiveTourLeadsThePhoneTurnWithItsTools() {
+        let registered = ["get_weather", "get_datetime", "set_timer", "web_search", "document_knowledge",
+                          "tour", "translate_sign_menu", "convert_currency"]
+        let plain = LLMService.localToolNames(registered: registered, offlineHandoff: false)
+        XCTAssertEqual(plain, ["get_weather", "get_datetime", "set_timer"], "no tour, no change")
+        XCTAssertEqual(LLMService.localToolNames(registered: registered, offlineHandoff: false, tourActive: false), plain)
+
+        let toured = LLMService.localToolNames(registered: registered, offlineHandoff: false, tourActive: true)
+        XCTAssertEqual(toured, ["tour", "document_knowledge", "get_weather", "get_datetime", "set_timer"])
+
+        let offline = LLMService.localToolNames(registered: registered, offlineHandoff: true, tourActive: true)
+        XCTAssertEqual(offline, ["tour", "document_knowledge", "get_datetime", "set_timer"],
+                       "both tour tools work with no signal, which is when the turn is on the phone")
+    }
+
+    func testATourToolTheRegistryLacksIsNotOffered() {
+        let registered = ["tour", "get_datetime"]
+        XCTAssertEqual(LLMService.localToolNames(registered: registered, offlineHandoff: true, tourActive: true),
+                       ["tour", "get_datetime"], "a sealed or unregistered document tool stays out")
+        XCTAssertEqual(LLMService.localTourTools.filter { OfflineToolPolicy.availability(of: $0) != .local }, [])
+    }
+
     /// Plan HU P2 — the office's history rides the job file, so it answers in the van with no signal.
     func testServiceHistoryWorksOffline() {
         XCTAssertEqual(OfflineToolPolicy.availability(of: "service_history"), .local)

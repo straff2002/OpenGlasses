@@ -16,6 +16,12 @@ final class ProjectContextService {
     /// The active project's tour (Plan NV), if it is one.
     var activeTour: (() -> TourPlan?)?
 
+    /// A usable tour is the active project (Plan OL P0): a turn then declares the travel tools in
+    /// its core set (`ToolExposureCore.travel`) and offers an on-device model the tour's own tools
+    /// (`LLMService.localToolNames`). The same closure the prompt's tour line reads, so the tools and
+    /// the line never disagree; a signed tour past its use (`TourLock`) counts as none.
+    var tourActive: Bool { activeTour?() != nil }
+
     private init() {}
 
     func configure(documentStore: DocumentStore,
