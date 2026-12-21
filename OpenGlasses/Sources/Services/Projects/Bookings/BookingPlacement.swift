@@ -7,12 +7,12 @@ enum BookingPlacement {
 
     /// The first stop dated on the booking's local day, or nil when no stop is.
     ///
-    /// A stop's date is the day the person picked on this phone, so it is read in `calendar`, the
-    /// phone's own; the booking's day is read on its own clock and never converted.
+    /// A stop's day is read with `TourPlan.day(of:)`: the day a received file said, else the day in
+    /// `calendar`, the phone's own. The booking's day is read on its own clock and never converted.
     static func stop(for booking: TourBooking, in plan: TourPlan, calendar: Calendar = .current) -> TourStop? {
         let day = booking.startsAt.dayString
         return plan.stops.first { stop in
-            stop.date.map { TourDay.string(from: $0, timeZone: calendar.timeZone) == day } ?? false
+            plan.day(of: stop, timeZone: calendar.timeZone) == day
         }
     }
 

@@ -50,7 +50,8 @@ extension TourPlan {
             previous = day
             let proposal = TripDating.Proposal(stopId: stop.id, current: stop.date, proposed: day)
             proposed.append(proposal)
-            if let current = stop.date, !calendar.isDate(current, inSameDayAs: day) {
+            if let current = self.day(of: stop, timeZone: calendar.timeZone),
+               current != TourDay.string(from: day, timeZone: calendar.timeZone) {
                 handDated.append(proposal)
                 guard replacing.contains(stop.id) else { continue }
             }
@@ -64,7 +65,10 @@ extension TourPlan {
     func shifted(byDays days: Int, calendar: Calendar = .current) -> TourPlan {
         var copy = self
         for stop in stops {
-            guard let date = stop.date, let moved = calendar.date(byAdding: .day, value: days, to: date) else { continue }
+            // From the stop's day as `day(of:)` reads it, so a received date stays the file's day.
+            guard let current = day(of: stop, timeZone: calendar.timeZone),
+                  let date = TourDay.date(from: current, timeZone: calendar.timeZone),
+                  let moved = calendar.date(byAdding: .day, value: days, to: date) else { continue }
             copy.setDate(moved, forStop: stop.id)
         }
         return copy
