@@ -187,7 +187,7 @@ struct RingSettingsView: View {
         } header: {
             Text("Ring Trigger")
         } footer: {
-            Text("Clench or flick the hand wearing the ring to do this, with the same tone as a temple tap. An ordinary hand movement can set it off, so photo and recording actions need two clenches in quick succession. Nothing happens while the assistant is listening or speaking.")
+            Text("Clench or flick the hand wearing the ring to do this. A tone says it was heard. An ordinary hand movement can set it off, so photo and recording actions need two clenches in quick succession. Nothing happens while the assistant is listening or speaking.")
         }
     }
 

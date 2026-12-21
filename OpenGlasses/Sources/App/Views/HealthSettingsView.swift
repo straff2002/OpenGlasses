@@ -65,7 +65,7 @@ struct HealthSettingsView: View {
                 #endif
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Health")
         .task { await refreshState() }
     }

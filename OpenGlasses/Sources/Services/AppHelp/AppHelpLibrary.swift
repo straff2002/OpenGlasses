@@ -70,7 +70,7 @@ extension AppHelp {
               setting: "category-accessibility"),
         .init("shortcuts", .devices, String(localized: "Set up Siri and hands-free controls"),
               "set up siri|use siri|action button|hands free control|set a shortcut|temple tap|smart ring",
-              String(localized: "Use Siri & Search to choose which Avenkin actions are available in Shortcuts. Choose a shortcut in iOS Action Button settings to run it from the button. Configure supported glasses taps and rings in their own settings."),
+              handsFreeControls,
               setting: "siri-search"),
         .init("camera", .capture, String(localized: "Capture an image or scan a code"),
               "take a photo|use the camera|attach a photo|scan a code|scan a barcode|read a label|capture an image|camera permission",
@@ -223,4 +223,12 @@ extension AppHelp {
               String(localized: "Open Diagnostics & Support and choose Send a Report. It starts with technical details only, which have no conversations, jobs or names. You can choose your last conversation, a day or a job instead, and those include what was said. The screen shows who the report is addressed to and the whole of it before you email, share or save it. To report one answer, use Report this reply where offered."),
               setting: "send-a-report"),
     ]
+
+    /// Temple Taps is unfinished (Plan OI), so help mentions taps only in a build that has them.
+    private static var handsFreeControls: String {
+        guard ExperimentalFeaturePolicy.isIncluded else {
+            return String(localized: "Use Siri & Search to choose which Avenkin actions are available in Shortcuts. Choose a shortcut in iOS Action Button settings to run it from the button.")
+        }
+        return String(localized: "Use Siri & Search to choose which Avenkin actions are available in Shortcuts. Choose a shortcut in iOS Action Button settings to run it from the button. Configure supported glasses taps and rings in their own settings.")
+    }
 }

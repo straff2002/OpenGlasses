@@ -126,10 +126,11 @@ final class SettingsHubTests: XCTestCase {
         ("HealthSettingsView", .everyday, ["EverydaySettingsScreen"]),
         // Where Everyday is not on the hub, Devices & Privacy links to the same screen.
         ("EverydaySettingsScreen", .devices, ["GlassesPrivacySettingsScreen"]),
-        // Voice & Triggers.
-        ("TempleTapSettingsView", .voice, ["VoiceTriggersSettingsScreen"]),
         // Devices & Privacy. The Connected Glasses section is the Glasses screen now.
         ("GlassesSettingsView", .devices, ["GlassesPrivacySettingsScreen"]),
+        // Plan OI: Temple Taps is unfinished, so it is in the Glasses screen's Experimental section.
+        ("TempleTapSettingsView", .devices,
+         ["GlassesPrivacySettingsScreen", "GlassesSettingsView", "ExperimentalSection", "ExperimentalRows"]),
         ("HardwarePrivacyView", .devices, ["GlassesPrivacySettingsScreen"]),
         ("MedicalCompliancePaywallView", .devices, ["GlassesPrivacySettingsScreen"]),
         ("ProcessingSummaryView", .devices, ["GlassesPrivacySettingsScreen"]),
@@ -173,6 +174,7 @@ final class SettingsHubTests: XCTestCase {
         ("BandPracticeView", .display, ["DisplayHUDSettingsScreen", "DisplayHUDSections"]),
         // Advanced.
         ("DeveloperPanelView", .advanced, ["AdvancedSettingsScreen"]),
+        ("ExperimentalFeaturesView", .advanced, ["AdvancedSettingsScreen"]),
         ("PromptInspectorView", .advanced, ["AdvancedSettingsScreen"]),
         ("NetworkMonitorView", .advanced, ["AdvancedSettingsScreen"]),
         ("LiveVisionSettingsView", .advanced, ["AdvancedSettingsScreen"]),

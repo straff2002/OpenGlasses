@@ -16,7 +16,9 @@ final class StandbyClaimPolicyTests: XCTestCase {
     }
 
     func testTheDefaultIsKeepPlayingUntilTheDeviceCheck() {
-        let key = Config.standbyClaimModeKey
+        ExperimentalFeaturePolicy.includedForTesting = true
+        defer { ExperimentalFeaturePolicy.includedForTesting = nil }
+        let key = "standbyClaimMode"
         let saved = UserDefaults.standard.object(forKey: key)
         defer { UserDefaults.standard.set(saved, forKey: key) }
         UserDefaults.standard.removeObject(forKey: key)

@@ -78,7 +78,7 @@ struct OrgKeyEntrySheet: View {
                     .disabled(isLookingUp || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -40,6 +40,8 @@ def metadata_errors(info):
         errors.append("AvenkinBuildVariant is not phone-only")
     if info.get("AvenkinDATExperimental", "NO") != "NO":
         errors.append("AvenkinDATExperimental is not NO")
+    if info.get("AvenkinExperimental", "NO") != "NO":
+        errors.append("AvenkinExperimental is not NO")
     for key in ("MWDAT", "UISupportedExternalAccessoryProtocols", "NSBluetoothAlwaysUsageDescription",
                 "NSBluetoothPeripheralUsageDescription"):
         if key in info:

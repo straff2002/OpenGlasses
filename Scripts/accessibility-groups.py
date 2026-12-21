@@ -73,6 +73,55 @@ def validate():
     return discovered
 
 
+TIMED_OUT = "Test exceeded execution time allowance"
+# More than this many stalled tests is a runner in trouble, not one stalled audit.
+MOST_RERUN = 2
+
+
+def stalled_tests(summary):
+    """The tests to run once more, or [] when the failure has to stand.
+
+    Apple's audit call sometimes never returns: the app is idle, testmanagerd is busy in its
+    contrast check, and the test runs out of time (19 and 20 December 2026, on two screens that
+    pass in under two minutes). Nothing inside the test can end that call. Only a group whose every
+    failure is a time-out is run again; one real finding and nothing is. A test that is simply too
+    slow runs out of time again and fails.
+    """
+    failures = summary.get("testFailures", [])
+    tests = sorted({failure.get("testIdentifierString", "") for failure in failures})
+    if not failures or len(tests) > MOST_RERUN or summary.get("failedTests") != len(tests):
+        return []
+    if not all(failure.get("failureText", "").startswith(TIMED_OUT) for failure in failures):
+        return []
+    if not all(re.fullmatch(r"\w+/\w+\(\)", test) for test in tests):
+        return []
+    return [test[:-2] for test in tests]
+
+
+def run(command, selectors):
+    """xcodebuild's result, after running tests that only stalled a second time."""
+    status = subprocess.call(command + selectors, cwd=ROOT)
+    if status == 0 or "-resultBundlePath" not in command:
+        return status
+    at = command.index("-resultBundlePath") + 1
+    result = command[at]
+    try:
+        summary = json.loads(subprocess.check_output(
+            ["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", result, "--compact"], cwd=ROOT))
+    except (OSError, subprocess.CalledProcessError, ValueError) as error:
+        print(f"[a11y-audit] couldn't read {result}: {error}", flush=True)
+        return status
+    tests = stalled_tests(summary)
+    if not tests:
+        return status
+    print(f"[a11y-audit] only time-outs failed; running once more: {', '.join(tests)}", flush=True)
+    again = list(command)
+    again[at] = result.removesuffix(".xcresult") + "-second-try.xcresult"
+    status = subprocess.call(again + ["-only-testing:OpenGlassesUITests/" + test for test in tests], cwd=ROOT)
+    print(f"[a11y-audit] second try {'passed' if status == 0 else 'failed'}", flush=True)
+    return status
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group(required=True)
@@ -100,7 +149,7 @@ def main():
             return 0
         if command[0] != "xcodebuild":
             parser.error("The group runner only accepts an xcodebuild command")
-        return subprocess.call(command + selectors, cwd=ROOT)
+        return run(command, selectors)
     return 0
 
 

@@ -133,12 +133,7 @@ struct SettingsView: View {
                     dot: appState.isConnected ? OGTheme.ok
                         : (appState.glassesPhase.isConnecting ? OGTheme.warn : Color.secondary),
                     batteryPercent: appState.glassesService.batteryLevel,
-                    chips: [
-                        (String(localized: "Camera"), appState.isConnected),
-                        (String(localized: "Display"), appState.glassesDisplay.hasDisplayCapability),
-                        (glassesDisplayEnabled ? String(localized: "HUD on") : String(localized: "HUD off"),
-                         glassesDisplayEnabled),
-                    ]
+                    chips: glassesChips
                 )
                 #endif
             }
@@ -294,6 +289,19 @@ struct SettingsView: View {
         row.children.map(\.id) == [.devices] && !GlassesSupportPolicy.isSupported
             ? String(localized: "Hardware, privacy, and medical compliance") : row.subtitle
     }
+
+    #if !AVENKIN_PHONE_ONLY
+    /// What these glasses can do. The display is only mentioned to someone who has one.
+    private var glassesChips: [(label: String, available: Bool)] {
+        let camera = (label: String(localized: "Camera"), available: appState.isConnected)
+        let hasDisplay = appState.glassesDisplay.hasDisplayCapability
+        guard hasDisplay || Config.glassesDisplayChoice != .none else { return [camera] }
+        return [camera,
+                (label: String(localized: "Display"), available: hasDisplay),
+                (label: glassesDisplayEnabled ? String(localized: "HUD on") : String(localized: "HUD off"),
+                 available: glassesDisplayEnabled)]
+    }
+    #endif
 
     /// The hero card's glasses status, from the link's phase.
     private var glassesStatus: String {
@@ -515,7 +523,7 @@ struct TierModelDetailPicker: View {
                 )
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle(tier.displayName)
     }
 
@@ -722,7 +730,7 @@ struct SmartRoutingView: View {
                 Text("Fallback keeps a turn alive across model limits; narration keeps you informed when it happens.")
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Smart Routing")
     }
 }
@@ -791,16 +799,6 @@ struct HardwarePrivacyView: View {
                     ),
                     info: "Hold your gaze on an object for about two seconds and it's captured to Photos automatically — hands-free, no wake word. Uses on-device object detection while the camera streams; off by default because the detection loop uses extra battery."
                 )
-                NavigationLink {
-                    TempleTapSettingsView(appState: appState)
-                } label: {
-                    HStack {
-                        Label("Temple Taps", systemImage: "hand.tap")
-                        Spacer()
-                        Text(Config.mediaTriggerEnabled ? "On" : "Off")
-                            .foregroundStyle(.secondary)
-                    }
-                }
                 #else
                 // A copy with glasses has the teleprompter on Display & HUD. This copy has no such
                 // page, so it is here, and only here.
@@ -981,7 +979,7 @@ struct HardwarePrivacyView: View {
                 Text("Applies to saved conversations and the things you asked to be remembered. Kept forever unless you choose otherwise — this is your own record, and the app will not decide to delete it for you. Anything older than the period you pick is deleted for real, not hidden, next time the app opens or comes back to the foreground. Memories you gave an expiry to are removed when that expiry passes, whatever this is set to.")
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Hardware & Privacy")
     }
 }
@@ -1007,7 +1005,9 @@ struct GlassesSettingsView: View {
     @AppStorage("glassesDisplayEnabled") private var glassesDisplayEnabled = false
     @AppStorage("displayGlassesSeen") private var displayGlassesSeen = false
     @AppStorage("displayOfferAnswered") private var displayOfferAnswered = false
-    @AppStorage("displayBackend") private var displayBackendRaw = DisplayBackendChoice.metaRayBan.rawValue
+    /// Nil until chosen by hand, so camera-only glasses aren't shown with a display.
+    @AppStorage("displayBackend") private var displayBackendRaw: String?
+    @AppStorage("displayDeclined") private var displayDeclined = false
     @AppStorage("simpleModeEnabled") private var simpleModeEnabled = false
     /// Plan OC: which glasses this person has, on its own key (`Config.cameraBackend`).
     @AppStorage("cameraBackend") private var cameraBackendRaw = CameraBackendChoice.metaRayBan.rawValue
@@ -1033,7 +1033,9 @@ struct GlassesSettingsView: View {
     }
 
     private var displayedDisplayBackendName: String {
-        DisplayBackendChoice(rawValue: displayBackendRaw)?.displayName ?? Config.displayBackend.displayName
+        GlassesDisplayChoice.shown(stored: displayBackendRaw.flatMap(DisplayBackendChoice.init(rawValue:)),
+                                   declined: displayDeclined, displaySeen: displayGlassesSeen,
+                                   displayEnabled: glassesDisplayEnabled).displayName
     }
 
     /// Whether this page carries the link to Display & HUD: only for someone with display glasses,
@@ -1046,7 +1048,7 @@ struct GlassesSettingsView: View {
                 displayGlassesSeen: displayGlassesSeen || appState.glassesDisplay.hasDisplayCapability,
                 displayEnabled: glassesDisplayEnabled,
                 displayOfferAnswered: displayOfferAnswered,
-                evenBackendChosen: DisplayBackendChoice(rawValue: displayBackendRaw) == .evenG2,
+                evenBackendChosen: displayBackendRaw == DisplayBackendChoice.evenG2.rawValue,
                 organisationOpensDisplay: DisplaySettingsPlacement.organisationOpensDisplay(context.lockdown)))
     }
 
@@ -1234,7 +1236,7 @@ struct GlassesSettingsView: View {
                         }
                     }
                     NavigationLink {
-                        EvenDisplaySettingsView()
+                        EvenDisplaySettingsView(appState: appState)
                     } label: {
                         HStack {
                             Label("Display Backend", systemImage: "display")
@@ -1355,12 +1357,10 @@ struct GlassesSettingsView: View {
 
             // Instant Replay rides the glasses camera's stream, so its switch lives here too.
             InstantReplaySettingsSection(replay: appState.instantReplay)
-            // Meta's beta glasses features, in a flagged TestFlight build only (Plan JV).
-            #if DAT_EXPERIMENTAL
-            DATExperimentalSettingsSection()
-            #endif
+            // Unfinished glasses features, ours and Meta's, in a build that has them (Plans OI, JV).
+            ExperimentalSection(appState: appState, area: .glasses)
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Glasses")
         // Opening this screen is when the line above is read, so the permission it is built on
         // is read again: it may have been allowed or taken back in Meta AI since launch. A read

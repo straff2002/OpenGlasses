@@ -195,6 +195,7 @@ struct HeyCyanPairingView: View {
                 linked
             }
         }
+        .ogFormStyle()
         .navigationTitle("Pair glasses")
         .onReceive(session.$phase) { phase in run(.linkPhase(phase)) }
         .onReceive(session.$lock) { lock in
@@ -216,8 +217,6 @@ struct HeyCyanPairingView: View {
             Button("Continue") { run(.begin) }
         } header: {
             Text("Before you start")
-        } footer: {
-            Text(GlassesFamilyDescriptor.earlySupportLine)
         }
     }
 
@@ -445,6 +444,7 @@ struct HeyCyanTryListView: View {
                 Text("You see the whole report before anything is sent. It carries the glasses' firmware, battery, lock, your last photo attempts and the frame log, with no photos, audio or Bluetooth addresses.")
             }
         }
+        .ogFormStyle()
         .navigationTitle("What to try")
     }
 }

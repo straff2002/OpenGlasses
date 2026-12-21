@@ -431,7 +431,7 @@ struct MemoryForgetSheet: View {
                     }
                 }
             }
-            .diagnosticScreen()
+            .ogFormStyle()
             .navigationTitle("Forget this?")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

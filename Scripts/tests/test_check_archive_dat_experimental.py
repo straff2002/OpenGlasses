@@ -13,12 +13,14 @@ SCRIPT = ROOT / "Scripts/check-archive-dat-experimental.sh"
 
 
 class ArchiveCheckTests(unittest.TestCase):
-    def archive(self, directory, stamp, modules=()):
+    def archive(self, directory, stamp, modules=(), ours="NO"):
         app = Path(directory) / "Avenkin.xcarchive/Products/Applications/OpenGlasses.app"
         (app / "Frameworks/MWDATCore.framework").mkdir(parents=True)
         info = {"CFBundleExecutable": "OpenGlasses"}
         if stamp is not None:
             info["AvenkinDATExperimental"] = stamp
+        if ours is not None:
+            info["AvenkinExperimental"] = ours
         (app / "Info.plist").write_bytes(plistlib.dumps(info))
         (app / "OpenGlasses").write_bytes(b"not a mach-o")
         for module in modules:
@@ -62,6 +64,20 @@ class ArchiveCheckTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as directory:
                 code, out, _ = self.run_check(self.archive(directory, stamp))
                 self.assertEqual(code, 1, stamp)
+                self.assertNotIn("STORE-SAFE", out)
+
+    def test_our_own_experimental_features_are_named_and_store_safe(self):
+        with tempfile.TemporaryDirectory() as directory:
+            code, out, _ = self.run_check(self.archive(directory, "NO", ours="YES"))
+            self.assertEqual(code, 0)
+            self.assertIn("Our own experimental features: in", out)
+            self.assertIn("STORE-SAFE", out)
+
+    def test_an_unstamped_build_of_our_own_features_fails(self):
+        for ours in (None, "$(AVENKIN_EXPERIMENTAL)", ""):
+            with tempfile.TemporaryDirectory() as directory:
+                code, out, _ = self.run_check(self.archive(directory, "NO", ours=ours))
+                self.assertEqual(code, 1, ours)
                 self.assertNotIn("STORE-SAFE", out)
 
     def test_an_app_bundle_can_be_checked_directly(self):
