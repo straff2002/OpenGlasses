@@ -73,7 +73,7 @@ enum DraftCloudTransport {
                     ["role": "user", "content": prompt],
                 ],
             ]
-            LLMService.applyGroqOneShotReasoning(to: &body, config: config)
+            LLMService.applyOneShotReasoning(to: &body, config: config)
             LLMService.applyOpenAITokenLimitShape(to: &body, provider: config.llmProvider, baseURL: url.absoluteString)
         }
         request.httpMethod = "POST"
