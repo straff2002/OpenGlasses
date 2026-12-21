@@ -31,8 +31,10 @@ translation pair), Plan [GE](GE-automatic-offline-handoff.md) (`OfflineToolPolic
   rates for the trip's currencies, the forecast for each dated stop's place, and the trip's places
   (the hotel, each stop, pickup and meeting points) as coordinates.
 - **One checklist on the tour's screen, "Get ready for no signal",** shows what is ready and fixes
-  what isn't: languages, the on-device model, rates, forecasts, places, and the map area (which only
-  the wearer can download, in Maps). The app offers it once, a few days before a dated trip.
+  what isn't: languages, the on-device model, rates, forecasts and places. Under it, one tap opens
+  Apple Maps on the trip's city to download it for directions with no signal, with the steps written
+  out. The app can't start that download or see that it happened. The app offers the checklist once,
+  a few days before a dated trip.
 
 ## What happens today (read in the code, 2026-12-21, main 45315bd44)
 
@@ -138,9 +140,20 @@ On the tour's screen, always available. Each row shows its state and has one act
 | Rates | every trip currency has a kept rate from the last three days | Fetch now |
 | Forecasts | every dated stop in the horizon has a kept forecast (P3) | Fetch now |
 | Places | every stop has a place, and the stay has coordinates | Opens the stop or booking that lacks one |
-| Map area | the wearer says they downloaded it | Opens Maps at the trip's region. The app can't download it or see that it was |
 | Documents | always ready: they are on the phone (NV) | Shows the count |
 
+- **Maps with no signal: one line under the checklist, never a row.** "Download Lowmere in Apple
+  Maps for directions with no signal." A tap opens Maps searched to that city (the stops' places
+  reverse-geocoded to a city while online, else the tour's name), where the city's card has a
+  Download button (iOS 17 and later; checked on a phone in P5). Under it, the fallback in Apple's
+  own words: "Or in Maps: tap your picture, then Offline Maps, then Download New Map." A trip
+  across several cities gets one line per city, the first three in date order, then "and 2 more".
+  - The app can't start the download or see whether it happened. So the line has no state, never
+    counts towards "ready", never changes the offer, and stays while the window is open.
+  - The fallback's labels are Apple's, so each language's wording is taken from Maps itself in
+    that language. A language not yet checked shows the one-tap line without the fallback.
+  - Once the area is downloaded, Maps gives routes with no signal. "Navigate to the hotel" hands
+    over to Maps only if `navigate` already does; P5 checks which.
 - **The offer (decision 2):** once per tour, when the window opens, one notification: "Your trip to
   Lowmere starts on Friday. Get it ready for no signal?" It is never sent for an undated tour, never
   twice, and not if the checklist is already complete. It is also spoken through the glasses if they
@@ -189,13 +202,16 @@ age, the Medical local-only gate, `OfflineToolPolicy` row.
 
 ### P4 — The checklist and the offer
 
-The checklist on the tour's screen, the once-per-tour offer, Maps opened at the trip's region.
+The checklist on the tour's screen, the Maps line (one tap and the fallback steps), and the
+once-per-tour offer.
 
 ### P5 — A phone pass in Airplane Mode
 
 A dated tour made ready with signal, then Airplane Mode on (location still on): currency, weather,
-"back to the hotel", a sign translated and a local phrase, through the glasses and on the phone. The
-two riders run in the model suite. Recorded as a phone check with a support report.
+"back to the hotel", a sign translated and a local phrase, through the glasses and on the phone.
+Before Airplane Mode: the Maps line's tap opens the city with a Download button on its card, and the
+fallback steps match Maps on the phone. After it: whether "navigate to the hotel" hands over to Maps
+and gets a route. The two riders run in the model suite. Recorded as a phone check with a support report.
 
 ## Rough size
 
@@ -234,9 +250,10 @@ two riders run in the model suite. Recorded as a phone check with a support repo
 
 ## Not in this plan
 
-- Downloading map areas. iOS gives an app no way to download Maps' offline areas or see that they
-  were downloaded; the checklist opens Maps and the wearer marks it done.
-- Routes with no signal. Straight-line distance and direction only.
+- Downloading Maps' offline areas for the wearer, or knowing whether they did: iOS gives an app no
+  way to do either. The checklist's Maps line is a suggestion only.
+- Routes with no signal inside the app. Straight-line distance and direction only; Maps gives
+  routes once the wearer has downloaded the area.
 - Stories played on arriving at a stop: Plan NV P3 (offer the switch, never switch) and its P4 walk
   come first; anything that plays by itself is a later owner decision, with driving its own question.
 - Contacts for the trip (a driver's or host's number): proposed for Plan OK P5's traveller labels,
