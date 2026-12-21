@@ -265,7 +265,7 @@ final class ModelAvailabilityTests: XCTestCase {
     func testTheAssistantDefaultsAreCurrent() {
         XCTAssertEqual(LLMProvider.anthropic.defaultModel, "claude-sonnet-5-5")
         XCTAssertEqual(LLMProvider.openai.defaultModel, "gpt-5.4-mini")
-        XCTAssertEqual(LLMProvider.zai.defaultModel, "glm-5.3")
+        XCTAssertEqual(LLMProvider.zai.defaultModel, "glm-5.4") // listed by the subscription endpoint, 2026-12-21
         XCTAssertEqual(LLMProvider.minimax.defaultModel, "MiniMax-M3")
         XCTAssertEqual(LLMProvider.openrouter.defaultModel, "anthropic/claude-sonnet-5.5")
         XCTAssertEqual(LLMProvider.custom.defaultModel, LLMProvider.openai.defaultModel,
