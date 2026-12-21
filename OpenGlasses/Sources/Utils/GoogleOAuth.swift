@@ -1,7 +1,7 @@
 import Foundation
 
 /// Pure core for the Google OAuth flow behind the Vertex-AI Gemini provider (Plan AI).
-/// Mirrors `ClaudeOAuth`: no I/O, fully unit-testable; the network/persistence edge lives in
+/// Mirrors `ChatGPTOAuth`: no I/O, fully unit-testable; the network/persistence edge lives in
 /// `GoogleOAuthService`.
 ///
 /// Google-specific shape (vs the Claude flow):
@@ -104,7 +104,7 @@ enum GoogleOAuth {
         return request
     }
 
-    // MARK: - Token response / credentials (same shape as `ClaudeOAuth`)
+    // MARK: - Token response / credentials (same shape as `ChatGPTOAuth`)
 
     struct TokenResponse: Decodable {
         let accessToken: String

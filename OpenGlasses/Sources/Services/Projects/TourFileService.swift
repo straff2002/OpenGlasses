@@ -283,8 +283,7 @@ extension TourFileService {
         guard let model = Config.activeModel else { return false }
         if model.llmProvider == .appleOnDevice { return FirstRunDefaults.appleIntelligenceAvailable }
         return ScenarioToolOffer.modelCanAnswer(provider: model.llmProvider, apiKey: model.apiKey, baseURL: model.baseURL,
-                                                accountConnected: ClaudeOAuthService.shared.isConnected
-                                                    || XAIOAuthService.shared.isConnected)
+                                                accountConnected: XAIOAuthService.shared.isConnected)
     }
 }
 

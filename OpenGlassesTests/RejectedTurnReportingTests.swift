@@ -10,9 +10,8 @@ final class RejectedTurnReportingTests: XCTestCase {
 
     private let epoch = Date(timeIntervalSince1970: 1_790_000_000)
 
-    /// A sign-in token in the shape the app tells apart from a key, built from the canary so a
-    /// leak is one assertion. Not a credential.
-    private let signInToken = "sk-ant-oat01-" + PrivacyCanary.secret
+    /// Built from the canary so a leak is one assertion. Not credentials.
+    private let signInToken = "signed-in-" + PrivacyCanary.secret
     private let pastedKey = "pasted-" + PrivacyCanary.secret
 
     override func setUp() {
@@ -91,8 +90,6 @@ final class RejectedTurnReportingTests: XCTestCase {
     // MARK: - The credential kind
 
     func testACredentialIsKnownByItsKindOnly() {
-        XCTAssertEqual(AnthropicAuth.kind(of: signInToken), .accountSignIn)
-        XCTAssertEqual(AnthropicAuth.kind(of: pastedKey), .key)
         XCTAssertEqual(AnthropicAuth.CredentialKind.key.reportLabel, "key")
         XCTAssertEqual(AnthropicAuth.CredentialKind.accountSignIn.reportLabel, "account sign-in")
     }
@@ -102,10 +99,6 @@ final class RejectedTurnReportingTests: XCTestCase {
         XCTAssertNil(AnthropicAuth.credentialKind(of: request))
         AnthropicAuth.apply(credential: pastedKey, to: &request)
         XCTAssertEqual(AnthropicAuth.credentialKind(of: request), .key)
-
-        var signedIn = URLRequest(url: URL(string: "https://api.example.test/v1/messages")!)
-        AnthropicAuth.apply(credential: signInToken, to: &signedIn)
-        XCTAssertEqual(AnthropicAuth.credentialKind(of: signedIn), .accountSignIn)
     }
 
     // MARK: - The recorder and the trace
@@ -124,7 +117,7 @@ final class RejectedTurnReportingTests: XCTestCase {
         let error = refused("tools.3.custom.input_schema: JSON schema is invalid.")
         let turn = try XCTUnwrap(sealedTurn {
             TurnRecorder.noteBackend(.direct(.anthropic), model: "claude-sonnet-5-5")
-            TurnRecorder.noteCredential(AnthropicAuth.kind(of: self.signInToken))
+            TurnRecorder.noteCredential(.accountSignIn)
             TurnRecorder.noteToolsSent(count: 43, fromMCP: 2)
             TurnRecorder.noteAbandoned()
             TurnRecorder.noteFailure(error)
@@ -515,12 +508,12 @@ final class RejectedTurnReportingTests: XCTestCase {
         let lines = apiErrorLines {
             returned = LLMService.noteAnthropicRejection(
                 response: self.response(400, headers: ["request-id": "req_fromHeader42"]), body: body,
-                request: self.request(credential: self.signInToken), detail: "analyzeFrameStructured")
+                request: self.request(credential: self.pastedKey), detail: "analyzeFrameStructured")
         }
         XCTAssertEqual(returned?.reason, .toolDefinitionInvalid)
         XCTAssertEqual(lines, [
             "[model] model event=apiError provider=anthropic status=400 bytes=\(body.count)"
-                + " detail=analyzeFrameStructured reason=toolDefinitionInvalid auth=accountSignIn"
+                + " detail=analyzeFrameStructured reason=toolDefinitionInvalid auth=key"
                 + " request=req_fromHeader42 error=clientError(invalid_request_error)#400",
         ])
         assertNoMessageOrCredential(lines.joined())

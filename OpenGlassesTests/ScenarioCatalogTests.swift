@@ -358,7 +358,9 @@ final class ScenarioCatalogTests: XCTestCase {
     func testTheCloudModelCheckFollowsTheProvider() {
         XCTAssertFalse(ScenarioToolOffer.modelCanAnswer(provider: .anthropic, apiKey: " ", baseURL: "",
                                                         accountConnected: false))
-        XCTAssertTrue(ScenarioToolOffer.modelCanAnswer(provider: .anthropic, apiKey: "", baseURL: "",
+        XCTAssertFalse(ScenarioToolOffer.modelCanAnswer(provider: .anthropic, apiKey: "", baseURL: "",
+                                                        accountConnected: true), "Claude takes a key only")
+        XCTAssertTrue(ScenarioToolOffer.modelCanAnswer(provider: .xai, apiKey: "", baseURL: "",
                                                        accountConnected: true))
         XCTAssertFalse(ScenarioToolOffer.modelCanAnswer(provider: .openai, apiKey: "", baseURL: "",
                                                         accountConnected: true))

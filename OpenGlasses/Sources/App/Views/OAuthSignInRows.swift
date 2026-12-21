@@ -1,8 +1,8 @@
 import SwiftUI
 import UIKit
 
-/// What a browser-based account sign-in service looks like to the UI (Plan BW P3). Both the
-/// Claude and ChatGPT OAuth services conform, so the model editor renders one component for
+/// What a browser-based account sign-in service looks like to the UI (Plan BW P3). The
+/// ChatGPT and xAI OAuth services conform, so the model editor renders one component for
 /// either instead of hand-rolled per-provider copies.
 @MainActor
 protocol OAuthSignInService: ObservableObject {
@@ -36,13 +36,6 @@ extension OAuthSignInService {
     }
 }
 
-extension ClaudeOAuthService: OAuthSignInService {
-    /// This client's registered redirect is a provider-hosted page that displays the code, not a
-    /// loopback URL — so there is nothing for a local listener to catch and the flow keeps its
-    /// paste step. Derived from the constant so it follows if the redirect ever changes.
-    var signInRedirect: OAuthRedirect? { OAuthRedirect(ClaudeOAuth.redirectURI) }
-}
-
 extension ChatGPTOAuthService: OAuthSignInService {
     /// A loopback redirect — the app answers it itself, so this flow is zero-paste.
     var signInRedirect: OAuthRedirect? { OAuthRedirect(ChatGPTOAuth.redirectURI) }
@@ -55,7 +48,6 @@ extension XAIOAuthService: OAuthSignInService {
 
 /// The onboarding flow's account sign-in section: same behaviour as `OAuthSignInRows`, shaped as
 /// a grouped `Section` so it sits in onboarding's list pages like any other iOS setting.
-/// Generalized from the original Claude-only onboarding section so ChatGPT reuses it (BW P4).
 ///
 /// Sign-in happens in an in-app sheet (Plan DD P2): when the provider's redirect points back at
 /// this device the code is captured straight off it and the user never pastes anything. The
@@ -210,8 +202,8 @@ struct OnboardingAccountSignInSection<Service: OAuthSignInService>: View {
 
 /// Form-styled account sign-in rows: connected card with sign-out, or a sign-in button that
 /// opens the login page in an in-app sheet and — when the provider's redirect can't be captured
-/// locally — reveals a paste-the-code field. Generalized from the original Claude-only rows in
-/// the model editor; shares the sheet + loopback capture with the onboarding section (Plan DD).
+/// locally — reveals a paste-the-code field. Shares the sheet + loopback capture with the
+/// onboarding section (Plan DD).
 struct OAuthSignInRows<Service: OAuthSignInService>: View {
     @ObservedObject var service: Service
     let signInLabel: LocalizedStringKey

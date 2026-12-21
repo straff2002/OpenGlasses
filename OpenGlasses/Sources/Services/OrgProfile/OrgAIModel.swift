@@ -72,7 +72,7 @@ struct OrgAIModel: Equatable, Sendable {
         let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty { return String(localized: "Enter the key.") }
         switch provider {
-        case .anthropic where !trimmed.hasPrefix("sk-ant-"): return String(localized: "Anthropic keys start with sk-ant-")
+        case .anthropic: return AnthropicAuth.keyProblem(trimmed)
         case .openai where !trimmed.hasPrefix("sk-"): return String(localized: "OpenAI keys start with sk-")
         default: return nil
         }

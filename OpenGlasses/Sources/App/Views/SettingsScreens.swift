@@ -427,7 +427,6 @@ struct AIPersonalitySettingsScreen: View {
                         badge: Self.modelAuthBadge(
                             provider: model.llmProvider,
                             hasKey: !model.apiKey.isEmpty,
-                            claudeConnected: ClaudeOAuthService.shared.isConnected,
                             chatgptConnected: ChatGPTOAuthService.shared.isConnected,
                             googleConnected: GoogleOAuthService.shared.isConnected,
                             xaiConnected: XAIOAuthService.shared.isConnected),
@@ -650,7 +649,6 @@ struct AIPersonalitySettingsScreen: View {
                 let badge = Self.modelAuthBadge(
                     provider: model.llmProvider,
                     hasKey: !model.apiKey.isEmpty,
-                    claudeConnected: ClaudeOAuthService.shared.isConnected,
                     chatgptConnected: ChatGPTOAuthService.shared.isConnected,
                     googleConnected: GoogleOAuthService.shared.isConnected,
                     xaiConnected: XAIOAuthService.shared.isConnected)
@@ -683,8 +681,8 @@ struct AIPersonalitySettingsScreen: View {
     /// Pure. Mirrors the credential precedence the request builders use: an explicit key wins,
     /// then a connected account; on-device providers never involve either.
     static func modelAuthBadge(provider: LLMProvider, hasKey: Bool,
-                               claudeConnected: Bool, chatgptConnected: Bool,
-                               googleConnected: Bool, xaiConnected: Bool = false) -> ModelAuthBadge {
+                               chatgptConnected: Bool, googleConnected: Bool,
+                               xaiConnected: Bool = false) -> ModelAuthBadge {
         switch provider {
         case .local, .appleOnDevice:
             return ModelAuthBadge(label: String(localized: "On-device"), isReady: true)
@@ -696,11 +694,6 @@ struct AIPersonalitySettingsScreen: View {
             return googleConnected
                 ? ModelAuthBadge(label: String(localized: "Google account connected"), isReady: true)
                 : ModelAuthBadge(label: String(localized: "Not signed in"), isReady: false)
-        case .anthropic:
-            if hasKey { return ModelAuthBadge(label: String(localized: "Key set"), isReady: true) }
-            return claudeConnected
-                ? ModelAuthBadge(label: String(localized: "Claude account connected"), isReady: true)
-                : ModelAuthBadge(label: String(localized: "No account or key"), isReady: false)
         case .xai:
             if hasKey { return ModelAuthBadge(label: String(localized: "Key set"), isReady: true) }
             return xaiConnected

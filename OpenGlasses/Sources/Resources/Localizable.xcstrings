@@ -746788,6 +746788,100 @@
         }
       }
     },
+    "Signing in with a Claude account is no longer available. Add an API key to keep using Claude." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يعد تسجيل الدخول بحساب Claude متاحًا. أضف مفتاح API لمواصلة استخدام Claude."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no se puede iniciar sesión con una cuenta de Claude. Añade una clave de API para seguir usando Claude."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no se puede iniciar sesión con una cuenta de Claude. Agrega una clave de API para seguir usando Claude."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion avec un compte Claude n’est plus offerte. Ajoutez une clé API pour continuer à utiliser Claude."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Claude-fiókkal való bejelentkezés már nem érhető el. Adjon meg egy API-kulcsot a Claude további használatához."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'accesso con un account Claude non è più disponibile. Aggiungi una chiave API per continuare a usare Claude."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claudeアカウントでのサインインは利用できなくなりました。Claudeを引き続き使うには、APIキーを追加してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude 계정으로 로그인하는 기능은 더 이상 제공되지 않습니다. Claude를 계속 사용하려면 API 키를 추가하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aanmelden met een Claude-account is niet meer mogelijk. Voeg een API-sleutel toe om Claude te blijven gebruiken."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é mais possível entrar com uma conta do Claude. Adicione uma chave de API para continuar usando o Claude."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход с учётной записью Claude больше недоступен. Добавьте ключ API, чтобы и дальше пользоваться Claude."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вхід з обліковим записом Claude більше недоступний. Додайте ключ API, щоб і далі користуватися Claude."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude اکاؤنٹ سے سائن اِن اب دستیاب نہیں ہے۔ Claude کا استعمال جاری رکھنے کے لیے API کلید شامل کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已不再支持使用 Claude 账户登录。请添加 API 密钥以继续使用 Claude。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已不再支援使用 Claude 帳號登入。請新增 API 金鑰以繼續使用 Claude。"
+          }
+        }
+      }
+    },
     "Silent · added to transcript" : {
       "localizations" : {
         "ar" : {
@@ -827257,6 +827351,100 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這對裝置端模型來說有點吃力 — 正在切換到 %@。"
+          }
+        }
+      }
+    },
+    "That's a Claude sign-in token, not an API key. Create a key at console.anthropic.com." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا رمز تسجيل دخول إلى Claude وليس مفتاح API. أنشئ مفتاحًا على console.anthropic.com."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso es un token de inicio de sesión de Claude, no una clave de API. Crea una clave en console.anthropic.com."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso es un token de inicio de sesión de Claude, no una clave de API. Crea una clave en console.anthropic.com."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est un jeton de connexion Claude, pas une clé API. Créez une clé sur console.anthropic.com."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez egy Claude bejelentkezési token, nem API-kulcs. Hozzon létre kulcsot a console.anthropic.com oldalon."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo è un token di accesso di Claude, non una chiave API. Crea una chiave su console.anthropic.com."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これはClaudeのサインイン用トークンで、APIキーではありません。console.anthropic.com でキーを作成してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이것은 API 키가 아니라 Claude 로그인 토큰입니다. console.anthropic.com에서 키를 만드세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit is een aanmeldtoken van Claude, geen API-sleutel. Maak een sleutel aan op console.anthropic.com."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso é um token de login do Claude, não uma chave de API. Crie uma chave em console.anthropic.com."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это токен входа в Claude, а не ключ API. Создайте ключ на console.anthropic.com."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це токен входу в Claude, а не ключ API. Створіть ключ на console.anthropic.com."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہ Claude کا سائن اِن ٹوکن ہے، API کلید نہیں۔ console.anthropic.com پر ایک کلید بنائیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是 Claude 登录令牌，不是 API 密钥。请在 console.anthropic.com 创建密钥。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是 Claude 登入權杖，不是 API 金鑰。請在 console.anthropic.com 建立金鑰。"
           }
         }
       }

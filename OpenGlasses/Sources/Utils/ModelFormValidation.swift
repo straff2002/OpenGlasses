@@ -4,7 +4,7 @@ import Foundation
 enum ModelFormValidation {
     static func credentialsReady(
         provider: LLMProvider, apiKey: String,
-        claudeConnected: Bool, chatgptConnected: Bool, googleConnected: Bool,
+        chatgptConnected: Bool, googleConnected: Bool,
         xaiConnected: Bool = false
     ) -> Bool {
         let hasKey = !apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -15,12 +15,10 @@ enum ModelFormValidation {
             return chatgptConnected
         case .geminiVertex:
             return googleConnected
-        case .anthropic:
-            return hasKey || claudeConnected
         case .xai:
             // A key, or the xAI account sign-in, whose token the public API accepts as a bearer.
             return hasKey || xaiConnected
-        case .openai, .gemini, .groq, .deepseek, .mistral, .zai, .qwen, .minimax, .openrouter:
+        case .anthropic, .openai, .gemini, .groq, .deepseek, .mistral, .zai, .qwen, .minimax, .openrouter:
             return hasKey
         }
     }
@@ -42,13 +40,13 @@ enum ModelFormValidation {
 
     static func canAdd(
         provider: LLMProvider, model: String, baseURL: String, apiKey: String,
-        claudeConnected: Bool, chatgptConnected: Bool, googleConnected: Bool,
+        chatgptConnected: Bool, googleConnected: Bool,
         xaiConnected: Bool = false
     ) -> Bool {
         guard canSave(provider: provider, model: model, baseURL: baseURL) else { return false }
         return credentialsReady(
             provider: provider, apiKey: apiKey,
-            claudeConnected: claudeConnected, chatgptConnected: chatgptConnected,
+            chatgptConnected: chatgptConnected,
             googleConnected: googleConnected, xaiConnected: xaiConnected
         )
     }
