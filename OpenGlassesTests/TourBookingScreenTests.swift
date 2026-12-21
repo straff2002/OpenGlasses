@@ -263,6 +263,7 @@ final class TourBookingScreenTests: XCTestCase {
         XCTAssertFalse(line.contains("QXT7RM"), "a reference is said only when asked about")
         XCTAssertFalse(line.contains("14A"), "a seat is never in the prompt line")
         XCTAssertTrue(line.contains("Times are as booked"))
+        XCTAssertTrue(line.contains("search the web for its flight number with today's recency"), "a flight's status is searched when asked")
     }
 
     func testThePromptLineNamesTheNextBookingWhenTodayHasNone() throws {
@@ -272,6 +273,7 @@ final class TourBookingScreenTests: XCTestCase {
         let line = try XCTUnwrap(TourScope.bookingsLine(plan: plan, now: now, calendar: F.calendar()))
         XCTAssertTrue(line.hasPrefix("Next booking, on 2026-05-13: stay at \"The Gullhaven Inn\", check-in 15:00, check-out 2026-05-15."), line)
         XCTAssertFalse(line.contains("GH4821"))
+        XCTAssertFalse(line.contains("search the web"), "no flight, nothing to search")
         // The day after check-in, the stay is where they sleep.
         let staying = try XCTUnwrap(TourScope.bookingsLine(plan: plan, now: F.day(2026, 5, 14), calendar: F.calendar()))
         XCTAssertTrue(staying.hasPrefix("Staying at \"The Gullhaven Inn\" until 2026-05-15."), staying)

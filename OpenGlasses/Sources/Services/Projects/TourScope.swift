@@ -98,8 +98,14 @@ enum TourScope {
             parts.append("Next booking, on \(next.startsAt.dayString): \(BookingWording.promptPhrase(next)).")
         }
         guard !parts.isEmpty else { return nil }
-        return (parts + ["Times are as booked, on the local clock where each happens; for any change, suggest checking with the airline or the provider."])
-            .joined(separator: " ")
+        parts.append("Times are as booked, on the local clock where each happens; for any change, suggest checking with the airline or the provider.")
+        // Decision 1: the wearer's own question may be searched; nothing is looked up unasked.
+        let named = todays.isEmpty ? bookings.filter { $0.startsAt.dayString > today }.prefix(1).map { $0 } : todays
+        if named.contains(where: { $0.kind == .flight }) {
+            parts.append("When asked whether a flight is on time, delayed or at which gate, search the web for its flight " +
+                "number with today's recency, say which source said so, and say so when it can't be confirmed for today's flight.")
+        }
+        return parts.joined(separator: " ")
     }
 
     /// "5 weeks", "3 months", "2 years": the plan's age when it is past `planAgeNoticeWeeks`, else
