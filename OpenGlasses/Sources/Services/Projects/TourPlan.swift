@@ -21,6 +21,13 @@ struct TourPlan: Codable, Equatable {
     /// `TourScope.planAgeNoticeWeeks`, so a price or an opening time is given as planned, not as
     /// current. Nil for a tour made here, which says nothing of its age.
     var plannedOn: Date?
+    /// The old conversations it was made or joined from (Plan NZ P6), so the same trip imported
+    /// again joins it. Nil for a tour made here that no import has joined.
+    var assistantImport: TourImportRecord?
+    /// The day it arrived from a tour file somebody sent (Plan OG), signed or not. Such a tour is
+    /// the sender's, so an import never joins it (Plan NZ decision 12). Nil for a tour made here,
+    /// and for one received before this was kept, unless it is signed (`provenance`).
+    var receivedOn: Date?
     /// The language people speak on this tour, as a recogniser locale such as "vi-VN" (Plan OH P2).
     /// Captions listen for it and translate it while the tour is in use.
     var spokenLanguage: String?

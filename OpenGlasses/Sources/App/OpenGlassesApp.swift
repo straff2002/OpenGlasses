@@ -3232,7 +3232,8 @@ class AppState: ObservableObject, AppStateProtocol {
             protectedDataAvailable: { UIApplication.shared.isProtectedDataAvailable })
         // Plan NZ P3: a tour or a project made from an old conversation goes into the app's own
         // documents and personas, and only the wearer's configured model may be asked.
-        services.projectMaker = .live(documentStore: documentStore, llm: llmService)
+        services.projectMaker = .live(documentStore: documentStore, llm: llmService,
+                                      setTour: { [weak self] plan, id in self?.setTour(plan, forPersonaId: id) })
         return services
     }()
 

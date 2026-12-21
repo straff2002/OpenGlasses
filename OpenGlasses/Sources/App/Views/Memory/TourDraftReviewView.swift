@@ -9,12 +9,20 @@ import UIKit
 /// stops, a tour (`TourDraftFlow.make`); nothing goes to memory. When the conversation's structure
 /// gives fewer than two stops, the wearer may ask their own model once, after a disclosure that
 /// says which provider and how much text (`TourDraftModelFallback`).
+///
+/// A trip may instead be added to a tour that is already here (Plan NZ P6, `TourJoin`). With a
+/// tour an import made for the same trip, "Add to <tour>" comes first, then "Add to another tour"
+/// and "Make a new tour"; without one, "Make a new tour" first, then "Add to a tour", which lists
+/// every tour the trip may join (`TourJoinPickerView`).
 struct TourDraftReviewView: View {
     let conversations: [ExportConversation]
     /// A trip suggestion: its stops are days only.
     var isTrip = false
     /// Where they go, when they are several conversations about one trip.
     var tripTo: String?
+    /// The trip's place as the survey keys it (`ExportSurvey.Suggestion.destinationKey`), for the
+    /// tour it is made into and the tours it may join.
+    var destinationKey: String?
     let source: ExportArchiveReader.Kind
     let session: AssistantImportSession
     let maker: AssistantImportProjectMaker
@@ -27,6 +35,12 @@ struct TourDraftReviewView: View {
     @State private var modelNote: String?
     @State private var making = false
     @State private var made: Persona?
+    /// The tours this trip may join, likeliest first; empty offers no join.
+    @State private var joinChoices: [TourJoin.Choice] = []
+    @State private var joiningSuggested = false
+    @State private var pickingTour = false
+    @State private var joined: TourDraftFlow.Joined?
+    @State private var joinRemoved = false
     @Environment(\.dismiss) private var dismiss
 
     /// A stop or a document opened to read (and, for a stop, to rename).
@@ -40,6 +54,8 @@ struct TourDraftReviewView: View {
         Form {
             if let made {
                 madeSection(made)
+            } else if let joined {
+                joinedSection(joined)
             } else if let refusal = availability.refusal {
                 Section {
                     OGNotice(text: refusal.sentence, systemImage: "hand.raised")
@@ -55,11 +71,12 @@ struct TourDraftReviewView: View {
             }
         }
         // Short, so the inline title is drawn whole at the largest text size.
-        .navigationTitle(made != nil ? Text("Made") : draft?.kind == .project ? Text("New project") : Text("New tour"))
+        .navigationTitle(made != nil ? Text("Made") : joined != nil ? Text("Added")
+                         : draft?.kind == .project ? Text("New project") : Text("New tour"))
         .navigationBarTitleDisplayMode(.inline)
-        .navigationBarBackButtonHidden(made != nil)
+        .navigationBarBackButtonHidden(made != nil || joined != nil)
         .toolbar {
-            if made == nil, (draft?.stops.count ?? 0) > 1 {
+            if made == nil, joined == nil, (draft?.stops.count ?? 0) > 1 {
                 ToolbarItem(placement: .primaryAction) { EditButton() }
             }
         }
@@ -68,10 +85,42 @@ struct TourDraftReviewView: View {
             availability = session.availability()
             modelAvailability = maker.modelAvailability()
             if draft == nil { draft = TourDraftFlow.draft(conversations, isTrip: isTrip, tripTo: tripTo, source: source) }
+            if made == nil, joined == nil { joinChoices = choices() }
         }
         .sheet(item: $reading) { item in
             readingSheet(item)
         }
+        .navigationDestination(isPresented: $joiningSuggested) {
+            if let draft, let suggested = TourJoin.suggested(in: joinChoices) {
+                joinView(draft, into: suggested)
+            }
+        }
+        .navigationDestination(isPresented: $pickingTour) {
+            if let draft {
+                TourJoinPickerView(choices: joinChoices) { choice in
+                    joinView(draft, into: choice)
+                }
+            }
+        }
+    }
+
+    private func joinView(_ draft: TourDraft, into choice: TourJoin.Choice) -> TourJoinView {
+        TourJoinView(reviewed: draft, conversations: conversations, isTrip: isTrip, tripTo: tripTo,
+                     destinationKey: destinationKey, choice: choice, session: session, maker: maker) { result in
+            joined = result
+            joiningSuggested = false
+            pickingTour = false
+        }
+    }
+
+    /// The tours this trip may join (Plan NZ P6): only for a trip, and only where tours are kept.
+    private func choices() -> [TourJoin.Choice] {
+        guard isTrip || tripTo != nil, let store = maker.tours else { return [] }
+        let calendar = Calendar.current
+        let tripDates = TourJoin.dates(draft?.stops.compactMap(\.date) ?? [], calendar: calendar)
+        let holding = conversations.compactMap { TourImportRecord.Conversation($0, from: source) }
+        return TourJoin.choices(in: store.personas(), destinationKey: destinationKey, tripDates: tripDates,
+                                holding: holding, calendar: calendar)
     }
 
     // MARK: - Sections
@@ -241,15 +290,54 @@ struct TourDraftReviewView: View {
 
     private func makeSection(_ draft: TourDraft) -> some View {
         Section {
-            Button {
-                make()
-            } label: {
-                Text(verbatim: TourDraftWording.makeButton(draft.kind))
-                    .frame(maxWidth: .infinity)
+            if let suggested = TourJoin.suggested(in: joinChoices) {
+                Button {
+                    joiningSuggested = true
+                } label: {
+                    Text(verbatim: TourJoinWording.addTo(suggested.name))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.ogProminent)
+                .disabled(making || asking)
+                .accessibilityIdentifier("tourDraft.addToSuggested")
+                Button {
+                    pickingTour = true
+                } label: {
+                    Text(verbatim: TourJoinWording.addToAnother)
+                        .frame(maxWidth: .infinity)
+                }
+                .disabled(making || asking)
+                .accessibilityIdentifier("tourDraft.addToTour")
+                Button {
+                    make()
+                } label: {
+                    Text(verbatim: TourJoinWording.makeNew(draft.kind))
+                        .frame(maxWidth: .infinity)
+                }
+                .disabled(!draft.canMake || making || asking)
+                .accessibilityIdentifier("tourDraft.make")
+            } else {
+                Button {
+                    make()
+                } label: {
+                    Text(verbatim: joinChoices.isEmpty ? TourDraftWording.makeButton(draft.kind)
+                                                        : TourJoinWording.makeNew(draft.kind))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.ogProminent)
+                .disabled(!draft.canMake || making || asking)
+                .accessibilityIdentifier("tourDraft.make")
+                if !joinChoices.isEmpty {
+                    Button {
+                        pickingTour = true
+                    } label: {
+                        Text(verbatim: TourJoinWording.addToATour)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .disabled(making || asking)
+                    .accessibilityIdentifier("tourDraft.addToTour")
+                }
             }
-            .buttonStyle(.ogProminent)
-            .disabled(!draft.canMake || making || asking)
-            .accessibilityIdentifier("tourDraft.make")
         } footer: {
             Text("Each document starts by saying which assistant it came from and when, so its prices and times are read as planned then. Nothing is added to your memory.")
         }
@@ -270,6 +358,46 @@ struct TourDraftReviewView: View {
             .accessibilityIdentifier("tourDraft.back")
         } footer: {
             Text("Find it under Personas in Settings, where you can start using it, set its dates and add places.")
+        }
+    }
+
+    private func joinedSection(_ joined: TourDraftFlow.Joined) -> some View {
+        Section {
+            if joinRemoved {
+                Text(verbatim: TourJoinWording.removed)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("tourDraft.joinRemoved")
+            } else {
+                Text(verbatim: TourJoinWording.joined(joined))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("tourDraft.joined")
+                if joined.notSaved > 0 {
+                    Text(verbatim: TourJoinWording.notSaved(joined.notSaved))
+                        .font(.footnote)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let store = maker.tours {
+                    Button(role: .destructive) {
+                        joinRemoved = TourDraftFlow.removeJoin(joined.joinId, from: joined.personaId, store: store)
+                    } label: {
+                        Text(verbatim: TourJoinWording.removeGroup)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityIdentifier("tourDraft.removeJoin")
+                }
+            }
+            Button {
+                dismiss()
+            } label: {
+                Text("Back to your export")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.ogProminent)
+            .accessibilityIdentifier("tourDraft.back")
+        } footer: {
+            if !joinRemoved {
+                Text("You can also remove it later from the tour's screen, under Added from old conversations.")
+            }
         }
     }
 
@@ -348,7 +476,8 @@ struct TourDraftReviewView: View {
         guard availability == .available, let draft, draft.canMake, !making else { return }
         making = true
         Task {
-            made = await TourDraftFlow.make(draft, maker: maker)
+            made = await TourDraftFlow.make(draft, maker: maker, conversations: conversations,
+                                            destinationKey: isTrip || tripTo != nil ? destinationKey : nil)
             making = false
         }
     }

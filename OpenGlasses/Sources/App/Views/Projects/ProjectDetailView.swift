@@ -93,6 +93,16 @@ struct ProjectDetailView: View {
 
             documentsSection
 
+            // What each import added to this tour, to take back as a group (Plan NZ P6).
+            if let plan = tour, !signed {
+                TourJoinGroupsSection(plan: plan) { joinId in
+                    guard let current = tour, let removal = TourJoin.removing(joinId, from: current) else { return }
+                    removal.documentIds.forEach { documentStore.forget(documentId: $0) }
+                    tour = removal.plan
+                    docRefresh += 1
+                }
+            }
+
             Section("Conversations (\(threads.count))") {
                 if threads.isEmpty {
                     Text(tour == nil ? "No conversations in this project yet." : "No conversations in this tour yet.")

@@ -62,6 +62,8 @@ final class TourFileService: ObservableObject {
         var removeDocuments: @MainActor (_ namespace: String) -> Void = { _ in }
         var addPersona: @MainActor (Persona) -> Void = { Config.addPersona($0) }
         var newId: @MainActor () -> String = { UUID().uuidString }
+        /// The clock, for the day a received tour arrived (`TourPlan.receivedOn`).
+        var now: @MainActor () -> Date = { Date() }
         /// The project whose documents are being saved, kept so a save the app didn't live to
         /// finish can be cleared away.
         var unfinished: @MainActor () -> String? = { UserDefaults.standard.string(forKey: "tourFileUnfinishedProject") }
@@ -233,6 +235,8 @@ final class TourFileService: ObservableObject {
         // Asked again: another persona may have taken the phrase since the review opened.
         persona.wakePhrase = wakePhrase(named: tour.name) ?? ""
         persona.tour = tour.plan(newIds: pending.newIds, asSecondCopy: pending.asSecondCopy)
+        // The sender's tour, whichever copy: an import never joins it (Plan NZ P6).
+        persona.tour?.receivedOn = seams.now()
         seams.addPersona(persona)
         seams.setUnfinished(nil)
         self.pending = nil
