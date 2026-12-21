@@ -1,6 +1,6 @@
 # Plan OK — Trip Dates, Bookings and Tour Memory (date a whole trip at once, read flights and stays from what the wearer adds, remind them in time, and keep what they say for the trip with the trip)
 
-**Status:** 📝 Drafted 2026-12-21, nothing built. Seven decisions owed (§ Decisions for Greig).
+**Status:** 📝 Drafted 2026-12-21, nothing built. All seven decisions taken by the owner 2026-12-21, as recommended (§ Decisions for Greig).
 Order: P0, P1, P2, then P3; P4 and P5 after, each its own PR.
 **Track:** consumer, free. Phone first; nothing here needs glasses, and the glasses get spoken
 reminders and answers as they do today.
@@ -242,28 +242,30 @@ Traveller labels, bookings in the tour file with their switches, changes said on
 
 ## Decisions for Greig
 
-1. **Live flight status.** *Recommended: options 1–3 of § Live flight status in P1 (as booked; iOS's
+All seven taken 2026-12-21, each as recommended.
+
+1. **Live flight status.** **Taken 2026-12-21: as recommended.** *Recommended: options 1–3 of § Live flight status in P1 (as booked; iOS's
    own flight card on the screen, free and keyless; the airline's status page), and decide on 4
    (landed or not, by voice, from an open position feed) after P2.* No free service without a key
    gives delays or gates, and a key built into a paid app would break the free plans' terms.
-2. **The model for bookings the parsers cannot read (P4).** *Recommended: yes, after P1, one
+2. **The model for bookings the parsers cannot read (P4).** **Taken 2026-12-21: as recommended.** *Recommended: yes, after P1, one
    disclosed call per document, as NZ P3 does.* Without it, a confirmation in an unusual layout
    needs typing in by hand.
-3. **Calendar.** *Recommended: only when the wearer presses Add to Calendar.* Adding every booking
+3. **Calendar.** **Taken 2026-12-21: as recommended.** *Recommended: only when the wearer presses Add to Calendar.* Adding every booking
    by itself fills a calendar the wearer may share with work.
-4. **Reminder defaults.** *Recommended: check-in 24 h before departure; at the airport 2 h before an
+4. **Reminder defaults.** **Taken 2026-12-21: as recommended.** *Recommended: check-in 24 h before departure; at the airport 2 h before an
    international flight and 1 h before a domestic one; all three changeable.* They are reminders,
    not rules, and say so.
-5. **Tour memory.** *Recommended: the assistant chooses the trip or everything and says which; the
+5. **Tour memory.** **Taken 2026-12-21: as recommended.** *Recommended: the assistant chooses the trip or everything and says which; the
    wearer can say "for the trip"; after the trip, one notice to keep or forget, nothing forgotten
    without an answer.* The stricter choice, only "for the trip" goes to the tour, misses most trip
    facts; the looser one, everything said during a trip goes to the tour, hides an allergy in a tour
    that is later deleted.
-6. **Booking references and other people's names.** *Recommended: references kept with the booking,
+6. **Booking references and other people's names.** **Taken 2026-12-21: as recommended.** *Recommended: references kept with the booking,
    said only when asked about it, never in the prompt line, starting off in OG's send list;
    passenger names not kept, a typed label instead.* A reference in every prompt is sent to the
    cloud model on every turn of the trip.
-7. **The airport table.** *Recommended: bundle a public-domain table of airports with scheduled
+7. **The airport table.** **Taken 2026-12-21: as recommended.** *Recommended: bundle a public-domain table of airports with scheduled
    service, a few hundred kilobytes.* Without it, flight times have no time zones and "domestic or
    international" is a guess.
 
