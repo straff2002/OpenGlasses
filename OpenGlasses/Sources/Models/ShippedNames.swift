@@ -7,8 +7,8 @@ import Foundation
 /// `displayName`; `name` is for storage, files and comparisons.
 ///
 /// The literals here are what puts these names in the string catalog. A mode or prompt added to
-/// `Config` without a line here fails `BuiltInNamesTests`.
-enum BuiltInNames {
+/// `Config` without a line here fails `ShippedNamesTests`.
+enum ShippedNames {
 
     static let modes: [String: LocalizedStringResource] = [
         "mode-museum-guide": "Museum Guide",
@@ -93,10 +93,10 @@ enum BuiltInNames {
 
 extension Persona {
     /// The name to show or speak: a shipped mode's in the app's language, any other as typed.
-    var displayName: String { BuiltInNames.mode(id: id, name: name) }
+    var displayName: String { ShippedNames.mode(id: id, name: name) }
 
     /// What a shipped mode is for, in the app's language; nil for any other persona.
-    var summary: String? { BuiltInNames.modeSummary(id: id) }
+    var summary: String? { ShippedNames.modeSummary(id: id) }
 
     /// Takes a name edited on screen. The field starts from `displayName`, so a name left as it
     /// was shown is not a rename, and the stored one stays.
@@ -109,5 +109,5 @@ extension Persona {
 
 extension PromptPreset {
     /// The name to show: a shipped prompt's in the app's language, any other as typed.
-    var displayName: String { BuiltInNames.preset(self) }
+    var displayName: String { ShippedNames.preset(self) }
 }

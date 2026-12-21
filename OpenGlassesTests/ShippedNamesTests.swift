@@ -2,8 +2,8 @@ import XCTest
 @testable import OpenGlasses
 
 /// The modes and prompts the app ships are shown in the app's language, and what is stored never
-/// changes with it (`BuiltInNames`).
-final class BuiltInNamesTests: XCTestCase {
+/// changes with it (`ShippedNames`).
+final class ShippedNamesTests: XCTestCase {
 
     private static let repo = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
@@ -22,18 +22,18 @@ final class BuiltInNamesTests: XCTestCase {
 
     // MARK: - Every shipped name goes through the catalog
 
-    /// A mode added to `Config` without a line in `BuiltInNames` would be drawn in English.
+    /// A mode added to `Config` without a line in `ShippedNames` would be drawn in English.
     func testEveryShippedModeHasItsNameInTheTable() {
         for mode in Config.builtInPersonaTemplates() {
-            XCTAssertEqual(BuiltInNames.modes[mode.id]?.key, mode.name,
-                           "\(mode.name) is missing from BuiltInNames.modes, or was renamed in one place only")
+            XCTAssertEqual(ShippedNames.modes[mode.id]?.key, mode.name,
+                           "\(mode.name) is missing from ShippedNames.modes, or was renamed in one place only")
         }
-        XCTAssertEqual(BuiltInNames.modes.count, Config.builtInPersonaTemplates().count)
+        XCTAssertEqual(ShippedNames.modes.count, Config.builtInPersonaTemplates().count)
     }
 
     func testEveryShippedPromptHasItsNameInTheTable() {
         for preset in Config.builtInPresets() + Config.chineseBuiltInPresets() {
-            XCTAssertNotNil(BuiltInNames.presets[preset.id], "\(preset.name) is missing from BuiltInNames.presets")
+            XCTAssertNotNil(ShippedNames.presets[preset.id], "\(preset.name) is missing from ShippedNames.presets")
         }
     }
 
@@ -42,8 +42,8 @@ final class BuiltInNamesTests: XCTestCase {
         let file = Self.repo.appendingPathComponent("OpenGlasses/Sources/Resources/Localizable.xcstrings")
         let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
         let entries = try XCTUnwrap(root["strings"] as? [String: [String: Any]])
-        let names = Set(BuiltInNames.modes.values.map(\.key)).union(BuiltInNames.presets.values.map(\.key))
-            .union(BuiltInNames.modeSummaries.values.map(\.key))
+        let names = Set(ShippedNames.modes.values.map(\.key)).union(ShippedNames.presets.values.map(\.key))
+            .union(ShippedNames.modeSummaries.values.map(\.key))
         for name in names.sorted() {
             let localizations = entries[name]?["localizations"] as? [String: [String: Any]] ?? [:]
             for language in LocalizationCatalogGuardTests.completeLanguages.keys.sorted() {
@@ -55,13 +55,13 @@ final class BuiltInNamesTests: XCTestCase {
 
     /// The gallery says what each mode does, not which phrase to learn.
     func testEveryShippedModeSaysWhatItIsFor() throws {
-        XCTAssertEqual(Set(BuiltInNames.modeSummaries.keys), Set(Config.builtInPersonaTemplates().map(\.id)))
+        XCTAssertEqual(Set(ShippedNames.modeSummaries.keys), Set(Config.builtInPersonaTemplates().map(\.id)))
         let chinese = try strings("zh-Hant")
         for mode in Config.builtInPersonaTemplates() {
-            let summary = try XCTUnwrap(BuiltInNames.modeSummary(id: mode.id, bundle: chinese), mode.name)
+            let summary = try XCTUnwrap(ShippedNames.modeSummary(id: mode.id, bundle: chinese), mode.name)
             XCTAssertNil(summary.range(of: "[A-Za-z]", options: .regularExpression), "\(mode.name): \(summary)")
         }
-        XCTAssertNil(BuiltInNames.modeSummary(id: UUID().uuidString))
+        XCTAssertNil(ShippedNames.modeSummary(id: UUID().uuidString))
         let sheet = try String(contentsOf: Self.repo.appendingPathComponent(
             "OpenGlasses/Sources/App/Views/PersonaPickerSheet.swift"), encoding: .utf8)
         XCTAssertFalse(sheet.contains(#"Text("Say \"\(template.wakePhrase)"#), "the modes to add are listed by what they do")
@@ -72,13 +72,13 @@ final class BuiltInNamesTests: XCTestCase {
         for language in ["zh-Hant", "zh-Hans", "ja", "ko"] {
             let bundle = try strings(language)
             for mode in Config.builtInPersonaTemplates() {
-                let shown = BuiltInNames.mode(id: mode.id, name: mode.name, bundle: bundle)
+                let shown = ShippedNames.mode(id: mode.id, name: mode.name, bundle: bundle)
                 XCTAssertFalse(shown.isEmpty)
                 XCTAssertNil(shown.range(of: "[A-Za-z]", options: .regularExpression),
                              "\(mode.name) is shown as \(shown) in \(language)")
             }
         }
-        XCTAssertEqual(BuiltInNames.mode(id: "mode-museum-guide", name: "Museum Guide", bundle: try strings("zh-Hant")),
+        XCTAssertEqual(ShippedNames.mode(id: "mode-museum-guide", name: "Museum Guide", bundle: try strings("zh-Hant")),
                        "博物館導覽")
     }
 
@@ -87,7 +87,7 @@ final class BuiltInNamesTests: XCTestCase {
     func testAShippedPromptIsShownInTheAppsOwnScript() throws {
         let stored = try XCTUnwrap(Config.chineseBuiltInPresets().first { $0.id == "preset-default" })
         XCTAssertEqual(stored.name, "默认")
-        XCTAssertEqual(BuiltInNames.preset(stored, bundle: try strings("zh-Hant")), "預設")
+        XCTAssertEqual(ShippedNames.preset(stored, bundle: try strings("zh-Hant")), "預設")
     }
 
     // MARK: - What somebody typed is shown as typed
@@ -95,12 +95,12 @@ final class BuiltInNamesTests: XCTestCase {
     func testNamesTheWearerTypedAreNeverTranslated() throws {
         let chinese = try strings("zh-Hant")
         // Their own persona, under the same words as a mode.
-        XCTAssertEqual(BuiltInNames.mode(id: UUID().uuidString, name: "Museum Guide", bundle: chinese), "Museum Guide")
+        XCTAssertEqual(ShippedNames.mode(id: UUID().uuidString, name: "Museum Guide", bundle: chinese), "Museum Guide")
         // A shipped mode they renamed: it keeps its id and its built-in mark.
-        XCTAssertEqual(BuiltInNames.mode(id: "mode-museum-guide", name: "Aunty May", bundle: chinese), "Aunty May")
+        XCTAssertEqual(ShippedNames.mode(id: "mode-museum-guide", name: "Aunty May", bundle: chinese), "Aunty May")
         // A shipped prompt they edited.
         let edited = PromptPreset(id: "preset-concise", name: "Concise", prompt: "Short.", isBuiltIn: false)
-        XCTAssertEqual(BuiltInNames.preset(edited, bundle: chinese), "Concise")
+        XCTAssertEqual(ShippedNames.preset(edited, bundle: chinese), "Concise")
     }
 
     // MARK: - Storage
@@ -132,7 +132,7 @@ final class BuiltInNamesTests: XCTestCase {
         let persona = #"\b[pP]ersonas?(\[\w+\])?\??\.name\b|\bactivePersona\.map \{[^}]*\$0\.name\b"#
         let preset = #"savedPresets\.first \{[^}]*\}\?\.name\b"#
         // Storage and files keep the stored name; a tour's name is always one somebody typed.
-        let storage: Set<String> = ["BuiltInNames.swift", "Config.swift", "ProjectBundle.swift", "ReceivedTour.swift",
+        let storage: Set<String> = ["ShippedNames.swift", "Config.swift", "ProjectBundle.swift", "ReceivedTour.swift",
                                     "TourFileService.swift", "TourDraftWording.swift", "UITestTourFile.swift"]
         // Screens where `template` is a mode or `preset` is a prompt.
         let more = ["PersonaPickerSheet.swift": #"|\btemplate\.name\b"#, "PersonasView.swift": #"|\bpreset\.name\b"#,
