@@ -117,7 +117,7 @@ enum LLMProvider: String, CaseIterable {
         case .groq: return "openai/gpt-oss-120b"
         case .deepseek: return "deepseek-flash"
         case .mistral: return "mistral-medium-latest"
-        case .zai: return "glm-5.3"
+        case .zai: return "glm-5.4"
         case .qwen: return "qwen3.7-plus"
         case .minimax: return "MiniMax-M3"
         case .xai: return "grok-4.7"
@@ -2988,7 +2988,7 @@ class LLMService: ObservableObject {
                     ["role": "user", "content": request.user],
                 ],
             ]
-            Self.applyGroqOneShotReasoning(to: &body, config: config)
+            Self.applyOneShotReasoning(to: &body, config: config)
             Self.applyOpenAITokenLimitShape(to: &body, provider: provider, baseURL: baseURL)
             urlRequest.httpBody = try JSONSerialization.data(withJSONObject: body)
             let (data, response) = try await dataSession.consentedData(
@@ -3098,7 +3098,7 @@ class LLMService: ObservableObject {
                     ]
                 ]
                 Self.applyQwenReasoning(to: &body, provider: provider, model: modelConfig.model, disableThinking: true)
-                Self.applyGroqOneShotReasoning(to: &body, config: modelConfig)
+                Self.applyOneShotReasoning(to: &body, config: modelConfig)
                 Self.applyOpenAITokenLimitShape(to: &body, provider: provider, baseURL: baseURL)
                 request.httpBody = try JSONSerialization.data(withJSONObject: body)
                 let (data, response) = try await URLSession.shared.consentedData(for: request, scope: .conversation, consent: self.processingConsent)
@@ -3205,7 +3205,7 @@ class LLMService: ObservableObject {
                         "name": toolName, "description": toolDescription, "parameters": jsonSchema]]],
                     "tool_choice": ["type": "function", "function": ["name": toolName]]
                 ]
-                Self.applyGroqOneShotReasoning(to: &body, config: modelConfig)
+                Self.applyOneShotReasoning(to: &body, config: modelConfig)
                 Self.applyOpenAITokenLimitShape(to: &body, provider: provider, baseURL: baseURL)
                 request.httpBody = try JSONSerialization.data(withJSONObject: body)
                 let (data, response) = try await URLSession.shared.consentedData(for: request, scope: .conversation, consent: self.processingConsent)
@@ -3309,7 +3309,7 @@ class LLMService: ObservableObject {
                         "name": toolName, "description": toolDescription, "parameters": jsonSchema]]],
                     "tool_choice": ["type": "function", "function": ["name": toolName]]
                 ]
-                Self.applyGroqOneShotReasoning(to: &body, config: modelConfig)
+                Self.applyOneShotReasoning(to: &body, config: modelConfig)
                 Self.applyOpenAITokenLimitShape(to: &body, provider: provider, baseURL: baseURL)
                 request.httpBody = try JSONSerialization.data(withJSONObject: body)
                 let (data, response) = try await URLSession.shared.consentedData(for: request, scope: .conversation, consent: self.processingConsent)
@@ -4332,6 +4332,7 @@ class LLMService: ObservableObject {
                 Self.applyQwenReasoning(to: &body, provider: provider, model: config.model,
                                         disableThinking: smallContext || (imageData != nil && supportsVision))
                 reasoning.apply(to: &body)
+                Self.applyZaiThinking(to: &body, provider: provider)
                 Self.applyGroqReasoningVisibility(to: &body, provider: provider, model: config.model)
                 Self.noteReasoning(reasoning, provider: provider, model: config.model)
 
@@ -7686,15 +7687,31 @@ extension LLMService {
         body["include_reasoning"] = false
     }
 
+    /// GLM on z.ai thinks before it answers unless told not to, and the thinking is drawn from
+    /// `max_tokens`. Measured on the subscription endpoint (2026-12-21): glm-5.3 spent 470 to 1,200
+    /// thinking tokens on a short spoken question, inside the tool turn's 1,024 cap, and once left
+    /// one character to say; with `thinking: disabled` it spent none and answered in about 185.
+    /// So a turn at Automatic, or at `none`, is sent `disabled`. A level the user chose is left
+    /// to `ReasoningPolicy`, as for any other provider.
+    nonisolated static func applyZaiThinking(to body: inout [String: Any], provider: LLMProvider) {
+        guard provider == .zai else { return }
+        let effort = body["reasoning_effort"] as? String
+        guard effort == nil || effort == ReasoningEffort.none.rawValue else { return }
+        body.removeValue(forKey: "reasoning_effort")
+        body["thinking"] = ["type": "disabled"]
+    }
+
     /// The one-shot Chat Completions requests (summaries, frame analysis, structured output, the
     /// intent classifier) set their own small `max_tokens` and never passed through
     /// `ReasoningPolicy`. On a Groq `gpt-oss` model the reasoning that precedes every answer is
     /// drawn from that same cap, so a cap sized for the answer alone comes back with no content.
     /// This gives them what an Automatic conversation turn gets: the lowest effort, the raised cap
-    /// and no reasoning text. Other providers are left exactly as they were. Call it before
+    /// and no reasoning text. z.ai's GLM has its thinking switched off (`applyZaiThinking`). Other
+    /// providers are left exactly as they were. Call it before
     /// `applyOpenAITokenLimitShape`, which renames the key this raises.
-    nonisolated static func applyGroqOneShotReasoning(to body: inout [String: Any], config: ModelConfig) {
+    nonisolated static func applyOneShotReasoning(to body: inout [String: Any], config: ModelConfig) {
         let provider = config.llmProvider
+        applyZaiThinking(to: &body, provider: provider)
         guard provider == .groq, ReasoningPolicy.groqFamily(model: config.model) != nil else { return }
         let reasoning = config.oneShotReasoningResolution()
         if let cap = body["max_tokens"] as? Int {
