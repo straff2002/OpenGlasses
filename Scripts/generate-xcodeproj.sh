@@ -106,6 +106,29 @@ if [[ "$dat_experimental" == "1" ]]; then
   fi
 fi
 
+# Plan OI: our own unfinished features, each switched off until the person turns it on. In every
+# build, the one for Meta's review included (Meta's rule is about its own experimental APIs), unless
+# AVENKIN_EXPERIMENTAL=0 leaves them out: then there are no Experimental sections, and every saved
+# experimental switch reads as off. The phone-only store product never carries them. Meta's lane
+# above always includes them; the reverse is never true.
+if [[ "$phone_only" == "1" ]]; then
+  experimental="${AVENKIN_EXPERIMENTAL:-0}"
+else
+  experimental="${AVENKIN_EXPERIMENTAL:-1}"
+fi
+if [[ "$experimental" != "0" && "$experimental" != "1" ]]; then
+  echo "AVENKIN_EXPERIMENTAL must be 0 or 1" >&2
+  exit 1
+fi
+if [[ "$dat_experimental" == "1" && "$experimental" == "0" ]]; then
+  echo "AVENKIN_DAT_EXPERIMENTAL=1 always includes our own experimental features; it can't be combined with AVENKIN_EXPERIMENTAL=0." >&2
+  exit 1
+fi
+if [[ "$experimental" == "1" && "$phone_only" == "1" ]]; then
+  echo "AVENKIN_EXPERIMENTAL=1 is not for the store product; it can't be combined with OPENGLASSES_PHONE_ONLY=1." >&2
+  exit 1
+fi
+
 # The office transport (the embedded sync engine) is part of every build, so that a phone which
 # joins an Avenkin office has what it needs; it stays idle until one does. OPENGLASSES_OFFICE_TRANSPORT=0
 # leaves it out, for a checkout that can't or needn't build the Go framework.
@@ -142,6 +165,9 @@ spec_file=.xcodegen-spec.yml
   if [[ "$mock_display" == "1" ]]; then
     echo "  - project.mock-display.yml"
   fi
+  if [[ "$experimental" == "1" ]]; then
+    echo "  - project.avenkin-experimental.yml"
+  fi
   if [[ "$dat_experimental" == "1" ]]; then
     echo "  - project.experimental.yml"
   fi
@@ -162,6 +188,11 @@ if [[ "${OPENGLASSES_SKIP_WATCH:-}" != "1" ]] && [[ -f xcshareddata/xcschemes/Op
 fi
 
 echo "Generated OpenGlasses.xcodeproj"
+if [[ "$experimental" == "1" ]]; then
+  echo "Our own experimental features are in this build (AVENKIN_EXPERIMENTAL=0 leaves them out)." >&2
+else
+  echo "Our own experimental features are left out of this build." >&2
+fi
 if [[ "$dat_experimental" == "1" ]]; then
   echo "************************************************************************************" >&2
   echo "  DAT EXPERIMENTAL (AVENKIN_DAT_EXPERIMENTAL=1): TESTFLIGHT ONLY — never submit for review." >&2

@@ -53,7 +53,8 @@ final class SettingsIndexTests: XCTestCase {
                                             phone: SettingsHubPhone(glassesSupported: glasses),
                                             phoneOnlyBuild: phoneOnly, assistingPresent: switches,
                                             agentMode: switches, fieldAssistUnlocked: switches,
-                                            fieldAssistOn: switches, watchInstalled: switches, myDayOn: switches)))
+                                            fieldAssistOn: switches, watchInstalled: switches, myDayOn: switches,
+                                            experimental: switches, metaExperimental: switches)))
                         }
                     }
                 }
@@ -68,7 +69,8 @@ final class SettingsIndexTests: XCTestCase {
 
     private let everythingOn = SettingsSearchConditions(assistingPresent: true, agentMode: true,
                                                         fieldAssistUnlocked: true, fieldAssistOn: true,
-                                                        watchInstalled: true, myDayOn: true)
+                                                        watchInstalled: true, myDayOn: true,
+                                                        experimental: true, metaExperimental: true)
 
     // MARK: - Nothing hidden leaks
 
@@ -95,6 +97,10 @@ final class SettingsIndexTests: XCTestCase {
                     case .glassesSupported: XCTAssertTrue(conditions.phone.glassesSupported, "\(entry.id) — \(name)")
                     case .notSimpleMode: XCTAssertFalse(conditions.simpleMode, "\(entry.id) — \(name)")
                     case .agentMode: XCTAssertTrue(conditions.agentMode, "\(entry.id) — \(name)")
+                    case .experimental:
+                        XCTAssertTrue(conditions.experimental && categories.contains(.advanced), "\(entry.id) — \(name)")
+                    case .metaExperimental:
+                        XCTAssertTrue(conditions.metaExperimental && categories.contains(.advanced), "\(entry.id) — \(name)")
                     case .categoryVisible(let other): XCTAssertTrue(categories.contains(other), "\(entry.id) — \(name)")
                     default: break
                     }
@@ -241,18 +247,22 @@ final class SettingsIndexTests: XCTestCase {
         "category-intelligence", "ai-models", "realtime-models", "end-quiet-session", "personas",
         "system-prompt", "keep-talking-without-signal", "smart-routing", "auto-model-routing",
         "model-fallback", "stuck-reply", "narrate-model-switches", "vision-images", "agentic-features",
-        "let-agents-see", "run-on-device-model", "look-up-tools", "category-voice", "assistant-name",
+        "let-agents-see", "run-on-device-model", "look-up-tools", "scan-local-network", "category-voice", "assistant-name",
         "listen-for-wake-phrase", "wake-phrase", "push-to-talk", "siri-questions", "quiet-after-actions",
         "thinking-sound", "connecting-cue", "pause-before-answering", "interrupt-when-you-speak", "one-question-at-a-time",
-        "check-before-sending", "ignore-nearby-chatter", "hands-free-triggers", "temple-taps",
+        "check-before-sending", "ignore-nearby-chatter", "hands-free-triggers",
+        "speech-gate", "hear-when-i-stop", "dictation-voice-processing", "less-sensitive-turn-starts",
         "category-everyday", "user-memory", "what-avenkin-remembers", "conversation-history",
         "remember-earlier", "conversation-notes", "memory-suggestions", "goals", "activity",
         "memory-enrichment", "my-day", "my-day-on-home", "my-day-contents", "ready-to-send-cards",
         "scheduled-delivery", "scheduled-tasks", "walking-navigation", "parking", "smart-home-control",
         "ai-messaging", "music-podcasts", "home-assistant", "translation", "health", "ai-health-vault",
         "health-summaries", "first-aid", "share-health", "private-conversations", "category-my-manuals",
+        "try-other-wordings", "reword-spoken-questions", "newest-copy-answers",
         "category-devices", "glasses", "wake-listen-mic", "reply-audio", "sleep-when-quiet",
         "update-glasses-app", "update-glasses-firmware", "instant-replay", "display-backend",
+        "temple-taps", "pause-after-a-tap", "hey-meta-open-avenkin", "swipe-manual-pages", "twist-to-zoom",
+        "move-arm-to-pan", "capture-button-to-talk",
         "apple-watch", "smart-ring", "hardware-privacy", "microphone", "audio-only-mode", "dwell-capture",
         "phone-mic-translation", "glasses-only-audio", "voice-isolation", "blur-bystander-faces",
         "encrypt-conversations", "keep-history-for", "insights", "teleprompter-phone",
@@ -270,7 +280,7 @@ final class SettingsIndexTests: XCTestCase {
         "meeting-records", "caption-sessions", "camera-recording-streaming", "category-display",
         "glasses-display-hud", "hud-choice-buttons", "lens-keeps-phone-mic", "display-busy-hint",
         "follow-ups-on-display", "answers-on-lens", "highlight-colour", "practise-band", "fit-check",
-        "hud-mirror", "teleprompter", "category-advanced", "developer", "prompt-inspector",
+        "hud-mirror", "teleprompter", "category-advanced", "developer", "experimental-features", "prompt-inspector",
         "network-activity", "live-vision", "capture-flow", "category-diagnostics",
         "simple-mode", "lock-settings", "send-a-report", "support-email", "run-diagnostics",
         "delete-ai-turn-records",
@@ -363,7 +373,8 @@ final class SettingsIndexTests: XCTestCase {
 
     /// InfoToggle titles that need no entry of their own, and why.
     static let infoToggleExemptions: [String: String] = [
-        "Temple Taps (Experimental)": "The Temple Taps screen's own switch: the Temple Taps entry opens it.",
+        "feature.title": "One row per unfinished feature: the index draws its entries from the same list "
+            + "(ExperimentalFeatureTests).",
         "trigger.displayName": "One row per hands-free trigger: the Hands-Free Triggers entry covers them.",
         "Self.title": "OfflineHandoffSettingsRow.title, indexed as keep-talking-without-signal (asserted below).",
     ]
@@ -439,6 +450,7 @@ final class SettingsIndexTests: XCTestCase {
         .recordings: "RecordingsView", .meetingRecords: "MeetingRecordsView", .captionSessions: "CaptionSessionsView",
         .bandPractice: "BandPracticeView", .lensFitCheck: "LensFitCheckView", .hudMirror: "HUDMirrorView",
         .teleprompter: "TeleprompterSettingsView", .developer: "DeveloperPanelView",
+        .experimentalFeatures: "ExperimentalFeaturesView",
         .promptInspector: "PromptInspectorView", .networkActivity: "NetworkMonitorView",
         .liveVision: "LiveVisionSettingsView", .documents: "DocumentsView", .captureFlow: "CaptureFlowAuthorView",
         .sendReport: "SendReportSettingsScreen",

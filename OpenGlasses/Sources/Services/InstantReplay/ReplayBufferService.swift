@@ -495,8 +495,8 @@ final class ReplayBufferService: ObservableObject {
         case .run(let plan):
             let held = Int(bufferedSeconds.rounded())
             if held < 1 { return "Instant Replay is on and just getting started." }
-            let length = ReplaySaveOutcome.length(min(bufferedSeconds, plan.bufferSeconds))
-            return "Instant Replay is keeping the last \(length), up to "
+            let kept = ReplaySaveOutcome.theLast(min(bufferedSeconds, plan.bufferSeconds))
+            return "Instant Replay is keeping \(kept), up to "
                 + "\(ReplaySaveOutcome.length(plan.bufferSeconds))."
         }
     }

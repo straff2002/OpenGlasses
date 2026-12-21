@@ -4,9 +4,9 @@ import SwiftUI
 // Plan JV P1. Compiled only in a project generated with AVENKIN_DAT_EXPERIMENTAL=1 (TestFlight
 // only, never submitted for review); `DATExperimentalGuardTests` keeps it that way.
 
-/// Devices & Privacy › Glasses, in a flagged build only: the wearer's switches for Meta's experimental
-/// glasses features.
-struct DATExperimentalSettingsSection: View {
+/// Glasses › Experimental, in a flagged build only: the wearer's switches for Meta's experimental
+/// glasses features. Rows, not a section: `ExperimentalRows` puts them after our own (Plan OI).
+struct DATExperimentalSettingsRows: View {
     @State private var voiceInvocationOn = DATExperimentalPolicy.isSwitchOn(.voiceInvocation)
     @State private var pageSwipesOn = DATExperimentalPolicy.isSwitchOn(.lensPageSwipes)
     @State private var twistZoomOn = DATExperimentalPolicy.isSwitchOn(.lensTwistZoom)
@@ -27,12 +27,15 @@ struct DATExperimentalSettingsSection: View {
     }
 
     var body: some View {
-        Section {
+        Group {
             Toggle("Hey Meta, open Avenkin", isOn: $voiceInvocationOn)
                 .onChange(of: voiceInvocationOn) { _, on in
                     DATExperimentalPolicy.setSwitch(.voiceInvocation, on: on)
                     DATExperimentalFeatures.settingChanged()
                 }
+            Text("Say “Hey Meta, open Avenkin” to the glasses to start talking to Avenkin, with your phone in your pocket.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             Toggle("Swipe through manual pages", isOn: $pageSwipesOn)
                 .onChange(of: pageSwipesOn) { _, on in
                     DATExperimentalPolicy.setSwitch(.lensPageSwipes, on: on)
@@ -86,8 +89,6 @@ struct DATExperimentalSettingsSection: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-        } footer: {
-            Text("Say “Hey Meta, open Avenkin” to the glasses to start talking to Avenkin, with your phone in your pocket.")
         }
         .onAppear {
             captureMap = CaptureButtonMapStore().load()

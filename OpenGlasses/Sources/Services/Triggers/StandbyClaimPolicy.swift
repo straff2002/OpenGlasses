@@ -13,7 +13,7 @@ import Foundation
 /// read as the same tap (some stacks send a press as pause-then-play).
 ///
 /// Which mode is the default is settled by the device check (P1). Until then it is `.keepPlaying`,
-/// today's behaviour, and a Developer switch chooses (`Config.standbyClaimMode`).
+/// today's behaviour, and a switch in Glasses › Experimental chooses (`Config.standbyClaimMode`).
 struct StandbyClaimPolicy: Equatable {
 
     enum Mode: String, CaseIterable, Equatable {

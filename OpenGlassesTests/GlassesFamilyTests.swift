@@ -47,16 +47,16 @@ final class GlassesFamilyTests: XCTestCase {
         XCTAssertEqual(GlassesFamily.heyCyan.descriptor.capabilities, HeyCyanCameraBackend.declaredCapabilities)
     }
 
-    func testTheWordsNameNoBetaAndSayEarlySupport() {
+    /// Every family is offered plainly (owner decision 2026-12-20): no label on one of them.
+    func testTheWordsPutNoLabelOnAnyFamily() {
         for family in GlassesFamily.allCases {
             let words = [family.displayName, family.choiceSubtitle] + family.descriptor.abilityLines
             for line in words {
-                XCTAssertFalse(line.lowercased().contains("beta"), line)
+                for label in ["beta", "experimental", "early support", "not yet tested"] {
+                    XCTAssertFalse(line.lowercased().contains(label), line)
+                }
             }
         }
-        XCTAssertTrue(GlassesFamily.heyCyan.descriptor.abilityLines.contains(GlassesFamilyDescriptor.earlySupportLine))
-        XCTAssertFalse(GlassesFamily.meta.descriptor.abilityLines.contains(GlassesFamilyDescriptor.earlySupportLine))
-        XCTAssertTrue(GlassesFamilyDescriptor.earlySupportLine.contains("not yet tested on these glasses by us"))
     }
     #endif
 

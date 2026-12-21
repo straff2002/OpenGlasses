@@ -324,28 +324,13 @@ struct VoiceTriggersSettingsScreen: View {
                         info: trigger.detail
                     )
                 }
-                #if !AVENKIN_PHONE_ONLY
-                // Temple taps live with the glasses now (Plan GJ); this row is a way there.
-                NavigationLink {
-                    TempleTapSettingsView(appState: appState)
-                } label: {
-                    HStack {
-                        Text("Temple Taps")
-                        Spacer()
-                        Text(Config.mediaTriggerEnabled ? "On" : "Off")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                #endif
             } header: {
                 Text("Hands-Free Triggers")
             } footer: {
-                #if AVENKIN_PHONE_ONLY
                 Text("Shake the phone to start the assistant without the wake word. Off by default.")
-                #else
-                Text("Shake the phone to start the assistant without the wake word. Off by default. Headset media controls are set up under Hardware & Privacy.")
-                #endif
             }
+
+            ExperimentalSection(appState: appState, area: .voice)
         }
         .navigationTitle("Voice & Triggers")
         .ogFormStyle()
@@ -1357,6 +1342,14 @@ struct AdvancedSettingsScreen: View {
                     DeveloperPanelView(appState: appState)
                 } label: {
                     Label("Developer", systemImage: "stethoscope")
+                }
+
+                ExperimentalOnly {
+                    NavigationLink {
+                        ExperimentalFeaturesView(appState: appState)
+                    } label: {
+                        Label("Experimental Features", systemImage: "flask")
+                    }
                 }
 
                 NavigationLink {
