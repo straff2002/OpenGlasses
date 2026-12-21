@@ -94,7 +94,7 @@ struct PreparedCardSettingsView: View {
                 }
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Ready-to-send cards")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingGoogleHelp) { GoogleCalendarHelpSheet() }

@@ -7,7 +7,7 @@ import UIKit
 /// join it by itself. `TechnicalDetailsTests` doesn't compile until a new case is put on one side
 /// or the other.
 enum SupportPhoneLine: CaseIterable {
-    case app, sourceCommit, installedFrom, buildVariant, experimentalFeatures, system, device
+    case app, sourceCommit, installedFrom, buildVariant, experimentalFeatures, unfinishedFeatures, system, device
     case language, phoneLanguages, appStoreRegion, mode, aiModel, transcription
     /// The company, technician, licence and enrolment.
     case sender
@@ -50,6 +50,9 @@ extension AppState {
             // Plan JV: whether this binary carries Meta's experimental glasses features (TestFlight
             // only), whether its stamp agrees, and each feature's verdict. Case names only.
             return [DATExperimentalPolicy.currentReportLine(identity: app)]
+        case .unfinishedFeatures:
+            // Plan OI: whether our own experimental features are in this build, and which are on.
+            return [ExperimentalFeaturePolicy.currentReportLine(identity: app)]
         case .system:
             return ["System: \(UIDevice.current.systemName) \(UIDevice.current.systemVersion)"]
         case .device:

@@ -171,6 +171,8 @@ final class VaultRetrieverQueryVariantsTests: XCTestCase {
     // MARK: - The switch
 
     func testTheSwitchIsOffByDefaultAndReadsItsKey() {
+        ExperimentalFeaturePolicy.includedForTesting = true
+        defer { ExperimentalFeaturePolicy.includedForTesting = nil }
         let key = "manualQueryVariantsEnabled"
         let previous = UserDefaults.standard.object(forKey: key)
         defer { UserDefaults.standard.set(previous, forKey: key) }

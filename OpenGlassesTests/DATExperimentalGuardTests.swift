@@ -49,11 +49,12 @@ final class DATExperimentalGuardTests: XCTestCase {
     ]
 
     /// Every `DAT_EXPERIMENTAL` conditional outside the folder, with exactly what it may contain.
-    /// Keep it minimal: one start-up call, one Settings section, the Developer panel's Inputs probe
+    /// Keep it minimal: one start-up call, one set of Settings rows, the Developer panel's Inputs probe
     /// (P2) and Motion probe (Plan NB §5), and the policy's own answer.
     private static let callSites: [(path: String, body: [String])] = [
         ("OpenGlasses/Sources/App/OpenGlassesApp.swift", ["DATExperimentalFeatures.start(appState: self)"]),
-        ("OpenGlasses/Sources/App/Views/SettingsView.swift", ["DATExperimentalSettingsSection()"]),
+        ("OpenGlasses/Sources/App/Views/ExperimentalFeatureViews.swift",
+         ["if area == .glasses { DATExperimentalSettingsRows() }"]),
         ("OpenGlasses/Sources/App/Views/DeveloperPanelView.swift", ["InputsProbeSection()", "MotionProbeSection()"]),
         ("OpenGlasses/Sources/Services/DATExperimentalPolicy.swift", ["return true", "#else", "return false"]),
     ]

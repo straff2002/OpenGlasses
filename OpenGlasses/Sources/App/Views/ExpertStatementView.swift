@@ -52,7 +52,7 @@ struct ExpertStatementView: View {
                 }
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Statements")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $sharing) { item in

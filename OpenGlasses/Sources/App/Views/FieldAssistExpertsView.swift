@@ -53,7 +53,7 @@ struct FieldAssistExpertsView: View {
                 }
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle("Experts")
         .navigationBarTitleDisplayMode(.inline)
         .background(ContactPickerPresenter(isPresented: Binding(
@@ -437,7 +437,7 @@ private struct ExpertEditorView: View {
                 }
             }
         }
-        .diagnosticScreen()
+        .ogFormStyle()
         .navigationTitle(draft.name.isEmpty ? String(localized: "Expert") : draft.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

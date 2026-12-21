@@ -63,6 +63,8 @@ def phone_info(info):
     # The store product never carries Meta's experimental glasses APIs (Plan JV): stamped as such
     # literally, not left to a build setting.
     info["AvenkinDATExperimental"] = "NO"
+    # Nor our own unfinished features (Plan OI).
+    info["AvenkinExperimental"] = "NO"
     return info
 
 
