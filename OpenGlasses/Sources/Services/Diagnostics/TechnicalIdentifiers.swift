@@ -207,7 +207,8 @@ enum TechnicalWord {
     private static let displayErrors: Set<String> = {
         var names: Set<String> = [
             "noDisplay", "sessionUnavailable", "displayInUse", "sendTimedOut", "displayDidNotStart",
-            "deviceUnavailable", "sessionEndedByDevice", "developerAppUnavailable", "CancellationError",
+            "deviceUnavailable", "sessionEndedByDevice", "developerAppUnavailable", "deviceNotWorn",
+            "CancellationError",
         ]
         #if !AVENKIN_PHONE_ONLY
         names.formUnion([

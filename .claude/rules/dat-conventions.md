@@ -2,7 +2,7 @@
 description: Swift patterns, async/await, naming conventions, key types for DAT SDK iOS development
 ---
 
-# DAT SDK Conventions (iOS) — v1.1.1 (1.0.1 had no developer-facing changes; 1.1.0 is additive, see Error Handling; 1.1.1 is a camera bitrate fix only)
+# DAT SDK Conventions (iOS) — v1.2.0 (1.0.1 had no developer-facing changes; 1.1.0 and 1.2.0 are additive, see Error Handling; 1.1.1 is a camera bitrate fix only)
 
 ## Architecture
 
@@ -15,9 +15,10 @@ The SDK is organized into modules:
 Minimum deployment target is **iOS 17.2** (bumped from 15.2 in 0.9.0; unchanged in 1.0.0).
 
 **1.0.0 is semver — for the stable surface only.** Anything Meta labels **[Experimental]** may change
-in any minor, and **apps that use it cannot be published**. In 1.0.0 that is the `MWDATInputs`,
-`MWDATMotion` and `MWDATSpeech` modules, voice invocations in `MWDATCore` (`VoiceInvocationsStream`),
-and in `MWDATCamera` standalone `Camera.photo` capture and camera audio
+in any minor, and **apps that use it cannot be published**. In 1.2.0 (nothing has graduated since
+1.0.0) that is the `MWDATInputs`, `MWDATMotion` and `MWDATSpeech` modules, voice invocations
+(`VoiceInvocationsStream`) and Wi-Fi Aware pairing (`wiFiAwarePairingUpdates`, new in 1.2.0) in
+`MWDATCore`, and in `MWDATCamera` standalone `Camera.photo` capture and camera audio
 (`StreamConfiguration.audioCodec`, `Stream.audioFramePublisher`). **They never go in a build that
 can be submitted to the store.** The one exception is the TestFlight-only lane in Plan
 [JV](../../docs/plans/JV-dat-experimental-testflight-lane.md) (owner decision 2026-10-26). There,
@@ -247,6 +248,19 @@ Notes from the field:
   request now carries a maximum bitrate; the app sets no bitrate, `StreamConfiguration` has none).
   Expect sharper glasses video on a good link, and more data on it. Unverified on our hardware:
   whether that costs battery or heat, or crowds the glasses mic when video rides Bluetooth.
+- **1.2.0 (2026-12-17) is additive, and nothing left [Experimental].** The interface diff matches the
+  changelog; Display, Inputs, Motion and Speech interfaces are byte-identical.
+  `DeviceSessionError.deviceNotWorn` (was an `unexpectedError`) maps to
+  `DeviceSessionFailureReason.deviceNotWorn`: one retry, then "Put your glasses on".
+  `StreamError.localNetworkPermissionDenied` (was `deviceNotConnected`) stops the ladder and names
+  the iOS setting. **Behaviour change:** a stream the glasses end (camera taken by another app or
+  the system, shutdown, blocked LED, inactivity) now reports `videoStreamingError` and stops; it
+  used to sit `.paused` for good. We retry that error with backoff, so the reconnect ladder now
+  climbs, bounded, where the pause notice used to show. Unverified on hardware. Pauses from a
+  temple tap or a doff still need `StreamPausePolicy`. **Wi-Fi Aware is [Experimental]** and starts
+  only for an app that declares it in `Info.plist` and entitlements: never add those outside the
+  lane (`DATExperimentalGuardTests` checks); without them the SDK uses SoftAP as before. Mock: `setFrameDropProbability(_:)`,
+  `setFrameJitter(maxDelayMs:)`.
 - `NavigationError` (MWDATCore, the error `openFirmwareUpdate()`/`openDATGlassesAppUpdate()` throw)
   conforms to `DatError` as of 1.0.0. The app has its own `NavigationError` in
   `WalkingRouteService.swift`; within the app module ours shadows the SDK's, so qualify the SDK one
@@ -267,7 +281,7 @@ Notes from the field:
   belt (1.1.0 ignores it; the guards still require it). `MetaTelemetryBlock` is the backstop: it registers a
   `URLProtocol` before `Wearables.configure()` that answers that endpoint locally and counts what
   it stopped. Attestation (`/wearables/attestation/challenge`) shares the host and is deliberately
-  **not** blocked — it gates device access. Re-checked against the 1.1.1 binaries (2026-12-14): same
+  **not** blocked — it gates device access. Re-checked against the 1.2.0 binaries (2026-12-23): same
   two URLs, same `ar_wearables_sdk_*` event names, no bundled privacy manifest. Repeat the
   `strings` diff on every bump.
 - **Telemetry posture for any newly linked SDK: off by default, disclosed by exception, never

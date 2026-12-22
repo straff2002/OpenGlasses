@@ -26,13 +26,26 @@ final class CameraSessionStartupFailureTests: XCTestCase {
         XCTAssertNil(DeviceSessionFailureReason(DeviceSessionError.noEligibleDevice), "ordinary discovery retries are unchanged")
     }
 
+    /// DAT 1.2.0 names glasses that nobody is wearing, which used to arrive as an unexpected error.
+    func testGlassesThatAreNotWornSayToPutThemOn() {
+        let error = DeviceSessionError.deviceNotWorn
+        XCTAssertEqual(DeviceSessionFailureReason(error), .deviceNotWorn)
+        XCTAssertEqual(SafeErrorSummary(error).description, "cannotConnect(deviceNotWorn)")
+        XCTAssertEqual(DeviceSessionFailureReason.deviceNotWorn.maximumStartAttempts, 2)
+        XCTAssertEqual(CameraErrorPolicy.retryDisposition(for: error),
+                       .stopRetrying(notice: DeviceSessionFailureReason.deviceNotWorn.notice))
+        XCTAssertNil(DATCompatibilityMessage.message(for: error), "not worn is not a compatibility refusal")
+        XCTAssertFalse(DATCompatibilityMessage.isSDKRefusal(error))
+    }
+
     func testRefusalsHaveBoundedRecoveryAndSpeakableSteps() {
         XCTAssertEqual(DeviceSessionFailureReason.deviceUnavailable.maximumStartAttempts, 2)
         XCTAssertEqual(DeviceSessionFailureReason.sessionEndedByDevice.maximumStartAttempts, 2)
         XCTAssertEqual(DeviceSessionFailureReason.developerAppUnavailable.maximumStartAttempts, 1)
         XCTAssertEqual(CameraErrorPolicy.retryDisposition(for: DeviceSessionError.dwaUnavailable),
                        .stopRetrying(notice: DeviceSessionFailureReason.developerAppUnavailable.notice))
-        for reason in [DeviceSessionFailureReason.deviceUnavailable, .sessionEndedByDevice, .developerAppUnavailable] {
+        for reason in [DeviceSessionFailureReason.deviceUnavailable, .sessionEndedByDevice, .developerAppUnavailable,
+                       .deviceNotWorn] {
             XCTAssertTrue(SpokenErrorPolicy.looksHuman(reason.notice), "recovery steps must survive the spoken-error gate")
         }
         XCTAssertTrue(DeviceSessionFailureReason.deviceUnavailable.notice.contains("apply"))
