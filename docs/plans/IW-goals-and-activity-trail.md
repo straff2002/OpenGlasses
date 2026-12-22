@@ -323,14 +323,38 @@ inputs.
       `home_assistant`, `quick_action`, `run_shortcut`, `flashlight`, `brightness`, `code_agent` and
       `openclaw_skills` (which only looks skills up, so it has no row).
     - Asking for a status or a list makes no row, however the action is spelled.
-  - **Checked, not changed (2026-12-23):** 56 general tools (notes, memory, goals, calendar, reminders,
-    timers, places, navigation, camera, recording, reading, coaching). 30 of them could be run the
-    same way. 29 title a refusal or a plain read as done: "Set an alarm for you" when no time was
-    given, "Started navigation for you" for `stop`, "Remembered where you put something" for a list.
-    `new_topic` says a topic started when it was only asked for. The other 26 could not be run in the
-    test host and look the same in the code. `table_lookup` is right as it is, and `execute` is the
-    gateway's own row, not a native tool's.
-  - **Phone check owed (2026-12-23):** in `consolidated-partials.md` (§B).
+  - **The general tools (2026-12-23).** Notes, memory, goals, calendar, reminders, timers, places,
+    navigation, camera, recording, reading and coaching: 56 tools had the same fault. "Set an alarm
+    for you" when no time was given, "Started navigation for you" for `stop`, "Remembered where you
+    put something" for a list. All of them now say what their own call came to:
+    - **Notes and memory:** `save_note`, `notes_vault`, `health_vault`, `contextual_note`, `brain`,
+      `my_memory`, `agent_diary`, `edit_agent_docs`, `document_knowledge`, `voice_skills`,
+      `object_memory`, `social_context`, `meeting_summary`, `copy_to_clipboard`. Something forgotten
+      or cleared is titled so only when there was something to forget.
+    - **Goals and time:** `goals`, `manage_schedule`, `calendar`, `reminder`, `set_alarm`,
+      `set_timer`, `pomodoro`. An alarm that could only be a notification is "Set a notification
+      alarm for you".
+    - **Places:** `save_location`, `geofence`, `parking`, `get_directions`, `navigate`,
+      `navigation_assist`, `tour`. Directions are "Opened" only when iOS says Maps opened. A new
+      route that can't be found has already ended the earlier one, so that row is "Stopped navigation
+      for you". A place alert saved without permission is "Saved a place alert that needs location
+      access".
+    - **Camera and recording:** `capture_photo`, `scan_document`, `smart_capture`, `remember_scene`,
+      `look_closely`, `reading_assist`, `identify_medication`, `identify_money`, `audio_recording`,
+      `video_recording`, `record_clip`, `instant_replay`, `memory_rewind`, `pin_frame`. No picture
+      reads "Didn't …". A recording that stopped with no file is "Stopped …, but it wasn't saved".
+    - **Guides, coaching and practice:** `playbook`, `first_aid`, `live_coach`, `fitness_coach`,
+      `golf_mode`, `ring`, `safety_assessment`, `reading_session`, `study`, `teleprompter`,
+      `live_translate`, `play_podcast`, `build_addon`. `playbook`, `first_aid`, `study` and
+      `reading_session` are titled by the service that makes the change.
+    - **Asked, not confirmed:** `new_topic` is "Asked for a new topic", the interpreter is "Asked for
+      the interpreter", and a ring sync is "Asked your ring to sync": each happens later.
+    - A list, a status or a question makes no row, however the action is spelled and when it is the
+      tool's default. The titles kept for a call that failed or never said claim nothing ("Tried to
+      set an alarm for you").
+    - **Checked, not changed:** `table_lookup` is right as it is, and `execute` is the gateway's own
+      row, not a native tool's.
+  - **Phone checks owed (2026-12-23):** two rows in `consolidated-partials.md` (§B).
   - **Phone check owed (2026-12-01):** ask by voice to send a job report to a channel that isn't
     allowed, then to one that is, and close the composer without sending. Activity says "Didn't
     prepare a report", then "Prepared a report for you to send", and never "Sent". Ask for a figure
