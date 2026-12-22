@@ -145,6 +145,19 @@ final class JobRecordFidelityTests: XCTestCase {
         XCTAssertEqual(export.photos.filter { $0.included == true }.count, 1, "the JSON says which went")
     }
 
+    /// An id that isn't on the job must not leave out the latest photo instead.
+    func testAnUnknownPhotoIdLeavesEveryPhotoAsItWas() async throws {
+        let service = try jobWithTwoPhotos()
+        let tool = EvidenceTool(sessionService: service)
+        let reply = try await tool.execute(args: ["action": "exclude", "item": "no-such-photo"])
+        XCTAssertEqual(reply, "No photo or clip with id 'no-such-photo' on this job.")
+        XCTAssertNil(service.activeSession?.evidenceSelection)
+
+        let first = try XCTUnwrap(service.jobMedia.first)
+        _ = try await tool.execute(args: ["action": "exclude", "item": first.id])
+        XCTAssertEqual(service.evidenceSelection().entries.filter { !$0.included }.map(\.itemId), [first.id])
+    }
+
     func testFinishAndPrepareReportResumesAfterEvidenceAndStockInTheSameTurn() async throws {
         let service = try jobWithTwoPhotos()
         let id = try XCTUnwrap(service.activeSession?.id)

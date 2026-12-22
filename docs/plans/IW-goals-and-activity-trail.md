@@ -323,6 +323,9 @@ inputs.
       `home_assistant`, `quick_action`, `run_shortcut`, `flashlight`, `brightness`, `code_agent` and
       `openclaw_skills` (which only looks skills up, so it has no row).
     - Asking for a status or a list makes no row, however the action is spelled.
+    - **Found by these tests:** `evidence` with a photo id that isn't on the job left out the *latest*
+      photo and said "That photo is left out of the report." It now changes nothing and says there is
+      no such photo (`FieldSessionService.decideEvidence`, Plan [GB](GB-field-test-round-3.md) P3).
   - **The general tools (2026-12-23).** Notes, memory, goals, calendar, reminders, timers, places,
     navigation, camera, recording, reading and coaching: 56 tools had the same fault. "Set an alarm
     for you" when no time was given, "Started navigation for you" for `stop`, "Remembered where you

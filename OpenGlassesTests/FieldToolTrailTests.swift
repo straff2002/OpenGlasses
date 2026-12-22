@@ -268,7 +268,10 @@ final class FieldToolTrailTests: XCTestCase {
         try startJob()
         await expect(not, tool, ["action": "exclude"], "nothing on the job")
         XCTAssertNotNil(service.attachPhoto(Data([0xFF, 0xD8, 0xFF, 0xD9]), caption: nil, origin: .photoLog, filterWasOn: true))
-        await expect(not, tool, ["action": "exclude", "item": "no-such-photo"])
+        for action in ["exclude", "include"] {
+            await expect(not, tool, ["action": action, "item": "no-such-photo"])
+        }
+        XCTAssertNil(service.activeSession?.evidenceSelection, "an unknown id decides nothing")
         await expect(not, tool, ["action": "shuffle"])
         await expect(not, tool, [:])
         for action in ["exclude", "include", "keep", "include_all", "exclude_all"] {
@@ -300,6 +303,9 @@ final class FieldToolTrailTests: XCTestCase {
         _ = try service.startProcedure(ProcedureAnswerFixtures.phProcedure())
         await expect("Didn't record an answer in a procedure", tool, ["action": "answer", "value": "purple"])
         await expect("Didn't move through a procedure", tool, ["action": "next"], "the answer is still owed")
+        await expect("Didn't record an answer in a procedure", tool, ["action": "answer", "value": "4.1"],
+                     "a critical answer is read back first")
+        await expect("Didn't move through a procedure", tool, ["action": "next"], "the read-back is unanswered")
         await expect("Recorded an answer in a procedure", tool, ["action": "answer", "value": "4.1", "confirmed": true])
         await expect("Moved through a procedure", tool, ["action": "next"])
         await expect("Went back a step in a procedure", tool, ["action": "previous"])
