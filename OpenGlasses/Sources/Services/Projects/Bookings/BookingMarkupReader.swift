@@ -202,7 +202,9 @@ extension TourBooking.Details {
     func sameTrip(as other: TourBooking.Details) -> Bool {
         switch (self, other) {
         case let (.flight(a), .flight(b)):
-            return a.designator == b.designator && a.departureAirport == b.departureAirport && a.departure == b.departure
+            // A pass writes the airport's zone and an email its offset: the same flight on the same day.
+            return a.designator == b.designator && a.departureAirport == b.departureAirport
+                && a.departure.dayString == b.departure.dayString
         case let (.stay(a), .stay(b)):
             return a.name == b.name && a.checkIn == b.checkIn
         case let (.groundTransport(a), .groundTransport(b)):
@@ -222,14 +224,27 @@ extension TourBooking.Details {
 enum MIMEMessage {
 
     /// The decoded text of every `text/html` part, in order. Empty when the bytes are not an email.
-    static func htmlParts(of data: Data) -> [String] {
+    static func htmlParts(of data: Data) -> [String] { parts(of: data, type: "text/html") }
+
+    /// The decoded text of every `text/plain` part, in order (Plan OK P1: the email kept as the
+    /// tour's document). Empty when the bytes are not an email.
+    static func plainParts(of data: Data) -> [String] { parts(of: data, type: "text/plain") }
+
+    /// The email's subject, decoded only when it is plain text: an encoded-word subject is left out.
+    static func subject(of data: Data) -> String? {
+        guard let text = string(data, charset: nil) else { return nil }
+        let subject = split(text).headers["subject"]?.trimmingCharacters(in: .whitespaces) ?? ""
+        return subject.isEmpty || subject.contains("=?") ? nil : subject
+    }
+
+    private static func parts(of data: Data, type: String) -> [String] {
         guard let text = string(data, charset: nil) else { return [] }
         var found: [String] = []
-        collect(text, into: &found, depth: 0)
+        collect(text, type: type, into: &found, depth: 0)
         return found
     }
 
-    private static func collect(_ entity: String, into found: inout [String], depth: Int) {
+    private static func collect(_ entity: String, type wanted: String, into found: inout [String], depth: Int) {
         guard depth < 8, found.count < 20 else { return }
         let (headers, body) = split(entity)
         guard !headers.isEmpty else { return }
@@ -238,9 +253,9 @@ enum MIMEMessage {
         if lowered.hasPrefix("multipart/"), let boundary = parameter("boundary", in: type) {
             for part in body.components(separatedBy: "--" + boundary).dropFirst() {
                 if part.hasPrefix("--") { break }
-                collect(part.trimmingLeadingLineBreak, into: &found, depth: depth + 1)
+                collect(part.trimmingLeadingLineBreak, type: wanted, into: &found, depth: depth + 1)
             }
-        } else if lowered.hasPrefix("text/html") {
+        } else if lowered.hasPrefix(wanted) {
             let encoding = headers["content-transfer-encoding"]?.lowercased().trimmingCharacters(in: .whitespaces)
             if let html = decode(body, transferEncoding: encoding, charset: parameter("charset", in: type)) {
                 found.append(html)

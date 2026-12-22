@@ -247,6 +247,24 @@ final class TourBookingTests: XCTestCase {
         XCTAssertEqual(BookingPlacement.stop(for: late, in: plan, calendar: calendar)?.title, "Rest day")
     }
 
+    func testAReceivedTourKeepsItsFilesDaysAfterThePhoneMoves() {
+        // Received and saved in Lowmere; the phone is in Harbourne now, where Lowmere's midnight is
+        // still the day before. The file's day is the one that counts, for placing and moving.
+        let lowmere = F.calendar(), harbourne = F.calendar("Pacific/Honolulu")
+        var plan = TourPlan()
+        plan.addStop(title: "Lowmere", date: F.day(2026, 5, 12))
+        var share = TourShare(tourId: "t", revision: 1, version: "v1", basedOn: nil, documentIds: [:])
+        share.remember(TourVersion(version: "v1", plan: plan, shared: [], timeZone: lowmere.timeZone))
+        plan.share = share
+
+        let flight = F.flight(leaves: F.time(2026, 5, 12, 9, 0, zone: "Pacific/Auckland"))
+        XCTAssertEqual(BookingPlacement.stop(for: flight, in: plan, calendar: harbourne)?.title, "Lowmere")
+        let moved = plan.shifted(byDays: 1, calendar: harbourne)
+        XCTAssertEqual(moved.day(of: moved.stops[0], timeZone: harbourne.timeZone), "2026-05-13")
+        XCTAssertTrue(plan.dated(startingOn: F.day(2026, 5, 12, in: harbourne), calendar: harbourne).handDated.isEmpty,
+                      "the day it already has is not a different one")
+    }
+
     func testBookingsArePlacedInTheOrderTheyStart() {
         let calendar = F.calendar()
         var plan = importedTour().dated(startingOn: F.day(2026, 5, 10), calendar: calendar).plan

@@ -147,6 +147,48 @@ final class TourFileUITests: AccessibilityAuditCase {
         audit(app, screen: "Tour review, the buttons, AX5", deferring: [Self.barButton, .secondaryCopyContrast])
     }
 
+    // MARK: - Bookings (Plan OK P1)
+
+    /// The bars' buttons are the system's, which don't grow with the text size.
+    private static let bookingBarButtons = AuditDeferral(
+        types: .dynamicType,
+        reason: "The system navigation bar doesn't scale its buttons with the text size.",
+        matches: { issue in
+            ["tourFile.close", "bookingFile.close", "bookingReview.keep"].contains(issue.element?.identifier ?? "")
+                || (issue.element?.elementType == .button && ["Booking", "Back"].contains(issue.element?.label ?? ""))
+        })
+
+    /// A booking email opened from outside goes on the tour chosen, after its review, and sits on its
+    /// day on the tour's screen. At the largest text size, audited at each step.
+    func testABookingEmailGoesOnTheTourChosenAtTheLargestTextSize() {
+        continueAfterFailure = true
+        let app = openFile(size: Self.largestText)
+        tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
+        let email = app.buttons["tourFixture.bookingEmail"]
+        tap(element("tourFile.close", in: app), until: email, named: "Close the review", timeout: 30)
+
+        let summary = element("bookingFile.summary", in: app)
+        tap(email, until: summary, named: "Open the booking email", timeout: 30)
+        XCTAssertTrue(summary.label.contains("1 booking"), summary.label)
+        attach(app, "booking-which-tour-ax5")
+        audit(app, screen: "Booking: which tour, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
+
+        let found = element("bookingReview.booking", in: app)
+        tap(reach("bookingFile.tour", in: app), until: found, named: "Choose the tour", timeout: 30)
+        XCTAssertTrue(found.label.contains("ZQ 481"), found.label)
+        XCTAssertTrue(found.label.contains("Alfama"), "the flight lands on the first stop's day: \(found.label)")
+        XCTAssertFalse(found.label.contains("Invented Traveller"), "a passenger's name is not kept")
+        attach(app, "booking-review-ax5")
+        audit(app, screen: "Bookings found, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
+
+        tap(element("bookingReview.keep", in: app), until: element("bookingFile.kept", in: app), named: "Keep", timeout: 60)
+        tap(element("bookingFile.open", in: app), until: app.buttons["Send this tour"].firstMatch, named: "Open the tour", timeout: 30)
+        let row = reach("tourBookings.booking", in: app)
+        XCTAssertTrue(row.label.contains("ZQ 481") && row.label.contains("Alfama"), row.label)
+        attach(app, "tour-bookings-ax5")
+        audit(app, screen: "Tour bookings, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
+    }
+
     private func attach(_ app: XCUIApplication, _ name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "tour-file-\(name)"

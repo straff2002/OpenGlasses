@@ -1,0 +1,508 @@
+import SwiftUI
+import UIKit
+
+// A tour's bookings on the phone (Plan OK P1): the Bookings section of the tour's screen, the
+// review of what was read before anything is kept, one booking's screen, and the form for typing
+// one in. The project screen owns every sheet (a sheet on a Section does not present reliably
+// inside a List); these views only ask for them.
+
+// MARK: - The section
+
+struct TourBookingsSection: View {
+    let tour: TourPlan
+    var onShow: (TourBooking) -> Void
+    var onFindInDocuments: () -> Void
+    var onAddFile: () -> Void
+    var onType: () -> Void
+    var hasDocuments: Bool
+
+    var body: some View {
+        let placed = BookingPlacement.placed(tour)
+        Section {
+            if placed.isEmpty {
+                Text("No bookings yet. Add a boarding pass or a booking email, find them in this tour's documents, or type one in.")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            ForEach(placed, id: \.booking.id) { item in
+                Button { onShow(item.booking) } label: {
+                    BookingRow(booking: item.booking, stopTitle: item.stopId.flatMap { id in tour.stops.first { $0.id == id }?.title })
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("tourBookings.booking")
+            }
+            if hasDocuments {
+                Button(action: onFindInDocuments) {
+                    Label("Find bookings in this tour's documents", systemImage: "doc.text.magnifyingglass")
+                }
+                .accessibilityIdentifier("tourBookings.find")
+            }
+            Button(action: onAddFile) {
+                Label("Add a boarding pass or booking email…", systemImage: "wallet.pass")
+            }
+            .accessibilityIdentifier("tourBookings.addFile")
+            Button(action: onType) {
+                Label("Type in a booking…", systemImage: "square.and.pencil")
+            }
+            .accessibilityIdentifier("tourBookings.type")
+        } header: {
+            Text("Bookings (\(placed.count))")
+        } footer: {
+            Text("Each booking sits on the stop dated for its day, at the place it happens. Times are as booked, on that place's clock. Everything stays on this phone.")
+        }
+    }
+}
+
+struct BookingRow: View {
+    let booking: TourBooking
+    let stopTitle: String?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: BookingWording.symbol(for: booking))
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 24)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: BookingWording.title(booking)).foregroundStyle(Color(.label))
+                Text(verbatim: BookingWording.detail(booking, stopTitle: stopTitle))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: BookingWording.kindName(booking) + ", " + BookingWording.title(booking)
+                                 + ", " + BookingWording.detail(booking, stopTitle: stopTitle)))
+    }
+}
+
+// MARK: - Review
+
+/// What was read, before anything is kept: each booking with the day it lands on, ticked to keep.
+/// A booking already on the tour is shown and can't be kept twice. When the tour has no dates and a
+/// flight is among them, it offers to start the trip on the day the flight lands.
+struct BookingReviewSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let source: String
+    let found: [TourBooking]
+    let incomplete: Int
+    let tour: TourPlan
+    var onKeep: (Set<String>, Date?) -> Void
+
+    var body: some View {
+        NavigationStack {
+            BookingReviewForm(source: source, found: found, incomplete: incomplete, tour: tour,
+                              onKeep: { chosen, start in
+                                  onKeep(chosen, start)
+                                  dismiss()
+                              },
+                              onCancel: { dismiss() })
+        }
+    }
+}
+
+/// The review's form, inside a sheet's own navigation: the tour's screen puts it in a sheet, and a
+/// file opened from outside pushes it after its tour is chosen.
+struct BookingReviewForm: View {
+    let source: String
+    let found: [TourBooking]
+    let incomplete: Int
+    let tour: TourPlan
+    /// Keeps the ticked bookings, and starts the trip on the day given.
+    var onKeep: (Set<String>, Date?) -> Void
+    var onCancel: (() -> Void)?
+    var isBusy = false
+
+    @State private var chosen: Set<String>
+    @State private var startsTrip = false
+
+    init(source: String, found: [TourBooking], incomplete: Int, tour: TourPlan,
+         onKeep: @escaping (Set<String>, Date?) -> Void, onCancel: (() -> Void)? = nil, isBusy: Bool = false) {
+        self.source = source
+        self.found = found.sorted(by: BookingPlacement.startsBefore)
+        self.incomplete = incomplete
+        self.tour = tour
+        self.onKeep = onKeep
+        self.onCancel = onCancel
+        self.isBusy = isBusy
+        _chosen = State(initialValue: Set(found.filter { !tour.keeps($0) }.map(\.id)))
+    }
+
+    private var suggestedStart: Date? {
+        var plan = tour
+        plan.addBookings(found.filter { chosen.contains($0.id) })
+        guard let day = BookingPlacement.suggestedStart(for: plan) else { return nil }
+        return TourDay.date(from: day.dayString)
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                if found.isEmpty {
+                    Text("No booking was found. A flight is kept only with its number, both airports and a date, and nothing less is guessed.")
+                        .accessibilityIdentifier("bookingReview.none")
+                }
+                ForEach(found) { booking in
+                    let kept = tour.keeps(booking)
+                    Toggle(isOn: Binding(get: { chosen.contains(booking.id) },
+                                         set: { if $0 { chosen.insert(booking.id) } else { chosen.remove(booking.id) } })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: BookingWording.kindName(booking) + " · " + BookingWording.title(booking))
+                            Text(verbatim: BookingWording.detail(booking, stopTitle: BookingPlacement.stop(for: booking, in: tour)?.title))
+                                .font(.caption).foregroundStyle(.secondary)
+                            if kept {
+                                Text("Already on this tour").font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .disabled(kept)
+                    .accessibilityIdentifier("bookingReview.booking")
+                }
+            } header: {
+                Text(verbatim: source)
+            } footer: {
+                if incomplete > 0 {
+                    Text(incomplete == 1
+                         ? "One more looked like a booking but was missing something it needs, so it wasn't read. You can type it in."
+                         : "\(incomplete) more looked like bookings but were missing something they need, so they weren't read. You can type them in.")
+                }
+            }
+
+            if let start = suggestedStart {
+                Section {
+                    Toggle(isOn: $startsTrip) {
+                        Text("Start the trip on \(start.formatted(date: .complete, time: .omitted))")
+                    }
+                    .accessibilityIdentifier("bookingReview.startTrip")
+                } footer: {
+                    Text("The day the first flight lands. Every stop is dated from it, and you can change it later.")
+                }
+            }
+        }
+        .ogFormStyle()
+        .navigationTitle("Bookings found")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if let onCancel {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel) }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Keep") {
+                    onKeep(chosen.filter { id in found.contains { $0.id == id && !tour.keeps($0) } },
+                           startsTrip ? suggestedStart : nil)
+                }
+                .disabled(chosen.isEmpty || isBusy)
+                .accessibilityIdentifier("bookingReview.keep")
+            }
+        }
+    }
+}
+
+// MARK: - One booking
+
+struct BookingDetailSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let booking: TourBooking
+    let stopTitle: String?
+    let documentName: String?
+    var onSave: (TourBooking) -> Void
+    var onDelete: () -> Void
+    var onOpenDocument: (() -> Void)?
+
+    @State private var confirmingDelete = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent(BookingWording.kindName(booking)) {
+                        Text(verbatim: BookingWording.title(booking))
+                    }
+                    LabeledContent("Day") {
+                        Text(verbatim: stopTitle ?? String(localized: "On no stop's day"))
+                    }
+                }
+                details
+                if let reference = booking.reference {
+                    Section {
+                        LabeledContent("Booking reference") { Text(verbatim: reference).textSelection(.enabled) }
+                    } footer: {
+                        Text("Said only when you ask about this booking, and never sent with every question.")
+                    }
+                }
+                Section {
+                    if let documentName, let onOpenDocument {
+                        Button {
+                            dismiss()
+                            onOpenDocument()
+                        } label: {
+                            Label("Open \(documentName)", systemImage: "doc.text")
+                        }
+                    }
+                    NavigationLink {
+                        BookingEditorView(draft: BookingDraft(booking), existing: booking) { changed in
+                            onSave(changed)
+                            dismiss()
+                        }
+                    } label: {
+                        Label("Change", systemImage: "pencil")
+                    }
+                    .accessibilityIdentifier("bookingDetail.change")
+                    Button("Delete this booking", role: .destructive) { confirmingDelete = true }
+                        .accessibilityIdentifier("bookingDetail.delete")
+                } footer: {
+                    Text(origin)
+                }
+            }
+            .ogFormStyle()
+            .navigationTitle(BookingWording.kindName(booking))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+            .confirmationDialog("Delete this booking?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+                Button("Delete", role: .destructive) {
+                    onDelete()
+                    dismiss()
+                }
+            } message: {
+                Text("The document it was read from stays in the tour.")
+            }
+        }
+    }
+
+    private var origin: String {
+        switch booking.origin {
+        case .walletPass: return String(localized: "Read from a boarding pass.")
+        case .emailMarkup: return String(localized: "Read from a booking email.")
+        case .text: return String(localized: "Read from a document's text.")
+        case .typed: return String(localized: "Typed in.")
+        }
+    }
+
+    @ViewBuilder private var details: some View {
+        switch booking.details {
+        case .flight(let flight):
+            Section {
+                LabeledContent("Flight") { FlightNumberText(designator: flight.designator) }
+                if let airline = flight.airlineName { LabeledContent("Airline") { Text(verbatim: airline) } }
+                timeRow("Leaves", flight.departure, airport: flight.departureAirport)
+                if let terminal = flight.departureTerminal { LabeledContent("Terminal") { Text(verbatim: terminal) } }
+                if let arrival = flight.arrival { timeRow("Lands", arrival, airport: flight.arrivalAirport) }
+                if let gate = flight.gate { LabeledContent("Gate") { Text(verbatim: gate) } }
+                if let seat = flight.seat { LabeledContent("Seat") { Text(verbatim: seat) } }
+                if let group = flight.boardingGroup { LabeledContent("Boarding group") { Text(verbatim: group) } }
+            } footer: {
+                Text("Times are as booked. Tap the flight number for its status from Apple, where your phone offers it, and check your airline for changes.")
+            }
+        case .stay(let stay):
+            Section {
+                if let address = stay.address { LabeledContent("Address") { Text(verbatim: address) } }
+                timeRow("Check-in", stay.checkIn, airport: nil)
+                if let checkOut = stay.checkOut { timeRow("Check-out", checkOut, airport: nil) }
+            }
+        case .groundTransport(let transport):
+            Section {
+                if let name = transport.operatorName { LabeledContent("Operator") { Text(verbatim: name) } }
+                if let from = transport.from { LabeledContent("From") { Text(verbatim: from) } }
+                if let to = transport.to { LabeledContent("To") { Text(verbatim: to) } }
+                timeRow("Leaves", transport.departure, airport: nil)
+                if let arrival = transport.arrival { timeRow("Arrives", arrival, airport: nil) }
+            }
+        case .ticket(let ticket):
+            Section {
+                if let place = ticket.place { LabeledContent("Where") { Text(verbatim: place) } }
+                timeRow("When", ticket.time, airport: nil)
+            }
+        }
+    }
+
+    private func timeRow(_ title: LocalizedStringKey, _ time: BookingTime, airport: String?) -> some View {
+        LabeledContent(title) {
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(verbatim: BookingWording.time(time))
+                Text(verbatim: BookingWording.clock(time, airport: airport)).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+/// A flight number the system's data detection reads, so a tap opens Apple's flight card where the
+/// phone offers one (decision 1, option 2). On the screen only; nothing is looked up by the app.
+struct FlightNumberText: UIViewRepresentable {
+    let designator: String
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView()
+        view.isEditable = false
+        view.isScrollEnabled = false
+        view.backgroundColor = .clear
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.dataDetectorTypes = [.flightNumber]
+        view.font = .preferredFont(forTextStyle: .body)
+        view.adjustsFontForContentSizeCategory = true
+        view.textAlignment = .right
+        view.setContentHuggingPriority(.required, for: .horizontal)
+        return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {
+        if view.text != designator { view.text = designator }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        let width = proposal.width ?? .greatestFiniteMagnitude
+        return uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+    }
+}
+
+// MARK: - Typing one in
+
+/// The form for a booking typed in, or one being changed. Its own sheet for a new one; pushed from a
+/// booking's screen to change it.
+struct BookingEditorSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    var onSave: (TourBooking) -> Void
+
+    var body: some View {
+        NavigationStack {
+            BookingEditorView(draft: BookingDraft(), existing: nil) { booking in
+                onSave(booking)
+                dismiss()
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            }
+        }
+    }
+}
+
+struct BookingEditorView: View {
+    @State var draft: BookingDraft
+    let existing: TourBooking?
+    var onSave: (TourBooking) -> Void
+
+    private var problems: [BookingDraft.Problem] { draft.problems() }
+
+    var body: some View {
+        Form {
+            if existing == nil {
+                Section {
+                    Picker("Kind", selection: $draft.kind) {
+                        Text("Flight").tag(TourBooking.Kind.flight)
+                        Text("Stay").tag(TourBooking.Kind.stay)
+                        Text("Train, bus, ferry or car").tag(TourBooking.Kind.groundTransport)
+                        Text("Ticket").tag(TourBooking.Kind.ticket)
+                    }
+                    .accessibilityIdentifier("bookingEditor.kind")
+                }
+            }
+            fields
+            Section {
+                TextField("Booking reference (optional)", text: $draft.reference)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+            } footer: {
+                Text("Said only when you ask about this booking.")
+            }
+            if let problem = problems.first {
+                Section {
+                    OGStatusLabel(message(for: problem), kind: .warn)
+                        .accessibilityIdentifier("bookingEditor.problem")
+                }
+            }
+        }
+        .ogFormStyle()
+        .navigationTitle(existing == nil ? "New booking" : "Change booking")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Save") {
+                    if let booking = draft.booking(replacing: existing) { onSave(booking) }
+                }
+                .disabled(!problems.isEmpty)
+                .accessibilityIdentifier("bookingEditor.save")
+            }
+        }
+    }
+
+    @ViewBuilder private var fields: some View {
+        switch draft.kind {
+        case .flight:
+            Section {
+                TextField("Flight number, like NZ 123", text: $draft.flightNumber)
+                    .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                TextField("From airport code, like AKL", text: $draft.from)
+                    .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                TextField("To airport code", text: $draft.to)
+                    .textInputAutocapitalization(.characters).autocorrectionDisabled()
+            }
+            times(start: "Leaves", end: "Lands", endToggle: "Landing time known")
+        case .stay:
+            Section {
+                TextField("Name of the place", text: $draft.name)
+                TextField("Address (optional)", text: $draft.place)
+            }
+            times(start: "Check-in", end: "Check-out", endToggle: "Check-out day known")
+        case .groundTransport:
+            Section {
+                Picker("Kind", selection: $draft.mode) {
+                    Text("Train").tag(TourBooking.GroundTransport.Mode.train)
+                    Text("Bus").tag(TourBooking.GroundTransport.Mode.bus)
+                    Text("Ferry").tag(TourBooking.GroundTransport.Mode.ferry)
+                    Text("Car hire").tag(TourBooking.GroundTransport.Mode.carHire)
+                    Text("Other").tag(TourBooking.GroundTransport.Mode.other)
+                }
+                TextField("Operator (optional)", text: $draft.name)
+                TextField("Train number or service (optional)", text: $draft.service)
+                TextField("From", text: $draft.from)
+                TextField("To", text: $draft.to)
+            }
+            times(start: "Leaves", end: "Arrives", endToggle: "Arrival time known")
+        case .ticket:
+            Section {
+                TextField("What it's for", text: $draft.name)
+                TextField("Where (optional)", text: $draft.place)
+            }
+            times(start: "When", end: nil, endToggle: nil)
+        }
+    }
+
+    private func times(start: LocalizedStringKey, end: LocalizedStringKey?, endToggle: LocalizedStringKey?) -> some View {
+        Section {
+            DatePicker(start, selection: $draft.start,
+                       displayedComponents: Self.components(draft.startHasTime))
+            Toggle("Time of day known", isOn: $draft.startHasTime)
+            if let end, let endToggle {
+                Toggle(endToggle, isOn: $draft.hasEnd)
+                if draft.hasEnd {
+                    DatePicker(end, selection: $draft.end,
+                               displayedComponents: Self.components(draft.endHasTime))
+                    Toggle("Time of day known", isOn: $draft.endHasTime)
+                }
+            }
+        } footer: {
+            Text(draft.kind == .flight
+                 ? "Times as on the booking, on each airport's clock. The phone's own time zone doesn't change them."
+                 : "Times as on the booking, on the clock where it happens.")
+        }
+    }
+
+    private static func components(_ withTime: Bool) -> DatePickerComponents {
+        withTime ? [.date, .hourAndMinute] : .date
+    }
+
+    private func message(for problem: BookingDraft.Problem) -> LocalizedStringKey {
+        switch problem {
+        case .flightNumber: return "A flight number is the airline's two characters and up to four digits, like NZ 123."
+        case .airport: return "Both airports are three-letter codes, like AKL, and they are different."
+        case .name: return "Give it a name."
+        case .endBeforeStart: return "It ends before it starts."
+        }
+    }
+}

@@ -115,6 +115,34 @@
 				<string>com.openglasses.app.tour</string>
 			</array>
 		</dict>
+		<!-- A boarding pass or a booking email for a tour (Plan OK P1). Alternate: Wallet and Mail keep
+		     opening them; Avenkin is offered beside them, reads the booking into a review, and keeps
+		     nothing until the wearer chooses the tour and presses Keep. -->
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Boarding Pass</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.apple.pkpass</string>
+			</array>
+		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Booking Email</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.apple.mail.email</string>
+				<string>public.email-message</string>
+			</array>
+		</dict>
 		<!-- A recipe add-on (.addon, Plan GF P2): one JSON file, or its signed envelope, shared by
 		     AirDrop, Mail or Files. The app validates it and shows what it can do,
 		     and nothing installs until the sheet's button. -->
