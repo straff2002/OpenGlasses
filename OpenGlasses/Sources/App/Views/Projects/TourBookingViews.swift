@@ -14,10 +14,13 @@ struct TourBookingsSection: View {
     var onFindInDocuments: () -> Void
     var onAddFile: () -> Void
     var onType: () -> Void
+    var onAddAllToCalendar: () -> Void
+    var onReminders: () -> Void
     var hasDocuments: Bool
 
     var body: some View {
         let placed = BookingPlacement.placed(tour)
+        let notInCalendar = tour.bookings.filter { $0.calendarEventId == nil }.count
         Section {
             if placed.isEmpty {
                 Text("No bookings yet. Add a boarding pass or a booking email, find them in this tour's documents, or type one in.")
@@ -44,10 +47,23 @@ struct TourBookingsSection: View {
                 Label("Type in a booking…", systemImage: "square.and.pencil")
             }
             .accessibilityIdentifier("tourBookings.type")
+            if !placed.isEmpty {
+                if notInCalendar > 0 {
+                    Button(action: onAddAllToCalendar) {
+                        Label(notInCalendar == placed.count ? "Add all bookings to Calendar" : "Add the other bookings to Calendar",
+                              systemImage: "calendar.badge.plus")
+                    }
+                    .accessibilityIdentifier("tourBookings.calendar")
+                }
+                Button(action: onReminders) {
+                    Label("Trip reminders…", systemImage: "bell")
+                }
+                .accessibilityIdentifier("tourBookings.reminders")
+            }
         } header: {
             Text("Bookings (\(placed.count))")
         } footer: {
-            Text("Each booking sits on the stop dated for its day, at the place it happens. Times are as booked, on that place's clock. Everything stays on this phone.")
+            Text("Each booking sits on the stop dated for its day, at the place it happens. Times are as booked, on that place's clock. Bookings stay on this phone unless you add them to your calendar.")
         }
     }
 }
@@ -210,10 +226,15 @@ struct BookingDetailSheet: View {
     let stopTitle: String?
     let documentName: String?
     var onSave: (TourBooking) -> Void
-    var onDelete: () -> Void
+    /// Deletes the booking, and its calendar event too when that was chosen.
+    var onDelete: (_ alsoFromCalendar: Bool) -> Void
     var onOpenDocument: (() -> Void)?
+    /// Adds the booking to the calendar, and gives what went wrong, if anything did.
+    var onAddToCalendar: () async -> String?
 
     @State private var confirmingDelete = false
+    @State private var isAddingToCalendar = false
+    @State private var calendarProblem: String?
 
     var body: some View {
         NavigationStack {
@@ -234,6 +255,7 @@ struct BookingDetailSheet: View {
                         Text("Said only when you ask about this booking, and never sent with every question.")
                     }
                 }
+                calendarSection
                 Section {
                     if let documentName, let onOpenDocument {
                         Button {
@@ -265,13 +287,46 @@ struct BookingDetailSheet: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .confirmationDialog("Delete this booking?", isPresented: $confirmingDelete, titleVisibility: .visible) {
-                Button("Delete", role: .destructive) {
-                    onDelete()
-                    dismiss()
+                if booking.calendarEventId == nil {
+                    Button("Delete", role: .destructive) { delete(alsoFromCalendar: false) }
+                } else {
+                    Button("Delete here and in Calendar", role: .destructive) { delete(alsoFromCalendar: true) }
+                    Button("Delete here only", role: .destructive) { delete(alsoFromCalendar: false) }
                 }
             } message: {
                 Text("The document it was read from stays in the tour.")
             }
+        }
+    }
+
+    private func delete(alsoFromCalendar: Bool) {
+        onDelete(alsoFromCalendar)
+        dismiss()
+    }
+
+    private var calendarSection: some View {
+        Section {
+            if booking.calendarEventId != nil {
+                Label("Added to your calendar", systemImage: "calendar")
+                    .accessibilityIdentifier("bookingDetail.inCalendar")
+            } else {
+                Button {
+                    isAddingToCalendar = true
+                    Task {
+                        calendarProblem = await onAddToCalendar()
+                        isAddingToCalendar = false
+                    }
+                } label: {
+                    Label("Add to Calendar", systemImage: "calendar.badge.plus")
+                }
+                .disabled(isAddingToCalendar)
+                .accessibilityIdentifier("bookingDetail.addToCalendar")
+            }
+            if let calendarProblem { OGStatusLabel(calendarProblem, kind: .warn) }
+        } footer: {
+            Text(booking.calendarEventId != nil
+                 ? "Changing the booking here changes the event too."
+                 : "The event has the times, the place and the tour's name, without the booking reference or your seat.")
         }
     }
 

@@ -1,6 +1,6 @@
 # Plan OK — Trip Dates, Bookings and Tour Memory (date a whole trip at once, read flights and stays from what the wearer adds, remind them in time, and keep what they say for the trip with the trip)
 
-**Status:** 🚧 P0 merged 2026-12-21 (PR 1498, f49f72c3d): `TourBooking` on `TourPlan` (not sent with a tour yet), "Trip starts on" and "Move the trip" as pure edits, the Wallet pass, email markup and plain-text readers, a bundled public-domain airport table (4,080 airports, 21 without a zone rather than a guessed one) and `BookingPlacement`. P1 built 2026-12-21, draft PR 1504, not merged: "Trip starts on" and "Move the trip" on the tour's screen, a Bookings section (found in the tour's documents, added from a boarding pass, a booking email or a page, or typed in; every one reviewed before it is kept), a booking's screen with the system's flight card on its number, passes and emails opened from Wallet, Mail, Files and the share sheet onto a chosen tour, and today's or the next booking in the prompt line (never a reference or a seat), with a flight's status searched on the web when the wearer asks. Not in P1: the airline's status page (decision 1, option 3) needs a checked table of airlines' pages; catalog sync for its strings. Its UI test passed locally at the largest text size 2026-12-22. P2–P5 not started. All seven decisions taken by the owner 2026-12-21, as recommended (§ Decisions for Greig).
+**Status:** 🚧 P0 merged 2026-12-21 (PR 1498, f49f72c3d): `TourBooking` on `TourPlan` (not sent with a tour yet), "Trip starts on" and "Move the trip" as pure edits, the Wallet pass, email markup and plain-text readers, a bundled public-domain airport table (4,080 airports, 21 without a zone rather than a guessed one) and `BookingPlacement`. P1 merged 2026-12-22 (PR 1504, f47471588): "Trip starts on" and "Move the trip" on the tour's screen, a Bookings section (found in the tour's documents, added from a boarding pass, a booking email or a page, or typed in; every one reviewed before it is kept), a booking's screen with the system's flight card on its number, passes and emails opened from Wallet, Mail, Files and the share sheet onto a chosen tour, and today's or the next booking in the prompt line (never a reference or a seat), with a flight's status searched on the web when the wearer asks. Not in P1: the airline's status page (decision 1, option 3) needs a checked table of airlines' pages; catalog sync for its strings. Its UI test passed locally at the largest text size 2026-12-22. P2 built 2026-12-22, draft PR 1512, not merged: check-in, airport and stay reminders as notifications, spoken through glasses being worn or a headset, their times in "Trip reminders…" on the tour, leave-by for a tour's flight, and Add to Calendar for one booking or all of them (§ Reminders and the calendar, As built). Owed from P2: a phone check (a real notification, its tap, a real calendar) and catalog sync for its strings. P3–P5 not started. All seven decisions taken by the owner 2026-12-21, as recommended (§ Decisions for Greig).
 Order: P0, P1, P2, then P3; P4 and P5 after, each its own PR.
 **Track:** consumer, free. Phone first; nothing here needs glasses, and the glasses get spoken
 reminders and answers as they do today.
@@ -129,6 +129,29 @@ seat and traveller label are said only when the wearer asks about that booking (
   wearer's calendar, asking for calendar access at that tap, never before. Off unless pressed
   (decision 3). An event added carries the tour's name and the booking's times, and is updated when
   the booking is changed in the tour.
+
+**As built (P2, 2026-12-22).** What the rules above left open:
+
+- **Nights.** A flight reminder due between 22:00 and 07:00, on the clock where the flight leaves, is
+  moved: check-in to 07:00, or to 20:00 the evening before when 07:00 would leave under 3 h; the
+  airport reminder to 20:00 the evening before.
+- **The airport reminder** comes 2 h before the time to be there. An airport missing from the table
+  counts as international, the longer margin.
+- **Connections.** A flight leaving the airport the last one landed at, within 8 h, gets no airport
+  reminder, and no check-in of its own when both are on one booking reference.
+- **Clocks.** A flight's time is on its own airport's clock wherever the phone is, and "24 h before"
+  is 24 real hours across a clock change. A time whose zone isn't known follows the phone's clock.
+- **A flight with a day and no time** gets one check-in line, the morning before.
+- **Permission** to notify is asked for when the first booking is kept, not at launch. The next 20
+  reminders wait on the phone at once, and are made again when a booking, a setting or the time zone
+  changes.
+- **Spoken** only through glasses being worn or a headset, never from the phone's own speaker; the
+  notification is there either way.
+- **Leave-by** for a tour's flight needs My Day on, and no calendar access. A flight also added to the
+  calendar is worked on once.
+- **Calendar events** never have the booking reference or a seat, as a calendar may be shared. Stays
+  and car hire are all-day events. An event the wearer deleted is not put back, and deleting a
+  booking asks whether its event goes too.
 
 ### Tour memory (P3)
 

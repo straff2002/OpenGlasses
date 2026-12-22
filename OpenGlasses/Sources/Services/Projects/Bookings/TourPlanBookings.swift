@@ -34,6 +34,12 @@ extension TourPlan {
         }
     }
 
+    /// Notes the calendar event a booking was added as, or that it has none.
+    mutating func setCalendarEvent(_ eventId: String?, forBooking id: String) {
+        guard let index = bookings.firstIndex(where: { $0.id == id }) else { return }
+        bookings[index].calendarEventId = eventId
+    }
+
     /// The bookings that already stand for one in `found`, by the same trip, so a review can say
     /// "already kept" rather than offer it twice.
     func keeps(_ found: TourBooking) -> Bool {

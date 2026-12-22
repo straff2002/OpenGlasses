@@ -109,6 +109,24 @@ final class MyDayServiceTests: XCTestCase {
                        "https://maps.apple.com/?daddr=Queen%20Street%20Dental")
     }
 
+    /// Plan OK P2: a tour's flight is worked on beside the calendar's events, and in place of the
+    /// calendar's copy of itself.
+    func testATripsFlightIsATravelCandidate() async {
+        let now = Date()
+        func event(_ id: String) -> MyDayCalendarEvent {
+            .init(id: id, title: id, startDate: now.addingTimeInterval(7_200), endDate: now.addingTimeInterval(9_000),
+                  isAllDay: false, location: "Lowmere")
+        }
+        let sources = FakeDaySources(events: [event("lunch"), event("flight-copy")])
+        let service = MyDayService(calendarSource: sources, remindersSource: sources, weatherSource: sources,
+                                   travelSource: sources, sourceSelection: { .all })
+        service.tripTravel = { _, _ in TripTravel(events: [event("trip-flight:1")], calendarEventIds: ["flight-copy"]) }
+
+        _ = await service.refresh(now: now)
+
+        XCTAssertEqual(sources.travelEventIDs, ["lunch", "trip-flight:1"])
+    }
+
     func testStableReminderCompletionRefreshesSnapshot() async throws {
         let now = Date()
         let sources = FakeDaySources(reminders: [

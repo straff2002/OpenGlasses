@@ -74,9 +74,10 @@ enum JobSendNotifications {
 /// Routes a tap on the staged-send notification to the Job tab.
 ///
 /// Deliberately minimal. A tap is routed by `didReceive`. With the app open, `willPresent` shows
-/// two kinds of notification and no other: an update from the office, which only ever arrives
-/// while the app is open, because that is when the phone talks to the office; and, silently, the
-/// actions held while the wearer was away (`HeldRecommendationNotification`). For everything
+/// three kinds of notification and no other: an update from the office, which only ever arrives
+/// while the app is open, because that is when the phone talks to the office; a trip reminder
+/// (`BookingReminderScheduler`); and, silently, the actions held while the wearer was away
+/// (`HeldRecommendationNotification`). For everything
 /// else — timers, alarms, geofences, the digest, the staged-send line — it answers what the
 /// system does when a delegate does not answer at all, so their behaviour is what it was.
 @MainActor
@@ -96,6 +97,8 @@ final class JobSendNotificationRouter: NSObject, UNUserNotificationCenterDelegat
     /// Where a tap on a notification that names a place in the Jobs tab lands: the weekly stock
     /// count reminder (Plan MY §6), which opens the stock screen's count sheet.
     var openJobList: ((JobListRequest) -> Void)?
+    /// Where a tap on a trip reminder lands (Plan OK P2): the tour's screen.
+    var openTour: ((_ tourId: String) -> Void)?
     /// Where a button press goes (Plan LM P2) — the hub by default; injected for tests.
     private let routeAction: @MainActor (NotificationActionPress) -> Void
 
@@ -118,6 +121,8 @@ final class JobSendNotificationRouter: NSObject, UNUserNotificationCenterDelegat
                 openJobList(request)
             } else if AllowanceNotification.opensSubscription(userInfo), let openSubscription {
                 openSubscription()
+            } else if let tourId = BookingReminderScheduler.tourId(from: userInfo), let openTour {
+                openTour(tourId)
             } else if let dayKey = CheckInNotificationPolicy.dayKey(from: userInfo), let openCheckIn {
                 openCheckIn(dayKey)
             } else if let card = PreparedCardNotificationPolicy.cardID(from: userInfo),
@@ -142,6 +147,8 @@ final class JobSendNotificationRouter: NSObject, UNUserNotificationCenterDelegat
     /// How a notification is presented while the app is open. Pure, so the test is a value test.
     nonisolated static func presentation(identifier: String) -> UNNotificationPresentationOptions {
         if JobUpdateNotifications.isUpdate(identifier: identifier) { return [.banner, .list, .sound] }
+        // A trip reminder is said only through glasses or a headset, so the open app shows it too.
+        if identifier.hasPrefix(BookingReminderSchedule.identifierPrefix) { return [.banner, .list, .sound] }
         // Held while away: the wearer may be looking at the app when "back" fires. Silent.
         if identifier == HeldRecommendationNotification.identifier { return [.banner, .list] }
         return []

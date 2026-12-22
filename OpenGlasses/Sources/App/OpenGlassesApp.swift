@@ -444,6 +444,7 @@ struct OpenGlassesApp: App {
                 // A boarding pass or a booking email, opened from Wallet, Mail, Files or the share
                 // sheet (Plan OK P1). Reading it changes nothing; its review's button is the write.
                 BookingFileHost(service: appState.bookingFiles, appState: appState)
+                TripReminderHost(reminders: appState.bookingReminders, appState: appState)
 
                 // A spreadsheet of van stock, opened from Mail or Files or picked on the Van Stock
                 // screen (Plan IH P3). Reading it changes nothing — this raises the review, and its
@@ -2609,6 +2610,8 @@ class AppState: ObservableObject, AppStateProtocol {
         jobSendNotificationRouter?.openSubscription = { [weak self] in self?.subscriptionSheetPresented = true }
         // Plan MY §6: a tap on the weekly count reminder opens the stock screen's count sheet.
         jobSendNotificationRouter?.openJobList = { [weak self] request in self?.openJobs(request) }
+        // Plan OK P2: a tap on a trip reminder opens its tour.
+        jobSendNotificationRouter?.openTour = { [weak self] id in self?.bookingReminders.openTour(id: id) }
         UNUserNotificationCenter.current().delegate = jobSendNotificationRouter
         // Plan LM P2: the app's notification buttons, registered once, beside the one delegate that
         // routes their presses.
@@ -4269,6 +4272,7 @@ class AppState: ObservableObject, AppStateProtocol {
         proactiveAlerts.onCheck = { [weak self] now in
             self?.playbookStore.expireMeetingAgenda(now: now)
         }
+        wireTripReminders()
         proactiveAlerts.start()
 
         // Configure Live Coach (Plan C) with this AppState's services so the live_coach tool can run.
@@ -6665,6 +6669,8 @@ class AppState: ObservableObject, AppStateProtocol {
     let preparedCardNotifier = PreparedCardNotifier()
     /// The Evening Check-in's notifications: one per evening, content-free (Plan LE §5, P2).
     lazy var checkInNotifications = CheckInNotificationScheduler(center: SystemCheckInNotificationCenter())
+    /// The tours' booking reminders: check-in, the airport and stays (Plan OK P2).
+    lazy var bookingReminders = BookingReminderScheduler(center: SystemBookingReminderCenter())
     /// What the check-in's wiring watches (Plan LE P2).
     var checkInSubscriptions: Set<AnyCancellable> = []
     /// Held so the notification centre's delegate is not deallocated the moment it is set.

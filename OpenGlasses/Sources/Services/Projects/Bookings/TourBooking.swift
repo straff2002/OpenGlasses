@@ -17,14 +17,18 @@ struct TourBooking: Codable, Equatable, Identifiable {
     var documentId: String?
     /// The booking reference, confirmation number or record locator.
     var reference: String?
+    /// The event the person added to their calendar from it (Plan OK P2), so a change to the booking
+    /// changes the event. Nil until Add to Calendar is pressed.
+    var calendarEventId: String?
 
     init(id: String = UUID().uuidString, details: Details, origin: Origin, documentId: String? = nil,
-         reference: String? = nil) {
+         reference: String? = nil, calendarEventId: String? = nil) {
         self.id = id
         self.details = details
         self.origin = origin
         self.documentId = documentId
         self.reference = reference
+        self.calendarEventId = calendarEventId
     }
 
     enum Origin: String, Codable, Equatable {

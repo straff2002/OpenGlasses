@@ -126,7 +126,8 @@ struct BookingDraft: Equatable {
             details = .ticket(TourBooking.Ticket(title: text(name) ?? "", place: text(place), time: made.start))
         }
         return TourBooking(id: existing?.id ?? newId(), details: details, origin: existing?.origin ?? .typed,
-                           documentId: existing?.documentId, reference: BookingFields.reference(reference))
+                           documentId: existing?.documentId, reference: BookingFields.reference(reference),
+                           calendarEventId: existing?.calendarEventId)
     }
 
     // MARK: - Pieces

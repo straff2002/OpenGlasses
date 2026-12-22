@@ -4500,6 +4500,17 @@ struct Config {
     @UserDefaultsBacked("myDayLastDeliveredLeaveByID", default: "")
     static var myDayLastDeliveredLeaveByID: String
 
+    // MARK: - Trip Reminders (Plan OK P2)
+
+    /// Reminders from a tour's bookings: checking in, the airport and stays. On by default, since they
+    /// come only from bookings the wearer kept.
+    @UserDefaultsBacked("tripRemindersEnabled", default: true) static var tripRemindersEnabled: Bool
+    @UserDefaultsBacked("tripCheckInHours", default: 24) static var tripCheckInHours: Int
+    @UserDefaultsBacked("tripInternationalMinutes", default: 120) static var tripInternationalMinutes: Int
+    @UserDefaultsBacked("tripDomesticMinutes", default: 60) static var tripDomesticMinutes: Int
+    /// Minutes after midnight.
+    @UserDefaultsBacked("tripStayMinute", default: 8 * 60) static var tripStayMinute: Int
+
     // MARK: - Glasses Display (in-lens HUD)
 
     /// When enabled, AI responses and ambient captions are mirrored to the
