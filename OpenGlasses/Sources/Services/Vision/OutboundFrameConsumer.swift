@@ -31,6 +31,10 @@ enum OutboundFrameConsumer: String, CaseIterable {
     case videoRecording
     /// Video recording started by the `video_recording` native tool — i.e. by voice.
     case videoRecordingTool
+    /// Plan OM: both cameras in one recording. The glasses' frames come off the relay. The phone's do
+    /// not pass the blur (`rtmpBroadcast` below), so `TwoCameraRecordingFeed` asks on every glasses
+    /// frame and uses none while the blur is on; a recording a remote agent starts never has them.
+    case twoCameraRecording
     /// A length-capped job clip recorded as evidence (Plan FO P2b), started by `record_clip` or by
     /// the Job tab's record button. Listed under `.recording` rather than a scope of its own: a
     /// clip is frames written to a file on this device, which is what that scope already means,
@@ -201,10 +205,10 @@ enum OutboundFrameConsumer: String, CaseIterable {
     case livePreview
     /// Plan KH: the phone camera's viewfinder in that preview. A preview layer on the stream's
     /// capture session, composited by the system, so no pixel reaches app code and none leaves the
-    /// screen. Listed so the claim is written down. The stream on the same session is another
-    /// matter: its frames go to the encoder unfiltered, which is why every phone route is refused
-    /// with the blur on (`rtmpBroadcast` above), and `OutboundFrameConsumerTests` holds those frames
-    /// to the encoder alone.
+    /// screen. Listed so the claim is written down. The stream and a two-camera recording on the same
+    /// session are another matter: their frames are unfiltered, which is why every phone route is
+    /// refused with the blur on (`rtmpBroadcast` and `twoCameraRecording` above), and
+    /// `OutboundFrameConsumerTests` holds those frames to these two alone.
     ///
     /// Plan LT §1: the layer has no filtered source, so while the screen is captured with the blur
     /// on, `LivePreviewView` does not draw it at all.
@@ -319,6 +323,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
              .directModelTurn, .pinnedFrame, .agentAttachment, .hermesAgentTurnAttachment,
              .hermesBridgePhotoRequest: return "AppState"
         case .videoRecording: return "VideoRecordingService"
+        case .twoCameraRecording: return "TwoCameraRecordingFeed"
         case .jobClipRecording: return "JobClipRecorder"
         case .instantReplayBuffer: return "ReplayBufferService"
         case .videoRecordingTool: return "VideoRecordingTool"
@@ -374,7 +379,8 @@ enum OutboundFrameConsumer: String, CaseIterable {
     var scope: PrivacyFilterScope? {
         switch self {
         case .outboundRelayInput, .appRelayAttachment: return nil
-        case .videoRecording, .videoRecordingTool, .jobClipRecording, .instantReplayBuffer: return .recording
+        case .videoRecording, .videoRecordingTool, .twoCameraRecording, .jobClipRecording,
+             .instantReplayBuffer: return .recording
         case .rtmpBroadcast, .webRTCBrowserStream: return .broadcast
         case .expertStreamBridge, .expertMJPEGTransport, .expertMeetingLinkTransport,
              .expertPeerTransport, .expertTransportProtocol: return .expertStream
@@ -408,7 +414,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
         case .jobRecordingBlurPass, .jobRecordingOfficeSync: return .jobRecordingFolder
         case .liveSessionPush, .livePreview: return .rawCameraCallback
         case .phoneViewfinder: return .phonePreviewLayer
-        case .videoRecording, .videoRecordingTool, .jobClipRecording, .instantReplayBuffer,
+        case .videoRecording, .videoRecordingTool, .twoCameraRecording, .jobClipRecording, .instantReplayBuffer,
              .rtmpBroadcast,
              .webRTCBrowserStream, .expertStreamBridge, .expertMJPEGTransport,
              .expertMeetingLinkTransport, .expertPeerTransport,
@@ -431,7 +437,7 @@ enum OutboundFrameConsumer: String, CaseIterable {
     var mechanism: Mechanism {
         switch self {
         case .outboundRelayInput, .appRelayAttachment: return .relayInput
-        case .videoRecording, .videoRecordingTool, .jobClipRecording, .instantReplayBuffer,
+        case .videoRecording, .videoRecordingTool, .twoCameraRecording, .jobClipRecording, .instantReplayBuffer,
              .rtmpBroadcast,
              .webRTCBrowserStream, .expertStreamBridge, .expertMJPEGTransport,
              .expertMeetingLinkTransport, .expertPeerTransport,
