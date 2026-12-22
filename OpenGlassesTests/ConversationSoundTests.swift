@@ -221,10 +221,7 @@ final class SoundPreparationTests: XCTestCase {
     }
 
     private func samples(_ prepared: SoundPreparation.Prepared) -> [Float] {
-        let bytes = [UInt8](prepared.wav.dropFirst(44))
-        return stride(from: 0, to: bytes.count - 1, by: 2).map {
-            Float(Int16(bitPattern: UInt16(bytes[$0]) | UInt16(bytes[$0 + 1]) << 8)) / 32_767
-        }
+        SoundPreparation.samples(ofSaved: prepared.wav)
     }
 
     func testALongSoundIsCutToItsMomentFromWhereTheWearerChose() throws {
@@ -450,6 +447,19 @@ final class SoundStoreTests: XCTestCase {
         XCTAssertEqual(store.profile.choice(for: .answer), .wood)
     }
 
+    func testTheSameSoundForListeningAndHeardIsNoticed() throws {
+        let store = store()
+        XCTAssertFalse(store.listeningSoundsLikeHeard())
+        XCTAssertTrue(store.add(try sound(800, for: .listening), for: .listening))
+        XCTAssertFalse(store.listeningSoundsLikeHeard())
+        XCTAssertTrue(store.add(try sound(800, for: .heard, seconds: 0.9), for: .heard))
+        XCTAssertTrue(store.listeningSoundsLikeHeard())
+        XCTAssertTrue(store.choose(nil, for: .heard))
+        XCTAssertFalse(store.listeningSoundsLikeHeard(), "the set's sound is used now")
+        XCTAssertTrue(store.add(try sound(500, for: .heard), for: .heard))
+        XCTAssertFalse(store.listeningSoundsLikeHeard())
+    }
+
     func testADamagedIndexOpensAsStandard() throws {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("{".utf8).write(to: folder.appendingPathComponent("sounds.json"))
@@ -505,5 +515,45 @@ final class SoundStoreTests: XCTestCase {
         XCTAssertNotEqual(player.playback(for: .heard), first)
         store.deleteAll()
         XCTAssertEqual(player.playback(for: .heard), .standard)
+    }
+}
+
+/// Plan OO P2: recording a sound.
+@MainActor
+final class SoundRecorderTests: XCTestCase {
+
+    private func buffer(_ peak: Float, seconds: Double = 0.1, rate: Double = 16_000) throws -> AVAudioPCMBuffer {
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1))
+        let count = Int(seconds * rate)
+        let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(count)))
+        buffer.frameLength = AVAudioFrameCount(count)
+        for i in 0..<count { buffer.floatChannelData![0][i] = peak * Float(sin(Double(i) * 0.3)) }
+        return buffer
+    }
+
+    func testWhyARecordingCannotStart() {
+        XCTAssertNil(SoundRecorder.refusal(permitted: true, muted: false, busy: false))
+        XCTAssertEqual(SoundRecorder.refusal(permitted: false, muted: true, busy: true), .microphoneOff)
+        XCTAssertEqual(SoundRecorder.refusal(permitted: true, muted: true, busy: true), .muted)
+        XCTAssertEqual(SoundRecorder.refusal(permitted: true, muted: false, busy: true), .busy)
+    }
+
+    func testASinkKeepsWhatFitsAtTheAppsRate() throws {
+        let sink = SoundSink(longest: 1)
+        XCTAssertEqual(sink.seconds, 0)
+        XCTAssertNil(sink.sound())
+        for _ in 0..<15 { sink.take(try buffer(0.4)) }
+        sink.take(try buffer(0.4, rate: 48_000))
+        XCTAssertEqual(sink.seconds, 1, accuracy: 0.001)
+        let sound = try XCTUnwrap(sink.sound())
+        XCTAssertEqual(sound.seconds, 1, accuracy: 0.02)
+        XCTAssertEqual(sound.samples.map(abs).max() ?? 0, 0.4, accuracy: 0.05)
+    }
+
+    func testARecordingOfSilenceIsNothing() throws {
+        let sink = SoundSink(longest: 1)
+        sink.take(try buffer(0))
+        XCTAssertGreaterThan(sink.seconds, 0)
+        XCTAssertNil(sink.sound())
     }
 }

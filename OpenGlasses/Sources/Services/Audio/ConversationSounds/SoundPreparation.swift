@@ -180,6 +180,14 @@ enum SoundPreparation {
         return loudest > 0 ? peaks.map { $0 / loudest } : peaks
     }
 
+    /// The samples of a sound the app saved (`ThinkingSoundVoicing.wav`: 16-bit mono after 44 bytes).
+    static func samples(ofSaved wav: Data) -> [Float] {
+        let bytes = [UInt8](wav.dropFirst(44))
+        return stride(from: 0, to: bytes.count - 1, by: 2).map {
+            Float(Int16(bitPattern: UInt16(bytes[$0]) | UInt16(bytes[$0 + 1]) << 8)) / 32_767
+        }
+    }
+
     /// Whether two sounds are the same for as long as the shorter lasts, whatever their levels: one
     /// file used for two moments, cut to two lengths.
     static func alike(_ a: [Float], _ b: [Float]) -> Bool {

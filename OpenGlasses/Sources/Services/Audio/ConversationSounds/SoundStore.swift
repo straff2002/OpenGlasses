@@ -47,6 +47,17 @@ final class SoundStore: ObservableObject {
     /// The wearer's sound, or nil when its file has gone.
     func data(for sound: OwnSound) -> Data? { try? Data(contentsOf: fileURL(sound)) }
 
+    /// Whether listening and heard are both the wearer's own and the same sound, so that one can't
+    /// be told from the other. Allowed, and said on the screen.
+    func listeningSoundsLikeHeard() -> Bool {
+        let sounds = [ConversationSound.listening, .heard].compactMap { moment in
+            profile.choice(for: moment) == .own ? profile.ownSound(for: moment).flatMap(data(for:)) : nil
+        }
+        guard sounds.count == 2 else { return false }
+        return SoundPreparation.alike(SoundPreparation.samples(ofSaved: sounds[0]),
+                                      SoundPreparation.samples(ofSaved: sounds[1]))
+    }
+
     // MARK: - The wearer's choices
 
     /// Choose a set for every moment. A moment turned off stays off, and one with a sound of the
