@@ -193,9 +193,23 @@ class AgentScheduler: ObservableObject {
     /// one try (a cloud task can run while a local one waits); anything else ends the cycle — one
     /// task per cycle, and a run stopped for the wearer's turn leaves the turn alone. Nil when
     /// nothing was due.
+    ///
+    /// The timer and the background wake both fire as iOS wakes the app, in the same second. The
+    /// second one waits for the run already going and returns its outcome: it used to start the
+    /// same task again, which stopped the first run and sent the request twice. It has to wait
+    /// rather than return at once, or the wake would end under the run.
     @discardableResult
     func runDuePromptTask(trigger: ScheduledRunTrigger, inForeground: Bool,
                           now: Date) async -> ScheduledTaskRunStatus? {
+        await duePromptRun.run { [weak self] in
+            await self?.startDuePromptTask(trigger: trigger, inForeground: inForeground, now: now)
+        }
+    }
+
+    private let duePromptRun = SingleFlight<ScheduledTaskRunStatus?>()
+
+    private func startDuePromptTask(trigger: ScheduledRunTrigger, inForeground: Bool,
+                                    now: Date) async -> ScheduledTaskRunStatus? {
         let tasks = loadTasks()
         store.prune(keeping: Set(tasks.map(\.id)))
         var last: ScheduledTaskRunStatus?

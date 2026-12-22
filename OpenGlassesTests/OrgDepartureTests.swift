@@ -108,6 +108,53 @@ final class OrgDepartureTests: XCTestCase {
         XCTAssertEqual(saved?.eraseBy, now.addingTimeInterval(365 * 86_400))
     }
 
+    // MARK: - Dismissing the Settings notices
+
+    func testDismissingTheNoticesHidesThemForGoodAndChangesNothingOwed() async throws {
+        let service = makeService()
+        await leave(service)
+        let owed = try XCTUnwrap(saved)
+        XCTAssertEqual(owed.visibleNotices, [.left, .erasureLimits])
+
+        service.dismissNotice(.left)
+        XCTAssertEqual(saved?.visibleNotices, [.erasureLimits], "each goes on its own")
+        service.dismissNotice(.erasureLimits)
+        service.dismissNotice(.erasureLimits)
+        XCTAssertEqual(saved?.dismissedNotices?.count, 2, "twice is once")
+
+        let relaunched = makeService()
+        XCTAssertEqual(relaunched.departure?.visibleNotices, [], "still hidden after a relaunch")
+        var unhidden = try XCTUnwrap(saved)
+        unhidden.dismissedNotices = nil
+        XCTAssertEqual(unhidden, owed, "only the notices changed")
+        XCTAssertTrue(erasedRecords.isEmpty)
+
+        now = owed.eraseBy
+        await relaunched.settle()
+        XCTAssertEqual(erasedRecords, [["job-1", "job-2"]], "erased on the same date")
+        XCTAssertEqual(saved?.visibleNotices, [])
+    }
+
+    func testALaterDepartureShowsItsOwnNotices() async {
+        endpoint = true
+        let service = makeService()
+        await leave(service)
+        service.dismissNotice(.left)
+        service.dismissNotice(.erasureLimits)
+        await service.begin(.removed, organizationName: "Harbour Refrigeration", enrolmentId: "e2",
+                            enrolledAt: enrolledAt, packId: nil, undeliveredEraseDays: nil)
+        XCTAssertEqual(saved?.visibleNotices, [.left, .erasureLimits])
+    }
+
+    func testADepartureStoredBeforeNoticesCouldBeDismissedStillReads() async throws {
+        let service = makeService()
+        await leave(service)
+        let data = try ProfileVerification.encoder.encode(try XCTUnwrap(saved))
+        XCTAssertFalse(String(decoding: data, as: UTF8.self).contains("dismissedNotices"))
+        let read = try ProfileVerification.decoder.decode(OrgDeparture.self, from: data)
+        XCTAssertEqual(read.visibleNotices, [.left, .erasureLimits])
+    }
+
     // MARK: - Delivered, then erased
 
     func testAcceptedByTheEndpointMeansDeliveredAndErased() async {

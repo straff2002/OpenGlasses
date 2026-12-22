@@ -3459,6 +3459,24 @@ struct Config {
         UserDefaults.standard.set(enabled, forKey: "recordingSaveToPhotos")
     }
 
+    /// Plan OM: the phone camera a video recording adds to the glasses' picture. Off by default.
+    static var recordingPhoneCamera: RecordingPhoneCamera {
+        UserDefaults.standard.string(forKey: "recordingPhoneCamera").flatMap(RecordingPhoneCamera.init) ?? .off
+    }
+
+    static func setRecordingPhoneCamera(_ camera: RecordingPhoneCamera) {
+        UserDefaults.standard.set(camera.rawValue, forKey: "recordingPhoneCamera")
+    }
+
+    /// Plan OM: where the phone's picture goes in that recording.
+    static var recordingLayout: TwoCameraLayout {
+        UserDefaults.standard.string(forKey: "recordingLayout").flatMap(TwoCameraLayout.init) ?? .bottomRight
+    }
+
+    static func setRecordingLayout(_ layout: TwoCameraLayout) {
+        UserDefaults.standard.set(layout.rawValue, forKey: "recordingLayout")
+    }
+
     /// User-selected folder bookmark for an extra copy of every finished recording.
     /// If nil, recordings live in Documents/Recordings (plus Photos, when that is on).
     static var recordingFolderBookmark: Data? {

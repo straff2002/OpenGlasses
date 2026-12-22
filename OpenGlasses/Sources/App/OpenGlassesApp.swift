@@ -516,7 +516,7 @@ struct OpenGlassesApp: App {
                 // Plan NS: the suppliers in force, and a read of any copy over an hour old. The phone's
                 // last location (read, never asked for) orders a supplier card's branches in its review.
                 SupplierStockService.shared.location = { [weak locationService = appState.locationService] in
-                    locationService?.currentLocation
+                    locationService?.lastKnownFix()
                 }
                 SupplierStockService.shared.start()
                 if scenePhase != .background { await SupplierStockService.shared.appBecameActive() }
@@ -1793,6 +1793,9 @@ class AppState: ObservableObject, AppStateProtocol {
     /// consumers subscribe to `outboundFrames.publisher`, never to `cameraService.framePublisher`
     /// directly — that is what keeps "which consumers are filtered" a single decision.
     lazy var outboundFrames = OutboundFrameRelay(filter: privacyFilter)
+    /// Plan OM: the phone camera beside the glasses in a saved recording, when the wearer added it.
+    lazy var twoCameraRecording = TwoCameraRecordingFeed(phone: broadcastService.phoneVideoSource,
+                                                         isBlurOn: { [privacyFilter] in privacyFilter.isEnabled })
     let webRTCStreaming = WebRTCStreamingService()
     let liveActivityManager = LiveActivityManager()
     let agentDocs = AgentDocumentStore()
@@ -3782,6 +3785,7 @@ class AppState: ObservableObject, AppStateProtocol {
             Task { @MainActor in self?.objectWillChange.send() }
         }
         videoRecorder.audioProvider = captureAudioRouter
+        twoCameraRecording.follow(recording: videoRecorder.$isRecording)
         videoRecorder.ambientCaptionService = ambientCaptions
         // Stream-death auto-stop: announce it — the user can't tell from inside a pocket that
         // the glasses died and the recording was ended and saved.
@@ -3939,7 +3943,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // and stamp each captured value with the current GPS for provenance.
         CaptureFlowService.shared.offlineQueue = offlineQueue
         CaptureFlowService.shared.location = { [weak self] in
-            self?.locationService.currentLocation.map { (lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) }
+            self?.locationService.recentFix().map { (lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) }
         }
 
         // Offline field queue (Plan T): feed captured photos into the durable queue, surface the
@@ -7928,11 +7932,13 @@ class AppState: ObservableObject, AppStateProtocol {
                 }
                 let frameSize = cameraService.latestStillSize ?? CGSize(width: 720, height: 1280)
                 try videoRecorder.startRecording(
-                    from: outboundFrames.publisher,   // CP: blurred before it reaches disk
+                    // CP: blurred before it reaches disk
+                    from: twoCameraRecording.frames(from: outboundFrames.publisher),
                     bitrate: Config.recordingBitrateOverride,   // nil → derived from frameSize
                     outputSize: frameSize
                 )
             } catch {
+                twoCameraRecording.stop()
                 errorMessage = String(localized: "Recording failed: \(error.localizedDescription)")
             }
         }
@@ -11325,7 +11331,8 @@ class AppState: ObservableObject, AppStateProtocol {
                 }
                 let frameSize = self.cameraService.latestStillSize ?? CGSize(width: 720, height: 1280)
                 try self.videoRecorder.startRecording(
-                    from: self.outboundFrames.publisher,   // CP
+                    // CP. The glasses alone: a remote agent never turns the phone camera on (Plan OM).
+                    from: self.outboundFrames.publisher,
                     bitrate: Config.recordingBitrateOverride,   // nil → derived from frameSize
                     outputSize: frameSize
                 )

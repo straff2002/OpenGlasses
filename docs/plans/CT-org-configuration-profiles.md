@@ -1462,6 +1462,8 @@ and photos reach the firm unattended once Plan FT's base server exists.
   - `eraseRecords` deletes the owed session logs (new `FieldSessionService.deleteSessions(ids:)`,
     never the session in progress), the report queue, the owed sessions' queued work records, and
     the delivery settings and endpoint token (new `DeliverySettings.clearStored()`).
+  - The two notices Settings shows while records are owed can each be swiped away or closed
+    (2026-12-22). That hides the notice for that departure only; delivery and the erase date stand.
   - The departure records `deliveredToFirm`, so an erasure that ran out the window says so.
 - **Settings.** The managed row, once the profile is gone, says the phone has left ⟨org⟩, and that
   its records from that time go there when it can reach it and are erased by ⟨date⟩ either way.

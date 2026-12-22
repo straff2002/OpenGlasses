@@ -3725,6 +3725,8 @@ class LLMService: ObservableObject {
                         }
                         content = parsed
                         stopReason = json["stop_reason"] as? String
+                        Self.noteAnthropicRefusal(stopReason: stopReason, stopDetails: json["stop_details"],
+                                                  model: config.model)
                         searchUsage = json["usage"] as? [String: Any]
                         self.recordUsage(provider: .anthropic, model: config.model, json: json)
                     }
@@ -5492,6 +5494,14 @@ class LLMService: ObservableObject {
         return message
     }
 
+    /// Log the category Anthropic gave for declining: without it a report says that a request was
+    /// refused and never why.
+    private static func noteAnthropicRefusal(stopReason: String?, stopDetails: Any?, model: String) {
+        guard let category = AnthropicReply.refusalCategory(stopReason: stopReason, stopDetails: stopDetails) else { return }
+        PrivacyLog.model(.replyDeclined, provider: PrivacyToken("anthropic"),
+                         model: PrivacyToken(modelName: model), reason: PrivacyToken(category))
+    }
+
     /// Stream an Anthropic Messages response, invoking `onToken` for each text delta, and return
     /// the reconstructed content blocks + stop reason so the caller's tool loop runs identically to
     /// the buffered path. Only used when a streaming caller (the Chat tab) passes `onToken`.
@@ -5567,6 +5577,7 @@ class LLMService: ObservableObject {
             case "message_delta":
                 if let delta = obj["delta"] as? [String: Any], let sr = delta["stop_reason"] as? String {
                     stopReason = sr
+                    Self.noteAnthropicRefusal(stopReason: sr, stopDetails: delta["stop_details"], model: model)
                 }
             case "message_stop":
                 sawMessageStop = true

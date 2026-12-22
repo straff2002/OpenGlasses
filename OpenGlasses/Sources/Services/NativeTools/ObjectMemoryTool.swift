@@ -31,7 +31,7 @@ struct ObjectMemoryTool: NativeTool {
                 return "What object should I remember? Say something like: remember my keys are on the kitchen counter."
             }
             let locationDesc = (args["location_description"] as? String) ?? "here"
-            let currentLoc = await MainActor.run { locationService.currentLocation }
+            let currentLoc = await MainActor.run { locationService.recentFix() }
 
             let entry = ObjectMemoryEntry(
                 id: UUID().uuidString,
@@ -57,7 +57,7 @@ struct ObjectMemoryTool: NativeTool {
 
             // Add distance if we have GPS for both
             if let savedLat = entry.latitude, let savedLng = entry.longitude,
-               let current = await MainActor.run(body: { locationService.currentLocation }) {
+               let current = await MainActor.run(body: { locationService.recentFix(within: LocationFreshness.area) }) {
                 let savedLoc = CLLocation(latitude: savedLat, longitude: savedLng)
                 let distance = current.distance(from: savedLoc)
                 if distance < 50 {

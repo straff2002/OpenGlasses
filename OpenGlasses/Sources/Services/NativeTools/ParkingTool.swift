@@ -199,7 +199,10 @@ final class ParkingTool: NativeTool {
         let current = fix?.coordinate
         seams.showPin?(ParkingRecallPhraser.hudLine(spot, from: current, metric: seams.metric()))
         publishCar(spot, from: fix)
-        return ParkingRecallPhraser.spoken(spot, from: current, now: seams.now(), metric: seams.metric())
+        let answer = ParkingRecallPhraser.spoken(spot, from: current, now: seams.now(), metric: seams.metric())
+        // The distance is measured from the wearer; without a pin there is no distance to be wrong.
+        guard let fix, spot.coordinate != nil else { return answer }
+        return LocationFreshness.labelled(answer, for: fix, within: LocationFreshness.here, now: seams.now())
     }
 
     /// The parked car is a `place`: its details as the subtitle, the wearer from the same fix the

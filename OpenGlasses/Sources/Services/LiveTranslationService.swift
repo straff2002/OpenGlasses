@@ -21,7 +21,9 @@ final class LiveTranslationService: ObservableObject {
     @Published var translationCount: Int = 0
 
     private var speechRecognizer: SFSpeechRecognizer?
-    private var audioEngine: AVAudioEngine?
+    private var audioEngine: AVAudioEngine? {
+        didSet { if oldValue !== audioEngine { AudioEngineRetirement.retire(oldValue) } }
+    }
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
     /// Coexisting hold with the audio-session coordinator. Translation runs *under* the current
@@ -142,6 +144,7 @@ final class LiveTranslationService: ObservableObject {
         }
 
         let engine = AVAudioEngine()
+        defer { if audioEngine !== engine { AudioEngineRetirement.retire(engine) } }
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
 

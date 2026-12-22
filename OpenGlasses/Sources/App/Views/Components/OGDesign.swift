@@ -565,20 +565,24 @@ struct OGStatusPill: View {
 struct OGNotice: View {
     let text: Text
     var systemImage: String = "lock"
+    /// Draws a close button at the trailing edge when set.
+    var onDismiss: (() -> Void)?
     @Environment(\.appAccent) private var accent
 
-    init(text: LocalizedStringKey, systemImage: String = "lock") {
+    init(text: LocalizedStringKey, systemImage: String = "lock", onDismiss: (() -> Void)? = nil) {
         self.text = Text(text)
         self.systemImage = systemImage
+        self.onDismiss = onDismiss
     }
 
     /// Verbatim form for a sentence composed at runtime; localize it where
     /// it is built. Disfavored so a string literal still picks the
     /// `LocalizedStringKey` form.
     @_disfavoredOverload
-    init<S: StringProtocol>(text: S, systemImage: String = "lock") {
+    init<S: StringProtocol>(text: S, systemImage: String = "lock", onDismiss: (() -> Void)? = nil) {
         self.text = Text(text)
         self.systemImage = systemImage
+        self.onDismiss = onDismiss
     }
 
     var body: some View {
@@ -592,6 +596,20 @@ struct OGNotice: View {
                 .foregroundStyle(OGTheme.tintedAccentLabel(accent))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
+            if let onDismiss {
+                Button(action: onDismiss) {
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(OGTheme.tintedAccentLabel(accent))
+                        .frame(width: OGMetrics.minTouchTarget, height: OGMetrics.minTouchTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Dismiss")
+                // A full-size target that sits level with the first line and into the padding.
+                .padding(.vertical, -12)
+                .padding(.trailing, -14)
+            }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)

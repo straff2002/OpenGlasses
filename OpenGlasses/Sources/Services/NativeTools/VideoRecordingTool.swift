@@ -98,14 +98,19 @@ struct VideoRecordingTool: NativeTool {
                     // toggle said bystanders were blurred. Recording is refused outright rather
                     // than falling back to the raw publisher if the relay cannot be reached: an
                     // unfilterable recording is the failure this whole surface exists to prevent.
-                    guard let outbound = AppStateProvider.shared?.outboundFrames.publisher else {
+                    guard let app = AppStateProvider.shared else {
                         throw VideoRecordingToolError.outboundFramesUnavailable
                     }
-                    try recorder.startRecording(
-                        from: outbound,
-                        bitrate: Config.recordingBitrateOverride,   // nil → derived from frameSize
-                        outputSize: frameSize
-                    )
+                    do {
+                        try recorder.startRecording(
+                            from: app.twoCameraRecording.frames(from: app.outboundFrames.publisher),
+                            bitrate: Config.recordingBitrateOverride,   // nil → derived from frameSize
+                            outputSize: frameSize
+                        )
+                    } catch {
+                        app.twoCameraRecording.stop()
+                        throw error
+                    }
                 }
                 var response = "Recording started with audio from the glasses microphone. The video is saved automatically when you stop."
                 if transcribe {

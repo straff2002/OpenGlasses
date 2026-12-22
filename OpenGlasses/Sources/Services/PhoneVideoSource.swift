@@ -21,12 +21,14 @@ enum PhoneCaptureStatus: Equatable, Sendable {
 /// nothing, and why closing the preview during a stream, or ending a stream with the preview open,
 /// leaves the camera running for whoever still wants it.
 ///
-/// The stream's camera wins: the viewfinder shows what is on air.
+/// The stream's camera wins, then a recording's: the viewfinder shows what is on air or being kept.
 struct PhoneCaptureClaims: Equatable {
     var preview: AVCaptureDevice.Position?
     var stream: AVCaptureDevice.Position?
+    /// A saved recording with both cameras (Plan OM).
+    var recording: AVCaptureDevice.Position?
 
-    var wanted: AVCaptureDevice.Position? { stream ?? preview }
+    var wanted: AVCaptureDevice.Position? { stream ?? recording ?? preview }
 
     enum Step: Equatable {
         case none
@@ -56,7 +58,7 @@ struct PhoneCaptureClaims: Equatable {
 ///
 /// Plan KH: also the session behind the live preview's viewfinder (`PhoneViewfinder`), which draws
 /// it through a preview layer, so the picture never enters app code. Frames are only converted
-/// while a stream holds a claim: a viewfinder on its own costs no CPU here.
+/// while a stream or a recording holds a claim: a viewfinder on its own costs no CPU here.
 final class PhoneVideoSource: NSObject, @unchecked Sendable {
     private let sessionQueue = DispatchQueue(label: "phone.video.source")
     private let captureSession = AVCaptureSession()
@@ -65,6 +67,7 @@ final class PhoneVideoSource: NSObject, @unchecked Sendable {
     private var claims = PhoneCaptureClaims()
     private var runningPosition: AVCaptureDevice.Position?
     private var frameHandler: (@Sendable (UIImage) -> Void)?
+    private var recordingHandler: (@Sendable (UIImage) -> Void)?
     private var observers: [NSObjectProtocol] = []
     private var rotation: AVCaptureDevice.RotationCoordinator?
     private var rotationObservation: NSKeyValueObservation?
@@ -151,6 +154,27 @@ final class PhoneVideoSource: NSObject, @unchecked Sendable {
             guard let self else { return }
             self.frameHandler = nil
             self.claims.stream = nil
+            self.follow()
+        }
+    }
+
+    /// A recording wants frames too (`TwoCameraRecordingFeed`). It gets the stream's camera while
+    /// there is a stream.
+    func claimRecordingFrames(position: AVCaptureDevice.Position,
+                              onFrame: @escaping @Sendable (UIImage) -> Void) {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            self.recordingHandler = onFrame
+            self.claims.recording = position
+            self.follow()
+        }
+    }
+
+    func releaseRecordingFrames() {
+        sessionQueue.async { [weak self] in
+            guard let self else { return }
+            self.recordingHandler = nil
+            self.claims.recording = nil
             self.follow()
         }
     }
@@ -260,10 +284,12 @@ extension PhoneVideoSource: AVCaptureVideoDataOutputSampleBufferDelegate {
         didOutput sampleBuffer: CMSampleBuffer,
         from connection: AVCaptureConnection
     ) {
-        guard let handler = frameHandler,
+        guard frameHandler != nil || recordingHandler != nil,
               let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         let ciImage = CIImage(cvPixelBuffer: pixelBuffer)
         guard let cgImage = ciContext.createCGImage(ciImage, from: ciImage.extent) else { return }
-        handler(UIImage(cgImage: cgImage))
+        let image = UIImage(cgImage: cgImage)
+        frameHandler?(image)
+        recordingHandler?(image)
     }
 }

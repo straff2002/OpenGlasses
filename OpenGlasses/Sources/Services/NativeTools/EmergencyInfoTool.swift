@@ -68,15 +68,13 @@ final class EmergencyInfoTool: NativeTool, @unchecked Sendable {
     ]
 
     func execute(args: [String: Any]) async throws -> String {
-        let location = await MainActor.run(body: { locationService.currentLocation })
+        let location = await locationService.awaitFix(timeout: 2.0)
 
         var info: [String] = []
 
         // GPS coordinates
         if let loc = location {
-            let lat = String(format: "%.6f", loc.coordinate.latitude)
-            let lon = String(format: "%.6f", loc.coordinate.longitude)
-            info.append("Your GPS coordinates: \(lat), \(lon)")
+            info.append(Self.coordinateLine(for: loc))
         } else {
             info.append("Location unavailable — enable location services for GPS coordinates")
         }
@@ -100,6 +98,16 @@ final class EmergencyInfoTool: NativeTool, @unchecked Sendable {
         info.append("To find the nearest hospital, ask me to 'find nearby hospital' and I'll search for one")
 
         return info.joined(separator: ". ") + "."
+    }
+
+    /// Read out to a dispatcher, so an old location's age comes before its numbers.
+    static func coordinateLine(for location: CLLocation, now: Date = Date()) -> String {
+        let coordinates = String(format: "%.6f, %.6f", location.coordinate.latitude, location.coordinate.longitude)
+        guard !LocationFreshness.isFresh(location, within: LocationFreshness.here, now: now) else {
+            return "Your GPS coordinates: \(coordinates)"
+        }
+        let age = LocationFreshness.agePhrase(LocationFreshness.age(of: location, now: now))
+        return "Your last known GPS coordinates, from \(age): \(coordinates). You may have moved since; open Avenkin on your phone for where you are now"
     }
 
     private func getCountryCode(for location: CLLocation) async -> String? {

@@ -503,15 +503,26 @@ struct ManagedByOrganisationSection: View {
                 OGNotice(text: problem, systemImage: "exclamationmark.triangle")
                     .padding(12)
             }
-        } else if let departure = departures.departure, departure.isPending {
-            // Plan CT PR 4: this phone has left the firm and still owes it its records.
+        } else if let departure = departures.departure, departure.isPending, !departure.visibleNotices.isEmpty {
+            // Plan CT PR 4: this phone has left the firm and still owes it its records. Either
+            // notice can be dismissed; what is owed, and when it is erased, stays as it was.
             OGSection(header: "Organisation") {
-                OGNotice(text: "This phone has left \(departure.organizationName). Its job records from that time go to \(departure.organizationName) when this phone can reach it, and are erased by \(departure.eraseBy.formatted(date: .abbreviated, time: .omitted)) either way.",
-                         systemImage: "tray.and.arrow.up")
-                    .padding(12)
-                OGDivider()
-                OGNotice(text: OrgDepartureService.erasureLimits, systemImage: "info.circle")
-                    .padding(12)
+                if departure.shows(.left) {
+                    MyDaySwipeToClear(actionName: Text("Dismiss"), onClear: { departures.dismissNotice(.left) }) {
+                        OGNotice(text: "This phone has left \(departure.organizationName). Its job records from that time go to \(departure.organizationName) when this phone can reach it, and are erased by \(departure.eraseBy.formatted(date: .abbreviated, time: .omitted)) either way.",
+                                 systemImage: "tray.and.arrow.up",
+                                 onDismiss: { departures.dismissNotice(.left) })
+                            .padding(12)
+                    }
+                }
+                if departure.visibleNotices.count > 1 { OGDivider() }
+                if departure.shows(.erasureLimits) {
+                    MyDaySwipeToClear(actionName: Text("Dismiss"), onClear: { departures.dismissNotice(.erasureLimits) }) {
+                        OGNotice(text: OrgDepartureService.erasureLimits, systemImage: "info.circle",
+                                 onDismiss: { departures.dismissNotice(.erasureLimits) })
+                            .padding(12)
+                    }
+                }
             }
         }
     }

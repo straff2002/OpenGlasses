@@ -545,6 +545,7 @@ class TranscriptionService: ObservableObject {
             // guards against.
             await AudioSessionCoordinator.shared.ensureActiveOffMain()
             var audioEngine = AVAudioEngine()
+            defer { if fallbackAudioEngine !== audioEngine { AudioEngineRetirement.retire(audioEngine) } }
             // Plan JM P0: the phone-mic voice-processing experiment. Turned on BEFORE the format is
             // read and the tap installed — it reformats the input node — and only on an engine this
             // service owns. A failure, or the dead-IO format it can leave behind, falls back to a
@@ -563,10 +564,12 @@ class TranscriptionService: ObservableObject {
                         PrivacyLog.speech(.dictation, .voiceProcessingOn)
                     case .deadIO:
                         PrivacyLog.speech(.dictation, .voiceProcessingFailed, detail: PrivacyToken("deadIO"))
+                        AudioEngineRetirement.retire(audioEngine)
                         audioEngine = AVAudioEngine()
                     }
                 } catch {
                     PrivacyLog.speech(.dictation, .voiceProcessingFailed, error: SafeErrorSummary(error))
+                    AudioEngineRetirement.retire(audioEngine)
                     audioEngine = AVAudioEngine()
                 }
             }
@@ -603,7 +606,9 @@ class TranscriptionService: ObservableObject {
     }
 
     /// Fallback engine used only when shared engine isn't available
-    private var fallbackAudioEngine: AVAudioEngine?
+    private var fallbackAudioEngine: AVAudioEngine? {
+        didSet { if oldValue !== fallbackAudioEngine { AudioEngineRetirement.retire(oldValue) } }
+    }
     /// Whether the fallback engine's input node has voice processing on, so cleanup turns it off.
     private var fallbackVoiceProcessing = false
 
@@ -668,6 +673,7 @@ class TranscriptionService: ObservableObject {
             // format is read (see setupAndStartRecording).
             await AudioSessionCoordinator.shared.ensureActiveOffMain()
             let audioEngine = AVAudioEngine()
+            defer { if fallbackAudioEngine !== audioEngine { AudioEngineRetirement.retire(audioEngine) } }
             let inputNode = audioEngine.inputNode
             let format = inputNode.outputFormat(forBus: 0)
             try Self.requireUsableTapFormat(format, hardware: inputNode.inputFormat(forBus: 0),

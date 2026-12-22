@@ -265,6 +265,8 @@ enum ScheduledRunWording {
             return String(localized: "Failed: the provider refused the key")
         case .rateLimited?, .overAllowance?:
             return String(localized: "Failed: the provider's limit was reached")
+        case .modelDeclined?:
+            return String(localized: "Failed: the AI declined to answer")
         default:
             return String(localized: "Failed: the request didn't work")
         }

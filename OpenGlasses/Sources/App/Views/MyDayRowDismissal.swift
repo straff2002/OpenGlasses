@@ -12,9 +12,20 @@ import SwiftUI
 /// and refuses any gesture whose vertical travel dominates — a scroll flick that grazes a row does
 /// not open it. Nothing here fights the scroll view for a vertical drag; it never claims one.
 struct MyDaySwipeToClear<Content: View>: View {
-    let label: String
-    let onClear: () -> Void
-    @ViewBuilder var content: () -> Content
+    private let actionName: Text
+    private let onClear: () -> Void
+    private let content: () -> Content
+
+    init(label: String, onClear: @escaping () -> Void, @ViewBuilder content: @escaping () -> Content) {
+        self.init(actionName: Text("Clear \(label) from My Day"), onClear: onClear, content: content)
+    }
+
+    /// The same gesture on a card row outside My Day, with its own name for the action.
+    init(actionName: Text, onClear: @escaping () -> Void, @ViewBuilder content: @escaping () -> Content) {
+        self.actionName = actionName
+        self.onClear = onClear
+        self.content = content
+    }
 
     @State private var offset: CGFloat = 0
     @State private var committed = false
@@ -50,7 +61,7 @@ struct MyDaySwipeToClear<Content: View>: View {
         .animation(.interactiveSpring(response: 0.3, dampingFraction: 0.82), value: offset)
         // The gesture leaves no mark in the accessibility tree, so the action is the real control
         // for anyone driving this by voice or by rotor — not a convenience alongside it.
-        .accessibilityAction(named: "Clear \(label) from My Day", clear)
+        .accessibilityAction(named: actionName, clear)
     }
 
     private var dragGesture: some Gesture {

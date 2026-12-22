@@ -135,7 +135,10 @@ struct GolfModeTool: NativeTool {
             return "No active round. Start one with action='start_round'."
         }
 
-        let currentLocation = await MainActor.run { locationService.currentLocation }
+        let currentLocation = await locationService.awaitFix(timeout: 2.0)
+        if let currentLocation, let refusal = LocationFreshness.refusalForHere(currentLocation) {
+            return "I couldn't mark that shot. \(refusal)"
+        }
 
         var result = ""
         if let lastLoc = Self.lastShotLocation, let currentLoc = currentLocation {
