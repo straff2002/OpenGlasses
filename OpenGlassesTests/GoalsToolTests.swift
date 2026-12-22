@@ -248,7 +248,7 @@ final class GoalsToolTests: XCTestCase {
         XCTAssertNil(ActivityTitler.title(tool: "goals", actionKey: "add", effectClass: .write),
                      "a proposal stores nothing, so it is not an action")
         XCTAssertEqual(ActivityTitler.title(tool: "goals", actionKey: "accept", effectClass: .write)?.title,
-                       "Added a goal for you")
+                       "Tried to add a goal for you")
         XCTAssertEqual(OfflineToolPolicy.availability(of: "goals"), .degraded)
     }
 
