@@ -248,7 +248,7 @@ final class SettingsIndexTests: XCTestCase {
         "system-prompt", "keep-talking-without-signal", "smart-routing", "auto-model-routing",
         "model-fallback", "stuck-reply", "narrate-model-switches", "vision-images", "agentic-features",
         "let-agents-see", "run-on-device-model", "look-up-tools", "scan-local-network", "category-voice", "assistant-name",
-        "listen-for-wake-phrase", "wake-phrase", "push-to-talk", "siri-questions", "quiet-after-actions",
+        "listen-for-wake-phrase", "go-to-sleep", "wake-phrase", "push-to-talk", "siri-questions", "quiet-after-actions",
         "thinking-sound", "connecting-cue", "pause-before-answering", "interrupt-when-you-speak", "one-question-at-a-time",
         "check-before-sending", "ignore-nearby-chatter", "hands-free-triggers", "buttons-and-gestures",
         "controller-keeps-screen-on",
