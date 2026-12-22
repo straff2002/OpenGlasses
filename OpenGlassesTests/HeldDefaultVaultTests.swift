@@ -72,7 +72,7 @@ final class HeldDefaultVaultTests: XCTestCase {
         seams.companyVaultListing = { [unowned self] _ in self.listing }
         seams.forgetAdminCard = {}
         seams.loadModels = { [] }
-        seams.saveModels = { _ in }
+        seams.saveModels = { _ in true }
         seams.activeModelId = { "" }
         return OrgProfileManager(seams: seams)
     }

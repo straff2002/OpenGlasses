@@ -154,7 +154,7 @@ final class SharedManualServiceTests: XCTestCase {
         s.resolvableVaultIds = { [] }; s.installEnvelope = { _, _ in }; s.clearEnvelope = {}
         s.fetch = { _ in self.profileResponse }; s.activeJobId = { nil }; s.withholdLicence = { _ in }
         s.closeManagedAccess = { _ in }
-        s.loadModels = { [] }; s.saveModels = { _ in }; s.activeModelId = { "" }; s.setActiveModelId = { _ in }
+        s.loadModels = { [] }; s.saveModels = { _ in true }; s.activeModelId = { "" }; s.setActiveModelId = { _ in }
         s.forgetAdminCard = {}
         var vs = CompanyVaultService.Seams()
         vs.fetchCatalog = { _ in self.catalogResponse }

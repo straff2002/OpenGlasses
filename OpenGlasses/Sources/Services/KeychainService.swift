@@ -28,12 +28,9 @@ enum KeychainService {
     /// Pinned by `StorageIdentifierGuardTests`.
     static let storageService = "OpenGlasses"
 
-    /// Accessibility: readable after the first unlock following a reboot, this
-    /// device only (never backed up, never synced to iCloud).
-    private static let accessible = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-
-    /// Accessibility classes a caller may pick from. `afterFirstUnlock` is the default because
-    /// background LLM/TTS requests read their keys unattended. `whenUnlocked` is the stricter
+    /// Accessibility classes a caller may pick from, both this device only (never backed up, never
+    /// synced to iCloud). `afterFirstUnlock` (readable after the first unlock following a reboot)
+    /// is the default because background LLM/TTS requests read their keys unattended. `whenUnlocked` is the stricter
     /// class required for clinical credentials, which are only ever read for a foreground export
     /// and so must not be readable on a locked device.
     enum Accessibility {
@@ -56,6 +53,16 @@ enum KeychainService {
         case readFailed(OSStatus)
         case writeFailed(OSStatus)
         case deleteFailed(OSStatus)
+
+        var status: OSStatus {
+            switch self {
+            case .unavailable(let status), .readFailed(let status),
+                 .writeFailed(let status), .deleteFailed(let status): return status
+            }
+        }
+
+        /// The status to log for anything thrown here.
+        static func status(of error: Error) -> Int { Int((error as? KeychainError)?.status ?? errSecParam) }
     }
 
     /// Statuses that mean "the device is locked / the item is not accessible right now" rather
@@ -94,7 +101,8 @@ enum KeychainService {
     // MARK: - Write generation
 
     /// Advances after every write or delete made through this type, once the Keychain call has
-    /// returned. A reader that keeps a decoded copy of an item (see `Config.savedModels`) notes
+    /// returned. A replacement the Keychain refused changed nothing, so it does not count: a copy
+    /// read before it is still what is stored. A reader that keeps a decoded copy of an item (see `Config.savedModels`) notes
     /// the generation *before* it reads and treats the copy as current only while the generation
     /// is unchanged, so a write that lands mid-read is never mistaken for the value it replaced.
     static var writeGeneration: UInt64 { generation.withLock { $0 } }
@@ -152,7 +160,6 @@ enum KeychainService {
     static func upsertDataAtomically(_ data: Data, for key: String,
                                      accessibility: Accessibility) throws {
         guard !data.isEmpty else { throw KeychainError.writeFailed(errSecParam) }
-        defer { noteWrite() }
         let lookup: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: storageService,
@@ -163,16 +170,16 @@ enum KeychainService {
             kSecAttrAccessible as String: accessibility.attribute,
         ]
         let updated = itemCalls.update(lookup as CFDictionary, changes as CFDictionary)
-        if updated == errSecSuccess { return }
+        if updated == errSecSuccess { return noteWrite() }
         if updated != errSecItemNotFound {
             throw isUnavailable(updated) ? KeychainError.unavailable(updated) : KeychainError.writeFailed(updated)
         }
         let insertion = lookup.merging(changes) { _, new in new }
         let added = itemCalls.add(insertion as CFDictionary, nil)
-        if added == errSecSuccess { return }
+        if added == errSecSuccess { return noteWrite() }
         if added == errSecDuplicateItem {
             let retried = itemCalls.update(lookup as CFDictionary, changes as CFDictionary)
-            if retried == errSecSuccess { return }
+            if retried == errSecSuccess { return noteWrite() }
             throw isUnavailable(retried) ? KeychainError.unavailable(retried) : KeychainError.writeFailed(retried)
         }
         throw isUnavailable(added) ? KeychainError.unavailable(added) : KeychainError.writeFailed(added)
@@ -218,26 +225,22 @@ enum KeychainService {
 
     /// Store raw data for a key. Passing `nil` or empty data deletes the item.
     /// Returns `true` on success (including the delete-on-empty case).
+    ///
+    /// Replaces in place, never delete-then-add: a phone that has not been unlocked since it
+    /// restarted can allow the delete and refuse the add, which lost the stored value.
     @discardableResult
     static func setData(_ data: Data?, for key: String) -> Bool {
-        defer { noteWrite() }
-        // Delete first so a re-set always replaces cleanly (matches the pattern
-        // in ConversationEncryptionService and avoids errSecDuplicateItem).
-        delete(key)
-        guard let data, !data.isEmpty else { return true }
-
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: storageService,
-            kSecAttrAccount as String: key,
-            kSecValueData as String: data,
-            kSecAttrAccessible as String: accessible,
-        ]
-        let status = itemCalls.add(query as CFDictionary, nil)
-        if status != errSecSuccess {
-            PrivacyLog.keychainFailed(.write, status: Int(status))
+        guard let data, !data.isEmpty else {
+            delete(key)
+            return true
         }
-        return status == errSecSuccess
+        do {
+            try upsertDataAtomically(data, for: key, accessibility: .afterFirstUnlockThisDeviceOnly)
+            return true
+        } catch {
+            PrivacyLog.keychainFailed(.write, status: KeychainError.status(of: error))
+            return false
+        }
     }
 
     // MARK: - String

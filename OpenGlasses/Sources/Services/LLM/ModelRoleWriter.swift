@@ -45,7 +45,9 @@ enum ModelRoleWriter {
             guard let source = saved.first(where: { $0.id == sourceId }) else { return missingModel }
             let config = ModelRoleCatalog.visionModel(from: source, model: model)
             saved.append(config)
-            Config.setSavedModels(saved)
+            guard Config.setSavedModels(saved) else {
+                return .failed(String(localized: "Couldn't save the model to Keychain."))
+            }
             Config.setVisionRoleModelId(config.id)
             return .applied
 

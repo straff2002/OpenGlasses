@@ -86,11 +86,14 @@ enum ChatGPTImageInput {
 enum ChatGPTVisionOverrideReset {
     static let doneKey = "chatGPTVisionOverrideReset.v1"
 
-    /// Clears the stored `false` on every ChatGPT model the first time it runs. Returns whether it
-    /// changed anything, so the caller saves.
-    static func apply(to models: inout [ModelConfig], defaults: UserDefaults) -> Bool {
-        guard !defaults.bool(forKey: doneKey) else { return false }
-        defaults.set(true, forKey: doneKey)
+    static func isDue(in defaults: UserDefaults) -> Bool { !defaults.bool(forKey: doneKey) }
+
+    /// Called once the cleared list is stored, and not before.
+    static func markDone(in defaults: UserDefaults) { defaults.set(true, forKey: doneKey) }
+
+    /// Clears the stored `false` on every ChatGPT model. Returns whether it changed anything, so
+    /// the caller saves.
+    static func clearOverrides(in models: inout [ModelConfig]) -> Bool {
         var changed = false
         for index in models.indices
         where models[index].llmProvider == .chatgpt && models[index].supportsVision == false {

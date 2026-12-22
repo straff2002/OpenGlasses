@@ -702,36 +702,74 @@ struct Config {
     /// The decoded list is kept in memory for as long as nothing has written to the Keychain since
     /// it was read (`savedModelsCache`), so the many readers that ask for it, the active model, or
     /// a role on every render don't each pay for a Keychain query and a decode.
-    static var savedModels: [ModelConfig] {
+    ///
+    /// **A read that fails says nothing about what is stored.** On a phone not unlocked since it
+    /// restarted, or an unsigned simulator build, the list may well exist. The app then runs on a
+    /// stand-in held in memory and nothing is written: not the list, not the active model.
+    static var savedModels: [ModelConfig] { loadSavedModels().models }
+
+    /// The saved models, and whether they are only standing in for a list that could not be read
+    /// or stored.
+    private struct SavedModelList {
+        enum Source { case stored, unreadable, unsaved }
+        var models: [ModelConfig]
+        var source: Source
+    }
+
+    private static func loadSavedModels() -> SavedModelList {
         // Noted before the read, so a write that lands during it leaves this copy stale.
         let generation = KeychainService.writeGeneration
-        if let cached = savedModelsCache.value(at: generation) { return cached }
-        guard let data = KeychainService.data(for: modelsKey),
+        if let cached = savedModelsCache.value(at: generation) { return SavedModelList(models: cached, source: .stored) }
+        let data: Data?
+        do {
+            data = try KeychainService.readData(for: modelsKey)
+        } catch {
+            return unreadableModels(error, at: generation)
+        }
+        guard let data,
               var models = try? JSONDecoder().decode([ModelConfig].self, from: data),
               !models.isEmpty else {
             // Migrate from legacy single-provider config
-            return migrateFromLegacy()
+            return migrateFromLegacy(at: generation)
         }
+        var needsSave = false
         // Ensure Apple Intelligence model exists
         if !models.contains(where: { $0.provider == LLMProvider.appleOnDevice.rawValue }) {
             models.append(appleIntelligenceDefault)
-            setSavedModels(models)
+            needsSave = true
         }
         // Migrate renamed providers
-        var needsSave = false
         for i in models.indices {
             if models[i].name == "Qwen (Coding Plan subscription)" {
                 models[i].name = "Qwen (Subscription)"
                 needsSave = true
             }
         }
-        if ChatGPTVisionOverrideReset.apply(to: &models, defaults: .standard) { needsSave = true }
-        if needsSave { setSavedModels(models) }
-        // A migration above wrote, so this copy is already stale and the next read decodes once
-        // more; nothing is kept for the legacy path, which has no stored list to be a copy of.
+        let visionResetDue = ChatGPTVisionOverrideReset.isDue(in: .standard)
+        if visionResetDue, ChatGPTVisionOverrideReset.clearOverrides(in: &models) { needsSave = true }
+        let stored = !needsSave || setSavedModels(models)
+        // Marked done only once its result is stored, or the reset would be lost.
+        if visionResetDue, stored { ChatGPTVisionOverrideReset.markDone(in: .standard) }
+        // A migration above that was stored makes this copy already stale, and the next read
+        // decodes once more. One the Keychain refused leaves the generation as it was, so this copy
+        // is used until something is written, rather than tried again on every read.
         savedModelsCache.store(models, at: generation)
-        return models
+        return SavedModelList(models: models, source: .stored)
     }
+
+    /// What the app runs on while the stored list cannot be read. Kept only so its made-up ids stay
+    /// the same from one read to the next; the Keychain is still asked every time, so the real list
+    /// is back on the first read that works.
+    private static func unreadableModels(_ error: Error, at generation: UInt64) -> SavedModelList {
+        if let known = standInModels.value(at: generation), known.source == .unreadable { return known }
+        PrivacyLog.keychainFailed(.read, status: KeychainService.KeychainError.status(of: error))
+        let list = SavedModelList(models: firstRunModels().standIn, source: .unreadable)
+        standInModels.store(list, at: generation)
+        return list
+    }
+
+    /// The last list made up for want of a stored one, valid while nothing has been written.
+    private static let standInModels = GenerationCache<SavedModelList>()
 
     /// The last decoded `savedModels`, valid while `KeychainService.writeGeneration` is unchanged.
     private static let savedModelsCache = GenerationCache<[ModelConfig]>()
@@ -746,34 +784,45 @@ struct Config {
         baseURL: ""
     )
 
-    static func setSavedModels(_ models: [ModelConfig]) {
+    /// Stores the list. Returns false, with nothing changed and nobody told, when the Keychain
+    /// refuses the write or cannot say what is stored now: the caller's list was then built on a
+    /// stand-in, and saving it would replace the wearer's own models.
+    @discardableResult
+    static func setSavedModels(_ models: [ModelConfig]) -> Bool {
         // Plan KL P1, decision 3: a saved model's learned per-minute allowance belongs to its key,
         // provider and model id. The list as it was is read straight from the Keychain (not through
         // `savedModels`, which can call back here), so a key edit is caught at the edit itself and
         // nothing derived from a key is ever kept beside the allowance.
-        let previous = KeychainService.data(for: modelsKey)
-            .flatMap { try? JSONDecoder().decode([ModelConfig].self, from: $0) } ?? []
-        if let data = try? JSONEncoder().encode(models) {
-            KeychainService.setData(data, for: modelsKey)
+        let stored: Data?
+        do {
+            stored = try KeychainService.readData(for: modelsKey)
+        } catch {
+            return false
         }
+        let previous = stored.flatMap { try? JSONDecoder().decode([ModelConfig].self, from: $0) } ?? []
+        guard let data = try? JSONEncoder().encode(models),
+              KeychainService.setData(data, for: modelsKey) else { return false }
         let stale = PerMinuteAllowance.modelsToForget(old: previous, new: models)
         let forgotten = PerMinuteAllowanceStore.shared.forget(stale)
         if forgotten > 0 {
             PrivacyLog.model(.perMinuteFit, count: forgotten, detail: PrivacyToken("cleared"))
         }
         NotificationCenter.default.post(name: .cloudServicesChanged, object: nil)
+        return true
     }
 
     /// The ID of the currently active model
     static var activeModelId: String {
+        let saved = loadSavedModels()
         if let id = UserDefaults.standard.string(forKey: activeModelKey), !id.isEmpty {
-            // Make sure it still exists
-            if savedModels.contains(where: { $0.id == id }) {
+            // Make sure it still exists. A stand-in list cannot say that it doesn't, and a turn that
+            // switches models puts this id back afterwards, so the wearer's own choice is returned.
+            if saved.source != .stored || saved.models.contains(where: { $0.id == id }) {
                 return id
             }
         }
         // Default to first saved model
-        return savedModels.first?.id ?? ""
+        return saved.models.first?.id ?? ""
     }
 
     static func setActiveModelId(_ id: String) {
@@ -836,8 +885,43 @@ struct Config {
         }
     }
 
-    /// Migrate from old single-provider config to multi-model array
-    private static func migrateFromLegacy() -> [ModelConfig] {
+    /// Migrate from old single-provider config to multi-model array, or start a fresh install's
+    /// list. The active model is chosen only once the list naming it is stored; when it can't be,
+    /// the same list is served from memory and nothing else is written.
+    private static func migrateFromLegacy(at generation: UInt64) -> SavedModelList {
+        if let known = standInModels.value(at: generation), known.source == .unsaved { return known }
+        // An old key that cannot be read is not an old key that isn't there: migrating without it
+        // would store a keyless list for good.
+        do {
+            for key in ["anthropicAPIKey", "openAIAPIKey"] { _ = try KeychainService.readData(for: key) }
+        } catch {
+            return unreadableModels(error, at: generation)
+        }
+        let first = firstRunModels()
+        if setSavedModels(first.models) {
+            if let active = first.active { setActiveModelId(active.id) }
+            return SavedModelList(models: first.models, source: .stored)
+        }
+        let list = SavedModelList(models: first.standIn, source: .unsaved)
+        standInModels.store(list, at: generation)
+        return list
+    }
+
+    /// The list a phone with none stored starts on, and which of them to make active.
+    private struct FirstRunModels {
+        var models: [ModelConfig]
+        var active: ModelConfig?
+
+        /// The active one first, where a list nothing could be stored about is read from.
+        var standIn: [ModelConfig] {
+            guard let active else { return models }
+            return [active] + models.filter { $0.id != active.id }
+        }
+    }
+
+    /// Works out the first list from an old single key, or from what runs here without one. Writes
+    /// nothing.
+    private static func firstRunModels() -> FirstRunModels {
         var models: [ModelConfig] = []
 
         // Migrate Anthropic config if key exists and is valid
@@ -879,8 +963,7 @@ struct Config {
                                         appleIntelligenceAvailable: FirstRunDefaults.appleIntelligenceAvailable,
                                         localModelDownloaded: !downloadedLocalModels.isEmpty) {
         case .migratedLegacyKey:
-            setSavedModels(models)
-            if let firstModel = models.first { setActiveModelId(firstModel.id) }
+            return FirstRunModels(models: models, active: models.first)
 
         case .keyless(let provider):
             // The on-device entry is always listed (the non-migration path adds it too), so the
@@ -893,17 +976,14 @@ struct Config {
                 models.append(localConfig)
                 active = localConfig
             }
-            setSavedModels(models)
-            setActiveModelId(active.id)
+            return FirstRunModels(models: models, active: active)
 
         case .unconfigured:
             // Nothing keyless can run on this device. Leave the active model unset rather than
             // fabricating a keyed one — the send path's error copy points at Settings.
             models.append(appleIntelligenceDefault)
-            setSavedModels(models)
+            return FirstRunModels(models: models, active: nil)
         }
-
-        return models
     }
 
     // MARK: - Assistant Name (Plan FE P6)
@@ -3999,7 +4079,7 @@ struct Config {
                 models[i].smallContext = true
             }
         }
-        setSavedModels(models)
+        guard setSavedModels(models) else { return }  // tried again next launch
         llmImageLightweightPromptEnabled = false
     }
 

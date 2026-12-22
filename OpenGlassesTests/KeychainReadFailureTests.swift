@@ -129,6 +129,67 @@ final class KeychainReadFailureTests: XCTestCase {
         XCTAssertEqual(UserDefaults.standard.string(forKey: activeKey), active, file: file, line: line)
     }
 
+    func testRealtimeMigrationsWaitForAListThatCanBeRead() throws {
+        let key = "savedRealtimeModels"
+        let flags = ["realtimeModelsMigrated_v1", "realtimeModelsMigrated_v2", "realtimeModelsMigrated_v3"]
+        for flag in flags {
+            savedDefaults[flag] = UserDefaults.standard.object(forKey: flag)
+            UserDefaults.standard.removeObject(forKey: flag)
+        }
+        let stored = Data("[]".utf8)
+        keychain.set(stored, for: key)
+        keychain.unreadable = [key]
+        XCTAssertFalse(Config.migrateRealtimeModelsIfNeeded())
+        XCTAssertEqual(keychain.item(key), stored)
+        for flag in flags { XCTAssertFalse(UserDefaults.standard.bool(forKey: flag), "\(flag) was marked done unread") }
+
+        keychain.unlock()
+        XCTAssertTrue(Config.migrateRealtimeModelsIfNeeded(), "The migration did not run once the list could be read")
+    }
+
+    // MARK: - The watch observer
+
+    /// Working out the tiles posts the change that asks for them again, as a setting written on
+    /// read did. It must cost one look per interval, not the main thread.
+    func testTheWatchObserverCannotFeedItself() {
+        let changes = PassthroughSubject<Void, Never>()
+        let cap = 1_000   // ends the loop itself if the limit is ever lost
+        var looks = 0
+        let watching = WatchConnectivityManager.changedTiles(after: changes, atMostEvery: .milliseconds(100)) {
+            looks += 1
+            if looks < cap { changes.send(()) }
+            return [["id": "same"]]
+        }.sink { _ in XCTFail("The tiles never changed") }
+        changes.send(())
+        settle(0.5)
+        watching.cancel()
+        XCTAssertGreaterThan(looks, 1, "The change was not looked at")
+        XCTAssertLessThan(looks, 20, "The observer fed itself")
+    }
+
+    func testTheWatchHearsOnlyAboutTilesThatChanged() {
+        let changes = PassthroughSubject<Void, Never>()
+        var tile = "first"
+        var heard: [String?] = []
+        let watching = WatchConnectivityManager.changedTiles(after: changes, atMostEvery: .milliseconds(50)) {
+            [["id": tile]]
+        }.sink { heard.append($0.first?["id"]) }
+        changes.send(())
+        settle(0.2)
+        XCTAssertEqual(heard, [], "An unrelated change was sent to the watch")
+        tile = "second"
+        changes.send(())
+        settle(0.2)
+        XCTAssertEqual(heard, ["second"])
+        watching.cancel()
+    }
+
+    private func settle(_ seconds: TimeInterval) {
+        let done = expectation(description: "settled")
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { done.fulfill() }
+        wait(for: [done], timeout: seconds + 10)
+    }
+
     // MARK: - The migration still works
 
     func testAnOldSingleKeyIsStillMigratedOnce() {

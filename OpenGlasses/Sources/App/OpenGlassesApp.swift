@@ -573,6 +573,8 @@ struct OpenGlassesApp: App {
                     // The app event log's earlier runs, if a locked launch could not read them.
                     DiagnosticRing.shared.protectedDataDidBecomeAvailable()
                     LastScreensStore.shared.protectedDataDidBecomeAvailable()
+                    // The saved models, if a launch before the first unlock could not read them.
+                    appState.llmService.refreshActiveModel()
                     // Retry a migration that deferred while locked, then sweep abandoned exports.
                     FHIRConfigurationStore.shared.migrateIfNeeded()
                     appState.medicalExportService.leases.scavenge()

@@ -60,7 +60,7 @@ final class ReportPhoneTests: XCTestCase {
         seams.withholdLicence = { _ in }
         seams.activeJobId = { nil }
         seams.loadModels = { [] }
-        seams.saveModels = { _ in }
+        seams.saveModels = { _ in true }
         seams.activeModelId = { "" }
         seams.setActiveModelId = { _ in }
         seams.forgetAdminCard = {}
