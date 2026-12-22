@@ -90,6 +90,10 @@ final class MediaTriggerService {
     /// setting's own state comes back when the session ends: the app calls `sessionHoldChanged()`.
     var heldBySession: () -> Bool = { false }
 
+    /// Plan OF §4: whether a decoded tap may act, asked with its time on this service's clock. A
+    /// controller can send a media key with its button, and the button has already acted.
+    var admitsTap: (TimeInterval) -> Bool = { _ in true }
+
     /// Whether taps are wanted at all: the wearer's setting, or a session holding them.
     private var tapsWanted: Bool { isEnabled() || heldBySession() }
 
@@ -249,6 +253,7 @@ final class MediaTriggerService {
         guard gate.shouldFire(at: now, confidence: 1.0, suppressed: false) else {
             return drop(command, "debounced")
         }
+        guard admitsTap(now) else { return drop(command, "controllerActed") }
         PrivacyLog.device(.nowPlaying, .commandReceived, state: PrivacyToken(gesture.rawValue),
                           command: PrivacyToken(command.rawValue))
         onGesture?(gesture, command)

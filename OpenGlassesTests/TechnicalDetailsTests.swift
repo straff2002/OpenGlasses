@@ -77,6 +77,8 @@ final class TechnicalDetailsTests: XCTestCase {
         case .scenarios: return .technical("Things to try: ")
         // The open job's number.
         case .openJob: return .fullReportsOnly("Job open: ")
+        // A controller gives its own product name, which the app doesn't define.
+        case .controllers: return .fullReportsOnly("Controllers: ")
         }
     }
 
@@ -115,7 +117,7 @@ final class TechnicalDetailsTests: XCTestCase {
         XCTAssertEqual(places, places.sorted(), "the same order as a full report")
     }
 
-    /// The four that are only in full reports do say those things there.
+    /// The ones that are only in full reports do say those things there.
     func testTheLinesLeftOutCanHoldANameOrSayWhatTheBusinessIs() {
         let workbook = ClinicStockWorkbookReportLines.lines(
             gate: .allowed, workbookName: F.Planted.workbook, lastSentAt: nil, rowsQueued: 0, notice: nil)

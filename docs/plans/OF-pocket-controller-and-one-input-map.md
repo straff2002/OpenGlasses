@@ -1,8 +1,8 @@
 # Plan OF — A Pocket Controller, and One Map of What Every Button Does
 
-**Status:** 🚧 P0 built 2026-12-22 (headless, draft PR; CI and a Release build owed). See *P0 as built*.
-No controller does anything in the app yet: P1, the wiring and the screen, is a follow-up PR stacked
-on this one (owner, 2026-12-22).
+**Status:** 🚧 P0 and P1 built 2026-12-22, a draft PR each, P1 stacked on P0. Owed before they merge:
+CI and a Release build. Owed after: the catalog strings and P2, the pass with real controllers. No
+real controller has been tried yet. See *P0 as built* and *P1 as built*.
 Drafted 2026-12-18; all six decisions taken as recommended by the owner the same day (see *Decisions
 taken*).
 **Track:** Input and accessibility. Every build, including the phone-only store build: the controller
@@ -188,6 +188,7 @@ carries the temple tap decisions.
   - Check the screen-on battery cost over an hour.
   - Check whether iOS Switch Control, when the wearer has it on, takes the pad's buttons before the
     app sees them.
+  - Check that Return in a text field never starts Avenkin listening, on a real keyboard.
 
 ## P0 as built (2026-12-22)
 
@@ -218,13 +219,43 @@ the code needed a different one:
 - **The background microphone gate stays in `RingTriggerRunner`,** unchanged. A controller has no
   background input, and media remotes arrive as temple taps.
 
+## P1 as built (2026-12-22)
+
+In `Services/Triggers/`: `ControllerInputSource.swift` (the only file that imports GameController),
+`ControllerInputService.swift`, `InputGestureCopy.swift` and `TextEntryMonitor.swift`. The app side is
+`App/AppState+ControllerInput.swift`, the screen `App/Views/ButtonsAndGesturesView.swift`. Where it
+differs from the design, or the design left a choice:
+
+- **All keyboards are one.** iOS joins every connected keyboard into one, and can't tell a pad in
+  keyboard mode from a keyboard. The screen says "Keyboard, or a controller in keyboard mode". With
+  the defaults, Space or Return on any connected keyboard starts Avenkin listening when no text field
+  is open. The wearer can set either to Nothing.
+- **A key with no action is never kept or logged.** Otherwise the ledger would hold what was typed.
+  Test mode keeps the keys it hears in memory, so the screen can offer a row for each.
+- **A keyboard's name is not shown or reported.** It is often its owner's name.
+- **Just after a text field closes still counts as typing,** for 0.4 s, because the Return that closed
+  it can arrive after the field has gone.
+- **The page view turns through the band's own path.** Left and right share its one-send-at-a-time
+  gate, but aren't counted as swipes in the report. Up and down move a zoomed page as the spoken words
+  do. An answer card takes left and right only.
+- **The teleprompter plays no tone,** since the wearer is reading aloud to people.
+- **Four features now share one hold on the screen** (`ScreenAwakeHolds`). Captions, model downloads
+  and job recordings each wrote iOS's flag themselves, and one ending could undo another. A test fails
+  on any other writer.
+- **Ring and glasses rows are the same settings** as on their own screens, and disabled there when
+  their own switch is off. The band's are listed, not chosen.
+- **`GCSupportsControllerUserInteraction` is not set.** Apple's page describes a store badge and
+  remapping in iOS Settings, and nothing there says input needs it. P2 confirms that.
+
 ## Decisions taken (owner, 2026-12-18, as recommended)
 
 1. **The camera on a controller needs a hold.** A single press is too easy in a pocket or with
    gloves.
 2. **Keep the screen on is a toggle, off by default.**
 3. **Media remotes are named in the help text** as acting like temple taps.
-4. **Buttons and Gestures sits in Voice & Triggers,** beside Temple Taps.
+4. **Buttons and Gestures sits in Voice & Triggers,** beside Temple Taps. Since then
+   [Plan OI](OI-experimental-sections-and-the-meta-review-build.md) has moved Temple Taps to Glasses › Experimental, so its rows
+   appear on this screen only in a build with our experiments, and only where Advanced would be shown.
 5. **The default bindings are the ones in §4.**
 6. **The phone-only store build includes it.** It needs no glasses and uses a public framework.
 

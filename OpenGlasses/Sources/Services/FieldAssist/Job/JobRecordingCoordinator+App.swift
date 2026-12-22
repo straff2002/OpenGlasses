@@ -135,9 +135,6 @@ extension JobPartBlur {
             UIApplication.shared.applicationState == .active && !filter.isSuspendedForBackground
         }
         let pass = BundleBlurPass.app(filter: filter, isAvailable: available)
-        // The phone is let lock itself again exactly as it would have before: something else may
-        // have asked for it to stay awake meanwhile.
-        var stayedAwakeBefore = false
         return JobPartBlur(
             isAvailable: available,
             blur: { part, output, progress in
@@ -147,14 +144,7 @@ extension JobPartBlur {
                 case .failure: return .failure(.failed)
                 }
             },
-            keepAwake: { awake in
-                if awake {
-                    stayedAwakeBefore = UIApplication.shared.isIdleTimerDisabled
-                    UIApplication.shared.isIdleTimerDisabled = true
-                } else {
-                    UIApplication.shared.isIdleTimerDisabled = stayedAwakeBefore
-                }
-            })
+            keepAwake: { ScreenAwakeHolds.shared.set(.recordingBlur, awake: $0) })
     }
 }
 

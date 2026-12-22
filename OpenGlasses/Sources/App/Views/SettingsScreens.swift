@@ -330,6 +330,17 @@ struct VoiceTriggersSettingsScreen: View {
                 Text("Shake the phone to start the assistant without the wake word. Off by default.")
             }
 
+            // Plan OF decision 4.
+            Section {
+                NavigationLink {
+                    ButtonsAndGesturesView(appState: appState)
+                } label: {
+                    Label("Buttons and Gestures", systemImage: "gamecontroller")
+                }
+            } footer: {
+                Text("What a Bluetooth controller's buttons do, and every other button and gesture Avenkin hears.")
+            }
+
             ExperimentalSection(appState: appState, area: .voice)
         }
         .navigationTitle("Voice & Triggers")
