@@ -33,7 +33,7 @@ final class WeatherTool: NativeTool, @unchecked Sendable {
     /// Everything the tool reaches outside itself.
     struct Dependencies {
         var provider: any WeatherProviding
-        /// A fresh fix, or nil. Awaits briefly: a nil fix is usually transient.
+        /// The best fix there is, or nil. Awaits briefly; it may be old, and the answer then says so.
         var currentLocation: @MainActor () async -> CLLocation?
         /// Apple's geocoder, on the phone.
         var geocode: (String) async -> CLLocation?
@@ -96,7 +96,7 @@ final class WeatherTool: NativeTool, @unchecked Sendable {
     func lookUp(args: [String: Any]) async -> Lookup {
         guard dependencies.isAllowed() else { return .refused(MedicalEgressRefusal.userMessage) }
 
-        let target: (location: CLLocation, namedPlace: String?)
+        let target: Target
         switch await resolveLocation(args: args) {
         case .success(let resolved): target = resolved
         case .failure(let failure): return .failed(failure)
@@ -121,26 +121,36 @@ final class WeatherTool: NativeTool, @unchecked Sendable {
         } else {
             placeName = await dependencies.placeName(location)
         }
-        let text = WeatherPhraser.answer(report, placeName: placeName,
+        var text = WeatherPhraser.answer(report, placeName: placeName,
                                          units: dependencies.units(), now: dependencies.now())
+        if target.isHere {
+            text = LocationFreshness.labelled(text, for: target.location, now: dependencies.now())
+        }
         return .answered(text: text, report: report)
     }
 
     // MARK: - Location
 
+    private struct Target {
+        var location: CLLocation
+        var namedPlace: String?
+        /// The wearer's own location, not a place they named.
+        var isHere = false
+    }
+
     private func resolveLocation(args: [String: Any]) async
-        -> Result<(location: CLLocation, namedPlace: String?), WeatherFetchFailure> {
+        -> Result<Target, WeatherFetchFailure> {
         if let lat = Self.number(args["latitude"]), let lon = Self.number(args["longitude"]),
            (-90...90).contains(lat), (-180...180).contains(lon) {
             let label = (args["location"] as? String).flatMap(Self.cleanPlace)
-            return .success((CLLocation(latitude: lat, longitude: lon), label))
+            return .success(Target(location: CLLocation(latitude: lat, longitude: lon), namedPlace: label))
         }
         if let place = (args["location"] as? String).flatMap(Self.cleanPlace) {
             guard let found = await dependencies.geocode(place) else { return .failure(.placeNotFound(place)) }
-            return .success((found, place))
+            return .success(Target(location: found, namedPlace: place))
         }
         guard let fix = await dependencies.currentLocation() else { return .failure(.noLocation) }
-        return .success((fix, nil))
+        return .success(Target(location: fix, isHere: true))
     }
 
     /// A model may send numbers as numbers or as strings.

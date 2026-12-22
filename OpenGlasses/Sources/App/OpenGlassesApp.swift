@@ -514,7 +514,7 @@ struct OpenGlassesApp: App {
                 // Plan NS: the suppliers in force, and a read of any copy over an hour old. The phone's
                 // last location (read, never asked for) orders a supplier card's branches in its review.
                 SupplierStockService.shared.location = { [weak locationService = appState.locationService] in
-                    locationService?.currentLocation
+                    locationService?.lastKnownFix()
                 }
                 SupplierStockService.shared.start()
                 if scenePhase != .background { await SupplierStockService.shared.appBecameActive() }
@@ -3931,7 +3931,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // and stamp each captured value with the current GPS for provenance.
         CaptureFlowService.shared.offlineQueue = offlineQueue
         CaptureFlowService.shared.location = { [weak self] in
-            self?.locationService.currentLocation.map { (lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) }
+            self?.locationService.recentFix().map { (lat: $0.coordinate.latitude, lon: $0.coordinate.longitude) }
         }
 
         // Offline field queue (Plan T): feed captured photos into the durable queue, surface the

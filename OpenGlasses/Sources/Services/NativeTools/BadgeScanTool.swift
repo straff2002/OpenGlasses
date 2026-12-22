@@ -62,7 +62,7 @@ struct BadgeScanTool: NativeTool {
                          contact.email.map { "email \($0)" },
                          contact.website.map { "web \($0)" }]
             .compactMap { $0 }.joined(separator: ", ")
-        let place = await MainActor.run { locationService.geocodedPlace }
+        let place = await MainActor.run { locationService.geocodedPlace == nil ? nil : locationService.recentPlaceLabel }
         let met = DateFormatter.localizedString(from: Date(), dateStyle: .medium, timeStyle: .short)
 
         var record = "Met \(personName)"

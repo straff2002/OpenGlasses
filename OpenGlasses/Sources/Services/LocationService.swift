@@ -1,5 +1,6 @@
 import Foundation
 import CoreLocation
+import UIKit
 
 /// The region-monitoring surface a geofence tool needs (BK P1). Abstracting it lets `GeofenceTool`
 /// route through the app's single `CLLocationManager`/delegate (`LocationService`) in production,
@@ -30,6 +31,12 @@ class LocationService: NSObject, ObservableObject {
 
     private let locationManager = CLLocationManager()
 
+    /// When iOS stopped sending locations, or nil while it is sending them. While it sends, a phone
+    /// that hasn't moved 100 m hears nothing and its last location still holds; once it stops, that
+    /// location starts to age.
+    private(set) var deliveryStoppedAt: Date?
+    private var isInBackground = false
+
     var authorizationStatus: CLAuthorizationStatus { locationManager.authorizationStatus }
 
     /// Region-monitoring event forwarders (BK P1). Set by `GeofenceTool.activate()`.
@@ -41,6 +48,68 @@ class LocationService: NSObject, ObservableObject {
         locationManager.delegate = self
         locationManager.desiredAccuracy = kCLLocationAccuracyHundredMeters
         locationManager.distanceFilter = 100  // Update every 100m
+        isInBackground = UIApplication.shared.applicationState == .background
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(appEnteredBackground),
+                           name: UIApplication.didEnterBackgroundNotification, object: nil)
+        center.addObserver(self, selector: #selector(appEntersForeground),
+                           name: UIApplication.willEnterForegroundNotification, object: nil)
+    }
+
+    @objc private func appEnteredBackground() { noteEnteredBackground() }
+    @objc private func appEntersForeground() { noteEntersForeground() }
+
+    /// No background location mode: nothing arrives from here until the app is in front again.
+    func noteEnteredBackground(now: Date = Date()) {
+        isInBackground = true
+        noteDeliveryStopped(now: now)
+    }
+
+    /// Asks for a new location at once. The old one keeps its age until one arrives.
+    func noteEntersForeground() {
+        isInBackground = false
+        if isAuthorized { restartUpdates() }
+    }
+
+    private func noteDeliveryStopped(now: Date = Date()) {
+        if deliveryStoppedAt == nil { deliveryStoppedAt = now }
+    }
+
+    /// Stopping first makes iOS send a location even if the phone hasn't moved.
+    private func restartUpdates() {
+        locationManager.stopUpdatingLocation()
+        locationManager.startUpdatingLocation()
+    }
+
+    /// Takes a location iOS sent. An older one than we hold (iOS replays its cached one on a
+    /// restart) is ignored; false then.
+    @discardableResult
+    func accept(_ location: CLLocation) -> Bool {
+        if let currentLocation, location.timestamp < currentLocation.timestamp { return false }
+        currentLocation = location
+        if isInBackground {
+            deliveryStoppedAt = location.timestamp
+        } else if let stopped = deliveryStoppedAt, location.timestamp >= stopped {
+            deliveryStoppedAt = nil
+        }
+        return true
+    }
+
+    /// The last location, stamped with the last moment it was known to hold: now while iOS is
+    /// sending locations, else when it stopped.
+    func lastKnownFix(now: Date = Date()) -> CLLocation? {
+        guard let fix = currentLocation else { return nil }
+        let heldUntil = max(fix.timestamp, deliveryStoppedAt ?? now)
+        return CLLocation(coordinate: fix.coordinate, altitude: fix.altitude,
+                          horizontalAccuracy: fix.horizontalAccuracy, verticalAccuracy: fix.verticalAccuracy,
+                          course: fix.course, courseAccuracy: fix.courseAccuracy,
+                          speed: fix.speed, speedAccuracy: fix.speedAccuracy, timestamp: heldUntil)
+    }
+
+    /// The last location if it is no older than `limit`, else nil: for a record that would
+    /// otherwise claim the wearer was somewhere they had left.
+    func recentFix(within limit: TimeInterval = LocationFreshness.here, now: Date = Date()) -> CLLocation? {
+        lastKnownFix(now: now).flatMap { LocationFreshness.isFresh($0, within: limit, now: now) ? $0 : nil }
     }
 
     /// Request location permissions and start updates
@@ -80,27 +149,43 @@ class LocationService: NSObject, ObservableObject {
     /// Covers the two nil-fix realities: the first GPS fix after launch takes seconds, and
     /// when-in-use permission stops updates while the app is backgrounded — a turn that
     /// needs location shouldn't silently proceed without one when ~a second would get it.
+    ///
+    /// The best location there is, which may be old: with the phone locked nothing newer can come,
+    /// so the last known one is returned at once. Read its age with `LocationFreshness`.
     func awaitFix(timeout: TimeInterval = 1.5) async -> CLLocation? {
-        if let currentLocation { return currentLocation }
-        guard isAuthorized else { return nil }
-        locationManager.startUpdatingLocation()
+        if let fix = recentFix() { return fix }
+        let old = lastKnownFix()
+        guard isAuthorized, old == nil || !isInBackground else { return old }
+        if old == nil { locationManager.startUpdatingLocation() } else { restartUpdates() }
         let deadline = ContinuousClock.now + .seconds(timeout)
         while ContinuousClock.now < deadline {
             try? await Task.sleep(for: .milliseconds(150))
-            if let currentLocation { return currentLocation }
+            if let fix = recentFix() { return fix }
         }
-        return nil
+        return lastKnownFix()
     }
 
     /// `awaitFix` + the human-readable context string (nil if no fix arrives in time).
     func awaitLocationContext(timeout: TimeInterval = 1.5) async -> String? {
-        if let context = locationContext { return context }
+        if currentLocation == nil || recentFix() != nil, let context = locationContext { return context }
         guard await awaitFix(timeout: timeout) != nil else { return nil }
         return locationContext
     }
 
-    /// Returns a human-readable location string for LLM context
+    /// Returns a human-readable location string for LLM context. An old location says how old.
     var locationContext: String? {
+        guard let place = placeLabel else { return nil }
+        guard let fix = lastKnownFix(), !LocationFreshness.isFresh(fix, within: LocationFreshness.area) else { return place }
+        return "\(place) (last known, \(LocationFreshness.agePhrase(LocationFreshness.age(of: fix))); the wearer may have moved since)"
+    }
+
+    /// The place to write into a note or a memory, or nil when the location is too old to say.
+    var recentPlaceLabel: String? {
+        if currentLocation != nil, recentFix(within: LocationFreshness.area) == nil { return nil }
+        return placeLabel
+    }
+
+    private var placeLabel: String? {
         if let geocodedPlace { return geocodedPlace }
         guard let location = currentLocation else { return nil }
         return String(format: "%.4f, %.4f", location.coordinate.latitude, location.coordinate.longitude)
@@ -137,8 +222,7 @@ extension LocationService: CLLocationManagerDelegate {
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else { return }
         Task { @MainActor in
-            self.currentLocation = location
-            self.reverseGeocode(location)
+            if self.accept(location) { self.reverseGeocode(location) }
         }
     }
 
@@ -154,12 +238,18 @@ extension LocationService: CLLocationManagerDelegate {
                 if status == .authorizedAlways { self.onBecameAuthorizedAlways?() }
             case .denied, .restricted:
                 self.isAuthorized = false
+                self.noteDeliveryStopped()
                 self.locationError = "Location access denied"
                 PrivacyLog.location(.denied)
             default:
                 break
             }
         }
+    }
+
+    /// iOS pauses updates by itself when the phone seems parked.
+    nonisolated func locationManagerDidPauseLocationUpdates(_ manager: CLLocationManager) {
+        Task { @MainActor in self.noteDeliveryStopped() }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {

@@ -45,13 +45,13 @@ final class WhereAmITool: NativeTool, @unchecked Sendable {
         publish(location: location, place: place, asked: args["show_on_watch"] as? Bool ?? false)
 
         guard let place else {
-            return "GPS: \(coords). No address available."
+            return LocationFreshness.labelled("GPS: \(coords). No address available.", for: location, within: LocationFreshness.here)
         }
 
         if let address = place.fullAddress, !address.isEmpty {
-            return "\(address) (GPS: \(coords))"
+            return LocationFreshness.labelled("\(address) (GPS: \(coords))", for: location, within: LocationFreshness.here)
         }
-        return "GPS: \(coords)"
+        return LocationFreshness.labelled("GPS: \(coords)", for: location, within: LocationFreshness.here)
     }
 
     private func publish(location: CLLocation, place: GeocodingHelper.PlaceInfo?, asked: Bool) {
