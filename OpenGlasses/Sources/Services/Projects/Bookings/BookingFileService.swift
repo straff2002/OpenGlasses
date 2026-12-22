@@ -71,15 +71,16 @@ final class BookingFileService: ObservableObject {
     /// Keeps the chosen bookings on the tour of `persona`: the email's text is saved as the tour's
     /// document first, so each booking can open it, then the bookings go on, and the trip is dated
     /// from `startingOn` when that was ticked. A document that can't be saved keeps nothing.
-    func keep(_ chosen: Set<String>, startingOn: Date?, onto persona: Persona, store: DocumentStore,
+    func keep(_ bookings: [TourBooking], startingOn: Date?, onto persona: Persona, store: DocumentStore,
               save: (TourPlan, String) -> Void) async {
         guard case .reviewing(let review) = stage, !isBusy,
               let current = Config.savedPersonas.first(where: { $0.id == persona.id })?.tour ?? persona.tour else { return }
         isBusy = true
         defer { isBusy = false }
         var documentId: String?
-        if let document = review.found.document, !BookingIntake.keeping(review.found.reading.bookings, chosen: chosen,
-                                                                           documentId: nil, on: current).isEmpty {
+        let chosen = Set(bookings.map(\.id))
+        if let document = review.found.document,
+           !BookingIntake.keeping(bookings, chosen: chosen, documentId: nil, on: current).isEmpty {
             guard let ref = await store.ingest(name: document.name, text: document.text, sourceType: "booking",
                                                namespace: persona.id) else {
                 stage = .refused(String(localized: "The email couldn't be saved with the tour, so nothing was kept."))
@@ -89,8 +90,7 @@ final class BookingFileService: ObservableObject {
         }
         // Read again after the wait, so an edit made meanwhile is kept.
         var plan = Config.savedPersonas.first(where: { $0.id == persona.id })?.tour ?? current
-        let count = plan.addBookings(BookingIntake.keeping(review.found.reading.bookings, chosen: chosen,
-                                                           documentId: documentId, on: plan))
+        let count = plan.addBookings(BookingIntake.keeping(bookings, chosen: chosen, documentId: documentId, on: plan))
         if let startingOn { plan = plan.dated(startingOn: startingOn).plan }
         save(plan, persona.id)
         stage = .kept(Kept(personaId: persona.id, tourName: persona.displayName, count: count))

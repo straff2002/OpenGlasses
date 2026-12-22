@@ -6682,6 +6682,9 @@ class AppState: ObservableObject, AppStateProtocol {
     lazy var checkInNotifications = CheckInNotificationScheduler(center: SystemCheckInNotificationCenter())
     /// The tours' booking reminders: check-in, the airport and stays (Plan OK P2).
     lazy var bookingReminders = BookingReminderScheduler(center: SystemBookingReminderCenter())
+    /// The model asked, a document at a time and only when pressed, about bookings no reader found
+    /// (Plan OK P4). A UI test puts a stand-in here.
+    lazy var bookingModel = BookingModelAsker.live(llm: llmService)
     /// What the check-in's wiring watches (Plan LE P2).
     var checkInSubscriptions: Set<AnyCancellable> = []
     /// Held so the notification centre's delegate is not deallocated the moment it is set.

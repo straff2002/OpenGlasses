@@ -63,7 +63,7 @@ struct TourBookingsSection: View {
         } header: {
             Text("Bookings (\(placed.count))")
         } footer: {
-            Text("Each booking sits on the stop dated for its day, at the place it happens. Times are as booked, on that place's clock. Bookings stay on this phone unless you add them to your calendar.")
+            Text("Each booking sits on the stop dated for its day, at the place it happens. Times are as booked, on that place's clock. While this tour is in use, today's or the next booking goes to your AI model with your questions, without its reference or your seat.")
         }
     }
 }
@@ -106,13 +106,16 @@ struct BookingReviewSheet: View {
     let found: [TourBooking]
     let incomplete: Int
     let tour: TourPlan
-    var onKeep: (Set<String>, Date?) -> Void
+    var unread: [BookingModelReader.Document] = []
+    var asker: BookingModelAsker?
+    var onKeep: ([TourBooking], Date?) -> Void
 
     var body: some View {
         NavigationStack {
             BookingReviewForm(source: source, found: found, incomplete: incomplete, tour: tour,
-                              onKeep: { chosen, start in
-                                  onKeep(chosen, start)
+                              unread: unread, asker: asker,
+                              onKeep: { bookings, start in
+                                  onKeep(bookings, start)
                                   dismiss()
                               },
                               onCancel: { dismiss() })
@@ -124,26 +127,36 @@ struct BookingReviewSheet: View {
 /// file opened from outside pushes it after its tour is chosen.
 struct BookingReviewForm: View {
     let source: String
-    let found: [TourBooking]
-    let incomplete: Int
     let tour: TourPlan
+    /// The documents no booking was read from. The wearer's model may be asked about each (Plan OK P4).
+    let unread: [BookingModelReader.Document]
+    let asker: BookingModelAsker?
     /// Keeps the ticked bookings, and starts the trip on the day given.
-    var onKeep: (Set<String>, Date?) -> Void
+    var onKeep: ([TourBooking], Date?) -> Void
     var onCancel: (() -> Void)?
     var isBusy = false
 
+    @State private var found: [TourBooking]
+    @State private var incomplete: Int
     @State private var chosen: Set<String>
     @State private var startsTrip = false
+    @State private var checks: [String: [BookingModelReader.Check]] = [:]
+    @State private var asking: BookingModelReader.Document?
+    /// What came of each document asked about, by its id.
+    @State private var asked: [String: BookingModelFlow.Outcome] = [:]
 
     init(source: String, found: [TourBooking], incomplete: Int, tour: TourPlan,
-         onKeep: @escaping (Set<String>, Date?) -> Void, onCancel: (() -> Void)? = nil, isBusy: Bool = false) {
+         unread: [BookingModelReader.Document] = [], asker: BookingModelAsker? = nil,
+         onKeep: @escaping ([TourBooking], Date?) -> Void, onCancel: (() -> Void)? = nil, isBusy: Bool = false) {
         self.source = source
-        self.found = found.sorted(by: BookingPlacement.startsBefore)
-        self.incomplete = incomplete
         self.tour = tour
+        self.unread = unread
+        self.asker = asker
         self.onKeep = onKeep
         self.onCancel = onCancel
         self.isBusy = isBusy
+        _found = State(initialValue: found.sorted(by: BookingPlacement.startsBefore))
+        _incomplete = State(initialValue: incomplete)
         _chosen = State(initialValue: Set(found.filter { !tour.keeps($0) }.map(\.id)))
     }
 
@@ -163,6 +176,7 @@ struct BookingReviewForm: View {
                 }
                 ForEach(found) { booking in
                     let kept = tour.keeps(booking)
+                    let open = checks[booking.id] ?? []
                     Toggle(isOn: Binding(get: { chosen.contains(booking.id) },
                                          set: { if $0 { chosen.insert(booking.id) } else { chosen.remove(booking.id) } })) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -171,6 +185,11 @@ struct BookingReviewForm: View {
                                 .font(.caption).foregroundStyle(.secondary)
                             if kept {
                                 Text("Already on this tour").font(.caption).foregroundStyle(.secondary)
+                            } else {
+                                // By position: a flight's two airports can need the same check.
+                                ForEach(open.indices, id: \.self) { index in
+                                    Text(verbatim: BookingModelWording.check(open[index])).font(.caption).foregroundStyle(Color(.label))
+                                }
                             }
                         }
                         .fixedSize(horizontal: false, vertical: true)
@@ -187,6 +206,8 @@ struct BookingReviewForm: View {
                          : "\(incomplete) more looked like bookings but were missing something they need, so they weren't read. You can type them in.")
                 }
             }
+
+            unreadSection
 
             if let start = suggestedStart {
                 Section {
@@ -208,12 +229,161 @@ struct BookingReviewForm: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button("Keep") {
-                    onKeep(chosen.filter { id in found.contains { $0.id == id && !tour.keeps($0) } },
+                    onKeep(found.filter { chosen.contains($0.id) && !tour.keeps($0) },
                            startsTrip ? suggestedStart : nil)
                 }
                 .disabled(chosen.isEmpty || isBusy)
                 .accessibilityIdentifier("bookingReview.keep")
             }
+        }
+        .navigationDestination(item: $asking) { document in
+            if let asker {
+                BookingModelAskView(document: document, asker: asker) { take($0, from: document) }
+            }
+        }
+    }
+
+    // MARK: Asking the wearer's model (Plan OK P4)
+
+    @ViewBuilder private var unreadSection: some View {
+        if let asker, !unread.isEmpty {
+            Section {
+                switch asker.availability() {
+                case .refused(let refusal):
+                    Text(verbatim: BookingModelWording.refusal(refusal))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("bookingReview.modelRefused")
+                case .available:
+                    ForEach(unread) { document in
+                        Button { asking = document } label: { UnreadDocumentRow(document: document, outcome: asked[document.id]) }
+                            .buttonStyle(.plain)
+                            .disabled(isDone(document))
+                            .accessibilityIdentifier("bookingReview.unread")
+                    }
+                }
+            } header: {
+                Text("Nothing read from")
+            } footer: {
+                if case .available = asker.availability() {
+                    Text("Your AI model can look for bookings in one document at a time. You see what is sent before anything is.")
+                }
+            }
+        }
+    }
+
+    /// A document that was read is asked about once; one whose model didn't answer may be tried again.
+    private func isDone(_ document: BookingModelReader.Document) -> Bool {
+        switch asked[document.id] {
+        case .found, .nothing: return true
+        case .noAnswer, .refused, nil: return false
+        }
+    }
+
+    /// Puts what the model found into the review. One the document leaves open is not ticked.
+    private func take(_ outcome: BookingModelFlow.Outcome, from document: BookingModelReader.Document) {
+        asked[document.id] = outcome
+        guard case .found(let acceptance) = outcome else { return }
+        let new = acceptance.bookings.filter { booking in !found.contains { $0.details.sameTrip(as: booking.details) } }
+        found = (found + new).sorted(by: BookingPlacement.startsBefore)
+        incomplete = max(0, incomplete - document.incomplete)
+        for booking in new {
+            checks[booking.id] = acceptance.checks[booking.id]
+            if checks[booking.id] == nil, !tour.keeps(booking) { chosen.insert(booking.id) }
+        }
+    }
+}
+
+private struct UnreadDocumentRow: View {
+    let document: BookingModelReader.Document
+    let outcome: BookingModelFlow.Outcome?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: document.name).foregroundStyle(Color(.label))
+                if let outcome {
+                    Text(verbatim: BookingModelWording.outcome(outcome) ?? String(localized: "Bookings were found in it."))
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.forward").font(.footnote).foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One document, what asking about it sends and to whom, and the button that asks (Plan OK P4). It
+/// goes back to the review when a booking was found, and says so here when none was.
+struct BookingModelAskView: View {
+    @Environment(\.dismiss) private var dismiss
+    let document: BookingModelReader.Document
+    let asker: BookingModelAsker
+    var onOutcome: (BookingModelFlow.Outcome) -> Void
+
+    @State private var isAsking = false
+    @State private var outcome: BookingModelFlow.Outcome?
+
+    var body: some View {
+        let availability = asker.availability()
+        Form {
+            Section {
+                switch availability {
+                case .available(let provider, let onDevice):
+                    if let sent = BookingModelReader.sent(for: document, onDevice: onDevice) {
+                        Text(verbatim: BookingModelWording.disclosure(provider: provider, onDevice: onDevice, sent: sent))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("bookingModel.disclosure")
+                        if let cut = BookingModelWording.cut(sent) {
+                            Text(verbatim: cut).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    if outcome != .nothing {
+                        Button { ask(availability) } label: {
+                            HStack {
+                                Text(verbatim: TourDraftWording.workItOutButton(provider: provider))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if isAsking {
+                                    Spacer()
+                                    ProgressView()
+                                }
+                            }
+                        }
+                        .disabled(isAsking)
+                        .accessibilityIdentifier("bookingModel.ask")
+                    }
+                case .refused(let refusal):
+                    Text(verbatim: BookingModelWording.refusal(refusal)).fixedSize(horizontal: false, vertical: true)
+                }
+            } header: {
+                Text(verbatim: document.name)
+            }
+            if let outcome, let words = BookingModelWording.outcome(outcome) {
+                Section {
+                    OGStatusLabel(words, kind: .warn)
+                        .accessibilityIdentifier("bookingModel.outcome")
+                }
+            }
+        }
+        .ogFormStyle()
+        .navigationTitle("Find a booking")
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(isAsking)
+        .interactiveDismissDisabled(isAsking)
+    }
+
+    private func ask(_ disclosed: BookingModelReader.Availability) {
+        isAsking = true
+        outcome = nil
+        Task {
+            let result = await BookingModelFlow.workItOut(document, disclosed: disclosed, asker: asker)
+            isAsking = false
+            outcome = result
+            onOutcome(result)
+            if case .found = result { dismiss() }
         }
     }
 }
@@ -335,6 +505,7 @@ struct BookingDetailSheet: View {
         case .walletPass: return String(localized: "Read from a boarding pass.")
         case .emailMarkup: return String(localized: "Read from a booking email.")
         case .text: return String(localized: "Read from a document's text.")
+        case .model: return String(localized: "Found in a document by your AI model.")
         case .typed: return String(localized: "Typed in.")
         }
     }
