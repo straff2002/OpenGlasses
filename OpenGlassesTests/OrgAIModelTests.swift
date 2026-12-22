@@ -14,6 +14,8 @@ final class OrgAIModelTests: XCTestCase {
     private var nextId = 0
     private var currentDate: Date!
     private var forgotAdminCard = 0
+    /// Whether the Keychain takes a new model list.
+    private var canSaveModels = true
     private var departures: [OrgDeparture.Reason] = []
     private var fetchResult: Result<Data, Error> = .failure(URLError(.notConnectedToInternet))
     /// Plan ND decision 9: the company secret this phone holds, if any.
@@ -32,6 +34,7 @@ final class OrgAIModelTests: XCTestCase {
         nextId = 0
         currentDate = issued.addingTimeInterval(86_400)
         forgotAdminCard = 0
+        canSaveModels = true
         departures = []
         fetchResult = .failure(URLError(.notConnectedToInternet))
         companySecret = nil
@@ -61,7 +64,10 @@ final class OrgAIModelTests: XCTestCase {
         seams.withholdLicence = { _ in }
         seams.installPack = { _ in .failed("offline") }
         seams.loadModels = { [unowned self] in self.models }
-        seams.saveModels = { [unowned self] in self.models = $0 }
+        seams.saveModels = { [unowned self] in
+            if self.canSaveModels { self.models = $0 }
+            return self.canSaveModels
+        }
         seams.activeModelId = { [unowned self] in self.activeId }
         seams.setActiveModelId = { [unowned self] in self.activeId = $0 }
         seams.newModelConfigId = { [unowned self] in
@@ -200,6 +206,30 @@ final class OrgAIModelTests: XCTestCase {
         XCTAssertEqual(models, [ownConfig])
         XCTAssertEqual(activeId, "mine")
         XCTAssertFalse(manager.completeModelSetup(apiKey: "sk-ant-abc"))
+    }
+
+    func testAModelThatCannotBeStoredIsNotMadeActive() throws {
+        let manager = makeManager()
+        try enrol(manager, claude)
+        canSaveModels = false
+        XCTAssertFalse(manager.completeModelSetup(apiKey: "sk-ant-abc"))
+        XCTAssertEqual(activeId, "mine", "the active model named one that was never stored")
+        XCTAssertNil(stored?.modelConfigId)
+        XCTAssertTrue(manager.needsModelSetup)
+    }
+
+    func testAnExpiredLeaseTriesAgainWhenTheModelCouldNotBeRemoved() throws {
+        let manager = makeManager()
+        try enrol(manager, claude)
+        XCTAssertTrue(manager.completeModelSetup(apiKey: "sk-ant-abc"))
+        currentDate = issued.addingTimeInterval(400 * 86400)
+        canSaveModels = false
+        manager.evaluateLease()
+        XCTAssertTrue(manager.contentLocked)
+        canSaveModels = true
+        manager.evaluateLease()
+        XCTAssertEqual(models, [ownConfig])
+        XCTAssertEqual(activeId, "mine")
     }
 
     func testAnOnDeviceModelIsReadyAtOnce() throws {

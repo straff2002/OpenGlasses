@@ -160,13 +160,13 @@ final class ChatGPTVisionGateTests: XCTestCase {
                                  apiKey: "k", model: "gpt-x", baseURL: "", supportsVision: false)
         var models = [chatGPTConfig(model: "gpt-sees", vision: false), openAI]
 
-        XCTAssertTrue(ChatGPTVisionOverrideReset.apply(to: &models, defaults: defaults))
+        XCTAssertTrue(ChatGPTVisionOverrideReset.isDue(in: defaults))
+        XCTAssertTrue(ChatGPTVisionOverrideReset.clearOverrides(in: &models))
+        ChatGPTVisionOverrideReset.markDone(in: defaults)
         XCTAssertNil(models[0].supportsVision, "a ChatGPT model follows its catalog again")
         XCTAssertEqual(models[1].supportsVision, false, "other providers keep their setting")
 
-        models[0].supportsVision = false
-        XCTAssertFalse(ChatGPTVisionOverrideReset.apply(to: &models, defaults: defaults))
-        XCTAssertEqual(models[0].supportsVision, false, "an 'off' chosen after the reset stays")
+        XCTAssertFalse(ChatGPTVisionOverrideReset.isDue(in: defaults), "an 'off' chosen after the reset stays")
     }
 
     func testTheEditorStoresOnlyARealChoiceForChatGPT() {

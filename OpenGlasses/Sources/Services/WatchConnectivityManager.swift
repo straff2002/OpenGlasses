@@ -108,19 +108,38 @@ class WatchConnectivityManager: NSObject, ObservableObject {
         // The wrist's tiles follow the phone's grid: an arrangement edited, a speed-dial action
         // added, or a model that can or cannot see. Defaults change often, so only a change in the
         // tiles themselves sends anything.
-        NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
-            .receive(on: DispatchQueue.main)
-            .compactMap { [weak self] _ in
-                // Delivered on the main queue by the line above.
+        Self.changedTiles(
+            after: NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification).map { _ in },
+            atMostEvery: .seconds(1),
+            tiles: { [weak self] in
+                // Called here once, then on the main queue.
                 MainActor.assumeIsolated {
                     self?.appState.map { WatchGridWire.encode(WatchConnectivityManager.gridTiles(for: $0)) }
                 }
-            }
-            .removeDuplicates()
-            .dropFirst()
-            .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
+            })
             .sink { [weak self] _ in self?.sendStatusUpdate() }
             .store(in: &stateObservers)
+    }
+
+    /// The tiles each time a change leaves them different from the last ones, starting from what
+    /// they are now.
+    ///
+    /// The tiles are worked out at most once per `interval`, however often the defaults change.
+    /// Working them out reads settings, and a setting that writes as it is read is a defaults change
+    /// of its own: with no limit here, that one write kept the main thread in this loop for good.
+    nonisolated static func changedTiles<Changes: Publisher>(
+        after changes: Changes,
+        atMostEvery interval: DispatchQueue.SchedulerTimeType.Stride,
+        tiles: @escaping () -> [[String: String]]?
+    ) -> AnyPublisher<[[String: String]], Never> where Changes.Output == Void, Changes.Failure == Never {
+        changes
+            .receive(on: DispatchQueue.main)
+            .throttle(for: interval, scheduler: DispatchQueue.main, latest: true)
+            .prepend(())
+            .compactMap { tiles() }
+            .removeDuplicates()
+            .dropFirst()
+            .eraseToAnyPublisher()
     }
 
     /// The phone grid's first tiles, as the dock draws them now.

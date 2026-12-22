@@ -311,8 +311,10 @@ extension Config {
         }
     }
     /// Every saved-model migration, in order. Each runs once and retries on a later call if Keychain
-    /// rejected its write.
+    /// rejected its write. None runs while the list cannot be read: an unreadable list reads as an
+    /// empty one, which would mark each migration done, or store the legacy models over the list.
     @discardableResult static func migrateRealtimeModelsIfNeeded() -> Bool {
+        do { _ = try KeychainService.readData(for: "savedRealtimeModels") } catch { return false }
         let copied = migrateLegacyRealtimeModelsIfNeeded()
         let moved = migrateOpenAIRealtimeProtocolIfNeeded()
         let renamed = migrateOpenAIRealtimeModelIDsIfNeeded()
