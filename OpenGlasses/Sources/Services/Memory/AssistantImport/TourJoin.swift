@@ -168,7 +168,7 @@ enum TourJoin {
         guard let key = destinationKey.map(ExportSurvey.foldedName),
               let match = joinable.last(where: { $0.tour?.assistantImport?.destinations.contains(key) == true })
         else { return nil }
-        return .adds(personaId: match.id, name: match.name, conversations: conversations.count)
+        return .adds(personaId: match.id, name: match.displayName, conversations: conversations.count)
     }
 
     // MARK: - Stops

@@ -61,4 +61,17 @@ struct TourImportRecord: Codable, Equatable {
     }
 
     func holds(_ conversation: Conversation) -> Bool { conversations.contains(conversation) }
+
+    /// The same record with one document id swapped for another, as when a document an import added
+    /// is replaced or its text edited: in what each join added, and in the stops it would bring back.
+    func replacingDocument(_ old: String, with new: String) -> TourImportRecord {
+        var copy = self
+        copy.joins = joins.map { join in
+            var swapped = join
+            swapped.documentIds = join.documentIds.map { $0 == old ? new : $0 }
+            swapped.replacedStops = join.replacedStops?.map { $0.replacingDocument(old, with: new) }
+            return swapped
+        }
+        return copy
+    }
 }

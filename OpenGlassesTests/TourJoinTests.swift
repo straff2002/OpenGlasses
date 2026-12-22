@@ -300,6 +300,39 @@ final class TourJoinTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(TourJoin.removing("j1", from: joined)).plan.stops.map(\.title), ["Morrowdeep"])
     }
 
+    /// Editing a document's text, or replacing it, saves a new copy under a new id.
+    func testAnEditedDocumentIsStillTakenBackWithTheJoinThatAddedIt() throws {
+        let before = TourPlan(stops: [stop("Morrowdeep")])
+        let addition = TourDraftMaker.addition(joining: try draft([food]), conversations: [food], usesDays: false,
+                                               calendar: calendar)
+        let ids = newIds(addition)
+        let joined = TourJoin.joined(before, adding: addition, newIds: ids, choice: .keep,
+                                     conversations: [reference("invented-food")], destinationKey: nil,
+                                     source: .chatGPT, joinId: "j1", on: date("2026-05-01T00:00:00Z"))
+        let old = try XCTUnwrap(ids.values.first)
+
+        let edited = joined.replacingDocument(old, with: "edited")
+        XCTAssertFalse(try XCTUnwrap(edited.assistantImport?.joins.first).documentIds.contains(old))
+        let removal = try XCTUnwrap(TourJoin.removing("j1", from: edited))
+        XCTAssertEqual(Set(removal.documentIds), Set(ids.values).subtracting([old]).union(["edited"]))
+        XCTAssertEqual(removal.plan, before)
+    }
+
+    func testStopsBroughtBackHoldTheEditedCopyOfTheirDocument() throws {
+        var own = stop("Morrowdeep")
+        own.documentIds = ["mine", "other"]
+        let addition = TourDraftMaker.addition(joining: try draft([plan]), conversations: [plan], usesDays: true,
+                                               calendar: calendar)
+        let joined = TourJoin.joined(TourPlan(stops: [own]), adding: addition, newIds: newIds(addition), choice: .replace,
+                                     conversations: [reference("invented-plan")], destinationKey: nil,
+                                     source: .chatGPT, joinId: "j1", on: date("2026-05-01T00:00:00Z"))
+
+        let edited = joined.replacingDocument("mine", with: "edited")
+        let removal = try XCTUnwrap(TourJoin.removing("j1", from: edited))
+        XCTAssertEqual(removal.plan.stops.map(\.documentIds), [["edited", "other"]])
+        XCTAssertFalse(removal.documentIds.contains("edited"), "the wearer's own document stays")
+    }
+
     // MARK: - The flow, over stub stores
 
     private final class Stores {
