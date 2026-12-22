@@ -1,6 +1,9 @@
 # Plan ON — Go to Sleep, Wake Up (the wake phrase alone stops starting conversations until you say "wake up")
 
-**Status:** 📋 Planned 2026-12-23, decisions taken the same day as recommended (owner: "build them").
+**Status:** 🚧 P0, P1 and P2 built 2026-12-23 on one branch. Decisions taken the same day as recommended,
+except the yawn (decision 3). Run so far, on a Mac and outside the app: the policy, phrase, parser, matcher,
+sound-file and source-guard tests. Owed: CI (nothing here has been compiled as the app yet), a Release build,
+the phone checks below, and the string catalogs' sync.
 **Origin:** a tester's feedback, passed on by the owner 2026-12-23: at home, the app should be told to go
 to sleep, yawn, and then need "wake up" after the wake phrase before it answers again.
 **Track:** consumer. Phone first; works with or without glasses.
@@ -82,6 +85,20 @@ other interface languages in P2. Where the table has no phrase, going to sleep i
 and any wake phrase wakes the app, so nobody can be locked out by a phrase the recogniser can't hear. Chinese
 transcripts can hold both phrases in one token, so the position is measured in characters there.
 
+### As built, where it differs from the design
+
+- **In a live mode, asleep, only a press wakes it.** Nothing listens for the wake phrase while a live mode is
+  selected, so the status line and the spoken line say to tap the mic there. Asleep, a live session the app
+  starts by itself (Blind Assistant on opening, the signal returning) doesn't start.
+- **Going to sleep from the button or Siri doesn't speak design 7's line**, with VoiceOver or without. The
+  listener is already open then and would hear its own wake phrase. The screen shows the words; VoiceOver
+  reads "Asleep. Tap the mic to wake it." instead, on the card too.
+- **"Wake up" also counts in English in every language.** In a language with no phrase, the button still puts
+  it to sleep and the wake phrase alone wakes it.
+- **An announcement that would open the microphone for an answer** is still spoken asleep, but the microphone
+  isn't opened.
+- **"Start Listening" wakes it too**, from Siri, the widget or a control: asked to listen, it listens.
+
 ## Phases
 
 - **P0, headless.** `AssistantSleepPolicy`, the matched range on `WakePhraseMatcher.Match`, `sleep` as its own
@@ -108,15 +125,16 @@ transcripts can hold both phrases in one token, so the position is measured in c
 - "Hey Avenkin… wake up" with a one-second pause, on the phone's mic across a room and on the glasses' mic.
 - The phone locked, asleep for over an hour, then woken by voice.
 
-## Decisions taken (owner, 2026-12-23, all as recommended)
+## Decisions taken (owner, 2026-12-23, as recommended except 3)
 
 1. **Does "go to sleep" always mean this, or only once switched on?** Recommended: always. It is what the
    words say, and design 7 tells people who used it as a goodbye. "Goodbye" and "that's all" stay as they are.
 2. **The wake phrase alone, asleep: silence, or a small sound?** Recommended: silence. A sound each time the
    television says something close is the annoyance being fixed.
-3. **The yawn.** The app makes every sound in code and ships no audio files; a yawn can't be made that way and
-   sound right. Recommended: the owner records one, so the rights are clear. Without it P1 uses a slow falling
-   tone, and the yawn follows.
+3. **The yawn.** The app makes every other sound in code; a yawn can't be made that way and sound right. The
+   owner chose a recording (2026-12-23) in place of recording one: "Yawn (Male)" by DrFortyseven, freesound.org
+   sound 240139, Creative Commons 0 (public domain), trimmed to one yawn and levelled
+   (`Resources/Sounds/sleep-yawn.wav`). A slow falling tone made in code plays if the file can't be read.
 4. **Do alerts still speak while asleep?** Recommended: yes (design 10), with the quiet already available from
    each alert's own setting.
 5. **Shake while asleep.** Recommended: ignored (design 8).
