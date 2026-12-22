@@ -39,8 +39,9 @@ Route B depends on Hi Rokid being installed and signed in on the same phone. Tha
   refuses an empty list, and the display has no scope of its own. The app uses nothing from it.
 - **A dropped link waits.** The SDK reconnects by itself; ending the session would clear the
   approval. The 35 s limit covers the first connection only.
-- **One photo owed at a time.** The SDK's photo reply carries no request id, so after a cancel or a
-  timeout the next photo is refused until the old one arrives, or for 35 s.
+- **One photo owed at a time.** The SDK's photo reply carries no request id, so after a cancel, a
+  timeout or a failure reported after it was asked for, the next photo is refused until the old
+  one arrives, or for 35 s.
 - **A photo owns the view.** HUD frames are refused meanwhile, and the HUD draws again afterwards,
   as it does after a pause or a reconnect.
 
@@ -52,13 +53,14 @@ Route B depends on Hi Rokid being installed and signed in on the same phone. Tha
 ## Not checked on glasses
 
 Nothing here has run on an RV101. It was written against Rokid's documentation (editions 1.0.4
-and 1.1.2), the 1.0.4.2 SDK's interface and Rokid's sample, with a stand-in for the glasses in
-the unit tests. Approval in Hi Rokid, drawing on the lens, photos, pausing and reconnecting are
+and 1.1.2), the 1.1.1 SDK's interface and Rokid's 1.0.4 sample, with a stand-in for the glasses
+in the unit tests. Approval in Hi Rokid, drawing on the lens, photos, pausing and reconnecting are
 all unproven until someone with the glasses runs `docs/rokid-hardware-validation.md`.
 
-**SDK version owed.** The build pins RGCxrClient 1.0.4.2. Rokid's documentation now names
-1.1.1.1 for iPhone, from a private CocoaPods source; the public index stops at 1.1.1. The 1.1
-line changes how a session is made and connected, so it is a migration, not a new pin.
+**SDK version.** The build pins RGCxrClient 1.1.1 (moved from 1.0.4.2 on 2026-12-23), the newest
+public release. Rokid's documentation names 1.1.1.1 for iPhone, from a private CocoaPods source;
+ask Rokid for access with the redistribution question. In 1.1 one session is one view; see
+`docs/rokid-rv101.md`.
 
 ## Decisions still open
 

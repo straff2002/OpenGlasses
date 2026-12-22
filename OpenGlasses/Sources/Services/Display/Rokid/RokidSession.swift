@@ -28,7 +28,7 @@ enum RokidError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .unavailable: return String(localized: "These glasses can't be connected in this version of the app.")
-        case .authorization: return String(localized: "Hi Rokid didn't approve the connection. Open Hi Rokid, then try again.")
+        case .authorization: return String(localized: "Hi Rokid's approval was refused or has ended. Connect through Hi Rokid again.")
         case .disconnected: return String(localized: "Connect your glasses through Hi Rokid.")
         case .paused: return String(localized: "Hi Rokid is using the glasses. Try again when it's done.")
         case .busy: return String(localized: "The glasses are busy. Try again.")
@@ -57,7 +57,8 @@ protocol RokidClient: AnyObject {
     func perform(_ operation: RokidOperation, completion: @escaping (Result<Data, RokidError>) -> Void)
 }
 
-/// CXR-L has one link and one Custom View per process. Camera and HUD share both.
+/// CXR-L has one link and one Custom View per process. Camera and HUD share both. Opening a view
+/// starts a session on the glasses and closing it ends that session (`RokidSDKClient`).
 /// Only an explicit user action can start authorisation or request another scope.
 @MainActor
 final class RokidSession: ObservableObject {
@@ -226,8 +227,10 @@ final class RokidSession: ObservableObject {
     private func present(_ view: RokidView) async throws {
         guard isConnected else { throw status == .paused ? RokidError.paused : .disconnected }
         guard !closeWhenDone else { throw RokidError.busy }
-        if let old = lastView, client?.running == true {
-            guard let edits = try view.changes(from: old) else { return }
+        if client?.running == true {
+            // A view that is up is ours and has our layout. After a pause what it shows is not
+            // known (`lastView` is nil), so every node is sent again.
+            guard let edits = try view.changes(from: lastView) else { return }
             try await request(.update(edits))
         } else {
             try await request(.open(try view.layout()))
@@ -308,9 +311,15 @@ final class RokidSession: ObservableObject {
                     do { try await Task.sleep(for: timeout) } catch { return }
                     self?.finish(id, .failure(.timeout))
                 }
+                var asked = false
                 client.perform(operation) { [weak self] result in
                     guard let self else { return }
-                    if self.photoID == id { self.forgetPhoto() }
+                    // A photo is settled by its picture, or by a refusal before it was asked for.
+                    // After a later failure the picture may still come, so it stays owed
+                    // (`takePending` gives it `timeout`).
+                    if self.photoID == id {
+                        if case .failure = result, asked {} else { self.forgetPhoto() }
+                    }
                     guard self.operationID == id else { return }
                     if case .open = operation, case .success = result, self.client?.running != true {
                         self.opening = true // The acknowledgement can precede glassReady.
@@ -318,6 +327,7 @@ final class RokidSession: ObservableObject {
                     }
                     self.finish(id, result)
                 }
+                asked = true
             }
         } onCancel: {
             Task { @MainActor [weak self] in self?.cancel(id) }

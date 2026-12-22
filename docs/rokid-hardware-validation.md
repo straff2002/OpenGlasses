@@ -27,6 +27,13 @@ Use a test scene without people or personal information. Omit callback contents 
 - [ ] Confirm Hi Rokid returns to the app through the app's own scheme (bundle id plus
       `.rokid`), and that the first view opens with the root node's id set.
 - [ ] Confirm a photo arrives (WebP from the glasses, JPEG in the app) the right way up.
+- [ ] Clear the HUD and show a new card straight away, several times. Confirm each card
+      appears (a new session opens once the last has finished closing).
+- [ ] Leave Bluetooth off for over 30 s with a card up, then turn it on. Confirm the card
+      returns without Hi Rokid. Note what the app says if it asks to connect again.
+- [ ] Make a photo fail (cover the camera permission in Hi Rokid, or pull the glasses out of
+      range mid-photo). Note whether a picture still arrives afterwards and how long the next
+      photo is refused.
 - [ ] Cancel a photo, then take another of a different target. Confirm the second photo
       is never the first target.
 

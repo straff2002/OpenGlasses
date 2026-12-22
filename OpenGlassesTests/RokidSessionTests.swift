@@ -266,6 +266,46 @@ final class RokidSessionTests: XCTestCase {
         token.cancel()
     }
 
+    /// The SDK keeps one photo callback and no request id. A photo that fails after it was asked
+    /// for may still arrive, and must not be handed to the next request.
+    func testAPhotoThatFailsLateStillHoldsTheNext() async throws {
+        let sdk = TestRokidClient()
+        sdk.running = true
+        let session = sdk.makeSession(timeout: .milliseconds(200))
+        sdk.holdPhoto = true
+        let first = Task { try await session.capture() }
+        while sdk.reply == nil { await Task.yield() }
+        sdk.reply?(.failure(.rejected))
+        do { _ = try await first.value; XCTFail("Expected the failure") } catch {
+            XCTAssertEqual(error as? RokidError, .rejected)
+        }
+        sdk.holdPhoto = false
+        do { _ = try await session.capture(); XCTFail("Expected busy") } catch {
+            XCTAssertEqual(error as? RokidError, .busy)
+        }
+        try await Task.sleep(for: .milliseconds(400))
+        let photo = try await session.capture()
+        XCTAssertEqual(photo, sdk.photo)
+    }
+
+    /// A session that resumes still has its view, so it is updated, never opened a second time.
+    func testAResumedViewIsUpdatedInFull() async throws {
+        let sdk = TestRokidClient()
+        let session = sdk.makeSession()
+        try await session.display(view)
+        sdk.paused = true
+        sdk.onChange?()
+        sdk.paused = false
+        sdk.onChange?()
+        try await session.display(view)
+        XCTAssertEqual(sdk.operations.count, 2)
+        guard case .open = sdk.operations[0], case .update(let json) = sdk.operations[1] else {
+            return XCTFail("Expected open then update")
+        }
+        let edits = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [[String: Any]])
+        XCTAssertEqual(Set(edits.compactMap { $0["id"] as? String }), ["title", "body"])
+    }
+
     /// The glasses send WebP; the rest of the app is handed a JPEG.
     func testAWebPPhotoBecomesAJPEG() async throws {
         let webP = try XCTUnwrap(Data(base64Encoded: "UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA"))

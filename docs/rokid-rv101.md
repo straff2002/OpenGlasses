@@ -14,10 +14,10 @@ AVENKIN_ROKID=1 ./Scripts/generate-xcodeproj.sh
 ```
 
 The generator runs [prepare.sh](../Scripts/rokid/prepare.sh). It checks SHA-256 hashes,
-unpacks RGCxrClient 1.0.4.2, and builds RGCoreKit 0.0.2 and CocoaLumberjack 3.9.1 for iOS.
+unpacks RGCxrClient 1.1.1, and builds RGCoreKit 0.0.2 and CocoaLumberjack 3.9.1 for iOS.
 Generated files and binaries stay in the ignored `.generated/rokid` directory. To reuse
 downloaded archives, set `ROKID_ARCHIVES` to the absolute directory containing
-`RGCxrClient_1.0.4.2.framework.zip`, `RGCoreKit-0.0.2.zip` and `CocoaLumberjack-3.9.1.zip`.
+`RGCxrClient_1.1.1.framework.zip`, `RGCoreKit-0.0.2.zip` and `CocoaLumberjack-3.9.1.zip`.
 Open the generated Xcode project, select OpenGlasses, sign and run on an iPhone.
 
 The [project overlay](../project.rokid.yml) embeds the three frameworks in the app. It
@@ -51,14 +51,25 @@ The glasses answer a photo with WebP; `RokidPhoto` turns it into the JPEG the re
 expects and refuses anything else. The layout's root node carries `"id": "root"`, which Rokid's
 schema requires.
 
-**SDK version.** This build pins RGCxrClient 1.0.4.2. Rokid's current documentation (edition
-1.1.2) names 1.1.1.1 for iPhone, distributed through a private CocoaPods source; the public index
-has 1.1.1. The 1.1 line changes the session API (the view is passed when the session is made, and
-the session is connected with the token), so moving to it is its own change.
+**SDK version.** This build pins RGCxrClient 1.1.1, the newest in the public CocoaPods index.
+Rokid's current documentation (edition 1.1.2) names 1.1.1.1 for iPhone, which comes from a
+private CocoaPods source we have no access to; what differs between the two is not known.
+
+**One session is one view (1.1).** `RokidSDKClient` makes a session with the layout, connects it
+with the token, updates its text, and closes it to take the view down. A closed session is never
+reused, and the glasses allow one at a time: a session that is still closing is waited for before
+the next opens. A session that resumes after Hi Rokid's assistant or a Bluetooth gap keeps its
+view, so the HUD sends every node again as an update. The SDK ends a session after 30 s without
+Bluetooth and reconnects the link by itself; the next frame then opens a new session. The
+approval is cleared, and the wearer asked to connect again, only when Rokid says the token is gone
+(a "chain torn" reason) or the SDK refuses it as not authenticated. Rokid's notes say a lost link
+may also cancel the token; the app tries the token it has first. A photo the glasses refuse is
+reported as an error, so it fails at once; because the picture could still arrive and the SDK
+keeps one photo callback, the next photo then waits up to 35 s, as after a timeout.
 
 Keep vendor debug logging off. Never attach callback URLs, tokens or device IDs to reports.
 Check the [hardware procedure](rokid-hardware-validation.md) before release. Confirm
 app identity, permitted scopes and distribution rights with Rokid before shipping.
 
 References include the [published podspec](https://cdn.cocoapods.org/Specs/b/d/c/RGCxrClient/1.0.4/RGCxrClient.podspec.json)
-and [Rokid iOS sample](https://rokid-ota.oss-cn-hangzhou.aliyuncs.com/toB/Document/CXR-L/v1.0.4/iOS/ios_cxr_l_sample.zip).
+and [Rokid iOS sample](https://rokid-ota.oss-cn-hangzhou.aliyuncs.com/toB/Document/CXR-L/v1.0.4/iOS/ios_cxr_l_sample.zip) (for 1.0.4; the sample for the 1.1 line was not read).

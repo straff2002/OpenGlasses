@@ -16,8 +16,9 @@ unpack() {
     printf '%s  %s\n' "$2" "$file" | shasum -a 256 -c -
     unzip -oq "$file"
 }
-unpack RGCxrClient_1.0.4.2.framework.zip 3dd722e595d0b94321453ec989dc1bd90813bb4080aef598e01e4aa3c2e1a243 \
-  'https://rokid-ota.oss-cn-hangzhou.aliyuncs.com/toB/Rokid_Glass/SDK/CXR-L%28iOS%29/release/RGCxrClient_1.0.4.2.framework.zip'
+rm -rf RGCxrClient.framework
+unpack RGCxrClient_1.1.1.framework.zip 1c48e40e1fd7a8d904113e67d380c9a5d093f363f24fbd9951f8012f91113ce8 \
+  'https://rokid-ota.oss-cn-hangzhou.aliyuncs.com/toB/Rokid_Glass/SDK/CXR-L%28iOS%29/release/RGCxrClient_1.1.1.framework.zip'
 unpack RGCoreKit-0.0.2.zip c2fc3bf9e22f6e0af2e3a640b5a2f52fd595511047deb2d1c5ba93d16d213bce \
   https://github.com/gingerjin93/RGCoreKit/archive/refs/tags/0.0.2.zip
 unpack CocoaLumberjack-3.9.1.zip 9451a7822dc2b29c72c65705ee1349d2b1a689fd4b14356857a02bfbe9f0eddf \

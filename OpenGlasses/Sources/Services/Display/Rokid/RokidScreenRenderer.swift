@@ -26,15 +26,16 @@ struct RokidView: Equatable {
         return String(decoding: try JSONEncoder().encode(tree), as: UTF8.self)
     }
 
-    func changes(from old: Self) throws -> String? {
+    /// The text that differs from `old`; every node when `old` is nil.
+    func changes(from old: Self?) throws -> String? {
         struct Change: Encodable {
             let action = "update"
             let id: String
             let props: [String: String]
         }
         var edits: [Change] = []
-        if title != old.title { edits.append(Change(id: "title", props: ["text": title])) }
-        if body != old.body { edits.append(Change(id: "body", props: ["text": body])) }
+        if title != old?.title { edits.append(Change(id: "title", props: ["text": title])) }
+        if body != old?.body { edits.append(Change(id: "body", props: ["text": body])) }
         guard !edits.isEmpty else { return nil }
         return String(decoding: try JSONEncoder().encode(edits), as: UTF8.self)
     }
