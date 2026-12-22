@@ -1004,7 +1004,10 @@ final class VanStockService {
         let batch = makeID()
         let answers = store.update { log in lines.map { apply(&log, $0, batch, at) } } ?? []
         let answer = Self.saying(answers.map(\.answer).joined(separator: "\n"), answers.compactMap(\.done))
-        lastWrite = (signature, at, answer)
+        // Only a write that recorded something can be repeated by mistake. A refusal is neither one
+        // nor the end of the last one: said again it is refused again, and the write before it is
+        // still not recorded twice.
+        if answers.contains(where: { $0.done != nil }) { lastWrite = (signature, at, answer) }
         return answer
     }
 
