@@ -64,6 +64,33 @@ enum KeychainService {
         status == errSecInteractionNotAllowed || status == errSecAuthFailed
     }
 
+    // MARK: - The Keychain calls
+
+    /// The four Security framework calls every read and write here goes through, as values so a
+    /// test can stand in a Keychain that is locked, refuses writes or is missing (an unsigned
+    /// simulator build answers `errSecMissingEntitlement` to all four). The app only ever uses
+    /// `.system`.
+    struct ItemCalls {
+        var copyMatching: (CFDictionary, UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus
+        var add: (CFDictionary, UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus
+        var update: (CFDictionary, CFDictionary) -> OSStatus
+        var delete: (CFDictionary) -> OSStatus
+
+        static let system = ItemCalls(copyMatching: SecItemCopyMatching, add: SecItemAdd,
+                                      update: SecItemUpdate, delete: SecItemDelete)
+    }
+
+    private static let currentItemCalls = OSAllocatedUnfairLock(uncheckedState: ItemCalls.system)
+
+    private static var itemCalls: ItemCalls { currentItemCalls.withLockUnchecked { $0 } }
+
+    /// For tests: every later call goes to `calls`. Counts as a write, so nothing decoded from the
+    /// store it replaces is served as current.
+    static func replaceItemCalls(with calls: ItemCalls) {
+        currentItemCalls.withLockUnchecked { $0 = calls }
+        noteWrite()
+    }
+
     // MARK: - Write generation
 
     /// Advances after every write or delete made through this type, once the Keychain call has
@@ -92,7 +119,7 @@ enum KeychainService {
             kSecMatchLimit as String: kSecMatchLimitOne,
         ]
         var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        let status = itemCalls.copyMatching(query as CFDictionary, &result)
         switch status {
         case errSecSuccess: return result as? Data
         case errSecItemNotFound: return nil
@@ -114,7 +141,7 @@ enum KeychainService {
             kSecValueData as String: data,
             kSecAttrAccessible as String: accessibility.attribute,
         ]
-        let status = SecItemAdd(query as CFDictionary, nil)
+        let status = itemCalls.add(query as CFDictionary, nil)
         guard status != errSecSuccess else { return }
         throw isUnavailable(status) ? KeychainError.unavailable(status) : KeychainError.writeFailed(status)
     }
@@ -135,16 +162,16 @@ enum KeychainService {
             kSecValueData as String: data,
             kSecAttrAccessible as String: accessibility.attribute,
         ]
-        let updated = SecItemUpdate(lookup as CFDictionary, changes as CFDictionary)
+        let updated = itemCalls.update(lookup as CFDictionary, changes as CFDictionary)
         if updated == errSecSuccess { return }
         if updated != errSecItemNotFound {
             throw isUnavailable(updated) ? KeychainError.unavailable(updated) : KeychainError.writeFailed(updated)
         }
         let insertion = lookup.merging(changes) { _, new in new }
-        let added = SecItemAdd(insertion as CFDictionary, nil)
+        let added = itemCalls.add(insertion as CFDictionary, nil)
         if added == errSecSuccess { return }
         if added == errSecDuplicateItem {
-            let retried = SecItemUpdate(lookup as CFDictionary, changes as CFDictionary)
+            let retried = itemCalls.update(lookup as CFDictionary, changes as CFDictionary)
             if retried == errSecSuccess { return }
             throw isUnavailable(retried) ? KeychainError.unavailable(retried) : KeychainError.writeFailed(retried)
         }
@@ -159,7 +186,7 @@ enum KeychainService {
             kSecAttrService as String: storageService,
             kSecAttrAccount as String: key,
         ]
-        let status = SecItemDelete(query as CFDictionary)
+        let status = itemCalls.delete(query as CFDictionary)
         guard status != errSecSuccess, status != errSecItemNotFound else { return }
         throw isUnavailable(status) ? KeychainError.unavailable(status) : KeychainError.deleteFailed(status)
     }
@@ -176,7 +203,7 @@ enum KeychainService {
             kSecMatchLimit as String: kSecMatchLimitOne,
         ]
         var result: AnyObject?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        let status = itemCalls.copyMatching(query as CFDictionary, &result)
         guard status == errSecSuccess else {
             if status != errSecItemNotFound {
                 // The account name is omitted, not hashed: it comes from a small fixed dictionary
@@ -206,7 +233,7 @@ enum KeychainService {
             kSecValueData as String: data,
             kSecAttrAccessible as String: accessible,
         ]
-        let status = SecItemAdd(query as CFDictionary, nil)
+        let status = itemCalls.add(query as CFDictionary, nil)
         if status != errSecSuccess {
             PrivacyLog.keychainFailed(.write, status: Int(status))
         }
@@ -241,7 +268,7 @@ enum KeychainService {
             kSecAttrService as String: storageService,
             kSecAttrAccount as String: key,
         ]
-        let status = SecItemDelete(query as CFDictionary)
+        let status = itemCalls.delete(query as CFDictionary)
         return status == errSecSuccess || status == errSecItemNotFound
     }
 }
