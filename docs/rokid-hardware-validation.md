@@ -25,7 +25,12 @@ Use a test scene without people or personal information. Omit callback contents 
       Confirm the app reconnects without Hi Rokid and the card is drawn again. Repeat
       with a Hi Rokid interruption, and check a view can be opened over a resumed one.
 - [ ] Confirm Hi Rokid returns to the app through the app's own scheme (bundle id plus
-      `.rokid`), and that the first view opens with the root node's id set.
+      `.rokid`), and that the first view opens with the root node's id set. If Hi Rokid
+      shows the approval and the app never hears back, record the Hi Rokid version: an
+      older one was reported to open only the callback schemes it declares itself.
+- [ ] After approval, confirm the app reaches Connected within 35 s and a card appears.
+      If it stays on Connecting, record the glasses firmware: the SDK's own Bluetooth
+      link was reported never to become usable on an older SDK.
 - [ ] Confirm a photo arrives (WebP from the glasses, JPEG in the app) the right way up.
 - [ ] Clear the HUD and show a new card straight away, several times. Confirm each card
       appears (a new session opens once the last has finished closing).

@@ -68,8 +68,37 @@ reported as an error, so it fails at once; because the picture could still arriv
 keeps one photo callback, the next photo then waits up to 35 s, as after a timeout.
 
 Keep vendor debug logging off. Never attach callback URLs, tokens or device IDs to reports.
-Check the [hardware procedure](rokid-hardware-validation.md) before release. Confirm
-app identity, permitted scopes and distribution rights with Rokid before shipping.
+Check the [hardware procedure](rokid-hardware-validation.md) before release.
+
+## What Rokid says about permission (read 2026-12-23)
+
+- **No sign-up, key or review for CXR-L.** Rokid's [SDK page](https://developerdoc.rokid.com/sdk)
+  lists CXR-L as publicly available ("integrate it into your App") beside CXR-M, which is
+  "contact business" and not published. No chapter of the CXR-L documentation, in English or
+  Chinese, has an app registration, app key or review step. The approval request the SDK sends
+  Hi Rokid carries the bundle id, app name, scopes, a nonce, a timestamp and the callback, and
+  nothing Rokid issues. The wearer's approval in Hi Rokid is the permission.
+- **No written licence for the SDK.** The CocoaPods entries for RGCxrClient and RGCoreKit say
+  only "Copyright Rokid", and neither archive has a licence file. Rokid's
+  [site terms](https://static.rokidcdn.com/agreement/userConditions.html?lang=en) (2021) keep
+  all its intellectual property and forbid reproducing or distributing it without written
+  permission. Rokid publishes the SDK for use inside other apps, so shipping it in ours is what
+  it is for, but nothing written grants it. One message to developer@rokid.com settles it; ask
+  for 1.1.1.1 in the same message.
+- **Rokid's store agreement does not apply.** The
+  [distribution agreement](https://static.rokidcdn.com/agreement/arstoreDistribution.html?lang=en)
+  covers products offered through Rokid's own AR Store, which this app is not.
+
+## Reports from other developers (not seen by us)
+
+One developer on Rokid's forum (June 2026, RGCxrClient 1.0.1, Hi Rokid 1.8.1, own bundle id, no
+registration) reported two things. Hi Rokid showed the approval but could not return to the app,
+because it only opens callback schemes it declares itself, and it did not declare the SDK's
+default. And after approval the SDK's Bluetooth link to the glasses connected but never became
+usable, so no view opened. Rokid did not answer. The current documentation asks for a scheme no
+other app uses and needs a newer Hi Rokid (1.11.0), so both may be fixed; the hardware procedure
+checks each. The developer's way round the first one was to borrow another app's scheme, which
+this app will not do.
 
 References include the [published podspec](https://cdn.cocoapods.org/Specs/b/d/c/RGCxrClient/1.0.4/RGCxrClient.podspec.json)
 and [Rokid iOS sample](https://rokid-ota.oss-cn-hangzhou.aliyuncs.com/toB/Document/CXR-L/v1.0.4/iOS/ios_cxr_l_sample.zip) (for 1.0.4; the sample for the 1.1 line was not read).

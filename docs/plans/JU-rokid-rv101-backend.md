@@ -55,7 +55,9 @@ Route B depends on Hi Rokid being installed and signed in on the same phone. Tha
 Nothing here has run on an RV101. It was written against Rokid's documentation (editions 1.0.4
 and 1.1.2), the 1.1.1 SDK's interface and Rokid's 1.0.4 sample, with a stand-in for the glasses
 in the unit tests. Approval in Hi Rokid, drawing on the lens, photos, pausing and reconnecting are
-all unproven until someone with the glasses runs `docs/rokid-hardware-validation.md`.
+all unproven until someone with the glasses runs `docs/rokid-hardware-validation.md`. Another
+developer's report (June 2026, older SDK and Hi Rokid) says approval could not return to the app
+and the SDK's Bluetooth link never became usable; see `docs/rokid-rv101.md`.
 
 **SDK version.** The build pins RGCxrClient 1.1.1 (moved from 1.0.4.2 on 2026-12-23), the newest
 public release. Rokid's documentation names 1.1.1.1 for iPhone, from a private CocoaPods source;
@@ -64,8 +66,11 @@ ask Rokid for access with the redistribution question. In 1.1 one session is one
 
 ## Decisions still open
 
-Confirm production eligibility, scopes, application identity and distribution terms with
-Rokid. Neither RGCxrClient nor RGCoreKit ships a privacy manifest, and RGCoreKit uses
+Rokid asks for no registration, key or review for CXR-L, and publishes no licence for the SDK
+(read 2026-12-23, `docs/rokid-rv101.md`): its site terms forbid distributing its software without
+written permission, while its SDK page says to put CXR-L in your own app. Ask Rokid in writing
+(developer@rokid.com) to confirm the SDK may ship inside the app, before a build with it goes to
+testers. Neither RGCxrClient nor RGCoreKit ships a privacy manifest, and RGCoreKit uses
 `UserDefaults`, so the app's own manifest and credits need an entry before release. Verify authorisation, interruption, view lifetime and photos on the RV101. Defer
 native audio, live video and a separate glasses agent until the core path is proven.
 
