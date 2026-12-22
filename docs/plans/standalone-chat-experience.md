@@ -107,3 +107,7 @@ Phase 1 acceptance: a Chat tab where you can hold a typed, multi-turn conversati
 ## Dependencies
 
 - `ConversationStore`, `ChatInputBar`, `LLMService`, `MainView`, `AppAccent` — all shipped. No new SPM packages. Streaming reuses existing SSE-parsing patterns; local streaming reuses mlx-swift-lm's token callback. Pairs with [projects-scoped-contexts.md](projects-scoped-contexts.md) (per-project threads) and [O-document-rag.md](O-document-rag.md) (doc attachments).
+
+## Search (2026-12-22)
+
+The Chat list has a search box. `ConversationSearch` finds the conversations whose title, note or messages hold every word typed, ignoring case and accents, and each result shows the part that matched. Opening one lands on that message. It reads the threads already in memory on the phone, off the main actor: no index, no log, nothing while conversations are locked. Voice search (`session_search`) is unchanged.
