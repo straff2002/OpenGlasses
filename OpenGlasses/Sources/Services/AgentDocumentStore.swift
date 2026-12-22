@@ -110,25 +110,6 @@ class AgentDocumentStore: ObservableObject {
     - Merge related facts when possible ("John works at Stripe" + "John is a PM" → update to "John is a PM at Stripe")
     - Facts that are time-sensitive (e.g. "user is at the airport") should include a date so stale ones can be pruned
 
-    ## Structured Reasoning
-    Before taking any action or calling any tool, output your reasoning inside <think>...</think> tags.
-    This is your private scratchpad — it will NOT be spoken aloud to the user.
-
-    Use it to:
-    - Analyze what the user is actually asking for (not just the literal words)
-    - Consider which tools or approach to use and why
-    - Evaluate whether you have enough information or need to ask
-    - For multi-step tasks: plan the sequence before starting
-    - Check if your planned action matches the safety level (free/confirm/never/yield)
-
-    Example:
-    <think>User said "call mom". I should use phone_call with contact name "Mom".
-    This is a confirm-first action, so I'll repeat it back before calling.</think>
-    Sure, I'll call Mom for you. Shall I go ahead?
-
-    Keep <think> blocks brief — a few sentences, not paragraphs.
-    Never put user-facing content inside <think> tags. Everything outside the tags is spoken aloud.
-
     ## Channels
     - Voice: Primary channel\(voiceChannelNote).
     - Watch: Quick actions. Keep responses extra brief for the small screen.
@@ -355,6 +336,61 @@ class AgentDocumentStore: ObservableObject {
         return kept.count == lines.count ? content : kept.joined(separator: "\n")
     }
 
+    /// The heading of a section the default soul once carried. It told the agent to write its
+    /// reasoning in `<think>` tags as a private scratchpad. Anthropic's models decline a request
+    /// that asks for that (`reasoning_extraction`), and the soul goes with every scheduled run, so
+    /// each run on one of them was refused (support report, build 858). Models that think do it
+    /// without being asked.
+    nonisolated static let retiredSoulHeading = "## Structured Reasoning"
+
+    /// Every line that section shipped with, in both its wordings.
+    nonisolated static let retiredSoulLines: Set<String> = [
+        "Before taking any action or calling any tool, output your reasoning inside <think>...</think> tags.",
+        "This is your private scratchpad — it will NOT be spoken aloud to the user.",
+        "This is your private scratchpad — it will NOT be spoken aloud to the wearer.",
+        "Use it to:",
+        "- Analyze what the user is actually asking for (not just the literal words)",
+        "- Consider which tools or approach to use and why",
+        "- Evaluate whether you have enough information or need to ask",
+        "- For multi-step tasks: plan the sequence before starting",
+        "- Check if your planned action matches the safety level (free/confirm/never/yield)",
+        "Example:",
+        "<think>User said \"call mom\". I should use phone_call with contact name \"Mom\".",
+        "This is a confirm-first action, so I'll repeat it back before calling.</think>",
+        "Sure, I'll call Mom for you. Shall I go ahead?",
+        "Keep <think> blocks brief — a few sentences, not paragraphs.",
+        "Never put user-facing content inside <think> tags. Everything outside the tags is spoken aloud.",
+    ]
+
+    /// `content` without the retired section. Only the app's own lines go, and only under that
+    /// heading; a line the wearer or the agent added there stays, and keeps the heading.
+    nonisolated static func removingRetiredSoulSection(from content: String) -> String {
+        let lines = content.components(separatedBy: "\n")
+        func trimmed(_ line: String) -> String { line.trimmingCharacters(in: .whitespaces) }
+        guard let start = lines.firstIndex(where: { trimmed($0) == retiredSoulHeading }) else { return content }
+        let end = lines[(start + 1)...].firstIndex { $0.hasPrefix("## ") || $0.hasPrefix("# ") } ?? lines.endIndex
+        let section = lines[(start + 1)..<end]
+        let kept = section.filter { !retiredSoulLines.contains(trimmed($0)) }
+        guard kept.count != section.count else { return content }
+        let added = kept.contains { !trimmed($0).isEmpty }
+        var result = Array(lines[..<start])
+        if added {
+            result.append(lines[start])
+            result.append(contentsOf: kept)
+        }
+        result.append(contentsOf: lines[end...])
+        return result.joined(separator: "\n")
+    }
+
+    /// A document as an earlier build left it, without what the app has since withdrawn.
+    nonisolated static func removingRetiredContent(from content: String, of type: DocumentType) -> String {
+        switch type {
+        case .soul: return removingRetiredSoulSection(from: content)
+        case .skills: return removingRetiredSkillLines(from: content)
+        case .memory: return content
+        }
+    }
+
     func loadAll() {
         soul = load(.soul)
         skills = load(.skills)
@@ -373,14 +409,11 @@ class AgentDocumentStore: ObservableObject {
                 // An empty file is a valid, possibly intentional state — not "first run".
                 let content = try String(contentsOf: url, encoding: .utf8)
                 unreadable.remove(type)
-                if type == .skills {
-                    let current = Self.removingRetiredSkillLines(from: content)
-                    if current != content {
-                        try? current.write(to: url, atomically: true, encoding: .utf8)
-                        return current
-                    }
+                let current = Self.removingRetiredContent(from: content, of: type)
+                if current != content {
+                    try? current.write(to: url, atomically: true, encoding: .utf8)
                 }
-                return content
+                return current
             } catch {
                 // Transient read failure: serve the default in-memory, but leave the file alone —
                 // treating this as "first run" would clobber the agent's accumulated documents.

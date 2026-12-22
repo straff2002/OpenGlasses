@@ -137,6 +137,14 @@ enum AnthropicReply {
         return .answered
     }
 
+    /// Why a declined reply was declined: `stop_details.category` (`cyber`, `reasoning_extraction`,
+    /// …), an open list. `uncategorised` when the provider names none, which it may never do. The
+    /// `explanation` beside it is prose and is not read.
+    static func refusalCategory(stopReason: String?, stopDetails: Any?) -> String? {
+        guard stopReason == "refusal" else { return nil }
+        return (stopDetails as? [String: Any])?["category"] as? String ?? "uncategorised"
+    }
+
     /// The text of a one-shot reply's body, or nil when the body is not an answer: unreadable,
     /// declined, or empty.
     static func oneShotText(from data: Data) -> String? {
