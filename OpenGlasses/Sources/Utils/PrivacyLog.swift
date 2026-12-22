@@ -2398,6 +2398,10 @@ enum PrivacyLog {
         case glasses, watch, carPlay, liveActivity, hud, nowPlaying, sdk
         /// Plan MZ: the smart ring.
         case ring
+        /// Plan OF: a Bluetooth controller. `connected` / `disconnected` with how many there are,
+        /// and `commandHandled` for a button that has an action (`command`: the button, `state`:
+        /// what it did). A key with no action is never logged.
+        case controller
     }
 
     enum DeviceEvent: String {
@@ -2488,7 +2492,7 @@ enum PrivacyLog {
         /// `closeUp`, `zoomed`, `rows`, `reading`, `cue`), and `reason` = `openingPress` when a
         /// stray first press on Rows or Read it opened the close-up instead (`LensOpeningPress`).
         /// `lensPageShown` is a frame handed to the lens: its view in `state`, `detail` = `band`
-        /// for one a band swipe drew. Case names only — never a label, the page or its text.
+        /// for one a band swipe drew, `controller` for one a controller's arrow did. Case names only — never a label, the page or its text.
         case lensPagePressed, lensPageShown
         /// Plan JV P1, voice invocations (flagged TestFlight builds only). `voiceInvocationStream`
         /// is a per-device stream starting, failing to start or stopping (`state`: `started`,

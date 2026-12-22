@@ -23,6 +23,8 @@ enum SupportPhoneLine: CaseIterable {
     case goals, cards, scenarios
     /// The open job's number.
     case openJob
+    /// Plan OF: connected controllers, by the product names they give.
+    case controllers
 }
 
 extension AppBuildIdentity {
@@ -123,6 +125,11 @@ extension AppState {
         case .openJob:
             guard let job = FieldSessionService.shared.activeSession, job.endedAt == nil else { return [] }
             return ["Job open: \(job.jobReference.map { "Job \($0)" } ?? JobTabModel.noJobNumber)"]
+        case .controllers:
+            // Plan OF §7: each connected controller's product name, category and element count, the
+            // buttons the wearer changed, and what the last few presses did. Never an identifier,
+            // a keyboard's name, or a key with no action.
+            return controllerInput.reportLines
         }
     }
 

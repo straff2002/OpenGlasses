@@ -237,6 +237,9 @@ struct SettingsIndexDestinationScreen: View {
         case .agenticFeatures:
             return AnyView(AgenticFeaturesView(agentDocs: appState.agentDocs, localLLM: appState.localLLMService)
                 .environmentObject(appState))
+        // Voice & Triggers
+        case .buttonsAndGestures:
+            return AnyView(ButtonsAndGesturesView(appState: appState))
         // Everyday
         case .memory:
             return AnyView(MemoryView(model: appState.memoryFacts.makeScreenModel()))

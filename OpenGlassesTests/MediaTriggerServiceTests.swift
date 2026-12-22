@@ -416,6 +416,25 @@ final class MediaTriggerServiceTests: XCTestCase {
         service.stop()
     }
 
+    /// Plan OF §4: a controller's button that also sends a media key has already acted.
+    func testATapAControllerAlreadyActedOnIsDropped() {
+        let service = makeService(debounce: 0)
+        var asked: [TimeInterval] = []
+        var admits = false
+        service.admitsTap = { asked.append($0); return admits }
+        var fired: [TempleGesture] = []
+        service.onGesture = { gesture, _ in fired.append(gesture) }
+        service.start()
+        world.now = 5
+        XCTAssertNil(service.handleRemoteCommand(.togglePlayPause))
+        XCTAssertEqual(asked, [5], "asked with this service's own clock")
+        admits = true
+        world.now = 10
+        XCTAssertEqual(service.handleRemoteCommand(.togglePlayPause), .one)
+        XCTAssertEqual(fired, [.one])
+        service.stop()
+    }
+
     func testDebounceDropsRapidRepeats() {
         let service = makeService(debounce: 2.0)
         var fired = 0

@@ -364,6 +364,25 @@ final class LensBandNavTests: XCTestCase {
         XCTAssertEqual(stats.presses, 1, "a swipe is counted on its own, not as a press")
     }
 
+    /// Plan OF §3: a controller's arrows turn the view as swipes do, and aren't counted as swipes.
+    func testAControllersArrowsTurnTheViewWithoutCountingAsSwipes() async throws {
+        let rig = makeRig(marked: true)
+        XCTAssertFalse(rig.session.handleController(.next), "no page on the lens")
+        rig.session.stage([cited(page: 3)])
+        await drain(rig)
+        XCTAssertFalse(rig.session.handleController(.next), "the only page")
+        XCTAssertFalse(rig.session.handleController(.scrollDown), "the whole page doesn't scroll")
+        XCTAssertTrue(rig.session.handle(.closeUp))
+        await drain(rig)
+        rig.clock.advance()
+        XCTAssertTrue(rig.session.handleController(.next))
+        XCTAssertFalse(rig.session.handleController(.previous), "one send at a time, as for the band")
+        await drain(rig)
+        XCTAssertEqual(rig.session.shownState?.closeUp?.only, .right)
+        let stats = rig.session.stats["metaRayBan"]
+        XCTAssertEqual([stats.bandSwipes, stats.bandHalves, stats.bandNothingToDo, stats.bandDropped], [0, 0, 0, 0])
+    }
+
     func testABurstOfSwipesSendsOnce() async throws {
         let rig = makeRig(marked: true)
         rig.session.stage([cited(page: 3)])
