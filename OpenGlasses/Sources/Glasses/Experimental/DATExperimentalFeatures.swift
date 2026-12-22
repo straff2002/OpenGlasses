@@ -93,7 +93,18 @@ enum DATExperimentalFeatures {
         let captureButton = CaptureButtonTalkService(
             source: MetaInputsSource(purpose: .captureButton),
             isEnabled: { DATExperimentalPolicy.current(.captureButtonTalk) == .runs },
-            ledger: .shared)
+            ledger: .shared,
+            sessionShared: { DeviceSessionCoordinator.shared.isShared },
+            worn: { [weak appState] in appState?.glassesService.isWorn },
+            otherAppPlaying: {
+                guard AVAudioSession.sharedInstance().isOtherAudioPlaying else { return false }
+                let music = MediaPlayerLibrary()
+                return !(music.isAnswering && music.isPlaying)
+            },
+            tapAction: { [weak appState] in
+                SessionTapPolicy.action(templeTapsHeld: appState?.mediaTrigger.isClaimed ?? false,
+                                        map: Config.templeGestureMap)
+            })
         captureButton.performer = appState
         captureButtonTalk = captureButton
         let motion = MotionProbe(

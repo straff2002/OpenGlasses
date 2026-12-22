@@ -290,6 +290,16 @@ obscuring the capture LED. Face recognition was removed for the first reason (20
 feature that would identify a person from what the glasses see or hear needs Meta's written
 exception before it is built, not after.
 
+## The glasses keep two touchpad gestures while a session runs
+
+Meta's Inputs guide (read 2026-12-22): while any `DeviceSession` runs and the lens shows nothing
+interactive, a one-finger tap pauses or resumes the **session** and tap and hold stops it. The app is
+never sent either, and the phone's player no longer gets the tap. So a feature that keeps a session
+open takes play/pause away from the wearer. The capture button's channel answers its own session's
+`paused` with what the tap would have done and `resume()` (`SessionTapPolicy`, Plan
+[OD](../../docs/plans/OD-capture-button-to-talk.md)); any new standing session needs the same answer.
+Not yet confirmed on our glasses.
+
 ## Field reports (Meta's issue trackers, not yet seen on our hardware — checked 2026-11-13)
 
 Treat these as likely causes when a device report matches, and confirm on GiPhone before building

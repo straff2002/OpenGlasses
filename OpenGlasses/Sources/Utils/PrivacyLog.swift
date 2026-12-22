@@ -2526,8 +2526,11 @@ enum PrivacyLog {
         /// Inputs opening or closing as `lensBandChannel` does (`state`: `active`, `failed`,
         /// `ended`; `reason`: the failure's case, or `sessionEnded` / `inputsEnded`);
         /// `captureButtonPress` a press (`state`: `shortPress` / `doublePress` / `hold`, `reason`:
-        /// what it did, as the temple taps log it). Case names only.
-        case captureButtonChannel, captureButtonPress
+        /// what it did, as the temple taps log it). `captureButtonSession` is the channel's session
+        /// pausing or carrying on (`state`: `paused` / `started`), which is how a touchpad tap
+        /// shows, and `captureButtonTap` what the pause came to (`state`: the effect, or `left.`
+        /// and why). Case names only.
+        case captureButtonChannel, captureButtonPress, captureButtonSession, captureButtonTap
         /// Plan MZ, the smart ring. `ringPaired` (`success` false when the ring was found through
         /// another app's connection), `ringForgotten`, `ringSynced`, `ringStepSkipped` (`state`: the
         /// sync step's name), `ringStoredHistory` (`count`: chunks, `success`: the end marker came),

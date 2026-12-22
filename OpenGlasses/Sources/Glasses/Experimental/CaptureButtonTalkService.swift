@@ -18,12 +18,21 @@ import Foundation
 /// - **A failed or ended channel is not asked for again for the same connection**, so a pair that
 ///   refuses Inputs costs one attempt a connection. The wearer switching it off and on again asks
 ///   again.
+/// - **A tap still plays and pauses music.** The session this keeps open takes the wearer's
+///   single tap (the glasses pause the session with it), so a pause of a session only this channel
+///   uses is answered with what the tap would have done and a resume (`SessionTapPolicy`).
 @MainActor
 final class CaptureButtonTalkService {
     private let source: InputsSource
     private let isEnabled: () -> Bool
     private let loadMap: () -> CaptureButtonMap
     private let ledger: CaptureButtonLedger
+    /// What `SessionTapPolicy` reads beside the session's own state.
+    private let sessionShared: () -> Bool
+    private let worn: () -> Bool?
+    private let otherAppPlaying: () -> Bool
+    private let tapAction: () -> TempleAction
+    private let sleep: (Duration) async -> Void
     /// Who resolves and carries out a press: `AppState` in the app.
     weak var performer: TempleActionPerforming?
 
@@ -42,15 +51,27 @@ final class CaptureButtonTalkService {
     /// Bumped at every open and every stop, so a late callback from an old channel is ignored.
     private var run = 0
     private var listening = false
+    private var sessionPaused = false
+    private var tapTask: Task<Void, Never>?
 
     init(source: InputsSource,
          isEnabled: @escaping () -> Bool,
          loadMap: @escaping () -> CaptureButtonMap = { CaptureButtonMapStore().load() },
-         ledger: CaptureButtonLedger) {
+         ledger: CaptureButtonLedger,
+         sessionShared: @escaping () -> Bool,
+         worn: @escaping () -> Bool?,
+         otherAppPlaying: @escaping () -> Bool,
+         tapAction: @escaping () -> TempleAction,
+         sleep: @escaping (Duration) async -> Void = { try? await Task.sleep(for: $0) }) {
         self.source = source
         self.isEnabled = isEnabled
         self.loadMap = loadMap
         self.ledger = ledger
+        self.sessionShared = sessionShared
+        self.worn = worn
+        self.otherAppPlaying = otherAppPlaying
+        self.tapAction = tapAction
+        self.sleep = sleep
     }
 
     /// A channel is open or being opened.
@@ -121,6 +142,47 @@ final class CaptureButtonTalkService {
         return outcome
     }
 
+    /// The session under the channel paused or carried on. A pause is read once it has settled.
+    private func sessionPauseChanged(_ paused: Bool) {
+        sessionPaused = paused
+        PrivacyLog.device(.glasses, .captureButtonSession, state: PrivacyToken(paused ? "paused" : "started"))
+        guard paused else { return }
+        ledger.noteSessionPause()
+        let thisRun = run
+        tapTask?.cancel()
+        tapTask = Task { @MainActor [weak self, sleep] in
+            await sleep(SessionTapPolicy.settleDelay)
+            guard !Task.isCancelled, let self, self.run == thisRun else { return }
+            self.tapTask = nil
+            await self.answerSessionPause()
+        }
+    }
+
+    /// The wearer's tap, if that is what paused the session: let the session carry on, and do what
+    /// the tap would have done, exactly as a temple tap set to it does.
+    private func answerSessionPause() async {
+        let decision = SessionTapPolicy.decide(.init(
+            sessionShared: sessionShared(), stillPaused: sessionPaused, worn: worn(),
+            otherAppPlaying: otherAppPlaying()))
+        if decision.resumesSession { channel?.resumeSession() }
+        guard let performer else { return }
+        let tap: CaptureButtonLedger.Tap
+        switch decision {
+        case .leave(let reason):
+            tap = .left(reason)
+        case .answerTap:
+            tap = .resolved(TempleActionResolver.resolve(action: tapAction(), context: performer.templeContext()))
+        }
+        ledger.noteTap(tap)
+        PrivacyLog.device(.glasses, .captureButtonTap, state: PrivacyToken(tap.token))
+        switch tap {
+        case .resolved(let outcome): await TempleGestureDispatcher.carryOut(outcome, with: performer)
+        // The tap was heard and can't be obeyed; the other reasons were not a tap for the app.
+        case .left(.otherAppPlaying): performer.playTempleEarcon(.refused)
+        case .left: break
+        }
+    }
+
     private func open(deviceId id: String) {
         run += 1
         let thisRun = run
@@ -153,6 +215,9 @@ final class CaptureButtonTalkService {
     private func stop() {
         run += 1
         openTask = nil
+        tapTask?.cancel()
+        tapTask = nil
+        sessionPaused = false
         channel?.stop()
         channel = nil
         deviceId = nil
@@ -203,6 +268,10 @@ final class CaptureButtonTalkService {
             onInputsEnded: { [weak self] in
                 guard let self, self.run == thisRun else { return }
                 self.ended(.inputsEnded)
+            },
+            onSessionPaused: { [weak self] paused in
+                guard let self, self.run == thisRun else { return }
+                self.sessionPauseChanged(paused)
             })
     }
 }
