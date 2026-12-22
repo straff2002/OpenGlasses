@@ -39,13 +39,19 @@ struct RingTriggerSetting: Equatable, Sendable {
     /// Decision 8: on once a ring is paired, and a clench starts the assistant listening.
     static let recommended = RingTriggerSetting(enabled: true, action: .startTalking)
 
-    /// An action that takes a picture or starts a recording needs a double clench, so a stray hand
-    /// movement never takes one; everything else takes a single.
+    static let enabledKey = "ringTriggerEnabled"
+    static let actionKey = "ringTriggerAction"
+
+    /// The stored setting. A missing key reads as recommended, an unknown action as `.nothing`.
+    static func load(from defaults: UserDefaults = .standard) -> RingTriggerSetting {
+        RingTriggerSetting(
+            enabled: defaults.object(forKey: enabledKey) as? Bool ?? recommended.enabled,
+            action: defaults.string(forKey: actionKey).map(TempleAction.init(rawValue:)) ?? recommended.action)
+    }
+
+    /// The shared rule for a camera action (`InputTriggerPolicy`): on the ring, a double clench.
     static func needsDoubleClench(_ action: TempleAction) -> Bool {
-        switch action {
-        case .photoDescribe, .photoToCameraRoll, .toggleRecording, .talkAboutView: return true
-        default: return false
-        }
+        InputTriggerPolicy.needsDeliberateGesture(action)
     }
 
     var needsDoubleClench: Bool { Self.needsDoubleClench(action) }
@@ -53,58 +59,28 @@ struct RingTriggerSetting: Equatable, Sendable {
 
 /// From a clench to an action, or to the reason nothing happens (Plan MZ §8). Pure.
 ///
-/// The order: the trigger must be on; a photo action waits for a double; then the alternative
-/// triggers' `TriggerGate` with its 2 s debounce and suppression while the assistant is listening,
-/// speaking or in a live session. What it returns is resolved by `TempleActionResolver` and carried
-/// out by the same performer the temple taps use.
+/// The trigger must be on, and the clench is read as a single or a double; the rest is the shared
+/// `InputTriggerEngine` under the ring's policy: a photo action waits for a double, nothing fires
+/// while the assistant is listening, speaking or in a live session, then a 2 s debounce.
 struct RingTriggerEngine: Equatable, Sendable {
 
-    enum Decision: Equatable, Sendable {
-        case fire(TempleAction)
-        case ignored(Reason)
-    }
-
-    enum Reason: String, Equatable, Sendable {
-        /// The trigger is off.
-        case off
-        /// A single clench for an action that needs a double. Silent: it may be the first half.
-        case awaitingDouble
-        /// Within the debounce window of the last fire.
-        case debounced
-        /// The assistant is listening, speaking or in a live session.
-        case suppressed
-    }
-
-    static let debounceInterval: TimeInterval = 2
+    typealias Decision = InputTriggerEngine.Decision
+    typealias Reason = InputTriggerEngine.Reason
 
     private(set) var classifier = RingClenchClassifier()
-    private(set) var gate = TriggerGate(debounceInterval: RingTriggerEngine.debounceInterval,
-                                        minimumConfidence: 0)
-
-    /// Whether the assistant's state keeps a clench from firing.
-    static func isSuppressed(_ activity: TempleContext.Activity) -> Bool {
-        switch activity {
-        case .listening, .speaking, .liveSession: return true
-        case .standby, .thinking, .busy: return false
-        }
-    }
+    private(set) var engine = InputTriggerEngine(policy: .ring)
 
     mutating func handleClench(at now: Date, setting: RingTriggerSetting,
                                activity: TempleContext.Activity) -> Decision {
         guard setting.enabled else { return .ignored(.off) }
         let clench = classifier.classify(at: now)
-        if setting.needsDoubleClench, clench != .double { return .ignored(.awaitingDouble) }
-        let suppressed = Self.isSuppressed(activity)
-        if suppressed { return .ignored(.suppressed) }
-        guard gate.shouldFire(at: now.timeIntervalSinceReferenceDate, suppressed: false) else {
-            return .ignored(.debounced)
-        }
-        return .fire(setting.action)
+        return engine.handle(setting.action, deliberate: clench == .double,
+                             at: now.timeIntervalSinceReferenceDate, activity: activity)
     }
 
     mutating func reset() {
         classifier.reset()
-        gate.reset()
+        engine.reset()
     }
 }
 
