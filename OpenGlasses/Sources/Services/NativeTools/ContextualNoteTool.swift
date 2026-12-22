@@ -31,8 +31,8 @@ struct ContextualNoteTool: NativeTool {
             }
             let tagsString = args["tags"] as? String ?? ""
             let tags = tagsString.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
-            let currentLoc = await MainActor.run { locationService.currentLocation }
-            let locationContext = await MainActor.run { locationService.locationContext }
+            let currentLoc = await MainActor.run { locationService.recentFix() }
+            let locationContext = await MainActor.run { locationService.recentPlaceLabel }
 
             let note = ContextualNote(
                 id: UUID().uuidString,

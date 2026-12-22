@@ -155,7 +155,8 @@ final class GeofenceTool: NativeTool, @unchecked Sendable {
             }
             latitude = location.coordinate.latitude
             longitude = location.coordinate.longitude
-        } else if let currentLoc = await MainActor.run(body: { locationService.currentLocation }) {
+        } else if let currentLoc = await locationService.awaitFix(timeout: 2.0) {
+            if let refusal = LocationFreshness.refusalForHere(currentLoc) { return "I haven't set that reminder. \(refusal)" }
             // Use current location if no coordinates or address provided
             latitude = currentLoc.coordinate.latitude
             longitude = currentLoc.coordinate.longitude
