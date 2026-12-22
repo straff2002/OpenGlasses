@@ -57,7 +57,7 @@ final class HermesBridgeService: ObservableObject {
     private var queryInFlight = false
     /// Seconds a query may wait for `response` — agentic turns can be slow
     /// (tools, vision), so this is generous.
-    private let queryTimeout: TimeInterval = 120
+    private let queryTimeout: TimeInterval
 
     /// Hermes is on, Agent Mode is on, and the connection kind is the bridge script — the only
     /// kind that holds a socket. Every launch-time and settings `connect()` is gated on this.
@@ -65,10 +65,12 @@ final class HermesBridgeService: ObservableObject {
         Config.hermesBridgeEnabled && Config.agentModeEnabled && Config.hermesConnectionKind == .bridgeScript
     }
 
-    /// The socket factory is the only seam: production dials a `URLSessionWebSocketTask`, a test
-    /// scripts frames.
-    init(socketFactory: @escaping HermesSocketFactory = URLSessionHermesSocket.make) {
+    /// Two seams: production dials a `URLSessionWebSocketTask` and waits two minutes for an answer;
+    /// a test scripts frames and waits a fraction of a second.
+    init(socketFactory: @escaping HermesSocketFactory = URLSessionHermesSocket.make,
+         queryTimeout: TimeInterval = 120) {
         self.socketFactory = socketFactory
+        self.queryTimeout = queryTimeout
     }
 
     // MARK: - Connection
