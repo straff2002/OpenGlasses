@@ -38,7 +38,8 @@ struct AnswerSoundGate: Equatable {
     /// The wearer's words were taken, or work on their request began.
     mutating func requestBegan() { isOwed = true }
 
-    /// The request ended without a spoken reply: the done tone, or the end of the conversation.
+    /// The done tone took the reply's place. The end of a conversation doesn't close it: a
+    /// push-to-talk conversation ends before its reply arrives.
     mutating func close() { isOwed = false }
 
     /// A line is about to be heard. True for the first reply of a request, and only then.
