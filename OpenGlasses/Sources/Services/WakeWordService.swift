@@ -41,7 +41,9 @@ class WakeWordService: NSObject, ObservableObject {
     /// Whether silence was already reported (prevents repeated callbacks).
     private var silenceReported: Bool = false
 
-    private var audioEngine: AVAudioEngine?
+    private var audioEngine: AVAudioEngine? {
+        didSet { if oldValue !== audioEngine { AudioEngineRetirement.retire(oldValue) } }
+    }
     /// Set before an *intentional* recognition cancel (e.g. pausing the wake-word task so
     /// only the buffer forwarder feeds TranscriptionService). Tells `handleRecognitionResult`
     /// to ignore the resulting cancellation error instead of auto-restarting a competing recognizer.
