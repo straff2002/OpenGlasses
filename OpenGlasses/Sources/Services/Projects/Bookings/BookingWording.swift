@@ -82,17 +82,61 @@ enum BookingWording {
         return time.timeZone == nil ? String(localized: "local time, zone not known") : String(localized: "local time")
     }
 
-    /// The line under a booking's title: when it starts, and the stop that day.
+    /// The line under a booking's title: who it is for when that was typed, when it starts, and the
+    /// stop that day.
     static func detail(_ booking: TourBooking, stopTitle: String?) -> String {
-        let when = time(booking.startsAt)
+        let when = [booking.traveller, time(booking.startsAt)].compactMap { $0 }.joined(separator: " · ")
         guard let stopTitle else { return String(localized: "\(when) · on no stop's day") }
         return "\(when) · \(stopTitle)"
     }
 
+    /// The title with who it is for before it, "Mum: ZQ 481 · LWM → KVR".
+    static func named(_ booking: TourBooking) -> String { forTraveller(booking.traveller, title(booking)) }
+
+    static func forTraveller(_ traveller: String?, _ words: String) -> String {
+        traveller.map { "\($0): \(words)" } ?? words
+    }
+
+    /// What is different in `new`, for the review of an update: "ZQ 481 now lands Tue 12 May, 16:50."
+    /// A changed time is said; anything else is said as changed details.
+    static func change(from old: TourBooking, to new: TourBooking, locale: Locale = .current) -> String {
+        let what = new.flight?.designator ?? title(new)
+        var sentences: [String] = []
+        if new.kind == old.kind {
+            if TourFile.BookingClock(new.startsAt) != TourFile.BookingClock(old.startsAt) {
+                let when = time(new.startsAt, locale: locale)
+                switch new.details {
+                case .flight, .groundTransport: sentences.append(String(localized: "\(what) now leaves \(when).", comment: "A flight or train, then a day and time."))
+                case .stay: sentences.append(String(localized: "Check-in at \(what) is now \(when).", comment: "A hotel, then a day and time."))
+                case .ticket: sentences.append(String(localized: "\(what) is now \(when).", comment: "An event, then a day and time."))
+                }
+            }
+            if let end = new.endsAt, old.endsAt.map({ TourFile.BookingClock($0) }) != TourFile.BookingClock(end) {
+                let when = time(end, locale: locale)
+                switch new.details {
+                case .flight: sentences.append(String(localized: "\(what) now lands \(when).", comment: "A flight, then a day and time."))
+                case .stay: sentences.append(String(localized: "Check-out from \(what) is now \(when).", comment: "A hotel, then a day and time."))
+                case .groundTransport, .ticket: sentences.append(String(localized: "\(what) now arrives \(when).", comment: "A train, then a day and time."))
+                }
+            }
+        }
+        return sentences.isEmpty ? String(localized: "The details of \(what) are different.", comment: "A flight, hotel, train or event whose details changed.")
+            : sentences.joined(separator: " ")
+    }
+
     // MARK: - Prompt (English, like the rest of the prompt)
 
-    /// "flight ZQ 481, 09:00 from LWM (terminal I), lands 10:40 local". No reference, no seat.
+    /// "flight ZQ 481, 09:00 from LWM (terminal I), lands 10:40 local, for "Mum"". No reference, no seat.
     static func promptPhrase(_ booking: TourBooking) -> String {
+        tripPhrase(booking) + forWhom(booking)
+    }
+
+    /// ", for "Mum"", or nothing when nobody is named.
+    static func forWhom(_ booking: TourBooking) -> String {
+        booking.traveller.map { ", for \"\(quotedFree($0))\"" } ?? ""
+    }
+
+    private static func tripPhrase(_ booking: TourBooking) -> String {
         switch booking.details {
         case .flight(let flight):
             var phrase = "flight \(flight.designator)"
@@ -142,7 +186,7 @@ enum BookingWording {
     }
 
     /// Imported text inside the prompt's quotes cannot close them.
-    private static func quotedFree(_ text: String) -> String {
+    static func quotedFree(_ text: String) -> String {
         text.replacingOccurrences(of: "\"", with: "'")
     }
 }

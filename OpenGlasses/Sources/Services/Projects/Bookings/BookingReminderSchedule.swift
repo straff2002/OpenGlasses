@@ -49,7 +49,7 @@ struct BookingReminder: Equatable, Sendable {
     let kind: Kind
     let tourId: String
     let tourName: String
-    let text: String
+    var text: String
     /// The moment it is due. For a time whose zone isn't known this is read on the phone's clock.
     let fireAt: Date
     /// What a notification fires on: a moment when the zone is known, else a time on whichever clock
@@ -81,7 +81,10 @@ struct BookingReminder: Equatable, Sendable {
 ///   flight leaves waits until 07:00 (checking in) or comes at 20:00 the evening before (the airport,
 ///   and a check-in with too little time left by the morning).
 /// - **Connections:** a flight leaving the airport another of the tour's flights has just landed at
-///   has no airport reminder, and no check-in of its own when both are on one booking reference.
+///   has no airport reminder, and no check-in of its own when both are on one booking reference. A
+///   flight for somebody else is never a connection.
+/// - **Several travellers:** a reminder starts with who it is for, when that was typed. People on the
+///   same flight have one reminder between them.
 enum BookingReminderSchedule {
 
     static let identifierPrefix = "trip-booking."
@@ -107,22 +110,43 @@ enum BookingReminderSchedule {
                           airports: AirportTable = .bundled, locale: Locale = .current) -> [BookingReminder] {
         guard settings.enabled else { return [] }
         var all: [BookingReminder] = []
+        var travellers: [String: [String?]] = [:]
+        func key(_ reminder: BookingReminder) -> String {
+            "\(reminder.kind.rawValue)|\(reminder.fireAt.timeIntervalSince1970)|\(reminder.text)"
+        }
         for tour in tours {
             for booking in tour.bookings {
+                let made: [BookingReminder]
                 switch booking.details {
                 case .flight(let flight):
-                    all += flightReminders(booking, flight, tour: tour, settings: settings, phone: phone,
+                    made = flightReminders(booking, flight, tour: tour, settings: settings, phone: phone,
                                            airports: airports, locale: locale)
                 case .stay(let stay):
-                    all += stayReminders(stay, tour: tour, settings: settings, phone: phone, locale: locale)
+                    made = stayReminders(stay, tour: tour, settings: settings, phone: phone, locale: locale)
                 case .groundTransport, .ticket:
-                    break
+                    made = []
                 }
+                for reminder in made { travellers[key(reminder), default: []].append(booking.traveller) }
+                all += made
             }
         }
         var seen: Set<String> = []
         return all.sorted { $0.fireAt != $1.fireAt ? $0.fireAt < $1.fireAt : $0.text < $1.text }
-            .filter { seen.insert("\($0.kind.rawValue)|\($0.fireAt.timeIntervalSince1970)|\($0.text)").inserted }
+            .filter { seen.insert(key($0)).inserted }
+            .map { reminder in
+                var named = reminder
+                named.text = BookingWording.forTraveller(who(travellers[key(reminder)] ?? []), reminder.text)
+                return named
+            }
+    }
+
+    /// The people one reminder is for, "Mum, Kids", or nil when one of its bookings doesn't say: that
+    /// one is the wearer's own.
+    private static func who(_ travellers: [String?]) -> String? {
+        let named = travellers.compactMap { $0 }
+        guard !named.isEmpty, named.count == travellers.count else { return nil }
+        var seen: Set<String> = []
+        return named.filter { seen.insert($0.lowercased()).inserted }.joined(separator: ", ")
     }
 
     /// The reminders a notification should be waiting for: the next ones, up to `waitingLimit`.
@@ -197,7 +221,7 @@ enum BookingReminderSchedule {
         guard let flight = booking.flight,
               let departs = Clock(flight.departure, phone: phone).moment(flight.departure) else { return nil }
         return tour.bookings.first { other in
-            guard other.id != booking.id, let before = other.flight, before.arrivalAirport == flight.departureAirport,
+            guard other.id != booking.id, other.isForSamePerson(as: booking), let before = other.flight, before.arrivalAirport == flight.departureAirport,
                   let arrival = before.arrival, let lands = Clock(arrival, phone: phone).moment(arrival) else { return false }
             let wait = departs.timeIntervalSince(lands)
             return wait >= 0 && wait <= connectionWindow
@@ -244,6 +268,15 @@ enum BookingReminderSchedule {
                        phone: TimeZone, airports: AirportTable = .bundled) -> TripTravel {
         guard settings.enabled else { return TripTravel() }
         var travel = TripTravel()
+        /// Everyone on each flight, and the flights already in the list: one flight is left for once.
+        var travellers: [String: [String?]] = [:]
+        var listed: Set<String> = []
+        func key(_ flight: TourBooking.Flight) -> String {
+            "\(flight.designator)|\(flight.departureAirport)|\(flight.departure.dayString)"
+        }
+        for booking in tours.flatMap(\.bookings) {
+            if let flight = booking.flight { travellers[key(flight), default: []].append(booking.traveller) }
+        }
         for tour in tours {
             for booking in tour.bookings {
                 guard let flight = booking.flight else { continue }
@@ -251,10 +284,11 @@ enum BookingReminderSchedule {
                 guard connectingFlight(to: booking, in: tour, phone: phone) == nil,
                       let departs = Clock(flight.departure, phone: phone).moment(flight.departure) else { continue }
                 let beThere = arriveBy(flight, departs: departs, settings: settings, airports: airports)
-                guard beThere > now, beThere <= end else { continue }
+                guard beThere > now, beThere <= end, listed.insert(key(flight)).inserted else { continue }
+                let people = who(travellers[key(flight)] ?? []).map { " (\($0))" } ?? ""
                 travel.events.append(MyDayCalendarEvent(
                     id: "trip-flight:\(booking.id)",
-                    title: String(localized: "flight \(flight.designator)", comment: "Follows \"Leave now for\". A flight number."),
+                    title: String(localized: "flight \(flight.designator)", comment: "Follows \"Leave now for\". A flight number.") + people,
                     startDate: beThere, endDate: departs, isAllDay: false,
                     location: airports.airport(flight.departureAirport).map(place) ?? "\(flight.departureAirport) airport"))
             }

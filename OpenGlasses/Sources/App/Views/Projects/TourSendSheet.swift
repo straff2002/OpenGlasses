@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// What "Send this tour" will send, before it is sent (Plan OG P1): the stops, every document with
-/// a switch to leave it out, and what the person who gets it can do with it. Then the share sheet.
+/// What "Send this tour" will send, before it is sent (Plan OG P1): the stops, every document
+/// and booking with a switch to leave it out, a booking's reference with a switch that starts off, and
+/// what the person who gets it can do with it. Then the share sheet.
 struct TourSendSheet: View {
     @Environment(\.dismiss) private var dismiss
     let name: String
@@ -11,6 +12,8 @@ struct TourSendSheet: View {
     var refusal: TourSharingPolicy.Refusal? = TourSharingPolicy.sending(medicalCompliance: Config.hipaaMode)
 
     @State private var leavingOut: Set<String> = []
+    @State private var leavingOutBookings: Set<String> = []
+    @State private var sendingReferences: Set<String> = []
     @State private var problem: String?
     @State private var sharing: ShareItem?
 
@@ -39,6 +42,8 @@ struct TourSendSheet: View {
             .onAppear {
                 let here = Set(documents.map(\.id))
                 leavingOut = Set(tour.share?.leftOut ?? []).intersection(here)
+                leavingOutBookings = Set(tour.share?.leftOutBookings ?? [])
+                sendingReferences = Set(tour.share?.sentReferences ?? [])
             }
             .sheet(item: $sharing) { item in
                 ShareSheet(items: item.items, onComplete: item.onComplete)
@@ -88,6 +93,37 @@ struct TourSendSheet: View {
             }
         }
 
+        let bookings = TourSending.bookings(of: tour)
+        if !bookings.isEmpty {
+            Section {
+                ForEach(bookings) { booking in
+                    Toggle(isOn: included(booking.id, unless: $leavingOutBookings)) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: BookingWording.title(booking))
+                            Text(verbatim: BookingWording.detail(booking, stopTitle: BookingPlacement.stop(for: booking, in: tour)?.title))
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityIdentifier("tourSend.booking")
+                    if booking.reference != nil, !leavingOutBookings.contains(booking.id) {
+                        Toggle(isOn: member(booking.id, of: $sendingReferences)) {
+                            Text("Send its booking reference")
+                                .font(.subheadline)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityLabel(Text("Send the booking reference for \(BookingWording.title(booking))"))
+                        .accessibilityIdentifier("tourSend.reference")
+                    }
+                }
+            } header: {
+                Text("Bookings (\(bookings.filter { !leavingOutBookings.contains($0.id) }.count))")
+            } footer: {
+                Text("A booking reference and a surname are often enough to change or cancel a booking, so send one only to someone you'd trust with that. A document you send can still have it in its text. Your seats are never sent. A booking with no name on it counts as theirs too: to say who one is for, change it on the tour's screen first.")
+            }
+        }
+
         Section {
             Button(action: send) {
                 Text("Send").frame(maxWidth: .infinity, minHeight: 32)
@@ -101,13 +137,25 @@ struct TourSendSheet: View {
         }
     }
 
+    /// On unless `id` is in `left`.
+    private func included(_ id: String, unless left: Binding<Set<String>>) -> Binding<Bool> {
+        Binding(get: { !left.wrappedValue.contains(id) },
+                set: { if $0 { left.wrappedValue.remove(id) } else { left.wrappedValue.insert(id) } })
+    }
+
+    private func member(_ id: String, of chosen: Binding<Set<String>>) -> Binding<Bool> {
+        Binding(get: { chosen.wrappedValue.contains(id) },
+                set: { if $0 { chosen.wrappedValue.insert(id) } else { chosen.wrappedValue.remove(id) } })
+    }
+
     private func send() {
         guard TourLock.canExport(tour) else {
             problem = ProjectExporter.ExportError.locked.localizedDescription
             return
         }
         let made = TourSending.file(name: name, plan: tour, documents: TourSending.sources(personaId: personaId, store: store),
-                                    leavingOut: leavingOut)
+                                    leavingOut: leavingOut, leavingOutBookings: leavingOutBookings,
+                                    sendingReferences: sendingReferences)
         do {
             let (folder, url) = try TourSending.write(made.file)
             problem = nil

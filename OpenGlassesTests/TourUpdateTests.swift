@@ -22,8 +22,9 @@ final class TourUpdateTests: XCTestCase {
             return id
         }
 
-        mutating func send(leavingOut: Set<String> = []) throws -> TourFile {
-            let sent = TourSending.file(name: "Rome", plan: plan, documents: documents, leavingOut: leavingOut, timeZone: zone)
+        mutating func send(leavingOut: Set<String> = [], bookings: Set<String> = [], references: Set<String> = []) throws -> TourFile {
+            let sent = TourSending.file(name: "Rome", plan: plan, documents: documents, leavingOut: leavingOut,
+                                        leavingOutBookings: bookings, sendingReferences: references, timeZone: zone)
             plan.share = sent.share
             return try TourFileCodec.decode(TourFileCodec.encode(sent.file)).get()
         }
@@ -63,6 +64,16 @@ final class TourUpdateTests: XCTestCase {
         }
 
         func text(_ title: String) -> String? { documents.first { $0.name == title }?.text }
+        func booking(_ id: String) -> TourBooking? { plan.bookings.first { $0.id == id } }
+
+        /// Moves a flight's landing, as the booking editor would.
+        mutating func land(_ id: String, at hour: Int, _ minute: Int) {
+            guard var booking = booking(id), var flight = booking.flight else { return XCTFail("no flight \(id)") }
+            flight.arrival = TourBookingFixtures.time(2026, 5, 12, hour, minute, zone: "Australia/Sydney")
+            booking.details = .flight(flight)
+            plan.replaceBooking(booking)
+        }
+
         var titles: [String] { plan.stops.map(\.title) }
         var names: Set<String> { Set(documents.map(\.name)) }
         func inStop(_ id: String) -> [String] {
@@ -98,6 +109,9 @@ final class TourUpdateTests: XCTestCase {
         let here = Set(phone.documents.map(\.id))
         XCTAssertTrue(phone.plan.stops.flatMap(\.documentIds).allSatisfy(here.contains), "a stop names a missing document", file: file, line: line)
         XCTAssertEqual(Set(phone.plan.stops.map(\.id)).count, phone.plan.stops.count, file: file, line: line)
+        XCTAssertTrue(phone.plan.bookings.compactMap(\.documentId).allSatisfy(here.contains), "a booking names a missing document",
+                      file: file, line: line)
+        XCTAssertEqual(Set(phone.plan.bookings.map(\.id)).count, phone.plan.bookings.count, file: file, line: line)
         let shared = (phone.plan.share?.documentIds ?? [:]).filter { here.contains($0.key) }.values
         XCTAssertEqual(Set(shared).count, shared.count, file: file, line: line)
         XCTAssertTrue(phone.plan.currentStopId.map { id in phone.plan.stops.contains { $0.id == id } } ?? phone.plan.stops.isEmpty,
@@ -556,5 +570,173 @@ final class TourUpdateTests: XCTestCase {
                 print = now
             }
         }
+    }
+
+    // MARK: - Bookings (Plan OK P5)
+
+    /// Anna's tour with Mum's flight in it, read from a pass, and a stay. Ben has it too.
+    private func annaAndBenWithBookings() throws -> (Phone, Phone) {
+        var (anna, _) = try annaAndBen()
+        let pass = anna.save("Pass", "Boarding pass for the flight.")
+        var flight = TourBookingFixtures.flight(leaves: TourBookingFixtures.time(2026, 5, 12, 14, 5, zone: "Pacific/Auckland"),
+                                                lands: TourBookingFixtures.time(2026, 5, 12, 16, 0, zone: "Australia/Sydney"), id: "mum")
+        flight.traveller = "Mum"
+        flight.documentId = pass
+        var stay = TourBookingFixtures.stay(checkIn: TourBookingFixtures.time(2026, 5, 12, 15, 0), id: "inn")
+        stay.documentId = nil
+        anna.plan.bookings = [flight, stay]
+        var ben = Phone("ben")
+        ben.add(try anna.send())
+        return (anna, ben)
+    }
+
+    func testANewTimeIsTakenAndSaidAndThisPhonesOwnDetailsStay() throws {
+        var (anna, ben) = try annaAndBenWithBookings()
+        var own = try XCTUnwrap(ben.booking("mum"))
+        XCTAssertNil(own.flight?.seat, "a seat is never sent")
+        guard case .flight(var flight) = own.details else { return XCTFail("not a flight") }
+        flight.seat = "2C"
+        own.details = .flight(flight)
+        own.calendarEventId = "event-1"
+        ben.plan.replaceBooking(own)
+
+        anna.land("mum", at: 16, 50)
+        let update = ben.update(try anna.send())
+        XCTAssertEqual(update.changes.map(\.kind), [.changedBooking])
+        XCTAssertEqual(update.changes.first?.name, "Mum: ZQ 481 · LWM → KVR")
+        let said = try XCTUnwrap(update.changes.first?.detail)
+        XCTAssertTrue(said.hasPrefix("ZQ 481 now lands") && said.contains(":50"), said)
+        XCTAssertFalse(update.editedHere, "a seat isn't a change to what was shared")
+        XCTAssertEqual(update.changedEvents.map(\.id), ["mum"])
+
+        let mum = try XCTUnwrap(ben.booking("mum"))
+        XCTAssertEqual(mum.flight?.arrival?.minute, 50)
+        XCTAssertEqual(mum.flight?.seat, "2C")
+        XCTAssertEqual(mum.calendarEventId, "event-1")
+        XCTAssertEqual(ben.plan.bookings.count, 2)
+        assertWhole(ben)
+        XCTAssertEqual(ben.standing(try anna.send()), .same, "said once")
+    }
+
+    func testABookingChangedOnBothPhonesStaysMineAndSaysTheirs() throws {
+        var (anna, ben) = try annaAndBenWithBookings()
+        anna.land("mum", at: 16, 50)
+        ben.land("mum", at: 17, 5)
+        let file = try anna.send()
+        let update = ben.update(file)
+        XCTAssertEqual(update.changes.map(\.kind), [.bothBookings])
+        XCTAssertTrue(try XCTUnwrap(update.changes.first?.detail).contains(":50"))
+        XCTAssertTrue(update.editedHere)
+        XCTAssertEqual(ben.booking("mum")?.flight?.arrival?.hour, 17)
+        XCTAssertEqual(ben.plan.bookings.count, 2, "never two of one flight")
+        XCTAssertEqual(ben.update(file, .replacingMine).changes.map(\.kind), [.changedBooking])
+        XCTAssertEqual(ben.booking("mum")?.flight?.arrival?.minute, 50)
+    }
+
+    func testABookingChangedOnlyHereIsKeptAndGoesBack() throws {
+        var (anna, ben) = try annaAndBenWithBookings()
+        ben.land("mum", at: 17, 5)
+        anna.plan.stops[1].title = "The Forum"
+        XCTAssertEqual(ben.update(try anna.send()).changes.map(\.kind), [.changedStop])
+        XCTAssertEqual(ben.booking("mum")?.flight?.arrival?.hour, 17)
+        XCTAssertEqual(anna.update(try ben.send()).changes.map(\.kind), [.changedBooking])
+        XCTAssertEqual(anna.booking("mum")?.flight?.arrival?.hour, 17)
+        XCTAssertEqual(anna.booking("mum")?.reference, "QXT7RM", "a file without a reference takes none away")
+        XCTAssertEqual(anna.booking("mum")?.flight?.seat, "14A")
+    }
+
+    func testBookingsAddedAndRemoved() throws {
+        var (anna, ben) = try annaAndBenWithBookings()
+        let ticket = TourBooking(id: "walk", details: .ticket(.init(title: "Lighthouse night walk",
+                                                                    time: TourBookingFixtures.time(2026, 5, 13, 21, 0))), origin: .typed)
+        ben.plan.addBookings([TourBooking(id: "own", details: .ticket(.init(title: "Ferry supper",
+                                                                           time: TourBookingFixtures.time(2026, 5, 14, 19, 0))), origin: .typed)])
+        ben.plan.setCalendarEvent("event-2", forBooking: "inn")
+        anna.plan.removeBooking(id: "inn")
+        anna.plan.addBookings([ticket])
+        let update = ben.update(try anna.send())
+        XCTAssertEqual(Set(update.changes.map(\.kind)), [.newBooking, .removedBooking])
+        XCTAssertEqual(update.removedEvents.map(\.id), ["inn"])
+        XCTAssertEqual(Set(ben.plan.bookings.map(\.id)), ["mum", "own", "walk"], "one added here is never removed")
+
+        // Removed here, it stays removed when the tour comes again.
+        ben.plan.removeBooking(id: "walk")
+        anna.plan.stops[1].title = "The Forum"
+        ben.update(try anna.send())
+        XCTAssertNil(ben.booking("walk"))
+    }
+
+    func testABookingTypedOnBothPhonesBecomesOne() throws {
+        var (anna, ben) = try annaAndBen()
+        let leaves = TourBookingFixtures.time(2026, 5, 12, 14, 5, zone: "Pacific/Auckland")
+        anna.plan.bookings = [TourBookingFixtures.flight(leaves: leaves, id: "a")]
+        anna.plan.bookings[0].documentId = nil
+        var own = TourBookingFixtures.flight(leaves: leaves, id: "b", reference: "BENREF")
+        own.documentId = nil
+        ben.plan.bookings = [own]
+        anna.plan.stops[1].title = "The Forum"
+        ben.update(try anna.send())
+        XCTAssertEqual(ben.plan.bookings.map(\.id), ["a"])
+        XCTAssertEqual(ben.plan.bookings.first?.reference, "BENREF")
+
+        // Mum on the same flight is a booking of her own.
+        var mum = TourBookingFixtures.flight(leaves: leaves, id: "m")
+        mum.documentId = nil
+        mum.traveller = "Mum"
+        anna.plan.bookings.append(mum)
+        ben.update(try anna.send())
+        XCTAssertEqual(ben.plan.bookings.map(\.id), ["a", "m"])
+    }
+
+    func testAReferenceSentLaterArrivesOnceAndAnOwnOneIsKept() throws {
+        var (anna, ben) = try annaAndBenWithBookings()
+        XCTAssertNil(ben.booking("mum")?.reference)
+        let update = ben.update(try anna.send(references: ["mum"]))
+        XCTAssertEqual(update.changes.map(\.kind), [.changedBooking])
+        XCTAssertEqual(ben.booking("mum")?.reference, "QXT7RM")
+        XCTAssertNil(ben.booking("inn")?.reference)
+        XCTAssertEqual(anna.plan.share?.sentReferences, ["mum"])
+        let kept = try String(decoding: JSONEncoder().encode(XCTUnwrap(ben.plan.share)), as: UTF8.self)
+        XCTAssertFalse(kept.contains("QXT7RM"), "what is remembered of a version is a digest")
+    }
+
+    func testABookingFollowsItsDocument() throws {
+        var (anna, ben) = try annaAndBenWithBookings()
+        XCTAssertEqual(ben.booking("mum")?.documentId, ben.documents.first { $0.name == "Pass" }?.id)
+        anna.rewrite("Pass", "Boarding pass, new gate.")
+        ben.update(try anna.send())
+        XCTAssertEqual(ben.booking("mum")?.documentId, ben.documents.first { $0.name == "Pass" }?.id)
+        assertWhole(ben)
+        anna.delete("Pass")
+        ben.update(try anna.send())
+        XCTAssertNil(ben.booking("mum")?.documentId)
+        assertWhole(ben)
+    }
+
+    func testABookingLeftOutIsRememberedAndNotTakenAwayHere() throws {
+        var (anna, reply) = try annaAndBenWithBookings()
+        reply.plan.stops[0].title = "The Colosseum"
+        let file = try reply.send(bookings: ["inn"])
+        XCTAssertEqual(file.contents.bookings.map(\.id), ["mum"])
+        XCTAssertEqual(reply.plan.share?.leftOutBookings, ["inn"])
+        XCTAssertEqual(reply.plan.bookings.count, 2)
+        // Anna's next one doesn't have it either: Ben left it out, so replacing keeps it.
+        anna.update(file)
+        anna.plan.stops[1].title = "The Forum"
+        let next = try anna.send(bookings: ["inn"])
+        reply.update(next, .replacingMine)
+        XCTAssertNotNil(reply.booking("inn"))
+    }
+
+    func testAVersionKeptBeforeBookingsWereSentStillDecodes() throws {
+        var (anna, _) = try annaAndBen()
+        var share = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(XCTUnwrap(anna.plan.share))) as? [String: Any])
+        share["leftOutBookings"] = nil
+        share["sentReferences"] = nil
+        share["known"] = (share["known"] as? [[String: Any]])?.map { $0.filter { $0.key != "bookings" } }
+        let old = try JSONDecoder().decode(TourShare.self, from: JSONSerialization.data(withJSONObject: share))
+        XCTAssertNil(old.known?.last?.bookings)
+        anna.plan.share = old
+        XCTAssertEqual(try anna.send().revision, old.revision, "the same contents are still the same version")
     }
 }

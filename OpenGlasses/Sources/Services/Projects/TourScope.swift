@@ -84,31 +84,62 @@ enum TourScope {
         return line
     }
 
+    /// How many named people's next bookings the line adds.
+    static let othersInPrompt = 4
+
     /// Today's bookings, or the next one when today has none, without references or seats
     /// (decision 6), or nil when the tour has none ahead. "Today" is the phone's day; each booking's
-    /// time is on its own clock and said as booked.
+    /// time is on its own clock and said as booked. A flight that left before today and lands today is
+    /// said too, and so is the next booking of anyone who has none in the line yet (Plan OK P5),
+    /// so "when does Mum land?" has an answer while the wearer's own bookings come first.
     static func bookingsLine(plan: TourPlan, now: Date = Date(), calendar: Calendar = .current) -> String? {
         let today = TourDay.string(from: now, timeZone: calendar.timeZone)
         let bookings = plan.bookings.sorted(by: BookingPlacement.startsBefore)
         let todays = bookings.filter { $0.startsAt.dayString == today }
-        let staying = bookings.compactMap(\.stay).filter {
-            $0.checkIn.dayString < today && ($0.checkOut?.dayString).map { $0 >= today } ?? false
+        let ahead = bookings.filter { $0.startsAt.dayString > today }
+        let staying = bookings.filter { booking in
+            guard let stay = booking.stay, let checkOut = stay.checkOut else { return false }
+            return stay.checkIn.dayString < today && checkOut.dayString >= today
         }
+        let landing = bookings.filter { $0.startsAt.dayString < today && $0.flight?.arrival?.dayString == today }
+        var said: [TourBooking] = []
         var parts: [String] = []
         if !todays.isEmpty {
             parts.append("Today's bookings: " + todays.map(BookingWording.promptPhrase).joined(separator: "; ") + ".")
+            said += todays
         }
-        if let stay = staying.first, let checkOut = stay.checkOut {
-            parts.append("Staying at \"\(stay.name.replacingOccurrences(of: "\"", with: "'"))\" until \(checkOut.dayString).")
+        // The wearer's own room before anybody else's.
+        if let booking = staying.first(where: { $0.travellerKey == nil }) ?? staying.first,
+           let stay = booking.stay, let checkOut = stay.checkOut {
+            parts.append("Staying at \"\(BookingWording.quotedFree(stay.name))\" until \(checkOut.dayString)\(BookingWording.forWhom(booking)).")
+            if booking.traveller != nil { said.append(booking) }
         }
-        if todays.isEmpty, let next = bookings.first(where: { $0.startsAt.dayString > today }) {
+        if todays.isEmpty, let next = ahead.first {
             parts.append("Next booking, on \(next.startsAt.dayString): \(BookingWording.promptPhrase(next)).")
+            said.append(next)
+        }
+        if !landing.isEmpty {
+            parts.append("Landing today: " + landing.map { "\(BookingWording.promptPhrase($0)), left on \($0.startsAt.dayString)" }
+                .joined(separator: "; ") + ".")
+            said += landing
+        }
+        // One for each person with nothing said yet, the wearer first.
+        var people = Set((todays + landing + (todays.isEmpty ? Array(ahead.prefix(1)) : [])).map(\.travellerKey))
+        let next = ahead.filter { people.insert($0.travellerKey).inserted }
+        let others = next.filter { $0.travellerKey == nil } + next.filter { $0.travellerKey != nil }.prefix(othersInPrompt)
+        if !others.isEmpty {
+            parts.append("Also ahead: " + others.map { "on \($0.startsAt.dayString), \(BookingWording.promptPhrase($0))" }
+                .joined(separator: "; ") + ".")
+            said += others
         }
         guard !parts.isEmpty else { return nil }
+        if said.contains(where: { $0.traveller != nil }) {
+            parts.append("The name after \"for\" is who a booking is for, and one without a name is the wearer's own or everyone's: "
+                + "say it when asked about that booking, or to tell two people's bookings apart.")
+        }
         parts.append("Times are as booked, on the local clock where each happens; for any change, suggest checking with the airline or the provider.")
         // Decision 1: the wearer's own question may be searched; nothing is looked up unasked.
-        let named = todays.isEmpty ? bookings.filter { $0.startsAt.dayString > today }.prefix(1).map { $0 } : todays
-        if named.contains(where: { $0.kind == .flight }) {
+        if said.contains(where: { $0.kind == .flight }) {
             parts.append("When asked whether a flight is on time, delayed or at which gate, search the web for its flight " +
                 "number with today's recency, say which source said so, and say so when it can't be confirmed for today's flight.")
         }

@@ -124,12 +124,24 @@ final class TourFileUITests: AccessibilityAuditCase {
         let first = reach("tourFile.change", in: app)
         XCTAssertTrue(first.label.contains("Belém by tram"), first.label)
         attach(app, "what-changes")
+        let flight = reach("tourFile.change.booking", in: app)
+        XCTAssertTrue(flight.label.contains("Mum") && flight.label.contains("ZQ 481"), flight.label)
         audit(app, screen: "What changes", deferring: [.secondaryCopyContrast, Self.barButton])
         tap(reach("tourFile.update", in: app), until: element("tourFile.updated", in: app), named: "Update", timeout: 60)
         attach(app, "updated")
         tap(element("tourFile.open", in: app), until: app.buttons["Send this tour"].firstMatch, named: "Open the tour", timeout: 30)
         let stop = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Belém by tram'")).firstMatch
         XCTAssertTrue(stop.waitForExistence(timeout: 15), "the tour doesn't have the new title")
+
+        // Sent on, the flight goes unless it is switched off, and its reference only if switched on.
+        tap(app.buttons["Send this tour"].firstMatch, until: app.switches["tourSend.document"].firstMatch,
+            named: "Send this tour", timeout: 30)
+        let booking = reach("tourSend.booking", in: app)
+        XCTAssertEqual(booking.value as? String, "1", "a booking starts switched on")
+        XCTAssertTrue(booking.label.contains("Mum"), booking.label)
+        XCTAssertEqual(reach("tourSend.reference", in: app).value as? String, "0", "a reference starts switched off")
+        attach(app, "send-bookings")
+        audit(app, screen: "Send this tour, bookings", deferring: [.secondaryCopyContrast, Self.barButton])
     }
 
     func testAHostileTitleIsReplacedAndTheReviewSaysSo() {

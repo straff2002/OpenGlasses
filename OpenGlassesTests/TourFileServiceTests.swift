@@ -518,4 +518,51 @@ final class TourFileServiceTests: XCTestCase {
     func testTheTourToolsWordsAreFramedAsData() {
         XCTAssertTrue(PromptInjectionPolicy.untrustedOutputTools.contains("tour"))
     }
+
+    // MARK: - Bookings (Plan OK P5)
+
+    private func bookedFile(landing: String, revision: Int, basedOn: String?) -> TourFile {
+        var made = file()
+        made.revision = revision
+        made.basedOn = basedOn
+        made.contents.bookings = [.init(id: "mum", kind: "flight", traveller: "Mum", document: "d2",
+                                        starts: .init(day: "2026-05-12", time: "14:05", zone: "Pacific/Auckland"),
+                                        ends: .init(day: "2026-05-12", time: landing, zone: "Australia/Sydney"),
+                                        from: "LWM", to: "KVR", service: "ZQ 481")]
+        return made
+    }
+
+    func testAnUpdatedBookingChangesItsEventAndOneTakenOutOfTheCalendarIsForgotten() async throws {
+        var asked: [[TourBooking]] = []
+        var answer = BookingCalendar.InStep()
+        var seams = makeSeams()
+        seams.keepCalendarInStep = { changed, removed, name in
+            XCTAssertEqual(name, "Rome")
+            asked.append(changed + removed)
+            return answer
+        }
+        let service = TourFileService(seams: seams)
+        let first = bookedFile(landing: "16:00", revision: 2, basedOn: nil)
+        _ = try reviewed(service, first)
+        await service.add()
+        service.dismiss()
+        XCTAssertEqual(saved[0].tour?.bookings.first?.documentId, "local-d2")
+        saved[0].tour?.setCalendarEvent("event-1", forBooking: "mum")
+
+        let second = bookedFile(landing: "16:50", revision: 3, basedOn: first.contents.version)
+        _ = try reviewed(service, second)
+        XCTAssertEqual(asked.count, 0, "nothing before the button")
+        await service.update(.keepingMine)
+        XCTAssertEqual(asked.map { $0.map(\.id) }, [["mum"]])
+        XCTAssertEqual(asked.first?.first?.flight?.arrival?.minute, 50)
+        XCTAssertEqual(saved[0].tour?.bookings.first?.calendarEventId, "event-1")
+        service.dismiss()
+
+        answer = .init(gone: ["mum"], failed: 1)
+        _ = try reviewed(service, bookedFile(landing: "17:10", revision: 4, basedOn: second.contents.version))
+        await service.update(.keepingMine)
+        XCTAssertNil(saved[0].tour?.bookings.first?.calendarEventId)
+        guard case .updated(let added) = service.stage else { return XCTFail("\(service.stage)") }
+        XCTAssertNotNil(added.calendarProblem)
+    }
 }

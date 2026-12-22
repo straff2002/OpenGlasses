@@ -26,6 +26,8 @@ struct BookingDraft: Equatable {
     var end: Date
     var endHasTime = true
     var reference = ""
+    /// Who it is for, typed: "Mum", "Kids".
+    var traveller = ""
 
     enum Problem: Equatable {
         case flightNumber
@@ -48,6 +50,7 @@ struct BookingDraft: Equatable {
         self.init(start: picked(booking.startsAt))
         kind = booking.kind
         reference = booking.reference ?? ""
+        traveller = booking.traveller ?? ""
         startHasTime = booking.startsAt.hour != nil
         let ending: BookingTime?
         switch booking.details {
@@ -127,7 +130,8 @@ struct BookingDraft: Equatable {
         }
         return TourBooking(id: existing?.id ?? newId(), details: details, origin: existing?.origin ?? .typed,
                            documentId: existing?.documentId, reference: BookingFields.reference(reference),
-                           calendarEventId: existing?.calendarEventId)
+                           calendarEventId: existing?.calendarEventId,
+                           traveller: text(traveller, limit: BookingFields.Limit.short))
     }
 
     // MARK: - Pieces
