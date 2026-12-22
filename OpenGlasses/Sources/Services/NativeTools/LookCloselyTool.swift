@@ -142,6 +142,7 @@ final class LookCloselyTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't get a closer look with the camera")
         // Plan JW P1a: "read the row on this page" with a manual page cited or open on the phone is
         // the manual's turn. Decided before anything else — the no-session reply below points at
         // `vision_assess`, which would take the picture this declines.
@@ -240,6 +241,7 @@ final class LookCloselyTool: NativeTool {
                           kilobytes: degraded.report.jpegByteCount / 1024)
         let recognized = await recognizeText(degraded.jpeg)
         if let partial = ReadingCaptureOutcome.confidentText(from: recognized) {
+            ActivityToolReporting.title("Took a closer look with the camera")
             PrivacyLog.vision(.lookClosely, .textRecognized,
                               count: recognized.blocks.count, characters: partial.count)
             // Plan NA §2: the only on-device text this tool has, for the reply check's numbers.
@@ -298,6 +300,7 @@ final class LookCloselyTool: NativeTool {
         // Ordering is the contract: the image must be in the model's view before the function
         // result telling it to read that image.
         injector.injectSharpImage(jpegData: jpeg)
+        ActivityToolReporting.title("Took a closer look with the camera")
         PrivacyLog.vision(.lookClosely, .frameInjected, kilobytes: report.jpegByteCount / 1024,
                           detail: PrivacyToken(report.quality.rawValue))
         return LookCloselyPolicy.sharpFrameInstruction

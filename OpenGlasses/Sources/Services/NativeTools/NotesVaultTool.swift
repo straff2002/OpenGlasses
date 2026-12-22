@@ -25,6 +25,7 @@ final class NotesVaultTool: NativeTool {
     private static let files = ["general", "people", "ideas", "todos"]
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't add a note to your vault")
         guard let store = VaultRegistry.shared.store(forId: Self.vaultId) else {
             return "Notes vault is unavailable."
         }
@@ -32,6 +33,7 @@ final class NotesVaultTool: NativeTool {
         case "log", "add", "remember":
             return log(args: args, store: store)
         default:
+            ActivityToolReporting.noRow()
             return query(args: args, store: store)
         }
     }
@@ -54,6 +56,7 @@ final class NotesVaultTool: NativeTool {
         }
         do {
             try store.append("\(file).md", entry: Self.markedEntry(entry))
+            ActivityToolReporting.title("Added a note to your vault")
             return "Noted in \(file): \"\(entry)\"."
         } catch {
             return "Could not save the note: \(error.localizedDescription)"

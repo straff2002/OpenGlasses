@@ -10,6 +10,9 @@ import UIKit
 /// than three.
 struct DirectionsTool: NativeTool {
     let name = "get_directions"
+    /// Hands the route to Maps, and says whether it opened. A seam for tests.
+    var open: @MainActor (MapsHandoff) async -> Bool = { await MapsLauncher.openReporting($0) }
+
     let description = "Get directions to a destination. Opens the user's chosen maps app (Apple Maps, Google Maps or Waze) with turn-by-turn navigation; a named app overrides the setting for this request. For \"take me there\" about the next Field Assist job, pass next_job instead of a destination."
     let parametersSchema: [String: Any] = [
         "type": "object",
@@ -34,6 +37,7 @@ struct DirectionsTool: NativeTool {
     ]
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't open directions")
         var destination = (args["destination"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if destination.isEmpty, args["next_job"] as? Bool == true {
             let next = await MainActor.run { AppStateProvider.shared?.upcomingJobs.next }
@@ -50,7 +54,7 @@ struct DirectionsTool: NativeTool {
         let target = destination
         let handoff = await MainActor.run { MapsLauncher.plan(destination: target, mode: mode, requested: requested) }
         guard let handoff else { return "Couldn't build directions for \(destination)." }
-        await MainActor.run { MapsLauncher.open(handoff) }
+        if await open(handoff) { ActivityToolReporting.title("Opened directions for you") }
         return handoff.spoken
     }
 }

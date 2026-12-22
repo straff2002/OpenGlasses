@@ -63,8 +63,10 @@ struct DocumentRAGTool: NativeTool {
     private func currentNamespace() -> String { activeNamespace?() ?? "global" }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change your library")
         guard let store = documentStore else { return "Document knowledge base is unavailable." }
         let action = (args["action"] as? String)?.lowercased() ?? "query"
+        if action == "query" || action == "list" { ActivityToolReporting.noRow() }
 
         // A signed tour is its issuer's: nothing is added to or taken from it, and an expired one
         // is not read at all (Plan NV).
@@ -153,6 +155,7 @@ struct DocumentRAGTool: NativeTool {
         guard let ref = await store.ingest(name: name, text: text, sourceType: "text", namespace: currentNamespace()) else {
             return "Could not save the document — the text may be too short."
         }
+        ActivityToolReporting.title("Added a document to your library")
         return "Saved \"\(ref.name)\" to your knowledge base (\(ref.chunkCount) sections, \(ref.charCount) characters)."
     }
 
@@ -177,6 +180,7 @@ struct DocumentRAGTool: NativeTool {
         guard let ref = await store.ingest(name: name, text: result.text, sourceType: "scan", namespace: currentNamespace()) else {
             return "Captured text but could not save it."
         }
+        ActivityToolReporting.title("Added a document to your library")
         return "Scanned and saved \"\(ref.name)\" (\(ref.chunkCount) sections, \(ref.charCount) characters). You can now ask questions about it."
     }
 
@@ -197,6 +201,7 @@ struct DocumentRAGTool: NativeTool {
         if let id = (args["document_id"] as? String).flatMap({ $0.isEmpty ? nil : $0 }),
            let match = docs.first(where: { $0.id == id }) {
             store.forget(documentId: match.id)
+            ActivityToolReporting.title("Removed a document from your library")
             return "Deleted \"\(match.name)\" from your knowledge base."
         }
         if let name = (args["name"] as? String).flatMap({ $0.isEmpty ? nil : $0 }) {
@@ -205,6 +210,7 @@ struct DocumentRAGTool: NativeTool {
                 return "No saved document named \"\(name)\". Use list to see saved documents."
             }
             store.forget(documentId: match.id)
+            ActivityToolReporting.title("Removed a document from your library")
             return "Deleted \"\(match.name)\" from your knowledge base."
         }
         return "Specify which document to delete by name or document_id. Use list to see them."

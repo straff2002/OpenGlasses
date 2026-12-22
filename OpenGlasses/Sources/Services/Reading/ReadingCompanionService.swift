@@ -359,6 +359,7 @@ final class ReadingCompanionService: ObservableObject {
         guard store.assertCaughtUp(forBook: book) != nil else {
             return "Let me see a page first so I know where you are, then say that again."
         }
+        ActivityToolReporting.title("Marked your book as read up to here")
         if let progress = store.progress(forBook: book) {
             let percent = min(100, max(1, Int((progress * 100).rounded())))
             return "Got it — everything up to here counts as read. That's about \(percent)% of the book."

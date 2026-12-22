@@ -29,6 +29,7 @@ final class MedicationIdentifierTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't read a medication label")
         guard AIFeatureGate.isEnabled(.medicationIdentifier) else {
             return AIFeatureGate.disabledMessage(.medicationIdentifier)
         }
@@ -49,6 +50,7 @@ final class MedicationIdentifierTool: NativeTool {
         guard !ocrText.isEmpty else {
             return "I couldn't read the label. Try moving closer or improving the lighting."
         }
+        ActivityToolReporting.title("Read a label with the camera")
 
         let readout = Self.parseLabel(ocrText)
         guard !readout.names.isEmpty else {
@@ -58,9 +60,11 @@ final class MedicationIdentifierTool: NativeTool {
         let medsText = VaultRegistry.shared.store(forId: "health")?.read("medications.md") ?? ""
         switch Self.crossCheck(readout: readout, medicationsMarkdown: medsText) {
         case .match(let name):
+            ActivityToolReporting.title("Checked a medication with the camera")
             let strength = readout.strengths.first.map { " (\($0))" } ?? ""
             return "The label reads \(name)\(strength), which matches your record. (Source: medications.md)"
         case .strengthMismatch(let name, let labelStrength, let recorded):
+            ActivityToolReporting.title("Checked a medication with the camera")
             return "The label reads \(name) \(labelStrength), but your record says \(recorded). Please confirm before taking. (Source: medications.md)"
         case .notListed:
             let label = readout.names.joined(separator: " ") + (readout.strengths.first.map { " " + $0 } ?? "")

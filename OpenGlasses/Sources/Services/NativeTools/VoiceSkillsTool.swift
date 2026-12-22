@@ -20,6 +20,7 @@ struct VoiceSkillsTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change your voice skills")
         let action = (args["action"] as? String ?? "list").lowercased()
 
         switch action {
@@ -37,9 +38,11 @@ struct VoiceSkillsTool: NativeTool {
                 createdAt: Date()
             )
             VoiceSkillStore.shared.save(skill)
+            ActivityToolReporting.title("Saved a voice skill")
             return "Learned: when you say '\(skill.trigger)', I'll \(skill.instruction). You can say 'list skills' to see all, or 'forget \(skill.trigger)' to remove it."
 
         case "list":
+            ActivityToolReporting.noRow()
             let skills = VoiceSkillStore.shared.all()
             if skills.isEmpty {
                 return "No skills learned yet. Teach me by saying something like: learn that when I say 'goodnight', turn off all lights."
@@ -52,6 +55,7 @@ struct VoiceSkillsTool: NativeTool {
                 return "Which skill should I forget? Tell me the trigger phrase."
             }
             if VoiceSkillStore.shared.delete(trigger: trigger.lowercased()) {
+                ActivityToolReporting.title("Deleted a voice skill")
                 return "Forgotten: I'll no longer respond to '\(trigger)' as a skill."
             } else {
                 return "I don't have a skill for '\(trigger)'. Say 'list skills' to see what I know."
@@ -60,6 +64,7 @@ struct VoiceSkillsTool: NativeTool {
         case "clear":
             let count = VoiceSkillStore.shared.all().count
             VoiceSkillStore.shared.clearAll()
+            if count > 0 { ActivityToolReporting.title("Cleared your voice skills") }
             return "Cleared all \(count) learned skills."
 
         default:

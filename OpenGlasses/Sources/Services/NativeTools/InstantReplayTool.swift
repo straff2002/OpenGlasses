@@ -73,9 +73,12 @@ struct InstantReplayTool: NativeTool {
     func execute(args: [String: Any]) async throws -> String {
         switch (args["action"] as? String)?.lowercased() ?? "save" {
         case "status":
+            ActivityToolReporting.noRow()
             return seams.status()
         default:
-            return await seams.save(ReplaySaveRequest(arguments: args)).spoken
+            let outcome = await seams.save(ReplaySaveRequest(arguments: args))
+            ActivityToolReporting.title(outcome.didSave ? "Kept a replay for you" : "Didn't keep a replay")
+            return outcome.spoken
         }
     }
 }

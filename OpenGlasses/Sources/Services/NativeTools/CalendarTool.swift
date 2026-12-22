@@ -52,6 +52,7 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change your calendar")
         // Request calendar access
         let granted: Bool
         granted = try await eventStore.requestCalendarAccess()
@@ -64,14 +65,19 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
 
         switch action {
         case "today", "schedule":
+            ActivityToolReporting.noRow()
             return getTodayEvents()
         case "next":
+            ActivityToolReporting.noRow()
             return getNextEvent()
         case "upcoming", "week", "this_week":
+            ActivityToolReporting.noRow()
             return getUpcomingEvents(days: 7)
         case "tomorrow":
+            ActivityToolReporting.noRow()
             return getTomorrowEvents()
         case "create", "add":
+            ActivityToolReporting.title("Didn't add an event to your calendar")
             return createEvent(args: args)
         default:
             return "Unknown action '\(action)'. Use: today, next, upcoming, tomorrow, or create."
@@ -236,6 +242,7 @@ final class CalendarTool: NativeTool, @unchecked Sendable {
                 endDate: endDate,
                 location: args["location"] as? String
             )
+            ActivityToolReporting.title("Added an event to your calendar")
             let formatter = DateFormatter()
             formatter.dateFormat = "EEEE, MMM d 'at' h:mm a"
             var result = "Created: '\(title)' on \(formatter.string(from: startDate)) (\(durationMinutes) min)"

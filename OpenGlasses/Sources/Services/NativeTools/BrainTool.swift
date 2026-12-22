@@ -88,9 +88,11 @@ struct BrainTool: NativeTool {
     func execute(args: [String: Any]) async throws -> String {
         let action = (args["action"] as? String ?? "query").lowercased()
         let brain = brainStore ?? BrainStore.shared
+        ActivityToolReporting.title("Didn't change your memory")
 
         switch action {
         case "query", "search", "ask":
+            ActivityToolReporting.noRow()
             guard let question = (args["question"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !question.isEmpty else {
                 return "What should I look up in the brain?"
@@ -98,6 +100,7 @@ struct BrainTool: NativeTool {
             return unifiedQuery(question, brain: brain)
 
         case "recall", "remember", "history":
+            ActivityToolReporting.noRow()
             guard let question = (args["question"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !question.isEmpty else {
                 return "What should I recall from past conversations?"
@@ -106,11 +109,13 @@ struct BrainTool: NativeTool {
             return answer.summary
 
         case "insights", "usage", "recap":
+            ActivityToolReporting.noRow()
             let days = (args["days"] as? Int) ?? (args["days"] as? Double).map(Int.init) ?? 7
             let report = InsightsService.shared.report(days: days)
             return InsightsService.shared.recapText(report, days: days)
 
         case "person", "dossier", "who":
+            ActivityToolReporting.noRow()
             guard let person = (args["person"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !person.isEmpty else {
                 return "Whose dossier do you want?"
@@ -137,12 +142,14 @@ struct BrainTool: NativeTool {
             brain.addEdge(srcKind: "person", srcName: src, relation: normalizedRelation,
                           dstKind: RelationOntology.destinationKind(for: normalizedRelation),
                           dstName: dst, sourceRef: "told directly", origin: .toldMe)
+            ActivityToolReporting.title("Linked two things in your memory")
             return "Linked: \(src) \(RelationOntology.phrase(for: normalizedRelation)) \(dst)."
 
         case "log_encounter", "met", "met_with", "meeting":
             return await logEncounter(args: args, brain: brain)
 
         case "encounters", "sightings":
+            ActivityToolReporting.noRow()
             let person = (args["person"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
             let encounters = brain.encounters(for: person?.isEmpty == false ? person : nil, limit: 8)
             if encounters.isEmpty {
@@ -155,7 +162,9 @@ struct BrainTool: NativeTool {
                   !person.isEmpty else {
                 return "Who or what should I forget?"
             }
+            let known = brain.knows(entityName: person)
             brain.forget(entityName: person)
+            if known { ActivityToolReporting.title("Forgot something you asked me to") }
             return "Erased \(person) from the brain (entity, relationships, and encounters)."
 
         case "save_need", "need", "follow_up", "followup":
@@ -172,9 +181,11 @@ struct BrainTool: NativeTool {
                 return gate.spokenNotice ?? MemoryRefusalNotice.sentence(for: gate.declinedCategory ?? .health)
             }
             brain.addNeed(person: person, text: text)
+            ActivityToolReporting.title("Noted something you need to follow up")
             return "Noted — follow-up for \(person): \(text)."
 
         case "needs", "follow_ups", "followups", "todos":
+            ActivityToolReporting.noRow()
             let person = (args["person"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
             let open = brain.needs(for: person?.isEmpty == false ? person : nil, openOnly: true, limit: 12)
             guard !open.isEmpty else {
@@ -194,10 +205,12 @@ struct BrainTool: NativeTool {
             guard closed > 0 else {
                 return "No matching open follow-up for \(person)."
             }
+            ActivityToolReporting.title("Marked a follow-up as done")
             return closed == 1 ? "Marked one follow-up for \(person) as done."
                                : "Marked \(closed) follow-ups for \(person) as done."
 
         case "status", "stats":
+            ActivityToolReporting.noRow()
             let stats = brain.stats
             let memoryCount = !memoryEnabled() ? "switched off" : (memoryStore != nil ? "available" : "disabled")
             let docCount = documentStore?.documentCount(namespace: currentNamespace()) ?? 0
@@ -385,6 +398,7 @@ struct BrainTool: NativeTool {
 
         brain.logEncounter(person: person, locationName: place?.name,
                            latitude: place?.latitude, longitude: place?.longitude, context: note)
+        ActivityToolReporting.title("Noted who you met")
 
         var reply = "Noted: you met \(person)"
         if let name = place?.name { reply += " at \(name)" }

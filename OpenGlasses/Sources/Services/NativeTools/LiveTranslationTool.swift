@@ -41,9 +41,11 @@ struct LiveTranslationTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change live translation")
         let action = (args["action"] as? String ?? "status").lowercased()
 
         if action == "start", (args["mode"] as? String)?.lowercased() == "conversation" {
+            ActivityToolReporting.title("Didn't start the interpreter")
             guard let startConversation else { return "The interpreter isn't available." }
             let other = args["other_language"] as? String ?? args["target_language"] as? String
             return await startConversation(other)
@@ -58,20 +60,24 @@ struct LiveTranslationTool: NativeTool {
 
         switch action {
         case "start":
+            ActivityToolReporting.title("Didn't start live translation")
             if await MainActor.run(body: { service.isActive }) {
                 return "Live translation is already running. Say 'stop translating' to end it."
             }
             await service.start(from: source, to: target)
+            if service.isActive { ActivityToolReporting.title("Started live translation") }
             let sourceName = languageName(source)
             let targetName = languageName(target)
             return "Live translation started: \(sourceName) → \(targetName). I'll translate speech as I hear it. Say 'stop translating' when you're done."
 
         case "stop":
+            ActivityToolReporting.title(service.isActive ? "Stopped live translation" : "Didn't stop live translation")
             await MainActor.run { service.stop() }
             let count = await MainActor.run { service.translationCount }
             return "Live translation stopped. Translated \(count) phrases."
 
         case "status":
+            ActivityToolReporting.noRow()
             let active = await MainActor.run { service.isActive }
             if active {
                 let detected = await MainActor.run { service.lastDetectedLanguage }
@@ -92,6 +98,7 @@ struct LiveTranslationTool: NativeTool {
             if await MainActor.run(body: { service.isActive }) {
                 await MainActor.run { service.stop() }
                 await service.start(from: source, to: target)
+                ActivityToolReporting.title(service.isActive ? "Changed the languages of live translation" : "Stopped live translation")
                 return "Switched to \(languageName(source)) → \(languageName(target))."
             }
             return "Translation isn't running. Start it first with the new languages."

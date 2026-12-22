@@ -23,6 +23,7 @@ struct ContextualNoteTool: NativeTool {
 
     func execute(args: [String: Any]) async throws -> String {
         let action = (args["action"] as? String ?? "list").lowercased()
+        ActivityToolReporting.title("Didn't change your notes about places")
 
         switch action {
         case "save", "note", "remember":
@@ -44,6 +45,7 @@ struct ContextualNoteTool: NativeTool {
                 createdAt: Date()
             )
             ContextualNoteStore.shared.save(note)
+            ActivityToolReporting.title("Saved a note about where you are")
 
             var response = "Noted"
             if let loc = locationContext {
@@ -55,6 +57,7 @@ struct ContextualNoteTool: NativeTool {
             return response + "."
 
         case "search", "find":
+            ActivityToolReporting.noRow()
             let query = (args["query"] as? String ?? "").lowercased()
             if query.isEmpty {
                 return "What should I search for in your notes?"
@@ -72,6 +75,7 @@ struct ContextualNoteTool: NativeTool {
             return "Found \(results.count) notes: \(list)"
 
         case "list", "recent":
+            ActivityToolReporting.noRow()
             let notes = ContextualNoteStore.shared.recent(10)
             if notes.isEmpty {
                 return "No contextual notes saved yet."
@@ -90,6 +94,7 @@ struct ContextualNoteTool: NativeTool {
                 return "Which note should I delete? Give me a keyword."
             }
             let deleted = ContextualNoteStore.shared.deleteMatching(query.lowercased())
+            if deleted > 0 { ActivityToolReporting.title("Deleted a note about a place") }
             return deleted > 0 ? "Deleted \(deleted) note(s) matching '\(query)'." : "No notes found matching '\(query)'."
 
         default:

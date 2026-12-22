@@ -50,6 +50,7 @@ struct ReadingSessionTool: NativeTool {
     private var service: ReadingCompanionService { injected ?? .shared }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change your reading session")
         let action = (args["action"] as? String)?.lowercased() ?? "status"
         let book = (args["book"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -60,27 +61,37 @@ struct ReadingSessionTool: NativeTool {
             }
             // Resolve against the shelf so "Hobbit" continues "The Hobbit" rather than forking
             // a second corpus under a new slug.
-            return await service.start(bookID: service.resolveBookID(forSpokenTitle: book), bookTitle: book)
+            let wasActive = service.isActive
+            let line = await service.start(bookID: service.resolveBookID(forSpokenTitle: book), bookTitle: book)
+            if !wasActive, service.isActive { ActivityToolReporting.title("Started a reading session") }
+            return line
 
         case "pause":
             guard service.isActive else { return "No reading session is running." }
+            if !service.isPaused { ActivityToolReporting.title("Paused your reading session") }
             service.pause()
             return "Paused. Say \"resume reading\" when you're back."
 
         case "resume":
             guard service.isActive else { return "No reading session to resume — say \"start reading\" with the title." }
+            if service.isPaused || service.streamInterrupted {
+                ActivityToolReporting.title("Picked your reading session back up")
+            }
             service.resume()
             return "Following along again."
 
         case "end":
+            if service.isActive { ActivityToolReporting.title("Finished a reading session") }
             return await service.end()
 
         case "where_was_i":
+            ActivityToolReporting.noRow()
             let bookID = book.map { service.resolveBookID(forSpokenTitle: $0) }
             return service.whereWasI(bookID: bookID)
                 ?? "I haven't read anything with you yet."
 
         case "caught_up":
+            // The service titles the call when the place is kept.
             return service.assertCaughtUp(bookID: book.map { service.resolveBookID(forSpokenTitle: $0) })
 
         // "status" is also the graceful floor for any action string the model invents — never
@@ -88,6 +99,7 @@ struct ReadingSessionTool: NativeTool {
         case "status":
             fallthrough
         default:
+            ActivityToolReporting.noRow()
             guard let session = service.activeSession else {
                 return "No reading session is running."
             }

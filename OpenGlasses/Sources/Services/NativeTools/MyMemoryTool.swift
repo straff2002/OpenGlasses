@@ -60,12 +60,15 @@ struct MyMemoryTool: NativeTool {
     static let maxSpokenFacts = 5
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change what I remember about you")
         let action = (args["action"] as? String)?.lowercased().trimmingCharacters(in: .whitespaces) ?? "list"
         let all = facts()
         switch action {
         case "list":
+            ActivityToolReporting.noRow()
             return MemorySpokenSummary.summary(all)
         case "about":
+            ActivityToolReporting.noRow()
             return about(subject: (args["subject"] as? String) ?? "", in: all)
         case "forget":
             return await forget(phrase: (args["fact"] as? String) ?? "", in: all)
@@ -130,6 +133,7 @@ struct MyMemoryTool: NativeTool {
             // By voice the assistant's notes are left alone: the matching lines are prose the
             // wearer has not seen, and the phone is where they are shown before removal.
             let result = await forgetter.forget(plan, removeNoteLines: false)
+            if result.verified { ActivityToolReporting.title("Forgot something you asked me to") }
             var reply = result.summary
             if result.verified, !plan.noteLines.isEmpty {
                 reply += " My notes also mention it; you can remove that in Memory on your phone."
@@ -156,6 +160,7 @@ struct MyMemoryTool: NativeTool {
         case .one(let fact):
             guard let corrector else { return "I can't change memory right now." }
             let result = corrector.correct(fact, to: value)
+            if result.verified { ActivityToolReporting.title("Corrected something I remembered") }
             return result.verified
                 ? "Updated. I had \u{201C}\(fact.correctableValue)\u{201D}; it's now \u{201C}\(value)\u{201D}."
                 : "I couldn't update that. You can change it in Memory on your phone."

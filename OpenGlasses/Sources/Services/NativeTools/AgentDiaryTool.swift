@@ -39,6 +39,7 @@ struct AgentDiaryTool: NativeTool {
     weak var memoryStore: SemanticMemoryStore?
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't write in my diary")
         guard let store = memoryStore else { return "Diary unavailable." }
 
         let action = args["action"] as? String ?? "read"
@@ -50,9 +51,11 @@ struct AgentDiaryTool: NativeTool {
                 return "Provide 'text' to write a diary entry."
             }
             await MainActor.run { store.writeDiary(text) }
+            ActivityToolReporting.title("Wrote in my diary")
             return "Diary entry recorded."
 
         case "search":
+            ActivityToolReporting.noRow()
             guard let query = args["query"] as? String, !query.isEmpty else {
                 return "Provide 'query' to search diary."
             }
@@ -60,6 +63,7 @@ struct AgentDiaryTool: NativeTool {
             return formatEntries(entries, label: "Diary search: '\(query)'")
 
         default: // "read"
+            ActivityToolReporting.noRow()
             let entries = await MainActor.run { store.readDiary(limit: limit) }
             return formatEntries(entries, label: "Recent diary entries")
         }

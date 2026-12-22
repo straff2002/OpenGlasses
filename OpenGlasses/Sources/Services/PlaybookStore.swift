@@ -441,6 +441,7 @@ class PlaybookStore: ObservableObject {
 
         activeSession = PlaybookSession(playbookId: id, currentStepIndex: 0, startedAt: Date())
         saveSession()
+        ActivityToolReporting.title("Started a playbook")
         let step = pb.steps[0]
         return "Started '\(pb.name)'. \(describeStep(step, index: 0, total: pb.steps.count, variables: [:]))"
     }
@@ -481,6 +482,7 @@ class PlaybookStore: ObservableObject {
         session.currentStepIndex = nextIdx
         activeSession = session
         saveSession()
+        ActivityToolReporting.title("Moved on a step in a playbook")
 
         let step = pb.steps[nextIdx]
         return describeStep(step, index: nextIdx, total: pb.steps.count, variables: session.variables)
@@ -497,6 +499,7 @@ class PlaybookStore: ObservableObject {
         session.currentStepIndex = prevIdx
         activeSession = session
         saveSession()
+        ActivityToolReporting.title("Went back a step in a playbook")
 
         let step = pb.steps[prevIdx]
         return "Back to \(describeStep(step, index: prevIdx, total: pb.steps.count, variables: session.variables))"
@@ -522,6 +525,7 @@ class PlaybookStore: ObservableObject {
         let existing = playbooks[pbIdx].steps[stepIdx].notes
         playbooks[pbIdx].steps[stepIdx].notes = existing.isEmpty ? note : existing + "; " + note
         save()
+        ActivityToolReporting.title("Added a note to the playbook")
         return "Note added to step \(stepIdx + 1)."
     }
 
@@ -555,6 +559,7 @@ class PlaybookStore: ObservableObject {
         }
 
         save()
+        ActivityToolReporting.title("Recorded a result in the playbook")
         return "Step \(stepIdx + 1) \(success ? "succeeded" : "failed"): \(result)"
     }
 
@@ -566,6 +571,7 @@ class PlaybookStore: ObservableObject {
         let kept = Array(playbooks[pbIdx].steps.prefix(keepCount))
         playbooks[pbIdx].steps = kept + newSteps
         save()
+        ActivityToolReporting.title("Changed the steps of a playbook")
         return "Replanned: kept \(keepCount) steps, added \(newSteps.count) new steps. Total: \(playbooks[pbIdx].steps.count) steps."
     }
 
@@ -575,6 +581,7 @@ class PlaybookStore: ObservableObject {
         let insertAt = min(index + 1, playbooks[pbIdx].steps.count)
         playbooks[pbIdx].steps.insert(contentsOf: steps, at: insertAt)
         save()
+        ActivityToolReporting.title("Changed the steps of a playbook")
         return "Inserted \(steps.count) step(s) after step \(index + 1). Total: \(playbooks[pbIdx].steps.count) steps."
     }
 
@@ -585,6 +592,7 @@ class PlaybookStore: ObservableObject {
         if index <= session.currentStepIndex { return "Cannot remove a step that has already been reached." }
         let removed = playbooks[pbIdx].steps.remove(at: index)
         save()
+        ActivityToolReporting.title("Changed the steps of a playbook")
         return "Removed step '\(removed.title)'. Total: \(playbooks[pbIdx].steps.count) steps."
     }
 
@@ -607,6 +615,7 @@ class PlaybookStore: ObservableObject {
         activeSession = session
         saveSession()
         save()
+        ActivityToolReporting.title("Skipped a playbook step")
 
         let step = playbooks[pbIdx].steps[nextIdx]
         return "Skipped (reason: \(reason)). Now on \(describeStep(step, index: nextIdx, total: playbooks[pbIdx].steps.count, variables: session.variables))"
@@ -631,6 +640,7 @@ class PlaybookStore: ObservableObject {
         activeSession = nil
         saveSession()
         playbooks.removeAll(where: \.isMeetingAgenda)
+        ActivityToolReporting.title("Finished a playbook")
         return summary
     }
 

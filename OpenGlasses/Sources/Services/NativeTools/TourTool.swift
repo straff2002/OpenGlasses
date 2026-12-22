@@ -44,6 +44,7 @@ struct TourTool: NativeTool {
     var start: ((String) -> Void)?
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change your tour")
         if (args["action"] as? String)?.lowercased() == "start" { return startLine(args) }
         guard let active = activeTour?() else {
             return "No tour is active. The user can open a tour in Settings, AI and Personality, Personas, or say its wake phrase."
@@ -59,8 +60,10 @@ struct TourTool: NativeTool {
 
         switch action {
         case "where":
+            ActivityToolReporting.noRow()
             return Self.whereLine(plan)
         case "list":
+            ActivityToolReporting.noRow()
             let lines = plan.stops.enumerated().map { index, stop in
                 "\(index + 1). \(stop.title)" + (stop.id == plan.currentStop?.id ? " (current)" : "")
             }
@@ -86,11 +89,19 @@ struct TourTool: NativeTool {
 
         plan.markHandMoved()
         save?(plan, active.id)
+        if save != nil, plan.currentStop?.id != active.plan.currentStop?.id {
+            switch action {
+            case "next": ActivityToolReporting.title("Moved your tour to the next stop")
+            case "back": ActivityToolReporting.title("Moved your tour back a stop")
+            default: ActivityToolReporting.title("Moved your tour to a stop")
+            }
+        }
         return "Moved. " + Self.whereLine(plan)
     }
 
     /// Starts a saved tour found by name: exact, then containing, then every word of what was said.
     private func startLine(_ args: [String: Any]) -> String {
+        ActivityToolReporting.title("Didn't start a tour")
         let tours = allTours?() ?? []
         guard !tours.isEmpty else {
             return "There are no saved tours yet. The user can set one up from Personas in Settings."
@@ -106,6 +117,7 @@ struct TourTool: NativeTool {
             return "The tour \"\(tour.name)\" has expired. Ask its issuer for a new one."
         }
         start?(tour.id)
+        if start != nil { ActivityToolReporting.title("Started a tour") }
         return "Started \"\(tour.name)\". " + Self.whereLine(tour.plan)
     }
 

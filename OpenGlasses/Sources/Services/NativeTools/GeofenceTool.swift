@@ -116,6 +116,7 @@ final class GeofenceTool: NativeTool, @unchecked Sendable {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't change your place alerts")
         guard let action = args["action"] as? String else {
             return "No action specified. Use 'create', 'list', 'delete', or 'clear'."
         }
@@ -124,6 +125,7 @@ final class GeofenceTool: NativeTool, @unchecked Sendable {
         case "create":
             return await createGeofence(args: args)
         case "list":
+            ActivityToolReporting.noRow()
             return listGeofences()
         case "delete":
             return await deleteGeofence(args: args)
@@ -191,9 +193,11 @@ final class GeofenceTool: NativeTool, @unchecked Sendable {
             case .ok:
                 persist(reminder)
                 registerRegion(for: reminder)
+                ActivityToolReporting.title("Set a place alert for you")
                 return "Geofence '\(name)' created. I'll alert you when you \(triggerDesc) within \(Int(radius))m of that location."
             case .needsPermission:
                 persist(reminder)   // arms automatically once Always is granted (onBecameAuthorizedAlways)
+                ActivityToolReporting.title("Saved a place alert that needs location access")
                 regionMonitor.requestAlwaysAuthorization()
                 return "To alert you at '\(name)' I need \"Always\" location access. I've asked for it — grant Always and I'll start watching for it."
             case .denied:
@@ -243,6 +247,7 @@ final class GeofenceTool: NativeTool, @unchecked Sendable {
 
         let removed = reminders.remove(at: index)
         saveReminders(reminders)
+        ActivityToolReporting.title("Removed a place alert")
 
         await MainActor.run { regionMonitor.stopMonitoringRegion(region(for: removed)) }
         return "Geofence '\(removed.name)' deleted."
@@ -256,6 +261,7 @@ final class GeofenceTool: NativeTool, @unchecked Sendable {
             for r in reminders { regionMonitor.stopMonitoringRegion(region(for: r)) }
         }
         saveReminders([])
+        if !reminders.isEmpty { ActivityToolReporting.title("Removed your place alerts") }
         return "All geofence reminders cleared."
     }
 
