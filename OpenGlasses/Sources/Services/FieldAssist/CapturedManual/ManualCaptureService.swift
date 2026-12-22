@@ -153,6 +153,12 @@ final class ManualCaptureService: ObservableObject {
             }
         }
     }
+    /// Whether a photographed manual with this id is saved, or still being read.
+    func holds(_ id: String) -> Bool {
+        guard let store = catalog.source else { return false }
+        return ((try? store.manifests()) ?? []).contains { $0.captureID == id }
+            || ((try? store.pending()) ?? []).contains { $0.metadata.captureID == id }
+    }
     func discard(_ id: String) throws {
         guard let store = catalog.source else { throw CapturedManualStore.Failure.unavailable }
         for draft in (try? store.pending()) ?? [] where draft.metadata.captureID == id { jobs[draft.metadata.key]?.cancel() }

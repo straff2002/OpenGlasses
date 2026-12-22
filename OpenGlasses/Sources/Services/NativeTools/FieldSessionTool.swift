@@ -153,6 +153,7 @@ final class FieldSessionTool: NativeTool {
     ]
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't update your job session")
         guard AIFeatureGate.isEnabled(.fieldAssist) else {
             return AIFeatureGate.disabledMessage(.fieldAssist)
         }
@@ -169,30 +170,39 @@ final class FieldSessionTool: NativeTool {
         case "recall":
             return service.recallContinuity(query: args["query"] as? String, offset: args["offset"] as? Int ?? 0)
         case "start":
+            ActivityToolReporting.title("Didn't start a job session")
             return await startSession(args: args, service: service)
         case "set_job_reference":
+            ActivityToolReporting.title("Didn't change the job number")
             return setJobReference(args: args, service: service)
         case "set_job_details":
             return setJobDetails(args: args, service: service)
         case "next_unit":
+            ActivityToolReporting.title("Didn't move on to the next unit")
             return nextUnit(args: args, service: service)
         case "separate_earlier_work":
             return separateEarlierWork(service: service)
         case "pause":
+            ActivityToolReporting.title("Didn't pause your job session")
             return await pauseSession(service: service)
         case "resume":
+            ActivityToolReporting.title("Didn't resume your job session")
             return await resumeSession(service: service)
         case "end":
+            ActivityToolReporting.title("Didn't end your job session")
             return await endSession(args: args, service: service)
         case "status":
             return await statusSummary(service: service)
         case "list":
             return await historySummary(service: service)
         case "escalate":
+            ActivityToolReporting.title("Didn't escalate the job")
             return await escalate(args: args, service: service)
         case "export":
+            ActivityToolReporting.title("Didn't export the job record")
             return await exportSession(args: args, service: service)
         case "add_upcoming_job":
+            ActivityToolReporting.title("Didn't add an upcoming job")
             return addUpcomingJob(args: args)
         case "brief_next_job":
             return await briefNextJob()
@@ -246,6 +256,7 @@ final class FieldSessionTool: NativeTool {
                 session = try service.startSession(vaultId: vaultId, assetId: assetId, mode: mode,
                                                    jobReference: jobReference)
             }
+            ActivityToolReporting.title("Started a job session")
             let vaultName = VaultRegistry.shared.manifest(id: vaultId)?.name ?? vaultId
             let asset = assetId.map { " on \($0)" } ?? ""
             let modeLabel = mode == .aiOnly ? "AI-only" : "human-assisted"
@@ -278,6 +289,7 @@ final class FieldSessionTool: NativeTool {
             return "Nothing was recorded: a job ahead needs at least a job number, a site or a fault. Ask the technician what the job is."
         }
         guard let added = flow.addUpcomingJob(job) else { return "The job couldn't be recorded." }
+        ActivityToolReporting.title("Added a job to your upcoming jobs")
         var missing: [String] = []
         if added.jobReference == nil { missing.append("no job number") }
         if added.site.address == nil { missing.append("no address") }
@@ -334,6 +346,7 @@ final class FieldSessionTool: NativeTool {
         guard service.activeSession?.jobReference == reference else {
             return "Could not record job reference."
         }
+        ActivityToolReporting.title("Recorded the job number")
         return "Job reference \(reference) is recorded for this active session and will be included in its submitted record."
     }
 
@@ -354,14 +367,20 @@ final class FieldSessionTool: NativeTool {
             return "Nothing was changed: pass 'name' (the job's name, as the technician said it) or 'job_reference'."
         }
         var said: [String] = []
+        var changed = false
         if let name {
-            said.append(service.setJobName(name)
+            let renamed = service.setJobName(name)
+            changed = renamed
+            said.append(renamed
                 ? "The job is now named \(name)."
                 : "The job is already named \(name); nothing was changed.")
         }
         if let reference {
+            let before = service.activeSession?.jobReference
             said.append(setJobReference(args: ["job_reference": reference], service: service))
+            changed = changed || service.activeSession?.jobReference != before
         }
+        if changed { ActivityToolReporting.title("Updated your job session") }
         return (said + ["The job stays open."]).joined(separator: " ")
     }
 
@@ -386,6 +405,7 @@ final class FieldSessionTool: NativeTool {
             }
         }
         service.startNextUnit(identity)
+        ActivityToolReporting.title("Moved on to the next unit")
         let unit = identity.map { ": \($0.stated)" } ?? ""
         let caveat = identity?.isOutOfVault == true
             ? " It is not a model the loaded manuals cover; say so when you answer from them." : ""
@@ -417,14 +437,17 @@ final class FieldSessionTool: NativeTool {
             return "No earlier work is attached to the identified unit, so nothing was separated. "
                 + "If the technician has moved to another machine, use 'next_unit'."
         }
+        ActivityToolReporting.title("Updated your job session")
         let named = unit.map { " \($0) is now a unit of its own;" } ?? " The identified unit is now a unit of its own;"
         return "Separated the earlier work: it stays on an unidentified unit.\(named) "
             + "work from now on is recorded against it."
     }
 
     private func pauseSession(service: FieldSessionService) async -> String {
+        let wasPaused = service.activeSession?.pausedAt != nil
         do {
             _ = try service.pauseSession()
+            if !wasPaused { ActivityToolReporting.title("Paused your job session") }
             return "Session paused. Billing stopped."
         } catch {
             return "Could not pause: \(error.localizedDescription)"
@@ -432,8 +455,10 @@ final class FieldSessionTool: NativeTool {
     }
 
     private func resumeSession(service: FieldSessionService) async -> String {
+        let wasPaused = service.activeSession?.pausedAt != nil
         do {
             _ = try service.resumeSession()
+            if wasPaused { ActivityToolReporting.title("Resumed your job session") }
             return "Session resumed."
         } catch {
             return "Could not resume: \(error.localizedDescription)"
@@ -471,6 +496,7 @@ final class FieldSessionTool: NativeTool {
             // raises comes back for the model to put to the technician.
             let session = try flow?.closeJob(outcome: outcome, route: .voice)
                 ?? service.endSession(outcome: outcome)
+            ActivityToolReporting.title("Ended your job session")
             let billing = WorkRecord.billingSummary(
                 seconds: session.billableSeconds, basis: session.billingBasis,
                 minutesPerUnit: session.minutesPerBillingUnit)
@@ -616,7 +642,12 @@ final class FieldSessionTool: NativeTool {
         // Route through the EscalationCoordinator so the state machine + audit logging stay in one
         // place, and so both escalation paths report the live view the same way.
         let coordinator = EscalationCoordinator.shared
+        let logged = coordinator.sessionService.activeSession?.escalations.count ?? 0
         let state = await coordinator.requestExpert(reason: reason)
+        // On the job's record even when nobody could be paged.
+        if (coordinator.sessionService.activeSession?.escalations.count ?? 0) > logged {
+            ActivityToolReporting.title("Escalated the job")
+        }
         if case .failed(let message) = state {
             return "Escalation recorded, but paging had an issue: \(message)"
         }
@@ -633,6 +664,7 @@ final class FieldSessionTool: NativeTool {
         do {
             let leases = try service.exportSession(formats: formats)
             if leases.isEmpty { return "Nothing to export — no session found." }
+            ActivityToolReporting.title("Exported the job record")
             let names = leases.map(\.displayName).joined(separator: ", ")
             return "Exported session record: \(names). Held in protected storage for up to an hour so you can share it; the session log itself stays on the device and can be re-exported any time."
         } catch {

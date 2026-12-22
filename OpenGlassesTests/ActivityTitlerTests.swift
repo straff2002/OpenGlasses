@@ -82,8 +82,9 @@ final class ActivityTitlerTests: XCTestCase {
             ("van_stock", "send_to_base", .write, "Tried to prepare your stock list for review"),
             ("smart_home", "unlock", .physicalActuation, "Unlocked a door for you"),
             ("send_message", nil, .messaging, "Sent a message for you"),
-            ("parts_request", nil, .messaging, "Requested a part for you"),
-            ("task", "done", .write, "Finished a job task"),
+            ("parts_request", nil, .messaging, "Tried to request a part"),
+            ("task", "done", .write, "Tried to change a job task"),
+            ("field_session", "end", .write, "Tried to end your job session"),
         ]
         for (tool, action, effectClass, expected) in cases {
             XCTAssertEqual(ActivityTitler.title(tool: tool, actionKey: action, effectClass: effectClass)?.title,

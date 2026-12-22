@@ -83,6 +83,7 @@ final class ProcedureRunnerTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        ActivityToolReporting.title("Didn't move through a procedure")
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -90,6 +91,7 @@ final class ProcedureRunnerTool: NativeTool {
             return "No action specified. Use 'list', 'start', 'next', 'previous', 'repeat', 'status', 'complete', 'answer', or 'override'."
         }
 
+        Self.titleUnchanged(action)
         let service = injectedSession ?? FieldSessionService.shared
         guard service.activeSession != nil || action == "list" else {
             return "No active Field Assist session. Start a session before running a procedure."
@@ -112,6 +114,17 @@ final class ProcedureRunnerTool: NativeTool {
         }
     }
 
+    /// What the row says unless the call goes on to change something.
+    private static func titleUnchanged(_ action: String) {
+        switch action {
+        case "start": ActivityToolReporting.title("Didn't start a procedure")
+        case "answer": ActivityToolReporting.title("Didn't record an answer in a procedure")
+        case "complete", "finish": ActivityToolReporting.title("Didn't finish a procedure")
+        case "list", "repeat", "status": ActivityToolReporting.noRow()
+        default: break
+        }
+    }
+
     // MARK: - Actions
 
     private func listProcedures(_ service: FieldSessionService) -> String {
@@ -126,6 +139,7 @@ final class ProcedureRunnerTool: NativeTool {
         }
         do {
             let step = try service.startProcedure(id: id)
+            ActivityToolReporting.title("Started a procedure")
             coaching = service.activeProcedureCoaching
             return "Started procedure '\(service.activeProcedureTitle ?? id)'.\n\n" + present(step, service: service)
         } catch {
@@ -145,12 +159,15 @@ final class ProcedureRunnerTool: NativeTool {
     private func describe(_ transition: ProcedureRunner.Transition, service: FieldSessionService) -> String {
         switch transition {
         case .moved(let step):
+            ActivityToolReporting.title("Moved through a procedure")
             return present(step, service: service)
         case .arrivedAtTerminal(let step):
+            ActivityToolReporting.title("Moved through a procedure")
             // The last step's instruction is the next thing the technician does; nothing is
             // complete yet (Plan GB P3).
             return "Last step.\n\n" + present(step, service: service)
         case .completed(let outcome):
+            ActivityToolReporting.title("Finished a procedure")
             return "Procedure complete. Outcome: \(outcome)."
         }
     }
@@ -164,6 +181,7 @@ final class ProcedureRunnerTool: NativeTool {
             let result = try service.answerProcedure(value: value, method: .spoken, note: note, confirmed: confirmed)
             switch result {
             case .recorded(let recorded):
+                ActivityToolReporting.title("Recorded an answer in a procedure")
                 let spec = recorded.value.specStatus == .out ? " (out of spec)" : (recorded.value.specStatus == .in ? " (in spec)" : "")
                 let next = service.activeProcedureStep?.isAppDecided == true
                     ? "Call 'next' with no choice: the route follows from the answer."
@@ -173,6 +191,7 @@ final class ProcedureRunnerTool: NativeTool {
                 return "Read this back to the technician and wait for them: \"\(line)\" If they agree, call 'answer' "
                     + "with confirmed true; if not, call 'answer' with the value they say now."
             case .needsNote(let line):
+                ActivityToolReporting.title("Recorded an answer in a procedure")
                 return "Recorded, and it needs a corrective note before the procedure goes on: \(line) Call 'answer' "
                     + "with note set to the technician's words."
             case .askAgain(let line):
@@ -201,8 +220,11 @@ final class ProcedureRunnerTool: NativeTool {
     }
 
     private func goBack(_ service: FieldSessionService) -> String {
-        do { return "Stepped back.\n\n" + present(try service.procedureBack(), service: service) }
-        catch { return "Could not step back: \(error.localizedDescription)" }
+        do {
+            let step = try service.procedureBack()
+            ActivityToolReporting.title("Went back a step in a procedure")
+            return "Stepped back.\n\n" + present(step, service: service)
+        } catch { return "Could not step back: \(error.localizedDescription)" }
     }
 
     private func repeatStep(_ service: FieldSessionService) -> String {
@@ -222,6 +244,7 @@ final class ProcedureRunnerTool: NativeTool {
         let confirmed = (args["confirmed"] as? Bool) ?? false
         do {
             let result = try service.completeProcedure(outcome: outcome, confirmed: confirmed)
+            ActivityToolReporting.title("Finished a procedure")
             if let open = result.openVerification {
                 return "The fix is recorded, and '\(open)' stays open on the job until the technician "
                     + "confirms it. \(VerificationRequirement.notYetVerified)"

@@ -79,6 +79,13 @@ final class ProposeChainTool: NativeTool {
     }
 
     func execute(args: [String: Any]) async throws -> String {
+        let action = (args["action"] as? String)?.lowercased().trimmingCharacters(in: .whitespaces) ?? "propose"
+        switch action {
+        case "change": ActivityToolReporting.title("Didn't change a step of a proposed rule chain")
+        case "withdraw", "stop", "cancel": ActivityToolReporting.title("Didn't withdraw a proposed rule chain")
+        case "show", "status": ActivityToolReporting.noRow()
+        default: ActivityToolReporting.title("Didn't propose a rule chain")
+        }
         guard Config.fieldAssistActive else {
             return "Field Assist is disabled. Enable it in Settings → Field Assist."
         }
@@ -86,7 +93,6 @@ final class ProposeChainTool: NativeTool {
         guard session.activeSession != nil else {
             return "No active Field Assist session. Start a session before proposing a rule chain."
         }
-        let action = (args["action"] as? String)?.lowercased().trimmingCharacters(in: .whitespaces) ?? "propose"
         switch action {
         case "propose", "": return propose(args: args, session: session)
         case "change": return change(args: args, session: session)
@@ -95,6 +101,7 @@ final class ProposeChainTool: NativeTool {
             return pending.proposal.readBack
         case "withdraw", "stop", "cancel":
             guard let withdrawn = session.withdrawProposal() else { return "No chain has been proposed on this job." }
+            ActivityToolReporting.title("Withdrew a proposed rule chain")
             return "Withdrew the proposed chain '\(withdrawn.chain.name)'. Nothing was run or recorded."
         default:
             return "Unknown action '\(action)'. Use 'propose', 'change', 'show' or 'withdraw'."
@@ -112,7 +119,7 @@ final class ProposeChainTool: NativeTool {
         let outcome = ChainProposal.make(text: text, name: args["name"] as? String, answers: args["answers"] as? String,
                                          sources: Self.strings(args["sources"]),
                                          context: session.proposalContext(documentStore: documentStore))
-        return hold(outcome, session: session)
+        return hold(outcome, session: session, done: "Proposed a rule chain")
     }
 
     private func change(args: [String: Any], session: FieldSessionService) -> String {
@@ -128,10 +135,11 @@ final class ProposeChainTool: NativeTool {
         }
         let outcome = pending.proposal.changing(step: number, to: text, source: args["source"] as? String,
                                                 context: session.proposalContext(documentStore: documentStore))
-        return hold(outcome, session: session)
+        return hold(outcome, session: session, done: "Changed a step of a proposed rule chain")
     }
 
-    private func hold(_ outcome: Result<ChainProposal, ChainProposal.Refusal>, session: FieldSessionService) -> String {
+    private func hold(_ outcome: Result<ChainProposal, ChainProposal.Refusal>, session: FieldSessionService,
+                      done: StaticString) -> String {
         switch outcome {
         case .failure(let refusal):
             return "Not proposed: " + refusal.message
@@ -141,6 +149,7 @@ final class ProposeChainTool: NativeTool {
             } catch {
                 return error.localizedDescription
             }
+            ActivityToolReporting.title(done)
             return proposal.readBack + "\n"
                 + "Read this back to the technician, every step with its rule and passage, and say it is unreviewed. "
                 + "Ask whether to run it, change a step, or stop. On go, call rule_chain 'start' with chain "

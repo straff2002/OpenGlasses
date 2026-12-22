@@ -62,25 +62,6 @@ final class ChainTwoTurnRequestTests: XCTestCase {
                        RuleChainTool.notAskedRefusal, "sizing is not the fill chain's task")
     }
 
-    // MARK: - The Activity trail says whether the chain started
-
-    func testARefusedStartIsNotRecordedAsStarted() {
-        let started = "Started a rule chain"
-        XCTAssertEqual(RuleChainTool.trailTitle(started, tool: "rule_chain", actionKey: "start",
-                                                outcome: .completed(RuleChainTool.notAskedRefusal)),
-                       RuleChainTool.notStartedTitle)
-        XCTAssertEqual(RuleChainTool.trailTitle(started, tool: "rule_chain", actionKey: "start",
-                                                outcome: .completed("Running now: \(copperSizing), step 1 of 6.\n"
-                                                                    + RuleChainTool.startedMarker + copperSizing + "'.")),
-                       started)
-        XCTAssertEqual(RuleChainTool.trailTitle("Answered a rule chain's question", tool: "rule_chain", actionKey: "answer",
-                                                outcome: .completed("Not taken: pass 'step'.")),
-                       "Answered a rule chain's question", "only a start is retitled")
-        XCTAssertEqual(RuleChainTool.trailTitle("Looked up a value", tool: "table_lookup", actionKey: "start",
-                                                outcome: .completed("no")),
-                       "Looked up a value")
-    }
-
     func testHelpMeWithTheChainsTaskAndMaterialAsksInOneTurn() {
         XCTAssertTrue(TechnicianRequest.asksToRunChain("help me size a copper cable for 15 amps", chain: copperSizing))
         XCTAssertFalse(TechnicianRequest.asksToRunChain("help me size this cable", chain: copperSizing),

@@ -33,8 +33,16 @@ final class CaptureFlowService: ObservableObject {
     @Published private(set) var activeFlowId: String?
     private var runner: CaptureFlowRunner?
 
+    /// Injectable for tests; nil means the app's own.
+    private let injectedSessions: FieldSessionService?
+    private var sessions: FieldSessionService { injectedSessions ?? .shared }
+
+    init(sessions: FieldSessionService? = nil) {
+        injectedSessions = sessions
+    }
+
     private func library() -> CaptureFlowLibrary? {
-        FieldSessionService.shared.activeVault.map { CaptureFlowLibrary(store: $0) }
+        sessions.activeVault.map { CaptureFlowLibrary(store: $0) }
     }
 
     func availableFlows() -> [String] { library()?.summaries() ?? [] }
@@ -44,12 +52,12 @@ final class CaptureFlowService: ObservableObject {
     func flowLoadIssues() -> [String] { library()?.rejected ?? [] }
 
     func start(flowId: String, assetId: String?) throws -> String {
-        guard FieldSessionService.shared.activeSession != nil, let lib = library() else {
+        guard sessions.activeSession != nil, let lib = library() else {
             throw CaptureFlowError.noSession
         }
         guard runner == nil else { throw CaptureFlowError.alreadyRunning }
         guard let flow = lib.flow(id: flowId) else { throw CaptureFlowError.unknownFlow(flowId) }
-        let sessionId = FieldSessionService.shared.activeSession!.id
+        let sessionId = sessions.activeSession!.id
 
         let r = CaptureFlowRunner(
             flow: flow, sessionId: sessionId, assetId: assetId,
@@ -57,6 +65,7 @@ final class CaptureFlowService: ObservableObject {
             insideRegion: { [weak self] region in self?.insideRegion?(region) ?? nil })
         runner = r
         activeFlowId = flow.id
+        ActivityToolReporting.title("Started a checklist")
 
         var message = "Started '\(flow.title)'."
         let unmet = r.unmetPreconditions()
@@ -69,7 +78,11 @@ final class CaptureFlowService: ObservableObject {
 
     func answer(_ text: String) -> String {
         guard let r = runner else { return "No capture flow is running. Start one first." }
-        switch r.answer(text) {
+        // Past the last question there is none left to answer, and `.finished` is all it says.
+        let asked = r.currentStep != nil
+        let outcome = r.answer(text)
+        if asked, !outcome.isRejected { ActivityToolReporting.title("Recorded an answer in a checklist") }
+        switch outcome {
         case .accepted(let next):  return next
         case .rejected(let reason): return reason
         case .finished:            return "All steps captured. Say finish to save the record."
@@ -91,12 +104,15 @@ final class CaptureFlowService: ObservableObject {
 
     func skip() -> String {
         guard let r = runner else { return "No capture flow is running." }
+        if r.currentStep != nil { ActivityToolReporting.title("Skipped a checklist question") }
         if case .accepted(let next) = r.skip() { return "Skipped. " + next }
         return "All steps captured. Say finish to save the record."
     }
 
     func back() -> String {
         guard let r = runner else { return "No capture flow is running." }
+        // At the first question it stays where it was.
+        if r.index > 0 { ActivityToolReporting.title("Went back a checklist question") }
         if case .accepted(let next) = r.back() { return next }
         return r.prompt()
     }
@@ -112,6 +128,7 @@ final class CaptureFlowService: ObservableObject {
             return "Can't finish yet — these required fields are still missing: \(fields.joined(separator: ", "))."
         case .completed(let record):
             persist(record)
+            ActivityToolReporting.title("Finished a checklist")
             runner = nil
             activeFlowId = nil
             let n = record.fields.count
@@ -123,6 +140,7 @@ final class CaptureFlowService: ObservableObject {
         guard runner != nil else { return "No capture flow is running." }
         runner = nil
         activeFlowId = nil
+        ActivityToolReporting.title("Cancelled a checklist")
         return "Capture flow cancelled."
     }
 
@@ -131,6 +149,6 @@ final class CaptureFlowService: ObservableObject {
             offlineQueue?.enqueue(QueuedOp(kind: .captureRecord, sessionId: record.sessionId, payload: data))
         }
         // Also into the session's append-only audit log, so the export folds it in (BM P2).
-        FieldSessionService.shared.logCaptureRecord(record)
+        sessions.logCaptureRecord(record)
     }
 }

@@ -35,4 +35,18 @@ enum ActivityToolReporting {
     static func record(_ report: ActivityToolReport) {
         slot?.report = report
     }
+
+    /// Titles this call's row. A `StaticString`, so the words can only be ones written in the code.
+    ///
+    /// A tool says at the top of `execute` that nothing happened ("Didn't request a part"), and says
+    /// otherwise only where the change is made. Every reply in between, a refusal or a question, is
+    /// then titled truthfully without having to say so itself.
+    static func title(_ words: StaticString) {
+        record(.titled("\(words)"))
+    }
+
+    /// This call makes no row: it only read.
+    static func noRow() {
+        record(.unlisted)
+    }
 }

@@ -87,8 +87,9 @@ enum ActivityTitler {
         "notes_vault": .init("Added a note to your vault", reads: ["query", "recall"]),
         "health_vault": .init("Logged a health entry for you", reads: ["query"]),
         "contextual_note": .init("Saved a note about where you are"),
-        "project_note": .init("Saved a project note", actions: ["clear": "Cleared your project notes"],
-                              reads: ["list"]),
+        "project_note": .init("Tried to save a project note", actions: [
+            "clear": "Tried to clear your project notes",
+        ], reads: ["list", "show"]),
         "playbook": .init("Updated a playbook", actions: [
             "start": "Started a playbook", "finish": "Finished a playbook",
             "create": "Made a new playbook", "add_note": "Added a note to the playbook",
@@ -177,7 +178,13 @@ enum ActivityTitler {
         "phone_call": .init("Started a call for you"),
         "asian_messaging": .init("Opened a message for you to send"),
         "chinese_app": .init("Opened an app for you"),
-        "escalate_to_expert": .init("Asked an expert to join you"),
+        "escalate_to_expert": .init("Tried to request an expert", actions: [
+            "call": "Tried to open a call to an expert",
+            "send": "Tried to prepare a job handover",
+            "send_it": "Tried to open a job handover",
+            "resolve": "Tried to resolve a request for an expert",
+            "cancel": "Tried to cancel a request for an expert",
+        ], reads: ["status"]),
         // It only gets one ready: the technician taps Send. `DeliverReportTool` says whether it did.
         "deliver_report": .init("Tried to prepare a report"),
         "medical_export": .init("Exported your clinical data", actions: [
@@ -215,8 +222,8 @@ enum ActivityTitler {
 
         // Camera, recording and reading
         "capture_photo": .init("Took a photo for you"),
-        "photo_log": .init("Logged a photo for you"),
-        "refrigerant_gauges": .init("Read the gauges for you"),
+        "photo_log": .init("Tried to log a photo"),
+        "refrigerant_gauges": .init("Tried to read the gauges"),
         "audio_recording": .init("Changed an audio recording", actions: [
             "start": "Started recording audio", "stop": "Stopped recording audio",
         ], reads: ["status"]),
@@ -255,56 +262,73 @@ enum ActivityTitler {
         "golf_mode": .init("Changed golf mode"),
 
         // Field work: a technician's day
-        "field_session": .init("Updated your job session", actions: [
-            "start": "Started a job session", "set_job_reference": "Recorded the job number",
-            "next_unit": "Moved on to the next unit", "pause": "Paused your job session",
-            "resume": "Resumed your job session", "end": "Ended your job session",
-            "escalate": "Escalated the job",
-        ], reads: ["status", "list", "vaults", "recall"]),
-        "parts_request": .init("Requested a part for you"),
+        // Each of these tools titles every call that returns (`ActivityToolReport`), so these are
+        // only for a call that failed or never said, and claim nothing.
+        "field_session": .init("Tried to update your job session", actions: [
+            "start": "Tried to start a job session",
+            "set_job_reference": "Tried to change the job number",
+            "next_unit": "Tried to move on to the next unit",
+            "pause": "Tried to pause your job session",
+            "resume": "Tried to resume your job session",
+            "end": "Tried to end your job session",
+            "escalate": "Tried to escalate the job",
+            "export": "Tried to export the job record",
+            "add_upcoming_job": "Tried to add an upcoming job",
+        ], reads: ["status", "list", "vaults", "recall", "brief_next_job", "brief_more"]),
+        "parts_request": .init("Tried to request a part"),
         // `VanStockTool` titles every call that returns (`ActivityToolReport`): what changed, and
         // where the list is kept. These are the ones it could not title. 'top_up' only works out
         // what to bring; the top-up itself is a 'load'.
         "van_stock": .init("Tried to update your stock", actions: [
             "send_to_base": "Tried to prepare your stock list for review",
         ], reads: ["check", "list", "low", "unrecorded", "top_up", "report"]),
-        "task": .init("Updated a job task", actions: [
-            "add": "Added a task to the job", "accept": "Accepted a job task",
-            "decline": "Declined a job task", "defer": "Put off a job task",
-            "start": "Started a job task", "done": "Finished a job task",
-            "abandon": "Dropped a job task",
-        ]),
-        "propose_task": .init("Suggested a task for the job"),
-        "evidence": .init("Changed what goes in the work record"),
-        "team_learning": .init("Saved a note for your team", actions: [
-            "amend": "Changed a team note", "withdraw": "Withdrew a team note",
-        ], reads: ["list"]),
-        "capture_flow": .init("Recorded an answer in a checklist", actions: [
-            "start": "Started a checklist", "finish": "Finished a checklist",
-            "cancel": "Cancelled a checklist", "skip": "Skipped a checklist question",
+        "task": .init("Tried to change a job task"),
+        "propose_task": .init("Tried to suggest a task for the job"),
+        "evidence": .init("Tried to change what goes in the work record"),
+        "team_learning": .init("Tried to change your team notes", actions: [
+            "note": "Tried to save a note for your team",
+            "amend": "Tried to change a team note",
+            "withdraw": "Tried to withdraw a team note",
+        ], reads: ["list", "read", "status"]),
+        "capture_flow": .init("Tried to change a checklist", actions: [
+            "start": "Tried to start a checklist",
+            "answer": "Tried to record an answer in a checklist",
+            "skip": "Tried to skip a checklist question",
+            "back": "Tried to go back a checklist question",
+            "finish": "Tried to finish a checklist",
+            "cancel": "Tried to cancel a checklist",
         ], reads: ["list", "status"]),
-        "procedure_runner": .init("Moved through a procedure", actions: [
-            "start": "Started a procedure", "complete": "Finished a procedure",
+        "procedure_runner": .init("Tried to move through a procedure", actions: [
+            "start": "Tried to start a procedure",
+            "answer": "Tried to record an answer in a procedure",
+            "complete": "Tried to finish a procedure",
         ], reads: ["list", "status", "repeat"]),
-        "scan_badge": .init("Scanned a badge for you"),
-        "scan_assist": .init("Changed a scan", actions: [
-            "start": "Started a scan", "stop": "Finished a scan", "pause": "Paused a scan",
-            "resume": "Resumed a scan",
+        "scan_badge": .init("Tried to scan a badge"),
+        "scan_assist": .init("Tried to change a scan", actions: [
+            "start": "Tried to start a scan",
+            "stop": "Tried to finish a scan",
+            "pause": "Tried to pause a scan",
+            "resume": "Tried to resume a scan",
         ], reads: ["status"]),
-        "manual_capture": .init("Saved pages from a manual"),
+        "manual_capture": .init("Tried to open the camera for a manual", actions: [
+            "discard": "Tried to remove a photographed manual",
+        ], reads: ["status", "list"]),
         // `ManualFigureTool` and `ShowSourceTool` say whether a page opened; with none, no row.
         "manual_figure": .init("Tried to show a page from a manual"),
-        "manual_lookup": .init("Looked something up in a manual with the camera"),
-        "equipment_lookup": .init("Identified equipment with the camera"),
+        "manual_lookup": .init("Tried to look something up in a manual"),
+        "equipment_lookup": .init("Tried to look up equipment"),
         "show_source": .init("Tried to show where an answer came from"),
         "table_lookup": .init("Looked up a value in a manual's table"),
-        "rule_chain": .init("Worked through a rule chain", actions: [
-            "start": "Started a rule chain", "answer": "Answered a rule chain's question",
-            "stop": "Stopped a rule chain", "keep": "Kept a rule chain on this phone",
-            "share": "Shared the kept rule chains",
+        "rule_chain": .init("Tried to change a rule chain", actions: [
+            "start": "Tried to start a rule chain",
+            "answer": "Tried to answer a rule chain's question",
+            "stop": "Tried to stop a rule chain",
+            "keep": "Tried to keep a rule chain",
+            "share": "Tried to prepare the kept rule chains",
         ], reads: ["list", "status"]),
-        "propose_chain": .init("Proposed a rule chain", actions: [
-            "change": "Changed a step of a proposed rule chain", "withdraw": "Withdrew a proposed rule chain",
-        ], reads: ["show"]),
+        "propose_chain": .init("Tried to propose a rule chain", actions: [
+            "change": "Tried to change a step of a proposed rule chain",
+            "withdraw": "Tried to withdraw a proposed rule chain",
+        ], reads: ["show", "status"]),
     ]
 }
