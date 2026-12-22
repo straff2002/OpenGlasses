@@ -303,6 +303,9 @@ final class FieldToolTrailTests: XCTestCase {
         _ = try service.startProcedure(ProcedureAnswerFixtures.phProcedure())
         await expect("Didn't record an answer in a procedure", tool, ["action": "answer", "value": "purple"])
         await expect("Didn't move through a procedure", tool, ["action": "next"], "the answer is still owed")
+        await expect("Didn't record an answer in a procedure", tool, ["action": "answer", "value": "4.1"],
+                     "a critical answer is read back first")
+        await expect("Didn't move through a procedure", tool, ["action": "next"], "the read-back is unanswered")
         await expect("Recorded an answer in a procedure", tool, ["action": "answer", "value": "4.1", "confirmed": true])
         await expect("Moved through a procedure", tool, ["action": "next"])
         await expect("Went back a step in a procedure", tool, ["action": "previous"])
