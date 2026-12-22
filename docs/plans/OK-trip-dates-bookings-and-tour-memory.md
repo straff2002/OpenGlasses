@@ -1,6 +1,6 @@
 # Plan OK — Trip Dates, Bookings and Tour Memory (date a whole trip at once, read flights and stays from what the wearer adds, remind them in time, and keep what they say for the trip with the trip)
 
-**Status:** 🚧 P0 merged 2026-12-21 (PR 1498, f49f72c3d): `TourBooking` on `TourPlan` (not sent with a tour yet), "Trip starts on" and "Move the trip" as pure edits, the Wallet pass, email markup and plain-text readers, a bundled public-domain airport table (4,080 airports, 21 without a zone rather than a guessed one) and `BookingPlacement`. P1 merged 2026-12-22 (PR 1504, f47471588): "Trip starts on" and "Move the trip" on the tour's screen, a Bookings section (found in the tour's documents, added from a boarding pass, a booking email or a page, or typed in; every one reviewed before it is kept), a booking's screen with the system's flight card on its number, passes and emails opened from Wallet, Mail, Files and the share sheet onto a chosen tour, and today's or the next booking in the prompt line (never a reference or a seat), with a flight's status searched on the web when the wearer asks. Not in P1: the airline's status page (decision 1, option 3) needs a checked table of airlines' pages; catalog sync for its strings. Its UI test passed locally at the largest text size 2026-12-22. P2 built 2026-12-22, draft PR 1512, not merged: check-in, airport and stay reminders as notifications, spoken through glasses being worn or a headset, their times in "Trip reminders…" on the tour, leave-by for a tour's flight, and Add to Calendar for one booking or all of them (§ Reminders and the calendar, As built). Owed from P2: a phone check (a real notification, its tap, a real calendar) and catalog sync for its strings. P3–P5 not started. All seven decisions taken by the owner 2026-12-21, as recommended (§ Decisions for Greig).
+**Status:** 🚧 P0 merged 2026-12-21 (PR 1498, f49f72c3d): `TourBooking` on `TourPlan` (not sent with a tour yet), "Trip starts on" and "Move the trip" as pure edits, the Wallet pass, email markup and plain-text readers, a bundled public-domain airport table (4,080 airports, 21 without a zone rather than a guessed one) and `BookingPlacement`. P1 merged 2026-12-22 (PR 1504, f47471588): "Trip starts on" and "Move the trip" on the tour's screen, a Bookings section (found in the tour's documents, added from a boarding pass, a booking email or a page, or typed in; every one reviewed before it is kept), a booking's screen with the system's flight card on its number, passes and emails opened from Wallet, Mail, Files and the share sheet onto a chosen tour, and today's or the next booking in the prompt line (never a reference or a seat), with a flight's status searched on the web when the wearer asks. Not in P1: the airline's status page (decision 1, option 3) needs a checked table of airlines' pages; catalog sync for its strings. Its UI test passed locally at the largest text size 2026-12-22. P2 merged 2026-12-22 (PR 1512, bd4662b2a): check-in, airport and stay reminders as notifications, spoken through glasses being worn or a headset, their times in "Trip reminders…" on the tour, leave-by for a tour's flight, and Add to Calendar for one booking or all of them (§ Reminders and the calendar, As built). Owed from P2: a phone check (a real notification, its tap, a real calendar) and catalog sync for its strings. P3 built 2026-12-22, draft PR 1514, not merged: what is said on a trip kept with the tour, and asked about once when it is over (see *As built* under Tour memory); a real trip on the glasses and catalog sync owed. P4 and P5 not started. All seven decisions taken by the owner 2026-12-21, as recommended (§ Decisions for Greig).
 Order: P0, P1, P2, then P3; P4 and P5 after, each its own PR.
 **Track:** consumer, free. Phone first; nothing here needs glasses, and the glasses get spoken
 reminders and answers as they do today.
@@ -166,6 +166,32 @@ seat and traveller label are said only when the wearer asks about that booking (
   shows them too. Deleting the tour deletes its facts.
 - **When the trip is over.** The day after the last stop's date, one notice: keep the trip's facts
   with the tour, or forget them. Nothing is forgotten without that answer (decision 5).
+
+#### As built (P3)
+
+- **Which one.** During a trip the assistant writes `[REMEMBER]` for the trip and `[REMEMBER_GLOBAL]`
+  for everything, and every prompt that teaches the tags says so while a tour is in use. Four things
+  come before the tag (`TripMemoryScope`): what the wearer said ("for the trip", "not just for this
+  trip"); the wearer's own health, always kept for everything, so an allergy is never let go with a
+  trip; a fact already kept for everything, which is corrected where it is; and an add-on's or an
+  import's fact, which is never the trip's. "Forget that" reaches whichever place has it.
+- **Saying where.** The app adds the line ("That's kept for this trip."), from where the fact went,
+  when the wearer asked for it to be kept and did not say which. A fact picked up in passing is kept
+  without a line, as before.
+- **On this phone only.** A trip's fact is not sent to a connected gateway. The gateway hands its
+  memory back in every conversation and can't be made to let one fact go, so neither "only for the
+  trip" nor "forget" would hold.
+- **Origin** is `.toldMe` or `.inferred`, as for any fact; there is no `.spoken`.
+- **A trip with nothing kept** still puts a line in the memory block, because the tags are taught
+  there and the first thing worth keeping is said before anything has been.
+- **The end** is the day after the last dated stop, or after a booking that ends later, so the flight
+  home is still the trip. The question is an alert as the app comes to the front, raised once.
+  "Decide later" leaves it on the tour's screen. Moving the trip to later dates asks again at the new
+  end. A trip with nothing kept is never asked about.
+- **Removing a tour** now takes its facts too; before this they stayed behind with no tour to show
+  them under. The removal dialogs say so.
+- **Fixed on the way:** `[FORGET: room] [REMEMBER: room = 415]`, how the prompt asks for a
+  correction, saved the new value and then deleted it. Forgets now run first, on a trip or not.
 
 ### Several travellers (P5, with Plan OG)
 

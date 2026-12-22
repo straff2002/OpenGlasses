@@ -27,7 +27,8 @@ GROUPS = {
     "day-debrief": ["GoalsActivityAccessibilityTests", "JobDebriefScreenshotTests",
                     "AdaptiveWorkspaceUITests", "PreparedCardUITests"],
     # 21 minutes for the whole job on 17 December 2026, the shortest then. The tour file suite is
-    # estimated at 4 (4 launches, 2 audits).
+    # estimated at 4 (4 launches, 2 audits), and its two trip tests take 12 on a Mac (22 December
+    # 2026), which puts the group near the limit: move the suite if the next complete run says so.
     "conversation-setup": ["OnboardingAccessibilityTests", "ManagedOnboardingUITests",
                            "SessionSurfaceAccessibilityTests", "ConversationPageTests",
                            "PrivateConversationUITests", "LiveHintsAccessibilityTests",

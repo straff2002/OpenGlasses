@@ -33,6 +33,27 @@ final class TourFileUITests: AccessibilityAuditCase {
         return target
     }
 
+    /// `reach` for a long screen at the largest text size: drags of under half the screen, held at the
+    /// end so the list doesn't run on past the target, down and then up, each until the list stops
+    /// moving. `reach` makes all its drags whether or not there is anywhere left to go.
+    private func find(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        let target = element(identifier, in: app)
+        for goesUp in [false, true] {
+            var last = Data()
+            var still = 0
+            for _ in 0..<40 where still < 2 && !(target.exists && target.isHittable) {
+                let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.35 : 0.8))
+                let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.8 : 0.35))
+                from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.2)
+                let now = app.screenshot().pngRepresentation
+                still = now == last ? still + 1 : 0
+                last = now
+            }
+        }
+        XCTAssertTrue(target.exists && target.isHittable, "\(identifier) can't be reached")
+        return target
+    }
+
     func testReadingAddingAndSendingATour() {
         let app = openFile()
         let summary = element("tourFile.summary", in: app)
@@ -172,6 +193,7 @@ final class TourFileUITests: AccessibilityAuditCase {
     /// A booking email opened from outside goes on the tour chosen, after its review, and sits on its
     /// day on the tour's screen. At the largest text size, audited at each step.
     func testABookingEmailGoesOnTheTourChosenAtTheLargestTextSize() {
+        executionTimeAllowance = 600
         continueAfterFailure = true
         let app = openFile(size: Self.largestText)
         tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
@@ -214,6 +236,50 @@ final class TourFileUITests: AccessibilityAuditCase {
         }
         audit(app, screen: "Trip reminders, the times, AX5",
               deferring: [Self.bookingBarButtons, .secondaryCopyContrast, .systemFormChrome, Self.pickerValue])
+    }
+
+    // MARK: - Tour memory (Plan OK P3)
+
+    /// The tour's screen has the system's bar: its button doesn't grow, and its title is one line
+    /// beside three buttons. Only what is drawn in that bar; the same finding below it still fails.
+    private static let tourBar = AuditDeferral(
+        types: [.dynamicType, .textClipped],
+        reason: "The system navigation bar doesn't scale its buttons, and keeps its title to one line.",
+        matches: { issue in
+            guard let element = issue.element, element.frame.maxY < 130 else { return false }
+            return issue.auditType == .dynamicType
+                ? element.elementType == .button && element.label == "Done"
+                : element.label == "Lisbon in spring"
+        })
+
+    /// The day after a trip the app asks once what to do with what was kept for it. Put off, the
+    /// question waits on the tour's screen, where the facts are read and let go.
+    func testATripsFactsAreAskedAboutAndForgottenAtTheLargestTextSize() {
+        executionTimeAllowance = 600
+        continueAfterFailure = true
+        let app = launch([.configured, .tourFile], contentSizeCategory: Self.largestText)
+        let end = reach("tourFixture.endTrip", in: app)
+        let alert = app.alerts.firstMatch
+        tap(end, until: alert, named: "End a trip", timeout: 30)
+        XCTAssertTrue(alert.staticTexts.matching(NSPredicate(format: "label CONTAINS '2 facts' AND label CONTAINS 'Lisbon in spring'"))
+            .firstMatch.exists, "the question says how many facts and which trip")
+        attach(app, "trip-over-ax5")
+        alert.buttons["Decide later"].tap()
+
+        tap(reach("tourFixture.openEnded", in: app), until: app.buttons["Send this tour"].firstMatch, named: "Open the tour", timeout: 30)
+        let fact = find("tourMemory.fact", in: app)
+        XCTAssertTrue(fact.label.contains("412") || fact.label.contains("level 3"), fact.label)
+        attach(app, "trip-memory-ax5")
+        audit(app, screen: "Trip memory, AX5", deferring: [Self.tourBar, .secondaryCopyContrast])
+
+        _ = find("tourMemory.keep", in: app)
+        _ = find("tourMemory.forget", in: app)
+        attach(app, "trip-memory-question-ax5")
+        audit(app, screen: "Trip memory, the question, AX5", deferring: [Self.tourBar, .secondaryCopyContrast])
+        let sure = app.buttons.matching(NSPredicate(format: "label == 'Forget these' AND identifier != 'tourMemory.forget'")).firstMatch
+        tap(find("tourMemory.forget", in: app), until: sure, named: "Forget these", timeout: 30)
+        sure.tap()
+        XCTAssertTrue(element("tourMemory.fact", in: app).waitForNonExistence(timeout: 15), "the facts are still listed")
     }
 
     private func attach(_ app: XCUIApplication, _ name: String) {

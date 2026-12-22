@@ -445,6 +445,7 @@ struct OpenGlassesApp: App {
                 // sheet (Plan OK P1). Reading it changes nothing; its review's button is the write.
                 BookingFileHost(service: appState.bookingFiles, appState: appState)
                 TripReminderHost(reminders: appState.bookingReminders, appState: appState)
+                TripMemoryHost(appState: appState)
 
                 // A spreadsheet of van stock, opened from Mail or Files or picked on the Van Stock
                 // screen (Plan IH P3). Reading it changes nothing — this raises the review, and its
@@ -1587,6 +1588,7 @@ class AppState: ObservableObject, AppStateProtocol {
         // view layer to ask which one is active.
         didSet {
             userMemory.activePersonaId = activePersona?.id
+            userMemory.isTripActive = activePersona?.tour.map { TourLock.isUsable($0) } ?? false
             Config.setActivePersonaId(activePersona?.id)
             // A tour or a stop in another language: captions already running change over (Plan OH).
             if tourSpokenLanguage(oldValue) != tourSpokenLanguage(activePersona), ambientCaptions.isActive {
@@ -3264,6 +3266,8 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Set when a spoken forget or correction matched several facts: the phrase the wearer used,
     /// so the Memory screen opens filtered to the candidates. Cleared when the sheet closes.
     @Published var memoryHandOffQuery: MemoryHandOff?
+    /// Plan OK P3: a trip that is over and has facts to keep or forget, asked about once.
+    @Published var tripMemoryQuestion: TripMemoryQuestion?
 
     /// The wearer-memory block for a prompt, and the record of what it contained (Plan FC P3).
     ///
@@ -3900,6 +3904,7 @@ class AppState: ObservableObject, AppStateProtocol {
         llmService.openClawBridge = openClawBridge
         geminiLiveSession.openClawBridge = openClawBridge
         userMemory.openClawBridge = openClawBridge
+        userMemory.isTrip = { id in Config.savedPersonas.contains { $0.id == id && $0.tour != nil } }
 
         // Wire native tool router to LLM service and Gemini Live
         llmService.nativeToolRouter = nativeToolRouter
@@ -10558,7 +10563,7 @@ class AppState: ObservableObject, AppStateProtocol {
                     // Periodic nudge: after N turns, inject a hidden review prompt
                     // into the LLM history so the next response considers what to remember
                     if userMemory.incrementTurnAndCheckNudge() {
-                        llmService.injectSystemMessage(SemanticMemoryStore.nudgePrompt)
+                        llmService.injectSystemMessage(userMemory.reviewPrompt)
                     }
                     // Plan NA §4: screened by the function the stream used, so `accept`, the card,
                     // the whole-reply speech and the history all get what is heard.

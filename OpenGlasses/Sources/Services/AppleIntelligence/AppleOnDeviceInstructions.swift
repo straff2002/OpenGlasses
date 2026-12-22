@@ -89,6 +89,8 @@ enum AppleOnDeviceInstructions {
         var personalLibraryInUse: Bool = false
         /// Where the AI model is chosen, for the manuals line ("Settings > Assistant").
         var modelSettingsPath: String
+        /// A tour is in use, so the memory tags say whether a fact is the trip's (Plan OK P3).
+        var tripActive: Bool = false
         var speakerLine: String
         /// The line that manual answers need a cloud model. True on the device; a cloud model that
         /// is given these instructions to fit an allowance (Plan KL P1) is that cloud model.
@@ -115,8 +117,7 @@ enum AppleOnDeviceInstructions {
                 }
                 // Plan LN §5: the two-line manners ride with the memory, and leave with it when
                 // the budget drops the block.
-                return "Known about the user: \(clipped)\nTo remember a fact the user shares, add "
-                    + "[REMEMBER: key = value] to your reply; to forget one, [FORGET: key]. The tags are removed before speaking.\n"
+                return "Known about the user: \(clipped)\n" + MemoryMannersPrompt.shortTagLines(trip: inputs.tripActive)
                     + MemoryMannersPrompt.shortForm
             }
 

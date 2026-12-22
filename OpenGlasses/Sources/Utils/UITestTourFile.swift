@@ -26,6 +26,10 @@ struct UITestTourFile: View {
             .accessibilityIdentifier("tourFixture.hostile")
             Button("Open a booking email") { openBookingEmail() }
                 .accessibilityIdentifier("tourFixture.bookingEmail")
+            Button("End a trip") { endTrip() }
+                .accessibilityIdentifier("tourFixture.endTrip")
+            Button("Open the ended trip") { appState.bookingReminders.openTour(id: Self.endedTourId) }
+                .accessibilityIdentifier("tourFixture.openEnded")
         }
         .buttonStyle(.ogProminent)
         .padding()
@@ -35,9 +39,28 @@ struct UITestTourFile: View {
         .onAppear {
             for persona in Config.savedPersonas where persona.name == Self.name {
                 appState.documentStore.clear(namespace: persona.id)
+                appState.userMemory.forgetAll(namespace: persona.id)
+                TripMemoryAnswers.save(nil, for: persona.id)
                 Config.setSavedPersonas(Config.savedPersonas.filter { $0.id != persona.id })
             }
         }
+    }
+
+    private static let endedTourId = "ui-test-ended-tour"
+
+    /// Plan OK P3: a trip that ended yesterday with two things kept for it, through the tags a reply
+    /// carries, and the app coming to the front the day after.
+    private func endTrip() {
+        guard let day = Calendar.current.date(byAdding: .day, value: -1, to: Date()) else { return }
+        var tour = Persona.makeTour(named: Self.name, modelId: Config.activeModelId, id: Self.endedTourId)
+        tour.tour = TourPlan(stops: [TourStop(title: "Alfama", date: day)])
+        Config.addPersona(tour)
+        appState.activePersona = tour
+        _ = appState.userMemory.parseAndExecuteCommands(
+            in: "[REMEMBER: room = 412] [REMEMBER: parking = level 3, bay 40]",
+            userUtterance: "Remember our room is 412 and the car is on level 3, bay 40")
+        appState.activePersona = nil
+        appState.checkForEndedTrips()
     }
 
     private func open(named name: String, secondStop: String, id: String, changed: Bool = false) {

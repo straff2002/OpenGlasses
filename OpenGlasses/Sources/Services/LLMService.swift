@@ -647,6 +647,7 @@ class LLMService: ObservableObject {
             fieldAssistActive: Config.fieldAssistActive,
             personalLibraryInUse: !ManualAuthority.isWork && PersonalManualLibrary.permitted,
             modelSettingsPath: "Settings > \(SettingsHub.path(to: .intelligence))",
+            tripActive: ProjectContextService.shared.tourActive,
             speakerLine: SpeakerLine.current(device: device, route: .onDevice)))
         if built.memoryDroppedCharacters > 0, let memory = memoryContext {
             MemoryContextRecorder.noteClip(renderedCharacters: max(memory.count - built.memoryDroppedCharacters, 0),
@@ -709,6 +710,7 @@ class LLMService: ObservableObject {
             job: Config.fieldAssistActive ? FieldSessionService.shared.activeSession.map(AppleOnDeviceInstructions.JobSummary.init(session:)) : nil,
             fieldAssistActive: Config.fieldAssistActive,
             modelSettingsPath: "Settings > \(SettingsHub.path(to: .intelligence))",
+            tripActive: ProjectContextService.shared.tourActive,
             speakerLine: SpeakerLine.current(device: device, route: .cloud),
             includesManualsNote: false))
         var text = built.text
@@ -756,11 +758,12 @@ class LLMService: ObservableObject {
     ///
     /// `compact` is the on-device form (Plan LN §5): the tags and the two-line manners, nothing
     /// else, for a model whose whole prompt has to fit a small window.
-    static func memoryPromptBlock(_ memory: String, compact: Bool = false) -> String {
+    ///
+    /// `trip`: a tour is in use, so the tags also say whether a fact is the trip's (Plan OK P3).
+    static func memoryPromptBlock(_ memory: String, compact: Bool = false, trip: Bool = false) -> String {
         var block = "\n\n\(memory)"
         if compact {
-            block += "\n\nTo remember a fact the user shares, add [REMEMBER: key = value] to your reply; to forget one, [FORGET: key]. The tags are removed before speaking.\n"
-                + MemoryMannersPrompt.shortForm
+            block += "\n\n" + MemoryMannersPrompt.shortTagLines(trip: trip) + MemoryMannersPrompt.shortForm
             return block
         }
         block += """
@@ -785,6 +788,7 @@ class LLMService: ObservableObject {
             - Use [FORGET: key] to remove facts the user corrects or that are clearly no longer true.
             - When the user says "forget X" or "that's wrong", always issue a [FORGET] command before storing the correction.
             """
+        if trip { block += "\n\nON THIS TRIP:\n" + MemoryMannersPrompt.tripTagLine }
         return block
     }
 
@@ -995,7 +999,8 @@ class LLMService: ObservableObject {
         }
         closeBlock("image instructions")
         if let memory = memoryContext {
-            prompt += Self.memoryPromptBlock(memory, compact: compactMemoryRules)
+            prompt += Self.memoryPromptBlock(memory, compact: compactMemoryRules,
+                                             trip: ProjectContextService.shared.tourActive)
         }
         closeBlock("memory")
         if let playbook = playbookContext {
