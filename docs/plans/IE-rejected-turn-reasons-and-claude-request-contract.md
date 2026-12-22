@@ -269,6 +269,10 @@ Tests: `ReasoningPolicyTests` rows per model family; a truncated-turn fixture; a
 - `stop_reason: refusal` is `LLMError.modelDeclined` and ends the candidate, not the turn;
   `max_tokens` with no text and no tool call is `LLMError.outputTruncated` and tries another model.
   A reply cut short after it said something is still returned as what it said.
+- Added 2026-12-22: a refusal's `stop_details.category` is logged (`event=replyDeclined`). The default
+  soul no longer asks for reasoning in `<think>` tags, wording Anthropic documents as a
+  `reasoning_extraction` refusal; a saved soul loses the section when it is next read. No document
+  or prompt sent to Claude may ask for its reasoning in the reply.
 - `anthropicNotYet` and the "not supported" readout are gone; the model editor shows the level
   that will be sent and why.
 

@@ -1696,6 +1696,8 @@ enum PrivacyLog {
         // A scheduled task's run was stopped for the wearer's own turn or another write to the
         // conversation (`LLMService.sendOffConversation`); no fields.
         case scheduledRunYielded
+        // The model declined to answer: `reason` is the provider's own refusal category.
+        case replyDeclined
         case planLoopEmpty, planLoopCompleted, cascadeSwitched
         // Plan LP — a plan's one ask: `count` the steps it covered; how it came back as `reason`
         // (a fixed token); `revoked` grants left unspent when the plan ended. Never the steps.
