@@ -176,6 +176,7 @@ struct BookingReviewForm: View {
                 }
                 ForEach(found) { booking in
                     let kept = tour.keeps(booking)
+                    let open = checks[booking.id] ?? []
                     Toggle(isOn: Binding(get: { chosen.contains(booking.id) },
                                          set: { if $0 { chosen.insert(booking.id) } else { chosen.remove(booking.id) } })) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -185,8 +186,9 @@ struct BookingReviewForm: View {
                             if kept {
                                 Text("Already on this tour").font(.caption).foregroundStyle(.secondary)
                             } else {
-                                ForEach(checks[booking.id] ?? [], id: \.self) { check in
-                                    Text(verbatim: BookingModelWording.check(check)).font(.caption).foregroundStyle(Color(.label))
+                                // By position: a flight's two airports can need the same check.
+                                ForEach(open.indices, id: \.self) { index in
+                                    Text(verbatim: BookingModelWording.check(open[index])).font(.caption).foregroundStyle(Color(.label))
                                 }
                             }
                         }
