@@ -2310,6 +2310,11 @@ enum PrivacyLog {
         /// `modelRefused` and `modelFailed` (`operation` the named reason), and `made`
         /// (`operation` tour or project, `count` stops, `total` documents).
         case assistantImport
+        /// Plan OK P4: the wearer's model asked to look for bookings in one of a tour's documents:
+        /// `modelAsked` (`count` characters sent), `modelAnswered` (`count` bookings accepted,
+        /// `total` dropped), `modelRefused` and `modelFailed` (`operation` the named reason). Never a
+        /// document's name or a word of it.
+        case tourBookings
     }
 
     enum TransferEvent: String {

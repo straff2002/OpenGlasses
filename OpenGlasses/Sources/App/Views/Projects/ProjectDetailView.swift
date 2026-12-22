@@ -204,8 +204,9 @@ struct ProjectDetailView: View {
         .sheet(item: $bookingReview) { item in
             if let plan = tour {
                 BookingReviewSheet(source: item.source, found: item.reading.bookings,
-                                   incomplete: item.reading.incomplete, tour: plan) { chosen, start in
-                    Task { await keepBookings(item, chosen: chosen, startingOn: start) }
+                                   incomplete: item.reading.incomplete, tour: plan,
+                                   unread: item.unread, asker: appState.bookingModel) { bookings, start in
+                    Task { await keepBookings(item, bookings: bookings, startingOn: start) }
                 }
             }
         }
@@ -373,6 +374,8 @@ struct ProjectDetailView: View {
         let source: String
         let reading: BookingReading
         let document: BookingIntake.Document?
+        /// The documents no booking was read from, which the wearer's model may be asked about.
+        let unread: [BookingModelReader.Document]
     }
 
     // MARK: - Bookings (Plan OK P1)
@@ -380,13 +383,18 @@ struct ProjectDetailView: View {
     /// Every document in the tour read for bookings, into one review.
     private func findBookingsInDocuments() {
         var reading = BookingReading()
+        var unread: [BookingModelReader.Document] = []
         for doc in documents {
             guard let text = documentStore.fullText(documentId: doc.id) else { continue }
             let found = BookingIntake.read(documentText: text, documentId: doc.id)
             reading.bookings += found.bookings
             reading.incomplete += found.incomplete
+            if found.bookings.isEmpty, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                unread.append(.init(id: doc.id, name: doc.name, text: text, documentId: doc.id, incomplete: found.incomplete))
+            }
         }
-        bookingReview = BookingReviewItem(source: String(localized: "This tour's documents"), reading: reading, document: nil)
+        bookingReview = BookingReviewItem(source: String(localized: "This tour's documents"), reading: reading, document: nil,
+                                          unread: unread)
     }
 
     /// A boarding pass, an email or a page picked for the tour, read into a review.
@@ -404,17 +412,19 @@ struct ProjectDetailView: View {
             replaceMessage = BookingFileService.sentence(refusal)
         case .success(let found):
             bookingReview = BookingReviewItem(source: found.document?.name ?? url.lastPathComponent,
-                                              reading: found.reading, document: found.document)
+                                              reading: found.reading, document: found.document,
+                                              unread: [found.unread].compactMap { $0 })
         }
     }
 
     /// Keeps the ticked bookings: an email's text is saved as the tour's document first, so each
     /// booking can open it, and nothing is kept if it can't be.
-    private func keepBookings(_ item: BookingReviewItem, chosen: Set<String>, startingOn start: Date?) async {
+    private func keepBookings(_ item: BookingReviewItem, bookings: [TourBooking], startingOn start: Date?) async {
         guard !signed, let plan = tour else { return }
+        let chosen = Set(bookings.map(\.id))
         var documentId: String?
         if let document = item.document,
-           !BookingIntake.keeping(item.reading.bookings, chosen: chosen, documentId: nil, on: plan).isEmpty {
+           !BookingIntake.keeping(bookings, chosen: chosen, documentId: nil, on: plan).isEmpty {
             guard let ref = await documentStore.ingest(name: document.name, text: document.text, sourceType: "booking",
                                                        namespace: project.id) else {
                 replaceMessage = String(localized: "The email couldn't be saved with the tour, so nothing was kept.")
@@ -424,7 +434,7 @@ struct ProjectDetailView: View {
             docRefresh += 1
         }
         guard var updated = tour else { return }
-        updated.addBookings(BookingIntake.keeping(item.reading.bookings, chosen: chosen, documentId: documentId, on: updated))
+        updated.addBookings(BookingIntake.keeping(bookings, chosen: chosen, documentId: documentId, on: updated))
         if let start { updated = updated.dated(startingOn: start).plan }
         tour = updated
     }

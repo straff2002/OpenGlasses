@@ -64,9 +64,10 @@ struct BookingFileSheet: View {
                 if let persona = chosenTour, case .reviewing(let review) = service.stage, let tour = persona.tour {
                     BookingReviewForm(source: source(review), found: review.found.reading.bookings,
                                       incomplete: review.found.reading.incomplete, tour: tour,
-                                      onKeep: { chosen, start in
+                                      unread: [review.found.unread].compactMap { $0 }, asker: appState.bookingModel,
+                                      onKeep: { bookings, start in
                                           Task {
-                                              await service.keep(chosen, startingOn: start, onto: persona,
+                                              await service.keep(bookings, startingOn: start, onto: persona,
                                                                  store: appState.documentStore,
                                                                  save: { plan, id in appState.setTour(plan, forPersonaId: id) })
                                               chosenTour = nil
@@ -97,6 +98,12 @@ struct BookingFileSheet: View {
         review.found.document?.name ?? review.fileName
     }
 
+    /// Whether the wearer's model may look for a booking in a file none was read from.
+    private func canAsk(_ review: BookingFileService.Review) -> Bool {
+        guard review.found.unread != nil, case .available = appState.bookingModel.availability() else { return false }
+        return true
+    }
+
     @ViewBuilder private func chooser(_ review: BookingFileService.Review) -> some View {
         let count = review.found.reading.bookings.count
         Section {
@@ -105,7 +112,7 @@ struct BookingFileSheet: View {
                  : count == 1 ? "1 booking was read from it." : "\(count) bookings were read from it.")
                 .accessibilityIdentifier("bookingFile.summary")
         }
-        if count > 0 {
+        if count > 0 || canAsk(review) {
             if tours.isEmpty {
                 Section {
                     Text("Bookings go on a tour, and there's no tour on this phone that can be changed. Make one in Personas, then open this again.")
@@ -129,7 +136,8 @@ struct BookingFileSheet: View {
                 } header: {
                     Text("Add to which tour?")
                 } footer: {
-                    Text("Nothing is kept until you choose what to keep on the next screen. Everything stays on this phone.")
+                    Text(count > 0 ? "Nothing is kept until you choose what to keep on the next screen. Everything stays on this phone."
+                         : "On the next screen your AI model can look for a booking in it. Nothing is sent or kept until you choose to.")
                 }
             }
         } else if review.found.reading.incomplete > 0 {

@@ -30,6 +30,8 @@ struct UITestTourFile: View {
                 .accessibilityIdentifier("tourFixture.endTrip")
             Button("Open the ended trip") { appState.bookingReminders.openTour(id: Self.endedTourId) }
                 .accessibilityIdentifier("tourFixture.openEnded")
+            Button("Open an unread booking") { openUnreadBooking() }
+                .accessibilityIdentifier("tourFixture.unreadBooking")
         }
         .buttonStyle(.ogProminent)
         .padding()
@@ -61,6 +63,39 @@ struct UITestTourFile: View {
             userUtterance: "Remember our room is 412 and the car is on level 3, bay 40")
         appState.activePersona = nil
         appState.checkForEndedTrips()
+    }
+
+    /// Plan OK P4: a tour, a model that answers from here, and an invented letter from an inn in
+    /// words the readers take nothing from, opened as Files would open an email.
+    private func openUnreadBooking() {
+        guard let day = Calendar.current.date(byAdding: .day, value: 12, to: Date()) else { return }
+        var tour = Persona.makeTour(named: Self.name, modelId: Config.activeModelId, id: Self.endedTourId)
+        tour.tour = TourPlan(stops: [TourStop(title: "Alfama", date: day)])
+        Config.addPersona(tour)
+        let date = TourDay.string(from: day)
+        let month = date.dropFirst(5).prefix(2), number = date.suffix(2), year = date.prefix(4)
+        // Written as many confirmations are: which of the two is the month isn't said.
+        let numeric = "\(number)/\(month)/\(year)"
+        appState.bookingModel = BookingModelAsker(
+            availability: { .available(provider: "Invented AI", onDevice: false) },
+            ask: { _ in
+                try? await Task.sleep(for: .milliseconds(300))
+                return ["bookings": [
+                    ["kind": "stay", "name": "Casa da Gaivota", "place": "4 Rua do Cais",
+                     "start_date": date, "start_date_words": date, "start_time": "15:00", "start_time_words": "3pm"],
+                    ["kind": "ticket", "name": "River supper", "start_date": date, "start_date_words": numeric],
+                    ["kind": "stay", "name": "A hotel that isn't in it", "start_date": date, "start_date_words": date],
+                ]]
+            })
+        let email = "From: stay@example.invalid\r\nSubject: See you at Casa da Gaivota\r\nMIME-Version: 1.0\r\n"
+            + "Content-Type: text/plain; charset=utf-8\r\n\r\n"
+            + "Your room at Casa da Gaivota, 4 Rua do Cais, is ready from 3pm on \(date).\r\nRiver supper: \(numeric).\r\n"
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let url = folder.appendingPathComponent("See you at Casa da Gaivota.eml")
+        guard (try? Data(email.utf8).write(to: url)) != nil else { return }
+        appState.bookingFiles.open(url)
+        try? FileManager.default.removeItem(at: folder)
     }
 
     private func open(named name: String, secondStop: String, id: String, changed: Bool = false) {

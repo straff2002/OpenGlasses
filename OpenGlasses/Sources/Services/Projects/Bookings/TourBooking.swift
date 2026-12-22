@@ -35,6 +35,8 @@ struct TourBooking: Codable, Equatable, Identifiable {
         case walletPass
         case emailMarkup
         case text
+        /// Pointed at by the person's AI model in a document's text (Plan OK P4).
+        case model
         case typed
     }
 
@@ -141,7 +143,7 @@ struct TourBooking: Codable, Equatable, Identifiable {
 /// of the place it happens. Its zone is an IANA identifier when the place's zone is known (an
 /// airport in the table), and its offset from UTC when the booking wrote one; with neither it is
 /// a local time and no zone, and said that way. Never converted to the phone's own zone to store.
-struct BookingTime: Codable, Equatable {
+struct BookingTime: Codable, Hashable {
     var year: Int
     var month: Int
     var day: Int

@@ -56,6 +56,13 @@ enum BookingIntake {
         var kind: Kind
         var reading: BookingReading
         var document: Document?
+
+        /// The document as one no booking was read from (Plan OK P4); nil when one was, and for a pass.
+        var unread: BookingModelReader.Document? {
+            guard reading.bookings.isEmpty, let document else { return nil }
+            return BookingModelReader.Document(id: document.name, name: document.name, text: document.text,
+                                               documentId: nil, incomplete: reading.incomplete)
+        }
     }
 
     enum Refusal: Error, Equatable {
