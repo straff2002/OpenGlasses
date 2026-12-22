@@ -12,13 +12,17 @@ struct VoiceCommandParser {
     let stopPhrases: [String]
     let goodbyePhrases: [String]
     let photoPhrases: [String]
+    /// The recogniser's language, whose "go to sleep" is listened for alongside the English one.
+    var sleepLanguage = "en"
+    /// What the wearer may call the assistant around "go to sleep": its name and wake phrases.
+    var sleepNames: [String] = []
 
     /// The phrase sets currently used by the live flow. Kept here as the single source so the
     /// matching rules and the phrases live together.
     static let `default` = VoiceCommandParser(
         stopPhrases: ["stop", "nevermind", "never mind", "cancel", "shut up", "be quiet", "quiet"],
         goodbyePhrases: ["goodbye", "good bye", "bye", "that's all", "thats all",
-                         "i'm done", "im done", "end conversation", "go to sleep",
+                         "i'm done", "im done", "end conversation",
                          "got to go", "gotta go", "i have to go", "talk to you later",
                          "talk later"],
         photoPhrases: ["take a picture", "take a photo", "take photo", "take picture",
@@ -31,14 +35,25 @@ struct VoiceCommandParser {
         let name = assistantName.lowercased()
         return VoiceCommandParser(stopPhrases: stopPhrases,
                                   goodbyePhrases: goodbyePhrases + ["thanks \(name)", "thank you \(name)"],
-                                  photoPhrases: photoPhrases)
+                                  photoPhrases: photoPhrases,
+                                  sleepLanguage: sleepLanguage,
+                                  sleepNames: sleepNames + [assistantName])
+    }
+
+    /// The same parser, hearing "go to sleep" in the recogniser's language and with any of the
+    /// wearer's wake phrases beside it (Plan ON).
+    func hearingSleep(language: String, names: [String]) -> VoiceCommandParser {
+        var parser = self
+        parser.sleepLanguage = language
+        parser.sleepNames += names
+        return parser
     }
 
     // MARK: - The disambiguation rule
 
     /// The commands this parser recognises.
     enum Command: String {
-        case stop, goodbye, photo
+        case stop, goodbye, photo, sleep
     }
 
     /// Why a phrase match was demoted to ordinary speech.
@@ -116,6 +131,13 @@ struct VoiceCommandParser {
             return CommandMatch(command: .stop, demotedBy: nil)
         }
 
+        // `.sleep` is the whole utterance or nothing: "my son won't go to sleep" is a question
+        // about a child, so there is no phrase to find inside a longer sentence (Plan ON).
+        if command == .sleep {
+            return AssistantSleepPhrases.isSleepCommand(text, language: sleepLanguage, names: sleepNames)
+                ? CommandMatch(command: .sleep, demotedBy: nil) : nil
+        }
+
         let leadInEnd = Self.interrogativeLeadInEnd(in: tokens)
         var occurrences = 0
         var demotion: DemotionRule?
@@ -171,6 +193,7 @@ struct VoiceCommandParser {
         case .stop: return stopPhrases
         case .goodbye: return goodbyePhrases
         case .photo: return photoPhrases
+        case .sleep: return []   // decided on the whole utterance, before the phrase walk
         }
     }
 
@@ -187,6 +210,11 @@ struct VoiceCommandParser {
     /// utterance or sits inside a question.
     func isGoodbye(_ text: String) -> Bool {
         match(.goodbye, in: text)?.authorises == true
+    }
+
+    /// "go to sleep", said to the assistant and nothing else.
+    func isSleep(_ text: String) -> Bool {
+        match(.sleep, in: text)?.authorises == true
     }
 
     /// "take a picture" and friends — whole-token match, demoted inside a question frame.

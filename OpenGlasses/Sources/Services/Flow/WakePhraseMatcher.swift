@@ -66,6 +66,16 @@ enum WakePhraseMatcher {
         let distance: Int
     }
 
+    /// A match and where it sits, for a caller that needs the words straight after it (Plan ON).
+    struct LocatedMatch: Equatable {
+        let match: Match
+        /// The tokens the phrase covers. An embedded match covers the one token it is inside.
+        let range: Range<Int>
+        /// What the last covered token still holds after the phrase: "醒醒" in "阿文金醒醒". Empty
+        /// for a whole-token match.
+        let tail: String
+    }
+
     /// Shortest phrase that may be fuzzy-matched at all, in letters.
     ///
     /// Below this the edit-distance neighbourhood of a phrase is full of ordinary words, and no
@@ -126,6 +136,71 @@ enum WakePhraseMatcher {
             return Match(primary: embedded.primary, kind: .embedded, distance: embedded.distance)
         }
         return nil
+    }
+
+    /// Every place a candidate matches, not only the first: asleep, one mention of the assistant
+    /// must not hide a later one that is followed by "wake up". Exact matches first, then fuzzy,
+    /// then embedded, by the same rules as `detailedMatch`, which returns a match exactly when
+    /// this is not empty.
+    static func allMatches(tokens: [String], candidates: [Candidate],
+                           allowedStarts: Set<Int>) -> [LocatedMatch] {
+        guard !tokens.isEmpty else { return [] }
+        var exact: [LocatedMatch] = []
+        var fuzzy: [LocatedMatch] = []
+        for candidate in candidates {
+            let phraseTokens = PhraseMatcher.tokenize(candidate.phrase)
+            let size = phraseTokens.count
+            guard size > 0, tokens.count >= size else { continue }
+            let phrase = phraseTokens.joined(separator: " ")
+            let threshold = fuzzyThreshold(forPhraseLength: fuzzyUnits(phrase).count)
+            for start in 0...(tokens.count - size)
+            where !candidate.startOnly || allowedStarts.contains(start) {
+                let range = start..<(start + size)
+                if Array(tokens[range]) == phraseTokens {
+                    exact.append(LocatedMatch(match: Match(primary: candidate.primary, kind: .exact,
+                                                           distance: 0), range: range, tail: ""))
+                } else if threshold > 0 {
+                    let distance = levenshteinDistance(tokens[range].joined(separator: " "), phrase)
+                    guard distance <= threshold else { continue }
+                    fuzzy.append(LocatedMatch(match: Match(primary: candidate.primary, kind: .fuzzy,
+                                                           distance: distance), range: range, tail: ""))
+                }
+            }
+        }
+        return exact + fuzzy + allEmbeddedMatches(tokens: tokens, candidates: candidates,
+                                                  allowedStarts: allowedStarts)
+    }
+
+    /// `embeddedMatch`, reporting every place with what follows it inside the token.
+    private static func allEmbeddedMatches(tokens: [String], candidates: [Candidate],
+                                           allowedStarts: Set<Int>) -> [LocatedMatch] {
+        var found: [LocatedMatch] = []
+        for candidate in candidates {
+            let needle = PhraseMatcher.tokenize(candidate.phrase).joined()
+            guard needle.count >= shortestEmbeddedPhrase, !WakePhraseScript.hasLatinLetters(needle) else { continue }
+            let needleUnits = fuzzyUnits(needle)
+            let threshold = fuzzyThreshold(forPhraseLength: needleUnits.count)
+            for (index, token) in tokens.enumerated()
+            where token.count > needle.count && !WakePhraseScript.hasLatinLetters(token) {
+                if candidate.startOnly && !allowedStarts.contains(index) { continue }
+                let units = fuzzyUnits(token)
+                let sizes = max(1, needleUnits.count - threshold)...(needleUnits.count + threshold)
+                for size in sizes where size <= units.count {
+                    for start in 0...(candidate.startOnly ? 0 : units.count - size) {
+                        let end = start + size
+                        let distance = editDistance(Array(units[start..<end]), needleUnits)
+                        guard distance <= threshold else { continue }
+                        var tail = String.UnicodeScalarView()
+                        tail.append(contentsOf: units[end...])
+                        found.append(LocatedMatch(
+                            match: Match(primary: candidate.primary, kind: .embedded, distance: distance),
+                            range: index..<(index + 1),
+                            tail: String(tail).precomposedStringWithCanonicalMapping))
+                    }
+                }
+            }
+        }
+        return found.sorted { $0.match.distance < $1.match.distance }
     }
 
     /// Shortest phrase, in characters, that may be looked for inside a longer token. Two Han
