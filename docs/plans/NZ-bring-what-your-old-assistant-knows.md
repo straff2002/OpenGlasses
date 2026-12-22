@@ -790,7 +790,9 @@ plan, audited at the largest size.
 - *Undo.* The tour's screen lists each join under "Added from old conversations" (assistant, date,
   what it added); Remove takes off its stops, puts back the stops it replaced and forgets its
   documents and conversations. The review offers the same right after a join. Signed tours show no
-  list.
+  list. A joined document that was edited or replaced since is still the join's, so Remove takes its
+  new copy, and the stops it puts back hold the new copy of a document of their own
+  (`TourPlan.replacingDocument`, fixed 2026-12-22).
 - *Tests.* `TourJoinTests` (invented text only; the received stamp in `TourFileServiceTests`).
   Three UI tests in `AssistantImportUITests` over planted tours (`-OGUITestAssistantImportTours`),
   in the "import-report" audit group.

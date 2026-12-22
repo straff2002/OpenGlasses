@@ -159,16 +159,21 @@ extension Persona {
     }
 }
 
+extension TourStop {
+    /// The same stop with one document id swapped for another, in the same place.
+    func replacingDocument(_ old: String, with new: String) -> TourStop {
+        var swapped = self
+        swapped.documentIds = documentIds.map { $0 == old ? new : $0 }
+        return swapped
+    }
+}
+
 extension TourPlan {
     /// The same tour with one document id swapped for another in every stop that held it, as when a
     /// document is replaced or its text edited. Order within a stop is kept.
     func replacingDocument(_ old: String, with new: String) -> TourPlan {
         var copy = self
-        copy.stops = stops.map { stop in
-            var swapped = stop
-            swapped.documentIds = stop.documentIds.map { $0 == old ? new : $0 }
-            return swapped
-        }
+        copy.stops = stops.map { $0.replacingDocument(old, with: new) }
         for index in copy.bookings.indices where copy.bookings[index].documentId == old {
             copy.bookings[index].documentId = new
         }
@@ -179,6 +184,9 @@ extension TourPlan {
             share.leftOut = share.leftOut.map { $0 == old ? new : $0 }
             copy.share = share
         }
+        // An import that joined the tour still counts it as its own, so taking that import back
+        // takes the new copy too, and the stops it would bring back hold it (Plan NZ P6).
+        copy.assistantImport = assistantImport?.replacingDocument(old, with: new)
         return copy
     }
 }
