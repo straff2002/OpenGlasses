@@ -101,6 +101,11 @@ reset).
 Follow-up: Plan [JP](JP-hermes-agent-api-server.md) adds Hermes Agent's own API server as a
 second connection kind beside this bridge, and makes Test Connection say why it failed.
 
+Fixed 2026-12-22: a question's 120 s timeout never returned, so a silent bridge did strand the
+turn. A reply, an error, a disconnect, the timeout or a cancelled turn now ends it exactly once. A
+question that is given up on closes its socket, because answers carry no question id and a late one
+would pass for the next question's.
+
 ## P6 — Brave Search provider
 
 `web_search` gains Brave Search API as a third configured tier (Perplexity → Tavily →
