@@ -33,7 +33,9 @@ In a build without the SDK, Rokid can still be chosen and says it can't be conne
 **Simulator.** Rokid ships the SDK for a real iPhone only. The [build spec](../project.rokid.yml)
 leaves the three frameworks out of a simulator build's link and embed phases, and the one file
 that names the SDK compiles to nothing there. So the code that talks to the SDK is compiled only
-by a device build: GitHub's CI does not compile it.
+by a device build: GitHub's CI does not compile it. A Release device build of the whole app
+passed on 2026-12-23 with the three frameworks embedded; repeat one after any change to
+`RokidSDKClient.swift` or an SDK bump.
 
 **Info.plist.** The app's own `Info.plist` registers the callback scheme, the bundle id in lower
 case followed by `.rokid` (Rokid asks for one no other app uses; the SDK's default, `cxrl`, is

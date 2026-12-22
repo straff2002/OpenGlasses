@@ -5,8 +5,8 @@
 choice in every glasses build, like HeyCyan, which has not been tried on hardware either; and
 Rokid publishing CXR-L as public is taken as its permission to ship the SDK. Every glasses build
 for a real iPhone contains the SDK unless it could not be fetched or `AVENKIN_ROKID=0` left it
-out; then Rokid can be chosen but not connected. PR 852 stays a draft until a full device build
-of the app has passed.
+out; then Rokid can be chosen but not connected. A Release device build of the app with the SDK
+passed on 2026-12-23 (unsigned, at `c32199538`); nothing has been uploaded to TestFlight with it.
 
 ## Current implementation
 
@@ -75,8 +75,8 @@ Rokid asks for no registration, key or review for CXR-L (read 2026-12-23,
 Neither RGCxrClient nor RGCoreKit ships a privacy manifest. RGCoreKit uses `UserDefaults`, which
 the app's manifest already declares, and the credits screen lists the SDK and CocoaLumberjack.
 
-Owed before the PR leaves draft: one full device build of the app with the SDK. Owed on an RV101:
-authorisation, interruption, view lifetime and photos. Defer native audio, live video and a
+Owed: a TestFlight upload with the SDK inside (Rokid's framework arrives unsigned and has no
+privacy manifest, so Apple's checks on it are untried). Owed on an RV101: authorisation, interruption, view lifetime and photos. Defer native audio, live video and a
 separate glasses agent until the core path is proven.
 
 ## Historical design notes
