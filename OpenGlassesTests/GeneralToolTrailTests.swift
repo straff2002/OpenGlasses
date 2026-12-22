@@ -271,6 +271,7 @@ final class GeneralToolTrailTests: XCTestCase {
                 return "Starting walking directions."
             },
             showPin: { _ in }, metric: { true }, now: { Date() }, keepHistory: { false }, ingest: { _ in }))
+        await expect(nil, tool, [:], "where the car is, by default")
         await expect(nil, tool, ["action": "where"])
         await expect("Didn't start directions back to your car", tool, ["action": "take_me"], "nothing was saved")
         await expect("Saved where you parked", tool, ["action": "save", "details": "level 2, space 41"])
