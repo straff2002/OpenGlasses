@@ -36,6 +36,9 @@ final class MemoryScreenModel: ObservableObject {
     /// Plan NZ P1: one import's facts, which the screen shows on their own when set — the way
     /// back from a Keep. Cleared by "Show everything".
     @Published private(set) var importFilter: String?
+    /// Plan OK P3: one tour's facts, shown on their own from the tour's screen. Cleared by "Show
+    /// everything".
+    @Published private(set) var tripFilter: String?
     /// The import the wearer asked to remove and has not yet confirmed.
     @Published var pendingImportRemoval: ImportGroup?
     /// The outcome of the last import removal, shown until dismissed.
@@ -51,6 +54,10 @@ final class MemoryScreenModel: ObservableObject {
     /// is wired, which shows no row.
     private var savedThreads: [ConversationThread] { forgetter?.stores.conversations?.threads ?? [] }
     private let corrector: MemoryFactCorrector?
+    private let personas: () -> [Persona]
+    /// The personas' names by id, and which of them are tours, read with the facts.
+    private var personaNames: [String: String] = [:]
+    private var tourIDs: Set<String> = []
     private let reviewDefaults: UserDefaults
 
     /// Set once the wearer has finished the sensitive-facts review, so the prompt to review is
@@ -60,17 +67,24 @@ final class MemoryScreenModel: ObservableObject {
     init(repository: MemoryFactRepository, forgetter: MemoryFactForgetter?,
          corrector: MemoryFactCorrector?, initialQuery: String = "",
          reviewDefaults: UserDefaults = .standard,
-         importSession: AssistantImportSession? = nil) {
+         importSession: AssistantImportSession? = nil,
+         tripFilter: String? = nil,
+         personas: @escaping () -> [Persona] = { Config.savedPersonas }) {
         self.repository = repository
         self.forgetter = forgetter
         self.corrector = corrector
         self.query = initialQuery
         self.reviewDefaults = reviewDefaults
         self.importSession = importSession
+        self.tripFilter = tripFilter
+        self.personas = personas
     }
 
     func reload() {
         listing = repository.load()
+        let saved = personas()
+        personaNames = Dictionary(saved.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
+        tourIDs = Set(saved.filter { $0.tour != nil }.map(\.id))
         sensitiveFactIDs = Set(MemorySensitivityReview.flagged(listing.facts).map(\.id))
         if showingSensitiveOnly, sensitiveFactIDs.isEmpty { finishSensitiveReview() }
     }
@@ -113,10 +127,47 @@ final class MemoryScreenModel: ObservableObject {
     /// (`importGroups`), so one import can be seen, and taken back, as a whole. While the screen
     /// shows one import (`importFilter`), there are no other groups.
     var sections: [Section] {
-        guard importFilter == nil else { return [] }
-        let everyday = visibleFacts.filter { Self.importID(of: $0) == nil }
+        guard importFilter == nil, tripFilter == nil else { return [] }
+        let everyday = visibleFacts.filter { Self.importID(of: $0) == nil && tripID(of: $0) == nil }
         return MemoryFactGrouper.grouped(everyday).map { Section(group: $0.group, facts: $0.facts) }
     }
+
+    // MARK: - Trips (Plan OK P3)
+
+    /// What was kept for one trip, under the tour's name.
+    struct TripGroup: Identifiable, Equatable {
+        let tourID: String
+        let name: String
+        /// Newest first, as every group.
+        let facts: [MemoryFact]
+        var id: String { tourID }
+    }
+
+    /// The tour a fact was kept for, or nil. A health fact stays under Health, folded away, unless
+    /// the screen is showing that trip alone.
+    private func tripID(of fact: MemoryFact) -> String? {
+        guard let persona = fact.persona, tourIDs.contains(persona),
+              fact.group != .health || tripFilter == persona else { return nil }
+        return persona
+    }
+
+    /// One group per tour among the visible facts, by name; only the shown trip while `tripFilter`
+    /// is set, and none while the screen shows one import.
+    var tripGroups: [TripGroup] {
+        guard importFilter == nil else { return [] }
+        let tagged = visibleFacts.compactMap { fact in tripID(of: fact).map { (id: $0, fact: fact) } }
+        return Dictionary(grouping: tagged, by: { $0.id }).compactMap { id, members -> TripGroup? in
+            if let tripFilter, tripFilter != id { return nil }
+            return TripGroup(tourID: id, name: personaNames[id] ?? "",
+                             facts: MemoryFactRepository.ordered(members.map { $0.fact }))
+        }
+        .sorted { ($0.name, $0.tourID) < ($1.name, $1.tourID) }
+    }
+
+    /// The name a fact's persona goes by, for its detail. Nil once the persona is gone.
+    func personaName(of fact: MemoryFact) -> String? { fact.persona.flatMap { personaNames[$0] } }
+
+    func isTripFact(_ fact: MemoryFact) -> Bool { fact.persona.map(tourIDs.contains) ?? false }
 
     // MARK: - Imports (Plan NZ P1)
 
@@ -143,6 +194,7 @@ final class MemoryScreenModel: ObservableObject {
     /// One group per import among the visible facts, the newest import first; only the shown
     /// import while `importFilter` is set.
     var importGroups: [ImportGroup] {
+        guard tripFilter == nil else { return [] }
         let tagged: [(id: String, fact: MemoryFact)] = visibleFacts.compactMap { fact in
             guard let id = Self.importID(of: fact) else { return nil }
             return (id: id, fact: fact)
@@ -163,11 +215,14 @@ final class MemoryScreenModel: ObservableObject {
         importFilter = importID
     }
 
-    func showEverything() { importFilter = nil }
+    func showEverything() {
+        importFilter = nil
+        tripFilter = nil
+    }
 
     /// Whether the "Bring memory from another assistant" row is offered: there is somewhere to
     /// write, and the wearer is looking at the whole list.
-    var offersImport: Bool { importSession != nil && importFilter == nil && query.isEmpty && !showingSensitiveOnly }
+    var offersImport: Bool { importSession != nil && importFilter == nil && tripFilter == nil && query.isEmpty && !showingSensitiveOnly }
 
     func requestRemoveImport(_ group: ImportGroup) {
         guard importSession != nil else { return }
@@ -211,7 +266,7 @@ final class MemoryScreenModel: ObservableObject {
     var showsEmptyState: Bool { listing.facts.isEmpty && listing.isComplete }
 
     /// Facts are saved, and none matches what is shown: the search found nothing.
-    var showsNoResults: Bool { !showsEmptyState && sections.isEmpty && importGroups.isEmpty }
+    var showsNoResults: Bool { !showsEmptyState && sections.isEmpty && importGroups.isEmpty && tripGroups.isEmpty }
 
     /// One line per source that could not be read, so a partial list never reads as the whole.
     var statusMessages: [String] {

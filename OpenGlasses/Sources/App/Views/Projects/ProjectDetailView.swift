@@ -111,6 +111,11 @@ struct ProjectDetailView: View {
                 }
             }
 
+            // What was kept for the trip (Plan OK P3). The wearer's own, whatever the tour's terms.
+            if let plan = tour {
+                TourMemorySection(tourId: project.id, plan: plan, memory: appState.userMemory)
+            }
+
             documentsSection
 
             // What each import added to this tour, to take back as a group (Plan NZ P6).
@@ -242,7 +247,7 @@ struct ProjectDetailView: View {
                 dismiss()
             }
         } message: {
-            Text("It leaves this phone. To use it again you would need it from its issuer.")
+            Text("It leaves this phone, and what was remembered for the trip is forgotten. To use it again you would need it from its issuer.")
         }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {

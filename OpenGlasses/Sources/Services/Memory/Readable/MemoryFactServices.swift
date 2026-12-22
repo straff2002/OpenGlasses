@@ -35,9 +35,10 @@ final class MemoryFactServices {
         corrector = MemoryFactCorrector(stores: stores)
     }
 
-    func makeScreenModel(query: String = "") -> MemoryScreenModel {
+    /// `trip` shows one tour's facts alone, as its own screen does (Plan OK P3).
+    func makeScreenModel(query: String = "", trip: String? = nil) -> MemoryScreenModel {
         MemoryScreenModel(repository: repository, forgetter: forgetter, corrector: corrector,
-                          initialQuery: query, importSession: importSession)
+                          initialQuery: query, importSession: importSession, tripFilter: trip)
     }
 
     /// Plan NZ P3: where a tour or a project made from an old conversation goes. Set by the app

@@ -216,6 +216,50 @@ final class TourFileUITests: AccessibilityAuditCase {
               deferring: [Self.bookingBarButtons, .secondaryCopyContrast, .systemFormChrome, Self.pickerValue])
     }
 
+    // MARK: - Tour memory (Plan OK P3)
+
+    /// The tour's screen has the system's bar: its button doesn't grow, and its title is one line
+    /// beside three buttons. Only what is drawn in that bar; the same finding below it still fails.
+    private static let tourBar = AuditDeferral(
+        types: [.dynamicType, .textClipped],
+        reason: "The system navigation bar doesn't scale its buttons, and keeps its title to one line.",
+        matches: { issue in
+            guard let element = issue.element, element.frame.maxY < 130 else { return false }
+            return issue.auditType == .dynamicType
+                ? element.elementType == .button && element.label == "Done"
+                : element.label == "Lisbon in spring"
+        })
+
+    /// The day after a trip the app asks once what to do with what was kept for it. Put off, the
+    /// question waits on the tour's screen, where the facts are read and let go.
+    func testATripsFactsAreAskedAboutAndForgottenAtTheLargestTextSize() {
+        continueAfterFailure = true
+        let app = launch([.configured, .tourFile], contentSizeCategory: Self.largestText)
+        let end = reach("tourFixture.endTrip", in: app)
+        let alert = app.alerts.firstMatch
+        tap(end, until: alert, named: "End a trip", timeout: 30)
+        XCTAssertTrue(alert.staticTexts.matching(NSPredicate(format: "label CONTAINS '2 facts' AND label CONTAINS 'Lisbon in spring'"))
+            .firstMatch.exists, "the question says how many facts and which trip")
+        attach(app, "trip-over-ax5")
+        alert.buttons["Decide later"].tap()
+
+        tap(reach("tourFixture.openEnded", in: app), until: app.buttons["Send this tour"].firstMatch, named: "Open the tour", timeout: 30)
+        let fact = reach("tourMemory.fact", in: app)
+        XCTAssertTrue(fact.label.contains("412") || fact.label.contains("level 3"), fact.label)
+        attach(app, "trip-memory-ax5")
+        audit(app, screen: "Trip memory, AX5", deferring: [Self.tourBar, .secondaryCopyContrast])
+
+        _ = reach("tourMemory.keep", up: true, in: app)
+        let forget = reach("tourMemory.forget", up: true, in: app)
+        attach(app, "trip-memory-question-ax5")
+        audit(app, screen: "Trip memory, the question, AX5", deferring: [Self.tourBar, .secondaryCopyContrast])
+        let sure = app.buttons.matching(NSPredicate(format: "label == 'Forget these' AND identifier != 'tourMemory.forget'")).firstMatch
+        tap(forget.exists && forget.isHittable ? forget : reach("tourMemory.forget", up: true, in: app),
+            until: sure, named: "Forget these", timeout: 30)
+        sure.tap()
+        XCTAssertTrue(element("tourMemory.fact", in: app).waitForNonExistence(timeout: 15), "the facts are still listed")
+    }
+
     private func attach(_ app: XCUIApplication, _ name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "tour-file-\(name)"

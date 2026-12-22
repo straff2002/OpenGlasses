@@ -42,6 +42,14 @@ struct MemoryView: View {
                 }
             }
 
+            if model.tripFilter != nil {
+                Section {
+                    Button("Show everything") { model.showEverything() }
+                } footer: {
+                    Text("Showing only the facts kept for this trip.")
+                }
+            }
+
             if let removal = model.lastImportRemoval {
                 Section {
                     OGNotice(text: MemoryScreenModel.removedImportMessage(removal), systemImage: "checkmark.circle")
@@ -96,6 +104,17 @@ struct MemoryView: View {
                 }
             }
 
+            // Plan OK P3: what was kept for each trip, under the tour.
+            ForEach(model.tripGroups) { group in
+                Section {
+                    rows(group.facts)
+                } header: {
+                    Text(verbatim: group.name)
+                } footer: {
+                    Text("Kept for this trip. Removing the tour forgets these.")
+                }
+            }
+
             // Plan NZ P1: what each import brought, together, so it can be taken back whole.
             ForEach(model.importGroups) { group in
                 Section {
@@ -114,7 +133,7 @@ struct MemoryView: View {
                 }
             }
 
-            if model.query.isEmpty, model.importFilter == nil,
+            if model.query.isEmpty, model.importFilter == nil, model.tripFilter == nil,
                !model.sections.contains(where: { $0.group == .unfinished }) {
                 Section {
                     goalsLink
@@ -284,8 +303,12 @@ struct MemoryFactDetailView: View {
                             Text(fact.createdAt, format: .dateTime.day().month().year())
                         }
                     }
-                    if let persona = fact.persona {
-                        LabeledContent("Persona") { Text(verbatim: persona) }
+                    if let name = model.personaName(of: fact) {
+                        if model.isTripFact(fact) {
+                            LabeledContent("Kept for the trip") { Text(verbatim: name) }
+                        } else {
+                            LabeledContent("Persona") { Text(verbatim: name) }
+                        }
                     }
                     // Plan LQ §7: one tap back to the conversation, opened to read. Reading it
                     // does not make it the conversation the next voice turn joins.

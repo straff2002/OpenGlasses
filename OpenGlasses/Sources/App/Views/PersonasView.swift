@@ -145,11 +145,11 @@ struct PersonasView: View {
             Button("Remove tour and its documents", role: .destructive) { deletePersona(tour) }
         } message: { tour in
             if TourLock.isSigned(tour.tour) {
-                Text("It leaves this phone. To use it again you would need it from its issuer.")
+                Text("It leaves this phone, and what was remembered for the trip is forgotten. To use it again you would need it from its issuer.")
             } else if tour.tour?.share != nil {
-                Text("Its conversations stay in History. If this tour is sent to you again, they go back with it.")
+                Text("Its conversations stay in History. If this tour is sent to you again, they go back with it. What was remembered for the trip is forgotten.")
             } else {
-                Text("Its conversations stay in History. The tour and its documents can't be brought back.")
+                Text("Its conversations stay in History. The tour, its documents and what was remembered for the trip can't be brought back.")
             }
         }
         .alert("Project import", isPresented: .constant(importMessage != nil)) {
