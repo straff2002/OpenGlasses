@@ -14,6 +14,9 @@ struct InputsChannelHandlers: Sendable {
     /// The capability's event stream finished (taken off, or a terminal error): nothing more will
     /// arrive on it.
     var onInputsEnded: @MainActor @Sendable () -> Void
+    /// The session under the capability went from started to paused (true) or back (false). Only
+    /// the capture button's channel listens (`SessionTapPolicy`).
+    var onSessionPaused: @MainActor @Sendable (Bool) -> Void = { _ in }
 }
 
 /// The glasses' touch inputs, added on the shared session for one device.
@@ -23,8 +26,14 @@ protocol InputsChannel: AnyObject {
     /// does not replay, so the probe reads this once the channel is open in case `.active` came
     /// before its listener.
     var state: InputsProbeState { get }
+    /// Asks a paused session to carry on. Nothing in any other state.
+    func resumeSession()
     /// Cancels the event task, removes the capability and hands the session back. Idempotent.
     func stop()
+}
+
+extension InputsChannel {
+    func resumeSession() {}
 }
 
 /// Where the channel comes from: Meta's SDK in the app (`MetaInputsSource`), a fake in the tests,

@@ -10,7 +10,6 @@ extension AppState {
     func makeCaptionsController() -> CaptionsController {
         let captions = ambientCaptions
         let wakeWord = wakeWordService
-        var awakeBefore: Bool?
         return CaptionsController(.init(
             isRunning: { captions.isActive },
             isTranscribing: { captions.isTranscribing },
@@ -32,16 +31,7 @@ extension AppState {
             listenerWanted: { wakeWord.idleListenerWanted },
             ensureEngine: { try await wakeWord.ensureAudioEngineRunningForConsumers() },
             releaseEngineIfUnneeded: { wakeWord.releaseConsumerEngineIfUnneeded() },
-            keepScreenAwake: { awake in
-                let app = UIApplication.shared
-                if awake, awakeBefore == nil {
-                    awakeBefore = app.isIdleTimerDisabled
-                    app.isIdleTimerDisabled = true
-                } else if !awake, let before = awakeBefore {
-                    app.isIdleTimerDisabled = before
-                    awakeBefore = nil
-                }
-            },
+            keepScreenAwake: { ScreenAwakeHolds.shared.set(.captions, awake: $0) },
             notify: { NoticeCenter.shared.post($0, severity: .warning, source: .app) }))
     }
 

@@ -2403,6 +2403,10 @@ enum PrivacyLog {
         case glasses, watch, carPlay, liveActivity, hud, nowPlaying, sdk
         /// Plan MZ: the smart ring.
         case ring
+        /// Plan OF: a Bluetooth controller. `connected` / `disconnected` with how many there are,
+        /// and `commandHandled` for a button that has an action (`command`: the button, `state`:
+        /// what it did). A key with no action is never logged.
+        case controller
     }
 
     enum DeviceEvent: String {
@@ -2493,7 +2497,7 @@ enum PrivacyLog {
         /// `closeUp`, `zoomed`, `rows`, `reading`, `cue`), and `reason` = `openingPress` when a
         /// stray first press on Rows or Read it opened the close-up instead (`LensOpeningPress`).
         /// `lensPageShown` is a frame handed to the lens: its view in `state`, `detail` = `band`
-        /// for one a band swipe drew. Case names only — never a label, the page or its text.
+        /// for one a band swipe drew, `controller` for one a controller's arrow did. Case names only — never a label, the page or its text.
         case lensPagePressed, lensPageShown
         /// Plan JV P1, voice invocations (flagged TestFlight builds only). `voiceInvocationStream`
         /// is a per-device stream starting, failing to start or stopping (`state`: `started`,
@@ -2531,8 +2535,11 @@ enum PrivacyLog {
         /// Inputs opening or closing as `lensBandChannel` does (`state`: `active`, `failed`,
         /// `ended`; `reason`: the failure's case, or `sessionEnded` / `inputsEnded`);
         /// `captureButtonPress` a press (`state`: `shortPress` / `doublePress` / `hold`, `reason`:
-        /// what it did, as the temple taps log it). Case names only.
-        case captureButtonChannel, captureButtonPress
+        /// what it did, as the temple taps log it). `captureButtonSession` is the channel's session
+        /// pausing or carrying on (`state`: `paused` / `started`), which is how a touchpad tap
+        /// shows, and `captureButtonTap` what the pause came to (`state`: the effect, or `left.`
+        /// and why). Case names only.
+        case captureButtonChannel, captureButtonPress, captureButtonSession, captureButtonTap
         /// Plan MZ, the smart ring. `ringPaired` (`success` false when the ring was found through
         /// another app's connection), `ringForgotten`, `ringSynced`, `ringStepSkipped` (`state`: the
         /// sync step's name), `ringStoredHistory` (`count`: chunks, `success`: the end marker came),

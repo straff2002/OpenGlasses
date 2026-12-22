@@ -115,6 +115,53 @@ final class CaptureButtonTests: XCTestCase {
             .hasPrefix("Capture button: switchedOff"))
     }
 
+    func testTheReportSaysHowOftenTheSessionPausedAndWhatTheLastOneCameTo() {
+        let ledger = CaptureButtonLedger()
+        XCTAssertFalse(CaptureButtonLedger.lines(for: ledger.snapshot(verdict: .runs), map: .defaults)[0]
+            .contains("paused"), "nothing to say until it happens")
+        ledger.noteSessionPause()
+        ledger.noteTap(.resolved(.run(.musicPlayPause)))
+        XCTAssertTrue(CaptureButtonLedger.lines(for: ledger.snapshot(verdict: .runs), map: .defaults)[0]
+            .hasSuffix(" · session paused 1 time, last musicPlayPause"))
+        ledger.noteSessionPause()
+        ledger.noteTap(.left(.notWorn))
+        XCTAssertTrue(CaptureButtonLedger.lines(for: ledger.snapshot(verdict: .runs), map: .defaults)[0]
+            .hasSuffix(" · session paused 2 times, last left.notWorn"))
+    }
+
+    // MARK: - A touchpad tap while the channel's session is open
+
+    func testAPauseOfASessionOnlyTheButtonUsesIsTheWearersTap() {
+        for worn in [true, nil] as [Bool?] {
+            let decision = SessionTapPolicy.decide(.init(worn: worn))
+            XCTAssertEqual(decision, .answerTap)
+            XCTAssertTrue(decision.resumesSession, "or the button stays silent until the next tap")
+        }
+    }
+
+    func testAPauseThatIsNotATapForTheAppDoesNothingAndIsLeftPaused() {
+        let shared = SessionTapPolicy.decide(.init(sessionShared: true, worn: true))
+        XCTAssertEqual(shared, .leave(.sessionShared), "the camera or the lens is on it: their pause")
+        let off = SessionTapPolicy.decide(.init(worn: false))
+        XCTAssertEqual(off, .leave(.notWorn), "taking the glasses off never starts music")
+        let back = SessionTapPolicy.decide(.init(stillPaused: false, worn: true))
+        XCTAssertEqual(back, .leave(.resumedAlready))
+        for decision in [shared, off, back] { XCTAssertFalse(decision.resumesSession) }
+    }
+
+    /// Avenkin can't pause a podcast app, and toggling music would play over it.
+    func testATapOverAnotherAppsAudioStartsNothingButKeepsTheButtonListening() {
+        let decision = SessionTapPolicy.decide(.init(worn: true, otherAppPlaying: true))
+        XCTAssertEqual(decision, .leave(.otherAppPlaying))
+        XCTAssertTrue(decision.resumesSession)
+    }
+
+    func testTheTapIsPlayPauseUnlessTheTempleTapsHoldIt() {
+        let map = TempleGestureMap(one: .hangUp, two: .nothing, three: .nothing)
+        XCTAssertEqual(SessionTapPolicy.action(templeTapsHeld: false, map: map), .musicPlayPause)
+        XCTAssertEqual(SessionTapPolicy.action(templeTapsHeld: true, map: map), .hangUp)
+    }
+
     // MARK: - The one-turn flag and the turn (decision 4)
 
     func testTheFlagIsTakenByOneTurnOnly() {

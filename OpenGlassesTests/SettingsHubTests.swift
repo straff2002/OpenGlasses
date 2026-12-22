@@ -101,6 +101,8 @@ final class SettingsHubTests: XCTestCase {
         ("AppleIntegrationsSettingsScreen", .connections, ["ConnectionsSettingsScreen", "ConnectionsSections"]),
         // Tools & Actions › Field Assist is its own category now.
         ("FieldAssistSettingsView", .fieldAssist, []),
+        // Plan OF: every button and gesture, in Voice & Triggers.
+        ("ButtonsAndGesturesView", .voice, ["VoiceTriggersSettingsScreen"]),
         // AI & Personality.
         ("PersonasView", .intelligence, ["AIPersonalitySettingsScreen"]),
         ("PromptPresetsView", .intelligence, ["AIPersonalitySettingsScreen"]),

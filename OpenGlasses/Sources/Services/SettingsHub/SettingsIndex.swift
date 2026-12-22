@@ -59,6 +59,8 @@ enum SettingsIndexGate: Hashable, Sendable {
 enum SettingsScreenID: String, CaseIterable, Sendable {
     // AI & Personality
     case realtimeModels, personas, systemPrompt, smartRouting, visionImages, agenticFeatures
+    // Voice & Triggers
+    case buttonsAndGestures
     // Everyday
     case memory, goals, activity, myDayContents, preparedCards, myDayDelivery, scheduledTasks
     case navigation, parking, music, homeAssistant, translation, health
@@ -424,6 +426,12 @@ enum SettingsIndex {
                     in: .voice),
             setting("hands-free-triggers", String(localized: "Hands-Free Triggers"),
                     String(localized: "shake, trigger", comment: "Settings search keywords, comma-separated"), in: .voice),
+            screen("buttons-and-gestures", String(localized: "Buttons and Gestures"),
+                   String(localized: "controller, gamepad, Bluetooth controller, remote, keyboard, button, gesture, map", comment: "Settings search keywords, comma-separated"),
+                   in: .voice, opens: .screen(.buttonsAndGestures)),
+            setting("controller-keeps-screen-on", String(localized: "Keep the screen on"),
+                    String(localized: "controller, auto-lock, sleep, awake", comment: "Settings search keywords, comma-separated"),
+                    in: .voice, on: .screen(.buttonsAndGestures)),
         ]
         return entries + experimental(.voice, in: .voice)
     }

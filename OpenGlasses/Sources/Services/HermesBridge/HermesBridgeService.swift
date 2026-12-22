@@ -51,13 +51,21 @@ final class HermesBridgeService: ObservableObject {
     private var pongCount = 0
     private let socketFactory: HermesSocketFactory
     private var receiveLoop: Task<Void, Never>?
-    private var pendingResponse: CheckedContinuation<String, Error>?
-    /// True from before a query is sent until `ask` returns. The bridge may ask for a photo only
-    /// then; at any other time nobody asked it anything.
-    private var queryInFlight = false
+    /// The question being answered, from before it is sent until `finishQuery` ends it. The bridge
+    /// may ask for a photo only while there is one; at any other time nobody asked it anything.
+    private var pendingQuery: PendingQuery?
+    private var lastQueryID = 0
+
+    private struct PendingQuery {
+        let id: Int
+        let continuation: CheckedContinuation<String, Error>
+        /// Started once the question is sent.
+        var timer: Task<Void, Never>?
+    }
+
     /// Seconds a query may wait for `response` — agentic turns can be slow
     /// (tools, vision), so this is generous.
-    private let queryTimeout: TimeInterval = 120
+    private let queryTimeout: TimeInterval
 
     /// Hermes is on, Agent Mode is on, and the connection kind is the bridge script — the only
     /// kind that holds a socket. Every launch-time and settings `connect()` is gated on this.
@@ -65,10 +73,12 @@ final class HermesBridgeService: ObservableObject {
         Config.hermesBridgeEnabled && Config.agentModeEnabled && Config.hermesConnectionKind == .bridgeScript
     }
 
-    /// The socket factory is the only seam: production dials a `URLSessionWebSocketTask`, a test
-    /// scripts frames.
-    init(socketFactory: @escaping HermesSocketFactory = URLSessionHermesSocket.make) {
+    /// Two seams: production dials a `URLSessionWebSocketTask` and waits two minutes for an answer;
+    /// a test scripts frames and waits a fraction of a second.
+    init(socketFactory: @escaping HermesSocketFactory = URLSessionHermesSocket.make,
+         queryTimeout: TimeInterval = 120) {
         self.socketFactory = socketFactory
+        self.queryTimeout = queryTimeout
     }
 
     // MARK: - Connection
@@ -99,13 +109,17 @@ final class HermesBridgeService: ObservableObject {
     }
 
     func disconnect() {
+        disconnect(endingQueryWith: BridgeError.closed)
+    }
+
+    private func disconnect(endingQueryWith error: Error) {
         receiveLoop?.cancel()
         receiveLoop = nil
         socket?.cancel()
         socket = nil
         socketURL = nil
         status = .disconnected
-        failPending(with: BridgeError.closed)
+        finishQuery(with: .failure(error))
     }
 
     /// Test Connection for the settings screen (Plan JP).
@@ -189,29 +203,67 @@ final class HermesBridgeService: ObservableObject {
 
     /// Ask the bridge and await its reply. Photo requests arriving mid-query
     /// are served inline by the receive loop.
+    ///
+    /// A reply, a bridge error, a failed send, a disconnect, the timeout and a cancelled turn can
+    /// all end the question. Each goes through `finishQuery`, which resumes the continuation for
+    /// the first and ignores the rest.
     func ask(_ text: String) async throws -> String {
+        try Task.checkCancellation()
         if status == .disconnected { connect() }
         guard let socket else { throw BridgeError.notConfigured }
-        guard !queryInFlight, pendingResponse == nil else { throw BridgeError.notConnected }
-        queryInFlight = true
-        defer { queryInFlight = false }
+        guard pendingQuery == nil else { throw BridgeError.notConnected }
+        lastQueryID += 1
+        let id = lastQueryID
 
-        try await socket.send(HermesBridgeProtocol.encodeQuery(text))
-
-        return try await withThrowingTaskGroup(of: String.self) { group in
-            group.addTask { @MainActor in
-                try await withCheckedThrowingContinuation { continuation in
-                    self.pendingResponse = continuation
-                }
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                // In place before the send, so a reply or a disconnect that beats the send's
+                // return still finds the question.
+                pendingQuery = PendingQuery(id: id, continuation: continuation)
+                Task { await self.send(text, on: socket, forQuery: id) }
             }
-            group.addTask { [queryTimeout] in
-                try await Task.sleep(nanoseconds: UInt64(queryTimeout * 1_000_000_000))
-                throw BridgeError.timedOut
-            }
-            defer { group.cancelAll() }
-            guard let reply = try await group.next() else { throw BridgeError.closed }
-            return reply
+        } onCancel: {
+            Task { @MainActor in self.abandonQuery(id, with: CancellationError()) }
         }
+    }
+
+    /// The clock starts when the send returns: the first send on a socket can be waiting for the
+    /// wearer to agree to sharing, and that wait is theirs.
+    private func send(_ text: String, on socket: HermesSocket, forQuery id: Int) async {
+        guard pendingQuery?.id == id else { return }
+        do {
+            try await socket.send(HermesBridgeProtocol.encodeQuery(text))
+        } catch {
+            finishQuery(id, with: .failure(error))
+            return
+        }
+        guard pendingQuery?.id == id else { return }
+        pendingQuery?.timer = Task { [weak self, queryTimeout] in
+            try? await Task.sleep(nanoseconds: UInt64(queryTimeout * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.abandonQuery(id, with: BridgeError.timedOut)
+        }
+    }
+
+    /// End the question, if it is still waiting. Without an id, whichever question is waiting.
+    @discardableResult
+    private func finishQuery(_ id: Int? = nil, with result: Result<String, Error>) -> Bool {
+        guard let query = pendingQuery, id == nil || query.id == id else { return false }
+        pendingQuery = nil
+        query.timer?.cancel()
+        query.continuation.resume(with: result)
+        return true
+    }
+
+    /// Stop waiting for an answer the bridge may still send. Answers carry no question id, so a
+    /// late one would pass for the answer to the next question: the socket goes with the question.
+    /// A connection that was open is opened again, because a "new topic" reaches only a connected
+    /// bridge.
+    private func abandonQuery(_ id: Int, with error: Error) {
+        guard finishQuery(id, with: .failure(error)) else { return }
+        let wasConnected = status == .connected
+        disconnect()
+        if wasConnected, isEnabled { connect() }
     }
 
     /// Tell the bridge to forget the conversation (mirrors "new conversation").
@@ -243,13 +295,18 @@ final class HermesBridgeService: ObservableObject {
             while let self, let socket = self.socket, !Task.isCancelled {
                 do {
                     let message = try await socket.receive()
+                    // Disconnected while this frame was on its way: it belongs to no question now.
+                    guard !Task.isCancelled else { return }
                     await self.handle(message)
                 } catch {
                     if !Task.isCancelled {
                         await MainActor.run {
                             self.lastFailure = Self.failure(of: error, on: socket)
                             self.onDebugEvent?("Hermes bridge: receive failed (\(SafeErrorSummary(error)))")
-                            self.disconnect()
+                            // A refusal to share reaches `ask` as itself, because the caller must
+                            // not send the turn elsewhere on one.
+                            self.disconnect(endingQueryWith: error is CloudProcessingRefusal
+                                            ? error : BridgeError.closed)
                         }
                     }
                     return
@@ -280,15 +337,12 @@ final class HermesBridgeService: ObservableObject {
         case .capturePhoto:
             await serveCapturePhoto()
         case .response(let text, _):
-            if let continuation = pendingResponse {
-                pendingResponse = nil
-                continuation.resume(returning: text)
-            }
+            finishQuery(with: .success(text))
         case .error(let message):
-            failPending(with: NSError(
+            finishQuery(with: .failure(NSError(
                 domain: "HermesBridge", code: 1,
                 userInfo: [NSLocalizedDescriptionKey: message]
-            ))
+            )))
         case .pong:
             pongCount += 1
         case .sessionReset, .audioStart, .audioEnd:
@@ -300,7 +354,7 @@ final class HermesBridgeService: ObservableObject {
 
     private func serveCapturePhoto() async {
         guard let socket else { return }
-        guard queryInFlight else {
+        guard let queryID = pendingQuery?.id else {
             try? await socket.send(HermesBridgeProtocol.encodePhotoError("No question is waiting"))
             onDebugEvent?("Hermes bridge: photo request refused, nothing was asked")
             return
@@ -311,6 +365,11 @@ final class HermesBridgeService: ObservableObject {
                               userInfo: [NSLocalizedDescriptionKey: "No camera available"])
             }
             let jpeg = try await photoProvider()
+            // The question can end while the photo is being taken; the photo was only for it.
+            guard pendingQuery?.id == queryID else {
+                onDebugEvent?("Hermes bridge: photo dropped, the question had ended")
+                return
+            }
             try await socket.send(HermesBridgeProtocol.encodePhoto(jpegBase64: jpeg.base64EncodedString()))
             onDebugEvent?("Hermes bridge: served photo (\(jpeg.count / 1024) KB)")
         } catch {
@@ -318,15 +377,7 @@ final class HermesBridgeService: ObservableObject {
             onDebugEvent?("Hermes bridge: photo request failed (\(SafeErrorSummary(error)))")
         }
     }
-
-    private func failPending(with error: Error) {
-        if let continuation = pendingResponse {
-            pendingResponse = nil
-            continuation.resume(throwing: error)
-        }
-    }
 }
-
 
 // MARK: - Conversation reset
 

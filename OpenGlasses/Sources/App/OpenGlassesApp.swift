@@ -2317,6 +2317,8 @@ class AppState: ObservableObject, AppStateProtocol {
     let mediaTrigger = MediaTriggerService()
     /// What each temple tap does, resolved against the conversation state (Plan GJ).
     let templeTaps = TempleGestureDispatcher()
+    /// A Bluetooth controller's buttons (Plan OF), wired in `AppState+ControllerInput.swift`.
+    let controllerInput = ControllerInputService()
     /// The next utterance goes to the wearer's agent rather than the model (a temple tap assigned
     /// to "ask my agent"). One-shot; cleared when the conversation ends.
     var pendingAgentTurn = false
@@ -5860,6 +5862,8 @@ class AppState: ObservableObject, AppStateProtocol {
         // Plan MZ P4: the ring's clench reaches the same performer as a temple tap.
         setUpRing()
         #endif
+        // Plan OF: and so does a controller's button, in every build.
+        setUpControllerInput()
         mediaTrigger.realtimeSessionActive = { [weak self] in
             (self?.geminiLiveSession.isActive ?? false) || (self?.openAIRealtimeSession.isActive ?? false)
         }
