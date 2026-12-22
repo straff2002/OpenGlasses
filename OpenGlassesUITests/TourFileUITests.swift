@@ -33,6 +33,27 @@ final class TourFileUITests: AccessibilityAuditCase {
         return target
     }
 
+    /// `reach` for a long screen at the largest text size: drags of under half the screen, held at the
+    /// end so the list doesn't run on past the target, down and then up, each until the list stops
+    /// moving. `reach` makes all its drags whether or not there is anywhere left to go.
+    private func find(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+        let target = element(identifier, in: app)
+        for goesUp in [false, true] {
+            var last = Data()
+            var still = 0
+            for _ in 0..<40 where still < 2 && !(target.exists && target.isHittable) {
+                let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.35 : 0.8))
+                let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.8 : 0.35))
+                from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.2)
+                let now = app.screenshot().pngRepresentation
+                still = now == last ? still + 1 : 0
+                last = now
+            }
+        }
+        XCTAssertTrue(target.exists && target.isHittable, "\(identifier) can't be reached")
+        return target
+    }
+
     func testReadingAddingAndSendingATour() {
         let app = openFile()
         let summary = element("tourFile.summary", in: app)
@@ -172,6 +193,7 @@ final class TourFileUITests: AccessibilityAuditCase {
     /// A booking email opened from outside goes on the tour chosen, after its review, and sits on its
     /// day on the tour's screen. At the largest text size, audited at each step.
     func testABookingEmailGoesOnTheTourChosenAtTheLargestTextSize() {
+        executionTimeAllowance = 600
         continueAfterFailure = true
         let app = openFile(size: Self.largestText)
         tap(reach("tourFile.add", in: app), until: element("tourFile.added", in: app), named: "Add this tour", timeout: 60)
@@ -233,6 +255,7 @@ final class TourFileUITests: AccessibilityAuditCase {
     /// The day after a trip the app asks once what to do with what was kept for it. Put off, the
     /// question waits on the tour's screen, where the facts are read and let go.
     func testATripsFactsAreAskedAboutAndForgottenAtTheLargestTextSize() {
+        executionTimeAllowance = 600
         continueAfterFailure = true
         let app = launch([.configured, .tourFile], contentSizeCategory: Self.largestText)
         let end = reach("tourFixture.endTrip", in: app)
@@ -244,18 +267,17 @@ final class TourFileUITests: AccessibilityAuditCase {
         alert.buttons["Decide later"].tap()
 
         tap(reach("tourFixture.openEnded", in: app), until: app.buttons["Send this tour"].firstMatch, named: "Open the tour", timeout: 30)
-        let fact = reach("tourMemory.fact", in: app)
+        let fact = find("tourMemory.fact", in: app)
         XCTAssertTrue(fact.label.contains("412") || fact.label.contains("level 3"), fact.label)
         attach(app, "trip-memory-ax5")
         audit(app, screen: "Trip memory, AX5", deferring: [Self.tourBar, .secondaryCopyContrast])
 
-        _ = reach("tourMemory.keep", up: true, in: app)
-        let forget = reach("tourMemory.forget", up: true, in: app)
+        _ = find("tourMemory.keep", in: app)
+        _ = find("tourMemory.forget", in: app)
         attach(app, "trip-memory-question-ax5")
         audit(app, screen: "Trip memory, the question, AX5", deferring: [Self.tourBar, .secondaryCopyContrast])
         let sure = app.buttons.matching(NSPredicate(format: "label == 'Forget these' AND identifier != 'tourMemory.forget'")).firstMatch
-        tap(forget.exists && forget.isHittable ? forget : reach("tourMemory.forget", up: true, in: app),
-            until: sure, named: "Forget these", timeout: 30)
+        tap(find("tourMemory.forget", in: app), until: sure, named: "Forget these", timeout: 30)
         sure.tap()
         XCTAssertTrue(element("tourMemory.fact", in: app).waitForNonExistence(timeout: 15), "the facts are still listed")
     }
