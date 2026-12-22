@@ -268,7 +268,10 @@ final class FieldToolTrailTests: XCTestCase {
         try startJob()
         await expect(not, tool, ["action": "exclude"], "nothing on the job")
         XCTAssertNotNil(service.attachPhoto(Data([0xFF, 0xD8, 0xFF, 0xD9]), caption: nil, origin: .photoLog, filterWasOn: true))
-        await expect(not, tool, ["action": "exclude", "item": "no-such-photo"])
+        for action in ["exclude", "include"] {
+            await expect(not, tool, ["action": action, "item": "no-such-photo"])
+        }
+        XCTAssertNil(service.activeSession?.evidenceSelection, "an unknown id decides nothing")
         await expect(not, tool, ["action": "shuffle"])
         await expect(not, tool, [:])
         for action in ["exclude", "include", "keep", "include_all", "exclude_all"] {
