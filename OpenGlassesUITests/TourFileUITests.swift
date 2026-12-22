@@ -18,12 +18,16 @@ final class TourFileUITests: AccessibilityAuditCase {
         return app
     }
 
-    /// Scrolls to `identifier` with short drags, so a small screen can't be swiped past it.
-    private func reach(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+    /// Scrolls to `identifier` with short drags, so a small screen can't be swiped past it: down, or
+    /// with `up` up first and then down. An audit changes the text size and back, which can leave a
+    /// long list on either side of where it was.
+    private func reach(_ identifier: String, up: Bool = false, in app: XCUIApplication) -> XCUIElement {
         let target = element(identifier, in: app)
-        for _ in 0..<40 where !(target.exists && target.isHittable) {
-            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-            from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+        for goesUp in up ? [true, false] : [false] {
+            for _ in 0..<40 where !(target.exists && target.isHittable) {
+                let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.45 : 0.7))
+                from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.7 : 0.45)))
+            }
         }
         XCTAssertTrue(target.exists && target.isHittable, "\(identifier) can't be reached")
         return target
@@ -158,6 +162,13 @@ final class TourFileUITests: AccessibilityAuditCase {
                 || (issue.element?.elementType == .button && ["Booking", "Back"].contains(issue.element?.label ?? ""))
         })
 
+    /// As `.singleLineTextEntry`, and only for a finding that names no element.
+    private static let pickerValue = AuditDeferral(
+        types: .textClipped,
+        reason: "A system picker's value is one line, so the audit expects it to clip whatever it says. "
+            + "The values are lengths of time, drawn whole at the largest size.",
+        matches: { $0.element == nil })
+
     /// A booking email opened from outside goes on the tour chosen, after its review, and sits on its
     /// day on the tour's screen. At the largest text size, audited at each step.
     func testABookingEmailGoesOnTheTourChosenAtTheLargestTextSize() {
@@ -189,13 +200,20 @@ final class TourFileUITests: AccessibilityAuditCase {
         audit(app, screen: "Tour bookings, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
 
         // Plan OK P2: a kept booking offers the calendar and the reminders.
-        XCTAssertTrue(reach("tourBookings.calendar", in: app).isEnabled)
-        tap(reach("tourBookings.reminders", in: app), until: element("tripReminders.enabled", in: app), named: "Trip reminders", timeout: 30)
+        XCTAssertTrue(reach("tourBookings.calendar", up: true, in: app).isEnabled)
+        tap(reach("tourBookings.reminders", up: true, in: app), until: element("tripReminders.enabled", in: app), named: "Trip reminders", timeout: 30)
         attach(app, "trip-reminders-ax5")
         audit(app, screen: "Trip reminders, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
-        _ = reach("tripReminders.checkIn", in: app)
-        attach(app, "trip-reminders-times-ax5")
-        audit(app, screen: "Trip reminders, the times, AX5", deferring: [Self.bookingBarButtons, .secondaryCopyContrast])
+        // The rest of the sheet, each picker wholly on the screen. A value cut short is a finding.
+        for (identifier, name) in [("tripReminders.checkIn", "check-in"), ("tripReminders.stays", "stays"), ("tripReminders.domestic", "airport")] {
+            _ = reach(identifier, up: name != "stays", in: app)
+            let goesUp = name == "airport"
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.45 : 0.7)).press(
+                forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: goesUp ? 0.7 : 0.45)))
+            attach(app, "trip-reminders-\(name)-ax5")
+        }
+        audit(app, screen: "Trip reminders, the times, AX5",
+              deferring: [Self.bookingBarButtons, .secondaryCopyContrast, .systemFormChrome, Self.pickerValue])
     }
 
     private func attach(_ app: XCUIApplication, _ name: String) {

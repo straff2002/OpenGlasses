@@ -28,19 +28,21 @@ struct TripReminderSettingsSheet: View {
                     Section {
                         Picker("Check in", selection: $checkInHours) {
                             ForEach(Self.choices(BookingReminderSettings.checkInChoices, with: checkInHours), id: \.offset) { _, hours in
-                                Text("\(hours) hours before").tag(hours)
+                                Text(verbatim: Self.length(hours * 60)).tag(hours)
                             }
                         }
                         .accessibilityIdentifier("tripReminders.checkIn")
                         airportPicker("At the airport, international", selection: $internationalMinutes)
                         airportPicker("At the airport, domestic", selection: $domesticMinutes)
+                            .accessibilityIdentifier("tripReminders.domestic")
                     } header: {
-                        Text("Flights")
+                        Text("Before a flight leaves")
                     } footer: {
-                        Text("The airport reminder comes 2 hours before you want to be there. A flight reminder due between 22:00 and 07:00 comes the evening before or that morning. With My Day on, Apple Maps works out when to leave for the airport.")
+                        Text("The airport reminder comes 2 hours before you want to be there. A flight reminder due between \(Self.clock(22)) and \(Self.clock(7)) comes the evening before or that morning. With My Day on, Apple Maps works out when to leave for the airport.")
                     }
                     Section {
                         DatePicker("Check-in and check-out days", selection: stayTime, displayedComponents: .hourAndMinute)
+                            .accessibilityIdentifier("tripReminders.stays")
                     } header: {
                         Text("Stays")
                     }
@@ -83,10 +85,14 @@ struct TripReminderSettingsSheet: View {
         Array(Set(choices + [saved]).sorted().enumerated())
     }
 
-    /// "1 hr, 30 min before", in the phone's language.
+    /// "1 hr, 30 min", in the phone's language. Short, so a picker shows it whole at the largest text
+    /// size; the section's header says what it is before.
     private static func length(_ minutes: Int) -> String {
-        let length = Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
-        return String(localized: "\(length) before", comment: "A length of time before a flight leaves, such as \"2 hr before\".")
+        Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+    }
+
+    private static func clock(_ hour: Int) -> String {
+        (Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: Date()) ?? Date()).formatted(date: .omitted, time: .shortened)
     }
 
     private var stayTime: Binding<Date> {
