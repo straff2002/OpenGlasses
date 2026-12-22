@@ -2,8 +2,8 @@ import Foundation
 
 /// Where a gesture comes from (Plan OF §1).
 ///
-/// Not called `InputSource`: Meta's Inputs module has a type of that name, and an app type would
-/// shadow it in the flagged build's `MetaInputsSource`.
+/// The longer name is on purpose: Meta's Inputs module has a type by the shorter one, and an app type
+/// of that name would shadow it in the flagged build's `MetaInputsSource`.
 enum InputBindingSource: String, CaseIterable, Sendable {
     case templeTaps
     case ring
