@@ -1,15 +1,21 @@
-# Local physical-iPhone builds only. Scripts/rokid/prepare.sh verifies and builds the dependencies.
+# Rokid glasses (Plan JU), part of every glasses build that could prepare the SDK: Rokid's CXR-L
+# iPhone SDK and the two libraries it needs, fetched and built by Scripts/rokid/prepare.sh into the
+# ignored .generated/rokid/Frameworks. Scripts/generate-xcodeproj.sh adds this spec; AVENKIN_ROKID=0
+# leaves it out, and the phone-only store product never has it.
+#
+# Rokid ships the SDK for a real iPhone only, with no simulator build. A simulator build therefore
+# leaves the three frameworks out of its link and embed phases (the exclusion below), and the one
+# file that names the SDK compiles to nothing there (`!targetEnvironment(simulator)`).
 targets:
   OpenGlasses:
     settings:
       base:
-        SUPPORTED_PLATFORMS: iphoneos
-        INFOPLIST_FILE: .generated/rokid/Info.plist
         AVENKIN_ROKID_FLAGS: "-D AVENKIN_ROKID"
+        "EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]": "$(inherited) RGCxrClient.framework RGCoreKit.framework CocoaLumberjack.framework"
     dependencies:
-      - framework: .generated/rokid/RGCxrClient.framework
+      - framework: .generated/rokid/Frameworks/RGCxrClient.framework
         embed: true
-      - framework: .generated/rokid/build/Build/Products/Release-iphoneos/RGCoreKit.framework
+      - framework: .generated/rokid/Frameworks/RGCoreKit.framework
         embed: true
-      - framework: .generated/rokid/build/Build/Products/Release-iphoneos/CocoaLumberjack.framework
+      - framework: .generated/rokid/Frameworks/CocoaLumberjack.framework
         embed: true

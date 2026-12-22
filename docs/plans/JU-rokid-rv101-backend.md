@@ -1,13 +1,16 @@
 # Plan JU — Rokid RV101 glasses
 
-**Status:** 🚧 Built on Rokid's CXR-L iPhone SDK (2026-12-23), not yet run on the glasses. **Held,
-not merged (owner, 2026-10-26)** until it works on an RV101 and Rokid has agreed the app name,
-scopes and redistribution terms. Only a build generated with `AVENKIN_ROKID=1` contains the SDK; in
-every other build Rokid can be chosen but not connected.
+**Status:** 🚧 Built on Rokid's CXR-L iPhone SDK (2026-12-23), not yet run on the glasses.
+**Owner decisions, 2026-12-23** (they replace the 2026-10-26 hold): Rokid is an ordinary glasses
+choice in every glasses build, like HeyCyan, which has not been tried on hardware either; and
+Rokid publishing CXR-L as public is taken as its permission to ship the SDK. Every glasses build
+for a real iPhone contains the SDK unless it could not be fetched or `AVENKIN_ROKID=0` left it
+out; then Rokid can be chosen but not connected. PR 852 stays a draft until a full device build
+of the app has passed.
 
 ## Current implementation
 
-PR #852 uses Rokid’s CXR-L iOS SDK for text on the in-lens display and still photos.
+The app uses Rokid’s CXR-L iOS SDK for text on the in-lens display and still photos.
 A Rokid owner can connect through Hi Rokid without registering or connecting Meta glasses.
 Voice uses the iOS Bluetooth headset route. The previous direct MFi, raw Caps and BLE
 transport experiments have been retired. Historical packet notes remain for reference.
@@ -60,19 +63,21 @@ developer's report (June 2026, older SDK and Hi Rokid) says approval could not r
 and the SDK's Bluetooth link never became usable; see `docs/rokid-rv101.md`.
 
 **SDK version.** The build pins RGCxrClient 1.1.1 (moved from 1.0.4.2 on 2026-12-23), the newest
-public release. Rokid's documentation names 1.1.1.1 for iPhone, from a private CocoaPods source;
-ask Rokid for access with the redistribution question. In 1.1 one session is one view; see
+public release. Rokid's documentation names 1.1.1.1 for iPhone, from a private CocoaPods source. In 1.1 one session is one view; see
 `docs/rokid-rv101.md`.
 
 ## Decisions still open
 
-Rokid asks for no registration, key or review for CXR-L, and publishes no licence for the SDK
-(read 2026-12-23, `docs/rokid-rv101.md`): its site terms forbid distributing its software without
-written permission, while its SDK page says to put CXR-L in your own app. Ask Rokid in writing
-(developer@rokid.com) to confirm the SDK may ship inside the app, before a build with it goes to
-testers. Neither RGCxrClient nor RGCoreKit ships a privacy manifest, and RGCoreKit uses
-`UserDefaults`, so the app's own manifest and credits need an entry before release. Verify authorisation, interruption, view lifetime and photos on the RV101. Defer
-native audio, live video and a separate glasses agent until the core path is proven.
+Rokid asks for no registration, key or review for CXR-L (read 2026-12-23,
+`docs/rokid-rv101.md`), and the owner has taken its public SDK as permission to ship it
+(2026-12-23). Still worth asking Rokid for: access to 1.1.1.1.
+
+Neither RGCxrClient nor RGCoreKit ships a privacy manifest. RGCoreKit uses `UserDefaults`, which
+the app's manifest already declares, and the credits screen lists the SDK and CocoaLumberjack.
+
+Owed before the PR leaves draft: one full device build of the app with the SDK. Owed on an RV101:
+authorisation, interruption, view lifetime and photos. Defer native audio, live video and a
+separate glasses agent until the core path is proven.
 
 ## Historical design notes
 

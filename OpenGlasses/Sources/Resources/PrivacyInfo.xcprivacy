@@ -7,6 +7,14 @@
   optional data routes present in both. Each submission must match the archive and
   the App Store Connect privacy answers.
 
+  Rokid's glasses SDK (RGCxrClient, RGCoreKit, CocoaLumberjack; glasses builds for a
+  real iPhone only) was read for what it sends home before it was linked
+  (2026-12-23): its binary names no host and makes no web request. It asks the
+  Hi Rokid app on the same phone for approval (this app's bundle id and name, and
+  the access asked for) and talks to the glasses over Bluetooth and a local
+  connection. Its debug logging is never switched on. RGCoreKit reads UserDefaults,
+  covered by the reasons below.
+
   NSPrivacyAccessedAPITypes below cover the required-reason APIs actually used in
   this target's source:
     - UserDefaults (app-only and shared App Group suites) -> CA92.1, 1C8F.1

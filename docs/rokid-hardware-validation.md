@@ -1,6 +1,8 @@
 # RV101 hardware validation
 
-Status — device validation pending. Use the [physical iPhone build](rokid-rv101.md).
+Status — device validation pending. Any glasses build for a real iPhone will do; see
+[how it gets into a build](rokid-rv101.md). To confirm the build has the SDK, look for "Rokid
+CXR-L SDK" in the app's credits, or check that Rokid's row offers **Connect through Hi Rokid**.
 Record the app build, iOS version, Hi Rokid version, RV101 firmware and outcomes.
 Use a test scene without people or personal information. Omit callback contents and device identifiers.
 
@@ -32,6 +34,7 @@ Use a test scene without people or personal information. Omit callback contents 
       If it stays on Connecting, record the glasses firmware: the SDK's own Bluetooth
       link was reported never to become usable on an older SDK.
 - [ ] Confirm a photo arrives (WebP from the glasses, JPEG in the app) the right way up.
+      Note whether iOS asks for local network access on the first photo.
 - [ ] Clear the HUD and show a new card straight away, several times. Confirm each card
       appears (a new session opens once the last has finished closing).
 - [ ] Leave Bluetooth off for over 30 s with a card up, then turn it on. Confirm the card

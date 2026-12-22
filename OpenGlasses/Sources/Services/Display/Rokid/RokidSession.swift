@@ -65,7 +65,7 @@ final class RokidSession: ObservableObject {
     static let shared = RokidSession(client: makeClient())
     /// Hi Rokid returns the approval by opening this scheme. Rokid asks for one no other app
     /// uses; the SDK's default, `cxrl`, is the one every app built from its sample registers.
-    /// The generated Info.plist registers the same value (`Scripts/rokid/prepare.sh`).
+    /// `Info.plist` registers the same value, as `$(PRODUCT_BUNDLE_IDENTIFIER:lower).rokid`.
     nonisolated static let callbackScheme = (Bundle.main.bundleIdentifier ?? "com.openglasses.app").lowercased() + ".rokid"
     #if AVENKIN_ROKID && !AVENKIN_PHONE_ONLY && !targetEnvironment(simulator)
     nonisolated static let included = true

@@ -50,6 +50,18 @@ struct AttributionsView: View {
             name: "ONNX Runtime",
             role: String(localized: "Inference engine backing sherpa-onnx (Microsoft)."),
             license: "MIT"),
+    ] + (RokidSession.included ? AttributionsView.rokidLibraries : [])
+
+    /// Listed only in a build that contains them (glasses builds for a real iPhone).
+    private static let rokidLibraries: [Attribution] = [
+        Attribution(
+            name: "Rokid CXR-L SDK",
+            role: String(localized: "Connects Rokid glasses through the Hi Rokid app. Copyright Rokid."),
+            license: String(localized: "Rokid's own terms")),
+        Attribution(
+            name: "CocoaLumberjack",
+            role: String(localized: "Logging library used by the Rokid SDK. Copyright (c) 2010-2026, Deusty, LLC."),
+            license: "BSD 3-Clause"),
     ]
 
     /// Data generated offline from an open library and bundled — not linked code. The version

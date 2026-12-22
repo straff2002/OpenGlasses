@@ -44,6 +44,9 @@ struct ChineseAppsTool: NativeTool {
 
         let urlString: String
         let displayName: String
+        /// The link that answers "is it installed?", when it is not the one opened. iOS answers for
+        /// fifty declared schemes only (`LSApplicationQueriesSchemes`), so an app gets one.
+        var installedProbe: String?
 
         switch appName.lowercased() {
         case "wechat", "weixin":
@@ -60,6 +63,7 @@ struct ChineseAppsTool: NativeTool {
             case "pay": urlString = "alipays://platformapi/startapp?saId=20000056"
             default: urlString = "alipay://"
             }
+            installedProbe = "alipay://"
 
         case "baidumap":
             displayName = "百度地图"
@@ -138,7 +142,7 @@ struct ChineseAppsTool: NativeTool {
         }
 
         let opened = await MainActor.run {
-            UIApplication.shared.canOpenURL(url)
+            UIApplication.shared.canOpenURL(installedProbe.flatMap(URL.init(string:)) ?? url)
         }
 
         if opened {

@@ -41,6 +41,31 @@ class PhoneOnlyBuildTests(unittest.TestCase):
         self.assertTrue(any("AvenkinBuildVariant" in error for error in errors))
         self.assertTrue(any("MWDAT" in error for error in errors))
 
+    def test_the_glasses_build_can_reach_hi_rokid_and_the_phone_product_cannot(self):
+        # iOS answers canOpenURL for fifty declared schemes only, and Rokid's SDK asks it for Hi Rokid.
+        queries = self.common["LSApplicationQueriesSchemes"]
+        self.assertLessEqual(len(queries), 50)
+        self.assertIn("rokidai", queries)
+        schemes = [scheme for entry in self.common["CFBundleURLTypes"] for scheme in entry["CFBundleURLSchemes"]]
+        self.assertIn("$(PRODUCT_BUNDLE_IDENTIFIER:lower).rokid", schemes)
+        phone = prepare.phone_info(self.common)
+        self.assertNotIn("rokidai", phone["LSApplicationQueriesSchemes"])
+        self.assertFalse([scheme for entry in phone["CFBundleURLTypes"] for scheme in entry["CFBundleURLSchemes"]
+                          if scheme.endswith(".rokid")])
+
+    def test_rokid_sdk_is_fetched_by_digest_and_left_out_of_simulator_builds(self):
+        script = (ROOT / "Scripts/rokid/prepare.sh").read_text()
+        for name in ("RGCXRCLIENT", "RGCOREKIT", "COCOALUMBERJACK"):
+            self.assertRegex(script, rf'(?m)^{name}_SHA256="[0-9a-f]{{64}}"$')
+        self.assertIn("shasum -a 256 -c", script)
+        spec = (ROOT / "project.rokid.yml").read_text()
+        self.assertIn("EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]", spec)
+        for name in ("RGCxrClient", "RGCoreKit", "CocoaLumberjack"):
+            self.assertIn(f".generated/rokid/Frameworks/{name}.framework", spec)
+        # The build consumes the authored Info.plist; no lane generates one over the top of it.
+        self.assertNotIn("INFOPLIST_FILE", spec)
+        self.assertNotIn("SUPPORTED_PLATFORMS", spec)
+
     def test_rokid_frameworks_are_excluded(self):
         for name in ("RGCxrClient", "RGCoreKit"):
             self.assertRegex(f"@rpath/{name}.framework/{name}", check.SDK)

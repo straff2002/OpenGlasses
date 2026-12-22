@@ -1,33 +1,46 @@
 # Rokid RV101 on iPhone
 
-PR #852 uses the CXR-L iOS SDK. A wearer needs Hi Rokid and compatible glasses. Meta AI,
+Rokid glasses connect through Rokid's CXR-L iOS SDK. A wearer needs Hi Rokid and compatible glasses. Meta AI,
 a Meta account and a connected Meta pair are unnecessary for the Rokid path. The glasses
 edition still includes Meta support for people who select it.
 
-## Build for a physical iPhone
+## How it gets into a build
 
-Prepare the checkout using the normal project setup, including XcodeGen and the app's
-vendor frameworks. From the repository root run
+Rokid glasses are part of every glasses build, like the other glasses families (owner decision,
+2026-12-23). Generating the project is enough:
 
 ```sh
-AVENKIN_ROKID=1 ./Scripts/generate-xcodeproj.sh
+./Scripts/generate-xcodeproj.sh
 ```
 
-The generator runs [prepare.sh](../Scripts/rokid/prepare.sh). It checks SHA-256 hashes,
-unpacks RGCxrClient 1.1.1, and builds RGCoreKit 0.0.2 and CocoaLumberjack 3.9.1 for iOS.
-Generated files and binaries stay in the ignored `.generated/rokid` directory. To reuse
-downloaded archives, set `ROKID_ARCHIVES` to the absolute directory containing
-`RGCxrClient_1.1.1.framework.zip`, `RGCoreKit-0.0.2.zip` and `CocoaLumberjack-3.9.1.zip`.
-Open the generated Xcode project, select OpenGlasses, sign and run on an iPhone.
+The generator runs [prepare.sh](../Scripts/rokid/prepare.sh), which checks each archive's
+SHA-256, unpacks RGCxrClient 1.1.1 and builds RGCoreKit 0.0.2 and CocoaLumberjack 3.9.1 for iOS
+into the ignored `.generated/rokid/Frameworks`. Nothing of Rokid's is committed. A cold run
+downloads about 2 MB and takes about ten seconds; after that the frameworks come from a cache
+in `~/Library/Caches/Avenkin/rokid`, so a new worktree needs no network. `ROKID_ARCHIVES` names
+a folder of archives already on disk.
 
-The [project overlay](../project.rokid.yml) embeds the three frameworks in the app. It
-adds the callback scheme and the `rokidai` query to a generated copy of the existing plist.
-The scheme is the bundle id in lower case followed by `.rokid`, because Rokid asks for one no
-other app uses; the SDK's default, `cxrl`, is shared by every app built from its sample.
-There is no Rokid ExternalAccessory protocol. The existing Meta declaration is separate.
+| Setting | Result |
+|---|---|
+| unset | Rokid is included. If the SDK can't be prepared (no network on a cold run), the generator says **ROKID GLASSES LEFT OUT** and carries on without it. |
+| `AVENKIN_ROKID=1` | Included, or the generation fails. Use it for a build that goes to testers. |
+| `AVENKIN_ROKID=0` | Left out. |
+| GitHub Actions | Left out unless asked: those jobs build for the simulator. |
+| `OPENGLASSES_PHONE_ONLY=1` | Never included; the artifact check fails on any trace of it. |
 
-The flag is refused in CI. Regenerate without it for the simulator or the normal glasses build. Those builds
-show that the integration is unavailable. The phone-only build rejects the flag.
+In a build without the SDK, Rokid can still be chosen and says it can't be connected.
+
+**Simulator.** Rokid ships the SDK for a real iPhone only. The [build spec](../project.rokid.yml)
+leaves the three frameworks out of a simulator build's link and embed phases, and the one file
+that names the SDK compiles to nothing there. So the code that talks to the SDK is compiled only
+by a device build: GitHub's CI does not compile it.
+
+**Info.plist.** The app's own `Info.plist` registers the callback scheme, the bundle id in lower
+case followed by `.rokid` (Rokid asks for one no other app uses; the SDK's default, `cxrl`, is
+shared by every app built from its sample), and lists `rokidai` among the apps it may look for,
+which the SDK needs to find Hi Rokid. iOS answers that question for fifty schemes only and the
+list was full, so `alipays` gave up its place: Alipay is now looked for by its `alipay` scheme
+alone. There is no Rokid ExternalAccessory protocol. The phone-only product strips both entries.
 
 ## Use with Rokid alone
 
@@ -51,6 +64,12 @@ The glasses answer a photo with WebP; `RokidPhoto` turns it into the JPEG the re
 expects and refuses anything else. The layout's root node carries `"id": "root"`, which Rokid's
 schema requires.
 
+**What the SDK sends.** Read before it was linked (2026-12-23): the RGCxrClient binary names no
+host and makes no web request, and RGCoreKit's source has none. It asks Hi Rokid on the same
+phone for approval (bundle id, app name, access asked for) and talks to the glasses over Bluetooth
+and a local connection for photos. Its debug logging is never switched on. Repeat the check on
+every SDK bump. In a build that contains them, the credits screen lists the SDK and CocoaLumberjack.
+
 **SDK version.** This build pins RGCxrClient 1.1.1, the newest in the public CocoaPods index.
 Rokid's current documentation (edition 1.1.2) names 1.1.1.1 for iPhone, which comes from a
 private CocoaPods source we have no access to; what differs between the two is not known.
@@ -72,19 +91,21 @@ Check the [hardware procedure](rokid-hardware-validation.md) before release.
 
 ## What Rokid says about permission (read 2026-12-23)
 
+Nothing needs Rokid's sign-off before this ships to testers.
+
 - **No sign-up, key or review for CXR-L.** Rokid's [SDK page](https://developerdoc.rokid.com/sdk)
   lists CXR-L as publicly available ("integrate it into your App") beside CXR-M, which is
   "contact business" and not published. No chapter of the CXR-L documentation, in English or
   Chinese, has an app registration, app key or review step. The approval request the SDK sends
   Hi Rokid carries the bundle id, app name, scopes, a nonce, a timestamp and the callback, and
   nothing Rokid issues. The wearer's approval in Hi Rokid is the permission.
-- **No written licence for the SDK.** The CocoaPods entries for RGCxrClient and RGCoreKit say
-  only "Copyright Rokid", and neither archive has a licence file. Rokid's
-  [site terms](https://static.rokidcdn.com/agreement/userConditions.html?lang=en) (2021) keep
-  all its intellectual property and forbid reproducing or distributing it without written
-  permission. Rokid publishes the SDK for use inside other apps, so shipping it in ours is what
-  it is for, but nothing written grants it. One message to developer@rokid.com settles it; ask
-  for 1.1.1.1 in the same message.
+- **No separate licence text.** The CocoaPods entries for RGCxrClient and RGCoreKit say only
+  "Copyright Rokid" and neither archive has a licence file. Rokid's general
+  [site terms](https://static.rokidcdn.com/agreement/userConditions.html?lang=en) (2021) say its
+  materials are not to be redistributed without written permission; they predate CXR-L and do
+  not mention it. **Owner decision, 2026-12-23:** Rokid publishing CXR-L as public, to be put in your
+  own app, is its permission to ship it in ours. The SDK is still fetched from Rokid at build
+  time and never committed to this repository.
 - **Rokid's store agreement does not apply.** The
   [distribution agreement](https://static.rokidcdn.com/agreement/arstoreDistribution.html?lang=en)
   covers products offered through Rokid's own AR Store, which this app is not.
