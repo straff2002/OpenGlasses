@@ -1383,6 +1383,9 @@ enum PrivacyLog {
         case listenerRefused
         case onDeviceUnavailable, contextConfigured
         case detected, fuzzyDetected, bargeIn, stopCommand
+        /// A wake phrase heard while the assistant was asleep, with no "wake up" after it. Once
+        /// per sleep, and never what was said.
+        case ignoredAsleep
         case recognitionFailed, sustainedSilence, audioResumed
     }
 
@@ -2699,6 +2702,9 @@ enum PrivacyLog {
         /// of attempts. `detail` carries the skip reason.
         case listeningRearmScheduled, listeningRearmed, listeningRearmAbandoned
         case conversationCleared, conversationEnded
+        /// The assistant was told to go to sleep, or woken. `detail` is what asked: "voice",
+        /// "live", "settings", "siri", or "button" and the like for a waking.
+        case assistantAsleep, assistantAwake
         /// A `new_topic` tool call whose turn was not a reset request. Nothing was cleared.
         case conversationResetRefused
         /// A live session's finished wearer turn was a bare "new topic" the model had not acted on,

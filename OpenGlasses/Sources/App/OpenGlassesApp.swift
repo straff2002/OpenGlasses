@@ -542,6 +542,7 @@ struct OpenGlassesApp: App {
                         if appState.listeningEnabled != newValue {
                             appState.setListeningEnabled(newValue)
                         }
+                        appState.syncAssistantSleep()
                     }
                 }
                 // The "Ask Avenkin" control: a press while the app runs arrives as a Darwin
@@ -832,6 +833,7 @@ struct OpenGlassesApp: App {
                         Task { @MainActor in
                             switch action {
                             case "on":
+                                appState.wakeAssistant(PrivacyToken("listeningOn"))
                                 appState.setListeningEnabled(true)
                             case "off":
                                 appState.setListeningEnabled(false)
@@ -976,6 +978,7 @@ struct OpenGlassesApp: App {
                 if appState.listeningEnabled != storedEnabled {
                     appState.setListeningEnabled(storedEnabled)
                 }
+                appState.syncAssistantSleep()
                 if appState.listeningEnabled {
                     appState.liveActivityManager.start(glassesName: appState.glassesService.deviceName ?? "Avenkin")
                     appState.updateLiveActivity()
@@ -1600,6 +1603,10 @@ class AppState: ObservableObject, AppStateProtocol {
     }
     @Published var carPlayConnected: Bool = false
     @Published var listeningEnabled: Bool = Config.listeningEnabled
+    /// Told to go to sleep and not yet woken (Plan ON). Written by `AppState+AssistantSleep`.
+    @Published var assistantAsleep: Bool = AppState.savedAssistantAsleep()
+    /// The next hand-back to the wake word plays no end-of-conversation tone: the yawn was it.
+    var skipNextDisconnectTone = false
 
     let glassesService = GlassesConnectionService()
     let wakeWordService = WakeWordService()
@@ -5822,6 +5829,8 @@ class AppState: ObservableObject, AppStateProtocol {
             Task { @MainActor in
                 guard let self = self else { return }
                 self.noteUserInteraction()   // Plan W: a wake word is an explicit engagement
+                // Plan ON: while asleep the listener reports a phrase only with "wake up" after it.
+                self.wakeAssistant(PrivacyToken("voice"))
                 guard !self.inConversation && !self.isProcessing else {
                     PrivacyLog.app(.alreadyProcessing, detail: PrivacyToken("wakeWord"))
                     return
@@ -5844,11 +5853,13 @@ class AppState: ObservableObject, AppStateProtocol {
         // routes to the same entry as the wake word, suppressed under the same conditions.
         alternativeTriggers.isSuppressed = { [weak self] in
             guard let self else { return true }
+            // Plan ON: a phone shaken in a bag must not wake it.
             return self.inConversation || self.isProcessing || AssistiveModeService.shared.isActive
+                || self.assistantAsleep
         }
         alternativeTriggers.onTrigger = { [weak self] _ in
             Task { @MainActor in
-                guard let self else { return }
+                guard let self, !self.assistantAsleep else { return }
                 self.noteUserInteraction()
                 await self.handleWakeWordDetected(manual: true)
             }
@@ -5923,6 +5934,8 @@ class AppState: ObservableObject, AppStateProtocol {
         cancellables.append($isConnected.removeDuplicates().sink(receiveValue: reevaluateTempleGlasses))
         cancellables.append(glassesService.$isWorn.removeDuplicates().sink(receiveValue: reevaluateTempleGlasses))
         if Config.mediaTriggerEnabled { mediaTrigger.start() }
+
+        wakeWordService.assistantAsleep = { [weak self] in self?.assistantAsleep ?? false }
 
         wakeWordService.onStopCommand = { [weak self] in
             Task { @MainActor in
@@ -6386,6 +6399,9 @@ class AppState: ObservableObject, AppStateProtocol {
         let changed = listeningEnabled != enabled
         listeningEnabled = enabled
         Config.setListeningEnabled(enabled)
+        // Off then on is awake again (Plan ON). Read back rather than set, because the widget may
+        // have switched listening off and on, and so cleared the sleep, while the app was away.
+        assistantAsleep = Self.savedAssistantAsleep()
         // The widget and the listening control draw the shared flag; tell them it moved. Only on
         // a change: WidgetKit budgets reloads, and this is called again with the same value on
         // every foreground sync.
@@ -6434,7 +6450,8 @@ class AppState: ObservableObject, AppStateProtocol {
             batteryLevel: glassesService.batteryLevel,
             instantReplayRunning: instantReplay.isRunning,
             liveHintsRunning: liveHintsSessionActive,
-            talkThroughRunning: talkThroughRunning
+            talkThroughRunning: talkThroughRunning,
+            asleep: assistantAsleep
         )
     }
 
@@ -8477,6 +8494,12 @@ class AppState: ObservableObject, AppStateProtocol {
             guard let self else { return }
             self.stopLiveSession(self.openAIRealtimeSession.sessionMode, source: .voice)
         }
+        // "Go to sleep" said to a live session (Plan ON): it has ended, now the assistant sleeps.
+        for session in [geminiLiveSession as RealtimeSessionManager, openAIRealtimeSession] {
+            session.onAskedToSleep = { [weak self] in
+                Task { @MainActor in await self?.putAssistantToSleep(.live) }
+            }
+        }
         // A bare "new topic" in a live session resets the conversation even when the model forgets
         // its `new_topic` tool, by Direct's own Tier-0 test (`LiveNewTopicBackstop`).
         for session in [geminiLiveSession as RealtimeSessionManager, openAIRealtimeSession] {
@@ -8641,6 +8664,8 @@ class AppState: ObservableObject, AppStateProtocol {
     private(set) var manuallyTriggered: Bool = false
 
     func handleWakeWordDetected(manual: Bool = false) async {
+        // Plan ON: every conversation starts here, so whatever was pressed wakes the assistant.
+        wakeAssistant(PrivacyToken(manual ? "button" : "start"))
         manuallyTriggered = manual
         // Plan KQ P2: read the search-trained model's pages back in while the wearer speaks, so the
         // first question after a lock doesn't pay for them (P0: 4.7 s without, ~0.13 s with).
@@ -8674,6 +8699,7 @@ class AppState: ObservableObject, AppStateProtocol {
     private func isStopCommand(_ text: String) -> Bool { voiceCommandParser.isStop(text) }
     private func isGoodbyeCommand(_ text: String) -> Bool { authorises(.goodbye, text) }
     private func isPhotoCommand(_ text: String) -> Bool { authorises(.photo, text) }
+    private func isSleepCommand(_ text: String) -> Bool { VoiceCommandParser.wearers.isSleep(text) }
 
     /// Rebuild the registry's skill-pack tools after an install/remove/enable change (Plan BX).
     func refreshSkillPackTools() {
@@ -9064,7 +9090,8 @@ class AppState: ObservableObject, AppStateProtocol {
             // Intent classification — filter bystander/filler speech.
             VoiceCommandHandler(label: "intent-ignore") { [weak self] text in
                 guard let self, self.intentClassifier.isEnabled,
-                      !self.isPhotoCommand(text), !self.isStopCommand(text), !self.isGoodbyeCommand(text)
+                      !self.isPhotoCommand(text), !self.isStopCommand(text), !self.isGoodbyeCommand(text),
+                      !self.isSleepCommand(text)
                 else { return false }
                 guard await self.intentClassifier.classify(transcript: text) == .ignore else { return false }
                 PrivacyLog.app(.intentIgnored)
@@ -9074,7 +9101,16 @@ class AppState: ObservableObject, AppStateProtocol {
         ]
     }
 
-    /// The post-store voice-command chain (Plan BG P2): stop, goodbye, and photo. These run after
+    /// End the conversation with a spoken goodbye: "goodbye", and "go to sleep" in Push-to-Talk.
+    func endConversationWithGoodbye() async {
+        speechService.stopSpeaking()
+        inConversation = false
+        lastResponse = String(localized: "Goodbye!")
+        await speechService.speak(String(localized: "Goodbye!"), source: .acknowledgement)
+        await returnToWakeWord()
+    }
+
+    /// The post-store voice-command chain (Plan BG P2): stop, sleep, goodbye, and photo. These run after
     /// the user's turn is persisted to the conversation store and after persona detection, so the
     /// photo handler prompts the LLM with the persona-stripped `query` while command matching uses
     /// the raw transcript. Same first-consumer-wins contract as `preLLMHandlers`.
@@ -9091,15 +9127,18 @@ class AppState: ObservableObject, AppStateProtocol {
                 await self.resumeListeningOrReturnToWakeWord()
                 return true
             },
+            // "go to sleep" — end the conversation and ignore the wake phrase until "wake up"
+            VoiceCommandHandler(label: "sleep") { [weak self] text in
+                guard let self, self.isSleepCommand(text) else { return false }
+                PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("sleep"))
+                await self.putAssistantToSleep(.voice)
+                return true
+            },
             // "goodbye" — end conversation, back to wake word
             VoiceCommandHandler(label: "goodbye") { [weak self] text in
                 guard let self, self.isGoodbyeCommand(text) else { return false }
                 PrivacyLog.app(.voiceCommandHandled, detail: PrivacyToken("goodbye"))
-                self.speechService.stopSpeaking()
-                self.inConversation = false
-                self.lastResponse = String(localized: "Goodbye!")
-                await self.speechService.speak(String(localized: "Goodbye!"), source: .acknowledgement)
-                await self.returnToWakeWord()
+                await self.endConversationWithGoodbye()
                 return true
             },
             // "take a picture" — capture photo from glasses camera, describe via the vision LLM
@@ -11091,6 +11130,8 @@ class AppState: ObservableObject, AppStateProtocol {
     func setPushToTalk(_ enabled: Bool) {
         Config.setSilentMode(enabled)
         if enabled {
+            // Nothing listens for a wake phrase now, so there is nothing to be asleep to (Plan ON).
+            wakeAssistant(PrivacyToken("pushToTalk"))
             wakeWordService.stopListening()
             isListening = false
         } else {
@@ -11818,6 +11859,8 @@ class AppState: ObservableObject, AppStateProtocol {
         wakeWordService.listenForStop = false
         let resumedMedia = nowPlayingAtStart
         nowPlayingAtStart = nil
+        let skipsTone = skipNextDisconnectTone
+        skipNextDisconnectTone = false
 
         // An ask started from an App Intent brought up a Live Activity so iOS would let it record
         // (`startAskWithoutWakeWord`). With always-on listening off nothing else keeps one, so it
@@ -11834,7 +11877,10 @@ class AppState: ObservableObject, AppStateProtocol {
         // talk anyway — so the engine is wanted only when a listener will actually run.
         let listenerWanted = rearm && !Config.silentMode
         await TurnAudioRelease.run(.init(
-            playDisconnectTone: { [self] in speechService.playDisconnectTone() },
+            playDisconnectTone: { [self] in
+                guard !skipsTone else { return }
+                speechService.playDisconnectTone()
+            },
             announceResumingMedia: { [self] in
                 // Announce what's resuming (e.g. "Resuming Hardcore History by Dan Carlin")
                 guard let media = resumedMedia else { return false }

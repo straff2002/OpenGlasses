@@ -74,7 +74,7 @@ struct StatusIndicator: View {
                     Text(statusLabel).font(.headline)
                     Group {
                         if wakeOff { Text("Wake phrase off") }
-                        else { Text(liveEndNotice ?? modeLabel) }
+                        else { Text(cardNotice ?? modeLabel) }
                     }
                     .font(.caption)
                     .foregroundStyle(OGTheme.secondaryLabel)
@@ -100,7 +100,7 @@ struct StatusIndicator: View {
         .glassEffect(in: .rect(cornerRadius: 16))
         .padding(.horizontal, 20)
         .accessibilityLabel(spokenStatus)
-        .accessibilityValue(wakeOff ? String(localized: "Wake phrase off") : (liveEndNotice ?? ""))
+        .accessibilityValue(wakeOff ? String(localized: "Wake phrase off") : (showsAsleep ? "" : liveEndNotice ?? ""))
         .accessibilityHint("Opens session details and connection controls.")
         .accessibilityAddTraits(.updatesFrequently)
         .accessibilityIdentifier("compact-session-status")
@@ -192,7 +192,8 @@ struct StatusIndicator: View {
 
             // Plan HY P1: a session that ended itself for want of the wearer says so, rather than
             // the card simply reading "Ready" with no account of where the session went.
-            if let notice = liveEndNotice {
+            // Plan ON: asleep, how to wake it.
+            if let notice = cardNotice {
                 Text(notice)
                     .font(.caption)
                     .foregroundStyle(OGTheme.secondaryLabel)
@@ -200,6 +201,9 @@ struct StatusIndicator: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
                     .padding(.top, 4)
+                    // Read aloud by VoiceOver, the wake phrase in it would wake the assistant. The
+                    // row above says how to wake it in other words.
+                    .accessibilityHidden(showsAsleep)
             }
 
             // Plan NH: once a turn has run today, the free minutes left, amber below three. Never
@@ -336,7 +340,7 @@ struct StatusIndicator: View {
         var now = CharacterSignals()
         now.thinking = appState.isProcessing
         now.muted = appState.micMuted
-        now.resting = appState.glassesIdle
+        now.resting = appState.glassesIdle || showsAsleep
         if isGemini {
             now.speaking = session.isModelSpeaking
             if session.isActive, case .ready = session.connectionState { now.listening = true }
@@ -694,7 +698,7 @@ struct StatusIndicator: View {
             return "AvenkinMark"
         }
 
-        if appState.glassesIdle {
+        if appState.glassesIdle || showsAsleep {
             return "moon.zzz.fill"
         }
 
@@ -726,7 +730,7 @@ struct StatusIndicator: View {
     /// is a palette token so both halves are measurable.
     private var ringColor: Color {
         if glassesHeadline != nil { return OGTheme.inactive }
-        if appState.glassesIdle { return OGTheme.inactive }
+        if appState.glassesIdle || showsAsleep { return OGTheme.inactive }
 
         if isGemini {
             switch session.connectionState {
@@ -758,6 +762,8 @@ struct StatusIndicator: View {
 
     private var statusLabel: String {
         if let glassesHeadline { return glassesHeadline }
+
+        if showsAsleep { return String(localized: "Asleep") }
 
         if appState.glassesIdle {
             #if AVENKIN_PHONE_ONLY
@@ -811,6 +817,19 @@ struct StatusIndicator: View {
                                          listenerRunning: appState.wakeWordService.isListening)
     }
 
+    /// Told to go to sleep (Plan ON), and nothing more pressing to say: a reply being spoken, a
+    /// running session or a microphone that failed comes first.
+    private var showsAsleep: Bool {
+        appState.assistantAsleep && glassesHeadline == nil && !wakeListenerDown
+            && !appState.isListening && !appState.isProcessing && !appState.speechService.isSpeaking
+            && !session.isActive && !openAISession.isActive
+    }
+
+    /// The line under the status: how to wake it, or why the last live session ended.
+    private var cardNotice: String? {
+        showsAsleep ? AppState.WakingInstruction.current(mode: appState.currentMode).caption : liveEndNotice
+    }
+
     /// Why the selected live mode's last session ended, while none is running (Plan HY P1).
     private var liveEndNotice: String? {
         if isGemini {
@@ -845,7 +864,7 @@ struct StatusIndicator: View {
     /// trailing ellipses of "Listening…" are dropped: they mean "ongoing" to the eye and are
     /// read as a stumble.
     private var spokenStatus: String {
-        let state = statusLabel
+        let state = (showsAsleep ? AppState.asleepSpokenStatus : statusLabel)
             .replacingOccurrences(of: "...", with: "")
             .replacingOccurrences(of: "\u{2026}", with: "")
         var parts = [state, spokenModeLabel]
