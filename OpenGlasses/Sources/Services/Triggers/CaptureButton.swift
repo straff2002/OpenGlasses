@@ -93,6 +93,68 @@ enum CaptureButtonPolicy {
     }
 }
 
+/// A single tap on the glasses' touchpad while the capture button's channel keeps a session open.
+///
+/// Meta's guide: while a session runs and the lens shows nothing interactive, the glasses keep a
+/// one-finger tap for themselves and pause or resume the *session* with it. The tap never reaches
+/// the app or the phone's player, so switching the capture button on would take play/pause away
+/// from the wearer. The app only sees the session pause, so a pause of a session nobody but the
+/// capture button is using is read as that tap: what the tap would have done is done (`action`) and
+/// the session is resumed, ready for the next press or tap. Pure; read `settleDelay` after the pause.
+enum SessionTapPolicy {
+    /// How long after the pause the readings are taken: long enough for "taken off the face" to
+    /// arrive when that is what paused it.
+    static let settleDelay: Duration = .milliseconds(500)
+
+    struct Context: Equatable {
+        /// The camera, the lens or the motion probe is on the session too: a pause is about them.
+        var sessionShared = false
+        /// The session is still paused.
+        var stillPaused = true
+        /// Whether the glasses are on the wearer's face; nil when they don't say.
+        var worn: Bool?
+        /// An app Avenkin has no control over (a podcast app, a video) is playing. Toggling music
+        /// then would start a second player over it.
+        var otherAppPlaying = false
+    }
+
+    enum Decision: Equatable {
+        /// The wearer's tap: carry out `action(templeTapsHeld:map:)`.
+        case answerTap
+        case leave(Reason)
+
+        /// The session is asked to carry on, or the capture button would stay silent until the
+        /// next tap.
+        var resumesSession: Bool {
+            switch self {
+            case .answerTap, .leave(.otherAppPlaying): return true
+            case .leave(.sessionShared), .leave(.resumedAlready), .leave(.notWorn): return false
+            }
+        }
+    }
+
+    enum Reason: String, Equatable, CaseIterable {
+        case sessionShared
+        case resumedAlready
+        case notWorn
+        case otherAppPlaying
+    }
+
+    static func decide(_ context: Context) -> Decision {
+        if context.sessionShared { return .leave(.sessionShared) }
+        guard context.stillPaused else { return .leave(.resumedAlready) }
+        if context.worn == false { return .leave(.notWorn) }
+        if context.otherAppPlaying { return .leave(.otherAppPlaying) }
+        return .answerTap
+    }
+
+    /// What one tap would have done with no session in the way: the wearer's one-tap action while
+    /// the temple taps hold Now Playing, else the media control it is on any pair of glasses.
+    static func action(templeTapsHeld: Bool, map: TempleGestureMap) -> TempleAction {
+        templeTapsHeld ? map.one : .musicPlayPause
+    }
+}
+
 /// What the capture-button channel did, for the support report (decision 8): whether it listens,
 /// is held behind another holder of Inputs or failed (with the case), and the last few presses
 /// with what each did. Case names only: never a Quick Action's id or anything the wearer said.
@@ -138,6 +200,19 @@ final class CaptureButtonLedger: ObservableObject {
         let at: Date
     }
 
+    /// What a pause of the channel's session came to (`SessionTapPolicy`).
+    enum Tap: Equatable {
+        case resolved(TempleOutcome)
+        case left(SessionTapPolicy.Reason)
+
+        var token: String {
+            switch self {
+            case .resolved(let outcome): return TempleGestureDispatcher.logToken(outcome)
+            case .left(let reason): return "left.\(reason.rawValue)"
+            }
+        }
+    }
+
     struct Record: Equatable {
         /// The feature's verdict when the report was made; filled in by `snapshot`.
         var verdict: DATExperimentalPolicy.Verdict = .notInThisBuild
@@ -147,6 +222,9 @@ final class CaptureButtonLedger: ObservableObject {
         var totalPresses = 0
         /// Holds heard and left to Meta.
         var holds = 0
+        /// Times the session was paused under the channel, and what the last one came to.
+        var sessionPauses = 0
+        var lastTap: Tap?
     }
 
     /// Presses kept; the oldest go first.
@@ -175,6 +253,14 @@ final class CaptureButtonLedger: ObservableObject {
         record.holds += 1
     }
 
+    func noteSessionPause() {
+        record.sessionPauses += 1
+    }
+
+    func noteTap(_ tap: Tap) {
+        record.lastTap = tap
+    }
+
     func reset() {
         record = Record()
     }
@@ -198,6 +284,10 @@ final class CaptureButtonLedger: ObservableObject {
         line += " · press \(map.shortPress.reportToken), double \(map.doublePress.reportToken)"
         line += " · \(record.totalPresses) press\(record.totalPresses == 1 ? "" : "es")"
         if record.holds > 0 { line += ", \(record.holds) hold\(record.holds == 1 ? "" : "s") left to Meta" }
+        if record.sessionPauses > 0 {
+            line += " · session paused \(record.sessionPauses) time\(record.sessionPauses == 1 ? "" : "s")"
+            if let tap = record.lastTap { line += ", last \(tap.token)" }
+        }
         var lines = [line]
         guard !record.presses.isEmpty else { return lines }
         let clock = DateFormatter()
