@@ -60,15 +60,22 @@ enum TourScope {
 
     /// One line for the prompt naming the tour and its current stop, or nil with no stops. A plan
     /// written more than `planAgeNoticeWeeks` before `now` adds its age, and a tour with bookings
-    /// adds today's or the next one (Plan OK P1, `bookingsLine`).
-    static func promptLine(projectName: String, plan: TourPlan, now: Date = Date(),
-                           calendar: Calendar = .current) -> String? {
-        guard let stop = plan.currentStop, let position = plan.currentPosition else { return nil }
+    /// adds today's or the next one (Plan OK P1, `bookingsLine`). A tour with bookings and no stops
+    /// says its bookings alone. `hasDocuments` false leaves out how to answer from the stops'
+    /// documents, since there are none.
+    static func promptLine(projectName: String, plan: TourPlan, hasDocuments: Bool = true,
+                           now: Date = Date(), calendar: Calendar = .current) -> String? {
+        guard let stop = plan.currentStop, let position = plan.currentPosition else {
+            return bookingsLine(plan: plan, now: now, calendar: calendar)
+                .map { "This project is a tour, \"\(projectName)\". " + $0 }
+        }
         let count = plan.stops.count
         let noun = count == 1 ? "stop" : "stops"
         var line = "This project is a tour, \"\(projectName)\", with \(count) \(noun). The current stop is " +
-            "\(position) of \(count): \"\(stop.title)\". Answer from the current stop's documents first; " +
-            "when a passage comes from another stop, say which."
+            "\(position) of \(count): \"\(stop.title)\"."
+        if hasDocuments {
+            line += " Answer from the current stop's documents first; when a passage comes from another stop, say which."
+        }
         if let age = planAge(plan.plannedOn, now: now) {
             line += " The plan was written \(age) ago in a conversation with another assistant: give its " +
                 "prices, opening times and bookings as planned then, not as current."

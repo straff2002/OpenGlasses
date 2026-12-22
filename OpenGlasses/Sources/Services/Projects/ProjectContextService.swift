@@ -35,7 +35,8 @@ final class ProjectContextService {
     }
 
     /// The "Project Knowledge" block for injection, or `nil` when the active project
-    /// has no documents (so the knowledge base isn't advertised over an empty scope).
+    /// has no documents (so the knowledge base isn't advertised over an empty scope) and is not a
+    /// tour with a booking today or ahead.
     func promptContext() -> String? {
         guard let store = documentStore else { return nil }
         let namespace = activeProjectId?() ?? "global"
