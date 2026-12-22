@@ -1,0 +1,15 @@
+# Local physical-iPhone builds only. Scripts/rokid/prepare.sh verifies and builds the dependencies.
+targets:
+  OpenGlasses:
+    settings:
+      base:
+        SUPPORTED_PLATFORMS: iphoneos
+        INFOPLIST_FILE: .generated/rokid/Info.plist
+        AVENKIN_ROKID_FLAGS: "-D AVENKIN_ROKID"
+    dependencies:
+      - framework: .generated/rokid/RGCxrClient.framework
+        embed: true
+      - framework: .generated/rokid/build/Build/Products/Release-iphoneos/RGCoreKit.framework
+        embed: true
+      - framework: .generated/rokid/build/Build/Products/Release-iphoneos/CocoaLumberjack.framework
+        embed: true

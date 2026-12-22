@@ -48,17 +48,11 @@ final class RokidMicrophoneBackendTests: XCTestCase {
 
     // MARK: - Availability
 
-    func testIsAvailableFollowsPairingConfig() {
-        let saved = Config.rokidPeripheralID
-        defer { Config.rokidPeripheralID = saved }
-
-        // `rokidPairingConfigured` is "the default has been written at all", so the unpaired
-        // state is `nil`, not the empty string.
-        Config.rokidPeripheralID = nil
-        let backend = RokidMicrophoneBackend(transport: MockTransport())
+    func testNativeTransportAvailabilityDoesNotReadLegacyPairingDefaults() {
+        let transport = MockTransport()
+        let backend = RokidMicrophoneBackend(transport: transport)
         XCTAssertFalse(backend.isAvailable)
-
-        Config.rokidPeripheralID = "TEST-PAIRED-DEVICE"
+        transport.isConnected = true
         XCTAssertTrue(backend.isAvailable)
     }
 

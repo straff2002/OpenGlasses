@@ -9,7 +9,6 @@ struct EvenDisplaySettingsView: View {
     @ObservedObject var appState: AppState
     @State private var choice = Config.glassesDisplayChoice
     @StateObject private var scanner = EvenBLETransport()
-    @StateObject private var rokidScanner = RokidBLETransport()
     @State private var scanning = false
 
     var body: some View {
@@ -23,7 +22,11 @@ struct EvenDisplaySettingsView: View {
                 // Every choice in view: behind a menu, the one showing read as the only one.
                 .pickerStyle(.inline)
                 .labelsHidden()
-                .onChange(of: choice) { _, newValue in
+                .onChange(of: choice) { oldValue, newValue in
+                    if oldValue == .rokidRV101 {
+                        if GlassesFamily.chosen == .rokid { Task { try? await RokidSession.shared.clear() } }
+                        else { RokidSession.shared.disconnect() }
+                    }
                     Config.chooseGlassesDisplay(newValue)
                     if newValue == .none { Task { await appState.glassesDisplay.shutdown() } }
                 }
@@ -77,49 +80,13 @@ struct EvenDisplaySettingsView: View {
             }
 
             if choice == .rokidRV101 {
-                Section {
-                    pairedRow(title: "Glasses", id: Config.rokidPeripheralID)
-                    if Config.rokidPairingConfigured {
-                        Button("Forget Pairing", role: .destructive) {
-                            Config.rokidPeripheralID = nil
-                        }
-                    }
-                } header: {
-                    Text("Paired Device")
-                } footer: {
-                    Text("Rokid Glasses are a single Bluetooth device. Nothing is drawn on them until they are paired here.")
-                }
-
-                Section {
-                    Button(scanning ? "Stop Scanning" : "Scan for Glasses") {
-                        scanning.toggle()
-                        if scanning { rokidScanner.startScan() } else { rokidScanner.stopScan() }
-                    }
-                    ForEach(rokidScanner.discovered, id: \.id) { device in
-                        HStack {
-                            Text(device.name)
-                            Spacer()
-                            Button("Pair") { Config.rokidPeripheralID = device.id.uuidString }
-                                .buttonStyle(.bordered)
-                        }
-                    }
-                    if scanning && rokidScanner.discovered.isEmpty {
-                        HStack {
-                            ProgressView()
-                            Text("Looking for \u{201C}Rokid\u{201D} devices\u{2026}")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                } header: {
-                    Text("Pairing")
-                }
+                RokidGlassesSection(forCamera: GlassesFamily.chosen == .rokid)
             }
         }
         .navigationTitle("Display Backend")
         .ogFormStyle()
         .onDisappear {
             scanner.stopScan()
-            rokidScanner.stopScan()
         }
     }
 

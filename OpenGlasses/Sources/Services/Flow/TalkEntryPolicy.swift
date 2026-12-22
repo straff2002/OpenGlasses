@@ -353,8 +353,7 @@ extension SessionCardGlassesPill {
                                                      glassesSupported: glassesSupported)
                 .map(presentation(of:))
         case .rokid:
-            // Nothing to connect, so the card says nothing about glasses (Plan JU); the glasses
-            // settings say why.
+            // Hi Rokid reports its own connection in Settings. Ignore Meta's phase here.
             return nil
         }
     }

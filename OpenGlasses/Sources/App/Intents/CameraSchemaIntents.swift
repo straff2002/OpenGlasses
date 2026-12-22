@@ -64,7 +64,7 @@ struct StartGlassesCaptureIntent {
     func perform() async throws -> some IntentResult {
         try IntentSupport.requireEnabled(captureMode == .video ? "record_video" : "capture_photo")
         let appState = try await IntentSupport.awaitConnectedAppState()
-        guard appState.isConnected else {
+        guard captureMode == .photo ? appState.cameraService.hasPhotoLink : appState.isConnected else {
             throw IntentConnectionError.appNotRunning
         }
         switch captureMode {

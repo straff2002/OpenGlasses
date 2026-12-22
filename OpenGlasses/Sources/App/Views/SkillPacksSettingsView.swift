@@ -127,7 +127,7 @@ struct SkillPacksSettingsView: View {
     @ViewBuilder private func catalogRow(_ entry: SkillPackCatalogEntry) -> some View {
         let availability = SkillPackHardwareGate.availability(
             requirements: entry.hardware,
-            hasCamera: appState.isConnected,
+            hasCamera: appState.cameraService.hasPhotoLink,
             hasDisplay: appState.glassesDisplay.hasDisplayCapability)
         let installedVersion = appState.skillPackStore.installedPacks
             .first { $0.id == entry.id }?.activeVersion

@@ -110,6 +110,9 @@ final class GlassesDisplayService: ObservableObject {
             meta.onSessionEndedByDevice = { [weak self] in self?.lensEndedByDevice() }
             meta.onDisplayStoppedUnderSession = { [weak self] in self?.lensInterrupted() }
         }
+        if let rokid = backend as? RokidDisplayBackend {
+            rokid.onReady = { [weak self] in self?.lensInterrupted() }
+        }
         #endif
     }
 

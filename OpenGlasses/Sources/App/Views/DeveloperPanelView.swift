@@ -182,24 +182,6 @@ struct DeveloperPanelView: View {
             NotificationButtonTestSection(log: NotificationButtonTestLog.shared)
 
             #if !AVENKIN_PHONE_ONLY
-            // Plan OC's glasses choice (Devices & Privacy › Glasses) picks Rokid glasses; the link
-            // probe stays here, for whoever is working on the connection. Not in the phone-only
-            // build, which has no glasses and no MFi transport.
-            OGSection(
-                header: "Rokid Glasses",
-                footer: "These glasses can't be connected from this app. The probe lists the accessories iOS can see and logs every frame, for working on the link."
-            ) {
-                NavigationLink {
-                    RokidDiagnosticsView()
-                } label: {
-                    OGRow(
-                        "Rokid glasses probe", icon: "antenna.radiowaves.left.and.right",
-                        subtitle: "Accessory list, link probes and the raw frame log"
-                    )
-                }
-                .buttonStyle(.plain)
-            }
-
             // Plan OC moved the HeyCyan choice to the glasses settings, where a tester looks for it;
             // the check screen stays reachable here too, whichever glasses are chosen. Not in the
             // phone-only build, which has no glasses and no Bluetooth glasses transport.

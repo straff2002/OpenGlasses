@@ -41,9 +41,17 @@ class PhoneOnlyBuildTests(unittest.TestCase):
         self.assertTrue(any("AvenkinBuildVariant" in error for error in errors))
         self.assertTrue(any("MWDAT" in error for error in errors))
 
+    def test_rokid_frameworks_are_excluded(self):
+        for name in ("RGCxrClient", "RGCoreKit"):
+            self.assertRegex(f"@rpath/{name}.framework/{name}", check.SDK)
+            self.assertRegex(f"$s{len(name)}{name}", check.SYMBOL)
+
     def test_reintroduced_hardware_metadata_is_detected(self):
         for key, value in (("MWDAT", {}), ("NSBluetoothAlwaysUsageDescription", "Bluetooth"),
                            ("UIBackgroundModes", ["audio", "external-accessory"]),
+                           ("LSApplicationQueriesSchemes", ["rokidai"]),
+                           ("CFBundleURLTypes", [{"CFBundleURLSchemes": ["cxrl"]}]),
+                           ("CFBundleURLTypes", [{"CFBundleURLSchemes": ["com.openglasses.app.rokid"]}]),
                            ("CFBundleURLTypes", [{"CFBundleURLSchemes": ["mwdat-123"]}])):
             phone = prepare.phone_info(self.common)
             phone[key] = value

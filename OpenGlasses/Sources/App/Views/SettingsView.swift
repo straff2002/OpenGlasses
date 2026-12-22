@@ -293,7 +293,7 @@ struct SettingsView: View {
     #if !AVENKIN_PHONE_ONLY
     /// What these glasses can do. The display is only mentioned to someone who has one.
     private var glassesChips: [(label: String, available: Bool)] {
-        let camera = (label: String(localized: "Camera"), available: appState.isConnected)
+        let camera = (label: String(localized: "Camera"), available: appState.cameraService.hasPhotoLink)
         let hasDisplay = appState.glassesDisplay.hasDisplayCapability
         guard hasDisplay || Config.glassesDisplayChoice != .none else { return [camera] }
         return [camera,
@@ -1038,7 +1038,8 @@ struct GlassesSettingsView: View {
     private var displayedDisplayBackendName: String {
         GlassesDisplayChoice.shown(stored: displayBackendRaw.flatMap(DisplayBackendChoice.init(rawValue:)),
                                    declined: displayDeclined, displaySeen: displayGlassesSeen,
-                                   displayEnabled: glassesDisplayEnabled).displayName
+                                   displayEnabled: glassesDisplayEnabled,
+                                   defaultRokid: family == .rokid && RokidSession.included).displayName
     }
 
     /// Whether this page carries the link to Display & HUD: only for someone with display glasses,
@@ -1052,6 +1053,7 @@ struct GlassesSettingsView: View {
                 displayEnabled: glassesDisplayEnabled,
                 displayOfferAnswered: displayOfferAnswered,
                 evenBackendChosen: displayBackendRaw == DisplayBackendChoice.evenG2.rawValue,
+                rokidBackendChosen: RokidSession.included && (family == .rokid || displayBackendRaw == DisplayBackendChoice.rokidRV101.rawValue),
                 organisationOpensDisplay: DisplaySettingsPlacement.organisationOpensDisplay(context.lockdown)))
     }
 

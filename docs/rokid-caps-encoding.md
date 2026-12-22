@@ -1,8 +1,8 @@
 # Rokid RV101 — CXR-M wire format (recovered from a PacketLogger capture)
 
-Status: **closed and implemented.** The framing, the caps grammar, the checksum and the
-message vocabulary are all recovered, validated in both directions, and encoded in
-`OpenGlasses/Sources/Services/Display/Rokid/RokidCapsCodec.swift`.
+**Archived experiment.** The direct transport and its codec tests were retired in PR #852.
+This document describes the earlier implementation. Use the [CXR-L integration guide](rokid-rv101.md)
+for the current app.
 
 Validation: **3,216 frames** across both directions decode *and* re-encode byte-identically
 — 3,215 of them bit-exact; the single exception is a TX frame truncated at a 512-byte ACL

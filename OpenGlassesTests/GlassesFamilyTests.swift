@@ -40,11 +40,9 @@ final class GlassesFamilyTests: XCTestCase {
                        .degraded(String(localized: "Captures from these glasses take several seconds — they're fetched from the glasses rather than streamed.")))
     }
 
-    /// Plan JU: Rokid glasses can be chosen, but nothing connects them yet, nothing is asked of the
-    /// wearer, and Meta's side stays quiet while they are chosen.
-    func testRokidCanBeChosenButNotConnected() {
+    func testRokidUsesOnlyItsOwnCompanionWhenIncluded() {
         let rokid = GlassesFamily.rokid.descriptor
-        XCTAssertEqual(rokid.connection, .notAvailableYet)
+        XCTAssertEqual(rokid.connection, RokidSession.included ? .throughHiRokid : .notAvailableYet)
         XCTAssertEqual(rokid.setupSteps, [])
         XCTAssertEqual(rokid.lens, .allModels)
         XCTAssertFalse(rokid.usesMetaSDK)
@@ -100,11 +98,15 @@ final class GlassesFamilyTests: XCTestCase {
     @MainActor
     func testTheTableMatchesTheRokidBackend() {
         XCTAssertEqual(GlassesFamily.rokid.descriptor.capabilities,
-                       RokidCameraBackend(transport: RokidCameraTransport()).capabilities)
+                       RokidCameraBackend().capabilities)
     }
 
     /// A family the app cannot connect says only that, not what the glasses could do.
-    func testRokidWordsSayOnlyThatItCannotConnectYet() {
+    func testRokidConnectionInstructionsMatchBuild() {
+        if RokidSession.included {
+            XCTAssertTrue(GlassesFamily.rokid.choiceSubtitle.contains("Hi Rokid"))
+            return
+        }
         XCTAssertEqual(GlassesFamily.rokid.descriptor.abilityLines, [GlassesFamilyDescriptor.notAvailableYetLine])
         XCTAssertTrue(GlassesFamily.rokid.choiceSubtitle.contains("can't be connected from this app"))
         XCTAssertFalse(GlassesFamilyDescriptor.notAvailableYetLine.lowercased().contains("beta"))
@@ -337,8 +339,8 @@ final class GlassesFamilyStatusTests: XCTestCase {
                                                          heyCyan: .nothingChosen,
                                                          audioGlasses: .none), "Not set up")
             XCTAssertEqual(GlassesFamilyStatus.rowStatus(family: .rokid, metaPhase: phase, metaPaused: false,
-                                                         heyCyan: reading(.ready, .open), audioGlasses: .none),
-                           "Can't connect")
+                                                         heyCyan: reading(.ready, .open), audioGlasses: .none,
+                                                         rokidStatus: "Connected"), "Connected")
         }
     }
 
@@ -374,7 +376,7 @@ final class GlassesFamilyStatusTests: XCTestCase {
             XCTAssertNil(SessionCardGlassesPill.presentation(family: .rokid, link: phase, stoodDown: false,
                                                              glassesSupported: true, heyCyan: reading(.ready, .open),
                                                              audioGlasses: .none, metaRegisteredBefore: true),
-                         "Rokid glasses can't be connected: the card says nothing about glasses")
+                         "The Rokid card must ignore the Meta link")
         }
     }
 

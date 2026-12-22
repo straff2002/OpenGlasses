@@ -5,7 +5,7 @@ import XCTest
 /// Camera-only glasses are not shown with a display, and None can be chosen.
 final class GlassesDisplayChoiceTests: XCTestCase {
 
-    private static let keys = ["displayBackend", "displayDeclined", "displayGlassesSeen",
+    private static let keys = ["cameraBackend", "displayBackend", "displayDeclined", "displayGlassesSeen",
                                "displayOfferAnswered", "glassesDisplayEnabled"]
     private var saved: [String: Any] = [:]
 
@@ -31,6 +31,19 @@ final class GlassesDisplayChoiceTests: XCTestCase {
     func testDisplayGlassesShowWithoutBeingChosen() {
         Config.displayGlassesSeen = true
         XCTAssertEqual(Config.glassesDisplayChoice, .metaRayBan)
+    }
+
+    func testRokidOnlyDefaultRespectsExplicitDisplayAndDecline() {
+        func choice(_ stored: DisplayBackendChoice?, declined: Bool = false) -> GlassesDisplayChoice {
+            .shown(stored: stored, declined: declined, displaySeen: false, displayEnabled: false, defaultRokid: true)
+        }
+        XCTAssertEqual(choice(nil), .rokidRV101)
+        XCTAssertEqual(choice(.evenG2), .evenG2)
+        XCTAssertEqual(choice(.metaRayBan), .metaRayBan)
+        XCTAssertEqual(choice(nil, declined: true), .none)
+        Config.cameraBackend = .rokidRV101
+        XCTAssertEqual(Config.displayBackend, RokidSession.included ? .rokidRV101 : .metaRayBan)
+        XCTAssertFalse(Config.glassesDisplayEnabled)
     }
 
     func testAChoiceIsKept() {

@@ -13,10 +13,9 @@ import re
 import subprocess
 from pathlib import Path
 
-SDK = re.compile(r"MWDAT(?:Core|Camera|Display|MockDevice)|MetaWearablesDAT")
-SYMBOL = re.compile(r"(?:\$s|\$S)(?:9MWDATCore|11MWDATCamera|12MWDATDisplay|15MWDATMockDevice)")
-# The glasses accessory framework. Meta's SDK links it, and so would a glasses transport of our own
-# (the Rokid MFi transport does); App Review asks any build that links it for an MFi product id.
+SDK = re.compile(r"MWDAT(?:Core|Camera|Display|MockDevice)|MetaWearablesDAT|RGCxrClient|RGCoreKit")
+SYMBOL = re.compile(r"(?:\$s|\$S)(?:9MWDATCore|11MWDATCamera|12MWDATDisplay|15MWDATMockDevice|11RGCxrClient|9RGCoreKit)")
+# ExternalAccessory belongs only in the glasses product.
 ACCESSORY = re.compile(r"/ExternalAccessory\.framework/")
 # Product and company text. The bare word "Meta" is allowed because it means "goal" in several
 # translations and is a device kind in llama.cpp, so only a phrase counts. Boundaries are ASCII so
@@ -56,7 +55,11 @@ def metadata_errors(info):
         errors.append("Unexpected glasses background modes")
     if "fb-viewapp" in info.get("LSApplicationQueriesSchemes", []):
         errors.append("Unexpected Meta companion query scheme")
+    if "rokidai" in info.get("LSApplicationQueriesSchemes", []):
+        errors.append("Unexpected Hi Rokid query scheme")
     for entry in info.get("CFBundleURLTypes", []):
+        if any(scheme == "cxrl" or scheme.endswith(".rokid") for scheme in entry.get("CFBundleURLSchemes", [])):
+            errors.append("Unexpected Rokid callback scheme")
         if any(scheme.startswith("mwdat-") for scheme in entry.get("CFBundleURLSchemes", [])):
             errors.append("Unexpected Meta callback scheme")
     return errors

@@ -67,8 +67,14 @@ struct DeviceInfoTool: NativeTool {
         let display = appState.glassesDisplay
         let enabled = Config.glassesDisplayEnabled
         let hasDisplay = display.deviceSupportsDisplay()
+        let backend: DisplayStatusReading.Backend
+        switch Config.displayBackend {
+        case .metaRayBan: backend = .metaDisplay
+        case .evenG2: backend = .evenG2
+        case .rokidRV101: backend = .rokid
+        }
         return DisplayStatusReading(
-            backend: Config.displayBackend == .evenG2 ? .evenG2 : .metaDisplay,
+            backend: backend,
             glassesPhase: appState.glassesPhase,
             hasDisplay: hasDisplay,
             hudEnabled: enabled,

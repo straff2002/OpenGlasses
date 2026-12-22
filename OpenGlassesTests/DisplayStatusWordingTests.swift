@@ -20,6 +20,17 @@ final class DisplayStatusWordingTests: XCTestCase {
 
     // MARK: - Connected means the link, nothing else
 
+    func testRokidDisplayIgnoresTheMetaPhase() {
+        var reading = ready {
+            $0.backend = .rokid
+            $0.glassesPhase = .noGlassesAdded
+        }
+        XCTAssertTrue(text(reading).contains("Rokid display is connected"))
+        reading.hasDisplay = false
+        reading.glassesPhase = .connected
+        XCTAssertTrue(text(reading).contains("Hi Rokid"))
+    }
+
     func testEachUnconnectedPhaseSaysTheDisplayIsUnavailable() {
         let cases: [(GlassesConnectionPhase, String)] = [
             (.noGlassesAdded, "No glasses are added"),

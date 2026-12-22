@@ -139,26 +139,6 @@ struct HeyCyanGlassesSection: View {
     }
 }
 
-// MARK: - Rokid on the glasses screen
-
-/// The Rokid part of Devices & Privacy › Glasses (Plan JU). Nothing to press: the app cannot
-/// connect these glasses yet, and the section says so rather than offering a Connect that fails.
-struct RokidGlassesSection: View {
-    var body: some View {
-        Section {
-            LabeledContent("Rokid glasses") {
-                Text(GlassesFamilyStatus.rokidStatus)
-                    .foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-        } header: {
-            Text("Your glasses")
-        } footer: {
-            Text(GlassesFamily.rokid.descriptor.abilityLines.joined(separator: " "))
-        }
-    }
-}
-
 // MARK: - Voice-only glasses on the glasses screen
 
 /// The voice-only part of Devices & Privacy › Glasses (Plan MF P0): whether a pair is in view, and
@@ -554,7 +534,7 @@ struct HeyCyanTryListView: View {
 
 /// Onboarding's "Which glasses do you have?" (Plan OC P1), shown once the wearer taps Add smart
 /// glasses. Meta keeps the existing camera and Meta AI rows (drawn by the onboarding page); HeyCyan
-/// offers the pairing flow; Rokid says it can't be connected; voice-only glasses are paired in iOS,
+/// offers the pairing flow; Rokid explains companion authorisation; voice-only glasses are paired in iOS,
 /// so it says where; "not sure yet" records nothing.
 struct OnboardingGlassesFamilyRows: View {
     enum Answer: Hashable {
@@ -600,10 +580,7 @@ struct OnboardingGlassesFamilyRows: View {
             }
         }
         if case .family(.rokid)? = answer {
-            Text(GlassesFamily.rokid.descriptor.abilityLines.joined(separator: " "))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            RokidConnectionRows(forCamera: true)
         }
         if case .family(.voiceOnly)? = answer {
             Text(GlassesFamily.voiceOnly.descriptor.abilityLines.joined(separator: " "))

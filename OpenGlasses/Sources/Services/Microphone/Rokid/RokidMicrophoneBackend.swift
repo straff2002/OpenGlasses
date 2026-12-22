@@ -1,21 +1,7 @@
 import Foundation
 
-/// A microphone stream from Rokid Glasses over CXRService.
-///
-/// Two paths exist for Rokid audio, and only one of them is ours to take today:
-///
-/// * **Bluetooth headset — works now.** The glasses pair as an HFP headset, `AVAudioSession` offers
-///   their microphone as an input, and the existing listener / transcription pipeline uses it with
-///   no protocol work. `capabilities.routesViaBluetoothHFP` reports this honestly, and it is the
-///   same path `GlassesTier.audioOnly` describes for every headset-class device.
-/// * **ARTC / Ai audio — not implemented.** The device's own microphone sent as framed audio inside
-///   the CXRService Caps envelope, which is the family Rokid's own SDK drives. The frame encoding is
-///   not public; Meta's protocol shows the shape of the problem
-///   (`CaptureNotification.microphoneAudio`: OPUS, 16 kHz mono, ~20 ms), and this backend is built
-///   to accept exactly that once the envelope is known.
-///
-/// Until then the backend ships dark: available when a Rokid device is paired, honest that it cannot
-/// stream, and `startCapture()` fails rather than pretending a microphone is open.
+/// Voice stays on the iOS Bluetooth headset route. CXR-L recording would require
+/// a separate microphone grant and a running Custom View.
 @MainActor
 protocol RokidAudioTransporting: AnyObject {
     var isConnected: Bool { get }
@@ -26,10 +12,7 @@ protocol RokidAudioTransporting: AnyObject {
     var onDisconnect: ((Error?) -> Void)? { get set }
 }
 
-/// Placeholder transport — the ARTC/Ai frame encoding and GATT channel are not public.
-///
-/// It mirrors `RokidCameraTransport`: the seam is real, the wire is not, and when the envelope is
-/// captured from hardware this class is the only file that changes.
+/// The app does not request the native microphone scope.
 @MainActor
 final class RokidAudioTransport: RokidAudioTransporting {
     private(set) var isConnected = false
@@ -45,12 +28,11 @@ final class RokidAudioTransport: RokidAudioTransporting {
 
 @MainActor
 final class RokidMicrophoneBackend: GlassesMicrophoneBackend {
-    /// Honest: the HFP route works today; the ARTC stream does not.
     let capabilities: MicrophoneCapabilities = .bluetoothHeadsetOnly
 
     private let transport: RokidAudioTransporting
 
-    var isAvailable: Bool { Config.rokidPairingConfigured }
+    var isAvailable: Bool { transport.isConnected }
     var onAudioFrame: ((Data) -> Void)?
     var onError: ((Error) -> Void)?
 

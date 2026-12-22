@@ -1,163 +1,76 @@
-# Plan JU — Rokid RV101 Glasses Backend
+# Plan JU — Rokid RV101 glasses
 
-**Status:** 🚧 Phase 0 built 2026-10-26 from an outside contribution — every layer that can be
-finished without hardware, with the Bluetooth/MFi edge shipped dark. Hardware validation (Phase 1)
-is owed and needs a Rokid RV101 in hand. **Held, not merged (owner, 2026-10-26):** the branch waits
-for a working Rokid route — now CXR-L, once the developer account's scopes and app name are agreed —
-so an App Store review never meets a Rokid option that does nothing.
+**Status:** 🚧 Built on Rokid's CXR-L iPhone SDK (2026-12-23), not yet run on the glasses. **Held,
+not merged (owner, 2026-10-26)** until it works on an RV101 and Rokid has agreed the app name,
+scopes and redistribution terms. Only a build generated with `AVENKIN_ROKID=1` contains the SDK; in
+every other build Rokid can be chosen but not connected.
 
-**Route A tried on hardware, 2026-11-21 to 2026-11-23 (reported, not yet repeated on our glasses):**
-over MFi the glasses connect and answer commands, and the lens, camera, microphone and speaker
-all worked. What that settled is in this branch: the session opens on `com.rokid.global.aiglasses`
-(195), writes and reads are bare Caps blobs, and writes leave through a queue. What it did not
-settle blocks Route A for us: the glasses serve nothing until a connect message succeeds, and
-they accept it only from a client UUID they have already registered, which in that run meant
-Rokid's own app's. We do not ship another app's identity, so this branch leaves the connect
-message and the session layer out. The lens also draws text only inside the AI scene the wearer
-opens with "Hi Rokid". Details: `docs/rokid-hardware-validation.md`, "Settled on hardware".
+## Current implementation
 
-**Glasses choice, 2026-12-14 (owner decision):** with Plan OC's "Which glasses" choice on main,
-Rokid is one of its families (`GlassesFamily.rokid`, stored as `CameraBackendChoice.rokidRV101`),
-offered in Devices & Privacy › Glasses and in onboarding, with its connection shown as not
-available yet (`Connection.notAvailableYet`: no setup steps, no Connect, no card pill, Meta's side
-off while chosen). The Developer panel keeps only the link probe.
+PR #852 uses Rokid’s CXR-L iOS SDK for text on the in-lens display and still photos.
+A Rokid owner can connect through Hi Rokid without registering or connecting Meta glasses.
+Voice uses the iOS Bluetooth headset route. The previous direct MFi, raw Caps and BLE
+transport experiments have been retired. Historical packet notes remain for reference.
 
-**Design added 2026-10-26 (no code):** three routes to the Rokid display, including an on-glasses
-AIUI agent with the phone as a Bluetooth LE peripheral, which needs no MFi; and a shared on-glasses
-HUD format, promoted from Plan BP's `WebHUDPayload`, for Meta's Web App surface and Rokid alike.
+- [Build and integration](../rokid-rv101.md)
+- [Hardware and release checklist](../rokid-hardware-validation.md)
 
-**Origin:** a contributor with a retail RV101 built a third backend on the seams Plan
-[AH](even-display-backend.md) (display) and Plan [CQ](CQ-third-party-glasses-backends.md) (camera)
-already ship, recovered the command encoding from their own glasses, and added a hardware probe.
-This plan brings that work in and records what has to stay true while it is unproven.
+## Why CXR-L and not MFi
 
-The protocol notes live beside the code rather than here:
-[`docs/rokid-rv101.md`](../rokid-rv101.md) (device, communication model, what is in the tree),
-[`docs/rokid-caps-encoding.md`](../rokid-caps-encoding.md) (the recovered frame and Caps grammar)
-and [`docs/rokid-hardware-validation.md`](../rokid-hardware-validation.md) (the checklist for the
-first session with the glasses).
-
-## Phase 0 — built (deterministic core, dark edge)
-
-- **Display.** `RokidDisplayBackend: GlassesDisplayBackend` behind a `RokidTransporting` seam;
-  `RokidCapsCodec` + `RokidIAP2Packet` re-encode 3,215 of 3,216 captured frames byte for byte;
-  `RokidCXRRenderer` flattens a `HUDScreen` to the documented text overlay with numbered items,
-  because the glasses expose no custom-HUD or button API. Picked in Settings → Display Backend,
-  inert until glasses are paired there — the same state the EVEN G2 backend shipped in.
-- **Camera.** `RokidCameraBackend: GlassesCameraBackend` declares the hardware truth —
-  `liveFrames: false`, stills only and slow — so `CameraFeatureGate` explains what is unavailable.
-  Its transport always reports unavailable, so captures fall back to the iPhone camera.
-- **Microphone.** A `GlassesMicrophoneBackend` contract; the glasses already run the full voice
-  loop as a Bluetooth headset, and the native audio stream is declared absent rather than stubbed.
-- **Transports.** `RokidBLETransport` (the GATT bootstrap, real UUIDs) is the default;
-  `RokidMFITransport` (an `EASession` — the channel the capture shows commands travel on) is
-  selected only by the `rokidUsesMFI` default.
-
-## Constraints that hold until Phase 1 says otherwise
-
-1. **No Rokid protocol in the committed `Info.plist`.** iOS opens an `EASession` only for a
-   protocol under `UISupportedExternalAccessoryProtocols`, and App Review rejects one the accessory
-   maker has not registered the app for in Apple's MFi program. A hardware spike adds
-   `com.rokid.aiglasses` and `com.rokid.global.aiglasses` locally and never commits them;
-   `RokidAccessoryProtocolGuardTests` enforces it. Shipping the MFi path needs Rokid to register the
-   app, which is a decision owed (below).
-2. **Unproven switches stay out of the public settings.** The camera choice and the link probe sit
-   in Settings → Advanced → Developer. Choosing the Rokid camera before its transport exists would
-   only take the glasses camera away from a Ray-Ban wearer.
-3. **No captures, serials, addresses or keys in the repo.** A capture carries the glasses'
-   `deviceKey`, `deviceSecret` and `deviceSeed` in cleartext, so it is a credential. The docs keep
-   the grammar and placeholders, never the contributor's device identifiers.
-4. **Our own bytes.** The wire format is written here from observation; no vendor code is ported
-   or linked (the same rule as CQ Track B).
-
-## Phase 1 — hardware validation (owed)
-
-**Partly answered 2026-11-21 to 2026-11-23** (see the status above). Still owed on our own
-glasses: the same steps with the branch's raw-Caps transport, and the answer to how a new client
-UUID gets registered, which is a question for Rokid.
-
-Run `docs/rokid-hardware-validation.md` with the glasses: pair over BLE, try the MFi session with
-the local plist edit, send `Dev_GetGlassInfo` from the probe, then a text overlay. Each step
-records whether the transport, the session id rule and the overlay commands work.
-
-**Onboarding waits for this phase.** Onboarding's Add a Device page offers Meta glasses only (EVEN G2
-is not there either). Rokid joins it — as a glasses choice that leads to pairing — only once the
-display path has worked on the glasses. Until then a Rokid wearer still gets the whole voice loop
-with no setup, because the glasses pair as an ordinary Bluetooth headset.
-
-## Phase 2 — camera stills and native audio (not scheduled)
-
-The camera's still fetch travels the glasses' network path, not Bluetooth; native audio needs the
-framed stream and an Opus decode. Both wait for Phase 1.
-
-## Three routes to the Rokid display
-
-Added 2026-10-26, design only — nothing below is built.
-
-| Route | What draws the HUD | Needs from Rokid | Needs from Apple |
+| Route | Who draws the HUD | Needs from Rokid | Needs from Apple |
 | --- | --- | --- | --- |
-| **A. Reconstructed CXR** (Phase 0) | the phone, through Rokid's command protocol | MFi registration of this bundle ID | the MFi protocol in `Info.plist` (App Review checks the registration) |
-| **B. CXR-L, Rokid's phone SDK** | the phone, through a Custom View on the glasses | the `scopes` and `appName` agreed with Rokid's open platform; the SDK licence | a URL scheme and `rokidai` query in `Info.plist`, and `bluetooth-central` (already declared) — **no MFi** |
-| **C. On-glasses agent** | an Avenkin agent running on the glasses | Agent Store review of the agent | a Bluetooth LE peripheral background mode — no MFi |
+| A. Direct MFi session (removed) | the phone, over Rokid's private protocol | this app registered under Rokid's MFi product, and its own client identity accepted by the glasses | the accessory protocol in `Info.plist`, which App Review checks against that registration |
+| **B. CXR-L SDK (built)** | the phone, as a Custom View through Hi Rokid | agreed app name and scopes, SDK licence | a URL scheme and a query scheme, no MFi |
+| C. Agent on the glasses (design below) | an Avenkin agent | Agent Store review | a Bluetooth LE peripheral background mode |
 
-**The target is wearers outside mainland China (owner, 2026-10-26)** — that is what the contributor
-is doing with their glasses. That sets the order:
+Route A copied the channel Rokid's own App Store app, Hi Rokid, uses. That app being in the store
+does not carry over: Apple allows the protocol only to apps the accessory maker has registered. The
+hardware run of 2026-11-21 to 2026-11-23 (reported, not repeated on our glasses) found a second
+block: the glasses answered only a client identity they already knew, in practice Rokid's own app's,
+and we do not ship another app's identity. Text also drew only inside the scene the wearer opens
+with "Hi Rokid". Route A would come back only if Rokid registered this app. Its code is in this
+branch's history up to `0f3dac5a5`.
 
-1. **Route B leads, and it is real.** Rokid's CXR-L SDK has an iOS build, works with Hi Rokid
-   outside mainland China, and needs no MFi accessory protocol. It reaches any wearer the App Store
-   reaches. See "Route B — CXR-L" below.
-2. **Route A is superseded unless B fails.** Phase 0's seams, codec and tests stay — they are what
-   a CXR-L backend plugs into — but the reconstructed transport waits on MFi registration that
-   Route B does not need.
-3. **Route C is the fallback.** It needs nothing from Apple's MFi programme, but it reaches wearers
-   only through Rokid's Agent Store, whose documentation mentions only users in mainland China.
-   The command-line install puts the agent on a developer's own glasses, not a customer's. C moves
-   up only if Rokid confirms the store reaches wearers elsewhere.
+Route B depends on Hi Rokid being installed and signed in on the same phone. That is its main cost.
 
-### Route B — CXR-L, Rokid's phone SDK (docs checked 2026-10-26)
+## Behaviour to keep
 
-From Rokid's open platform (`open.rokid.com`, SDK section → CXR-L, docs version 1.0.4):
+- **A display-only connection asks for the `media` scope.** Rokid's sample of the Hi Rokid side
+  refuses an empty list, and the display has no scope of its own. The app uses nothing from it.
+- **A dropped link waits.** The SDK reconnects by itself; ending the session would clear the
+  approval. The 35 s limit covers the first connection only.
+- **One photo owed at a time.** The SDK's photo reply carries no request id, so after a cancel or a
+  timeout the next photo is refused until the old one arrives, or for 35 s.
+- **A photo owns the view.** HUD frames are refused meanwhile, and the HUD draws again afterwards,
+  as it does after a pause or a reconnect.
 
-- **What it is.** "The CXR-L SDK runs on the mobile phone. It works with Rokid Glasses and the
-  Rokid AI App (or Hi Rokid)" — Rokid AI App in mainland China, **Hi Rokid overseas**. The same
-  model as Meta's: the wearer authorises our app in Rokid's app once, and our app then talks to the
-  glasses itself.
-- **iOS.** CocoaPods `RGCxrClient` 1.0.4 with `RGCoreKit`, iOS 13+, an `ios_cxr_l_sample` project.
-  `CxrClient.shared` with Combine publishers throughout.
-- **`Info.plist`.** A URL scheme for the authorisation callback (forwarded to
-  `CxrClient.shared.handleOpenURL`), `rokidai` in `LSApplicationQueriesSchemes`, `bluetooth-central`
-  in `UIBackgroundModes` and the Bluetooth usage strings. **No `UISupportedExternalAccessoryProtocols`
-  entry** — so App Review's MFi question does not arise on this route.
-- **Authorisation.** `client.auth.authenticate(scopes:appName:completion:)` returns a token;
-  "scopes and appName must follow what you agreed with the Rokid open platform" — this is the part
-  the developer account is for. `statePublisher` reports expiry and logout.
-- **Sessions.** `CustomView` (the phone sends a layout) or `CustomApp` (the phone installs and
-  starts an Android APK on the glasses, built with the glasses-side CXR-S SDK, and exchanges custom
-  commands with it). Nothing works until the "scene is built": for a Custom View, until it is open
-  on the glasses.
-- **Display.** `sendCustomViewIcons`, `openCustomView`, `updateCustomView` (only changed nodes),
-  `closeCustomView`, `customViewRunningEventPublisher`. The layout is JSON with Android-style views —
-  `LinearLayout`, `RelativeLayout`, `TextView`, `ImageView` — so a real HUD, not the text overlay
-  Route A was limited to.
-- **Camera.** `takePhotoWithData(width:height:quality:callback:)` returns JPEG `Data` — a direct fit
-  for `GlassesCameraBackend.capturePhoto()`. Stills only; no live frames, as Phase 0 declared.
-- **Audio.** `startRecord(_:codec:mode:)` / `stopRecord(_:)` with `audioEventPublisher`, and audio can
-  be pushed to the glasses to play. That fills the native-audio gap in `RokidMicrophoneBackend`.
-- **Device control.** Brightness and volume, 0–15, as soon as the link is up.
-- **The catch: photo and audio need the Custom View open.** The capability matrix allows audio and
-  photo only once a Custom View (or Custom App) is running, so the camera works while our HUD is
-  showing. The backend opens a minimal Custom View before a capture if none is open.
+- **The callback scheme is this app's own**: the bundle id in lower case plus `.rokid`. Rokid
+  asks for a unique one; the SDK's default is shared by every app built from its sample.
+- **Photos arrive as WebP** and are turned into JPEG at the session; anything else is refused.
+- **The layout's root node has an id** (`root`); Rokid's schema refuses one without.
 
-**Fit with Phase 0.** A `CXRLDisplayBackend` renders `HUDScreen` to Custom View JSON — a driven
-renderer like EVEN's — and `RokidCameraBackend` / `RokidMicrophoneBackend` get a CXR-L transport
-behind the seams they already have. Their capability declarations hold; the stubs become real.
+## Not checked on glasses
 
-**Before adopting it** (the rule for any new SDK): read the SDK licence; review what it sends home
-by default and disable or disclose it in `PrivacyInfo.xcprivacy` and the in-app privacy copy in the
-same PR; pin it exactly; and package it for SwiftPM (an xcframework in a binary target), since the
-project does not use CocoaPods. Confirm that Hi Rokid on iOS answers the `rokidai` scheme — the iOS
-pages name only Rokid AI App — and whether Custom Commands need a glasses-side APK we would have
-to build and ship (only if a Custom View is not enough).
+Nothing here has run on an RV101. It was written against Rokid's documentation (editions 1.0.4
+and 1.1.2), the 1.0.4.2 SDK's interface and Rokid's sample, with a stand-in for the glasses in
+the unit tests. Approval in Hi Rokid, drawing on the lens, photos, pausing and reconnecting are
+all unproven until someone with the glasses runs `docs/rokid-hardware-validation.md`.
+
+**SDK version owed.** The build pins RGCxrClient 1.0.4.2. Rokid's documentation now names
+1.1.1.1 for iPhone, from a private CocoaPods source; the public index stops at 1.1.1. The 1.1
+line changes how a session is made and connected, so it is a migration, not a new pin.
+
+## Decisions still open
+
+Confirm production eligibility, scopes, application identity and distribution terms with
+Rokid. Neither RGCxrClient nor RGCoreKit ships a privacy manifest, and RGCoreKit uses
+`UserDefaults`, so the app's own manifest and credits need an entry before release. Verify authorisation, interruption, view lifetime and photos on the RV101. Defer
+native audio, live video and a separate glasses agent until the core path is proven.
+
+## Historical design notes
+
+The following agent proposal is retained for future consideration. It is independent of
+the CXR-L implementation and is outside the current PR.
 
 ### Route C — an AIUI agent on the glasses, the phone as a Bluetooth LE peripheral
 
@@ -279,31 +192,3 @@ owner.
 whether the Bluetooth API can write after all; whether it bonds; whether a widget can stay open and
 hold the connection; whether a connection survives `onHide`; the notification size; whether the
 Agent Store reaches wearers outside mainland China, and under what agreement.
-
-## Decisions owed
-
-- **Rokid developer access (owner signed up, 2026-10-26; Route B's SDK found the same day).** MFi approval is per app: Rokid is an
-  MFi licensee and registered its own app, but it has not registered this one, and only the
-  accessory maker can. Ask Rokid for (1) its iOS SDK and app keys for this bundle ID, (2) MFi
-  registration of the bundle ID for `com.rokid.aiglasses` if that SDK or our transport uses it,
-  and (3) the SDK's licence and what it sends home by default. A community iOS app integrates a
-  Rokid iOS SDK (`RGCxrClient`) with custom-view calls; if it is real and licensable, it replaces
-  the reconstructed transport as Phase 1 and lifts the text-overlay-only display limit. Its
-  telemetry is reviewed and disabled or disclosed in the same PR (the rule for any new SDK), and it
-  needs an xcframework or SwiftPM wrapper, since the project does not use CocoaPods.
-- Failing that, whether to keep Rokid support to the BLE path and the Bluetooth-headset voice
-  loop.
-- Whether Rokid appears in the public Display Backend picker before Phase 1, as EVEN G2 does, or
-  moves under Developer with the camera switch. (The camera side is settled: Rokid is in Plan OC's
-  glasses choice, shown as not available to connect yet; owner, 2026-12-14.)
-- ~~Which Rokid route leads~~ — **decided 2026-10-26:** B (CXR-L), with A only if B fails and C as
-  the fallback, because the target is wearers outside mainland China (see "Three routes"). C0, the
-  shared payload, is still worth building for Meta's Web App surface on its own.
-- **How Rokid registers a new CXR client** (added 2026-11-25): ask whether the `0x1004` connect
-  message has a path for an app's own client UUID, and whether CXR-L's `authenticate` is that
-  path. Without one, Route A needs another app's identity and stays closed.
-- **The CXR-L `scopes` and `appName`** to agree with Rokid's open platform under the new developer
-  account, plus the SDK licence and its default telemetry.
-- **Reversing Plan BP's "the mirror is not a backend" decision** so Meta's Web App and Rokid share
-  one hosted backend with selections. BP's mirror mode would remain.
-- **Publishing an Avenkin agent in Rokid's Agent Store** — under whose account, and on what terms.

@@ -17,7 +17,7 @@ import Foundation
 /// phase. EVEN G2 is a separate Bluetooth pair that connects when something is sent: the app knows
 /// it is paired, and only the last send says whether it was reached.
 struct DisplayStatusReading: Equatable {
-    enum Backend: Equatable { case metaDisplay, evenG2 }
+    enum Backend: Equatable { case metaDisplay, evenG2, rokid }
 
     var backend: Backend = .metaDisplay
     var glassesPhase: GlassesConnectionPhase = .noGlassesAdded
@@ -37,6 +37,13 @@ enum DisplayStatusWording {
         switch reading.backend {
         case .metaDisplay: return metaLines(reading)
         case .evenG2: return evenLines(reading)
+        case .rokid:
+            guard reading.hasDisplay else { return ["The Rokid display is unavailable. Check the connection in Hi Rokid"] }
+            var lines = ["The Rokid display is connected"]
+            guard reading.hudEnabled else { return lines + [switchedOff] }
+            lines.append("The display is on")
+            lines.append(lastSendLine(reading.lastSend))
+            return lines
         }
     }
 

@@ -53,7 +53,9 @@ func privacyAction(for url: URL) -> PrivacyToken? {
 }
 
 #if !AVENKIN_PHONE_ONLY
+@MainActor
 private func processWearablesCallbackURL(_ url: URL, source: String) {
+    if RokidSession.shared.consume(url) { return }
     let sourceToken = PrivacyToken(source)
     PrivacyLog.deepLink(route: .wearablesCallback, source: sourceToken, verdict: .received)
     Task { @MainActor in
@@ -579,6 +581,7 @@ struct OpenGlassesApp: App {
                     Task { @MainActor in SupplierCardIntake.shared.start(cardId) }
                 }
                 .onOpenURL { url in
+                    if RokidSession.shared.consume(url) { return }
                     // A supplier's in-store code as a universal link delivered here rather than as
                     // an activity (Plan NS P5): the same review as the app's own link.
                     if let cardId = SupplierCardAddress.cardId(fromUniversalLink: url) {
@@ -1395,8 +1398,7 @@ class AppState: ObservableObject, AppStateProtocol {
         #if !AVENKIN_PHONE_ONLY
         // Plan OC: with HeyCyan glasses chosen, Connect means them — one connect to the remembered
         // pair, and nothing of Meta's (no registration, no permission, no wait on Meta's link).
-        // Voice-only glasses are iOS's to connect, so Connect says where (Plan MF P0). Rokid glasses
-        // can't be connected from this app, so Connect says that (Plan JU).
+        // Voice-only glasses pair in iOS. Rokid authorisation goes through Hi Rokid.
         switch GlassesFamily.chosen {
         case .meta:
             break
@@ -1404,8 +1406,11 @@ class AppState: ObservableObject, AppStateProtocol {
             errorMessage = String(localized: "These glasses connect in the iPhone's Settings › Bluetooth, not from this app.")
             return
         case .rokid:
-            // Plan JU: nothing connects Rokid glasses from this app; say so rather than try Meta.
-            errorMessage = GlassesFamilyDescriptor.notAvailableYetLine
+            if RokidSession.included {
+                RokidSession.shared.connect(camera: true)
+            } else {
+                errorMessage = GlassesFamilyDescriptor.notAvailableYetLine
+            }
             return
         case .heyCyan:
             if !HeyCyanGlassesSession.shared.connectRemembered() {
@@ -3516,7 +3521,7 @@ class AppState: ObservableObject, AppStateProtocol {
         nativeToolRouter.approvalCardProvider = { [weak self] tool, args in self?.approvalCard(tool: tool, args: args) }
         nativeToolRouter.onChooseAnotherWay = { [weak self] tool in self?.chooseAnotherWay(for: tool) ?? "" }
         // Plan GV: with the glasses away a camera tool may wait on a phone photo; its budget grows.
-        nativeToolRouter.glassesCameraConnected = { [weak self] in self?.isConnected ?? false }
+        nativeToolRouter.glassesCameraConnected = { [weak self] in self?.cameraService.hasPhotoLink ?? false }
         // Plan LT §2: the private-span rule reads the Direct-mode turn's ledger.
         nativeToolRouter.turnLedger = { [weak self] in self?.llmService.turnToolLedger }
         // Deterministic safety supervisor context (Plan S): snapshot clock + current location +
@@ -7298,7 +7303,7 @@ class AppState: ObservableObject, AppStateProtocol {
             errorMessage = String(localized: "The selected model cannot see images. Choose a vision model.")
             return .cannotSee
         }
-        guard isConnected else {
+        guard cameraService.hasPhotoLink else {
             guard phoneCameraFallback else { return .glassesNotConnected }
             // No glasses — fall back to the phone camera (live preview to aim + frame).
             presentPhoneCamera(prompt: prompt, userLog: "[Phone photo] \(prompt)")
@@ -7569,7 +7574,7 @@ class AppState: ObservableObject, AppStateProtocol {
             // so the tool the prompt calls has its photo without a model round trip first. A
             // cancel sends nothing; the photo is kept for this turn only.
             if let hint = PhoneCapturePolicy.preCaptureHint(forQuickAction: action.id,
-                                                            glassesConnected: isConnected) {
+                                                            glassesConnected: cameraService.hasPhotoLink) {
                 let outcome = await phonePhotos.preCapture(hint: hint)
                 guard let photo = outcome.photo else {
                     if let notice = outcome.userNotice { errorMessage = notice }
@@ -7654,11 +7659,11 @@ class AppState: ObservableObject, AppStateProtocol {
             errorMessage = String(localized: "The selected model cannot see images. Choose a vision model.")
             return .cannotSee
         }
-        if glassesOnly && !isConnected {
+        if glassesOnly && !cameraService.hasPhotoLink {
             errorMessage = String(localized: "The glasses camera isn't available.")
             return .glassesNotConnected
         }
-        if glassesPhase.isConnecting {
+        if cameraService.waitsForMetaLink && glassesPhase.isConnecting {
             // A link that is coming up is worth a short wait before surrendering to the phone
             // camera. A pair that is not connecting (in its case, off, never added) is not: the
             // phase is the SDK's own link state, not a flag that might be stale, so waiting on it
@@ -7668,7 +7673,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 try? await Task.sleep(nanoseconds: 250_000_000)
             }
         }
-        guard isConnected else {
+        guard cameraService.hasPhotoLink else {
             // Plan LT §3: a watch request opens no phone camera nobody is looking at.
             guard phoneCameraFallback else { return .glassesNotConnected }
             // Genuinely no glasses — fall back to the phone camera (explicit UI).
@@ -7768,7 +7773,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// - Parameter allowingPhoneCamera: the live preview's phone viewfinder, which handed the camera
     ///   over first. `capturePhoto()` takes the phone path by itself with no glasses connected.
     func captureAndSharePhoto(allowingPhoneCamera: Bool = false) async {
-        guard isConnected || allowingPhoneCamera else {
+        guard cameraService.hasPhotoLink || allowingPhoneCamera else {
             errorMessage = String(localized: "Connect glasses first")
             errorMessageIsGlassesConnection = true
             return
@@ -7803,11 +7808,12 @@ class AppState: ObservableObject, AppStateProtocol {
     /// Saves to Documents/Photos/ and injects a timestamped note into the ambient
     /// caption history so the meeting transcript references the photo at the right moment.
     func capturePhotoSilently() async {
-        guard isConnected else { return }
+        guard cameraService.hasPhotoLink else { return }
         do {
-            // Start camera briefly if needed (audio recording doesn't use it)
-            let wasStreaming = cameraService.isStreaming
-            if !wasStreaming {
+            // Start camera briefly if needed (audio recording doesn't use it). Glasses that only
+            // take stills have no stream to start.
+            let startsStream = !cameraService.isStreaming && cameraService.activeCapabilities?.liveFrames != false
+            if startsStream {
                 try await cameraService.startStreaming()
                 // Give camera a moment to warm up before capturing
                 try? await Task.sleep(nanoseconds: 500_000_000)
@@ -7822,7 +7828,7 @@ class AppState: ObservableObject, AppStateProtocol {
                 cameraService.restoreAudioForWakeWord()
             }
             // Stop camera again if we only started it for the capture
-            if !wasStreaming {
+            if startsStream {
                 await cameraService.stopStreaming()
             }
 
@@ -7852,7 +7858,7 @@ class AppState: ObservableObject, AppStateProtocol {
 
     /// - Parameter glassesOnly: a temple tap (Plan GJ) — never the phone-camera fallback.
     func capturePhotoFromGlasses(glassesOnly: Bool = false) async {
-        guard isConnected else {
+        guard cameraService.hasPhotoLink else {
             errorMessage = String(localized: "Connect glasses first")
             errorMessageIsGlassesConnection = true
             return
@@ -9104,7 +9110,7 @@ class AppState: ObservableObject, AppStateProtocol {
                             if talksAboutView {
                                 // The glasses camera or nothing, as for every tap photo.
                                 photoData = try await self.talkAboutViewStill()
-                            } else if self.isConnected {
+                            } else if self.cameraService.hasPhotoLink {
                                 photoData = try await self.cameraService.capturePhoto()
                             } else {
                                 let sessions = FieldSessionService.shared
@@ -9239,7 +9245,7 @@ class AppState: ObservableObject, AppStateProtocol {
     /// "take a picture". Nil when the glasses are not connected or would not take it: the question
     /// then goes without it. A cancellation still ends the turn.
     func talkAboutViewStill() async throws -> Data? {
-        guard isConnected else {
+        guard cameraService.hasPhotoLink else {
             PrivacyLog.camera(.glasses, .captureRejected, detail: PrivacyToken("talkAboutViewNoLink"))
             return nil
         }
@@ -9454,7 +9460,11 @@ class AppState: ObservableObject, AppStateProtocol {
     /// gate allows, so glasses chosen in onboarding work without reopening the app; otherwise it
     /// follows at the next launch, and the screens say so (`cameraWaitsForRelaunch`).
     func chooseGlassesFamily(_ family: GlassesFamily) {
+        let leavingRokid = GlassesFamily.chosen == .rokid && family != .rokid
         GlassesFamily.choose(family)
+        if leavingRokid && Config.glassesDisplayChoice != .rokidRV101 {
+            RokidSession.shared.disconnect()
+        }
         Task { @MainActor [weak self] in
             guard let self,
                   GlassesFamily.cameraBuiltFor != family,

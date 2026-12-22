@@ -1,0 +1,38 @@
+name: RokidDependencies
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    GENERATE_INFOPLIST_FILE: YES
+    SWIFT_VERSION: "5.0"
+    DEFINES_MODULE: YES
+    PRODUCT_BUNDLE_IDENTIFIER: "com.openglasses.rokid.$(TARGET_NAME)"
+targets:
+  CocoaLumberjack:
+    type: framework
+    platform: iOS
+    sources:
+      - path: CocoaLumberjack-3.9.1/Sources/CocoaLumberjack
+        excludes: ["Supporting Files/*", "DDFileLogger+Internal.h"]
+        headerVisibility: public
+      - path: CocoaLumberjack-3.9.1/Sources/CocoaLumberjack/Supporting Files/DDLegacyMacros.h
+        headerVisibility: public
+      - path: CocoaLumberjack-3.9.1/Sources/CocoaLumberjackSwift
+        excludes: ["Supporting Files/*"]
+      - path: CocoaLumberjack-3.9.1/Sources/CocoaLumberjackSwiftSupport/include
+        headerVisibility: public
+      - path: CocoaLumberjack.h
+        headerVisibility: public
+    settings:
+      base:
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) COCOAPODS"
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/CocoaLumberjack-3.9.1/Sources/CocoaLumberjack/include"
+  RGCoreKit:
+    type: framework
+    platform: iOS
+    sources: [RGCoreKit-0.0.2/Classes]
+    dependencies:
+      - target: CocoaLumberjack
+        embed: false
+    settings:
+      base:
+        BUILD_LIBRARY_FOR_DISTRIBUTION: YES

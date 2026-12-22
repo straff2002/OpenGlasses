@@ -158,7 +158,7 @@ enum BuiltinActionRunner {
             return nonEmpty(appState.lastResponse, fallback: String(localized: "Photo captured."))
 
         case "capture_photo":
-            guard appState.isConnected else { return String(localized: "Connect your glasses first.") }
+            guard appState.cameraService.hasPhotoLink else { return String(localized: "Connect your glasses first.") }
             await appState.capturePhotoSilently()
             return String(localized: "Photo saved.")
 

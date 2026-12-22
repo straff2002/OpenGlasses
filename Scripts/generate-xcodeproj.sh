@@ -129,6 +129,24 @@ if [[ "$experimental" == "1" && "$phone_only" == "1" ]]; then
   exit 1
 fi
 
+rokid="${AVENKIN_ROKID:-0}"
+if [[ "$rokid" == 1 ]]; then
+  if [[ "$phone_only" == 1 ]]; then
+    echo "AVENKIN_ROKID requires the glasses build." >&2
+    exit 1
+  fi
+  for marker in CI CI_XCODE_CLOUD GITHUB_ACTIONS; do
+    if [[ -n "${!marker:-}" ]]; then
+      echo "AVENKIN_ROKID=1 is for local iPhone builds; it is refused here ($marker is set)." >&2
+      exit 1
+    fi
+  done
+  ./Scripts/rokid/prepare.sh
+elif [[ "$rokid" != 0 ]]; then
+  echo "AVENKIN_ROKID must be 0 or 1" >&2
+  exit 1
+fi
+
 # The office transport (the embedded sync engine) is part of every build, so that a phone which
 # joins an Avenkin office has what it needs; it stays idle until one does. OPENGLASSES_OFFICE_TRANSPORT=0
 # leaves it out, for a checkout that can't or needn't build the Go framework.
@@ -152,6 +170,9 @@ spec_file=.xcodegen-spec.yml
   echo "  - project.base.yml"
   if [[ "$phone_only" != "1" ]]; then
     echo "  - project.glasses-sdk.yml"
+    if [[ "$rokid" == 1 ]]; then
+      echo "  - project.rokid.yml"
+    fi
   fi
   if [[ "${OPENGLASSES_SKIP_WATCH:-}" != "1" ]]; then
     echo "  - project.watch.yml"
