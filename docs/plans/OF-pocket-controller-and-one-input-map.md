@@ -1,7 +1,9 @@
 # Plan OF — A Pocket Controller, and One Map of What Every Button Does
 
-**Status:** 📝 Drafted 2026-12-18. Nothing built. All six decisions taken as recommended by the owner
-2026-12-18 (see *Decisions taken*); ready for P0.
+**Status:** 🚧 P0 built 2026-12-22 (headless, draft PR; CI and a Release build owed). See *P0 as built*.
+No controller does anything in the app yet: P1, the wiring and the screen, is next, in the same PR.
+Drafted 2026-12-18; all six decisions taken as recommended by the owner the same day (see *Decisions
+taken*).
 **Track:** Input and accessibility. Every build, including the phone-only store build: the controller
 lane uses Apple's public GameController framework and nothing from Meta's SDK.
 **Comes from:** the owner, 2026-12-18, after a survey of other smart-glasses platforms. Several of
@@ -185,6 +187,35 @@ carries the temple tap decisions.
   - Check the screen-on battery cost over an hour.
   - Check whether iOS Switch Control, when the wearer has it on, takes the pad's buttons before the
     app sees them.
+
+## P0 as built (2026-12-22)
+
+In `Services/Triggers/`: `InputTriggerEngine.swift`, `ControllerGesture.swift` and
+`InputBindingMap.swift`, with a test class each. `RingTriggerEngine` is now the shared engine behind
+the ring's clench classifier, and `RingTriggerTests` is unchanged. Where the design left a choice, or
+the code needed a different one:
+
+- **`InputSource` is `InputBindingSource`.** Meta's Inputs module has an `InputSource`, which the
+  flagged build uses by that name; an app type would have shadowed it there.
+- **A controller isn't suppressed during a conversation, and has no 2 s debounce.** Under the ring's
+  rules Hang up and Mute would be ignored exactly when they are wanted, and pages could turn only once
+  every two seconds. The decoder's 150 ms rule drops repeats, and `TempleActionResolver` decides what a
+  press means mid-conversation, as it does for a temple tap.
+- **A hold with no action of its own does what the press does.** So a camera action given to a button
+  is taken by holding that button, and a button held a moment too long still works. A hold the wearer
+  sets to Nothing stays nothing.
+- **An unassigned key is silent.** A keyboard-mode pad has many keys with no action, and a refusal
+  tone for each would be noise.
+- **Paging is its own answer, not a `TempleAction`.** The map returns either an action or a page
+  command for the open surface. "Next page of an answer" means the answer card alone, and nothing in
+  the action list scrolls. Page up and page down turn pages as the arrows do. An open surface wins over
+  an action the wearer gave an arrow.
+- **The controller's choices are one settings entry** holding only what the wearer chose, so a
+  changed default reaches everyone who never chose. Entries this build can't read are kept.
+- **A media key that arrives before its press** has already acted, so the press is dropped instead.
+  P1 must give both paths the same clock, and ask only for buttons that do something there (`binds`).
+- **The background microphone gate stays in `RingTriggerRunner`,** unchanged. A controller has no
+  background input, and media remotes arrive as temple taps.
 
 ## Decisions taken (owner, 2026-12-18, as recommended)
 
